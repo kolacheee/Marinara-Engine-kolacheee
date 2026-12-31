@@ -7,7 +7,8 @@
 // it takes its slots, and where they are full the fewest weapons in them are put away to make room.
 // Nothing else is ever taken off for it (a buckler, gauntlets, a cursed weapon): then it is refused,
 // naming what is in the way. It spends the turn's one free interaction with an object, the one a
-// dropped thing is picked up with for nothing (1.266), so a second in one turn is refused.
+// dropped thing is picked up with for nothing (1.266), so a second in one turn is refused. Under `combat.drawing`
+// (1.921) it costs a budget instead, as often as there is one to spend.
 //
 // What it changes is the fighter's `drawn`, which the fight already writes back to the inventory stack
 // by stack (`rulesetFightItemChanges`), and the menu is read again from it (`rulesetSyncHeldItems`).
@@ -15,7 +16,7 @@
 
 import { gameInventoryDrawPlan, type GameInventoryDrawPlan } from "../../utils/game-inventory-stacks.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
-import type { RulesetSheetItem } from "../rulesets/sheet-math.js";
+import { resolveRulesetValueRef, type RulesetSheetItem } from "../rulesets/sheet-math.js";
 import {
   rulesetActionItemIndex,
   rulesetAmmoFirst,
@@ -47,13 +48,50 @@ export interface RulesetInHand {
   }>;
   /** The turn's free interaction is still theirs: taking something in hand costs nothing more. */
   free: boolean;
+  /** What drawing costs this fighter instead of their free interaction (1.921): the budget's label. */
+  costs?: string;
 }
 
 /** Why something could not be taken in hand: it is no carried weapon or shield of theirs, its slots
  *  are held by what may not be put away for it (`by`, empty with too few of a slot at all), or the
  *  turn's free interaction is already spent. */
 export type RulesetDrawRefusal =
-  { reason: "not-carried" } | { reason: "slots-full"; by: string[] } | { reason: "interaction-spent" };
+  | { reason: "not-carried" }
+  | { reason: "slots-full"; by: string[] }
+  | { reason: "interaction-spent" }
+  | { reason: "budget-spent"; budget: string };
+
+/** Why the fighter may not draw or put away anything now, undefined while they may. */
+function drawingRefused(
+  definition: RulesetDefinition,
+  actor: RulesetCombatant,
+): Extract<RulesetDrawRefusal, { reason: "interaction-spent" | "budget-spent" }> | undefined {
+  const price = rulesetDrawingBudget(definition, actor);
+  if (price === undefined) return actor.flags.pickedUp ? { reason: "interaction-spent" } : undefined;
+  if ((actor.budgets[price] ?? 0) >= 1) return undefined;
+  const label = definition.combat?.economy.budgets.find((one) => one.id === price)?.label ?? price;
+  return { reason: "budget-spent", budget: label };
+}
+
+/** The budget drawing or putting away costs this fighter (1.921), undefined where it is their free interaction. */
+export function rulesetDrawingBudget(definition: RulesetDefinition, actor: RulesetCombatant): string | undefined {
+  const drawing = definition.combat?.drawing;
+  if (!drawing) return undefined;
+  const { freeWhen } = drawing;
+  if (
+    freeWhen &&
+    actor.sheet &&
+    resolveRulesetValueRef(definition, actor.sheet.build, freeWhen.value) >= freeWhen.atLeast
+  )
+    return undefined;
+  return drawing.budget;
+}
+
+function payForDrawing(definition: RulesetDefinition, actor: RulesetCombatant): void {
+  const price = rulesetDrawingBudget(definition, actor);
+  if (price === undefined) actor.flags.pickedUp = true;
+  else actor.budgets[price] = Math.max(0, (actor.budgets[price] ?? 0) - 1);
+}
 
 /** What an item is called: its stack's name, else its category's label. */
 function heldName(definition: RulesetDefinition, held: RulesetSheetItem): string {
@@ -185,7 +223,16 @@ export function rulesetInHand(definition: RulesetDefinition, actor: RulesetComba
       })),
     });
   }
-  return { slots, holding, carried, ammo, free: !actor.flags.pickedUp };
+  const price = rulesetDrawingBudget(definition, actor);
+  const costs = definition.combat?.economy.budgets.find((one) => one.id === price)?.label;
+  return {
+    slots,
+    holding,
+    carried,
+    ammo,
+    free: !drawingRefused(definition, actor),
+    ...(costs ? { costs } : {}),
+  };
 }
 
 /**
@@ -200,12 +247,13 @@ export function rulesetDrawInHand(
 ): { ok: true; event: RulesetCombatEvent } | ({ ok: false } & RulesetDrawRefusal) {
   const items = actor.sheet?.items ?? [];
   if (!carriedForHand(actor, index, handSlots(items))) return { ok: false, reason: "not-carried" };
-  if (actor.flags.pickedUp) return { ok: false, reason: "interaction-spent" };
+  const refused = drawingRefused(definition, actor);
+  if (refused) return { ok: false, ...refused };
   const plan = inHandPlan(definition, actor, index);
   if ("blockedBy" in plan)
     return { ok: false, reason: "slots-full", by: plan.blockedBy.map((at) => heldName(definition, items[at]!)) };
   actor.drawn = { ...actor.drawn, [index]: true, ...Object.fromEntries(plan.stow.map((at) => [at, false])) };
-  actor.flags.pickedUp = true;
+  payForDrawing(definition, actor);
   rulesetSyncHeldItems(definition, actor);
   return {
     ok: true,
@@ -283,6 +331,21 @@ export function rulesetDrawAsUsed(
     label: heldName(definition, held),
     stowed: plan.stow.map((at) => heldName(definition, items[at]!)),
   };
+}
+
+/** The item at `index` is put away for the turn's one free interaction (1.918), and the menu read again from what is
+ *  still in hand. The fighter is changed in place; undefined, and nothing changed, for one that is not in hand. */
+export function rulesetPutAway(
+  definition: RulesetDefinition,
+  actor: RulesetCombatant,
+  index: number,
+): RulesetCombatEvent | undefined {
+  const held = actor.sheet?.items?.[index];
+  if (!held || drawingRefused(definition, actor) || !wornNow(actor, index)) return undefined;
+  actor.drawn = { ...actor.drawn, [index]: false };
+  payForDrawing(definition, actor);
+  rulesetSyncHeldItems(definition, actor);
+  return { type: "putAway", actorId: actor.id, label: heldName(definition, held) };
 }
 
 /** The stack at `stack` is what the weapon at `weapon` shoots first from now on. False, and nothing

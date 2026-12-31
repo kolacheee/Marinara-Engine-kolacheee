@@ -74,12 +74,19 @@ const UNTITLED_THOUGHT =
 const DESK_WORDS =
   /\b(?:syntax|narration|tags?|commands?|formatting|prompt|(?:system|prompt|user|my) instructions|mechanics|resource adjustments?|json|parameters?|game state|guidelines?|(?:the|my) (?:response|reply)|response to the player|narrative format)\b/i;
 
+/** Two or more such titles right behind each other with nothing under them: all a relay kept of the thinking
+ *  ("**Bridging the timeline gap****Stabilizing the patient****..."). No scene opens with a row of them. */
+const BARE_TITLES = /^[\s\u200b]*(?:\*\*\p{Lu}\p{L}+ing\b[^*\n\]"“”]{0,90}\*\*[\s\u200b]*){2,}/u;
+
 /**
  * A thinking model's summary sent as the reply itself (Gemini behind some relays: a bold "**Analyzing ...**" title,
  * then a paragraph of "I am assessing ..."). Each leading title is lifted with the paragraphs in that voice under it;
  * a scene behind it stays. A turn that is nothing else leaves empty content, for the usual no-output handling.
  */
 function extractThoughtSummary(text: string): LeadingPlanningExtraction {
+  const bare = BARE_TITLES.exec(text)?.[0];
+  if (bare && !THOUGHT_START.test(text.slice(bare.length)))
+    return { content: text.slice(bare.length), planning: bare.replace(/\u200b/gu, "").trim() };
   const paragraphs = text.trimStart().split(/(\n\s*\n)/);
   let at = 0;
   const opening = paragraphs[0] ?? "";
@@ -276,12 +283,12 @@ const PLAN_MENTION = /\b(?:commands?|tags?|beats?)\b|\[\w+:|\(\d{1,2}\)/i;
 const MAX_PLAN_LINE = 400;
 
 /**
- * A plan written with labels of its own ("Location: ... / Beats: (1)...
- * / Commands: place, branch nature check..." opened the narration). The leading run of paragraphs
- * whose every line is a short `Label: ...` line or a beat under one is lifted when it carries at
- * least three different labels and talks like a plan: numbered beats, or the reply's commands or
- * tags. A scene that opens with a speaker's line, a single labelled line or a run of dialogue that
- * says nothing about commands, tags or beats stays, and so does a reply that would be left empty.
+ * A plan written with labels of its own ("Location: ... / Beats: (1)... / Commands: place, branch
+ * nature check..."). The leading run of paragraphs whose every line is a short `Label: ...` line or
+ * a beat under one is lifted when it carries at least three different labels and talks like a plan:
+ * numbered beats, or the reply's commands or tags. A scene that opens with a speaker's line, a
+ * single labelled line or a run of dialogue that says nothing about commands, tags or beats stays,
+ * and so does a reply that would be left empty.
  */
 function extractLabelledPlanBlock(text: string): LeadingPlanningExtraction {
   const paragraphs = text.trimStart().split(/(\n\s*\n)/);

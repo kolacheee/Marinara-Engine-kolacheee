@@ -1,16 +1,15 @@
 // Whose sheet is whose, when a battle starts and when it ends.
 //
-// The arithmetic belongs to the shared combat bridge: it seeds a combatant from a sheet, turns
-// catalog-marked rows into the Engine's own combat skills, and works out what a fight has to write
-// back. This file only decides which party combatant reads which card, folds the results into the
-// party the battle starts with, and merges every member's outcome into the one live object a game
-// stores. None of it needs React, so the client-lane regression drives it directly.
+// The arithmetic belongs to the shared combat bridge. This file only decides which party combatant
+// reads which card, folds the results into the party the battle starts with, and merges every
+// member's outcome into the one live object a game stores. None of it needs React, so the
+// client-lane regression drives it directly.
 //
 // A game with no ruleset, or one whose ruleset has no `battle` block, never reaches any of it: the
 // party handed in is the party handed back, combatant references included.
 //
-// It also holds the one decision that says whether a fight is the ruleset's own, and the recap such
-// a fight hands the Game Master. Both are pure, and both belong beside the bridge they switch off.
+// It also decides whether a fight is the ruleset's own, and builds the recap such a fight hands the
+// Game Master.
 import {
   applyCombatResultToLive,
   combatSkillsFromSheet,
@@ -111,6 +110,7 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
       numbers && standing(member) === "dying" ? "" : standing(member),
       numbers,
       member.temp > 0 ? `${member.temp} temporary` : "",
+      ...(member.pools ?? []).map((pool) => `${pool.value} of ${pool.max} ${pool.label} left`),
       said(member, member.conditions),
     ].filter(Boolean);
     const suffix = notes.length > 0 ? ` (${notes.join("; ")})` : "";
@@ -129,6 +129,11 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
           ? "may have been left behind as the others got away: alive, lying low or in the foes' hands"
           : "came round, badly hurt"
       }. Never tell of them as dead.`,
+    );
+  // The keys were taken twice, and a wallet was gone while the purse kept its money (Sonnet Werewolf playtest, 2026-12-27).
+  if (summary.outcome === "defeat")
+    lines.push(
+      `Belongings: the party still has all its items and money${summary.snatched?.length ? ", except what was taken in the fight" : ""}. When somebody takes a thing from them, name only things they have and remove each one with its command in the same reply.`,
     );
   const alive = summary.enemies.filter((enemy) => !enemy.defeated);
   if (alive.length > 0) {
@@ -182,9 +187,15 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
   const earned = (definition.sheet.advancement?.fields ?? [])
     .map((id) => definition.sheet.fields.find((field) => field.id === id))
     .find((field) => field?.type === "number" && /^(?:xp|exp|experience)\b/iu.test(`${field.id} ${field.label}`));
+  // Reckoned by what each was in the fight, and shared: 75 for two foes went to each of two people whole, and a foe
+  // that fought as CR 1/2 was counted as less (Sonnet D&D playtest, 2026-12-30).
+  const ranked = summary.enemies.filter((enemy) => enemy.tier);
   if (earned && summary.outcome === "victory" && summary.enemies.length > 0)
     lines.push(
-      `Experience: this win earns ${earned.label} by the ruleset's own rules, for the beaten and, where those rules count it, for the treasure found. Give it in this reply, to each party member who fought, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
+      ...(ranked.length
+        ? [`They fought as: ${ranked.map((enemy) => `${enemy.name}, ${enemy.tier}`).join("; ")}. Reckon by these.`]
+        : []),
+      `Experience: this win earns ${earned.label} by the ruleset's own rules, for the beaten and, where those rules count it, for the treasure found. Where the rules share the total among those who fought, divide it before you write it: "by" is one person's own share. Give it in this reply, to each party member who fought, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
     );
   // A dying kept as a number goes on once the fight is over, by checks the Game Master runs.
   const fading = members.filter((member) => !member.dead && (member.dyingValue?.dying ?? 0) > 0);

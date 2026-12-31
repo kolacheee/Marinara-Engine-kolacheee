@@ -1,9 +1,8 @@
 // The board, for a fight the ruleset resolves itself.
 //
-// Pure geometry over the tactical engine's OWN grid: this slice adds no second generator and no
-// second terrain table. What it does add is the way a tabletop grid is actually played, which is
-// not how the Engine's own tactical fights move: eight neighbours at one step each, distance as the
-// larger of the two axis differences, and real burst, cone and line shapes instead of one radius.
+// Tabletop combat uses the tactical map and terrain. Each of the eight neighbours is one step
+// away, so distance is the larger of the two axis differences. Bursts, cones and lines each
+// use their own shape.
 //
 // Every number in here is in CELLS. Turning a ruleset's own distance into cells happens once, when
 // the fight is built, through `rulesetInCells`.
@@ -346,7 +345,7 @@ export function rulesetAirborne(grid: TacticalGrid | undefined, combatant: Rules
 /**
  * How far apart two combatants are, in cells (1.114): the board's own distance, or the height
  * between them when one is up in the air and that is further. Two on the ground are as far apart
- * as their cells, whatever the ground under them, exactly as before anybody flew.
+ * as their cells, whatever the ground under them.
  */
 export function rulesetCombatantDistance(
   state: RulesetEncounterState,
@@ -798,8 +797,16 @@ export function rulesetAreaCells(
   toward: RulesetCombatCell,
   grid: TacticalGrid,
   width = 1,
+  /** A line that starts at the cell aimed at and runs on from there (1.918). */
+  startsAtPoint = false,
 ): RulesetCombatCell[] {
   const reach = Math.max(1, Math.round(size));
+  if (startsAtPoint && shape === "line" && (origin.x !== toward.x || origin.y !== toward.y)) {
+    if (rulesetCellBlocked(grid, toward.x, toward.y)) return [];
+    if (reach === 1) return [{ ...toward }];
+    const on = { x: 2 * toward.x - origin.x, y: 2 * toward.y - origin.y };
+    return [{ ...toward }, ...rulesetAreaCells(shape, reach - 1, toward, on, grid)];
+  }
   // On hexes (1.893), each shape drawn the hex way.
   if (isHexGrid(grid) && shape !== "wall")
     return hexAreaCells(shape, size === 0 ? 0 : reach, origin, toward, grid, width);
@@ -1275,7 +1282,7 @@ export function rulesetBestWeapon(combatant: RulesetCombatant, kind: "melee" | "
     if (kind === "melee" ? action.reach === undefined && action.range : !action.range || action.toHit === undefined)
       continue;
     // Nor a strike again (1.428); and a blow or a shot is a weapon's, not a spell's: a cult fanatic's
-    // Inflict Wounds is no opportunity attack (playtest).
+    // Inflict Wounds is no opportunity attack.
     if (
       action.strikeAgain ||
       action.catalog ||
@@ -1328,11 +1335,21 @@ export function rulesetThreateningEnemies(
   combat: RulesetCombat,
   state: RulesetEncounterState,
   mover: RulesetCombatant,
-): Array<{ combatant: RulesetCombatant; at: RulesetCombatCell; reach: number; span?: number; moverSpan?: number }> {
+  /** For something used on the spot (1.914): neither a careful step nor flying by keeps it from drawing a strike. */
+  onTheSpot = false,
+): Array<{
+  combatant: RulesetCombatant;
+  at: RulesetCombatCell;
+  reach: number;
+  anyStep?: true;
+  span?: number;
+  moverSpan?: number;
+}> {
   const opportunity = combat.opportunity;
-  if (!opportunity || mover.flags.disengaged) return [];
+  if (!opportunity || (mover.flags.disengaged && !onTheSpot)) return [];
   // Flying out of reach (1.679): an owl's Flyby, with a flying speed to fly by on.
   if (
+    !onTheSpot &&
     (mover.speeds?.fly ?? 0) > 0 &&
     combat.conditions?.some((rule) => rule.flyby) &&
     rulesetActiveConditions(definition, combat, mover, state).some((entry) => entry.flyby)
@@ -1342,6 +1359,7 @@ export function rulesetThreateningEnemies(
     combatant: RulesetCombatant;
     at: RulesetCombatCell;
     reach: number;
+    anyStep?: true;
     span?: number;
     moverSpan?: number;
   }> = [];
@@ -1393,6 +1411,7 @@ export function rulesetThreateningEnemies(
       combatant,
       at,
       reach,
+      ...(opportunity.also?.moves ? { anyStep: true as const } : {}),
       ...(span > 1 ? { span } : {}),
       ...(moverSpan > 1 ? { moverSpan } : {}),
     });
@@ -1408,6 +1427,21 @@ export function rulesetThreateningEnemies(
  * two solid cells, a friend may be walked past and nobody at all may be stopped on. An enemy is a
  * wall: a fight where opponents walk through each other is not one anybody plays at.
  */
+/** Whether the next diagonal this combatant walks is one that costs a cell more (`distance.diagonals`,
+ *  1.918), by the diagonals already walked this turn; null where diagonals cost what any step does. A
+ *  last cell of movement still takes one step any way. */
+export function rulesetDiagonalOwed(definition: RulesetDefinition, actor: RulesetCombatant): boolean | null {
+  const distance = definition.combat?.distance;
+  if (distance?.diagonals !== "alternate" || distance.hexes) return null;
+  if (Math.floor(actor.movementLeft ?? 0) <= 1) return null;
+  const trail = actor.trail ?? [];
+  const diagonals = trail.filter((cell, at) => {
+    const before = trail[at - 1];
+    return !!before && Math.abs(cell.x - before.x) === 1 && Math.abs(cell.y - before.y) === 1;
+  });
+  return diagonals.length % 2 === 1;
+}
+
 export function rulesetReachableCells(
   definition: RulesetDefinition,
   state: RulesetEncounterState,
@@ -1454,7 +1488,7 @@ export function rulesetReachableCells(
     return apart !== undefined && Math.abs(rank - ownRank) >= apart;
   };
   for (const combatant of state.combatants) {
-    // A prisoner (1.762) is out of the fight but still stands where it gave up (re-test 16).
+    // A prisoner (1.762) is out of the fight but still stands where it gave up.
     const prisoner = !!combatant.away?.surrendered && !!rulesetPositionOf(combatant);
     if (combatant.id === actor.id || (combatant.defeated && !prisoner)) continue;
     // Inside somebody (1.403), they fill none of their own: whoever holds them fills it. Nor does a
@@ -1559,18 +1593,22 @@ export function rulesetReachableCells(
   const hex = isHexGrid(grid);
   const slowed = rulesetSlowedCells(state, actor, careful);
   const slick = rulesetSlickCells(state, actor);
-  const best = new Map<string, number>([[`${from.x},${from.y}`, 0]]);
+  // Where every second diagonal costs a cell more (1.918), a cell is searched twice: reached with the
+  // next diagonal plain, and with it dear ("x,y,1").
+  const owed = rulesetDiagonalOwed(definition, actor);
+  const origin = `${from.x},${from.y}${owed ? ",1" : ""}`;
+  const best = new Map<string, number>([[origin, 0]]);
   // Of two ways to a cell that cost the same, the one through fewer cells that hurt on the way in
   // (burning oil, a friend's Spirit Guardians): what anybody walking round it would pick.
   const harmful = rulesetHarmfulCells(state, actor);
-  const burns = new Map<string, number>([[`${from.x},${from.y}`, 0]]);
+  const burns = new Map<string, number>([[origin, 0]]);
   // And then the one that steps out of fewer reaches: the long way round a fighter, not past it.
-  const leaves = new Map<string, number>([[`${from.x},${from.y}`, 0]]);
+  const leaves = new Map<string, number>([[origin, 0]]);
   const cameFrom = new Map<string, string>();
   const cells = new Map<string, RulesetReachableCell>();
   // A small board and a small allowance: the cheapest open cell is found by a scan rather than by a
   // heap, which is fewer moving parts for the same answer.
-  const open = new Map<string, RulesetCombatCell>([[`${from.x},${from.y}`, from]]);
+  const open = new Map<string, RulesetCombatCell>([[origin, from]]);
   while (open.size > 0) {
     let key: string | null = null;
     let at: RulesetCombatCell | null = null;
@@ -1588,8 +1626,12 @@ export function rulesetReachableCells(
     for (const [dx, dy] of rulesetBoardSteps(grid, at.y)) {
       const x = at.x + dx;
       const y = at.y + dy;
-      const next = `${x},${y}`;
-      if (solidFor(x, y) || blockers.has(next)) continue;
+      const diagonal = owed !== null && dx !== 0 && dy !== 0;
+      const dear = key.endsWith(",1") && key.split(",").length === 3;
+      const here = `${at.x},${at.y}`;
+      const place = `${x},${y}`;
+      const next = owed !== null && dear !== diagonal ? `${place},1` : place;
+      if (solidFor(x, y) || blockers.has(place)) continue;
       // Between walls too close for all of them, squeezed (1.681).
       const squeeze = span > 1 ? rulesetSqueezeAt(definition, state, actor, { x, y }) : undefined;
       if (span > 1 && !fits(x, y, blockers, squeeze?.span)) continue;
@@ -1617,7 +1659,7 @@ export function rulesetReachableCells(
       // Kept out of a zone, or in it (1.452): Magic Circle, Hallow.
       if (
         keptBy.some(({ cells, rule }) =>
-          (rule.way ?? "in") === "in" ? cells.has(next) && !cells.has(key) : cells.has(key) && !cells.has(next),
+          (rule.way ?? "in") === "in" ? cells.has(place) && !cells.has(here) : cells.has(here) && !cells.has(place),
         )
       )
         continue;
@@ -1631,14 +1673,14 @@ export function rulesetReachableCells(
       // Ground a lasting area makes hard going (1.173), and another's space (1.495).
       const slowedStep = rulesetSlowedStep(grid, { x, y }, plain, slowed, at, actor);
       const crowdedStep =
-        crowded !== undefined && occupied.has(next)
+        crowded !== undefined && occupied.has(place)
           ? Math.max(slowedStep, plain + Math.max(0, crowded - enterCostFor(grid, { x, y }, actor)))
           : slowedStep;
       // Through a space let by as hard going (1.600), as difficult ground is.
-      const throughStep = hardGoing.has(next) ? Math.max(crowdedStep, plain * 2) : crowdedStep;
+      const throughStep = hardGoing.has(place) ? Math.max(crowdedStep, plain * 2) : crowdedStep;
       const step = (dragging.halves ? throughStep * 2 : throughStep) * (squeeze?.costs ?? 1);
-      const cost = cheapest + step;
-      const burnt = (burns.get(key) ?? 0) + (harmful.has(next) ? 1 : 0);
+      const cost = cheapest + step + (diagonal && dear ? 1 : 0);
+      const burnt = (burns.get(key) ?? 0) + (harmful.has(place) ? 1 : 0);
       const known = best.get(next) ?? Infinity;
       const left =
         (leaves.get(key) ?? 0) + threats.filter((threat) => rulesetStepLeavesReach(threat, at!, { x, y })).length;
@@ -1656,7 +1698,7 @@ export function rulesetReachableCells(
       open.set(next, { x, y });
       // A friend can be walked past and not stood on, so their cell is searched through and never
       // offered as somewhere to stop.
-      if (taken.has(next) || (span > 1 && !fits(x, y, taken, squeeze?.span))) continue;
+      if (taken.has(place) || (span > 1 && !fits(x, y, taken, squeeze?.span))) continue;
       // Run across and never stopped on (1.432).
       if (rulesetOnlyCrosses(grid, { x, y }, actor)) continue;
       if (
@@ -1666,8 +1708,9 @@ export function rulesetReachableCells(
         })
       )
         continue;
-      const path = pathTo(cameFrom, from, { x, y });
-      cells.set(next, { x, y, cost, path, provokes: provokedBy(threats, from, path) });
+      if ((cells.get(place)?.cost ?? Infinity) < cost) continue;
+      const path = pathTo(cameFrom, origin, next);
+      cells.set(place, { x, y, cost, path, provokes: provokedBy(threats, from, path) });
     }
   }
   let stops = [...cells.values()];
@@ -1880,14 +1923,9 @@ export function rulesetWalkingDistances(
   return best;
 }
 
-function pathTo(
-  cameFrom: ReadonlyMap<string, string>,
-  from: RulesetCombatCell,
-  to: RulesetCombatCell,
-): RulesetCombatCell[] {
+function pathTo(cameFrom: ReadonlyMap<string, string>, start: string, to: string): RulesetCombatCell[] {
   const path: RulesetCombatCell[] = [];
-  let key: string | undefined = `${to.x},${to.y}`;
-  const start = `${from.x},${from.y}`;
+  let key: string | undefined = to;
   while (key && key !== start && path.length <= MOVEMENT_CEILING) {
     const [x, y] = key.split(",").map(Number) as [number, number];
     path.unshift({ x, y });
@@ -1899,7 +1937,15 @@ function pathTo(
 /** Whether one step takes a walker out of this threat's reach: inside it before, outside it after.
  *  The preview and the resolution both ask exactly this, so they can never name different people. */
 export function rulesetStepLeavesReach(
-  threat: { at: RulesetCombatCell; reach: number; span?: number; moverSpan?: number; combatant?: RulesetCombatant },
+  threat: {
+    at: RulesetCombatCell;
+    reach: number;
+    span?: number;
+    moverSpan?: number;
+    /** Any step begun in reach counts (1.918), not only one out of it. */
+    anyStep?: true;
+    combatant?: RulesetCombatant;
+  },
   from: RulesetCombatCell,
   to: RulesetCombatCell,
 ): boolean {
@@ -1912,7 +1958,50 @@ export function rulesetStepLeavesReach(
     ...(threat.combatant?.hexes ? { hexes: true } : {}),
   } as RulesetCombatant;
   const away = (cell: RulesetCombatCell) => rulesetGapFrom(cell, threat.moverSpan ?? 1, holder);
-  return away(from) <= threat.reach && away(to) > threat.reach;
+  return away(from) <= threat.reach && (!!threat.anyStep || away(to) > threat.reach);
+}
+
+/** Whoever may strike at somebody getting up where they lie (`opportunity.also.stands`, 1.918). */
+export function rulesetProvokedByStanding(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  actor: RulesetCombatant,
+): string[] {
+  const at = rulesetPositionOf(actor);
+  if (!combat.opportunity?.also?.stands || !at) return [];
+  const away = { x: -10000, y: -10000 };
+  return rulesetThreateningEnemies(definition, combat, state, actor, true)
+    .filter((threat) => rulesetStepLeavesReach(threat, at, away))
+    .map((threat) => threat.combatant.id);
+}
+
+/** Whoever may strike at somebody using this from `at` (`opportunity.also`, 1.914): those who strike at people leaving
+ *  their reach and have it there. `blow` is how it strikes, where its target is known; without one, only an attack that
+ *  is always made from afar counts as a shot. */
+export function rulesetProvokedByUse(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+  user: RulesetCombatant,
+  action: Pick<RulesetCombatAction, "catalog" | "qualities" | "range" | "reach" | "toHit" | "sequence">,
+  at: RulesetCombatCell | null | undefined,
+  blow?: RulesetBlowKind,
+): string[] {
+  const also = combat.opportunity?.also;
+  if (!also || !at) return [];
+  const cast =
+    (!!action.catalog && !!also.catalogs?.includes(action.catalog)) ||
+    !!action.qualities?.some((quality) => also.qualities?.includes(quality));
+  const shot =
+    !!also.shots &&
+    (action.toHit !== undefined || !!action.sequence) &&
+    (blow ?? (action.range && action.reach === undefined ? "ranged" : "melee")) === "ranged";
+  if (!cast && !shot) return [];
+  const away = { x: -10000, y: -10000 };
+  return rulesetThreateningEnemies(definition, combat, state, user, true)
+    .filter((threat) => rulesetStepLeavesReach(threat, at, away))
+    .map((threat) => threat.combatant.id);
 }
 
 /** Whose reach this walk leaves, in the order it leaves them. One strike each: a budget is a budget,
@@ -1922,6 +2011,7 @@ function provokedBy(
     combatant: RulesetCombatant;
     at: RulesetCombatCell;
     reach: number;
+    anyStep?: true;
     span?: number;
     moverSpan?: number;
   }>,

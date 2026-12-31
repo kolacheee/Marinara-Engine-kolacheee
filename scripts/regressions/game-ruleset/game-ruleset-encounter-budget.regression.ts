@@ -418,6 +418,20 @@ try {
       swapped.lines[0]!,
       /^Lich is far too strong for this party \(worth 1800, against its High budget of 200\), so weaker creatures of its kind appear instead: 4 Skeleton\. Lich Morrow stays out of this fight/,
     );
+    // A lesser form of the same creature is still the one the story told of: one of it, under its own name (Sonnet
+    // Werewolf playtest, 2026-12-27).
+    const young = structuredClone(bestiary) as unknown as Record<string, unknown[]>;
+    young.foes!.push(kin("young_lich", "Young Lich", "cr_1_4", "undead"));
+    const lesser = rulesetBudgetStandIns(
+      definition,
+      young as never,
+      [{ id: "e1", name: "Lich Morrow", creature: "Lich" }],
+      party,
+    );
+    assert.deepEqual(
+      lesser.enemies.map((one) => [one.name, one.creature]),
+      [["Lich Morrow", "foes/young_lich"]],
+    );
     // Three of a kind are one group, swapped once, every name its own (three Knights became six Battle Priests, "Battle Priest 1" and "2" three times).
     const three = rulesetBudgetStandIns(
       definition,
@@ -440,7 +454,7 @@ try {
     );
     assert.ok(band.enemies.length > 1 && band.enemies.length < 30, String(band.enemies.length));
     assert.ok(band.enemies.every((one) => one.creature === "Skeleton"));
-    assert.match(band.lines[0]!, /^30 Skeleton are too many for this party .* fight now\./u);
+    assert.match(band.lines[0]!, /^30 Skeleton are too many for this party .* this fight has only \d+ of them\./u);
     // Somebody with a name of their own is still who the story said, with lesser numbers.
     const everyday = structuredClone(definition);
     everyday.combat!.creatureTypes = { types: [{ id: "undead", label: "Undead" }], default: "undead" };
@@ -508,11 +522,92 @@ try {
     missed.adjustments.join("; "),
   );
 
+  // Foes far too weak for a strong party take the numbers of their stronger form, within the budget (1.907).
+  {
+    const { rulesetBudgetStronger } = await import("../../../packages/shared/src/index.js");
+    const veteran = (one: Record<string, any>) => {
+      const kinds = one.catalogs.find((catalog: any) => catalog.holds === "creatures").entries;
+      const [first] = kinds;
+      first.creature.tier = "cr_1_4";
+      const grown = structuredClone(first);
+      Object.assign(grown, { id: "veteran-one", label: "Veteran one" });
+      grown.creature.tier = "cr_2";
+      first.creature.stronger = "veteran-one";
+      kinds.push(grown);
+    };
+    const definition = parsed(doc(veteran));
+    const catalog = definition.catalogs!.find((one) => one.holds === "creatures")!;
+    const base = catalog.entries![0]!;
+    const pair = ["Ana", "Bo"].map((name) => ({ id: name, name, creature: base.label }));
+    const at = (levels: number[]) =>
+      rulesetBudgetStronger(
+        definition,
+        { [catalog.id]: catalog.entries! },
+        pair,
+        rulesetEncounterBudget(definition, levels, "normal")!,
+      );
+    const strong = at([5, 5]);
+    assert.deepEqual(
+      strong.enemies.map((one) => [one.name, one.creature]),
+      [
+        ["Ana", `${catalog.id}/veteran-one`],
+        ["Bo", `${catalog.id}/veteran-one`],
+      ],
+    );
+    assert.match(strong.lines[0]!, /^Ana as a .+ is far too weak for this party \(worth 100, /);
+    assert.deepEqual(at([1]).lines, [], "a small party meets them as they are");
+    // With a floor (1.908), more of the kind that came in numbers join once stronger forms are not enough.
+    const floored = parsed(
+      doc((one) => {
+        veteran(one);
+        one.combat.threat.budget.floor = 0.8;
+      }),
+    );
+    const budget = rulesetEncounterBudget(floored, [5, 5], "normal")!;
+    const kinds = { [catalog.id]: floored.catalogs!.find((one) => one.holds === "creatures")!.entries! };
+    const more = rulesetBudgetStronger(floored, kinds, pair, budget);
+    assert.ok(more.enemies.length > 2, "a third joins");
+    assert.ok(new Set(more.enemies.map((one) => one.id)).size === more.enemies.length, "each has its own id");
+    assert.equal(more.enemies[2]!.name, "Veteran one 2");
+    assert.match(
+      more.lines.at(-1)!,
+      /^The fight was too small for this party's .+ budget, so more opponents join it: Vet/,
+    );
+    const { rulesetFightWorth, rulesetLikeCreatures } = await import("../../../packages/shared/src/index.js");
+    const worth = rulesetFightWorth(
+      floored,
+      more.enemies.map(() => "cr_2"),
+      2,
+    );
+    assert.ok(worth <= budget.worth, "never past the budget");
+    assert.equal(rulesetBudgetStronger(floored, kinds, pair.slice(0, 1), budget).enemies.length, 1, "one stays alone");
+    // A creature's own worth counts in place of its tier's.
+    assert.equal(rulesetFightWorth(floored, [70], 2), 70);
+    // An invented opponent takes the numbers of a creature its tier is like, and keeps its name (1.908).
+    const lent = parsed(
+      doc((one) => {
+        veteran(one);
+        one.combat.threat.tiers.find((tier: any) => tier.id === "cr_2").like = [`${catalog.id}/veteran-one`];
+      }),
+    );
+    const told = rulesetLikeCreatures(lent, kinds, [{ id: "x", name: "Old Teeth", tier: "cr_2" }], null);
+    assert.deepEqual(told.enemies, [
+      { id: "x", name: "Old Teeth", tier: "cr_2", creature: `${catalog.id}/veteran-one` },
+    ]);
+    refused((one) => {
+      one.combat.threat.tiers[0].like = ["nowhere/nobody"];
+    }, /names no creature/);
+    refused((one) => {
+      veteran(one);
+      one.catalogs.find((catalog: any) => catalog.holds === "creatures").entries[0].creature.stronger = "nobody";
+    }, /Unknown creature "nobody"/);
+  }
+
   // Who a cut kept out is read back from the lines that say it (Sonnet Old-School playtest, 2026-12-27).
   {
     const { rulesetHeldBackNotes } = await import("../../../packages/shared/src/features/ruleset-combat/budget.js");
     const lines = [
-      "4 Raider are too many for this party (worth 20, against its Standard budget of 14), so 3 of them fight now. Not in this fight: Raider 4.",
+      "4 Raider are too many for this party (worth 20, against its Standard budget of 14), so this fight has only 3 of them. Not in this fight: Raider 4.",
       "Lich is far too strong for this party (worth 90, against its Standard budget of 14), so weaker creatures of its kind appear instead: 2 Skeletons. Old Varn stays out of this fight so the story can use it later.",
       "This fight is worth 14, within this party's Standard budget of 14.",
     ];

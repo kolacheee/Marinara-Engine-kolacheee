@@ -80,10 +80,13 @@ const PLACE_WORDS: ReadonlyArray<readonly [TacticalEnvironment, RegExp]> = [
   ],
   [
     "mansion",
-    /\b(mansions?|manors?|halls?|taverns?|inns?|librar(?:y|ies)|temples?|chapels?|churche?s?|cathedrals?|shrines?|palaces?|ballrooms?|warehouses?|workshops?|forges?|foundry|foundries|chambers?|indoors?)\b/u,
+    /\b(mansions?|manors?|halls?|taverns?|inns?|librar(?:y|ies)|temples?|chapels?|churche?s?|cathedrals?|shrines?|palaces?|palazz[oi]|ballrooms?|warehouses?|workshops?|forges?|foundry|foundries|chambers?|indoors?)\b/u,
   ],
   ["ruins", /\b(ruins?|ruined)\b/u],
-  ["city", /\b(streets?|alleys?|alleyways?|markets?|plaza|town square|docks?|harbou?rs?|rooftops?)\b/u],
+  [
+    "city",
+    /\b(streets?|alleys?|alleyways?|markets?|plaza|piazza|campo|calle|town square|docks?|harbou?rs?|rooftops?|canals?|canalside|pavement|sidewalks?)\b/u,
+  ],
   [
     "forest",
     /\b(forests?|logging|woods|woodlands?|groves?|thickets?|copses?|jungles?|(?:grey|gray|dark|black|green|wild|elder|thorn|silver|red|white|old|deep)wood)\b/u,
@@ -101,25 +104,93 @@ const ENCLOSED: ReadonlySet<TacticalEnvironment> = new Set(["cave", "dungeon", "
 const OPEN_GROUND =
   /\b(plains?|fields?|meadows?|grasslands?|prairies?|steppes?|outside|outdoors?|open air|open-air)\b/u;
 
+/** Words for the edge of a river or the sea. */
+const WATERSIDE =
+  /\b(river ?banks?|river'?s? edge|(?:muddy|gravel|grassy|reedy|near|far) banks?|banks? of the|riverside|riverfront|waterfronts?|waterside|shores?|shorelines?|beach(?:es)?|mud ?flats?|levees?|embankments?|towpaths?)\b/u;
+
+/** Whether a place is told as the water's edge before any building beside it: "the muddy riverbank below the boat
+ *  shed" (Sonnet Werewolf playtest, 2026-12-27: that fight stood on floorboards between desks). */
+function atTheWater(description: string): boolean {
+  const water = description.search(WATERSIDE);
+  // ("the riverbank below the street" is the bank; "the street along the waterfront" is the street)
+  const street = description.search(STREET);
+  if (water < 0 || (street >= 0 && street < water)) return false;
+  return PLACE_WORDS.every(([scene, words]) => {
+    const roof = ENCLOSED.has(scene) ? description.search(words) : -1;
+    return roof < 0 || water < roof;
+  });
+}
+
+/** Rooms of any house. "The professor's lamplit study" was fought in a paved yard (Sonnet Call of Cthulhu playtest,
+ *  2026-12-28). */
+const ROOMS =
+  /\b(study|parlou?rs?|(?:sitting|living|drawing|dining|bed|bath|class|court|ball|waiting|back|front|store|engine|locker|hotel|reading|operating) ?rooms?|bedchambers?|kitchens?|pantry|attics?|garrets?|lofts?|offices?|foyers?|lobby|lobbies|hallways?|corridors?|stairwells?|apartments?|galler(?:y|ies)|laborator(?:y|ies)|speakeasy|saloon|nightclub)\b/u;
+
+/** Words for the ground right outside a building. */
+const AT_THE_DOOR =
+  /\b(outside (?:of )?(?:the|an?|its|their|his|her)(?! (?:rain|snow|wind|storm|window|night|world|air))|in front of (?:the|an?|its|their|his|her)|loading docks?|door ?steps?|front steps|stoop|porch|snow[- ]covered|snowy|(?:in|through|across) the (?:falling |deep |fresh )?snow)\b/u;
+
+/** Whether a fight is told outside a building it names: "in the snow outside the warehouse's loading door" (three Sonnet
+ *  V20 playtests to 2026-12-28 fought at a snowy door among bookshelves). */
+function outsideABuilding(description: string): boolean {
+  return AT_THE_DOOR.test(description) && !/\b(?:inside|indoors|within) /u.test(description);
+}
+
+/** Whether a place is told as a room before any street or open ground beside it: not "the alley behind the office". */
+function inARoom(lower: string): boolean {
+  const room = lower.search(ROOMS);
+  return (
+    room >= 0 &&
+    [STREET, OPEN_GROUND, WATERSIDE].every((words) => {
+      const out = lower.search(words);
+      return out < 0 || room < out;
+    })
+  );
+}
+
 /** The battlefield a place's own words name, or undefined when they name none. */
 function placeWordsLike(text: string | null | undefined): TacticalEnvironment | undefined {
   const lower = text?.toLowerCase() ?? "";
+  const roofed = PLACE_WORDS.find(([scene, words]) => ENCLOSED.has(scene) && words.test(lower));
+  if (!roofed && inARoom(lower)) return "mansion";
   return lower ? PLACE_WORDS.find(([, words]) => words.test(lower))?.[0] : undefined;
 }
 
 /**
- * The scene a fight is laid out as, from the Game Master's scene word and the place it described (an iron arena and an underground cistern were fought on Plains boards). A
- * setting's own scene is kept as the setting says it; an engine scene is kept too, except the open
- * plains where the place is plainly a cistern, an arena or a hall. A word that is no scene at all is read
- * for the place it names, then the description. Undefined where neither says anything.
+ * The scene a fight is laid out as, from the Game Master's scene word and the place it described. A setting's own scene
+ * is kept as the setting says it; an engine scene is kept too, except the open plains where the place is plainly a
+ * cistern, an arena or a hall. A word that is no scene at all is read for the place it names, then the description.
+ * Undefined where neither says anything.
  */
 export function worldSceneForPlace(
   fields: WorldBattlefields,
   word: string | null | undefined,
   description: string | null | undefined,
+  /** Where the story last said the party is. */
+  place?: string | null,
 ): string | undefined {
   const key = word?.trim() ?? "";
   const like = worldSceneLike(fields, key);
+  // A fight told on a riverbank stays there when its setup only speaks of the bridge or the street above (Sonnet V20
+  // playtest, 2026-12-27: "North Branch riverbank" was fought on a paved square, then in a wood).
+  const bank =
+    (like === undefined || like === "city" || like === "forest" || like === "plains") &&
+    atTheWater(`${place ?? ""}`.toLowerCase()) &&
+    !ENCLOSED.has(placeWordsLike(description) ?? "plains");
+  if (
+    bank ||
+    WATERSIDE.test(key.toLowerCase()) ||
+    ((like === undefined || like === "city" || ENCLOSED.has(like)) && atTheWater(`${description ?? ""}`.toLowerCase()))
+  ) {
+    return like === "water" ? key : (fields.scenes.find((scene) => scene.like === "water")?.label ?? "water");
+  }
+  const about = `${description ?? ""}`.toLowerCase();
+  if (
+    (like === undefined || like === "city" || like === "mansion") &&
+    outsideABuilding(about) &&
+    (placeWordsLike(about) ?? "mansion") === "mansion"
+  )
+    return like === "city" ? key : (fields.scenes.find((scene) => scene.like === "city")?.label ?? "city");
   const named = placeWordsLike(key) ?? placeWordsLike(description);
   if (like === undefined) return named ?? (key || undefined);
   const setting = fields.scenes.find((scene) => scene.label.trim().toLowerCase() === key.toLowerCase());

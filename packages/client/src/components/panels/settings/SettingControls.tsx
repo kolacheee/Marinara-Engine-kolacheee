@@ -54,7 +54,6 @@ export function SettingsPrimaryButton({ className, ...props }: Omit<ButtonProps,
 // one-of-N choice card is `Button variant="card"` with `text-xs`.
 // The next four class lists draw the same looks on a link, a label or another component's trigger, which cannot be one
 // of these buttons; scripts/regressions/ui/shared-controls.regression.ts keeps them in step.
-/** SettingsButton's classes. */
 export const SETTINGS_BUTTON_CLASS = "mari-chrome-control mari-chrome-control--small text-[0.6875rem]";
 /** SettingsPrimaryButton's classes. */
 export const SETTINGS_PRIMARY_BUTTON_CLASS = "mari-chrome-control mari-chrome-control--primary text-xs";
@@ -232,11 +231,11 @@ export function ConversationSoundSetting() {
           : localizeUi("settings.notifications.thisApp.helpOtherDevice");
   const browserNotificationHelp =
     browserPermission === "insecure"
-      ? "Browser notifications require HTTPS or localhost."
+      ? localizeUi("ui.panels.conversationsoundsetting.browserNeedsHttps")
       : browserPermission === "denied"
-        ? "Browser notifications are blocked. Reset this site's notification permission, then try again."
+        ? localizeUi("ui.panels.conversationsoundsetting.browserNotificationsAreBlockedResetThisSiteSNotification")
         : browserPermission === "unsupported"
-          ? "Browser notifications are not available in this environment."
+          ? localizeUi("ui.panels.conversationsoundsetting.browserNotificationsAreNotAvailableInThisEnvironment")
           : "Uses your browser's notification permission.";
 
   useEffect(() => {
@@ -391,7 +390,7 @@ export function ConversationSoundSetting() {
             handleBrowserNotificationToggle(
               enabled,
               setConversationBrowserNotifications,
-              "Browser notifications enabled for autonomous messages.",
+              localizeUi("ui.panels.conversationsoundsetting.browserOnForAutonomousMessages"),
             )
           }
           help={browserNotificationHelp}
@@ -425,7 +424,7 @@ export function ConversationSoundSetting() {
             handleBrowserNotificationToggle(
               enabled,
               setGenerationBrowserNotifications,
-              "Browser notifications enabled for generation completions.",
+              localizeUi("ui.panels.conversationsoundsetting.browserOnForGenerations"),
             )
           }
           help={browserNotificationHelp}

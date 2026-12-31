@@ -28,11 +28,10 @@ Before you start: install the agent from **Library → Agents**. See [Agents ove
 
 1. In a Roleplay chat, open **Chat settings**.
 2. Find the **Agents** section and turn on **Enable agents**.
-3. Click **Add agent**.
-4. Open the **Memory & lore** group and choose **Knowledge Retrieval** or **Knowledge Router**.
-5. In the setup dialog, pick your sources (see below).
+3. Open the **Memory & lore** group and click **Knowledge Retrieval** or **Knowledge Router**.
+4. In the setup dialog, pick your sources (see below), then click **Add agent**.
 
-The agent's settings card then appears in **Agents**, and it runs on each new turn. While Knowledge Retrieval works, the progress indicator can show **Retrieving knowledge...**.
+The agent's settings card then appears in **Agents**, and it runs on each new turn. While Knowledge Retrieval works, the progress indicator can show **Retrieving knowledge…**.
 
 > **Note:** These agents run on new turns only. They do not run again when you regenerate a reply.
 
@@ -41,7 +40,7 @@ The agent's settings card then appears in **Agents**, and it runs on each new tu
 Both agents share the same source controls.
 
 - **Use chat-active lorebooks** is on by default. The agent editor calls the same toggle **Use this chat's active lorebooks**. While it is on and you pick no fixed lorebooks, the agent reads the lorebooks active in the current chat.
-- **Fixed source override** (**Fixed Source Lorebooks** in the setup dialog) locks the agent to the lorebooks you pick. A fixed selection always wins over chat-active lorebooks, in every chat that uses this agent.
+- **Fixed source override** (**Fixed source lorebooks** in the setup dialog) locks the agent to the lorebooks you pick. A fixed selection always wins over chat-active lorebooks, in every chat that uses this agent.
 
 Use fixed sources when one agent should always read the same reference lorebook. Leave the toggle on, with no fixed picks, to follow whatever the chat uses.
 

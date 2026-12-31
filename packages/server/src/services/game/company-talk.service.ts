@@ -18,6 +18,7 @@ import {
   gameReservesFromMetadata,
   gameStoryFromMetadata,
   marinaraRandom,
+  normalizeGameInventoryStacks,
   readStoryLedger,
   readStoryPlot,
   storyObjectives,
@@ -42,6 +43,7 @@ import { gameRepliesBefore, type GameRepliesBefore } from "./game-market.service
 import { gameRosterPlace } from "./game-roster-place.js";
 import { gameStorySpends, keepStorySpend } from "./story-item-uses.service.js";
 import { loadGameWorld } from "./game-world.service.js";
+import { storyTakenText } from "./story-shift.js";
 import { gameClockMinutes, type GameTime } from "./time.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
@@ -132,6 +134,7 @@ export async function storyNotesForGm(
   companyTalk?: string;
   friends?: string;
   injuries?: string;
+  takenGear?: string;
 }> {
   const player = await gameHomePlayerName(db, chatId);
   const names = gameCompanionNames(meta, player);
@@ -164,11 +167,17 @@ export async function storyNotesForGm(
   const friends = friendsForGm(meta, turn, player);
   const talk = meta.gameTalk as KeptTalk | null | undefined;
   const injuries = gameHurtsText(activeGamePartyCards(meta), (meta.gameTime as GameTime | undefined)?.day ?? 1);
+  const takenGear = storyTakenText(
+    turn.replies.at(-1) ?? "",
+    normalizeGameInventoryStacks(meta.gameInventory),
+    withPlayer(names, player),
+  );
   return {
     ...(threads ? { storyThreads: [threads, far].filter(Boolean).join("\n") } : {}),
     ...(bonds ? { companionBonds: bonds } : {}),
     ...(friends ? { friends } : {}),
     ...(injuries ? { injuries } : {}),
+    ...(takenGear ? { takenGear } : {}),
     ...(talk?.said && turn.said.trim() === talk.said
       ? { companyTalk: companyTalkText(talk, talk.place, player || "the player's character") }
       : {}),

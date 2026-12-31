@@ -6,6 +6,7 @@
 // The same spec and the same world town give the same placing on every visit: a city's wards round its
 // main market are filled before the index is read, whatever the party walked through first.
 // ──────────────────────────────────────────────
+import { isDwelling } from './dwellings.js';
 import { townOf } from './gen2/adapt.js';
 import { extKitFor } from './extkits.js';
 import { MW, MH } from './gen2/grid.js';
@@ -18,7 +19,7 @@ const WANTS = [
   [/\b(manor|mansion|great house|estate)\b/, /mansion/],
   [/\bbarn\b/, /barn/],
   [/ossuar|crypt|charnel|mausoleum/, /chapel/],
-  [/inn|tavern|alehouse|hostel|lodg|pub\b/, /courtinn|inn|brewhouse/],
+  [/\b(?:inn|bar|club|night ?club|saloon|cantina|speakeasy|hotel)\b|inn$|tavern|alehouse|hostel|lodg|pub\b/, /courtinn|inn|brewhouse/],
   [/temple|church|chapel|shrine|cathedral|abbey|monaster|priory|friar|sanctuar|worship/, /cathedral|parish|abbey|friary|priory|chapel|monastery/],
   [/hospital|healer|infirm|apothec|clinic|alms/, /hospital|almshouse|leper/],
   [/school|library|college|academ|scholar|study/, /school|college/],
@@ -288,12 +289,11 @@ export function homeLots(index, homes, chron = null, taken = []) {
  *  clinic and a council hall were told of and the party stayed on the street): the nearest planned building of its kind
  *  nobody else has, else a free house by the main streets, the same one for the same words. Whether the words mean a
  *  building at all is asked first (isToldBuilding, lib/town-told.ts). */
-const DWELLING = /\b(cottage|cabin|hut|farmhouse|homestead|homes?|dwelling|bedroom|sick-?room|apartment|flat|(?:tool|wood|garden|boat)?-?shed|cellar|outhouse|out-?building|shack|hide-?out|safe-?house)\b/i;
 export function toldDoor(index, words, taken, chron = null) {
   const name = String(words).trim().toLowerCase();
   // somebody's cottage is a house where people live, off the main streets, and no shop or hall (Sonnet fantasy playtest,
   // 2026-12-25: a sick-room in a cottage had a counter)
-  const lived = DWELLING.test(name);
+  const lived = isDwelling(name);
   const want = !lived && WANTS.find(([w]) => w.test(name));
   const great = want && index.greats.find((g) => !taken.has(g.key) && !g.ruin && want[1].test(g.type));
   if (great) return great.key;

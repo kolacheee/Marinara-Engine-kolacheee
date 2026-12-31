@@ -133,6 +133,8 @@ export interface BoardPlace {
   kitId?: string | null;
   /** The light of the game's hour, for a fight out of doors. */
   light?: "dawn" | "day" | "dusk" | "night" | null;
+  /** The map is drawn in winter: open ground lies under snow. */
+  winter?: boolean;
 }
 export const BoardPlaceContext = createContext<BoardPlace>({ dungeonSet: null, town: false });
 
@@ -182,7 +184,10 @@ export function Board3dBackdrop({
   const ground = useMemo(
     () =>
       cells
-        .map((c) => `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}${c.road ? "r" : ""}`)
+        .map(
+          (c) =>
+            `${c.terrain}${c.height}${c.solid ? "s" : ""}${c.outside ? "o" : ""}${c.road ? "r" : ""}${c.mark ?? ""}`,
+        )
         .join(","),
     [cells],
   );
@@ -349,6 +354,7 @@ export function Board3dBackdrop({
     place.town,
     place.family,
     place.kitId,
+    place.winter,
     weather?.type,
     weather?.wind,
     weather?.visibility,

@@ -16,6 +16,7 @@ import type { SpotifySourceType } from "./spotify.js";
 import type {
   RoleplayCommandActivity,
   RoleplayCommandAudience,
+  RoleplayMaskDisplay,
   RoleplayCommandNoticeDisplay,
   RoleplayCommandToggles,
   RoleplayDocument,
@@ -559,12 +560,10 @@ export interface ChatMetadata {
   /** Per-chat override for `ChatSummaryPromptSettings.contextSources`. Null/omitted inherits the global default. */
   summaryContextSources?: ChatSummaryContextSources | null;
   /**
-   * When true, the automatic roleplay rolling summary hides the
-   * messages it summarized (hiddenFromAI=true) except the most-recent
-   * `summaryTailMessages`, so the summary is a net token reduction. Opt-in:
-   * undefined/false never hides (back-compat for existing chats). Read by the
-   * SERVER auto-summary path; promoted from the browser-local ui.store
-   * `summaryPopoverSettings.hideSummarisedMessages` preference.
+   * When true, the automatic roleplay rolling summary hides the messages it summarized
+   * (hiddenFromAI=true) except the most-recent `summaryTailMessages`, so the summary is a net token
+   * reduction. Opt-in: undefined/false never hides (back-compat for existing chats). Read by the
+   * SERVER auto-summary path.
    */
   hideSummarisedMessages?: boolean;
   /** Custom tags for organisation */
@@ -867,6 +866,9 @@ export interface ChatMetadata {
   roleplayCombatAudience?: RoleplayCommandAudience;
   roleplayDocumentAudience?: RoleplayCommandAudience;
   roleplayWhisperAudience?: RoleplayCommandAudience;
+  roleplayMaskAudience?: RoleplayCommandAudience;
+  /** How a [mask] phrase looks in the message. Missing means "hidden". */
+  roleplayMaskDisplay?: RoleplayMaskDisplay;
   roleplaySoundConnectionId?: string | null;
   /** Where a [sound] cue's clip comes from: the Game Assets library only, or the library and then generation. Missing = "library_then_generate". */
   roleplaySoundSource?: RoleplaySoundSource;
@@ -993,6 +995,9 @@ export interface ChatMetadata {
   gameCombatChatId?: string | null;
   /** Live combat encounter snapshot — restored on page refresh while a fight is in progress. */
   gameCombatState?: import("./game.js").GameCombatStateSnapshot | null;
+  /** A fight the story still waits for, by the reply that began it: over and not yet told of, or to be fought again after a
+   *  loaded save. The game's screen opens it once. */
+  gameFightOwed?: { messageId: string; over: boolean; at: string } | null;
   /** Runtime override for combat presentation style (Pattern B). Takes effect next battle. */
   gameCombatStyle?: import("./game.js").GameCombatStyle;
   /** Game art only. A local pack id, "none" for no icons, or null to follow the library default. */
@@ -1000,11 +1005,16 @@ export interface ChatMetadata {
   /** The player is asked how to fight before each fight. */
   gameCombatAsk?: boolean;
   /** How much of a battle is told in prose (battle narration). Absent means every blow. */
+  /** What stands behind a Narrated or Choose Your Action fight: the Overworld's scenery (absent), or a picture. */
+  gameFightBackground?: "scenery" | "picture";
+  /** That picture is repainted for the weather, and for the time of day (absent: yes). */
+  gameFightPictureWeather?: boolean;
+  gameFightPictureTime?: boolean;
   gameCombatNarration?: import("../features/combat-narration.js").CombatNarrationMode;
   /** Live tactical (grid) battle snapshot — restored on page refresh while a tactical fight is in progress. */
   gameTacticalCombatSnapshot?: import("../features/tactical-combat/types.js").TacticalCombatState | null;
   /** The ruleset this game was created on, pinned for the game's lifetime. Absent means
-   *  `engine-legacy`: the Engine's own rules, exactly as before rulesets existed. */
+   *  `engine-legacy`: the Engine's own rules. */
   gameRuleset?: import("../schemas/ruleset.schema.js").RulesetRef;
   /** User's initial game setup preferences */
   gameSetupConfig?: import("./game.js").GameSetupConfig | null;
@@ -1373,6 +1383,8 @@ export interface MessageExtra {
   referencedCharacterIds?: string[];
   /** Presentation-only: the active chat characters this merged Roleplay reply was generated with, so its narrator avatars outlast later roster changes. */
   mergedRosterCharacterIds?: string[];
+  /** Who said this message, chosen by hand with Change speaker (#11891): its `characterId`, or the Narrator. */
+  speakerOverride?: "character" | "narrator" | null;
   /** All sprite owners in the completed expression result, including the persona. Empty means none. */
   expressionSpriteIds?: string[];
   /** An earlier Individual group reply: its `spriteExpressions` hold only its own character, not the whole turn. */
@@ -1440,6 +1452,8 @@ export interface MessageExtra {
   gameBrokenTurn?: GameBrokenTurn | null;
   /** What the one-request dice pass did on this turn, when the switch was on. */
   gameDiceTurn?: GameDiceTurnNotice | null;
+  /** One round of a fight the Game Master told, as the Engine rolled it. */
+  gameFightRound?: GameFightRound | null;
   /** Separate tool planner billing; never added to the narrator model's usage. */
   gameToolPlanning?: GameToolPlanningInfo | null;
   /**
@@ -1467,6 +1481,72 @@ export interface MessageExtra {
   } | null;
   /** Internal trigger intent captured from the request that generated this message or swipe. */
   lorebookGenerationTriggers?: string[];
+}
+
+/** How one thing somebody did in a fight came out for one it was done to. */
+export interface GameFightResult {
+  to: string;
+  /** Each roll with the number it was made against: a total, a roll at or under a skill, or a count of successes. */
+  rolls?: Array<{
+    total: number;
+    against: number;
+    under?: true;
+    successes?: true;
+    result: "hit" | "critical" | "miss" | "saves" | "fails";
+    /** What of theirs let it hit whatever was rolled: asleep, held. */
+    sure?: string;
+    /** Dice of symbols: what went in on either side, and what was left once the symbols cancelled out. */
+    symbols?: { dice: string; against: string; left: string };
+    /** The defense rolled against it, at or under a number, and whether it was made. */
+    answer?: { label: string; total: number; against: number; made?: true };
+  }>;
+  /** Whether a grab, a shove or the like worked. */
+  works?: boolean;
+  /** Hit, and turned aside without harm. */
+  turned?: true;
+  /** Why nothing came of it. */
+  note?: "notPossible" | "alreadyDown" | "noHealing";
+  /** The spell a wound shook and they kept, or lost. */
+  holds?: string;
+  broke?: string;
+  harm?: number;
+  /** What kind of harm, in the ruleset's words. */
+  kind?: string;
+  healed?: number;
+  /** Conditions it put on them, by their names. */
+  now?: string[];
+  /** Symbols left over that somebody spent on something. */
+  spent?: Array<{ who: string; count: number; symbol: string; what: string }>;
+  /** What a table of wounds gave them. */
+  injuries?: Array<{ table: string; total: number; label: string }>;
+  /** Points of theirs it moved that are not their health, and are no cost they paid. */
+  points?: Array<{ label: string; by: number }>;
+  falls?: true;
+  /** How it came out in the Engine's words, where there is nothing of the above. */
+  text?: string;
+}
+
+/** One thing somebody did in a round of a told fight. */
+export interface GameFightLine {
+  who: string;
+  what: string;
+  cost?: string;
+  /** Done in answer to the line before it, out of turn. */
+  answer?: true;
+  results: GameFightResult[];
+}
+
+/** One round of a fight the Game Master told, as the Engine rolled it. */
+export interface GameFightRound {
+  lines: GameFightLine[];
+  foes: Array<{ name: string; left: number; max: number }>;
+  /** What stays on them, or on the place, into the next round: conditions, and aspects with the free uses left of them. */
+  lasting?: Array<{
+    name: string;
+    /** Not on a fighter but in play for everybody, or shared by the foes. */
+    of?: "scene" | "foes";
+    items: Array<{ label: string; free?: number; foes?: number }>;
+  }>;
 }
 
 /**

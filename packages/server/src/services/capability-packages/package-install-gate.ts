@@ -54,6 +54,67 @@ export function tryNormalizeArchivePath(path: string): string | null {
 /** Whether any row of these entries names a column the ruleset keeps up to date. Read structurally
  *  rather than parsed: the install gate looks at documents nothing has validated yet, and a shape it
  *  does not recognise is not its problem to report. */
+const COMBAT_KEYS_918: ReadonlySet<string> = new Set([
+  "alwaysHit",
+  "attacksCountTwice",
+  "catchesUnready",
+  "countsHelpless",
+  "diagonals",
+  "everyone",
+  "failedSave",
+  "fatal",
+  "flatCheck",
+  "fromStart",
+  "lastUnlessCasting",
+  "loses",
+  "movementFirst",
+  "notWithin",
+  "raisesCover",
+  "seesPast",
+  "stepsMost",
+  "surprise",
+  "wearsItem",
+  "withdrawal",
+]);
+
+const COMBAT_KEYS_919: ReadonlySet<string> = new Set([
+  "aims",
+  "armorDivisor",
+  "attackSuccesses",
+  "byDistance",
+  "creaturePools",
+  "criticalBy",
+  "criticalHits",
+  "criticalMisses",
+  "dieTargets",
+  "extraTurnsPlain",
+  "felledBy",
+  "fells",
+  "hurtsUnarmed",
+  "injuryPlus",
+  "intoMelee",
+  "notAgainst",
+  "notWith",
+  "perFight",
+  "rangeTargets",
+  "retreat",
+  "sees",
+  "spared",
+  "spendsDefense",
+  "stepShare",
+  "stops",
+  "upgradesPast",
+  "whenDown",
+  "worse",
+]);
+
+/** Whether one of these keys is written anywhere inside a value (1.918). */
+function namesKeyWithin(value: unknown, keys: ReadonlySet<string>): boolean {
+  if (Array.isArray(value)) return value.some((one) => namesKeyWithin(one, keys));
+  const record = plainRecord(value);
+  return !!record && Object.entries(record).some(([key, one]) => keys.has(key) || namesKeyWithin(one, keys));
+}
+
 /** An entry with a scaled row beside any other row of its list, told apart by name (1.92): an older
  *  Engine refused a scaled row that was not its entry's only one there, scaled or not. */
 function entriesCarrySeveralScaledRows(entries: unknown): boolean {
@@ -74,6 +135,9 @@ function entriesCarrySeveralScaledRows(entries: unknown): boolean {
   );
 }
 
+/** Whether any row of these entries names a column the ruleset keeps up to date. Read structurally
+ *  rather than parsed: the install gate looks at documents nothing has validated yet, and a shape it
+ *  does not recognise is not its problem to report. */
 function entriesCarryScaledRows(entries: unknown): boolean {
   if (!Array.isArray(entries)) return false;
   return entries.some((entry) => {
@@ -251,13 +315,6 @@ function entriesCarryCreatureRanges(entries: unknown): boolean {
   });
 }
 
-/** `rulesetDocument` is the package's own `ruleset.json`, parsed, when the install already has its
- *  verified bytes. Catalogs live INSIDE that file, so the manifest alone cannot show them, and the
- *  gate that keeps a package off an Engine too old to serve them has to read it. `catalogDocuments`
- *  are the package's own `catalogs/<id>.json` files, by their normalized path, which install also
- *  holds by then: a scaled row can sit in one of those instead. A document that is absent or
- *  unparseable simply skips the catalog check: install has never validated a ruleset's contents, and
- *  an unusable one is the registry's story to tell, with a log line. */
 /** One reason for every 1.37 key, wherever it sits: they arrived together and an older Engine refuses
  *  each of them the same way. */
 const SHEET_1_37_ISSUE =
@@ -692,13 +749,13 @@ function carriesTrackCosts213(ruleset: unknown, depth = 0): boolean {
   return Object.values(record).some((each) => carriesTrackCosts213(each, depth + 1));
 }
 
-/** The 1.219 ceiling: an advancement list over 24 fields (up to 64). */
 /** The 1.220 key: a catalog borrowed from another installed ruleset. */
 function carriesBorrowedCatalog215(ruleset: unknown): boolean {
   const catalogs = plainRecord(ruleset)?.catalogs;
   return Array.isArray(catalogs) && catalogs.some((catalog) => plainRecord(catalog)?.from !== undefined);
 }
 
+/** The 1.219 ceiling: an advancement list over 24 fields (up to 64). */
 function carriesLongAdvancement214(ruleset: unknown): boolean {
   const fields = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.fields;
   return Array.isArray(fields) && fields.length > 24;
@@ -808,11 +865,11 @@ const ID_KEYED_MAPS = new Set([
   "values",
 ]);
 
-/** What a feature scan reads further into: every value but an id-keyed map's. */
 /** While one install check runs, each record's values are listed once: the check walks the same document for every
  *  gate, and listing them anew each time made it slow on a large ruleset. Nothing in a check changes the document. */
 let featureValuesMemo: WeakMap<object, unknown[]> | null = null;
 
+/** What a feature scan reads further into: every value but an id-keyed map's. */
 function featureValues(record: Record<string, unknown>): unknown[] {
   const known = featureValuesMemo?.get(record);
   if (known) return known;
@@ -1534,9 +1591,6 @@ function carriesFrenzy(ruleset: unknown): boolean {
   });
 }
 
-/** Attack rows changed by what a sheet holds, strikes it grants, entries only after the attack action,
- *  or a condition's granted attacks narrowed by name or to after the attack action (1.242), in
- *  catalogs too. */
 /** An entry that changes how another is used (1.253), in catalogs too. */
 function carriesMetamagic(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
@@ -1808,9 +1862,6 @@ function carriesUntrainedAdd403(ruleset: unknown): boolean {
   );
 }
 
-/** What ends a catalog's entries' conditions on its target (1.424): Dispel Magic, Cleansing Touch. */
-/** A weapon struck over an area, and a strike again near the first (1.428): Whirlwind Attack,
- *  Volley, Horde Breaker. */
 /** A condition that keeps its holder from harming anybody, or a behavior measured from a point
  *  (1.457): Symbol of Hopelessness and Fear. */
 function carriesHarmlessOrPoint441(value: unknown, depth = 0): boolean {
@@ -2367,7 +2418,6 @@ function carriesTakesAllField757(value: unknown, depth = 0): boolean {
   return featureValues(record).some((one) => carriesTakesAllField757(one, depth + 1));
 }
 
-/** Help against an opponent beside the helper (1.771): `combat.standardEffects.help`. */
 /** A catalog entry that is its exclusive group's default (1.772): the ability score improvement. */
 function carriesExclusiveDefault756(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
@@ -2378,6 +2428,7 @@ function carriesExclusiveDefault756(value: unknown, depth = 0): boolean {
   return featureValues(record).some((one) => carriesExclusiveDefault756(one, depth + 1));
 }
 
+/** Help against an opponent beside the helper (1.771): `combat.standardEffects.help`. */
 function carriesHelpBeside755(ruleset: unknown): boolean {
   const effects = plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.standardEffects);
   return effects?.help !== undefined;
@@ -2615,7 +2666,6 @@ function carriesSoloRole760(value: unknown, depth = 0): boolean {
   return featureValues(record).some((one) => carriesSoloRole760(one, depth + 1));
 }
 
-/** Losing heart (1.762): `combat.morale`, or a stat block's `morale` score or `leader`. */
 /** A guided-builder rows step that asks for a count of rows read off the sheet (1.799): `countFrom` on a
  *  `kind: "rows"` step, as 5e's hit point rolls, one per level after 1st. */
 function carriesRowsCountFrom788(ruleset: unknown): boolean {
@@ -2666,6 +2716,7 @@ function carriesCreatureInventory784(value: unknown, depth = 0): boolean {
   return featureValues(record).some((one) => carriesCreatureInventory784(one, depth + 1));
 }
 
+/** Losing heart (1.762): `combat.morale`, or a stat block's `morale` score or `leader`. */
 function carriesMorale746(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
   if (Array.isArray(value)) return value.some((one) => carriesMorale746(one, depth + 1));
@@ -5852,6 +5903,8 @@ function carriesSheetChoices413(value: unknown, depth = 0): boolean {
   return featureValues(record).some((one) => carriesSheetChoices413(one, depth + 1));
 }
 
+/** A weapon struck over an area, and a strike again near the first (1.428): Whirlwind Attack,
+ *  Volley, Horde Breaker. */
 function carriesAreaStrikes412(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
   if (Array.isArray(value)) return value.some((one) => carriesAreaStrikes412(one, depth + 1));
@@ -5902,6 +5955,7 @@ function carriesFoeCasts409(value: unknown, depth = 0): boolean {
   return featureValues(record).some((one) => carriesFoeCasts409(one, depth + 1));
 }
 
+/** What ends a catalog's entries' conditions on its target (1.424): Dispel Magic, Cleansing Touch. */
 function carriesEndsSpells408(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
   if (Array.isArray(value)) return value.some((one) => carriesEndsSpells408(one, depth + 1));
@@ -7113,6 +7167,14 @@ function carriesOwnRescues(value: unknown, depth = 0): boolean {
   return Object.values(record).some((one) => carriesOwnRescues(one, depth + 1));
 }
 
+/** An effect of a Choose Your Action fight that holds somebody (1.924). */
+function carriesHold(value: unknown, depth = 0): boolean {
+  if (!value || typeof value !== "object" || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesHold(one, depth + 1));
+  const record = value as Record<string, unknown>;
+  return record.loses === "held" || Object.values(record).some((one) => carriesHold(one, depth + 1));
+}
+
 /** A miss dealing half (1.255), or a condition put on harming more at a higher cost, in catalogs too. */
 function carriesAcidArrow(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
@@ -7236,6 +7298,9 @@ function carriesWeaponMatch(value: unknown, depth = 0): boolean {
   return Object.values(record).some((one) => carriesWeaponMatch(one, depth + 1));
 }
 
+/** Attack rows changed by what a sheet holds, strikes it grants, entries only after the attack action,
+ *  or a condition's granted attacks narrowed by name or to after the attack action (1.242), in
+ *  catalogs too. */
 function carriesMartialArts(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
   if (Array.isArray(value)) return value.some((one) => carriesMartialArts(one, depth + 1));
@@ -7963,6 +8028,17 @@ function carriesGrantChains871(value: unknown, depth = 0): boolean {
 }
 
 /** A catalog entry's `targetsPerCostStepsEvery` (1.874). */
+/** A budget given as another turn at the end of the round, 1.903: a strict key on an entry's `gives`. */
+function carriesLaterTurn903(value: unknown, depth = 0): boolean {
+  if (!value || depth > 40) return false;
+  if (Array.isArray(value)) return value.some((one) => carriesLaterTurn903(one, depth + 1));
+  const record = plainRecord(value);
+  if (!record) return false;
+  const gives = plainRecord(record.mechanics)?.gives;
+  if (Array.isArray(gives) && gives.some((gift) => plainRecord(gift)?.at !== undefined)) return true;
+  const { $comment: _comment, ...read } = record;
+  return featureValues(read).some((one) => carriesLaterTurn903(one, depth + 1));
+}
 function carriesTargetsStepsEvery874(value: unknown, depth = 0): boolean {
   if (!value || depth > 40) return false;
   if (Array.isArray(value)) return value.some((one) => carriesTargetsStepsEvery874(one, depth + 1));
@@ -8250,6 +8326,13 @@ function rulesetCarriesSections141Keys(ruleset: { sheet?: unknown } | undefined)
   );
 }
 
+/** `rulesetDocument` is the package's own `ruleset.json`, parsed, when the install already has its
+ *  verified bytes. Catalogs live INSIDE that file, so the manifest alone cannot show them, and the
+ *  gate that keeps a package off an Engine too old to serve them has to read it. `catalogDocuments`
+ *  are the package's own `catalogs/<id>.json` files, by their normalized path, which install also
+ *  holds by then: a scaled row can sit in one of those instead. A document that is absent or
+ *  unparseable simply skips the catalog check: install has never validated a ruleset's contents, and
+ *  an unusable one is the registry's story to tell, with a log line. */
 export function getCapabilityPackageInstallIssue(
   manifest: CapabilityCatalogPackage["manifest"],
   rulesetDocument?: unknown,
@@ -9177,6 +9260,60 @@ function capabilityPackageInstallIssueFor(
   if (!declaresApi(882) && plainRecord(ruleset)?.cya !== undefined) {
     return 'A ruleset with Choose Your Action rules ("cya") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  if (!declaresApi(929) && plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.advancement)?.due !== undefined)
+    return 'A ruleset whose advancement says when the next level is earned ("due") requires schemaVersion 2 and capabilityApi 1.929 or newer';
+  const pools950 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.live)?.pools;
+  if (!declaresApi(950) && Array.isArray(pools950) && pools950.some((pool) => plainRecord(pool)?.party !== undefined))
+    return 'A ruleset whose fighters pay from the party sheet ("party" on a live pool) requires schemaVersion 2 and capabilityApi 1.950 or newer';
+  const cya928 = plainRecord(plainRecord(ruleset)?.cya);
+  if (
+    !declaresApi(928) &&
+    (plainRecord(plainRecord(cya928?.health)?.major)?.states !== undefined ||
+      (Array.isArray(cya928?.conditions) && cya928.conditions.some((one) => plainRecord(one)?.unarmed !== undefined)))
+  )
+    return 'A ruleset with a condition that leaves fighters unarmed ("unarmed"), or a major wound that sets a state ("states" in cya.health.major), requires schemaVersion 2 and capabilityApi 1.928 or newer';
+  const rests927 = plainRecord(ruleset)?.rests;
+  const gear927 = plainRecord(plainRecord(ruleset)?.items)?.startingGear;
+  if (
+    !declaresApi(927) &&
+    ((Array.isArray(rests927) &&
+      rests927.some((rest) => {
+        const steps = plainRecord(rest)?.restore;
+        return Array.isArray(steps) && steps.some((step) => plainRecord(step)?.without !== undefined);
+      })) ||
+      (Array.isArray(gear927) &&
+        gear927.some((gear) => {
+          const kit = plainRecord(gear);
+          const options = (Array.isArray(kit?.choices) ? kit.choices : []).flatMap((choice) => {
+            const offered = plainRecord(choice)?.options;
+            return Array.isArray(offered) ? offered : [];
+          });
+          return [kit, ...options].some((one) => {
+            const lines = plainRecord(one)?.lines;
+            return Array.isArray(lines) && lines.some((line) => plainRecord(line)?.worth !== undefined);
+          });
+        })))
+  )
+    return 'A ruleset whose starting gear gives money by its worth ("worth"), or whose rests give nothing back under a condition ("without"), requires schemaVersion 2 and capabilityApi 1.927 or newer';
+  const cya926 = plainRecord(plainRecord(ruleset)?.cya);
+  if (
+    !declaresApi(926) &&
+    (plainRecord(cya926?.weapons)?.take !== undefined ||
+      (Array.isArray(cya926?.conditions) &&
+        cya926.conditions.some((one) => plainRecord(plainRecord(one)?.against)?.group !== undefined)))
+  )
+    return 'A ruleset whose fighters pick up a fallen friend\'s weapon (cya.weapons.take), or with a condition that counts only against attacks ("group" in against), requires schemaVersion 2 and capabilityApi 1.926 or newer';
+  const arms925 = plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.weapons);
+  if (
+    !declaresApi(925) &&
+    [arms925?.bare, ...(Array.isArray(arms925?.known) ? arms925.known : [])].some(
+      (one) => plainRecord(one)?.ammo !== undefined,
+    )
+  )
+    return 'A ruleset whose Choose Your Action weapons are loaded from what is carried ("ammo") requires schemaVersion 2 and capabilityApi 1.925 or newer';
+  if (!declaresApi(920) && plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.weapons)?.crossfire !== undefined) {
+    return "A ruleset with dice for shots into a fight at close quarters (cya.weapons.crossfire) requires schemaVersion 2 and capabilityApi 1.920 or newer";
+  }
   const rests882 = plainRecord(ruleset)?.rests;
   if (
     !declaresApi(882) &&
@@ -9189,6 +9326,169 @@ function capabilityPackageInstallIssueFor(
   ) {
     return 'A ruleset whose skills grow by use ("improves") or whose rest sets a track to another one ("as") requires schemaVersion 2 and capabilityApi 1.882 or newer';
   }
+  const combat908 = plainRecord(plainRecord(ruleset)?.combat);
+  const steps915 = plainRecord(plainRecord(plainRecord(ruleset)?.sheet)?.builder)?.steps;
+  const economy919 = plainRecord(combat908?.economy);
+  if (!declaresApi(924) && carriesHold(plainRecord(ruleset)?.cya))
+    return 'A ruleset with a hold that ends with whoever has it ("loses": "held" in cya) requires schemaVersion 2 and capabilityApi 1.924 or newer';
+  if (
+    !declaresApi(923) &&
+    Array.isArray(combat908?.contests) &&
+    combat908.contests.some((contest) => plainRecord(contest)?.notSelf !== undefined)
+  )
+    return 'A ruleset with a contest nobody tries on themselves ("notSelf" on a contest) requires schemaVersion 2 and capabilityApi 1.923 or newer';
+  if (!declaresApi(922) && plainRecord(combat908?.injuries)?.note !== undefined)
+    return "A ruleset that writes injuries down on the sheet (combat.injuries.note) requires schemaVersion 2 and capabilityApi 1.922 or newer";
+  if (!declaresApi(921) && combat908?.drawing !== undefined)
+    return "A ruleset in which drawing a weapon costs a budget (combat.drawing) requires schemaVersion 2 and capabilityApi 1.921 or newer";
+  if (
+    !declaresApi(919) &&
+    (namesKeyWithin(combat908, COMBAT_KEYS_919) ||
+      combat908?.wounded !== undefined ||
+      combat908?.surprise === "none" ||
+      economy919?.step !== undefined ||
+      economy919?.standing !== undefined)
+  )
+    return "A ruleset with the closer wound, pool and range rules of combat (such as combat.wounded, combat.felledBy, combat.economy.step or combat.ranged.byDistance) requires schemaVersion 2 and capabilityApi 1.919 or newer";
+  if (!declaresApi(918) && namesKeyWithin(combat908, COMBAT_KEYS_918))
+    return "A ruleset with the closer turn rules of combat (such as combat.withdrawal, combat.surprise, combat.initiative.delays or a condition's flatCheck) requires schemaVersion 2 and capabilityApi 1.918 or newer";
+  if (
+    !declaresApi(917) &&
+    Array.isArray(combat908?.abilities) &&
+    combat908.abilities.some((source) => plainRecord(source)?.stationary !== undefined)
+  )
+    return "A ruleset whose abilities don't go with walking in one turn (combat.abilities[].stationary) requires schemaVersion 2 and capabilityApi 1.917 or newer";
+  if (!declaresApi(916) && combat908?.standardNames !== undefined)
+    return "A ruleset with its own names for the standard actions (combat.standardNames) requires schemaVersion 2 and capabilityApi 1.916 or newer";
+  if (
+    !declaresApi(915) &&
+    Array.isArray(steps915) &&
+    steps915.some((step) => plainRecord(step)?.kind === "catalog" && plainRecord(step)?.except !== undefined)
+  )
+    return "A ruleset with a guided-builder step that leaves out what earlier steps picked (steps[].except) requires schemaVersion 2 and capabilityApi 1.915 or newer";
+  if (!declaresApi(914) && plainRecord(combat908?.opportunity)?.also !== undefined)
+    return "A ruleset whose spells or shots draw a strike (combat.opportunity.also) requires schemaVersion 2 and capabilityApi 1.914 or newer";
+  if (
+    !declaresApi(913) &&
+    (plainRecord(plainRecord(combat908?.attackRoll)?.multipleAttack)?.against !== undefined ||
+      (Array.isArray(combat908?.conditions) &&
+        combat908.conditions.some((one) => plainRecord(one)?.flatEnds !== undefined)))
+  )
+    return "A ruleset with its own later-attack steps against a marked target (multipleAttack.against) or a condition a bare roll ends (flatEnds) requires schemaVersion 2 and capabilityApi 1.913 or newer";
+  if (!declaresApi(912) && plainRecord(combat908?.initiative)?.last !== undefined)
+    return "A ruleset whose slow weapons act last (combat.initiative.last) requires schemaVersion 2 and capabilityApi 1.912 or newer";
+  if (
+    !declaresApi(911) &&
+    (combat908?.harmedBeforeActing !== undefined ||
+      (Array.isArray(combat908?.attacks) &&
+        combat908.attacks.some((one) => plainRecord(plainRecord(one)?.damage)?.floor !== undefined)))
+  )
+    return "A ruleset with a condition for whoever is hurt before their turn (combat.harmedBeforeActing) or a least damage for its attack rows (damage.floor) requires schemaVersion 2 and capabilityApi 1.911 or newer";
+  if (
+    !declaresApi(910) &&
+    Array.isArray(combat908?.conditions) &&
+    combat908.conditions.some((one) => plainRecord(plainRecord(one)?.behavior)?.attacksWith !== undefined)
+  )
+    return "A ruleset with a condition that limits what its holder attacks with (behavior.attacksWith) requires schemaVersion 2 and capabilityApi 1.910 or newer";
+  if (
+    !declaresApi(909) &&
+    Array.isArray(combat908?.attacks) &&
+    combat908.attacks.some(
+      (one) => plainRecord(one)?.tags !== undefined || plainRecord(plainRecord(one)?.toHit)?.target !== undefined,
+    )
+  )
+    return "A ruleset whose attack rows carry tags (attacks[].tags) or their own per-die target (toHit.target) requires schemaVersion 2 and capabilityApi 1.909 or newer";
+  const defenses909 = plainRecord(plainRecord(combat908?.attackRoll)?.defend)?.rolls;
+  if (
+    !declaresApi(909) &&
+    Array.isArray(defenses909) &&
+    defenses909.some((one) => plainRecord(one)?.again !== undefined)
+  )
+    return "A ruleset whose defenses wear out (attackRoll.defend.rolls[].again) requires schemaVersion 2 and capabilityApi 1.909 or newer";
+  const catalogs909 = plainRecord(ruleset)?.catalogs;
+  if (
+    !declaresApi(909) &&
+    Array.isArray(catalogs909) &&
+    catalogs909.some((catalog) => {
+      const entries = plainRecord(catalog)?.entries;
+      return (
+        Array.isArray(entries) &&
+        entries.some((entry) => plainRecord(plainRecord(entry)?.mechanics)?.healsKinds !== undefined)
+      );
+    })
+  )
+    return "A ruleset whose healing closes only some kinds of harm (healsKinds) requires schemaVersion 2 and capabilityApi 1.909 or newer";
+  if (!declaresApi(908) && plainRecord(combat908?.damageKinds)?.halved !== undefined)
+    return "A ruleset whose fighters take half of a kind of harm (combat.damageKinds.halved) requires schemaVersion 2 and capabilityApi 1.908 or newer";
+  if (
+    !declaresApi(908) &&
+    Array.isArray(combat908?.attacks) &&
+    combat908.attacks.some((one) => plainRecord(plainRecord(one)?.damage)?.sheetDice !== undefined)
+  )
+    return "A ruleset whose attack rows add dice off the sheet to damage (damage.sheetDice) requires schemaVersion 2 and capabilityApi 1.908 or newer";
+  const threat908 = plainRecord(combat908?.threat);
+  if (
+    !declaresApi(908) &&
+    (plainRecord(combat908?.pool)?.splitShare !== undefined ||
+      plainRecord(threat908?.budget)?.floor !== undefined ||
+      (Array.isArray(threat908?.tiers) && threat908.tiers.some((one) => plainRecord(one)?.like !== undefined)))
+  )
+    return "A ruleset whose split turns share their dice (combat.pool.splitShare), whose encounter budget has a floor (threat.budget.floor) or whose tiers name creatures for invented opponents (threat.tiers[].like) requires schemaVersion 2 and capabilityApi 1.908 or newer";
+  const attacks907 = plainRecord(plainRecord(ruleset)?.combat)?.attacks;
+  if (
+    !declaresApi(907) &&
+    Array.isArray(attacks907) &&
+    attacks907.some((one) => plainRecord(plainRecord(one)?.damage)?.sheetBonus !== undefined)
+  )
+    return "A ruleset whose attack rows add a number off the sheet to damage (damage.sheetBonus) requires schemaVersion 2 and capabilityApi 1.907 or newer";
+  const catalogs907 = plainRecord(ruleset)?.catalogs;
+  if (
+    !declaresApi(908) &&
+    Array.isArray(catalogs907) &&
+    catalogs907.some((catalog) => {
+      const entries = plainRecord(catalog)?.entries;
+      return (
+        Array.isArray(entries) &&
+        entries.some((entry) => plainRecord(plainRecord(entry)?.creature)?.worth !== undefined)
+      );
+    })
+  )
+    return 'A ruleset whose bestiary gives a creature its own worth against the encounter budget ("worth") requires schemaVersion 2 and capabilityApi 1.908 or newer';
+  if (
+    !declaresApi(907) &&
+    Array.isArray(catalogs907) &&
+    catalogs907.some((catalog) => {
+      const entries = plainRecord(catalog)?.entries;
+      return (
+        Array.isArray(entries) &&
+        entries.some((entry) => plainRecord(plainRecord(entry)?.creature)?.stronger !== undefined)
+      );
+    })
+  )
+    return 'A ruleset whose bestiary names stronger forms of its creatures ("stronger") requires schemaVersion 2 and capabilityApi 1.907 or newer';
+  const kinds906 = plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.creatureTypes)?.types;
+  if (!declaresApi(906) && Array.isArray(kinds906) && kinds906.some((one) => plainRecord(one)?.drawnAs !== undefined))
+    return 'A ruleset whose creature type sets how its creatures are drawn ("drawnAs" in combat.creatureTypes) requires schemaVersion 2 and capabilityApi 1.906 or newer';
+  const conditions905 = plainRecord(plainRecord(ruleset)?.combat)?.conditions;
+  if (
+    !declaresApi(905) &&
+    Array.isArray(conditions905) &&
+    conditions905.some((one) => plainRecord(one)?.drawnAs !== undefined)
+  )
+    return 'A ruleset whose condition changes how its holder is drawn ("drawnAs" in combat.conditions) requires schemaVersion 2 and capabilityApi 1.905 or newer';
+  const attacks904 = plainRecord(plainRecord(ruleset)?.combat)?.attacks;
+  if (
+    !declaresApi(904) &&
+    Array.isArray(attacks904) &&
+    attacks904.some((one) => plainRecord(one)?.during !== undefined)
+  )
+    return 'A ruleset whose attacks belong to a condition ("during" in combat.attacks) requires schemaVersion 2 and capabilityApi 1.904 or newer';
+  if (!declaresApi(903) && inRulesetOrCatalogs(carriesLaterTurn903))
+    return 'A ruleset whose entry gives a budget at the end of the round ("at" in "gives") requires schemaVersion 2 and capabilityApi 1.903 or newer';
+  // Turn-Based by the name the app shows, 1.902: an older Engine reads it as a style no client has.
+  const styles902 = plainRecord(plainRecord(ruleset)?.combat)?.styles;
+  if (!declaresApi(902) && Array.isArray(styles902) && styles902.includes("turn-based"))
+    return 'A ruleset that lists the Turn-Based combat style as "turn-based" requires schemaVersion 2 and capabilityApi 1.902 or newer (or list it as "classic")';
   if (!declaresApi(901) && plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.dying)?.staysUp !== undefined)
     return 'A ruleset whose characters fight on at 0 health ("staysUp" in combat.dying) requires schemaVersion 2 and capabilityApi 1.901 or newer';
   const contests900 = plainRecord(plainRecord(ruleset)?.combat)?.contests;

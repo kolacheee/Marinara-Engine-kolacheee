@@ -323,7 +323,7 @@ export const MARINARA_SKILL_EFFECTS: Record<string, MarinaraEffect> = {
   "power-strike": dmg("strength", 9, { speedUntilNext: -0.25 }),
   flurry: dmg("strength", 4, { hits: 2 }),
   "last-cut": dmg("strength", 10, { critBonus: 30, finisher: { below: 0.5, bonus: 0.5 } }),
-  // Balance pass: it missed evasive foes too often, and opens a Wound (the party's anti-heal).
+  // Accurate against evasive foes, and opens a Wound (the party's anti-heal).
   "reckless-swing": dmg("strength", 13, {
     hitBonus: 15,
     selfDebuff: { stat: "defense", pct: -0.2, duration: 2 },
@@ -354,7 +354,7 @@ export const MARINARA_SKILL_EFFECTS: Record<string, MarinaraEffect> = {
   },
   spellguard: { kind: "buff", target: "party", stat: "resistance", pct: 0.3, duration: 2 },
   landslide: dmg("magic", 6, { from: "guard" }),
-  // Balance pass: the Pure Guard line's taunt; its tank held fewer fights than a Sentinel's.
+  // The Pure Guard line's taunt; its tank held fewer fights than a Sentinel's.
   "warding-stance": { kind: "buff", target: "self", stat: "resistance", pct: 0.5, duration: 2, provokes: 2 },
   // Oath of Iron: nobody of the party drops below 1 HP until their next turn.
   "oath-of-iron": { kind: "buff", target: "party", stat: "deathless", pct: 1, duration: 1, oncePerFight: true },
@@ -403,7 +403,7 @@ export const MARINARA_SKILL_EFFECTS: Record<string, MarinaraEffect> = {
   sic: dmg("strength", 7, { ranged: true, bonusAction: true, cooldown: 2, companion: true }),
   // Volley: a basic attack's power, at the usual 60% area share per foe.
   volley: dmg("strength", MARINARA_TUNING.basicPower, { ranged: true, target: "all-enemies", cooldown: 2 }),
-  // Balance pass: power 9 -> 13 (Volley did as much for 6 stamina).
+  // At power 9 Volley did as much for 6 stamina.
   "ruinous-barrage": dmg("strength", 13, {
     ranged: true,
     target: "all-enemies",
@@ -416,10 +416,7 @@ export const MARINARA_SKILL_EFFECTS: Record<string, MarinaraEffect> = {
   "channel-element": { kind: "none", target: "self" },
   "greater-channel-element": { kind: "none", target: "self" },
   "greater-channel-element-starweaver": { kind: "none", target: "self" },
-  // More power: was 6.
-  // Hits every foe nearly as hard as one (85% each, not the usual 60%), at a normal turn's weight: the
-  // AI cast it 1% of the time against the old Twin Cast's 80%.
-  // 11 to 16 (at 11 Unravel was strictly better and Lance under 1% of picks).
+  // Power 16: at 11 Unravel was strictly better and Lance under 1% of picks.
   "elemental-lance": dmg("magic", 16, { ranged: true }),
   tempest: dmg("magic", 9, { ranged: true, target: "all-enemies", cooldown: 3, areaPct: 0.7, loneFull: true }),
   // Rune Scholar line: party elemental support. The party's weapon attacks and
@@ -432,10 +429,10 @@ export const MARINARA_SKILL_EFFECTS: Record<string, MarinaraEffect> = {
     pct: 1,
     duration: 3,
     cooldown: 3,
-    // Ward cut: it overlapped Living Runes.
+    // No ward: it would overlap Living Runes.
     alsoMods: [{ stat: "damage", pct: 0.2 }],
   },
-  // Balance pass: ignores half of Resistance (was all of it) and every elemental resistance.
+  // Ignores half of Resistance and every elemental resistance.
   starfall: dmg("magic", 8, { ranged: true, pierce: 0.5 }),
   // A sure hit on its charged turn, paid for with a very high MP cost.
   // Power 24 to 60: at 24 it lagged Starfall on damage per MP.
@@ -453,7 +450,7 @@ export const MARINARA_SKILL_EFFECTS: Record<string, MarinaraEffect> = {
   // Rekindle: the Herald gives an ally (or themselves) back a quarter of their MP or
   // stamina, whichever their class runs on.
   rekindle: { kind: "restore", target: "ally", restorePct: 0.25, cooldown: 3 },
-  // Balance pass: 8% -> 6% a turn; a share of max HP grew too big on bosses.
+  // 6% a turn, not 8%: a share of max HP grew too big on bosses.
   rot: { kind: "status", target: "enemy", status: "poison", chance: 0.9, duration: 4, power: 0.06 },
   // Wither also wounds (healing halved): the party's anti-heal.
   wither: {
@@ -531,7 +528,7 @@ export const MARINARA_SKILL_EFFECTS: Record<string, MarinaraEffect> = {
   crescendo: { kind: "buff", target: "party", stat: "crescendo", pct: 0, duration: 1, cooldown: 3, doubles: true },
   // Field Captain: turns the foes onto an ally who can take it.
   "draw-fire": { kind: "provoke", target: "ally", duration: 2 },
-  // Reworked: the old Command as a bonus action; the whole-party order is Hour of Heroes.
+  // Command as a bonus action; the whole-party order is Hour of Heroes.
   "grand-strategy": { kind: "command", target: "ally", cooldown: 3, bonusAction: true },
   "raise-the-banner": { kind: "buff", target: "party", stat: "damage", pct: 0.25, duration: 3, steadies: true },
   "hour-of-heroes": { kind: "command", target: "party", cooldown: 4 },
@@ -801,7 +798,7 @@ export const MARINARA_PASSIVES: Record<string, MarinaraPassiveHooks> = {
   "ill-omen": { enemyCritToMissChance: 0.5 },
   "grave-skin": { frontTakenPct: -0.2 },
   "siphoning-rot": { curseFeedPct: 0.5 },
-  // Slow Time (worded as Speed): -20% Speed until the foe's next turn (was "25% longer").
+  // Slow Time (worded as Speed): -20% Speed until the foe's next turn.
   "slow-time": { slowDebuffed: 0.2 },
   nightmare: { nightmare: true },
   null: { debuffImmune: true },
@@ -838,12 +835,12 @@ export interface MarinaraFighter {
   maxStamina: number;
   stamina: number;
   affinities?: MarinaraAffinities;
-  /** The affinities a landed hit has shown so far this fight ("a weak spot", "resisted", ...): what the
-   *  fight screen shows of a foe (testers kept their own notes). */
+  /** The affinities a landed hit has shown so far this fight ("a weak spot", "resisted", ...): what
+   *  the fight screen shows of a foe. */
   revealed?: MarinaraAffinities;
   /** On a board: the foes next to it, as the director last saw them (Sworn Ward). */
   nearFoes?: string[];
-  /** Put to sleep and not yet given a turn awake since: it can't be slept again until it has (Lull kept a lone foe asleep from 540 HP to 41). */
+  /** Put to sleep and not yet given a turn awake since: it can't be slept again until it has. */
   slept?: boolean;
   /** On a board: the foes a Return Fire shooter's own shots reach as it stands now. */
   shotFoes?: string[];
@@ -961,6 +958,8 @@ export interface MarinaraFighter {
   lastStandUsed?: boolean;
   /** Hold the Line's early first turn has been said in the log. */
   vanguardSaid?: boolean;
+  /** A hit of its own has landed this fight (gear whose first hit is a critical). */
+  firstHitLanded?: boolean;
   miracleUsed?: boolean;
   evadedThisRound?: boolean;
   counteredThisRound?: boolean;
@@ -1014,6 +1013,34 @@ export interface MarinaraFighterGear {
   stealChance?: number;
   /** Statuses it can't be given. */
   immune?: string[];
+  // What the accessories and other gear do beyond those (MarinaraGearEffects in marinara-items.ts).
+  /** Share of the target's Defense a weapon hit ignores. */
+  pierce?: number;
+  /** Classic: melee into the back row deals this share instead of MARINARA_BACK_ROW_MELEE_PCT. */
+  reachPct?: number;
+  damageBelowHalfPct?: number;
+  /** Elemental spell damage, as a share. */
+  elementDamagePct?: number;
+  healPct?: number;
+  mpCostPct?: number;
+  /** Added to the chance a status skill lands (0.15 = +15 points). */
+  statusChance?: number;
+  /** Turns added to each damage-over-time status the wearer lays. */
+  dotTurns?: number;
+  /** Share of max HP healed at the start of each of the wearer's turns. */
+  regenPct?: number;
+  partyDamagePct?: number;
+  partyMagicTakenPct?: number;
+  hpPct?: number;
+  mpPct?: number;
+  staminaPct?: number;
+  /** Chance a landed hit also steals. */
+  stealOnHit?: number;
+  firstHitCrit?: boolean;
+  vanguard?: boolean;
+  cleanseOnHeal?: boolean;
+  /** A weapon hit may lay this status. */
+  onHit?: { status: string; chance: number; turns: number };
 }
 
 export interface MarinaraFighterInput {
@@ -1049,11 +1076,23 @@ export function makeMarinaraFighter(input: MarinaraFighterInput): MarinaraFighte
     (input.skills ?? []).some((skill) => input.carriedIds?.includes(skill.id) && skill.resource === resource);
   const pick = (stat: MarinaraStat, resource: "mp" | "stamina") =>
     carries(resource) ? Math.max(input.stats[stat], input.carriedStats?.[stat] ?? 0) : input.stats[stat];
-  const maxMp = Math.round(marinaraMaxMp({ magic: pick("magic", "mp") }) * (1 + (passives.mpPct ?? 0)));
-  const maxStamina = marinaraMaxStamina({ strength: pick("strength", "stamina"), speed: pick("speed", "stamina") });
+  // Gear's max HP, MP and stamina add to the passives' (Heart, Deepwell and Long-breath charms).
+  const gear = input.gear;
+  const maxMp = Math.round(
+    marinaraMaxMp({ magic: pick("magic", "mp") }) * (1 + (passives.mpPct ?? 0) + (gear?.mpPct ?? 0)),
+  );
+  const maxStamina = Math.round(
+    marinaraMaxStamina({ strength: pick("strength", "stamina"), speed: pick("speed", "stamina") }) *
+      (1 + (gear?.staminaPct ?? 0)),
+  );
   const maxHp =
     input.hpOverride ??
-    Math.max(1, Math.round(input.stats.hp * marinaraFightHpMultiplier(input.level ?? 1) * (1 + (passives.hpPct ?? 0))));
+    Math.max(
+      1,
+      Math.round(
+        input.stats.hp * marinaraFightHpMultiplier(input.level ?? 1) * (1 + (passives.hpPct ?? 0) + (gear?.hpPct ?? 0)),
+      ),
+    );
   const { hpOverride: _h, carriedIds, ...rest } = input;
   return {
     ...rest,
@@ -1092,7 +1131,7 @@ export const MARINARA_ARCHETYPE_ROWS: Record<MarinaraArchetype, MarinaraFighter[
   channeler: "back",
   hexer: "back",
   mender: "back",
-  // A Herald lifts the party from behind it (was front row: 41-48% downed, 1-4% of damage).
+  // A Herald lifts the party from behind it.
   herald: "back",
 };
 
@@ -1343,14 +1382,34 @@ export function marinaraPassiveHooks(skills: readonly MarinaraSkillDef[]): Marin
   return out;
 }
 
-// Fighters are re-read many times a turn; their skill lists don't change in a fight.
+// Fighters are re-read many times a turn; their skill lists and gear don't change in a fight.
 const hookCache = new WeakMap<readonly MarinaraSkillDef[], MarinaraPassiveHooks>();
+const gearHookCache = new WeakMap<
+  MarinaraFighterGear,
+  { skills: readonly MarinaraSkillDef[]; hooks: MarinaraPassiveHooks }
+>();
 function hooksOf(unit: MarinaraFighter): MarinaraPassiveHooks {
-  const cached = hookCache.get(unit.skills);
-  if (cached) return cached;
-  const hooks = marinaraPassiveHooks(unit.skills);
-  hookCache.set(unit.skills, hooks);
-  return hooks;
+  let hooks = hookCache.get(unit.skills);
+  if (!hooks) {
+    hooks = marinaraPassiveHooks(unit.skills);
+    hookCache.set(unit.skills, hooks);
+  }
+  const gear = unit.gear;
+  if (!gear) return hooks;
+  const cached = gearHookCache.get(gear);
+  if (cached && cached.skills === unit.skills) return cached.hooks;
+  // Gear effects that work as a passive does add to the passives' hooks. Gear's hit, crit, damage %,
+  // lifesteal and max HP/MP are read from the gear itself.
+  const add = (a: number | undefined, b: number | undefined) =>
+    a === undefined && b === undefined ? undefined : (a ?? 0) + (b ?? 0);
+  const merged: MarinaraPassiveHooks = { ...hooks };
+  for (const key of ["damageBelowHalfPct", "partyDamagePct", "partyMagicTakenPct", "mpCostPct"] as const) {
+    const sum = add(hooks[key], gear[key]);
+    if (sum !== undefined) merged[key] = sum;
+  }
+  if (gear.vanguard) merged.vanguard = true;
+  gearHookCache.set(gear, { skills: unit.skills, hooks: merged });
+  return merged;
 }
 
 // A fight's context
@@ -1442,6 +1501,8 @@ export interface MarinaraFightContext {
 const living = (units: readonly MarinaraFighter[]) => units.filter((unit) => unit.hp > 0);
 /** Whether a fighter has this skill or passive, to name it in the log. */
 const owns = (unit: MarinaraFighter, id: string) => unit.skills.some((skill) => skill.id === id);
+/** The share of a heal somebody gets (half with a Wound open). */
+export const marinaraHealFactor = (unit: MarinaraFighter) => healFactor(unit);
 const healFactor = (unit: MarinaraFighter) =>
   unit.statuses.some((s) => s.status === "wound") ? MARINARA_TUNING.woundHealing : 1;
 const turnLength = (unit: MarinaraFighter, all: readonly MarinaraFighter[], speedPct = 0) => {
@@ -1569,7 +1630,7 @@ export function marinaraEffectiveStat(
 /**
  * Whether a Sworn Ward's keeper can strike back at an attacker: a ranged keeper always can; a melee
  * one only an attacker next to it on a board, or in Classic one in the front row (or with no front
- * row left to hide behind). Ranged foes were struck from across the field.
+ * row left to hide behind).
  */
 export function marinaraWarderReaches(
   warder: MarinaraFighter,
@@ -1636,8 +1697,7 @@ function magicHeal(actor: MarinaraFighter, effect: MarinaraEffect, all: readonly
 
 /** The damage types this effect can hit with; an imbued weapon adds the elements. */
 function damageOptions(actor: MarinaraFighter, effect: MarinaraEffect): readonly MarinaraDamageType[] {
-  // Sic: the beast strikes with its own natural attack (a wolf's bite came out as the
-  // keeper's loaded fire arrows).
+  // Sic: the beast strikes with its own natural attack.
   if (effect.companion) return [actor.companion?.attackType ?? MARINARA_COMPANION_ATTACK_TYPE];
   if (!actor.classId) {
     if (effect.type && effect.type !== "weapon" && effect.type !== "element" && effect.type !== "any-physical")
@@ -1652,11 +1712,10 @@ function damageOptions(actor: MarinaraFighter, effect: MarinaraEffect): readonly
     return !actor.channelManual && !actor.channeledThisTurn
       ? marinaraChannelChoices(actor)
       : [marinaraChanneled(actor)];
-  // Channel Element carried by a non-caster: their weapon hits, basic attacks and
-  // skills alike, strike in the channeled element; unchanneled, the weapon's own type. One the AI runs
-  // that hasn't channeled yet this turn weighs every element too.
-  // A Hexer's or Mender's staff hits and spells convert the same way (Channel
-  // Element carried onto them did nothing).
+  // Channel Element carried by a non-caster: their weapon hits, basic attacks and skills alike, strike
+  // in the channeled element; unchanneled, the weapon's own type. One the AI runs that hasn't
+  // channeled yet this turn weighs every element too. A Hexer's or Mender's staff hits and spells
+  // convert the same way.
   if (marinaraChannelsWeapon(actor) && channelConverts(type)) {
     const element = marinaraChanneled(actor);
     if (!actor.channelManual && !actor.channeledThisTurn)
@@ -1688,10 +1747,13 @@ function damageOptions(actor: MarinaraFighter, effect: MarinaraEffect): readonly
         : options;
     return runes.length ? runes : shots;
   }
-  // A rune turns the hit to its element, as its text says (taking the
-  // better of the two left weapon hits slash and pierce on neutral foes, so the rune looked dead).
+  // A rune turns the hit to its element, as its text says (taking the better of the two would leave
+  // weapon hits slash or pierce on neutral foes).
   return runes.length ? runes : options;
 }
+
+/** Every damage type a fighter's blow of this kind can be struck with now. */
+export const marinaraBlowTypes = (actor: MarinaraFighter, effect: MarinaraEffect) => damageOptions(actor, effect);
 
 type WuxingPhase = keyof typeof MARINARA_WUXING_FED_BY;
 const phaseOf = (type: MarinaraDamageType): WuxingPhase | undefined =>
@@ -1858,9 +1920,8 @@ function modTotal(unit: MarinaraFighter, stat: string): number {
 
 /**
  * Stats that only count on the holder's own actions. Effects count down at the start of the holder's
- * turn, before it acts, so these get one more tick: "for 2 rounds" is two of the holder's own turns
- * (Rally "for 2 rounds" boosted each ally's next action only, then fell off and
- * was recast every other turn). Guard stats work during the foes' turns and keep their count.
+ * turn, before it acts, so these get one more tick: "for 2 rounds" is two of the holder's own turns.
+ * Guard stats work during the foes' turns and keep their count.
  */
 const OWN_ACTION_STATS: ReadonlySet<string> = new Set(["damage", "strength", "magic", "skill", "speed", "imbue"]);
 const ownTurns = (stat: string, turns: number) => (OWN_ACTION_STATS.has(stat) ? turns + 1 : turns);
@@ -1972,7 +2033,7 @@ export function marinaraStealChance(
 
 /** A fighter's basic attack. */
 export function marinaraBasicAttack(unit: MarinaraFighter): MarinaraEffect {
-  // Balance pass: the Herald tree swings with the better of Strength and Magic, and the
+  // The Herald tree swings with the better of Strength and Magic, and the
   // Apothecary line with the better of Magic and Skill (they did 4-5 a hit at level 25-30).
   const from =
     unit.archetype === "herald" && unit.stats.magic > unit.stats.strength
@@ -2217,7 +2278,7 @@ export const MARINARA_ELEMENT_AILMENTS: Record<
   dark: "wound",
 };
 
-/** Vanish's evasion bonus until the user's next turn (auto-evade was too strong). */
+/** Vanish's evasion bonus until the user's next turn (auto-evade is too strong). */
 export const MARINARA_VANISH_EVADE = 40;
 /** Added to a Channeler-tree class's basic attack power. */
 export const MARINARA_CHANNELER_BASIC_BONUS = 2;
@@ -2242,8 +2303,8 @@ export function marinaraTargetsFor(
 ): MarinaraFighter[] {
   const everyFoe = living(all.filter((unit) => unit.side !== actor.side));
   const foes = everyFoe;
-  // One that threw down its arms is out of the fight for its own side too: no heals, boons or cover
-  // (an enemy War Priest healed a surrendered foe).
+  // One that threw down its arms is out of the fight for its own side too: no heals, boons or
+  // cover.
   const friends = living(all.filter((unit) => unit.side === actor.side && (!unit.yielded || unit === actor)));
   if (effect.target === "self") return [actor];
   if (effect.target === "party") return friends;
@@ -2256,16 +2317,15 @@ export function marinaraTargetsFor(
   // Tame looks past taunts: only a beast it can take.
   if (effect.kind === "tame") return everyFoe.filter(marinaraTameable);
   const taunter = actor.tauntTurns > 0 ? foes.find((unit) => unit.id === actor.tauntedBy) : undefined;
-  // An ailment isn't aimed at a foe it can't take hold on (Rot offered at
-  // Rot-immune elites, Mass Confusion spent on an immune boss).
+  // An ailment isn't aimed at a foe it can't take hold on.
   const takes = (list: MarinaraFighter[]) => list.filter((unit) => !marinaraStatusImmune(unit, effect));
   if (taunter && (effect.target === "enemy" || effect.target === "front-row")) return takes([taunter]);
   const provokers = foes.filter((unit) => unit.provoking > 0);
   if (effect.target === "enemy" && provokers.length) return takes(provokers);
-  // A front-row sweep while someone provokes only when a provoker stands in that row, and then it sweeps
-  // the row as ever; an area blow still lands on every foe, and on the board it is aimed at the provoker
-  // ("Tail Sweep on Quenna" with Bryony provoking read as Provoke failing: a provoked foe strikes the tank). Locking the whole area to the provoker cut a
-  // provoked foe's Tempest to one target and its basic blow had no foe to fall back on.
+  // A front-row sweep while someone provokes only when a provoker stands in that row, and then it sweeps the row as
+  // ever; an area blow still lands on every foe, and on the board it is aimed at the provoker (a provoked foe strikes
+  // the tank). Locking the whole area to the provoker would cut a provoked foe's Tempest to one target and leave its
+  // basic blow no foe to fall back on.
   if (
     provokers.length &&
     effect.target === "front-row" &&
@@ -2351,7 +2411,8 @@ export function marinaraHitNumbers(
   const guard =
     marinaraEffectiveStat(target, magic ? "resistance" : "defense", all) *
     (1 - (effect.pierce ?? 0)) *
-    (1 - (hooks.armorPenPct ?? 0));
+    (1 - (hooks.armorPenPct ?? 0)) *
+    (magic ? 1 : 1 - (actor.gear?.pierce ?? 0));
   let damage =
     powerStat(actor, attackStat, effect, all) +
     (effect.power ?? MARINARA_TUNING.basicPower) +
@@ -2462,8 +2523,7 @@ export function marinaraHitNumbers(
   let best = marinaraBestDamageType(damageOptions(actor, effect), target.affinities);
   // Serrated ammunition on a target that heals itself: an AI-loaded pierce shot opens a Wound when the
   // healing it denies (half the target's healing for the Wound's 3 turns) outweighs the damage the
-  // better element would have added (Marksmen loaded the weakness element into
-  // regenerating bosses that healed 500-880 HP a fight, and nobody kept a Wound on them).
+  // better element would have added.
   if (
     actor.ammoAuto &&
     actor.ammoWounds &&
@@ -2512,9 +2572,12 @@ export function marinaraHitNumbers(
     ((MARINARA_ELEMENTS as readonly string[]).includes(best.type) || channeledHit)
   ) {
     multiplier *= 1 + hooks.elementWeakPct;
-    // Named in the log (testers never saw it).
+    // Named in the log.
     if (owns(actor, "resonance")) notes.add("Resonance");
   }
+  // Gear that strengthens elemental spells.
+  if (magic && actor.gear?.elementDamagePct && (MARINARA_ELEMENTS as readonly string[]).includes(best.type))
+    multiplier *= 1 + actor.gear.elementDamagePct;
   // Wuxing generating cycle: an element of the phase that feeds this one has left its ailment on the target.
   const phase = (MARINARA_ELEMENT_PHASE as Partial<Record<string, keyof typeof MARINARA_WUXING_FED_BY>>)[best.type];
   const feeder = phase ? MARINARA_WUXING_FED_BY[phase] : undefined;
@@ -2542,8 +2605,8 @@ export function marinaraHitNumbers(
     multiplier *= 1 + hooks.channeledDamagePct;
     if (owns(actor, "attunement")) notes.add("Attunement");
   }
-  // Weakness stacking is capped (channel, Resonance, Exploit
-  // Weakness and Dead Eye together gave basic attacks of 72-126): a weakness hit at most doubles.
+  // Weakness stacking is capped (channel, Resonance, Exploit Weakness and Dead Eye stack): a
+  // weakness hit at most doubles.
   if (best.multiplier > 1 && multiplier > MARINARA_WEAKNESS_CAP) {
     multiplier = MARINARA_WEAKNESS_CAP;
     notes.add("weakness cap");
@@ -2560,7 +2623,11 @@ export function marinaraHitNumbers(
     multiplier *= Math.max(0.1, 1 + cut);
   }
   const melee = !effect.ranged && !magic && !(actor.rangedBasic && effect.basic);
-  const rowFactor = !tactical && melee && marinaraRowOf(target, all) === "back" ? MARINARA_BACK_ROW_MELEE_PCT : 1;
+  // A polearm's reach hits the back row harder than other melee does.
+  const rowFactor =
+    !tactical && melee && marinaraRowOf(target, all) === "back"
+      ? Math.max(MARINARA_BACK_ROW_MELEE_PCT, Math.min(1, actor.gear?.reachPct ?? 0))
+      : 1;
   const floor = Math.max(
     MARINARA_TUNING.minDamage,
     (powerStat(actor, attackStat, effect, all) + (effect.power ?? MARINARA_TUNING.basicPower)) *
@@ -2634,6 +2701,28 @@ export function marinaraHitNumbers(
   };
 }
 
+/** What the actor's gear does when one of its hits lands: a status (a mace's stun) and a steal. */
+function gearOnHit(
+  actor: MarinaraFighter,
+  target: MarinaraFighter,
+  effect: MarinaraEffect,
+  all: readonly MarinaraFighter[],
+  ctx: MarinaraFightContext,
+) {
+  const gear = actor.gear;
+  if (!gear || target.hp <= 0 || actor.side === target.side) return;
+  const { random } = ctx;
+  if (gear.onHit && effect.damage !== "magic" && random() < gear.onHit.chance) {
+    const status = gear.onHit.status as MarinaraStatusId;
+    if (addStatus(target, { status, duration: gear.onHit.turns }, gearDotTurns(actor, status), actor.id, all, random))
+      ctx.events.push({ kind: "status", actorId: actor.id, targetId: target.id, status, notes: ["gear"] });
+  }
+  if (gear.stealOnHit && !target.stolenBy && random() < gear.stealOnHit) {
+    target.stolenBy = actor.id;
+    ctx.events.push({ kind: "steal", actorId: actor.id, targetId: target.id, notes: ["gear"] });
+  }
+}
+
 /** Stunned or asleep: every attack on it lands (no evasion, no Elusive dodge). */
 export function marinaraHelpless(unit: MarinaraFighter): boolean {
   return unit.statuses.some((s) => s.status === "sleep" || s.status === "stun");
@@ -2678,8 +2767,7 @@ export interface MarinaraSkillEstimate {
   max: number;
   critMax?: number;
   hits?: number;
-  /** Damage: what one use does to each foe by id, as the hit is rolled (the target forecast reads it; the
-   *  tactical engine's own sums knew nothing of the skill and said 2 for a 12-damage blow). */
+  /** Damage: what one use does to each foe by id, as the hit is rolled (the target forecast reads it). */
   odds?: Record<string, MarinaraOdds>;
 }
 
@@ -2784,13 +2872,12 @@ export function marinaraDebuffBurden(unit: MarinaraFighter, all: readonly Marina
         status.turns *
         (status.status === "poison" ? marinaraAffinityMultiplier(unit.affinities, "poison") : 1);
     // A Wound costs half of the healing it meets: about one heal's worth (a quarter of max HP) while it
-    // lasts, no more than the HP missing (Purify on a wound took 13% of healers' turns).
+    // lasts, no more than the HP missing.
     else if (status.status === "wound") value += Math.min(unit.maxHp - unit.hp, unit.maxHp * 0.25) * 0.5;
     else if (status.status === "doom") value += Math.min(unit.hp, doomToll(unit));
     else
       // A lost turn (sleep, stun) is the unit's blows; confusion about half of them; the rest (slow, the
-      // element marks) take a share of a turn (Sanctuary and Purify were cast for a slow
-      // as if it cost whole turns, "healing 0" with support +0.2 to +1.2).
+      // element marks) take a share of a turn.
       value +=
         marinaraEffectiveStat(unit, unit.magicBasic ? "magic" : "strength", all) *
         1.5 *
@@ -2841,16 +2928,15 @@ function cleanse(unit: MarinaraFighter, how: "all" | "one", all: readonly Marina
  * rest of the fight.
  */
 /**
- * No boss walls a hit off (a deadly Cinder Hulk took 3 from
- * arrows and Last Cut, "four of five characters can't hurt it"; a ghost boss took 0 from slash skills
- * and 3 from magic): in an Easy game only (on Normal and up bosses stay walls, and
- * players answer them with a mixed party), every hit on a boss counts immune and absorb as resist,
- * and its Defense or Resistance takes away at most 70% of the hit's attack and power.
+ * No boss walls a hit off: in an Easy game only (on Normal and up bosses stay walls, and players
+ * answer them with a mixed party), every hit on a boss counts immune and absorb as resist, and its
+ * Defense or Resistance takes away at most 70% of the hit's attack and power.
  */
 export const MARINARA_BOSS_DAMAGE_FLOOR = { minDamagePct: 0.3 };
 
 /**
- * In an Easy game, a hit on a boss lands at least this often, however quick the boss (boss fights ran 28-37 rounds at 25-41% to hit). Normal and up keep the general floor.
+ * In an Easy game, a hit on a boss lands at least this often, however quick the boss. Normal and up keep the general
+ * floor.
  */
 export const MARINARA_BOSS_HIT_FLOOR = 60;
 
@@ -2986,8 +3072,7 @@ function shrugsOff(target: MarinaraFighter, status: string): boolean {
 /**
  * HP a fighter restores to itself a turn that a Wound would halve: a running regeneration, or one it can
  * cast (Regenerate, Self-Repair: 3% of max HP a turn). Zero for one that doesn't heal itself, or that is
- * already wounded for more than this turn (Marksmen auto-loaded the weakness element into
- * regenerating bosses that healed 500-880 HP, and nobody kept a Wound on them).
+ * already wounded for more than this turn.
  */
 export function marinaraSelfHealRate(unit: MarinaraFighter): number {
   if (unit.hp <= 0 || unit.statuses.some((st) => st.status === "wound" && st.turns > 1)) return 0;
@@ -3070,6 +3155,12 @@ function moraleHolds(
   return pct > 0 && random() < pct;
 }
 
+/** Turns the actor's gear adds to a damage-over-time status it lays. */
+function gearDotTurns(actor: MarinaraFighter, status: string): number {
+  return DOT_STATUSES.has(status) ? (actor.gear?.dotTurns ?? 0) : 0;
+}
+const DOT_STATUSES = new Set(["poison", "wither", "bleed", "burn"]);
+
 function addStatus(
   target: MarinaraFighter,
   applies: NonNullable<MarinaraEffect["applies"]>,
@@ -3106,8 +3197,8 @@ export function marinaraFrontOnly(skillId: string): boolean {
   return !!(MARINARA_PASSIVES[skillId]?.frontTakenPct || MARINARA_SKILL_EFFECTS[skillId]?.frontOnly);
 }
 
-/** Follow Through's extra action: sooner on the Classic timeline; on a board, a bonus action, as only
- *  those come round there (on the board it gave nothing). */
+/** Follow Through's extra action: sooner on the Classic timeline; on a board, a bonus action, as
+ *  only those come round there. */
 function followThrough(actor: MarinaraFighter, all: readonly MarinaraFighter[], ctx: MarinaraFightContext): void {
   if (ctx.tactical) marinaraGrantBonus(actor, all);
   else actor.next -= turnLength(actor, all);
@@ -3238,6 +3329,18 @@ export function beginMarinaraTurn(
   }
   turnBoss(actor, ctx);
   const hooks = hooksOf(actor);
+  // Gear that heals its wearer a share of max HP at the start of each turn.
+  if (actor.gear?.regenPct && actor.hp > 0 && actor.hp < actor.maxHp) {
+    const before = actor.hp;
+    actor.hp = Math.min(actor.maxHp, actor.hp + Math.max(1, Math.round(actor.maxHp * actor.gear.regenPct)));
+    ctx.events.push({
+      kind: "heal",
+      actorId: actor.id,
+      targetId: actor.id,
+      amount: actor.hp - before,
+      status: "regen",
+    });
+  }
   if (hooks.mpRegenPct) {
     const before = actor.mp;
     actor.mp = Math.min(actor.maxMp, actor.mp + Math.round(actor.maxMp * hooks.mpRegenPct));
@@ -3456,7 +3559,7 @@ function performMarinaraOptionNow(
     } else actor.stamina -= cost;
     if (option.effect.cooldown) actor.cooldowns[option.skill.id] = option.effect.cooldown;
     // A side-wide guard (Fortress): the whole side waits out its cooldown, so several casters can't
-    // take turns keeping it up (three Stonewall foes held the party at half damage).
+    // take turns keeping it up.
     if (option.effect.cooldown && option.effect.sideCooldown)
       for (const ally of all)
         if (ally.side === actor.side && ally !== actor)
@@ -3464,7 +3567,7 @@ function performMarinaraOptionNow(
     if (option.effect.oncePerFight || option.effect.usesPerFight) actor.used.push(option.skill.id);
   } else if (option.id?.startsWith("enemy:")) {
     actor.cooldowns[option.id] = option.effect.cooldown ?? 3;
-    // Harden and Self-Repair share one cooldown, so a boss can't stack them into a wall (balance pass).
+    // Harden and Self-Repair share one cooldown, so a boss can't stack them into a wall.
     const pair = MARINARA_SHARED_FOE_COOLDOWNS[option.id];
     if (pair) actor.cooldowns[pair] = Math.max(actor.cooldowns[pair] ?? 0, option.effect.cooldown ?? 3);
   }
@@ -3548,8 +3651,8 @@ function act(
   const { random } = ctx;
   const skillId = skill?.id ?? optionId;
   const hooks = hooksOf(actor);
-  // A second bonus-action skill in one turn takes the action itself: said, so it doesn't read as a bug
-  // (Guarding Refrain after Battle Hymn "consumed the action").
+  // A second bonus-action skill in one turn takes the action itself: said, so it doesn't read as a
+  // bug.
   if (effect.bonusAction && actor.commanded && effect.kind !== "extra-turn" && skill)
     ctx.events.push({ kind: "passive", actorId: actor.id, skillId, status: "bonus-spent" });
   const durationBonus =
@@ -3600,8 +3703,10 @@ function act(
         let amount = effect.pctOfMax ? target.maxHp * effect.pctOfMax : magicHeal(actor, effect, all);
         const crit = !!hooks.healCrit && random() < 0.15;
         if (crit) amount *= 1.5;
-        amount *= healFactor(target);
-        const cleared = effect.cleanse ? cleanse(target, effect.cleanse, all) : [];
+        amount *= (1 + (actor.gear?.healPct ?? 0)) * healFactor(target);
+        // Gear that makes every heal also cure the worst status.
+        const how = effect.cleanse ?? (actor.gear?.cleanseOnHeal ? "one" : undefined);
+        const cleared = how ? cleanse(target, how, all) : [];
         const before = target.hp;
         target.hp = Math.round(Math.min(target.maxHp, target.hp + amount));
         if (hooks.overheal) target.shield += Math.max(0, before + amount - target.maxHp) * 0.5;
@@ -3613,7 +3718,7 @@ function act(
           amount: target.hp - before,
           crit,
         });
-        // What it cleared is said ("heals X for 0" read as a wasted cast).
+        // What it cleared is said ("heals X for 0" reads as a wasted cast).
         if (cleared.length)
           ctx.events.push({ kind: "cleanse", actorId: actor.id, targetId: target.id, skillId, notes: cleared });
       }
@@ -3771,7 +3876,7 @@ function act(
       for (const target of targets) {
         const roll = random();
         const chance =
-          (effect.chance ?? 1) *
+          Math.min(1, (effect.chance ?? 1) + (effect.chance !== undefined ? (actor.gear?.statusChance ?? 0) : 0)) *
           (effect.status === "confuse" && target.tier === "elite" ? 1 - MARINARA_BOSS_RULES.eliteConfuseResist : 1);
         // Why it didn't take, for the log (an immunity says so).
         const why =
@@ -3803,7 +3908,7 @@ function act(
           target.chargeBroken = effect.status;
         target.statuses.push({
           status: effect.status!,
-          turns: (effect.duration ?? 2) + durationBonus,
+          turns: (effect.duration ?? 2) + durationBonus + gearDotTurns(actor, effect.status!),
           power: effect.power,
           by: actor.id,
         });
@@ -3811,7 +3916,17 @@ function act(
           addMod(target, "damage-taken", effect.exposes.pct, effect.exposes.duration + durationBonus, "exposed");
         ctx.events.push({ kind: "status", actorId: actor.id, targetId: target.id, skillId, status: effect.status });
         // A second status riding on it (Wither's Wound).
-        if (effect.applies && addStatus(target, effect.applies, durationBonus, actor.id, all, random))
+        if (
+          effect.applies &&
+          addStatus(
+            target,
+            effect.applies,
+            durationBonus + gearDotTurns(actor, effect.applies.status),
+            actor.id,
+            all,
+            random,
+          )
+        )
           ctx.events.push({
             kind: "status",
             actorId: actor.id,
@@ -3982,7 +4097,13 @@ function strikeOnce(
   }
   const targetHooks = hooksOf(target);
   // Elusive: a separate 50% dodge before the normal roll, so the first attack halves its hit chance.
-  if (targetHooks.evadeFirstHitEachRound && !target.evadedThisRound && !marinaraHelpless(target) && !effect.sureHit) {
+  if (
+    targetHooks.evadeFirstHitEachRound &&
+    !target.evadedThisRound &&
+    !marinaraHelpless(target) &&
+    !effect.sureHit &&
+    !target.cyaStance?.sure
+  ) {
     target.evadedThisRound = true;
     if (random() < 0.5) {
       ctx.events.push({ kind: "evade", actorId: actor.id, targetId: target.id, skillId });
@@ -4069,13 +4190,20 @@ function strikeOnce(
     ctx.events.push({ kind: "decoy", actorId: actor.id, targetId: target.id, skillId, amount: shadow.decoys });
     return;
   }
-  // Vanish: the first hit to land after it gets +40 crit chance (a sure crit
-  // made the Phantom's Vanish + Backstab chain, and foes' one-shots on healers, too strong).
+  // Vanish: the first hit to land after it gets +40 crit chance (a sure crit would be too strong:
+  // Vanish + Backstab, and foes' one-shots on healers).
   const vanished = !!actor.critNext;
   if (vanished) actor.critNext = undefined;
   const critRoll = random() * 100;
   let crit = critRoll < Math.min(100, critChance + (vanished ? MARINARA_VANISH_CRIT : 0));
-  if (crit) {
+  // Gear whose wearer's first hit of the fight is a critical.
+  const sureFirst = !!actor.gear?.firstHitCrit && !actor.firstHitLanded;
+  actor.firstHitLanded = true;
+  if (sureFirst && !crit) {
+    crit = true;
+    notes.push("gear crit");
+  }
+  if (crit && !sureFirst) {
     const omen = living(all.filter((u) => u.side === target.side)).some((u) => hooksOf(u).enemyCritToMissChance);
     if (omen && random() < 0.5) crit = false;
   }
@@ -4139,6 +4267,7 @@ function strikeOnce(
     roll: Math.floor(roll),
   });
   if (rider) applyRider(actor, target, rider, crit, ctx);
+  gearOnHit(actor, target, effect, all, ctx);
   turnBoss(target, ctx);
   // Element Mastery: each element leaves its ailment (fire Burn, ice Freeze, lightning Shock), renewed
   // by further hits rather than stacked.
@@ -4170,8 +4299,7 @@ function strikeOnce(
   if (lifesteal) {
     const before = actor.hp;
     actor.hp = Math.round(Math.min(actor.maxHp, actor.hp + dealt * lifesteal * healFactor(actor)));
-    // A passive's or gear's drain is logged (Bloodlust's heal was invisible);
-    // a drain skill's own heal reads with the hit.
+    // A passive's or gear's drain is logged; a drain skill's own heal reads with the hit.
     const source = effect.drain
       ? undefined
       : hooks.lifestealPct

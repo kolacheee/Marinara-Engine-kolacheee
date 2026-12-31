@@ -23,10 +23,13 @@ const ARMS: ReadonlyArray<readonly [Arm, RegExp]> = [
     /^(?:kni(?:fe|ves)|(?:dagger|sword|shortsword|longsword|greatsword|machete|blade|razor|cleaver|sabre|saber|katana|scimitar|rapier|shiv|stiletto|bayonet|falchion|cutlass)(?:e?s)?)$/u,
   ],
   ["axe", /^(?:axes?|hatchets?|handaxes?|greataxes?|battleaxes?)$/u],
-  ["pole", /^(?:spear|stake|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance)s?$/u],
+  [
+    "pole",
+    /^(?:spear|longspear|shortspear|trident|stake|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance)s?$/u,
+  ],
   [
     "blunt",
-    /^(?:bat|club|iron|crowbar|pipe|wrench|hammer|warhammer|mace|staff|stick|chain|cudgel|baton|nightstick|truncheon|flail|poker|cane|mallet|sledgehammer|bottle)s?$/u,
+    /^(?:bat|club|iron|crowbar|pipe|wrench|hammer|warhammer|mace|staff|stick|chain|cudgel|baton|nightstick|truncheon|flail|greatclub|maul|morningstar|quarterstaff|poker|cane|mallet|sledgehammer|bottle)s?$/u,
   ],
 ];
 const MELEE: readonly Arm[] = ["blunt", "blade", "axe", "pole"];
@@ -51,6 +54,27 @@ function armIn(words: string): { arm: Arm; name: string; word: string } | undefi
   return undefined;
 }
 
+/** The weapon a few words name, and whether it shoots: "his old service revolver". Undefined where they name none. */
+export function rulesetArmNamed(words: string): { name: string; shoots: boolean } | undefined {
+  const told = armIn(words);
+  return told && { name: told.name, shoots: ["gun", "longGun", "bow"].includes(told.arm) };
+}
+
+/**
+ * Which of these weapons a foe that fought with `blows` could have carried: those of the same word (a revolver for a
+ * revolver), otherwise those of the same kind. None for one that fought with claws.
+ */
+export function rulesetArmsLike<T extends { name: string }>(blows: readonly string[], weapons: readonly T[]): T[] {
+  const carried = blows.flatMap((one) => armIn(one) ?? []);
+  const named = weapons.flatMap((weapon) => {
+    const arm = armIn(weapon.name);
+    return arm ? [{ weapon, arm }] : [];
+  });
+  const same = named.filter(({ arm }) => carried.some((one) => one.word === arm.word));
+  const alike = same.length ? same : named.filter(({ arm }) => carried.some((one) => one.arm === arm.arm));
+  return alike.map((one) => one.weapon);
+}
+
 /** What the story says a foe carries: by its name first ("ghoul with a tyre iron"), then by the blows written for it. */
 export function rulesetToldArm(
   name: string,
@@ -64,11 +88,16 @@ export function rulesetToldArm(
   const trade = /(?:^|\s)(torch|axe|knife|spear|sword|bow|gun|club|rifle)s?-?(?:man|men|woman|women|bearer|bearers)\b/iu
     .exec(name)?.[1]
     ?.toLowerCase();
-  const kind = trade && armIn(trade);
+  // "Pistol guard", "stun baton guard": the weapon stands before the one who carries it.
+  const carrier = /^(.+?)[\s-]+(?:guard|soldier|trooper|thug|goon|bandit|raider|cultist|officer|enforcer)s?\b/iu.exec(
+    name,
+  )?.[1];
+  const kind = (trade && armIn(trade)) || (carrier && armIn(carrier));
   if (kind) return { ...kind, named: true };
   for (const blow of blows) {
     const arm = armIn(blow);
-    if (arm) return { ...arm, named: false, shoots: blows.some((one) => /^(?:gun|longGun)$/.test(shotIn(one) ?? "")) };
+    if (arm)
+      return { ...arm, named: false, shoots: blows.some((one) => /^(?:gun|longGun|bow)$/.test(shotIn(one) ?? "")) };
   }
   return undefined;
 }
@@ -133,8 +162,46 @@ const blowArm = (action: RulesetCombatAction) =>
   action.damage && !action.reaction ? armIn(action.label)?.arm : undefined;
 
 /**
+ * The told weapon as a new action, for a creature that has no weapon like it: guards with stun batons and a pistol were
+ * all fought as a monster with "Bone spurs" (Sonnet Werewolf playtest, 2026-12-27). It hits and hurts as the creature's
+ * own best attack does and takes its place, and something blunt still hurts the way its fist does.
+ */
+function armOfItsOwn(
+  definition: RulesetDefinition,
+  foe: RulesetCombatant,
+  told: { arm: Arm; name: string; named: boolean },
+): RulesetCombatAction | undefined {
+  const average = (action: RulesetCombatAction) =>
+    action.damage ? (action.damage.count * (action.damage.sides + 1)) / 2 + action.damage.flat : 0;
+  const plain = foe.actions
+    .filter(
+      (action) =>
+        action.kind === "attack" && action.damage && !action.range && !action.area && !action.uses && !action.use,
+    )
+    .sort((a, b) => average(b) - average(a));
+  const fist = told.arm === "blunt" ? plain.find((action) => action.bare) : undefined;
+  const like = plain.find((action) => !action.bare) ?? plain[0];
+  if (!like) return undefined;
+  const { bare: _bare, ...rest } = structuredClone(like);
+  if (rest.damage && fist?.damage && fist !== like) rest.damage.type = fist.damage.type;
+  const action: RulesetCombatAction = { ...rest, id: "told-arm", label: told.name };
+  if (["gun", "longGun", "bow"].includes(told.arm) && definition.combat?.distance?.perCell) {
+    action.range = { ...CELLS[told.arm as "gun" | "longGun" | "bow"] };
+    delete action.reach;
+  }
+  // Where the story says what the foe swings, the monster's own blow (a man's "Bone spurs") makes way for it. One told with a gun
+  // keeps it for close quarters.
+  const partOfAnother = foe.actions.some(
+    (one) => one !== like && JSON.stringify(one).includes(JSON.stringify(like.id)),
+  );
+  if (MELEE.includes(told.arm) && !like.bare && !partOfAnother) foe.actions = foe.actions.filter((one) => one !== like);
+  foe.actions.push(action);
+  return action;
+}
+
+/**
  * Puts the told weapon in a foe's hands: its nearest weapon takes the name, and where the foe's own name says what it
- * carries, its other weapons are left behind. A foe with nothing alike keeps what it has.
+ * carries, its other weapons are left behind. A foe with nothing alike gets the weapon beside what it has.
  */
 export function rulesetArmAsTold(
   definition: RulesetDefinition,
@@ -151,10 +218,15 @@ export function rulesetArmAsTold(
       ? like(MELEE)
       : told.arm === "bow"
         ? undefined
-        : like(["gun", "longGun"]));
+        : like(["gun", "longGun"])) ??
+    armOfItsOwn(definition, foe, told);
   if (!near) return;
   near.told = true;
-  const trade = told.name.toLowerCase() === told.word && blowArm(near) === told.arm;
+  // "A knife" may be the creature's own better-named one, but a machete is a machete.
+  const trade =
+    told.name.toLowerCase() === told.word &&
+    /^(?:knife|gun|pistol|rifle|club|blade|sword|axe|bow|spear|staff)$/u.test(told.word) &&
+    blowArm(near) === told.arm;
   if (!same && !trade) near.label = told.name;
   if (told.arm === "fire" && blowArm(near) === "fire" && !same && near.damage) {
     const fire = definition.combat?.damageTypes?.find((type) => type.toLowerCase() === "fire");
@@ -171,7 +243,9 @@ export function rulesetArmAsTold(
   // shotguns of their bestiary entry (Sonnet V20 playtest, 2026-12-27).
   if (!told.named) {
     if (told.shoots || !MELEE.includes(blowArm(near)!)) return;
-    foe.actions = foe.actions.filter((action) => !["gun", "longGun"].includes(blowArm(action) ?? ""));
+    // A bow stays with whoever fights with the creature's own blade.
+    const left = same ? ["gun", "longGun"] : ["gun", "longGun", "bow"];
+    foe.actions = foe.actions.filter((action) => !left.includes(blowArm(action) ?? ""));
     return;
   }
   const others = JSON.stringify(foe.actions.map(({ id: _id, label: _label, ...rest }) => rest));

@@ -12,9 +12,11 @@ export const RULESET_FIGHT_NOTES = {
   // The party
   weaponReady: "{{name}} begins this fight with {{weapon}} in hand.",
   bandCut:
-    "{{count}} {{creature}} are too many for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so {{few}} of them fight now. Not in this fight: {{names}}.",
+    "{{count}} {{creature}} are too many for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so this fight has only {{few}} of them. Not in this fight: {{names}}.",
   weakerNumbers:
     "{{name}} as a {{creature}} is far too strong for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so {{name}} fights with the numbers of a {{foe}} instead.",
+  strongerNumbers:
+    "{{name}} as a {{creature}} is far too weak for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so {{name}} fights with the numbers of a {{foe}} instead.",
   standsIn: "{{name}} fights as {{standIn}}, the player's character.",
   noSheet: "{{name}} has no ruleset sheet and sits out the fight.",
   deadOut: "{{name}} is dead and sits out the fight.",
@@ -27,6 +29,9 @@ export const RULESET_FIGHT_NOTES = {
   // The encounter budget
   budgetDown:
     "{{name}} was brought down from {{from}} to {{to}}: the fight was worth more than this party's {{step}} budget.",
+  budgetUp: "{{name}} was raised from {{from}} to {{to}}: the fight was too small for this party's {{step}} budget.",
+  budgetMore: "The fight was too small for this party's {{step}} budget, so more opponents join it: {{names}}.",
+  inventedAs: "{{name}} is not in the bestiary and fights with the numbers of {{creature}}.",
   budgetOver:
     "This fight is worth {{worth}}, more than this party's {{step}} budget of {{budget}}, and nothing more can be scaled down.",
   budgetWithin: "This fight is worth {{worth}}, within this party's {{step}} budget of {{budget}}.",
@@ -82,6 +87,7 @@ export const RULESET_FIGHT_NOTES = {
   abilityDropped: "An ability this ruleset does not have was dropped.",
   healthPulled: "Health {{from}} was adjusted to fit {{tier}}'s range of {{low}} to {{high}}, and is now {{to}}.",
   defenseLowered: "Defense {{from}} was lowered to {{to}}.",
+  defenseRaised: "Defense {{from}} was raised to {{to}}.",
   actionsKept: "Only the first {{kept}} of {{count}} actions were kept.",
   budgetOnlyCondition: '"{{action}}" used a resource that only a condition provides, so it uses {{budget}} instead.',
   budgetUnknown: '"{{action}}" used a resource this ruleset doesn\'t have, so it uses {{budget}} instead.',
@@ -93,6 +99,9 @@ export const RULESET_FIGHT_NOTES = {
   clauseSaveLowered: 'The save against a clause of "{{action}}" was lowered to {{to}}.',
   saveUnknown: '"{{action}}" asked for a save this ruleset doesn\'t have, so it always takes effect.',
   saveLowered: 'The save against "{{action}}" was lowered to {{to}}.',
+  saveRaised: 'The save against "{{action}}" was raised to {{to}}.',
+  damageRaised:
+    "Each attack deals {{more}} more damage, so its best round averages {{now}}, near {{tier}}'s range of {{low}} to {{high}}.",
   conditionUnknown: '"{{action}}" applied a condition this ruleset does not have, so it was dropped.',
   conditionNoSave: '"{{action}}" applied {{condition}} until a save that nobody could roll, so it was dropped.',
   conditionClock: "The save that ends {{condition}} was dropped, so it lasts for a set time instead.",
@@ -198,6 +207,8 @@ function noteMatchers() {
         const at = names.indexOf(named[1]!);
         if (at >= 0) return `\\${at + 1}`;
         names.push(named[1]!);
+        // A count is one word: "2 Security drone" is two of the "Security drone".
+        if (named[1] === "count") return "(\\S+)";
         // As much as it can take: "Hit points 28 was set to 30" is the field "Hit points" from 28.
         return "(.+)";
       })

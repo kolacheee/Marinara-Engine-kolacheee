@@ -224,7 +224,7 @@ function firstOf<T extends RulesetCombatEvent["type"]>(events: RulesetCombatEven
     refusal(withCombat((combat) => (combat.attacks[0].toHit.ability.column = "damage"))),
     /Must name a enum column/,
   );
-  assert.match(refusal(withCombat((combat) => (combat.abilities[0].onlyWhen = "level"))), /Must name a boolean column/);
+  assert.match(refusal(withCombat((combat) => (combat.abilities[0].onlyWhen = "name"))), /Must name a boolean/);
   assert.match(
     refusal(withCombat((combat) => (combat.abilities[0].saveDifficulty = { derived: "spell_power" }))),
     /Unknown derived value "spell_power"/,

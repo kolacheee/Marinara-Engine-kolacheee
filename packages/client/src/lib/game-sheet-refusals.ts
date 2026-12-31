@@ -18,6 +18,7 @@ const SHEET_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "bad-amount": "game.ruleset.sheet.refusal.badAmount",
   "no-temp": "game.ruleset.sheet.refusal.noTemp",
   "unknown-track": "game.ruleset.sheet.refusal.unknownTrack",
+  "just-filled": "game.ruleset.sheet.refusal.justFilled",
   "wrong-track": "game.ruleset.sheet.refusal.wrongTrack",
   "unknown-kind": "game.ruleset.sheet.refusal.unknownKind",
   "no-box": "game.ruleset.sheet.refusal.noBox",
@@ -71,10 +72,16 @@ export function describeRefusedSheetCommands(content: string, t: TFunction): str
  *  numbers only showed on the party's bars, so a fight told in words looked as if nobody was hurt (Sonnet Genesys and
  *  Pathfinder playtests, 2026-12-27). */
 export function describeSheetWounds(content: string, t: TFunction): string[] {
-  return readResolvedSheetCommandTags(content).flatMap(({ who, now, change }) => {
+  return readResolvedSheetCommandTags(content).flatMap(({ who, now, change, save }) => {
+    // (the player never saw what the Engine threw for them: Sonnet D&D playtest, 2026-12-28)
+    if (save && who)
+      return [t("game.ruleset.sheet.wound.dyingSave", { who, roll: save.roll, of: save.of, now: now ?? "" })];
     if (!change || !who || change.amount === 0) return [];
     const healed = change.op === "restore" || change.amount < 0;
-    const key = healed ? "healed" : change.from ? "hurtBy" : "hurt";
+    // At the full, the command may have asked for more than was missing: no number is claimed.
+    const [value, full] = (now ?? "").match(/\d+/gu) ?? [];
+    const whole = change.op === "restore" && value !== undefined && value === full;
+    const key = healed ? (whole ? "healedFull" : "healed") : change.from ? "hurtBy" : "hurt";
     return [
       t(`game.ruleset.sheet.wound.${key}`, {
         who,

@@ -20,6 +20,7 @@ import {
 } from "../../utils/game-inventory-stacks.js";
 import { rulesetLayeredCurrencies, type RulesetLayerOptions } from "./layers.js";
 import type { RulesetItemBook } from "./item-book.js";
+import { rulesetWorthInMoney } from "./loot.js";
 import { parseDiceNotation } from "../../utils/dice-notation.js";
 import { resolveRulesetValueRef } from "./sheet-math.js";
 
@@ -114,9 +115,15 @@ export function rulesetStartingGearKind(definition: RulesetDefinition, gearId: s
  *  layer takes out the whole family (or the ruleset has no such coin). */
 export function rulesetStartingGearCoins(
   definition: RulesetDefinition,
-  line: Pick<RulesetStartingGearLine, "coins" | "count">,
+  line: Pick<RulesetStartingGearLine, "coins" | "worth" | "count">,
   layerOptions?: RulesetLayerOptions | null,
 ): { unit: string; label: string; count: number } | null {
+  if (line.worth !== undefined) {
+    const paid = rulesetWorthInMoney(definition, line.worth * line.count);
+    if (!paid) return null;
+    const { unit, count } = paid;
+    return { unit: unit.id, label: count === 1 && unit.one ? unit.one : unit.label, count };
+  }
   const family = (definition.items?.currencies ?? []).find((each) => each.units.some((unit) => unit.id === line.coins));
   const named = family?.units.find((unit) => unit.id === line.coins);
   const kept = family && rulesetLayeredCurrencies(definition, layerOptions).find((each) => each.id === family.id);
@@ -318,7 +325,7 @@ export function resolveRulesetStartingGear(
         count: line.count,
         ...(line.equip ? { equip: true } : {}),
       });
-    } else if (line.coins) {
+    } else if (line.coins || line.worth !== undefined) {
       const amount = rulesetStartingGearCoinCount(definition, line, {
         build: amounts?.build ?? builder?.build,
         rollDie: amounts?.rollDie,
@@ -333,14 +340,16 @@ export function resolveRulesetStartingGear(
       if (amount.count === 0 && !amount.rolled) continue;
       const paid = rulesetStartingGearCoins(
         definition,
-        { coins: line.coins, count: Math.max(1, amount.count) },
+        { coins: line.coins, worth: line.worth, count: Math.max(1, amount.count) },
         layerOptions,
       );
+      // (a game without money has nothing to give, and nothing to miss)
+      if (!paid && !line.coins) continue;
       if (!paid) {
         const named = definition.items?.currencies
           ?.flatMap((family) => family.units)
           .find((unit) => unit.id === line.coins);
-        dropped.push(named?.label ?? line.coins);
+        dropped.push(named?.label ?? line.coins!);
         continue;
       }
       const item = gameInventoryCoinRef(paid.unit);
@@ -355,13 +364,12 @@ export function resolveRulesetStartingGear(
 }
 
 /**
- * What of the gear a bag still takes, given what it already holds (the Game Master
- * handed out a shield, a quarterstaff and a shortbow before the party had taken its kits, so a druid
- * who then took the Druid kit carried two of each). A thing worn (one of the ruleset's items with
- * slots) is taken only as far as the bag does not already hold that item: the count the gear gives,
- * less what the bag holds of it. Everything else (coins, torches, rations, plain items) is taken as it
- * is. `held` names what was left out, whole or in part. A caller taking the gear again on purpose
- * takes all of it and does not ask.
+ * What of the gear a bag still takes, given what it already holds (the Game Master may hand out a
+ * shield before the party takes its kits, and the kit would then bring a second one). A thing worn
+ * (one of the ruleset's items with slots) is taken only as far as the bag does not already hold that
+ * item: the count the gear gives, less what the bag holds of it. Everything else (coins, torches,
+ * rations, plain items) is taken as it is. `held` names what was left out, whole or in part. A caller
+ * taking the gear again on purpose takes all of it and does not ask.
  */
 export function rulesetStartingGearUnheld(
   adds: readonly RulesetStartingGearAdd[],
@@ -389,8 +397,8 @@ export function rulesetStartingGearUnheld(
 /**
  * What of the gear just added is put on: for a line that puts on several ("Two shortswords"), one of
  * them at a time, each into slots still free, so a dual-wielder starts with a blade in each hand and
- * whatever finds no slot stays carried (two shortswords were one stack, one held).
- * `ids` is the stack each add went into, in the same order, or none where it went nowhere.
+ * whatever finds no slot stays carried. `ids` is the stack each add went into, in the same order, or
+ * none where it went nowhere.
  */
 export function rulesetStartingGearEquips(
   adds: readonly RulesetStartingGearAdd[],

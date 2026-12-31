@@ -2,15 +2,18 @@
 // every wound, point and condition back on the sheets as it happens.
 import {
   createRulesetCya,
+  cyaSizedFoes,
+  normalizeGameDifficulty,
   cyaFoeKinds,
   cyaRulesetLives,
+  refreshCyaUnit,
   cyaRulesetProvider,
   dungeonAreaNumberAt,
-  fighterData,
   gameDungeonMapFromMetadata,
   normalizeCharacterLookupName,
   type CyaRulesetFoe,
   type CyaState,
+  rulesetDreadFaced,
   type RulesetLiveStates,
   toldAbsent,
 } from "@marinara-engine/shared";
@@ -20,7 +23,15 @@ import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-ro
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { cyaCastPrompt, cyaLandOpenings, readCyaCast, type CyaCast } from "./cya-cast.service.js";
-import { cyaCastKept, CyaRefused, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
+import {
+  cyaCastKept,
+  CyaRefused,
+  cyaStillThere,
+  cyaStoryBefore,
+  type CyaGame,
+  type CyaRules,
+  type CyaTable,
+} from "./cya-rules.js";
 import {
   dungeonFightAsTold,
   dungeonHeldHere,
@@ -29,6 +40,7 @@ import {
   rulesetDungeonOpponents,
   toldFightPromptText,
 } from "./dungeon-spawns.service.js";
+import { applyGameInventoryChangeHeld } from "./game-inventory.service.js";
 import { writeGameRulesetLive } from "./game-item-use.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { rulesetWildOpponents } from "./region-spawns.service.js";
@@ -117,6 +129,14 @@ export const cyaRulesetRules: CyaRules = {
     const story = await latestStoryFight(db, chatId, meta);
     const settled = story ? null : await settledFoes(game, cyaFoeKinds(cya));
     let cast = cyaCastKept<CyaCast>(game);
+    const { lives } = await livesOf(db, chatId);
+    const members = sheets.cards.map((card, at) => ({
+      id: `party${at + 1}`,
+      name: card.name,
+      build: card.build,
+      ...(card.items ? { items: [...card.items] } : {}),
+      live: lives[nameKey(card.name)],
+    }));
     // Out on the road the land says what there is, and nothing is asked. Anywhere else the story knows the place.
     if (cast) logger.debug("[game/cya] chatId=%s: the fight begins again with the same foes", chatId);
     else if (settled?.look) cast = { foes: settled.foes, openings: cyaLandOpenings(settled.look) };
@@ -132,7 +152,9 @@ export const cyaRulesetRules: CyaRules = {
         given,
         told && (told.length || settled) ? [toldFightPromptText(told), place].filter(Boolean).join("\n") : place,
       );
-      for (let times = 0; times < 2 && !cast; times++) {
+      // Asked again at once only where the first answer came soon: the player has a button to try it again.
+      const began = Date.now();
+      for (let times = 0; times < 2 && !cast && (!times || Date.now() - began < 60_000); times++) {
         const asked = await game.ask(db, chatId, prompt);
         if (asked.ok)
           cast = readCyaCast(
@@ -143,25 +165,49 @@ export const cyaRulesetRules: CyaRules = {
           );
         else logger.warn("[game/cya] chatId=%s: %s", chatId, asked.error);
       }
+      // Foes of the story are as strong as the game's difficulty has them; those of a road or a room were picked by it.
+      if (cast && !given?.length)
+        cast.foes = await cyaSizedFoes(
+          definition!,
+          members,
+          cast.foes,
+          normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
+          () => new Promise((done) => setImmediate(done)),
+        );
       if (!cast && settled) cast = { foes: settled.foes, openings: [] };
     }
     if (!cast)
       throw new CyaRefused("The fight could not be set up: nobody it is against could be made out. Try again.");
-    const { lives } = await livesOf(db, chatId);
+    // A sight the story has just asked a roll for is not asked for again as the fight begins.
+    const pages = cyaStoryBefore(game).filter((one) => one.role === "assistant");
+    const facing = cast.foes.map((foe) => ({
+      kind: foe.kind,
+      by: pages
+        .slice(-2)
+        .filter(
+          (page, at, all) =>
+            at === all.length - 1 || (foe.name && page.content.toLowerCase().includes(foe.name.toLowerCase())),
+        )
+        .flatMap((page) => rulesetDreadFaced(definition!, page.content)),
+    }));
     // The player plays their own character, and the companions too where the setup says so.
     const setup = (meta.gameSetupConfig ?? {}) as { playerRunsCompanions?: boolean };
+    const own = sheets.cards.findIndex(
+      (card) => !!sheets.playerName && nameKey(card.name) === nameKey(sheets.playerName),
+    );
     const state = createRulesetCya({
       id: `${chatId}:${game.anchor}`,
       seed: Math.floor(Math.random() * 0x7fffffff),
       definition: definition!,
       party: sheets.cards.map((card, at) => ({
-        id: `party${at + 1}`,
-        name: card.name,
+        ...members[at]!,
         card: card.name,
-        run: at === 0 || setup.playerRunsCompanions === true ? ("player" as const) : ("auto" as const),
-        build: card.build,
-        ...(card.items ? { items: [...card.items] } : {}),
-        live: lives[nameKey(card.name)],
+        run: at === Math.max(0, own) || setup.playerRunsCompanions === true ? ("player" as const) : ("auto" as const),
+        faced: facing.flatMap(({ kind, by }) =>
+          by.some((who) => nameKey(who ?? sheets.playerName ?? sheets.cards[0]!.name) === nameKey(card.name))
+            ? [kind]
+            : [],
+        ),
       })),
       foes: cast.foes,
       allies: cast.allies,
@@ -177,13 +223,17 @@ export const cyaRulesetRules: CyaRules = {
     if (state.units.every((unit) => unit.side === "foe" || unit.helper || unit.out))
       throw new CyaRefused("Nobody in the party is fit to fight.");
     // Fought once, and the room it is won in is cleared.
+    cyaStillThere(game);
     await keepFoughtDungeonSite(db, chatId, settled?.held);
     await createChatsStorage(db).patchMetadata(
       chatId,
-      {
-        gameDungeonFight: settled?.fight ?? null,
-        gameCyaCast: { anchor: game.anchor, cast },
-        ...(settled?.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+      () => {
+        cyaStillThere(game);
+        return {
+          gameDungeonFight: settled?.fight ?? null,
+          gameCyaCast: { anchor: game.anchor, cast },
+          ...(settled?.walkId ? { gameRegionWalkFought: settled.walkId } : {}),
+        };
       },
       { touchUpdatedAt: false },
     );
@@ -204,18 +254,24 @@ export const cyaRulesetRules: CyaRules = {
     const provider = cyaRulesetProvider(definition!, sheets);
     if (!provider) return null;
     const { lives } = await livesOf(db, chatId);
-    return {
+    const table: CyaTable = {
       provider,
+      lives,
       // The sheet is the truth: what was changed on it since the last step counts in this one.
       refresh(now: CyaState) {
         for (const unit of now.units) {
           if (unit.side !== "party" || !sheets[unit.id]) continue;
-          fighterData(unit).live = lives[nameKey(unit.card)];
-          provider.fighters.refresh(unit);
+          refreshCyaUnit(definition!.cya!, provider.fighters, unit, lives[nameKey(unit.card)]);
         }
       },
       async keep(tx: DB, now: CyaState) {
         const { visibleAnchor, lives: stored } = await livesOf(tx, chatId);
+        // Somebody wrote on a sheet while the step was made: theirs stays, and the step is taken again on it.
+        for (const unit of now.units) {
+          const key = nameKey(unit.card);
+          if (unit.side === "party" && sheets[unit.id] && JSON.stringify(stored[key]) !== JSON.stringify(lives[key]))
+            return false;
+        }
         const next = { ...stored };
         const after = definition!.cya!.after;
         const setup = (game.meta.gameSetupConfig ?? {}) as { permadeath?: boolean };
@@ -235,7 +291,27 @@ export const cyaRulesetRules: CyaRules = {
         }
         if (JSON.stringify(next) !== JSON.stringify(stored))
           await writeGameRulesetLive(tx, chatId, visibleAnchor, next);
+        table.lives = next;
+        return true;
+      },
+      // What was fired comes off what is carried. A weapon the ruleset names no ammunition for is only told of.
+      async finish(tx: DB, now: CyaState) {
+        const { lines, taken } = provider.rounds(now);
+        if (taken.length)
+          await applyGameInventoryChangeHeld(tx, chatId, (stacks) => ({
+            stacks: stacks.flatMap((one) => {
+              const spent = taken.find((each) => each.stack === one.id)?.quantity ?? 0;
+              return one.quantity > spent ? [spent ? { ...one, quantity: one.quantity - spent } : one] : [];
+            }),
+            journal: taken.flatMap(({ stack, quantity }) => {
+              const item = stacks.find((one) => one.id === stack)?.name;
+              return item ? [{ item, action: "used" as const, quantity }] : [];
+            }),
+            value: null,
+          }));
+        return lines;
       },
     };
+    return table;
   },
 };

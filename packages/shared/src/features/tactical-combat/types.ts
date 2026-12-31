@@ -1,3 +1,4 @@
+import type { TacticalLandmarkKind, TacticalMark } from "./landmarks.js";
 import type { CombatWeather, CombatAttackTraits, GameDifficulty } from "../combat-conditions.js";
 import type { CombatController, CombatOrders, CombatTactics } from "../combat-ai.js";
 import type { WorldElementSet } from "../world/elements.js";
@@ -53,6 +54,8 @@ export interface TacticalBattlefieldBrief {
   features?: TacticalBattlefieldFeature[];
   /** A road, street or track is fought on: it runs from one side to the other, open to walk and to see along. */
   road?: true;
+  /** What the place is known by, laid as its own shape (see landmarks.ts). */
+  landmarks?: TacticalLandmarkKind[];
   /** A share of the open ground (0.05 to 0.6) turned into one terrain, scattered over the board
    *  (a brief of "every other cell deep water" came out mostly plains). */
   scatter?: { terrain: Exclude<TacticalTerrain, "plains">; share: number };
@@ -209,6 +212,9 @@ export interface TacticalGrid {
   outside?: boolean[][];
   /** The rows a road runs along, from one side to the other. Only drawn: its cells are as their tiles say. */
   road?: { y: number; rows: number };
+  /** What a cell belongs to, by "x,y": a bridge's planks, a palisade, a tent. Only drawn and named: its cells are as
+   *  their tiles say. */
+  marks?: Record<string, TacticalMark>;
   /** Laid out in hexes (Capability API 1.893): the same tiles, read as pointy-top hexes with every
    *  odd row half a cell to the right (see hex.ts). Only a ruleset fight whose `combat.distance` asks
    *  for hexes sets it. Absent on a square board. */
@@ -383,9 +389,9 @@ export interface TacticalCombatState {
   formation?: TacticalFormation;
   /** Provenance for a generated grid. Optional so legacy snapshots remain valid. */
   battlefield?: TacticalBattlefieldProvenance;
-  /** Individual initiative: the order units take their turns in every round, rolled once
-   *  at the start. The unit whose turn it is is the first standing one in it that has not acted. Absent
-   *  on fights by side, which every fight before this was. */
+  /** Individual initiative: the order units take their turns in every round, rolled once at the start.
+   *  The unit whose turn it is is the first standing one in it that has not acted. Absent on fights by
+   *  side. */
   initiative?: { order: string[] };
 }
 

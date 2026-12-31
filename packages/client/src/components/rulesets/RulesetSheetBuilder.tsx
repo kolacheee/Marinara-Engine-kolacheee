@@ -53,6 +53,7 @@ import {
   defaultRulesetSheetBuild,
   isRulesetItemHidden,
   evaluateRulesetSheet,
+  readRulesetLive,
   rulesetPointBuySpent,
   type DiceRollResult,
   type RulesetBuilderAbilitySlot,
@@ -300,6 +301,7 @@ export function RulesetSheetBuilder({
   onApply,
   outsideGame = false,
   gearNote = false,
+  levelUp = false,
 }: {
   definition: RulesetDefinition;
   layerOptions?: RulesetLayerOptions;
@@ -312,12 +314,23 @@ export function RulesetSheetBuilder({
   outsideGame?: boolean;
   /** Armor and weapons wait on a game's Starting gear, so armor class here counts none worn. */
   gearNote?: boolean;
+  /** Opened to take a level that is earned: at the step that raises it, not at the first. */
+  levelUp?: boolean;
 }) {
   const { t } = useUiTranslation();
   // The ruleset's own words in the player's language (1.811): shown only, never written to the sheet.
   const rt = useRulesetText();
   const builder = definition.sheet.builder!;
-  const [stepId, setStepId] = useState(builder.steps[0]!.id);
+  const [stepId, setStepId] = useState(() => {
+    const grows = levelUp ? definition.sheet.advancement : undefined;
+    const have = grows?.due?.have.field;
+    const raises = builder.steps.find(
+      (each) =>
+        each.kind === "fields" &&
+        each.fields.some((field) => field !== have && grows?.fields?.includes(field) === true),
+    );
+    return (raises ?? builder.steps[0]!).id;
+  });
   const [freeEdit, setFreeEdit] = useState(false);
   // A rows step's "roll all" (hit point rolls) while its throws are out, and whether one failed.
   const [allRolling, setAllRolling] = useState(false);
@@ -400,7 +413,12 @@ export function RulesetSheetBuilder({
   );
   const build = preview?.build ?? rawBuild;
   const evaluated = useMemo(
-    () => (preview ? evaluateRulesetSheet(definition, preview.build) : rawEvaluated),
+    // At full health, as the sheet is once it is saved: a new GURPS character stood there reeling, with half their Move
+    // and Dodge (Sonnet playtest, 2026-12-29).
+    () =>
+      preview
+        ? evaluateRulesetSheet(definition, preview.build, readRulesetLive(definition, preview.build, undefined))
+        : rawEvaluated,
     [definition, preview, rawEvaluated],
   );
   // Its attacks as a fight works them out, for the summary.
@@ -560,10 +578,20 @@ export function RulesetSheetBuilder({
         .map((slot) => (
           <ChoiceSlot
             key={slot.key}
-            title={t(slot.what === "skills" ? "ui.rulesets.builder.chooseSkills" : "ui.rulesets.builder.chooseSaves", {
-              from: rt(slot.entry?.label ?? step.label),
-              count: slot.count,
-            })}
+            title={t(
+              slot.what === "skills"
+                ? slot.held
+                  ? "ui.rulesets.builder.raiseSkills"
+                  : "ui.rulesets.builder.chooseSkills"
+                : "ui.rulesets.builder.chooseSaves",
+              {
+                from: rt(slot.entry?.label ?? step.label),
+                count: slot.count,
+                tier: rt(
+                  definition.resolution.proficiencyTiers.find((tier) => tier.id === slot.tier)?.label ?? slot.tier,
+                ),
+              },
+            )}
             slot={slot}
             labelOf={slot.what === "skills" ? skillLabel : saveLabel}
             onChange={(chosen) => update({ ...state, trainedChoices: { ...state.trainedChoices, [slot.key]: chosen } })}
@@ -905,8 +933,8 @@ export function RulesetSheetBuilder({
                   }
                   if (!ready) return;
                   // Applied again on the new value, which a step's `upTo` may read (a lower level). One the
-                  // builder answers for is marked typed over, so the next run keeps it rather than
-                  // writing its own answer back (a class level reset to 1 on every click).
+                  // builder answers for is marked typed over, so the next run keeps it rather than writing
+                  // its own answer back.
                   const owned =
                     id in rawState.applied.fields
                       ? {
@@ -1167,6 +1195,29 @@ export function RulesetSheetBuilder({
           return values ? [{ id: entry.id, label: entry.label, values }] : [];
         })
       : [];
+    // A name typed by hand that the catalog knows brings the rest of its row, so a trait does what it says. Cells the
+    // player already filled in stay as they are. (Sonnet GURPS playtest, 2026-12-29.)
+    const naming = list.columns[0]?.id;
+    const same = (a: unknown, b: unknown) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+    const fillFromCatalog = (index: number) => {
+      const row = rawRows[index];
+      if (!row || !naming || blank(row[naming])) return;
+      const known = copies.find(
+        (entry) => same(entry.label, row[naming]) || same(entry.values[naming] ?? entry.label, row[naming]),
+      );
+      // A number still at what a new row begins with was never filled in.
+      const untouched = (id: string) => {
+        const column = list.columns.find((one) => one.id === id);
+        return blank(row[id]) || (column?.type === "number" && row[id] === (column.default ?? 0));
+      };
+      const missing = Object.entries(known?.values ?? {}).filter(([id, value]) => untouched(id) && !blank(value));
+      if (missing.length)
+        write(
+          rawRows.map((each, i) =>
+            i === index ? workOutRulesetListRow(list, { ...each, ...Object.fromEntries(missing) }) : each,
+          ),
+        );
+    };
     return (
       <div className="space-y-2">
         {pricedPool(current.pool)}
@@ -1207,6 +1258,7 @@ export function RulesetSheetBuilder({
                   <label
                     key={column.id}
                     className={`flex min-w-0 flex-col gap-0.5 ${column.type === "longtext" ? "col-span-full" : ""}`}
+                    onBlur={column.id === naming ? () => fillFromCatalog(index) : undefined}
                   >
                     <span className={labelClass}>
                       {rt(column.label)}
@@ -1434,7 +1486,11 @@ export function RulesetSheetBuilder({
           <p className="text-[0.6875rem] text-[var(--muted-foreground)]" role="status">
             {spent === null
               ? t("ui.rulesets.builder.pointsOffTable")
-              : t("ui.rulesets.builder.pointsLeft", { left: pointBuy.budget - spent, budget: pointBuy.budget })}
+              : t("ui.rulesets.builder.pointsLeft", {
+                  count: pointBuy.budget,
+                  left: pointBuy.budget - spent,
+                  budget: pointBuy.budget,
+                })}
           </p>
         )}
         {method === "roll" && current.methods.roll && (
@@ -1629,7 +1685,7 @@ export function RulesetSheetBuilder({
             : index === 2
               ? "ui.rulesets.builder.priorityTertiary"
               : "ui.rulesets.builder.priorityNumber",
-        { budget, number: index + 1 },
+        { count: budget, budget, number: index + 1 },
       );
     return (
       <div className="space-y-4">
@@ -1678,7 +1734,11 @@ export function RulesetSheetBuilder({
                   ? t("ui.rulesets.builder.allocationNotConfigured")
                   : allocation.budget === null
                     ? t("ui.rulesets.builder.assignPriority")
-                    : t("ui.rulesets.builder.pointsLeft", { left: allocation.remaining, budget: allocation.budget })}
+                    : t("ui.rulesets.builder.pointsLeft", {
+                        count: allocation.budget,
+                        left: allocation.remaining,
+                        budget: allocation.budget,
+                      })}
               </p>
               <div className="divide-y divide-[var(--border)]">
                 {allocation.rows.map((row) => {
@@ -1802,6 +1862,8 @@ export function RulesetSheetBuilder({
       }
       if (ready) onApply(now.build, now.state);
     };
+    // A step of trades alone pays no points, so it says nothing about a pool.
+    const tradesOnly = current.offers.every((offer) => offer.exchange);
     const rolledAt = (id: string) => evaluated.skillMods[id] ?? evaluated.saveMods[id];
     // What a rating is called and what the sheet holds for it, for trades and owned levels (1.164).
     const targetOf = (target: RulesetBuilderRatingTarget): { label: string; value: unknown } => {
@@ -1819,20 +1881,27 @@ export function RulesetSheetBuilder({
       const entry = [...definition.sheet.skills, ...definition.sheet.saves].find((each) => each.id === id);
       return { label: rt(entry?.label ?? id), value: undefined };
     };
+    const preview = pool.rows.every((row) => row.preview !== null)
+      ? pool.rows.reduce((sum, row) => sum + row.preview!, 0)
+      : null;
     return (
       <div className="space-y-3">
         <p role="status" className="text-xs tabular-nums text-[var(--muted-foreground)]">
-          {pool.budget === null
-            ? t("ui.rulesets.builder.spendNotConfigured")
-            : t("ui.rulesets.builder.spendPool", {
-                name: rt(spec.label),
-                budget: pool.budget,
-                spent: pool.spent,
-                credit: pool.credit,
-                left: pool.remaining,
-              })}
+          {tradesOnly
+            ? t("ui.rulesets.builder.spendTradesOnly")
+            : pool.budget === null
+              ? t("ui.rulesets.builder.spendNotConfigured")
+              : t("ui.rulesets.builder.spendPool", {
+                  name: rt(spec.label),
+                  budget: pool.budget,
+                  spent: pool.spent,
+                  credit: pool.credit,
+                  left: pool.remaining,
+                })}
         </p>
-        <p className="text-[0.6875rem] text-[var(--muted-foreground)]">{t("ui.rulesets.builder.spendHint")}</p>
+        {!tradesOnly && (
+          <p className="text-[0.6875rem] text-[var(--muted-foreground)]">{t("ui.rulesets.builder.spendHint")}</p>
+        )}
         {!!spec.creditLimit && (
           <p className="text-[0.6875rem] text-[var(--muted-foreground)]">
             {t("ui.rulesets.builder.spendCreditLimit", { limit: spec.creditLimit })}
@@ -1848,9 +1917,8 @@ export function RulesetSheetBuilder({
             <p>{t("ui.rulesets.builder.spendInactive")}</p>
             <p>
               {t("ui.rulesets.builder.spendPreview", {
-                cost: pool.rows.every((row) => row.preview !== null)
-                  ? pool.rows.reduce((sum, row) => sum + row.preview!, 0)
-                  : "?",
+                count: preview ?? 0,
+                cost: preview ?? "?",
               })}
             </p>
             <button
@@ -1865,7 +1933,12 @@ export function RulesetSheetBuilder({
         )}
         <div className="divide-y divide-[var(--border)]">
           {pool.rows
-            .filter((row) => row.stepId === current.id || (row.inactive && row.purchases.length > 0))
+            .filter((row) =>
+              row.purchases.length > 0
+                ? row.stepId === current.id || row.inactive
+                : // An offer meant for other characters is left out: a fighter's trades on a wizard's sheet.
+                  row.stepId === current.id && !(row.unavailable && row.offer.when),
+            )
             .map((row) => (
               <div key={row.stepId + "/" + row.offer.id} className="space-y-1.5 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1900,6 +1973,7 @@ export function RulesetSheetBuilder({
                             units: row.offer.exchange.units,
                             from: targetOf(row.offer.exchange.from).label,
                             gain: row.offer.exchange.gain,
+                            to: targetOf(row.offer.target).label,
                           })
                         : t(
                             row.offer.direction === "both"
@@ -2005,7 +2079,7 @@ export function RulesetSheetBuilder({
                     <summary className="cursor-pointer">{t("ui.rulesets.builder.spendLedger")}</summary>
                     <ul>
                       {row.purchases.map((purchase, index) => (
-                        <li key={index}>{t("ui.rulesets.builder.spendLine", { ...purchase })}</li>
+                        <li key={index}>{t("ui.rulesets.builder.spendLine", { count: purchase.paid, ...purchase })}</li>
                       ))}
                     </ul>
                   </details>
@@ -2220,7 +2294,13 @@ export function RulesetSheetBuilder({
           type="button"
           onClick={async () => {
             // Everything typed and picked goes, so it is asked first.
-            if (!(await showConfirmDialog({ message: t("ui.rulesets.builder.startOverConfirm") }))) return;
+            const confirmed = await showConfirmDialog({
+              title: t("ui.rulesets.builder.startOver"),
+              message: t("ui.rulesets.builder.startOverConfirm"),
+              confirmLabel: t("ui.rulesets.builder.clearSheet"),
+              tone: "destructive",
+            });
+            if (!confirmed) return;
             setMoreWanted(new Set());
             onApply(defaultRulesetSheetBuild(definition), {});
           }}
@@ -2355,7 +2435,7 @@ export function RulesetSheetBuilder({
                       ` · ${t("game.ruleset.sheet.poolLevel", { level: poolLevels[pool.key]! })}`}
                   </dt>
                   <dd className="text-xs font-semibold tabular-nums text-[var(--foreground)]">
-                    {/* A tally counts uses (1.801), as the game sheet says it (Relentless Rage read "20"). */}
+                    {/* A tally counts uses (1.801), as the game sheet says it. */}
                     {pool.tally
                       ? t("game.ruleset.sheet.tallyUsed", { count: 0 })
                       : pool.start === "empty"

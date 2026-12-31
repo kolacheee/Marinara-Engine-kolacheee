@@ -1848,6 +1848,68 @@ export function sitePlanInputOf(map: GameDungeonMap): SitePlanInput | null {
   };
 }
 
+/** Another level of the planned building the party is in, with all it did there, the party at the link it comes by. */
+export function gameDungeonPlannedLevel(kept: GameDungeonMap, level: number, id: string): GameDungeonMap | null {
+  const plan = sitePlanInputOf(kept);
+  if (!plan || !kept.site?.levels[level]) return null;
+  return {
+    ...gameDungeonPlannedMap({
+      plan,
+      name: kept.name,
+      id,
+      level,
+      from: kept.site.level,
+      ...(kept.site.traps ? { traps: true } : {}),
+      state: {
+        seen: kept.site.seen,
+        unlocked: kept.site.unlocked,
+        trapsFound: kept.site.trapsFound,
+        trapsGone: kept.site.trapsGone,
+      },
+    }),
+    ...(kept.place ? { place: kept.place } : {}),
+  };
+}
+
+const BELOW = /\b(?:(?:rock |wine )?cellars?|dungeons?|undercroft|basement|oubliette|crypt|vaults?)\b/iu;
+/** The party is put or finds itself there: "You wake in a low vaulted cellar", "They throw you down into the cellar". */
+const PUT_THERE =
+  /\b(?:you|us|we)\b[^.!?]{0,40}\b(?:wake|come to|come round|open your eyes|lie|sit|are (?:in|held|locked|chained|thrown|dragged|carried|hauled|led))\b|\b(?:drag|throw|haul|carry|lead|shove|push|march|lock|chain|bundle|take|dump)(?:s|es)?\b[^.!?]{0,30}\b(?:you|us)\b|\b(?:you|we) (?:go|climb|walk|step|descend|creep|head|make your way)\b[^.!?]{0,40}\b(?:down|into)\b/iu;
+const NOT_THERE =
+  /\b(?:if|unless|will|would|could|might|before|not|never|don['’]t|door to|stairs to|hatch|trapdoor)\b/iu;
+
+/**
+ * The level of a planned building a reply takes the party to, or -1: by its tag (\`[map: floor="Cellar"]\`, "down",
+ * "up"), else by a telling that puts them below. (Sonnet D&D playtest, 2026-12-28: the captives lay in "a low vaulted
+ * cellar", and the screen kept the hall of the ground floor.)
+ */
+export function gameDungeonToldLevel(kept: GameDungeonMap, reply: string): number {
+  const { site } = kept;
+  if (!site) return -1;
+  const depth = site.levels[site.level]?.depth ?? 0;
+  const nearest = (way: number) =>
+    site.levels
+      .map((level, at) => ({ at, off: (level.depth - depth) * way }))
+      .filter((level) => level.off > 0)
+      .sort((a, b) => a.off - b.off)[0]?.at ?? -1;
+  const tag = [...reply.matchAll(/\[map:\s*floor\s*=\s*"?([^"\]]{1,60})"?\s*\]/giu)].at(-1)?.[1]?.trim().toLowerCase();
+  if (tag) {
+    if (tag === "down" || tag === "up") return nearest(tag === "down" ? -1 : 1);
+    const named = site.levels.findIndex((level) => level.name.toLowerCase() === tag);
+    return named === site.level ? -1 : named;
+  }
+  if (depth < 0) return -1;
+  // The picture the reply asks for shows where it ends: "[bg: low vaulted cellar, damp stone]".
+  const picture = [...reply.matchAll(/\[bg:\s*([^\]]+)\]/giu)].at(-1)?.[1]?.split(",")[0] ?? "";
+  if (BELOW.test(picture)) return nearest(-1);
+  const told = reply
+    .replace(/\[[^\]]*\]/gu, " ")
+    .replace(/"[^"]*"|“[^”]*”|«[^»]*»/gu, " ")
+    .split(/(?<=[.!?])\s+|\n+/u)
+    .some((sentence) => BELOW.test(sentence) && PUT_THERE.test(sentence) && !NOT_THERE.test(sentence));
+  return told ? nearest(-1) : -1;
+}
+
 /** What a walk on a planned building's level did: where it really ended (a hidden trap stops it), the
  *  rooms it went through, the locks it opened and the trap it set off. */
 export interface SiteWalkResult {

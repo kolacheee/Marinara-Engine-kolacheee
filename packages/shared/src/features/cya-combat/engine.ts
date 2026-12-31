@@ -143,7 +143,15 @@ function readPick(actions: CyaAction[], pick: CyaPick): { action: CyaAction; pic
   const aimed = !targets.length && min >= ids.length ? [...ids] : targets;
   if (aimed.some((id) => !ids.includes(id)) || aimed.length < min || aimed.length > max) return "wrong-target";
   const extras = [...new Set(pick.extras ?? [])];
-  if (extras.some((id) => !action.extras?.some((extra) => extra.id === id && !extra.off))) return "wrong-extra";
+  if (
+    extras.some(
+      (id) =>
+        !action.extras?.some(
+          (extra) => extra.id === id && !extra.off && (!extra.only || aimed.some((one) => extra.only!.includes(one))),
+        ),
+    )
+  )
+    return "wrong-extra";
   const words = pick.words?.trim().slice(0, 200) || undefined;
   if (action.words === "required" && !words) return "no-words";
   return { action, pick: { action: action.id, targets: aimed, extras, ...(words ? { words } : {}) } };
@@ -195,7 +203,9 @@ function settle(provider: CyaProvider, ctx: CyaContext): void {
     if (state.asking) {
       const asking = state.asking;
       const unit = ctx.unit(asking.unit);
-      const options = asking.options.filter((option) => !option.off);
+      const options = asking.options.filter(
+        (option) => !option.off && provider.payable?.(ctx, asking, option) !== false,
+      );
       if (unit?.run === "player" && options.length > 1) return;
       const picked: CyaOption | undefined =
         options.find((option) => option.id === (options.length > 1 ? provider.decide(ctx, asking, options) : "")) ??
@@ -336,7 +346,7 @@ export function commandCya(
     if (!asking || asking.id !== command.asking) return no("not-asked");
     const option = asking.options.find((entry) => entry.id === command.option);
     if (!option) return no("not-offered");
-    if (option.off) return no("off");
+    if (option.off || provider.payable?.(ctx, asking, option) === false) return no("off");
     next.asking = null;
     provider.answer(ctx, asking, option, option.words && command.words?.trim() ? command.words.trim() : undefined);
   } else {
@@ -348,11 +358,13 @@ export function commandCya(
     } else {
       if (next.asking) return no("waiting");
       if (next.turn?.unit !== unit.id || unit.run !== "player") return no("not-their-turn");
-      if (command.type === "pass") {
+      // (somebody whose sheet has taken them out of it since has no turn any more)
+      if (command.type === "pass" || unit.out) {
         next.turn.data = { ...next.turn.data, passed: true };
       } else {
         const read = readPick(affordable(next, provider.actions(ctx, unit)), command);
         if (typeof read === "string") return no(read as CyaRefusal);
+        if (provider.covers?.(ctx, unit, read.action, read.pick) === false) return no("wrong-extra");
         play(provider, ctx, unit, read.action, read.pick);
       }
     }

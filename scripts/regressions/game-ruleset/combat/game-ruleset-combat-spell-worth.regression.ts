@@ -363,6 +363,29 @@ try {
     assert.equal(pick({ immune: ["cold"] }), "burn", "never cold where it does nothing");
     assert.equal(pick({ regenerates: { flat: 10, stoppedBy: ["fire"] } }), "burn", "fire where it stops regrowth");
 
+    // A foe lying at 0 that gets up again on its next turn (a troll) is finished with what stops it,
+    // and with nothing else; one already stopped, or a party member lying there, is let be.
+    const finishes = (side: "party" | "enemy", actions: unknown[], held = false) => {
+      const { encounter, state } = fight({
+        mage: { side, block: block(actions), at: { x: 2, y: 4 } },
+        beast: {
+          side: side === "party" ? "enemy" : "party",
+          block: block([poke], { regenerates: { flat: 10, stoppedBy: ["fire"], keepsUp: true } }),
+          at: { x: 10, y: 4 },
+        },
+      });
+      const beast = encounter.combatants.find((one) => one.id === "beast")!;
+      Object.assign(beast, { down: true, regrowing: true, health: { ...beast.health, value: 0 } });
+      if (held) beast.regenHeld = true;
+      return rankRulesetChoices(definition, state, encounter, "mage", 400)
+        .filter((one) => one.candidate.targetId === "beast")
+        .map((one) => one.candidate.action.option.id);
+    };
+    assert.deepEqual([...new Set(finishes("party", [burn, chill]))], ["burn"], "fire finishes what would get up");
+    assert.deepEqual(finishes("party", [chill]), [], "cold does not");
+    assert.deepEqual(finishes("party", [burn], true), [], "nor is one already stopped burned again");
+    assert.deepEqual(finishes("enemy", [burn]), [], "and no foe finishes off a party member");
+
     // What a flask deals only to what its target is, and a burning that deals
     // nothing on the hit but stops regrowth after, are both worth throwing where they bite.
     combat.conditions = [

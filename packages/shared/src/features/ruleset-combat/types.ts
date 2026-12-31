@@ -2,10 +2,11 @@
 // and what every resolved step reports.
 //
 // The state is a plain serialisable object on purpose: no Maps, no class instances and no
-// functions, so a later slice can persist a fight as JSON and read it back exactly.
+// functions, so a fight can be saved as JSON and read back exactly.
 
 import type { RulesetRecoveryBand } from "./dying-value.js";
 import type {
+  RulesetCombat,
   RulesetCatalogItem,
   RulesetCatalogMechanics,
   RulesetCatalogEntriesById,
@@ -71,6 +72,8 @@ export interface RulesetCombatDamagePool {
   minimum?: number;
   kind?: string;
   remappedFrom?: string;
+  /** What was left after soak, where the target takes only half of this kind (1.908). */
+  halvedFrom?: number;
 }
 
 /** One more amount on the same blow, rolled and typed on its own. A clause never rolls to hit: it
@@ -203,6 +206,8 @@ export interface RulesetCombatApplies {
     | "this-action"
     /** No clock at all (1.485): Continual Flame. */
     | "until-dispelled"
+    /** Until this round is over (1.919). */
+    | "round-end"
     | {
         rounds: number;
         at?: "turn-start";
@@ -222,6 +227,8 @@ export interface RulesetCombatApplies {
       };
   /** Its source holds no more than this many with it at once (1.320). */
   heldAtMost?: number;
+  /** Only on a critical hit (1.918). */
+  onCritical?: true;
   saveEnds?: RulesetCombatSaveEnds;
   endsAfter?: RulesetConditionEnding;
   /** It comes off once its holder attacks, or casts from one of these catalogs (1.180). */
@@ -229,7 +236,8 @@ export interface RulesetCombatApplies {
     attacks?: true;
     casts?: string[];
     castsAtFoes?: true;
-    moves?: true;
+    moves?: true | { over: number };
+    defends?: true;
     acts?: true;
     uses?: string[];
     downed?: true;
@@ -329,6 +337,8 @@ export interface RulesetCombatPoolRoll {
   target: number;
   /** Dice the wound penalty took off, as a negative number. Absent when it took none. */
   penalty?: number;
+  /** Successes it had without rolling them (1.919), counted in the total. */
+  sure?: number;
   botch?: boolean;
   /** A `symbol-pool` fight's throw (1.382): the symbols left after cancelling, by id, and the dice
    *  that went in. `dice` is then the thrower's own dice, `upgrades` how many were upgraded, and
@@ -364,6 +374,7 @@ export interface RulesetConditionBonus {
   multipleAttack?: number;
   /** The step of range a shot went into (1.885): 2 for the second, whose penalty this is; `condition` is
    *  then empty. */
+  /** 0 where a table of distances says it (1.919). */
   rangeStep?: number;
   /** The actions a turn was split into (1.885), whose lost dice these are; `condition` is then empty. */
   split?: number;
@@ -373,7 +384,7 @@ export interface RulesetCombatSaveRider {
   save: string;
   difficulty: number;
   onSuccess: "none" | "half" | "negates" | "basic";
-  /** Cover does not help the target with this save (combat C6a-2). */
+  /** Cover does not help the target with this save. */
   ignoresCover?: true;
   /** What else it counts as being against, for a save modifier's `against` (1.181). */
   against?: { conditions?: string[]; damage?: string[]; qualities?: string[] };
@@ -388,6 +399,10 @@ export interface RulesetCombatSaveRider {
   advantageIfFought?: true;
   /** Another save the target may make instead, the better of the two (1.724): Deadly Leap. */
   or?: string;
+  /** One roll stands for everybody it is used on (1.918): turning. */
+  together?: true;
+  /** This much harder when used on one target alone (1.918): Hold Person. */
+  harderAlone?: number;
   /** A failure by at least `atLeast` puts these on in place of the action's `applies` (1.592). */
   /** `resultAtMost` (1.673): a total of that or lower instead. */
   failedBy?: { atLeast?: number; resultAtMost?: number; applies: RulesetCombatApplies[] };
@@ -467,6 +482,7 @@ export interface RulesetCombatRider {
     | "advantage"
     | "ally-adjacent"
     | "ally-adjacent-no-disadvantage"
+    | "two-allies-adjacent"
     | "target-hurt"
     | "target-surprised"
     | "target-not-yet-acted"
@@ -560,6 +576,16 @@ export interface RulesetStatBlockAction {
   /** What making a hit critical costs with it, and the soak it goes through (1.885). */
   criticalCost?: number;
   pierce?: number;
+  /** The named spends its symbols may buy, the difficulty dice more it meets, those a shot at somebody beside its maker
+   *  does, and what it adds to an injury throw (1.919). */
+  buys?: string[];
+  difficulty?: number;
+  engaged?: number;
+  injuryPlus?: number;
+  /** What the target's armor is divided by (1.919). */
+  armorDivisor?: number;
+  /** Defense rolls its user has not until their next turn (1.919). */
+  spendsDefense?: string[];
   autoHit?: boolean;
   /** Senses a target must have for this to affect it (Capability API 1.127). */
   needs?: string[];
@@ -688,7 +714,7 @@ export interface RulesetStatBlockAction {
   };
   /** Its maker regains health by `share` (1 when left out) of the damage dealt, only `damageType`'s
    *  when named (1.281). */
-  drain?: { share?: number; damageType?: string };
+  drain?: { share?: number; damageType?: string; temporary?: true; pool?: string; amount?: number };
   /** Offered only on a target holding one of these, or one of `fromSelf` its maker put on (1.235). */
   targetHolds?: { conditions?: string[]; fromSelf?: string[] };
   /** Offered only while its maker has put none of these on anybody still holding it (1.715). */
@@ -881,9 +907,11 @@ export interface RulesetStatBlock {
   /** What it soaks in a `dice-pool` fight, for any harm and by kind of the health track. */
   soak?: RulesetCombatSoak;
   /** The dice it throws to defend itself (1.885). */
-  defend?: number;
+  defend?: number | Record<string, number>;
   /** Setback dice against attacks at it, and upgraded difficulty dice, in a `symbol-pool` fight (1.885). */
   guard?: RulesetCombatGuard;
+  /** What it has of the live pools a symbol fight counts for it (1.919). */
+  pools?: Record<string, number>;
   /** A spending blow whose dice are below this lands and does nothing. */
   hardness?: number;
   /** The threat tier a bestiary filed it under, read when creatures are clamped to the scale. */
@@ -930,6 +958,8 @@ export interface RulesetStatBlock {
   stillIn?: RulesetBoardLight[];
   /** Strikes at whoever leaves its reach, where the ruleset keeps that to some (1.885). */
   strikesLeaving?: true;
+  /** Its level or Hit Dice (1.918), what a pool shared out in levels counts it as. */
+  level?: number;
   /** What this creature adds to the first qualifying hit of a period, all by itself. */
   riders?: RulesetCombatRider[];
 }
@@ -945,10 +975,20 @@ export interface RulesetCombatGuard {
 /** What a combatant soaks: `all` for any harm, and `byKind` for one kind of the health track. */
 /** One pool a defending combatant may throw against an attack (1.885), read once as the fight began. */
 export interface RulesetCombatDefend {
+  /** Which of the ruleset's defense rolls it is (1.919). */
+  id?: string;
   label: string;
   dice: number;
   blows?: "melee" | "ranged";
   armed?: true;
+  /** The only kinds of harm it turns aside (1.919), read off its owner. */
+  stops?: string[];
+  /** Turning bare hands or claws aside with it hurts whoever struck (1.919). */
+  hurtsUnarmed?: true;
+  /** Qualities of an attack it cannot answer (1.919). */
+  notAgainst?: string[];
+  /** What each use takes off it until its owner's next turn, and how often it may be used (1.909). */
+  again?: { less?: number; uses?: number };
 }
 
 export interface RulesetCombatSoak {
@@ -1013,9 +1053,8 @@ export type RulesetCombatantInput =
         legendaryResistance?: number;
         health?: number;
         calls?: Array<{ action: string; creature: string }>;
-        /** Points a bestiary creature with no legendary actions of its own was made a boss with, and
-         *  what it buys with them (a bestiary ogre and young red dragon marked
-         *  boss had none). */
+        /** Points a bestiary creature with no legendary actions of its own was made a boss with,
+         *  and what it buys with them. */
         legendary?: { points: number; actions: RulesetStatBlockAction[] };
         /** What its writer said it is, a type of `combat.creatureTypes`, where the creature only stands in
          *  for it (skeletal husks built on a humanoid fought as humanoids). */
@@ -1042,6 +1081,8 @@ export interface RulesetCombatAction {
   /** Taken when attacked before one's own turn (1.895): this round's action goes on defending, for
    *  `amount` of a sheet's pool. */
   aborts?: { pool?: string; amount: number };
+  /** What one use spends off the sheet with no row of its user's behind it (1.918): what everybody may do. */
+  poolCost?: Array<{ pool: string; amount: number }>;
   /** Everybody has it (an attack list's `always` rows): fists and feet, no weapon in hand. */
   bare?: true;
   /** Cast by praying (Capability API 1.786), as the ruleset's `combat.poses.divine` says: read only
@@ -1080,18 +1121,40 @@ export interface RulesetCombatAction {
   };
   /** Its maker regains health by `share` (1 when left out) of the damage dealt, only `damageType`'s
    *  when named (1.281). */
-  drain?: { share?: number; damageType?: string };
+  drain?: { share?: number; damageType?: string; temporary?: true; pool?: string; amount?: number };
   /** Offered only on a target holding one of these, or one of `fromSelf` its maker put on (1.235). */
   targetHolds?: { conditions?: string[]; fromSelf?: string[] };
   /** Offered only while its user has put none of these on anybody still holding it (1.715): an
    *  ankheg's Acid Spray, not while grappling. */
   unlessImposing?: string[];
   toHit?: number;
+  /** The check its user makes first in a `symbol-pool` fight (1.919), and what its result adds. */
+  needsCheck?: {
+    check: string;
+    difficulty: number;
+    hurt?: { half?: number; down?: number };
+    perSuccess?: number;
+    restore?: { pool: string; symbol: string };
+    value?: { every: number };
+  };
   /** In a `symbol-pool` fight, how many of the `toHit` dice are upgraded ones (1.382). */
   upgrades?: number;
   /** What making a hit critical costs with it in a `symbol-pool` fight, and the soak it goes through (1.885). */
   criticalCost?: number;
+  /** The way it is made in (1.919), picked among its modes. */
+  aim?: RulesetCombatMode["aim"];
+  moreHits?: RulesetCombatMode["moreHits"];
   pierce?: number;
+  /** The named spends its symbols may buy, the difficulty dice more it meets, those a shot at somebody beside its maker
+   *  does, and what it adds to an injury throw (1.919). */
+  buys?: string[];
+  difficulty?: number;
+  engaged?: number;
+  injuryPlus?: number;
+  /** What the target's armor is divided by (1.919). */
+  armorDivisor?: number;
+  /** Defense rolls its user has not until their next turn (1.919). */
+  spendsDefense?: string[];
   /** The per-die target a pool fight throws this attack against, where the ruleset lets it move: a
    *  weapon's own. Without one the attack is thrown against the pool's usual target. */
   target?: number;
@@ -1136,12 +1199,26 @@ export interface RulesetCombatAction {
   heal?: RulesetCombatAmount;
   temporary?: RulesetCombatAmount;
   /** Health shared out among its targets, least health first (1.196); the rest are left alone. */
-  healthPool?: RulesetCombatAmount;
+  healthPool?: RulesetCombatAmount & {
+    /** Shared out in levels instead of health, and how many it reaches whatever it comes to (1.918). */
+    of?: "levels" | "targets";
+    least?: number;
+    /** Above this level, only when nobody else is a target. */
+    aloneAbove?: number;
+  };
+  /** What a throw adds to the roll and the damage over a blow in the hand (1.918), off the sheet. */
+  thrown?: { toHit: number; damage: number };
+  /** Only on somebody no opponent has within melee reach (1.918): Bless. */
+  notInMelee?: true;
   /** Its heal one amount shared out among its targets, each up to their maximum or half of it
    *  (1.563): Preserve Life. */
   sharesHeal?: true | "half";
   /** It heals each target all the health they are missing (1.757): Wish. */
   healsAll?: true;
+  /** The kinds of harm it closes on a health track that keeps kinds (1.909). */
+  healsKinds?: string[];
+  /** The pool thrown for what it heals, a point or a level for each success (1.919). */
+  healRoll?: { dice: number; target?: number };
   /** Each target won over by a contest of checks instead of a roll or a save (1.565): Telekinesis. */
   contested?: {
     attacker: string[];
@@ -1193,8 +1270,11 @@ export interface RulesetCombatAction {
     /** It may be aimed at a lasting area instead (1.427). */
     zones?: true;
   };
-  /** Offered only while its user holds this condition, which gave it to them (1.236). */
+  /** Offered only while its user holds this condition, which gave it to them (1.236), or which a row of their sheet
+   *  asks for (1.904). */
   whileHolds?: string;
+  /** Its list's rows and walking don't go in one turn (1.917). */
+  stationary?: true;
   /** What it adds for each step of the cost the condition giving it was put on with (1.300), once
    *  for every `every` steps: Flame Blade's 1d6 for every two slot levels above 2nd. */
   heldSteps?: { amount: RulesetCombatAmount; every?: number; max?: number };
@@ -1493,7 +1573,7 @@ export interface RulesetCombatAction {
   /** An attack made with this takes the lighter steps of `combat.attackRoll.multipleAttack` (1.856). */
   lighter?: true;
   /** Budgets this hands its user the moment it is used, capped where they land so nothing banks. */
-  gives?: Array<{ budget: string; count: number }>;
+  gives?: Array<{ budget: string; count: number; at?: "round-end" }>;
   /** The standard actions its holder may take for THIS budget instead of the main one. The action
    *  itself is a permission: what it grants is on the menu as `standard:<id>@<budget>`. */
   standard?: { actions: string[]; budget: string; while?: "obscured" };
@@ -1762,6 +1842,8 @@ export interface RulesetCombatAction {
     oncePerTurn?: true;
     /** A check its holder may spend the standard budget on to end it (1.511): a net's. */
     checkEnds?: { check: string; difficulty: number; by?: "any" };
+    /** Only when it is made in this mode (1.919): a stake aimed at the heart. */
+    mode?: string;
   }>;
   /** More to hit against a target that is this (1.187), or that carries a condition its maker put on
    *  it (`marked`, 1.189), and how else an attack on it is made (1.189). */
@@ -1866,9 +1948,9 @@ export interface RulesetShaped {
   was: Partial<Pick<RulesetCombatant, (typeof RULESET_SHAPE_KEYS)[number]>>;
   /** Of `was`, what they did not have at all. */
   lacked: Array<(typeof RULESET_SHAPE_KEYS)[number]>;
-  /** What the form keeps on through the fight (1.263), put on with the shape and taken off with it:
-   *  a swarm's sharing of spaces (a druid as a Swarm of Spiders could never get
-   *  into a foe's space to bite, and did nothing). */
+  /** What the form keeps on through the fight (1.263), put on with the shape and taken off with
+   *  it: a swarm's sharing of spaces (without it a swarm could never get into a foe's space to
+   *  bite). */
   keptOn?: string[];
 }
 
@@ -1896,6 +1978,7 @@ export const RULESET_SHAPE_KEYS = [
   "guard",
   "hardness",
   "criticalFrom",
+  "laterAttacks",
 ] as const;
 
 export interface RulesetCombatMode {
@@ -1907,6 +1990,15 @@ export interface RulesetCombatMode {
   toHit?: number;
   target?: number;
   targets?: number;
+  /** More of its shots that hit for each so many points under the skill (1.919). */
+  moreHits?: { per: number; most: number };
+  /** The difficulty dice more it meets, and the named spends it may buy (1.919). */
+  difficulty?: number;
+  buys?: string[];
+  /** Only while its user holds another weapon that has such a mode too (1.919). */
+  withOther?: true;
+  /** One of the ruleset's own ways to make a weapon attack (1.919). */
+  aim?: NonNullable<NonNullable<RulesetCombat["attackRoll"]>["aims"]>[number];
   /** Its own reach in cells (1.190): a javelin of lightning's bolt. */
   range?: { normal: number; long?: number };
   /** More on a hit in this mode (1.190). */
@@ -1964,7 +2056,7 @@ export interface RulesetCombatModeLine {
 /** What a contest's result does, with the actor as the source: winning, or a critical success (1.862). */
 export interface RulesetCombatContestResult {
   /** `value` (1.862) is the number a condition that holds one goes on at. */
-  applies?: Array<{ condition: string; rounds?: number; value?: number }>;
+  applies?: RulesetContestApplies[];
   ends?: Array<{ condition: string; on: "actor" | "target" }>;
   /** How far the loser is pushed straight away, IN CELLS. Read only by a positioned fight. */
   push?: number;
@@ -1983,6 +2075,16 @@ export interface RulesetCombatContestResult {
   damage?: { dice?: string; flat?: number; type?: string };
 }
 
+/** A condition a contest puts on (1.862), counted on its maker's turns with `of` (1.918). */
+export interface RulesetContestApplies {
+  condition: string;
+  rounds?: number;
+  value?: number | "margin";
+  of?: "source" | "this-turn";
+  endsAfter?: "attacked-by-source" | "own-attack";
+  endsAway?: { beyond: number };
+}
+
 /** A contest as the fight resolves it: the check each side adds, who takes a tie, and what winning
  *  does. Both sides throw the fight's own attack dice. */
 export interface RulesetCombatContest extends RulesetCombatContestResult {
@@ -1994,6 +2096,8 @@ export interface RulesetCombatContest extends RulesetCombatContestResult {
   attacker: string[];
   defender: string[];
   ties: "defender" | "attacker";
+  /** An item slot its user needs one free of, or a held weapon with one of these tags (1.918). */
+  freeSlot?: { slot: string; orHolding?: string[] };
   /** Aimed only at whoever put this condition on the actor, and offered only while it holds. */
   from?: string;
   /** Offered only while that hold names an escape DC (1.175). */
@@ -2011,7 +2115,7 @@ export interface RulesetCombatContest extends RulesetCombatContestResult {
   /** On a critical failure, conditions on the actor, with the actor as their source (1.862), and how much
    *  further the target's dying goes (1.876). */
   onCriticalLoss?: {
-    appliesToActor?: Array<{ condition: string; rounds?: number; value?: number }>;
+    appliesToActor?: RulesetContestApplies[];
     raisesDying?: number;
   };
   /** Offered only on a target holding this, or only on one dying and not stable (1.193). */
@@ -2077,6 +2181,8 @@ export interface RulesetCombatArea {
   /** Cells it grows by for each step of a higher cost it is paid with (1.267): Confusion. */
   sizePerCostStep?: number;
   friendlyFire?: boolean;
+  /** A line that starts at the cell it is aimed at and runs on away from its maker (1.918): Lightning Bolt. */
+  startsAtPoint?: true;
   /** Around the standing props with this label instead of where it is aimed (1.331). */
   aroundProp?: string;
 }
@@ -2095,6 +2201,9 @@ export interface RulesetReachableCell extends RulesetCombatCell {
   path: RulesetCombatCell[];
   /** The ids of the enemies this path would be struck at by, in the order it passes them. */
   provokes: string[];
+  /** Walking here is a retreat out of melee that gives up the turn's action (1.918): what the condition it puts on
+   *  is called. */
+  retreats?: string;
   /** How many actions of the walking budget getting here buys, where the ruleset prices walking in
    *  actions. Omitted when what is left of the turn's walking already covers it. */
   actions?: number;
@@ -2157,7 +2266,7 @@ export interface RulesetTrackedCondition {
   wornItem?: string;
   saveEnds?: RulesetCombatSaveEnds;
   /** When its rounds count down: as each of the holder's turns begins, rather than as each ends. */
-  clock?: "turn-start";
+  clock?: "turn-start" | "round-end";
   /** Whose turns its rounds count (1.119): whoever put it on, while they are in the fight. */
   clockOf?: "source";
   /** What takes it off after one use, whatever its clock says. */
@@ -2167,7 +2276,8 @@ export interface RulesetTrackedCondition {
     attacks?: true;
     casts?: string[];
     castsAtFoes?: true;
-    moves?: true;
+    moves?: true | { over: number };
+    defends?: true;
     acts?: true;
     uses?: string[];
     downed?: true;
@@ -2264,9 +2374,9 @@ export interface RulesetCombatant {
   leader?: true;
   /** Not shaken by its own side's losses (a boss): only morale triggers about itself are checked. */
   steadfast?: true;
-  /** The bestiary entry an opponent was made from, when it was made from one: what its art is found by
-   *  (design-game-creature-art.md). Never read by the fight's rules. Out of a borrowed catalog (1.220),
-   *  `from` names the lender's ruleset and catalog. */
+  /** The bestiary entry an opponent was made from, when it was made from one: what its art is found by.
+   *  Never read by the fight's rules. Out of a borrowed catalog (1.220), `from` names the lender's ruleset
+   *  and catalog. */
   creature?: { catalogId: string; entryId: string; from?: { ruleset: string; catalog: string } };
   /** A party member who is a bestiary creature, its live state kept on its card: the conditions it
    *  came in holding, and the health pool its health is kept in. */
@@ -2277,6 +2387,8 @@ export interface RulesetCombatant {
   initiative: number;
   initiativeRoll: number[];
   initiativeModifier: number;
+  /** A slow weapon in hand as this round began (1.912): they act after everybody else. */
+  actsLast?: true;
   /** The throw an initiative thrown twice did not keep (1.240), and which way it was thrown. */
   initiativeDropped?: number[];
   initiativeMode?: "advantage" | "disadvantage";
@@ -2318,6 +2430,8 @@ export interface RulesetCombatant {
   /** The conditions held that change their abilities (1.515), which their numbers were last worked
    *  out with. */
   abilityConditions?: string[];
+  /** The wound penalty those numbers were worked out with (1.919), as what a condition changes may read it. */
+  abilityWounds?: number;
   /** A stat block's scores as those conditions change them (1.515), where it has no sheet. */
   abilityScores?: Record<string, number>;
   /** Riding this combatant (1.496): where it goes, they go, and they walk no way of their own. */
@@ -2445,6 +2559,8 @@ export interface RulesetCombatant {
      *  not, and lost once it moves. A gelatinous cube, Transparent. */
     plain?: true;
   };
+  /** They put this round's turn off (1.918) and may take it as any later one ends. */
+  delaying?: true;
   /** What it readied (1.288), taken with the ruleset's reaction budget when it happens, until the
    *  start of its next turn. */
   readied?: RulesetReadied;
@@ -2458,16 +2574,24 @@ export interface RulesetCombatant {
     dodging?: boolean;
     /** The round they gave up their action of, to defend before their turn (1.895). */
     aborted?: number;
+    /** The round they declared their defense in (1.896): it answers blows before their turn too. */
+    guarded?: number;
     /** Something has taken them over (1.898): the Engine plays them from this turn's start to the next one's. */
     takenOver?: true;
     /** Dice their defenses are down by (1.885): a split turn's, and one step more for each attack answered. */
     defendLess?: number;
+    /** How often each defense that wears out was used since their turn began (1.909), by its label. */
+    defended?: Record<string, number>;
+    /** The actions its defense shares the dice of its turn with (1.908). */
+    defendShare?: number;
     /** Attacks made on them since their turn began (1.885), where the ruleset has onslaught. */
     onslaught?: number;
     /** How many actions they split this turn into (1.885). */
     split?: number;
     dashed?: boolean;
     disengaged?: boolean;
+    /** Its getaway is a short step (1.918), not taken yet: it walks on what that lent it and buys none. */
+    stepping?: true;
     hidden?: boolean;
     ready?: boolean;
     helped?: boolean;
@@ -2500,6 +2624,16 @@ export interface RulesetCombatant {
     /** Spells cast this turn as the bonus-action spell rule counts them (1.710): one with its budget,
      *  and one cast any way but what it still allows. */
     spellsCast?: { bonus?: true; other?: true };
+    /** Cells of its own walk spent this turn: what a `stationary` ability (1.917) can't follow. */
+    walked?: true;
+    /** How much of the walk was spent this turn (1.919), which an action's step is measured against. */
+    walkedCells?: number;
+    /** Defense rolls a blow of its own took from it until its next turn (1.919). */
+    unready?: string[];
+    /** Stepped back from a blow since its last turn (1.919). */
+    retreated?: true;
+    /** Cells walked this turn since it backed out of an opponent's reach (1.918). */
+    backed?: number;
     /** What an action made this turn lets its user make for nothing (1.280), each once. `paid` when
      *  its uses and recharge were spent with what came first. */
     followUps?: Array<{
@@ -2577,6 +2711,8 @@ export interface RulesetCombatant {
   /** The lowest natural attack face that is a critical for this fighter, read off their sheet
    *  (`attackRoll.criticalFrom`, 1.81). The die's highest face when absent. */
   criticalFrom?: number;
+  /** Their own steps for later attacks against a target they marked (`multipleAttack.against`, 1.913). */
+  laterAttacks?: { conditions: string[]; steps: number[]; lighter?: number[] };
   saves: Record<string, number>;
   /** What this combatant adds in a contest, by check id. Present only when the ruleset has checks. */
   checks?: Record<string, number>;
@@ -2598,6 +2734,12 @@ export interface RulesetCombatant {
   guard?: RulesetCombatGuard;
   /** How many injuries of the ruleset's table a creature has taken in this fight (1.885). */
   injured?: number;
+  /** What a creature has left of the live pools a symbol fight counts for it (1.919). */
+  pools?: Record<string, { value: number; max: number }>;
+  /** The round in which another of its group acted for it (1.919). */
+  groupActed?: number;
+  /** How many dice of its checks are upgraded, by the ids of `combat.checks` (1.919). */
+  checkUpgrades?: Record<string, number>;
   /** What they may throw against attacks while they defend themselves (1.885). */
   defends?: RulesetCombatDefend[];
   /** Their hardness, read once as the fight began: a spending blow whose dice are below it lands and
@@ -2636,7 +2778,11 @@ export interface RulesetCombatant {
   zones?: RulesetCombatZone[];
   /** How much of each limited live pool they may still spend this turn or round, read once as the
    *  fight began and counted down as they pay. Absent for anybody nothing limits. */
-  limits?: Record<string, { max: number; per: "turn" | "round"; spent: number }>;
+  limits?: Record<string, { max: number; per: "turn" | "round"; spent: number; notWith?: string[] }>;
+  /** The rules of `combat.mends` tried once this fight already (1.919), by their label. */
+  mended?: string[];
+  /** The harm that went past their last level, by its kind (1.919): read as they fall. */
+  pastLast?: string;
   speed: number;
   /** What the fight has done to the items this fighter holds, each keyed by the item's place in
    *  `sheet.items`: how many of a stack were shot or loaded (`itemsUsed`), what each weapon has loaded
@@ -2657,6 +2803,8 @@ export interface RulesetCombatant {
   /** Ammunition spent as it struck (1.657), the share of it that comes back after a won fight as
    *  the plain stack of its tag at this place in `sheet.items`. */
   recoverableInto?: Record<string, number>;
+  /** Health items lost this fight to blows they were held against (1.918), by their place on the sheet. */
+  itemHarm?: Record<string, number>;
   /** What each weapon has taken off its damage rolls for good (1.551), corroded, keyed as the rest
    *  are: as the fight began and since. */
   corroded?: Record<string, number>;
@@ -2872,6 +3020,9 @@ export interface RulesetEncounterState {
   turnId?: number;
   /** Where in `order` a turn put in after another stands (1.320), taken out once it is over. */
   interjected?: number;
+  /** The last places of `order`, in the same sequence: another turn bought for the end of this round (1.903), with
+   *  the budgets it holds. */
+  laterTurns?: Array<{ id: string; budgets: Record<string, number> }>;
   /** Dying is a value here (1.875), which no check brings anybody back up from: a party with nobody
    *  standing has lost, whoever is still dying. */
   dyingIsValue?: true;
@@ -2905,6 +3056,9 @@ export interface RulesetEncounterState {
   heldGround?: RulesetHeldGround;
   /** The party's slot that has just come up (1.897): who stands in it, and as they were before their turn began. */
   slot?: { id: string; before: RulesetCombatant };
+  /** The turn that has just begun and may still be put off (1.918): whose it is, and as they were before it. Gone with
+   *  the first thing done in it. */
+  putOff?: { id: string; before: RulesetCombatant };
   /** Who has begun a turn this round (1.327), the one going on included. */
   acted?: string[];
   /** Who has begun a turn at all this fight (1.544): Assassinate's "hasn't taken a turn". */
@@ -2960,10 +3114,17 @@ export type RulesetWindowKind = "reaction" | "signature" | "spend";
  *  somebody is being asked. */
 export type RulesetWindowTrigger =
   /** A walk left this one's reach. `from` and `to` are the step that did it, not the whole walk. */
-  | { kind: "leaves-reach"; moverId: string; from: RulesetCombatCell; to: RulesetCombatCell }
+  | {
+      kind: "leaves-reach";
+      moverId: string;
+      from: RulesetCombatCell;
+      to: RulesetCombatCell;
+      /** No walk (1.914): what they are about to use within the reach of whoever is asked, `from` being `to`. */
+      label?: string;
+    }
   /** One turn has ended and the next has not begun. */
   /** `opening` (1.315): before the fight's very first turn, which has already been handed out. */
-  | { kind: "between-turns"; nextActorId: string; opening?: true }
+  | { kind: "between-turns"; nextActorId: string; opening?: true; delaying?: true }
   /** Something is ABOUT to land on the ones being asked. It is already paid for and is held here
    *  until they have answered, and an answer that cancels stops it from happening at all.
    *  `catalog` is where the entry behind it came from, when there is one. */
@@ -3179,10 +3340,12 @@ export interface RulesetFallResume {
  *  closes, from the state as it stands then, unless an answer called it off. */
 export interface RulesetActionResume {
   kind: "action";
+  /** Whoever it provoked (1.914) has been asked already. */
+  provoked?: true;
   actorId: string;
   optionId: string;
   targetIds: string[];
-  /** The cell an area was aimed at, which a save against it takes cover from (combat C6a-2). */
+  /** The cell an area was aimed at, which a save against it takes cover from. */
   at?: RulesetCombatCell;
   /** Which way a wall runs, and which of its sides it faces (1.177). */
   toward?: RulesetCombatCell;
@@ -3305,6 +3468,8 @@ export interface RulesetHeldAttack {
     symbols?: Record<string, number>;
     /** What a critical costs with the weapon it was made with (1.885). */
     criticalCost?: number;
+    /** The named spends it may buy (1.919). */
+    buys?: string[];
     /** What each side asked has chosen to buy with them so far, by spend id. A side that is here was
      *  asked, and is never asked again for this throw; one that is not gets the Engine's pick. */
     spends?: { attacker?: RulesetSymbolSpendChoice[]; target?: RulesetSymbolSpendChoice[] };
@@ -3380,6 +3545,8 @@ export interface RulesetWalkResume {
   /** Walked carefully (1.689): every step into ground that spares slow walkers costs double, and
    *  that ground's `enter` lets them by. */
   careful?: true;
+  /** Getting up rather than walking (1.918): what it costs, paid once whoever it provoked has answered. */
+  stands?: { cost: number };
   /** How many actions the walk bought before it set off, said on its own event once it ends. */
   bought?: number;
 }
@@ -3451,7 +3618,7 @@ export type RulesetAttackModeRule = Omit<RulesetCheckModeRule, "skills"> & {
   /** Melee attacks only (1.402). */
   melee?: true;
   /** Only at a target surprised, or not yet acted in the fight (1.544). */
-  whenTarget?: "surprised" | "not-yet-acted";
+  whenTarget?: "surprised" | "not-yet-acted" | "unaware";
   /** Only at a target holding one of these that it put on them (1.553): a mimic's Grappler. */
   targetHoldsFromSelf?: string[];
 };
@@ -3614,10 +3781,22 @@ export type RulesetCombatRollMode = "normal" | "advantage" | "disadvantage";
  *  15: hit" without doing any arithmetic of its own. */
 export type RulesetCombatEvent =
   /** What a condition made its holder let fall (1.266), and picking one thing back up. */
-  | { type: "letFall"; actorId: string; condition: string; labels: string[] }
+  | { type: "letFall"; actorId: string; condition: string; label?: string; labels: string[] }
   /** What a contest won took from its target (1.668), now lying at its winner's feet. */
   | { type: "takenAway"; actorId: string; targetId: string; label: string; labels: string[] }
   | { type: "pickedUp"; actorId: string; label: string }
+  /** The bare roll somebody hard to make out asks before anything aimed at them can land (1.918). */
+  | {
+      type: "aimCheck";
+      actorId: string;
+      targetId: string;
+      label: string;
+      roll: number;
+      difficulty: number;
+      passed: boolean;
+    }
+  /** Something in hand put away for the turn's free interaction, to have a hand free (1.918). */
+  | { type: "putAway"; actorId: string; label: string }
   /** Something taken in hand on its holder's own turn (the fight screen's In hand row),
    *  and what was put away to make room for it. */
   | { type: "drew"; actorId: string; label: string; stowed: string[] }
@@ -3699,6 +3878,8 @@ export type RulesetCombatEvent =
        *  "resolution"`, Capability API 1.855): the label of the band it landed in, or of the band for
        *  the result something after the roll made it (Adamantine's plain hit). */
       band?: string;
+      /** The target's condition that let it hit whatever was rolled (1.918): held helpless. */
+      sure?: string;
       /** Under `dice-pool`: the pool as it was thrown. `total` is its net successes and `defense` the
        *  successes it needed. */
       pool?: RulesetCombatPoolRoll;
@@ -3779,6 +3960,8 @@ export type RulesetCombatEvent =
       rolls: number[];
       flat: number;
       amount: number;
+      /** What came back of `amount`, where the target was too close to full health for all of it. */
+      gained?: number;
       health: number;
       maxHealth: number;
       /** A condition kept all of it off (1.191): 5e's Chill Touch. */
@@ -3946,10 +4129,12 @@ export type RulesetCombatEvent =
   | { type: "tookAim"; actorId: string; targetId: string; sourceId: string; label: string }
   /** Gave up this round's action to defend (1.895), attacked before their turn. */
   | { type: "aborted"; actorId: string; sourceId: string; label: string }
-  /** What somebody will do this round, said before anybody acts (1.896). Empty `parts`: nothing. */
-  | { type: "declares"; actorId: string; parts: RulesetDeclaredPart[] }
-  /** What they declared (1.896) can no longer be done, so they choose again. */
-  | { type: "declaredLost"; actorId: string; label: string }
+  /** What somebody will do this round, said before anybody acts (1.896). Empty `parts`: nothing. `condition`: what
+   *  chose it for them (1.898). */
+  | { type: "declares"; actorId: string; parts: RulesetDeclaredPart[]; condition?: string }
+  /** What they declared (1.896) can no longer be done, so they choose again; or a `condition` that took them over
+   *  (1.898) drops it. */
+  | { type: "declaredLost"; actorId: string; label: string; targetId?: string; condition?: string }
   /** The die its holder's `blinks` rolled as their turn ended (1.506), and whether they vanished. */
   | { type: "blink"; actorId: string; label: string; roll: number; needed: number; vanished: boolean }
   /** An attack on somebody with duplicates (1.505): whether the die turned it onto one, and `lost`
@@ -3990,6 +4175,65 @@ export type RulesetCombatEvent =
       difficulty: number;
       success: boolean;
       pool?: RulesetCombatPoolRoll;
+    }
+  /** A bare roll at a turn's start or end that may end a condition (`flatEnds`, 1.913). */
+  /** What a critical hit or a critical miss came to on the ruleset's table (1.919). `actorId` made the attack. */
+  | {
+      type: "criticalTable";
+      on: "hit" | "miss";
+      actorId: string;
+      targetId?: string;
+      table: string;
+      rolls: number[];
+      total: number;
+      label: string;
+      text?: string;
+    }
+  /** A wound bad enough to need a roll at or under a number (1.919), and what came of it. */
+  | {
+      type: "majorWound";
+      targetId: string;
+      rolls: number[];
+      total: number;
+      at: number;
+      held: boolean;
+      conditions: string[];
+    }
+  /** A roll at or under a number to shake off a condition (1.919). */
+  | {
+      type: "recovers";
+      actorId: string;
+      condition: string;
+      rolls: number[];
+      total: number;
+      at: number;
+      success: boolean;
+    }
+  /** A step back that turned an attack aside (1.919). */
+  | { type: "steppedBack"; actorId: string; from: string }
+  /** One of a group acted for all of them (1.919), with so many others behind it. */
+  | { type: "groupActs"; actorId: string; others: number }
+  /** The check an action asks of its user first (1.919). */
+  | {
+      type: "actionCheck";
+      actorId: string;
+      optionId: string;
+      label: string;
+      check: string;
+      success: boolean;
+      successes: number;
+      pool: RulesetCombatPoolRoll;
+    }
+  /** Several shots of one attack hit (1.919). */
+  | { type: "severalHits"; actorId: string; targetId: string; hits: number }
+  | {
+      type: "flatCheck";
+      actorId: string;
+      condition: string;
+      rolls: number[];
+      kept: number;
+      difficulty: number;
+      success: boolean;
     }
   | {
       type: "recharge";
@@ -4093,6 +4337,19 @@ export type RulesetCombatEvent =
   /** Called creatures sent away (1.394): their time is up, or the concentration holding them ended. */
   /** Health regained as a turn starts (1.396), or none because harm it is stopped by was taken. */
   | { type: "regenerates"; actorId: string; amount: number; stopped?: true }
+  /** Somebody down closing wounds by a rule of the ruleset's (1.919), `up` when that got them on their feet: by a roll
+   *  (`rolls`), by what it cost them, or both. */
+  | {
+      type: "mendsDown";
+      actorId: string;
+      label: string;
+      amount: number;
+      up: boolean;
+      rolls?: number[];
+      successes?: number;
+      cost?: number;
+      pool?: string;
+    }
   | {
       type: "sentAway";
       actorId: string;
@@ -4149,6 +4406,8 @@ export type RulesetCombatEvent =
       type: "standard";
       actorId: string;
       action: string;
+      /** What this ruleset calls it (1.916), where it has a name of its own for it. */
+      name?: string;
       targetId?: string;
       /** A real Hide or Search (1.287): the check thrown, and whom it hid from or found, by id. */
       check?: RulesetContestSide;
@@ -4186,6 +4445,9 @@ export type RulesetCombatEvent =
     }
   /** Another of the party took the slot that had come up (1.897). */
   | { type: "slot"; actorId: string; fromId: string }
+  /** A turn put off as it began, and taken after somebody else's (1.918). */
+  | { type: "delayed"; actorId: string }
+  | { type: "delayOver"; actorId: string }
   | {
       type: "move";
       actorId: string;
@@ -4209,7 +4471,7 @@ export type RulesetCombatEvent =
       range?: { targetId: string; label: string };
     }
   /** What a summoned weapon did, from its appearance to its ending (1.122). */
-  | { type: "summon"; actorId: string; label: string; outcome: "appeared" | "struck" | "ended" }
+  | { type: "summon"; actorId: string; label: string; outcome: "appeared" | "struck" | "moved" | "ended" }
   /** A lasting area appearing, ending, or catching somebody at one of its triggers (1.172). */
   | {
       type: "zone";
@@ -4263,10 +4525,14 @@ export type RulesetCombatEvent =
   /** A strike at somebody leaving this combatant's reach. The attack and the damage that follow are
    *  their own events, exactly as they are on a turn. */
   | { type: "opportunity"; actorId: string; targetId: string; label: string; budget: string }
+  /** A roll that failed, thrown again for what its maker spent (1.918): what it came to the first time. */
+  | { type: "rolledAgain"; actorId: string; targetId: string; label: string; total: number; defense: number }
   /** The fight was held open, and for whom. Everything those combatants then take is its own event,
    *  exactly as it is on a turn, so a log reads the window as an interruption rather than a mode. */
   | {
       type: "window";
+      /** Whoever is asked first put their turn off and may take it (1.918). */
+      delaying?: true;
       targetIds?: string[];
       window: string;
       kind: RulesetWindowKind;
@@ -4469,11 +4735,22 @@ export type RulesetCombatEvent =
   /** A sphere rolled by the one inside, or picked up or put down by somebody else (1.314). `cells` is
    *  how far rolling it lets them go. */
   | { type: "sphere"; actorId: string; how: "rolled" | "lifted" | "put-down"; targetId?: string; cells?: number }
+  /** The dice that say whether a side is caught unaware (1.918). */
+  | {
+      type: "surpriseRoll";
+      side: RulesetCombatSide;
+      rolls: number[];
+      total: number;
+      atMost: number;
+      caught: boolean;
+    }
   /** Caught unaware as the fight began (1.237). */
   | { type: "surprised"; actorIds: string[] }
   /** No longer surprised (1.237): their first turn is over, or `label` shook it off. */
   | { type: "surpriseOver"; actorId: string; label?: string }
   /** A second turn this first round (1.238), at `initiative`, from the entry `label`. */
+  /** Another turn bought for the end of this round (1.903). */
+  | { type: "laterTurn"; actorId: string; label: string }
   | { type: "extraTurn"; actorId: string; initiative: number; label: string }
   /** Its maker adds this to the blow that just hit (1.241): Divine Smite. */
   | { type: "added"; actorId: string; targetId: string; label: string; to: string }
@@ -4481,6 +4758,8 @@ export type RulesetCombatEvent =
   | { type: "deathBurst"; actorId: string; label: string }
   /** Its low-health roll as its turn starts (1.543): Berserk's d6. */
   | { type: "turnRoll"; actorId: string; roll: number; atLeast: number; conditions: string[] }
+  /** An item harmed by the blow it was held against (1.918): the health it has left, and whether that broke it. */
+  | { type: "itemHarmed"; actorId: string; item: string; amount: number; health: number; broken?: true }
   /** A weapon corroded on hitting it (1.551): `penalty` off its damage now, gone when `destroyed`;
    *  with `ammunition`, the shot is destroyed. */
   | {
@@ -4529,6 +4808,12 @@ export type RulesetCombatEvent =
     }
   /** A pool of health rolled to share out among an action's targets (1.196), and whom it took. */
   | { type: "healthPool"; actorId: string; label: string; rolls: number[]; total: number; affected: string[] }
+  /** Walked farther out of melee than one may and still act (1.918): the turn's action is given up. */
+  | { type: "retreat"; actorId: string }
+  /** What was being prepared as the harm or the failed save came is lost with it (1.918): 1 of this pool. */
+  | { type: "preparedLost"; actorId: string; pool: string; left: number }
+  /** A weapon that takes all the health of somebody held by this condition (1.918): a blade on a sleeper. */
+  | { type: "fatal"; actorId: string; targetId: string; condition: string }
   /** A blow struck at a condition to cut it away (1.531): `left` of it after, `freed` when none is. */
   | {
       type: "cut";
@@ -4668,7 +4953,7 @@ export type RulesetCombatEvent =
       successes: number;
       failures: number;
       result: "success" | "failure" | "stable" | "dead" | "revived";
-      /** The failures a blow while down cost, with no roll: said whether or not it kills (a death at 2 passed and 1 failed with no blow shown). */
+      /** The failures a blow while down cost, with no roll: said whether or not it kills. */
       harmed?: number;
     }
   /** Dying moved, where the ruleset keeps it as a value (1.875): by dropping to 0, harm while dying, a
@@ -4798,6 +5083,16 @@ export interface RulesetCombatOption {
   /** Allowed, but nothing can come of it now: a Hide with every opponent seeing its user clearly.
    *  Left off a player's menu and never picked by the AI. */
   futile?: true;
+  /** Not to be used: another of its user's group has acted for all of them this round (1.919). */
+  afterGroup?: true;
+  /** Shown, but not to be used: its user has walked farther this turn than goes with an action (1.919). */
+  afterStep?: true;
+  /** Shown, but not to be used: it is `stationary` and its user has walked this turn (1.917). */
+  afterWalk?: true;
+  /** Shown, but not to be used, and why: `free-slot`, no hand free for it (1.918). */
+  blocked?: "free-slot" | "no-cover";
+  /** Whoever may strike at its user for using it within their reach (`opportunity.also`, 1.914). */
+  provokes?: string[];
   /** The trap it disarms (1.669): its caster's and the action that laid it. */
   disarms?: { casterId: string; actionId: string };
   /** Breaks what these conditions on its actor command (1.644), and is harmed for it: 5e's Geas.
@@ -5032,6 +5327,8 @@ export interface RulesetCombatOption {
     shape: RulesetCombatArea["shape"];
     size: number;
     width?: number;
+    /** A line that starts at the cell it is aimed at (1.918). */
+    startsAtPoint?: true;
     /** A wall that may be laid as a ring this many across, and one with a side to choose (1.177). */
     ring?: number;
     /** Laid only as that ring (1.602). */
@@ -5125,8 +5422,8 @@ export type RulesetUnansweredBecause = "cannot-react" | "used" | "cost" | "reach
 export interface RulesetCombatStep {
   state: RulesetEncounterState;
   events: RulesetCombatEvent[];
-  /** Answers to an opponent using something that were held but could not be given in this step
-   *  (a Counterspell that silently never came), for the Debug log. */
+  /** Answers to an opponent using something that were held but could not be given in this step,
+   *  for the Debug log. */
   unanswered?: Array<{ actorId: string; label: string; because: RulesetUnansweredBecause }>;
 }
 
@@ -5146,8 +5443,7 @@ export interface RulesetEncounterSummary {
     /** Down and no longer being rolled for. A recap that only knew `down` and `dying` could not
      *  tell a member who has stopped slipping from one who is still on the clock. */
     stable: boolean;
-    /** Dead: the ruleset's dying rule ran out for them (laptop 0706 Party B: a hero who failed his
-     *  last death save was told to the Game Master as "down", and it stood him up). */
+    /** Dead, not only down: the ruleset's dying rule ran out for them. */
     dead?: true;
     /** Beaten in a lost fight that kills nobody: awake again with the least health there is. */
     spared?: true;
@@ -5162,6 +5458,8 @@ export interface RulesetEncounterSummary {
     left?: true;
     /** Called into the fight (a summon) and kept by no sheet: no member of the story's party. */
     called?: true;
+    /** What is left in the pools a turn is weighed by, or was spent from: their Rage, their spell slots. */
+    pools?: Array<{ label: string; value: number; max: number }>;
   }>;
   enemies: Array<{
     id: string;
@@ -5176,6 +5474,8 @@ export interface RulesetEncounterSummary {
     surrendered?: true;
     /** The name of whoever's blow took it down. */
     felledBy?: string;
+    /** The threat tier it fought as, by its label. */
+    tier?: string;
   }>;
   /** What was broken on the board (1.316), by label, in the order it broke. */
   broken?: string[];

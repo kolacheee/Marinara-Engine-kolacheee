@@ -12,7 +12,8 @@ import { checkWorldBrief, type WorldBrief } from "../../schemas/world-brief.sche
 import { worldBeyondGround } from "./beyond.js";
 import { WORLD_DAYS_PER_CELL, WORLD_GROUND_SIZE, worldStream } from "./compile.js";
 import { WORLD_BEYOND_SIDES, WORLD_EARTH_KM_PER_DAY, worldEarthCellDegrees, type WorldBeyondSide } from "./earth.js";
-import { worldCityPart } from "./real-cities.js";
+import { worldCityKnown } from "./earth-asked.js";
+import { worldCityPart, worldEarthFold } from "./real-cities.js";
 import { sampleWorldEarth, worldEarthCentre, worldEarthLocate, type WorldEarthData } from "./earth-sample.js";
 import {
   WORLD_GAME_MAPS_MAX,
@@ -56,7 +57,12 @@ export function worldTravel(
   metadata: Record<string, unknown>,
   active: GameWorld,
   name: string,
-  options: { beyond?: string; earth?: WorldEarthData | null } = {},
+  options: {
+    beyond?: string;
+    earth?: WorldEarthData | null;
+    /** The words the place came up in: the player's and the reply. */
+    told?: string;
+  } = {},
 ): WorldTravel | null {
   const parsed = gameWorldSchema.safeParse(metadata.gameWorld);
   if (!parsed.success || !name.trim()) return null;
@@ -111,6 +117,19 @@ export function worldTravel(
     if (!options.earth || kit.scale === "sector") return null;
     const found = worldEarthLocate(options.earth, kit.scale, [{ name, start: true }]);
     if (!found) return null;
+    // A small city shares its name with quarters and towns this map never heard of. It is a journey only where the story
+    // names its land or lets time go by (Sonnet Werewolf playtest, 2026-12-27: the opening in Homestead, by Pittsburgh,
+    // moved the game to Homestead, Florida).
+    const small = options.earth.features.cities.find(
+      (city) => city.lon === found.lon && city.lat === found.lat && !worldCityKnown(city),
+    );
+    const told = worldEarthFold(options.told ?? "");
+    if (
+      small &&
+      ![small.state, small.country].some((land) => land && told.includes(worldEarthFold(land))) &&
+      !/\[world:[^\]]*\b(?:days|hours)\s*=/u.test(told)
+    )
+      return null;
     const [width, height] = WORLD_GROUND_SIZE[kit.scale];
     const degrees = worldEarthCellDegrees(WORLD_DAYS_PER_CELL[kit.scale] * WORLD_EARTH_KM_PER_DAY, earth.lat);
     let dlon = found.lon - earth.lon;

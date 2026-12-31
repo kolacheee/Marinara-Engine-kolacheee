@@ -101,6 +101,7 @@ import { useInstalledCapabilityPackages } from "../../hooks/use-capability-packa
 import { CapabilityElement } from "../capabilities/CapabilityElement";
 import { ChatMessage } from "./ChatMessage";
 import { PendingTypingDots } from "./PendingTypingDots";
+import { RateLimitPause } from "./RateLimitPause";
 import { StoryPhoneScope } from "./StoryPhoneScope";
 import { ChatInput } from "./ChatInput";
 import { CyoaChoices } from "./CyoaChoices";
@@ -530,11 +531,16 @@ function RoleplayLiveStreamText({
 
   return (
     <>
-      {content}
       {waiting ? (
-        <PendingTypingDots small className="ml-1.5 inline-flex align-middle" dotClassName="bg-current" />
+        <>
+          <RateLimitPause>{content}</RateLimitPause>
+          <PendingTypingDots small className="ml-1.5 inline-flex align-middle" dotClassName="bg-current" />
+        </>
       ) : (
-        caret
+        <>
+          {content}
+          {caret}
+        </>
       )}
     </>
   );
@@ -657,6 +663,7 @@ function RegeneratingMessageContent({
           roleplayPrivateCommands: null,
           diceRollResult: null,
           mergedRosterCharacterIds: null,
+          speakerOverride: null,
         }
       : { mergedRosterCharacterIds: mergedReplyRoster(parsedExtra, rest.chatCharacterIds ?? []) }),
     thinking: thinkingBuffer || (isContinuation ? parsedExtra.thinking : null),
@@ -1194,7 +1201,7 @@ function RoleplayContent({
   const inlineStreamingMessageId = regenerateMessageId ?? continuationMessageId ?? null;
   const { t: localizeUi } = useUiTranslation();
   // One Peek handler per message that keeps its identity, so the memoized rows skip re-rendering when
-  // this surface re-renders (an inline arrow re-rendered every message, e.g. on opening Chat settings).
+  // this surface re-renders (an inline arrow would re-render every message).
   const peekPromptFor = useMemo(() => {
     const handlers = new Map<string, () => void>();
     return (messageId: string) => {

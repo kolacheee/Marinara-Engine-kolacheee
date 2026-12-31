@@ -56,7 +56,7 @@ export function MemberPage({
   const ofRuleset = useRulesetMembers()?.(stored);
   const told = memberClass(card, progression, stored);
   const role = ofRuleset ? { name: told.name, level: ofRuleset.level } : told;
-  const sheet = walkers?.[members.indexOf(member)];
+  const sheet = walkers?.[members.indexOf(member)]?.replace(/#down$/u, "");
   const openSheet = () => useGameModeStore.getState().openCharacterSheet(member.id);
   const classic =
     stored && !metadata.gameRuleset ? (
@@ -77,7 +77,11 @@ export function MemberPage({
     level: gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(metadata), member.name)[skill]),
   })).filter((each) => each.level > 1);
   const attributes = ofRuleset?.attributes ?? memberAttributes(card);
-  const conditions = [...(card?.conditions ?? []), card?.status, card?.mood].filter((each): each is string => !!each);
+  const conditions = [
+    ...new Set([...(ofRuleset?.conditions ?? []), ...(card?.conditions ?? [])]),
+    card?.status,
+    card?.mood,
+  ].filter((each): each is string => !!each);
   const day = (metadata.gameTime as { day?: number } | undefined)?.day ?? 1;
   const untreated = gameHurts(stored, day).hurts.filter((hurt) => !hurt.cared);
   const about = card?.gameCard?.shortDescription || card?.bio;
@@ -159,7 +163,22 @@ export function MemberPage({
               <>
                 <h3>{t("game.menu.page.skills")}</h3>
                 {metadata.gameRuleset ? (
-                  <RulesetSkills metadata={metadata} sheet={stored?.rulesetSheet} />
+                  <RulesetSkills
+                    metadata={metadata}
+                    sheet={stored?.rulesetSheet}
+                    onUse={
+                      onSendTurn && !fighting
+                        ? (what) => {
+                            useGameMenuStore.getState().close();
+                            onSendTurn(
+                              member.id.startsWith("persona:")
+                                ? t("game.menu.useTurn", { what })
+                                : t("game.menu.useTurnOf", { name: member.name, what }),
+                            );
+                          }
+                        : undefined
+                    }
+                  />
                 ) : card?.gameCard?.abilities.length ? (
                   <ul className="gm-rows">
                     {card.gameCard.abilities.map((ability) => (

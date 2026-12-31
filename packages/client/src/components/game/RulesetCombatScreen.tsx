@@ -104,7 +104,7 @@ export function RulesetCombatScreen({
   // Before the first turn the player sets their own down, and nobody acts until they begin.
   const deploy = !end && onDeploy ? view.deploy : undefined;
   const [deployPick, setDeployPick] = useState<string | null>(null);
-  // A tap that sets nobody down says why (a bad tap did nothing at all).
+  // A tap that sets nobody down says why.
   const [deployNote, setDeployNote] = useState(false);
   const placingId = deploy ? (deploy.ids.find((id) => id === deployPick) ?? deploy.ids[0]) : undefined;
   const placing = useMemo(
@@ -307,7 +307,7 @@ export function RulesetFightWindows({
         </div>
         {said && (
           <p className="gm-fightsay" role="status">
-            {said}
+            <span>{said}</span>
           </p>
         )}
       </div>
@@ -357,12 +357,12 @@ export function RulesetFightWindows({
         </FightWindow>
       )}
       {over === "log" && (
-        <FightWindow title={t("game.fight.log")} onClose={close}>
+        <FightWindow title={t("game.fight.log")} hotkey="l" onClose={close}>
           <RulesetCombatLog definition={definition} view={view} />
         </FightWindow>
       )}
       {over === "fighters" && (
-        <FightWindow title={t("game.fight.fighters")} onClose={close}>
+        <FightWindow title={t("game.fight.fighters")} hotkey="i" onClose={close}>
           <RulesetTurnOrder
             definition={definition}
             view={view}
@@ -384,7 +384,7 @@ export function RulesetFightWindows({
         </FightWindow>
       )}
       {over === "orders" && (
-        <FightWindow title={t("game.fight.orders")} onClose={close}>
+        <FightWindow title={t("game.fight.orders")} hotkey="o" onClose={close}>
           {controls}
         </FightWindow>
       )}
@@ -469,7 +469,7 @@ export function RulesetFightEnd({
           <section className="gm-window" aria-label={t("game.combat.ruleset.screen.endTitle")}>
             <p className="gm-muted">
               {t("game.combat.ruleset.screen.endRounds", { count: view.round })}
-              {total > 0 && <> · {t("game.combat.ruleset.screen.endFoes", { beaten, total })}</>}
+              {total > 0 && <> · {t("game.combat.ruleset.screen.endFoes", { count: total, beaten, total })}</>}
             </p>
             {fates.map(([key, list]) => (
               <p key={key} className="gm-muted">

@@ -1,6 +1,8 @@
 # iOS / iPadOS PWA Guide
 
-Use Marinara Engine on an iPhone or iPad. Marinara cannot run on these devices yet, so you open a Marinara that runs on another device in Safari. Then you can save it to your Home Screen as a PWA. A PWA (Progressive Web App) is a website that opens in its own window, like an app.
+Use Marinara Engine on an iPhone or iPad without the app. You open a Marinara that runs on another device in Safari. Then you can save it to your Home Screen as a PWA. A PWA (Progressive Web App) is a website that opens in its own window, like an app.
+
+To run Marinara on the iPhone or iPad itself, see the [iPhone and iPad app](iphone-app.md). The app is in testing and will come to the App Store once Apple has approved it.
 
 ## Someone sent you the address
 
@@ -29,7 +31,7 @@ Run Marinara on one of these and keep it running:
 - A home server or computer with [Docker or Podman](containers.md).
 - An earlier install: [Windows](windows.md), [macOS or Linux](macos-linux.md) or [Termux on Android](android-termux.md).
 
-The [Android app](android-app.md) cannot serve other devices.
+The [Android app](android-app.md) and the [iPhone and iPad app](iphone-app.md) cannot serve other devices.
 
 <a id="quick-path"></a>
 <a id="connect-from-safari"></a>
@@ -93,7 +95,7 @@ See [Locked out after updating](../REMOTE_ACCESS.md#locked-out-after-updating).
 
 **Safari keeps showing an old build.** Reload the page. If it still looks old, reinstall the PWA with the steps above.
 
-**The Home Screen app closes or turns blank during generation.** Reopen it and return to the chat. A healthy server keeps working: chat replies and Illustrator image requests keep running on the server, and the reopened chat refreshes when they finish. **Stop** still cancels the generation in the selected chat. If the blank screen keeps coming back, report it with your Support Diagnostics.
+**The Home Screen app closes or turns blank during generation.** Reopen it and return to the chat. A healthy server keeps working: chat replies and Illustrator image requests keep running on the server, and the reopened chat refreshes when they finish. **Stop** still cancels the generation in the selected chat. If the blank screen keeps coming back, report it with your support diagnostics.
 
 **A red banner says saves will silently fail.** This is a network trust warning from the server, not a problem with your iPhone or iPad. The server owner needs to trust your address. See [Remote Access](../REMOTE_ACCESS.md#why-is-my-save-blocked-csrf).
 
@@ -101,6 +103,7 @@ See [Locked out after updating](../REMOTE_ACCESS.md#locked-out-after-updating).
 
 ## Related guides
 
+- [iPhone and iPad App Installation Guide](iphone-app.md)
 - [Remote Access: Login and IP Allowlist](../REMOTE_ACCESS.md)
 - [Frequently Asked Questions](../FAQ.md)
 - [Troubleshooting Marinara Engine](../TROUBLESHOOTING.md)

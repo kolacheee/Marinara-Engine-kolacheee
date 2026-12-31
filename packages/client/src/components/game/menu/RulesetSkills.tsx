@@ -18,17 +18,34 @@ import { RulesetTextContext } from "../../../lib/ruleset-text";
 import { RulesetSheetListView } from "../RulesetSheetListView";
 
 /** What a member of a ruleset's game can do: the skills they have, and their powers, weapons and the like. */
-export function RulesetSkills({ metadata, sheet }: { metadata: Record<string, unknown>; sheet: unknown }) {
+export function RulesetSkills({
+  metadata,
+  sheet,
+  onUse,
+}: {
+  metadata: Record<string, unknown>;
+  sheet: unknown;
+  /** Uses a power, spell or the like in the story; none while a turn runs or a fight is on. */
+  onUse?: (name: string) => void;
+}) {
   const { t } = useSettingWords();
   const ruleset = useGameRuleset(metadata);
   return ruleset.status === "ok" ? (
-    <Skills definition={ruleset.definition} sheet={sheet} />
+    <Skills definition={ruleset.definition} sheet={sheet} onUse={onUse} />
   ) : (
     <p className="gm-muted">{t("game.menu.skillsNone")}</p>
   );
 }
 
-function Skills({ definition, sheet }: { definition: RulesetDefinition; sheet: unknown }) {
+function Skills({
+  definition,
+  sheet,
+  onUse,
+}: {
+  definition: RulesetDefinition;
+  sheet: unknown;
+  onUse?: (name: string) => void;
+}) {
   const { t } = useSettingWords();
   const { t: localizeUi } = useUiTranslation();
   const text = useRulesetDefinitionText(definition);
@@ -74,6 +91,11 @@ function Skills({ definition, sheet }: { definition: RulesetDefinition; sheet: u
           list={list}
           rows={rows}
           yes={localizeUi("game.ruleset.sheet.yes")}
+          use={
+            onUse && definition.combat?.abilities?.some((source) => source.list === list.id)
+              ? { label: t("game.menu.use"), of: (name) => t("game.menu.useOf", { name }), onUse }
+              : undefined
+          }
         />
       ))}
       {!skills.length && !lists.length ? <p className="gm-muted">{t("game.menu.skillsNone")}</p> : null}

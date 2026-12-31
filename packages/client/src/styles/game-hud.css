@@ -44,6 +44,34 @@
   display: block;
   font-size: 0.875rem;
 }
+.gm-told-foes {
+  display: grid;
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid color-mix(in srgb, var(--gm-gold) 35%, transparent);
+  font-size: 0.875rem;
+}
+.gm-told-foes > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.gm-told-foes b {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.gm-told-foes b::first-letter {
+  text-transform: uppercase;
+}
+.gm-told-foes span {
+  flex: none;
+  opacity: 0.8;
+}
+.gm-told-foes .is-badlyHurt span {
+  color: var(--gm-gold);
+  opacity: 1;
+}
 .gm-quest {
   display: grid;
   max-width: min(20rem, 45vw);
@@ -127,7 +155,22 @@
    2026-12-27). */
 .gm-storyclocks,
 .gm-trackers {
-  top: max(6rem, calc(var(--gm-place-bottom, 5.5rem) + 0.5rem));
+  top: max(6rem, calc(var(--gm-place-bottom, 5.5rem) + 0.5rem), calc(var(--gm-partyfloat-bottom, 0px) + 0.5rem));
+}
+/* the ruleset's party sheet and clocks: under the place card (they lay behind it), and over a fight the story tells,
+   where a Story Point is spent (Genesys playtest, 2026-12-29) */
+.gm-partyfloat {
+  top: calc(var(--gm-place-bottom, 5.5rem) + 0.5rem) !important;
+  z-index: 27;
+}
+/* in a fight the story tells, the story's trackers make way for the fighters they stood over (D&D, Genesys and Call
+   of Cthulhu playtests, 2026-12-29) */
+[data-chat-mode="game"]:has(.gm-toldfight) :is(.gm-trackers, .gm-storyclocks) {
+  display: none;
+}
+/* the ruleset's own clocks start at the card's height too, under it (Sonnet V20 playtest, 2026-12-28) */
+[data-component="GameProgressClocks"] {
+  margin-top: calc(var(--gm-place-height, -0.5rem) + 0.5rem);
 }
 /* beside a dungeon's floor, which stands where they would */
 .ov-gwrap:has(.gm-minimap) .gm-storyclocks {
@@ -141,7 +184,7 @@
 
 /* they make way for the choices, for a roll and for the reply box, which they would lie over */
 [data-chat-mode="game"]:has(.gm-story.is-act) .gm-trackers,
-[data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, .gm-prompt:not(.hd2d-prompt)),
+[data-chat-mode="game"]:has(:is(.gm-choices, .gm-roll)) :is(.gm-trackers, .gm-minimap, .gm-prompt:not(.hd2d-prompt)),
 [data-chat-mode="game"]:has(.gm-speaker) .gm-prompt {
   display: none;
 }

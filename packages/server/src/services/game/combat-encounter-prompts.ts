@@ -2,6 +2,7 @@
 // a turn of a model-run fight, and the summary when it ends.
 import {
   activeGamePartyCards,
+  marinaraBestiaryBeyond,
   marinaraBestiaryMenu,
   marinaraGameBestiarySetting,
   readMarinaraCardProgression,
@@ -14,6 +15,7 @@ import {
   rulesetUninventedLists,
   rulesetSheetBuildsByName,
   rulesetSheetDead,
+  TACTICAL_LANDMARKS,
   TACTICAL_TERRAINS,
   WORLD_DEFAULT_BATTLEFIELDS,
   RULESET_INVENTED_CASTER_MOST,
@@ -195,8 +197,7 @@ async function encounterSheetBrief(
   };
 }
 
-/** The brief for a game whose ruleset declares `combat`, or null for every other game, which gets
- *  exactly the prompt it got before this existed. */
+/** The brief for a game whose ruleset declares `combat`, or null for every other game. */
 export async function encounterRulesetBrief(
   definition: RulesetDefinition,
   packageId: string | null,
@@ -278,7 +279,11 @@ export function marinaraEncounterBrief(
   chatMeta: Record<string, any> | null | undefined,
   setupConfig: Record<string, any> | null | undefined,
   hasRuleset: boolean,
-): { menu: ReturnType<typeof marinaraBestiaryMenu>; region?: string } | null {
+): {
+  menu: ReturnType<typeof marinaraBestiaryMenu>;
+  others?: ReturnType<typeof marinaraBestiaryMenu>;
+  region?: string;
+} | null {
   if (hasRuleset || setupConfig?.marinaraClasses !== true) return null;
   const setting = marinaraGameBestiarySetting({ ...chatMeta, gameSetupConfig: setupConfig });
   const levels = activeGamePartyCards(chatMeta).flatMap((card: Record<string, unknown>) => {
@@ -286,7 +291,9 @@ export function marinaraEncounterBrief(
     return progression && !progression.fallen ? [progression.level] : [];
   });
   const level = levels.length ? levels.reduce((sum: number, one: number) => sum + one, 0) / levels.length : 1;
-  return { menu: setting ? marinaraBestiaryMenu(setting, level) : [] };
+  if (!setting) return { menu: [] };
+  const menu = marinaraBestiaryMenu(setting, level);
+  return { menu, others: [...menu, ...marinaraBestiaryBeyond(setting, level, menu)] };
 }
 
 export function buildInitPrompt(
@@ -297,7 +304,7 @@ export function buildInitPrompt(
   gameStateCtx: string,
   spellbookCtx: string,
   tactical: boolean,
-  // The board's size is the Game Master's to choose: a setup's own is no longer pressed on it.
+  // The board's size is the Game Master's to choose, so the setup's own is not used.
   _tacticalBattlefield?: TacticalBattlefieldSetup,
   /** Present only for a game whose ruleset resolves its own fights. */
   ruleset?: EncounterRulesetBrief | null,
@@ -312,7 +319,12 @@ export function buildInitPrompt(
   battlefields?: WorldBattlefields,
   ttsEmotionIndicatorsEnabled = false,
   /** Classic Marinara classes (combat overhaul): the setting's bestiary families at the party's level. */
-  marinara?: { menu: ReturnType<typeof marinaraBestiaryMenu>; region?: string } | null,
+  marinara?: {
+    menu: ReturnType<typeof marinaraBestiaryMenu>;
+    /** The setting's families that are not met here, for a story that has one all the same. */
+    others?: ReturnType<typeof marinaraBestiaryMenu>;
+    region?: string;
+  } | null,
   /** The language the game was set up in, when its setup names one. */
   language?: string | null,
 ): ChatMessage[] {
@@ -326,20 +338,16 @@ export function buildInitPrompt(
 
   let system = `You will be acting as an excellent game master. Your goal is to craft a combat encounter in this uncensored, continuous, and immersive roleplay. You will be doing so for the user, who plays as the protagonist called ${personaName}.\n\n`;
 
-  // Characters
   if (characterCtx) {
     system += `Here is the information about the characters:\n<characters>\n${characterCtx}</characters>\n\n`;
   }
 
-  // Persona
   system += `Here are details about ${personaName}:\n<persona>\n${personaCtx}\n</persona>\n\n`;
 
-  // Game state
   if (gameStateCtx) {
     system += `Current tracked context:\n<context>\n${gameStateCtx}</context>\n\n`;
   }
 
-  // Spellbook
   if (spellbookCtx) {
     system += `Available spells and abilities that the player and their party can use in combat:\n<spellbook>\n${spellbookCtx}</spellbook>\n\n`;
     system += `IMPORTANT: When generating the party's attacks, prioritize spells/abilities from the spellbook above. These are the player's known spells and custom attacks that MUST be available as attack options.\n\n`;
@@ -348,12 +356,10 @@ export function buildInitPrompt(
   system += `Here is the chat history before the encounter:\n<history>\n`;
   msgs.push({ role: "system", content: system });
 
-  // Chat history
   for (const m of chatHistory) {
     msgs.push({ role: m.role as "user" | "assistant", content: m.content });
   }
 
-  // Init instruction
   let inst = `</history>\n\nThe combat starts now.\n\n`;
   inst += `Based on everything above, generate the initial combat state and a compact battle design blueprint. Analyze who is in the party fighting alongside ${personaName} (if anyone), who the enemies are, what the inventory can do here, and whether this is a boss or story-significant encounter. Return ONLY a JSON object with the following structure:\n\n`;
   inst += `{\n`;
@@ -396,7 +402,7 @@ export function buildInitPrompt(
       inst += `      "creatureType": "what kind of creature it is, one of ${ruleset.creatureTypes.join("|")}. Always give this for an enemy that is in no bestiary, or whose creature entry is only a stand-in for it",\n`;
     inst += `      "proposed": {"health":12,"defense":13,"initiativeModifier":2,"tier":"tier id","speed":30,"saves":{"save id":2},"resist":["damage type"],"actions":[{"id":"strike","name":"Strike","budget":"budget id","toHit":4,"range":${ruleset.shot ?? 30},"damage":{"dice":"1d6","flat":2,"type":"damage type"}}]},\n`;
   }
-  inst += `      "sprite": "one emoji, then how they look in a few plain English words, as the history has them: man or woman, age, build, hair, clothes; for a creature its shape and color",\n`;
+  inst += `      "sprite": "one emoji, then how they look in a few plain English words, as the history has them: man or woman, age, build, hair, clothes and the weapon in their hands; for a creature its shape and color",\n`;
   inst += `      "is": "person|creature"\n`;
   inst += `    }\n`;
   inst += `  ],\n`;
@@ -415,6 +421,7 @@ export function buildInitPrompt(
     inst += `,\n      "size": "small|medium|large|huge|vast|colossal",\n      "outline": "box|round|cavern|valley|broken",\n`;
     inst += `      "features": [{"terrain":"plains|forest|mountain|ruin|water|wall","placement":"center|north|south|east|west","shape":"patch|barrier"}],\n`;
     inst += `      "road": false,\n`;
+    inst += `      "landmarks": ["${TACTICAL_LANDMARKS.join("|")}"],\n`;
     inst += `      "scatter": {"terrain":"forest|mountain|ruin|water|wall","share":0.5}`;
   }
   inst += `\n    }\n  },\n`;
@@ -435,10 +442,10 @@ export function buildInitPrompt(
   inst += `- For each party member and enemy, include aiHints: {proficiency: "novice|trained|veteran|master", temperament: "mindless|reckless|cautious|opportunistic|protective|supportive|disciplined|cowardly|patient|methodical|coordinated|fanatical|arrogant|territorial|cruel|honourable|hungry", mind: "mindless|instinct|cunning|tactical|genius", named: true, morale: 2..12, leader: true, shifts: [{on: "bloodied|ally-down|leader-down|cornered", to: <a temperament>}]}. Use established identity and training, not HP or appearance. Omit temperament when personality is unknown; do not mistake negated traits for positive evidence. mind is how much thought it puts into a fight: mindless only for things that never think (constructs, oozes, zombies, skeletons, husks and other walking dead or blighted shells), instinct for animals, cunning for dim but scheming foes, tactical for anyone who plans, genius for brilliant ones (a lich, an ancient dragon, a sphinx). Give mind for every combatant, except where a ruleset bestiary listed below says it for that creature: then give it only when the story changes it (a dominated or maddened creature). Temperament mindless goes only with mind mindless. Temperament fanatical only for zealots who never break and give no thought to their own lives (cultists, a holy warrior sworn to die). Temperament arrogant only for the proud and mighty who think a fight beneath them until it hurts (a dragon, a lich, a vampire lord). Temperament territorial only for guardians who hold their ground and chase only those who shoot at them from afar (a golem at a gate, a treant in its grove). Temperament cruel only for the sadistic who relish suffering (a ghoul, a hag, a devil); the game's settings decide whether it may attack downed characters, so do not decide that yourself. Temperament honourable only for those who fight fair and spare defeated enemies (a knight, a metallic dragon, a celestial). Temperament hungry only for predators that seize one victim and drag it off to feed (a giant crocodile, a roper, a grick). Give named: true only to a named individual of the story (a rival, a villain's lieutenant, a known NPC), never to a nameless guard or beast. morale is how likely an enemy is to keep fighting when the fight goes badly, on the 2 to 12 scale of older games (at 2 it flees at the first scare, and at 12 it never flees): give a morale value only where the enemy's source states one or the story makes it plain (fanatics, a cowed press-gang); otherwise leave it out and the Engine works it out from mind and temperament. Give leader: true to the one enemy its side follows (a bandit chief, a pack's alpha), whose defeat shakes the morale of the others. Give shifts only where the story says a combatant changes as the fight turns (a proud duelist turns methodical once bloodied, a cornered thief turns reckless, a loyal guard turns reckless when its leader falls); only the first shift that is triggered applies, and only once. These values are protocol enums and must not be translated.\n`;
   inst += `- For every attack include kind: "attack|heal|buff|debuff" and a nonnegative mpCost. For every enemy include numeric mp and maxMp, preserving established resources. Otherwise give a finite pool appropriate to its skills. Class hints (fighter|knight|rogue|archer|mage|healer) may be supplied in either combat mode. Do not invent abilities to fit a temperament.\n`;
   inst += `- Explicitly identify each actual boss enemy with boss: {points: 3, anticipation: true, attackCost: 1, defendCost: 1, moveCost: 1}; omit boss for ordinary enemies and elites. This also applies to a solo boss. Do not infer boss status from HP alone. Boss skills may have legendaryCost: 1..3 when they are appropriate additional actions.\n`;
-  inst += `- Mark actual spellcasting abilities with spell: true. For an established area attack, supply areaRadius: 1..3 and friendlyFire: true/false for Tactical; targetScope: "all-enemies" supplies explicit non-spatial group damage in Classic. Omit these for single-target spells. Only when the established kit includes one, represent an interrupting spell with reaction: "counterspell", spell: true, range: 3, and its real mpCost/cooldown. A defensive ward/interception can use reaction: "guard" with its real cost/range. Reaction-only abilities are not ordinary turn attacks. Do not give every caster Counterspell. You may supply range: 1..12 tiles for Tactical abilities; an ability used on oneself takes range: 1 or none. Spell slots may be supplied as spellSlots: {"3": 2} and slotLevel: 3 ONLY when established; otherwise use finite MP and omit slot fields. These are generic Engine rules, not a claim of 5e compliance.\n`;
+  inst += `- Mark actual spellcasting abilities with spell: true. For an established area attack, supply areaRadius: 1..3 and friendlyFire: true/false for Tactical; targetScope: "all-enemies" supplies explicit non-spatial group damage in Turn-Based. Omit these for single-target spells. Only when the established kit includes one, represent an interrupting spell with reaction: "counterspell", spell: true, range: 3, and its real mpCost/cooldown. A defensive ward/interception can use reaction: "guard" with its real cost/range. Reaction-only abilities are not ordinary turn attacks. Do not give every caster Counterspell. You may supply range: 1..12 tiles for Tactical abilities; an ability used on oneself takes range: 1 or none. Spell slots may be supplied as spellSlots: {"3": 2} and slotLevel: 3 ONLY when established; otherwise use finite MP and omit slot fields. These are generic Engine rules, not a claim of 5e compliance.\n`;
   if (tactical)
     inst += `- Choose battlefield.terrainBrief.size from the place, not from the number of combatants: small to large for a room, a clearing or a street; huge (24 by 16 squares) for a great hall, a wide cavern or an open field; vast (40 by 26) for a lair or a ruin, such as a dragon's castle ruins; colossal (64 by 40) only for a war's battlefield. Omit it to let the Engine choose the size from the number of combatants. battlefield.terrainBrief.outline is the shape of the place: round for a tower, an arena or a ring of stones; cavern for a cave; valley for a pass or a ravine between slopes; broken for a ruin, a dungeon or a castle whose walls have fallen; box for a hall, a street or open ground. Omit it to let the Engine shape it by the environment.\n`;
-  inst += `- battlefield.terrainBrief.exposure: exposed only when the actual combat site is open to outdoor weather; sheltered for enclosed/covered sites; unknown if context cannot establish either. Apply this in both Classic and Tactical. Do not invent current weather.\n`;
+  inst += `- battlefield.terrainBrief.exposure: exposed only when the actual combat site is open to outdoor weather; sheltered for enclosed/covered sites; unknown if context cannot establish either. Apply this in both Turn-Based and Tactical. Do not invent current weather.\n`;
   inst += `- On each combatant, projectile and requiresSight are optional boolean traits of their BASIC attack. On each attack/skill, supply its own projectile/requiresSight booleans when grounded in its actual mechanics (arrows are projectiles; sight-aimed attacks require sight). These flags control weather penalties. Do not infer traits from translated names or grant weather immunity. Omitted flags receive no weather accuracy modifier.\n`;
   inst += `- Describe the environment at THIS encounter's current location, using current scene details. Do not reuse a world-creation terrain template.\n`;
   inst += `- attacks: each has "name" and "type" (single-target, AoE, or both). Add cooldown/status/element only when useful.\n`;
@@ -464,6 +471,7 @@ export function buildInitPrompt(
     inst += `- movementMode: use fly only when established context says the combatant can sustain battlefield flight, teleport only when established context says they can reliably teleport during combat, otherwise walk. Do not invent movement powers.\n`;
     inst += `- battlefield.terrainBrief: describe at most four important semantic terrain features supported by the scene. A barrier may use only wall, water, or mountain. Do not repeat the same terrain/placement/shape combination. The server generates and validates exact tiles. scatter turns a share of the open ground (0.05 to 0.6) into one terrain spread over the board: 0.5 is every other cell, 0.25 one cell in four, 0.1 a few patches. Pick the share the scene describes (a flooded field or a dense wood is 0.4 to 0.6, a rubble-strewn ruin 0.2 to 0.3); omit it for a place that is not mostly covered in that terrain.\n`;
     inst += `- battlefield.terrainBrief.road: true when the fight is on a road, a street, a bridge or a track in the open. A clear way then runs from one side to the other. A wall blocks movement and sight, so use forest or ruin for a hedge, a fence, a ditch or a low wall.\n`;
+    inst += `- battlefield.terrainBrief.landmarks: up to three things the scene says stand where they fight, the most important first; leave the list empty when it names none. The server draws them and puts the river, the gate or the tents in place, so do not repeat them in features. bridge is a crossing over water that blocks everything beside it, ford is water that can be waded, and palisade and town-wall cross the board with a gate in the middle.\n`;
     // The setting's own words for the tiles, so the model knows what each id stands for here.
     const tileWords = TACTICAL_TERRAINS.filter(
       (terrain) => battlefields && battlefields.tiles[terrain] !== WORLD_DEFAULT_BATTLEFIELDS.tiles[terrain],
@@ -487,7 +495,7 @@ export function buildInitPrompt(
     inst += `- Threat tiers, listed from easiest to hardest. Use an id exactly as written: ${ruleset.tiers.map((tier) => `${tier.id} (${tier.label}${tier.worth !== undefined ? `, worth ${tier.worth}` : ""})`).join(", ") || "this ruleset declares none"}.\n`;
     const budget = ruleset.budget;
     if (budget) {
-      inst += `- Budget: this game is played at ${budget.step.label} for a party of ${budget.members} (level${budget.levels.length === 1 ? "" : "s"} ${budget.levels.join(", ")}), so the total worth of all enemies should be at most ${budget.worth}${budget.bossWorth > budget.worth ? `, or ${budget.bossWorth} for a fight with a boss in it` : ""}.${ruleset.budgetTop ? ` A single enemy, even a boss, can be at most tier ${ruleset.budgetTop.id} within this budget, so do not give an invented enemy a higher tier.` : ""} You may use many weak enemies or a few strong ones, but never exceed the budget. A party that has not rested since its last fight is weaker than its levels say, so use less of the budget. While the fight is over budget, the Engine lowers invented enemies by a tier. It does not lower bestiary creatures, so choose fewer of them. A bestiary creature that is far beyond the budget on its own does not join the fight: weaker creatures of its kind that fit the budget take its place, and the original stays out of the fight so the story can still use it.\n`;
+      inst += `- Budget: this game is played at ${budget.step.label} for a party of ${budget.members} (level${budget.levels.length === 1 ? "" : "s"} ${budget.levels.join(", ")}), so the total worth of all enemies should be at most ${budget.worth}${budget.bossWorth > budget.worth ? `, or ${budget.bossWorth} for a fight with a boss in it` : ""}.${ruleset.budgetTop ? ` A single enemy, even a boss, can be at most tier ${ruleset.budgetTop.id} within this budget, so do not give an invented enemy a higher tier.` : ""} You may use many weak enemies or a few strong ones, but never exceed the budget. A fight worth less than about half of it is over before the enemies have done anything: for a strong party, choose a stronger stat block for the enemies the story already shows, as a veteran of their kind. A party that has not rested since its last fight is weaker than its levels say, so use less of the budget. While the fight is over budget, the Engine lowers invented enemies by a tier. It does not lower bestiary creatures, so choose fewer of them. A bestiary creature that is far beyond the budget on its own does not join the fight: weaker creatures of its kind that fit the budget take its place, and the original stays out of the fight so the story can still use it.\n`;
     }
     inst += `- Bestiary this ruleset already ships: ${ruleset.bestiary.map((entry) => `${entry.label} [${entry.tier}]`).join(", ") || "it ships none"}.\n`;
     if (ruleset.named?.length)
@@ -532,7 +540,7 @@ export function buildInitPrompt(
   }
 
   if (marinara && !ruleset) {
-    inst += `- This game fights with Classic Marinara classes. Add a top-level "encounterDifficulty": "easy|normal|hard|deadly" for how hard the story intends this fight to be (normal for most fights; deadly only for a true climax).\n`;
+    inst += `- This game fights with MRPG classes. Add a top-level "encounterDifficulty": "easy|normal|hard|deadly" for how hard the story intends this fight to be (normal for most fights; deadly only for a true climax).\n`;
     inst += `- One entry for each enemy the scene has: three vipers in the story are three entries, never one that stands for them all. Count those the player's last message and your last reply name together: two men step out and "the thick-necked one comes first" is still two entries.\n`;
     inst += `- Give every enemy a tier: minion (fodder that goes down fast), standard, elite (a captain, a veteran beast) or boss (one per fight at most, only a true boss, never below party level 5). The Engine fits the fight to the party: too many or too strong enemies are lowered a tier, and of a crowd far bigger than the party some stay out.\n`;
     inst += `- Use a boss only when the story calls for one (a climax, a named villain), never in a chance encounter.\n`;
@@ -540,8 +548,16 @@ export function buildInitPrompt(
     if (marinara.region) inst += `- ${marinara.region}\n`;
     if (marinara.menu.length) {
       inst += `- ${marinara.region ? "Bestiary of what lives where this fight is" : "Bestiary for this setting at the party's level"}. When an enemy is one of these, give its family id exactly as written and keep its name as listed or the story's own name for it; HP and attacks you write for it are ignored, the bestiary decides them:\n`;
-      for (const one of marinara.menu)
-        inst += `  - ${one.familyId}: ${one.name} (${one.kind}, ${one.role}; tiers ${one.tiers.join("/")}). ${one.summary}\n`;
+      const line = (one: (typeof marinara.menu)[number]) =>
+        `  - ${one.familyId}: ${one.name} (${one.kind}, ${one.role}; tiers ${one.tiers.join("/")}). ${one.summary}\n`;
+      for (const one of marinara.menu) inst += line(one);
+      const others = (marinara.others ?? []).filter(
+        (one) => !marinara.menu.some((other) => other.familyId === one.familyId),
+      );
+      if (others.length) {
+        inst += `- Rarer families. Take one of these only when the story names a creature that none above is, such as a troll where the list has a giant only here:\n`;
+        for (const one of others) inst += line(one);
+      }
     }
   }
   msgs.push({ role: "user", content: inst });
@@ -577,7 +593,6 @@ export function buildActionPrompt(
     msgs.push({ role: m.role as "user" | "assistant", content: m.content });
   }
 
-  // Previous combat actions
   if (encounterLog.length) {
     let log = "Previous Combat Actions:\n";
     for (const e of encounterLog) {
@@ -587,7 +602,6 @@ export function buildActionPrompt(
     msgs.push({ role: "user", content: log });
   }
 
-  // Current combat state + action + response format
   let state = `Current Combat State:\n`;
   state += `Environment: ${combatStats.environment || "Unknown location"}\n\n`;
   state += `Party Members:\n`;

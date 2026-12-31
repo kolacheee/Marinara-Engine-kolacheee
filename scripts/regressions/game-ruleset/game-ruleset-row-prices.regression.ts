@@ -175,4 +175,10 @@ const plain = fixture((doc) => {
 });
 assert.equal(gate(159, plain), null, "a plain column price stays 1.159");
 
+// A row copied from a catalog no step picks from was bought like any other, wherever it was added.
+assert.deepEqual(
+  priced({}, { talents: [{ name: "Grit", tier: 2, _catalog: "traits/grit" }] }).priced.map((item) => item.cost),
+  [10],
+);
+
 console.log("game-ruleset-row-prices: passed");

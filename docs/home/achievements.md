@@ -28,11 +28,11 @@ Marinara has 52 built-in achievements: 24 in the table below, in four categories
 
 | Achievement                 | Category   | How you unlock it                                                                    |
 | --------------------------- | ---------- | ------------------------------------------------------------------------------------ |
-| **Diligent Student**        | Milestone  | Finish the first-time tutorial with **Get started** (or its last card's **X**, or **Teach me the AI basics**). **Skip** does not count. See [The First-Time Tutorial](tutorial.md#skip-the-tutorial). |
+| **Diligent Student**        | Milestone  | Finish the first-time tutorial with **Get started** (or its last card's **X**, **Teach me the AI basics** or **Introduction to AI roleplay**). **Skip** does not count. See [The First-Time Tutorial](tutorial.md#skip-the-tutorial). |
 | **Hello World**             | Milestone  | Send your first message to Professor Mari.                                           |
 | **Please Handle With Care** | Milestone  | Drag Professor Mari's picture around the screen.                                     |
 | **One Of Us**               | Community  | Click the **Discord** bookmark, or the **Discord** link in the **Community** widget. |
-| **Based Backer**            | Community  | Click **Support** (it opens Ko-fi) in the bookmarks or the **Community** widget.     |
+| **Based Backer**            | Community  | Click **Support** (it opens Ko-fi) in the bookmarks or the **Community** widget. When the phone app runs Marinara on the phone itself, it has no **Support** link and leaves this achievement out, unless you already have it. |
 | **Backseat Appreciator**    | Community  | Click **Credits** in the bookmarks or the **Community** widget.                      |
 | **Who Needs IRL Friends**   | Creation   | Create Conversation chats (5, 25, 100).                                              |
 | **They Feel Real To Me**    | Creation   | Create Roleplay chats (5, 25, 100).                                                  |

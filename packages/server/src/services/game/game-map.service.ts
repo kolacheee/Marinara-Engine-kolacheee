@@ -18,7 +18,7 @@ import {
   gameDungeonOnWayDown,
   gameDungeonOnWayOut,
   gameDungeonOnWayUp,
-  gameDungeonPlannedMap,
+  gameDungeonPlannedLevel,
   gameDungeonSeed,
   gameDungeonSiteMap,
   dungeonAreaNumberAt,
@@ -37,7 +37,6 @@ import {
   gameWorldBattlefields,
   gameWorldKitFromMetadata,
   normalizeWeatherType,
-  sitePlanInputOf,
   siteWalk,
   namedDungeonSet,
   worldIsSite,
@@ -768,25 +767,9 @@ export function createGamePlaces(db: DB) {
       }
       // A planned building: the link the party stands on, to its level, at the link back.
       const link = gameDungeonLinkAt(kept);
-      const planInput = sitePlanInputOf(kept);
-      if (link && planInput && kept.site) {
-        map = {
-          ...gameDungeonPlannedMap({
-            plan: planInput,
-            name: kept.name,
-            id: crypto.randomUUID(),
-            level: link.level,
-            from: kept.site.level,
-            ...(kept.site.traps ? { traps: true } : {}),
-            state: {
-              seen: kept.site.seen,
-              unlocked: kept.site.unlocked,
-              trapsFound: kept.site.trapsFound,
-              trapsGone: kept.site.trapsGone,
-            },
-          }),
-          ...(kept.place ? { place: kept.place } : {}),
-        };
+      const level = link ? gameDungeonPlannedLevel(kept, link.level, crypto.randomUUID()) : null;
+      if (level) {
+        map = level;
         return { gameDungeonMap: map, gameDungeonWalk: null };
       }
       const floor = kept.floor ?? 1;

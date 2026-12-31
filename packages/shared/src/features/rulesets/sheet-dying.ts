@@ -172,6 +172,43 @@ function writtenAgain(tally: RulesetDyingTally, op: MoveByHand): boolean {
 }
 
 /**
+ * Who fell to no health outside a fight lies as a fight lays them, under the ruleset's own condition for it, and is up
+ * again as health comes back. (Sonnet D&D playtest, 2026-12-27: 0 of 12, and the sheet said nothing was wrong.)
+ */
+function settleDown(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  before: unknown,
+  after: RulesetLiveState,
+  items: ReadonlyArray<RulesetSheetItem> | undefined,
+): { live: RulesetLiveState; said: string[] } {
+  const same = { live: after, said: [] };
+  const { health, dying } = definition.combat!;
+  const condition = dying?.kind === "saves" ? dying.condition : undefined;
+  if (!condition || !health || !("pool" in health)) return same;
+  const read = (state: unknown) => {
+    const live = readRulesetLive(definition, build, state, items);
+    return {
+      health: live.pools.find((pool) => !pool.listId && pool.key === health.pool),
+      out: live.conditions.some((entry) => entry.id === condition && entry.active),
+    };
+  };
+  const [was, now] = [read(before), read(after)];
+  if (!was.health || !now.health || now.health.max <= 0) return same;
+  const down = now.health.value <= 0;
+  if (was.health.value <= 0 === down || now.out === down) return same;
+  const done = applyRulesetSheetOp(
+    definition,
+    build,
+    after,
+    { op: "condition", condition, active: down },
+    undefined,
+    items,
+  );
+  return done.ok ? { live: done.live, said: [done.now] } : same;
+}
+
+/**
  * What a change just made to a sheet outside a fight makes of their dying, where it is kept as a value.
  * Down to no health starts it, harm there raises it, and it ends as health comes back or it is brought to
  * 0, which adds to wounded. At its limit they die, as a fight writes a death: health gone, dying at the
@@ -205,6 +242,7 @@ export function settleRulesetSheetDying(
     tally?: RulesetDyingTally;
   },
 ): { live: RulesetLiveState; said: string[]; rescued?: true } {
+  if (definition.combat?.dying?.kind === "saves") return settleDown(definition, build, before, after, items);
   const rule = rulesetDyingValue(definition);
   const was = readRulesetSheetDying(definition, build, before, items);
   const now = readRulesetSheetDying(definition, build, after, items);

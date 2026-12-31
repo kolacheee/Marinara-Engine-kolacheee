@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import {
   BUILT_IN_GAME_COMBAT_STYLES,
+  TURN_BASED_COMBAT_STYLE_ID,
   gameCombatStyleInPlay,
   narratedFightOn,
   parseRulesetDefinition,
@@ -44,7 +45,7 @@ assert.equal(
 );
 assert.match(
   issuesOf(fixture(["hex-board"])),
-  /List classic or tactical too/,
+  /List turn-based or tactical too/,
   "a list of registered styles only could leave a client with nothing it may draw",
 );
 const eightStyles = ["classic", ...Array.from({ length: 7 }, (_, index) => `style-${index}`)];
@@ -68,7 +69,7 @@ const findCombatStyles = (node: unknown): Record<string, unknown> | undefined =>
 };
 const publishedStyles = findCombatStyles(readPublishedRulesetSchema());
 assert.equal(publishedStyles?.uniqueItems, true);
-assert.deepEqual(publishedStyles?.contains, { enum: [...BUILT_IN_GAME_COMBAT_STYLES] });
+assert.deepEqual(publishedStyles?.contains, { enum: [...BUILT_IN_GAME_COMBAT_STYLES, TURN_BASED_COMBAT_STYLE_ID] });
 
 // ── The helpers ──
 assert.equal(rulesetCombatStyles(open), null, "no list allows every style");
@@ -101,6 +102,17 @@ for (const known of [["classic", "tactical"], ["classic", "tactical", "hex-board
     assert.ok(known.includes(played) || played === "tactical", `${saved} on ${known} plays a style the client draws`);
   }
 }
+
+// ── Turn-Based by the name the app shows (1.902): `turn-based` and `classic` are one style ──
+const turnBased = parse(fixture(["turn-based"]));
+assert.deepEqual(rulesetCombatStyles(turnBased), ["classic"], "kept under the id games are saved with");
+for (const saved of ["classic", "turn-based", undefined]) {
+  assert.equal(rulesetAllowsCombatStyle(turnBased, saved), true);
+  assert.equal(rulesetCombatStyle(turnBased, saved, ["classic", "tactical"]), "classic");
+}
+assert.equal(rulesetAllowsCombatStyle(turnBased, "tactical"), false, "a game locked to Turn-Based plays nothing else");
+assert.equal(rulesetCombatStyle(turnBased, "tactical", ["classic", "tactical"]), "classic");
+assert.match(issuesOf(fixture(["classic", "turn-based"])), /Duplicate combat style "turn-based"/);
 
 // ── Narrated (#11583, 1.878): offered only where it is listed, by the same rule ──
 const narratedOnly = parse(fixture(["narrated"]));

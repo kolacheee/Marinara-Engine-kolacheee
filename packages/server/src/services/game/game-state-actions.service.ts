@@ -2,15 +2,12 @@
 // game's mode, the clock, an encounter roll and NPC reputation.
 import { z } from "zod";
 import {
-  activeGamePartyIds,
   gameRouteSkillCheckSchema,
   type SkillCheckResult,
   gameRouteMoraleSchema,
   gameRouteStateTransitionSchema,
   type GameActiveState,
   gameRouteTimeAdvanceBodySchema,
-  gameRouteEncounterRollBodySchema,
-  normalizeGameDifficulty,
   gameRouteReputationUpdateBodySchema,
   narratedFightOn,
   rulesetRestMinutes,
@@ -31,7 +28,7 @@ import { buildMoraleMetadataUpdates } from "./session-conclusion.js";
 import { validateTransition } from "./state-machine.service.js";
 import { assertSoloGameSettled } from "../multiplayer/generation-policy.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { createCheckpointService } from "./checkpoint.service.js";
+import { createCheckpointService, fightOwed, untoldFightEnd } from "./checkpoint.service.js";
 import {
   type GameTime,
   createInitialTime,
@@ -43,7 +40,6 @@ import {
   formatGameTime,
 } from "./time.service.js";
 import { passGameInventoryTime } from "./game-inventory.service.js";
-import { rollEncounter, rollEnemyCount } from "./encounter.service.js";
 import { loyaltyBondPatch } from "./game-loyalty.service.js";
 import { describeSkippedReputation, gamePartyNames, processReputationActions } from "./reputation.service.js";
 import { logger } from "../../lib/logger.js";
@@ -76,8 +72,7 @@ export function createGameStateActions(db: DB) {
   const { buildHydratedGameMeta } = createGameMetaLoaders(db);
 
   const rollSkillCheck = async (input: z.infer<typeof gameRouteSkillCheckSchema>) => {
-    // The modifier lookup this endpoint used to inline lives in the shared
-    // service now, so generation post-processing rolls checks the same way.
+    // Shared with generation post-processing, so both roll checks the same way.
     let result: SkillCheckResult;
     try {
       result = await resolveChatSkillCheck(db, input.chatId, {
@@ -158,11 +153,19 @@ export function createGameStateActions(db: DB) {
     const meta = parseMeta(chat.metadata);
     const currentState = (meta.gameActiveState as GameActiveState) || "exploration";
     const validatedState = validateTransition(currentState, newState);
+    const enteringCombat = validatedState === "combat";
+    const leavingCombat = currentState === "combat" && validatedState !== "combat";
+    // The end of a fight that a loaded save shows again is no fight's beginning. One just over is saved once the story
+    // has been told (saveToldFightEnd).
+    const untold = enteringCombat || leavingCombat ? await untoldFightEnd(db, chatId) : null;
+    // The save of its beginning opened it again: that save is there.
+    const again = enteringCombat && (meta.gameFightOwed as { over?: boolean } | null | undefined)?.over === false;
 
     await chats.patchMetadata(chatId, (current) => {
       assertSoloGameSettled(current);
       return {
         gameActiveState: validatedState,
+        ...(enteringCombat ? { gameFightOwed: null } : untold ? { gameFightOwed: fightOwed(untold, true) } : {}),
         // A narrated fight has no screen that ends it: leaving combat does, and its save goes with it.
         ...(validatedState !== "combat" && narratedFightOn(current) ? { gameCombatState: null } : {}),
       };
@@ -178,9 +181,7 @@ export function createGameStateActions(db: DB) {
     }
 
     // Auto-checkpoint on combat transitions
-    const enteringCombat = validatedState === "combat";
-    const leavingCombat = currentState === "combat" && validatedState !== "combat";
-    if (enteringCombat || leavingCombat) {
+    if ((enteringCombat || leavingCombat) && !untold && !again) {
       try {
         const stateStore = createGameStateStorage(db);
         const snap = await stateStore.getLatest(chatId);
@@ -190,7 +191,7 @@ export function createGameStateActions(db: DB) {
             chatId,
             snapshotId: snap.id,
             messageId: snap.messageId,
-            label: validatedState === "combat" ? "Combat Started" : "Combat Ended",
+            label: validatedState === "combat" ? "Combat started" : "Combat ended",
             triggerType: validatedState === "combat" ? "combat_start" : "combat_end",
             location: snap.location,
             gameState: validatedState,
@@ -212,11 +213,10 @@ export function createGameStateActions(db: DB) {
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
 
-    // #5076: recompute the new time against the queue-fresh metadata and write ONLY the gameTime key
-    // through the queued patch path. The old whole-blob updateMetadata (spreading a request-time
-    // `meta`) silently reverted any concurrent metadata write that landed in between — most damagingly
-    // a World Maps definition revision bump, which then permanently fails movement validation as
-    // spatial_transition_stale_definition. patchMetadata re-reads and merges under the per-chat queue.
+    // #5076: recompute the new time against the queue-fresh metadata and write only the gameTime key
+    // through the queued patch path. Writing the whole blob would revert a metadata write that landed
+    // in between, such as a World Maps definition revision bump, which then fails movement validation
+    // for good.
     let newTime: GameTime | undefined;
     let passed = 0;
     const updated = await chats.patchMetadata(chatId, (freshMeta) => {
@@ -243,24 +243,6 @@ export function createGameStateActions(db: DB) {
     return { time: newTime, formatted: formatGameTime(newTime) };
   };
 
-  const rollGameEncounter = async ({ chatId, action, location }: z.infer<typeof gameRouteEncounterRollBodySchema>) => {
-    const chats = createChatsStorage(db);
-    const chat = await chats.getById(chatId);
-    if (!chat) throw new Error("Chat not found");
-
-    const meta = parseMeta(chat.metadata);
-    const difficulty = normalizeGameDifficulty((meta.gameSetupConfig as Record<string, unknown>)?.difficulty);
-    const encounter = rollEncounter(action, difficulty, location);
-
-    let enemyCount = 0;
-    if (encounter.triggered && encounter.type === "combat") {
-      const partySize = activeGamePartyIds(meta).length + 1; // +1 for player
-      enemyCount = rollEnemyCount(partySize, difficulty);
-    }
-
-    return { encounter, enemyCount };
-  };
-
   const updateReputation = async ({ chatId, actions }: z.infer<typeof gameRouteReputationUpdateBodySchema>) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
@@ -285,5 +267,5 @@ export function createGameStateActions(db: DB) {
     return { npcs: (hydratedMeta.gameNpcs as GameNpc[]) ?? updatedNpcs, changes, milestones };
   };
 
-  return { rollSkillCheck, applyMorale, transitionGameState, advanceGameTime, rollGameEncounter, updateReputation };
+  return { rollSkillCheck, applyMorale, transitionGameState, advanceGameTime, updateReputation };
 }

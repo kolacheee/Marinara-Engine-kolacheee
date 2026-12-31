@@ -76,10 +76,8 @@ export interface GmPromptContext {
   sessionSummaries: SessionSummary[];
   sessionNumber: number;
   partyNames: string[];
-  /** Full character cards for each party member */
   partyCards?: Array<{ name: string; card: string }>;
   playerName: string;
-  /** Full player persona card */
   playerCard?: string | null;
   /** The player has no character of their own (no persona): they direct the party, so "you" is the
    *  party and every check names its roller. Absent or false is a player with a character. */
@@ -97,14 +95,13 @@ export interface GmPromptContext {
   tone: string;
   /** Server-computed time string, e.g. "Day 3, 14:30 (afternoon)" */
   gameTime?: string;
-  /** Server-computed weather state */
   weatherContext?: string;
   /** Server-computed encounter hint (if encounter was triggered) */
   encounterHint?: string;
   /** Server-computed combat results to narrate */
   combatResults?: string;
-  /** Server-computed loot drops to narrate */
-  lootResults?: string;
+  /** What each of the ruleset's loot tables gives the first time this reply rolls it. */
+  lootAhead?: string;
   /** Player's personal notes (shared with GM) */
   playerNotes?: string;
   /** Active HUD widgets the model designed (so it can update them) */
@@ -132,7 +129,6 @@ export interface GmPromptContext {
   turnNumber?: number;
   /** Pre-computed passive perception hints to weave into narration */
   perceptionHints?: string;
-  /** Pre-computed party morale context */
   moraleContext?: string;
   /** Today's date, its festivals and birthdays, and those to come (world/calendar.ts). */
   calendar?: string;
@@ -146,12 +142,13 @@ export interface GmPromptContext {
   companyTalk?: string;
   /** Injuries of the party that have not healed, and old scars. */
   injuries?: string;
+  /** What the last reply told as taken from the party and left in its bags. */
+  takenGear?: string;
   /** Bestiary creatures the player's latest message names, by their labels: used as written there,
    *  never made up again (an "Enraged River Queen" for the SRD's Giant Crocodile). */
   bestiaryNamed?: string[];
   /** Available sprite expressions per character (name → expressions + custom fullBody aliases) */
   characterSprites?: CharacterSpriteInfo[];
-  /** Player's current inventory items (for GM context) */
   /** `ownName` is the item's own name when `name` is a nickname the player gave it; `item` is the
    *  ruleset item it is, when it is one. */
   playerInventory?: Array<{
@@ -166,14 +163,14 @@ export interface GmPromptContext {
     quality?: GameInventoryQuality;
     maker?: string;
   }>;
-  /** Each bag's totals, the player's first (no `holder`). Read instead of `playerInventory` once
-   *  anybody but the player carries something, so the Game Master knows who holds what. */
-  /** Whose name the player's own bag goes by when it is not the player's (1.789 playtest): the first
+  /** Whose name the player's own bag goes by when it is not the player's (1.789): the first
    *  character card of a game with no persona, which plays as the player. */
   playerBagName?: string;
   /** The party members who have not taken their ruleset's starting gear yet (the
    *  Game Master's opening handed out class gear, then the kit doubled it). */
   startingGearWaiting?: string[];
+  /** Each bag's totals, the player's first (no `holder`). Read instead of `playerInventory` once
+   *  anybody but the player carries something, so the Game Master knows who holds what. */
   partyInventory?: Array<{
     holder?: string;
     items: Array<{
@@ -207,7 +204,6 @@ export interface GmPromptContext {
   /** The layers the game's ruleset really plays with, for what a layer hides without rewriting the
    *  ruleset (its coins). */
   rulesetLayerOptions?: RulesetLayerOptions;
-  /** Language for all narration and dialogue */
   language?: string;
   /** User-overridable GM instruction body. Wrapped in <instructions> before sending. */
   gameSystemPrompt?: string | null;
@@ -578,8 +574,6 @@ function bearerNote(status: GameInventoryBearerStatus | undefined, bindingLabel:
   return parts.join("; ");
 }
 
-/** The tag line for wearing: only the actions this ruleset has, putting on for slots and binding for a
- *  binding limit, so a model is never offered one the Engine would refuse every time. */
 /** The ruleset's coins, family by family, largest first: "Coin: sovereigns, marks, bits; Salt: cakes,
  *  pinches". */
 function promptCoins(
@@ -601,6 +595,8 @@ function promptLootTables(tables: ReadonlyArray<{ id: string; label: string }>):
   return tables.map((table) => `${table.id} (${normalizePromptText(table.label)})`).join(", ");
 }
 
+/** The tag line for wearing: only the actions this ruleset has, putting on for slots and binding for a
+ *  binding limit, so a model is never offered one the Engine would refuse every time. */
 function wearGrammarLine(slots: boolean, bindingLabel: string | undefined): string {
   const binding = bindingLabel === undefined ? undefined : normalizePromptText(bindingLabel);
   const actions = [...(slots ? ["equip", "unequip"] : []), ...(binding !== undefined ? ["bind", "unbind"] : [])];
@@ -617,6 +613,10 @@ function wearGrammarLine(slots: boolean, bindingLabel: string | undefined): stri
   );
   return `- [inventory: action="${actions.join("|")}" item="Name" who="Name"] - when a character ${when}. The item must be in the bag of the character named in who (the player's bag when who is left out). The Engine checks ${checks} shown beside each character, and refuses a change that does not fit.`;
 }
+
+/** What a Narrated fight asks of the Game Master where the ruleset has rules for the Engine to fight it by. */
+const NARRATED_FOES_GUIDE =
+  " In the reply that starts one, and in every reply while it lasts (unless the notes on this turn say that the Engine writes it), also write [foes: ...]: everybody who still fights the party, with how many of each, the names you gave them, and in English (hurt) or (badly hurt) behind one who is, such as [foes: 2 raiders (hurt); Vance the Red]: the Engine reads from it what they are likely to do next. When the player attacks somebody or says that somebody attacks the party, that fight happens. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight.";
 
 /** How the Game Master invents an item of the ruleset: the proposal form, and the ruleset's own words
  *  for every part of it (stats it is not shown are left out). */
@@ -682,22 +682,23 @@ function inventGrammarLines(
 function buildWidgetSummaryLines(widgets: HudWidget[]): string[] {
   return widgets.map((widget) => {
     const config = (widget.config ?? {}) as Record<string, any>;
+    // The label says what it counts, the maximum how far it goes (30 on a 0 to 10 bar, Sonnet GURPS playtest, 2026-12-27).
+    const name = `${widget.id} (${[widget.type, widget.label].filter(Boolean).join(", ")})`;
     if (widget.type === "stat_block" && Array.isArray(config.stats) && config.stats.length > 0) {
       const stats = config.stats.map((stat) => `${stat.name}=${stat.value}`).join(", ");
-      return `- ${widget.id} (${widget.type}): ${stats}`;
+      return `- ${name}: ${stats}`;
     }
     if (widget.type === "list" && Array.isArray(config.items) && config.items.length > 0) {
-      return `- ${widget.id} (${widget.type}): ${config.items.join("; ")}`;
+      return `- ${name}: ${config.items.join("; ")}`;
     }
     if (widget.type === "timer") {
-      return `- ${widget.id} (${widget.type}): ${config.running ? "running" : "stopped"} ${config.seconds ?? 0}s`;
+      return `- ${name}: ${config.running ? "running" : "stopped"} ${config.seconds ?? 0}s`;
     }
     const value = config.value ?? config.count ?? JSON.stringify(config);
-    return `- ${widget.id} (${widget.type}): ${value}`;
+    return `- ${name}: ${value}${config.value !== undefined && config.max ? ` of ${config.max}` : ""}`;
   });
 }
 
-/** Build the GM system prompt. Injects full game context (story arc, plot twists, map, etc.). */
 export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   const plotTwists = normalizePromptTextList(ctx.plotTwists);
   const sessionSummaries = normalizePromptSessionSummaries(ctx.sessionSummaries);
@@ -739,7 +740,7 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
     );
   } else if (ctx.combatStyle === "narrated") {
     gameBlockLines.push(
-      `- Combat style: narrated. There is no battle screen, so narrate every fight yourself: base it on the actions the player writes, and decide the outcomes yourself.`,
+      `- Combat style: narrated. There is no battle screen, so narrate every fight yourself: base it on the actions the player writes, and decide the outcomes yourself${ctx.ruleset?.combat ? ", unless the notes on this turn already give them" : ""}.`,
     );
   }
   gameBlockLines.push(`</game>`);
@@ -893,6 +894,7 @@ export function buildGmSceneState(
     | "friends"
     | "companyTalk"
     | "injuries"
+    | "takenGear"
     | "bestiaryNamed"
     | "encounterHint"
     | "combatResults"
@@ -934,6 +936,9 @@ export function buildGmSceneState(
   }
   if (ctx.injuries) {
     sections.push(`<injuries>`, ctx.injuries, `</injuries>`);
+  }
+  if (ctx.takenGear) {
+    sections.push(`<taken_gear>`, ctx.takenGear, `</taken_gear>`);
   }
   if (ctx.companyTalk) {
     sections.push(`<company_talk>`, ctx.companyTalk, `</company_talk>`);
@@ -996,10 +1001,6 @@ export function buildGmSceneState(
   return sections.join("\n");
 }
 
-/**
- * Build the GM format reminder — injected as the last user message so the
- * output format and available commands sit closest to generation in context.
- */
 /** A re-throw in words: which faces are thrown again, and whether until they clear it. */
 function rerollWords(reroll: { upTo: number; mode: "once" | "until" }): string {
   return `dice showing ${reroll.upTo} or less${reroll.mode === "until" ? ", until they show more than that" : ", once"}`;
@@ -1080,6 +1081,10 @@ function rulesetCheckRulesClause(ruleset: import("@marinara-engine/shared").Rule
         })
         .join("; ")}. The engine takes the price and writes bought="...": no sheet command for it.`,
     );
+  if (buys.some((buy) => buy.dice === undefined))
+    clauses.push(
+      `When they pay once you have told a failed roll, write that same check again with buy="id" and push="true", with no difficulty and no rolls: the engine finds the failed roll in your previous reply and pays for that one. Then tell what it comes to: a bonus makes it succeed, a new roll may fail again.`,
+    );
   return clauses;
 }
 
@@ -1129,9 +1134,10 @@ function renderRulesetKindCheckLine(
       ]
     : [];
   // With no character of their own, a check without a roller would be rolled off a blank sheet.
-  const whoClause = playerIsParty
+  const whoSays = playerIsParty
     ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. Name the member who performs the action, meaning the one whose player wrote that action. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
     : `Add who="Character Name" to roll for a party member; without who, the check is rolled for the player. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
+  const whoClause = `${whoSays} An option in [choices:] that you will ask a check for ends with that check in parentheses, by its name on the sheet.`;
   // Every ruleset has a ladder, so every ruleset can be asked for a step by name.
   // Somebody who rolls against it, where this kind of dice can have two sides (1.885).
   const opposedClause = `When somebody works against it (sneaking past a sentry, a lie to a sharp listener, a race, a contest), write opposed="Name: Skill N" in place of the difficulty, N being how good they are at it on this ruleset's own scale; the engine rolls for both and says who won. Another party member needs no N. Never roll for the other side yourself.`;
@@ -1366,7 +1372,7 @@ function renderRulesetKindCheckLine(
           (catalog.asset || catalog.from || (catalog.entries ?? []).some((entry) => entry.mechanics?.check)),
       )
         ? [
-            `When a character uses something from their sheet to change a roll, add use="Its name" to that same check. Do not write a separate sheet command for it: the engine pays for it and applies it on the same roll.`,
+            `When a character uses something from their sheet to change a roll, add use="Its name" to that same check. Do not write a separate sheet command for it: the engine pays for it and applies it on the same roll. What only changes a roll is never the check itself: skill= names what is rolled, and use= names the thing that changes it.`,
           ]
         : []),
       ...faceClause("explode", explode, "roll one more die"),
@@ -1399,6 +1405,7 @@ function renderRulesetKindCheckLine(
       ...(resolution.push
         ? [
             `When the player pushes a roll, write the same check again, with the same dc and push="true" and no rolls or result: the engine takes that character's roll for this check from your previous reply, rerolls every die that neither succeeded nor shows a counted 1, and marks pushed="N". A roll can be pushed only once${resolution.push.text ? `. ${resolution.push.text}` : "."}`,
+            `Where a failed roll still matters and has not been pushed, make pushing it one of your [choices:] and say there what goes wrong if it fails again.`,
           ]
         : []),
       ...withClause,
@@ -1537,6 +1544,7 @@ function renderRulesetKindCheckLine(
       ...(resolution.push
         ? [
             `When the player pushes a failed roll, write the same check again with the same difficulty and push="true": the engine finds the character's failed roll of it in your previous reply, throws it again and marks it as pushed. Once only, never a save${resolution.push.text ? `. ${resolution.push.text}` : "."}`,
+            `Where a failed roll still matters and has not been pushed, make pushing it one of your [choices:] and say there what goes wrong if it fails again.`,
           ]
         : []),
       ...withClause,
@@ -1806,7 +1814,12 @@ function renderRulesetSheetSection(
     // could pay, and the line would describe a command that always refuses.
     ...(ruleset.catalogs?.some((catalog) => catalog.holds === "rows")
       ? [
-          `- [sheet: who="Name" op="use" name="Name on the sheet"] - pays what that ability costs. Add pool="Pool" to pay from a higher pool of the same group.`,
+          `- [sheet: who="Name" op="use" name="Name on the sheet"] - pays what that ability costs, so never pay for an ability with op="spend". Add pool="Pool" to pay from a higher pool of the same group.`,
+          ...(ruleset.combat && "pool" in ruleset.combat.health
+            ? [
+                `- When that ability heals and no fight is on, write a restore right after it for each one it heals, with from="Ability": [sheet: who="Name" op="restore" pool="Pool" from="Ability"]. The Engine rolls how much it heals, so name no number in the story. Add amount="N" only where the sheet does not say how much it heals. A skill check that heals (first aid) is no such ability: leave from= out and always write its amount.`,
+              ]
+            : []),
           // A call that stays (1.798): a familiar, kept on its caller's sheet until it is lost.
           ...(ruleset.combat
             ? [
@@ -2008,8 +2021,7 @@ export function buildRulesetRoleplayReminder(args: {
 }
 
 /** The ruleset rest the player's turn asks for by name ("we take a long rest"), the longest name that
- *  matches when several do, for the turn's reminder (a long rest the
- *  player asked for was told with no rest command, and nothing came back). */
+ *  matches when several do, for the turn's reminder. */
 export function rulesetRestAskedFor(
   ruleset: Pick<import("@marinara-engine/shared").RulesetDefinition, "rests">,
   text: string,
@@ -2033,6 +2045,10 @@ export function rulesetRestAskedFor(
 /** What a party member's sheet block says when they are dead on it (see `renderGameRulesetSheetBlocks`). */
 export const RULESET_SHEET_DEAD_MARK = "\nDEAD: healing, rest and potions do nothing for them";
 
+/**
+ * Build the GM format reminder — injected as the last user message so the
+ * output format and available commands sit closest to generation in context.
+ */
 export function buildGmFormatReminder(
   ctx: Pick<
     GmPromptContext,
@@ -2060,6 +2076,7 @@ export function buildGmFormatReminder(
     | "inventoryBearers"
     | "inventoryPurses"
     | "market"
+    | "lootAhead"
     | "dungeonMap"
     | "whereYouAre"
     | "storyNow"
@@ -2084,6 +2101,9 @@ export function buildGmFormatReminder(
     /** An MRPG game shared in a room: room players' characters who are away, and newly seated players
      *  the GM brings in with `[mrpg_join]`. */
     mrpgRoom?: { away: string[]; newcomers: string[]; partyLevel: number; underWay: boolean };
+    /** An MRPG game's gear the Game Master can hand out at the party's tier, by name
+     *  (`marinaraStoryGearNames`): only these names can be equipped. */
+    mrpgGear?: { weapons: string[]; armour: string[]; accessories: string[] };
     /** Special non-scene-advancing address mode inferred from the current player turn prefix. */
     addressMode?: "party" | "gm";
     /** The model is Claude and thinks natively (adaptive or extended thinking). It is not told to write
@@ -2095,8 +2115,7 @@ export function buildGmFormatReminder(
     /** The ruleset rest the player's turn asks for by name (`rulesetRestAskedFor`). */
     playerAsksRest?: string;
     /** The ruleset this game pinned, when the install can honour it. Its check guidance and
-     *  difficulty ladder replace the built-in skill-check lines. Absent is the Engine's own rules
-     *  and renders today's reminder byte for byte. */
+     *  difficulty ladder replace the built-in skill-check lines. Absent is the Engine's own rules. */
     ruleset?: import("@marinara-engine/shared").RulesetDefinition;
     /** A game with no ruleset's money and market, built from its setting kit (`worldKitItems`): taught as a ruleset's coins and market are, and nothing else of a ruleset. */
     kitItems?: import("@marinara-engine/shared").RulesetDefinition;
@@ -2111,10 +2130,10 @@ export function buildGmFormatReminder(
      *  in this reminder rather than in the system message because the reminder is what the engine
      *  parses back out of the turn, and because the game system message is rebuilt wholesale by
      *  `injectGameGmPromptRuntime` — anything spliced into it there would be overwritten. Empty or
-     *  absent (the normal case, and every case today) renders nothing at all. */
+     *  absent renders nothing. */
     experienceGmVerbs?: string[];
-    /** One-request dice (#6215): the chat's "Finish rolled turns in one request"
-     *  switch. Off, absent, or anything but `true` renders today's block byte for byte. */
+    /** One-request dice (#6215): the chat's "Finish rolled turns in one request" switch. Anything
+     *  but `true` leaves the block as it is. */
     oneRequestDice?: boolean;
     /** The sheet names the placeholder's `+NAME` form can resolve this turn. Without names the
      *  sheet-modifier sentence is dropped and only flat modifiers are taught. */
@@ -2159,8 +2178,8 @@ export function buildGmFormatReminder(
   const narratedFights = ctx.combatStyle === "narrated";
   const lines: string[] = [];
   const normalizedLanguage = normalizePromptLanguage(ctx.language);
-  // One-request dice (#6215). Everything this gates is additive: with the switch
-  // off every line below renders exactly the bytes it renders today.
+  // One-request dice (#6215). Everything this gates is additive: with the switch off no line below
+  // changes.
   const oneRequestDice = ctx.oneRequestDice === true;
   // A die the player threw is one d20, so it stands in only for a ruleset that rolls exactly that.
   // A pool ruleset has no `dice` at all, which is why the kind is read before the count.
@@ -2511,7 +2530,6 @@ export function buildGmFormatReminder(
         : [
             `- For other checks, declare the actual notation: [skill_check: skill="Endurance" dc="12" dice="3d6+2"]. These use the notation's modifier, not d20 character-sheet modifiers. For a pool, declare the per-die threshold and required successes: [skill_check: skill="Intimidation" dc="4" dice="6d10" resolution="successes" threshold="6"]. Each die at or above threshold counts once; dc is the number of successes needed. Exploding dice, botches, or other special pool rules are not implemented. Never invent pool results or omit its threshold.`,
           ]),
-      // A playtest GM narrated a sneak and a search as successes with no check at all.
       `- Never skip a check the action calls for. Sneaking, searching, spotting, persuading, climbing or anything else whose outcome is uncertain gets its check tag, for each character who attempts it; never narrate such an attempt succeeding or failing without one.`,
       // A gentle game: what is worth a roll, and what a failure may cost.
       ...(gentle ? GENTLE_GM_TURN_RULES.slice(1) : []),
@@ -2540,6 +2558,12 @@ export function buildGmFormatReminder(
         ? []
         : [
             `- [inventory: action="add|remove|give" item="Item A, Item B" count="3" who="Name" to="Name"] - every real item gain or loss, keep names short and use count/quantity for stacked items. An add is only for what the story puts in their hands in this reply: found, looted, bought, made, or given by someone there (add something made or gathered on a check in the reply that says it succeeded and is finished); never use add to hand a character something they need right now that the story never gave them. Everyone in the party carries their own things: who names the character whose bag an item goes into or comes out of. Leaving who out means the player (a remove without who takes from the rest of the party once the player has none left). A give moves items from the character in who to the character in to. An item listed as "Nickname (Name)" is one item: write either name in item, never both. For an item that comes in kinds, write the full name of the kind the story gives (an arrow of undead slaying, never only the family name), or the item does not have that kind's effect. Never write result, reason or now yourself: the Engine adds them, and a refused one did not happen.`,
+            // MRPG gear is the item tables': only an item's own name can be equipped.
+            ...(ctx.mrpgGear
+              ? [
+                  `  MRPG gear: when the story gives a weapon, armor or accessory, add it under one of these exact names so the party can equip it. The narration can still describe it in the story's own words. Weapons: ${ctx.mrpgGear.weapons.join(", ")}. Armor: ${ctx.mrpgGear.armour.join(", ")}. Accessories: ${ctx.mrpgGear.accessories.join("; ")}. The Engine converts a clear name such as "Ring of Strength" or "Iron Longsword" to the matching item, but any other name stays a story item the party cannot equip.`,
+                ]
+              : []),
             // Things made to last only so long (1.760), counted on the game's clock: Creation's.
             ...(ctx.ruleset
               ? [
@@ -2597,7 +2621,7 @@ export function buildGmFormatReminder(
               : []),
             ...(market
               ? [
-                  `- [place: name="Name" size="${market.places.at(-1)!.label}"] - whenever the scene moves to a new place, with its size, one of: ${market.places.map((place) => place.label).join(", ")} (smallest first). Leave size out for somewhere with no market (a road, the wilds). The Engine remembers the last place you named until you name another, and the MARKET block below shows what it sells. Describe only the sellers and wares it lists: nobody can buy from a shop, a stall or a shelf of goods that the block does not list, so never narrate one as selling anything. Write the place tag before the first buy or sell there: if no place has been named, every buy and sell is refused. When a new day begins where the party is staying, write the place tag again with day="new": the sellers' stock and the money they will pay out are reset.`,
+                  `- [place: name="Name" size="${market.places.at(-1)!.label}"] - whenever the scene moves to a new place, with its size, one of: ${market.places.map((place) => place.label).join(", ")} (smallest first). Leave size out for somewhere with no market (a road, the wilds). A watchtower, camp, farm or ruin outside the town is a new place too: write its tag, with its own name, in the reply in which the party arrives there. The Engine remembers the last place you named until you name another, and the MARKET block below shows what it sells. Describe only the sellers and wares it lists: nobody can buy from a shop, a stall or a shelf of goods that the block does not list, so never narrate one as selling anything. Write the place tag before the first buy or sell there: if no place has been named, every buy and sell is refused. When a new day begins where the party is staying, write the place tag again with day="new": the sellers' stock and the money they will pay out are reset.`,
                   `- [inventory: action="buy" item="Name" count="1" level="${market.prices.find((level) => level.default)!.label}" seller="Seller" who="Name"] - when a character buys something, instead of paying and adding it yourself. Levels: ${market.prices.map((level) => `${level.label} ×${level.times}${level.default ? " (the default)" : ""}`).join(", ")}; haggling or a seller's mood moves the level, never the price. The Engine checks the place and the seller sell it, prices it, takes the price from the buyer's purse (the player's with who left out) and puts it in their bag (a service only pays), and the answer says what it cost or why not: narrate exactly that. Call the item by the name it is listed under, describe that item and no other, and have the seller say its listed price. The answer comes only after your reply, so narrate the asking and the reaching for coin, never the coins changing hands or the item in hand: a buy the purse cannot cover is refused, and a refusal you see on an earlier buy means it never happened, so the story says so. who="party" pays out of everyone's purse together, the player's first.`,
                   ...(market.buyBack !== undefined
                     ? [
@@ -2608,7 +2632,7 @@ export function buildGmFormatReminder(
               : []),
             ...(ctx.ruleset?.items?.lootTables?.length
               ? [
-                  `- [loot: table="id" who="Name"] - when the party finds a treasure hoard, searches defeated enemies or is rewarded, instead of adding the items yourself. The Engine rolls the ruleset's table and puts the drops into the bags as an add would (use who="..." to give them to one character). The answer says what dropped: narrate exactly that. Tables: ${promptLootTables(ctx.ruleset.items.lootTables)}.${narratedFights ? "" : " A fight the party won already produced its own loot, which the combat result lists: never roll a table for it again."}`,
+                  `- [loot: table="id" who="Name"] - when the party finds a treasure hoard, searches defeated enemies or is rewarded, instead of adding the items yourself. The Engine rolls the ruleset's table and puts the drops into the bags as an add would (use who="..." to give them to one character). What each table gives is listed under LOOT ALREADY ROLLED when it is known before you write: narrate exactly that. Tables: ${promptLootTables(ctx.ruleset.items.lootTables)}.${narratedFights ? "" : " A fight the party won already produced its own loot, which the combat result lists: never roll a table for it again."}`,
                 ]
               : []),
           ]),
@@ -2619,7 +2643,7 @@ export function buildGmFormatReminder(
             `- [map: found name="Name" kind="cave|dungeon|station" near="Known place" way="north" days="1"] - in the same reply when the story, a quest, a rumour or a map tells of such a place out in the land that the world does not list, also when somebody only speaks of it in passing (this tag, not [world: fact="place"]): the Engine puts it on the party's map, and they can travel there. near is a settlement or place the world has; way (a compass direction) and days (on foot from there, "0.1" for an hour or two) only when you say them. Call it by that same name from then on, and open it with [map: kind=... name="Name"] when they go in. A village, town or city the world does not list goes on the map the same way, with its size: kind="settlement" size="..."; use the settlements the world has whenever one fits, and never name a new one for a quarter or a landing of a town.`,
           ]
         : []),
-      `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ${narratedFights ? "Use [state: combat] when a fight starts, and another state when it ends. In the reply that starts one, and in every reply while it lasts, also write [foes: ...]: everybody who still fights the party, with how many of each, the names you gave them, and in English (hurt) or (badly hurt) behind one who is, such as [foes: 2 raiders (hurt); Vance the Red]: the Engine reads from it what they are likely to do next. When the player attacks somebody, that fight happens. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight." : "If you're planning to use [state: combat], this tag ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. Right before it write [foes: ...]: everybody the party now fights, with how many of each and the names you gave them in this turn (such as [foes: 3 raiders; Vance the Red], in this game's language): the fight is with exactly those. A companion who can't be in it (locked up, elsewhere, left behind) you name beside it, as in [absent: Marcus], and they sit it out. When the player attacks somebody, that fight happens: tell how it breaks out and end the turn with [state: combat]. Do the same when somebody attacks the party: stop at the first blow, before it lands, and never tell a fight without this tag. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight."}`,
+      `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ${narratedFights ? `Use [state: combat] when a fight starts, and another state when it ends.${ctx.ruleset?.combat ? NARRATED_FOES_GUIDE : ""}` : "If you're planning to use [state: combat], this tag ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. Right before it write [foes: ...]: everybody the party now fights, with how many of each and the names you gave them in this turn (such as [foes: 3 raiders; Vance the Red], in this game's language): the fight is with exactly those. A companion who can't be in it (locked up, elsewhere, left behind) you name beside it, as in [absent: Marcus], and they sit it out. When the player attacks somebody or says that somebody attacks the party, that fight happens: tell how it breaks out and end the turn with [state: combat]. Do the same when somebody attacks the party: stop at the first blow, before it lands, and never tell a fight without this tag. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight."}`,
       `- [reputation: npc="Name" action="helped"] - when an NPC's tracked stance changes because of what happened. When two tracked people share a name, add id="..." (as listed) to say which one you mean.`,
       STORY_PLOT_INSTRUCTION,
       `- ${PARTY_HELD_PROMPT}`,
@@ -2813,6 +2837,7 @@ export function buildGmFormatReminder(
         `- Command mapping: value = bars/gauges, count = counters, stat = one stat_block entry, add/remove = rotating list items, running/seconds = timers.`,
         `- Widget commands: [widget: id, value: n] [widget: id, stat: "Name", value: x] [widget: id, count: n] [widget: id, add: "Item"] [widget: id, remove: "Item"] [widget: id, running: true, seconds: 60]`,
         `- List widgets: keep at most 5 short entries visible; remove stale items freely.`,
+        `- After a fight, update every widget that counts what the fight changed (foes defeated, threat, alarm) in the reply that tells its end. A value never goes over its maximum.`,
       );
   }
 
@@ -2879,6 +2904,7 @@ export function buildGmFormatReminder(
   if (T && ctx.whereYouAre) lines.push(``, ctx.whereYouAre);
   if (T && ctx.storyNow) lines.push(``, `STORY:`, ctx.storyNow);
   if (T && ctx.market) lines.push(``, ctx.market);
+  if (T && ctx.lootAhead) lines.push(``, ctx.lootAhead);
   // The map's and its places' names come from the story and from world makers: set apart as data.
   if (T && ctx.dungeonMap) {
     lines.push(
@@ -2935,7 +2961,6 @@ export function insertStableGmInstructions<M extends { role: string; content: st
     at < 0 ? `${system.content}\n\n${text}` : `${system.content.slice(0, at)}${text}\n\n${system.content.slice(at)}`;
 }
 
-/** Build the setup prompt for initial game creation. */
 export interface SetupPromptContext {
   rating?: "sfw" | "nsfw";
   /** The player's own rating guidelines, used instead of the built-in text for `rating`. */
@@ -2944,19 +2969,14 @@ export interface SetupPromptContext {
   storyStyle?: GameStoryStyle;
   violence?: GameViolenceLevel;
   contentBoundaries?: string[];
-  /** Full persona card text (player character) */
   personaCard?: string | null;
-  /** Exact player persona name, when known */
   playerName?: string | null;
-  /** Full party member card texts */
   partyCards?: string[];
   /** Other human players need cards too, but the GM does not write companion arcs for them. */
   guestPlayerNames?: string[];
   /** Exact starting party member names selected by the user */
   partyNames?: string[];
-  /** GM character card text (if using a character as GM) */
   gmCharacterCard?: string | null;
-  /** Enable custom HUD widgets in the game blueprint */
   enableCustomWidgets?: boolean;
   /** User-selected HUD widgets that should be used instead of model-designed setup widgets. */
   customHudWidgets?: HudWidget[];
@@ -3361,7 +3381,6 @@ export function buildSetupPrompt(ctx: SetupPromptContext = {}): string {
   ].join("\n");
 }
 
-/** Build a prompt for concluding a session in one pass. */
 export function buildSessionConclusionPrompt(args: {
   language?: string | null;
   includeCharacterCards: boolean;
@@ -3431,7 +3450,6 @@ export function buildSessionConclusionPrompt(args: {
   ].join("\n");
 }
 
-/** Build the prompt for adjusting campaign progression at session end. */
 export function buildCampaignProgressionPrompt(language?: string | null, contentBoundaries: string[] = []): string {
   const normalizedLanguage = normalizePromptLanguage(language);
   const boundaries = gameContentBoundariesBlock(contentBoundaries, true);

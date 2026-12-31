@@ -64,8 +64,10 @@ import { useGameAssetManifest } from "../../hooks/use-game-assets";
 import { useTacticalCombatStart, useTacticalCombatAction } from "../../hooks/use-game";
 import { useUpdateChatMetadata } from "../../hooks/use-chats";
 import { useCombatScreenStore } from "../../stores/combat-screen.store";
+import { tacticalMarkKey } from "../../lib/ruleset-combat-board";
 import {
   TERRAIN_DATA,
+  tacticalMarkAt,
   type TacticalTerrain,
   CLASS_PROFILES,
   getMovementRange,
@@ -97,7 +99,10 @@ import { useTranslation as useUiTranslation } from "react-i18next";
 import type { DirectedCombatView } from "@marinara-engine/shared";
 import { CombatSpoils } from "./CombatSpoils";
 import {
+  RANGE_PULSE_CLASS,
+  READY_GLOW_CLASS,
   TACTICAL_BOARD_KEYFRAMES,
+  WATER_SHIMMER_CLASS,
   TERRAIN_PALETTES,
   TILE_ALPHA,
   TILE_TEXTURES,
@@ -240,17 +245,14 @@ const EVENT_DELAY: Record<string, number> = {
   flee: 700,
 };
 
-// Read the authoritative environment off state without depending on the shared
-// type having the field yet (the engine agent adds `environment?: TacticalEnvironment`).
+// Read the authoritative environment off state.
 function environmentOf(state: TacticalCombatState | null): string | undefined {
   return (state as { environment?: string } | null)?.environment ?? undefined;
 }
 
 // Class helpers
 //
-// R3-A adds `TacticalClass`, `CLASS_PROFILES`, and `TacticalUnit.unitClass?`. Old
-// snapshots predate `unitClass`, so every read goes through `unitClassOf`, which
-// falls back to "fighter" for absent/invalid values.
+// Old snapshots lack `unitClass`. Read it through `unitClassOf` so missing or invalid values default to "fighter".
 
 const CLASS_ICONS: Record<TacticalClass, typeof Sword> = {
   fighter: Sword,
@@ -464,8 +466,6 @@ export function TacticalCombatUI({
       const requestBattlefield = options?.omitBattlefield ? null : requestedBattlefield;
       const requestEnvironment = options?.environmentOverride ?? environment;
       const requestFormation = options?.formationOverride ?? formation;
-      // Typed intermediate (not a fresh literal) so environment/formation reach the
-      // POST body even though the hook's mutationFn type predates these fields.
       const startPayload: {
         chatId: string;
         party: Combatant[];
@@ -518,7 +518,9 @@ export function TacticalCombatUI({
           if (isCancelled()) return;
           setStarting(false);
           setTerrainFallbackAvailable(Boolean(requestedBattlefield && !options?.omitBattlefield));
-          setStartError(err instanceof Error ? err.message : "Failed to start the tactical battle.");
+          setStartError(
+            err instanceof Error ? err.message : localizeUi("ui.game.tacticalcombatui.failedToStartTheTacticalBattle"),
+          );
         });
     },
     [
@@ -533,6 +535,7 @@ export function TacticalCombatUI({
       persistSnapshot,
       playSfx,
       onBattlefieldReady,
+      localizeUi,
     ],
   );
 
@@ -549,7 +552,6 @@ export function TacticalCombatUI({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId]);
 
-  // Derived: units currently rendered (anim positions during playback)
   const liveState = state;
   // Authoritative environment → terrain palette (restored snapshots keep theme).
   const activeEnvironment = useMemo(
@@ -756,7 +758,7 @@ export function TacticalCombatUI({
           break;
         }
         case "miss": {
-          if (ev.targetId) spawnPopup(working.get(ev.targetId), "Miss", "miss");
+          if (ev.targetId) spawnPopup(working.get(ev.targetId), localizeUi("ui.game.tacticalcombatui.miss"), "miss");
           playSfx(SFX.miss);
           break;
         }
@@ -904,7 +906,6 @@ export function TacticalCombatUI({
     [clearTimers, persistSnapshot, applyEventVisual, maybeEnd],
   );
 
-  // Reset transient UI selection
   // Read by launchBattle, which is made before the player of events is (and calls it only once its
   // start request answers, after this has run).
   useEffect(() => {
@@ -953,7 +954,6 @@ export function TacticalCombatUI({
     });
   }, [directed, battlefield, clearTimers, environment, formation, launchBattle, resetSelection, state]);
 
-  // Send one action to the server
   const sendAction = useCallback(
     (action: TacticalAction, onSettled?: (final: TacticalCombatState) => void) => {
       if (directed) {
@@ -970,7 +970,7 @@ export function TacticalCombatUI({
       // window is guarded too. Without this, a second click during flight posts
       // the STALE pre-action state, whose response cancels this animation and
       // commits a pre-kill state (enemy revived, unit teleported back). The lock
-      // now covers request flight + animation + commit; playEvents / the catch
+      // covers request flight + animation + commit; playEvents / the catch
       // below own its release.
       animatingRef.current = true;
       setAnimating(true);
@@ -995,11 +995,11 @@ export function TacticalCombatUI({
           setAnimating(false);
           optimisticMoveRef.current = null;
           setOptimisticMove(null);
-          const msg = err instanceof Error ? err.message : "That action was rejected.";
+          const msg = err instanceof Error ? err.message : localizeUi("ui.game.tacticalcombatui.thatActionWasRejected");
           toast.error(msg);
         });
     },
-    [directed, liveState, chatId, actionMut, playEvents, resetSelection],
+    [directed, liveState, chatId, actionMut, playEvents, resetSelection, localizeUi],
   );
 
   const directedActorId = directed?.actorId,
@@ -1239,6 +1239,7 @@ export function TacticalCombatUI({
               solid: !!TERRAIN_DATA[terrain]?.impassable || ((grid3d.walls?.[`${x},${y}`] ?? 0) & 1) === 1,
               outside: !!grid3d.outside?.[y]?.[x],
               road: !!grid3d.road && y >= grid3d.road.y && y < grid3d.road.y + grid3d.road.rows,
+              mark: tacticalMarkAt(grid3d, x, y),
             })),
           ),
     [grid3d],
@@ -1932,6 +1933,10 @@ export function TacticalCombatUI({
                         liveState.grid.height,
                       )
                     : null;
+                  const mark = tacticalMarkAt(liveState.grid, x, y);
+                  const ground = mark
+                    ? localizeUi(tacticalMarkKey(mark))
+                    : (tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`));
                   return (
                     <button
                       type="button"
@@ -1952,11 +1957,11 @@ export function TacticalCombatUI({
                           ? { transform: lift3d(terrain === "water" ? 0 : height) }
                           : { backgroundColor: palette[terrain] + TILE_ALPHA, boxShadow: tileShadow(terrain) }
                       }
-                      title={tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`)}
+                      title={ground}
                       aria-label={localizeUi(
                         height > 0 ? "ui.game.tacticalcombatui.tileLabelHeight" : "ui.game.tacticalcombatui.tileLabel",
                         {
-                          terrain: tileWords?.[terrain] ?? localizeUi(`ui.game.tacticalcombatui.terrain.${terrain}`),
+                          terrain: ground,
                           height,
                           row: y + 1,
                           column: x + 1,
@@ -2016,12 +2021,11 @@ export function TacticalCombatUI({
                       {/* Water shimmer (CSS only) */}
                       {terrain === "water" && !view3d && (
                         <span
-                          className="pointer-events-none absolute inset-0"
+                          className={cn("pointer-events-none absolute inset-0", WATER_SHIMMER_CLASS)}
                           style={{
                             background:
                               "linear-gradient(115deg, transparent 30%, rgba(125,211,252,0.35) 50%, transparent 70%)",
                             backgroundSize: "200% 200%",
-                            animation: "tc-shimmer 3.5s linear infinite",
                           }}
                         />
                       )}
@@ -2032,15 +2036,17 @@ export function TacticalCombatUI({
                       )}
                       {inMove && !isStaged && (
                         <span
-                          className="pointer-events-none absolute inset-0 bg-[var(--gm-mp)]/35 ring-1 ring-inset ring-[var(--gm-mp)]/80"
-                          style={{ animation: "tc-move-range 1.5s ease-in-out infinite" }}
+                          className={cn(
+                            "pointer-events-none absolute inset-0 bg-[var(--gm-mp)]/35 ring-1 ring-inset ring-[var(--gm-mp)]/80",
+                            RANGE_PULSE_CLASS,
+                          )}
                         />
                       )}
                       {inThreat && (
                         <span className="pointer-events-none absolute inset-0 bg-[var(--destructive)]/20 ring-1 ring-inset ring-[var(--destructive)]/30" />
                       )}
                       {isStaged && (
-                        <span className="pointer-events-none absolute inset-0 animate-pulse bg-[var(--primary)]/50 ring-2 ring-inset ring-[var(--primary)]" />
+                        <span className="pointer-events-none absolute inset-0 animate-pulse bg-[var(--primary)]/50 ring-2 ring-inset ring-[var(--primary)] at-rest:animate-none" />
                       )}
                       {isMoveOrigin && (
                         <span className="pointer-events-none absolute inset-0 rounded-[3px] border-2 border-dashed border-[var(--primary)]/80" />
@@ -2241,7 +2247,7 @@ export function TacticalCombatUI({
       )}
 
       {!outcomeShown && (
-        <div className="gm-boarddock" data-game-section="tactical-actions">
+        <div className="gm-boarddock" data-game-section="tactical-actions" data-toast-bottom-obstacle>
           <div className="gm-boardtools">
             {boardTools.map((tool) => (
               <button
@@ -2395,7 +2401,7 @@ export function TacticalCombatUI({
         </FightEnd>
       )}
       {over === "log" && (
-        <FightWindow title={localizeUi("game.fight.log")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.log")} hotkey="l" onClose={() => setOver(null)}>
           <ol
             className="gm-fightlog"
             data-game-section="tactical-log"
@@ -2410,7 +2416,7 @@ export function TacticalCombatUI({
         </FightWindow>
       )}
       {over === "fighters" && (
-        <FightWindow title={localizeUi("game.fight.fighters")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.fighters")} hotkey="i" onClose={() => setOver(null)}>
           {directed?.notes?.map((note) => (
             <p key={note} className="gm-muted">
               {note}
@@ -2424,7 +2430,7 @@ export function TacticalCombatUI({
         </FightWindow>
       )}
       {over === "orders" && (
-        <FightWindow title={localizeUi("game.fight.orders")} onClose={() => setOver(null)}>
+        <FightWindow title={localizeUi("game.fight.orders")} hotkey="o" onClose={() => setOver(null)}>
           <CombatAiControls
             bare
             party={liveState.units.filter((u) => u.side === "party")}
@@ -2560,7 +2566,8 @@ function UnitToken({
             ? "aspect-[3/4]"
             : "aspect-square rounded-full border-2 shadow-lg drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)] transition-transform duration-200 group-hover/token:scale-[1.09]",
           !figure && selected && "ring-2 ring-[var(--primary)] ring-offset-1 ring-offset-slate-900",
-          targetable && "animate-pulse",
+          targetable && "animate-pulse at-rest:animate-none",
+          !figure && ready && READY_GLOW_CLASS,
           !figure && targetable && "ring-2 ring-[var(--destructive)]",
           !figure && forecastTarget && "ring-2 ring-[var(--destructive)] ring-offset-1 ring-offset-slate-900",
           !figure && preview && "outline-dashed outline-2 outline-offset-2 outline-[var(--primary)]",
@@ -2571,7 +2578,6 @@ function UnitToken({
             : {
                 borderColor: ring,
                 backgroundColor: unit.side === "party" ? "rgba(30,58,90,0.9)" : "rgba(90,30,40,0.9)",
-                animation: ready ? "tc-ready-glow 1.8s ease-in-out infinite" : undefined,
               }
         }
       >
@@ -2655,6 +2661,7 @@ function UnitCard({
   const { t } = useUiTranslation();
   const terrain = state.grid.tiles[tile.y]?.[tile.x];
   const info = terrain && TERRAIN_DATA[terrain];
+  const mark = tacticalMarkAt(state.grid, tile.x, tile.y);
   const height = elevationAt(state.grid, tile.x, tile.y);
   const stamina = person.marinara;
   return (
@@ -2687,7 +2694,9 @@ function UnitCard({
         {terrain && info ? (
           <span className="block">
             {[
-              tileWords?.[terrain] ?? t(`ui.game.tacticalcombatui.terrain.${terrain}`),
+              mark
+                ? t(tacticalMarkKey(mark))
+                : (tileWords?.[terrain] ?? t(`ui.game.tacticalcombatui.terrain.${terrain}`)),
               height > 0 ? t("ui.game.tileinspect.height", { height }) : null,
               info.impassable
                 ? t("ui.game.tileinspect.blocksWalking")

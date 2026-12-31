@@ -12,7 +12,7 @@ import { worldMapFoesSchema } from "./dungeon-foe-schema.js";
 import { worldMapHasThings, worldMapThingShapes } from "./made-dungeon.js";
 import { z } from "zod";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { promptSafeText } from "../../schemas/ruleset.schema.js";
+import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 import {
   WORLD_PROSPERITIES,
   compileLinks,
@@ -120,7 +120,7 @@ export const worldEditsSchema = z
     /** The settlement a game starts at, in place of the one the compile picked. */
     start: placeId.optional(),
     /** A cozy world: no foes on the road or underground, no weapons shown, no war, and the Game Master starts no fight
-     *  (Capability API 1.890). Foes a maker drew on a map by hand stay. */
+     *  (Capability API 1.951). Foes a maker drew on a map by hand stay. */
     cozy: z.literal(true).optional(),
     /** Places added by hand: `e<n>` ids, in the order they were added (a place's parent before it). */
     added: z
@@ -164,7 +164,7 @@ export const worldEditsSchema = z
                 "An added person's id must be the place's id followed by -e and a number",
               ),
             placeId,
-            /** The place inside their settlement where they are found: the inn they keep (Capability API 1.890). */
+            /** The place inside their settlement where they are found: the inn they keep (Capability API 1.951). */
             at: placeId.optional(),
             name: personName,
             role: promptSafeText(40).optional(),
@@ -179,7 +179,7 @@ export const worldEditsSchema = z
             look: promptSafeText(400).optional(),
             manner: promptSafeText(400).optional(),
             /** What they are after, and what they hide and when they would admit it. Told to the Game Master, never to
-             *  the player (Capability API 1.890). */
+             *  the player (Capability API 1.951). */
             wants: promptSafeText(400).optional(),
             secret: promptSafeText(400).optional(),
             /** No human figure is drawn for them: a dragon, or a voice in a machine. */
@@ -212,7 +212,7 @@ export const worldEditsSchema = z
               )
               .max(WORLD_EDITS_MAX_PEOPLE)
               .optional(),
-            /** Buildings placed anywhere free (Phase 2), after the moves (a placed building's move is dropped):
+            /** Buildings placed anywhere free, after the moves (a placed building's move is dropped):
              *  its top-left cell, its size its own, and the side its door opens on (south by default). */
             place: z
               .array(
@@ -233,7 +233,7 @@ export const worldEditsSchema = z
               .max(52 * 36)
               .regex(/^[.sqotwfp~bh]*$/, "A town's painted ground must use one of . s q o t w f p ~ b h for each cell")
               .optional(),
-            /** Decorations (Phase 2): a pack's props anywhere clear, drawn only. */
+            /** Decorations: a pack's props anywhere clear, drawn only. */
             deco: z
               .array(
                 z
@@ -440,15 +440,11 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
-  if (
-    edits?.cozy ||
-    edits?.maps?.some((map) => map.foes?.length) ||
-    edits?.addedPeople?.some((person) => person.species || person.wants || person.secret || person.at)
-  )
-    return 890;
+  if (edits?.cozy || edits?.addedPeople?.some((person) => person.wants || person.secret || person.at)) return 951;
+  if (edits?.maps?.some((map) => map.foes?.length) || edits?.addedPeople?.some((person) => person.species)) return 890;
   if (edits?.maps?.some(worldMapHasThings)) return 889;
   if (
     towns.some(

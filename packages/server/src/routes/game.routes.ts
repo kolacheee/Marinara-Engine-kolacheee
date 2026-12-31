@@ -8,11 +8,11 @@ import {
   gameRouteCombatTacticalStartBodySchema,
   gameRouteConcludeSessionSchema,
   gameRouteDiceRollSchema,
-  gameRouteEncounterRollBodySchema,
   gameRouteEntryIndexSchema,
   gameRouteExperienceGenerationSchema,
   gameRouteExperienceStateBodySchema,
   gameRouteGameStartSchema,
+  gameRouteFightPictureSchema,
   gameRouteGenerateAssetsSchema,
   gameRouteGenerateSceneVideoSchema,
   gameRouteGenerateStoryboardSchema,
@@ -32,7 +32,6 @@ import {
   gameRouteMoraleSchema,
   gameRouteNotesBodySchema,
   gameRouteOverworldWalkBodySchema,
-  gameRoutePartyTurnSchema,
   gameRouteRecruitPartyMemberSchema,
   gameRouteRegenerateCharacterSheetSchema,
   gameRouteRegenerateSessionConclusionSchema,
@@ -104,6 +103,7 @@ import { narrateCombatBeats, NoCombatNarratorError } from "../services/game/comb
 import { isRollableDiceNotation, rollDice, symbolDiceResolution } from "../services/game/dice.service.js";
 import { createExperienceGeneration } from "../services/game/experience-generation.service.js";
 import { createExperienceState, EXPERIENCE_STATE_KEEP_ANCHORS } from "../services/game/experience-state.service.js";
+import { createFightPictures } from "../services/game/fight-pictures.service.js";
 import { createGameAssets } from "../services/game/game-assets.service.js";
 import { parseMeta, type StoredChatRecord } from "../services/game/game-chat-records.js";
 import { createGameCombat } from "../services/game/game-combat.service.js";
@@ -125,7 +125,6 @@ import { createGameStateActions } from "../services/game/game-state-actions.serv
 import { createGameStoryboards } from "../services/game/game-storyboards.service.js";
 import { createGameWorldMaker } from "../services/game/game-world-maker.service.js";
 import { checkMapPack, readMapPack, type MapPackCheckInput } from "../services/game/map-pack.service.js";
-import { createPartyTurn } from "../services/game/party-turn.service.js";
 import { createSceneWrap } from "../services/game/scene-wrap.service.js";
 import { registerSequentialGameTasks, retainSequentialGameTask } from "../services/game/sequential-tasks.js";
 import { selectSessionForNextStart } from "../services/game/session.service.js";
@@ -272,7 +271,6 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     "/character-sheet/regenerate",
     "/party/recruit",
     "/:chatId/experience-generation",
-    "/party-turn",
     "/scene-wrap",
     "/storyboard/generate",
     "/generate-scene-video",
@@ -477,7 +475,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return { result };
   });
 
-  const { rollSkillCheck, applyMorale, transitionGameState, advanceGameTime, rollGameEncounter, updateReputation } =
+  const { rollSkillCheck, applyMorale, transitionGameState, advanceGameTime, updateReputation } =
     createGameStateActions(app.db);
 
   // ponytail: dc stays capped at 40 here even when a ruleset's ladder reaches further. Generation
@@ -625,8 +623,6 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   app.post("/time/advance", async (req) => advanceGameTime(gameRouteTimeAdvanceBodySchema.parse(req.body)));
 
   app.post("/weather/update", async (req) => updateWeather(gameRouteWeatherUpdateBodySchema.parse(req.body)));
-
-  app.post("/encounter/roll", async (req) => rollGameEncounter(gameRouteEncounterRollBodySchema.parse(req.body)));
 
   app.post("/reputation/update", async (req) => updateReputation(gameRouteReputationUpdateBodySchema.parse(req.body)));
 
@@ -1001,16 +997,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   );
 
   // Experience save management: delete / export / import (#5405)
-  // Three player-initiated verbs over the same namespace the GET/PUT above own.
-  // Nothing automatic calls any of them: a package surfaces them behind explicit
-  // player action ("New Game", "Free up space", "Back up this campaign"). All three
-  // reuse resolveExperienceStateGameType, so a chat without a valid game-mode stamp
-  // gets the same 409 the GET/PUT give and a missing chat the same 404; all three run
-  // inside withExperienceStateWriteLock, so none of them can interleave with a concurrent
-  // save's delete-then-insert (export included — a backup has to be atomic against a
-  // concurrent save by construction). CSRF needs no route-level work: the app's
-  // onRequest hook treats DELETE and POST as unsafe methods (UNSAFE_METHODS covers
-  // POST/PUT/PATCH/DELETE) for every /api/ path, so both are origin-checked already.
+  // Three player-initiated verbs over the same namespace the GET/PUT above own. Nothing automatic
+  // calls any of them: a package surfaces them behind explicit player action ("New Game", "Free up
+  // space", "Back up this campaign"). All three reuse resolveExperienceStateGameType, so a chat
+  // without a valid game-mode stamp gets the same 409 the GET/PUT give and a missing chat the same
+  // 404. All three run inside withExperienceStateWriteLock, export included, so none can interleave
+  // with a concurrent save's delete-then-insert. CSRF needs no route-level work: the app's
+  // onRequest hook checks the origin of every unsafe method under /api/.
 
   app.delete<{ Params: { chatId: string } }>("/:chatId/experience-state", async (req, reply) =>
     sendGameServiceResult(reply, await deleteExperienceState(req.params.chatId)),
@@ -1063,14 +1056,6 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     }
     return sendGameServiceResult(reply, await editGameData(req.params.chatId, edits));
   });
-
-  const { runPartyTurn } = createPartyTurn(app.db);
-
-  app.post("/party-turn", async (req, reply) =>
-    runPartyTurn(gameRoutePartyTurnSchema.parse(req.body), (timeoutMs, label) =>
-      createResponseAbortSignal(reply, timeoutMs, label),
-    ),
-  );
 
   const { findSceneMusic, playSceneMusic } = createGameSceneMusic(app.db);
 
@@ -1163,6 +1148,13 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   const { previewGameAssets, generateGameAssets } = createGameAssets(app.db);
 
   app.post("/generate-assets/preview", async (req) => previewGameAssets(gameRouteGenerateAssetsSchema.parse(req.body)));
+
+  const fightPictures = createFightPictures(app.db);
+  app.post("/fight-picture", async (req, reply) =>
+    fightPictures.find(gameRouteFightPictureSchema.parse(req.body), (timeoutMs, label) =>
+      createResponseAbortSignal(reply, timeoutMs, label),
+    ),
+  );
 
   app.post("/generate-assets", async (req, reply) =>
     generateGameAssets(gameRouteGenerateAssetsSchema.parse(req.body), (timeoutMs, label) =>

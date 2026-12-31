@@ -31,6 +31,9 @@ for (const [name, kind, family, set] of [
   ["The Depot", "dungeon", "modern", "dungeon_sewer"],
   ["Wexley Barrow", "dungeon", "fantasy", "dungeon_crypt"],
   ["The Pale Throat", "cave", "fantasy", "cave_rock"],
+  // (Sonnet D&D playtest, 2026-12-27: a watchtower with a crypt chapel in it)
+  ["The Old Watchtower", "dungeon", "fantasy", "building_keep"],
+  ["The Old Waystation", "dungeon", "fantasy", "building_manor"],
 ] as const)
   assert.equal(namedDungeonSet({ name, kind }, family).id, set, name);
 

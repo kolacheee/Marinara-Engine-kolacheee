@@ -481,7 +481,7 @@ const thornmere = placeNamed("Thornmere");
     ...game,
     edits: { editsVersion: 1 as const, addedPeople: [{ ...tess, wants: "a new boat", secret: "She sank the ferry" }] },
   };
-  assert.equal(worldEditsCapabilityMinor(hides.edits), 890);
+  assert.equal(worldEditsCapabilityMinor(hides.edits), 951);
   const hiding = { ...hides, world: compileGameWorld(hides) };
   assert.ok(!worldPersonLook(worldCast(hiding, home.id).find((each) => each.id === tess.id)!).includes("sank"));
   const away = hiding.world.places.find((place) => place.rank !== undefined && place.id !== home.id)!;

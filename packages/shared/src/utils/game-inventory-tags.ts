@@ -425,16 +425,14 @@ export function applyGameInventoryTags(
   });
 
   // The bags a payment was refused for in this reply: what they then add with no `source` was bought
-  // with money they did not have, and is refused too (tools came into
-  // a bag after "cannot-afford").
+  // with money they did not have, and is refused too.
   const unpaid = new Set<string>();
   // What this reply has paid so far by hand, in the smallest coin: goods a use spends that it then adds were
   // bought with it, whoever carries them (2 gold paid for a flask of oil by one, the
   // flask refused in another's bag, and the gold gone).
   let paidByHand = 0;
   // The checks this reply failed, where they sit and whose they are: what that bag then adds with no
-  // `source` was made or found on a roll it lost, and is refused (a
-  // pouch came out of a failed leatherworking check written before its roll).
+  // `source` was made or found on a roll it lost, and is refused.
   const failedChecks = [...content.matchAll(createSkillCheckTagRegex())].flatMap((match) => {
     const check = parseSkillCheckTagBody(match[1] ?? "");
     return check?.resolvedResult && !check.resolvedResult.success
@@ -457,8 +455,7 @@ export function applyGameInventoryTags(
     const payers = (holder: string | undefined): Array<string | undefined> =>
       request.who && normalizeCharacterLookupName(request.who) === "party" ? [undefined, ...party.members] : [holder];
     // A buyer named buys out of their own purse first and then the party's: the Game Master never
-    // writes who="party" for a buy ("Hessa buys with the party's coin"
-    // refused with 62 gp in Brannoc's purse).
+    // writes who="party" for a buy.
     const buyers = (holder: string | undefined): Array<string | undefined> =>
       request.who
         ? [
@@ -539,7 +536,7 @@ export function applyGameInventoryTags(
         if (request.action === "add") {
           // A proposal first makes the item of the ruleset it describes, or finds the one of that name
           // already made, and the answer says what the Engine changed. Without a ruleset to invent in,
-          // its parts are ignored and the name is added as it always was.
+          // its parts are ignored and the name is added.
           const invented =
             request.proposal && rules?.invent ? rules.invent({ name: item, ...request.proposal }, current) : undefined;
           if (invented && "refused" in invented) {
@@ -548,8 +545,7 @@ export function applyGameInventoryTags(
           const note = invented?.notes.join(" ") || undefined;
           const ref = invented ? { item: invented.item } : {};
           // An item a use spends comes into a bag only by a way the Engine checks (a buy, a loot roll, a
-          // won fight, a give), never by the Game Master's word (a potion
-          // "from the captain's belt", added from nowhere, then healed).
+          // won fight, a give), never by the Game Master's word.
           const adds = invented?.item ?? gameInventoryAddedItem(current, item, who.bag?.holder, rules)?.item;
           if (adds && rules?.sourcedOnly?.(adds) && !requests[tagIndex]?.story) {
             const price =
@@ -823,8 +819,7 @@ export function applyGameInventoryTags(
             if (took.count !== count) return serializeInventoryTag(answered, { ok: false, reason: "none-held" });
             let left = sale.worth;
             const coinOps: GameInventoryOp[] = [];
-            // In the coin the price is said in and smaller (a 60 gold sale
-            // came in as 6 platinum).
+            // In the coin the price is said in and smaller (60 gold, not 6 platinum).
             const top = sale.family.find((coin) => coin.item === sale.paidIn)?.value ?? Number.POSITIVE_INFINITY;
             // And in the coins prices are written in, where those make the sum (no electrum for a Mace).
             const usual = sale.family.filter((coin) => !sale.payIn || sale.payIn.includes(coin.item));
@@ -1042,6 +1037,19 @@ export function dropForgedStorySources(content: string): string {
 
 /** The line a won fight's recap names what dropped on, already in the bags. */
 export const GAME_LOOT_GIVEN_LINE = "Loot (already in the party's bags): ";
+/** What a fight used up, one line for each thing: "Already taken off what the party carries: Pistol cartridge x2, 22 left". */
+export const GAME_SPENT_LINE = "Already taken off what the party carries: ";
+/** The same in one line for all of it: "…: Healing Potion x1, Gasoline Rag x1." */
+export const GAME_USED_LINE = "Used up in the fight (already taken from the bags): ";
+
+/** What a tag says, however the Game Master quoted it: `count=25` counts as `count="25"` does. */
+const tagAttributes = (body: string): Map<string, string> =>
+  new Map(
+    [...body.matchAll(/(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/g)].map((one) => [
+      one[1]!.toLowerCase(),
+      one[2] ?? one[3] ?? one[4]!,
+    ]),
+  );
 
 /** The line a fight's recap asks the Game Master for a reward on, where nothing dropped. It is for
  *  the Game Master alone. */
@@ -1051,9 +1059,11 @@ export const GAME_REWARD_PROMPT_LINE =
 /** What a recap asks only of the Game Master: whole lines, and the end of lines whose start is the player's news too
  *  ("Do not change those numbers again." stood in the Session Log of every ruleset game, Sonnet playtests, 2026-12-26). */
 const RECAP_ASKS =
-  /^(?:WHAT HAPPENED, in order|Round \d+: |The opponents were |Sheets: the |Experience: this win earns |Tell in this reply |Called into the fight, not party members|Battlefield: Seed: |Environment: |Board size: |Outline: |Board: "|Accepted features: |Resolved terrain: |Raised ground: )/u;
+  /^(?:WHAT HAPPENED, in order|Round \d+: |The opponents were |Sheets: the |Belongings: |Experience: this win earns |Tell in this reply |Called into the fight, not party members|Battlefield: Seed: |Environment: |Board size: |Outline: |Board: "|Accepted features: |Resolved terrain: |Raised ground: )/u;
 const RECAP_ASK_ENDS = [
   / Tell whose blow it was\.$/u,
+  / Never tell of them as dead\.$/u,
+  / The story had them near, but they never joined the fight\. .*$/u,
   / These stay until you take them off\. .*$/u,
   /(?: Each rolls against their own number now: [^.]*\.)? This goes on in the story\. .*$/u,
 ];
@@ -1080,6 +1090,40 @@ export function stripGameRewardPromptLine(recap: string): string {
  * Staff). Only one that names a drop of the recap, at its count, goes; anything else stays.
  */
 export function dropGameLootRepeats(reply: string, recap: string): string {
+  return dropGameSpentRepeats(dropLootRepeats(reply, recap), recap);
+}
+
+/** The same for what the fight used up (Call of Cthulhu playtest, 2026-12-30: "Pistol cartridge x2" came off again, as
+ *  part of what the victors took): one removal of exactly that many goes, any other stays. */
+function dropGameSpentRepeats(reply: string, recap: string): string {
+  const spent = recap.split("\n").flatMap((line) => {
+    const all = line.indexOf(GAME_USED_LINE);
+    if (all >= 0)
+      return [...line.slice(all + GAME_USED_LINE.length).matchAll(/(\S.*?) x(\d+)(?:, |\.\s*$|$)/gu)].map((one) => ({
+        item: one[1]!.trim().toLowerCase(),
+        count: Number(one[2]),
+      }));
+    const at = line.indexOf(GAME_SPENT_LINE);
+    const said = at < 0 ? null : /^(.+) x(\d+), \d+ left\b/u.exec(line.slice(at + GAME_SPENT_LINE.length));
+    return said ? [{ item: said[1]!.trim().toLowerCase(), count: Number(said[2]) }] : [];
+  });
+  if (!spent.length) return reply;
+  return reply.replace(/\[inventory:([^\][]*)\]/gi, (tag, body: string) => {
+    const asked = parseInventoryTagBody(body);
+    // (a name with a comma in it reads as two things, and as the whole of what was written)
+    const item = (asked?.items.length === 1 ? asked.items[0] : asked?.whole)?.toLowerCase();
+    if (asked?.action !== "remove" || !item) return tag;
+    const { count } = asked;
+    const found = spent.findIndex(
+      (one) => one.count === count && (one.item === item || `${one.item}s` === item || one.item === `${item}s`),
+    );
+    if (found < 0) return tag;
+    spent.splice(found, 1);
+    return "";
+  });
+}
+
+function dropLootRepeats(reply: string, recap: string): string {
   const at = recap.indexOf(GAME_LOOT_GIVEN_LINE);
   if (at < 0) return reply;
   const line = recap
@@ -1091,13 +1135,12 @@ export function dropGameLootRepeats(reply: string, recap: string): string {
   // heavy"), so a drop is found where its own words are, not by splitting the line.
   let left = `, ${line.toLowerCase()},`;
   return reply.replace(/\[inventory:([^\][]*)\]/gi, (tag, body: string) => {
-    const attributes = new Map<string, string>();
-    for (const match of body.matchAll(/(\w+)="([^"]*)"/g)) attributes.set(match[1]!.toLowerCase(), match[2]!);
+    const attributes = tagAttributes(body);
     const action = attributes.get("action")?.toLowerCase();
     // Money is also written as one amount ("60 dollars"), in the plural where the purse says "dollar ×60".
     const sum = /^(\d{1,9})\s*(\S.*)$/u.exec(attributes.get("amount")?.trim().toLowerCase() ?? "");
     const item = attributes.get("item")?.trim().toLowerCase() ?? sum?.[2];
-    if ((action !== "add" && action !== "earn") || !item || attributes.has("result")) return tag;
+    if ((action !== "add" && action !== "earn") || !item) return tag;
     const count = Number(attributes.get("count") ?? sum?.[1] ?? 1);
     const drop = [item, item.replace(/s$/u, ""), `${item}s`]
       .map((name) => `, ${count > 1 ? `${name} ×${count}` : name},`)

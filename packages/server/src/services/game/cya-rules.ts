@@ -1,8 +1,12 @@
 // The rules a Choose Your Action fight may be played by, each as the session needs them: who is in it, the provider that
 // plays it, and what of it is kept on the game. A set of rules is added to CYA_RULES (cya-session.service.ts) and nothing else changes.
-import type { CyaProvider, CyaState, RulesetDefinition } from "@marinara-engine/shared";
+import { checkpointLoads } from "./checkpoint-loads.js";
+import type { CyaProvider, CyaState, RulesetDefinition, RulesetLiveStates } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import type { askGameJson } from "./ask-game-json.service.js";
+
+/** What a saved fight is stored as: one row under the message that started it. */
+export const CYA_NAMESPACE = "experience:marinara-engine.cya";
 
 /** The game a fight is in, read once for each request. */
 export interface CyaGame {
@@ -10,6 +14,8 @@ export interface CyaGame {
   chatId: string;
   /** The message the fight starts from: it names the fight. */
   anchor: string;
+  /** The checkpoints loaded when it was read: one more, and what was made for it is not written. */
+  loads: number;
   meta: Record<string, unknown>;
   definition: RulesetDefinition | null;
   packageId: string | null;
@@ -18,10 +24,18 @@ export interface CyaGame {
   messages: ReadonlyArray<{ id: string; role: string; content: string; extra?: unknown }>;
 }
 
+/** A checkpoint loaded while the model was asked: nothing of this fight is written into what it put back. */
+export const cyaStillThere = (game: CyaGame): void => {
+  if (checkpointLoads(game.chatId) !== game.loads) throw new CyaRefused("The fight has moved on.");
+};
+
 /** The story as it stood when the fight began: a page told after it (a fight begun again from its save) is not of it. */
 export function cyaStoryBefore(game: Pick<CyaGame, "messages" | "anchor">): Array<{ role: string; content: string }> {
   const end = game.messages.findIndex((one) => one.id === game.anchor);
-  return (end < 0 ? game.messages : game.messages.slice(0, end + 1))
+  // What the player has said since, with no answer to it, says best whom they mean to fight.
+  const since = end < 0 ? [] : game.messages.slice(end + 1);
+  const waiting = since.every((one) => one.role === "user" && !/\[combat_result\]/iu.test(one.content));
+  return (end < 0 || waiting ? game.messages : game.messages.slice(0, end + 1))
     .filter((one) => one.role === "user" || one.role === "assistant")
     .slice(-6);
 }
@@ -36,11 +50,14 @@ export function cyaCastKept<T>(game: Pick<CyaGame, "meta" | "anchor">): T | null
 /** One fight at the table: its rules, on the party's sheets as they are now. */
 export interface CyaTable {
   provider: CyaProvider;
+  /** The party's sheets as the last step left them, for a game that keeps them. */
+  lives?: RulesetLiveStates;
   /** Brings the saved fight up to the sheets, which may have changed since: before every step. */
   refresh?(state: CyaState): void;
   /** Writes what a step changed back to the game, inside the step's own save. The chat's metadata queue is held there
-   *  and in `finish`: a patchMetadata takes `metadataQueueHeld: true`. */
-  keep?(db: DB, state: CyaState): Promise<void>;
+   *  and in `finish`: a patchMetadata takes `metadataQueueHeld: true`. False, with nothing written, where a sheet has
+   *  changed since the step read it. */
+  keep?(db: DB, state: CyaState): Promise<boolean | void>;
   /** Once, as the fight ends: what it earns and leaves behind. Its lines go on the Game Master's recap. */
   finish?(db: DB, state: CyaState): Promise<string[]>;
 }

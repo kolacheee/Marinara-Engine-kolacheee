@@ -1,13 +1,9 @@
 // Sheet command tag — `[sheet: op="spend" ...]`
 //
-// The Game Master writes what happened to a character
-// sheet; the Engine owns whether it may happen. So this
-// reader takes the REQUEST and nothing else: a `result`,
-// `reason` or `now` attribute in the input is dropped on
-// the floor, because a model that may write its own
-// outcome can spend a slot it does not have simply by
-// saying it did. The Engine applies the command and
-// rewrites the tag with the outcome it actually got.
+// The Game Master writes what happened to a character sheet; the Engine owns whether it may happen.
+// This reader takes the REQUEST and nothing else: a `result`, `reason` or `now` attribute in the
+// input is dropped, because a model that may write its own outcome can spend a slot it does not
+// have. The Engine applies the command and rewrites the tag with the outcome it actually got.
 
 import { RULESET_SHEET_OP_NAMES, type RulesetSheetOp } from "../features/rulesets/live-state.js";
 import { readGmTagAttributes } from "./skill-check-tag.js";
@@ -40,8 +36,13 @@ export interface ParsedSheetCommandTag {
    *  left out of `op`. Only the ruleset says whether that condition takes one (1.860), so whoever applies it
    *  judges. */
   badValue?: string;
-  /** Who or what did this harm, as the Game Master names it: told to the player beside the wound, never read by a rule. */
+  /** Who or what did this harm or healing, as the Game Master names it: told to the player beside the wound. Healing
+   *  from an ability used in the same reply is rolled by the Engine. */
   from?: string;
+  /** Healing from an ability with no number said: only the Engine's own roll can fill it in. */
+  unsaid?: true;
+  /** What the Engine's own dying save came to, told to the player beside what it changed. */
+  thrown?: number;
 }
 
 /** Longest name a `who=` may carry, the same ceiling the check tag uses. */
@@ -111,13 +112,17 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
   };
   const name = readOpName(values.get("op"));
   if (!name) return parsed;
-  const from = name === "damage" ? values.get("from")?.trim().slice(0, MAX_WHO_LENGTH) : undefined;
+  const from =
+    name === "damage" || name === "restore" ? values.get("from")?.trim().slice(0, MAX_WHO_LENGTH) : undefined;
   if (from) parsed.from = from;
+  const thrown = name === "track" || name === "restore" ? readInteger(values.get("thrown")) : null;
+  if (thrown !== null) parsed.thrown = thrown;
 
   if (name === "spend" || name === "restore" || name === "damage" || name === "temp") {
-    const amount = readInteger(values.get("amount"));
+    // A mark aimed at a box is one mark where no amount is said.
+    const amount = readInteger(values.get("amount") ?? (values.has("box") ? "1" : undefined));
     // A `damage` that names a track is a mark on a WOUND track. The kind is what the ruleset calls
-    // the harm; the pool form is untouched, so a ruleset whose health is a pool reads as it always did.
+    // the harm; the pool form is untouched.
     const track = values.get("track")?.trim();
     if (name === "damage" && track) {
       // A mark has to say what it is; a heal may leave the kind out, and then clears the lightest.
@@ -131,10 +136,12 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
       return { ...parsed, op: { op: "damage", track, kind, amount, ...(box !== null ? { box } : {}) } };
     }
     const pool = values.get("pool")?.trim();
+    // Told that the Engine rolls it, a Game Master leaves the number out.
+    if (name === "restore" && from && !values.get("amount")?.trim())
+      return { ...parsed, unsaid: true, op: { op: name, pool: pool ?? "", amount: 0 } };
     if (amount === null) return parsed;
     // Harm, a heal or a shield that names no pool is health's, which the sheet pass fills in from
-    // the ruleset (an injury written as `op="damage" amount="1"` refused). A spend
-    // has to say what it spends.
+    // the ruleset (`op="damage" amount="1"`). A spend has to say what it spends.
     if (!pool && name === "spend") return parsed;
     return { ...parsed, op: { op: name, pool: pool ?? "", amount } };
   }
@@ -235,8 +242,8 @@ export function parseSheetCommandTagBody(body: string): ParsedSheetCommandTag {
     // `spell=` is the word that goes with `cast=`; both are read as the general `name=`.
     const entry = (values.get("name") ?? values.get("spell"))?.trim();
     const pool = values.get("pool")?.trim();
-    // A use that names only the pool it pays is that pool's spend (a
-    // slot written as `op="use" pool="spell_slots_2"` was refused, so the spell cost nothing).
+    // A use that names only the pool it pays is that pool's spend
+    // (`op="use" pool="spell_slots_2"`).
     if (!entry) {
       const amount = values.has("amount") ? readInteger(values.get("amount")) : 1;
       return pool && amount !== null ? { ...parsed, op: { op: "spend", pool, amount } } : parsed;
@@ -319,11 +326,8 @@ function readRecover(raw: string): Array<{ pool: string; count: number }> | null
  *  gets more room than an ordinary attribute: a long rest for four casters reads every pool back. */
 export const SHEET_COMMAND_NOW_MAX_LENGTH = 600;
 
-/** A party command's entries, one per member, joined to fit the summary. Where they cannot all fit,
- *  the last say how many more there were, so the record never reads as if a member was left out
- *  (playtest: a long rest whose summary named three of four). `whole` (the members it was refused
- *  for) is never cut into: only `entries` are counted off, so "and N more" can only stand for ones
- *  it applied to. */
+/** Fit one entry per party member into the summary. Count overflow from `entries` only,
+ *  so "and N more" never counts members in `whole` whose commands were refused. */
 export function joinSheetSummary(
   entries: readonly string[],
   limit = SHEET_COMMAND_NOW_MAX_LENGTH,
@@ -364,7 +368,15 @@ export type SheetCommandTagOutcome = { ok: true; now: string } | { ok: false; re
  *  Engine read and did, never spliced out of what the model wrote — so a forged `result=` cannot
  *  survive a round trip, and an unreadable body keeps only a sanitized copy of itself. */
 export function serializeSheetCommandTag(
-  input: { sheet?: string; who?: string; op: RulesetSheetOp | null; raw: string; badValue?: string; from?: string },
+  input: {
+    sheet?: string;
+    who?: string;
+    op: RulesetSheetOp | null;
+    raw: string;
+    badValue?: string;
+    from?: string;
+    thrown?: number;
+  },
   outcome: SheetCommandTagOutcome,
 ): string {
   const parts: string[] = [];
@@ -378,7 +390,7 @@ export function serializeSheetCommandTag(
   } else {
     if (input.who) attribute("who", input.who);
     attribute("op", op.op);
-    if (op.op === "damage" && input.from) attribute("from", input.from);
+    if ((op.op === "damage" || op.op === "restore") && input.from) attribute("from", input.from);
     if (op.op === "damage" && "track" in op) {
       attribute("track", op.track);
       if (op.kind) attribute("kind", op.kind);
@@ -448,13 +460,13 @@ export function serializeSheetCommandTag(
         attribute("recover", op.recover.map((entry) => `${entry.pool}:${entry.count}`).join(", "));
     }
   }
+  if ((op?.op === "track" || op?.op === "restore") && input.thrown !== undefined) attribute("thrown", input.thrown);
   if (outcome.ok) {
     attribute("result", "ok");
     attribute("now", outcome.now, SHEET_COMMAND_NOW_MAX_LENGTH);
   } else {
     attribute("result", "refused");
-    // Whole, as a result's is: what a refusal says it may do instead comes after its list (Vex's
-    // "use \"Find Familiar (Pact of the Chain)\" for that", cut off at 120).
+    // Whole, as a result's is: what a refusal says it may do instead comes after its list.
     attribute("reason", outcome.reason, SHEET_COMMAND_NOW_MAX_LENGTH);
   }
   return `[sheet: ${parts.join(" ")}]`;
@@ -477,6 +489,8 @@ export interface ResolvedSheetCommandTag {
   summary: string;
   /** What harm or healing it was, for a client that tells the player of it. */
   change?: { op: "damage" | "restore"; amount: number; of: string; kind?: string; from?: string };
+  /** What the Engine's own dying save came to, and what it changed. */
+  save?: { roll: number; of: string };
 }
 
 /** The outcomes an already-resolved reply carries, for the client. Only tags the Engine has
@@ -512,6 +526,7 @@ export function readResolvedSheetCommandTags(text: string): ResolvedSheetCommand
     const of = values.get("pool") ?? values.get("track");
     const kind = values.get("kind")?.trim();
     const from = values.get("from")?.trim();
+    const thrown = readInteger(values.get("thrown"));
     const head = [sheet === "party" ? "party" : who, name ?? "sheet", target].filter(Boolean).join(" ");
     found.push({
       ...(sheet !== undefined ? { sheet } : {}),
@@ -519,6 +534,7 @@ export function readResolvedSheetCommandTags(text: string): ResolvedSheetCommand
       ok: result === "ok",
       ...(reason ? { reason } : {}),
       ...(now ? { now } : {}),
+      ...(result === "ok" && thrown !== null && of ? { save: { roll: thrown, of } } : {}),
       ...(result === "ok" && (name === "damage" || name === "restore") && amount !== null && of
         ? { change: { op: name, amount, of, ...(kind ? { kind } : {}), ...(from ? { from } : {}) } }
         : {}),

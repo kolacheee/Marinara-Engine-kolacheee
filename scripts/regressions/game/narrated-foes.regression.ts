@@ -1,21 +1,33 @@
 // In a fight the Game Master tells, the Engine's tactics list what each foe the story named would likely do next.
+import { describeSheetWounds } from "../../../packages/client/src/lib/game-sheet-refusals.js";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  applySheetCommandTags,
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
   toldFoeCreature,
   toldFoeStandIns,
+  toldFoesLeft,
   worldWildCreatures,
   type RulesetCatalogEntriesById,
 } from "../../../packages/shared/src/index.js";
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "narrated-foes-"));
 process.env.FILE_STORAGE_DIR = join(process.env.DATA_DIR, "storage");
-const { narratedCompanionsText, narratedFightNow, narratedFoesLikely, narratedFoesPromptText, narratedHarmText } =
-  await import("../../../packages/server/src/services/game/narrated-foes.service.js");
+const {
+  narratedCompanionsText,
+  narratedDownText,
+  narratedFightNow,
+  narratedFoughtText,
+  narratedFoesLikely,
+  narratedPoolAttacksText,
+  narratedFoesPromptText,
+  narratedHarmText,
+  narratedSavesThrown,
+} = await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 // The fight that is on, from the replies: its foes as last written, how hurt they are, and none once it is over.
 const start = "They charge. [foes: 3 raiders; Vance the Red] [state: combat]";
@@ -34,6 +46,13 @@ assert.deepEqual(
   ],
 );
 assert.equal(on.round, 3);
+// Who is out of it is remembered until it ends, also under a shorter name.
+assert.deepEqual(on.out, ["raider"]);
+const fallen = "Both wolves lie still. [foes: the knight (hurt)]";
+const outOf = (...pages: string[]) =>
+  narratedFightNow(["[state: combat] [foes: 2 eye-wolves; Rotted knight]", ...pages])!.out;
+assert.deepEqual(outOf(fallen), ['2 of the kind "eye-wolf"']);
+assert.deepEqual(outOf(fallen, "[state: exploration]", start), []);
 assert.equal(narratedFightNow([start, "They run. [state: exploration]", "Quiet."]), null);
 
 // Who a name means: no dragon for a red-haired man, and nobody at all for a beast the ruleset does not have.
@@ -87,6 +106,19 @@ for (const foe of likely) {
   assert.match(foe.moves[0]!, /\[dice thrown: .*(?:hurt|missed|did not hurt) /u);
 }
 assert.deepEqual(narratedFoesLikely(fight, party), likely, "asked again, it says the same");
+// Named with what they are once, they stay that when a later reply names them alone, with the same health all along
+// (Sonnet D&D playtest, 2026-12-27: a bandit captain with 2 health, then 6).
+{
+  const start = `[foes: Garrick Thorne (${first!.label.toLowerCase()}, a scarred face); Tam] [state: combat]`;
+  const pages = ["[foes: Garrick Thorne; Tam]", "[foes: Garrick Thorne (hurt); Tam]", "[foes: Garrick Thorne]"];
+  const seen = pages.map((_, at) => {
+    const now = narratedFightNow([start, ...pages.slice(0, at + 1)])!;
+    assert.equal(now.foes[0]!.kind, first!.label.toLowerCase());
+    return narratedFoesLikely(now, party).find((one) => one.name === "Garrick Thorne")!;
+  });
+  assert.ok(seen.every((one) => one.creature === first!.label && one.health!.max === seen[0]!.health!.max));
+  assert.equal(narratedFightNow(["[foes: Tam (hurt, 3 of 9 left)] [state: combat]"])!.foes[0]!.kind, undefined);
+}
 const text = narratedFoesPromptText(likely);
 assert.match(text, /LIKELY TO DO NEXT/u);
 assert.match(text, /- each of the 2 /u);
@@ -110,7 +142,152 @@ assert.match(narratedHarmText(definition), /op="damage" pool="Hit points" amount
   assert.deepEqual(told("2-3 goblins"), ["3 goblins 100"]);
   assert.deepEqual(told("whatever goblins still stand"), ["1 goblins 100"]);
   assert.equal(told("raider (dead)"), null);
+  // a bracket without a number keeps what the reply before it said
+  const kept = narratedFightNow(["[state: combat] [foes: Rusk (3 of 6 health left)]", "[foes: Rusk (less your blow)]"]);
+  assert.equal(kept!.foes[0]!.left, 0.5);
+  // after the fight, those who were in it are all there were
+  const over = ["[state: combat] [foes: Rusk; 2 raiders]", "[foes: Rusk; raider]", "[state: dialogue] He gives up."];
+  assert.match(narratedFoughtText(over), /before its last reply: raider\.\n- In it to the end: Rusk; raider\./u);
+  assert.equal(narratedFoughtText(over.slice(0, 2)), "");
+  assert.equal(narratedFoughtText([...over, "a", "b", "c", "d"]), "");
   assert.equal(told("none"), null);
+}
+// Whoever has no health left lies there, and the Engine throws the dying saves: one a reply on top of what the sheet
+// counts, always the same one, and marks it there itself.
+{
+  const cards = [{ name: "Ada", build }] as never;
+  const at = (hp: number, live: object = {}) =>
+    ({ definition, cards, live: { ada: { pools: { hp: { value: hp } }, ...live } } }) as never;
+  const page = ["Ada falls."];
+  assert.doesNotMatch(narratedDownText(at(3), page), /^- Ada/mu, "nobody lies there with health left");
+  assert.deepEqual(narratedSavesThrown(at(3), page), []);
+  assert.match(
+    narratedDownText(at(0), page),
+    /^- Ada .*(?:The death save thrown for this reply is a \d+, |they come to)/mu,
+  );
+  assert.deepEqual(narratedSavesThrown(at(0), page), narratedSavesThrown(at(0), page));
+  // Reply after reply, the sheet takes what was thrown, failures too, until it is decided.
+  let live: object = { ada: { pools: { hp: { value: 0 } } } };
+  let failed = 0;
+  let decided = "";
+  for (let reply = 0; reply < 12 && !decided; reply++) {
+    const [save] = narratedSavesThrown(
+      { definition, cards, live } as never,
+      Array.from({ length: reply + 1 }, () => "The fight goes on."),
+    );
+    assert.ok(save, "a save each reply");
+    const told = applySheetCommandTags(save.sheet, {
+      definition,
+      cards,
+      playerName: "Ada",
+      live: live as never,
+      savesFailed: { ada: save.failures },
+    });
+    assert.equal(told.outcomes[0]?.ok, true, told.outcomes[0]?.tag);
+    // The player is told what was thrown, whatever it changed.
+    const [line] = describeSheetWounds(
+      told.outcomes[0]!.tag,
+      ((key: string, values: { roll: number }) => `${key} ${values.roll}`) as never,
+    );
+    assert.equal(line, `game.ruleset.sheet.wound.dyingSave ${save.last}`);
+    failed = Math.max(failed, save.failures);
+    live = told.live;
+    if (save.out !== "dying") decided = save.out;
+  }
+  assert.ok(decided, "decided after a few replies");
+  assert.deepEqual(narratedSavesThrown({ definition, cards, live } as never, page), [], "and no more are thrown");
+  // More failures than were thrown are still nobody's to write.
+  const more = applySheetCommandTags('[sheet: who="Ada" op="track" track="Death save failures" to="2"]', {
+    definition,
+    cards,
+    playerName: "Ada",
+    live: { ada: { pools: { hp: { value: 0 } } } } as never,
+    savesFailed: { ada: 1 },
+  });
+  assert.equal(more.outcomes[0]?.ok, false);
+}
+// The same for the player, in words: who is left and how hurt, and nobody once the fight is over.
+{
+  const on = "[foes: 2 raiders; Vance (4 of 11 health left)] [state: combat]";
+  const told = [
+    { name: "raiders", count: 2, left: 1 },
+    { name: "Vance", left: 4 / 11 },
+  ];
+  assert.deepEqual(toldFoesLeft(["[state: exploration]", on, "They circle. [state: combat]"]), told);
+  assert.deepEqual(toldFoesLeft([on, "It is over. [state: exploration]", "Night falls."]), []);
+  assert.deepEqual(toldFoesLeft([on, "[foes: none] [state: combat]"]), []);
+}
+// A foe keeps the full health the story first gave it, however it is called a page later.
+{
+  const later = narratedFightNow([
+    "[foes: Crossbowman (11 of 11 health left); Rusk (20 of 20)] [state: combat]",
+    "[foes: the wounded crossbowman (20 of 32 health left); Rusk (less your blow)]",
+  ])!;
+  assert.deepEqual(
+    later.foes.map(({ full }) => full),
+    [11, 20],
+  );
+  // The hurt Rusk under a fuller name is no fresh foe, and a wolf is not measured by the dire wolf before it.
+  const renamed = narratedFightNow([
+    "[foes: Rusk (7 of 11); dire wolf (10 of 30)] [state: combat]",
+    "[foes: the wounded Rusk (less your blow); wolf (5 of 11)]",
+  ])!;
+  assert.deepEqual(
+    renamed.foes.map(({ left, full }) => [left, full]),
+    [
+      [7 / 11, 11],
+      [5 / 11, 11],
+    ],
+  );
+  assert.deepEqual(narratedFightNow(["[foes: bandits] [state: combat]", "[foes: 2 bandits]"])!.out, []);
+}
+// In a system of dice pools each blow of the party comes with what it does by the successes of its attack, with the foe's
+// soak off it (Sonnet Werewolf playtest, 2026-12-27).
+{
+  const pools = parseRulesetDefinition(
+    JSON.parse(readFileSync(new URL("../../../docs/examples/rulesets/gravewatch.json", import.meta.url), "utf8")),
+  );
+  assert.ok(pools.ok);
+  const kinds: RulesetCatalogEntriesById = {};
+  for (const catalog of pools.definition.catalogs ?? [])
+    if (catalog.holds === "creatures")
+      kinds[catalog.id] = (catalog as unknown as { entries: RulesetCatalogEntriesById[string] }).entries;
+  const known = worldWildCreatures(kinds, true);
+  const bare = defaultRulesetSheetBuild(pools.definition);
+  const spade = { name: "Spade", rating: "sinew", trade: "dig", dice: "2d10", harm: "tearing" };
+  const sheet = { ...bare, lists: { ...bare.lists, arms: [spade] } };
+  const watch = {
+    ...party,
+    definition: pools.definition,
+    cards: [{ name: "Ada", build: sheet }],
+    rawCards: [{ name: "Ada", rulesetSheet: { v: pools.definition.sheet.version, build: sheet } }],
+    bestiary: kinds,
+    creatures: known,
+  };
+  const now = narratedFightNow([`[foes: ${known[0]!.label}] [state: combat]`])!;
+  const blows = narratedPoolAttacksText(now, watch);
+  const harms = [...blows.matchAll(/: (\d+(?:\/\d+){4})[.;]/gu)].map((match) => match[1]!.split("/").map(Number));
+  assert.ok(harms.length > 0, blows);
+  for (const harm of harms)
+    assert.deepEqual(
+      harm,
+      [...harm].sort((a, b) => a - b),
+      "more successes never do less",
+    );
+  assert.equal(narratedPoolAttacksText(now, watch), blows, "asked again, it says the same");
+  assert.equal(narratedPoolAttacksText(fight, party), "", "a system without pools has its damage told elsewhere");
+}
+// A creature keeps its type, and a long list its health.
+{
+  const names = Array.from(
+    { length: 8 },
+    (_, at) =>
+      `Foe number ${at + 1} of the long and winding company of the black banner under the hill (7 of 11 health left)`,
+  );
+  const long = narratedFightNow([`[foes: ${names.join("; ")}] [state: combat]`])!;
+  assert.equal(long.foes.length, 8);
+  assert.ok(long.foes.every(({ left }) => left === 7 / 11));
+  assert.equal(narratedFightNow(["[foes: Troll (1 of 200 health left)] [state: combat]"])!.foes[0]!.left, 1 / 200);
 }
 console.log("narrated-foes ok");
 process.exit(0);

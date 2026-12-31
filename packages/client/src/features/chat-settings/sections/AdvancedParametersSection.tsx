@@ -10,6 +10,7 @@ import {
   managedParameterOverrides,
   parseEditableGenerationParameters,
   type EditableGenerationParameters,
+  GAME_PARAMETER_DEFAULTS,
   ROLEPLAY_PARAMETER_DEFAULTS,
   STRICT_CONNECTION_PARAMETER_SEND_DEFAULTS,
 } from "../../../components/ui/GenerationParametersEditor";
@@ -84,6 +85,7 @@ interface AdvancedParametersSectionProps {
   forceOpen?: boolean;
   metadata: Record<string, unknown>;
   isConversation: boolean;
+  isGame?: boolean;
   /** The chat, so the settings shown follow the model it really runs (its own pick, or Main when it has none). */
   chatId: string;
   connectionId: string | null;
@@ -117,6 +119,7 @@ export function AdvancedParametersSection({
   forceOpen,
   metadata,
   isConversation,
+  isGame = false,
   chatId,
   connectionId,
   connections,
@@ -174,7 +177,11 @@ export function AdvancedParametersSection({
     metadata.summaryRunInterval,
     metadata.summaryTailMessages,
   ]);
-  const modeDefaults = isConversation ? CHAT_PARAMETER_DEFAULTS : ROLEPLAY_PARAMETER_DEFAULTS;
+  const modeDefaults = isConversation
+    ? CHAT_PARAMETER_DEFAULTS
+    : isGame
+      ? GAME_PARAMETER_DEFAULTS
+      : ROLEPLAY_PARAMETER_DEFAULTS;
   const strictModeDefaults: EditableGenerationParameters = {
     ...modeDefaults,
     enabledParameters: STRICT_CONNECTION_PARAMETER_SEND_DEFAULTS,
@@ -348,7 +355,7 @@ export function AdvancedParametersSection({
     onChatParametersChange(sparse);
   };
   return (
-    // Starts collapsed on every open, as before, so the parameter preview loads only when asked for.
+    // Starts collapsed on every open, so the parameter preview loads only when asked for.
     <Drawer
       id="advanced-parameters"
       title={advancedTitle}
@@ -441,7 +448,7 @@ export function AdvancedParametersSection({
               className="w-20 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-xs outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)]/40"
             />
             <span className="text-[0.625rem] text-[var(--muted-foreground)]">
-              {localizeUi("ui.agents.agenteditor.messages")}
+              {localizeUi("settings.units.messagesAfterField", { count: contextMessageLimit })}
             </span>
           </div>
         )}
@@ -483,7 +490,7 @@ export function AdvancedParametersSection({
               className="w-20 rounded-lg bg-[var(--secondary)] px-3 py-1.5 text-xs outline-none ring-1 ring-transparent transition-shadow focus:ring-[var(--primary)]/40"
             />
             <span className="text-[0.625rem] text-[var(--muted-foreground)]">
-              {localizeUi("ui.agents.agenteditor.messages")}
+              {localizeUi("settings.units.messagesAfterField", { count: dropStep })}
             </span>
           </div>
         )}

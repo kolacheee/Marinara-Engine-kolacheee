@@ -15,13 +15,13 @@ The mode stays locked unless the server sets this flag. Do not document it in `d
 A new game is played in one of two game modes. You choose the mode on the first step, and the game keeps it for all its sessions:
 
 - **Overworld** is a world made for your setting, walked on an overworld map, with towns, places to explore and dungeons. It needs a setting kit and a world. Until you pick a kit, the one for your first genre is used (High fantasy if the genre has none), and a world is rolled for it.
-- **Visual novel** (VN) is Game Mode as it always was, told like a visual novel: scene by scene, with the scene map and battles, and no setting kit, world, overworld, towns or dungeon maps.
+- **Visual novel** (VN) is Game mode as it always was, told like a visual novel: scene by scene, with the scene map and battles, and no setting kit, world, overworld, towns or dungeon maps.
 
 Overworld is locked unless the server owner sets `MARINARA_OVERWORLD_GAMES`. While locked, its card is greyed out with the note "Overworld games, with a setting kit and a generated world, are not ready yet. New games start as VN games." Every new game is then a VN game, and the setting kit and world choices do not appear. A game made before the choice existed keeps playing as it did: with a world it is an Overworld game, without one a VN game.
 
 ### Choosing a setting kit
 
-A **Setting kit** gives the GM the terms for your kind of world: place names and settlement sizes, kinds of group, how people travel, names for a year and a day, how peoples name themselves, money and goods, elements, battle places and which family of art and music it uses (see [Game Assets](#art-and-music-families)). It also says which kinds of change the world allows, such as rivalries, crime, wars or disasters, and how fast it changes. A kind of change you turn off is never introduced, so a quarrel does not have to escalate.
+A **Setting kit** gives the GM the terms for your kind of world: place names and settlement sizes, kinds of group, how people travel, names for a year and a day, how peoples name themselves, money and goods, elements, battle places and which family of art and music it uses (see [Game assets](#art-and-music-families)). It also says which kinds of change the world allows, such as rivalries, crime, wars or disasters, and how fast it changes. A kind of change you turn off is never introduced, so a quarrel does not have to escalate.
 
 There are eight kits: high fantasy, wuxia and xianxia, modern day, modern supernatural, the 1920s, cyberpunk, space opera and post-apocalyptic. Modern day is gentle by default, with no crime, conflict or catastrophe, at a slow pace.
 
@@ -30,7 +30,7 @@ There are eight kits: high fantasy, wuxia and xianxia, modern day, modern supern
 - **Edit its terms** lets you edit every term in the kit. Type a list on one line, separated by commas. A kit with a problem, such as an empty name or no settlements, says what is wrong, and the game cannot start until it is fixed.
 - **Download this kit** saves a `.worldkit.json` file to share. **Import a kit file** loads one.
 
-The game keeps the kit it was created with, and a shared setup file carries it. An Experience can ship its own map pack (a kit, ready-made maps and tiles). With that Experience on, the setup shows its kit as set and, if it ships maps, a **Map** to pick. Turning the Experience off restores your own choices.
+The game keeps the kit it was created with, and a shared setup file carries it. An experience can ship its own map pack (a kit, ready-made maps and tiles). With that experience on, the setup shows its kit as set and, if it ships maps, a **Map** to pick. Turning the experience off restores your own choices.
 
 ### Making a world
 
@@ -53,7 +53,7 @@ A world comes from a **World seed**. The same seed, kit and brief always make th
 
 **World files.** **Download this world** (under **Your world**) saves the world you are making, and **Download the world** on a game's World tab saves that game's world with hand edits as a `.world.json` file. **Import a world file** (beside the setting kit) reads one into a new game's setup: it picks the file's kit and makes its world. **Your worlds** does the same with a world from your library. A file can also carry the world's story: events and scenes its creator wrote. A story's scenes appear in the narration before the GM's reply, exactly as written, and its quest objectives are listed under **Story** on the journal's World tab. To write one, see [Writing Game Mode Story Scripts](writing-story-scripts.md). Hand edits and the story belong to that seed and brief, so they are left out if you change either. A file that cannot be read is refused and the wizard says why. A file whose content does not fit the kit is partly left out and the wizard says what.
 
-**Later and saved.** A game made without a world can be given one later from the journal's **World** tab with **Generate a world for this game**. The world starts from the next turn, and past turns, map and people stay. The button is greyed out while Overworld RPG is locked. A game keeps its world as it was made, so a new session, a branch and an exported chat keep the same world. A world made by an earlier version of the generator still plays but can no longer be edited.
+**Later and saved.** A game made without a world can be given one later from the journal's **World** tab with **Generate a world for this game**. The world starts from the next turn, and past turns, map and people stay. The button is greyed out while Overworld is locked. A game keeps its world as it was made, so a new session, a branch and an exported chat keep the same world. A world made by an earlier version of the generator still plays but can no longer be edited.
 
 A game with a world opens on the **overworld**, a pixel map where you walk the party between settlements and enter towns. See [The overworld](#the-overworld).
 
@@ -77,7 +77,7 @@ To switch between views, use **Show scene** and **Show overworld** in **Game con
 
 ### Tile packs
 
-Tile packs hold the palette and every tile (each kind of ground, settlements by size, the party, and a town's streets, roofs and townsfolk) as rows of pixels. Every setting family has a built-in pack. Open **Library → Agents** and find **Tile packs** to:
+Tile packs hold the palette and every tile (each kind of ground, settlements by size, the party, and a town's streets, roofs and townsfolk) as rows of pixels, or as PNG sheets in an image pack. Every setting family has a built-in pack. Open **Library → Agents** and find **Tile packs** to:
 
 - choose which pack each setting is drawn with (**Built in** is its own),
 - **Import a tile pack** from a `.tilepack.json` file,
@@ -87,13 +87,13 @@ A pack only needs the tiles it changes, and anything it leaves out is drawn with
 
 ### Choose inventory icons
 
-Icon packs change the pictures in Game Mode. Your items and rules stay the same.
+Icon packs change the pictures in Game mode. Your items and rules stay the same.
 
 1. Open **Agents → Icon packs** and click **Import an icon pack**.
 2. Choose a board pack JSON file with `"environment": "icons"`. Check the pictures, version and icon count in the preview.
 3. Click **Import pack**. The pack appears in the list.
 4. Choose a pack under **Default for all campaigns**. **Automatic** picks the first pack by name.
-5. To change one game, open **Chat Settings → Icon packs** in that game. Choose a pack, **Use default** or **No icon pack**.
+5. To change one game, open **Chat settings → Icon packs** in that game. Choose a pack, **Use default** or **No icon pack**.
 
 Click a pack's name under **Agents → Icon packs** to preview it again, **Export** it or **Remove** all its versions.
 
@@ -160,7 +160,7 @@ A world can start with locks already in place. When you build a world from your 
 Which elements exist depends on the setting:
 
 - No setting kit, or a kit that names none: the classic six (fire, ice, lightning, poison, holy, shadow).
-- Wuxia: the five phases (wood, fire, earth, metal, water), each strong against the next.
+- Wuxia: the five phases (wood, fire, earth, metal, water), each strong against the second one after it.
 - Cyberpunk and space opera: kinetic, thermal, EM, and chemical or plasma.
 - Modern day and 1920s: none.
 
@@ -168,7 +168,7 @@ Rain and storms on open ground weaken fire-like elements and strengthen lightnin
 
 ### Loot
 
-Loot depends on your setting. A game with a setting kit drops the kit's own loot (a modern-day game drops a gift card or a first-aid kit, never an enchanted sword), and you can change those item names under **Edit its terms**. A game without a kit drops what its genre usually has. A genre with no starter kit, such as Steampunk, drops generic items. In a game whose ruleset has its own loot tables, enemies drop the ruleset's items instead, and a ruleset that turns Game Mode's own items off drops only its own.
+Loot depends on your setting. A game with a setting kit drops the kit's own loot (a modern-day game drops a gift card or a first-aid kit, never an enchanted sword), and you can change those item names under **Edit its terms**. A game without a kit drops what its genre usually has. A genre with no starter kit, such as Steampunk, drops generic items. In a game whose ruleset has its own loot tables, enemies drop the ruleset's items instead, and a ruleset that turns Game mode's own items off drops only its own.
 
 ### Hand-made battlefields
 
@@ -200,7 +200,7 @@ A game started with a setting kit has an art family, shown under **Art and music
 - **Backgrounds**: `backgrounds/<family>`. Backgrounds generated in a game with a setting kit are saved there too.
 - **Combat sounds**: a sound in `sfx/combat/<family>` with the same name as a bundled one, such as `sword-swing`, replaces it in games of that family. The bundled combat sounds are fantasy, so other families' fights are quiet until you add their own.
 
-The bundled starter backgrounds count as shared, except the fantasy ones (`ancient_library`, `castle_cliff`, `enchanted_forest`) and the modern `city_night`. A setting kit saved before art families existed keeps working: one made from a starter kit uses that starter's family, and any other uses every folder until you pick a family under **Art and music**. The selection bar above names the open game's family.
+The bundled starter backgrounds count as shared, except the fantasy ones (`ancient_library`, `castle_cliff`, `enchanted_forest`) and the modern `city_night`. A setting kit saved before art families existed keeps working: one made from a starter kit uses that starter's family, and any other uses every folder until you pick a family under **Art and music**. The selection bar in **Game assets** names the open game's family.
 
 ## World Maps: From the world
 

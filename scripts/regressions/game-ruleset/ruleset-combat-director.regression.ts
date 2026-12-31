@@ -31,6 +31,7 @@ import {
   RULESET_MOVE_OPTION,
   RULESET_PASS_OPTION,
   rulesetActiveConditions,
+  readRulesetLive,
   rulesetCombatant,
   rulesetCombatRoller,
   rulesetCombatStanding,
@@ -319,6 +320,20 @@ const emberParty = [
   juno.actions.push(bite);
   juno.actions.find((one) => one.label === "Last Ember")!.ends = { conditions: ["shaken", "wounded"], count: 1 };
   const updated = view(ember, encounter).options!;
+  // With nothing left to pay from, its abilities are named as spent instead of only leaving the menu.
+  assert.equal(view(ember, encounter).spentOut, undefined);
+  {
+    const spent = structuredClone(encounter);
+    const holder = rulesetCombatant(spent.rulesetFight!.encounter, "juno")!;
+    const { pools } = readRulesetLive(ember, holder.sheet!.build, holder.sheet!.live);
+    holder.sheet!.live = {
+      ...holder.sheet!.live,
+      pools: Object.fromEntries(pools.map((pool) => [pool.key, { value: pool.key.startsWith("hp") ? pool.value : 0 }])),
+    };
+    const seen = view(ember, spent);
+    assert.ok(seen.spentOut?.length, "what cannot be paid for is named");
+    assert.ok(!seen.options!.some((one) => one.kind === "ability" && seen.spentOut!.includes(one.label)));
+  }
   assert.deepEqual(updated.find((one) => one.label === "Bite")?.details?.damage, {
     count: 1,
     sides: 6,
@@ -491,6 +506,21 @@ const emberParty = [
     tiered.rulesetFight!.adjustments.some((line) => line.includes("was built from the numbers of")),
     "an opponent nobody wrote says where its numbers came from",
   );
+  // A bestiary that states no speeds at all: the foe walks as the party does, not never.
+  const unpaced = structuredClone(fiveE);
+  for (const catalog of unpaced.catalogs)
+    for (const entry of catalog.entries ?? []) {
+      delete entry.creature?.speed;
+      delete entry.creature?.speeds;
+    }
+  const slow = started({
+    definition: unpaced,
+    cards: fiveECards,
+    partyCatalogs: spellCatalogs,
+    party: fiveEParty,
+    enemies: [{ id: "a", name: "Nameless Thing", tier: "cr_2" }],
+  });
+  assert.equal(rulesetCombatant(slow.rulesetFight!.encounter, "a")!.speed, 30, "the party's walk");
   const unknownTier = started({
     definition: ember,
     cards: emberCards,

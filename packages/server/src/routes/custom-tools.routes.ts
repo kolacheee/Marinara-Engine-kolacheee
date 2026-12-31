@@ -14,7 +14,7 @@ import { customToolScriptsOffMessage, isCustomToolScriptEnabled } from "../confi
 import { notFound } from "../utils/not-found.js";
 
 const SCRIPT_TOOL_DISABLED_MESSAGE = customToolScriptsOffMessage(
-  "Script custom tools are disabled. Set CUSTOM_TOOL_SCRIPT_ENABLED=true in your .env and restart Marinara only for trusted isolated script tools.",
+  "Script custom tools are disabled. Set CUSTOM_TOOL_SCRIPT_ENABLED=true in your .env only for trusted isolated script tools. No restart is needed.",
 );
 
 function isReservedBuiltInToolName(name: string): boolean {
@@ -70,7 +70,6 @@ export async function customToolsRoutes(app: FastifyInstance) {
     if (isReservedBuiltInToolName(input.name)) {
       return reply.status(409).send({ error: `"${input.name}" is a reserved built-in tool name.` });
     }
-    // Check name uniqueness
     const existing = await storage.getByName(input.name);
     if (existing) {
       return reply.status(409).send({ error: `A tool named "${input.name}" already exists.` });

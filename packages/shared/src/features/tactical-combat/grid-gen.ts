@@ -10,6 +10,13 @@
 // passable tile, no two units share a tile, and every enemy is BFS-reachable
 // from every party unit (corridors are carved to a central hub when needed).
 
+import {
+  layTacticalLandmarks,
+  TACTICAL_LANDMARKS,
+  tacticalLandmarkOnRoad,
+  tacticalLandmarksKept,
+  type TacticalLandmarkKind,
+} from "./landmarks.js";
 import { clamp, climbCost, isImpassable, manhattan } from "./math.js";
 import { TERRAIN_DATA } from "./types.js";
 import {
@@ -106,6 +113,7 @@ export function validateTacticalBattlefieldBrief(value: unknown): TacticalBattle
     outline?: unknown;
     scatter?: unknown;
     road?: unknown;
+    landmarks?: unknown;
   };
   if (
     source.exposure !== undefined &&
@@ -139,6 +147,13 @@ export function validateTacticalBattlefieldBrief(value: unknown): TacticalBattle
   }
   if (source.road !== undefined && typeof source.road !== "boolean")
     return { ok: false, error: "A battlefield either has a road or it does not." };
+  if (
+    source.landmarks !== undefined &&
+    (!Array.isArray(source.landmarks) ||
+      source.landmarks.some((kind) => !TACTICAL_LANDMARKS.includes(kind as TacticalLandmarkKind)))
+  )
+    return { ok: false, error: "Unknown battlefield landmark." };
+  const landmarks = tacticalLandmarksKept((source.landmarks as TacticalLandmarkKind[] | undefined) ?? []);
   if (source.features !== undefined && !Array.isArray(source.features)) {
     return { ok: false, error: "Battlefield features must be a list." };
   }
@@ -185,6 +200,7 @@ export function validateTacticalBattlefieldBrief(value: unknown): TacticalBattle
       ...(source.outline ? { outline: source.outline as TacticalBoardOutline } : {}),
       ...(features.length ? { features } : {}),
       ...(source.road ? { road: true as const } : {}),
+      ...(landmarks.length ? { landmarks } : {}),
       ...(scatter
         ? {
             scatter: {
@@ -233,10 +249,9 @@ export function tacticalHazardBrief(
 }
 
 /**
- * What can be kept of a brief that does not validate (one barrier of
- * passable terrain threw away a whole defense board's brief): each of its size, outline and exposure
- * that is good on its own, and each good feature, a barrier of terrain that does not block made a
- * wall. Undefined when nothing of it is good.
+ * What can be kept of a brief that does not validate: each of its size, outline and exposure that is
+ * good on its own, and each good feature, a barrier of terrain that does not block made a wall.
+ * Undefined when nothing of it is good.
  */
 export function salvageTacticalBattlefieldBrief(value: unknown): TacticalBattlefieldBrief | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
@@ -247,11 +262,17 @@ export function salvageTacticalBattlefieldBrief(value: unknown): TacticalBattlef
     outline?: unknown;
     scatter?: unknown;
     road?: unknown;
+    landmarks?: unknown;
   };
   const kept: Record<string, unknown> = {};
-  for (const key of ["size", "outline", "exposure", "scatter", "road"] as const) {
+  for (const key of ["size", "outline", "exposure", "scatter", "road", "landmarks"] as const) {
     if (source[key] !== undefined && validateTacticalBattlefieldBrief({ [key]: source[key] }).ok)
       kept[key] = source[key];
+  }
+  // One landmark nobody knows leaves the rest.
+  if (!kept.landmarks && Array.isArray(source.landmarks)) {
+    const known = source.landmarks.filter((kind) => TACTICAL_LANDMARKS.includes(kind as TacticalLandmarkKind));
+    if (known.length) kept.landmarks = known;
   }
   const features: unknown[] = [];
   for (const raw of Array.isArray(source.features) ? source.features : []) {
@@ -330,9 +351,8 @@ export function defaultBattlefieldSize(unitCount: number): TacticalBattlefieldSi
 }
 
 /** Classic Marinara boards are this many columns narrower than the shared small/medium/large sizes
- *  (foes spent rounds walking up; 2 narrower cut the walk-up about 40%
- *  with wins flat over the A/B). Only the Marinara director asks for it; 5e and the rest keep the
- *  shared sizes. Its own commit so it can be reverted alone. */
+ *  (2 narrower cuts the foes' walk-up by about 40% with wins flat). Only the Marinara director
+ *  asks for it; 5e and the rest keep the shared sizes. */
 export const MARINARA_BOARD_NARROWING = 2;
 const NARROWABLE: ReadonlySet<TacticalBattlefieldSize> = new Set(["small", "medium", "large"]);
 
@@ -382,10 +402,10 @@ export function tacticalArena(grid: Pick<TacticalGrid, "width" | "height">): {
 }
 
 /**
- * Where the sides line up on the arena: as far apart across as on a large
- * board, 14 wide, in its middle, however wide the board. On a vast one they had started 21 squares
- * apart, and casters fired freely the three rounds a sword took to reach them; a board taken for a
- * blast's room gives that room along the sides and round them, not between them.
+ * Where the sides line up on the arena: as far apart across as on a large board, 14 wide, in its
+ * middle, however wide the board. Farther apart, casters would fire freely while a sword walks to
+ * reach them; a board taken for a blast's room gives that room along the sides and round them, not
+ * between them.
  */
 export function tacticalEngagement(grid: Pick<TacticalGrid, "width" | "height">): {
   x: number;
@@ -692,11 +712,26 @@ export function generateTacticalBattlefield(
       for (let x = 0; x < grid.width; x++) if (grid.outside[y]![x]) grid.tiles[y]![x] = "wall";
   }
 
-  if (brief?.road) layRoad(grid, environment);
+  if (brief?.road || brief?.landmarks?.some(tacticalLandmarkOnRoad)) layRoad(grid, environment);
+  if (brief?.landmarks?.length) {
+    const rows = 2 * boardScale(grid);
+    const laid = layTacticalLandmarks(grid, brief.landmarks, {
+      scale: boardScale(grid),
+      way: { y: Math.floor(grid.height / 2) - Math.floor(rows / 2), rows },
+      arena: tacticalEngagement(grid),
+      free: (x, y) => inBounds(grid, x, y) && !inSpawnZone(grid, x, y) && !offMap(grid, x, y),
+      set: (x, y, terrain) => set(grid, x, y, terrain),
+      random: rng,
+    });
+    for (const key of laid) protectedTiles.add(key);
+  }
+  /** What the landmarks took: a feature told beside them goes round them. */
+  const taken = new Set(protectedTiles);
 
   for (const feature of brief?.features ?? []) {
     for (const tile of featureTiles(grid, feature)) {
       const key = tileKey(tile.x, tile.y);
+      if (taken.has(key)) continue;
       const existing = grid.tiles[tile.y]![tile.x]!;
       // A brief declares constraints, not ordered paint layers. Silently
       // overwriting one landmark would violate it; the UI offers explicit
@@ -711,7 +746,7 @@ export function generateTacticalBattlefield(
 
   // Scattered over the open ground the features left, never in a deployment strip; a route the
   // scatter closes is carved open again below. The share is of the whole board as a player counts it
-  // ("every other cell" came out a third, the strips and features dry), so the open
+  // (the strips and features stay dry, so "every other cell" would come out a third), so the open
   // ground it may fall on takes more of it, all of it at the most.
   if (brief?.scatter) {
     const open: Array<{ x: number; y: number }> = [];
@@ -754,7 +789,8 @@ export function generateTacticalBattlefield(
       generatorVersion: TACTICAL_BATTLEFIELD_GENERATOR_VERSION,
       size,
       ...(inside ? { outline } : {}),
-      ...(brief && (brief.size || brief.features?.length || brief.outline || brief.scatter || brief.road)
+      ...(brief &&
+      (brief.size || brief.features?.length || brief.outline || brief.scatter || brief.road || brief.landmarks)
         ? { brief }
         : {}),
     },
@@ -1299,7 +1335,7 @@ export function placeSpawns(
   rng: () => number = () => 0,
   protectedTiles: ReadonlySet<string> = new Set(),
   /** The party starts together around its strip's middle, not spread to its corners (a ruleset
-   *  fight's: a rogue's first turn spent dashing nine squares to the leader). */
+   *  fight's). */
   partyTogether = false,
 ): boolean {
   const occupied = new Set<string>();

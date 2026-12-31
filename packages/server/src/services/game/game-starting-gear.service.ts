@@ -19,6 +19,7 @@ import {
   type GameInventoryEngineOp,
   type GameInventoryOp,
   type GameInventoryStack,
+  type RulesetItemBook,
   type RulesetStartingGearAdd,
   type RulesetStartingGearRefusal,
   type RulesetStartingGearSelection,
@@ -106,6 +107,29 @@ export async function takeChosenStartingGear(db: DB, chatId: string, only?: stri
       if (!taken.ok) logger.info("[game/start] Starting gear %s not taken: %s", selection.gear, taken.error);
     }
   }
+}
+
+/** Somebody whose new gear left their hands empty holds the first of its weapons that fits, one for close by before one
+ *  that shoots: a fighter wore his mail and shield, and had only his fists to attack with (Sonnet D&D playtest,
+ *  2026-12-27). */
+export function withWeaponInHand(
+  stacks: GameInventoryStack[],
+  added: ReadonlyArray<{ item?: string; id?: string }>,
+  holder: string | undefined,
+  book: RulesetItemBook,
+): GameInventoryStack[] {
+  const attackOf = (item: string | undefined) => (item ? book.itemOf(item)?.entry.item?.attack : undefined);
+  const bag = gameInventoryBagKey(holder);
+  if (stacks.some((one) => one.equipped && gameInventoryBagKey(one.holder) === bag && attackOf(one.item)))
+    return stacks;
+  const weapons = added
+    .filter((one) => one.id && attackOf(one.item))
+    .sort((a, b) => Number(!!attackOf(a.item)?.range) - Number(!!attackOf(b.item)?.range));
+  for (const { id } of weapons) {
+    const held = applyGameInventoryOps(stacks, [{ op: "equip", id: id! }], undefined, book);
+    if (held.results[0]?.ok) return held.stacks;
+  }
+  return stacks;
 }
 
 export async function takeGameStartingGear(
@@ -254,7 +278,16 @@ export async function takeGameStartingGear(
       adds,
       added.results.map((result) => (result?.ok ? result.id : undefined)),
     );
-    const worn = equips.length > 0 ? applyGameInventoryOps(added.stacks, equips, undefined, book) : added;
+    const dressed = equips.length > 0 ? applyGameInventoryOps(added.stacks, equips, undefined, book) : added;
+    const worn = withWeaponInHand(
+      dressed.stacks,
+      adds.map((add, index) => ({
+        item: add.item,
+        id: added.results[index]?.ok ? added.results[index].id : undefined,
+      })),
+      holder,
+      book,
+    );
     const next: GameStartingGearTaken = {
       ...taken,
       // Taken again, it is taken too: the marker keeps every gear the bag has taken.
@@ -267,7 +300,7 @@ export async function takeGameStartingGear(
       ...(held.length > 0 ? [`${who} already had ${held.join(", ")}.`] : []),
     ].join(" ");
     return {
-      stacks: worn.stacks,
+      stacks: worn,
       journal: added.journal,
       events: [{ title: `Starting gear: ${gear.label}`, content }],
       metadata: { [GAME_STARTING_GEAR_TAKEN_KEY]: next },

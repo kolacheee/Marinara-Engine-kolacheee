@@ -119,7 +119,8 @@ function fillPrecinct(S, p, gm, cg, WP, wx0, wy0, own, list) {
     R, inner, sub, ox: wx0 + ax0, oy: wy0 + ay0, market: { x0: gx, y0: gy, x1: gx, y1: gy, cx: gx, cy: gy, shape: 'square' }, gates: gate ? [{ cx: gx, cy: gy }] : [], flow: S.flow, cross: [gx, gy],
     plots: pc.plots, hhPerHouse: pc.hh, sideMin: pc.side, loose: true };
   if (globalThis.DUMPP === p.id) { const ch = { [K.OUT]: '.', [K.WALL]: '#', [K.GATE]: 'G', [K.LANE]: 'l', [K.SPOIL]: ' ' }; for (let y = 0; y < G.H; y++) { let s = ''; for (let x = 0; x < G.W; x++) { const kk = G.k[G.I(x, y)]; s += ch[kk] ?? (isWay(kk) ? '=' : isWater(kk) ? '~' : '?'); } console.log(s); } }
-  const P = generate({ grammar: gm, seed: (S.seed | 0) * 1013 + p.id * 7 + 3, base, buildings: plan.list });
+  // a park is one lawn: the town generator would lay lanes and back yards over it (2026-12-28)
+  const P = p.type === 'park' ? { G, buildings: [], plots: [], households: { got: 0, houses: 0 }, report: [] } : generate({ grammar: gm, seed: (S.seed | 0) * 1013 + p.id * 7 + 3, base, buildings: plan.list });
   if (globalThis.DUMPP === p.id) { console.log('--after', P.report); const ch = { [K.OUT]: '.', [K.WALL]: '#', [K.GATE]: 'G', [K.LANE]: 'l', [K.SPOIL]: ' ', [K.BLD]: 'B', [K.APRON]: 'a', [K.HOUSE]: 'h', [K.GARDEN]: 'g', [K.GREEN]: ',' }; for (let y = 0; y < G.H; y++) { let s = ''; for (let x = 0; x < G.W; x++) { const kk = P.G.k[G.I(x, y)]; s += ch[kk] ?? (isWay(kk) ? '=' : isWater(kk) ? '~' : '?'); } console.log(s); } }
   // back into the ward's window: the precinct's own cells (and its gate), ids after the ward's own
   const bo = WP.buildings.length, po = WP.plots.length;

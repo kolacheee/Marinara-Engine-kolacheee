@@ -41,13 +41,14 @@ export const sceneryKind = ({ environment, place }) => { const set = place?.dung
 
 /** The ground of a fight: open where the fighters stand, with what the place is made of behind them and at the sides.
  *  back: how many rows lie behind the fighters; seen: how many squares of a row the picture shows. */
-export function sceneryCells(W, H, back, seen, { environment, place, seed = '' }) {
+export function sceneryCells(W, H, back, seen, { environment, place, seed = '', deck }) {
   const r = seeded(`${environment}/${place?.dungeonSet}/${seed}`), kind = sceneryKind({ environment, place }), cave = kind === 'wild' && (environment === 'cave' || !!place?.dungeonSet), wild = WILDS[cave ? 'cave' : environment] ?? WILDS.default;
   const cells = [], mid = W / 2, sway = r() * 6;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const c = { x, y, terrain: 'plains', height: 0, solid: false }, edge = Math.abs(x + 0.5 - mid) / (seen / 2);   // 1: the picture's own edge
     if (kind === 'room') { if (y === 0 && x % 4 !== 1) c.terrain = pick([['forest', 0.36], ['ruin', 0.24]], r()); else if (y === 1 && x % 6 === 4 && environment !== 'spaceship' && !/station|ship/.test(place?.dungeonSet ?? '')) c.terrain = 'mountain'; else if (y > 0 && edge > 0.82) c.terrain = pick([['forest', 0.2], ['ruin', 0.12]], r()); }
-    else if (kind === 'town') { if (y === 0) c.terrain = pick([['forest', 0.3], ['ruin', 0.18]], r()); else if (edge > 0.82) c.terrain = pick([['forest', 0.18], ['ruin', 0.12]], r()); }
+    else if (kind === 'town') { if (environment === 'water' && y > 0 && y < Math.max(2, back + 0.7 * Math.sin(x * 0.3 + sway))) c.terrain = 'water';   // a city's river: the houses stand on its far bank
+      else if (y === 0) c.terrain = pick([['forest', 0.3], ['ruin', 0.18]], r()); else if (edge > 0.82) c.terrain = pick([['forest', 0.18], ['ruin', 0.12]], r()); }
     else {
       const line = back + 0.7 * Math.sin(x * 0.55 + sway) + 0.4 * Math.sin(x * 1.3 + sway * 2) + Math.min(1.3, edge) ** 4 * 1.5, deep = line - y;   // how far behind the edge of the open ground
       if (deep > 1.6) { c.terrain = pick(wild.far, r()); if (wild.rise) c.height = Math.min(3, 1 + Math.floor((deep - 1.6) / wild.rise)); }
@@ -55,6 +56,8 @@ export function sceneryCells(W, H, back, seen, { environment, place, seed = '' }
       else if (edge > 0.8) c.terrain = pick(wild.side, r());
       if (c.terrain === 'water') c.height = 0;
     }
+    // a fight on a bridge: its planks run across the picture under the fighters, and the river goes by on both sides; a dock's planks reach to the front
+    if (deck && kind !== 'room' && y > 0 && y >= back - 1) { c.height = 0; if (y >= back + 1 && (deck === 'dock' || y < back + 5)) { c.terrain = 'plains'; c.mark = 'bridge'; } else c.terrain = 'water'; }
     if (c.terrain === 'mountain' || c.terrain === 'wall') c.solid = true;
     cells.push(c);
   }

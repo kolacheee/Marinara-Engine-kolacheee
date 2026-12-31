@@ -1,7 +1,7 @@
 // The shapes of the foes a maker or the Game Master puts in a dungeon (Capability API 1.890). What they do is in
 // dungeon-foes.ts; this file imports nothing of the maps, whose own schema holds them.
 import { z } from "zod";
-import { promptSafeText } from "../../schemas/ruleset.schema.js";
+import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 
 export const WORLD_MAP_FOES_MAX = 24;
 export const WORLD_MAP_FOE_COUNT_MAX = 12;

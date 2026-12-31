@@ -30,7 +30,17 @@ interface CombatStyleSectionProps {
   /** How much of a battle is told in prose. */
   narration: CombatNarrationMode;
   onNarrationChange: (mode: CombatNarrationMode) => void;
+  /** What stands behind a fight that has no board: the Overworld's scenery, or a picture made for it. */
+  background: FightBackground;
+  onBackgroundChange: (background: FightBackground) => void;
+  /** Whether that picture is repainted for the weather and for the time of day. */
+  pictureWeather: boolean;
+  onPictureWeatherChange: (on: boolean) => void;
+  pictureTime: boolean;
+  onPictureTimeChange: (on: boolean) => void;
 }
+
+type FightBackground = "scenery" | "picture";
 
 export function CombatStyleSection({
   style,
@@ -46,6 +56,12 @@ export function CombatStyleSection({
   onTurnOrderChange,
   narration,
   onNarrationChange,
+  background,
+  onBackgroundChange,
+  pictureWeather,
+  onPictureWeatherChange,
+  pictureTime,
+  onPictureTimeChange,
 }: CombatStyleSectionProps) {
   const { t: localizeUi } = useUiTranslation();
   // Turn order and Battle narration belong to the battle screens, which Narrated never opens.
@@ -116,6 +132,46 @@ export function CombatStyleSection({
               onChange={onTurnOrderChange}
               className="mari-preset-native-select w-full truncate rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)] outline-none ring-1 ring-[var(--border)] transition-shadow focus:ring-[var(--primary)]/40"
             />
+          </div>
+        )}
+        {narrated && (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[0.6875rem] font-medium text-[var(--muted-foreground)]">
+              {localizeUi("ui.chatSettings.combatstylesection.fightBackground")}
+            </span>
+            <Select<FightBackground>
+              label={localizeUi("ui.chatSettings.combatstylesection.fightBackground")}
+              value={background}
+              options={[
+                { value: "scenery", label: localizeUi("ui.chatSettings.combatstylesection.fightBackgroundScenery") },
+                { value: "picture", label: localizeUi("ui.chatSettings.combatstylesection.fightBackgroundPicture") },
+              ]}
+              onChange={onBackgroundChange}
+              className="mari-preset-native-select w-full truncate rounded-lg bg-[var(--secondary)] px-3 py-2 text-xs text-[var(--foreground)] outline-none ring-1 ring-[var(--border)] transition-shadow focus:ring-[var(--primary)]/40"
+            />
+            {background === "picture" && (
+              <>
+                <p className="text-[0.575rem] leading-relaxed text-[var(--muted-foreground)]">
+                  {localizeUi("ui.chatSettings.combatstylesection.fightBackgroundPictureHelp")}
+                </p>
+                <label className="mari-touch-hit relative flex cursor-pointer items-center gap-2 text-[0.6875rem]">
+                  <input
+                    type="checkbox"
+                    checked={pictureTime}
+                    onChange={(event) => onPictureTimeChange(event.target.checked)}
+                  />
+                  {localizeUi("ui.chatSettings.combatstylesection.fightPictureTime")}
+                </label>
+                <label className="mari-touch-hit relative flex cursor-pointer items-center gap-2 text-[0.6875rem]">
+                  <input
+                    type="checkbox"
+                    checked={pictureWeather}
+                    onChange={(event) => onPictureWeatherChange(event.target.checked)}
+                  />
+                  {localizeUi("ui.chatSettings.combatstylesection.fightPictureWeather")}
+                </label>
+              </>
+            )}
           </div>
         )}
         {!narrated && (

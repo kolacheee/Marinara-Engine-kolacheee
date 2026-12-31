@@ -7,6 +7,7 @@ import { BoardPlaceContext } from "./Board3dBackdrop";
 import { foeFigure, useCreaturePacks } from "./CreatureArt";
 import { useFoeTelling, usePartyBeast, useReserveSheet, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
 import { resolveSpriteKind } from "./sprite-kind";
+import { inForm, withWeapon } from "../../lib/drawn-as";
 import { weakDevice } from "../../lib/weak-device";
 
 type Standing = Omit<Board3dFighter, "x" | "y" | "z">;
@@ -70,7 +71,7 @@ export function Stage3dFigures({
       const sheet = art?.pack.sheets[0]?.png ?? (plain ? reserveSheet(one.name) : undefined);
       return {
         ...standing(one, "party", activeId, targetIds),
-        who: {
+        who: inForm(one, plain && kit) ?? {
           id: one.id,
           name: one.name,
           kit,
@@ -85,14 +86,14 @@ export function Stage3dFigures({
       const art = plain ? foeFigure(packs, kit, look, fight, one.id) : null;
       return {
         ...standing(one, "enemy", activeId, targetIds),
-        who: {
+        who: inForm(one, plain && kit) ?? {
           id: one.id,
           name: one.name,
           kit,
           creature: art?.creature.id ?? null,
           size: art?.creature.size ?? null,
           pictureless: plain,
-          ...telling(one.name),
+          ...withWeapon(telling(one.name), one.wields),
         },
       };
     }),

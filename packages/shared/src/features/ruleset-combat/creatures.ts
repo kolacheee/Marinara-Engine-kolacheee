@@ -173,8 +173,7 @@ export const RULESET_BESTIARY_NAMED_MOST = 3;
  * The bestiary creatures some words name, by label as whole words with case aside (a plural's s or es
  * on the last word too), longest names first and each once, up to `most`: the player's "the Giant
  * Crocodile from the river" names the Giant Crocodile, and not the Crocodile inside it. What lets the
- * Game Master use the entry rather than invent one (an "Enraged River Queen" was
- * made up for the SRD's own Giant Crocodile).
+ * Game Master use the entry rather than invent one.
  */
 export function rulesetBestiaryNamedIn(
   catalogs: RulesetCatalogEntriesById,
@@ -286,6 +285,11 @@ function creatureAction(action: RulesetCreatureAction): RulesetStatBlockAction {
     ...(action.upgrades ? { upgrades: action.upgrades } : {}),
     ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
     ...(action.pierce ? { pierce: action.pierce } : {}),
+    ...(action.buys ? { buys: [...action.buys] } : {}),
+    ...(action.engaged ? { engaged: action.engaged } : {}),
+    ...(action.injuryPlus ? { injuryPlus: action.injuryPlus } : {}),
+    ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
+    ...(action.spendsDefense ? { spendsDefense: action.spendsDefense } : {}),
     ...(action.autoHit ? { autoHit: true } : {}),
     ...(action.needs ? { needs: [...action.needs] } : {}),
     ...(action.needs && action.needsAny ? { needsAny: true as const } : {}),
@@ -531,7 +535,7 @@ export function rulesetStatBlockFromCreature(
 export function rulesetTierStatBlock(
   definition: RulesetDefinition,
   tierId: string | undefined,
-  /** What the Game Master called its attacks, each one the tier's numbers under that name (an invented duelist's Rapier and Dagger both read "Attack"). */
+  /** What the Game Master called its attacks, each one the tier's numbers under that name. */
   names: readonly string[] = [],
 ): { block: RulesetStatBlock; tier: RulesetCombatThreatTier } | null {
   const combat = definition.combat;
@@ -576,10 +580,9 @@ export interface RulesetWrittenAttack {
 const RULESET_AREA_RECHARGE_USUAL = { dice: { count: 1, sides: 6 }, from: 5 } as const;
 
 /**
- * Whether an invented action lands in an area, by its writer's words (an
- * invented young red dragon's Rot Breath rolled to hit one hero every round): a breath by its name, a
- * cone or a line by its name or what was written of it, or one marked as an area. The shape it was
- * said to take; null for a blow at one.
+ * Whether an invented action lands in an area, by its writer's words: a breath by its name, a cone or
+ * a line by its name or what was written of it, or one marked as an area. The shape it was said to
+ * take; null for a blow at one.
  */
 export function rulesetWrittenArea(written: RulesetWrittenAttack): { breath: boolean; shape?: "cone" | "line" } | null {
   const words = `${written.name} ${written.description ?? ""}`.toLowerCase().split(/[^\p{L}\p{N}]+/u);
@@ -669,6 +672,8 @@ export function rulesetWrittenAreaAction<
   const usual = [...recharges.values()].sort((left, right) => right.count - left.count)[0]?.recharge;
   const recharge = model?.recharge ?? usual ?? RULESET_AREA_RECHARGE_USUAL;
   const tier = scale[at];
+  // Halved, or by its degree where the ruleset reads saves so (1.918 follows the creatures' own areas).
+  const basic = model?.save?.onSuccess === "basic";
   const difficulty = tier?.saveDifficulty ?? model?.save?.difficulty ?? 10;
   const perCell = definition.combat?.distance?.perCell ?? 1;
   const shape = said.shape ?? model?.area!.shape ?? "cone";
@@ -700,7 +705,7 @@ export function rulesetWrittenAreaAction<
       : { shape, size: 3 * perCell },
     // A burst lent from a creature that aims it somewhere is aimed as far; a cone or a line from where it stands.
     ...(borrowed?.range !== undefined && shape === "burst" ? { range: borrowed.range } : {}),
-    save: { save, difficulty, onSuccess: "half" },
+    save: { save, difficulty, onSuccess: basic ? "basic" : "half" },
     recharge: { dice: { ...recharge.dice }, from: recharge.from },
     ...(model?.targetCount !== undefined ? { targetCount: model.targetCount } : { targetCount: 2 }),
   } as unknown as T;
@@ -745,9 +750,8 @@ function halvedForArea<D>(damage: D, sides: number): D {
 }
 
 /**
- * A reaction a creature of this ruleset's bestiaries has, found by its name, as a stat block takes it
- * (the Game Master gave an invented duelist a "Parry", which nothing in the
- * fight could read). The first creature holding one of that name lends it; null when none does.
+ * A reaction a creature of this ruleset's bestiaries has, found by its name, as a stat block takes
+ * it. The first creature holding one of that name lends it; null when none does.
  */
 export function rulesetBestiaryReaction(
   definition: RulesetDefinition,
@@ -818,7 +822,7 @@ export function rulesetActionAverage(action: { damage?: unknown }): number {
 }
 
 /** From how many creatures on a bestiary without a legendary one says that its ruleset has none. */
-const WHOLE_BESTIARY = 30;
+const WHOLE_BESTIARY = 8;
 
 /**
  * The most legendary points a creature may have at each tier of the ruleset's threat scale: the most
@@ -858,11 +862,10 @@ export function rulesetTierPointCaps(
 }
 
 /**
- * What a boss given points with nothing priced out of them buys with those points (a "Lich Morrigast" asked for as the SRD lich, a Pale Master and a Big Grakka each fought
- * with none): the legendary actions of the bestiary creature its name names ("Lich" in "Lich
- * Morrigast", the longest name that fits), or else its own, a cantrip where it casts, a move, its
- * weakest attack at 1 and its best at 2. None costs more than it has, none is a lair's, and the boss's
- * tier holds them with the rest of it afterwards, so a lich's numbers on a lesser boss are that boss's.
+ * What a boss given points with nothing priced out of them buys with those points: the legendary actions of the
+ * bestiary creature its name names ("Lich" in "Lich Morrigast", the longest name that fits), or else its own, a cantrip
+ * where it casts, a move, its weakest attack at 1 and its best at 2. None costs more than it has, none is a lair's, and
+ * the boss's tier holds them with the rest of it afterwards, so a lich's numbers on a lesser boss are that boss's.
  */
 export function rulesetUnpricedLegendary(
   definition: RulesetDefinition,
@@ -890,7 +893,7 @@ export function rulesetUnpricedLegendary(
         .toLowerCase()
         .replace(/[^\p{L}\p{N}]+/gu, " ")
         .trim();
-      // A one-word name also fits a word that ends in it, its label 4 letters or more (an "Archlich" found no lich).
+      // A one-word name also fits a word that ends in it, its label 4 letters or more ("Archlich" finds the lich).
       const fitsName =
         words.includes(` ${label} `) ||
         (label.length >= 4 && !label.includes(" ") && spoken.some((word) => word.endsWith(label)));
@@ -940,7 +943,7 @@ export function rulesetUnpricedLegendary(
         !action.sequence &&
         !action.charge &&
         // One that waits on a recharge or a count of uses is that one action, never a second copy with
-        // its own (a dragon's bought Fire Breath ignored its breath's recharge).
+        // its own.
         !action.recharge &&
         !(action as { uses?: unknown }).uses &&
         budgets.has(action.budget) &&
@@ -1045,6 +1048,7 @@ function blockFromCreature(creature: RulesetCreature, budgets: ReadonlySet<strin
     ...(creature.hardness !== undefined ? { hardness: creature.hardness } : {}),
     ...(creature.defend !== undefined ? { defend: creature.defend } : {}),
     ...(creature.guard ? { guard: { ...creature.guard } } : {}),
+    ...(creature.pools ? { pools: { ...creature.pools } } : {}),
     ...(creature.shield ? { shield: true as const } : {}),
     ...(creature.size !== undefined ? { size: creature.size } : {}),
     ...(creature.type !== undefined ? { type: creature.type } : {}),
@@ -1070,6 +1074,7 @@ function blockFromCreature(creature: RulesetCreature, budgets: ReadonlySet<strin
     ...(creature.legendaryResistance !== undefined ? { legendaryResistance: creature.legendaryResistance } : {}),
     ...(creature.stillIn ? { stillIn: [...creature.stillIn] } : {}),
     ...(creature.strikesLeaving ? { strikesLeaving: true as const } : {}),
+    ...(creature.level !== undefined ? { level: creature.level } : {}),
     ...(creature.hangsOn ? { hangsOn: structuredClone(creature.hangsOn) } : {}),
     ...(creature.splits ? { splits: structuredClone(creature.splits) } : {}),
     ...(creature.whenHarmedBy ? { whenHarmedBy: structuredClone(creature.whenHarmedBy) } : {}),
@@ -1112,6 +1117,8 @@ function riderOf(rider: NonNullable<RulesetCreature["riders"]>[number], ids: Rea
 export interface RulesetClampedStatBlock {
   block: RulesetPlainStatBlock;
   adjusted: string[];
+  /** Its numbers were written for a weaker opponent and brought up to its tier. */
+  lifted?: true;
 }
 
 /** What one action deals on average, per target: the whole blow, clauses and all. */
@@ -1224,7 +1231,7 @@ function onlyKnown<T extends string | { type: string }>(
 
 /**
  * A proposed opponent pulled onto the ruleset's own scale: health into the tier's band, defense,
- * to-hit and save difficulties no more than a little above it, damage scaled down until the best
+ * to-hit and save difficulties no more than a little above it (nor below it, where its health had to be raised), damage scaled down until the best
  * round fits, and every name the ruleset does not have dropped. A tier the ruleset never declared
  * falls back to the bottom of the scale and says so.
  *
@@ -1422,6 +1429,9 @@ export function clampRulesetStatBlock(
   }
 
   const health = block.health;
+  // Numbers written for a weaker opponent than the tier it is held to: with its health alone raised it was a sack of hit
+  // points that never hit (Pathfinder playtest, 2026-12-28: level 5 archers at +7 against AC 24).
+  const lifted = health < tier.health[0];
   if (health < tier.health[0] || health > tier.health[1]) {
     block.health = Math.min(tier.health[1], Math.max(tier.health[0], Math.floor(health)));
     // The band is about the number, so once the number is set the dice have nothing left to decide.
@@ -1435,6 +1445,11 @@ export function clampRulesetStatBlock(
     adjusted.push(`Defense ${block.defense} was lowered to ${defenseCap}.`);
     block.defense = defenseCap;
   }
+  const defenseFloor = tier.defense - RULESET_CLAMP_HEADROOM;
+  if (lifted && block.defense < defenseFloor) {
+    adjusted.push(`Defense ${block.defense} was raised to ${defenseFloor}.`);
+    block.defense = defenseFloor;
+  }
 
   if (block.actions.length > RULESET_CLAMP_MAX_ACTIONS) {
     adjusted.push(`Only the first ${RULESET_CLAMP_MAX_ACTIONS} of ${block.actions.length} actions were kept.`);
@@ -1446,6 +1461,22 @@ export function clampRulesetStatBlock(
   );
   const toHitCap = tier.toHit + RULESET_CLAMP_HEADROOM;
   const difficultyCap = tier.saveDifficulty + RULESET_CLAMP_HEADROOM;
+  if (lifted) {
+    const toHitFloor = tier.toHit - RULESET_CLAMP_HEADROOM;
+    const difficultyFloor = tier.saveDifficulty - RULESET_CLAMP_HEADROOM;
+    for (const action of block.actions) {
+      if (action.toHit !== undefined && action.toHit < toHitFloor) {
+        adjusted.push(`"${action.name}" now hits at ${toHitFloor} instead of ${action.toHit}.`);
+        action.toHit = toHitFloor;
+      }
+      const low = Math.min(action.save?.difficulty ?? difficultyFloor, action.saveDifficulty ?? difficultyFloor);
+      if (low >= difficultyFloor) continue;
+      adjusted.push(`The save against "${action.name}" was raised to ${difficultyFloor}.`);
+      if (action.save && action.save.difficulty < difficultyFloor) action.save.difficulty = difficultyFloor;
+      if (action.saveDifficulty !== undefined && action.saveDifficulty < difficultyFloor)
+        action.saveDifficulty = difficultyFloor;
+    }
+  }
   block.actions = block.actions.flatMap((action) => {
     if (!budgets.includes(action.budget)) {
       const declared = combat.economy.budgets.some((budget) => budget.id === action.budget);
@@ -1557,6 +1588,21 @@ export function clampRulesetStatBlock(
   // then the size of the die itself. Nothing is ever taken all the way to nothing.
   const cap = tier.damagePerRound[1];
   const byId = new Map(block.actions.map((action, index) => [actionId(action, index), action]));
+  if (lifted) {
+    // Every blow grows by what the best round lacks, shared over its strikes.
+    const round = bestRound(block.actions, block.riders);
+    const lacks = tier.damagePerRound[0] - round.average;
+    const strikes = round.action?.sequence?.reduce((sum, step) => sum + rulesetStepAverageTimes(step), 0) || 1;
+    const more = round.average > 0 ? Math.floor(lacks / strikes) : 0;
+    if (more > 0) {
+      for (const action of block.actions)
+        if (action.damage && !action.sequence && damageAverage(action) > 0) action.damage.flat += more;
+      const now = Math.round(bestRound(block.actions, block.riders).average * 100) / 100;
+      adjusted.push(
+        `Each attack deals ${more} more damage, so its best round averages ${now}, near ${tier.label}'s range of ${tier.damagePerRound[0]} to ${cap}.`,
+      );
+    }
+  }
   let guard = 0;
   let scaled = false;
   let fewer = false;
@@ -1591,5 +1637,5 @@ export function clampRulesetStatBlock(
         : `The damage was scaled down as far as this stat block allows, but its best round still averages ${left}, above ${tier.label}'s maximum of ${cap}.`,
     );
   }
-  return { block, adjusted };
+  return { block, adjusted, ...(lifted ? { lifted: true as const } : {}) };
 }

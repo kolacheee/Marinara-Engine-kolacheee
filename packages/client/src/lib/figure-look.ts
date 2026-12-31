@@ -148,6 +148,7 @@ const SKIN: ReadonlyArray<readonly [RegExp, string]> = [
 const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bhood(?:ie|ed sweatshirt)\b/, "hoodie"],
   [/\bflannel\b/, "flannel"],
+  [/(?<!\bnew )\bjersey\b(?! (?:dress|skirt|city))/, "tee"],
   [/\bthree[- ]piece\b/, "threepiece"],
   [/\b(?:rain ?coat|slicker|mackintosh|oilskins?(?! cloak))\b/, "raincoat"],
   [/\btrench ?coat\b/, "trench"],
@@ -214,6 +215,11 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   ],
   [/\bcrossbow(?:man|woman)?\b/, "crossbow"],
   [/\b(?:longbow|shortbow|recurve bow|hunting bow|archer|bow(?:man|woman)|bow and (?:arrows?|quiver))\b/, "bow"],
+  // a tool or a toy that shoots is held as a pistol (Genesys playtest, 2026-12-29: a nail-gun man drawn with a maul)
+  [
+    /\b(?:nail|rivet|staple|flare|stun|dart|bolt|glue|paint ?ball|zip|ray|laser|plasma|needle) ?guns?\b|\b(?:tasers?|blasters?|sidearms?|laser pistols?)\b/,
+    "pistol",
+  ],
   [/\b(?:shotgun)\b/, "shotgun"],
   [/\b(?:rifle)\b/, "rifle"],
   [/\brevolver\b/, "revolver"],
@@ -226,7 +232,7 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:hatchet|axe|woodcutter|lumberjack|woodsman)\b/, "axe"],
   [/\b(?:cudgel|club|truncheon)\b/, "club"],
   [
-    /\b(?:crowbar|tire iron|(?:lead|iron|steel|metal) pipe|(?:pipe|monkey) wrench|length of (?:pipe|rebar)|(?:iron|steel|brass|metal) (?:bar|rod))\b/,
+    /\b(?:crowbar|t[iy]re iron|(?:lead|iron|steel|metal) pipe|(?:pipe|monkey) wrench|length of (?:pipe|rebar)|(?:iron|steel|brass|metal) (?:bar|rod))\b/,
     "pipe",
   ],
   [/\b(?:cleaver|rebar blade)\b/, "cleaver"],
@@ -276,7 +282,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   // [words, style, the style on a man when it is another]
   [/\bbalding\b|\breceding (?:hair|hairline)\b|\bbald (?:spot|patch|crown)\b/, "bald"],
   [
-    /\b(?:bald|shave[dn] (?:head|scalp|pate|skull)|(?:head|scalp) (?:is )?(?:clean-)?shave[dn]|(?:clean-)?shaven-headed|(?<!clean-|clean )shaven|hairless)\b(?! (?:face|chin|jaw|cheeks))/,
+    /\b(?:bald|shave[dn] (?:head|scalp|pate|skull)|(?:head|scalp) (?:is )?(?:clean-)?shave[dn]|(?:clean-)?shave[dn]-headed|nosferatu|(?<!clean-|clean )shaven|hairless)\b(?! (?:face|chin|jaw|cheeks))/,
     "none", // a bare head; "bald" keeps the ring of hair
   ],
   [/\b(?:cropped|shorn) head\b/, "crop"],
@@ -498,7 +504,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
 
   const hairClauses = clauses.filter(
     (clause) =>
-      /\b(?:hair|haired|bald\w*|braids?|plaits?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:cropped|shorn) head|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
+      /\b(?:hair|haired|bald\w*|nosferatu|braids?|plaits?|curls|pony ?tail|bun|bob|afro|mohawk(?:ed)?|buzz ?cut|undercut|(?<!clean-|clean )shave[dn](?! (?:face|chin|jaw|cheeks))|topknot|(?:cropped|shorn) head|(?:finger|marcel)[- ]?wave[sd]?|blonde?|brunette|redhead)\b/.test(
         clause,
       ) || DREADS.test(clause),
   );

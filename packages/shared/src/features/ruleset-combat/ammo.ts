@@ -55,6 +55,10 @@ export function rulesetModedAction(
     ...(mode.toHit !== undefined && action.toHit !== undefined ? { toHit: action.toHit + mode.toHit } : {}),
     ...(mode.target !== undefined && base !== undefined ? { target: base + mode.target } : {}),
     ...(mode.targets !== undefined ? { targets: { ...action.targets, count: mode.targets } } : {}),
+    ...(mode.moreHits ? { moreHits: mode.moreHits } : {}),
+    ...(mode.difficulty ? { difficulty: (action.difficulty ?? 0) + mode.difficulty } : {}),
+    ...(mode.buys ? { buys: [...new Set([...(action.buys ?? []), ...mode.buys])] } : {}),
+    ...(mode.aim ? { aim: mode.aim } : {}),
     // A sequence without the steps its maker left out (1.643).
     ...(mode.skips && action.sequence
       ? {
@@ -352,8 +356,8 @@ export function spendRulesetShots(
   if (!action.ammo) return null;
   draw(actor, action.ammo.tag, per, action.ammo.recover, action.ammoFrom, rulesetAmmoFirst(actor, action));
   // What is left of the stack it was shot out of, where one was picked, as its label names it. A
-  // plain shot counts the plain ammunition only ("7 left" with 4 plain
-  // arrows and 3 Arrows +1), and a magic stack once it shot one of those, the plain ones being out.
+  // plain shot counts the plain ammunition only, and a magic stack once it shot one of those, the
+  // plain ones being out.
   const shotFrom = actor.lastShot !== undefined ? actor.sheet?.items?.[actor.lastShot] : undefined;
   return {
     ...said,
@@ -831,6 +835,8 @@ export function rulesetStoredNow(combatant: RulesetCombatant, item?: number): Ru
 /** The option that picks something dropped back up (1.266), followed by what it picks up. */
 /** What the id of every action a player described starts with: a fighter has one at a time. */
 export const RULESET_IDEA_ID = "idea:";
+/** Putting away what fills a slot a contest needs free (1.918), followed by its place in `sheet.items`. */
+export const RULESET_PUT_AWAY_OPTION_PREFIX = "put-away:";
 export const RULESET_PICK_UP_OPTION_PREFIX = "pickup:";
 /** Spending more of an item's charges on a use (1.269): `charges:<how many more>`, paid with as a
  *  higher pool is, a step of a higher cost each. */

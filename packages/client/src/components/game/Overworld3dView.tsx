@@ -22,22 +22,8 @@ import type { GatherNodeView, Overworld3dApi, Overworld3dOptions } from "../../l
 import { usePartyWalkers } from "./PartySpriteArt";
 import { isTouchDevice } from "../../lib/touch-device";
 import { gameKeysFree } from "../../hooks/use-game-keys";
+export { overworld3dOn } from "../../lib/overworld3d-on";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
-
-/** Whether this browser can draw the 3D views (WebGL). The Overworld is 3D only and says so when it cannot be
- *  drawn; dungeons and combat boards fall back to their flat drawing. Asked once. */
-let webgl: boolean | undefined;
-export const overworld3dOn = () => {
-  if (webgl === undefined) {
-    try {
-      const canvas = document.createElement("canvas");
-      webgl = !!(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-    } catch {
-      webgl = false;
-    }
-  }
-  return webgl;
-};
 
 const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 
@@ -101,6 +87,7 @@ export function Overworld3dView({
   const { t } = useTranslation();
   const leaderSheet = usePartyWalkers()?.[0] ?? null;
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const builds = useRef(0);
   const [ready, setReady] = useState(false);
   const narrationCover = useNarrationCover(hostRef, ready);
   const [failed, setFailed] = useState<string | null>(null);
@@ -134,10 +121,12 @@ export function Overworld3dView({
   const season = time ? SEASONS.indexOf(worldDrawnSeason(game, time.day)) : 1;
   // Each cell in the season the story holds its nearest place at (the whole map in one, when it holds the world at it).
   const seasonsKey = JSON.stringify(seasons ?? {});
-  const seasonCells = useMemo(
-    () => worldSeasonNumbers(game, JSON.parse(seasonsKey) as Record<string, WorldSeason>),
+  // (a game read again is a new object: the map was built again after every turn while a season was held)
+  const cellsKey = useMemo(
+    () => JSON.stringify(worldSeasonNumbers(game, JSON.parse(seasonsKey) as Record<string, WorldSeason>)),
     [game, seasonsKey],
   );
+  const seasonCells = useMemo(() => JSON.parse(cellsKey) as ReturnType<typeof worldSeasonNumbers>, [cellsKey]);
   const night = time ? time.hour < 6 || time.hour >= 20 : undefined;
   const live = useRef({ party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces, notes });
   live.current = { party, onApi, onPick, roam, onRoam, nodes, onGather, leaderSheet, questPlaces, notes };
@@ -245,12 +234,18 @@ export function Overworld3dView({
     el.style.cssText = "position:absolute;inset:0;";
     host.prepend(el);
     setFailed(null);
+    // Where a slow map went: how often it was started over, and what each build took (Sonnet V20 playtest, 2026-12-27:
+    // four minutes of "Building the world…" after a fight, and nothing said why).
+    const started = performance.now();
+    let plansMade = started;
+    builds.current += 1;
     void (async () => {
       try {
         const { mountOverworld3d, loadTownPlans } = await import("../../lib/overworld3d/scene.js");
         if (cancelled) return;
         // each settlement drawn from its own HD-2D town plan (made once in a worker, then kept by the browser)
         const townPlans = await loadTownPlans(data.places);
+        plansMade = performance.now();
         if (cancelled) return;
         const party = live.current.party ? ([live.current.party.x, live.current.party.y] as [number, number]) : null;
         const mounted = await mountOverworld3d(el, {
@@ -270,6 +265,10 @@ export function Overworld3dView({
           onNodeNear: (node) => setNearNode(node),
           onReady: () => {
             if (cancelled || !built) return;
+            const now = performance.now();
+            console.info(
+              `[overworld3d] map drawn in ${Math.round(now - started)} ms (town plans ${Math.round(plansMade - started)}, build ${builds.current})`,
+            );
             const before = shown.current;
             shown.current = built;
             built = null;

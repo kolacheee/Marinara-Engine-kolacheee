@@ -39,6 +39,7 @@ import {
   type RulesetValueRef,
   RULESET_DEFIABLE_EFFECTS,
 } from "../../schemas/ruleset.schema.js";
+import { rulesetRowSet } from "../../schemas/ruleset.schema.js";
 import type { TacticalGrid, TacticalGroundCell } from "../tactical-combat/types.js";
 import { elevationAt } from "../tactical-combat/math.js";
 import { recordOrEmpty } from "../../utils/json-record.js";
@@ -59,6 +60,7 @@ import {
   applyRulesetSheetOp,
   evaluateRulesetSheetLive,
   readRulesetLive,
+  readRulesetWoundPenalty,
   rulesetLiveConditionLasts,
   rulesetLiveConditionPoints,
   rulesetLiveWornOff,
@@ -134,9 +136,17 @@ import {
   rulesetZoneCells,
   rulesetMarkHexes,
 } from "./grid.js";
-import { rulesetCombatAdvantage, rulesetCombatIsPool, rulesetPoolDie, throwRulesetCombatPool } from "./pool.js";
+import {
+  rulesetCombatAdvantage,
+  rulesetCombatIsPool,
+  rulesetPoolAverage,
+  rulesetPoolDie,
+  throwRulesetCombatPool,
+} from "./pool.js";
+import { rulesetBudgetLevel } from "./budget.js";
 import { rulesetActionItemIndex, rulesetDroppedItems, rulesetHeldDrawPlan, rulesetHeldReady } from "./ammo.js";
 import {
+  rulesetActionAvailable,
   rulesetMountLoad,
   rulesetPaidLevel,
   rulesetReactionsAt,
@@ -376,15 +386,13 @@ export interface RulesetCombatHealth {
 }
 
 /**
- * Health as it stands. A party member's lives in their sheet, so it is read from there every time
- * rather than copied into the encounter, and a reload mid-fight is exact.
+ * Health as it stands. A party member's lives in their sheet, so it is read from there every time rather than copied
+ * into the encounter, and a reload mid-fight is exact.
  *
- * A WOUND TRACK is reported as the levels it has LEFT: `value` is how many boxes are still clear
- * and `max` is the track's length. A plain track that fills up (1.383) is read the same way: the
- * room left above its value, out of its length from floor to maximum. That is deliberate and it
- * is what keeps the rest of the fight written in its own words: "down" is a combatant at zero,
- * and a full track is a combatant with no boxes left, so `dropToZero`, the dying rules, the recap
- * and the screen all keep asking the one question they already ask. A track carries no buffer, so `temp` is always 0 on one.
+ * A WOUND TRACK is reported as the levels it has LEFT: `value` is how many boxes are still clear and `max` is the
+ * track's length. A plain track that fills up (1.383) is read the same way: the room left above its value, out of its
+ * length from floor to maximum. So "down" is a combatant at zero on every scale, and `dropToZero`, the dying rules, the
+ * recap and the screen need no case for tracks. A track carries no buffer, so `temp` is always 0 on one.
  */
 export function rulesetCombatHealth(
   definition: RulesetDefinition,
@@ -429,6 +437,32 @@ function combatHealth(
     : { value: 0, max: 0, temp: 0 };
 }
 
+/** A number, or a value read off its holder's sheet (a creature without one reads a `const` or an
+ *  `abilityMod` off its block): a defense floor (1.406), or what a modifier adds (1.413). */
+export function rulesetHolderValue(
+  definition: RulesetDefinition,
+  target: RulesetCombatant,
+  atLeast: number | RulesetValueRef,
+): number | undefined {
+  if (typeof atLeast === "number") return atLeast;
+  if (target.sheet) {
+    const { build, live, items } = target.sheet;
+    const value = resolveRulesetValueRef(
+      definition,
+      build,
+      atLeast,
+      evaluateRulesetSheetLive(definition, build, live, items, target.abilityConditions),
+    );
+    return Number.isFinite(value) ? Math.trunc(value) : undefined;
+  }
+  if ("const" in atLeast && typeof atLeast.const === "number") return atLeast.const;
+  if ("abilityMod" in atLeast && typeof atLeast.abilityMod === "string") {
+    const score = target.block?.abilities?.[atLeast.abilityMod];
+    return score === undefined ? undefined : rulesetAbilityModifier(definition, score);
+  }
+  return undefined;
+}
+
 /** Health in points as what the holder suffers halves its maximum (1.115), 5e's fourth level of
  *  exhaustion: the maximum rounded down, never below 1, and what they have held to it. A wound track
  *  has boxes rather than a maximum, so nothing halves it. */
@@ -438,9 +472,15 @@ function halvedHealth(
   combatant: RulesetCombatant,
   health: RulesetCombatHealth,
 ): RulesetCombatHealth {
-  const halves = rulesetConditionModifiers(definition, combat, combatant, "health-max").length;
-  if (halves === 0 || health.max <= 0) return health;
-  const max = Math.max(1, Math.floor(health.max / 2 ** halves));
+  const changes = rulesetConditionModifiers(definition, combat, combatant, "health-max");
+  if (changes.length === 0 || health.max <= 0) return health;
+  const halves = changes.filter((one) => one.modifier.times !== undefined).length;
+  // Lowered by a value off the sheet for each point the condition holds (1.918): 2e's drained, its level.
+  const lost = changes.reduce((sum, { modifier, condition }) => {
+    const each = modifier.add ? (rulesetHolderValue(definition, combatant, modifier.add) ?? 0) : 0;
+    return sum + each * (rulesetConditionPoints(definition, combatant, condition) ?? 1);
+  }, 0);
+  const max = Math.max(1, Math.floor(health.max / 2 ** halves) - lost);
   return { ...health, max, value: Math.min(health.value, max) };
 }
 
@@ -562,6 +602,31 @@ export function rulesetTargetDamageKind(
     if (when !== undefined && when !== 0) return { kind: rule.to, remappedFrom: kind };
   }
   return { kind };
+}
+
+/** How far a weapon shoots: to its long range where it has one, or past its normal one where the ruleset has a harder
+ *  throw for that (`combat.pool.rangeTargets`, 1.919). */
+export function rulesetShotRange(
+  combat: RulesetCombat,
+  normal: number | undefined,
+  long: number | undefined,
+): { range?: { normal: number; long?: number } } {
+  if (normal === undefined) return {};
+  const far = combat.pool?.rangeTargets;
+  const most = long ?? (far?.long !== undefined ? Math.floor(normal * (far.longTimes ?? 2)) : undefined);
+  return { range: { normal, ...(most !== undefined && most > normal ? { long: most } : {}) } };
+}
+
+/** Whether this target takes only half of a kind of harm after its soak (1.908). */
+export function rulesetHarmHalved(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  target: RulesetCombatant,
+  kind: string,
+): boolean {
+  return !!combat.damageKinds?.halved?.some(
+    (rule) => rule.kind === kind && !!rulesetCombatValue(definition, target, rule.when),
+  );
 }
 
 /** One command through the sheet's own rules. A refusal changes nothing and says so, exactly as it
@@ -969,6 +1034,42 @@ export function rulesetActiveConditions(
   ]);
 }
 
+/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. */
+export function rulesetAimModes(combat: RulesetCombat, type: string | undefined): RulesetCombatMode[] {
+  return (combat.attackRoll?.aims ?? []).flatMap((aim) =>
+    aim.kinds && !(type && aim.kinds.includes(type))
+      ? []
+      : [{ id: `aim-${aim.id}`, label: aim.label, toHit: aim.toHit, aim }],
+  );
+}
+
+/** How far somebody may walk in a turn and still act (1.919), in cells: the ruleset's step, or the part of their full
+ *  movement a condition gives. Undefined where walking and acting have nothing to do with each other. */
+export function rulesetStepWithAction(
+  combat: RulesetCombat,
+  combatant: RulesetCombatant,
+  held: ReadonlySet<string>,
+): number | undefined {
+  const step = combat.economy.step;
+  const perCell = combat.distance?.perCell;
+  if (!step || !perCell || combatant.movement === undefined) return undefined;
+  const share = Math.max(
+    0,
+    ...(combat.conditions ?? []).map((rule) => (held.has(rule.condition) ? (rule.stepShare ?? 0) : 0)),
+  );
+  return Math.max(1, Math.floor(step.distance / perCell), Math.ceil(combatant.movement * share));
+}
+
+/** Whether they have walked farther this turn than goes with an action (1.919). */
+export function rulesetPastStep(
+  combat: RulesetCombat,
+  combatant: RulesetCombatant,
+  held: ReadonlySet<string>,
+): boolean {
+  const step = combatant.flags.walkedCells ? rulesetStepWithAction(combat, combatant, held) : undefined;
+  return step !== undefined && combatant.flags.walkedCells! > step;
+}
+
 function activeConditions(
   definition: RulesetDefinition,
   combat: RulesetCombat,
@@ -994,6 +1095,8 @@ function activeConditions(
     if (!insideWorksOn(definition, combatant, zone, rule)) continue;
     for (const condition of rule.inside?.conditions ?? []) active.add(condition);
   }
+  // Walked farther than goes with an action (1.919): what an attack after that is made with.
+  if (combat.economy.step && rulesetPastStep(combat, combatant, active)) active.add(combat.economy.step.attacking);
   const zoned = inside.flatMap(({ label, rule, zone }): RulesetActiveCondition[] => {
     const works = insideWorksOn(definition, combatant, zone, rule);
     return (works && rule.inside?.immune) || rule.forbids?.components || rule.forbids?.casts
@@ -1381,6 +1484,12 @@ export function rulesetTargetIs(
   // One of these at least (1.555); a flier; holding one of these conditions.
   if (test.anyOf && !test.anyOf.some((one) => rulesetTargetIs(definition, combatant, one))) return false;
   if (test.flying && !combatant.speeds?.fly) return false;
+  if (
+    test.upToLevel !== undefined &&
+    definition.combat &&
+    rulesetCombatantLevel(definition.combat, combatant) > test.upToLevel
+  )
+    return false;
   // Standing in a zone of these entries, or not (1.755): Magic Jar, never into a magic circle.
   if (test.insideZoneOf && !standsInZoneOf(combatant, test.insideZoneOf)) return false;
   if (test.outsideZoneOf && standsInZoneOf(combatant, test.outsideZoneOf)) return false;
@@ -1576,6 +1685,18 @@ function heldSources(
   /** What the zones they stand in suppress (1.521): an item with a tag of these does nothing. */
   hush?: { tags: Set<string> } | null,
 ): RulesetCheckSource[] {
+  if (!combatant.sheet?.items?.length) return [];
+  // Once a planning pass: every level, hide and condition read asks for it, and each time the sheet was worked out anew.
+  return rulesetPlanMemo(["heldSources", definition, combatant, hush ?? null], () =>
+    readHeldSources(definition, combatant, hush),
+  );
+}
+
+function readHeldSources(
+  definition: RulesetDefinition,
+  combatant: RulesetCombatant,
+  hush?: { tags: Set<string> } | null,
+): RulesetCheckSource[] {
   const sheet = combatant.sheet;
   if (!sheet?.items?.length) return [];
   // What lies where it was dropped (1.266) does nothing for them, nor what is suppressed (1.521).
@@ -1612,12 +1733,27 @@ export function rulesetCombatHide(
   combatant: RulesetCombatant,
   state?: RulesetEncounterState,
   rawLevels = false,
-): {
+): RulesetCombatHideRead {
+  // Once a planning pass for where they stand, unless a gate is being read, which answers for that reading alone.
+  if (sightGated.size > 0 || readingLight || defying) return combatHide(definition, combatant, state, rawLevels);
+  return rulesetPlanMemo(["rulesetCombatHide", definition, combatant, state, rawLevels, combatant.x, combatant.y], () =>
+    combatHide(definition, combatant, state, rawLevels),
+  );
+}
+
+interface RulesetCombatHideRead {
   resist: RulesetCreatureHideEntry[];
   vulnerable: string[];
   immune: RulesetCreatureHideEntry[];
   conditionImmunities: string[];
-} {
+}
+
+function combatHide(
+  definition: RulesetDefinition,
+  combatant: RulesetCombatant,
+  state: RulesetEncounterState | undefined,
+  rawLevels: boolean,
+): RulesetCombatHideRead {
   const sources = definition.combat
     ? rulesetActiveConditions(definition, definition.combat, combatant, state, rawLevels)
     : heldSources(definition, combatant);
@@ -1680,13 +1816,6 @@ function activeLevels(
     : [];
   return combat.levels.flatMap((level) => {
     if (level.derived !== undefined && !sheet) return [];
-    if (
-      level.track !== undefined &&
-      (rawLevels
-        ? baseImmunities.includes(level.track.trim().toLowerCase())
-        : rulesetImmuneToCondition(combatant, level.track, definition, state))
-    )
-      return [];
     const value =
       level.derived !== undefined
         ? ((derived ??= evaluateRulesetSheetLive(
@@ -1700,6 +1829,14 @@ function activeLevels(
           ? (live.tracks.find((track) => track.id === level.track)?.value ?? 0)
           : (combatant.tracks?.[level.track!] ?? 0);
     if (value < level.at) return [];
+    // Asked last: reading immunities is far slower than reading a track that is nearly always at 0.
+    if (
+      level.track !== undefined &&
+      (rawLevels
+        ? baseImmunities.includes(level.track.trim().toLowerCase())
+        : rulesetImmuneToCondition(combatant, level.track, definition, state))
+    )
+      return [];
     return [
       {
         ...(level.resist ? { resist: level.resist } : {}),
@@ -1788,6 +1925,7 @@ export function rulesetConditionModifiers(
         if (!!modifier.rescue !== rescue) return false;
         if (
           modifier.flat === undefined &&
+          modifier.perDie === undefined &&
           modifier.dice === undefined &&
           modifier.times === undefined &&
           modifier.diceTimes === undefined &&
@@ -2328,7 +2466,17 @@ export function rulesetSymbolSpendBudget(
   const poolRoom = (spend: RulesetSymbolSpend): number => {
     const { id, by, on } = spend.pool!;
     const holder = rulesetSymbolSpendHolder(state, actor, target, on);
-    if (!holder?.sheet) return 0;
+    if (!holder) return 0;
+    if (!holder.sheet) {
+      // A creature's own, or out of its health (1.919). Nobody strikes themselves down with their own attack.
+      if (!definition.combat?.symbols?.creaturePools?.includes(id)) return 0;
+      const own = holder.pools?.[id];
+      const gone = moved.get(`${holder.id}|${id}`) ?? 0;
+      if (own) return Math.max(0, by > 0 ? own.max - own.value - gone : own.value + gone - (holder === actor ? 1 : 0));
+      if (by > 0) return 0;
+      const health = rulesetCombatHealth(definition, definition.combat, holder).value;
+      return Math.max(0, health + gone - (holder === actor ? 1 : 0));
+    }
     const pool = readRulesetLive(definition, holder.sheet.build, holder.sheet.live, holder.sheet.items).pools.find(
       (one) => !one.listId && one.key === id,
     );
@@ -2341,6 +2489,12 @@ export function rulesetSymbolSpendBudget(
       if (on === undefined) continue;
       const holder = rulesetSymbolSpendHolder(state, actor, target, on);
       if (!holder || holder.defeated) return 0;
+    }
+    // A budget is given on one's own turn, and only as often as the turn's limit allows (1.919).
+    if (spend.gives) {
+      if (state.order[state.turn] !== actor.id) return 0;
+      const limit = spend.gives.limit ? actor.limits?.[spend.gives.limit] : undefined;
+      if (limit) return Math.min(spend.max, Math.max(0, limit.max - limit.spent));
     }
     if (spend.condition) {
       const holder = rulesetSymbolSpendHolder(state, actor, target, spend.condition.on)!;
@@ -2415,7 +2569,7 @@ export function rulesetSymbolSpendStanding(
   by: RulesetSymbolSpend["by"],
   hit: boolean,
 ): { chosen: RulesetSymbolSpendPick[]; choices: RulesetSymbolSpend[]; engine: RulesetSymbolSpendPick[] } | undefined {
-  const combat = definition.combat && rulesetCombatForBlow(definition.combat, held.roll.criticalCost);
+  const combat = definition.combat && rulesetCombatForBlow(definition.combat, held.roll.criticalCost, held.roll.buys);
   const symbols = held.roll.symbols;
   const actor = rulesetCombatant(state, rollerId);
   const target = rulesetCombatant(state, held.targetId);
@@ -2542,19 +2696,28 @@ function rowAbilityAndSkill(
   );
 }
 
-/** What the sheet adds to hit on this row (1.800): its `sheetBonus`, where the row's `when` column
+/** What the sheet adds to hit (1.800) or to the damage (1.907) of this row: its `sheetBonus`, where the row's `when` column
  *  holds the value it names. Archery's +2 on a bow, and nothing on a thrown dagger. */
 function rowSheetBonus(
   definition: RulesetDefinition,
   build: RulesetSheetBuild,
   evaluated: EvaluatedRulesetSheet,
-  source: RulesetCombatAttackSource,
+  bonus: RulesetCombatAttackSource["toHit"]["sheetBonus"],
   row: Record<string, unknown>,
 ): number {
-  const bonus = source.toHit.sheetBonus;
   if (!bonus || (bonus.when && columnValue(row, bonus.when.column) !== bonus.when.equals)) return 0;
   const value = Math.trunc(resolveRulesetValueRef(definition, build, bonus.value, evaluated));
   return Number.isFinite(value) ? value : 0;
+}
+
+/** The tags one attack row's blows carry (1.909), by what its columns hold. */
+function rowTags(source: RulesetCombatAttackSource, row: Record<string, unknown>): string[] {
+  return (source.tags ?? []).flatMap((rule) =>
+    columnValue(row, rule.when.column) === rule.when.equals &&
+    !(rule.unless && columnValue(row, rule.unless.column) === rule.unless.equals)
+      ? rule.tags
+      : [],
+  );
 }
 
 /** One attack row with a choice of abilities (1.793) in its ability columns read as the one of them
@@ -2813,6 +2976,9 @@ function attackActions(
     const pooled = rulesetCombatIsPool(combat);
     const dice = pooled ? (parsed ?? { count: 0, sides: rulesetPoolDie(definition), flat: 0 }) : parsed;
     if (!name || !dice) return;
+    // A blow only some have at all (1.919): fangs.
+    const blows = (source.blows ?? []).filter((rule) => columnValue(row, rule.when.column) === rule.when.equals);
+    if (blows.some((rule) => rule.who && !(resolveRulesetValueRef(definition, build, rule.who, evaluated) > 0))) return;
     const proficient = columnValue(row, source.toHit.proficiency?.column) === true;
     const namedAbility = columnValue(row, source.toHit.ability?.column);
     const ability =
@@ -2822,8 +2988,10 @@ function attackActions(
     const reach = distanceInCells(source.reach, row, perCell);
     const normal = distanceInCells(source.range?.normal, row, perCell);
     const long = distanceInCells(source.range?.long, row, perCell);
+    const during = columnValue(row, source.during?.column);
     const action: RulesetCombatAction = {
       id: `attack:${index}:${rowIndex}`,
+      ...(combat.conditions?.some((one) => one.condition === during) ? { whileHolds: during as string } : {}),
       ...(rowIndex >= written ? { bare: true as const } : {}),
       ...(ability ? { ability } : {}),
       kind: "attack",
@@ -2836,19 +3004,29 @@ function attackActions(
       ...(reach !== undefined ? { reach } : {}),
       // A row whose long distance came out shorter than its ordinary one is the player's row, not
       // the ruleset's rule, so it is read as having nothing beyond the ordinary one.
-      ...(normal !== undefined ? { range: { normal, ...(long !== undefined && long > normal ? { long } : {}) } } : {}),
+      ...rulesetShotRange(combat, normal, long),
       toHit:
         rowAbilityAndSkill(definition, build, source, row, evaluated) +
         (proficient ? evaluated.proficiencyBonus : 0) +
         numberFromColumn(row, source.toHit.bonus?.column) +
-        rowSheetBonus(definition, build, evaluated, source, row),
+        rowSheetBonus(definition, build, evaluated, source.toHit.sheetBonus, row),
       damage: pooled
         ? {
             // Dice of the ruleset's own die: the column's count and the ability's rating. What is
             // added flat is automatic successes, never thrown.
-            count: Math.max(0, dice.count + abilityFromColumn(evaluated, row, source.damage.ability?.column)),
+            count: Math.max(
+              0,
+              dice.count +
+                abilityFromColumn(evaluated, row, source.damage.ability?.column) +
+                rowSheetBonus(definition, build, evaluated, source.damage.sheetDice, row),
+            ),
             sides: rulesetPoolDie(definition),
-            flat: Math.max(0, dice.flat + numberFromColumn(row, source.damage.bonus?.column)),
+            flat: Math.max(
+              0,
+              dice.flat +
+                numberFromColumn(row, source.damage.bonus?.column) +
+                rowSheetBonus(definition, build, evaluated, source.damage.sheetBonus, row),
+            ),
             ...(textFromColumn(row, source.damage.type?.column)
               ? { type: textFromColumn(row, source.damage.type?.column) }
               : {}),
@@ -2859,12 +3037,25 @@ function attackActions(
             flat:
               dice.flat +
               abilityFromColumn(evaluated, row, source.damage.ability?.column) +
-              numberFromColumn(row, source.damage.bonus?.column),
+              numberFromColumn(row, source.damage.bonus?.column) +
+              rowSheetBonus(definition, build, evaluated, source.damage.sheetBonus, row),
             ...(textFromColumn(row, source.damage.type?.column)
               ? { type: textFromColumn(row, source.damage.type?.column) }
               : {}),
           },
     };
+    if (source.damage.floor && action.damage) action.damage.floor = source.damage.floor;
+    // Its own per-die target, and the tags its blows carry (1.909).
+    const target = pooled ? numberFromColumn(row, source.toHit.target?.column) : 0;
+    if (target > 0) action.target = target;
+    const tags = rowTags(source, row);
+    if (tags.length && action.damage) action.damage.qualities = [...new Set(tags)];
+    // What its blows do beyond harm (1.919): a sweep that knocks down, a bite that needs a hold and drinks.
+    for (const rule of blows) {
+      if (rule.onHit) action.onHit = [...(action.onHit ?? []), ...structuredClone(rule.onHit)];
+      if (rule.targetHolds) action.targetHolds = structuredClone(rule.targetHolds);
+      if (rule.drain) action.drain = { ...rule.drain };
+    }
     const dealtWith = columnValue(row, source.damage.ability?.column);
     // A row whose ability its ruleset cannot read (a card made on a later version: 5e's "finesse" in a
     // game pinned before it) is read the same to hit and to damage where both read that one column, so
@@ -3727,8 +3918,8 @@ function itemAttackActions(
   /** What the entries the sheet holds do to its weapons' attacks (1.244). */
   rules: readonly RulesetAttackRowRule[] = [],
 ): RulesetCombatAction[] {
-  // A weapon drawn as it is used (1.808) is offered while only carried, where it could be drawn now
-  // (a carried Longbow was never offered as an attack).
+  // A weapon drawn as it is used (1.808) is offered while only carried, where it could be drawn
+  // now.
   const ready = (held: RulesetSheetItem, index: number) =>
     held.worn || (held.drawOnUse === true && rulesetHeldReady(definition, items!, index));
   if (!items?.some((held, index) => held.item.attack && ready(held, index))) return [];
@@ -3788,6 +3979,10 @@ function itemAttackActions(
       attack.damage.sheetBonus !== undefined && !(attack.damage.oneHanded && twoHanded)
         ? Math.trunc(resolveRulesetValueRef(definition, build, attack.damage.sheetBonus, evaluated))
         : 0;
+    const fromSheet = (value: RulesetValueRef | undefined) => {
+      const worth = value === undefined ? 0 : Math.trunc(resolveRulesetValueRef(definition, build, value, evaluated));
+      return Number.isFinite(worth) ? worth : 0;
+    };
     const ownDamage = number(read(attack.damage.bonus));
     const ownHit = pooled ? 0 : number(read(attack.toHit?.bonus));
     // Less what corrosion took off it for good (1.551).
@@ -3984,6 +4179,7 @@ function itemAttackActions(
       return [moded];
     };
     const offHand = attack.offHand && combat.offHand ? combat.offHand : undefined;
+    const aimModes = rulesetAimModes(combat, type);
     const weapon: RulesetCombatAction = {
       id: `item:${index}`,
       kind: "attack",
@@ -3993,17 +4189,31 @@ function itemAttackActions(
       ...(strikes !== undefined ? { strikes } : {}),
       ...(attack.lighter ? { lighter: true as const } : {}),
       ...(reach !== undefined ? { reach } : {}),
-      ...(normal !== undefined ? { range: { normal, ...(long !== undefined && long > normal ? { long } : {}) } } : {}),
+      ...rulesetShotRange(combat, normal, long),
       ...(aim.ability ? { ability: aim.ability } : {}),
       toHit: aim.toHit,
       ...(aim.target !== undefined ? { target: aim.target } : {}),
       damage: damageOf(damageAbility),
+      // What the sheet adds to a throw instead (1.918), as the difference from the blow in the hand.
+      ...(attack.thrown && reach !== undefined && normal !== undefined
+        ? {
+            thrown: {
+              toHit: fromSheet(attack.thrown.toHit) - fromSheet(attack.toHit?.sheetBonus),
+              damage: fromSheet(attack.thrown.damage) - sheetDamage,
+            },
+          }
+        : {}),
       ...(criticalCost ? { criticalCost } : {}),
       ...(pierce ? { pierce } : {}),
+      ...(attack.buys ? { buys: [...attack.buys] } : {}),
+      ...(attack.engaged ? { engaged: attack.engaged } : {}),
+      ...(attack.injuryPlus ? { injuryPlus: attack.injuryPlus } : {}),
+      ...(attack.armorDivisor ? { armorDivisor: attack.armorDivisor } : {}),
+      ...(attack.spendsDefense ? { spendsDefense: attack.spendsDefense } : {}),
       ...(ammo ? { ammo: riders ? { ...ammo, riders } : ammo } : {}),
       ...(clip ? { clip } : {}),
-      ...(attack.modes?.length || shotModes.length
-        ? { modes: [...(attack.modes ?? []).flatMap((mode) => modeOf(mode)), ...shotModes] }
+      ...(attack.modes?.length || shotModes.length || aimModes.length
+        ? { modes: [...(attack.modes ?? []).flatMap((mode) => modeOf(mode)), ...shotModes, ...aimModes] }
         : {}),
       ...(attack.onHit?.length
         ? {
@@ -4178,9 +4388,22 @@ function grownTargets(
   return { ...targets, count: targets.count + more, ...(mechanics.targetsRepeat ? { repeat: true as const } : {}) };
 }
 
+/** How many an area catches off a board where its entry doesn't say, by its size in cells: a Fire Ball twenty feet
+ *  across its radius struck one of a band (Sonnet OSE playtest, 2026-12-29). */
+export function rulesetAreaCatches(
+  area: { shape: string; size: number } | undefined,
+  definition: RulesetDefinition,
+): number {
+  const perCell = definition.combat?.distance?.perCell;
+  if (!area || !perCell) return 1;
+  const cells = area.size / perCell;
+  const caught = area.shape === "cone" ? cells / 2 : area.shape === "line" || area.shape === "wall" ? cells / 6 : cells;
+  return Math.min(8, Math.max(1, Math.ceil(caught)));
+}
+
 /** Who a catalog entry may be pointed at. What it does decides it when the entry says nothing: a
  *  heal or a buff goes to the actor's own side, anything else to the other one. */
-function targetsOf(mechanics: RulesetCatalogMechanics): RulesetCombatAction["targets"] {
+function targetsOf(mechanics: RulesetCatalogMechanics, definition: RulesetDefinition): RulesetCombatAction["targets"] {
   // A burst centred on its user (1.282) is pointed at nobody: it catches whom it reaches.
   if (mechanics.area?.around) return { side: "self", count: 0 };
   // A `utility` entry is only ever here because it changes what the turn may hold, and what it
@@ -4228,7 +4451,7 @@ function targetsOf(mechanics: RulesetCatalogMechanics): RulesetCombatAction["tar
       : mechanics.area && mechanics.friendlyFire !== false
         ? "any"
         : "enemy");
-  return { side, count: Math.max(1, mechanics.targetCount ?? 1) };
+  return { side, count: Math.max(1, mechanics.targetCount ?? rulesetAreaCatches(mechanics.area, definition)) };
 }
 
 /** What a row of an ability list says one use of it spends of its budget (1.856): a whole number from 1
@@ -4441,7 +4664,14 @@ function mechanicsAction(
   const extra = mechanics.scales
     ? Math.max(0, Math.trunc(lookupStepTable(mechanics.scales.table, resolve(mechanics.scales.from))))
     : 0;
-  const scaled = amount ? { ...amount, count: amount.count + (amount.count > 0 ? extra : 0) } : null;
+  const scaled = amount
+    ? {
+        ...amount,
+        count: amount.count + (amount.count > 0 ? extra : 0),
+        // What each extra die brings with it (1.918): three darts of 1d6 + 1.
+        flat: amount.flat + (amount.count > 0 ? extra * (mechanics.scales?.flat ?? 0) : 0),
+      }
+    : null;
   const heals = mechanics.kind === "heal";
   const sourceDifficulty = from.saveDifficulty ?? 0;
   const cost = mechanics.cost?.length === 1 ? mechanics.cost[0]! : undefined;
@@ -4455,7 +4685,7 @@ function mechanicsAction(
     ...(mechanics.kind === "attack" || mechanics.kind === "debuff" ? { harmful: true as const } : {}),
     label: from.label,
     budget: from.budget,
-    targets: grownTargets(targetsOf(mechanics as RulesetCatalogMechanics), mechanics, resolve),
+    targets: grownTargets(targetsOf(mechanics as RulesetCatalogMechanics, definition), mechanics, resolve),
     // Times so many and split among those caught (1.593): the Wand of Wonder's gems.
     ...(mechanics.amountTimes !== undefined ? { damageTimes: mechanics.amountTimes } : {}),
     ...(mechanics.dividedAmong ? { damageDivided: true as const } : {}),
@@ -4513,6 +4743,12 @@ function mechanicsAction(
   if (heals && mechanics.healsAll) {
     action.heal = scaled ?? { count: 0, sides: 0, flat: 0 };
     action.healsAll = true;
+  } else if (heals && mechanics.healRoll) {
+    // As many as its pool throws successes (1.919): what is weighed and shown is about what it comes to.
+    const dice = Math.max(0, Math.floor(resolve(mechanics.healRoll.dice)));
+    const { target } = mechanics.healRoll;
+    action.healRoll = { dice, ...(target !== undefined ? { target } : {}) };
+    action.heal = { count: 0, sides: 0, flat: Math.max(1, Math.round(rulesetPoolAverage(definition, dice))) };
   } else if (scaled && heals) action.heal = scaled;
   else if (scaled) {
     action.damage = {
@@ -4522,10 +4758,19 @@ function mechanicsAction(
       ...(mechanics.qualities?.length ? { qualities: [...mechanics.qualities] } : {}),
     };
   }
+  if (heals && mechanics.healsKinds) action.healsKinds = mechanics.healsKinds;
   const temporary = amountOf(mechanics.temporary);
   if (temporary) action.temporary = temporary;
   const healthPool = amountOf(mechanics.healthPool);
-  if (healthPool) action.healthPool = healthPool;
+  if (healthPool) {
+    action.healthPool = {
+      ...healthPool,
+      ...(mechanics.healthPool?.of ? { of: mechanics.healthPool.of } : {}),
+      ...(mechanics.healthPool?.least ? { least: mechanics.healthPool.least } : {}),
+      ...(mechanics.healthPool?.aloneAbove !== undefined ? { aloneAbove: mechanics.healthPool.aloneAbove } : {}),
+    };
+  }
+  if (mechanics.notInMelee) action.notInMelee = true;
   if (mechanics.sharesHeal) action.sharesHeal = mechanics.sharesHeal;
   // The one thing it wards off, picked as it is used (1.758): Wish.
   if (mechanics.wardPick && mechanics.applies?.length) action.wardPick = true;
@@ -4686,6 +4931,7 @@ function mechanicsAction(
   if (mechanics.targetsUpTo) action.targetsUpTo = mechanics.targetsUpTo;
   // Clears growth where it lands (1.318).
   if (mechanics.clears) action.clears = mechanics.clears;
+  if (mechanics.needsCheck) action.needsCheck = structuredClone(mechanics.needsCheck);
   if (mechanics.oncePerTarget)
     action.oncePerTarget = {
       until: mechanics.oncePerTarget.until,
@@ -4728,6 +4974,8 @@ function mechanicsAction(
       ...(mechanics.save.alliesMayFail ? { alliesMayFail: true as const } : {}),
       ...(mechanics.save.advantageIfFought ? { advantageIfFought: true as const } : {}),
       ...(mechanics.save.or ? { or: mechanics.save.or } : {}),
+      ...(mechanics.save.together ? { together: true as const } : {}),
+      ...(mechanics.save.harderAlone ? { harderAlone: mechanics.save.harderAlone } : {}),
       ...(mechanics.save.failedBy
         ? {
             failedBy: {
@@ -4983,6 +5231,7 @@ function mechanicsAction(
         ...(mechanics.area.width !== undefined ? { width: rulesetInCells(mechanics.area.width, perCell) } : {}),
         ...(mechanics.area.ring !== undefined ? { ring: rulesetInCells(mechanics.area.ring, perCell) } : {}),
         ...(mechanics.area.ringOnly ? { ringOnly: true as const } : {}),
+        ...(mechanics.area.startsAtPoint ? { startsAtPoint: true as const } : {}),
         ...(mechanics.area.copies !== undefined ? { copies: mechanics.area.copies } : {}),
         ...(mechanics.area.copiesWithin !== undefined
           ? { copiesWithin: rulesetInCells(mechanics.area.copiesWithin, perCell) }
@@ -5020,7 +5269,7 @@ function truthyColumn(row: Record<string, unknown>, column: string): boolean {
  * Undefined is "any hit at all", which is what a rider that names neither an attack list, a column
  * nor weapons means. Naming any turns into the ids of the rows and held weapons that qualify, so the
  * resolution never reads a sheet again: the row a rider needs may have been edited by then. A rider
- * that names only weapons fires on no row, and one that names no weapons on no held weapon.
+ * that names only weapons fires on rows by their tags, and one that names no weapons on no held weapon.
  */
 function riderActionIds(
   combat: RulesetCombat,
@@ -5038,14 +5287,19 @@ function riderActionIds(
     ids.push(`item:${index}`);
     if (held.item.attack.offHand) ids.push(`offhand:${index}`);
   });
-  if (!rider.sources && !rider.requires) return ids;
+  // A rider for weapons alone also fires on the attack rows whose own tags say they are such a weapon: a
+  // rogue's bare hand, agile and finesse.
+  const byTags = !rider.sources && !rider.requires;
   (combat.attacks ?? []).forEach((source, index) => {
+    if (byTags && !source.tags) return;
     if (rider.sources && !rider.sources.includes(source.list)) return;
     const rows = build.lists?.[source.list];
     if (!Array.isArray(rows)) return;
     rows.forEach((raw, rowIndex) => {
       if (!raw || typeof raw !== "object") return;
       if (rider.requires && !truthyColumn(raw as Record<string, unknown>, rider.requires.column)) return;
+      if (byTags && !rowTags(source, raw as Record<string, unknown>).some((tag) => rider.weapons!.tags.includes(tag)))
+        return;
       ids.push(`attack:${index}:${rowIndex}`);
     });
   });
@@ -5137,7 +5391,7 @@ function abilityActions(
     // A hand-typed row says nothing in numbers, so there is nothing to resolve.
     if (typeof ref !== "string" || seen.has(ref)) return;
     const always = source.alwaysWhen && columnValue(row, source.alwaysWhen.column) === source.alwaysWhen.equals;
-    if (!always && source.onlyWhen && columnValue(row, source.onlyWhen) !== true) return;
+    if (!always && source.onlyWhen && !rulesetRowSet(columnValue(row, source.onlyWhen))) return;
     const entry = byRef.get(ref);
     if (!entry) return;
     const name = rowName(definition, source.list, row, entry.label);
@@ -5202,6 +5456,7 @@ function abilityActions(
       if (!action) continue;
       action.id = way.id;
       action.label = way.name;
+      if (source.stationary) action.stationary = true;
       if (way !== ways[0]) {
         action.variantOf = ways[0]!.id;
         action.variantName = ways[0]!.name;
@@ -5438,6 +5693,41 @@ function storedBlockActions(
   });
 }
 
+/** What everybody with a sheet may use (`combat.everyone`, 1.918), at their own numbers and for its own cost. */
+function everyoneActions(
+  definition: RulesetDefinition,
+  combatant: RulesetCombatant,
+  byRef: ReturnType<typeof rulesetCatalogEntriesByRef>,
+  perCell: number | undefined,
+): RulesetCombatAction[] {
+  const combat = definition.combat!;
+  const build = combatant.sheet!.build;
+  const evaluated = evaluateRulesetSheetLive(definition, build, combatant.sheet!.live ?? {});
+  return (combat.everyone ?? []).flatMap((ref) => {
+    const entry = byRef.get(ref);
+    if (!entry?.mechanics) return [];
+    const catalogId = ref.slice(0, ref.indexOf("/"));
+    const header = definition.catalogs?.find((catalog) => catalog.id === catalogId);
+    const action = mechanicsAction(definition, entry.mechanics, {
+      id: `everyone:${ref}`,
+      kind: "ability",
+      label: entry.label,
+      budget: entry.mechanics.budget ?? combat.economy.budgets[0]!.id,
+      toHit: 0,
+      build,
+      evaluated,
+      perCell: perCell === undefined ? undefined : (header?.units?.distance?.perCell ?? perCell),
+    });
+    if (!action) return [];
+    action.catalog = catalogId;
+    action.entry = ref;
+    // No row of theirs is spent on it, being everybody's: only what it costs.
+    delete action.use;
+    if (entry.mechanics.cost?.length) action.poolCost = entry.mechanics.cost.map((one) => ({ ...one }));
+    return [action];
+  });
+}
+
 /** What the conditions of the fight let their holder use while they hold (1.236), put on everybody's
  *  list now and offered only while they hold it: 5e's Dispel Evil and Good, whose Break Enchantment
  *  and Dismissal are its caster's. Their numbers are the holder's own, as their spells' are; a
@@ -5518,14 +5808,20 @@ function conditionActions(
       granting.flatMap((condition) => {
         if (!condition.endable) return [];
         const label = definition.sheet.live.conditions.find((one) => one.id === condition.condition)?.label;
+        const budget = "budget" in condition.endable ? condition.endable.budget : undefined;
         const action = mechanicsAction(
           definition,
-          { kind: "utility", targets: "self", budget: condition.endable.budget, endsCondition: condition.condition },
+          {
+            kind: "utility",
+            targets: "self",
+            ...(budget ? { budget } : { free: true as const }),
+            endsCondition: condition.condition,
+          },
           {
             id: `end-condition:${condition.condition}`,
             kind: "ability",
             label: `End ${label ?? condition.condition}`,
-            budget: condition.endable.budget,
+            budget: budget ?? definition.combat!.economy.budgets[0]!.id,
             toHit: 0,
             build,
             evaluated,
@@ -5672,12 +5968,17 @@ function blockActions(
                     return total + (named ? Math.max(1, named.targetCount ?? 1) * times : 0);
                   }, 0),
                 )
-              : Math.max(1, action.targetCount ?? 1),
+              : Math.max(1, action.targetCount ?? rulesetAreaCatches(action.area, definition)),
           },
     ...(action.toHit !== undefined ? { toHit: action.toHit } : {}),
     ...(action.upgrades ? { upgrades: action.upgrades } : {}),
     ...(action.criticalCost ? { criticalCost: action.criticalCost } : {}),
     ...(action.pierce ? { pierce: action.pierce } : {}),
+    ...(action.buys ? { buys: [...action.buys] } : {}),
+    ...(action.engaged ? { engaged: action.engaged } : {}),
+    ...(action.injuryPlus ? { injuryPlus: action.injuryPlus } : {}),
+    ...(action.armorDivisor ? { armorDivisor: action.armorDivisor } : {}),
+    ...(action.spendsDefense ? { spendsDefense: action.spendsDefense } : {}),
     ...(action.autoHit ? { autoHit: true } : {}),
     ...(action.needs ? { needs: [...action.needs] } : {}),
     ...(action.needs && action.needsAny ? { needsAny: true as const } : {}),
@@ -6079,6 +6380,9 @@ function sheetCombatant(
         input.roll,
         resolveRulesetValueRef(definition, build, combat.initiative.pool, evaluated) +
           fightAdjust(definition, build, evaluated, combat.initiative.pool),
+        combat.initiative.upgrades
+          ? resolveRulesetValueRef(definition, build, combat.initiative.upgrades, evaluated)
+          : undefined,
       )
     : { roll: input.initiativeRoll, modifier, total: sumOf(input.initiativeRoll) + modifier };
   const saves: Record<string, number> = {};
@@ -6106,6 +6410,13 @@ function sheetCombatant(
         ]),
       )
     : undefined;
+  // How many of a symbol check's dice are upgraded (1.919).
+  const upgraded = (combat.checks ?? []).flatMap((check) =>
+    check.upgrades
+      ? [[check.id, Math.max(0, Math.round(resolveRulesetValueRef(definition, build, check.upgrades, evaluated)))]]
+      : [],
+  );
+  const checkUpgrades = upgraded.length ? (Object.fromEntries(upgraded) as Record<string, number>) : undefined;
   const abilities = (combat.abilities ?? []).map((source, index) =>
     abilityActions(definition, combat, source, index, build, catalogs, evaluated, perCell, input.items),
   );
@@ -6577,23 +6888,37 @@ function sheetCombatant(
     : undefined;
   const hardness = combat.pool?.hardness ? read(combat.pool.hardness) : 0;
   const defends =
-    combat.pool?.defend?.rolls?.map(({ label, dice, blows, armed }) => ({
+    combat.pool?.defend?.rolls?.map(({ label, dice, blows, armed, stops, hurtsUnarmed }) => ({
       label,
       dice: read(dice),
       ...(blows ? { blows } : {}),
       ...(armed ? { armed } : {}),
+      // The kinds of harm it turns aside for them (1.919).
+      ...(stops ? { stops: stops.flatMap(({ kind, when }) => (!when || read(when) > 0 ? [kind] : [])) } : {}),
+      ...(hurtsUnarmed ? { hurtsUnarmed } : {}),
     })) ??
     // A defense rolled at or under (1.893): its number, kept where `dice` is.
-    combat.attackRoll?.defend?.rolls.map(({ label, value, blows, armed }) => ({
+    combat.attackRoll?.defend?.rolls.map(({ id, label, value, blows, armed, again, notAgainst }) => ({
+      id,
       label,
       dice: read(value),
+      ...(again ? { again } : {}),
+      ...(notAgainst ? { notAgainst } : {}),
       ...(blows ? { blows } : {}),
       ...(armed ? { armed } : {}),
     }));
   if (defends?.length) actions.push(...abortAction(combat, false));
   const limits = combat.spendLimits?.length
     ? Object.fromEntries(
-        combat.spendLimits.map((limit) => [limit.pool, { max: read(limit.max), per: limit.per, spent: 0 }]),
+        combat.spendLimits.map((limit) => [
+          limit.pool,
+          {
+            max: read(limit.max),
+            per: limit.per,
+            spent: 0,
+            ...(limit.notWith ? { notWith: [...limit.notWith] } : {}),
+          },
+        ]),
       )
     : undefined;
   return {
@@ -6654,6 +6979,14 @@ function sheetCombatant(
       const from = ref ? Math.round(resolveRulesetValueRef(definition, build, ref, evaluated)) : NaN;
       return Number.isFinite(from) && from >= 2 ? { criticalFrom: from } : {};
     })(),
+    ...(() => {
+      const against = combat.attackRoll?.multipleAttack?.against;
+      if (!against || !(resolveRulesetValueRef(definition, build, against.when, evaluated) > 0)) return {};
+      const { conditions, steps, lighter } = against;
+      return {
+        laterAttacks: { conditions: [...conditions], steps: [...steps], ...(lighter ? { lighter: [...lighter] } : {}) },
+      };
+    })(),
     saves,
     ...(checks ? { checks } : {}),
     ...(() => {
@@ -6676,6 +7009,7 @@ function sheetCombatant(
     ...(hardness > 0 ? { hardness } : {}),
     ...(defends ? { defends } : {}),
     ...(limits ? { limits } : {}),
+    ...(checkUpgrades ? { checkUpgrades } : {}),
     speed: combat.economy.movement ? resolveRulesetValueRef(definition, build, combat.economy.movement, evaluated) : 0,
     // Ways of moving besides walking, off the same sheet (1.113). Nought is not moving that way.
     ...(() => {
@@ -6733,6 +7067,7 @@ function contestActions(
       ...(strikes > 0 ? { strikes } : {}),
       // Until no rest at all: for this fight.
       ...(contest.oncePerTarget ? { oncePerTarget: { until: "" } } : {}),
+      ...(contest.notSelf ? { notSelf: true as const } : {}),
       contest: {
         id: contest.id,
         ...(contest.strike ? { strike: true as const } : {}),
@@ -6748,6 +7083,7 @@ function contestActions(
         ...(contest.actorHolds ? { actorHolds: [...contest.actorHolds] } : {}),
         ...(contest.advantageAtMostSize ? { advantageAtMostSize: contest.advantageAtMostSize } : {}),
         ties: contest.ties,
+        ...(contest.freeSlot ? { freeSlot: { ...contest.freeSlot } } : {}),
         ...(contest.from ? { from: contest.from.holding } : {}),
         ...(contest.from?.escapable ? { escapable: true as const } : {}),
         ...(contest.maxSizeAbove !== undefined ? { maxSizeAbove: contest.maxSizeAbove } : {}),
@@ -6985,8 +7321,14 @@ export function rulesetMovementAllowance(
   if (carries && state && rulesetMountLoad(definition, combat, state, combatant) > carries.weight) {
     speed = carries.slowedSpeed !== undefined ? Math.min(speed, carries.slowedSpeed) : speed / 2;
   }
+  // A creature too badly hurt to go at its full pace (1.919).
+  const slowed = combat.wounded?.slowed;
+  const limps =
+    !!slowed && !combatant.sheet && !!combatant.health && combatant.health.value < combatant.health.max * slowed.below;
+  if (limps) speed /= 2;
   if (!Number.isFinite(speed) || speed <= 0) return 0;
-  return Math.max(1, Math.floor(speed / perCell));
+  const up = limps || changes.some(({ modifier }) => modifier.times !== undefined && modifier.round === "up");
+  return Math.max(1, up ? Math.ceil(speed / perCell) : Math.floor(speed / perCell));
 }
 
 /**
@@ -7109,6 +7451,10 @@ export function grantRulesetMovement(
 
 /** Cells moved, or spent standing up: off the allowance, and off every way of moving alike (1.113). */
 export function spendRulesetMovement(combatant: RulesetCombatant, cells: number): void {
+  if (cells > 0) {
+    combatant.flags.walked = true;
+    combatant.flags.walkedCells = (combatant.flags.walkedCells ?? 0) + cells;
+  }
   combatant.movementLeft = Math.max(0, (combatant.movementLeft ?? 0) - cells);
   if (!combatant.modeLeft) return;
   for (const mode of Object.keys(combatant.modeLeft) as RulesetMoveMode[]) {
@@ -7135,6 +7481,8 @@ export function rulesetMovementPurchase(
 ): number | undefined {
   const budget = rulesetMovementCostBudget(combat);
   if (!budget || cost <= left) return 0;
+  // A short step (1.918) is all the walking it bought.
+  if (actor.flags.stepping) return undefined;
   if (allowance < 1) return undefined;
   const purchases = Math.ceil((cost - left) / allowance);
   return (actor.budgets[budget] ?? 0) >= purchases ? purchases : undefined;
@@ -7143,7 +7491,7 @@ export function rulesetMovementPurchase(
 /** The most full allowances the holder can buy now: none when walking is free or the speed is under a cell. */
 export function rulesetMovementPurchasesAffordable(combat: RulesetCombat, actor: RulesetCombatant): number {
   const budget = rulesetMovementCostBudget(combat);
-  if (!budget || (actor.movement ?? 0) < 1) return 0;
+  if (!budget || (actor.movement ?? 0) < 1 || actor.flags.stepping) return 0;
   return Math.floor(actor.budgets[budget] ?? 0);
 }
 
@@ -7174,6 +7522,41 @@ export function rulesetWithPurchasedMovement<T>(
     if (hadModes) actor.modeLeft = modeLeft;
     else delete actor.modeLeft;
   }
+}
+
+/** A getaway that is a short step (`standardEffects.disengage`, 1.918): `cells` to walk on, and no more than they could
+ *  walk at all. */
+export function grantRulesetStep(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  combatant: RulesetCombatant,
+  cells: number,
+  state?: RulesetEncounterState,
+): void {
+  const allowance = rulesetMovementAllowance(definition, combat, combatant, state);
+  combatant.flags.stepping = true;
+  combatant.movementLeft = Math.min(cells, allowance);
+  const modes = rulesetModeAllowances(definition, combat, combatant, state);
+  if (modes)
+    combatant.modeLeft = Object.fromEntries(
+      Object.entries(modes).map(([mode, most]) => [mode, Math.min(cells, most ?? 0)]),
+    );
+}
+
+/** How far a getaway steps, in cells (1.918), or undefined where it lets its user walk as far as they like. */
+export function rulesetStepCells(combat: RulesetCombat): number | undefined {
+  const step = combat.standardEffects?.disengage;
+  const perCell = combat.distance?.perCell;
+  return step && perCell ? Math.max(1, Math.floor(step.distance / perCell)) : undefined;
+}
+
+/** The step is taken, or given up for something else: what was left of it is gone, and walking is bought again. */
+export function endRulesetStep(combatant: RulesetCombatant): void {
+  if (!combatant.flags.stepping) return;
+  delete combatant.flags.stepping;
+  delete combatant.flags.disengaged;
+  combatant.movementLeft = 0;
+  if (combatant.modeLeft) combatant.modeLeft = {};
 }
 
 /** The allowance back to full at the start of the holder's own turn. */
@@ -8029,12 +8412,23 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
             }
           : {}),
         ...(block.guard && combat.symbols?.guard ? { guard: { ...block.guard } } : {}),
+        ...(block.pools && combat.symbols?.creaturePools
+          ? { pools: Object.fromEntries(Object.entries(block.pools).map(([id, max]) => [id, { value: max, max }])) }
+          : {}),
         ...(block.hardness && rulesetCombatIsPool(combat) ? { hardness: block.hardness } : {}),
-        ...(block.defend !== undefined && combat.pool?.defend?.rolls
+        ...(typeof block.defend === "number" && combat.pool?.defend?.rolls
           ? { defends: [{ label: combat.pool.defend.label, dice: block.defend }] }
-          : block.defend !== undefined && combat.attackRoll?.defend
+          : typeof block.defend === "number" && combat.attackRoll?.defend
             ? { defends: [{ label: combat.attackRoll.defend.label, dice: block.defend }] }
-            : {}),
+            : typeof block.defend === "object" && combat.attackRoll?.defend
+              ? {
+                  // Its own number for each of the ruleset's rolls (1.919), answering what they answer.
+                  defends: combat.attackRoll.defend.rolls.flatMap(({ value: _, id, ...roll }) => {
+                    const dice = typeof block.defend === "object" ? block.defend[id] : undefined;
+                    return dice === undefined ? [] : [{ id, ...roll, dice }];
+                  }),
+                }
+              : {}),
         ...(() => {
           const size = combat.sizes ? (block.size ?? combat.sizes.default) : undefined;
           return size !== undefined ? { size } : {};
@@ -8080,6 +8474,16 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     state.combatants.push(combatant);
   }
 
+  // Where nobody's stat block here says a speed (a bestiary that leaves it out), the blocks walk as the sheets do:
+  // with none they stood where the fight began, and one with only a blow for up close never did a thing.
+  const blocks = state.combatants.filter((one) => one.block && !one.sheet);
+  if (combat.distance && blocks.every((one) => one.block!.speed === undefined && !one.block!.speeds)) {
+    const walks = state.combatants.flatMap((one) => (one.sheet && one.speed > 0 ? [one.speed] : []));
+    walks.sort((left, right) => left - right);
+    const usual = walks[Math.floor((walks.length - 1) / 2)];
+    if (usual !== undefined) for (const one of blocks) one.speed = usual;
+  }
+
   // A condition that defeats them may depend on a standing ally. Check only once everyone is here
   // and everyone who walked in at zero is already marked down.
   const defeatedAtStart = (candidate: RulesetCombatant) =>
@@ -8093,6 +8497,11 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     }
   }
 
+  // What everybody may use (1.918).
+  for (const combatant of combat.everyone?.length ? state.combatants : []) {
+    if (combatant.sheet)
+      combatant.actions = [...combatant.actions, ...everyoneActions(definition, combatant, handed(), perCell)];
+  }
   // What a condition lets its holder use (1.236).
   if (combat.conditions?.some((condition) => condition.actions?.length || condition.endable)) {
     for (const combatant of state.combatants) {
@@ -8116,7 +8525,23 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     });
     if (out.length) combatant.surpriseOut = [...new Set(out)];
   };
-  for (const id of input.surprised ?? []) surprise(id);
+  // Whether they are is the dice's to say, one throw for a side (1.918).
+  const surpriseRolls: RulesetCombatEvent[] = [];
+  const mayBe = [...new Set(input.surprised ?? [])].flatMap((id) => rulesetCombatant(state, id) ?? []);
+  const rule = combat.surprise;
+  if (!rule) for (const { id } of mayBe) surprise(id);
+  for (const side of rule && rule !== "none" ? new Set(mayBe.map((one) => one.side)) : []) {
+    const { dice, atMost, own } = rule as Exclude<typeof rule, "none" | undefined>;
+    const thrown = Array.from({ length: dice.count }, () => roll(dice.sides));
+    const total = sumOf(thrown);
+    const caught = mayBe.filter(
+      (one) =>
+        one.side === side &&
+        total <= (own && one.sheet ? (rulesetHolderValue(definition, one, own) ?? atMost) : atMost),
+    );
+    surpriseRolls.push({ type: "surpriseRoll", side, rolls: thrown, total, atMost, caught: caught.length > 0 });
+    for (const { id } of caught) surprise(id);
+  }
   // In its lair (1.315), a creature with lair actions takes them on its lair's count.
   for (const id of new Set(input.inLair ?? [])) {
     const combatant = rulesetCombatant(state, id);
@@ -8307,7 +8732,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
           budget: action.sustains.budget,
           // An area's (1.727) keeps up what it put on everybody still holding it, aimed at nobody.
           targets: action.area || action.around ? { side: "self", count: 0 } : { ...action.targets },
-          ...(action.range ? { range: { ...action.range } } : {}),
+          ...(action.range ? rulesetShotRange(combat, action.range.normal, action.range.long) : {}),
           ...(action.reach !== undefined ? { reach: action.reach } : {}),
           ...(action.catalog ? { catalog: action.catalog } : {}),
           ...(action.entry ? { entry: action.entry } : {}),
@@ -8363,6 +8788,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
   shareSideInitiative(combat, state, roll);
   const leveled = openLevels(definition, combat, state);
   const refilled = openRefills(definition, state);
+  markSlowWeapons(definition, combat, state);
   state.order = rulesetInitiativeOrder(state.combatants);
   // A second turn this first round (1.238), placed at its own number among everybody's: 5e's
   // Thief's Reflexes. The order holds them twice until the round is over.
@@ -8416,6 +8842,7 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
     ...dyingAtStart,
     ...refilled,
     ...crashed,
+    ...surpriseRolls,
     ...(surprised.length ? ([{ type: "surprised", actorIds: surprised }] as RulesetCombatEvent[]) : []),
     ...extraTurns,
     { type: "round", round: 1 },
@@ -8457,6 +8884,10 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
       });
     }
   }
+  // The turn that opens the fight may be put off too (1.918).
+  const opener = state.window ? undefined : rulesetCombatant(state, state.order[state.turn] ?? "");
+  if (opener?.side === "party" && opener.sheet && combat.initiative.delays && rulesetCombatStanding(opener))
+    state.putOff = { id: opener.id, before: structuredClone(opener) };
   return state;
 }
 
@@ -8631,6 +9062,51 @@ function openCrashes(
   return events;
 }
 
+/** What a pool shared out in levels counts somebody as (1.918): a creature's own level or Hit Dice, a character's level
+ *  as the encounter budget reads it, never less than 1. */
+export function rulesetCombatantLevel(combat: RulesetCombat, combatant: RulesetCombatant): number {
+  const budget = combat.threat?.budget;
+  const level =
+    combatant.block?.level ??
+    combat.threat?.tiers.find((tier) => tier.id === combatant.block?.tier)?.level ??
+    (combatant.sheet && budget ? rulesetBudgetLevel(budget, combatant.sheet.build.fields) : 0);
+  return level;
+}
+
+/** Marks who acts after everybody else in the round that begins (1.912): a slow weapon in hand, unless there is
+ *  something of `lastUnlessCasting`'s catalogs its holder can cast now (1.918). */
+export function markSlowWeapons(
+  definition: RulesetDefinition,
+  combat: RulesetCombat,
+  state: RulesetEncounterState,
+): void {
+  const slow = combat.initiative.last;
+  if (!slow) return;
+  const casting = combat.initiative.lastUnlessCasting;
+  for (const one of state.combatants) {
+    const casts =
+      casting &&
+      one.actions.some(
+        (action) =>
+          !!action.catalog &&
+          casting.includes(action.catalog) &&
+          rulesetActionAvailable(one, action, state, definition),
+      );
+    const holds =
+      !casts &&
+      one.sheet?.items?.some(
+        (held, index) =>
+          !!held.item.attack &&
+          !held.lent &&
+          (one.drawn?.[index] ?? held.worn) &&
+          !(one.dropped ?? []).some((thing) => thing.key === `item:${index}`) &&
+          held.item.tags?.some((tag) => slow.includes(tag)),
+      );
+    if (holds) one.actsLast = true;
+    else delete one.actsLast;
+  }
+}
+
 /** Who acts first: the highest initiative, then the higher modifier, then whoever joined the fight
  *  first. The order a fight opens with, and the one a round that throws initiative again re-sorts to. */
 export function rulesetInitiativeOrder(combatants: readonly RulesetCombatant[]): string[] {
@@ -8638,6 +9114,7 @@ export function rulesetInitiativeOrder(combatants: readonly RulesetCombatant[]):
   return [...combatants]
     .sort(
       (a, b) =>
+        Number(!!a.actsLast) - Number(!!b.actsLast) ||
         b.initiative - a.initiative ||
         b.initiativeModifier - a.initiativeModifier ||
         (position.get(a.id) ?? 0) - (position.get(b.id) ?? 0),
@@ -8755,8 +9232,10 @@ export function rulesetPoolInitiative(
   combat: RulesetCombat,
   roll: RulesetCombatRoller,
   dice: number,
+  /** How many of them are upgraded in a symbol fight (1.919). */
+  upgrades?: number,
 ): { roll: number[]; modifier: number; total: number } {
-  const thrown = throwRulesetCombatPool(definition, roll, dice);
+  const thrown = throwRulesetCombatPool(definition, roll, dice, "normal", undefined, upgrades);
   return { roll: thrown.rolls, modifier: dice, total: thrown.successes + (combat.initiative.plus ?? 0) };
 }
 
@@ -9059,9 +9538,8 @@ export function rulesetEncounterOutcome(state: RulesetEncounterState): RulesetEn
       !combatant.away?.setAside &&
       !(combatant.away?.turns && combatant.away.by === combatant.id));
   if (enemies.length > 0 && enemies.every(out)) return "victory";
-  // Nor a party member still rolling to live ("The party has fallen" as the
-  // last hero dropped, with no dying save thrown): a natural 20 gets them up, and a party all stable
-  // or dead has fallen. Where dying is a value (1.875) no check gets anybody up, and only those who may
+  // Nor a party member still rolling to live: a natural 20 gets them up, and a party all stable or dead
+  // has fallen. Where dying is a value (1.875) no check gets anybody up, and only those who may
   // regenerate are still in it, by `regrowing`.
   if (
     party.length > 0 &&
@@ -9138,7 +9616,7 @@ export function rulesetHangsOn(
   ];
 }
 
-/** The conditions on somebody that change their abilities (1.515), in the order they are kept in. */
+/** The conditions on somebody that change their abilities (1.515) or derived values, in the order they are kept in. */
 function abilityConditionsOn(
   definition: RulesetDefinition,
   combat: RulesetCombat,
@@ -9148,7 +9626,7 @@ function abilityConditionsOn(
   return [
     ...new Set(
       rulesetActiveConditions(definition, combat, combatant, state).flatMap((entry) =>
-        entry.abilities && !entry.item ? [entry.condition] : [],
+        (entry.abilities || entry.derivedChanges) && !entry.item ? [entry.condition] : [],
       ),
     ),
   ].sort();
@@ -9157,7 +9635,7 @@ function abilityConditionsOn(
 /**
  * The numbers a sheet fighter fights with worked out again as the conditions the fight has on them
  * change their abilities (1.515): a Potion of Giant Strength drunk mid-fight. Their attacks' to-hit,
- * damage, healing and save, their saves, checks and defense are read off the sheet again; health,
+ * damage, healing and save, their saves, checks, defense and soak are read off the sheet again; health,
  * speed and everything else stay as they are. The ids of those conditions are kept, so nothing is
  * worked out again until they change. Returns whose numbers changed.
  */
@@ -9169,13 +9647,20 @@ export function rulesetSyncAbilities(
   starting = false,
 ): string[] {
   const combat = definition.combat;
-  if (!combat?.conditions?.some((entry) => entry.abilities)) return [];
+  if (!combat?.conditions?.some((entry) => entry.abilities || entry.derivedChanges)) return [];
   const changed: string[] = [];
   for (const combatant of state.combatants) {
     const sheet = combatant.sheet;
     if (!sheet && !combatant.block?.abilities) continue;
     const ids = abilityConditionsOn(definition, combat, combatant, state);
-    if (ids.join("|") === (combatant.abilityConditions ?? []).join("|")) continue;
+    // Wounds that changed since are read again too (1.919): a frenzy that feels none had counted a closed one still.
+    const track = definition.resolution.penaltyFrom;
+    const wounds =
+      ids.length && track && sheet ? readRulesetWoundPenalty(definition, sheet.build, sheet.live, track) : 0;
+    if (ids.join("|") === (combatant.abilityConditions ?? []).join("|") && wounds === (combatant.abilityWounds ?? 0))
+      continue;
+    if (wounds) combatant.abilityWounds = wounds;
+    else delete combatant.abilityWounds;
     // A stat block with no sheet (1.515): its scores changed, and its saves and checks by what that
     // does to their modifiers. Feeblemind on a monster.
     if (!sheet) {
@@ -9212,6 +9697,10 @@ export function rulesetSyncAbilities(
     });
     combatant.defense = fresh.defense;
     combatant.saves = fresh.saves;
+    // And what they soak and defend with: a werewolf that took its war form in the fight soaked claws as the man it was,
+    // which is not at all (Sonnet Werewolf playtest, 2026-12-28).
+    if (fresh.soak) combatant.soak = fresh.soak;
+    if (fresh.defends) combatant.defends = fresh.defends;
     if (fresh.checks) combatant.checks = fresh.checks;
     for (const action of combatant.actions) {
       const now = fresh.actions.find((one) => one.id === action.id);
@@ -9221,6 +9710,7 @@ export function rulesetSyncAbilities(
       if (now.toHit !== undefined) action.toHit = now.toHit;
       if (now.damage) action.damage = rulesetSavesMoved(now.damage, by);
       if (now.heal) action.heal = now.heal;
+      if (now.healRoll) action.healRoll = now.healRoll;
       if (now.save) action.save = rulesetSavesMoved(now.save, by);
     }
     changed.push(combatant.id);
@@ -9278,6 +9768,11 @@ export function rulesetSyncHeldItems(definition: RulesetDefinition, combatant: R
   combatant.defense = fresh.defense;
   if (fresh.heldDefense) combatant.heldDefense = fresh.heldDefense;
   else delete combatant.heldDefense;
+  // A rider for some weapons (a rogue's Sneak Attack) counts those now in hand, not those held as the fight began.
+  for (const rider of combatant.riders ?? []) {
+    const now = fresh.riders?.find((one) => one.id === rider.id);
+    if (now?.actions) rider.actions = [...now.actions];
+  }
 }
 
 /** A stat block's scores, saves and checks as the conditions `ids` change its abilities (1.515): each
@@ -9617,8 +10112,7 @@ function placeRulesetCombatants(
     const span = spans.get(entry)!;
     if (span > 1) {
       entry.combatant.span = span;
-      // A large swimmer asked to begin in water may (Large crocodiles set in the
-      // lake were moved back onto the shore).
+      // A large swimmer asked to begin in water may.
       entry.at = rulesetFitCell(grid, entry.at, span, taken, entry.combatant) ?? entry.at;
       for (const cell of rulesetFootprintAt(entry.at, span)) big.add(`${cell.x},${cell.y}`);
     } else if (big.has(`${entry.at.x},${entry.at.y}`)) {

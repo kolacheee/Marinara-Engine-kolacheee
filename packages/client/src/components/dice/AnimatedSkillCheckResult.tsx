@@ -19,7 +19,7 @@ interface AnimatedSkillCheckResultProps {
   className?: string;
 }
 
-const SAYS_CHECK = /\b(?:roll|check|save|throw|test)$/iu;
+const SAYS_CHECK = /\b(?:roll|check|save|throw|test|attack)$/iu;
 
 function resultLabel(result: SkillCheckResult, localizeUi: (key: string) => string): string {
   // The ruleset's own band, in its own words (1.135); the tone below still says success or failure.
@@ -31,9 +31,11 @@ function resultLabel(result: SkillCheckResult, localizeUi: (key: string) => stri
         : "ui.dice.animatedskillcheckresult.symbolFailure",
     );
   }
-  if (result.criticalSuccess) return "CRITICAL SUCCESS";
-  if (result.criticalFailure) return "CRITICAL FAILURE";
-  return result.success ? "SUCCESS" : "FAILURE";
+  if (result.criticalSuccess) return localizeUi("ui.dice.animatedskillcheckresult.criticalSuccess");
+  if (result.criticalFailure) return localizeUi("ui.dice.animatedskillcheckresult.criticalFailure");
+  return result.success
+    ? localizeUi("ui.dice.animatedskillcheckresult.symbolSuccess")
+    : localizeUi("ui.dice.animatedskillcheckresult.symbolFailure");
 }
 
 export function AnimatedSkillCheckResult({
@@ -67,7 +69,16 @@ export function AnimatedSkillCheckResult({
           {result.who ? localizeUi("ui.dice.rolledBy", { name: result.who }) : ""}
           {result.skill}
           {/* "Risk roll" and "Perception check" say it themselves. */}
-          {SAYS_CHECK.test(result.skill) ? null : <> {localizeUi("ui.agents.customagentrepositoriesmodal.check")}</>}
+          {SAYS_CHECK.test(result.skill) ? null : (
+            <>
+              {" "}
+              {localizeUi(
+                result.dcLabel
+                  ? "ui.dice.animatedskillcheckresult.attack"
+                  : "ui.agents.customagentrepositoriesmodal.check",
+              )}
+            </>
+          )}
         </span>
         <span>
           {atLeast
@@ -79,7 +90,8 @@ export function AnimatedSkillCheckResult({
                     : "ui.dice.animatedskillcheckresult.againstAtLeast",
                   { target: result.dc },
                 )
-              : localizeUi(
+              : (result.dcLabel ??
+                localizeUi(
                   result.symbols
                     ? "ui.dice.animatedskillcheckresult.difficultyDice"
                     : result.resolution === "successes"
@@ -87,7 +99,7 @@ export function AnimatedSkillCheckResult({
                       : result.faces
                         ? "ui.dice.animatedskillcheckresult.against"
                         : "ui.dice.animatedskillcheckresult.dc",
-                )}{" "}
+                ))}{" "}
           {atLeast || result.against ? "" : result.dc}
           {eachDie}
           {rollMode}
@@ -115,7 +127,7 @@ export function AnimatedSkillCheckResult({
               result.resolution === "successes"
                 ? "ui.dice.animatedskillcheckresult.adjustDice"
                 : "ui.dice.animatedskillcheckresult.adjust",
-              { value: result.adjust > 0 ? `+${result.adjust}` : `${result.adjust}` },
+              { count: Math.abs(result.adjust), value: result.adjust > 0 ? `+${result.adjust}` : `${result.adjust}` },
             )}
           </span>
         </div>
@@ -129,7 +141,10 @@ export function AnimatedSkillCheckResult({
               result.resolution === "successes"
                 ? "ui.dice.animatedskillcheckresult.effectsDice"
                 : "ui.dice.animatedskillcheckresult.effects",
-              { value: result.effects > 0 ? `+${result.effects}` : `${result.effects}` },
+              {
+                count: Math.abs(result.effects),
+                value: result.effects > 0 ? `+${result.effects}` : `${result.effects}`,
+              },
             )}
           </span>
         </div>
@@ -213,6 +228,7 @@ export function AnimatedSkillCheckResult({
         <AnimatedDiceRoll
           notation={result.dice ?? `${result.rolls.length}d20`}
           // Dice of minus, blank and plus are Fate's, and are called that.
+          darkFrom={result.dark ? result.rolls.length - result.dark : undefined}
           called={result.faces?.join() === "-1,0,1" ? `${result.rolls.length}dF` : undefined}
           rolls={result.rolls}
           modifier={result.modifier}
@@ -354,6 +370,11 @@ export function AnimatedSkillCheckResult({
               ? localizeUi("ui.dice.animatedskillcheckresult.pushedRoll")
               : localizeUi("ui.dice.animatedskillcheckresult.pushed", { count: result.pushed })}
           </span>
+        </div>
+      )}
+      {result.damage && (
+        <div className="skill-check-roll-meta">
+          <span>{localizeUi("ui.dice.animatedskillcheckresult.damage", { damage: result.damage })}</span>
         </div>
       )}
       {result.opposed && (

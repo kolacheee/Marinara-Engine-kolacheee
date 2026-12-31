@@ -1,3 +1,4 @@
+import { inForm, withWeapon } from "../../lib/drawn-as";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { X, type LucideIcon } from "lucide-react";
@@ -91,16 +92,18 @@ export function FightPortrait({
         <PartyFigure key={sheet} sheet={sheet} view="token" fallback={letter} />
       ) : foe ? (
         <FoeFigure
-          key={combatant.name}
-          who={{
-            id: combatant.id,
-            name: combatant.name,
-            kit,
-            creature: (figure && figure.creature.id) || null,
-            size: (figure && figure.creature.size) || null,
-            pictureless: true,
-            ...telling(combatant.name, foeWords(combatant.sprite)),
-          }}
+          key={`${combatant.name}|${combatant.drawnAs ?? ""}|${combatant.wields ?? ""}`}
+          who={
+            inForm(combatant, kit) ?? {
+              id: combatant.id,
+              name: combatant.name,
+              kit,
+              creature: (figure && figure.creature.id) || null,
+              size: (figure && figure.creature.size) || null,
+              pictureless: true,
+              ...withWeapon(telling(combatant.name, foeWords(combatant.sprite)), combatant.wields),
+            }
+          }
           fallback={plain}
         />
       ) : (
@@ -210,7 +213,12 @@ export function FightMenu({
       const step = /^(ArrowDown|ArrowRight|s|e)$/.test(key) ? 1 : /^(ArrowUp|ArrowLeft|w|q)$/.test(key) ? -1 : 0;
       if (step && ready.length) {
         const to = ready[(Math.max(0, ready.indexOf(marked!)) + step + ready.length) % ready.length]!;
-        return take(() => mark(to.id));
+        return take(() => {
+          mark(to.id);
+          // Focus that is on one of the buttons goes along, so Enter picks the marked one.
+          if (list.current?.contains(document.activeElement))
+            list.current.querySelectorAll("button")[commands.indexOf(to)]?.focus();
+        });
       }
       if (/^[1-9]$/.test(key)) {
         const one = commands[Number(key) - 1];
@@ -235,6 +243,7 @@ export function FightMenu({
     <section
       tabIndex={-1}
       className={cn("gm-window gm-list gm-fightmenu", root && "is-root")}
+      data-toast-bottom-obstacle
       data-game-section="combat-actions"
     >
       <header>
@@ -456,7 +465,18 @@ export function FightTarget({
 }
 
 /** A window over the whole fight: the log, the orders. */
-export function FightWindow({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function FightWindow({
+  title,
+  hotkey,
+  onClose,
+  children,
+}: {
+  title: string;
+  /** The letter that opens this window, which closes it again. */
+  hotkey?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   const { t } = useTranslation();
   const root = useRef<HTMLDivElement>(null);
   useOverlayFocus(root, { initialFocus: "[data-autofocus]" });
@@ -466,13 +486,17 @@ export function FightWindow({ title, onClose, children }: { title: string; onClo
   // On the whole window: the fight behind it may take the focus as its turns go on.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || useGameMenuStore.getState().page) return;
+      if (event.defaultPrevented || useGameMenuStore.getState().page) return;
+      const again =
+        event.key.toLowerCase() === hotkey &&
+        !(event.repeat || event.ctrlKey || event.metaKey || event.altKey || takesLetterKeys(event.target));
+      if (event.key !== "Escape" && !again) return;
       event.preventDefault();
       close.current();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [hotkey]);
   // Enter goes on with the fight again (or leaves one that has ended), not back into the window just closed.
   useEffect(
     () => () => {

@@ -19,6 +19,8 @@ const looks = z.string().trim().min(3).max(160).optional().catch(undefined);
 /** (Sonnet GURPS playtest, 2026-12-26: a heavyset sergeant of sixty was drawn young and slim, a man as a woman.) */
 const LOOKS =
   '"looks": what they look like as the story has it, in a dozen words beginning with man, woman or creature: "man of sixty, heavyset, gray hair, police uniform"';
+const ARMED =
+  '"armed": the weapons the story gives them on any page, each named exactly and on its own ("snub-nosed revolver", "rapier"), left out only where it names none';
 const castSchema = z.object({
   foes: z
     .array(
@@ -99,10 +101,10 @@ export function cyaCastPrompt(
   settled?: readonly CyaRulesetFoe[],
   note?: string,
 ): ChatMessage[] {
-  const kinds = [
-    ...cya.foes.grades.map((one) => ({ one, threat: "" })),
-    ...cya.foes.creatures.map((one) => ({ one, threat: `, threat ${one.threat}` })),
-  ].map(({ one, threat }) => `- ${one.id}: ${one.label}${threat}${one.text ? ` (${one.text})` : ""}`);
+  const kinds = [...cya.foes.grades, ...cya.foes.creatures].map(
+    (one) =>
+      `- ${one.id}: ${one.label}${"threat" in one ? `, threat ${one.threat}` : ""}${one.text ? ` (${one.text})` : ""}`,
+  );
   const zones = cya.zones
     ? `"places": two to five short names of the spots of this scene, in a row from where the party stands to the far end`
     : "";
@@ -113,10 +115,10 @@ export function cyaCastPrompt(
         `You set up a fight for a game of ${definition.name}. Read the story and answer with one JSON object and nothing else.`,
         ...(settled?.length
           ? [
-              `Its foes are settled: ${settled.map((one) => one.name ?? one.kind).join(", ")}. Leave "foes" as [{"kind":"${settled[0]!.kind}"}].`,
+              `Its foes are settled: ${settled.map((one) => one.name ?? one.kind).join(", ")}. Write "foes" with one entry for each, in this order: {"kind": ${[...new Set(settled.map((one) => `"${one.kind}"`))].join(" or ")}, "name": their name as given here${cya.weapons ? `, ${ARMED}` : ""}, ${LOOKS}}.`,
             ]
           : [
-              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ', "armed": what the story puts in their hands ("snub-nosed revolver"), only if it says so' : ""}, "temper": how they fight, one word of ${COMBAT_TEMPERAMENTS.join(", ")}, ${LOOKS}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Threat is measured beside one member of the party: 1 is an even fight.`,
+              `"foes": who the party fights, one entry each, at most ${FOES_MAX}: {"kind": an id from the list below, "name": what the story calls them${zones ? ', "place": the number of their spot, from 1' : ""}${cya.weapons ? ", " + ARMED : ""}, "temper": how they fight, one word of ${COMBAT_TEMPERAMENTS.join(", ")}, ${LOOKS}}. Take everybody on the last page who comes at the party, those who only now rise or step out included and each of them counted, and nobody of an earlier page who is not there now. Pick the kind that fits what each one is; for a person with no kind of their own, the grade that fits how capable they are. Never leave out anybody the story has. The game itself makes them stronger or weaker to suit the party and its difficulty, so nobody is given another kind to make the fight easier or harder: a cultist with a gun is somebody who fights, not a frightened bystander, whatever the odds.`,
             ]),
         `Kinds:\n${kinds.join("\n")}`,
         `"allies": whoever else of the story fights at the party's side right now, at most ${ALLIES_MAX}: {"kind": an id from the list, "name": what the story calls them${cya.weapons ? ', "armed": as above' : ""}, "looks": as above}. Never one of the party, never one of the foes, and nobody who only watches, hides or has gone. Usually there is nobody: leave it out then.`,
@@ -151,14 +153,27 @@ export function readCyaCast(
   const plain = (words: string) =>
     words
       .toLowerCase()
-      .replace(/[^a-z0-9]+/gu, " ")
+      .normalize("NFKC")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim();
-  const kindOf = (kind: string) => kinds.find((one) => one.id === kind || plain(one.label) === plain(kind));
+  const kindOf = (kind: string) =>
+    kinds.find((one) => one.id === kind) ??
+    (plain(kind) ? kinds.find((one) => plain(one.label) === plain(kind)) : undefined);
   const { scene, places, openings } = read.data;
   const zone = (place: number | undefined) =>
     cya.zones && place && place >= 1 && place <= (places?.length ?? 0) ? `zone${Math.round(place)}` : undefined;
   const foes = settled?.length
-    ? [...settled]
+    ? settled.map((one, at) => {
+        // Who they are stays; what the story says of their weapons and looks is added.
+        const said =
+          read.data.foes.find((foe) => foe.name && one.name && plain(foe.name) === plain(one.name)) ??
+          (read.data.foes.length === settled.length ? read.data.foes[at] : undefined);
+        return {
+          ...one,
+          ...(!one.arms?.length && said?.armed?.length ? { arms: said.armed } : {}),
+          ...(!one.looks && said?.looks ? { looks: said.looks } : {}),
+        };
+      })
     : read.data.foes.slice(0, FOES_MAX).flatMap(({ kind, name, place, armed, looks, temper }) => {
         const found = kindOf(kind);
         return found

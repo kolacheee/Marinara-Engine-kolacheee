@@ -152,6 +152,30 @@ assert.ok(
 );
 assert.equal(lines("chicago", 1880).length, 0);
 assert.ok(lines("new york", 1926).length > lines("new york", 1998).length);
+// a station by the name it had that year, and none before it opened (Vinetastrasse 1930, Grenelle until 1949)
+{
+  const stops = (city: string, year: number, line: string) =>
+    ((worldCityPlan(city, year)!.rails ?? []) as Line[]).find((l) => l.name === line)!.stops.map((stop) => stop.name);
+  const north = "Schönhauser Allee Hochbahn";
+  assert.deepEqual(stops("berlin", 1920, north).filter(Boolean), ["Danziger Strasse", "Nordring"]);
+  assert.deepEqual(stops("berlin", 1960, north).filter(Boolean), [
+    "Dimitroffstrasse",
+    "Schönhauser Allee",
+    "Vinetastrasse",
+  ]);
+  assert.ok(
+    stops("berlin", 1998, "Stadtbahn").includes("Hackescher Markt") &&
+      stops("berlin", 1930, "Stadtbahn").includes("Börse"),
+  );
+  assert.ok(
+    stops("paris", 1930, "Métro Line 6").includes("Grenelle") &&
+      stops("paris", 1960, "Métro Line 6").includes("Bir-Hakeim"),
+  );
+  const logan = (year: number) => stops("chicago", year, "Logan Square Elevated");
+  assert.ok(!logan(1900).includes("Lake Street Transfer") && logan(1926).includes("Lake Street Transfer"));
+  assert.equal(logan(1900).length, logan(1926).length, "the train passes a station not yet open");
+  assert.ok(!logan(1951).includes("Lake Street Transfer"));
+}
 {
   const { S, G } = drawn({ city: "chicago", csite: "lake", plan: "grid", cyear: 1926, cpop: 120000 });
   const loop = S.rails.find((line: { name: string }) => line.name === "Loop Elevated");
@@ -179,6 +203,14 @@ assert.ok(lines("new york", 1926).length > lines("new york", 1998).length);
   assert.equal(realSpot(S, "Quincy station").stop, "Quincy");
   assert.equal(realSpot(S, "Union Station").stop, undefined);
   assert.ok(!realSpot(S, "the police station on Division Street")?.stop);
+  // a park is its grass, and a street called after one is a street
+  const green =
+    realSpot(S, "Grant Park pavilion") ??
+    realSpot(S, `the park in ${S.wards.find((ward: { cells: number }) => ward.cells > 0).name}`);
+  assert.ok(
+    green.open && S.precincts.some((one: { type: string; cx: number }) => one.type === "park" && one.cx === green.x),
+  );
+  assert.ok(!realSpot(S, `Park Street, ${S.wards.find((ward: { cells: number }) => ward.cells > 0).name}`).open);
 }
 
 // A city that shares its state's name is the one a story means (the opening in New York stayed on the region map).

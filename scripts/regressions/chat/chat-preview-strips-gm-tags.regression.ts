@@ -10,6 +10,11 @@ assert.equal(
   "The quay is quiet.",
 );
 assert.equal(chatPreviewText("game", "[bg: backgrounds:generated:net-quay]").trim(), "", "a tags-only line is empty");
+assert.equal(
+  chatPreviewText("game", 'Rain falls. [sheet: op="harm" who="Aela" amou'),
+  "Rain falls.",
+  "a tag cut off by the preview's length is left out",
+);
 assert.equal(chatPreviewText("roleplay", "[OOC: brb] hi"), "[OOC: brb] hi", "Roleplay text is left as written");
 
 console.log("Chat previews leave out a Game's GM tags.");

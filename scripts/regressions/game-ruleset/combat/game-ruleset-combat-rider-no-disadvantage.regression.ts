@@ -65,8 +65,9 @@ for (const kind of ["catalog", "creature"] as const) {
   const definition = parsedOrThrow(document(kind, all));
   const carried = definition.catalogs!.find((catalog) => catalog.id === "sneak")!.entries![0]!;
   assert.deepEqual(kind === "catalog" ? carried.mechanics!.rider!.when : carried.creature!.riders![0]!.when, all);
-  // Six at most since 1.544's surprised and not-yet-acted targets.
-  for (const when of [[], ["adjacent"], [...all, "target-hurt", "target-surprised", "target-not-yet-acted", word]]) {
+  // Seven at most since 1.918's two allies beside the target.
+  const seven = [...all, "target-hurt", "target-surprised", "target-not-yet-acted", "two-allies-adjacent"];
+  for (const when of [[], ["adjacent"], [...seven, word]]) {
     const parsed = parseRulesetDefinition(document(kind, when));
     assert.equal(parsed.ok, false, `${kind}: invalid when ${JSON.stringify(when)} should be refused`);
     if (!parsed.ok) assert.match(parsed.issues.join("; "), /when/);
@@ -85,12 +86,13 @@ const walk = (node: any): void => {
       "advantage",
       "ally-adjacent",
       word,
+      "two-allies-adjacent",
       "target-hurt",
       "target-surprised",
       "target-not-yet-acted",
     ]);
     assert.equal(node.properties.when.minItems, 1);
-    assert.equal(node.properties.when.maxItems, 6);
+    assert.equal(node.properties.when.maxItems, 7);
   }
   Object.values(node).forEach(walk);
 };

@@ -68,6 +68,11 @@ const data: WorldEarthData = {
   assert.ok(pilsen.id === chicago.id || pilsen.parentId === chicago.id);
   assert.equal(worldPlaceByName(game.world, "Pullman")?.id, chicago.id);
   assert.equal(worldTravel(meta, game, "Pilsen", { earth: data }), null);
+  // A small city elsewhere of the same name is no journey, unless the story says its land or lets time go by.
+  const went = (told?: string) => worldTravel(meta, game, "Homestead", { earth: data, told })?.made ?? false;
+  assert.equal(went("The mill town wakes under drizzle."), false);
+  assert.equal(went("You fly down to Florida."), true);
+  assert.equal(went('[world: days="2"]'), true);
   assert.deepEqual(worldPlaceForTag(game, "Pilsen"), { name: "Pilsen", size: chicago.size });
 }
 

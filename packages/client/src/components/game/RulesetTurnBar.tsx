@@ -82,6 +82,9 @@ export function RulesetWho({
   // A fight by ranges has no distance left to walk: a move is bought and goes from one range to the next.
   const moves =
     !view.ranges && typeof actor.movementLeft === "number" && typeof actor.movement === "number" && actor.movement > 0;
+  // Where a move is bought with an action, "0 of 25 ft" read as nobody can walk (Sonnet Pathfinder playtest, 2026-12-27).
+  const walks = actor.movementLeft === 0 ? marks.find((mark) => mark.walks) : undefined;
+  const distance = (view.grid ?? view.ranges)?.distance;
   return (
     <section
       className="gm-rulewho"
@@ -110,21 +113,34 @@ export function RulesetWho({
             <div>
               <dt>{t("game.combat.ruleset.screen.movement")}</dt>
               <dd>
-                {t("game.combat.ruleset.screen.ofMax", {
-                  value: actor.movementLeft! * ((view.grid ?? view.ranges)?.distance.perCell ?? 1),
-                  max: rulesetDistanceText(
-                    Math.max(actor.movement!, actor.movementLeft!),
-                    (view.grid ?? view.ranges)?.distance,
-                    t,
-                  ),
-                })}
+                {walks
+                  ? t("game.combat.ruleset.screen.movePer", {
+                      distance: rulesetDistanceText(actor.movement!, distance, t),
+                      budget: walks.label,
+                    })
+                  : t("game.combat.ruleset.screen.ofMax", {
+                      value: actor.movementLeft! * (distance?.perCell ?? 1),
+                      max: rulesetDistanceText(Math.max(actor.movement!, actor.movementLeft!), distance, t),
+                    })}
               </dd>
             </div>
           )}
           {actor.pools?.map((pool) => (
             <div key={pool.id} data-pool={pool.id} className={cn(pool.value === 0 && "is-spent")}>
               <dt>{pool.label}</dt>
-              <dd>{t("game.combat.ruleset.screen.healthValue", { value: pool.value, max: pool.max })}</dd>
+              <dd>
+                {t("game.combat.ruleset.screen.healthValue", { value: pool.value, max: pool.max })}{" "}
+                {pool.limit && (
+                  <small>
+                    {t(
+                      pool.limit.per === "turn"
+                        ? "game.combat.ruleset.screen.limitTurn"
+                        : "game.combat.ruleset.screen.limitRound",
+                      { left: pool.limit.left },
+                    )}
+                  </small>
+                )}
+              </dd>
             </div>
           ))}
         </dl>
@@ -154,7 +170,13 @@ export function RulesetQuestion({
   return (
     <div className="gm-rulequestion">
       <p>{prompt}</p>
-      {caught && <p className="gm-muted">{t("game.combat.ruleset.screen.catches", { names: caught })}</p>}
+      {caught && (
+        <p className="gm-muted">
+          {view.window?.spend && !view.window.spend.hit
+            ? t("game.combat.ruleset.screen.misses", { names: caught })
+            : t("game.combat.ruleset.screen.catches", { names: caught })}
+        </p>
+      )}
       {answerer && spends.size > 0 && <Budgets combatant={answerer} marks={marks} spentExcept={spends} />}
       {(view.window?.waiting ?? 0) > 0 && (
         <p className="gm-muted">{t("game.combat.ruleset.screen.waiting", { count: view.window!.waiting })}</p>
@@ -228,7 +250,9 @@ export function RulesetOrder({
                     </>
                   )}
                 </span>
-                <em>{one.initiative}</em>
+                <em title={one.actsLast ? t("game.combat.ruleset.status.actsLastHelp") : undefined}>
+                  {one.actsLast ? t("game.combat.ruleset.status.actsLast") : one.initiative}
+                </em>
               </button>
             </li>
           );

@@ -54,6 +54,7 @@ function beatLine(beat: CombatNarrationBeat, index: number): string {
         : beat.effect === "immune"
           ? "the target is unaffected"
           : "",
+    beat.harmless && !beat.ko ? "it does no damage at all: the target soaks or shrugs off the whole blow" : "",
     beat.ko ? `${beat.target ?? "the target"} is DEFEATED by this attack` : "",
   ].filter(Boolean);
   return `${index + 1}. ${beat.actor} ${what}${on}: ${result}${extras.length ? `; ${extras.join("; ")}` : ""}.`;

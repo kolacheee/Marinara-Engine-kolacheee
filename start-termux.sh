@@ -260,9 +260,6 @@ else
     export MARINARA_EXPLICIT_NODE_HEAP=1
 fi
 
-# Resident chat cap (#5592): evict clean LRU chats from memory past this. 0 = off.
-export MARINARA_MAX_RESIDENT_CHATS="${MARINARA_MAX_RESIDENT_CHATS:-8}"
-
 AUTO_UPDATE_ENABLED_NORMALIZED=$(printf '%s' "${AUTO_UPDATE_ENABLED:-true}" | tr '[:upper:]' '[:lower:]' | tr -d '\r ')
 case "$AUTO_UPDATE_ENABLED_NORMALIZED" in
   0|false|no|off) AUTO_UPDATE_DISABLED=1 ;;
@@ -441,7 +438,13 @@ elif [ -d ".git" ]; then
     TARGET_BRANCH="main"
     if [ "$CURRENT_BRANCH" = "staging" ]; then
         TARGET_BRANCH="staging"
-    elif [ -z "$CURRENT_BRANCH" ]; then
+    elif [ -n "$CURRENT_BRANCH" ]; then
+        # A branch that release-channels.json lists follows itself; any other gets main.
+        LISTED_BRANCH=$(node scripts/launcher-channel.mjs "$CURRENT_BRANCH" 2>/dev/null || true)
+        if [ -n "$LISTED_BRANCH" ]; then
+            TARGET_BRANCH="$LISTED_BRANCH"
+        fi
+    else
         git fetch origin \
             "+refs/heads/main:refs/remotes/origin/main" \
             "+refs/heads/staging:refs/remotes/origin/staging" \
@@ -558,7 +561,7 @@ elif [ -d ".git" ]; then
             fi
         elif git merge --ff-only "$TARGET_REF" >"$UPDATE_LOG" 2>&1; then
             UPDATED_TO_TARGET=1
-        elif [ "$CURRENT_BRANCH" = "main" ] || [ "$CURRENT_BRANCH" = "master" ] || [ "$CURRENT_BRANCH" = "staging" ]; then
+        elif [ "$CURRENT_BRANCH" = "main" ] || [ "$CURRENT_BRANCH" = "master" ] || [ "$CURRENT_BRANCH" = "$TARGET_BRANCH" ]; then
             echo "  [..] Fast-forward failed; resetting the installed checkout to the latest ${TARGET_BRANCH} commit..."
             if git reset --hard "$TARGET_HEAD" >"$UPDATE_LOG" 2>&1; then
                 UPDATED_TO_TARGET=1

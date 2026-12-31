@@ -119,7 +119,7 @@ const USE_WORDS: ReadonlyArray<readonly [WorldInteriorUse, RegExp]> = [
   ],
   [
     "workshop",
-    /\b(smiths?|blacksmiths?|forges?|smith(?:y|ies)|workshops?|carpenters?|joiners?|masons?|potters?|weavers?|tailors?|tanners?|cobblers?|crafters?|craftsm[ae]n|artisans?|mechanics?|engineers?|garages?|factor(?:y|ies)|mills?|millers?|foundr(?:y|ies)|fabricators?|machinists?|tinkers?|tinkerers?|technicians?|repair|armou?rers?|weaponsmiths?|jewell?ers?|workers?|labou?rers?|builders?|shipwrights?|wrights?|dockyards?)\b/i,
+    /\b(smiths?|blacksmiths?|forges?|smith(?:y|ies)|workshops?|carpenters?|joiners?|masons?|potters?|weavers?|tailors?|tanners?|cobblers?|crafters?|craftsm[ae]n|artisans?|mechanics?|engineers?|garages?|factor(?:y|ies)|mills?|millers?|foundr(?:y|ies)|fabricators?|machinists?|tinkers?|tinkerers?|technicians?|repair|armou?rers?|weaponsmiths?|jewell?ers?|workers?|labou?rers?|builders?|shipwrights?|wrights?|dockyards?|pump(?:ing)? ?(?:houses?|stations?)|water ?works|gas ?works|power ?(?:houses?|stations?|plants?)|boiler ?(?:houses?|rooms?)|engine ?(?:houses?|sheds?)|substations?|refiner(?:y|ies)|(?:treatment|chemical|processing) plants?|signal ?boxes?|switch ?houses?)\b/i,
   ],
   [
     "shop",
@@ -141,6 +141,7 @@ const plain = (words: string) => words.normalize("NFD").replace(/\p{M}/gu, "");
 /** What a place the story added is furnished as, by its name alone, or nothing for a part of town. */
 export function worldNamedPlaceUse(name: string): WorldInteriorUse | undefined {
   const words = plain(name);
+  if (OPEN_AIR.test(headOfName(words))) return undefined;
   if (PART_OF_TOWN.test(words) && !USE_WORDS.some(([, pattern]) => pattern.test(words))) return undefined;
   return worldInteriorUse({ kind: "place", name });
 }
@@ -148,6 +149,19 @@ export function worldNamedPlaceUse(name: string): WorldInteriorUse | undefined {
 /** The words of a part of town rather than a building: a place on such a layer has no rooms. */
 const PART_OF_TOWN =
   /\b(quarters?|districts?|neighbou?rhoods?|wards?|boroughs?|sectors?|zones?|precincts?|parishes?|suburbs?|outskirts|areas?|levels?|decks?|rings?|blocks?|streets?|squares?|plazas?|parks?|docks?|harbou?rs?|ports?|beach(?:es)?|grounds?|fields?|woods?|forests?|cemeter(?:y|ies)|graveyards?)\b/i;
+
+/** What a place's name is of, without where it is or whose it is: "Pump House Yard" is a yard, "Yard of the Old Mill"
+ *  and "Courtyard behind the temple, Old Town" too. */
+const headOfName = (name: string) =>
+  name
+    .trim()
+    .split(/,\s/u)[0]!
+    .replace(/(\S)\s+(?:of|behind|beside|below|under|above|outside|near|by|off|opposite|next to|in front of|across from)\s.+$/iu, "$1");
+
+/** Open ground a story names: no building, so no rooms, whatever building its name has in it (Sonnet Werewolf playtest,
+ *  2026-12-29: a pump house yard was furnished as a servants' hall). */
+const OPEN_AIR =
+  /\b(?:yards?|courtyards?|back ?yards?|farmyards?|stable ?yards?|scrap ?yards?|junk ?yards?|lumber ?yards?|gardens?|orchards?|vineyards?|groves?|lots?|car ?parks?|parking(?: lots?)?|alleys?|alleyways?|lanes?|rooftops?|roofs?|balcon(?:y|ies)|piers?|jett(?:y|ies)|quays?|wharf|wharves|platforms?|sidings|tracks|crossroads|junctions?|bridges?|fords?|river ?banks?|shores?|meadows?|pastures?|paddocks?|pens?|corrals?|camps?|campsites?|clearings?|ruins?|quarr(?:y|ies)|dumps?|tips?|heaps?|cemeter(?:y|ies)|graveyards?|churchyards?|playgrounds?|cloisters?)$/i;
 
 /** What a building is furnished as, from the words of its place's tags first, then its trade, then its
  *  name (each on whole words); `tags` are its world place's, when it is one. */

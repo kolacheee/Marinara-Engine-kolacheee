@@ -1,17 +1,16 @@
 # Custom Emojis, Stickers, and GIFs
 
-Upload your own emojis and stickers, search GIFs, and control which custom emojis and stickers a character may use in its replies. These tools work in Conversation Mode only. Roleplay and Game Mode have the plain emoji picker.
+Upload your own emojis and stickers, search GIFs, and control which custom emojis and stickers a character may use in its replies. These tools work in Conversation mode only. Roleplay and Game mode have the plain emoji picker.
 
 ## Where to find these tools
 
-In a Conversation chat, click the round smiley button **Emoji, GIFs & stickers** next to the message box. A panel opens above it (a sheet above the keyboard on a phone). Its tabs are:
+In a Conversation chat, click the round smiley button **Emoji, GIFs, stickers & tools** next to the message box. A panel opens above it (a sheet above the keyboard on a phone). Its tabs are:
 
 - **Emoji**: the standard emoji grid, plus a star tab **Custom emojis** for your uploaded images.
-- **GIFs**: live GIF search.
+- **GIFs**: live GIF search. Not there when the phone app runs Marinara on the phone itself.
 - **Kaomoji**: text faces such as `(^_^)`.
 - **Stickers**: your uploaded stickers.
-
-A **Tools** tab also shows when other input tools are on.
+- **Tools**: **Translate draft**, and your quick replies when they are on.
 
 ## Upload a custom emoji
 
@@ -63,7 +62,7 @@ To send a sticker, click its tile. The **Send sticker** dialog offers:
 
 The **GIFs** tab searches Giphy, an online GIF library. Type in the search box or browse the trending list, then click a GIF to send it.
 
-Before you start: GIF search needs a free Giphy API key. A key is a secret code that lets Marinara use the Giphy service for you. Without one, the tab shows a setup card. Setting it up means editing the `.env` file, which is Marinara's plain text settings file. It sits in the Marinara project folder, or at `/app/data/.env` in Docker (see [Edit the .env file](../CONFIGURATION.md#edit-the-env-file)).
+Before you start: GIF search needs a free Giphy API key. A key is a secret code that lets Marinara use the Giphy service for you. Without one, the tab shows a setup card. Setting it up means editing the `.env` file, which is Marinara's plain text settings file. Where it is depends on how you installed Marinara (see [Edit the .env file](../CONFIGURATION.md#edit-the-env-file)).
 
 1. Open the Giphy developer dashboard at `https://developers.giphy.com/dashboard/`.
 2. Create an API key for a web app and copy it.
@@ -74,19 +73,19 @@ Before you start: GIF search needs a free Giphy API key. A key is a secret code 
    GIPHY_API_KEY=your_key_here
    ```
 
-5. Restart Marinara. That means stop it and start it again the way you normally start it (see [Installation](../INSTALLATION.md)).
+5. Open the **GIFs** tab again. Marinara reads the key without a restart. If you still see the setup card, wait 30 seconds and open the tab again. If it is still there, restart Marinara.
 
 GIF results use Giphy's mature rating. You cannot change it in the app, so results can include adult GIFs. There is no safe-only GIF source.
 
 ## Tag a gallery image as an emoji or sticker
 
-Any image in a Character Gallery or Persona Gallery can become an emoji or sticker. It works only in chats that include that character or persona.
+Any image in a character gallery or persona gallery can become an emoji or sticker. It works only in chats that include that character or persona.
 
-1. Open the **Character Editor** or **Persona Editor**.
+1. Open the **Character editor** or **Persona editor**.
 2. Open the **Images** tab, then **Gallery**, and its **Images** sub-tab.
 3. Hover an image and click the tag button in its top-left corner.
 4. Choose **Make emoji** or **Make sticker**.
-5. In the **Custom Emoji** or **Custom Sticker** dialog, type a name.
+5. In the **Custom emoji** or **Custom sticker** dialog, type a name.
 
 The tag button now shows the name. The same size limits apply, and an image that is too big shows a red error. To change it later, click the tag button again for **Rename**, a switch option such as **Switch to sticker**, or a remove option such as **Remove emoji**. The image also stays a normal gallery image.
 

@@ -62,11 +62,37 @@ assert.equal(seenAs("Street", "The street beside the old woods"), "city");
 assert.equal(seenAs("Street", "Under a flickering lamp"), "city");
 assert.equal(seenAs("Basement", "The mill's cellar"), "dungeon", "a cellar is no crystal cave");
 
+assert.equal(seenAs("Street", "The muddy riverbank below the treatment plant's pump hall"), "water");
+assert.equal(seenAs("riverbank", ""), "water");
+assert.equal(seenAs("Street", "The gravel riverbank under the street bridge"), "water");
+assert.notEqual(seenAs("Street", "The street above the riverbank"), "water");
+assert.equal(seenAs("Street", "A warehouse above the river bank"), "mansion", "the building is told first");
+assert.equal(seenAs("", "The professor's lamplit study in Boston"), "mansion", "a study is a room");
+assert.equal(seenAs("", "The study of a house on Ash Street"), "mansion");
+assert.equal(seenAs("", "The alley behind the office"), "city");
+assert.equal(laidOut("mansion", "The gravel bank beside a boat workshop"), "water");
+
+// Told right outside a building, a fight is in the open (Sonnet V20 playtests to 2026-12-28).
+assert.equal(seenAs("Warehouse", "In the snow outside the warehouse's loading door"), "city");
+assert.equal(seenAs("Street", "The snowy porch of a brick workshop"), "city");
+assert.equal(seenAs("", "The loading dock of a warehouse"), "city");
+assert.equal(seenAs("", "Inside the warehouse, by its loading dock"), "mansion");
+assert.equal(laidOut("mansion", "The great hall, dark outside the windows"), "mansion");
+
 // ── The encounter setup lays the board out by it ──
 const route = readFileSync(
   fileURLToPath(new URL("../../packages/server/src/services/game/combat-encounter.service.ts", import.meta.url)),
   "utf8",
 );
 assert.match(route, /worldSceneForPlace\(\s*gameWorldBattlefields\(chatMeta\)/);
+
+// The riverbank the story last named holds, though the setup speaks of the street above; a warehouse is still inside.
+const bank = "North Branch riverbank, Goose Island";
+assert.equal(
+  worldSceneLike(engine, worldSceneForPlace(engine, "city", "Under the Division Street bridge.", bank)),
+  "water",
+);
+assert.equal(worldSceneLike(engine, worldSceneForPlace(engine, "forest", "Bare trees over the ice.", bank)), "water");
+assert.notEqual(worldSceneLike(engine, worldSceneForPlace(engine, "city", "Inside the warehouse.", bank)), "water");
 
 console.log("world-fight-scene-place: ok");

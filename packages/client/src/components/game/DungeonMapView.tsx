@@ -151,6 +151,7 @@ export function DungeonMapView({
   chatId,
   turnKey,
   canWalk,
+  held = null,
   onLeft,
   hour,
   day,
@@ -164,6 +165,8 @@ export function DungeonMapView({
   turnKey: string | null;
   /** False while a turn is under way: the party stays put. */
   canWalk: boolean;
+  /** Who or what holds the party, when it can't walk off. */
+  held?: string | null;
   /** The party left by the way out. */
   onLeft: () => void;
   /** The game's hour, for who stands on a hand-made map's spots. */
@@ -1090,7 +1093,7 @@ export function DungeonMapView({
           },
         ]
       : []),
-    ...(onWayOut
+    ...(onWayOut && !held
       ? [
           {
             label:

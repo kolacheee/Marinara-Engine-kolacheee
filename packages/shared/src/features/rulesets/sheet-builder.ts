@@ -548,7 +548,15 @@ function pricedItems(
       const name = list?.columns.find((column) => column.type === "text")?.id;
       const derived =
         typeof step.cost === "object" && step.cost.overrides ? evaluateRulesetSheet(definition, build).derived : {};
-      rulesetBuilderOwnRows(build, step.list).forEach(({ row }, index) =>
+      // A row copied from a catalog no step picks from was bought too, wherever on the sheet it was added.
+      const picked = new Set(
+        definition.sheet.builder!.steps.flatMap((one) => (one.kind === "catalog" ? [one.catalog] : [])),
+      );
+      const rows = (build.lists[step.list] ?? []).filter((row) => {
+        const ref = row?.[RULESET_CATALOG_ROW_KEY];
+        return row && (typeof ref !== "string" || !picked.has(ref.slice(0, ref.lastIndexOf("/"))));
+      }) as Record<string, Scalar>[];
+      rows.forEach((row, index) =>
         add(step.pool!, {
           stepId: step.id,
           label: (name && typeof row[name] === "string" && row[name]) || `${list?.label ?? step.list} ${index + 1}`,
@@ -639,6 +647,12 @@ function builderOptions(
     return read.length > 0 ? Math.max(...read) : limit;
   };
   const parentPicks = step.within ? rulesetBuilderPicks(definition, step.within.step, state, catalogs, build) : null;
+  // What one of these earlier steps picked is not offered a second time (1.915).
+  const taken = new Set(
+    (step.except ?? []).flatMap((id) =>
+      rulesetBuilderPicks(definition, id, state, catalogs, build).map((picked) => picked.id),
+    ),
+  );
   // An entry of an `exclusive` group is judged on the sheet without the step's picks of that group
   // (1.100): picking it drops them, so what they gave cannot be what lets it be picked (a feat in place of
   // an ability score improvement, judged on the scores without that improvement). Worked out once per
@@ -656,7 +670,7 @@ function builderOptions(
   };
   return entries.filter((entry) => {
     // A variant is used through its parent's row, never picked on its own (1.769).
-    if (entry.variantOf !== undefined) return false;
+    if (entry.variantOf !== undefined || taken.has(entry.id)) return false;
     // A list matches any of its values (1.731).
     for (const [filterId, value] of Object.entries(step.filters ?? {})) {
       if (![value].flat().some((one) => filterHas(entry, filterId, one))) return false;
@@ -3003,8 +3017,7 @@ export function rulesetBuilderRemaining(
         (step.required ?? []).some((id) => row[id] === undefined || row[id] === ""),
       ).length;
       // countFrom (1.799) asks for that many whole rows as min does, the larger of the two: the rows
-      // still to add, and each one there not yet whole, counted once (four unrolled
-      // hit-point rows read "8 choices left").
+      // still to add, and each one there not yet whole, counted once.
       add(step.id, rulesetBuilderRowsMin(definition, step, build) - rows.length);
       add(step.id, missing);
     } else if (step.kind === "roll") {

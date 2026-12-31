@@ -1,18 +1,14 @@
 // What a positioned ruleset fight's board shows, with no React in it.
 //
-// The server sends the whole board: the terrain, where everybody stands, which cells the walk may
-// end on and what each one costs, who a path would be struck at by, who an option may be pointed
-// at, and which cells a shape may be aimed at with everybody each aim would catch. Nothing here
-// measures a distance, decides who may be hit or works out whether a step is legal: it reads the
-// view, indexes it by cell, and hands a component one row per square.
+// The server sends the whole board: the terrain, where everybody stands, where the walk may end and
+// what it costs, who may be pointed at, and which cells a shape may be aimed at with everybody each
+// aim would catch. Nothing here measures a distance or decides who may be hit: it reads the view,
+// indexes it by cell, and hands a component one row per square.
 //
-// The one number this file turns into another is the ruleset's own: a count of cells becomes the
-// ruleset's own distance by its own `perCell`, so the screen says "20 ft" or "8 paces" rather than
-// a cell count nobody at the table would recognise.
-//
-// The one shape it draws is an aimed area's template, with the Engine's own pure shape function: the
-// view sends the shape in cells so the template can be drawn before the cast, and who it would catch
-// still comes from the server's own aim entries.
+// A count of cells becomes the ruleset's own distance by its own `perCell`, so the screen says "20
+// ft" or "8 paces". An aimed area's template is drawn here, with the Engine's own pure shape
+// function, so it shows before the cast; who it would catch still comes from the server's aim
+// entries.
 import type {
   DirectedRulesetCombatant,
   DirectedRulesetOption,
@@ -24,9 +20,11 @@ import {
   rulesetAreaCells,
   rulesetRangeBand,
   rulesetWallShape,
+  tacticalMarkAt,
   TERRAIN_DATA,
   type RulesetRangeBand,
   type TacticalGrid,
+  type TacticalMark,
 } from "@marinara-engine/shared";
 import { rulesetConditionName } from "./ruleset-condition-name";
 import type { TFunction } from "i18next";
@@ -49,6 +47,8 @@ export interface RulesetBoardCell {
   outside?: true;
   /** On the road that crosses the board: drawn only. */
   road?: true;
+  /** The bridge, wall, tent or other landmark it belongs to: drawn and named only. */
+  mark?: TacticalMark;
   /** Who is standing here, defeated or not: on every cell they fill (1.194). */
   occupant?: DirectedRulesetCombatant;
   /** The cell their token is drawn from, the top-left one they fill (1.194). */
@@ -56,7 +56,7 @@ export interface RulesetBoardCell {
   /** Set while a walk is being chosen: what ending here costs of the allowance, in cells, and the
    *  ids of the standing enemies the path would be struck at by. `actions` is how many actions
    *  ending here buys beyond the free allowance; absent when it costs none. */
-  reach?: { cost: number; provokes: string[]; actions?: number };
+  reach?: { cost: number; provokes: string[]; actions?: number; retreats?: string };
   /** Set while a target is being chosen and a legal one stands here. */
   targetable?: boolean;
   /** Set while a shape is being aimed: the ids this aim would catch, which may be nobody. */
@@ -169,7 +169,8 @@ export function rulesetAimTemplate(
     shapes.push(rulesetWallShape(grid, area, first, from(first), turned, undefined, !!lay?.ring).cells);
   } else {
     for (const aim of [lay?.at, ...(lay?.also ?? []), at]) {
-      if (aim) shapes.push(rulesetAreaCells(area.shape, area.size, from(aim), aim, grid, area.width));
+      if (aim)
+        shapes.push(rulesetAreaCells(area.shape, area.size, from(aim), aim, grid, area.width, area.startsAtPoint));
     }
   }
   const seen = new Map<string, RulesetCombatCell>();
@@ -196,7 +197,7 @@ export function rulesetSelfAim(view: DirectedRulesetView, option: DirectedRulese
  *  (Sculpt Spells, Careful Spell) is left out of a shape no aim of which catches anybody of that
  *  side. An option aimed at targets rather than a square keeps them all. One that gives it another
  *  target (Twinned) needs somebody more to aim at, and one that stretches its range (Distant)
- *  somebody beyond its reach (every spell asked about Metamagic). */
+ *  somebody beyond its reach. */
 export function rulesetUsefulAlters(
   view: DirectedRulesetView,
   option: DirectedRulesetOption,
@@ -255,7 +256,7 @@ export function rulesetBoardCells(view: DirectedRulesetView, step: RulesetMenuSt
   for (const combatant of view.combatants) {
     if (typeof combatant.x !== "number" || typeof combatant.y !== "number") continue;
     // Sent away (1.236): not on the board at all. One that gave itself up stays where it did, a
-    // prisoner beside its captor (re-test 14).
+    // prisoner beside its captor.
     if (combatant.away && !combatant.surrendered) continue;
     // Every cell they fill (1.194). A creature still up is drawn over one down, and one down over a
     // body, so whoever walks onto a fallen creature's square stays on the board.
@@ -271,13 +272,14 @@ export function rulesetBoardCells(view: DirectedRulesetView, step: RulesetMenuSt
       }
     }
   }
-  const reach = new Map<string, { cost: number; provokes: string[]; actions?: number }>();
+  const reach = new Map<string, NonNullable<RulesetBoardCell["reach"]>>();
   if (step?.stage === "move") {
     for (const cell of step.option.cells ?? []) {
       reach.set(rulesetCellKey(cell), {
         cost: cell.cost,
         provokes: [...cell.provokes],
         ...(cell.actions ? { actions: cell.actions } : {}),
+        ...(cell.retreats ? { retreats: cell.retreats } : {}),
       });
     }
   }
@@ -344,6 +346,7 @@ export function rulesetBoardCells(view: DirectedRulesetView, step: RulesetMenuSt
       // route bounds the saved shape, and a screen is not the place to find out it did not.
       const terrain = grid.tiles[y]?.[x] ?? "plains";
       const key = rulesetCellKey({ x, y });
+      const mark = tacticalMarkAt(grid, x, y);
       const occupant = standing.get(key);
       const aim = aims.get(key);
       cells.push({
@@ -355,6 +358,7 @@ export function rulesetBoardCells(view: DirectedRulesetView, step: RulesetMenuSt
         height: grid.elevation?.[y]?.[x] ?? 0,
         ...(grid.outside?.[y]?.[x] ? { outside: true as const } : {}),
         ...(grid.road && y >= grid.road.y && y < grid.road.y + grid.road.rows ? { road: true as const } : {}),
+        ...(mark ? { mark } : {}),
         ...(occupant ? { occupant } : {}),
         ...(occupant && occupant.x === x && occupant.y === y ? { anchor: true as const } : {}),
         ...(reach.has(key) ? { reach: reach.get(key)! } : {}),
@@ -419,13 +423,14 @@ export function rulesetReachText(
 /** Why somebody is not offered as a target now, in words: "Ogre: 61 ft away, reach 60
  *  ft", "Ogre: no line to them", "Ogre: out of sight". */
 export function rulesetBeyondText(
-  beyond: { why: "out-of-reach" | "no-line-of-sight" | "unseen"; cells?: number; reach?: number },
+  beyond: { why: "out-of-reach" | "no-line-of-sight" | "unseen" | "too-near"; cells?: number; reach?: number },
   name: string,
   distance: (RulesetBoardDistance & { bands?: RulesetRangeBand[] }) | undefined,
   t: TFunction,
 ): string {
   const said = (cells: number) => rulesetRangeText(Math.round(cells * 10) / 10, distance, t);
   if (beyond.why === "unseen") return t("game.combat.ruleset.target.beyondUnseen", { name });
+  if (beyond.why === "too-near") return t("game.combat.ruleset.target.beyondNear", { name });
   if (beyond.why === "no-line-of-sight") return t("game.combat.ruleset.target.beyondSight", { name });
   if (beyond.cells !== undefined && beyond.reach !== undefined)
     return t("game.combat.ruleset.target.beyondFar", { name, away: said(beyond.cells), reach: said(beyond.reach) });
@@ -472,6 +477,10 @@ export function rulesetNamesOf(view: DirectedRulesetView, ids: readonly string[]
   });
 }
 
+/** The words for a landmark on a board (`town-wall` is `townWall` among the keys). */
+export const tacticalMarkKey = (mark: TacticalMark) =>
+  `ui.game.tacticalcombatui.mark.${mark === "town-wall" ? "townWall" : mark}`;
+
 /**
  * What one square says, in whole sentences: the terrain, who is standing on it, and whatever the
  * half-made choice makes of it. It is the square's accessible name and the line under the board at
@@ -484,7 +493,9 @@ export function rulesetNamesOf(view: DirectedRulesetView, ids: readonly string[]
 export function rulesetCellSentences(cell: RulesetBoardCell, view: DirectedRulesetView, t: TFunction): string[] {
   const said: string[] = [
     t("game.combat.ruleset.board.terrain", {
-      label: t(`ui.game.tacticalcombatui.terrain.${cell.terrain}`, { defaultValue: cell.terrain }),
+      label: cell.mark
+        ? t(tacticalMarkKey(cell.mark))
+        : t(`ui.game.tacticalcombatui.terrain.${cell.terrain}`, { defaultValue: cell.terrain }),
     }),
   ];
   if (cell.height > 0) said.push(t("game.combat.ruleset.board.height", { height: cell.height }));
@@ -541,6 +552,10 @@ export function rulesetCellSentences(cell: RulesetBoardCell, view: DirectedRules
       said.push(
         t("game.combat.ruleset.board.provokes", { names: rulesetNamesOf(view, cell.reach.provokes).join(", ") }),
       );
+    }
+    // Too far out of melee to act afterwards (1.918).
+    if (cell.reach.retreats) {
+      said.push(t("game.combat.ruleset.board.retreats", { condition: cell.reach.retreats }));
     }
   }
   if (cell.section) {

@@ -2,7 +2,7 @@
 
 Link a Conversation chat to a Roleplay or Game chat so the two share context. With a Roleplay, you choose what the Conversation is: a place to talk about the story out of character (OOC), or your text messages with the characters inside it.
 
-The **Connected chats** section of **Chat settings** holds two different features. A **Connected chats** link is one-to-one and you set it up by hand. **Cross-chat awareness** needs no link: it lets a character remember its other Conversation chats. See [Cross-Chat Awareness](#cross-chat-awareness).
+The **Connected chats** section of **Chat settings** holds two different features. A **Connected chats** link is one-to-one and you set it up by hand. **Cross-chat awareness** needs no link: it lets a character remember its other Conversation chats. See [Cross-chat awareness](#cross-chat-awareness).
 
 ## How a link works
 
@@ -17,14 +17,14 @@ Before you start: have both chats ready. See [Managing Your Chat List](managing-
 
 1. Open the Conversation chat and open **Chat settings**. See [Chat settings](chat-settings.md).
 2. Open the **Connected chats** section.
-3. Click **Link to Roleplay or Game**.
+3. Click **Link to roleplay or game**.
 4. Search for the chat in the picker, then click it.
 
 The section then shows the linked chat's name and mode, with a small unlink button. Click the name to open that chat. For a Roleplay, it also asks [what the Conversation is](#out-of-character-or-part-of-the-story).
 
 If it did not work: only chats that are not already linked appear in the picker. Unlink the other chat first.
 
-To start from the Roleplay or Game chat instead, open its **Chat settings → Connected chats**, click **Link to Conversation**, and pick the Conversation.
+To start from the Roleplay or Game chat instead, open its **Chat settings → Connected chats**, click **Link to conversation**, and pick the Conversation.
 
 ### Remove a link
 
@@ -80,7 +80,7 @@ A linked Conversation, or a private chat opened from a Roleplay, reads the Rolep
 
 - **The scene**: the place, time, date and weather on the Roleplay's World State tracker.
 - **Its characters**, as the Roleplay's [Character Tracker](../agents/built-in-agents.md#character-tracker) last saved them: mood, outfit, and whether they are in the scene now and where that is. For someone who is not, it says where and when the story last showed them.
-- **Their thoughts and goals.** In a chat with one character, and in a group where each character replies alone (**Individual**), a character gets only their own. In a **Merged** group one reply is written for everyone, so the prompt includes everyone's thoughts and goals, with their names. When you regenerate one of your own messages, the prompt includes no one's thoughts or goals.
+- **Their thoughts and goals.** In a chat with one character, and in a group where each character replies alone (**Individual**), a character gets only their own. In a **Grouped** chat one reply is written for everyone, so the prompt includes everyone's thoughts and goals, with their names. When you regenerate one of your own messages, the prompt includes no one's thoughts or goals.
 
 In an out-of-character Conversation all of these details are marked as belonging to the story: the characters know what the person they play wears, feels and thinks in the story.
 
@@ -94,7 +94,7 @@ No tracker runs in the Conversation, and it costs no extra request. A field you 
 
 **Cross-chat awareness** is a toggle in the **Connected chats** section of a Conversation. Its description reads "Characters know what happens in their other chats". When a character is in more than one Conversation chat, it can remember and mention what happened in the others. Marinara matches those chats by shared character, not by shared user. It is on by default.
 
-In the prompt, each line from another chat names who spoke. A reply in a Merged group chat is split into one line per character, a **From** card from a Roleplay reads as what the story said, and information a reply passed on with `[influence]` is marked as passed on. Messages hidden from a character stay hidden from that character in its other chats too.
+In the prompt, each line from another chat names who spoke. A reply in a **Grouped** chat is split into one line per character, a **From** card from a Roleplay reads as what the story said, and information a reply passed on with `[influence]` is marked as passed on. Messages hidden from a character stay hidden from that character in its other chats too.
 
 ## Passing information across the link
 
@@ -134,7 +134,7 @@ Cards show what was sent from one chat to the other. Each has an **Open chat** b
 - **You texted Raven**, in the Roleplay where you sent it: a text you sent from the story with **Text a character** or `/dm`. It says **privately** for a private chat, or names the chat it went to.
 - **Text from Raven**, in the Roleplay after your text: Raven's first reply to it, titled the same way. Regenerating that reply updates the card.
 - **Texted from** and the Roleplay's name, above that text in the Conversation: where you sent it from, with **Open chat** to go back.
-- **From your texts with Raven**, in the Roleplay right after the narrator's last reply: what the Conversation passed on. A Merged group chat is named instead of the character who replied. The card appears as soon as the Conversation passes the information on. Your next Roleplay reply uses it.
+- **From your texts with Raven**, in the Roleplay right after the narrator's last reply: what the Conversation passed on. A **Grouped** chat is named instead of the character who replied. The card appears as soon as the Conversation passes the information on. Your next Roleplay reply uses it.
 - **Texts with Raven**, in the Roleplay above your message: the new texts from that chat. See [Texts join the story](#texts-join-the-story).
 
 ## Text a character from the story
@@ -176,7 +176,7 @@ While you answer a character's DM, the Conversation is told that this is texting
 
 ## Related guides
 
-- [Conversation Mode: Getting Started](../conversation/getting-started.md): Autonomous Messaging and schedules.
+- [Conversation Mode: Getting Started](../conversation/getting-started.md): Autonomous messaging and schedules.
 - [Roleplay Mode: Getting Started](../roleplay/getting-started.md): the story side of a link.
 - [Peek Prompt: See What the AI Received](peek-prompt.md): see what one chat read from the other.
 - [Slash Commands Reference](slash-commands.md): `/dm` and the other commands.

@@ -12,6 +12,7 @@ import { DoorOpen, Footprints, ShoppingBag, Skull, Sparkles, Users, X } from "lu
 import { useSettingWords } from "../../hooks/use-setting-words";
 import { toast } from "sonner";
 import { useGameMenuStore } from "../../stores/game-menu.store";
+import { useGameModeStore } from "../../stores/game-mode.store";
 import { GamePicks, GamePlaces } from "./GameHud";
 import { useGameHiring } from "../../hooks/use-game-hiring";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
@@ -59,6 +60,7 @@ import {
   worldOrderStacks,
   normalizeGameInventoryStacks,
   worldTownWork,
+  worldCityQuarter,
   worldSeenBits,
   worldPlaceReach,
   type WeatherType,
@@ -83,7 +85,15 @@ import { chatKeys, useChat } from "../../hooks/use-chats";
 import { useQueryClient } from "@tanstack/react-query";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { useGameStateStore } from "../../stores/game-state.store";
-import { followedTurns, isTaggedBuilding, isToldBuilding, peopleLeft, type TownTold } from "../../lib/town-told";
+import {
+  followedTurns,
+  isEnteredByName,
+  isTaggedBuilding,
+  isToldBuilding,
+  isToldQuarter,
+  peopleLeft,
+  type TownTold,
+} from "../../lib/town-told";
 import { OVERWORLD_TILE } from "../../lib/overworld-paint";
 import { cn } from "../../lib/utils";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
@@ -303,17 +313,26 @@ export function WorldOverworld({
     !!toldPlace && toldPlace.rank === undefined && !!homeAt && worldSettlementOf(game, toldPlace.id)?.id === homeAt.id
       ? !worldOutInTheLand(toldPlace, homeAt)
       : false;
+  const placeNames = [...byId.values()].map((place) => place.name);
+  // A street, a square or a bridge of the town the party is at, or a house told with the town's own size (Sonnet Fate
+  // playtest, 2026-12-27: the story stood on a campo in Venice, and the map stayed on the screen).
+  const inItsStreets =
+    !!told &&
+    !!homeAt &&
+    (isEnteredByName(told, placeNames, homeAt.size) ||
+      isToldQuarter(
+        told,
+        homeAt.size,
+        placeNames.filter((name) => !worldCityQuarter(homeAt.name, name)),
+      ));
   const goesIn =
     !!told &&
     !!onEnterTown &&
     (district ||
+      inItsStreets ||
       (opening && !!homeAt && toldPlace?.id === homeAt.id) ||
       (told.inside && told.toward.some((name) => isToldBuilding(name, true))) ||
-      (!!told.place &&
-        isTaggedBuilding(
-          told.place,
-          [...byId.values()].map((place) => place.name),
-        )));
+      (!!told.place && isTaggedBuilding(told.place, placeNames)));
   // Where the open quests lead, starred on the map.
   const quests = useStoryQuests(chatId, turnKey ?? null).data?.open;
   const questPlaces = useMemo(() => (quests ?? []).flatMap((quest) => quest.where ?? []), [quests]);
@@ -403,6 +422,8 @@ export function WorldOverworld({
   }, [scene3d, homeAt, roamAt?.x, roamAt?.y, refused]);
   // ── Free roaming (3D): WASD steps sent to the Engine in batches, one at a time ──
   const canRoam = kit.scale !== "sector";
+  // Nobody fishes in the middle of a fight told in the story.
+  const fighting = useGameModeStore((state) => state.gameState === "combat");
   const roamOptions = useMemo(() => {
     if (!canRoam) return null;
     const grid = worldRoamGrid(game);
@@ -1110,7 +1131,7 @@ export function WorldOverworld({
           roam={roamOptions}
           onRoam={onRoam}
           nodes={mapNodes}
-          onGather={canRoam ? onGather : undefined}
+          onGather={canRoam && !fighting ? onGather : undefined}
           hidden={overworld?.hidden}
           ruined={overworld?.ruined}
           towns={overworld?.towns}
@@ -1252,7 +1273,9 @@ export function WorldOverworld({
                   </button>
                 )}
                 {(siteIds.has(chosen.id) || chosen.hold) && !canWalk && (
-                  <p className="gm-muted">{t("game.overworld3d.waitNarration")}</p>
+                  <p className="gm-muted">
+                    {t(fighting ? "game.overworld3d.waitFight" : "game.overworld3d.waitNarration")}
+                  </p>
                 )}
                 {siteIds.has(chosen.id) && worldSiteIsOpen(game, chosen.id) ? null : siteIds.has(chosen.id) ||
                   chosen.hold ? (
@@ -1592,7 +1615,9 @@ export function WorldOverworld({
             overworld={overworld}
             held={held}
             disabled={!canWalk || craftMutation.isPending || roamHeld}
-            waiting={canWalk ? undefined : t("game.overworld3d.waitNarration")}
+            waiting={
+              canWalk ? undefined : t(fighting ? "game.overworld3d.waitFight" : "game.overworld3d.waitNarration")
+            }
             onBuy={(item, count) => void craft({ kind: "buy", item, count })}
             onSell={(goods, count) => void craft({ kind: "sell", goods, count })}
             sides={overworld.onlineShop ? ["buy", "sell", "order"] : undefined}

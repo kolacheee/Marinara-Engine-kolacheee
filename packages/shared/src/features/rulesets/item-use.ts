@@ -125,6 +125,8 @@ export interface RulesetItemUseSaid {
   user: string;
   item: string;
   parts: RulesetItemUsePart[];
+  /** It only stops somebody dying (a healer's kit), and did nothing more to its user. */
+  steadies?: true;
   /** What it does to somebody else, which the Engine leaves to the story. */
   aimed?: string;
   /** What is left of it: how many in the stack, its charges, or the uses of its own (1.519). */
@@ -198,7 +200,7 @@ type RulesetItemUseInput = {
  * `build` their sheet; `roll` throws one die of the given sides. Nothing is changed on a refusal. An
  * item drawn as it is used (1.808) is put on first, as a free swap that puts away the fewest other
  * such items holding its slots, and the use is made with it on; where nothing may be put away to make
- * room it is refused as `slots-full` (a carried Longbow was never offered).
+ * room it is refused as `slots-full`.
  */
 export function useRulesetItemOutsideFight(input: RulesetItemUseInput): RulesetItemUseOutcome {
   const stack = input.stacks.find((each) => each.id === input.stackId);
@@ -243,8 +245,7 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
     if (!rulesetItemNeedsMet(definition, user.build, bare, item.userNeeds, item.userNeedsAny))
       return { ok: false, reason: "needs-unmet" };
   }
-  // Nor by the dead, unless it brings them back (a Potion of Healing stood
-  // up a hero with every death save failed).
+  // Nor by the dead, unless it brings them back.
   if (
     !use.revives &&
     rulesetSheetDead(
@@ -722,6 +723,7 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
       item: chosen ? `${entry.name}: ${chosen.label}` : entry.name,
       parts,
       ...(aimed ? { aimed } : {}),
+      ...(use.stabilizes ? { steadies: true as const } : {}),
       ...(broke !== undefined ? { broke } : {}),
       ...(recharged ? { recharged } : {}),
       ...(becomes ? { becomes: { name: becomes.name, roll: cracked! } } : {}),
@@ -943,7 +945,9 @@ export function rulesetItemUseLine(said: RulesetItemUseSaid): string {
         ? `aimed at somebody else, so nothing was applied: ${said.aimed}`
         : parts.length > 0 || said.made
           ? [...parts, ...(said.made ? [`makes ${said.made.count} ${said.made.name}`] : [])].join(", ")
-          : "nothing changed";
+          : said.steadies
+            ? "it steadies somebody who is dying, and does nothing for anybody else"
+            : "nothing changed";
   const left =
     said.broke !== undefined
       ? `It spent its last charge and broke (rolled ${said.broke}).`

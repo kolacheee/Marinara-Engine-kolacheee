@@ -267,6 +267,17 @@
   font-weight: 500;
   white-space: nowrap;
 }
+.gm-badges__name {
+  display: inline-block;
+  max-width: 9rem;
+  margin-right: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+.gm-badges__name:last-child {
+  margin-right: 0;
+}
 .gm-statuses {
   display: flex;
   flex-wrap: wrap;
@@ -927,10 +938,17 @@
   font-size: 0.9375rem;
   text-align: left;
 }
+/* Four lines over the board at most, and never too narrow for a sentence: the combat log has the whole of it. */
+.gm-ruletop > .gm-fightsay > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
 /* The 3D board's two turning buttons stand beside the tools: a long line ends before all of them. */
 @media (min-width: 1101px) and (min-height: 561px) {
   .is-board:has([data-board3d]) .gm-ruletop > .gm-fightsay {
-    max-width: calc(100% - var(--gm-side) - 36rem);
+    max-width: max(18rem, calc(100% - var(--gm-side) - 36rem));
   }
 }
 .gm-ruleorder {
@@ -1112,6 +1130,11 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.gm-rulepools dd small {
+  margin-right: 0.5rem;
+  color: var(--gm-muted);
+  font-weight: 400;
+}
 .gm-tiles {
   display: flex;
   min-width: 0;
@@ -1175,6 +1198,10 @@
 }
 .gm-tiles button > svg {
   color: var(--gm-gold);
+}
+/* its key has a row of its own: with the room kept above the name, "Finish declaring" was cut to "Finish" */
+.gm-tiles .is-end button {
+  padding-top: 0.25rem;
 }
 .gm-tiles .is-end .gm-key {
   position: static;

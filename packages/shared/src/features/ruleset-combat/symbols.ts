@@ -70,9 +70,16 @@ function clamp(value: number | undefined, max: number): number {
 export function rulesetSymbolDice(definition: RulesetDefinition, input: RulesetSymbolThrowInput): RulesetSymbolDice {
   const resolution = definition.resolution;
   if (resolution.kind !== "symbol-pool") return { dice: 0, upgrades: 0, difficulty: 0, boost: 0, setback: 0 };
-  const dice = clamp(input.dice, resolution.pool.max);
+  // Past the last die, an upgrade adds one and the next upgrades that (1.919).
+  const past = (count: number, upgrades: number | undefined): [number, number] => {
+    const over = definition.combat?.symbols?.upgradesPast ? Math.max(0, Math.floor(upgrades ?? 0) - count) : 0;
+    return [count + Math.ceil(over / 2), over ? count + Math.floor(over / 2) : (upgrades ?? 0)];
+  };
+  const own = resolution.pool.build !== "sum" && !!resolution.pool.upgrade;
+  const [thrown, upgraded] = own ? past(clamp(input.dice, resolution.pool.max), input.upgrades) : [input.dice, 0];
+  const dice = clamp(thrown, resolution.pool.max);
   // A pool that adds its two numbers up has no upgraded dice of its own to say.
-  const upgrades = resolution.pool.build === "sum" || !resolution.pool.upgrade ? 0 : clamp(input.upgrades, dice);
+  const upgrades = own ? clamp(upgraded, dice) : 0;
   const bonus = input.bonus !== undefined && Number.isFinite(input.bonus) ? Math.round(input.bonus) : 0;
   const boost = resolution.boost
     ? clamp((input.boost ?? 0) + Math.max(0, bonus) + (input.mode === "advantage" ? 1 : 0), resolution.boost.max)
@@ -83,8 +90,11 @@ export function rulesetSymbolDice(definition: RulesetDefinition, input: RulesetS
         resolution.setback.max,
       )
     : 0;
-  const difficulty = clamp(input.difficulty, resolution.difficulty.max);
-  const against = resolution.difficulty.upgrade ? clamp(input.difficultyUpgrades, difficulty) : 0;
+  const [met, hardened] = resolution.difficulty.upgrade
+    ? past(clamp(input.difficulty, resolution.difficulty.max), input.difficultyUpgrades)
+    : [input.difficulty, 0];
+  const difficulty = clamp(met, resolution.difficulty.max);
+  const against = clamp(hardened, difficulty);
   return { dice, upgrades, difficulty, ...(against ? { difficultyUpgrades: against } : {}), boost, setback };
 }
 
@@ -267,6 +277,8 @@ export function rulesetSymbolSpendWorth(spend: RulesetSymbolSpend): number {
   const sign = (on: string) => (onOwnSide(on, spend.by) ? -1 : 1);
   let worth = spend.damage ?? 0;
   if (spend.critical) worth += 1;
+  if (spend.strikes) worth += 5;
+  if (spend.gives) worth += 0.4;
   if (spend.condition) worth += 2 * sign(spend.condition.on);
   if (spend.track) worth += 0.5 * spend.track.by * sign(spend.track.on);
   if (spend.pool) worth -= 0.5 * spend.pool.by * sign(spend.pool.on);
@@ -275,18 +287,27 @@ export function rulesetSymbolSpendWorth(spend: RulesetSymbolSpend): number {
   return worth;
 }
 
-const ratedCombats = new WeakMap<RulesetCombat, Map<number, RulesetCombat>>();
+const blowCombats = new WeakMap<RulesetCombat, Map<string, RulesetCombat>>();
 
 /** The fight's rules as one weapon's blow spends by them (1.885): what makes a hit critical costs the weapon's own
- *  rating. The same object for the same rating, so its spends may be compared by identity. */
-export function rulesetCombatForBlow(combat: RulesetCombat, criticalCost: number | undefined): RulesetCombat {
-  if (criticalCost === undefined || !combat.symbols?.spends?.some((spend) => rated(spend))) return combat;
-  let known = ratedCombats.get(combat);
-  if (!known) ratedCombats.set(combat, (known = new Map()));
-  let made = known.get(criticalCost);
+ *  rating, and a spend only some attacks may buy is there where this one's `buys` names it (1.919). The same object for
+ *  the same blow, so its spends may be compared by identity. */
+export function rulesetCombatForBlow(
+  combat: RulesetCombat,
+  criticalCost: number | undefined,
+  buys?: readonly string[],
+): RulesetCombat {
+  const all = combat.symbols?.spends;
+  if (!all?.some((spend) => spend.named || (criticalCost !== undefined && rated(spend)))) return combat;
+  let known = blowCombats.get(combat);
+  if (!known) blowCombats.set(combat, (known = new Map()));
+  const key = `${criticalCost ?? ""}|${(buys ?? []).join(",")}`;
+  let made = known.get(key);
   if (!made) {
-    const spends = combat.symbols.spends.map((spend) => (rated(spend) ? { ...spend, cost: criticalCost } : spend));
-    known.set(criticalCost, (made = { ...combat, symbols: { ...combat.symbols, spends } }));
+    const spends = all
+      .filter((spend) => !spend.named || buys?.includes(spend.id))
+      .map((spend) => (criticalCost !== undefined && rated(spend) ? { ...spend, cost: criticalCost } : spend));
+    known.set(key, (made = { ...combat, symbols: { ...combat.symbols!, spends } }));
   }
   return made;
 }
@@ -327,7 +348,8 @@ function fillRulesetSymbolSpends(
   const items = spends.flatMap((spend) => Array.from({ length: Math.max(0, copies(spend)) }, () => spend));
   const best = Array.from({ length: Math.max(0, capacity) + 1 }, () => ({ worth: 0, used: 0, items: [] as number[] }));
   items.forEach((item, index) => {
-    const worth = rulesetSymbolSpendWorth(item);
+    // A second critical in one hit only makes the injury a little worse (1.919).
+    const worth = item.critical && items[index - 1] === item ? 1 : rulesetSymbolSpendWorth(item);
     for (let room = capacity; room >= item.cost; room--) {
       const from = best[room - item.cost]!;
       const worthNow = from.worth + worth;
@@ -513,7 +535,11 @@ export function rulesetSymbolAttackForecast(
     }
     const { mine, theirs } = bought;
     const added = mine.reduce((sum, pick) => sum + (pick.spend.damage ?? 0) * pick.times, 0);
-    const dealt = hit ? Math.max(0, base + rulesetSymbolSuccessHarm(definition, combat, successes) + added - soak) : 0;
+    // Bought to strike again (1.919), for the same harm each time.
+    const strikes = mine.reduce((sum, pick) => sum + (pick.spend.strikes ? pick.times : 0), 1);
+    const dealt = hit
+      ? Math.max(0, base + rulesetSymbolSuccessHarm(definition, combat, successes) + added - soak) * strikes
+      : 0;
     const other =
       mine.reduce(
         (sum, pick) => sum + (rulesetSymbolSpendWorth(pick.spend) - (pick.spend.damage ?? 0)) * pick.times,

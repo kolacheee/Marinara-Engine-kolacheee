@@ -40,6 +40,7 @@ import {
   rulesetProposedStatBlock,
   rulesetSheetBuildSchema,
   rulesetStartFirstTurn,
+  rulesetSyncAbilities,
   rulesetWindowOptions,
   RULESET_PASS_OPTION,
   type RulesetCombatChoice,
@@ -49,6 +50,7 @@ import {
   type RulesetDefinition,
   type RulesetEncounterState,
 } from "../../../../packages/shared/src/index.js";
+import { rulesetSplitPenalty } from "../../../../packages/shared/src/features/ruleset-combat/options.js";
 import { fiveEText, getCapabilityPackageInstallIssue, manifest as manifestAt } from "../../fixtures/ruleset-harness.js";
 import { makeTempStore } from "../../fixtures/temp-store.js";
 
@@ -455,6 +457,60 @@ try {
     assert.deepEqual(attack.bonuses, [{ condition: "rattled", value: -1 }]);
     assert.equal(attack.modifier, 4, "what the pool started from");
 
+    // Grown stronger in the fight, she soaks and defends with her new strength, and with her old one as it goes.
+    const growing = gravewatch((doc) => {
+      doc.combat.conditions.find((one: { condition: string }) => one.condition === "marked").abilities = {
+        sinew: { add: 2 },
+      };
+      doc.combat.standard = [...(doc.combat.standard ?? []), "dodge"];
+      doc.combat.pool.defend = {
+        label: "Guard",
+        rolls: [{ id: "ward", label: "Ward", dice: { abilityMod: "sinew" } }],
+      };
+    });
+    const grown = fight(growing, [ada(growing), creature("hollow", "hollow-warden")]);
+    const she = rulesetCombatant(grown, "ada")!;
+    assert.equal(she.soak?.byKind?.knock, 3);
+    she.tracked = [{ condition: "marked", rounds: null }] as typeof she.tracked;
+    assert.deepEqual(rulesetSyncAbilities(growing, grown), ["ada"]);
+    assert.equal(she.soak?.byKind?.knock, 5);
+    assert.equal(she.defends?.[0]?.dice, 5);
+    she.tracked = [];
+    rulesetSyncAbilities(growing, grown);
+    assert.equal(she.soak?.byKind?.knock, 3);
+
+    // Harm of a kind that one like her takes half of: four of the grip land, two are soaked, and one is left of two. The
+    // forecast counts it too.
+    const halving = gravewatch((doc) => {
+      delete doc.combat.initiative.each;
+      doc.combat.damageKinds.halved = [{ when: { abilityMod: "sinew" }, kind: "knock" }];
+      doc.combat.attacks[0].damage.sheetDice = { value: { const: 2 } };
+    });
+    const halvingTurn = endTurn(halving, fight(halving, [ada(halving), creature("hollow", "hollow-warden")]), "ada");
+    assert.equal(
+      rulesetCombatant(halvingTurn, "ada")!.actions.find((one) => one.label === "Spade")!.damage!.count,
+      rulesetCombatant(state, "ada")!.actions.find((one) => one.label === "Spade")!.damage!.count + 2,
+      "two dice off the sheet",
+    );
+    const half = firstOf(
+      swing(halving, halvingTurn, "hollow", "Cold grip", "ada", 7, 7, 7, 2, 3, 4, 6, 6, 6, 6, 6, 6, 2).events,
+      "damage",
+    );
+    assert.equal(half.dealt, 1);
+    assert.equal(half.pool?.halvedFrom, 2);
+    assert.match(
+      getCapabilityPackageInstallIssue(manifestAt(907), {
+        combat: { damageKinds: { halved: [] } },
+      } as never) ?? "",
+      /capabilityApi 1\.908/,
+    );
+    refuses(
+      gravewatchText,
+      (doc) => (doc.combat.damageKinds.halved = [{ when: { const: 1 }, kind: "scorch" }]),
+      /"scorch" is not a kind of the health track/,
+      "half of a kind the track does not have",
+    );
+
     // Soak taken off the dice rather than thrown: three off the grip's four, and one die thrown.
     const offTheDice = gravewatch((doc) => {
       delete doc.combat.initiative.each;
@@ -573,6 +629,11 @@ try {
     assert.equal(contest.attacker.total, 2);
     assert.deepEqual(contest.attacker.pool, { dice: 3, target: 7 });
     assert.equal(contest.defender.total, 1);
+    // One of a split turn's actions gives up its dice as a blow does.
+    const parted = structuredClone(state);
+    rulesetCombatant(parted, "ada")!.flags.split = 2;
+    const less = firstOf(swing(contesting, parted, "ada", "Shove", "rats", 7, 8, 2, 7, 3).events, "contest").attacker;
+    assert.deepEqual([less.pool?.dice, less.modifier, less.bonuses?.at(-1)?.value], [1, 3, -2]);
     assert.equal(contest.winner, "actor");
   }
 
@@ -790,7 +851,7 @@ try {
     const hooked = swing(once, state, "ada", "Hook", "hollow", 7, 8, 2, 2, 6);
     assert.equal(
       rulesetCombatEventLine(firstOf(hooked.events, "damage"), names, t),
-      "Damage roll: 0 successes from 1 die at 6 or more (2), plus 1 automatic success. Hollow soaks 1: 1 success from 1 die at 6 or more (6). Hollow takes 0 tearing damage and has 6 of 6 left.",
+      "Damage roll: 0 successes from 1 die at 6 or more (2), plus 1 automatic success. Hollow soaks 1: 1 success from 1 die at 6 or more (6). Hollow takes no damage.",
     );
     const saved = swing(once, state, "ada", "Stern Word", "hollow", 7, 8, 2);
     assert.equal(
@@ -917,6 +978,10 @@ try {
       abort.cost?.map((one) => [one.pool, one.amount]),
       [["resolve", 1]],
     );
+    // With every die of it lost to wounds there is nothing to give the action up for.
+    const spent = structuredClone(aimed);
+    rulesetCombatant(spent, "ada")!.defends = [];
+    assert.ok(!rulesetWindowOptions(definition, spent, "ada").some((entry) => entry.id === "abort"));
     const had = resolveOf(aimed);
     // Two successes on the gnaw, and two of hers against them.
     const answered = act(
@@ -1090,6 +1155,16 @@ try {
     const blow = firstOf(first.events, "attack");
     assert.deepEqual([blow.pool!.dice, blow.defense, blow.bonuses], [2, 2, [{ condition: "", split: 2, value: -2 }]]);
     assert.ok(!rulesetCombatOptions(definition, first.state, "ada").some((entry) => entry.id === "standard:split"));
+    // Where the actions share the dice (1.908), each rolls the pool divided by their number.
+    {
+      const shared = structuredClone(definition);
+      shared.combat!.pool!.splitShare = true;
+      const action = { ...state.combatants[0]!.actions.find((one) => one.toHit !== undefined)!, toHit: 7 };
+      const actor = { ...state.combatants[0]!, flags: { split: 2 } };
+      assert.deepEqual(rulesetSplitPenalty(actor, action, 0, shared.combat!), { value: -4, split: 2 });
+      assert.deepEqual(rulesetSplitPenalty(actor, action, 1, shared.combat!), { value: -4, split: 2 });
+      assert.deepEqual(rulesetSplitPenalty(actor, action, 1, definition.combat!), { value: -3, split: 2 });
+    }
     const second = firstOf(swing(definition, first.state, "ada", "Spade", "warden", 3).events, "attack");
     assert.deepEqual([second.pool!.dice, second.defense, second.bonuses![0]!.value], [1, 1, -3]);
     // A blow and a defense out of one turn: both dice pools are down, here to nothing.

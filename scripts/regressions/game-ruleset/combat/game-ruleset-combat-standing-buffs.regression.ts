@@ -10,9 +10,12 @@ import assert from "node:assert/strict";
 import {
   createRulesetEncounter,
   readRulesetLive,
+  renderRulesetSheetBlock,
+  rulesetAdvancementDue,
   rowsFromCatalogEntry,
   rulesetCombatant,
   rulesetCombatOptions,
+  rulesetDefenseNow,
   rulesetSheetBuildSchema,
   rulesetStandingAtStart,
   type RulesetCatalogEntry,
@@ -98,6 +101,43 @@ assert.ok(!rulesetCombatOptions(definition, state, "mage").some((one) => one.lab
 {
   const stood = rulesetStandingAtStart(definition, state, [{ casterId: "mage", entry: "feast" }]);
   assert.deepEqual(holds(stood.state), ["mage"]);
+}
+
+// ── Used in the story already: on them still, so not paid for again; and the sheet's defense and level say so ──
+{
+  const doc = fiveE();
+  doc.combat.conditions.find((one: any) => one.condition === "feasted").modifiers = [
+    { to: "defense", flat: 1 },
+    { to: "defense", atLeast: 15 },
+    { to: "defense", flat: 9, from: { atLeastSize: "large" } },
+  ];
+  doc.combat.defense = { derived: "guard_now" };
+  doc.sheet.derived.push({ id: "guard_now", label: "Guard", op: "sum", of: [{ field: "ac" }] });
+  doc.sheet.fields.push({ id: "earned", label: "Earned", type: "number", min: 0, max: 9999 });
+  doc.sheet.advancement = { fields: ["earned"], due: { have: { field: "earned" }, need: { const: 300 } } };
+  doc.gm.sheetSummary.derived = ["guard_now"];
+  // (a size only counts where the ruleset has sizes)
+  if (!doc.combat.sizes) doc.combat.conditions.find((one: any) => one.condition === "feasted").modifiers.pop();
+  const rules = parsed(doc);
+  const build = structuredClone(rulesetCombatant(state, "mage")!.sheet!.build);
+  const live = { conditions: ["feasted"] };
+  assert.deepEqual(rulesetDefenseNow(rules, build, live), { derived: "guard_now", value: 15, from: ["Feasted"] });
+  assert.equal(rulesetDefenseNow(rules, build, {}), null);
+  assert.match(renderRulesetSheetBlock(rules, { name: "Mage", build }, live), /Guard 15 \(with Feasted\)/u);
+  build.fields.earned = 299;
+  assert.equal(rulesetAdvancementDue(rules, build), null);
+  build.fields.earned = 300;
+  assert.deepEqual(rulesetAdvancementDue(rules, build), { have: 300, need: 300, label: "Earned" });
+  const due = "requires schemaVersion 2 and capabilityApi 1.929 or newer";
+  assert.ok(getCapabilityPackageInstallIssue(manifest(928) as never, doc)?.includes(due));
+  assert.ok(!getCapabilityPackageInstallIssue(manifest(929) as never, doc)?.includes(due));
+
+  const fed = structuredClone(state);
+  const mage = rulesetCombatant(fed, "mage")!;
+  mage.sheet!.live = { ...mage.sheet!.live, conditions: ["feasted"] };
+  const stood = rulesetStandingAtStart(definition, fed, [{ casterId: "mage", entry: "Feast" }]);
+  assert.deepEqual(stood.skipped, []);
+  assert.equal(slots(stood.state), slots(state), "paid for in the story");
 }
 
 // ── The install gate ──

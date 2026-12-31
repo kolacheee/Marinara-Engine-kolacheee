@@ -805,6 +805,18 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
         back: true,
       }),
     ],
+    [
+      "flatCheck",
+      say({
+        type: "flatCheck",
+        actorId: "corwin",
+        condition: "poisoned",
+        rolls: [16],
+        kept: 16,
+        difficulty: 15,
+        success: true,
+      }),
+    ],
     ["signature", say({ type: "signature", actorId: "lurker", optionId: "wail", label: "Wail", cost: 2, left: 1 })],
     // The three the turn's own economy adds: a strike out of what one spend bought, a budget an
     // ability handed back, and something that added itself to a blow.
@@ -946,6 +958,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       say({ type: "cancelled", actorId: "brenna", optionId: "ability:0:0", label: "Fireball", byId: "lurker" }),
     ],
     ["cover", say({ type: "cover", targetId: "lurker", bonus: 2, defense: 15 })],
+    ["coverHarder", say({ type: "cover", targetId: "lurker", bonus: 2 })],
     [
       "hardness",
       say({ type: "hardness", targetId: "lurker", sourceId: "brenna", label: "Longsword", hardness: 6, dice: 4 }),
@@ -1096,6 +1109,72 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       "injury",
       say({ type: "injury", targetId: "brenna", table: "Wounds", rolls: [4], bonus: 1, total: 5, label: "Broken arm" }),
     ],
+    [
+      "criticalTable",
+      say({
+        type: "criticalTable",
+        on: "miss",
+        actorId: "brenna",
+        targetId: "lurker",
+        table: "Critical miss",
+        rolls: [3, 1, 1],
+        total: 5,
+        label: "Drops the weapon",
+      }),
+    ],
+    [
+      "majorWound",
+      say({
+        type: "majorWound",
+        targetId: "lurker",
+        rolls: [6, 5, 2],
+        total: 13,
+        at: 11,
+        held: false,
+        conditions: ["poisoned"],
+      }),
+    ],
+    [
+      "recovers",
+      say({
+        type: "recovers",
+        actorId: "corwin",
+        condition: "poisoned",
+        rolls: [3, 2, 4],
+        total: 9,
+        at: 11,
+        success: true,
+      }),
+    ],
+    ["steppedBack", say({ type: "steppedBack", actorId: "brenna", from: "lurker" })],
+    ["groupActs", say({ type: "groupActs", actorId: "lurker", others: 2 })],
+    [
+      "actionCheck",
+      say({
+        type: "actionCheck",
+        actorId: "corwin",
+        optionId: "ability:0:1",
+        label: "Treat wounds",
+        check: "Medicine",
+        success: true,
+        successes: 2,
+        pool: { dice: 3, target: 0, symbols: { s: 2 }, difficulty: 1 },
+      }),
+    ],
+    [
+      "actionCheckFailed",
+      say({
+        type: "actionCheck",
+        actorId: "corwin",
+        optionId: "ability:0:1",
+        label: "Treat wounds",
+        check: "Medicine",
+        success: false,
+        successes: 0,
+        pool: { dice: 3, target: 0, symbols: {}, difficulty: 1 },
+      }),
+    ],
+    ["severalHits", say({ type: "severalHits", actorId: "brenna", targetId: "lurker", hits: 3 })],
     ["morale", say({ type: "morale", actorId: "lurker", trigger: "hurt", outcome: "flee", roll: 9, score: 7 })],
     ["fled", say({ type: "fled", actorId: "lurker" })],
     ["moraleCheck", say({ type: "moraleCheck", actorId: "lurker", trigger: "leader-down" })],
@@ -1114,6 +1193,26 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       }),
     ],
     ["letFall", say({ type: "letFall", actorId: "brenna", condition: "incapacitated", labels: ["Mace", "Shield"] })],
+    ["delayed", say({ type: "delayed", actorId: "brenna" })],
+    [
+      "rolledAgain",
+      say({ type: "rolledAgain", actorId: "brenna", targetId: "lurker", label: "Mace", total: 8, defense: 15 }),
+    ],
+    ["itemHarmed", say({ type: "itemHarmed", actorId: "brenna", item: "Shield", amount: 6, health: 4, broken: true })],
+    ["delayOver", say({ type: "delayOver", actorId: "brenna" })],
+    [
+      "aimCheck",
+      say({
+        type: "aimCheck",
+        actorId: "brenna",
+        targetId: "lurker",
+        label: "Mace",
+        roll: 4,
+        difficulty: 5,
+        passed: false,
+      }),
+    ],
+    ["putAway", say({ type: "putAway", actorId: "brenna", label: "Mace" })],
     ["pickedUp", say({ type: "pickedUp", actorId: "brenna", label: "Mace" })],
     ["drew", say({ type: "drew", actorId: "brenna", label: "Mace", stowed: ["Spear"] })],
     [
@@ -1198,6 +1297,20 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ["breath", say({ type: "breath", actorId: "brenna", held: 0, lasts: 0 })],
     ["mount", say({ type: "mount", riderId: "brenna", mountId: "lurker", off: true })],
     ["mount", say({ type: "mount", riderId: "brenna", mountId: "lurker", off: true, fell: true })],
+    [
+      "mendsDown",
+      say({
+        type: "mendsDown",
+        actorId: "lurker",
+        label: "Mending with Blood",
+        amount: 1,
+        up: true,
+        cost: 1,
+        pool: "Blood",
+      }),
+    ],
+    ["mendsDown", say({ type: "mendsDown", actorId: "lurker", label: "Mending", amount: 1, up: false })],
+    ["mendsDown", say({ type: "mendsDown", actorId: "lurker", label: "Rage", amount: 0, up: false, rolls: [2, 5] })],
     ["regenerates", say({ type: "regenerates", actorId: "lurker", amount: 10 })],
     ["regenerates", say({ type: "regenerates", actorId: "lurker", amount: 0, stopped: true })],
     ["reaped", say({ type: "reaped", actorId: "lurker", sourceId: "brenna" })],
@@ -1230,8 +1343,13 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
       }),
     ],
     ["surprised", say({ type: "surprised", actorIds: ["brenna", "lurker"] })],
+    ["surpriseRoll", say({ type: "surpriseRoll", side: "enemy", rolls: [2], total: 2, atMost: 2, caught: true })],
+    ["retreat", say({ type: "retreat", actorId: "brenna" })],
+    ["preparedLost", say({ type: "preparedLost", actorId: "brenna", pool: "Level 1 slots", left: 1 })],
+    ["fatal", say({ type: "fatal", actorId: "brenna", targetId: "lurker", condition: "poisoned" })],
     ["surpriseOver", say({ type: "surpriseOver", actorId: "lurker" })],
     ["extraTurn", say({ type: "extraTurn", actorId: "brenna", initiative: 7, label: "Thief's Reflexes" })],
+    ["laterTurn", say({ type: "laterTurn", actorId: "brenna", label: "Rage" })],
     ["added", say({ type: "added", actorId: "brenna", targetId: "lurker", label: "Divine Smite", to: "Longsword" })],
     [
       "healthPool",
@@ -1239,6 +1357,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ],
 
     ["summon", say({ type: "summon", actorId: "corwin", label: "Spiritual Weapon", outcome: "appeared" })],
+    ["summonMoved", say({ type: "summon", actorId: "corwin", label: "Spiritual Weapon", outcome: "moved" })],
     ["flew", say({ type: "flew", actorId: "lurker", from: 0, to: 1, cost: 1, left: 5 })],
     [
       "rolledTable",
@@ -1354,8 +1473,14 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
         conditions: [],
       }),
     ],
+    [
+      "declaresTaken",
+      say({ type: "declares", actorId: "brenna", parts: [{ label: "dodge", targetIds: [] }], condition: "berserk" }),
+    ],
     ["declares", say({ type: "declares", actorId: "brenna", parts: [{ label: "dodge", targetIds: [] }] })],
+    ["declaredGone", say({ type: "declaredLost", actorId: "brenna", label: "Claw", targetId: "lurker" })],
     ["declaredLost", say({ type: "declaredLost", actorId: "brenna", label: "Claw" })],
+    ["declaredTaken", say({ type: "declaredLost", actorId: "brenna", label: "Claw", condition: "berserk" })],
     ["slot", say({ type: "slot", actorId: "brenna", fromId: "lurker" })],
     ["aborted", say({ type: "aborted", actorId: "brenna", sourceId: "lurker", label: "Abort to defend" })],
     [
@@ -1490,6 +1615,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     say({ type: "revealed", actorId: "brenna", byIds: ["lurker"], reason: "seen" }),
     "Thorn Lurker spots Brenna.",
   );
+  assert.equal(say({ type: "standard", actorId: "brenna", action: "disengage", name: "Step" }), "Brenna uses Step.");
   assert.equal(
     say({
       type: "standard",
@@ -1637,6 +1763,18 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   assert.equal(printed.get("budget"), "Brenna has 0 Bonus action left.");
   assert.equal(printed.get("uses"), "Thorns: 1 of 3 left.");
   assert.equal(printed.get("prayed"), "Corwin prays: Bless.");
+  assert.equal(printed.get("criticalTable"), "Critical miss for Brenna (3 + 1 + 1 = 5): Drops the weapon.");
+  assert.equal(
+    printed.get("majorWound"),
+    "Thorn Lurker takes a major wound and rolls 6 + 5 + 2 = 13 against 11: Poisoned.",
+  );
+  assert.equal(printed.get("recovers"), "Corwin rolls 3 + 2 + 4 = 9 against 11 and shakes off Poisoned.");
+  assert.equal(printed.get("steppedBack"), "Brenna steps back from Thorn Lurker to avoid the blow.");
+  assert.equal(printed.get("groupActs"), "Thorn Lurker acts for its whole group, with 2 others behind it.");
+  assert.equal(printed.get("actionCheck"), "Corwin succeeds at Medicine for Treat wounds (successes: 2).");
+  assert.equal(printed.get("actionCheckFailed"), "Corwin fails Medicine, so Treat wounds does nothing.");
+  assert.equal(printed.get("severalHits"), "3 of Brenna's shots hit Thorn Lurker.");
+  assert.equal(printed.get("flatCheck"), "Corwin rolls 16 against 15 and shakes off Poisoned.");
   assert.equal(printed.get("recharge"), "Thorns is ready again: 5, needing 5.");
   assert.equal(printed.get("signature"), "Thorn Lurker takes a legendary action: Wail, for 2 points, with 1 left.");
   assert.equal(printed.get("strikes"), "Brenna swings with Longsword, with 1 strike left.");
@@ -1835,6 +1973,7 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     }),
     "Thorn Lurker's Carapace (6) turns Ray back at Brenna.",
   );
+  assert.equal(printed.get("putAway"), "Brenna puts away Mace.");
   assert.equal(printed.get("pickedUp"), "Brenna picks up Mace.");
   assert.equal(printed.get("drew"), "Brenna draws Mace and puts away Spear.");
   assert.equal(printed.get("takenAway"), "Brenna takes Mace from Thorn Lurker with Telekinesis.");
@@ -2032,6 +2171,17 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     "Surprised: Brenna, Thorn Lurker. They can't move or act on their first turn, or react until that turn ends.",
   );
   assert.equal(say({ type: "surpriseOver", actorId: "lurker" }), "Thorn Lurker is no longer surprised.");
+  assert.equal(
+    printed.get("surpriseRoll"),
+    "Surprise: the opponents roll 2 and are caught unaware on 2 or less. They are surprised.",
+  );
+  assert.equal(
+    say({ type: "surpriseRoll", side: "party", rolls: [5], total: 5, atMost: 2, caught: false }),
+    "Surprise: the party rolls 5 and is caught unaware on 2 or less. Nobody is surprised.",
+  );
+  assert.equal(printed.get("retreat"), "Brenna retreats from melee, which uses up the action for this turn.");
+  assert.equal(printed.get("preparedLost"), "Brenna loses the spell that was being prepared. Level 1 slots: 1 left.");
+  assert.match(printed.get("fatal") ?? "", /^Brenna strikes Thorn Lurker down with one blow, because the target is /u);
   assert.equal(
     printed.get("extraTurn"),
     "Brenna takes a second turn this round with Thief's Reflexes, at initiative 7.",
@@ -3326,7 +3476,7 @@ function drawn(...rows: string[]): TacticalGrid {
   assert.match(setup, /if \(endedDirectedFightRef\.current === directedFight\) \{/u);
   assert.match(
     surface,
-    /if \(activeChatId && fightKey\) endedDirectedFightRef\.current = `\$\{activeChatId\}:\$\{fightKey\}`;/u,
+    /if \(activeChatId && fightKey\) \{\s*endedDirectedFightRef\.current = `\$\{activeChatId\}:\$\{fightKey\}`;/u,
   );
 }
 
@@ -3984,6 +4134,35 @@ function drawn(...rows: string[]): TacticalGrid {
     "A gains Unconscious.",
     "B stabilizes A: no longer dying. Wounded 1.",
   ]);
+}
+
+// A wound of another kind than the weapon's is called what it became.
+{
+  const names = { combatant: (id: string) => id, kind: (id: string) => id } as never as Parameters<
+    typeof rulesetCombatEventLine
+  >[1];
+  const line = rulesetCombatEventLine(
+    {
+      type: "damage",
+      targetId: "rae",
+      sourceId: "guard",
+      damageType: "lethal",
+      rolls: [8, 2],
+      flat: 0,
+      amount: 2,
+      dealt: 2,
+      adjust: "none",
+      saved: false,
+      toTemp: 0,
+      health: 5,
+      maxHealth: 7,
+      critical: false,
+      pool: { target: 6, successes: 2, kind: "bashing", remappedFrom: "lethal" },
+    } as never,
+    names,
+    ((key: string, values: object) => `${key} ${JSON.stringify(values)}`) as never,
+  );
+  assert.match(`${line}`, /"type":"bashing"/);
 }
 
 console.log("ruleset-combat-screen-client regression passed");

@@ -1,4 +1,4 @@
-// The rulesets an Experience file brings (Capability API 1.890, `mapPack.rules`): each a ruleset package file, installed
+// The rulesets an Experience file brings (Capability API 1.951, `mapPack.rules`): each a ruleset package file, installed
 // as the player would import it themselves, so a game of the Experience finds the rules its setup names.
 import {
   communityRulesetId,

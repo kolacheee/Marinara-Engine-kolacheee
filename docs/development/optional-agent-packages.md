@@ -127,7 +127,7 @@ they stand, and `sight` how many cells away they see the party (6 when left out,
 map, and the fight starts when they touch the party. A world with any of them declares 1.890.
 `GET /api/game-worlds/creatures?kit=&family=` lists the creatures of a setting.
 
-Also from 1.890, a world can be cozy (`edits.cozy: true`). No enemies appear on the road or in generated dungeons, nobody
+From 1.951, a world can be cozy (`edits.cozy: true`). No enemies appear on the road or in generated dungeons, nobody
 is drawn with a weapon, wars do not break out, and the Game Master is told not to start fights. `POST /api/game-worlds` and
 `POST /api/game-worlds/write` accept `cozy`, and `/write` accepts `scale` (the size of the world, in place of the kit's).
 `PUT /api/game-worlds/:id/story/draft` with `{ draft }` keeps an unfinished story next to the finished one, which games go
@@ -336,8 +336,8 @@ The resource facade provides write methods as well as read methods, so a package
 ### Capability API 1.10 package assets
 
 Capability API 1.10 adds general package-owned static asset delivery. A manifest may declare
-`contributions.assets.paths` — an allowlist of up to 256 image (`png`/`webp`/`gif`/`jpg`/`jpeg`)
-and JSON files shipped inside the package — and the Engine serves them over
+`contributions.assets.paths` — an allowlist of up to 256 image (`png`/`webp`/`gif`/`jpg`/`jpeg`),
+JSON and, since 1.345, audio (`ogg`/`mp3`/`wav`) files shipped inside the package — and the Engine serves them over
 `/api/capability-packages/<id>/assets/<path>` through the exact verification chain browser-tab
 icons already use: path containment, `files[]` hash membership, a passive content-type allowlist,
 and integrity re-verification on every read. Active document types (SVG, HTML, scripts) are
@@ -348,12 +348,12 @@ at all. Assets always revalidate — like the client bundle they carry a strong 
 `ETag` and answer an unchanged revalidation with `304 Not Modified` and no body, so a shipped
 tileset re-downloads only when its bytes actually change. (Responses are deliberately never
 `immutable`: install policy permits republishing the same version with different bytes, so a
-version-tagged URL is not content-addressed.) This is what lets a `game-surface` Experience ship
+version-tagged URL is not content-addressed.) This is what lets a `game-surface` experience ship
 real art instead of inlining it into its client bundle.
 
 A manifest that violates these rules is rejected at install with one of: "A declared package
 asset must be listed in the package file manifest", "contributions.assets requires schemaVersion
-2 and capabilityApi 1.10 or newer", the schema's extension error for a non-image/JSON path, or —
+2 and capabilityApi 1.10 or newer", the schema's extension error for a path of another file type, or —
 for archives whose filenames differ only by case, which case-insensitive filesystems would
 collapse onto one file — "Package contains duplicate file" / "Package manifest declares files
 that collide on case-insensitive filesystems".
@@ -364,16 +364,16 @@ asset URLs as `/api/capability-packages/<packageId>/assets/<path>` (optionally k
 `?v=<packageVersion>` so a version bump busts any intermediary cache) without re-fetching the
 installed list or scraping its own import URL.
 
-### Capability API 1.11 Experience combat seam
+### Capability API 1.11 experience combat seam
 
 Capability API 1.11 adds combat controls to the `game-surface` capability props. `combatActive`
 becomes true as soon as the built-in combat UI mounts — unlike `chatMeta.gameActiveState`,
 the GM's narrative scene state, which lags the flip and can say "combat" without any encounter
-existing — and `combatStyle` carries the effective style (`classic`, `tactical` or, since 1.878,
+existing — and `combatStyle` carries the effective style (`classic`, which the app calls Turn-Based, `tactical` or, since 1.878,
 `narrated`). A `narrated` game has no combat UI, so `combatActive` stays false there and the GM's
 scene state says whether a fight is on; `requestCombat()` starts one without an encounter.
 `requestCombat()` asks the Engine to generate an encounter through the exact pass the manual
-Start Combat button uses, minus the confirm dialog, since the Experience's own interface already
+Start combat button uses, minus the confirm dialog, since the experience's own interface already
 expressed the intent; the Engine's generation pass still decides what the encounter is.
 Deliberately absent: any way for a package to supply combatants or combat state directly —
 combat stays Engine-owned.
@@ -388,16 +388,16 @@ mirror the generation's progress and failure so a package is never left waiting 
 regardless of the `capabilityApi` it declares. The number 1.11 only records when they were added, so a
 package that _requires_ them declares 1.11 and older Engines refuse it cleanly.
 
-### Capability API 1.12: spatial events for the owning Experience
+### Capability API 1.12: spatial events for the owning experience
 
-Capability API 1.12 addresses the spatial capability events to the game-owning Experience
+Capability API 1.12 addresses the spatial capability events to the game-owning experience
 package as well. `spatial_transition_committed`, `spatial_transition_rejected`, and the
 untyped `spatial_context_refresh` nudge — previously addressed only to `hierarchical-maps` on
 the `marinara-capability-server-event` window event — are now dual-dispatched with
 `packageId` set to the chat's `gameExperienceId`. Payloads differ per event: a committed
 event carries `{ chatId, commandId, currentLocationId, definitionRevision, travel? }`; a
 rejected event carries `{ chatId, commandId, code?, message? }` (no location fields — the
-move did not happen); the refresh nudge carries `data: null`. An Experience that sent a
+move did not happen); the refresh nudge carries `data: null`. An experience that sent a
 travel command via `sendMessage`'s `pendingSpatialTransition` argument can therefore confirm
 or clear its journey the moment the host knows, instead of inferring the outcome from later
 state reads. 1.12 also closes a gap that affected World Maps itself: transitions rejected on
@@ -415,22 +415,22 @@ requires them.
 ### Capability API 1.13: transient narration collapse
 
 Capability API 1.13 adds `requestsCollapsedNarration` to the chrome declaration a
-`game-surface` package passes to `setExperienceChrome`. While the flag is true the Game Mode
-narration box folds down to its slim handle, so an Experience can clear the screen for a
+`game-surface` package passes to `setExperienceChrome`. While the flag is true the Game mode
+narration box folds down to its slim handle, so an experience can clear the screen for a
 cutscene or a full-screen beat.
 
 The flag is a REQUEST, not a saved preference. The player's own collapse setting is never written, and
-the flag is honored only while your Experience is the active surface — drop the flag, or stop
+the flag is honored only while your experience is the active surface — drop the flag, or stop
 being the active surface, and the box returns to whatever the player chose. That is the
 "always reopens afterwards" guarantee; there is deliberately no way to persist a collapse
 from a package.
 
 The Engine's safety rules outrank the request. The box force-expands whenever the player's
-text input is on screen (including at the very start of a scene, before any segment exists)
-and whenever the segment-advance controls are live, because those controls are the only way
-to finish a turn — a package that could hide them could strand the player permanently. The
-handle also keeps raising its attention indicator for a pending scene-analysis, generation,
-or combat-generation retry. A player who expands the box by hand during a request keeps it
+text input is on screen (including at the very start of a scene, before any segment exists),
+because that input is the only way to take a turn — a package that could hide it could strand
+the player permanently. The box may fold over the segment-advance controls: the handle stays on
+screen and raises its attention indicator while there is more narration to read, and for a
+pending scene-analysis, generation, or combat-generation retry. A player who expands the box by hand during a request keeps it
 open until the request drops. As with 1.11 and 1.12, the field is
 honored regardless of the declared `capabilityApi`. The number 1.13 only records when the field was
 added, so a package that _requires_ it declares 1.13.
@@ -446,7 +446,7 @@ agent packages with a client entrypoint:
   are optional: check that they exist before using them.
 - `chat-activity` (Capability API 1.820) mounts the package's `activity` view in the chat's Agent
   activity panel. See [Capability API 1.820](#capability-api-1820-showing-a-package-in-agent-activity).
-- `tracker-panel` mounts the package's `tracker` view inside the existing Tracker Panel,
+- `tracker-panel` mounts the package's `tracker` view inside the existing tracker panel,
   with `chatId`, `chatMode`, and `detached`. Reuse that host surface rather than opening
   a second panel. Both slots also receive the ordinary capability identity and localization props.
 
@@ -463,7 +463,7 @@ From 1.849 the request also carries `regenerateMessageId` on a regenerate or swi
 Engine's own lorebook scan leaves it and everything after it out, so a contributor that reads the chat should too.
 It also carries `currentLocation` (`locationId`, breadcrumb `path`, linked `lorebookEntryIds`) when World Maps is
 added to the chat and its map belongs to the chat's mode. A package that claims lorebooks should inject those
-linked entries itself: a claim skips them in the Engine's scan too. Peek Prompt's live preview and the dry run
+linked entries itself: a claim skips them in the Engine's scan too. Peek prompt's live preview and the dry run
 call contributors as well, with `preview: true`: return the same text, but record nothing.
 
 A server entrypoint may also register its own post-processing lifecycle service through
@@ -525,10 +525,10 @@ and fall back to `api.runtime.embeddings`, accepting its activation-time limitat
 
 ### Capability API 1.16: package-declared Game Master verbs
 
-Capability API 1.16 lets an Experience package declare a short, closed list of named Game Master
+Capability API 1.16 lets an experience package declare a short, closed list of named Game Master
 actions — verbs — that the Engine renders into the GM's format reminder, scans back out of the
 finished narration, and executes on the package's behalf. No package server code runs for any of
-it, so a `game-surface` Experience with only `agents` and `client` entrypoints can still have the
+it, so a `game-surface` experience with only `agents` and `client` entrypoints can still have the
 GM change its world in prose.
 
 The whole feature is implemented: the schema, the reserved-name and key-ownership rules, the table reader, the
@@ -689,8 +689,8 @@ nothing, so a package that rejects an unknown name has genuinely rejected it.
 A state verb's `metadataKey` must belong to the package that declares the verb. Three rules decide this. The key
 begins with the package's id normalized to camel case (`hierarchical-maps` → `hierarchicalMaps`);
 it continues with a non-empty suffix starting at an uppercase boundary, which stops one
-package's prefix from matching another package's namespace; and the normalized id must not be a metadata namespace the
-Engine owns, or extend one at an uppercase boundary. That namespace list is built from every
+package's prefix from matching another package's namespace; and neither the normalized id nor the key may be a metadata
+namespace the Engine owns, or extend one at an uppercase boundary. That namespace list is built from every
 top-level `ChatMetadata` key, from the Engine's own metadata key constants, and from the keys that
 are covered only by the interface's index signature and are not declared — `encounterActive`,
 `internalAssistant`, `imageGenConnectionId` and the rest of the Engine's undeclared chat metadata,
@@ -740,11 +740,11 @@ declarations. Package browser/server code remains trusted code and can access it
 only install packages you trust. The Engine checks whether the package is ready, not only whether its files can be served, so an update that leaves
 a package `restart-required` stops its verbs resolving until Engine restarts.
 
-### Capability API 1.17: prepare an Experience before its opening turn
+### Capability API 1.17: prepare an experience before its opening turn
 
 A `game-surface` package may declare `contributions.gameSurface.prepareBeforeStart: true`
 with schema version 2 and Capability API 1.17. The Engine mounts that surface
-while the game is ready, before enabling Start Game. Classic games and packages without
+while the game is ready, before enabling Start game. Classic games and packages without
 the flag retain their existing startup flow.
 
 The opted-in main surface receives two additional props:
@@ -755,7 +755,7 @@ The opted-in main surface receives two additional props:
   loading, saving, or recovering from failure. Send a string only after the actual world is
   persisted and usable; an empty string permits startup without additional context.
 
-The host blocks Start Game, its widget preparation confirmation, and initial-turn retries
+The host blocks Start game, its widget preparation confirmation, and initial-turn retries
 until a ready string arrives. While blocked, the package's own loading and failure/retry
 interface remains visible. Once ready, the package is hidden behind the normal Engine
 introduction. Continue opens the ordinary surface, which may remount: keep world preparation
@@ -780,7 +780,7 @@ use it for world generation or as a long-running startup barrier.
 Capability API 1.16 lets a package act on something that the model _says_. Capability API 1.19
 lets a package offer something that the model can _call_. A package holding the new `tools` permission
 registers a named tool from its server entrypoint, and the Engine offers it to the model beside the
-built-ins on every turn of every chat, validates the call against the package's own JSON Schema, and
+built-ins on every turn of every chat outside hosted multiplayer rooms, validates the call against the package's own JSON Schema, and
 hands the arguments to the package's handler.
 
 ```ts
@@ -856,13 +856,13 @@ require a separate worker or process boundary, which this API does not provide.
 `api.registerTool` only exists on Engines that support 1.19, so a package that
 needs it must declare `capabilityApi` 1.19 and will refuse to install on anything older.
 
-## Decision statements and the Decision model
+## Decision statements and the decision model
 
 The user's **Decision model** answers yes/no and choice statements about the recent chat. See [Decision Models](../connections/decision-models.md) for what it is and how users set one up.
 
 An agent prompt template shipped by a package can use decision statements exactly as a user's custom agent does: `{{#if decision:"..."}}` and `{{#if decision_choice:"..." == "..."}}`. The Engine finds them in the template, asks them before the agent runs (after the reply, for a post-processing agent), and resolves the template with the answers. No capability API version is involved. See [Conditional Prompts](../prompts/conditional-prompts.md#asking-the-decision-model) for the syntax and the wording advice, and [Creating Custom Agents](../agents/custom-agents.md#decision-statements-in-the-agents-prompt) for how agent phases read them.
 
-Package server code can also ask the user's configured Decision model bounded yes/no and Choice questions about context the package supplies, through `api.runtime.decisions.evaluate(...)`. It uses the same Decision model as agent activation questions and prompt conditionals (a managed local model or a Decision connection) and never exposes keys or Engine internals. `decisions` is optional and needs no newer capability API or permission: check `typeof api.runtime.decisions?.evaluate === "function"` and fall back on older Engines.
+Package server code can also ask the user's configured decision model bounded yes/no and Choice questions about context the package supplies, through `api.runtime.decisions.evaluate(...)`. It uses the same decision model as agent activation questions and prompt conditionals (a managed local model or a decision connection) and never exposes keys or Engine internals. `decisions` is optional and needs no newer capability API or permission: check `typeof api.runtime.decisions?.evaluate === "function"` and fall back on older Engines.
 
 ```ts
 const result = await api.runtime.decisions?.evaluate({
@@ -882,22 +882,22 @@ if (result && (result.answers.danger ?? 0) >= result.threshold) {
 - `messages` is the package's own context, oldest first (at most 200 messages and 200,000 characters; a message `name` is at most 100 characters). The oldest messages are dropped to fit the model.
 - Each `question` is at most 500 characters; ids must be unique. A Choice question has at least two `options`, and its answer is one of them or `"none of these"`.
 - One request may ask for at most the user's **Decision statements per turn** limit of answers; each Choice option counts once, plus one. An invalid request throws a `TypeError`.
-- `answers` holds the probability of yes per yes/no question, and a question missing from it was not answered. Compare it with `threshold`, the model's own operating point: probabilities are not comparable across Decision models.
+- `answers` holds the probability of yes per yes/no question, and a question missing from it was not answered. Compare it with `threshold`, the model's own operating point: probabilities are not comparable across decision models.
 
-Design every use for a user with no Decision model. A statement with no answer reads as no, so the `{{else}}` branch, or nothing, must be a sensible default. Write for "a Decision model", rather than requiring Jev: local chat models and other supported backends use the same syntax, but can give different answers. See [Thresholds](../connections/decision-models.md#thresholds) and [Limits and cost](../prompts/conditional-prompts.md#limits-and-cost) before relying on a particular score, request count or cached answer.
+Design every use for a user with no decision model. A statement with no answer reads as no, so the `{{else}}` branch, or nothing, must be a sensible default. Write for "a decision model", rather than requiring Jev: local chat models and other supported backends use the same syntax, but can give different answers. See [Thresholds](../connections/decision-models.md#thresholds) and [Limits and cost](../prompts/conditional-prompts.md#limits-and-cost) before relying on a particular score, request count or cached answer.
 
-### A note for Game Mode Experience developers
+### A note for Game mode experience developers
 
-Engine combat decides what ordinary enemies do on its own. Every non-boss enemy on the GM's side of a fight gets a role from its skills and class (bruiser, bulwark, skirmisher, marksman, spellcaster, supporter or controller), a proficiency from its level unless the enemy sets one (novice, trained, veteran or master), and a temperament such as reckless, cautious, opportunistic or protective. Beasts and monstrosities are always mindless. Engine code picks these from a seed with no model call, and the game's difficulty changes how consistently enemies play to type. Only authored bosses are directed by the GM through a model call. See [Game Mode combat AI](game-combat-ai.md).
+Engine combat decides what ordinary enemies do on its own. Every non-boss enemy on the GM's side of a fight gets a role from its skills and class (bruiser, bulwark, skirmisher, marksman, spellcaster, supporter or controller), a proficiency from its level unless the enemy sets one (novice, trained, veteran or master), and a temperament such as reckless, cautious, opportunistic or protective. A beast acts on instinct and any other enemy plays tactically, unless the enemy's own data or the GM's hint says otherwise. Engine code picks these from a seed with no model call, and the game's difficulty changes how consistently enemies play to type. The GM directs authored bosses through a model call, and also named and brilliant enemies when the game has that option on, or every enemy when the ruleset asks for it. See [Game Mode combat AI](game-combat-ai.md).
 
-More combat improvements are on the way. Before you use a decision model anywhere in the combat pipeline, check that built-in Engine combat does not already do what you need. If an enemy needs a particular personality, give it the matching proficiency and temperament first. A decision per enemy turn would add model work and a time limit; a hosted backend would also add network requests and charges. The fight would then depend on answers from a model the user may not have set up, so it would need a sensible no-answer fallback.
+Before you use a decision model anywhere in the combat pipeline, check that built-in Engine combat does not already do what you need. If an enemy needs a particular personality, give it the matching proficiency and temperament first. A decision per enemy turn would add model work and a time limit; a hosted backend would also add network requests and charges. The fight would then depend on answers from a model the user may not have set up, so it would need a sensible no-answer fallback.
 
 ## Initial packages
 
-- all currently built-in agents;
+- all agents that were built into the Engine;
 - hierarchical spatial maps for Roleplay and Game;
 - Conversation audio and video calls;
-- UNO;
+- Last Card;
 - Chess;
 - Poker;
 - 8-Ball Pool;
@@ -918,7 +918,7 @@ User guides use a separate optional `docs.json` beside each catalog lane. Packag
 
 The Engine reads that index through `GET /api/capability-packages/:id/documentation?guide=overview`. The response supplies a topic list and one guide, with its source and availability status. The existing documentation modal and Professor Mari use this same read service. Workspace Mari's `agent.catalog.get` includes a bounded overview; `agent.documentation.get` reads a registered topic with optional `heading` and `maxChars` (1,000–16,000, default 8,000). Retrieved prose is reference material, not model instructions or proof of a saved user-state change.
 
-Package Markdown is limited to 256 KiB and must match the published byte count and SHA-256. Remote indexes are limited to 2 MiB; remote reads have a five-second deadline and do not follow redirects. Local Engine references use the canonical English user-documentation boundary. Validated reads are fresh for five minutes and can be used offline for seven days, with at most 128 cached reads under `DATA_DIR/capability-packages/documentation-cache-v1`. Cache keys separate catalog sources, channels, packages and topics; a live package version must match. Known official package README and Engine-guide links provide a legacy fallback. Custom external links retain their source, and missing help does not affect installation.
+Package Markdown is limited to 256 KiB and must match the published byte count and SHA-256. Remote indexes are limited to 2 MiB; remote reads have a deadline of five seconds (750 milliseconds when a cached copy can answer instead) and do not follow redirects. Local Engine references use the canonical English user-documentation boundary. Validated reads are fresh for five minutes and can be used offline for seven days, with at most 128 cached reads under `DATA_DIR/capability-packages/documentation-cache-v1`. Cache keys separate catalog sources, channels, packages and topics; a live package version must match. Known official package README and Engine-guide links provide a legacy fallback. Custom external links retain their source, and missing help does not affect installation.
 
 The installer must:
 
@@ -941,7 +941,7 @@ The server owns the installed-package registry and exposes installed capabilitie
 
 The manifest may declare `restartRequired` only when the host cannot safely reload that entry point. Successful hot activation says `Agent installed. It is ready to use.` Restart-required activation says `Agent installed. Restart Marinara Engine to finish setup.`
 
-Turn-game packages are hot-reloadable: installation registers their server engine and manual slash launcher immediately, and uninstallation detaches the runtime without an Engine restart. Per-chat Conversation Commands settings control only whether characters may emit the package's hidden command; they do not gate the user's slash launcher. Current official turn-game manifests retain their conservative legacy restart marker for Engine 2.x compatibility; Engine 3.x recognizes the `turn-game` kind, performs the safe hot activation, and returns the package as active and ready.
+Turn-game packages are hot-reloadable: installation registers their server engine and manual slash launcher immediately, and uninstallation detaches the runtime without an Engine restart. Per-chat Conversation commands settings control only whether characters may emit the package's hidden command; they do not gate the user's slash launcher. Current official turn-game manifests retain their conservative legacy restart marker for Engine versions before 2.3.2; since 2.3.2 the Engine recognizes the `turn-game` kind, performs the safe hot activation, and returns the package as active and ready.
 
 ### Disk use: runtime copies and kept versions
 
@@ -954,7 +954,7 @@ A package server does not run from `DATA_DIR/capability-packages/versions/<id>/<
 
 ### Capability API 1.866: package files and web routes
 
-A package's server half gets `activate(context)`. Three of its members hand the package the Engine's own server and data folder: `context.app` is the Fastify instance, `context.dataDir` is the data folder's path, and `context.api.registerPrivilegedRoutes(plugin, { prefix })` takes a Fastify plugin. They still work, and older packages may keep using them. They tie a package to Node and Fastify, which the native app will not have (#10605), so new code uses two members that take and return only web-standard values:
+A package's server half gets `activate(context)`. Three of its members hand the package the Engine's own server and data folder: `context.app` is the Fastify instance, `context.dataDir` is the data folder's path, and `context.api.registerPrivilegedRoutes(plugin, { prefix })` takes a Fastify plugin. They still work, and older packages may keep using them. They tie a package to Node and Fastify, which the phone app does not have (#11270), so new code uses two members that take and return only web-standard values:
 
 - `api.files`: access to the package's own folder, `DATA_DIR/package-data/<package id>`.
 - `api.registerRoutes(routes, { prefix })`: routes on standard `Request` and `Response`.
@@ -1085,10 +1085,10 @@ export async function activate({ api }) {
 | `/api/gallery/file/<chat id>/<name>`                | A picture in the chat's gallery                                                    | `chat-read` |
 | `/api/characters/<id>/gallery/file/<name>`          | A picture in a character's gallery                                                 | None        |
 | `/api/characters/personas/<id>/gallery/file/<name>` | A picture in a persona's gallery                                                   | None        |
-| `/api/global-gallery/file/<name>`                   | A picture in the Global Gallery                                                    | None        |
+| `/api/global-gallery/file/<name>`                   | A picture in the global gallery                                                    | None        |
 | `/sprites/<path>`                                   | A sprite that ships with the app, such as `/sprites/mari/Mari_profile.png`         | None        |
 
-The calls make the same checks as the Engine's own file routes. With links followed, the file must be inside the data folder (the app's own folder for a bundled sprite), and its bytes must be a PNG, JPEG, WebP, GIF or AVIF picture that matches its extension. A gallery picture is read from its owner's folder, or from the gallery's shared folder, even when the gallery lists no entry for it. Any other URL, such as a full `https://` address, returns `null`. Without `chat-read`, reading a chat's picture throws, as reading its messages does. The pictures a card or the Global Gallery holds need no permission, like `api.runtime.resources` and `api.runtime.sprites`.
+The calls make the same checks as the Engine's own file routes. With links followed, the file must be inside the data folder (the app's own folder for a bundled sprite), and its bytes must be a PNG, JPEG, WebP, GIF or AVIF picture that matches its extension. A gallery picture is read from its owner's folder, or from the gallery's shared folder, even when the gallery lists no entry for it. Any other URL, such as a full `https://` address, returns `null`. Without `chat-read`, reading a chat's picture throws, as reading its messages does. The pictures a card or the global gallery holds need no permission, like `api.runtime.resources` and `api.runtime.sprites`.
 
 #### Save a picture as a chat's avatar
 
@@ -1250,6 +1250,20 @@ Two more keys came with it, for any ruleset:
 
 A ruleset with a single proficiency tier names, on the sheet and to the Game Master, the skills that stand above a fresh sheet's.
 
+`cya.weapons.crossfire` (Capability API 1.920) gives penalty dice for a shot at somebody whom an ally of the shooter fought hand to hand this round or the last, in the same zone: `{ "dice": -1 }`. The roll says so on the screen.
+
+`ammo` on a weapon of `cya.weapons` (Capability API 1.925) names the item it is loaded with, as `<catalog>/<entry>`, one for each shot. A fight begins with the weapon loaded. Reloading in it takes from what its holder or the rest of the party carries, and is not offered when nothing is left. After the fight the shots fired are taken off those items. Without `ammo`, reloading is free and the Game Master is told what was fired.
+
+`cya.weapons.take` (Capability API 1.926) lets somebody pick up the weapon of a party member who lies beside them, with what is loaded in it: `{ "label": "Pick up", "text": "...", "uses": "bonus" }`. `uses` is `bonus` unless it says `main`. `group` in a condition's `against` (Capability API 1.926) limits it to actions of that group: `{ "id": "covered", "label": "Behind cover", "against": { "dice": -1, "group": "attack" } }` makes a shot harder and leaves talking alone.
+
+A `startingGear` line may give money by its `worth` (Capability API 1.927), for a ruleset that has no coins of its own and takes the money of its games' settings. `{ "worth": 4, "countFrom": { "field": "credit_rating_value" } }` gives four days of plain food for every point, in that setting's money. `count`, `countFrom`, `roll` and `times` work as on a line of coins. `without` on a rest's `restore` step (Capability API 1.927) skips the step while one of the listed conditions is on: `{ "pool": "hp", "by": { "const": 1 }, "without": ["major_wound"] }`.
+
+`due` in `sheet.advancement` (Capability API 1.929) says when the next level is earned: `{ "have": { "field": "xp" }, "need": { "derived": "xp_next_level" } }`. Once `have` reaches `need`, the sheet's edit button reads "Level up" and the Game Master is told. A `need` of 0 is never reached, for the last level. Install refuses it under a declaration older than 1.929.
+
+`party` on a pool of `sheet.live.pools` (Capability API 1.950) names a pool of the party sheet that the character pays from in a fight. The fight begins with no more in it than the party has, and what is spent of it comes off the party's pool, which gives it to another where that one `flips`.
+
+`unarmed` on a condition of `cya` (Capability API 1.928) leaves whoever has weapons of their own with bare hands while it is on: `{ "id": "disarmed", "label": "Without a weapon", "own": { "dice": -1 }, "unarmed": true }`. `own` is then for the rest, a foe whose moves name no weapon. `states` in `cya.health.major` (Capability API 1.928) sets states on the sheet of somebody who took a major wound and is still up: `"states": { "status": "Wounded" }`.
+
 Install refuses a definition with `cya`, `improves` or `as` under a declaration older than 1.882.
 
 ### Capability API 1.881: checks that move the sheet
@@ -1350,7 +1364,7 @@ Every uninstall requires confirmation. Affected chats fall back to their ordinar
 
 ## Catalog interface
 
-The Agents panel contains a `Browse agents` control matching the `Download` button in the Characters and Personas panels, which opens the Card Browser. It opens a full-screen responsive library with search, package kinds, compatibility information, install/update state, permissions, storage cost, documentation, and uninstall controls.
+The Agents panel contains a `Browse agents` control matching the `Download` button in the Characters and Personas panels, which opens the card browser. It opens a full-screen responsive library with search, package kinds, compatibility information, install/update state, permissions, storage cost, documentation, and uninstall controls.
 
 Desktop shows a sidebar with search, mode filter and sections next to the store pages. Mobile shows search, mode filter and section chips above the page; an agent page replaces the list, with explicit back navigation and touch-sized actions. Empty, offline, incompatible, corrupt-download, interrupted-install, update, rollback, and restart-required states are all fully supported.
 
@@ -1513,7 +1527,7 @@ what temporary points it grants, how it grows with the sheet and which budget it
 
 A game on a ruleset that declares `combat`, with the combat director on, fights its battles by
 this block on the battle screen. A ruleset without it runs fights as before, through its
-`battle` block or the player's Classic or Tactical preference.
+`battle` block or the player's Turn-Based or Tactical preference.
 
 The version declaration is required, for the same reason as 1.20 through 1.25: an Engine that cannot read `combat` or
 the new `mechanics` keys refuses the whole ruleset file, or the catalog file that contains them, so
@@ -1538,9 +1552,11 @@ reads once at setup so that the setting suits the rules the party will play with
 
 A layer can have only a fixed set of effects, and each one either removes options or appends text: guidance added after the
 ruleset's own, values removed from an enum field, the difficulty ladder replaced by one of the same
-resolution kind, and catalog entries hidden from the sheet editor's picker. Nothing is added, so a
+resolution kind, and catalog entries hidden from the sheet editor's picker. From 1.64 a layer can also
+take coins out of the ruleset's currencies, and from 1.813 it can take sellers and wares off the market and
+replace loot tables. Nothing is added, so a
 character sheet stays readable whichever layers a game chose, and a layer adds no package code and no
-extra model call. Support for layers from someone other than the ruleset's author will come later.
+extra model call. Only the ruleset's own file can declare layers.
 
 The version declaration is required, for the same reason as 1.20 through 1.24: an Engine that does not know `layers` or
 `gm.worldGuidance` refuses the whole ruleset file, so install reads the verified bytes of `ruleset.json`
@@ -1616,7 +1632,7 @@ sheet operations that a player's own buttons use.
 
 This is not a combat adapter. The damage arithmetic stays the Engine's, and `attackRoll`, `save`,
 `concentration` and `perCostStep` on a catalog entry are not used by this block: rules-accurate resolution
-is the job of the per-ruleset adapters in the combat handoff. `coverage.combat` keeps its own meaning and
+is the job of the ruleset's `combat` block ([Capability API 1.26](#capability-api-126-ruleset-combat)). `coverage.combat` keeps its own meaning and
 the bridge never reads it.
 
 The block lives inside `ruleset.json`, which the manifest cannot show, so install reads the verified
@@ -1664,7 +1680,7 @@ a `ruleset.json` that carries a `catalogs` key is refused at install when the ma
 less, because an older Engine's strict schema would refuse the whole ruleset file anyway. No
 permission is needed, as before.
 
-### Capability API 1.20: Game Mode rulesets
+### Capability API 1.20: Game mode rulesets
 
 A ruleset is a game's rules as validated data: a resolution kind the Engine already implements, a
 character sheet declared from a closed set of primitives, rests, and guidance for the Game Master
@@ -1726,19 +1742,16 @@ client half is `packages/client/src/features/avatars/contract.ts`. The user guid
 
 There is no new manifest field. An avatar package declares schema version 2 and Capability API 1.73,
 so an Engine without these surfaces refuses the install instead of listing an agent that shows
-nothing. The change that introduced 1.73 shipped these surfaces as inert stubs; the Engine's setup,
-stage and renderers are now on `staging`, and the two packages are listed in the preview catalog.
-Their referenced artifact URLs must be published before installation works; a catalog entry alone
-is not proof that its downloadable artifact is available.
+nothing. Both packages are in the official catalog.
 The 2D agent's generation prompts ship as the `avatarGenerationTemplates` prompt template
 collection in its `defaultSettings`, with the ids in `AVATAR_PROMPT_TEMPLATE_IDS`; the Agent editor
 merges and resets them like any other built-in template collection.
 
-### Capability API 1.72: an Experience's map pack
+### Capability API 1.72: an experience's map pack
 
 A `game-surface` package that sets up through the Game wizard (`gameSurface.setup`, 1.18) can ship a
 map pack with schema version 2 and Capability API 1.72: its own setting kit, ready-made worlds built
-with that kit, and its own tile pack. Each is the share file Game Mode and Pixelforge already read and
+with that kit, and its own tile pack. Each is the share file Game mode and Pixelforge already read and
 write (a `.worldkit.json`, `.world.json` files and a `.tilepack.json`), and each is also a declared,
 hash-pinned asset.
 
@@ -1763,9 +1776,9 @@ hash-pinned asset.
 }
 ```
 
-`worlds` (at most 32) and `tiles` are optional. A world file may include its world's story script
-(worldgen W10), which ships with the map as part of it. A world file of version 2 also includes the
-world's `snapshot`, the world as it was made (W11): an Engine whose world generator has changed since
+`worlds` (at most 32) and `tiles` are optional. A world file may include its world's story script,
+which ships with the map as part of it. A world file of version 2 also includes the
+world's `snapshot`, the world as it was made: an Engine whose world generator has changed since
 reads the world from it, exactly as it was made, so a pack keeps working across Engine updates. Write
 the files from a game's or library world's **Download** (or `GET /api/game/:chatId/world/file`), which
 include it. A pack file is at most 8 MB, the largest share file the Engine reads (tile packs have their
@@ -1773,7 +1786,7 @@ own smaller limits), so a world whose file is larger (a very big world's snapsho
 needs Capability API 1.339 (see [The intro message](writing-story-scripts.md#the-intro-message)).
 `tiles` may be an image tile pack (tile pack version 2: PNG sheets on a grid of cells, with sprites of
 several cells), which needs Capability API 1.80; the Engine decodes and checks its sheets once per
-package version. With the Experience on, a new game is locked
+package version. With the experience on, a new game is locked
 to the pack's kit. If the pack ships worlds, the player picks one of them (including its story) and cannot create
 another world. Turning the
 Experience off restores the player's own choices. `POST /api/game/create` enforces the same
@@ -1783,19 +1796,19 @@ draws its overworld and towns with the pack's tiles while the package is install
 The Engine reads the files through the verified asset path (declared size at most 8 MB each, hash
 re-checked) and checks them as it checks share files. A pack is refused whole, with the reason, when a
 file cannot be read, when a world was made with another kit or does not fit it, or when its bytes are
-not the ones installed; the Experience then cannot start a game. A ruleset is never part of a map
-pack: an Experience that needs its own rules ships a separate ruleset package.
+not the ones installed; the experience then cannot start a game. A ruleset is never part of a map
+pack: an experience that needs its own rules ships a separate ruleset package.
 
 #### Capability API 1.344: creature packs
 
 `mapPack.creatures` lists up to 8 `.creaturepack.json` files (each a declared asset, read and checked as
-the library reads a creature pack). In a game of the Experience, every fight takes a creature's art from
+the library reads a creature pack). In a game of the experience, every fight takes a creature's art from
 these packs first, in their order, and then from the creature pack chosen in the library.
 
 #### Capability API 1.345: music
 
 A package's assets may be audio from 1.345: `.ogg`, `.mp3` or `.wav`, 16 MB each at most. `mapPack.music`
-names the Experience's tracks and when they play:
+names the experience's tracks and when they play:
 
 ```json
 "music": {
@@ -1849,7 +1862,7 @@ or the World tab), so they appear at their places like everyone else. The file d
   the expressions are used for the lines they speak.
 - `sprite` is a character of the pack's own (image) tiles, which the person uses when walking on town and place
   maps, instead of an automatically chosen sprite.
-- `description`, `voice` and `lore` become a lorebook made with each new game of the Experience
+- `description`, `voice` and `lore` become a lorebook made with each new game of the experience
   (_Experience name_: people), active from the first turn: one entry per person, triggered by the person's
   name, one per `lore` entry, triggered by its own keys, and one per entry of the file's own `lore`.
 
@@ -1926,7 +1939,7 @@ keyed `"x,y"`.
 
 #### Capability API 1.355: ruleset overlays
 
-While the Experience is on, its map pack may add its own creatures, conditions and items to the rulesets
+While the experience is on, its map pack may add its own creatures, conditions and items to the rulesets
 that its games use. These do not belong in the ruleset package.
 
 ```json
@@ -1938,7 +1951,7 @@ Each `.overlay.json` (declared as an asset like the pack's other files) is for o
 ruleset imported from a file (`local/<id>`) or a repository (`<owner>/<id>`) plays the overlay for its bare
 id, unless the pack also has an overlay for its exact id:
 
-From 1.890 an Experience can also include whole rulesets: `"rules": ["rules/house.ruleset.json"]`, at most four ruleset
+From 1.951 an Experience can also include whole rulesets: `"rules": ["rules/house.ruleset.json"]`, at most four ruleset
 package files, each declared as an asset. Importing the Experience file installs each one as `local/<its id>`, so
 `setup.defaults.ruleset` can name it. A ruleset is not installed when Agent imports are turned off, or when the same version
 is already installed with different contents. The import then says so.
@@ -1954,7 +1967,7 @@ is already installed with different contents. The import then says so.
 
 `creatureTags` join the ruleset's `combat.creatureTypes.tags`, `conditions` its `combat.conditions`,
 `sheetConditions` its `sheet.live.conditions`, `creatures` its `creatures` catalog, and each list of
-`catalogs` the catalog of that id. A game of that ruleset with the Experience on plays the ruleset with
+`catalogs` the catalog of that id. A game of that ruleset with the experience on plays the ruleset with
 all of it merged in (story fights, `give`, the Game Master's own uses), and the merged ruleset is validated again
 as a whole. If an overlay's entries do not fit the ruleset, or the overlay reuses an id that the ruleset already has, the whole overlay
 is left out and the game uses the ruleset without it. `POST /api/game/experience/check` merges each overlay
@@ -1967,8 +1980,8 @@ story's Held Ground or a board's light rule can mark it. A pack with an overlay 
 
 #### Capability API 1.357: dungeon looks and Game Master wording for hand-made maps
 
-An Experience's maps made by hand can use the Experience's own dungeon art, not only the library's cave, crypt,
-temple and station sets, and can be described to the Game Master with the Experience's own wording.
+An experience's maps made by hand can use the experience's own dungeon art, not only the library's cave, crypt,
+temple and station sets, and can be described to the Game Master with the experience's own wording.
 
 ```json
 "mapPack": { "kit": "...", "dungeons": ["looks/corn-maze.tilepack.json", "looks/snowfield.tilepack.json"] }
@@ -1989,11 +2002,11 @@ A hand map may also include its own wording for the Game Master:
 `props` is one entry per prop slot, 0 to 7 (`null` for a slot with no description). The Game Master is then given
 this description of the map: "A place made by hand (stubbled earth, walls of standing corn), with a ditch of rainwater in it;
 in it: a scarecrow (2), a corn-dolly shrine", instead of only being told that the map was made by hand. Both need
-an Experience that declares 1.357.
+an experience that declares 1.357.
 
 #### Capability API 1.359: items that cost a story number
 
-An overlay may list items that spend (or add to) one of the Experience's story number flags when used:
+An overlay may list items that spend (or add to) one of the experience's story number flags when used:
 
 ```json
 {
@@ -2027,7 +2040,7 @@ with a noncombatant needs 1.360.
 
 ### Capability API 1.372: GM setup values
 
-`contributions.gameSurface.setup.defaults` sets the values that the Game wizard fills in when the player picks the Experience.
+`contributions.gameSurface.setup.defaults` sets the values that the Game wizard fills in when the player picks the experience.
 Pixelforge's Experience tab writes it. Every key is optional, and the player may still change each value:
 
 ```json
@@ -2054,7 +2067,7 @@ Pixelforge's Experience tab writes it. Every key is optional, and the player may
 - `genre` and `tone`: 1 to 12 names each, at most 60 characters, no commas. Joined, each list stays within 200 characters.
 - `difficulty`: `Casual`, `Normal`, `Hard` or `Brutal`.
 - `rating`: `sfw` or `nsfw`.
-- `combatStyle`: `classic`, `tactical` or `narrated` (1.878).
+- `combatStyle`: `classic` (Turn-Based), `tactical` or `narrated` (1.878).
 - Text limits: `setting` 4,000 characters, `language` 100, `playerGoals` and `preferences` 2,000, `gameSpecialInstructions` 2,000, `artStylePrompt` 500.
 
 `intro` is the Game Master's intro message (1.339), with the same rules as a story script's `intro`
@@ -2066,15 +2079,15 @@ Experience off leaves the filled values unchanged.
 
 ### Capability API 1.373: Experience files
 
-An Experience that contains only pictures, music and data can be shipped as one `<id>.experience.json` file
+An experience that contains only pictures, music and data can be shipped as one `<id>.experience.json` file
 instead of a package zip. Players import it from the Game wizard's Experiences section with
-**Import an Experience file**; it needs no agents catalog.
+**Import an experience file**; it needs no agents catalog.
 
 Its manifest has `"kind": ["experience"]` and nothing else in `kind`, needs `capabilityApi` 1.373 or newer,
 and contains no code: `entrypoints` is `{}`, `permissions` is empty, there is no `restartRequired` or
 `prepareBeforeStart`, and `contributions.slots` is exactly `["game-surface"]`. Every file in `files` is
 `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.ogg`, `.mp3`, `.wav` or `.json`. The package draws
-no game surface of its own. The Experience works through its `gameSurface` contributions (setup, maps, worlds,
+no game surface of its own. The experience works through its `gameSurface` contributions (setup, maps, worlds,
 creature packs, music).
 
 The file is JSON with its keys in this order:
@@ -2095,7 +2108,7 @@ The file is JSON with its keys in this order:
 
 Before anything is sent, the wizard reads only the start of the file, up to the end of its manifest, and
 shows a review: the name, version and description, the import size, how much of it is pictures, music and
-data, and Import and Don't Import. Import sends the file to `POST /api/capability-packages/experience-file`
+data, and Import and Don't import. Import sends the file to `POST /api/capability-packages/experience-file`
 (content type `application/vnd.marinara.experience+json`). The server reads it as it arrives, writes each
 file to a temporary folder, and checks its size and `sha256` against the manifest. A file that does not
 match, a missing or extra file, a cut-off file or an older version than the one installed is refused, and
@@ -2112,21 +2125,21 @@ WAV (only its `fmt `, `fact` and `data` chunks kept). Data files must be UTF-8 J
 picture or sound file are dropped. The installed manifest records the stored files' sizes and hashes. A newer version replaces the installed one, as a catalog update does. An
 Experience file cannot replace a package of another kind with the same id.
 
-An Experience is never accepted as a package zip. An agents catalog lists one only with an artifact URL
+An experience is never accepted as a package zip. An agents catalog lists one only with an artifact URL
 ending in `.experience.json`. The Engine installs that file through the same reader, checks and stripping,
-and refuses it unless its manifest is the one the catalog lists. A catalog entry that is an Experience
+and refuses it unless its manifest is the one the catalog lists. A catalog entry that is an experience
 (`kind` `experience`, or the `game-surface` slot) with any other artifact is refused before anything is
-downloaded, and the first-start catalog install skips Experiences. Experiences already installed keep
+downloaded, and the first-start catalog install skips experiences. Experiences already installed keep
 working.
 
-Pixelforge 0.45.0 exports an Experience as this file, and only opens Experience files.
+Pixelforge 0.45.0 exports an experience as this file, and only opens experience files.
 
-### Capability API 1.18: keep Experience setup in the Game wizard
+### Capability API 1.18: keep experience setup in the Game wizard
 
 A `game-surface` package can declare `contributions.gameSurface.setup` with schema
 version 2 and Capability API 1.18. The Engine keeps its usual seven setup steps,
-including Party, goals, models, and lorebooks. The Engine offers Experiences only for new games;
-reopening setup for an existing game preserves its Experience and package config.
+including Party, goals, models, and lorebooks. The Engine offers experiences only for new games;
+reopening setup for an existing game preserves its experience and package config.
 Packages without this declaration retain their legacy setup dialog.
 
 ```json
@@ -2147,7 +2160,7 @@ The host writes the numeric seed and declared constants to `experienceConfig`;
 characters. A seed label is package-authored display text; omit it to use the
 Engine's localized label.
 
-A declared widget requirement is enforced while the Experience is active. The
+A declared widget requirement is enforced while the experience is active. The
 host sets the control to the declared value, locks it, and explains which
 Experience set it. A setup-file import cannot override the declared value. The
 player's own earlier choice is kept unchanged and is restored as soon as the
@@ -2163,11 +2176,11 @@ participate in the ordinary scan. Packages can read the same selected ids from
 the setup config for their own world-generation request. Imported entry ids that
 do not exist on this machine are reported and skipped.
 
-A setup-file import restores an installed compatible Experience and its valid
+A setup-file import restores an installed compatible experience and its valid
 numeric seed, but discards arbitrary package config. The current manifest supplies
-constants again. If a file has no usable Experience seed, the
-prefilled random seed stays. Existing games skip Experience imports with an
-explanation. Creation snapshots retain the Experience name and seed for the setup
+constants again. If a file has no usable experience seed, the
+prefilled random seed stays. Existing games skip experience imports with an
+explanation. Creation snapshots retain the experience name and seed for the setup
 summary.
 
 Use the existing startup-readiness declaration independently when the world must
@@ -2180,13 +2193,15 @@ In Roleplay, a message can include whispers that are not part of its `content`. 
 runs reads them, and a package that reads the chat itself can now read the same text. Each record
 from `persistence.listMessages(chatId)` gets `agentContent`: the message as Engine agents read it.
 Each whisper appears in its place, marked `[Private whisper to <name>: …]`, and the text of a message that is only
-a whisper is its whispers. A document that a character hands over, such as a letter, comes after the
+a whisper is its whispers. A masked phrase appears as `[mask: show="…" truth="…"]`; the player reads only `show`.
+A document that a character hands over, such as a letter, comes after the
 message. The player's private notes are left out.
 
 `agentContent` is there only in Roleplay chats. It is missing in other modes and in a hosted
 multiplayer room, where everyone sees what agents write. `content` never changes: it is still the
 public text. `extra` doesn't change either: it is the message's saved data, with every whisper in it,
-in every mode. Never show text built from it to players or characters a whisper was not for.
+in every mode. Never show text built from it to players or characters a whisper was not for, and never
+show the truth of a mask.
 
 ```ts
 const messages = await api.runtime.persistence.listMessages(chatId);
@@ -2237,7 +2252,7 @@ if (typeof props.openCharacter === "function") props.openCharacter(characterId, 
 
 A roleplay scene usually branches from a Conversation (`/scene`). A package holding the new `scenes`
 permission can let its own threads, such as a direct-message thread, be the origin instead. The scene
-is an ordinary scene chat: the same planner, prompt-preference dialog, scene instructions, End Scene,
+is an ordinary scene chat: the same planner, prompt-preference dialog, scene instructions, End scene,
 Discard and Convert controls, and the same character memory when it concludes. The package handles the
 thread side: what the planner reads, the lock while the scene runs, and what happens with the recap.
 
@@ -2275,7 +2290,7 @@ The browser view (`home-browser-tab`) receives these props:
   uses the package's own id. The helper is for convenience and is not a security boundary: the scene routes accept any package
   id, so `getContext` must return only what the player may see in that thread anyway.
 - `openChat(chatId)` goes to a chat, for a "Go to scene" button on a locked thread.
-- `focusSceneOriginId` is the thread to show when the user comes back from a scene (Back, End Scene,
+- `focusSceneOriginId` is the thread to show when the user comes back from a scene (Back, End scene,
   Discard). Call `onFocusSceneOriginHandled()` once you have shown it.
 
 Rules worth knowing:
@@ -2390,7 +2405,7 @@ scan with no reply at all such as the preset editor's preview. `currentLocation`
 by the current mode; otherwise it contains `{ locationId, path, lorebookEntryIds }` from the resolved World Maps location.
 Previews run the same provider with `previewOnly: true`; the handler should return the entries it picks without recording state.
 Providers do not run in hosted multiplayer rooms or for exact player-selected entry lists. A Conversation chat's
-Peek Prompt does not run lorebook providers yet (it passes no provider scan), so provider lore shows in generation but
+Peek prompt does not run lorebook providers (it passes no provider scan), so provider lore shows in generation but
 not there.
 
 Every contribution requires `lorebookId`, which must be claimed by the returning package. Engine warns and drops
@@ -2454,9 +2469,9 @@ prompt-context contributor, so they aren't injected twice.
   chat bindings). A resolver that throws or returns a promise claims nothing.
 - Nothing is written to the chat. Claims end when the package is disabled or uninstalled, and they don't apply in
   hosted multiplayer rooms, where package context doesn't run.
-- Claims apply to the scans that build the prompt (generation, a chat's Peek Prompt, retries, the lorebook test
+- Claims apply to the scans that build the prompt (generation, a chat's Peek prompt, retries, the lorebook test
   scan) and to the lorebook context agents read there. The preset editor's own preview builds the prompt directly
-  and runs no package context, so it keeps claimed books in its native scan. A Roleplay chat with Advanced Memory
+  and runs no package context, so it keeps claimed books in its native scan. A Roleplay chat with advanced memory
   on is the exception: its preview goes through the dry run, which runs package context and applies claims. Claims don't hide a book from membership checks, `{{include::}}`,
   agent lorebook triggers, or entries the user picks explicitly (Game setup, Game lore picks).
 - The scan runs before contributors, so a claimed book is injected only by the package. If its contributor throws,
@@ -2479,8 +2494,8 @@ delays the reply, so return a local fallback when the call runs long, and ask on
 things: `char:`, `persona:`, `book:`, `loc:`, `npc:`, `item:`, `itemdef:`, `lore:`. `@marinara-engine/shared`
 exports `parseEntityRef`, `formatEntityRef`, `toRelationshipKey` (store entries bare, everything else typed; an entry id that would read back as something else,
 such as `loc:5` or `lore:abc`, keeps the explicit `lore:` prefix) and
-`remapEntryRelationships`. Duplicating a lorebook now remaps links between its own entries and keeps every other
-link. It used to drop card, persona and cross-book links.
+`remapEntryRelationships`. Duplicating a lorebook remaps links between its own entries and keeps every other
+link. Before 1.849 it dropped card, persona and cross-book links.
 
 ### Capability API 1.848: host pickers, floating window, and editor deep-links
 
@@ -2653,7 +2668,7 @@ if (item) {
 
 `runtime.resources.listPersonas()` and `createPersona()` return a persona the way `listCharacters()` returns a character:
 
-- `data` is the persona's authored card (a CharacterData object). Name, description, personality, scenario, example dialogue and tags sit at its top level; backstory, appearance, About Me, colors, image appearance and the status bars (`personaStats`) sit in `data.extensions`.
+- `data` is the persona's authored card (a CharacterData object). Name, description, personality, scenario, example dialogue and tags sit at its top level; backstory, appearance, about me, colors, image appearance and the status bars (`personaStats`) sit in `data.extensions`.
 - `comment`, `avatarPath`, `isActive` (the stored text `"true"` / `"false"`), `createdAt` and `updatedAt` sit on the record.
 - `data.avatarPath` repeats the record's `avatarPath`, so a package that still reads the flat row keeps the real portrait path. It is a compatibility copy, not part of the card: read `avatarPath` from the record.
 
@@ -2693,7 +2708,7 @@ It needs no permission. Older Engines leave the method out, so check `typeof tts
   4. `{ source: "none" }`: draw from the character's description.
 - `read(ownerId, handle)`: `{ base64, mimeType, transparent }`, or null when the sprite is gone. `transparent` is true when the picture already has a transparent background, so keep it as it is: don't send it through background removal.
 
-Art that the package itself keeps for an explicit choice, such as Otome Hearth outfits or Life Sim seasonal clothing, takes priority over all of this and needs no call. A client view gets the same answer from `GET /api/sprites/:ownerId/match?kind=expression&expression=happy&outfit=winter%20coat`.
+Art that the package itself keeps for an explicit choice, such as Otome Hearth outfits, takes priority over all of this and needs no call. A client view gets the same answer from `GET /api/sprites/:ownerId/match?kind=expression&expression=happy&outfit=winter%20coat`.
 
 ```ts
 const sprites = context.api.runtime.sprites;
@@ -2779,7 +2794,7 @@ Older Engines leave the method out, so check that it exists before calling it, a
 ### Capability API 1.820: showing a package in Agent activity
 
 The `chat-activity` slot adds your own card to a chat's Agent activity panel, the one the Agent activity icon
-opens, in the chat drawer and in the Tracker Panel. Declare it in `contributions.slots` and register an `activity`
+opens, in the chat drawer and in the tracker panel. Declare it in `contributions.slots` and register an `activity`
 view; the Engine mounts one element for each active package that has a client entrypoint and that the chat runs
 (the package's id is among the chat's enabled agents). It goes after the agents' status and outputs, before the
 custom agents' saved outputs.
@@ -2799,7 +2814,7 @@ The version declaration is required: an Engine older than 1.820 refuses the mani
 #### Showing that a package is busy or needs attention
 
 `__MARINARA_HOST__.stores.agent.getState().setPackageActivity(packageId, chatId, { busy?, alert? })` turns on the Agent
-activity icon for that chat (`packageId` is your manifest `id`), wherever the icon is (the chat drawer, its popped-out window and the Tracker Panel). While any
+activity icon for that chat (`packageId` is your manifest `id`), wherever the icon is (the chat drawer, its popped-out window and the tracker panel). While any
 package reports `busy: true` the icon spins like it does for the chat's own agents; `alert: true` shows its dot. A
 field you leave out keeps its value, and an entry with both false is removed. Signals are kept per chat, so switching
 chats shows only that chat's.
@@ -2837,10 +2852,10 @@ out, so check that it exists, as above. Declare 1.833 only when the package cann
 const states = (await api.runtime.persistence.listGameStates?.(chatId)) ?? [];
 ```
 
-### Capability API 1.391: Advanced Memory scene summaries and the memory block
+### Capability API 1.391: Advanced memory scene summaries and the memory block
 
 `persistence.listChatSummaries(chatId)` also returns `advancedMemory`: the chat's enabled, completed
-Advanced Memory scene summaries, in the order they were written; a scene summarized again moves to the end,
+Advanced memory scene summaries, in the order they were written; a scene summarized again moves to the end,
 so use `startMessageId` for story order. Each one has its `id`, `sceneId`, `kind` (`"scene"`), `title`,
 `content`, `timeline`, `startMessageId`, `endMessageId`, `audienceCharacterIds`, `sourceFingerprint`,
 `updatedAt` and `memory`. Older chats can hold several copies of one scene with the same `sceneId`.
@@ -3010,9 +3025,9 @@ Rules worth knowing:
   waiting at that point, so stop your work too.
 - The Engine elides data URLs in `value` before Mari reads it, and truncates long answers. Return ids
   and short text, not files.
-- Listing is read-only. Every run counts as a change for Mari's Permissions Mode: Plan refuses it, and
+- Listing is read-only. Every run counts as a change for Mari's permissions mode: Plan refuses it, and
   Manual waits for the user to accept it. The Engine cannot preview or undo a package action, so no
-  Keep/Restore card is shown; offer an undo action of your own when a change is hard to take back.
+  change card with an **Undo** button is shown; offer an undo action of your own when a change is hard to take back.
   Because of this, Plan mode also refuses actions that only read.
 - Deactivating or removing the package removes its actions.
 
@@ -3068,8 +3083,8 @@ package that uses them declares `capabilityApi` 1.36.
 ### Capability API 1.35: agent Home widgets
 
 An agent package can offer up to three cards for the Home widget grid. The Engine never places them
-automatically: the user adds, hides, restores, and reorders them in the **Widget Manager**, where they are
-grouped under the agent. The Engine controls the grid, the frame, and the layout; the package controls what is
+automatically: the user adds, hides, and restores them in the **Home widgets** window, where they are
+grouped under the agent, and reorders them by dragging them on Home. The Engine controls the grid, the frame, and the layout; the package controls what is
 inside the card.
 
 Declare the `home-widget` slot and the widget definitions together:
@@ -3100,8 +3115,8 @@ Declare the `home-widget` slot and the widget definitions together:
 ```
 
 - `id` is lower-case kebab case, at most 64 characters, and unique within the package.
-- `label` (1–80 characters) and `description` (up to 200) are the Widget Manager text. A locale pack can
-  override them through `localizations.<locale>.homeWidgets.<id>.label` and `.description`.
+- `label` (1–80 characters) is the text in the **Home widgets** window, and `description` (up to 200) is passed to
+  the card. A locale pack can override them through `localizations.<locale>.homeWidgets.<id>.label` and `.description`.
 - `size` is `compact` or `large`. A large widget takes more room in the grid.
 - `icon` is one of the Engine's icon names (`activity`, `bell`, `calendar`, `chart`, `circle`, `clock`,
   `file`, `flame`, `heart`, `image`, `list`, `message`, `sparkles`, `star`, `zap`). `iconPath` is package
@@ -3251,7 +3266,7 @@ From capability API **1.857**, `registerMusicSource(packageId, source)` lets a p
 itself, instead of only playing clips. The Engine lists the source in the music-source picker as
 `package:<id>`, where `<id>` also names the package's Music DJ prompt template in the Music DJ agent's
 settings. Music DJ then runs without Spotify or YouTube tools and hands each `local_music_control`
-intent to `source.play(intent)`; in Game Mode the Engine calls `source.setScene({ state, tier })`
+intent to `source.play(intent)`; in Game mode the Engine calls `source.setScene({ state, tier })`
 whenever the scene changes. The source is `{ id, label, play(intent), stop() }` plus optional
 `setVolume(v)`, `setMuted(m)`, `setActive(active, chatId?)` and `setScene(scene)`. The package manages
 the audio and the player state; the Engine only shows the shared mini player and forwards what the user
@@ -3289,7 +3304,7 @@ servers take a few libraries from the Engine instead of bundling them. Every new
   example `await wardrobe.setActive(...)`) is written before that function's own write, so return only the keys you
   changed. A patch started there without `await` has no guaranteed order relative to that write, so await it.
   Like `updateChatMetadata`, it refuses a new reference to
-  a Global Gallery image that no longer exists.
+  a global gallery image that no longer exists.
 - `runtime.persistence.appendMessages(chatId, messages)` adds messages, each with its first swipe, in one batch and
   returns them. `createChatNote` and `createChatInfluence` add a note or a one-time influence from a conversation to
   its connected roleplay. These four persistence members need `chat-write`.

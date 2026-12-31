@@ -13,9 +13,9 @@ Marinara creates an empty `.env` the first time it starts. Each line is `KEY=val
 | Desktop app | The app's [data folder](installation/desktop-app.md#find-your-data-and-settings) |
 | Installed from source, with the Windows installer or in Termux | The project root folder |
 | Official Docker or Podman image | `/app/data/.env`, in the same volume as your data |
-| Android app | None. A phone has no such file to edit. |
+| Android app, iPhone and iPad app | None. A phone has no such file to edit. |
 
-1. Open `.env.example` in the project root folder. It lists every setting with its default. With the desktop app or a container, read [`.env.example` on GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
+1. Open `.env.example` in the project root folder. It lists most settings with their defaults. With the desktop app or a container, read [`.env.example` on GitHub](https://github.com/Pasta-Devs/Marinara-Engine/blob/main/.env.example).
 2. Copy the line you want into `.env`.
 3. Change the value after `=` and save the file.
 
@@ -33,7 +33,7 @@ The desktop app sets its data folder and its `.env` file itself. It ignores `DAT
 
 ## Restart or hot reload
 
-Marinara watches `.env` while it runs. Most settings apply almost at once, with no restart. The log shows an `[env-watcher]` line for each change. If the watch cannot start, the server checks the file every 30 seconds and says so in the log.
+Marinara watches `.env` while it runs. Most settings apply almost at once, with no restart. With `LOG_LEVEL=info` or `debug`, the log shows an `[env-watcher]` line for each change. If the watch cannot start, the server checks the file every 30 seconds and says so in the log.
 
 If your edits are not picked up, for example when you edit from another machine or into a container bind mount, set `MARINARA_ENV_WATCH=poll`. To turn the watcher off, set `MARINARA_ENV_WATCH=0`. Both are advanced options.
 
@@ -187,7 +187,7 @@ By default, outbound requests to AI services, image services and webhooks refuse
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `PROVIDER_LOCAL_URLS_ENABLED` | `false` | AI service URLs may reach private or LAN addresses. On by default on Android. |
-| `IMAGE_LOCAL_URLS_ENABLED` | `false` | Image service URLs may reach private or LAN addresses. Private result URLs must still match the service's exact origin. |
+| `IMAGE_LOCAL_URLS_ENABLED` | `false` | Image service URLs may reach private or LAN addresses. ComfyUI, SwarmUI, SD Web UI and Draw Things work without it. Private result URLs must still match the service's exact origin. |
 | `TTS_LOCAL_URLS_ENABLED` | `false` | Text-to-speech URLs may reach private or LAN addresses. PocketTTS and OpenAI-compatible voice addresses work without it. |
 | `STT_LOCAL_URLS_ENABLED` | `false` | The Speech to text server URL may reach private or LAN addresses. A server on the same machine works without it. |
 | `DEEPLX_LOCAL_URLS_ENABLED` | `false` | DeepLX translation URLs may reach private or LAN addresses. |
@@ -235,7 +235,7 @@ To turn off background refresh, set `MODEL_CATALOG_REFRESH=false` and restart th
 <a id="move-and-fight-together"></a>
 <a id="share-a-scene"></a>
 
-Multiplayer lets friends share a Conversation, Roleplay or Game Mode session, each from their own Marinara. It is off by default. For the steps, warnings and limits, see [Multiplayer](settings/multiplayer.md).
+Multiplayer lets friends share a Conversation, Roleplay or Game mode session, each from their own Marinara. It is off by default. For the steps, warnings and limits, see [Multiplayer](settings/multiplayer.md).
 
 <a id="prepare-the-hosts-https-address"></a>
 
@@ -281,7 +281,7 @@ The tables above cover access control, storage, logging, timeouts, privileged ac
 | `CORS_ORIGINS` | empty | Browser origins on another address allowed to make cross-origin requests. Marinara's own pages and the Vite dev server need no entry. On an APK-managed Android install, pages served on the phone itself are never allowed. |
 | `AUTO_CREATE_DEFAULT_CONNECTION` | `true` | Legacy flag. Current builds bundle no starter key, so it creates nothing. Add your own connection in the app. |
 
-**Schedule timezone** defaults to your device's timezone. You can change it during Conversation setup, in Conversation Chat settings or in the character schedule editor. It is one global setting shared by every Conversation chat and synced to other clients on the same server.
+**Schedule timezone** defaults to your device's timezone. You can change it during Conversation setup, in Conversation chat settings or in the character schedule editor. It is one global setting shared by every Conversation chat and synced to other clients on the same server.
 
 ### Media and sprite tools
 
@@ -301,7 +301,7 @@ Video connections are set up in the app. These settings only tune the jobs. Valu
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | How often the server checks a Google Veo job. |
+| `GOOGLE_VEO_VIDEO_POLL_INTERVAL_MS` | `10000` | How often the server checks a Google video job. |
 | `XAI_VIDEO_POLL_INTERVAL_MS` | `5000` | How often it checks an xAI Imagine job. |
 | `OPENROUTER_VIDEO_POLL_INTERVAL_MS` | `10000` | How often it checks an OpenRouter video job. |
 | `SEEDANCE_VIDEO_POLL_INTERVAL_MS` | `10000` | How often it checks a Seedance job. |
@@ -314,7 +314,7 @@ All are off by default. `LOREBOOK_STABLE_GROUP_WINNERS` and `LOREBOOK_COMPACT_ST
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `LOREBOOK_STABLE_GROUP_WINNERS` | `false` | Keeps the same inclusion-group winner per chat while the candidates stay the same, instead of re-rolling each generation. Keeps the prompt start stable for provider prompt caching. |
-| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | Starts new lorebooks with **Vectors** on, so their entries can be vectorized and found by meaning straight away. Applies to lorebooks created in the app, imported without their own setting, or made by Game Mode and the Lorebook Keeper. Lorebooks Professor Mari creates already start with **Vectors** on. Existing lorebooks keep their own setting. |
+| `LOREBOOK_NEW_BOOK_VECTORS` | `false` | Starts new lorebooks with **Vectors** on, so their entries can be vectorized and found by meaning straight away. Applies to lorebooks created in the app, imported without their own setting, or made by Game mode and the Lorebook Keeper. Lorebooks Professor Mari creates already start with **Vectors** on. Existing lorebooks keep their own setting. |
 | `LOREBOOK_COMPACT_STORED_SCANS` | `false` | Stores the full text of activated entries only on the newest assistant or narrator message. Older messages keep entry ids, keys and scores. Makes chats with large lorebooks much smaller. If newer messages are deleted, Active context and agent retries show the entry's current text for the message that is newest again. |
 
 `scripts/compact-lorebook-scans.mjs` applies the same rule to older chats. Stop the server first. It is a dry run unless you pass `--apply`, and it backs up both message tables before it writes.
@@ -331,8 +331,8 @@ All are off by default, except `STORAGE_YIELDING_SERIALIZE`, which is on. `STORA
 | `STORAGE_CACHE_WINDOWS_BOOT_ID` | `false` | Windows only. Remembers the boot-time check the storage lock runs at every start (about 1.5 to 2 s of PowerShell) in `.writer-boot-id.json` in `DATA_DIR`, until the next reboot. |
 | `SHUTDOWN_WINDOWS_CONSOLE_SIGNALS` | `false` | Windows only. <kbd>Ctrl</kbd>+<kbd>Break</kbd> and closing the console also stop the server cleanly and write pending saves. A console close gets shorter deadlines to fit the roughly 5 s Windows allows. |
 | `SHUTDOWN_FORCE_EXIT_ON_REPEAT` | `false` | Pressing <kbd>Ctrl</kbd>+<kbd>C</kbd> or <kbd>Ctrl</kbd>+<kbd>Break</kbd> again more than 1.5 s after the first ends the server at once. Unwritten saves may be lost. Without it, repeats are ignored and the 8 s shutdown limit applies. |
-| `SHUTDOWN_EARLY_FLUSH` | `false` | Starts writing pending saves when a stop signal arrives, while connections are still closing. The restart in Advanced Settings does not use it. |
-| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | How long a stop signal waits for background runtimes (packages, extensions, Sidecar) before it closes storage. `0` waits for all of them. At most `2500`, so storage closes inside the 8 s limit. The Advanced Settings restart still waits for all. |
+| `SHUTDOWN_EARLY_FLUSH` | `false` | Starts writing pending saves when a stop signal arrives, while connections are still closing. The restart in Advanced settings does not use it. |
+| `SHUTDOWN_RUNTIME_STOP_BUDGET_MS` | `0` | How long a stop signal waits for background runtimes (packages, extensions, Sidecar) before it closes storage. `0` waits for all of them. At most `2500`, so storage closes inside the 8 s limit. The Advanced settings restart still waits for all. |
 
 ### Integrations and extras
 

@@ -5,7 +5,7 @@ import { rulesetCheckDice } from "../../lib/ruleset-resolution";
 import { useGameRuleset } from "../../hooks/use-game-ruleset";
 import { WindowTitle } from "../../lib/theme-slots";
 import { useThemedPlaceholder } from "../../hooks/use-themed-placeholder";
-import { useState, useRef, useEffect, useCallback, useMemo, type KeyboardEvent } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo, type KeyboardEvent, type RefObject } from "react";
 import { Send, Dices, Paperclip, Smile, Users, MessageCircle, MessageSquare, Languages, Play } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { EmojiPicker } from "../ui/EmojiPicker";
@@ -75,6 +75,8 @@ interface GameInputProps {
   focusToken?: number;
   /** Increment to send what the input holds, as Send would (Retry after a turn that failed before it was saved). */
   sendToken?: number;
+  /** Filled with what is typed for the scene and a way to clear it, for a fight begun with those words. */
+  typedRef?: RefObject<TypedForScene | null>;
   /** Called when a `sendToken` finds nothing the input can send (it was cleared, or the input is disabled). */
   onSendTokenUnsent?: () => void;
   /** Trigger the same scene illustration action exposed in the Game Gallery. */
@@ -94,6 +96,12 @@ interface GameInputProps {
   sessionConcluded?: boolean;
   onStartNewSession?: () => void;
   startNewSessionPending?: boolean;
+}
+
+/** What the input holds for the scene. */
+export interface TypedForScene {
+  text: string;
+  clear: () => void;
 }
 
 const QUICK_DICE = ["d20", "d6", "2d6", "d10", "d100", "d4", "d8", "d12"];
@@ -167,6 +175,7 @@ export function GameInput({
   draftKey,
   focusToken,
   sendToken,
+  typedRef,
   onSendTokenUnsent,
   onIllustrate,
   spatialCapabilityEnabled = false,
@@ -304,7 +313,6 @@ export function GameInput({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [addressMenuOpen]);
 
-  /** Update text state and persist draft */
   const updateText = useCallback(
     (value: string) => {
       draftRevision.current++;
@@ -315,10 +323,25 @@ export function GameInput({
     [quoteFormat, storageKey],
   );
 
-  /** Clear the persisted draft */
   const clearDraft = useCallback(() => {
     clearGameInputDraft(storageKey);
   }, [storageKey]);
+
+  useEffect(() => {
+    if (!typedRef) return;
+    const typed: TypedForScene = {
+      text: addressMode === "scene" ? text.trim() : "",
+      clear: () => {
+        draftRevision.current++;
+        setText("");
+        clearDraft();
+      },
+    };
+    typedRef.current = typed;
+    return () => {
+      if (typedRef.current === typed) typedRef.current = null;
+    };
+  }, [addressMode, clearDraft, text, typedRef]);
 
   const handleAddressModeSelect = useCallback((nextMode: Exclude<AddressMode, "scene">) => {
     draftRevision.current++;
@@ -572,7 +595,6 @@ export function GameInput({
         />
       ) : null}
 
-      {/* Dice picker */}
       {showDice && (
         <div
           ref={dicePickerRef}
@@ -631,7 +653,6 @@ export function GameInput({
         </div>
       )}
 
-      {/* Attachment previews */}
       {attachments.length > 0 && (
         <div className="flex flex-wrap gap-1.5 border-b border-foreground/10 px-4 py-2">
           {attachments.map((att, i) => (
@@ -724,7 +745,6 @@ export function GameInput({
         </div>
       )}
 
-      {/* Main input */}
       <div
         ref={inputBarRef}
         className={getChatInputShellClass({
@@ -906,7 +926,7 @@ export function GameInput({
               : "text-foreground/40 hover:bg-foreground/10 hover:text-foreground/70",
             riskyInterrupt &&
               !queuedDice &&
-              "animate-pulse text-red-300 ring-1 ring-red-400/60 shadow-[0_0_12px_-2px_rgba(248,113,113,0.85)] hover:text-red-200",
+              "animate-pulse at-rest:animate-none text-red-300 ring-1 ring-red-400/60 shadow-[0_0_12px_-2px_rgba(248,113,113,0.85)] hover:text-red-200",
           )}
           title={diceTitle}
         >

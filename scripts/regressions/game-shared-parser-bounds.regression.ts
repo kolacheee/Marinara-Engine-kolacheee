@@ -128,7 +128,7 @@ bounded("QTE prefixes before a newline and timer", () => {
 for (const suffix of ["timer: nope]", "timer: 5s]"]) {
   bounded("QTE repeated commas and whitespace", () => {
     const input = "[qte:Jump" + ",\t".repeat(50_000) + suffix;
-    assert.equal(parseGmTags(input).qte?.timer ?? null, suffix === "timer: 5s]" ? 5 : null);
+    assert.equal(parseGmTags(input).qte?.timer ?? null, suffix === "timer: 5s]" ? 30 : null);
   });
 }
 bounded("unclosed narration effects", () => {

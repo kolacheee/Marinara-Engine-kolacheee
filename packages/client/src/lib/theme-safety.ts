@@ -232,11 +232,11 @@ function escapeWouldClose() {
 /**
  * Escape three times within 1.2 s turns custom themes off for this tab. A theme can hide every
  * button, but it cannot take the keyboard away. An Escape that closes something (Ctrl+K, a menu,
- * a dialog) doesn't count, so closing things quickly never switches a good theme off. Without a
+ * a dialog, a step back in a fight) doesn't count, so closing things quickly never switches a good theme off. Without a
  * custom theme on screen, Escape never does this.
  */
 export function installSafeModeShortcut(customThemeShowing: () => boolean): () => void {
-  let presses: number[] = [];
+  let presses: Array<{ at: number; event: KeyboardEvent }> = [];
   const onKey = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.repeat) return;
     // With no custom theme on screen there is nothing to switch off: Escapes pressed "to get out" do nothing.
@@ -249,7 +249,11 @@ export function installSafeModeShortcut(customThemeShowing: () => boolean): () =
       return;
     }
     const now = performance.now();
-    presses = [...presses.filter((time) => now - time < 1200), now];
+    // An earlier press that something in the app answered (this listener runs before it could) was no try to get out.
+    presses = [
+      ...presses.filter((press) => now - press.at < 1200 && !press.event.defaultPrevented),
+      { at: now, event },
+    ];
     if (presses.length < 3) return;
     presses = [];
     const state = useThemeSafetyStore.getState();

@@ -1,4 +1,4 @@
-// The rulesets an Experience file brings (Capability API 1.890, `mapPack.rules`): installed as `local/<id>` when the file
+// The rulesets an Experience file brings (Capability API 1.951, `mapPack.rules`): installed as `local/<id>` when the file
 // is imported, unless Agent imports are off or this version of the ruleset is here with other contents.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -59,7 +59,7 @@ function rulesetFile(name: string) {
   };
 }
 /** An Experience that brings it. */
-function experience(name: string, minor = 890) {
+function experience(name: string, minor = 951) {
   const files = [
     { path: "map/vale.worldkit.json", data: Buffer.from("{}") },
     { path: "rules/own-roads.ruleset.json", data: Buffer.from(JSON.stringify(rulesetFile(name))) },
@@ -95,7 +95,7 @@ try {
   const read = readExperienceFileManifest(experience("Own Roads").manifest);
   assert.ok(read.ok, JSON.stringify(read));
   assert.equal(read.summary.rulesets, 1);
-  assert.equal(readExperienceFileManifest(experience("Own Roads", 889).manifest).ok, false, "an older API");
+  assert.equal(readExperienceFileManifest(experience("Own Roads", 950).manifest).ok, false, "an older API");
 
   await setCustomAgentImportsEnabled(db, false);
   assert.deepEqual(await install("Own Roads"), [{ name: "Own Roads", status: "disabled" }]);

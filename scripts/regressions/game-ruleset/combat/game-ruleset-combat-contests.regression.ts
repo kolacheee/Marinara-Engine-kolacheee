@@ -828,15 +828,11 @@ try {
       /contests\.0\.defenderDc\.check: Unknown contest check "sniff"/,
       "an unknown check",
     );
-    // A hold's escape DC is what a `pulls` or `from` contest is rolled against.
-    refusedWith(
-      [{ ...feint(), from: { holding: "grappled" }, onWin: { ends: [{ condition: "grappled", on: "actor" }] } }],
-      /contests\.0\.defenderDc: A contest that breaks free or pulls is rolled against its hold's escape DC/,
-      "a DC on breaking free",
-    );
+    // A hold's escape DC is what a `pulls` contest is rolled against. Breaking free may name the holder's own DC
+    // since 1.918, for a hold with none.
     refusedWith(
       [{ ...feint(), pulls: true, targetHolds: "grappled" }],
-      /contests\.0\.defenderDc: A contest that breaks free or pulls is rolled against its hold's escape DC/,
+      /contests\.0\.defenderDc: A contest that pulls is rolled against its hold's escape DC/,
       "a DC on pulling somebody out",
     );
     // A pool fight has no total to meet a DC with.

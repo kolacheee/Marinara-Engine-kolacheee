@@ -1,6 +1,13 @@
 // The directed fight a game chat has on the board: starting it, saving each step with what it spends and drops,
 // commands from the host and a shared room's players, the Game Master's own decisions, and the saved fight read back.
+import { standingMessages } from "./checkpoint.service.js";
 import { takeFightSeed } from "./fight-seeds.js";
+import {
+  RULESET_PARTY_KEY,
+  readRulesetPartySheet,
+  readRulesetSheetEnvelope,
+  settleRulesetPartyPools,
+} from "@marinara-engine/shared";
 import { gameBondBook, gameBondsAfterReplies, gameBondsJoint, gameBondsLived } from "@marinara-engine/shared";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
@@ -79,7 +86,7 @@ import {
   rulesetCellBlocked,
   rulesetSheetBuildsByName,
   rulesetBudgetLevel,
-  rulesetBudgetStandIns,
+  rulesetLikeCreatures,
   rulesetSheetDead,
   rulesetEncounterBudget,
   type Combatant,
@@ -132,9 +139,11 @@ import {
   rulesetReturningFoeMarked,
   rulesetReturningFoeReworded,
   syncRulesetCombatants,
+  type RulesetFightSeed,
   type RulesetFightState,
   type RulesetReturningFoe,
 } from "./ruleset-combat-director.service.js";
+import { rehearseRulesetFight, rulesetEnemiesAt, rulesetFittedEnemies } from "./ruleset-rehearsal.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 import { resolveTacticalStartPreferences } from "./tactical-battlefield.service.js";
 import { gameBattlefieldHere } from "./made-battlefield.service.js";
@@ -182,7 +191,6 @@ import { gameRosterPlace } from "./game-roster-place.js";
 import { companyFightEndPatch } from "./game-company.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
-/** A persona card row read as its fields (null when missing). */
 const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(row: T | null) =>
   row ? readPersonaFields(row) : null;
 
@@ -195,11 +203,43 @@ const IDEA_REFUSALS = {
   nobody: "Nobody on your side needs that kind of help right now.",
 } as const;
 
+/** How long a fight may be tried out before it starts, in all and for one set of opponents. */
+const REHEARSAL_MS = 20_000;
+const REHEARSAL_STEP_MS = 8_000;
+
 const COMBAT_CONTROLLERS_KEY = "combatControllers";
 
 /** Where a chat keeps the standing orders the player gave each companion, for its next fights too
  *  (orders set back to none at every fight). */
 const COMBAT_ORDERS_KEY = "combatOrders";
+
+/** The Engine's own party array follows the fight's: a sheet the setup left out joins it, a member with no sheet leaves
+ *  it, and a stand-in carries its card's name. Who fights, by id. */
+function seatFoughtParty(
+  state: CombatDirectorState,
+  combatants: ReadonlyArray<{ id: string; name: string; side: string }>,
+): Map<string, string> {
+  const fought = new Map(combatants.flatMap((one) => (one.side === "party" ? [[one.id, one.name] as const] : [])));
+  const template = state.party[0];
+  state.party = state.party.filter((unit) => fought.has(unit.id));
+  for (const unit of state.party) unit.name = fought.get(unit.id) ?? unit.name;
+  for (const [id, name] of fought) {
+    if (state.party.some((unit) => unit.id === id)) continue;
+    state.party.push({
+      id,
+      name,
+      hp: 1,
+      maxHp: 1,
+      attack: 0,
+      defense: 0,
+      speed: 0,
+      level: 1,
+      side: "player",
+      ...(template?.controller ? { controller: template.controller } : {}),
+    });
+  }
+  return fought;
+}
 
 function rememberedOrders(meta: Record<string, unknown>): Record<string, CombatOrders> {
   const kept = meta[COMBAT_ORDERS_KEY];
@@ -415,8 +455,7 @@ export function createCombatDirectorSessions(
       // Everybody on the board or nobody: a fight with one combatant standing nowhere could answer
       // nothing about distance, and the resolver builds one only when it can place them all. Those
       // the resolver itself took off the board stand nowhere: a called creature sent away, a corpse
-      // risen as something else (a save refused once a druid's eight horses
-      // were sent away).
+      // risen as something else.
       const gone = (combatant: { defeated?: boolean; dismissed?: true; corpseRaised?: true }) =>
         !!combatant.defeated && (!!combatant.dismissed || !!combatant.corpseRaised);
       const placed = state.rulesetFight!.encounter.combatants.filter(
@@ -576,8 +615,7 @@ export function createCombatDirectorSessions(
     if (players) fight.players = players;
     else delete fight.players;
     // A player not connected now (left, or gone quiet) has the Engine play their character, as one
-    // absent when the fight began does, until they take it back (a
-    // guest who pressed Leave held the fight on their turn).
+    // absent when the fight began does, until they take it back.
     const absent = options.room?.absent(chatId);
     for (const [unitId, player] of Object.entries(players ?? {})) {
       if (player.host || !absent?.has(player.participantId) || fight.controllers[unitId] === "ai") continue;
@@ -645,6 +683,25 @@ export function createCombatDirectorSessions(
     rowId?: string;
     rulesetLive?: string | null;
   };
+  /** What was spent of the party's own pools comes off the party sheet (1.950). */
+  const settleFightPartyPools = async (
+    chatId: string,
+    fight: RulesetFightState,
+    live: RulesetLiveStates[string] | undefined,
+    opening: boolean,
+  ) => {
+    const chat = await chats.getById(chatId);
+    const meta = JSON.parse(chat?.metadata || "{}") as Record<string, unknown>;
+    const resolved = resolveGameRuleset(meta, await loadRulesetRegistry());
+    if (resolved.status !== "ok" || !resolved.definition.sheet.live.pools.some((pool) => pool.party)) return live;
+    const { definition } = resolved;
+    const members = activeGamePartyCards(meta).flatMap((card) => {
+      const build = readRulesetSheetEnvelope(definition, card.rulesetSheet)?.build;
+      return build ? [build] : [];
+    });
+    const sheet = readRulesetPartySheet(definition, meta.gamePartySheet, members);
+    return sheet ? settleRulesetPartyPools(definition, fight.encounter.combatants, sheet.build, live, opening) : live;
+  };
   /** The party's live sheet state, written where the sheet reads it. Inside the ledger's own save,
    *  so a step either changes both or changes neither. */
   const writeRulesetLive = async (
@@ -667,6 +724,8 @@ export function createCombatDirectorSessions(
       throw new Error("The party's sheets changed while the fight was starting. Start the fight again.");
     }
     const next: RulesetLiveStates = { ...(parseStoredRulesetLive(row?.rulesetLive) ?? {}) };
+    const together = await settleFightPartyPools(chatId, fight, next[RULESET_PARTY_KEY], opening !== undefined);
+    if (together) next[RULESET_PARTY_KEY] = together;
     for (const [name, live] of Object.entries(
       spared ? rulesetFightSparedStates(spared, fight) : rulesetFightLiveStates(fight),
     )) {
@@ -735,11 +794,15 @@ export function createCombatDirectorSessions(
               db,
               chatId,
               {
-                tables: fallen.flatMap((enemy) => s.rulesetFight?.lootTables?.[enemy.id] ?? []),
+                tables: fallen.flatMap((enemy) => {
+                  const table = s.rulesetFight?.lootTables?.[enemy.id];
+                  const actions = encounter?.combatants.find((one) => one.id === enemy.id)?.actions ?? [];
+                  return table ? [{ table, blows: actions.map((action) => action.label) }] : [];
+                }),
                 defeated: fallen.length,
                 difficulty: s.difficulty,
                 // What the beaten still had on them (1.795); one that ran took its along.
-                // Its coins too (a thief's stolen 9 gp never came back).
+                // Its coins too.
                 carried: (encounter?.combatants ?? []).flatMap((combatant) =>
                   combatant.side === "enemy" && combatant.defeated && !combatant.away?.left
                     ? [...rulesetCarriedLeft(combatant), ...(s.rulesetFight?.purses?.[combatant.id] ?? [])]
@@ -1109,12 +1172,19 @@ export function createCombatDirectorSessions(
         // the fight's units are made (a CR 21 lich for a level 4 party). Never in a
         // story's own fight, which is its author's.
         let standIns: string[] = [];
+        /** The opponents at another share of the party's budget, for a fight tried out before it starts. */
+        let enemiesAt: ((times: number) => { enemies: typeof input.enemies; lines: string[] }) | undefined;
         // A ruleset game's meeting on the way (the overworld's wild encounters): its enemies are exactly the
         // creatures the land rolled, whatever the Game Master's tag wrote, and the meeting is fought once. The
         // setup call forces them too; this is the start straight from the Game Master's own fight tag.
         const wild =
           resolved?.status === "ok" && !(await latestStoryFight(db, input.chatId, meta))
-            ? await rulesetWildOpponents(db, input.chatId, meta, await chats.listMessages(input.chatId))
+            ? await rulesetWildOpponents(
+                db,
+                input.chatId,
+                meta,
+                standingMessages(await chats.listMessages(input.chatId)),
+              )
             : null;
         // In a held area of a site it is whoever stands there; won, the area is cleared.
         const siteHere =
@@ -1129,7 +1199,9 @@ export function createCombatDirectorSessions(
         const inSite = await rulesetDungeonOpponents(meta, siteHere);
         // The setup made its enemies of the ones the story named, where those are not the holders.
         const lastReply = async () =>
-          (await chats.listMessages(input.chatId)).filter((one) => one.role === "assistant").at(-1)?.content;
+          standingMessages(await chats.listMessages(input.chatId))
+            .filter((one) => one.role === "assistant")
+            .at(-1)?.content;
         const toldInSite =
           !!inSite &&
           !!dungeonFightAsTold(
@@ -1169,7 +1241,7 @@ export function createCombatDirectorSessions(
         ) {
           const definition = resolved.definition;
           const scale = definition.combat!.threat!.budget!;
-          // Weighed for those who will fight it: the party sent, and never the dead (two survivors were given servants worth a party of four).
+          // Weighed for those who will fight it: the party sent, and never the dead.
           const sent = new Set(input.party.map((member) => normalizeCharacterLookupName(member.name)));
           const living = parseStoredRulesetLive((await visibleLiveRow(input.chatId)).row?.rulesetLive) ?? {};
           const fighting = [...rulesetSheetBuildsByName(definition, activeGamePartyCards(meta), null).entries()].filter(
@@ -1181,16 +1253,20 @@ export function createCombatDirectorSessions(
             normalizeGameDifficulty(setup.difficulty),
           );
           if (budget) {
-            const swapped = rulesetBudgetStandIns(
-              definition,
-              await loadFightCatalogs(resolved.packageId, definition, (c) => c.holds === "creatures"),
-              input.enemies,
-              budget,
-            );
-            if (swapped.lines.length > 0) {
-              input.enemies = swapped.enemies as typeof input.enemies;
-              standIns = swapped.lines;
-            }
+            const bestiary = await loadFightCatalogs(resolved.packageId, definition, (c) => c.holds === "creatures");
+            const invented = rulesetLikeCreatures(definition, bestiary, input.enemies, budget);
+            input.enemies = invented.enemies as typeof input.enemies;
+            const told = input.enemies;
+            const sized = (times: number) => rulesetEnemiesAt(definition, bestiary, told, budget, times);
+            const swapped = sized(1);
+            if (swapped.lines.length > 0) input.enemies = swapped.enemies;
+            standIns = [...invented.lines, ...swapped.lines];
+            // Only a ruleset that says how small a fight may be has its fights made larger.
+            if (scale.floor !== undefined)
+              enemiesAt = (times) => {
+                const { enemies, lines } = sized(times);
+                return { enemies, lines: [...invented.lines, ...lines] };
+              };
           }
         }
         // A scene in the setting's own words is laid out like the battlefield it names.
@@ -1395,53 +1471,55 @@ export function createCombatDirectorSessions(
           }
         }
         const seats = input.style !== "ruleset" ? seatClassicParty(input.chatId, meta, party) : undefined;
-        const state = createCombatDirector({
-          ...input,
-          ...(environment ? { environment } : {}),
-          // Ammunition is no item to use in a Classic fight: it is what its Marksmen load.
-          inventory: (marinara
-            ? fightItems.lines.filter((line) => !marinaraOwnedAmmo([line.name, line.ownName ?? line.name]).length)
-            : fightItems.lines
-          ).map(({ name, quantity, ownName, item }) => ({
-            name,
-            quantity,
-            ...(ownName ? { ownName } : {}),
-            ...(item ? { item } : {}),
-          })),
-          itemEffects: fightItems.effects,
-          party,
-          // What the fight is RESOLVED by is read below and never stored on the Engine's own units.
-          enemies:
-            marinara?.enemies ??
-            (input.enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[]),
-          ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
-          ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
-          id: crypto.randomUUID(),
-          // Who the scene caught unaware: an opponent among them checks its morale first.
-          surprised: input.enemies.flatMap((one) => (one.surprised ? [one.id] : [])),
-          gm: setup.gmBossControl === true,
-          // The named and the brilliant opponents too, when the game asks for it.
-          gmNamed: setup.gmBossControl === true && setup.gmNamedControl === true,
-          // A cruel opponent may strike the fallen only where the game allows it.
-          cruel: setup.cruelOpponents === true,
-          // Every opponent, where the game's ruleset gives the Game Master the opposition (1.774).
-          gmAll: setup.gmBossControl === true && opposition === "game-master",
-          difficulty: normalizeGameDifficulty(setup.difficulty),
-          weather: resolveCombatWeather(
-            weatherSource,
-            environment,
-            here ? undefined : battlefield.battlefield?.exposure,
-          ),
-          // The setting's own elements, when its kit names them.
-          ...(elements ? { elements } : {}),
-          seed: battlefield.seed,
-          battlefield: here ? undefined : battlefield.battlefield,
-          ...(here ? { made: here } : {}),
-          // One unit at a time in a rolled order, when the game says so.
-          ...((meta.gameTacticalTurnOrder ?? setup.tacticalTurnOrder) === "initiative"
-            ? { turnOrder: "initiative" as const }
-            : {}),
-        });
+        const directorOf = (enemies: typeof input.enemies) =>
+          createCombatDirector({
+            ...input,
+            ...(environment ? { environment } : {}),
+            // Ammunition is no item to use in a Classic fight: it is what its Marksmen load.
+            inventory: (marinara
+              ? fightItems.lines.filter((line) => !marinaraOwnedAmmo([line.name, line.ownName ?? line.name]).length)
+              : fightItems.lines
+            ).map(({ name, quantity, ownName, item }) => ({
+              name,
+              quantity,
+              ...(ownName ? { ownName } : {}),
+              ...(item ? { item } : {}),
+            })),
+            itemEffects: fightItems.effects,
+            party,
+            // What the fight is RESOLVED by is read below and never stored on the Engine's own units.
+            enemies:
+              marinara?.enemies ??
+              (enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[]),
+            ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
+            ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
+            id: crypto.randomUUID(),
+            // Who the scene caught unaware: an opponent among them checks its morale first.
+            surprised: enemies.flatMap((one) => (one.surprised ? [one.id] : [])),
+            gm: setup.gmBossControl === true,
+            // The named and the brilliant opponents too, when the game asks for it.
+            gmNamed: setup.gmBossControl === true && setup.gmNamedControl === true,
+            // A cruel opponent may strike the fallen only where the game allows it.
+            cruel: setup.cruelOpponents === true,
+            // Every opponent, where the game's ruleset gives the Game Master the opposition (1.774).
+            gmAll: setup.gmBossControl === true && opposition === "game-master",
+            difficulty: normalizeGameDifficulty(setup.difficulty),
+            weather: resolveCombatWeather(
+              weatherSource,
+              environment,
+              here ? undefined : battlefield.battlefield?.exposure,
+            ),
+            // The setting's own elements, when its kit names them.
+            ...(elements ? { elements } : {}),
+            seed: battlefield.seed,
+            battlefield: here ? undefined : battlefield.battlefield,
+            ...(here ? { made: here } : {}),
+            // One unit at a time in a rolled order, when the game says so.
+            ...((meta.gameTacticalTurnOrder ?? setup.tacticalTurnOrder) === "initiative"
+              ? { turnOrder: "initiative" as const }
+              : {}),
+          });
+        let state = directorOf(input.enemies);
         if (seats) roomSeats.set(state, seats);
         // where it broke out, for a win to free whoever of the company is held there (a site's own map says which)
         const fightPlace =
@@ -1499,13 +1577,12 @@ export function createCombatDirectorSessions(
           // Whether death is held where it is fought (1.366): the story's Held Ground (1.323).
           const heldGround = await latestStoryHeldGround(db, input.chatId, meta);
           // One that got away from an earlier fight comes back as it was made then, whatever this
-          // fight's tag says of it (a Cult Mage that fled at CR 3 with 32
-          // health came back at CR 4 with 65).
+          // fight's tag says of it.
           const returning = (
             meta.gameReturningFoes && typeof meta.gameReturningFoes === "object" ? meta.gameReturningFoes : {}
           ) as Record<string, RulesetReturningFoe>;
           // One of a name comes back once: the second Bandit of a fight where one Bandit got away is a
-          // fresh one (both came back at 1 of 13).
+          // fresh one.
           // Each kept one of a name goes to one of the fight's of that name: those the Game Master marked
           // ("Cult Thug (Wounded)") first, in order, then the one of its name, or any of a named one's.
           // A nameless one of several unmarked is a fresh one (of two Cult Guards, neither
@@ -1522,7 +1599,7 @@ export function createCombatDirectorSessions(
             const plain = same.filter((at) => !marked.includes(at));
             // Several marked of a name not of the story are the Game Master telling a group apart
             // ("Cult Thug (Crossbow)", "Cult Thug (Mace)"), not one coming back: each takes only the
-            // kept one written as it is (two of four Cult Thugs linked).
+            // kept one written as it is.
             if (marked.length > 1 && !stored[0]!.named) {
               const left = [...stored];
               for (const at of marked) {
@@ -1540,8 +1617,7 @@ export function createCombatDirectorSessions(
             });
           }
           // One kept from before and written again in other words, by the Game Master's own words for
-          // it, once each ("Cult Thug (Highwayman)" came back as "Highwayman
-          // Thug" with a fresh sheet). Only one of a name nothing in this fight is called.
+          // it, once each. Only one of a name nothing in this fight is called.
           const taken = new Set(backAs.filter((foe): foe is RulesetReturningFoe => !!foe));
           const asked = new Set(keys);
           const others = Object.entries(returning).filter(
@@ -1559,16 +1635,13 @@ export function createCombatDirectorSessions(
             reworded.push(found[0]);
             others.splice(others.indexOf(found), 1);
           });
-          // The game's whole party fights, not only those the setup named (combat:init listed one of three heroes, accepted without a word, and he fought
-          // alone): only where its party list can be read, so who left it is known. Seeded with the
-          // persona's own name, not the card a check finds (`gamePlayerCardName`); the lead is found apart
-          // from this seed, by `playerName`. With "Lethariel" in the Game Master's party for the card
-          // "Lethariel Moonwhisper", that sheetless "Lethariel" stays out ("has no ruleset sheet"), and
-          // this seed counts the card as having left, so the player's character does not fight. Seeded
-          // with the full card, the card would join (rulesetFightWholeParty), but the lead, still
-          // "lethariel", would fall to the first party member (partyIds[0]), and unless that is the card,
-          // companions on their own (the default) would hand it to the Engine. Reading the Game Master's
-          // names as cards before the fight would mend both.
+          // The game's whole party fights, not only those the setup named: only where its party list can be
+          // read, so who left it is known. Seeded with the persona's own name, not the card a check finds
+          // (`gamePlayerCardName`). Where the Game Master's party holds only the first name of that card,
+          // neither seed is right: with the persona's name the card counts as having left, so the player's
+          // character does not fight; with the full card the lead, found apart from this seed by
+          // `playerName`, falls to the first party member and the Engine may play the player's card.
+          // Reading the Game Master's names as cards before the fight would mend both.
           const roster = await gamePartyRoster(db, input.chatId, meta, persona?.name ?? null, persona?.id);
           const partyRoster = roster
             ? {
@@ -1577,7 +1650,19 @@ export function createCombatDirectorSessions(
                 idFor: (name: string) => roster.get(normalizeCharacterLookupName(name)) ?? "",
               }
             : undefined;
-          const built = createRulesetFight({
+          const partyCatalogs = await loadFightCatalogs(resolved.packageId, definition, (c) => partyLists.has(c.id));
+          const fightBestiary = await loadBestiary(
+            resolved.packageId,
+            definition,
+            proposedSheetLists(
+              definition,
+              // A foe that comes back is read off the sheet it was made with (a returning Kallian's Dagger "in no catalog").
+              input.enemies.map((enemy, index) =>
+                backAs[index]?.proposed !== undefined ? { ...enemy, proposed: backAs[index]!.proposed } : enemy,
+              ),
+            ),
+          );
+          const seedOf = (enemies: typeof input.enemies, times = 1): RulesetFightSeed => ({
             definition,
             seed: battlefield.seed,
             positioned: input.positioned === true,
@@ -1595,7 +1680,7 @@ export function createCombatDirectorSessions(
               ...(member.creatureType ? { creatureType: member.creatureType } : {}),
               ...(member.tier ? { tier: member.tier } : {}),
             })),
-            enemies: input.enemies.map((enemy, index) => ({
+            enemies: enemies.map((enemy, index) => ({
               id: enemy.id,
               name: enemy.name,
               ...(backAs[index]
@@ -1647,7 +1732,6 @@ export function createCombatDirectorSessions(
             cards,
             playerName: persona?.name ?? null,
             ...(partyRoster ? { roster: partyRoster } : {}),
-            // Companions fight on their own unless the game says the player plays them.
             companionsOnTheirOwn: setup.playerRunsCompanions !== true,
             // Reserves who joined always do, until the player takes one over.
             ...(rulesetReserves.length ? { onTheirOwn: rulesetReserves.map((r) => r.id) } : {}),
@@ -1666,18 +1750,8 @@ export function createCombatDirectorSessions(
             ...(fightItems ? { items: fightItems, holders: rulesetCardHolder(cardNames, persona?.name ?? null) } : {}),
             // The ruleset's items, for what its opponents have on them (1.795).
             ...(itemBook ? { itemBook } : {}),
-            partyCatalogs: await loadFightCatalogs(resolved.packageId, definition, (c) => partyLists.has(c.id)),
-            bestiary: await loadBestiary(
-              resolved.packageId,
-              definition,
-              proposedSheetLists(
-                definition,
-                // A foe that comes back is read off the sheet it was made with (a returning Kallian's Dagger "in no catalog").
-                input.enemies.map((enemy, index) =>
-                  backAs[index]?.proposed !== undefined ? { ...enemy, proposed: backAs[index]!.proposed } : enemy,
-                ),
-              ),
-            ),
+            partyCatalogs,
+            bestiary: fightBestiary,
             // Who the scene caught unaware (1.237).
             surprised: [...input.party, ...input.enemies].flatMap((one) => (one.surprised ? [one.id] : [])),
             // Who fights in its own lair (1.315).
@@ -1696,10 +1770,62 @@ export function createCombatDirectorSessions(
               : {
                   budget: {
                     difficulty: normalizeGameDifficulty(setup.difficulty),
-                    kept: input.enemies.flatMap((enemy, index) => (backAs[index] ? [enemy.id] : [])),
+                    kept: enemies.flatMap((enemy, index) => (backAs[index] ? [enemy.id] : [])),
+                    ...(times !== 1 ? { times } : {}),
                   },
                 }),
           });
+          // Tried out by the Engine first, on no board and with everybody's own sheet, and sized by how that went.
+          let times = 1;
+          if (enemiesAt && !storyFight && !backAs.some(Boolean) && !enemyAdjusts.some(Boolean)) {
+            const until = performance.now() + REHEARSAL_MS;
+            const fitted = await rulesetFittedEnemies(
+              { enemies: input.enemies, lines: standIns },
+              enemiesAt,
+              async (enemies, share) => {
+                const seed = seedOf(enemies, share);
+                const { battlefield: _brief, made: _made, pack: _pack, deploy: _deploy, ...plain } = seed;
+                return rehearseRulesetFight(
+                  definition,
+                  () => {
+                    const tried = createRulesetFight({
+                      ...plain,
+                      positioned: false,
+                      seed: Math.floor(Math.random() * 1_000_000_000),
+                      live: structuredClone(seed.live),
+                    });
+                    if (!tried.ok) return null;
+                    const trial = directorOf(enemies);
+                    seatFoughtParty(trial, tried.fight.encounter.combatants);
+                    trial.gm = false;
+                    trial.rulesetFight = tried.fight;
+                    return trial;
+                  },
+                  Math.min(REHEARSAL_STEP_MS, until - performance.now()),
+                );
+              },
+            );
+            for (const seen of fitted.seen)
+              logger.info(
+                "[combat-director/start] tried out %d times: won %d%%, party health lost %d%%, opponents' %d%%, %s rounds",
+                seen.tries,
+                Math.round(seen.won * 100),
+                Math.round(seen.lost * 100),
+                Math.round(seen.dealt * 100),
+                seen.rounds.toFixed(1),
+              );
+            if (!fitted.seen.length)
+              logger.info("[combat-director/start] too slow to try out, so the fight stays as it is");
+            if (fitted.times !== 1) {
+              logger.info("[combat-director/start] sized to %s of the budget for this party", fitted.times);
+              times = fitted.times;
+              input.enemies = fitted.enemies;
+              standIns = fitted.lines;
+              state = directorOf(input.enemies);
+              if (fightPlace) state.place = fightPlace;
+            }
+          }
+          const built = createRulesetFight(seedOf(input.enemies, times));
           if (!built.ok) return { code: 400, body: { error: built.error } };
           if (standIns.length > 0) built.fight.adjustments.unshift(...standIns);
           if (reworded.length) built.fight.returnedFrom = reworded;
@@ -1711,10 +1837,12 @@ export function createCombatDirectorSessions(
             // Still missing what it got away without, never down for it, and its spent slots still
             // spent until it has rested.
             if (one) rulesetBringBackFoe(definition, one, back, clockNow);
-            // With the temperament it had, unless the story gives it another now.
+            // With the temperament it had, unless the story gives it another now, or a mind it does not go with:
+            // only a mindless creature is Mindless, and a fight kept with both would not load again (#12011).
             const unit = state.enemies.find((one) => one.id === input.enemies[index]!.id);
             const temperament = COMBAT_ADJECTIVES.find((word) => word === back.temperament);
-            if (unit && temperament && !unit.aiHints?.temperament) {
+            const suits = (temperament === "mindless") === (unit?.tactics?.mind === "mindless");
+            if (unit && temperament && suits && !unit.aiHints?.temperament) {
               unit.aiHints = { ...unit.aiHints, temperament };
               if (unit.tactics) unit.tactics.adjective = temperament;
             }
@@ -1723,29 +1851,7 @@ export function createCombatDirectorSessions(
           });
           // The Engine's own party array follows the fight's: a sheet the setup left out joins it, a
           // member with no sheet leaves it, and a stand-in carries its card's name.
-          const fought = new Map(
-            built.fight.encounter.combatants.flatMap((one) =>
-              one.side === "party" ? [[one.id, one.name] as const] : [],
-            ),
-          );
-          const template = state.party[0];
-          state.party = state.party.filter((unit) => fought.has(unit.id));
-          for (const unit of state.party) unit.name = fought.get(unit.id) ?? unit.name;
-          for (const [id, name] of fought) {
-            if (state.party.some((unit) => unit.id === id)) continue;
-            state.party.push({
-              id,
-              name,
-              hp: 1,
-              maxHp: 1,
-              attack: 0,
-              defense: 0,
-              speed: 0,
-              level: 1,
-              side: "player",
-              ...(template?.controller ? { controller: template.controller } : {}),
-            });
-          }
+          const fought = seatFoughtParty(state, built.fight.encounter.combatants);
           // Who the player last gave the Engine, or kept, in this chat's fights.
           const kept = rememberedControllers(meta);
           for (const id of fought.keys()) {
@@ -1765,7 +1871,8 @@ export function createCombatDirectorSessions(
             unit.orders = orders;
           }
           state.rulesetFight = built.fight;
-          sheetsChanged = built.sheetsChanged === true;
+          sheetsChanged =
+            built.sheetsChanged === true || definition.sheet.live.pools.some((pool) => pool.party !== undefined);
           // A party the Engine plays all of has nobody for the player to set down.
           if (built.fight.deploy && rulesetDeployers(state, built.fight).length === 0)
             sheetsChanged = rulesetBeginFight(definition, state, built.fight) || sheetsChanged;

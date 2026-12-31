@@ -22,12 +22,18 @@ export interface RulesetMember {
   /** The attributes are words that say who they are: the sheet has no numbers of that kind. */
   inWords?: boolean;
   level?: number;
+  /** The conditions on their sheet, by name. */
+  conditions: string[];
+  /** No health left: they lie on the ground. */
+  down?: true;
 }
 
 const KINDS = ["hp", "mp", "st"] as const;
 
-/** Reads a party card's sheet in a ruleset's game; undefined for any other game. */
-export function useRulesetMembers(): ((stored: Record<string, unknown> | undefined) => RulesetMember) | undefined {
+function useRulesetReader(): {
+  metadata: Record<string, unknown>;
+  read: ((stored: Record<string, unknown> | undefined) => RulesetMember) | undefined;
+} {
   const chatId = useChatStore((state) => state.activeChatId);
   const { data: chat } = useChat(chatId);
   const metadata = useMemo(
@@ -46,7 +52,7 @@ export function useRulesetMembers(): ((stored: Record<string, unknown> | undefin
   );
   const read = useCallback(
     (stored: Record<string, unknown> | undefined): RulesetMember => {
-      if (!definition) return { bars: [], attributes: [] };
+      if (!definition) return { bars: [], attributes: [], conditions: [] };
       const envelope = readRulesetSheetEnvelope(definition, stored?.rulesetSheet) ?? undefined;
       const build = envelope?.build ?? defaultRulesetSheetBuild(definition);
       const kept = lives?.[normalizeCharacterLookupName(typeof stored?.name === "string" ? stored.name : "")];
@@ -65,16 +71,31 @@ export function useRulesetMembers(): ((stored: Record<string, unknown> | undefin
           : live.tracks
               .filter((one) => one.id === from.track)
               .map((one) => ({ ...rulesetTrackHealth(one), id: one.id }))[0];
+      // Out of it by a condition alone, where health isn't what decides it: the dead lie down too.
+      const struck = new Set(
+        [...Object.values(cya ?? {}), ...(definition.cya?.ends ?? [])].flatMap((one) => {
+          const end = one as { out?: string; conditions?: string[] } | null;
+          return end && typeof end === "object" && ["down", "dying", "dead"].includes(end.out ?? "")
+            ? (end.conditions ?? [])
+            : [];
+        }),
+      );
       const healthId = from && ("pool" in from ? from.pool : from.track);
       const labelOf = (id: string) =>
         [...definition.sheet.live.pools, ...definition.sheet.live.tracks].find((one) => one.id === id)?.label ?? id;
+      // Somebody dying is counted out first: only the first bars fit the party list, and the failed saves were the ones
+      // left out of it (Sonnet D&D playtest, 2026-12-28).
+      const dying = definition.combat?.dying;
+      const saves: readonly string[] = dying?.kind === "saves" ? [dying.successes, dying.failures] : [];
+      const saved = saves.flatMap((id) => live.tracks.filter((one) => one.id === id && one.value > 0));
       const bars = [
         ...(health && healthId ? [{ label: labelOf(healthId), value: health.value, max: health.max }] : []),
+        ...saved.map((one) => ({ label: labelOf(one.id), value: one.value, max: one.max })),
         ...live.pools.filter((one) => one.key !== healthId && one.max > 0 && !one.tally),
         // A track of a hundred is an amount to live on, such as Sanity or Luck; one of a few boxes is harm or ruin, told
         // always where the sheet has no health, else once there is some.
         ...live.tracks
-          .filter((one) => one.id !== healthId && one.max > 0)
+          .filter((one) => one.id !== healthId && one.max > 0 && !saves.includes(one.id))
           .filter((one) => !health || one.max > 20 || one.value !== (one.start ?? one.min))
           .map((one) => ({
             label: labelOf(one.id),
@@ -105,9 +126,33 @@ export function useRulesetMembers(): ((stored: Record<string, unknown> | undefin
                 : [];
             }),
         ...(level === null ? {} : { level }),
+        conditions: live.conditions.filter((one) => one.active).map((one) => text(one.label)),
+        ...((health && health.max > 0 && health.value <= 0) ||
+        live.conditions.some((one) => one.active && struck.has(one.id))
+          ? { down: true as const }
+          : {}),
       };
     },
     [definition, lives, text],
   );
-  return metadata.gameRuleset == null ? undefined : read;
+  return { metadata, read: metadata.gameRuleset == null ? undefined : read };
+}
+
+/** Reads a party card's sheet in a ruleset's game; undefined for any other game. */
+export const useRulesetMembers = () => useRulesetReader().read;
+
+/** Who of these lies on the ground with no health left, as JSON of one true or false each: the fallen stood about in
+ *  the streets (Sonnet D&D playtest, 2026-12-27). Undefined with nobody down. */
+export function useFallenMembers(names: readonly string[]): string | undefined {
+  const { metadata, read } = useRulesetReader();
+  const cards = metadata.gameCharacterCards;
+  if (!read || !Array.isArray(cards)) return undefined;
+  const fallen = names.map((name) => {
+    const key = normalizeCharacterLookupName(name);
+    const card = (cards as Array<Record<string, unknown>>).find(
+      (one) => typeof one?.name === "string" && normalizeCharacterLookupName(one.name) === key,
+    );
+    return !!card?.rulesetSheet && !!read(card).down;
+  });
+  return fallen.includes(true) ? JSON.stringify(fallen) : undefined;
 }

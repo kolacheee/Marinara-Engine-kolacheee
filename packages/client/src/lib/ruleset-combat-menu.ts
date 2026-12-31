@@ -15,6 +15,7 @@ import {
   RULESET_MOVE_OPTION,
   RULESET_CAREFUL_OPTION,
   RULESET_ZONE_CHECK_OPTION_PREFIX,
+  RULESET_SUMMON_MOVE_OPTION_PREFIX,
   RULESET_ZONE_OPTION_PREFIX,
   RULESET_SUMMON_OPTION_PREFIX,
   RULESET_ZONE_TURN_OPTION_PREFIX,
@@ -136,7 +137,14 @@ export function rulesetMenuGroups(options: DirectedRulesetOption[] | undefined):
     // of them (Command, whose plain cast is one of its ways). One Magic Circle, not twelve.
     const found = (options ?? []).filter((option) => {
       // One that helps a friend (steadying the dying) is no contest to whoever looks for it: it stands with Help.
-      const under = option.kind === "contest" && option.targets?.side === "ally" ? "standard" : option.kind;
+      // What a spell called up is sent somewhere from where it strikes, not from among one's own steps: out of its
+      // reach it seemed to have nothing to do (Sonnet D&D fight, 2026-12-29).
+      const under =
+        option.kind === "contest" && option.targets?.side === "ally"
+          ? "standard"
+          : option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX)
+            ? "attack"
+            : option.kind;
       if (under !== kind) return false;
       if (!option.variantOf) return true;
       if (offered.has(option.variantOf) || standsFor.has(option.variantOf)) return false;
@@ -252,6 +260,8 @@ export function rulesetOptionLabel(option: DirectedRulesetOption, t: TFunction):
       return t("game.combat.ruleset.menu.turnZone", { zone: option.label });
     if (option.id.startsWith(RULESET_ZONE_OPTION_PREFIX))
       return t("game.combat.ruleset.menu.moveZone", { zone: option.label });
+    if (option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX))
+      return t("game.combat.ruleset.menu.moveSummon", { name: option.label });
     // Moving one anybody near may move on a check (1.694).
     if (option.id.startsWith(RULESET_ZONE_CHECK_OPTION_PREFIX))
       return t("game.combat.ruleset.menu.controlZone", { zone: option.label });
@@ -385,7 +395,11 @@ export function rulesetOptionCostText(
   }
   if (option.signature) {
     parts.push(
-      t("game.combat.ruleset.option.signature", { cost: option.signature.cost, points: option.signature.points }),
+      t("game.combat.ruleset.option.signature", {
+        count: option.signature.points,
+        cost: option.signature.cost,
+        points: option.signature.points,
+      }),
     );
   }
   if (typeof option.left === "number") parts.push(t("game.combat.ruleset.option.left", { left: option.left }));
@@ -400,6 +414,10 @@ export function rulesetOptionCostText(
   return parts.join(" · ");
 }
 
+/** What the option is expected to do to this target, in the mode it is used in. */
+export const rulesetForecastAgainst = (option: DirectedRulesetOption, targetId: string, mode?: string) =>
+  (mode === undefined ? undefined : option.forecastForMode?.[mode]?.[targetId]) ?? option.forecastFor?.[targetId];
+
 /** What one of a weapon's modes is expected to do, in words, and how many it may be aimed at. */
 export function rulesetModeText(
   option: DirectedRulesetOption,
@@ -407,7 +425,8 @@ export function rulesetModeText(
   t: TFunction,
 ): string {
   const expected = rulesetOptionForecastText({ ...option, forecast: mode.forecast }, t);
-  const aimed = mode.targets > 1 ? t("game.combat.ruleset.mode.targets", { count: mode.targets }) : "";
+  // An area catches whoever stands in it, so its count of targets is not a limit to name.
+  const aimed = mode.targets > 1 && !option.area ? t("game.combat.ruleset.mode.targets", { count: mode.targets }) : "";
   return [expected, aimed].filter(Boolean).join(" · ");
 }
 
@@ -471,15 +490,22 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
   }
   // An attack made in a style does what its style does, which the style step says: the weapon's
   // own damage is neither what a taking style takes nor what a spending one throws.
-  // "About 0 damage" (an Unarmed Strike with no Strength to speak of) says nothing worth reading.
+  // "About 0 damage" (an Unarmed Strike with no Strength to speak of) says nothing worth reading, but a blow that soak
+  // mostly stops says so: next to nothing beside its "97% to hit" read as a good attack.
   // A save is said before what it would do, and what a made one leaves after it: "DEX save DC 15,
   // about 28 (14 on a save)".
   const save = option.saveAgainst;
   if (save) parts.push(t("game.combat.ruleset.option.forecastSave", { save: save.label, dc: save.dc }));
-  if (typeof forecast?.averageDamage === "number" && Math.round(forecast.averageDamage) > 0 && !option.styles?.length) {
+  if (typeof forecast?.averageDamage === "number" && forecast.averageDamage > 0.05 && !option.styles?.length) {
     const amount = Math.round(forecast.averageDamage);
     const damage = t(
-      option.heals ? "game.combat.ruleset.option.forecastHeal" : "game.combat.ruleset.option.forecastDamage",
+      amount < 1
+        ? option.heals
+          ? "game.combat.ruleset.option.forecastHealLittle"
+          : "game.combat.ruleset.option.forecastDamageLittle"
+        : option.heals
+          ? "game.combat.ruleset.option.forecastHeal"
+          : "game.combat.ruleset.option.forecastDamage",
       { amount },
     );
     parts.push(
@@ -547,6 +573,11 @@ export function rulesetStyleForecastText(
  *  them out of sight or reach): offered greyed out, never opening a pay step that leads nowhere. */
 /** Why an option is greyed for want of somebody to aim it at, as a translation key. */
 export function rulesetUnaimableKey(option: DirectedRulesetOption): string {
+  if (option.blocked === "no-cover") return "game.combat.ruleset.menu.noCover";
+  if (option.blocked) return "game.combat.ruleset.menu.noFreeHand";
+  if (option.afterWalk) return "game.combat.ruleset.menu.movedAlready";
+  if (option.afterGroup) return "game.combat.ruleset.menu.groupActed";
+  if (option.afterStep) return "game.combat.ruleset.menu.walkedTooFar";
   if (option.futile) return "game.combat.ruleset.menu.fullHealth";
   return option.besideOnly ? "game.combat.ruleset.menu.noFoeBeside" : "game.combat.ruleset.menu.nobodyToAim";
 }

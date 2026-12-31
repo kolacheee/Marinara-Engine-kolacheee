@@ -6,6 +6,7 @@
 // is told by its own words. Where the party stands is kept with the game, and the town's layout is given
 // to the Game Master while the party walks it.
 // ──────────────────────────────────────────────
+import { useGameModeStore } from "../../stores/game-mode.store";
 import {
   followedTurns,
   isEnteredByName,
@@ -20,7 +21,7 @@ import {
   type TownTold,
 } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { ArrowDownToLine, Dices, DoorOpen, Loader2, Package, ShoppingBag } from "lucide-react";
+import { ArrowDownToLine, Dices, DoorOpen, Lock, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces, usePersonSheets } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
@@ -45,6 +46,9 @@ import {
   type WeatherType,
   type WorldHome,
   type WorldTownHd2dSpot,
+  worldOutInTheLand,
+  worldPlaceByName,
+  worldSettlementOf,
 } from "@marinara-engine/shared";
 import {
   townHomeAsk,
@@ -86,6 +90,8 @@ interface Hd2dTownViewProps {
   turnKey: string | null;
   /** Where the latest turn left the party. */
   told?: TownTold | null;
+  /** Who or what holds the party, when it can't walk off. */
+  held?: string | null;
   /** Those the last turn had speak, and what is known of their looks. */
   people?: ReadonlyArray<{ name: string; about?: FigureLook }>;
   time: { day: number; hour: number; minute: number } | null;
@@ -157,7 +163,8 @@ const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap
 };
 
 /** Houses people live in, by the story's words for them (DWELLING in lib/hd2d/town-index.js). */
-const LIVED_IN = /\b(cottage|cabin|hut|farmhouse|homestead|homes?|dwelling|bedroom|sick-?room|apartment|flat)\b/iu;
+const LIVED_IN =
+  /\b(cottage|cabin|hut|farmhouse|homestead(?!\s+(?:works|mills?|plant|yards?|street|avenue|bridge|police|library|park|pier|district))|homes?|dwelling|bedroom|sick-?room|apartment|flat)\b/iu;
 
 /** Houses where people sit down to dice and cards. */
 const TAVERN_WORDS =
@@ -269,6 +276,7 @@ export function Hd2dTownView({
   turnKey,
   people,
   told = null,
+  held: heldBy = null,
   time,
   clockRunning,
   canWalk,
@@ -347,7 +355,8 @@ export function Hd2dTownView({
   // Buying and selling at a shop's counter or a stall, with no model call: what it is called, while the party is there.
   const [counter, setCounter] = useState<string | null>(null);
   /** The inn the party is in, by name, where there is dice and cards; and whether it sits at the table. */
-  const [tavern, setTavern] = useState<string | null>(null);
+  const [tavernHere, setTavern] = useState<string | null>(null);
+  const tavern = heldBy ? null : tavernHere;
   const [playing, setPlaying] = useState(false);
   /** The shop never shuts: it says so, and serves at night. */
   const [allNight, setAllNight] = useState(false);
@@ -409,6 +418,7 @@ export function Hd2dTownView({
   const shopShut = stallShut || (shutNow && !allNight);
   // Read once a town is mounted, never to remount it.
   const partySheets = usePartyWalkers() ?? null;
+  const fighting = useGameModeStore((state) => state.gameState === "combat");
   const live = useRef({
     hour,
     day,
@@ -460,7 +470,7 @@ export function Hd2dTownView({
   };
 
   const parcel = overworld?.onlineShop?.orders.some((order) => order.ready && order.here);
-  const hasShop = inside && !!counter && !!overworld?.supplyShop?.length;
+  const hasShop = inside && !heldBy && !!counter && !!overworld?.supplyShop?.length;
   useEffect(() => {
     if (!hasShop) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -1032,6 +1042,31 @@ export function Hd2dTownView({
     );
   };
 
+  // By train to another station: the walk to the platform and the ride go on the clock, and the story is told of it.
+  const rideTo = (name: string) => {
+    const view = apiRef.current;
+    if (!view || !canWalk || visitMutation.isPending) return;
+    const walked = walkedRef.current + view.takeWalked();
+    const ride = view.ride(name);
+    if (!ride) return;
+    walkedRef.current = 0;
+    keepSpot();
+    visitMutation.mutate(
+      {
+        chatId,
+        to: WORLD_TOWN_SPOT,
+        label: view.stationWords(ride.to).slice(0, 120),
+        walked,
+        rode: { line: ride.line.slice(0, 80), from: ride.from.slice(0, 80), minutes: Math.min(180, ride.minutes) },
+      },
+      {
+        onSuccess: () => toast.success(t("game.town3d.rode", { name: ride.to, minutes: ride.minutes })),
+        onError: (error) =>
+          toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
+      },
+    );
+  };
+
   // What the party has here: its houses, and the cart and stall it keeps on the square.
   const stall = (town?.homes ?? []).find((home) => home.kind === "stall");
   const places: Array<readonly [string, string]> = [
@@ -1050,12 +1085,11 @@ export function Hd2dTownView({
   // Lantern Temple, and the screen stayed in the hall): to the door of the building the turn names, else out of the one
   // the player left.
   useEffect(() => {
-    if (!placed || !turnKey) return;
+    const view = apiRef.current;
+    if (!placed || !turnKey || !view) return;
     const followed = followedTurns.get(chatId);
     followedTurns.set(chatId, turnKey);
-    if (!followed || followed === turnKey) return;
-    const view = apiRef.current;
-    if (!told || !view) return;
+    if (!followed || followed === turnKey || !told) return;
     const here = !told.place || told.place.toLowerCase() === settlement?.name.toLowerCase();
     const doors = [
       ...[...(placingRef.current?.byKey ?? [])].flatMap(([key, id]) => {
@@ -1068,11 +1102,15 @@ export function Hd2dTownView({
     // A place tag may name the building itself, not the town: its words get a door like the player's own.
     // The tag stands where the turn ended, so a building it names is one the party is in.
     const known = game.world.places.map((place) => place.name);
-    const tagged = !here && (isTaggedBuilding(told.place!, [settlement?.name ?? ""]) || isEnteredByName(told, known));
+    const tagged =
+      !here &&
+      (isTaggedBuilding(told.place!, [settlement?.name ?? ""]) || isEnteredByName(told, known, settlement?.size));
     // A building just given its spot is where the player was going, unless they named a door the town has.
     const stood = here && !told.toward.some((name) => townDoorNamed(name, doors)) ? (told.stands ?? []) : [];
     const inside = told.inside || tagged || stood.length > 0;
-    for (const name of here ? [...stood, ...told.toward] : [told.place!, ...told.toward]) {
+    // A street or a riverbank the tag names is where the party ended up, whatever building it set out for.
+    const outside = !here && !told.inside && isToldQuarter(told, settlement?.size, [settlement?.name ?? ""]);
+    for (const name of here ? [...stood, ...told.toward] : outside ? [told.place!] : [told.place!, ...told.toward]) {
       if (name.toLowerCase() === settlement?.name.toLowerCase()) continue;
       if (isInTheHouse(name) && readPartyWithin(chatId)) continue;
       // the party's own place first, whatever else goes by that name
@@ -1109,7 +1147,16 @@ export function Hd2dTownView({
     // (the map lists some quarters of a real city as places of it: "Pilsen" left the party standing in Chinatown, Sonnet
     // V20 playtest, 2026-12-27)
     const elsewhere = known.filter((place) => !worldCityQuarter(settlement?.name ?? "", place));
-    if (!here && isToldQuarter(told, settlement?.size, elsewhere)) {
+    // (and so is a plant or a park the world lists inside the town: the party stayed at a jeweler's, Sonnet Werewolf
+    // playtest, 2026-12-27)
+    const listed = here ? undefined : worldPlaceByName(game.world, told.place!);
+    const within =
+      !!listed &&
+      !!settlement &&
+      listed.rank === undefined &&
+      worldSettlementOf(game, listed.id)?.id === settlement.id &&
+      !worldOutInTheLand(listed, settlement);
+    if (!here && (within || isToldQuarter(told, settlement?.size, elsewhere))) {
       // the party's own shop stands on that street
       const own = [...homeWordsRef.current].find(([, words]) =>
         words.toLowerCase().includes(told.place!.toLowerCase()),
@@ -1123,7 +1170,7 @@ export function Hd2dTownView({
       view.takeWalked();
       return;
     }
-    if (!here && isToldOutside(told)) {
+    if ((!here || !told.place) && isToldOutside(told)) {
       leaveRef.current();
       return;
     }
@@ -1184,15 +1231,24 @@ export function Hd2dTownView({
           more={() => [
             // the stations nearest the party, where the city has elevated trains (Sonnet GURPS playtest: found by
             // the story only)
-            ...(canWalk && !inside ? (apiRef.current?.stations().slice(0, STATIONS_SHOWN) ?? []) : []).map((stop) => ({
-              id: `station ${stop.name}`,
-              name: stop.name,
-              note: t("game.town3d.station", { line: stop.line }),
-              onPick: () => {
-                apiRef.current?.goToSpot(stop.name);
-                apiRef.current?.focus();
-              },
-            })),
+            // and from a station, the train to the others (owner's list, 2026-12-29: trains drawn but not rideable)
+            ...(canWalk && !inside ? (apiRef.current?.stations().slice(0, STATIONS_SHOWN) ?? []) : []).map((stop) => {
+              const ride = visitMutation.isPending ? null : (apiRef.current?.ride(stop.name, true) ?? null);
+              return {
+                id: `station ${stop.name}`,
+                name: stop.name,
+                note: ride
+                  ? t("game.town3d.rideTo", { line: ride.line, minutes: ride.minutes })
+                  : t("game.town3d.station", { line: stop.line }),
+                onPick: () => {
+                  const view = apiRef.current;
+                  if (!view) return;
+                  if (ride) rideTo(stop.name);
+                  else view.goToSpot(view.stationWords(stop.name));
+                  view.focus();
+                },
+              };
+            }),
             ...(overworld?.onlineShop
               ? [
                   {
@@ -1247,17 +1303,24 @@ export function Hd2dTownView({
               <Key name="Y" />
             </button>
           ) : null}
-          <button
-            type="button"
-            onClick={() => {
-              apiRef.current?.stepOut();
-              apiRef.current?.focus();
-            }}
-            className="gm-chip"
-          >
-            <DoorOpen size={16} />
-            {t("game.town3d.stepOut")}
-          </button>
+          {heldBy ? (
+            <span className="gm-chip">
+              <Lock size={16} aria-hidden="true" />
+              {t("game.town3d.heldBy", { who: heldBy })}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                apiRef.current?.stepOut();
+                apiRef.current?.focus();
+              }}
+              className="gm-chip"
+            >
+              <DoorOpen size={16} />
+              {t("game.town3d.stepOut")}
+            </button>
+          )}
         </div>
       )}
       {below && (
@@ -1379,7 +1442,7 @@ export function Hd2dTownView({
               ? t("game.town3d.counter.shut")
               : canWalk
                 ? undefined
-                : t("game.overworld3d.waitNarration")
+                : t(fighting ? "game.overworld3d.waitFight" : "game.overworld3d.waitNarration")
           }
           onBuy={(item, count) => trade({ kind: "buy", item, count })}
           onSell={(goods, count) => trade({ kind: "sell", goods, count })}

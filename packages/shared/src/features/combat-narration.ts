@@ -31,6 +31,8 @@ export const combatNarrationBeatSchema = z.object({
   reaction: z.string().max(60).optional(),
   /** How the target's nature took it: weak to it, resisted it, or shrugged it off. */
   effect: z.enum(["strong", "weak", "immune"]).optional(),
+  /** It landed and did no damage at all (soaked, or stopped by armor). */
+  harmless: z.boolean().optional(),
 });
 export type CombatNarrationBeat = z.infer<typeof combatNarrationBeatSchema>;
 
@@ -100,6 +102,7 @@ export function rulesetNarrationBeats(
   // The blow whose damage and fall are still coming in, and whom it was aimed at.
   let open: (CombatNarrationBeat & { seq: number }) | null = null;
   let openTarget = "";
+  let hurt = false;
   for (const { seq, event } of entries) {
     if (event.type === "attack") {
       const actor = name(event.actorId);
@@ -114,6 +117,7 @@ export function rulesetNarrationBeats(
           }
         : null;
       openTarget = event.targetId;
+      hurt = false;
       if (open) beats.push(open);
       continue;
     }
@@ -123,6 +127,9 @@ export function rulesetNarrationBeats(
     }
     if (event.type === "damage") {
       if (open && event.targetId === openTarget) {
+        hurt ||= event.dealt > 0;
+        if (hurt) delete open.harmless;
+        else open.harmless = true;
         if (event.critical && open.outcome === "hit") open.outcome = "critical";
         if (event.adjust === "vulnerable") open.effect = "strong";
         else if (event.adjust === "resist") open.effect = "weak";

@@ -343,7 +343,7 @@ try {
     });
     assert.match(
       withCatalogs,
-      /\[sheet: who="Name" op="use" name="Name on the sheet"\] - pays what that ability costs\. Add pool="Pool" to pay from a higher pool of the same group\./,
+      /\[sheet: who="Name" op="use" name="Name on the sheet"\] - pays what that ability costs, so never pay for an ability with op="spend"\. Add pool="Pool" to pay from a higher pool of the same group\./,
     );
     // No sheets to show (or no ruleset): the section is not rendered at all.
     assert.doesNotMatch(buildGmFormatReminder({ ...base, ruleset: fiveE }), /CHARACTER SHEETS:/);

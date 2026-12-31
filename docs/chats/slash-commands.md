@@ -34,9 +34,9 @@ These work in Conversation and Roleplay.
 | `/del` | Deletes the last message, or the last few, as SillyTavern's `/del` does. It asks first, as **Delete** does: one message opens the **Delete message** dialog, more open the selection bar with them selected, and you press **Delete selected**. Format: `/del [count (optional)]`. See [Delete a message](messages.md#delete-a-message). |
 | `/goto` | Scrolls the chat to a message number. Also `/jump`, `/scroll`. Format: `/goto [number]`. |
 | `/hide` | Hides messages from the model on future turns. Format: `/hide [range] [name (optional)]`. |
-| `/unhide` | Puts globally hidden messages back. Format: `/unhide [range]`. |
+| `/unhide` | Sends hidden messages to the model again. Format: `/unhide [range] [name (optional)]`. |
 | `/sys` | Adds a system message. It shows in the chat and guides the model, but no character says it. Also `/system`. Format: `/sys [message]`. |
-| `/prompt` | Opens the prompt preview for this chat without sending a message. Typing `{{prompt}}` does the same. See [Peek Prompt](peek-prompt.md). |
+| `/prompt` | Opens the prompt preview for this chat without sending a message. Typing `{{prompt}}` does the same. See [Peek prompt](peek-prompt.md). |
 | `/macros` | Lists prompt macros such as `{{user}}` and `{{char}}`. Also `/macro`. |
 | `/photo` | Opens **Generate a picture**, to make a picture and attach it to your next message. The text you type after the command becomes the picture's description. Needs the Illustrator agent. See [Generate a picture](sending-and-streaming.md#generate-a-picture). Format: `/photo [what it shows (optional)]`. |
 | `/remind` | Sets a timer, then posts a reminder in the chat. Also `/reminder`, `/timer`. Format: `/remind [time] [message]`. |
@@ -51,14 +51,17 @@ Examples:
 
 `/hide` and `/unhide` take one number, a range, or a mix: `/hide 5`, `/hide 3-8`, `/hide 2-5,9,12`. Hidden messages stay in the chat but the model does not read them.
 
-In Roleplay, add a character name after the range to hide the messages only from that character. Other characters can still see the messages.
+In Roleplay, add a character name after the range to hide the messages only from that character, or to undo that. Other characters keep what they can see now.
 
 ```text
 /hide 3-8 Maukie
 /hide 2-5,9 "Powers That Be"
+/unhide 3-8 Maukie
 ```
 
-Quote names that contain spaces. The older name-first forms such as `/hide Maukie 3-8` still work. If a name matches several characters, use the full name. Quote numeric names to tell them from message numbers, such as `/hide 1 "123"`. To review or undo character-specific hiding, use the message's **Hide from AI** avatar chooser in a group Roleplay chat, or **Unhide from AI** in a one-character chat. `/unhide` restores global hiding only.
+Without a name, `/unhide` only brings back messages hidden from everyone. With a name, it skips those messages.
+
+Quote names that contain spaces. The older name-first forms such as `/hide Maukie 3-8` still work. If a name matches several characters, use the full name. Quote numeric names to tell them from message numbers, such as `/hide 1 "123"`. To see who a message is hidden from, open its **Hide from AI** avatar chooser in a group Roleplay chat.
 
 `/remind` takes a time with `h` (hours), `m` (minutes) or `s` (seconds), then a message. The reminder is stored only in your browser session, so keep the tab open until the reminder appears.
 
@@ -82,7 +85,7 @@ Quote names that contain spaces. The older name-first forms such as `/hide Mauki
 | `/impersonate_prompt` | Sets the instruction `/impersonate` uses in this chat. Also `/imp_prompt`. Format: `/impersonate_prompt [prompt or reset]`. |
 | `/note` | Roleplay only. Sets this chat's Author's Note, as SillyTavern's `/note` does. With no text, it shows the note. Also `/authors_note`. Format: `/note [text (optional)]`. See [Author's Notes](../roleplay/getting-started.md#authors-notes). |
 
-Most of these work best in Roleplay. `/impersonate` and `/impersonate_prompt` are not available in Conversation.
+Most of these work best in Roleplay. The `/impersonate` commands are not available in Conversation.
 
 ### Steer a reply
 
@@ -115,13 +118,13 @@ A sprite is a piece of character art that shows an expression. Type `/emote` alo
 /emote "Powers That Be" joy
 ```
 
-With a name and no expression, it lists that character's expressions. It needs a Roleplay chat with sprites uploaded. See [Character Sprites](../characters/sprites.md).
+With a name and no expression, it lists that character's expressions. It needs a Roleplay chat with sprites uploaded. See [Character sprites](../characters/sprites.md).
 
 ### Illustrate and make artifacts
 
-`/illustrate range=12` illustrates message 12. `/illustrate range=12-18` sends messages 12 through 18 to the Illustrator. Use the same message numbers as `/goto`, lowest first, and no more than 200 messages. Hidden messages are not included. The image attaches to the last visible message in the range. Earlier messages stay available with Advanced Memory on. Without `range=`, the command works on the current scene. Without `template=`, a prompt you type is used as written.
+`/illustrate range=12` illustrates message 12. `/illustrate range=12-18` sends messages 12 through 18 to the Illustrator. Use the same message numbers as `/goto`, lowest first, and no more than 200 messages. Hidden messages are not included. The image attaches to the last visible message in the range. Earlier messages stay available with advanced memory on. Without `range=`, the command works on the current scene. Without `template=`, a prompt you type is used as written.
 
-`template=` draws one picture in another style from the Illustrator's **Prompt Mode** picker. The chat keeps its own **Prompt Mode**. Type the style's name as the picker shows it, in any letter case. Spaces, `-` and `_` count as the same, and a name with spaces goes in quotes. `template=default` is **Illustration**.
+`template=` draws one picture in another style from the Illustrator's **Prompt mode** picker. The chat keeps its own **Prompt mode**. Type the style's name as the picker shows it, in any letter case. Spaces, `-` and `_` count as the same, and a name with spaces goes in quotes. `template=default` is **Illustration**.
 
 ```text
 /illustrate template=comic-page
@@ -137,7 +140,7 @@ With `template=`, the text you type tells the prompt writer what to show, up to 
 /illustrate range=12-18 characters="Raven, me" The two of them on the rooftop
 ```
 
-`/html a terminal readout` needs no agent and works whether or not **HTML Artifacts** is on. The narrator can ask for the same with `[html: prompt="..."]` when **HTML Artifacts** is on under **Roleplay Commands**. See [Artifacts on demand](../roleplay/commands.md#artifacts-on-demand).
+`/html a terminal readout` needs no agent and works whether or not **HTML artifacts** is on. The narrator can ask for the same with `[html: prompt="..."]` when **HTML artifacts** is on under **Chat settings → Agents → Commands**. See [Artifacts on demand](../roleplay/commands.md#artifacts-on-demand).
 
 ### Write your reply
 
@@ -152,7 +155,7 @@ These work only in a Conversation chat.
 | `/games` | Opens the installed game picker. `/game` and `/play` do the same. |
 | `/selfie` | Sends a selfie with the Illustrator agent: a character's, or yours with `me`, plus what it should show. See [Ask for a selfie by hand](../conversation/selfies.md#ask-for-a-selfie-by-hand). Add `with="Name, Name"` for a group selfie. Format: `/selfie [name or me] [with="Name, Name"] [what it should show]`. |
 | `/video` | Has a character send a short video message, using the chat's **Video messages** settings. See [Video messages](../conversation/selfies.md#video-messages). Format: `/video [name (optional)]`. |
-| `/uno` | Starts UNO with the characters in the chat. |
+| `/lastcard` | Starts Last Card with the characters in the chat. |
 | `/chess` | Starts a one-on-one chess game with a character. |
 | `/poker` | Starts Texas Hold'em with the characters. |
 | `/8ball` | Starts one-on-one 8-ball pool with a character. `/pool` does the same. |

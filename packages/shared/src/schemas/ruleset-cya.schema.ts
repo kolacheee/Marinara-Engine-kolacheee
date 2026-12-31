@@ -45,6 +45,20 @@ export const cyaAmountSchema = z
   .max(60)
   .regex(/^[0-9a-z+\-() _]+$/iu, "An amount is dice, numbers and words added up, such as 1d10+2 or margin");
 
+export function cyaAmountTerms(amount: string): Array<{ term: string; sign: 1 | -1 }> {
+  const words = amount.toLowerCase().replace(/\s+/gu, "");
+  return [...words.matchAll(/([+-]?)(half\([^()]*\)|[^+-]+)/gu)].map((found) => ({
+    term: found[2]!,
+    sign: found[1] === "-" ? -1 : 1,
+  }));
+}
+
+/** A word an amount may use: one the sums above read as a single word, and none of their own. */
+const amountWord = z
+  .string()
+  .max(48)
+  .regex(/^(?!(?:margin|weapon|d\d+)$)[a-z][a-z0-9_]*$/, "A word in an amount is lower-case letters, digits and _");
+
 /** Counters and conditions something moves on the sheet, or on a foe that has them. */
 const mark = z
   .object({ track: cyaId.optional(), pool: cyaId.optional(), by: whole(-100, 100) })
@@ -97,8 +111,10 @@ const effect = z
     out: z.enum(["down", "dying", "dead", "fled", "yielded", "conceded", "left"]).optional(),
     /** To the zone that was picked, or one zone toward or away from whom it was aimed at. */
     move: z.enum(["picked", "toward", "away"]).optional(),
-    /** Their next turn's main action is lost. */
-    loses: z.literal("turn").optional(),
+    /** Their next turn's main action is lost. "held" (Capability API 1.924): only while whoever did it is still in the
+     *  fight, so a friend who deals with the one that holds them frees them. One of the party who is held has that turn
+     *  for whoever holds them and nobody else, where there is anything they could do to them. */
+    loses: z.enum(["turn", "held"]).optional(),
     /** Steps off a danger that is counted in successes. */
     step: whole(-9, 9).optional(),
     /** Changes to their next roll, or to all of them until their next turn; `for` keeps it to attacks or answers. */
@@ -265,6 +281,12 @@ const weapon = z
     impales: z.literal(true).optional(),
     /** Shots in it, and a roll of so much or more jams it. */
     shots: whole(1, 200).optional(),
+    /** The item it is loaded with, one for each shot, as "<catalog>/<entry>" (Capability API 1.925). */
+    ammo: z
+      .string()
+      .max(81)
+      .regex(/^[a-z][a-z0-9_]{0,39}\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "An item is named as <catalog>/<entry>")
+      .optional(),
     jams: whole(2, 100).optional(),
     /** Attacks in one turn, each past the first with a penalty die. */
     volley: whole(1, 9).optional(),
@@ -382,6 +404,8 @@ const health = z.discriminatedUnion("how", [
         .object({
           part: z.number().gt(0).max(1),
           conditions: ids.optional(),
+          /** What it sets on the sheet while they are still up (Capability API 1.928). */
+          states: z.record(cyaId, z.string().max(80)).optional(),
           check: check.optional(),
           fails: zeroes.optional(),
           /** Conditions of a turn, and that turn gone, for whoever fails and still stands (Capability API 1.885). */
@@ -458,11 +482,17 @@ const condition = z
     /** On their own rolls, on their answers alone, and on rolls against them. */
     own: boost.optional(),
     answers: boost.optional(),
-    against: boost.optional(),
+    against: boost
+      // Only on actions of this group: cover is in the way of a shot, not of a word (Capability API 1.926).
+      .extend({ group: z.literal("attack").optional() })
+      .optional(),
     /** Their turns pass, and they cannot answer. */
     helpless: z.literal(true).optional(),
     /** They cannot move. */
     held: z.literal(true).optional(),
+    /** Whoever has weapons of their own fights with bare hands while it is on, and `own` is for the rest (Capability API
+     *  1.928). */
+    unarmed: z.literal(true).optional(),
   })
   .strict();
 
@@ -487,7 +517,7 @@ export const rulesetCyaSchema = z
     /** Words an amount may use, off the sheet: dice of so many sides, and a number. */
     amounts: z
       .record(
-        cyaId,
+        amountWord,
         z
           .object({
             count: cyaNumberSchema.optional(),
@@ -516,8 +546,18 @@ export const rulesetCyaSchema = z
           .strict()
           .optional(),
         clear: z.object({ label, text: text.optional(), check: check.optional() }).strict().optional(),
+        /** Picking up the weapon of somebody of the party who has fallen beside them (Capability API 1.926). */
+        take: z
+          .object({ label, text: text.optional(), uses: z.enum(["main", "bonus"]).default("bonus") })
+          .strict()
+          .optional(),
         /** What each further shot of a volley is called. */
         volley: label.optional(),
+        /** Dice for a shot at somebody a friend of the shooter's is fighting hand to hand (1.920). */
+        crossfire: z
+          .object({ dice: whole(-3, -1) })
+          .strict()
+          .optional(),
       })
       .strict()
       .optional(),
@@ -720,7 +760,13 @@ export function rulesetCyaIssues(
     | "bands"
     | "buys"
     | "steps"
-    | "rests",
+    | "rests"
+    | "items"
+    /** Tracks of boxes, and what is written on the sheet in play. */
+    | "wounds"
+    | "notes"
+    /** Catalogs whose entries lie in a file or in another ruleset that is not read yet. */
+    | "files",
     Set<string>
   > & {
       states: Map<string, readonly string[]>;
@@ -758,8 +804,23 @@ export function rulesetCyaIssues(
     all(known.abilities, one?.abilities, "ability", path);
     all(known.derived, one?.derived, "derived number", path);
   };
+  /** A check made with no weapon in hand: the weapon's skill alone would leave nothing to roll. */
+  const alone = (one: RulesetCyaCheck | undefined, path: Array<string | number>) => {
+    checked(one, path);
+    if (one && !(one.skills ?? one.saves ?? one.abilities ?? one.derived))
+      issue(["cya", ...path], "No weapon is in hand here: name a skill, a save, an ability or a derived number");
+  };
+  const amount = (sum: string | undefined, path: Array<string | number>) => {
+    for (const { term } of sum === undefined ? [] : cyaAmountTerms(sum)) {
+      const word = /^half\((.+)\)$/u.exec(term)?.[1] ?? term;
+      if (!/^(?:\d+|\d*d\d+|margin)$/u.test(word) && !Object.hasOwn(cya.amounts ?? {}, word))
+        issue(["cya", ...path], `"${word}" is neither dice nor a number nor one of the ruleset's amounts`);
+    }
+  };
   const marked = (one: RulesetCyaMark | undefined, path: Array<string | number>) => {
     need(known.tracks, one?.track, "track", path);
+    if (one?.track && known.wounds.has(one.track))
+      issue(["cya", ...path], `"${one.track}" is a wound track: only harm marks its boxes`);
     need(known.pools, one?.pool, "pool", path);
   };
   const stated = (states: Record<string, string> | undefined, path: Array<string | number>) => {
@@ -772,6 +833,8 @@ export function rulesetCyaIssues(
       need(conditions, one.condition?.id, "condition", [...path, at, "condition"]);
       if (kinds.size) need(kinds, one.kind, "kind of harm", [...path, at, "kind"]);
       marked(one.mark, [...path, at, "mark"]);
+      if (one.harm !== "weapon") amount(one.harm, [...path, at, "harm"]);
+      amount(one.heal, [...path, at, "heal"]);
       if (one.chase && !cya.chase) issue(["cya", ...path, at, "chase"], "The ruleset has no chase");
     });
   const column = (list: string, columns: Array<string | undefined>, path: Array<string | number>) => {
@@ -782,8 +845,15 @@ export function rulesetCyaIssues(
     all(conditions, one?.conditions, "condition", path);
     stated(one?.states, path);
   };
-  const done = (one: RulesetCyaAction, path: Array<string | number>) => {
-    checked(one.check, [...path, "check"]);
+  const twice = (list: ReadonlyArray<{ id: string }>, path: Array<string | number>) =>
+    list.forEach((one, at) => {
+      if (list.findIndex((other) => other.id === one.id) !== at)
+        issue(["cya", ...path, at, "id"], `Duplicate id "${one.id}"`);
+    });
+  const done = (one: RulesetCyaAction, path: Array<string | number>, unarmed = false) => {
+    (unarmed ? alone : checked)(one.check, [...path, "check"]);
+    need(known.tracks, one.stands?.track, "track", [...path, "stands"]);
+    if (kinds.size) all(kinds, Object.values(one.kinds ?? {}), "kind of harm", [...path, "kinds"]);
     all(answers, one.answers, "answer", [...path, "answers"]);
     number(one.versus?.number, [...path, "versus"]);
     befell(one.win, [...path, "win"]);
@@ -792,6 +862,7 @@ export function rulesetCyaIssues(
     need(conditions, one.needs?.condition, "condition", [...path, "needs"]);
     need(known.lists, one.has?.list, "list", [...path, "has"]);
     one.cost?.forEach((cost, at) => marked(cost, [...path, "cost", at]));
+    twice(one.extras ?? [], [...path, "extras"]);
     one.extras?.forEach((extra, at) => {
       marked(extra.cost, [...path, "extras", at]);
       number(extra.when, [...path, "extras", at]);
@@ -800,11 +871,6 @@ export function rulesetCyaIssues(
     if (one.at === "zone" && !cya.zones) issue(["cya", ...path, "at"], "The ruleset has no zones");
     if ((one.check?.weapon || one.weapon) && !cya.weapons) issue(["cya", ...path], "The ruleset has no weapons");
   };
-  const twice = (list: Array<{ id: string }>, path: string[]) =>
-    list.forEach((one, at) => {
-      if (list.findIndex((other) => other.id === one.id) !== at)
-        issue(["cya", ...path, at, "id"], `Duplicate id "${one.id}"`);
-    });
   twice(cya.actions, ["actions"]);
   twice(cya.answers, ["answers"]);
   twice(cya.conditions, ["conditions"]);
@@ -819,16 +885,20 @@ export function rulesetCyaIssues(
     need(known.pools, health.pool, "pool", ["health", "pool"]);
     number(health.armor, ["health", "armor"]);
     all(conditions, health.major?.conditions, "condition", ["health", "major"]);
-    checked(health.major?.check, ["health", "major"]);
-    checked(health.dying, ["health", "dying"]);
+    alone(health.major?.check, ["health", "major"]);
+    alone(health.dying, ["health", "dying"]);
     all(conditions, health.major?.reels, "condition", ["health", "major", "reels"]);
     checked(health.below?.stay, ["health", "below", "stay"]);
     checked(health.below?.holds, ["health", "below", "holds"]);
     all(conditions, health.dead, "condition", ["health", "dead"]);
-    for (const one of [health.major?.fails, health.zero, health.zeroMajor, health.whole]) ended(one, ["health"]);
+    for (const one of [health.major, health.major?.fails, health.zero, health.zeroMajor, health.whole])
+      ended(one, ["health"]);
   } else if (health.how === "boxes") {
-    for (const kind of health.kinds) need(known.tracks, kind.boxes, "track", ["health", "kinds"]);
-    for (const one of health.consequences) need(known.tracks, one.track, "track", ["health", "consequences"]);
+    for (const kind of health.kinds) need(known.wounds, kind.boxes, "wound track", ["health", "kinds"]);
+    for (const one of health.consequences) {
+      marked({ track: one.track, by: 1 }, ["health", "consequences"]);
+      need(known.notes, one.note, "text field in play", ["health", "consequences"]);
+    }
     ended(health.zero, ["health", "zero"]);
     number(health.armor, ["health", "armor"]);
     all(kinds, health.armorKinds, "kind of harm", ["health", "armorKinds"]);
@@ -836,21 +906,31 @@ export function rulesetCyaIssues(
   if (cya.weapons) {
     const { list, name, skill, damage, bare, known: table } = cya.weapons;
     column(list, [name, skill, damage], ["weapons", "list"]);
-    [bare, ...table].forEach((one, at) => need(known.skills, one.skill, "skill", ["weapons", "known", at - 1]));
+    [bare, ...table].forEach((one, at) => {
+      need(known.skills, one.skill, "skill", ["weapons", "known", at - 1]);
+      if (kinds.size) need(kinds, one.kind, "kind of harm", ["weapons", "known", at - 1, "kind"]);
+      amount(one.damage, ["weapons", "known", at - 1, "damage"]);
+      if (!known.files.has(one.ammo?.split("/")[0] ?? ""))
+        need(known.items, one.ammo, "item", ["weapons", "known", at - 1, "ammo"]);
+      if (one.ammo && !one.shots) issue(["cya", "weapons", "known", at - 1, "ammo"], "It holds no shots to load");
+    });
     twice([bare, ...table], ["weapons", "known"]);
     checked(cya.weapons.clear?.check, ["weapons", "clear"]);
   }
   all(known.steps, cya.range?.steps, "difficulty step", ["range", "steps"]);
-  cya.actions.forEach((one, at) => {
-    done(one, ["actions", at]);
-    need(known.tracks, one.stands?.track, "track", ["actions", at, "stands"]);
-  });
-  for (const [kind, one] of Object.entries(cya.places ?? {})) done(one, ["places", kind]);
+  cya.actions.forEach((one, at) => done(one, ["actions", at]));
+  // (nobody uses what lies in a place with a weapon in hand)
+  for (const [kind, one] of Object.entries(cya.places ?? {})) done(one, ["places", kind], true);
   cya.answers.forEach((one, at) => {
     checked(one.check, ["answers", at, "check"]);
+    number(one.when, ["answers", at, "when"]);
     befell(one.win, ["answers", at, "win"]);
     befell(one.always, ["answers", at, "always"]);
   });
+  twice(
+    cya.spends.map((one, at) => ("id" in one ? one : { id: `${at}~` })),
+    ["spends"],
+  );
   cya.spends.forEach((one, at) => {
     if ("buy" in one) need(known.buys, one.buy, "buy", ["spends", at]);
     else marked(one.cost, ["spends", at]);
@@ -868,7 +948,8 @@ export function rulesetCyaIssues(
   );
   if (cya.dread) {
     need(known.saves, cya.dread.save, "save", ["dread", "save"]);
-    checked(cya.dread.breaks?.check, ["dread", "breaks"]);
+    alone(cya.dread.breaks?.check, ["dread", "breaks"]);
+    amount(cya.dread.breaks?.rounds, ["dread", "breaks", "rounds"]);
     ended(cya.dread.breaks, ["dread", "breaks"]);
     cya.dread.limits?.forEach((one, at) => {
       need(known.tracks, one.track, "track", ["dread", "limits", at]);
@@ -879,9 +960,9 @@ export function rulesetCyaIssues(
   if (cya.zones && cya.zones.foes >= cya.zones.usual.length) issue(["cya", "zones", "foes"], "There is no such zone");
   if (cya.chase) {
     number(cya.chase.speed, ["chase", "speed"]);
-    checked(cya.chase.check, ["chase", "check"]);
+    alone(cya.chase.check, ["chase", "check"]);
     cya.chase.hazards.forEach((one, at) => {
-      checked(one.check, ["chase", "hazards", at]);
+      alone(one.check, ["chase", "hazards", at]);
       befell(one.lose, ["chase", "hazards", at, "lose"]);
     });
   }
@@ -902,6 +983,8 @@ export function rulesetCyaIssues(
       foe.moves.forEach((move, index) => {
         need(actions, move.action, "action", [...path, "moves", index, "action"]);
         need(known.skills, move.skill, "skill", [...path, "moves", index, "skill"]);
+        if (kinds.size) need(kinds, move.kind, "kind of harm", [...path, "moves", index, "kind"]);
+        amount(move.damage, [...path, "moves", index, "damage"]);
         befell(move.also, [...path, "moves", index, "also"]);
       });
     });

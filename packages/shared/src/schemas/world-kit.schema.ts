@@ -5,7 +5,7 @@
 // it follows the same hygiene as a ruleset's labels.
 import { z } from "zod";
 import { TACTICAL_ENVIRONMENTS, TACTICAL_TERRAINS } from "../features/tactical-combat/environments.js";
-import { promptSafeText } from "./ruleset.schema.js";
+import { promptSafeText } from "./prompt-safe-text.js";
 
 const kitId = z
   .string()

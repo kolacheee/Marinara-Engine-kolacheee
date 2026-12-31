@@ -23,6 +23,7 @@ import {
   marinaraEnemySpec,
   marinaraRollRareEncounter,
   marinaraFitEncounter,
+  marinaraBestiaryBeyond,
   marinaraBestiaryMenu,
   marinaraFoeThreat,
   type MarinaraEncounterDifficulty,
@@ -396,6 +397,25 @@ assert.ok(underFilled / built < 0.05, `${underFilled} of ${built} fights under 7
   );
   for (const foe of crypt.foes) assert.equal(foe.level, 12, `${foe.familyId} pulled to level ${foe.level}`);
   assert.ok(crypt.foes.length < 3, "the escort shrinks instead");
+}
+
+// A story that has a troll before a party of level 1 finds a giant beside the menu, and the fight keeps it.
+{
+  const near = marinaraBestiaryMenu("high_fantasy", 1);
+  const beyond = marinaraBestiaryBeyond("high_fantasy", 1, near);
+  assert.ok(!near.some((one) => one.kind === "giant") && beyond.some((one) => one.familyId === "lout"));
+  assert.ok(!beyond.some((one) => near.some((other) => other.familyId === one.familyId)));
+  const kept = marinaraFitEncounter({
+    setting: "high_fantasy",
+    party: { level: 1, size: 1 },
+    foes: [{ familyId: "lout", tier: "standard", level: 1 }],
+    difficulty: "normal",
+    keep: 1,
+  });
+  assert.deepEqual(
+    kept.foes.map((foe) => foe.familyId),
+    ["lout"],
+  );
 }
 
 console.log(`marinara bestiary: ${MARINARA_BESTIARY.length} families, ${built} built fights checked`);

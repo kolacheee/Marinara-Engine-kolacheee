@@ -186,7 +186,7 @@ export function rulesetCheckSources(
       sources.push({ ...at, name: rulesetConditionSaid(held) });
     }
     // Levels of one value that each add the same weapon dice on a critical are one line, their dice
-    // summed (Brutal Critical read four "one more weapon die" lines).
+    // summed.
     const folded = new Map<string, RulesetCheckSource>();
     for (const level of combat.levels ?? []) {
       const value =
@@ -215,8 +215,7 @@ export function rulesetCheckSources(
         folded.set(key, source);
         continue;
       }
-      // Levels that each add a plain number to the same rolls are one term, summed (laptop 0706 Party
-      // B: "Back from the dead (penalty)" read as three -1s on one death save).
+      // Levels that each add a plain number to the same rolls are one term, summed.
       const flats =
         plain &&
         !!level.modifiers?.length &&
@@ -371,6 +370,20 @@ export function rulesetTierAddsProficiency(definition: RulesetDefinition, tier: 
   return !!found && found.multiplier >= 1;
 }
 
+/** What a modifier to attacks may say and still apply to any attack the story rolls. */
+const TOLD_ATTACK_KEYS: ReadonlySet<string> = new Set([
+  "$comment",
+  "add",
+  "attacks",
+  "dice",
+  "flat",
+  "kind",
+  "label",
+  "minus",
+  "mode",
+  "to",
+]);
+
 /**
  * What changes this check or save. A check reads the check effects and the modifiers to checks, a save
  * the save effects, the modifiers to saves and the saves failed. Something narrowed to some skills
@@ -387,6 +400,9 @@ export function rulesetCheckEffects(
   /** What the save is made against, where the Engine knows (1.364): a modifier narrowed with `against`
    *  applies outside a fight too when it matches. */
   against?: RulesetSaveAgainst,
+  /** An attack told in the story and rolled like a check, with a weapon or a spell: only what changes such attacks
+   *  counts. */
+  attack?: "weapon" | "spell",
 ): RulesetCheckEffects {
   const found: RulesetCheckEffects = { modifiers: [], advantage: [], disadvantage: [], fails: [] };
   const lean = (side: "advantage" | "disadvantage", from: string) => {
@@ -405,6 +421,19 @@ export function rulesetCheckEffects(
     !narrowed || (id !== undefined && narrowed.includes(id));
   for (const source of sources) {
     const effects = source.effects ?? [];
+    if (attack) {
+      if (effects.includes("own-attacks-advantage")) lean("advantage", source.name);
+      if (effects.includes("own-attacks-disadvantage")) lean("disadvantage", source.name);
+      for (const modifier of source.modifiers ?? []) {
+        // Narrowed to a kind of blow, a target or a distance, it is for the Game Master to weigh.
+        if (modifier.to !== "attacks" || ![undefined, "any", attack].includes(modifier.attacks)) continue;
+        if (Object.keys(modifier).some((key) => !TOLD_ATTACK_KEYS.has(key))) continue;
+        if (modifier.mode) lean(modifier.mode, source.name);
+        if (modifier.flat !== undefined || modifier.dice !== undefined || modifier.add !== undefined)
+          found.modifiers.push({ from: source.name, modifier });
+      }
+      continue;
+    }
     if (save !== undefined) {
       if (source.failsSaves?.includes(save) && !found.fails.includes(source.name)) found.fails.push(source.name);
       if (about(source.saves, save)) {
@@ -671,6 +700,69 @@ export function rulesetTagWords(definition: RulesetDefinition | undefined, tags:
     (definition?.items?.tags?.find((tag) => tag.id === id)?.label ?? id.replace(/_/g, " ")).toLowerCase(),
   );
   return words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words.at(-1)}` : (words[0] ?? "");
+}
+
+/** Whether this character has earned their next level (Capability API 1.929), with what they have and what it takes;
+ *  null where they have not, or the ruleset does not say. */
+export function rulesetAdvancementDue(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  stored?: unknown,
+  items?: readonly RulesetSheetItem[],
+): { have: number; need: number; label: string } | null {
+  const due = definition.sheet.advancement?.due;
+  if (!due) return null;
+  const evaluated = evaluateRulesetSheetLive(definition, build, stored, items);
+  const have = Math.trunc(resolveRulesetValueRef(definition, build, due.have, evaluated));
+  const need = Math.trunc(resolveRulesetValueRef(definition, build, due.need, evaluated));
+  if (!(need > 0) || have < need) return null;
+  const { have: ref } = due;
+  const label =
+    ("field" in ref ? definition.sheet.fields.find((one) => one.id === ref.field)?.label : undefined) ??
+    ("derived" in ref ? definition.sheet.derived.find((one) => one.id === ref.derived)?.label : undefined) ??
+    "";
+  return { have, need, label };
+}
+
+/** Changes to defense that hold against everybody, so a sheet can add them up outside a fight. */
+const PLAIN_DEFENSE_KEYS = new Set(["to", "flat", "atLeast", "kind", "add", "minus"]);
+
+/** The sheet's defense as what its holder has on them now makes it: Mage Armor's 15 over a worked-out 12, with
+ *  the names of what changed it. Null where nothing does, or where the ruleset's defense is no value on the sheet. */
+export function rulesetDefenseNow(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  stored?: unknown,
+  items?: readonly RulesetSheetItem[],
+): { derived: string; value: number; from: string[] } | null {
+  const defense = definition.combat?.defense;
+  const derived = defense && "derived" in defense ? defense.derived : undefined;
+  if (typeof derived !== "string") return null;
+  const found = rulesetCheckSources(definition, build, stored, items).flatMap((source) =>
+    (source.modifiers ?? [])
+      .filter((one) => one.to === "defense" && Object.keys(one).every((key) => PLAIN_DEFENSE_KEYS.has(key)))
+      .map((modifier) => ({ name: source.name, modifier })),
+  );
+  if (!found.length) return null;
+  const evaluated = evaluateRulesetSheetLive(definition, build, stored, items);
+  const read = (ref: Parameters<typeof resolveRulesetValueRef>[2] | number) =>
+    typeof ref === "number" ? ref : Math.trunc(resolveRulesetValueRef(definition, build, ref, evaluated));
+  const base = evaluated.derived[derived] ?? 0;
+  const from = new Set<string>();
+  let value = base;
+  for (const { name, modifier } of rulesetKindsCounted(found, (one) => one.modifier)) {
+    const change = (modifier.flat ?? 0) + (modifier.add ? (modifier.minus ? -1 : 1) * read(modifier.add) : 0);
+    if (change) from.add(name);
+    value += change;
+  }
+  // A floor counts after every other change, as in a fight.
+  for (const { name, modifier } of found) {
+    const floor = modifier.atLeast === undefined ? undefined : read(modifier.atLeast);
+    if (floor === undefined || !(floor > value)) continue;
+    value = floor;
+    from.add(name);
+  }
+  return value === base ? null : { derived, value, from: [...from] };
 }
 
 /** Typed defenses, in the same words on the sheet, battle status and Game Master prompt (1.132). */

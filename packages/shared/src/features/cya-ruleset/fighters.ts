@@ -2,8 +2,9 @@
 // by the numbers the ruleset gives its kind. Everything the rules ask of either goes through here, so an action never
 // needs to know which of the two it is about.
 import type { CombatTemperament } from "../combat-ai.js";
-import { cyaLeanWords } from "./throws.js";
+import { cyaLeanWords, cyaRulesOf, rollsOver } from "./throws.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
+import { cyaAmountTerms } from "../../schemas/ruleset-cya.schema.js";
 import type {
   RulesetCya,
   RulesetCyaCheck,
@@ -19,7 +20,14 @@ import {
   type ResolvedRulesetLive,
   type RulesetSheetOp,
 } from "../rulesets/live-state.js";
-import { rulesetTierRank, type EvaluatedRulesetSheet, type RulesetSheetItem } from "../rulesets/sheet-math.js";
+import {
+  resolveRulesetValueRef,
+  rulesetCheckOverride,
+  rulesetTierRank,
+  type EvaluatedRulesetSheet,
+  type RulesetCheckTarget,
+  type RulesetSheetItem,
+} from "../rulesets/sheet-math.js";
 
 type Build = Parameters<typeof readRulesetLive>[1];
 
@@ -60,6 +68,8 @@ export interface CyaFighterData {
    *  done (above nothing: well), who has landed how many blows on it, and who the last. */
   temper?: CombatTemperament;
   last?: { action: string; times: number };
+  /** Its last few moves, the latest last. */
+  recent?: string[];
   tried?: Record<string, number>;
   struck?: Record<string, number>;
   by?: string;
@@ -67,13 +77,30 @@ export interface CyaFighterData {
   phased?: true;
   /** Turns that are lost. */
   lost?: number;
+  /** They lost their latest turn, so nobody can take the next one from them as well. */
+  spared?: true;
+  /** Who holds them, and with what, while the lost turn is a hold. */
+  heldBy?: { id: string; with: string };
+  /** Who holds them while they take their turn: they can do nothing to anybody else. */
+  grip?: string;
+  /** What holds them there, in words. */
+  grasp?: string;
   /** The round it last sat out a turn it had lost. */
   satOut?: number;
+  /** Times they gave up a turn for a better answer. */
+  dives?: number;
   /** Times each action or move was done. */
   done?: Record<string, number>;
   /** Shots left and weapons that jammed. */
   shots?: Record<string, number>;
+  /** Shots fired so far with each weapon. */
+  fired?: Record<string, number>;
+  /** Who they last fought hand to hand with, and in which round. */
+  close?: { with: string; round: number };
   jammed?: string[];
+  /** Weapons picked up from somebody who fell, and those of theirs that somebody took. */
+  took?: CyaArm[];
+  gave?: string[];
   /** Kinds of creature whose sight they have already borne. */
   seen?: string[];
   /** Out of their own hands: what they do, and until which round. */
@@ -82,6 +109,8 @@ export interface CyaFighterData {
   below?: number;
   major?: boolean;
   steady?: boolean;
+  /** The round they fell in, dying. */
+  fell?: number;
   consequences?: number;
 }
 
@@ -189,9 +218,13 @@ export class CyaFighters {
   }
 
   /** What they can hit with: the weapons of the sheet, then bare hands. A foe has its moves instead. */
-  arms(unit: CyaUnit): CyaArm[] {
+  arms(
+    unit: CyaUnit,
+    /** Those somebody took off them as well, for the count of what was fired. */ all = false,
+  ): CyaArm[] {
     const { weapons } = this.cya;
     if (!weapons || !this.sheets[unit.id]) return [];
+    if (!all && this.traits(unit).some((one) => one.unarmed)) return [weapons.bare];
     const arms: CyaArm[] = [];
     const listed = this.rows(unit, weapons.list);
     const written = new Set(listed.map((row) => slug(row[weapons.name])));
@@ -224,8 +257,59 @@ export class CyaFighters {
       while (arms.some((one) => one.id === id)) id += "_";
       arms.push({ ...(near ?? {}), id, label: name, skill, damage, own: true });
     }
-    if (!arms.some((one) => one.id === weapons.bare.id)) arms.push(weapons.bare);
-    return arms;
+    const { took = [], gave = [] } = fighterData(unit);
+    const left = all ? arms : arms.filter((one) => !gave.includes(one.id));
+    left.push(...took.filter((one) => all || !gave.includes(one.id)));
+    if (!left.some((one) => one.id === weapons.bare.id)) left.push(weapons.bare);
+    return left;
+  }
+
+  /** The stacks of what a weapon is loaded with: their own first, then the others', who hand it over. Most games keep
+   *  everything in the player's bag. */
+  rounds(unit: CyaUnit, ammo: string): RulesetSheetItem[] {
+    const others = Object.keys(this.sheets).filter((id) => id !== unit.id);
+    return [unit.id, ...others]
+      .flatMap((id) => this.sheets[id]?.items ?? [])
+      .filter((one) => one.stack?.ref === ammo && one.quantity > 0);
+  }
+
+  /** Whether it is its own ammunition: a stick of dynamite, a stone. */
+  thrown(arm: RulesetCyaWeapon): boolean {
+    const [catalog, entry] = arm.ammo?.split("/") ?? [];
+    const item = this.definition.catalogs?.find((one) => one.id === catalog)?.entries?.find((one) => one.id === entry);
+    return !!item && this.known(item.label)?.id === arm.id;
+  }
+
+  /** At the start: a weapon that takes ammunition holds what the party carries for it, up to what it takes. */
+  load(units: readonly CyaUnit[]): void {
+    const taken = new Map<string, number>();
+    for (const unit of units)
+      for (const arm of this.arms(unit)) {
+        if (!arm.ammo || !arm.shots) continue;
+        const carried = this.rounds(unit, arm.ammo).reduce((sum, one) => sum + one.quantity, 0);
+        const used = taken.get(arm.ammo) ?? 0;
+        const loaded = Math.min(arm.shots, Math.max(0, carried - used));
+        taken.set(arm.ammo, used + loaded);
+        const data = fighterData(unit);
+        data.shots = { ...data.shots, [arm.id]: loaded };
+      }
+  }
+
+  /** How many shots they can still load it with, or undefined where nobody counts them. */
+  spare(units: readonly CyaUnit[], unit: CyaUnit, arm: RulesetCyaWeapon): number | undefined {
+    if (!arm.ammo) return undefined;
+    const stacks = this.rounds(unit, arm.ammo);
+    const carried = stacks.reduce((sum, one) => sum + one.quantity, 0);
+    // What was fired is gone, and what lies in their weapons now is carried in them.
+    let used = 0;
+    for (const one of units) {
+      if (one.side !== "party" || one.helper) continue;
+      const { fired, shots } = fighterData(one);
+      const alike = (each: CyaArm) => each.ammo === arm.ammo;
+      for (const each of this.arms(one, true).filter(alike)) used += fired?.[each.id] ?? 0;
+      for (const each of this.arms(one).filter(alike)) used += shots?.[each.id] ?? each.shots ?? 0;
+    }
+    return Math.max(0, carried - used);
   }
 
   /** What goes with a weapon and is none: "Box of pistol cartridges" was shot with (Sonnet Call of Cthulhu playtest,
@@ -262,7 +346,7 @@ export class CyaFighters {
 
   /** Whether an amount is one: dice, numbers and words the ruleset has. */
   reads(amount: string): boolean {
-    return amountTerms(amount).every(
+    return cyaAmountTerms(amount).every(
       ({ term }) =>
         /^\d+$/u.test(term) ||
         /^\d*d\d+$/u.test(term) ||
@@ -271,41 +355,43 @@ export class CyaFighters {
     );
   }
 
-  /** Rolls an amount. `most` counts every die at its best; the words name what was thrown. */
+  /** Rolls an amount. `edge` counts every die at what makes the whole least or most; the words name what was thrown. */
   amount(
     unit: CyaUnit,
     amount: string,
     margin: number,
     roll: (sides: number) => number,
-    most = false,
+    edge?: "least" | "most",
   ): { total: number; faces: number[] } {
     const faces: number[] = [];
-    const dice = (count: number, sides: number) => {
+    const dice = (count: number, sides: number, sign: number) => {
       let sum = 0;
+      // A die that is taken off makes the whole greatest where it shows least.
+      const high = (edge === "most") === count * sign >= 0;
       for (let at = 0; at < Math.min(40, Math.abs(count)); at++) {
-        const face = sides < 1 ? 0 : most ? sides : roll(sides);
+        const face = sides < 1 ? 0 : edge ? (high ? sides : 1) : roll(sides);
         faces.push(face);
         sum += face;
       }
       return count < 0 ? -sum : sum;
     };
-    const one = (term: string): number => {
+    const one = (term: string, sign: number): number => {
       const half = /^half\((.+)\)$/u.exec(term);
-      if (half) return Math.floor(one(half[1]!) / 2);
+      if (half) return Math.floor(one(half[1]!, sign) / 2);
       if (/^\d+$/u.test(term)) return Number(term);
       const thrown = /^(\d*)d(\d+)$/u.exec(term);
-      if (thrown) return dice(Number(thrown[1] || 1), Number(thrown[2]));
+      if (thrown) return dice(Number(thrown[1] || 1), Number(thrown[2]), sign);
       if (term === "margin") return margin;
       const word = this.cya.amounts?.[term];
       if (!word) return 0;
       return (
         (word.sides === undefined
           ? 0
-          : dice(Math.round(this.value(unit, word.count ?? 1)), Math.round(this.value(unit, word.sides)))) +
+          : dice(Math.round(this.value(unit, word.count ?? 1)), Math.round(this.value(unit, word.sides)), sign)) +
         Math.round(this.value(unit, word.flat ?? 0))
       );
     };
-    const total = amountTerms(amount).reduce((sum, { term, sign }) => sum + sign * one(term), 0);
+    const total = cyaAmountTerms(amount).reduce((sum, { term, sign }) => sum + sign * one(term, sign), 0);
     return { total, faces };
   }
 
@@ -318,7 +404,10 @@ export class CyaFighters {
         id,
         label: this.label(type, id),
         value: this.value(unit, { [type]: id } as RulesetCyaNumber) + own,
+        ...this.over(unit, type, id),
       }));
+    // Where a throw must reach the number, the lower one is the better.
+    const good = (one: CyaCheckOf) => (rollsOver(cyaRulesOf(this.definition, one)) ? -one.value : one.value);
     const all = [
       ...(check.weapon && arm ? of("skill", [arm.skill]) : []),
       ...of("skill", check.skills),
@@ -327,7 +416,7 @@ export class CyaFighters {
       ...of("derived", check.derived),
     ]
       .filter((one, at, all) => all.findIndex((other) => other.type === one.type && other.id === one.id) === at)
-      .sort((a, b) => b.value - a.value);
+      .sort((a, b) => good(b) - good(a));
     // What somebody never learned is no choice beside what serves as well: a burglar was asked whether to face it as a
     // fighter, a soldier or a brute, each for the same die (Sonnet Trophy playtest, 2026-12-27).
     const skill = (one: CyaCheckOf) => one.type === "skill";
@@ -335,9 +424,23 @@ export class CyaFighters {
       (one) =>
         !skill(one) ||
         !all.some(
-          (other) => skill(other) && other.value >= one.value && this.taken(unit, other.id) > this.taken(unit, one.id),
+          (other) => skill(other) && good(other) >= good(one) && this.taken(unit, other.id) > this.taken(unit, one.id),
         ),
     );
+  }
+
+  /** The ruleset's own way to roll this check, where it has one and their sheet meets it. A foe has no sheet, so only one
+   *  without a condition is theirs. */
+  private over(unit: CyaUnit, type: CyaCheckOf["type"], id: string): { over?: number } {
+    const { overrides } = this.definition.resolution;
+    if (!overrides?.length || type === "derived") return {};
+    const own = this.sheets[unit.id];
+    const found = rulesetCheckOverride(
+      this.definition,
+      { type, id } as RulesetCheckTarget,
+      (ref) => !!own && resolveRulesetValueRef(this.definition, own.build, ref, this.party(unit)!.sheet) !== 0,
+    );
+    return found ? { over: overrides.indexOf(found) } : {};
   }
 
   /** How much a skill is somebody's own: 2 with ranks in it, 1 for one nobody takes ranks in, 0 when never learned. */
@@ -366,7 +469,9 @@ export class CyaFighters {
     const had = this.holds(unit, condition);
     const data = fighterData(unit);
     data.on = { ...data.on };
-    if (active) data.on[condition] = Math.max(turns, data.on[condition] ?? 0);
+    // What has no end keeps none, whatever comes on top of it for a turn or two.
+    const lasting = data.on[condition] ?? (had ? 0 : undefined);
+    if (active) data.on[condition] = !turns || lasting === 0 ? 0 : Math.max(turns, lasting ?? 0);
     else delete data.on[condition];
     if (this.definition.sheet.live.conditions.some((one) => one.id === condition))
       this.sheet(unit, { op: "condition", condition, active });
@@ -409,6 +514,8 @@ export class CyaFighters {
           value: at.wound ? at.wound.filled : at.value,
           max: at.max,
           shape: boxed ? "boxes" : "number",
+          // Boxes marked one by one (Fate's stress): which ones, as a hit may fill the third and leave the first.
+          ...(at.wound && at.wound.marks.includes("") ? { filled: at.wound.marks.map((mark) => mark !== "") } : {}),
           tone: at.wound || this.cya.ends.some((end) => end.track === id && end.at === "max") ? "bad" : "plain",
         });
       };
@@ -443,6 +550,7 @@ export class CyaFighters {
           id,
           label: trackLabel(id),
           value: boxes.filter(Boolean).length,
+          filled: boxes,
           max: boxes.length,
           shape: "boxes",
           tone: "bad",
@@ -453,9 +561,28 @@ export class CyaFighters {
       ...Object.keys(data.on ?? {}),
       ...(live?.conditions.filter((one) => one.active).map((one) => one.id) ?? []),
     ]);
-    unit.marks = [...[...held].map((id) => this.conditionLabel(id)), ...(data.bout ? [data.bout.label] : [])];
+    // Whoever is out of the fight is in nobody's hold any more.
+    const gripped = (id: string) => !!unit.out && !!this.cya.conditions.find((one) => one.id === id)?.held;
+    // A foe who is out of it is neither behind cover nor on the floor for the fight any more.
+    if (unit.out && unit.side === "foe") unit.marks = [];
+    else
+      unit.marks = [
+        ...[...held].filter((id) => !gripped(id)).map((id) => this.conditionLabel(id)),
+        ...(data.bout ? [data.bout.label] : []),
+      ];
+    if (data.lost && data.heldBy) unit.held = data.heldBy;
+    else if (data.grip) unit.held = { id: data.grip, with: data.grasp ?? "" };
+    else delete unit.held;
     const leans = (data.leans ?? []).flatMap((lean) =>
-      lean.from ? [{ by: cyaLeanWords(this.definition, lean), from: lean.from }] : [],
+      lean.from
+        ? [
+            {
+              by: cyaLeanWords(this.definition, lean),
+              from: lean.from,
+              ...(lean.until === "turn" ? { turn: true as const } : {}),
+            },
+          ]
+        : [],
     );
     if (leans.length) unit.leans = leans;
     else delete unit.leans;
@@ -467,9 +594,18 @@ export class CyaFighters {
     const good = unit.meters.find((one) => one.tone === "good");
     if (good) return good.max > 0 ? good.value / good.max : 1;
     if (health.how !== "boxes") return 1;
-    const bad = unit.meters.filter((one) => one.tone === "bad");
-    const most = bad.reduce((sum, one) => sum + one.max, 0);
-    return most ? 1 - bad.reduce((sum, one) => sum + one.value, 0) / most : 1;
+    // Each kind of harm by itself, with the wounds that take any kind: somebody beaten bloody is nearly done for, however
+    // calm they are. The kind they are struck with is the one that has left them the least.
+    const row = (ids: readonly string[]) => unit.meters.filter((one) => ids.includes(one.id));
+    const wounds = row(health.consequences.map((one) => one.track));
+    const kinds = health.kinds.flatMap((one) => (one.boxes ? [row([one.boxes])] : [])).filter((one) => one.length);
+    const struck = kinds.filter((one) => one.some(({ value }) => value > 0));
+    const left = (struck.length ? struck : kinds.length ? kinds : [[]]).map((boxes) => {
+      const all = [...boxes, ...wounds];
+      const most = all.reduce((sum, one) => sum + one.max, 0);
+      return most ? 1 - all.reduce((sum, one) => sum + one.value, 0) / most : 1;
+    });
+    return Math.min(...left);
   }
 }
 
@@ -479,15 +615,17 @@ export interface CyaCheckOf {
   id: string;
   label: string;
   value: number;
+  /** The override it rolls with, by its place in `resolution.overrides`. */
+  over?: number;
 }
 
-function amountTerms(amount: string): Array<{ term: string; sign: 1 | -1 }> {
-  const words = amount.toLowerCase().replace(/\s+/gu, "");
-  return [...words.matchAll(/([+-]?)((?:half\([^)]*\))|[^+-]+)/gu)].map((found) => ({
-    term: found[2]!,
-    sign: found[1] === "-" ? -1 : 1,
-  }));
-}
+/** What a check gives its throw. */
+export const cyaThrowOf = (of: CyaCheckOf) => ({
+  label: of.label,
+  value: of.value,
+  isSave: of.type === "save",
+  ...(of.over === undefined ? {} : { over: of.over }),
+});
 
 /** Zones one can get to, by how many moves it takes. */
 export function cyaDistance(state: CyaState, from: string | undefined, to: string | undefined): number {

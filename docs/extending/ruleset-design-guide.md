@@ -2,7 +2,7 @@
 
 <a id="ruleset-creators-guide"></a>
 
-Use this page to plan a Game Mode ruleset for your own tabletop system before you open the reference pages. It explains how the parts of a ruleset fit together, which choices matter most, and what we learned converting 16 very different systems. To start, try and share a ruleset file, and for the reference pages in reading order, see [Writing Game Mode Rulesets](writing-rulesets.md). Every section below links the page it summarises.
+Use this page to plan a Game mode ruleset for your own tabletop system before you open the reference pages. It explains how the parts of a ruleset fit together, which choices matter most, and what we learned converting 16 very different systems. To start, try and share a ruleset file, and for the reference pages in reading order, see [Writing Game mode Rulesets](writing-rulesets.md). Every section below links the page it summarises.
 
 The Engine rolls every check, applies every sheet change and can run whole fights by your rules. You design by filling in mechanics the Engine already knows. If your system needs something the Engine is missing, [open an issue](https://github.com/Pasta-Devs/Marinara-Engine/issues/new?template=feature_request.md) on the Engine repository and say what your rules need.
 
@@ -10,18 +10,18 @@ A number in brackets after a key, such as (1.135), is the Capability API minor t
 
 Two terms are easy to mix up:
 
-- **Turn-Based** and **Tactical** are _combat styles_: a menu battle with front and back rows, or a battle on a board. Any game, with or without a ruleset, plays one of them. In a ruleset file, the Turn-Based style's id is `classic`. The third style, **Narrated**, has no battle screen: the Game Master narrates the fight, and no rules resolve it.
+- **Turn-Based**, **Tactical**, **Choose Your Action** and **Narrated** are _combat types_ (`combat.styles` in a ruleset file). A combat type decides how a fight is played: from a menu, on a board, as a few big choices, or in the story. Choose Your Action needs a ruleset with a `cya` block, or Marinara's own classes. [Choose the combat types for your ruleset](#choose-the-combat-types-for-your-ruleset) explains all four.
 - **Marinara's own rules** are what a game uses when it has no ruleset. A ruleset replaces them.
 
 ## Anatomy of a ruleset
 
-A ruleset is one JSON file, validated whole on import. Bigger rulesets split their catalogs and translations into a package file. [Writing Game Mode Rulesets](writing-rulesets.md) has what you need to begin:
+A ruleset is one JSON file, validated whole on import. Bigger rulesets split their catalogs and translations into a package file. [Writing Game mode Rulesets](writing-rulesets.md) has what you need to begin:
 
 - the [example files](writing-rulesets.md#start-a-ruleset) to copy, and the `$schema` line that gives your editor autocomplete and typo checks
 - [Parts of the file](writing-rulesets.md#parts-of-the-file): every top-level key, the size limit and the id rules
 - the [package file](writing-rulesets.md#as-a-package-file), and where each kind of shared ruleset is filed
 
-Two rules shape a design from the start. Keep ids stable once you publish, because saved characters, other rulesets that borrow your catalogs, and Experience overlays all point at them. And anything that reaches the model (names, labels, Game Master text) is one line, with no square brackets and no `{{` or `}}`.
+Two rules shape a design from the start. Keep ids stable once you publish, because saved characters, other rulesets that borrow your catalogs, and experience overlays all point at them. And anything that reaches the model (names, labels, Game Master text) is one line, with no square brackets and no `{{` or `}}`.
 
 ## Checks, dice and the sheet
 
@@ -64,29 +64,81 @@ A ruleset takes part in fights at one of three depths. You can start shallow and
 
 | Depth          | What you write                                                                        | What happens in a fight                                                                                                                                   | Good for                                                          |
 | -------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| None           | No `battle` or `combat` block                                                         | Marinara's own Turn-Based or Tactical combat builds the fighters itself. The sheet is untouched                                                              | Narrative systems where fights are fiction (Fate, Blades, Trophy) |
+| None           | No `battle` or `combat` block                                                         | Marinara's own Turn-Based or Tactical combat builds the fighters itself. The sheet is untouched                                                              | Narrative systems where fights are fiction |
 | Lend the sheet | A `battle` block: health pool, optional energy pool, spell slots, up to 8 skill lists | Marinara's math and dice, but each health bar starts as full as the health on the sheet, and the result is written back                                  | Light systems that want consequences to stick                     |
-| Your own rules | A `combat` block                                                                      | Your dice resolve every attack, save and contest. Opponents come from your bestiary or threat scale, and every cost is written to the sheet as it happens | Crunchy tactical systems (5e, Pathfinder, Storyteller, Genesys)   |
+| Your own rules | A `combat` block                                                                      | Your dice resolve every attack, save and contest. Opponents come from your bestiary or threat scale, and every cost is written to the sheet as it happens | Systems with detailed combat rules   |
 
-**The `combat` block** configures one of three kinds built into the Engine: `attack-vs-defense` (dice against a defense number), `dice-pool` (your pools, counting successes) or `symbol-pool` (narrative dice with spends, 1.382). The essentials are `health` (a pool counted down, a wound track marked, or a plain track that fills up, 1.383), `defense`, `initiative`, `attackRoll` (for `attack-vs-defense` only; `dice-pool` refuses it), an action `economy`, and the lists that become `attacks` and `abilities`. A small block can be about 25 lines; the trimmed Ember Roads block in [Ruleset Combat](ruleset-combat.md#combat-a-fight-your-own-rules-resolve) is a good template.
+**The `combat` block** configures one of three kinds built into the Engine: `attack-vs-defense` (dice against a defense number), `dice-pool` (your pools, counting successes) or `symbol-pool` (narrative dice with spends, 1.382). The essentials are `health` (a pool counted down, a wound track marked, or a plain track that fills up, 1.383), `defense`, `initiative`, `attackRoll` (for `attack-vs-defense` only; the other two refuse it), an action `economy`, and the lists that become `attacks` and `abilities`. A small block can be about 25 lines; the trimmed Ember Roads block in [Ruleset Combat](ruleset-combat.md#combat-a-fight-your-own-rules-resolve) is a good template.
 
 Beyond the essentials, add what your system needs:
 
-- **Conditions**, with effects from a closed list (defense, attack rolls, saves, contests, speed, maximum health, damage dealt and taken).
-- **Saves**, concentration, dying rules, and reactions that trigger in **windows** (an entry can wait for `used`, `aimed`, `hit`, `harmed`, `falls` or `turn-start`).
+- **Conditions**, with effects from a closed list, such as changes to defense, attack rolls, saves, contests, speed, maximum health, and damage dealt and taken.
+- **Saves**, concentration, dying rules, and reactions that trigger in **windows** (an entry can wait for `used`, `aimed`, `attacked`, `hit`, `harmed`, `caught`, `falls` or `turn-start`).
 - **Contests** for grabbing, shoving and breaking free.
 - **Creatures**: a bestiary catalog the fight reads, with stat blocks, actions, senses and spellcasting. A **threat scale** lets the Game Master invent an opponent for one fight, and `combat.threat.budget` (1.803) builds encounters to an experience budget per difficulty.
 - **Entry mechanics** on catalog entries: area shapes, lasting zones, walls, summons, cures and senses. See [Ruleset Entry Mechanics](ruleset-mechanics.md).
 
-**Turn-Based or Tactical.** Your own fights get a board only if `combat` declares `distance` (`label`, `perCell`) and the sheet or creatures give movement. Without them, a Tactical game still plays your rules without a board (theatre of the mind). If your rules depend on position (areas, reach, flanking), set `"styles": ["tactical"]` (1.379) so every game on your ruleset has a board.
+**A board for Tactical fights.** Your own fights get a board only if `combat` declares `distance` (`label`, `perCell`) and the sheet or creatures give movement. Without them, a Tactical game still plays your rules without a board (theatre of the mind). If your rules depend on position (areas, reach, flanking), limit your ruleset to Tactical. See [Choose the combat types for your ruleset](#choose-the-combat-types-for-your-ruleset).
 
 **Creature art** is separate from rules: a [creature pack](writing-creature-packs.md) (`.creatures.json`, easiest made in Pixelforge) draws your bestiary on the Tactical board by matching creature ids. Anything without art keeps a token.
 
 **Known limits** are listed under [Not yet](ruleset-combat.md#not-yet). The limits that conversions ran into most often were opposed defence rolls (Dodge and Fight Back, Parry and Block), hit locations, side initiative, and reactions to reactions. The Game Master narrates those alongside the Engine's fight.
 
+### Choose the combat types for your ruleset
+
+A game on your ruleset is played in one of four combat types. The player chooses one when they create the game, and you decide which ones they can choose from. Read this section before you write `combat.styles`, or give it to the agent that writes the ruleset for you.
+
+| Combat type | What the player does | Who applies your rules | Block it needs | Id |
+| --- | --- | --- | --- | --- |
+| **Turn-Based** | Chooses actions from a menu, in turn order, with no board | The Engine, from your `combat` block | `combat` | `turn-based` |
+| **Tactical** | Moves fighters on a board of squares or hexes and chooses actions | The Engine, from your `combat` block | `combat` with `distance`, and movement on the sheet or creatures | `tactical` |
+| **Choose Your Action** | Chooses one action with real consequences, and the target may answer it | The Engine, from your `cya` block | `cya` | `cya` |
+| **Narrated** | Writes what their character does in the normal chat | The Game Master, helped by the sheet, your checks and the Engine's dice | None | `narrated` |
+
+**Turn-Based** resolves every attack, save, cost and condition with your numbers but does not track where anyone stands.
+
+- **Choose it when** fights have turns or rounds, attacks and defenses are rolled, characters spend resources to do more, and distance is a rough idea such as "close" or "far". It also suits rules where everybody declares an action before anybody acts, and rules with named ranges instead of measured ones.
+- **Leave it out when** important abilities depend on exact positions. Areas, reach, flanking and movement have no effect without a board.
+
+**Tactical** adds a board to the same rules. The Engine measures movement, range, cover, areas and who is next to whom.
+
+- **Choose it when** your rules measure distances in feet, meters, squares or hexes, and many abilities push, surround, block, take cover or hit an area.
+- **Leave it out when** your rules never say how far somebody can move, or a fight should be over in a few rolls. A board makes a short fight long, and an ability with no use for position gives the player nothing to do on it.
+
+**Choose Your Action** treats a fight as a short series of important decisions. The player chooses an action and a target, sees the odds and the cost, and the target may dodge, fight back or take cover. One roll can settle a lot, and it can cost the winner something too.
+
+- **Choose it when** one roll covers a whole exchange, being hurt means marks, consequences or conditions more than a long health bar, players can concede, push their luck or pay to change a result, or enemies are dangers to overcome and may have no health at all. It suits horror, investigation and drama.
+- **Leave it out when** your fights are built on long lists of attacks, spells and per-turn resources. Turn-Based shows those better.
+
+**Narrated** has no battle screen. The player writes, and the Game Master tells the fight in the story. If your ruleset has a bestiary and a `combat` or `cya` block, the Engine rolls each round before the Game Master writes: what the party's actions would do, and what every enemy does. It then writes the wounds, costs and conditions on the sheets and counts the health of the enemies.
+
+- **Choose it when** fights are rare, quick or part of the scene, and a character does one or two clear things in a round. It also suits a ruleset that has no combat rules of its own. Offer it beside another type too, because some players want the story without a battle screen.
+- **Leave it out when** a turn is made of several small actions, characters often react outside their turn, a roll often buys a small bonus or penalty for somebody else's next roll, or distance decides what is possible. The Game Master tells one scene in each reply, so small steps, reactions and short-lived bonuses get lost, and there is no board to measure on.
+
+**Quick test.** Go through these questions in order. The first "yes" is your main combat type:
+
+1. Do most abilities stop making sense without a map? Use Tactical.
+2. Does a turn have several parts to spend, such as actions, points or spells? Use Turn-Based, and add Tactical if your rules also measure distance.
+3. Does one roll decide a whole exchange, with a cost or consequence? Use Choose Your Action.
+4. Does your ruleset have no combat rules? Use Narrated.
+
+Then add every other type that your rules can play honestly. Limit your ruleset to one type only when the others would break or hide its rules, because each type you leave out is one fewer way for players to use your ruleset.
+
+**Write the limit.** List the ids in `combat.styles`. For example, a ruleset for fights without a board writes:
+
+```json
+"combat": { "styles": ["turn-based", "narrated"] }
+```
+
+- Without `styles`, a ruleset with a `combat` block offers Turn-Based, Tactical and Narrated, and Choose Your Action if it also has a `cya` block. A Tactical game has no board if `combat` has no `distance`.
+- A ruleset with a `cya` block and no `combat` block offers Choose Your Action and Narrated. It needs no list.
+- A ruleset with both blocks always offers Choose Your Action, even if `styles` leaves it out. To leave it out, remove the `cya` block.
+
+[Which styles a game may play](ruleset-combat.md#positions-a-fight-on-a-board) has the exact rules, such as what happens to games saved on a type you leave out. The keys of a `cya` block are listed under [Capability API 1.882](../development/optional-agent-packages.md#capability-api-1882-a-rulesets-choose-your-action-fights). To check your choice, play the same fight in each type you list. If the player often has nothing useful to choose, or the Game Master has to correct the result, leave that type out.
+
 ## The fight AI: minds, temperaments and who plays opponents
 
-The Engine plays every opponent and AI companion nobody else controls, with no model call per turn. It is ruleset-neutral: we tested it on Storyteller, Exalted, old-school, Call of Cthulhu, GURPS and Genesys conversions as well as 5e. It works without any of the keys below; those keys make each creature fight in its own way. All are in [Ruleset Entry Mechanics](ruleset-mechanics.md), and the design is in [Game Mode combat AI](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md).
+The Engine plays every opponent and AI companion nobody else controls, with no model call per turn. It is ruleset-neutral: we tested it on Storyteller, Exalted, old-school, Call of Cthulhu, GURPS and Genesys conversions as well as 5e. It works without any of the keys below; those keys make each creature fight in its own way. All are in [Ruleset Entry Mechanics](ruleset-mechanics.md), and the design is in [Game mode combat AI](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md).
 
 | Key                                                               | What it controls                                                                                                                                                                                                          | API            |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
@@ -103,9 +155,9 @@ The Engine plays every opponent and AI companion nobody else controls, with no m
 
 **For board fights the AI needs** `combat.distance`, movement (`combat.economy.movement` or a creature `speed`), a `range` on ranged attacks and weapon rows, and an `area` on anything that hits an area. Without a range, a pistol only works at arm's length. Without areas, the AI never spreads out.
 
-**Narrative systems.** By default the Engine plays ordinary foes and the Game Master plays bosses. For a system whose opposition is fiction rather than damage (Fate, Blades, Trophy, Lasers & Feelings), `gm.opposition: "game-master"` lets the model play every opponent in character. It only takes effect when the player turned on "GM directs bosses" at setup, because that is their consent to model calls during fights.
+**Narrative systems.** By default the Engine plays ordinary foes and the Game Master plays bosses. For a system whose opposition is fiction rather than damage (Fate, Blades, Trophy, Lasers & Feelings), `gm.opposition: "game-master"` lets the model play every opponent in character. It only takes effect in a game set up with **GM directs bosses** on (the default), because that is the player's consent to model calls during fights.
 
-**Without a combat block**, your games still get morale in Turn-Based and Tactical fights: each non-boss, non-mindless foe gets a 2 to 12 score from its mind and temperament, and intelligent foes may surrender. The encounter writer can mark a side's `leader`.
+**Without a combat block**, your games still get morale in Turn-based and Tactical fights: each non-boss, non-mindless foe gets a 2 to 12 score from its mind and temperament, and intelligent foes may surrender. The encounter writer can mark a side's `leader`.
 
 **Party temperament.** Each party member gets a temperament from their Description when a game starts, and it changes only for story reasons at the end-of-session review. AI companions fight by it. A ruleset does not set it, but your Game Master text can refer to it.
 
@@ -113,16 +165,16 @@ The Engine plays every opponent and AI companion nobody else controls, with no m
 
 Three mechanisms change a ruleset without forking it. Use a layer for a variant the player picks, an overlay for content that belongs to one adventure, and a migration when you reshape the sheet.
 
-**Layers** (`layers`, up to 12) are toggles in the New Game wizard, fixed for that game's life. A layer can only narrow or add text, never add rules:
+**Layers** (`layers`, up to 12) are toggles in the new game wizard, fixed for that game's life. A layer can only narrow or replace what your ruleset has, or add text, never add rules:
 
 - append Game Master guidance (`gm.guidance`, `gm.worldGuidance`; 4,000 characters per layer);
 - remove values from an enum field, replace the difficulty ladder, or hide catalog entries by a declared filter;
 - remove coins (1.64), remove market sellers, mark items unsold, or swap loot tables (1.813);
 - declare `conflicts` with other layers.
 
-A layer cannot add a field, value, skill, pool, rest, seller or loot table, change the resolution kind, or touch combat numbers. Characters keep anything a layer removes. The SRD's **Low magic** layer is a good model: spells capped at 5th level, items above uncommon rarer and not normally for sale, high-magic creatures kept out of random encounters, and world guidance asking the Game Master to explain why magic is rare. Other authors may copy it. Layers written for somebody else's ruleset are not supported yet.
+A layer cannot add a field, value, skill, pool, rest, seller or loot table, change the resolution kind, or touch combat numbers. Characters keep anything a layer removes. The SRD's **Low magic** layer is a good model: spells capped at 5th level, magic items seldom found and never sold in shops, high-magic creatures kept out of random encounters, and world guidance asking the Game Master to explain why magic is rare. Other authors may copy it. Layers written for somebody else's ruleset are not supported yet.
 
-**Overlays** (1.355) let an Experience's map pack add creatures, conditions, sheet conditions, items and tracks (1.367) to your ruleset while that Experience is on. Keep adventure-specific monsters and loot in an overlay, not in your base ruleset. An overlay that reuses one of your ids, or does not fit, is ignored entirely, which is another reason to keep ids stable. Reference: [ruleset overlays](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/optional-agent-packages.md#capability-api-1355-ruleset-overlays).
+**Overlays** (1.355) let an experience's map pack add creatures, conditions, sheet conditions, items and tracks (1.367) to your ruleset while that experience is on. Keep adventure-specific monsters and loot in an overlay, not in your base ruleset. An overlay that reuses one of your ids, or does not fit, is ignored entirely, which is another reason to keep ids stable. Reference: [ruleset overlays](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/optional-agent-packages.md#capability-api-1355-ruleset-overlays).
 
 **Migrations** (`sheet.migrations`, 1.77) say how saved characters move when you rename a field, split one level into per-class levels, or split a pool. Adding things needs no migration; raise `sheet.version` when the sheet's shape changes. Reference: [Layers, Translations and Migrations](ruleset-layers-and-translations.md).
 
@@ -188,21 +240,21 @@ We converted 16 systems from a community collection to this format, from rules-l
 
 ## Versioning, testing and publishing
 
-**Two version numbers matter.** Your ruleset's `version` is a whole number you raise on every published change. An installed version is never rewritten, and every game stays tied to the exact version it was created on, so a running campaign never changes its math. The **Capability API** version says which Engine features your file needs. A package's manifest declares `schemaVersion: 2` and `capabilityApi: { "major": 1, "minor": N }`, where N is the highest minor of any key you use, so an older Engine is never offered your ruleset. Official catalog rulesets need at least 1.374. A plain file you import needs nothing, because the Engine reading it validates it.
+**Two version numbers matter.** Your ruleset's `version` is a whole number you raise on every published change. An installed version is never rewritten. A game on an imported ruleset stays on its version until the player chooses **Update this game** in the Journal, so an import never changes a running campaign's math. A game on a ruleset from the official catalog always plays the newest installed version. The **Capability API** version says which Engine features your file needs. A package's manifest declares `schemaVersion: 2` and `capabilityApi: { "major": 1, "minor": N }`, where N is the highest minor of any key you use, so an older Engine is never offered your ruleset. Official catalog rulesets need at least 1.374. A plain file you import needs nothing, because the Engine reading it validates it.
 
 **The draft loop** (edit, raise `version`, import, start a new game) is in [Change a ruleset you already imported](writing-rulesets.md#change-a-ruleset-you-already-imported). Raise `sheet.version` when the sheet's shape changes, and write a migration when values move.
 
 **Testing.**
 
 - Use the `$schema` line so your editor catches typos and wrong types as you write.
-- Import it (see [Try your ruleset](writing-rulesets.md#try-your-ruleset)). The review lists every problem with its path before anything is saved, including names that don't match anything.
+- Import it (see [Try your ruleset](writing-rulesets.md#try-your-ruleset)). Before anything is saved, the import names the first three problems with their paths, including names that don't match anything.
 - Play a few checks of every kind you declared, including overrides, spends and each outcome band. The log shows the real arithmetic.
 - If you have a `combat` block, fight in each style it allows (see `combat.styles`), with AI companions, against creatures of each mind. Watch for stalls (nobody can reach anyone), friendly fire from areas, and foes that never use their best actions.
 - Turn each layer on and off, and switch the Engine's language if you ship translations.
-- If an Experience overlays your ruleset, `POST /api/game/experience/check` reports what does not fit.
+- If an experience overlays your ruleset, `POST /api/game/experience/check` reports what does not fit.
 - Ask a playtester who does not know your system to make a character with the builder.
 
-**Publishing.** You can send the file, send a `.ruleset.json` package file, publish from a public GitHub repository, or propose the ruleset for the official catalog. [Sharing your ruleset](writing-rulesets.md#sharing-your-ruleset) has the steps and limits for each, and [Licensing](writing-rulesets.md#licensing) says what rules text you may publish. To add adventure content to a ruleset without changing it, ship an Experience whose map pack overlays it (see [Layers, overlays and migrations](#layers-overlays-and-migrations)).
+**Publishing.** You can send the file, send a `.ruleset.json` package file, publish from a public GitHub repository, or propose the ruleset for the official catalog. [Sharing your ruleset](writing-rulesets.md#sharing-your-ruleset) has the steps and limits for each, and [Licensing](writing-rulesets.md#licensing) says what rules text you may publish. To add adventure content to a ruleset without changing it, ship an experience whose map pack overlays it (see [Layers, overlays and migrations](#layers-overlays-and-migrations)).
 
 ### Before you share
 
@@ -217,7 +269,7 @@ We converted 16 systems from a community collection to this format, from rules-l
 
 ## Related guides
 
-- [Writing Game Mode Rulesets](writing-rulesets.md)
-- [Game Mode architecture](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-mode-architecture.md), for changing the Engine's rules code
-- [Game Mode combat AI](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)
+- [Writing Game mode Rulesets](writing-rulesets.md)
+- [Game mode architecture](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-mode-architecture.md), for changing the Engine's rules code
+- [Game mode combat AI](https://github.com/Pasta-Devs/Marinara-Engine/blob/staging/docs/development/game-combat-ai.md)
 - [Playing with a Ruleset](../game/rulesets.md)

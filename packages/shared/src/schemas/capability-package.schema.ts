@@ -8,7 +8,7 @@ import {
   RULESET_ASSET_PATH,
   RULESET_LOCALE_MAX_BYTES,
   RULESET_LOCALE_MAX_FILES,
-} from "./ruleset.schema.js";
+} from "./ruleset-storage.js";
 
 /** Caps mirrored by the Marinara-Agents catalog build. Kept here so a hostile or
  *  broken notes document cannot push an unbounded string into a modal. */
@@ -261,7 +261,7 @@ const capabilityPackageManifestBaseSchema = z
                   .max(240)
                   .regex(/\.people\.json$/u, "A map pack's people are a .people.json file")
                   .optional(),
-                /** Whole rulesets the Experience brings (Capability API 1.890): ruleset package files, installed as
+                /** Whole rulesets the Experience brings (Capability API 1.951): ruleset package files, installed as
                  *  `local/<id>` when its file is imported. */
                 rules: z
                   .array(
@@ -423,7 +423,7 @@ const capabilityPackageManifestBaseSchema = z
              * Capability API 1.390. `"engine"`: the Engine draws the page header (Back, store banner
              * and logo, name, author and version, Active, Manage package). The package's
              * `view="detail"` gets `engineHeader: true` and a `headerSlot` element to portal its own
-             * header buttons into. Leave it out to draw the whole page, header included, as before.
+             * header buttons into. Leave it out to draw the whole page, header included.
              */
             header: z.literal("engine").optional(),
           })
@@ -787,8 +787,8 @@ const capabilityPackageManifestBaseSchema = z
 //        manifest field; an avatar package declares 1.73 so an Engine without these surfaces refuses it.
 // 1.74: a ruleset's `combat.cover` may grade cover (`threeQuarters`), help saves (`saves`) and count
 //        creatures in the way (`creatures`), and a save (an entry's, a creature action's or an item use's)
-//        may ignore cover (`ignoresCover`); cover is read from the attacker's position by corner lines
-//        (combat C6a-2). Not a soft seam, for the same reason as 1.20 through 1.72: an Engine that cannot
+//        may ignore cover (`ignoresCover`); cover is read from the attacker's position by corner lines.
+//        Not a soft seam, for the same reason as 1.20 through 1.72: an Engine that cannot
 //        read these refuses the whole ruleset or catalog file, so a package that ships any of them
 //        declares 1.74. No permission.
 // 1.75: a ruleset's `combat.elevation` says what a board's height does in its fights: how high a level
@@ -1921,10 +1921,7 @@ const capabilityPackageManifestBaseSchema = z
 //        start the fight by touching it; the Game Master is told of them, and brings, sends and removes them with `[foe:]`.
 //        A world with any declares 1.890. `GET /api/game-worlds/creatures?kit=&family=` lists a setting's creatures.
 //        A story's "fight" event or quest step can name one group of them (`foe`: the place and the group's id).
-//        Added people can say their `species`, what they `wants`, a `secret` and the place they are found `at`. A world can
-//        be `cozy` (`edits.cozy`: no foes met, no weapons drawn, no war), `POST /api/game-worlds` and `/write` take `cozy`
-//        and `/write` a `scale`, and `PUT /api/game-worlds/:id/story/draft` (or `/api/game/:id/story/draft`) keeps an
-//        unfinished story. An Experience's map pack can bring whole rulesets (`mapPack.rules`), installed as `local/<id>`.
+//        Added people can say their `species`.
 // 1.891: a ruleset's `sheet.advancement.buys` say what points earned in play buy on the sheet, and for how much. A
 //        live pool that `flips` gives what is spent of it to another. No permission.
 // 1.892: an answer of a ruleset's `cya` block with `margins: true` is settled by who made it by more, where both did.
@@ -1948,7 +1945,57 @@ const capabilityPackageManifestBaseSchema = z
 // 1.899: `combat.mends` closes wounds by itself as each turn of a fighter starts.
 // 1.900: a contest's `oncePerTarget` lets each fighter try it only once on the same target in a fight.
 // 1.901: `combat.dying.staysUp` (dying by steps) has whoever reaches 0 fight on and roll each turn to stay up.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 901 } as const);
+// 1.902: `combat.styles` may write the Turn-Based style as `turn-based`, the name the app shows. `classic` means the same.
+// 1.903: a budget an entry `gives` may come `at: "round-end"`, as another turn after everybody has had theirs.
+// 1.904: `combat.attacks[].during` offers a row only while its holder has the condition it names, a war form's claws.
+// 1.905: a combat condition's `drawnAs` names the creature its holder is drawn as while it lasts.
+// 1.906: a creature type's `drawnAs` names the creature every stat block of that type is drawn as.
+// 1.907: an attack list's `damage.sheetBonus`: a number off the sheet added to the damage of its rows, or of those whose
+//        `when` column holds a value. And a bestiary creature's `stronger`: the entry that lends its numbers where a
+//        fight is far too small for the party.
+// 1.908: `combat.damageKinds.halved` (harm of a kind a target takes only half of after its soak) and an attack list's
+// `damage.sheetDice` (a number off the sheet added to a pool fight's damage as dice). `combat.pool.splitShare` (the
+// actions of a split turn share its dice), `combat.threat.budget.floor` (what a fight should be worth at least),
+// `combat.threat.tiers[].like` (creatures that lend invented opponents their numbers) and a creature's own `worth`.
+// 1.909: an attack list's `tags` (tags its rows carry by a column's value) and `toHit.target` (a per-die target of a row's
+// own), a heal's `healsKinds` (which kinds of harm it closes), and `combat.attackRoll.defend.rolls[].again` (defenses
+// that wear out until the defender's next turn).
+// 1.910: a condition's `behavior.attacksWith` (its holder attacks only with what carries one of these tags).
+// 1.911: `combat.harmedBeforeActing` (a condition for whoever is hurt before their turn in a round) and an attack list's
+//        `damage.floor` (the least a hit deals).
+// 1.912: `combat.initiative.last` (whoever holds a weapon with one of these tags acts after everybody else).
+// 1.913: `combat.attackRoll.multipleAttack.against` (smaller penalties against a marked target) and `combat.conditions[].flatEnds` (a bare roll ends it).
+// 1.914: `combat.opportunity.also` (spells and shots made within somebody's reach draw their strike too).
+// 1.915: a builder catalog step's `except` (what earlier steps picked is not offered again).
+// 1.916: `combat.standardNames` (what the game calls the Engine's standard actions).
+// 1.917: `combat.abilities[].stationary` (no walking in the turn a row of the list is used).
+// 1.918: closer tabletop turns. Under `combat`: `withdrawal`, `surprise`, `economy.movementFirst`, `everyone`,
+//        `distance.diagonals`, `initiative.delays` and `lastUnlessCasting`, `ranged.notWithin` and `stepsMost`,
+//        `cover.creatures.bonus`, `morale.countsHelpless` and `fromStart`, more under `harmedBeforeActing`,
+//        `opportunity.also` and `standardEffects`; on contests `freeSlot`; on conditions `alwaysHit`, `fatal`,
+//        `flatCheck`, `seesPast`, `raisesCover`, `catchesUnready`, `attacksCountTwice` and `wearsItem`. Catalog
+//        entries: pools counted in levels, areas that start at a point, saves thrown together, `notInMelee`.
+// 1.919: pools, wounds and symbols closer to the table. Under `combat`: `wounded`, `felledBy`, `economy.step`,
+//        `standing` and `extraTurnsPlain`, `ranged.byDistance`, `attackRoll` criticals by skill, critical tables, `aims`
+//        and `defend.retreat`, `pool.rangeTargets`, more under `mends`, `provoked`, `injuries` and `symbols` (minion
+//        groups, foes' pools); on conditions `recovers`, `stepShare`, `dieTargets` and `attackSuccesses`; on attacks
+//        `armorDivisor`, `buys`, `spendsDefense`, `engaged` and `blows`. Catalog entries: `healRoll`, `needsCheck`.
+// 1.920: `cya.weapons.crossfire` (dice for a shot at somebody a friend is fighting hand to hand).
+// 1.921: `combat.drawing` (what drawing a weapon or putting it away costs).
+// 1.922: `combat.injuries.note` (the text field where injuries are written down).
+// 1.923: `combat.contests[].notSelf` (a contest nobody tries on themselves).
+// 1.924: `loses: "held"` on a Choose Your Action effect (a hold that ends with whoever has it).
+// 1.925: `ammo` on a weapon of `cya.weapons` (the item it is loaded with, taken off what is carried).
+// 1.926: `cya.weapons.take` (a fallen friend's weapon is picked up), `group` on a condition's `against` in `cya`.
+// 1.927: `worth` on a starting gear line (money by what it buys), `without` on a rest's restore step.
+// 1.928: `unarmed` on a condition of `cya`, `states` on its `health.major`.
+// 1.929: `due` on `sheet.advancement`.
+// 1.950: `party` on a live pool (a pool of the party sheet, paid from in a fight).
+// 1.951: people added to a world say what they `wants`, a `secret` and the place they are found `at`. A world can be `cozy`
+//        (`edits.cozy`: no foes met, no weapons drawn, no war), `POST /api/game-worlds` and `/write` take `cozy` and
+//        `/write` a `scale`, and `PUT /api/game-worlds/:id/story/draft` (or `/api/game/:id/story/draft`) keeps an
+//        unfinished story. An Experience's map pack can bring whole rulesets (`mapPack.rules`), installed as `local/<id>`.
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 951 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
@@ -2066,11 +2113,11 @@ export const capabilityPackageManifestSchema = z
           message: "A map pack's dungeon looks require capabilityApi 1.357 or newer",
         });
       }
-      if (mapPack.rules && (!api || api.major !== 1 || api.minor < 890)) {
+      if (mapPack.rules && (!api || api.major !== 1 || api.minor < 951)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["contributions", "gameSurface", "mapPack", "rules"],
-          message: "A map pack's own rulesets require capabilityApi 1.890 or newer",
+          message: "A map pack's own rulesets require capabilityApi 1.951 or newer",
         });
       }
       if (mapPack.rulesets && (!api || api.major !== 1 || api.minor < 355)) {
@@ -2269,7 +2316,7 @@ export const capabilityPackageManifestSchema = z
       }
     }
     // A data-only Experience (1.373): Game Mode's own view plays it, so it has nothing to run and may hold
-    // nothing that could. Everything else about it is an Experience package's as before.
+    // nothing that could. Everything else about it is an Experience package's.
     if (manifest.kind.includes("experience")) {
       const issue = (path: Array<string | number>, message: string) =>
         ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
@@ -2372,7 +2419,7 @@ export const capabilityPackageManifestSchema = z
     // Icon paths feed the same serve-path allowlist as general assets, so they
     // must be hash-pinned in files[] whether or not the home-browser-tab slot is
     // declared — an unpinned (or traversal-shaped) icon path would otherwise
-    // reach the resolver unvalidated (review finding on #5091).
+    // reach the resolver unvalidated (#5091).
     for (const [index, iconPath] of (manifest.contributions?.homeBrowserTab?.iconPaths ?? []).entries()) {
       if (!manifest.files.some((file) => file.path === iconPath)) {
         ctx.addIssue({
@@ -2596,7 +2643,7 @@ function bestEffortCatalogEntryId(entry: unknown): string {
 /** Parse a downloaded catalog, tolerating individual entries this Engine is too
  *  old to understand. All-or-nothing parsing would brick the ENTIRE Agents
  *  browser (and every install/update path) the moment the official catalog
- *  publishes one package using a newer manifest field (#5091 review finding). */
+ *  publishes one package using a newer manifest field (#5091). */
 export function parseCapabilityCatalogWithCompat(input: unknown): CapabilityCatalogParseResult {
   const envelope = capabilityCatalogEnvelopeSchema.parse(input);
   const packages: z.infer<typeof capabilityCatalogPackageSchema>[] = [];
@@ -2660,7 +2707,7 @@ export const packagedAgentDefinitionSchema = z
     resultType: agentResultTypeSchema.optional(),
     // Installed packages on disk may still list the retired "visual_novel" mode.
     // Normalize it to "roleplay" (its behavioural successor) rather than failing the
-    // whole manifest parse, which crashed server bootstrap. Dropping it instead would
+    // whole manifest parse, which would crash server bootstrap. Dropping it instead would
     // turn a visual_novel-only allowlist into an empty one, which means "every mode".
     modeAllowlist: z
       .preprocess(

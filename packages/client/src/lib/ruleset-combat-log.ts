@@ -1,14 +1,12 @@
 // What a ruleset fight's log says, in the ruleset's own words and the server's own numbers.
 //
-// One module, because the log, the recap and the refusal toasts must never spell the same fight two
-// ways. Everything here is pure: it takes the definition the game pinned, the view the server sent
-// and a translator, and gives back strings. No arithmetic of its own is done anywhere in it. Every
-// number printed was computed by the resolver and carried in the event, which is the whole point of
-// the events carrying their rolls: a screen that recomputed a total could disagree with the fight.
+// One module, so the log, the recap and the refusal toasts never spell the same fight two ways.
+// Everything here is pure: it takes the definition the game pinned, the view the server sent and a
+// translator, and gives back strings. Every number printed was computed by the resolver and carried
+// in the event: a screen that recomputed a total could disagree with the fight.
 //
-// Nothing here is shaped around one game system. Budget names, condition names, save names, track
-// names and tier names all come out of the definition, so a fight on Ember Roads reads in Ember
-// Roads' words and a fight on 5e reads in 5e's.
+// Budget, condition, save, track and tier names all come out of the definition; nothing here is
+// shaped around one game system.
 import type {
   DirectedRulesetEvent,
   DirectedRulesetReason,
@@ -281,6 +279,7 @@ export function rulesetPoolRollText(
   }) as string;
   if (roll.mode === "advantage") text = t("game.combat.ruleset.roll.poolAdvantage", { roll: text });
   else if (roll.mode === "disadvantage") text = t("game.combat.ruleset.roll.poolDisadvantage", { roll: text });
+  if (roll.pool.sure) text = t("game.combat.ruleset.roll.poolSure", { roll: text, count: roll.pool.sure });
   if (roll.pool.botch) text = t("game.combat.ruleset.roll.poolBotch", { roll: text });
   return text;
 }
@@ -367,7 +366,9 @@ function attackPlaceName(place: number, t: TFunction): string {
 function bonusNamer(names: RulesetCombatNames, t: TFunction): (bonus: RulesetConditionBonus) => string {
   return (bonus) =>
     bonus.rangeStep !== undefined
-      ? t("game.combat.ruleset.roll.rangeStep", { step: bonus.rangeStep })
+      ? bonus.rangeStep === 0
+        ? t("game.combat.ruleset.roll.distance")
+        : t("game.combat.ruleset.roll.rangeStep", { step: bonus.rangeStep })
       : bonus.split !== undefined
         ? t("game.combat.ruleset.roll.split", { actions: bonus.split })
         : bonus.multipleAttack !== undefined
@@ -410,7 +411,9 @@ export function rulesetFightNoteText(line: string, t: TFunction, named: (text: s
   const note = readRulesetFightNote(line);
   if (!note) return line;
   const params = Object.fromEntries(Object.entries(note.params).map(([name, value]) => [name, named(value)]));
-  const said = t(`game.combat.ruleset.note.${note.key}`, { ...params, defaultValue: "" });
+  // The number a line counts, read back as a number: it decides between "1 row" and "2 rows".
+  const count = Number(note.params.count ?? note.params.points);
+  const said = t(`game.combat.ruleset.note.${note.key}`, { ...params, count, defaultValue: "" });
   if (!said) return line;
   return note.of ? t("game.combat.ruleset.note.of", { name: named(note.of), line: said }) : said;
 }
@@ -477,8 +480,33 @@ export function rulesetCombatEventLine(
       });
     case "round":
       return key("round", { round: event.round });
+    // The dice that say whether a side is caught unaware (1.918).
+    case "surpriseRoll":
+      return key(
+        event.side === "party"
+          ? event.caught
+            ? "surpriseRollParty"
+            : "surpriseRollPartySafe"
+          : event.caught
+            ? "surpriseRollFoes"
+            : "surpriseRollFoesSafe",
+        { rolls: event.rolls.join(", "), atMost: event.atMost },
+      );
+    // Out of melee farther than one may walk and still act (1.918).
+    case "retreat":
+      return key("retreat", { actor: names.combatant(event.actorId) });
+    case "preparedLost":
+      return key("preparedLost", { actor: names.combatant(event.actorId), pool: event.pool, left: event.left });
+    case "fatal":
+      return key("fatal", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        condition: names.condition(event.condition),
+      });
     case "surprised":
       return key("surprised", { names: event.actorIds.map((id) => names.combatant(id)).join(", ") });
+    case "laterTurn":
+      return key("laterTurn", { actor: names.combatant(event.actorId), label: event.label });
     case "extraTurn":
       return key("extraTurn", {
         actor: names.combatant(event.actorId),
@@ -501,6 +529,15 @@ export function rulesetCombatEventLine(
       return key("turn", { actor: names.combatant(event.actorId) });
     case "attack": {
       const named = bonusNamer(names, t);
+      // Hits whatever is rolled (1.918): somebody held helpless.
+      if (event.sure) {
+        return key("attackSure", {
+          actor: names.combatant(event.actorId),
+          target: names.combatant(event.targetId),
+          label: event.label,
+          condition: names.condition(event.sure),
+        });
+      }
       // A symbol throw carries its difficulty dice with it (1.382).
       if (event.pool?.symbols) {
         return key(event.outcome === "miss" ? "attackSymbolMiss" : "attackSymbolHit", {
@@ -605,8 +642,11 @@ export function rulesetCombatEventLine(
         ? key("defended", {
             target: names.combatant(event.targetId),
             label: event.answer.label,
-            rolls: event.answer.rolls.join(", ") || t("game.combat.ruleset.log.noDice"),
-            successes: event.answer.successes,
+            roll: t("game.combat.ruleset.roll.poolPlain", {
+              count: event.answer.successes,
+              dice: t("game.combat.ruleset.roll.dice", { count: event.answer.rolls.length }),
+              rolls: event.answer.rolls.join(", ") || t("game.combat.ruleset.log.noDice"),
+            }),
           })
         : "";
       return [line, answer, why].filter(Boolean).join(" ");
@@ -669,10 +709,15 @@ export function rulesetCombatEventLine(
       // beside them), then what soak took off, thrown or off the dice, before the harm lands.
       const lines = event.pool ? poolHarmLines({ ...event, pool: event.pool }, event.targetId, names, key, t) : [];
       lines.push(
-        key(event.damageType ? "damage" : "damageUntyped", {
+        key(event.dealt === 0 ? "damageNone" : event.damageType ? "damage" : "damageUntyped", {
           target: names.combatant(event.targetId),
           amount: event.dealt,
-          type: event.damageType ?? "",
+          // as what it came to be: "bashing instead of lethal wounds" was followed by "takes 2 lethal" (Sonnet V20
+          // playtest, 2026-12-28)
+          type:
+            event.pool?.remappedFrom !== undefined && event.pool.kind
+              ? names.kind(event.pool.kind)
+              : (event.damageType ?? ""),
           health: event.health,
           maxHealth: event.maxHealth,
         }),
@@ -736,14 +781,19 @@ export function rulesetCombatEventLine(
       return key(event.label && event.sourceId ? "healBy" : "heal", {
         target: names.combatant(event.targetId),
         ...(event.label && event.sourceId ? { actor: names.combatant(event.sourceId), label: event.label } : {}),
-        amount: event.amount,
+        amount: event.gained ?? event.amount,
         health: event.health,
         maxHealth: event.maxHealth,
       });
     case "temporary":
       // Lost with the condition that gave them (1.274): Heroism's.
-      if (event.lost) return key("temporaryLost", { target: names.combatant(event.targetId), amount: event.amount });
-      return key("temporary", { target: names.combatant(event.targetId), amount: event.amount });
+      if (event.lost)
+        return key("temporaryLost", {
+          count: event.amount,
+          target: names.combatant(event.targetId),
+          amount: event.amount,
+        });
+      return key("temporary", { count: event.amount, target: names.combatant(event.targetId), amount: event.amount });
     case "restored":
       return key("restored", {
         target: names.combatant(event.targetId),
@@ -1033,7 +1083,12 @@ export function rulesetCombatEventLine(
     case "headsGrow":
       return event.burned
         ? key("headsBurned", { actor: names.combatant(event.actorId) })
-        : key("headsGrow", { actor: names.combatant(event.actorId), grown: event.grown, heads: event.heads });
+        : key("headsGrow", {
+            count: event.grown,
+            actor: names.combatant(event.actorId),
+            grown: event.grown,
+            heads: event.heads,
+          });
     case "phase":
       return key("phase", { actor: names.combatant(event.actorId), label: event.label });
     case "rampage":
@@ -1093,6 +1148,7 @@ export function rulesetCombatEventLine(
     // A foe's entry taken in by its only target (1.522): a Rod of Absorption's.
     case "absorbed":
       return key(event.charges ? "absorbedCharges" : "absorbed", {
+        count: event.charges?.max ?? 0,
         target: names.combatant(event.targetId),
         label: event.label,
         by: event.by,
@@ -1118,7 +1174,11 @@ export function rulesetCombatEventLine(
       });
     case "sphere":
       return event.how === "rolled"
-        ? key("sphereRolled", { actor: names.combatant(event.actorId), cells: event.cells ?? 0 })
+        ? key("sphereRolled", {
+            count: event.cells ?? 0,
+            actor: names.combatant(event.actorId),
+            cells: event.cells ?? 0,
+          })
         : key(event.how === "lifted" ? "sphereLifted" : "spherePutDown", {
             actor: names.combatant(event.actorId),
             target: names.combatant(event.targetId ?? ""),
@@ -1198,7 +1258,7 @@ export function rulesetCombatEventLine(
     case "letFall":
       return key("letFall", {
         actor: names.combatant(event.actorId),
-        condition: names.condition(event.condition),
+        condition: event.label ?? names.condition(event.condition),
         items: event.labels.join(", "),
       });
     case "lent":
@@ -1207,6 +1267,20 @@ export function rulesetCombatEventLine(
         called: names.combatant(event.calledId),
         label: event.label,
       });
+    case "delayed":
+      return key("delayed", { actor: names.combatant(event.actorId) });
+    case "delayOver":
+      return key("delayOver", { actor: names.combatant(event.actorId) });
+    case "aimCheck":
+      return key(event.passed ? "aimCheckPassed" : "aimCheckFailed", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        label: event.label,
+        roll: event.roll,
+        difficulty: event.difficulty,
+      });
+    case "putAway":
+      return key("putAway", { actor: names.combatant(event.actorId), item: event.label });
     case "pickedUp":
       return key("pickedUp", { actor: names.combatant(event.actorId), item: event.label });
     case "drew":
@@ -1299,10 +1373,11 @@ export function rulesetCombatEventLine(
       });
     // Lifted by a condition they now hold (1.566): Reverse Gravity.
     case "lifted":
-      return key("lifted", { target: names.combatant(event.targetId), levels: event.to });
+      return key("lifted", { count: event.to, target: names.combatant(event.targetId), levels: event.to });
     // Moved where whoever won them over picked (1.565): Telekinesis.
     case "carried":
       return key(event.rises ? "carriedUp" : "carried", {
+        count: event.rises ?? 0,
         label: event.label,
         actor: names.combatant(event.actorId),
         target: names.combatant(event.targetId),
@@ -1346,6 +1421,19 @@ export function rulesetCombatEventLine(
         rider: names.combatant(event.riderId),
         mount: names.combatant(event.mountId),
       });
+    // Somebody down who closes their own wounds (1.919): with Blood, or by a roll of Rage.
+    case "mendsDown": {
+      const detail = [
+        ...(event.rolls?.length ? [event.rolls.join(", ")] : []),
+        ...(event.cost && event.pool ? [`${event.cost} ${event.pool}`] : []),
+      ].join("; ");
+      return key(event.up ? "mendsDownUp" : event.amount > 0 ? "mendsDown" : "mendsDownFails", {
+        actor: names.combatant(event.actorId),
+        label: event.label,
+        amount: event.amount,
+        detail: detail && ` (${detail})`,
+      });
+    }
     case "regenerates":
       return key(event.stopped ? "regenerationStopped" : "regenerates", {
         actor: names.combatant(event.actorId),
@@ -1433,7 +1521,7 @@ export function rulesetCombatEventLine(
     case "boardEvent": {
       const line = event.tell
         ? key("boardEventTell", { tell: event.tell })
-        : key("boardEvent", { label: event.label ?? event.id, cells: event.cells });
+        : key("boardEvent", { count: event.cells, label: event.label ?? event.id, cells: event.cells });
       // Who it carried (1.329).
       if (!event.pushed?.length) return line;
       const carried = event.pushed.map((one) => names.combatant(one.id)).join(", ");
@@ -1480,7 +1568,7 @@ export function rulesetCombatEventLine(
     // What was made vanishing as its time runs out (1.760).
     case "itemsVanished":
       return key("itemsVanished", { actor: names.combatant(event.actorId), label: event.label, count: event.count });
-    // Losing heart (1.762), and getting away once broken: what set it off first (re-test 14).
+    // Losing heart (1.762), and getting away once broken: what set it off first.
     case "moraleCheck":
       return key(`moraleCheck.${keySegment(event.trigger)}`, { actor: names.combatant(event.actorId) });
     // A temperament turning, and a territorial one keeping its ground.
@@ -1561,7 +1649,7 @@ export function rulesetCombatEventLine(
         ? key("brokeBecomes", { label: event.label, roll: event.roll, becomes: event.becomes })
         : key("broke", { label: event.label, roll: event.roll });
     case "recharged":
-      return key("recharged", { label: event.label, roll: event.roll, amount: event.amount });
+      return key("recharged", { count: event.amount, label: event.label, roll: event.roll, amount: event.amount });
     case "conjured":
       return event.gone
         ? key("conjuredGone", { actor: names.combatant(event.actorId), item: event.item })
@@ -1598,7 +1686,12 @@ export function rulesetCombatEventLine(
       });
     case "summon":
       return key(
-        event.outcome === "appeared" ? "summonAppeared" : event.outcome === "struck" ? "summonStruck" : "summonEnded",
+        {
+          appeared: "summonAppeared",
+          struck: "summonStruck",
+          moved: "summonMoved",
+          ended: "summonEnded",
+        }[event.outcome],
         { actor: names.combatant(event.actorId), label: event.label },
       );
     case "zone":
@@ -1708,7 +1801,8 @@ export function rulesetCombatEventLine(
           });
     case "casting": {
       // A cast taking rounds (1.461).
-      const said = { actor: names.combatant(event.actorId), label: event.label, left: event.left ?? 0 };
+      const left = event.left ?? 0;
+      const said = { count: left, actor: names.combatant(event.actorId), label: event.label, left };
       if (event.outcome === "started") return key("castingStarted", said);
       if (event.outcome === "continued") return key("castingContinued", said);
       if (event.outcome === "completed") return key("castingCompleted", said);
@@ -1760,6 +1854,13 @@ export function rulesetCombatEventLine(
         roll: rulesetRollText({ ...event, modifier: 0, total: event.kept }, t),
         from: event.from,
       });
+    case "flatCheck":
+      return key(event.success ? "flatCheckEnds" : "flatCheckStays", {
+        actor: names.combatant(event.actorId),
+        condition: names.condition(event.condition),
+        roll: rulesetRollText({ ...event, modifier: 0, total: event.kept }, t),
+        difficulty: event.difficulty,
+      });
     // A failed save turned into a success (1.317).
     case "legendaryResistance":
       return key("legendaryResistance", {
@@ -1794,6 +1895,7 @@ export function rulesetCombatEventLine(
       });
     case "timeStop":
       return key(event.ended === "affected" ? "timeStopEnded" : event.ended ? "timeStopOver" : "timeStopped", {
+        count: event.turns ?? 0,
         actor: names.combatant(event.actorId),
         label: event.label,
         turns: event.turns ?? 0,
@@ -1817,10 +1919,21 @@ export function rulesetCombatEventLine(
     case "declares": {
       const actor = names.combatant(event.actorId);
       if (event.parts.length === 0) return key("declaresNothing", { actor });
-      return key("declares", { actor, plan: rulesetDeclaredText(event.parts, names.combatant) });
+      const plan = rulesetDeclaredText(event.parts, names.combatant);
+      return event.condition
+        ? key("declaresTaken", { actor, plan, condition: names.condition(event.condition) })
+        : key("declares", { actor, plan });
     }
     case "declaredLost":
-      return key("declaredLost", { actor: names.combatant(event.actorId), label: event.label });
+      return event.targetId
+        ? key("declaredGone", { actor: names.combatant(event.actorId), target: names.combatant(event.targetId) })
+        : event.condition
+          ? key("declaredTaken", {
+              actor: names.combatant(event.actorId),
+              label: event.label,
+              condition: names.condition(event.condition),
+            })
+          : key("declaredLost", { actor: names.combatant(event.actorId), label: event.label });
     case "aborted":
       return key("aborted", {
         actor: names.combatant(event.actorId),
@@ -1934,6 +2047,20 @@ export function rulesetCombatEventLine(
         cost: names.distance(event.cost),
         left: names.distance(event.left),
       });
+    case "itemHarmed":
+      return key(event.broken ? "itemBroken" : "itemHarmed", {
+        actor: names.combatant(event.actorId),
+        item: event.item,
+        amount: event.amount,
+        health: event.health,
+      });
+    case "rolledAgain":
+      return key("rolledAgain", {
+        actor: names.combatant(event.actorId),
+        label: event.label,
+        total: event.total,
+        defense: event.defense,
+      });
     case "window":
       // Who the fight stopped for. The window between two turns is nobody's interruption, so it is
       // said as a pause rather than as somebody being caught out.
@@ -1944,14 +2071,18 @@ export function rulesetCombatEventLine(
           mover: names.combatant(event.sourceId ?? ""),
         });
       }
+      if (event.delaying) return key("windowDelayed", { actor: names.combatant(event.waiting[0] ?? "") });
       return key(
         event.targetIds?.some((id) => id !== event.waiting[0]) && (event.moment === "aimed" || event.moment === "hit")
           ? "windowBystander"
-          : event.kind === "signature" && event.moment === "turn-start"
-            ? "windowTurnStartLegendary"
-            : WINDOW_LINES[
-                event.moment ?? (event.kind === "signature" ? "between" : event.kind === "spend" ? "spend" : "leaving")
-              ],
+          : event.moverId && event.label
+            ? "windowProvoked"
+            : event.kind === "signature" && event.moment === "turn-start"
+              ? "windowTurnStartLegendary"
+              : WINDOW_LINES[
+                  event.moment ??
+                    (event.kind === "signature" ? "between" : event.kind === "spend" ? "spend" : "leaving")
+                ],
         {
           actor: names.combatant(event.waiting[0] ?? ""),
           others: Math.max(0, event.waiting.length - 1),
@@ -2011,7 +2142,9 @@ export function rulesetCombatEventLine(
             bonus: event.bonus,
             save: names.save(event.save),
           })
-        : key("cover", { target: names.combatant(event.targetId), bonus: event.bonus, defense: event.defense });
+        : event.defense === undefined
+          ? key("coverHarder", { target: names.combatant(event.targetId), bonus: event.bonus })
+          : key("cover", { target: names.combatant(event.targetId), bonus: event.bonus, defense: event.defense });
     case "shot":
       return event.of !== undefined
         ? key("shotLoaded", { label: event.label, left: event.left, of: event.of })
@@ -2055,6 +2188,48 @@ export function rulesetCombatEventLine(
         label: event.label,
         ...(event.text ? { text: event.text } : {}),
       });
+    case "criticalTable":
+      return key(event.text ? "criticalTableText" : "criticalTable", {
+        actor: names.combatant(event.actorId),
+        table: event.table,
+        rolls: event.rolls.join(" + "),
+        total: event.total,
+        label: event.label,
+        ...(event.text ? { text: event.text } : {}),
+      });
+    case "majorWound":
+      return key(event.held ? "majorWoundHeld" : "majorWoundFailed", {
+        target: names.combatant(event.targetId),
+        rolls: event.rolls.join(" + "),
+        total: event.total,
+        at: event.at,
+        conditions: event.conditions.map((one) => names.condition(one)).join(", "),
+      });
+    case "recovers":
+      return key(event.success ? "recoversEnds" : "recoversStays", {
+        actor: names.combatant(event.actorId),
+        condition: names.condition(event.condition),
+        rolls: event.rolls.join(" + "),
+        total: event.total,
+        at: event.at,
+      });
+    case "steppedBack":
+      return key("steppedBack", { actor: names.combatant(event.actorId), from: names.combatant(event.from) });
+    case "groupActs":
+      return key("groupActs", { actor: names.combatant(event.actorId), count: event.others });
+    case "actionCheck":
+      return key(event.success ? "actionCheck" : "actionCheckFailed", {
+        actor: names.combatant(event.actorId),
+        check: event.check,
+        label: event.label,
+        successes: event.successes,
+      });
+    case "severalHits":
+      return key("severalHits", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        hits: event.hits,
+      });
     case "symbol-spend": {
       const symbol = names.symbol?.(event.symbol) ?? event.symbol;
       const line = key(event.times > 1 ? "symbolSpendTimes" : "symbolSpend", {
@@ -2074,6 +2249,7 @@ export function rulesetCombatEventLine(
     }
     case "hardness":
       return key("hardness", {
+        count: event.dice,
         actor: names.combatant(event.sourceId),
         target: names.combatant(event.targetId),
         label: event.label,
@@ -2091,6 +2267,8 @@ export function rulesetCombatEventLine(
     case "standard":
       // The kind implements a closed list, so an action outside it is a save from another Engine
       // and prints its own id rather than nothing.
+      // A plain one the ruleset has its own word for (1.916).
+      if (event.name) return key("standardNamed", { actor: names.combatant(event.actorId), action: event.name });
       if (!STANDARD_ACTIONS.has(event.action)) {
         return key("standardOther", { actor: names.combatant(event.actorId), action: event.action });
       }
@@ -2310,8 +2488,7 @@ function rulesetReasonText(
     case "healing":
     case "support":
       // Untargeted, it is its own (healing) or its side's (support): never "its target". On itself it
-      // is said as its own, not as helping itself by name (a Rage read
-      // "helps Ulfgar").
+      // is said as its own, not as helping itself by name.
       if (reason.targetId && reason.targetId === actorId)
         return say(reason.why === "healing" ? "healingSelf" : "supportSelf");
       return reason.targetId
@@ -2376,7 +2553,8 @@ function poolHarmLines(
       count: harm.flat,
     }),
   ];
-  if (harm.pool.minimum !== undefined) lines.push(key("damageMinimum", { minimum: harm.pool.minimum }));
+  if (harm.pool.minimum !== undefined)
+    lines.push(key("damageMinimum", { count: harm.pool.minimum, minimum: harm.pool.minimum }));
   if (harm.pool.remappedFrom !== undefined && harm.pool.kind) {
     lines.push(
       key("damageRemapped", {
@@ -2403,6 +2581,14 @@ function poolHarmLines(
   } else if (soak) {
     lines.push(key("soakDice", { target: names.combatant(targetId), count: soak.taken }));
   }
+  if (harm.pool.halvedFrom !== undefined && harm.pool.kind)
+    lines.push(
+      key("damageHalved", {
+        target: names.combatant(targetId),
+        kind: names.kind(harm.pool.kind),
+        from: harm.pool.halvedFrom,
+      }),
+    );
   return lines;
 }
 
@@ -2467,10 +2653,10 @@ export function rulesetCombatLogLines(
   return lines;
 }
 
-/** Each foe's one fate when a fight ends, which the end card's count and its names both read: gave
- *  itself up (a prisoner, beaten alive), gone from the fight (fled, sent away), felled (down when it
- *  ended counts, since the fight is over for it), or still on its feet. `beaten` is exactly the felled
- *  and surrendered lists, so the tally names nobody the lines file elsewhere (a Big Grakka that surrendered was listed as having left the fight). */
+/** Each foe's one fate when a fight ends, which the end card's count and its names both read: gave itself up (a
+ *  prisoner, beaten alive), gone from the fight (fled, sent away), felled (down when it ended counts, since the fight
+ *  is over for it), or still on its feet. `beaten` is exactly the felled and surrendered lists, so the tally names
+ *  nobody the lines file elsewhere. */
 export type RulesetFoeFate = "endDefeated" | "endSurrendered" | "endGone" | "endStanding";
 export function rulesetFoeFates(view: DirectedRulesetView): {
   fates: Array<[RulesetFoeFate, DirectedRulesetView["combatants"]]>;

@@ -1,6 +1,7 @@
 // Game: making a game (#10605): the new game's chat, the world setup model call and its JSON repair, and the start.
 // They answer through a GenerationOutput, so a Game room drives them as the routes do.
 import {
+  normalizeCharacterLookupName,
   type RPGStatsConfig,
   type GameSetupConfig,
   readPersonaFields,
@@ -49,6 +50,7 @@ import {
   worldHomesPendingFromMetadata,
   gameDungeonMapInRoom,
   worldBriefOfKit,
+  worldPremiseAsked,
   type WorldBrief,
   worldWarUnwanted,
 } from "@marinara-engine/shared";
@@ -57,7 +59,6 @@ import { createCharactersStorage } from "../storage/characters.storage.js";
 import { resolveGameRuleset, loadRulesetRegistry, createRulesetRef } from "./ruleset-registry.service.js";
 import { logger, logDebugOverride } from "../../lib/logger.js";
 import { takeChosenStartingGear } from "./game-starting-gear.service.js";
-import { normalizeCharacterLookupName } from "./name-normalization.js";
 import {
   currentRoomGeneration,
   roomHostIdentity,
@@ -477,7 +478,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       } else {
         // Last-ditch recovery: keep the user's HUD widgets even if campaignPlan
         // or other sections of the blueprint are malformed. Without this, a
-        // single bad field anywhere drops the whole widget set and Start Game
+        // single bad field anywhere drops the whole widget set and Start game
         // proceeds with no HUD — a confusing failure mode for the user.
         logger.warn(
           { issues: parsed.error.issues },
@@ -748,7 +749,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       setup.worldKit && !madeWorld && !sentSnapshot && !gameStory
         ? worldStartAsked(
             setup.worldKit,
-            worldBriefOfKit(setup.worldKit, brief),
+            worldPremiseAsked(setup.worldKit, worldBriefOfKit(setup.worldKit, brief), setup.setting ?? "", preferences),
             [setup.setting, setup.playerGoals, preferences].filter(Boolean).join("\n"),
           )
         : brief;
@@ -977,8 +978,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       ...(setupConfig.gameStyle ? { gameStyle: setupConfig.gameStyle } : {}),
       // The Experience's own intro message (1.372), which a locked one keeps over the setup's.
       ...(experienceIntro ? { gameExperienceIntro: experienceIntro } : {}),
-      // Likewise fixed for the game's lifetime. Written only when a ruleset was chosen, so a game
-      // on Marinara's own rules carries exactly the metadata it always has.
+      // Likewise fixed for the game's lifetime. Written only when a ruleset was chosen.
       ...(gameRuleset ? { gameRuleset } : {}),
       // The Game Master's intro message (1.339), as the setup set it; a locked Experience intro wins over it.
       ...(setupConfig.gameIntro ? { gameIntro: setupConfig.gameIntro } : {}),
@@ -1139,7 +1139,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
 
     const { conn, baseUrl, defaultGenerationParameters } = await resolveConnection(connections, connectionId, chat);
     // The connection the setup was run on becomes the game's own, so the start screen and every turn
-    // after it use the one the player picked, not one the chat held before (the start screen offered the old connection). "random" stays a per-request pick.
+    // after it use the one the player picked, not one the chat held before. "random" stays a per-request pick.
     if (connectionId && connectionId !== "random" && conn?.id === connectionId && connectionId !== chat.connectionId) {
       await db.update(chatsTable).set({ connectionId, updatedAt: now() }).where(eq(chatsTable.id, chatId));
     }
@@ -1233,14 +1233,12 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         if (pcBackstory) parts.push(`Backstory: ${pcBackstory}`);
         if (pcAppearance) parts.push(`Appearance: ${pcAppearance}`);
         partyCards.push(`- ${parts.join("\n  ")}`);
-        // Collect RPG stats for character cards
         if (data.extensions?.rpgStats?.enabled) {
           partyRpgStats[data.name] = data.extensions.rpgStats;
         }
       }
     }
 
-    // Also collect persona RPG stats
     let personaRpgStats: RPGStatsConfig | null = null;
     const personaName: string | null = setupPersona?.name ?? null;
     if (setupPersona) {
@@ -1471,7 +1469,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         );
         responseText = setupExtraction.content;
         // A reply with no text is not JSON to repair: say so, rather than retrying the same wait or opening a repair
-        // dialog over nothing (a world setup at maximum reasoning came back empty after 33 min).
+        // dialog over nothing.
         if (!responseText.trim()) {
           signal?.throwIfAborted();
           logger.warn("[game/setup] The model returned no text (finish reason: %s)", setupFinishReason ?? "unknown");
@@ -1544,7 +1542,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         parseError,
         buildJsonRepairPayload({
           kind: "game_setup",
-          title: "Repair Game Setup JSON",
+          title: "Repair game setup JSON",
           rawJson: responseText,
           applyEndpoint: "/game/setup/apply-json",
           applyBody: { chatId },
@@ -1607,7 +1605,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         "The edited setup JSON is still invalid.",
         buildJsonRepairPayload({
           kind: "game_setup",
-          title: "Repair Game Setup JSON",
+          title: "Repair game setup JSON",
           rawJson,
           applyEndpoint: "/game/setup/apply-json",
           applyBody: { chatId },
@@ -1623,7 +1621,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         validationError,
         buildJsonRepairPayload({
           kind: "game_setup",
-          title: "Repair Game Setup JSON",
+          title: "Repair game setup JSON",
           rawJson,
           applyEndpoint: "/game/setup/apply-json",
           applyBody: { chatId },
@@ -1675,14 +1673,10 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       throw new Error(`Cannot start game: status is "${meta.gameSessionStatus}", expected "ready"`);
     }
 
-    // Stale-meta recovery (#321 / #821): an existing GM turn means the game has
-    // already started, even though gameSessionStatus is back at "ready". This
-    // happens when a concurrent metadata-write race transiently reverts the
-    // status from "active" to "ready" mid-stream (see PR #320 for the original
-    // audit and remaining call sites the team hasn't migrated to
-    // chats.patchMetadata yet). Without this branch, a second Start Game click
-    // during that race window would fire a duplicate /api/generate. Instead:
-    // re-flip status back to "active" silently and tell the client we already
+    // Stale-meta recovery (#321 / #821): an existing GM turn means the game has already started,
+    // even though gameSessionStatus is back at "ready", which a concurrent metadata write can do
+    // mid-stream (PR #320). Without this branch, a second Start game click then would fire a
+    // duplicate /api/generate. Set the status back to "active" and tell the client we already
     // started so it skips generateInitialGameTurn.
     const existingMessages = await chats.listMessages(chatId);
     const hasGmTurn = existingMessages.some(
@@ -1727,14 +1721,16 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       throw new Error(`Cannot start game: status is "${latestStatus}", expected "ready"`);
     }
 
+    // Their own kits first: the week's food and light a party sets out with only fills up what those hold. (An elf with a
+    // week's rations of her own began with fourteen.)
+    await takeChosenStartingGear(db, chatId).catch((error: unknown) =>
+      logger.warn(error, "[game/start] Could not hand out the starting gear for chatId=%s", chatId),
+    );
     await createOverworld(db)
       .startOverworld(chatId)
       .catch((error: unknown) =>
         logger.warn(error, "[game/start] Could not hand out the starting purse for chatId=%s", chatId),
       );
-    await takeChosenStartingGear(db, chatId).catch((error: unknown) =>
-      logger.warn(error, "[game/start] Could not hand out the starting gear for chatId=%s", chatId),
-    );
     // A game that begins underground begins down there, among its people, not on the hill above.
     try {
       const world = await loadGameWorld(db, chatId, parseMeta((await chats.getById(chatId))?.metadata));

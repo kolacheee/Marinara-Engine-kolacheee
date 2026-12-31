@@ -9,7 +9,7 @@ import type { RulesetCombatant, RulesetEncounterState } from "./types.js";
  * `combat.minds` ability score reaches. One that takes legendary actions or has Legendary Resistance
  * is a `genius` where it would be `tactical`. A ruleset that says nothing of minds still knows an
  * animal and a thing that never thinks by the type ids every bestiary uses for them. Undefined when
- * nothing says, and the combatant is played as it always was.
+ * nothing says.
  */
 export function rulesetCombatantMind(
   definition: RulesetDefinition,
@@ -41,7 +41,7 @@ export function rulesetCombatantMind(
 /**
  * Whether it thinks ahead about an opponent's blast: keeping as far from
  * its own side as the blast reaches, no farther, when it deploys and as it closes in. A tactical or a
- * genius one always does, and one nothing gives a mind as it always did; a cunning one only
+ * genius one always does, and so does one nothing gives a mind; a cunning one only
  * sometimes, about one in three, fixed for the fight by its seed and the combatant's id, so a replay
  * plays the same; an animal or a thing that never thinks never does.
  */
@@ -113,7 +113,7 @@ export function rulesetCombatantRole(
   // Not what a condition would give it: those are on every list, offered only while held, and are no
   // part of what it is (5e's Potion of Animal Friendship would make everybody a controller).
   const actions = combatant.actions.filter((action) => !action.whileHolds);
-  if (actions.some((action) => action.heal && action.targets.side !== "self")) return "supporter";
+  if (actions.some((action) => action.heal && !action.itemUse && action.targets.side !== "self")) return "supporter";
   const spells = actions.filter(rulesetActionIsSpell);
   if (spells.length > 0)
     // Holding people down is putting something on the other side: a ward on itself or a friend is

@@ -61,6 +61,28 @@ export function StoryKey({
 }
 
 /** Tells the styles where the place card ends, for the clocks and trackers under it. */
+/** How far down the party's own panels (the ruleset's party sheet and clocks) reach, for the trackers and a told fight to
+ *  stand below them. Nothing when they are empty. */
+export function partyFloatBottom(float: HTMLDivElement | null) {
+  const game = float?.closest<HTMLElement>('[data-chat-mode="game"]');
+  const surface = float?.offsetParent;
+  if (!float || !game || !surface) return;
+  const watch = new ResizeObserver(() => {
+    const shown = float.offsetHeight > 4 && getComputedStyle(float).display !== "none";
+    if (shown)
+      game.style.setProperty(
+        "--gm-partyfloat-bottom",
+        `${Math.round(float.getBoundingClientRect().bottom - surface.getBoundingClientRect().top)}px`,
+      );
+    else game.style.removeProperty("--gm-partyfloat-bottom");
+  });
+  watch.observe(float);
+  return () => {
+    watch.disconnect();
+    game.style.removeProperty("--gm-partyfloat-bottom");
+  };
+}
+
 function placeCardBottom(card: HTMLDivElement | null) {
   const game = card?.closest<HTMLElement>('[data-chat-mode="game"]');
   const surface = card?.closest<HTMLElement>(".gm-hud")?.offsetParent;
@@ -68,19 +90,36 @@ function placeCardBottom(card: HTMLDivElement | null) {
   const watch = new ResizeObserver(() => {
     const bottom = card.getBoundingClientRect().bottom - surface.getBoundingClientRect().top;
     game.style.setProperty("--gm-place-bottom", `${Math.round(bottom)}px`);
+    game.style.setProperty("--gm-place-height", `${Math.round(card.offsetHeight)}px`);
   });
   watch.observe(card);
   return () => {
     watch.disconnect();
     game.style.removeProperty("--gm-place-bottom");
+    game.style.removeProperty("--gm-place-height");
   };
 }
 
 /** Top left: the place, and its quarter, weather and hour under it. */
-export function GameHudPlace({ place, weather, time }: { place?: string; weather?: string | null; time: string }) {
+export function GameHudPlace({
+  place,
+  weather,
+  time,
+  foes = [],
+  fightAt,
+}: {
+  place?: string;
+  /** Where a fight told in the story is, which may be out of the town the party's walk stopped in. */
+  fightAt?: string;
+  weather?: string | null;
+  time: string;
+  /** The enemies of a fight told in the story, and how much is left of each (0 to 1). */
+  foes?: ReadonlyArray<{ name: string; count?: number; left: number }>;
+}) {
   const { t } = useTranslation();
-  const spot = useGameMenuStore((state) => state.spot);
-  const name = spot?.name ?? place;
+  const walked = useGameMenuStore((state) => state.spot);
+  const spot = fightAt ? null : walked;
+  const name = fightAt ?? spot?.name ?? place;
   if (!name) return null;
   // the 3D view tells the weather where the party stands
   const kind = weather?.trim().toLowerCase().replace(/\s+/g, "_");
@@ -90,6 +129,19 @@ export function GameHudPlace({ place, weather, time }: { place?: string; weather
     <div ref={placeCardBottom} className="gm-window gm-place" data-component="GameHud.Place">
       <b>{name}</b>
       {line ? <span>{line}</span> : null}
+      {foes.length ? (
+        <ul className="gm-told-foes" aria-label={t("game.hud.enemies")}>
+          {foes.map((foe, at) => {
+            const state = foe.left >= 1 ? "unhurt" : foe.left > 0.5 ? "hurt" : "badlyHurt";
+            return (
+              <li key={`${foe.name}-${at}`} className={`is-${state}`}>
+                <b>{(foe.count ?? 1) > 1 ? t("game.hud.enemyCount", foe) : foe.name}</b>
+                <span>{t(`game.hud.enemy.${state}`)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
     </div>
   );
 }

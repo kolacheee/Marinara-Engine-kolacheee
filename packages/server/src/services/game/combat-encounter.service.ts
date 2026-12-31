@@ -1,3 +1,4 @@
+import { standingMessages } from "./checkpoint.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 // The work behind the combat encounter routes: setting a fight up, a turn of a model-run fight, and its summary.
@@ -21,6 +22,8 @@ import {
   marinaraPlaysCya,
   gameWorldElementSet,
   lastGamePlace,
+  tacticalLandmarksTold,
+  type TacticalBattlefieldBrief,
   WORLD_DEFAULT_BATTLEFIELDS,
   gameWorldBattlefields,
   worldSceneForPlace,
@@ -212,8 +215,7 @@ export function createCombatEncounters(db: DB) {
         chatMeta = (chat.metadata as Record<string, unknown> | null) ?? null;
       }
       // A room this Engine hosts sets its fight up around the players' own characters: the host plays
-      // theirs, and every other player's is in the party (the guest's
-      // character was left out of the fight, so the guest had nobody to place or command).
+      // theirs, and every other player's is in the party.
       const room = roomCharacterNames(chatMeta);
       const { personaName, personaCtx } = room?.host
         ? roomPersonaContext(room.host, room.others)
@@ -251,15 +253,15 @@ export function createCombatEncounters(db: DB) {
       );
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
-      const chatMessages = await chats.listMessages(chatId);
+      const allMessages = await chats.listMessages(chatId);
+      const chatMessages = standingMessages(allMessages);
       const depth = settings.historyDepth || 8;
       const recentMsgs: ChatMessage[] = chatMessages.slice(-depth).map((m: any) => ({
         role: (m.role === "narrator" ? "system" : m.role) as "user" | "assistant" | "system",
         content: m.content as string,
       }));
 
-      // A game with no ruleset, or one whose ruleset does not resolve its own fights, is asked for
-      // exactly the blueprint it was asked for before any of this existed.
+      // Null for a game with no ruleset, or one whose ruleset does not resolve its own fights.
       let rulesetBrief: EncounterRulesetBrief | null = null;
       const items = { guess: true, ruleset: [] as string[] };
       let fightRuleset: { definition: RulesetDefinition; packageId: string | null } | null = null;
@@ -272,7 +274,7 @@ export function createCombatEncounters(db: DB) {
             string | undefined;
         const liveRow = await gsStorage.getForGeneration(chatId, {
           preferLatestVisible: true,
-          visibleAnchor: resolveVisibleGameStateAnchor(chatMessages),
+          visibleAnchor: resolveVisibleGameStateAnchor(allMessages),
         });
         rulesetBrief = await encounterRulesetBrief(
           resolved.definition,
@@ -412,15 +414,14 @@ export function createCombatEncounters(db: DB) {
 
       const storedOptions = resolveStoredChatOptions(conn.defaultParameters, conn.provider, conn.model);
       // A connection's Max tokens is sized for story replies, and a whole battle's JSON cut off at
-      // 4096 tokens cannot be read (playtest), so the setup asks for at least its own budget. The
+      // 4096 tokens cannot be read, so the setup asks for at least its own budget. The
       // connection's hard cap (maxTokensOverride) still clamps it in the provider.
       const visibleMaxTokens = Math.max(
         resolveStoredMaxTokens(conn.defaultParameters, COMBAT_BLUEPRINT_OUTPUT_TOKENS),
         COMBAT_BLUEPRINT_OUTPUT_TOKENS,
       );
       // One call for the blueprint, thinking at medium effort at most: it is structured output, and a
-      // long think at a high effort spends the room the blueprint needs (playtest: 16000 tokens at
-      // xhigh left about 6000 for a 20000-character answer). Asked again once with thinking off when
+      // long think at a high effort spends the room the blueprint needs. Asked again once with thinking off when
       // the answer was cut off before it finished.
       const ask = async (reasoningEffort: typeof storedOptions.reasoningEffort) => {
         const thinking = !!reasoningEffort && reasoningEffort !== "none";
@@ -520,29 +521,39 @@ export function createCombatEncounters(db: DB) {
         if (walkId) await chats.patchMetadata(chatId, () => ({ gameRegionWalkFought: walkId }));
       }
       // The board follows the place the Game Master described, not the open plains it named or a word
-      // that is no scene (an iron arena and an underground cistern were
-      // fought on Plains boards).
+      // that is no scene.
       {
         const notes =
           combatState.styleNotes && typeof combatState.styleNotes === "object"
             ? (combatState.styleNotes as Record<string, unknown>)
             : {};
         const named = typeof notes.environmentType === "string" ? notes.environmentType : "";
+        const told = lastGamePlace(
+          (chatMessages as Array<{ role: string; content: string }>).flatMap((each) =>
+            each.role === "assistant" || each.role === "narrator" ? [each.content] : [],
+          ),
+        )?.name;
         const scene = worldSceneForPlace(
           gameWorldBattlefields(chatMeta) ?? WORLD_DEFAULT_BATTLEFIELDS,
           named,
           // Said nothing of where: the place the story stands in ("Greywood") may name it.
-          (typeof combatState.environment === "string" && combatState.environment.trim()) ||
-            lastGamePlace(
-              (chatMessages as Array<{ role: string; content: string }>).flatMap((each) =>
-                each.role === "assistant" || each.role === "narrator" ? [each.content] : [],
-              ),
-            )?.name,
+          (typeof combatState.environment === "string" && combatState.environment.trim()) || told,
+          told,
         );
         if (scene && scene !== named) {
           logger.info("[game/combat:init] chatId=%s scene %s laid out as %s", chatId, named || "(none)", scene);
           combatState = { ...combatState, styleNotes: { ...notes, environmentType: scene } };
         }
+        // And it shows what the place is known by: named by the model, or else in its own words for the place.
+        const battlefield = combatState.battlefield as { terrainBrief?: TacticalBattlefieldBrief } | undefined;
+        const landmarks = battlefield?.terrainBrief?.landmarks?.length
+          ? []
+          : tacticalLandmarksTold(typeof combatState.environment === "string" ? combatState.environment : "", told);
+        if (landmarks.length)
+          combatState = {
+            ...combatState,
+            battlefield: { ...battlefield, terrainBrief: { ...battlefield?.terrainBrief, landmarks } },
+          };
       }
       {
         const enemies = (combatState.enemies as Array<Record<string, unknown>>) ?? [];
@@ -710,7 +721,7 @@ export function createCombatEncounters(db: DB) {
       );
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
-      const chatMessages = await chats.listMessages(chatId);
+      const chatMessages = standingMessages(await chats.listMessages(chatId));
       const depth = settings.historyDepth || 8;
       const recentMsgs: ChatMessage[] = chatMessages.slice(-depth).map((m: any) => ({
         role: (m.role === "narrator" ? "system" : m.role) as "user" | "assistant" | "system",
@@ -772,11 +783,9 @@ export function createCombatEncounters(db: DB) {
         if (!Array.isArray(pa.items)) pa.items = playerActions?.items ?? [];
       }
 
-      // Ensure enemyActions / partyActions are arrays
       if (!Array.isArray(actionResult.enemyActions)) actionResult.enemyActions = [];
       if (!Array.isArray(actionResult.partyActions)) actionResult.partyActions = [];
 
-      // Ensure narrative is a string
       if (typeof actionResult.narrative !== "string") actionResult.narrative = "";
 
       return toAnswer({ result: actionResult });

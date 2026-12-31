@@ -65,12 +65,14 @@ import {
   worldLandEntered,
   worldLandNamed,
   worldOutDays,
+  worldOutSite,
   worldWildSpot,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   WORLD_TOWN_SPOT,
+  worldTownRideSchema,
   WORLD_WALK_STEPS_MAX,
   WORLD_WAYSTONE_REACH,
   worldAddedPlace,
@@ -241,7 +243,7 @@ import { loyaltyDayPatch } from "./game-loyalty.service.js";
 import { gameRosterMemberName, parseGameJsonList } from "./game-roster.service.js";
 import { getStoredPartyCharacterIds } from "./game-party-roster.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { gameNightSlept, gameUnderTheSun } from "./game-world-rules.service.js";
+import { gameLivesByNight, gameNightSlept, gameSunset, gameUnderTheSun } from "./game-world-rules.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
 import {
   gameHomeGatherCoins,
@@ -306,6 +308,8 @@ export const visitTownSchema = z.object({
   to: z.string().min(1).max(16),
   label: z.string().trim().min(1).max(120).optional(),
   walked: z.number().min(0).max(20000).optional(),
+  /** The last leg went by train (fork): on top of the walk to the station. */
+  rode: worldTownRideSchema.optional(),
   /** A spot the story waits at (`storyTownSpots`) that the party came to, in cells of the whole 3D town. */
   at: z
     .object({
@@ -715,6 +719,13 @@ export function createOverworld(db: DB) {
       }
     }
     const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    // Those the sun harms sleep through the day and are up as it sets. (Sonnet V20 playtest, 2026-12-30: a vampire's rest
+    // at home ended at 07:00, in the sunlight.)
+    const byNight = !!lodging && (await gameLivesByNight(meta));
+    const today = ((meta.gameTime as GameTime | undefined) ?? createInitialTime()).day;
+    const dusks = byNight
+      ? [await gameSunset(db, chatId, meta, today), await gameSunset(db, chatId, meta, today + 1)]
+      : [];
     let refused: string | null = null;
     let line = "";
     let clock: GameTime | null = null;
@@ -733,11 +744,18 @@ export function createOverworld(db: DB) {
       // taken in the late afternoon they are for the evening and the night (1920s playtest, 2026-12-23: rooms at
       // 17:14, awake at 01:14 with every door in town shut)
       if (lodging && now.hour >= 16) minutes = Math.max(minutes, 31 * 60 - (now.hour * 60 + now.minute));
+      if (byNight) {
+        // Half an hour after sunset; one who lies down soon after it sleeps to the next.
+        const at = now.hour * 60 + now.minute;
+        minutes = [dusks[0]!, dusks[1]! + 1440].map((dusk) => dusk + 30 - at).find((until) => until >= 120)!;
+      }
       const slept = Math.round(minutes / 60);
       if (lodging?.home) {
-        line = byDay
-          ? `rested at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`
-          : `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`;
+        line = byNight
+          ? `slept through the day at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest), up after sunset`
+          : byDay
+            ? `rested at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`
+            : `slept the night at home (${lodging.home}) in ${townName ?? "town"}, ${slept} h (a long rest)`;
       } else if (lodging?.money) {
         const paid = gameHomePay(stacks, lodging.money, lodging.price);
         // no money for rooms: the night in a doorway, nothing restored, but the morning comes (loop panel r3: a broke
@@ -748,9 +766,11 @@ export function createOverworld(db: DB) {
         } else {
           next = paid.stacks;
           journal = paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count }));
-          line = byDay
-            ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
-            : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
+          line = byNight
+            ? `took a room without windows in ${townName ?? "town"} for ${lodging.said} and slept through the day, ${slept} h (a long rest), up after sunset`
+            : byDay
+              ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
+              : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
         }
       } else if (recipe) {
         const labour = overworldLabour(
@@ -1587,12 +1607,12 @@ export function createOverworld(db: DB) {
     // Out into land the world has no place in: from the settlement only, since whoever is out there already stays put.
     const stood = !land && !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
     const wild =
-      stood && !worldAddedPlace(world, present, placeName)
+      stood && (worldOutSite(placeName) || !worldAddedPlace(world, present, placeName))
         ? worldWildSpot(world, stood.at, placeName, worldOutDays(days, names))
         : null;
     if (!to && !wild && !entered) {
       // Out in the land already: the party stays on its spot, and the spot takes the name of where it now is.
-      if (at && meta.gameWorldAt && !worldAddedPlace(world, present, placeName))
+      if (at && meta.gameWorldAt && (worldOutSite(placeName) || !worldAddedPlace(world, present, placeName)))
         await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
           gameWorldAt: fresh.gameWorldAt ? { ...(fresh.gameWorldAt as object), place: placeName } : null,
         }));
@@ -2809,7 +2829,7 @@ export function createOverworld(db: DB) {
     }));
     return { home, kept, carried };
   };
-  const visitTown = async (chatId: string, { to, label, walked, at }: z.infer<typeof visitTownSchema>) => {
+  const visitTown = async (chatId: string, { to, label, walked, rode, at }: z.infer<typeof visitTownSchema>) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -2829,7 +2849,7 @@ export function createOverworld(db: DB) {
     const minutes =
       walked === undefined
         ? worldTownMinutes(found.town, found.at, to)
-        : Math.max(1, Math.round(walked / WORLD_TOWN_HD2D_CELLS_PER_MINUTE));
+        : Math.max(1, Math.round(walked / WORLD_TOWN_HD2D_CELLS_PER_MINUTE)) + (rode?.minutes ?? 0);
     let visit: WorldTownVisit | undefined;
     let time: GameTime | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -2849,6 +2869,7 @@ export function createOverworld(db: DB) {
         // The story's spots the party came to since the last turn told, for its step events.
         steps: [...(found.visit?.steps ?? []), ...(at ? [at] : [])].slice(-WORLD_WALK_STEPS_MAX),
         ...(spot ? { label } : {}),
+        ...(spot && rode ? { rode } : {}),
       };
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);
       return {
@@ -3070,6 +3091,8 @@ export function createOverworld(db: DB) {
   /** The provisions and the purse a party sets out with, given once; the chat's metadata after it. */
   const overworldSetOut = async (chatId: string, before: Record<string, unknown>, world: GameWorld) => {
     let meta = before;
+    // Not before the game begins: a map looked at in setup would hand it out ahead of their own kits.
+    if (meta.gameSessionStatus === "ready" || meta.gameSessionStatus === "setup") return meta;
     const again = async () => parseMeta((await createChatsStorage(db).getById(chatId))?.metadata);
     const state = worldSupplyState(meta.gameSupplies);
     const unfuelled = async () =>
@@ -3132,7 +3155,8 @@ export function createOverworld(db: DB) {
         ...(at &&
         told?.name &&
         (worldLandNamed(world, told.name) ||
-          (!worldPlaceByName(world.world, told.name) && !worldAddedPlace(world, present, told.name)))
+          (!worldPlaceByName(world.world, told.name) &&
+            (worldOutSite(told.name) || !worldAddedPlace(world, present, told.name))))
           ? { spot: told.name }
           : {}),
         // Who can be asked to do the work, with what each has practised (life skills, phase 9).

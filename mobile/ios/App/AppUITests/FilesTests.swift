@@ -20,10 +20,10 @@ final class FilesTests: QCTestCase {
 
         try step("a character card goes out as a picture and comes back in") {
             try openPanel("Characters")
-            try export("Characters", as: "Compatible PNG Card")
+            try export("Characters", as: "Compatible PNG card")
             try save("\(ada).png", shotName: "files-1-save-card")
             try api("DELETE", "/api/characters/\(adaId)")
-            try click("Import / Export Characters", "Import\n")
+            try click("Import / Export characters", "Import\n")
             try pick("\(ada), png", with: "click to browse", several: true, shotName: "files-2-pick-card")
             try waitForOne("/api/characters")
             try click("Close")
@@ -31,10 +31,10 @@ final class FilesTests: QCTestCase {
 
         try step("a lorebook goes out as JSON and comes back in") {
             try openPanel("Lorebooks")
-            try export("Lorebooks", as: "Marinara Native")
+            try export("Lorebooks", as: "Marinara native")
             let name = try save(ada)
             try api("DELETE", "/api/lorebooks/\(bookId)")
-            try click("Import / Export Lorebooks", "Import\n")
+            try click("Import / Export lorebooks", "Import\n")
             try pick(name, with: "click to browse", several: true)
             try waitForOne("/api/lorebooks")
             try click("Close")
@@ -46,7 +46,7 @@ final class FilesTests: QCTestCase {
             try save("\(ada).jsonl")
             try api("DELETE", "/api/chats/\(chatId)")
             try openPanel("Chats")
-            try click("Import / Export Chats", "Import\n")
+            try click("Import / Export chats", "Import\n")
             try pick("\(ada).jsonl, jsonl", with: "click to browse", several: true)
             try waitForOne("/api/chats")
             try click("Close")
@@ -79,17 +79,17 @@ final class FilesTests: QCTestCase {
         try addTracks(mebibytes)
         try step("a profile of \(mebibytes) MiB goes out") {
             try openPanel("Settings")
-            try click("Data", "Backup & Restore", "Export Profile")
-            try click("Marinara Native")
+            try click("Data", "Backup & restore", "Export profile")
+            try click("Marinara native")
             try click("Export ZIP")
             let started = Date()
             let name = try save("marinara-profile")
             print("[mobile-qc] the profile went out as \(name) in \(Date().timeIntervalSince(started)) s")
         }
         try step("and comes back in") {
-            try pick("marinara-profile", with: "Import Profile")
+            try pick("marinara-profile", with: "Import profile")
             let started = Date()
-            // The dialog's, not the panel's "Import Profile".
+            // The dialog's, not the panel's "Import profile".
             try waitFor("the question", timeout: 180) {
                 try js("""
                     const one = [...document.querySelectorAll("[role=dialog] button")].find((one) => one.innerText === "Import");
@@ -214,7 +214,7 @@ final class FilesTests: QCTestCase {
             XCTAssertEqual(try replySwitch(), "off default")
             XCTAssertFalse(springboard.alerts.firstMatch.exists)
             try tapReplySwitch()
-            try waitFor("iOS's question", timeout: 30) { springboard.alerts.firstMatch.exists }
+            try waitFor("iOS's question") { springboard.alerts.firstMatch.exists }
             shot("files-5-notifications-question")
             try allowPrompt(reason: "Would Like to Send You Notifications")
             XCTAssertEqual(try replySwitch(after: "Notifications are on for generation completions."), "on granted")
@@ -317,7 +317,7 @@ final class FilesTests: QCTestCase {
     /// Sends a message in the open chat, once the page's provider has the call for the reply.
     private func send(_ text: String) throws {
         let calls = try host("/qc/provider")["calls"] as? Int ?? 0
-        try waitFor("the message box", timeout: 60) {
+        try waitFor("the message box") {
             try uncover()
             return try js("""
                 const box = document.querySelector("textarea.mari-chat-input-textarea");
@@ -420,7 +420,7 @@ final class FilesTests: QCTestCase {
 
     /// Exports this run's own from what a panel of the client lists.
     private func export(_ what: String, as format: String) throws {
-        try click("Import / Export \(what)", "Export\n")
+        try click("Import / Export \(what.lowercased())", "Export\n")
         try waitFor("the list of \(what) to choose from") {
             try js("""
                 const one = [...document.querySelectorAll("[role=dialog] :is(button, label, [aria-pressed], [aria-checked])")].findLast((one) =>
@@ -452,7 +452,7 @@ final class FilesTests: QCTestCase {
 
     /// Waits until something of this run's name is in a list of the Engine's.
     private func waitForOne(_ path: String) throws {
-        try waitFor("what was picked in \(path)", timeout: 60) {
+        try waitFor("what was picked in \(path)") {
             (try js("return await (await fetch(\(quote(path)))).text()") as? String)?.contains(ada) == true
         }
     }
@@ -493,11 +493,14 @@ final class FilesTests: QCTestCase {
     private func save(_ beginning: String, shotName: String? = nil) throws -> String {
         let name = try waitForSave(beginning)
         if let shotName { shot(shotName) }
+        // A profile's name is always the same, and an earlier run may have saved one here.
         let replace = app.alerts.buttons["Replace"].firstMatch
-        try tap(app.buttons["DOCPicker.actionButton"], until: "\(name) saved") {
-            // A profile's name is always the same, and an earlier run may have saved one here.
-            if replace.exists { replace.tap() }
-            return try logged("Saved \(name)") > 0
+        // GitHub's Macs took up to 23 seconds from the tap to the closed dialog. A second tap in that time finds the button
+        // gone, which XCTest counts as a failure.
+        try tap(
+            app.buttons["DOCPicker.actionButton"], until: "\(name) saved", timeout: 120, again: 30, confirmation: replace
+        ) {
+            try logged("Saved \(name)") > 0
         }
         try waitFor("the dialog to close", timeout: 15) { try dialog() == "" }
         try waitForNoCopies("Saves/")
@@ -520,7 +523,7 @@ final class FilesTests: QCTestCase {
         // iOS asks where a picture comes from first.
         let files = app.collectionViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose File'")).firstMatch
         let cell = app.cells.matching(NSPredicate(format: "identifier BEGINSWITH %@", file)).firstMatch
-        try waitFor("the file picker", timeout: 30) {
+        try waitFor("the file picker") {
             if files.exists { files.tap() }
             return cell.exists
         }
@@ -529,8 +532,11 @@ final class FilesTests: QCTestCase {
         XCTAssertTrue(cell.isEnabled, "\(file) can be picked")
         if several {
             let open = app.buttons["Open"].firstMatch
-            try tap(cell, until: "\(file) selected") { cell.isSelected }
-            try tap(open, until: "the file picker to close") { try dialog() == "" }
+            // The picker can open without its selection turned on. The tap then picks the file and closes the picker.
+            try tap(cell, until: "\(file) selected or picked") { try dialog() == "" || (cell.exists && cell.isSelected) }
+            if try dialog() != "" {
+                try tap(open, until: "the file picker to close") { try dialog() == "" }
+            }
         } else {
             try tap(cell, until: "the file picker to close") { try dialog() == "" }
         }

@@ -14,6 +14,8 @@ import {
 } from "@marinara-engine/shared";
 import { readRoleplayInterruption, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { refreshChatMessageCounts } from "../storage/chat-message-counts.js";
+import { createGameEngineStateStorage } from "../storage/game-engine-state.storage.js";
+import { CYA_NAMESPACE } from "../game/cya-rules.js";
 import { createGameWorldSnapshotsStorage } from "../storage/game-world-snapshots.storage.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { copyChatImageVersionsForBranch } from "../image/chat-image-variants.js";
@@ -23,6 +25,7 @@ import { formatOwnerSpatialBreadcrumb, resolveOwnerSpatialProjection } from "../
 import { createSpatialContextStorage } from "../storage/spatial-context.storage.js";
 import { restoreBranchHudLists, trimJournalForBranch } from "../game/branch-state.js";
 import type { Journal } from "../game/journal.service.js";
+import { gameClockMinutes, readFormattedGameTime } from "../game/time.service.js";
 import { createAdvancedMemoryService } from "../advanced-memory.js";
 import { copyAdvancedMemoryRecords, remapAdvancedMemoryMetadata } from "../advanced-memory-transfer.js";
 import { newId } from "../../utils/id-generator.js";
@@ -55,7 +58,12 @@ export async function keepBranchNumbers(storage: ChatsStorage, groupId: string, 
 }
 
 export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, requestBody: unknown) {
-  const sourceChat = await storage.getById(chatId);
+  // A Choose Your Action fight pays out of the bags with each step: both are read at one point.
+  const { sourceChat, fights } = await withChatMetadataPatchQueue(chatId, async () => {
+    const chat = await storage.getById(chatId);
+    const rows = chat?.mode === "game" ? await createGameEngineStateStorage(db).listForChat(chatId, CYA_NAMESPACE) : [];
+    return { sourceChat: chat, fights: rows };
+  });
   if (!sourceChat) throw new ChatRequestError(404, { error: "Chat not found" });
 
   const sourceMeta =
@@ -345,6 +353,35 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
       : undefined;
   const branchCharacterIds = resolveChatCharacterIds(newChat.characterIds);
   settingsToKeep = remapAdvancedMemoryMetadata(settingsToKeep, sourceToBranchedMessageId, branchCharacterIds, true);
+  // A fight under way hangs on the message that opened it. A branch cut before that message is not in it: with the old
+  // anchor kept, no later fight of the branch could start ("Battle anchor is not in this chat.").
+  const combat = settingsToKeep.gameCombatState as { startMessageId?: unknown } | null | undefined;
+  if (combat && typeof combat.startMessageId === "string") {
+    const anchor = sourceToBranchedMessageId.get(combat.startMessageId);
+    if (anchor) settingsToKeep.gameCombatState = { ...combat, startMessageId: anchor };
+    else {
+      for (const key of ["gameCombatState", "gameTacticalCombatSnapshot", "gameCombatChatId", "encounterActive"])
+        delete settingsToKeep[key];
+      if (settingsToKeep.gameActiveState === "combat") settingsToKeep.gameActiveState = "exploration";
+    }
+  }
+  // The clock goes back to where the branch is cut, as its game state does: a fight branched off from day 1 was followed
+  // by the source's day 2 (Sonnet Call of Cthulhu playtest, 2026-12-29).
+  if (sourceChat.mode === "game" && firstOmittedMessage && settingsToKeep.gameTime) {
+    const { createGameStateStorage } = await import("../storage/game-state.storage.js");
+    const states = createGameStateStorage(db);
+    for (const message of [...sourceMessagesToCopy].reverse().slice(0, 20)) {
+      const state = await states.getByChatAndMessage(chatId, message.id, message.activeSwipeIndex ?? 0);
+      if (!state) continue;
+      const time = readFormattedGameTime(state.time);
+      if (time) {
+        settingsToKeep.gameTime = time;
+        if (settingsToKeep.gameWorldRulesClock !== undefined)
+          settingsToKeep.gameWorldRulesClock = gameClockMinutes(time);
+      }
+      break;
+    }
+  }
   // A game's record of one turn's tellings (#6774) follows the copied turn and its swipe indexes.
   const inventoryTurn = readGameInventoryTurn(settingsToKeep.gameInventoryTurn);
   const branchedInventoryTurnId = inventoryTurn && sourceToBranchedMessageId.get(inventoryTurn.messageId);
@@ -361,6 +398,13 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
       ),
     };
   } else delete settingsToKeep.gameInventoryTurn;
+  // A Choose Your Action fight's people are kept under the message that started it: the copied one.
+  const cast = settingsToKeep.gameCyaCast as { anchor?: unknown } | null | undefined;
+  if (cast && typeof cast.anchor === "string") {
+    const anchor = sourceToBranchedMessageId.get(cast.anchor);
+    if (anchor) settingsToKeep.gameCyaCast = { ...cast, anchor };
+    else delete settingsToKeep.gameCyaCast;
+  }
   // #5406: `settingsToKeep` is the source metadata verbatim, which carries its
   // `metadataWriteOrdinals` mirror. Inherit the source's write-ordinal counter too, or the
   // branch's first allocation would come in BELOW the stamps it just copied and invert the
@@ -467,9 +511,7 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
     const { createGameStateStorage } = await import("../storage/game-state.storage.js");
     const gameStateStore = createGameStateStorage(db);
     const gameEngineStore =
-      sourceChat.mode === "game" || sourceChat.mode === "conversation"
-        ? (await import("../storage/game-engine-state.storage.js")).createGameEngineStateStorage(db)
-        : null;
+      sourceChat.mode === "game" || sourceChat.mode === "conversation" ? createGameEngineStateStorage(db) : null;
 
     // Helpers to create snapshots re-keyed for the new branch.
     const copySnapshot = async (
@@ -584,8 +626,13 @@ export async function branchChat(db: DB, storage: ChatsStorage, chatId: string, 
             const engineSnapshots = await gameEngineStore.listByChatAndMessage(chatId, srcMsg.id, sourceSwipeIndex);
             // Reads are newest-first; replay oldest-first so the source-effective row wins dedupe.
             for (const engineSnapshot of engineSnapshots.reverse()) {
-              await copyEngineSnapshot(engineSnapshot, branchedMsgId, swipeIndex);
+              if (engineSnapshot.gameType !== CYA_NAMESPACE)
+                await copyEngineSnapshot(engineSnapshot, branchedMsgId, swipeIndex);
             }
+            // As read with the chat above, whatever was loaded or played since.
+            for (const fight of fights)
+              if (fight.messageId === srcMsg.id && fight.swipeIndex === sourceSwipeIndex)
+                await copyEngineSnapshot(fight, branchedMsgId, swipeIndex);
           }
         }
       }

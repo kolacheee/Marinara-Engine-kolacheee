@@ -3,7 +3,7 @@
 // opens into the details the fight sent for that combatant.
 //
 // Every number is the view's. The rows only print it; the Player/AI choice is sent to the server,
-// which owns who controls whom, exactly as the old "Party control" strip did.
+// which owns who controls whom.
 import { useRulesetText } from "../../lib/ruleset-text";
 import { Fragment } from "react";
 import {
@@ -140,7 +140,7 @@ export function RulesetTurnOrder({
   });
   const unitById = new Map(units.map((unit) => [unit.id, unit]));
   // The leader is the character the player plays as their own, as the fight says; else whoever of the
-  // party is still standing first, as the old controls said. Theirs is shown and locked.
+  // party is still standing first. Theirs is shown and locked.
   const leader = view.lead ?? units.find((unit) => unit.side === "player" && unit.hp > 0)?.id;
   // In a shared room only the viewer's own are theirs to command; the rest say who plays them.
   const yours = (id: string) => !view.yours || view.yours.includes(id);
@@ -227,6 +227,7 @@ export function RulesetTurnOrder({
             // only on the classic status list).
             combatant.legendary
               ? t("game.combat.ruleset.status.legendary", {
+                  count: combatant.legendary.max,
                   points: combatant.legendary.points,
                   max: combatant.legendary.max,
                 })
@@ -309,15 +310,15 @@ export function RulesetTurnOrder({
                   <span
                     className="text-center text-sm font-semibold tabular-nums text-[var(--foreground)]"
                     title={
-                      combatant.cover
+                      combatant.cover && !combatant.down
                         ? t("game.combat.ruleset.screen.defenseCover", { amount: combatant.cover })
                         : undefined
                     }
                   >
-                    {combatant.defense - (combatant.cover ?? 0)}
-                    {combatant.cover ? (
-                      <span className="ml-0.5 text-[0.8125rem] font-normal text-[var(--muted-foreground)]">
-                        +{combatant.cover}
+                    {combatant.defense - (combatant.down ? (combatant.cover ?? 0) : 0)}
+                    {combatant.cover && !combatant.down ? (
+                      <span className="block text-[0.8125rem] font-normal leading-tight text-[var(--muted-foreground)]">
+                        {t("game.combat.ruleset.screen.behindCover")}
                       </span>
                     ) : null}
                   </span>
@@ -406,7 +407,9 @@ function RulesetCombatantDetail({
               {t("game.combat.ruleset.status.concentrating", { label: combatant.concentrating })}
             </span>
           )}
-          {profile && <span className={CHIP}>{profile}</span>}
+          {profile && (
+            <span className="self-center">{t("game.combat.ruleset.status.tactics", { tactics: profile })}</span>
+          )}
         </div>
       )}
       {dyingValue && <RulesetDyingValue track={dyingValue} names={names} t={t} />}

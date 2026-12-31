@@ -21,15 +21,12 @@ export function getSkillCheckOutcomeKey(
 }
 
 /**
- * Whether the dice literally sum to the total, so a "a + b + c = total"
- * breakdown is a true statement.
+ * Whether the dice literally sum to the total, so a "a + b + c = total" breakdown is a true
+ * statement; a caller must not render an addition unless this holds.
  *
- * False for advantage/disadvantage (only one die counts) and for pool systems
- * that count successes rather than add pips. Callers must not render an
- * addition unless this holds — the alternative is a card that asserts
- * arithmetic nobody performed. Deliberately checks the numbers instead of
- * asking which rules system is in play, so systems the engine has never heard
- * of still display honestly.
+ * False for advantage/disadvantage (only one die counts) and for pool systems that count successes
+ * rather than add pips. It checks the numbers instead of asking which rules system is in play, so
+ * systems the engine has never heard of still display honestly.
  */
 export function skillCheckDiceSumToTotal(
   result: Pick<SkillCheckResult, "rolls" | "modifier" | "total" | "resolution" | "symbols">,
@@ -70,9 +67,14 @@ export function skillCheckLightKeptIndices(
     .map(({ index }) => index);
 }
 
+/** "Stealth check", and "Sanity check" for a roll whose own name already ends that way. */
+export function skillCheckTitle(skill: string): string {
+  return /\bchecks?$/iu.test(skill.trim()) ? skill.trim() : `${skill} check`;
+}
+
 export function formatSkillCheckResultSummary(result: SkillCheckResult): string {
   if (result.symbols) {
-    return `${result.skill} check (${result.dc} difficulty dice): ${skillCheckSymbolText(result) || "no net symbols"}. ${getSkillCheckOutcomeLabel(result)}.`;
+    return `${skillCheckTitle(result.skill)} (${result.dc} difficulty dice): ${skillCheckSymbolText(result) || "no net symbols"}. ${getSkillCheckOutcomeLabel(result)}.`;
   }
   const modifier = result.modifier === 0 ? "" : ` ${result.modifier > 0 ? "+" : ""}${result.modifier}`;
   const rollMode = result.rollMode !== "normal" ? ` (${result.rollMode})` : "";
@@ -82,9 +84,11 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
   const arithmetic =
     result.resolution === "sum" && result.rolls.length === 0
       ? `${result.skill} ${result.modifier} vs ${result.dc}`
-      : skillCheckDiceSumToTotal(result)
-        ? `[${result.rolls.join(", ")}]${modifier}${rollMode} = ${result.total}`
-        : `[${result.rolls.map((face) => skillCheckFaceText(result, face)).join(", ")}]${result.resolution === "successes" ? "" : modifier}${rollMode} → ${result.total}${result.resolution === "successes" ? ` ${result.total === 1 ? "success" : "successes"}` : ""}`;
+      : result.resolution === "successes" && result.rolls.length === 0
+        ? `no dice left to roll → ${result.total} ${result.total === 1 ? "success" : "successes"}`
+        : skillCheckDiceSumToTotal(result)
+          ? `[${result.rolls.join(", ")}]${modifier}${rollMode} = ${result.total}`
+          : `[${result.rolls.map((face) => skillCheckFaceText(result, face)).join(", ")}]${result.resolution === "successes" ? "" : modifier}${rollMode} → ${result.total}${result.resolution === "successes" ? ` ${result.total === 1 ? "success" : "successes"}` : ""}`;
   // A complication is alongside the outcome, never instead of it, so the outcome is still said first.
   const complication = result.complication ? " Something went wrong on the side." : "";
   const unmodified = result.unmodified !== undefined ? ` Unmodified ${result.unmodified}.` : "";
@@ -109,7 +113,7 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
       ? `at most ${result.dc}`
       : result.resolution === "successes"
         ? `${result.dc} ${result.dc === 1 ? "success" : "successes"} needed`
-        : `DC ${result.dc}`;
+        : `${result.dcLabel ?? "DC"} ${result.dc}`;
   // Two named dice (1.821), said only where the record carries them.
   const duality = result.duality
     ? result.duality === "tie"
@@ -151,37 +155,33 @@ export function formatSkillCheckResultSummary(result: SkillCheckResult): string 
   const shift = result.shift
     ? ` Moved ${Math.abs(result.shift)} ${Math.abs(result.shift) === 1 ? "band" : "bands"} ${result.shift > 0 ? "better" : "worse"}.`
     : "";
-  return `${result.skill} check (${needed}): ${arithmetic}. ${getSkillCheckOutcomeLabel(result)}.${complication}${unmodified}${exact}${highest}${dark}${result.darkOutcome === "light" ? " Only light dice decide the outcome." : ""}${duality}${hunger}${groups}${pushed}${opposed}${plot}${shift}`;
+  return `${skillCheckTitle(result.skill)} (${needed}): ${arithmetic}. ${getSkillCheckOutcomeLabel(result)}.${complication}${unmodified}${exact}${highest}${dark}${result.darkOutcome === "light" ? " Only light dice decide the outcome." : ""}${duality}${hunger}${groups}${pushed}${opposed}${plot}${shift}${result.damage ? ` Damage: ${result.damage}.` : ""}`;
 }
 
 function serializeSkillCheckAttribute(value: string): string {
   return value.replace(/["\r\n]/g, "'").trim();
 }
 
+/** The same without the brackets that would end the tag: a sheet's own words may hold them. */
+const serializeSheetWords = (value: string, most: number) =>
+  serializeSkillCheckAttribute(value.replace(/[[\]]/g, "")).slice(0, most);
+
 /**
  * The request half of a check tag, with no numbers claimed for it.
  *
- * This is what a resolution failure has to be able to write. When the roll
- * cannot happen — the chat's modifiers will not load, say — the turn still has
- * to be saved, and the one thing that must never be saved is the model's own
- * `rolls=`/`total=`/`result=` on a check nobody rolled: that invention is read
- * back as fact next turn, which is the entire dishonesty the engine took the die
- * away to end. So the numbers are dropped and the ask is kept.
+ * For a check whose roll cannot happen (the chat's modifiers will not load, say): the turn still
+ * has to be saved, but the model's own `rolls=`/`total=`/`result=` must never be, because an
+ * invented result is read back as fact next turn. So the numbers are dropped and the ask is kept.
  *
- * Nothing here is invented in their place. Only what the GM declared and this
- * reader vouched for is written back: the skill, the DC, the mode when one was
- * declared, the player's own die when they rolled it, the dice label when the GM
- * wrote one. Re-reading the result yields the same request and the same
- * `isEngineRollableSkillCheckTag` verdict, so the check is still owed a roll and
- * the client's fallback can still ask for one.
+ * Only what the GM declared and this reader vouched for is written back: the skill, the DC, the
+ * mode, the player's own die when they rolled it, the dice label. Reading it again yields the same
+ * request and the same `isEngineRollableSkillCheckTag` verdict, so the check is still owed a roll.
  */
 /**
  * Attributes appended after everything a check tag has always carried.
  *
- * Both are optional and both render nothing when absent, so every shipped call site
- * writes the same bytes it has always written and no already-saved transcript changes
- * how it reads. `threshold=` used to be spliced onto the end of a finished tag by the
- * one caller that needed it; it is written here now so the two spellings cannot drift.
+ * Both are optional and render nothing when absent, so already-saved transcripts keep the bytes
+ * they have. `threshold=` is written here too, so its two spellings cannot drift.
  */
 export interface SkillCheckTagExtras {
   /** Per-die threshold for a success pool, when the GM declared a usable one. */
@@ -290,6 +290,10 @@ export interface SkillCheckTagExtras {
   /** `opposed="Night watchman: Perception 3"` (1.885), the ask; with `opposedGot="14"`, the record. */
   opposed?: string;
   opposedGot?: string;
+  /** `dcLabel="Armor Class"`, on the record of an attack: what its number is. */
+  dcLabel?: string;
+  /** `damage="8 slashing (1d8+3)"`, on the record of an attack that hit. */
+  damage?: string;
 }
 
 /** A name in `from=`: no brackets, which would end the tag, and no semicolons, which part the names. */
@@ -410,6 +414,8 @@ function serializeSkillCheckExtras(extras: SkillCheckTagExtras | undefined): str
   }
   if (extras.pushed != null && Number.isInteger(extras.pushed) && extras.pushed >= 0)
     parts.push(`pushed="${extras.pushed}"`);
+  if (extras.damage) parts.push(`damage="${serializeSheetWords(extras.damage, 80)}"`);
+  if (extras.dcLabel) parts.push(`dcLabel="${fromSaid(extras.dcLabel).slice(0, 40)}"`);
   if (extras.opposed) parts.push(`opposed="${fromSaid(extras.opposed)}"`);
   if (extras.opposed && extras.opposedGot) parts.push(`opposedGot="${fromSaid(extras.opposedGot)}"`);
   if (extras.plot) parts.push(`plot="true"`);
@@ -516,6 +522,8 @@ export function serializeResolvedSkillCheckTag(result: SkillCheckResult, extras?
       : {}),
     ...(result.groups?.length ? { groups: result.groups } : {}),
     ...(result.pushed !== undefined ? { pushed: result.pushed } : {}),
+    ...(result.damage ? { damage: result.damage } : {}),
+    ...(result.dcLabel ? { dcLabel: result.dcLabel } : {}),
     ...(result.opposed ? { opposed: result.opposed.said, opposedGot: result.opposed.got } : {}),
     ...(result.dark
       ? {

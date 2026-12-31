@@ -44,7 +44,10 @@ class QCTestCase: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        waitForRest()
         app.launchEnvironment["MARINARA_DRIVER_PORT"] = String(Self.driverPort)
+        // Past the app's very first screen (scripts/first-start-terms.mjs has the same). testTheChoice answers that.
+        app.launchArguments = ["-adultAt", "1", "-terms", "99"]
     }
 
     override func tearDown() {
@@ -68,7 +71,9 @@ class QCTestCase: XCTestCase {
         add(attachment)
     }
 
-    func waitFor(_ what: String, timeout: TimeInterval = 60, _ test: () throws -> Bool) throws {
+    /// Waits until this is so. Two minutes, because a simulator's first boot keeps GitHub's Mac so busy that a picture from
+    /// Photos took over one. How fast the app is, ios-launch-times.mjs and ios-interface.mjs measure.
+    func waitFor(_ what: String, timeout: TimeInterval = 120, _ test: () throws -> Bool) throws {
         let end = Date().addingTimeInterval(timeout)
         var lastError: Error?
         var tries = 0
@@ -86,23 +91,68 @@ class QCTestCase: XCTestCase {
         throw QCError("Timed out waiting for \(what)" + (lastError.map { " (\($0))" } ?? ""))
     }
 
-    /// Taps something until this is so, again after 10 seconds while it is still there. A tap can get lost without a fault
-    /// of the app's: the system can drop it while another process still draws its dialog, and WebKit makes no click of it
-    /// when one of the client's notices comes in at that moment.
-    func tap(_ target: XCUIElement, until what: String, timeout: TimeInterval = 90, _ done: () throws -> Bool) throws {
+    /// Taps something until this is so, and after `again` seconds once more while it is still there. A tap can get lost
+    /// without a fault of the app's: the system can drop it while another process still draws its dialog, and WebKit makes
+    /// no click of it when one of the client's notices comes in at that moment.
+    func tap(
+        _ target: XCUIElement, until what: String, timeout: TimeInterval = 90, again: TimeInterval = 10,
+        confirmation: XCUIElement? = nil, _ done: () throws -> Bool
+    ) throws {
         var tapped = Date.distantPast
         try waitFor(what, timeout: timeout) {
             if try done() { return true }
-            if Date().timeIntervalSince(tapped) > 10, target.exists {
-                target.tap()
-                tapped = Date()
+            let button: XCUIElement
+            if let confirmation, confirmation.exists {
+                button = confirmation
+            } else if Date().timeIntervalSince(tapped) > again, target.exists {
+                button = target
+            } else {
+                return try done()
             }
+            // Looking up Save took seconds on a busy simulator. The first tap had saved the file by then.
+            if tapped != .distantPast, try done() { return true }
+            tapIfThere(button)
+            tapped = Date()
             return try done()
         }
     }
 
+    /// A tap that may come too late: a dialog can close between the look for its button and the tap on it, which XCTest
+    /// counts as a failure. Without `continueAfterFailure` the test would end there and still count as passed.
+    private func tapIfThere(_ button: XCUIElement) {
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        options.issueMatcher = { $0.compactDescription.contains("No matches found") }
+        continueAfterFailure = true
+        defer { continueAfterFailure = false }
+        XCTExpectFailure("The button went before the tap", options: options) { button.tap() }
+    }
+
     func pause(_ seconds: TimeInterval) {
         RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
+
+    // MARK: XCTest's own wait
+
+    /// The most that XCTest waits for an app to come to rest, before and after everything it does to the app's screen.
+    /// After its 60 seconds it goes on ("App animations complete notification not received, will attempt to continue").
+    /// The Home Screen never says that it rests while an icon's menu shows, and once in 20 runs the app did not after its
+    /// return from Safari, up to its next launch: ten waits of 60 seconds in one test. No check depends on this wait, since
+    /// the tests wait for what they tap and for what comes of it by themselves. A launch does: it gets the same limit to
+    /// start in, so every launch comes after a call without a number. XCTest exports the function and has no public way to
+    /// the limit. Where a later Xcode lacks the function, the 60 seconds stay.
+    func waitForRest(atMost seconds: Double = 60) {
+        typealias SetLimit = @convention(c) (Double) -> Void
+        let everywhere = UnsafeMutableRawPointer(bitPattern: -2)  // RTLD_DEFAULT, which Swift does not import
+        guard let function = dlsym(everywhere, "_XCTSetApplicationStateTimeout") else { return }
+        unsafeBitCast(function, to: SetLimit.self)(seconds)
+    }
+
+    /// Comes back from Safari, which a link of the app opened.
+    func comeBack() {
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "the app in front again")
+        waitForRest(atMost: 10)
     }
 
     // MARK: HTTP to this machine
@@ -351,10 +401,14 @@ class QCTestCase: XCTestCase {
             as? Bool == true
     }
 
+    /// A new install asks for its language before Home, which goes on in English here, a click for each time this is asked.
     func engineHomeLoaded(_ origin: String) throws -> Bool {
         try enginePage(origin)
             && js(
-                "return !!document.querySelector('[aria-label=\"Home\"]') && "
+                "const screen = document.querySelector('[data-component=\"FirstStartLanguage\"]'); "
+                    + "const english = screen?.querySelector('input[value=\"en\"]'); "
+                    + "(english?.checked ? screen.querySelector('button') : english)?.click(); "
+                    + "return !!document.querySelector('[aria-label=\"Home\"]') && "
                     + "(document.getElementById('root')?.innerText.trim().length ?? 0) > 20"
             ) as? Bool == true
     }
@@ -374,11 +428,24 @@ class QCTestCase: XCTestCase {
         app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
-    /// The first start shows the client's tutorial over Home.
+    /// The first start's language screen, passed on the screen itself: the simulator is in English, which it suggests.
+    func passLanguageScreen() {
+        let goOn = app.webViews.buttons["Continue"]
+        XCTAssertTrue(goOn.waitForExistence(timeout: 180), "the language screen of a first start")
+        goOn.tap()
+    }
+
+    /// The first start shows the client's tutorial over Home, and then a question to answer.
     func skipTutorial() {
-        let skip = app.webViews.buttons["Skip Tutorial"]
+        let skip = app.webViews.buttons["Skip tutorial"]
         XCTAssertTrue(skip.waitForExistence(timeout: 30), "the tutorial of a first start")
         skip.tap()
+        let no = app.webViews.buttons["No"]
+        XCTAssertTrue(no.waitForExistence(timeout: 30), "the question after the tutorial")
+        no.tap()
+        // On a holiday, the seasonal greeting opens next, once, and covers Home.
+        let keep = app.webViews.buttons["Keep it"]
+        if keep.waitForExistence(timeout: 10) { keep.tap() }
     }
 
     func waitForPhoneHome() throws {
@@ -386,6 +453,7 @@ class QCTestCase: XCTestCase {
     }
 
     func relaunch() {
+        waitForRest()
         app.terminate()
         app.launch()
     }
@@ -441,9 +509,9 @@ class QCTestCase: XCTestCase {
     }
 
     /// The client covers a chat with a note and then with its help, each once, until a tap closes it: on a phone a tap on
-    /// the help's own button, and on an iPad one anywhere.
+    /// the help's own button, and on an iPad one anywhere. On a holiday, a seasonal greeting opens too ("Keep it").
     func uncover() throws {
-        _ = try clickOne("Got it") || clickOne("Tap a section you want")
+        _ = try clickOne("Got it") || clickOne("Keep it") || clickOne("Tap a section you want")
         try js("document.querySelector('[data-chat-help-overlay]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return true")
     }
 
@@ -459,7 +527,7 @@ class QCTestCase: XCTestCase {
     func openPanel(_ name: String) throws {
         let place = name == "Chats" ? "[aria-label='Close chats']" : "[data-component=RightPanel][aria-label='\(name)']"
         let there = "return Boolean([...document.querySelectorAll(\(quote(place)))].some((one) => one.checkVisibility()))"
-        try waitFor("the client's panel \(name)", timeout: 60) {
+        try waitFor("the client's panel \(name)") {
             if try js(there) as? Bool == true { return true }
             // The iPad's bar has a button for each panel, and the iPhone's has them in its menu.
             if try js("return innerWidth < 768") as? Bool == true {
@@ -539,7 +607,7 @@ class QCTestCase: XCTestCase {
     /// prompt stays: the system can drop a tap while the prompt is still coming up.
     func allowPrompt(reason: String) throws {
         let first = springboard.alerts.firstMatch
-        try waitFor("the system's prompt", timeout: 30) { first.exists }
+        try waitFor("the system's prompt") { first.exists }
         // By its own title from here on, because another prompt can follow it.
         let alert = springboard.alerts.matching(NSPredicate(format: "label == %@", first.label)).firstMatch
         let text = ([alert.label] + alert.staticTexts.allElementsBoundByIndex.map(\.label)).joined(separator: " | ")

@@ -34,7 +34,9 @@ import {
   type SheetCommandOutcome,
   type RulesetMaterialTaken,
   rulesetCardItems,
+  gameInventoryTellingStart,
   normalizeGameInventoryStacks,
+  readGameInventoryTurn,
   rulesetReadsItems,
   type GameInventoryStack,
   type RulesetItemBook,
@@ -58,6 +60,7 @@ import {
 import { createCharactersStorage } from "../storage/characters.storage.js";
 import { gamePartySheetRevision } from "./game-party-sheet.service.js";
 import { rollDieSecurely } from "./dice-rng.js";
+import { rulesetToldHeal } from "./ruleset-told-heal.service.js";
 import { gameClockMinutes } from "./time.service.js";
 import { buildPartyNpcId, isPartyNpcId } from "../generation/game-party-utils.js";
 import { loadRulesetCatalogEntries } from "./ruleset-catalog.service.js";
@@ -66,7 +69,6 @@ import { readPersonaFields } from "@marinara-engine/shared";
 import { parseJsonRecord } from "../../utils/large-json.js";
 import { activeGamePartyCards, activeGamePartyIds } from "@marinara-engine/shared";
 
-/** A persona card row read as its fields (null when missing). */
 const personaFieldsOrNull = <T extends Parameters<typeof readPersonaFields>[0]>(row: T | null) =>
   row ? readPersonaFields(row) : null;
 
@@ -88,6 +90,12 @@ export interface GameRulesetSheetContext {
   /** The game's clock as the turn began, in minutes: a rest of a kind with none of it passed since the
    *  last is refused. Absent where the game keeps none. */
   clock?: number;
+  /** The failed dying saves the Engine has thrown in a fight told in the story, by lookup name. */
+  savesFailed?: Record<string, number>;
+  /** The counters this reply's own checks brought to an end they stay at (1.880), by lookup name. */
+  ended?: Record<string, Record<string, number>>;
+  /** The commands the Engine wrote for a round of a told fight, which its own dice settled. */
+  engineTags?: string[];
 }
 
 /** Every party card with the build its live state is measured against. A card with NO sheet gets
@@ -155,8 +163,7 @@ export function renderGameRulesetSheetBlocks(
       catalogs,
       itemsOf?.(card.name),
     );
-    // Said where it is read, so a potion or a rest is not spent on them in the story (a Potion of Healing poured into a dead hero was used up, and the rest asked for with
-    // it never came).
+    // Said where it is read, so a potion or a rest is not spent on them in the story.
     return rulesetSheetDead(definition, card.build, stored, itemsOf?.(card.name))
       ? `${block}${RULESET_SHEET_DEAD_MARK}; only magic or abilities that raise the dead can bring them back. Say so in the story, and do not spend an item on them.`
       : block;
@@ -168,8 +175,7 @@ export function renderGameRulesetSheetBlocks(
     rulesetSheetDead(definition, card.build, live?.[normalizeCharacterLookupName(card.name)], itemsOf?.(card.name));
   const named = playerName ? normalizeCharacterLookupName(playerName) : null;
   // With no character of their own the player directs the whole party, so nobody is their own and only
-  // the whole party dead is said ("no character of their own" beside "THE PLAYER'S
-  // OWN CHARACTER, Rook Hallow, IS DEAD").
+  // the whole party dead is said.
   const own = named !== null ? built.find((card) => normalizeCharacterLookupName(card.name) === named) : undefined;
   const lead = named !== null ? (own ?? built[0]) : built.find((card) => dead(card));
   if (lead && dead(lead)) {
@@ -285,7 +291,7 @@ export async function loadGameRulesetSheetContext(
   const clock = gameClockMinutes(meta.gameTime);
   const away = await cardsAwayFromParty(db, chatId, turnMeta, built, chat.personaId);
   // What each one carries, where the ruleset reads items (1.337): a rest's dice read Pell's Teapot.
-  const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+  const stacks = await gameInventoryTurnStart(db, meta, regenerateMessageId);
   // And which items the reply uses heal their user, so the sheet commands do not heal them again.
   const usesItems = !!reply && replyUsesItem(reply.content);
   let itemHealsUser: ((item: string) => boolean) | undefined;
@@ -365,8 +371,7 @@ export async function gameRulesetCardsAway(
 }
 
 /** The cards whose member was taken out of the party: a card stays when its member leaves, and a
- *  command to the whole party must not reach them (a party long rest
- *  rested two removed companions). Nobody is counted away unless every member of the stored party
+ *  command to the whole party must not reach them. Nobody is counted away unless every member of the stored party
  *  list could be named, so a list the Engine cannot read in full never drops anyone. The player's
  *  own card is the one a check finds, so the checks, the sheet commands and the fight brief count
  *  one party: a persona called "Lethariel" keeps "Lethariel Moonwhisper" in it. */
@@ -596,6 +601,12 @@ export function applyGameRulesetSheetTurn(
       catalogs,
       // A rest that brings on what a condition does with it (1.260) rolls real dice.
       roll: rollDieSecurely,
+      ...(catalogs
+        ? {
+            abilityHeals: (healer, target, use) =>
+              rulesetToldHeal(context.definition, catalogs, healer, target, use, rollDieSecurely),
+          }
+        : {}),
     });
     for (const outcome of applied.outcomes) {
       if (!outcome.ok) logger.warn("[game/sheet] Refused for %s: %s (%s)", outcome.who, outcome.reason, outcome.tag);
@@ -747,6 +758,23 @@ export async function rulesetAdvancementTurnStart(
     ...metadata,
     ...advancementMetadata(projectAdvancementCards(metadata, messages, messages.slice(0, index)), metadata),
   };
+}
+
+/** What the party carries as a turn begins: for a reply told anew, before what its last telling took or gave. */
+export async function gameInventoryTurnStart(
+  db: DB,
+  metadata: Record<string, unknown>,
+  messageId?: string | null,
+): Promise<GameInventoryStack[]> {
+  const now = normalizeGameInventoryStacks(metadata.gameInventory);
+  const told = messageId ? await createChatsStorage(db).getMessage(messageId) : null;
+  if (!told) return now;
+  return gameInventoryTellingStart(readGameInventoryTurn(metadata.gameInventoryTurn), now, {
+    kind: "regenerate",
+    messageId: told.id,
+    replaced: told.activeSwipeIndex ?? 0,
+    replacedContent: typeof told.content === "string" ? told.content : "",
+  }).start;
 }
 
 /** Called with the metadata and message queues held. Selecting or removing an older telling must

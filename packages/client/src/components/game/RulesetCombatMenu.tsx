@@ -1,10 +1,9 @@
 // The menu of a fight the ruleset resolves: what the actor on turn may do, who they may do it to,
 // and which pool pays for it.
 //
-// Every option on screen came off the server's own legal menu, with its own label, its own costs,
-// its own forecast and the exact ids it may be pointed at. Nothing here works out whether something
-// is allowed, what it would cost or how likely it is to land: an option the rules do not allow is
-// simply not sent, so nothing is ever greyed out by this file.
+// Every option comes off the server's own legal menu, with its label, its costs, its forecast and
+// the ids it may be pointed at. An option the rules do not allow is not sent, so nothing is greyed
+// out here.
 //
 // On a board, a step that picks a cell (walking, or aiming a shape) is drawn by the board rather
 // than listed here, so the half-made choice is HELD by the board and handed back down: one step,
@@ -33,7 +32,11 @@ import {
   RULESET_PASS_OPTION,
   rulesetItemSlotPayment,
 } from "@marinara-engine/shared";
-import { RULESET_ABORT_OPTION, RULESET_SLOT_OPTION_PREFIX } from "@marinara-engine/shared";
+import {
+  RULESET_ABORT_OPTION,
+  RULESET_SLOT_OPTION_PREFIX,
+  RULESET_SUMMON_MOVE_OPTION_PREFIX,
+} from "@marinara-engine/shared";
 import type { Combatant, DirectedRulesetOption, DirectedRulesetView } from "@marinara-engine/shared";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { ArtIcon } from "./ArtIcon";
@@ -70,6 +73,7 @@ import {
   rulesetOptionCostText,
   rulesetOptionPipProps,
   rulesetModeText,
+  rulesetForecastAgainst,
   rulesetOptionForecastText,
   rulesetTriesText,
   rulesetOptionUnaimable,
@@ -138,6 +142,8 @@ export interface RulesetCombatMenuProps {
 
 /** A row of the option window: a number key picks it (the numbers are set on the page, see `numbered`). */
 const PICK = "gm-pick";
+/** How long a question that just appeared takes no keys. */
+const KEYS_WAIT_MS = 700;
 const MAIN = "gm-pick is-main";
 const HANDS = "hands";
 const IDEA = "idea";
@@ -195,6 +201,7 @@ const WINDOW_PROMPTS = {
 const TOUCH_PROMPTS = new Set([
   "game.combat.ruleset.board.aimPrompt",
   "game.combat.ruleset.board.movePrompt",
+  "game.combat.ruleset.board.summonMovePrompt",
   "game.combat.ruleset.board.teleportLeavePrompt",
   "game.combat.ruleset.board.teleportPrompt",
 ]);
@@ -227,9 +234,13 @@ export function rulesetWindowPrompt(view: DirectedRulesetView, defenseLabel: str
     : "";
   return `${t(
     // What somebody readied, set off (1.288), says what set it off rather than a walk away.
-    window.readied
-      ? `game.combat.ruleset.menu.windowReadied${window.readied === "comes" ? "Comes" : "Acts"}`
-      : `game.combat.ruleset.menu.window${window.targetIds?.some((id) => id !== window.actorId) && (window.moment === "aimed" || window.moment === "hit") ? "Bystander" : WINDOW_PROMPTS[window.moment ?? window.kind]}`,
+    window.delaying
+      ? "game.combat.ruleset.menu.windowDelayed"
+      : window.readied
+        ? `game.combat.ruleset.menu.windowReadied${window.readied === "comes" ? "Comes" : "Acts"}`
+        : window.moverId && window.label
+          ? "game.combat.ruleset.menu.windowProvoked"
+          : `game.combat.ruleset.menu.window${window.targetIds?.some((id) => id !== window.actorId) && (window.moment === "aimed" || window.moment === "hit") ? "Bystander" : WINDOW_PROMPTS[window.moment ?? window.kind]}`,
     {
       name: asked,
       target: window.targetIds?.map(nameOf).join(", ") ?? asked,
@@ -298,6 +309,12 @@ export function RulesetCombatMenu({
     if (stepChange.current) stepChange.current(next);
     else setOwnStep(next);
   }, []);
+  /** When the question on screen (a reaction, a signature move) appeared. */
+  const asked = useRef(-Infinity);
+  const askedId = view.window && view.options ? view.window.id : null;
+  useEffect(() => {
+    if (askedId) asked.current = performance.now();
+  }, [askedId]);
   const first = useRef<HTMLButtonElement>(null);
   const ownRoot = useRef<HTMLDivElement>(null);
   const root = menuRef ?? ownRoot;
@@ -323,6 +340,11 @@ export function RulesetCombatMenu({
     const onKeyDown = (event: KeyboardEvent) => {
       const now = keys.current;
       if (!now || !fightTakesKey(event)) return;
+      // A key meant for the menu before it doesn't answer a question that has only just appeared.
+      if (performance.now() - asked.current < KEYS_WAIT_MS && /^([1-9]|Enter|Escape| )$/.test(event.key)) {
+        event.preventDefault();
+        return;
+      }
       const run = (action: () => void) => {
         event.preventDefault();
         action();
@@ -683,7 +705,7 @@ export function RulesetCombatMenu({
                   }
                   className={PICK}
                 >
-                  {t("game.combat.ruleset.store.into", { place: place.label, room: place.room })}
+                  {t("game.combat.ruleset.store.into", { count: place.room, place: place.label, room: place.room })}
                 </button>
               );
             })}
@@ -826,8 +848,9 @@ export function RulesetCombatMenu({
     if (step && modes.length > 0) {
       const option = step.option;
       const plain = rulesetOptionForecastText(option, t);
-      // One that puts on one of several (1.448) has no "as it is": one of them is picked (Bestow Curse).
-      const pickOnly = modes.every((mode) => mode.appliesPick !== undefined);
+      // One that puts on one of several (1.448) has no "as it is": one of them is picked (Bestow Curse). Nor has
+      // one whose damage type is named as it is used (1.753): Spirit Guardians is radiant or necrotic, never "Normal".
+      const pickOnly = modes.every((mode) => mode.appliesPick !== undefined || mode.id.startsWith("damage-"));
       // A long list is searched, and the ones that hit hardest come first.
       const searchable = modes.length > RULESET_MODE_SEARCH_FROM;
       const query = modeQuery.trim().toLowerCase();
@@ -1193,7 +1216,9 @@ export function RulesetCombatMenu({
       const carries = step.stage === "aim" ? (option.teleport?.carries ?? option.designates) : undefined;
       const prompt =
         step.stage === "move"
-          ? "game.combat.ruleset.board.movePrompt"
+          ? option.id.startsWith(RULESET_SUMMON_MOVE_OPTION_PREFIX)
+            ? "game.combat.ruleset.board.summonMovePrompt"
+            : "game.combat.ruleset.board.movePrompt"
           : option.teleport
             ? option.teleport.cells.length === 0
               ? "game.combat.ruleset.board.teleportLeavePrompt"
@@ -1416,6 +1441,7 @@ export function RulesetCombatMenu({
           <div className="gm-picks" role="group" aria-labelledby="ruleset-target-prompt">
             {targets.map((combatant, index) => {
               const picked = step.targets.includes(combatant.id);
+              const forecast = rulesetForecastAgainst(option, combatant.id, step.mode);
               // Picked more than once (1.305): eldritch blast's beams at one target.
               const times = step.targets.filter((id) => id === combatant.id).length;
               return (
@@ -1435,7 +1461,7 @@ export function RulesetCombatMenu({
                       max: combatant.health.max,
                     })}
                     {/* Its odds where the forecast below does not give them, and the chance it fails the save. */}
-                    {!option.forecastFor?.[combatant.id] &&
+                    {!forecast &&
                       option.hitChances?.[combatant.id] !== undefined &&
                       ` · ${t("game.combat.ruleset.option.forecastHit", {
                         percent: Math.round(option.hitChances[combatant.id]! * 100),
@@ -1444,18 +1470,14 @@ export function RulesetCombatMenu({
                       ` · ${t("game.combat.ruleset.option.forecastFailSave", {
                         percent: Math.round(option.saveChances[combatant.id]! * 100),
                       })}`}
-                    {/* How far, on a board (the list said only the odds). */}
+                    {/* How far, on a board. */}
                     {option.distances?.[combatant.id] !== undefined &&
                       ` · ${t("game.combat.ruleset.target.distance", {
                         distance: rulesetRangeText(Math.round(option.distances[combatant.id]! * 10) / 10, distance, t),
                       })}`}
                   </small>
                   {/* Its odds against this one, as the server worked them out, so targets compare. */}
-                  {option.forecastFor?.[combatant.id] && (
-                    <small>
-                      {rulesetOptionForecastText({ ...option, forecast: option.forecastFor[combatant.id] }, t)}
-                    </small>
-                  )}
+                  {forecast && <small>{rulesetOptionForecastText({ ...option, forecast }, t)}</small>}
                   {times > 1 && <small>{t("game.combat.ruleset.target.times", { count: times })}</small>}
                 </button>
               );
@@ -1578,7 +1600,7 @@ export function RulesetCombatMenu({
                 onClick={() => send(option, step.targets, step.payWith, step.style, step.mode)}
                 className={MAIN}
               >
-                {t("game.combat.ruleset.target.confirm", { count: step.targets.length })}
+                {t("game.combat.ruleset.target.useOn", { count: step.targets.length })}
               </button>
             )}
           </div>
@@ -1816,12 +1838,19 @@ export function RulesetCombatMenu({
       />
     </>
   ) : (
-    shown?.groups.map((group) => (
-      <section key={group.key} aria-label={group.label}>
-        {shown.groups.length > 1 && <h4>{group.label}</h4>}
-        <ul>{group.options.map((option) => row(option, group.rowLabel?.(option)))}</ul>
-      </section>
-    ))
+    <>
+      {shown?.groups.map((group) => (
+        <section key={group.key} aria-label={group.label}>
+          {shown.groups.length > 1 && <h4>{group.label}</h4>}
+          <ul>{group.options.map((option) => row(option, group.rowLabel?.(option)))}</ul>
+        </section>
+      ))}
+      {shown?.kind === "ability" && !!view.spentOut?.length && (
+        <p className="gm-idea-does gm-muted" data-spent-out>
+          {t("game.combat.ruleset.menu.spentOut", { names: view.spentOut.join(", ") })}
+        </p>
+      )}
+    </>
   );
   const stepped = step?.option ?? dropping;
   // Nothing to press while a square is picked: the window is one line, out of the way of the board.
@@ -1847,6 +1876,7 @@ export function RulesetCombatMenu({
         <section
           className={cn("gm-window gm-list gm-fightmenu gm-rulewin", onlyBoard && "is-strip")}
           data-game-section={question ? "ruleset-reaction" : "ruleset-options"}
+          data-toast-bottom-obstacle
           aria-label={
             question ? t("game.combat.ruleset.screen.mayAnswer", { name: nameOf(question.actorId) }) : undefined
           }
@@ -1875,7 +1905,7 @@ export function RulesetCombatMenu({
           </div>
         </section>
       )}
-      <section className="gm-window gm-rulebar" data-game-section="ruleset-pane">
+      <section className="gm-window gm-rulebar" data-game-section="ruleset-pane" data-toast-bottom-obstacle>
         <RulesetWho view={view} units={units} marks={marks} />
         {/* The party's place in the order is anybody's of them who has not acted (1.897). */}
         {!!view.slots?.length && view.options && !question && (

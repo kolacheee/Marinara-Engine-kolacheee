@@ -145,6 +145,11 @@ body {
   z-index: 60;
   container: game-menu / inline-size;
 }
+/* A character sheet opened from the menu lies over it. */
+.gm-root:has(~ div > [data-component="GameCharacterSheet"]) {
+  opacity: 0;
+  pointer-events: none;
+}
 .gm {
   display: grid;
   height: 100%;
@@ -834,7 +839,7 @@ body {
   border-radius: 999px;
   font-size: 0.875rem;
 }
-.gm-picks button {
+ul.gm-picks button {
   display: flex;
   flex-wrap: wrap; /* a long name goes over what stands beside it, never apart */
   width: 100%;
@@ -846,26 +851,26 @@ body {
   border-radius: 0.1875rem;
   text-align: left;
 }
-.gm-picks span {
+ul.gm-picks span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.gm-picks small {
+ul.gm-picks small {
   flex: none;
   color: var(--gm-muted);
   font-size: 0.875rem;
 }
-.gm-picks button.is-on {
+ul.gm-picks button.is-on {
   background: var(--primary);
   color: var(--primary-foreground);
   font-weight: 600;
 }
 @media (hover: hover) {
-  .gm-picks button:hover:not(.is-on) {
+  ul.gm-picks button:hover:not(.is-on) {
     background: color-mix(in srgb, var(--gm-text) 7%, transparent);
   }
 }
-.gm-picks button.is-on small {
+ul.gm-picks button.is-on small {
   color: inherit;
 }
 
@@ -1098,7 +1103,7 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
     flex-direction: column;
     gap: 0;
     overflow-y: auto;
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    padding-bottom: max(1rem, var(--mari-safe-area-inset-bottom, env(safe-area-inset-bottom)));
   }
   .gm.is-page {
     overflow: hidden;

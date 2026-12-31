@@ -1,11 +1,83 @@
+import { builderChoicesIssues, rulesetBuilderRatingKey } from "./ruleset-builder-issues.js";
+export { RULESET_BUILDER_STACKED_COPIES_MAX, rulesetBuilderRatingKey } from "./ruleset-builder-issues.js";
 import { z } from "zod";
+import {
+  HARDNESS_NEEDS_SPENDING,
+  RULESET_CATALOG_ROW_KEY,
+  RULESET_STANDS_FOR_ROW_KEY,
+  awareIssues,
+  castsIssues,
+  choiceFieldIssue,
+  componentIssues,
+  creatureIssues,
+  creatureSheetIssues,
+  cureIssues,
+  derivedRefs,
+  effectNameIssues,
+  escapeDcIssues,
+  freedomIssues,
+  gainsIssues,
+  hangsOnIssues,
+  hangsOnNameIssues,
+  hideIssues,
+  hidingTraitsIssues,
+  insideRoomIssues,
+  itemIssues,
+  keptWhenIssues,
+  label,
+  poolDieSides,
+  poolRowNames,
+  reactionAgainstIssues,
+  reducesMaxIssues,
+  rowColumnTexts,
+  rulesetKeptOnCondition,
+  rulesetListRowIssues,
+  rulesetSheetNames,
+  rulesetSpendsInitiative,
+  rulesetValueRefIssues,
+  senseRangeIssues,
+  shapeFormsIssues,
+  sightIssues,
+  targetHoldsIssues,
+  targetIsIssues,
+  targetTestIssues,
+  wardEntriesIssues,
+  zoneInsideIssues,
+} from "./ruleset-entry-issues.js";
+export { eachRulesetActionPrice856, eachRulesetBasicSave, eachRulesetConditionValue860 } from "./ruleset-walk.js";
 import { promptSafeText } from "./prompt-safe-text.js";
+import { eachRulesetActionPrice856, eachRulesetApplied, eachRulesetBasicSave } from "./ruleset-walk.js";
 import { rulesetCheckBuySchema, rulesetCheckMarkSchema, rulesetTrackEndSchema } from "./ruleset-check-rules.schema.js";
 import { rulesetCyaIssues, rulesetCyaSchema } from "./ruleset-cya.schema.js";
 import { rulesetWorldSchema } from "./ruleset-world.schema.js";
-import { BUILT_IN_GAME_COMBAT_STYLES, GAME_COMBAT_STYLE_ID_PATTERN } from "../types/game.js";
+import { BUILT_IN_GAME_COMBAT_STYLES, GAME_COMBAT_STYLE_ID_PATTERN, gameCombatStyleId } from "../types/game.js";
 import { GAME_INVENTORY_MAX_NEW_STACKS, GAME_INVENTORY_MAX_QUANTITY } from "../utils/game-inventory-stacks.js";
 import { COMBAT_MINDS, COMBAT_ROLES, COMBAT_SHIFT_TRIGGERS, COMBAT_TEMPERAMENTS } from "../features/combat-minds.js";
+import {
+  RULESET_CATALOG_ASSET_PATTERN,
+  RULESET_REF_ID_PATTERN,
+  rulesetCatalogAssetPath,
+  rulesetLocaleAssetPath,
+} from "./ruleset-storage.js";
+
+export {
+  RULESET_ASSET_PATH,
+  rulesetCatalogAssetPath,
+  isRulesetCatalogAssetPath,
+  isRulesetLocaleCode,
+  rulesetLocaleOfAssetPath,
+  isRulesetLocaleAssetPath,
+  rulesetLocaleAssetPath,
+  rulesetTranslationLanguages,
+  rulesetLocalePackFileName,
+  RULESET_LOCALE_MAX_BYTES,
+  RULESET_LOCALE_MAX_FILES,
+  RULESET_SHEET_MAX_BYTES,
+  RULESET_SHEETS_MAX,
+  storedRulesetSheetsSchema,
+  type StoredRulesetSheets,
+  capImportedRulesetSheets,
+} from "./ruleset-storage.js";
 
 // Game Mode rulesets. A ruleset is validated DATA: it parameterises one of a closed set of
 // Engine-owned resolution kinds and declares a character sheet from a closed set of primitives.
@@ -16,20 +88,13 @@ import { COMBAT_MINDS, COMBAT_ROLES, COMBAT_SHIFT_TRIGGERS, COMBAT_TEMPERAMENTS 
 // table, pools and rests are all named by the ruleset; the Engine never looks for "level", "dex"
 // or "slots". The first-party 5e file is one instance of this format, not its definition.
 
-/** Reserved filename a package ships its ruleset under, discovered by convention exactly like
- *  `gm-verbs.json`: declared in `contributions.assets.paths`, hash-pinned in `files[]`. */
-export const RULESET_ASSET_PATH = "ruleset.json";
-
 /** Byte ceiling checked against the manifest's declared `files[].bytes` BEFORE the asset is read. 512 KB
  *  since Capability API 1.340; a package whose ruleset is over the earlier ceiling declares 1.340. */
 export const RULESET_MAX_BYTES = 512 * 1024;
 /** The ruleset ceiling before Capability API 1.340, which an older Engine still holds a package to. */
 export const RULESET_EARLIER_MAX_BYTES = 256 * 1024;
 
-/** A stored character sheet (`{ v, build }`) is refused above this many serialized bytes. */
-export const RULESET_SHEET_MAX_BYTES = 64 * 1024;
-
-/** The id a game resolves to when nothing is pinned: today's behaviour, byte for byte. */
+/** The id a game resolves to when nothing is pinned: the Engine's own rules. */
 export const ENGINE_LEGACY_RULESET_ID = "engine-legacy";
 
 /** Ids a ruleset file may not claim. `engine-legacy` is the no-pin behaviour and `traditional` is
@@ -37,9 +102,6 @@ export const ENGINE_LEGACY_RULESET_ID = "engine-legacy";
 export const RESERVED_RULESET_IDS = Object.freeze([ENGINE_LEGACY_RULESET_ID, "traditional"] as const);
 
 const RULESET_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-/** A pinned id is a bare official id, or a community id namespaced by its source
- *  (`<owner>/<id>` for a repository, `local/<id>` for a file) so nothing can shadow an official one. */
-export const RULESET_REF_ID_PATTERN = /^(?:[A-Za-z0-9][A-Za-z0-9._-]{0,63}\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RULESET_NAMESPACE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
 /** The namespace of a community ruleset imported from a file rather than from a repository. */
@@ -101,11 +163,10 @@ export { promptSafeText };
 const SHEET_ID_MESSAGE = "An id must use only lowercase letters, digits and underscores, and must start with a letter";
 const SHEET_ID_PATTERN = /^[a-z][a-z0-9_]*$/;
 const sheetId = z.string().max(40).regex(SHEET_ID_PATTERN, SHEET_ID_MESSAGE);
-const label = promptSafeText(80);
 
 // Value references: the closed vocabulary a derived value, pool maximum or bonus can read
 
-const VALUE_REF_KEYS = [
+export const VALUE_REF_KEYS = [
   "const",
   "field",
   "derived",
@@ -482,6 +543,24 @@ const resolutionOverrideSchema = z
   .strict();
 export type RulesetResolutionOverride = z.infer<typeof resolutionOverrideSchema>;
 
+/** The checks a rule is for; naming none, it is for all. */
+type RulesetCheckNames = Pick<RulesetResolutionOverride, "skills" | "saves" | "abilities">;
+/** Whether both name checks and no check is named by both. */
+function namesOtherChecks(one: RulesetCheckNames, other: RulesetCheckNames): boolean {
+  const kinds = ["skills", "saves", "abilities"] as const;
+  const limited = (rule: RulesetCheckNames) => kinds.some((kind) => rule[kind]);
+  return limited(one) && limited(other) && !kinds.some((kind) => one[kind]?.some((id) => other[kind]?.includes(id)));
+}
+
+/** Whether a rule names its checks and each of them rolls by an override whatever the sheet says. */
+function alwaysOverridden(rule: RulesetCheckNames, overrides: RulesetResolutionOverride[] | undefined): boolean {
+  const kinds = ["skills", "saves", "abilities"] as const;
+  return (
+    kinds.some((kind) => rule[kind]) &&
+    kinds.every((kind) => rule[kind]?.every((id) => overrides?.some((o) => !o.when && o[kind]?.includes(id))) ?? true)
+  );
+}
+
 /** The resolution keys an override may not replace: the kind, the sheet math every check shares,
  *  the ladder the Game Master names steps from, and the overrides themselves. */
 export const RULESET_OVERRIDE_LOCKED_KEYS = Object.freeze([
@@ -511,7 +590,7 @@ const sheetMathShape = {
   /** The first tier is the untrained default for a skill or save the sheet does not mention. */
   proficiencyTiers: z.array(proficiencyTierSchema).min(1).max(12),
   /** The wound track whose penalty applies to this ruleset's rolls, named rather than assumed. A
-   *  ruleset that leaves it out rolls exactly as it did before wound tracks existed. What the
+   *  ruleset that leaves it out rolls without one. What the
    *  penalty DOES is the kind's business, the same way the sheet's own number is: `dice-sum` adds
    *  it to the roll, `dice-pool` takes that many dice off the pool and never below `pool.min`. */
   penaltyFrom: sheetId.optional(),
@@ -1421,6 +1500,9 @@ const livePoolSchema = z
     /** What is spent of it goes over to this pool of the same sheet (Capability API 1.891): a Story Point the
      *  players spend becomes the Game Master's, and back. */
     flips: sheetId.optional(),
+    /** The pool of the party sheet it is this character's hold on, in a fight (Capability API 1.950): they begin with
+     *  no more than the party has, and what they spend comes off the party's. */
+    party: sheetId.optional(),
     /** How the sheet draws it (Capability API 1.828): `bar` adds a fill bar to its row, for what a player
      *  reads at a glance (Health, Stress); `dots` adds a row of dots filled up to the value, one per point
      *  (Hunger, Humanity), shown as a bar below 0 or past 20. `counter`, or nothing, is the number alone. A wound
@@ -1886,7 +1968,7 @@ const builderCostSchema = z.union([
     .strict(),
 ]);
 export type RulesetBuilderCost = z.infer<typeof builderCostSchema>;
-// ponytail: list purchases await F4's stable row IDs; extend the target union with that contract.
+// ponytail: list purchases await stable row IDs; extend the target union with that contract.
 export interface RulesetBuilderSpendOffer {
   id: string;
   label: string;
@@ -2072,6 +2154,9 @@ const builderStepSchema = z.discriminatedUnion("kind", [
       /** Only entries whose number `filter` is at most `value`, read off the sheet as it stands (features
        *  up to the character's level; Capability API 1.87). An entry without the filter is offered. */
       upTo: rulesetBuilderUpToSchema.optional(),
+      /** Entries picked at one of these earlier steps on the same catalog are not offered again (Capability API
+       *  1.915): a wizard's spellbook, filled a few spells at a time. */
+      except: z.array(sheetId).min(1).max(12).optional(),
       /** How many entries the step asks for and at most takes, read off the sheet as it stands, in
        *  place of `min` and never above `max` (spells known at the character's level; Capability API
        *  1.90). Picks past it are kept but count for nothing. */
@@ -2335,6 +2420,7 @@ export type RulesetBuilderStep =
         cost?: number | { filter: string };
         reads?: { before: string };
         takesAll?: true;
+        except?: string[];
       })
   | (BuilderStepBase & {
       kind: "fields";
@@ -2579,6 +2665,15 @@ const advancementSchema = z
     skillColumns: z.literal(true).optional(),
     saves: z.boolean().optional(),
     text: promptSafeText(400).optional(),
+    /** The next level is earned once `have` reaches `need` (Capability API 1.929): the sheet then says so beside its
+     *  editor, and the Game Master is told. A `need` of 0 or less is never reached, for the last level there is. */
+    due: z
+      .object({
+        have: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        need: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .refine((value) => !!(value.fields?.length || value.abilities || value.skills || value.saves), {
@@ -2745,6 +2840,9 @@ const restRestoreSchema = z
     to: z.union([z.literal("max"), z.literal("min"), z.number().int(), z.string().min(1).max(80)]).optional(),
     /** On a plain track: never lowers it (Capability API 1.885), Fate Points back up to Refresh. */
     least: z.literal(true).optional(),
+    /** Not while one of these conditions is on (Capability API 1.927): no hit point from a night's sleep with a
+     *  major wound. */
+    without: z.array(sheetId).min(1).max(12).optional(),
   })
   .strict()
   .superRefine((op, ctx) => {
@@ -2911,19 +3009,8 @@ const combatDiceSchema = z
   .object({ count: z.number().int().min(1).max(10), sides: z.number().int().min(2).max(1000) })
   .strict();
 
-// Catalogs: ready-made entries an author ships with the ruleset
-
-/** The reserved key a picked row carries, recording `<catalogId>/<entryId>` so the picker can mark
- *  what a sheet already has. A column id starts with a letter, so this can never be one. */
-export const RULESET_CATALOG_ROW_KEY = "_catalog";
-
-/** The most stacked copies (1.871) one entry's grants give, counting the copies those copies give. */
-export const RULESET_BUILDER_STACKED_COPIES_MAX = 64;
-
-/** The reserved key a row carries when it stands for another entry than the one that put it there
- *  (1.493), `<catalogId>/<entryId>`: a feature's row for the spell it grants, which a fight reads
- *  its price and mechanics from, while `_catalog` still says which entry the row belongs to. */
-export const RULESET_STANDS_FOR_ROW_KEY = "_standsFor";
+/** Whether the cell an `onlyWhen` names is set: a ticked box, or a number above 0 (Capability API 1.918). */
+export const rulesetRowSet = (cell: unknown): boolean => cell === true || (typeof cell === "number" && cell > 0);
 
 /** The entry a fight reads a row as: the one it stands for, else the one it came from. */
 export function rulesetRowEntryRef(row: Record<string, unknown>): unknown {
@@ -2941,67 +3028,6 @@ export const RULESET_CATALOG_EARLIER_MAX_BYTES = 1024 * 1024;
 
 /** How many entries one catalog may hold, inline or in its asset. */
 export const RULESET_CATALOG_MAX_ENTRIES = 2000;
-
-/** The reserved asset path a package ships one catalog under. */
-export function rulesetCatalogAssetPath(catalogId: string): string {
-  return `catalogs/${catalogId}.json`;
-}
-
-/** The catalog asset family (Capability API 1.21). The file name is the catalog's own id, so the
- *  shape mirrors `sheetId`. One pattern, so the path check and the editor schema cannot drift. */
-const RULESET_CATALOG_ASSET_PATTERN = /^catalogs\/[a-z][a-z0-9_]{0,39}\.json$/;
-
-/** Whether a declared package asset path belongs to the catalog family. */
-export function isRulesetCatalogAssetPath(path: string): boolean {
-  return RULESET_CATALOG_ASSET_PATTERN.test(path);
-}
-
-/** A ruleset's translation into one language: what a language pack holds (Capability API 1.811), and what a
- *  ruleset package file a player shares may carry as `locales/<lang>.json`. Named by the language's code as
- *  the Engine's own language packs name theirs ("ru", "pt-BR", "zh-Hans"). */
-const RULESET_LOCALE_CODE = "[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}";
-const RULESET_LOCALE_ASSET_PATTERN = new RegExp(`^locales\\/(${RULESET_LOCALE_CODE})\\.json$`);
-const RULESET_LOCALE_CODE_PATTERN = new RegExp(`^${RULESET_LOCALE_CODE}$`);
-
-/** Whether a code is one a ruleset translation is named by. */
-export function isRulesetLocaleCode(code: string): boolean {
-  return RULESET_LOCALE_CODE_PATTERN.test(code);
-}
-
-/** The language a ruleset translation asset is in, or null for a path that is none. */
-export function rulesetLocaleOfAssetPath(path: string): string | null {
-  return RULESET_LOCALE_ASSET_PATTERN.exec(path)?.[1] ?? null;
-}
-
-/** Whether a declared package asset path is one of a ruleset file's translations (1.811). */
-export function isRulesetLocaleAssetPath(path: string): boolean {
-  return RULESET_LOCALE_ASSET_PATTERN.test(path);
-}
-
-/** The asset path a ruleset package file carries its translation into `locale` under. */
-export function rulesetLocaleAssetPath(locale: string): string {
-  return `locales/${locale}.json`;
-}
-
-/** The languages a translation for a reader of `language` may be under: the language, then the one it is
- *  a kind of ("pt" for "pt-BR"). None for English, which a ruleset is written in. */
-export function rulesetTranslationLanguages(language: string): string[] {
-  const base = language.split("-")[0]!;
-  return base === "en" ? [] : base !== language ? [language, base] : [language];
-}
-
-/** A catalog ruleset's language pack (1.811): `<id>-<version>.<lang>.json`, published beside its
- *  `<id>-<version>.ruleset.json` and fetched only in the language the Engine is set to. */
-export function rulesetLocalePackFileName(packageId: string, version: string, locale: string): string {
-  return `${packageId}-${version}.${locale}.json`;
-}
-
-/** How large one translation may be: every display string of the 5e SRD, its English as the keys and a
- *  language that takes two or three bytes a letter as the values, with room to spare. */
-export const RULESET_LOCALE_MAX_BYTES = 8 * 1024 * 1024;
-
-/** How many languages one ruleset may ship. */
-export const RULESET_LOCALE_MAX_FILES = 40;
 
 /** The longest English string a translation keys by, and the longest translation of it. */
 export const RULESET_LOCALE_KEY_MAX = 8000;
@@ -3607,10 +3633,6 @@ const keptOnSchema: z.ZodType<RulesetKeptOn[], unknown> = z
   )
   .min(1)
   .max(4);
-/** The condition a `keepsOn` line keeps on. */
-export function rulesetKeptOnCondition(kept: RulesetKeptOn): string {
-  return typeof kept === "string" ? kept : kept.condition;
-}
 
 /** What a wall is made of and how thick it is, in inches (1.759). */
 export interface RulesetWallMaterial {
@@ -5245,6 +5267,9 @@ export interface RulesetTargetIs {
   tags?: string[];
   upToSize?: string;
   atLeastSize?: string;
+  /** Only one of this level or Hit Dice at most (Capability API 1.918), as well as whatever else it asks: a creature's
+   *  `level`, else its tier's, and a character's own. Hold Person, 4+1 Hit Dice at most. */
+  upToLevel?: number;
   /** Only one with a fly speed (Capability API 1.555), and only one holding one of these conditions
    *  (`holding`), as well as whatever else it asks. */
   flying?: true;
@@ -5271,6 +5296,7 @@ const targetIsShape = {
   tags: z.array(sheetId).min(1).max(20).optional(),
   upToSize: sheetId.optional(),
   atLeastSize: sheetId.optional(),
+  upToLevel: z.number().min(0).max(100).optional(),
   flying: z.literal(true).optional(),
   holding: z.array(sheetId).min(1).max(12).optional(),
   wears: z
@@ -5285,6 +5311,7 @@ const namesSomething = (test: Omit<RulesetTargetIs, "except" | "anyOf">) =>
   test.tags !== undefined ||
   test.upToSize !== undefined ||
   test.atLeastSize !== undefined ||
+  test.upToLevel !== undefined ||
   test.flying !== undefined ||
   test.holding !== undefined ||
   test.wears !== undefined ||
@@ -5576,6 +5603,47 @@ const PRICED_PERMISSION =
 /** The penalties of the second, third and later attacks of a turn (Capability API 1.856). */
 const rulesetMultipleAttackStepsSchema = z.array(z.number().int().min(-100).max(0)).min(1).max(6);
 
+/** What draws a strike beside leaving somebody's reach (Capability API 1.914). */
+export interface RulesetOpportunityAlso {
+  catalogs?: string[];
+  shots?: true;
+  /** Creature actions with one of these qualities (Capability API 1.918): a cultist's spells, which name no catalog. */
+  qualities?: string[];
+  /** Any step that starts within reach, not only one that leaves it (Capability API 1.918). */
+  moves?: true;
+  /** Getting up within reach (Capability API 1.918), struck before they are up. */
+  stands?: true;
+}
+const opportunityAlsoSchema: z.ZodType<RulesetOpportunityAlso, unknown> = z
+  .object({
+    catalogs: z.array(sheetId).min(1).max(8).optional(),
+    shots: z.literal(true).optional(),
+    qualities: z.array(promptSafeText(40)).min(1).max(8).optional(),
+    moves: z.literal(true).optional(),
+    stands: z.literal(true).optional(),
+  })
+  .strict()
+  .refine((also) => also.catalogs || also.shots || also.qualities || also.moves || also.stands, {
+    message: 'Say what draws a strike: "catalogs", "shots", "qualities", "moves" or "stands"',
+  });
+
+/** The steps of `multipleAttack.against` (Capability API 1.913), typed by hand to keep the definition's type small. */
+export interface RulesetMultipleAttackAgainst {
+  conditions: string[];
+  when: RulesetValueRef;
+  steps: number[];
+  /** For an attack that is `lighter`. Without them it takes `steps`. */
+  lighter?: number[];
+}
+const multipleAttackAgainstSchema: z.ZodType<RulesetMultipleAttackAgainst, unknown> = z
+  .object({
+    conditions: z.array(sheetId).min(1).max(4),
+    when: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+    steps: rulesetMultipleAttackStepsSchema,
+    lighter: rulesetMultipleAttackStepsSchema.optional(),
+  })
+  .strict();
+
 /** The generic actions the kind implements, named once so a ruleset opts into the ones it has. Up
  *  here rather than beside the combat block because a catalog entry names them too: an ability that
  *  lets its holder buy one of them with another budget says which ones. */
@@ -5664,6 +5732,9 @@ const catalogDurationSchema = z.union([
   /** No clock at all, said as it reads (Capability API 1.485): on until something takes it off, as
    *  `instant` is. 5e's Continual Flame, "until dispelled". */
   z.literal("until-dispelled"),
+  /** Until this round of the fight is over (Capability API 1.919), however many turns its holder takes in it: what a
+   *  vampire's Blood does for a turn, the extra actions at the end of the round included. */
+  z.literal("round-end"),
   z
     .object({
       /** Up to 1000, or up to 14400 (a day, Capability API 1.482): 5e's Aid for 8 hours, 4800. */
@@ -5715,7 +5786,8 @@ export interface RulesetHolderEnding {
   attacks?: true;
   casts?: string[];
   castsAtFoes?: true;
-  moves?: true;
+  moves?: true | { over: number };
+  defends?: true;
   acts?: true;
   uses?: string[];
   downed?: true;
@@ -5735,8 +5807,11 @@ const holderEndingSchema: z.ZodType<RulesetHolderEnding, unknown> = z
      *  aimed at a foe, or an area or a harm that catches one. 5e's Sanctuary ends on a spell that
      *  affects an enemy, not on Cure Wounds cast on a friend. */
     castsAtFoes: z.literal(true).optional(),
-    /** Its holder moving (Capability API 1.303): 5e's One with Shadows. */
-    moves: z.literal(true).optional(),
+    /** Its holder moving (Capability API 1.303): 5e's One with Shadows. `{ "over": 1 }` (Capability API 1.919): only
+     *  walking farther than that in one turn, in the ruleset's distance. */
+    moves: z.union([z.literal(true), z.object({ over: z.number().finite().gt(0).max(10000) }).strict()]).optional(),
+    /** Its holder rolling to defend themselves (Capability API 1.919), with `combat.attackRoll.defend`. */
+    defends: z.literal(true).optional(),
     /** Its holder taking any action or reaction after the one that put it on (Capability API 1.303). */
     acts: z.literal(true).optional(),
     /** Its holder using one of these (Capability API 1.307): a creature's own actions by id, or catalog
@@ -5783,8 +5858,14 @@ export interface RulesetSaveExtras {
   modes?: Array<{ is: RulesetTargetIs; mode: (typeof RULESET_ROLL_MODES)[number] }>;
   alliesMayFail?: true;
   or?: string;
+  together?: true;
 }
 const saveExtrasShape = {
+  /** One roll stands for everybody it is used on, each adding their own number (Capability API 1.918): a cleric's one
+   *  turning roll. */
+  together: z.literal(true).optional(),
+  /** Used on one target alone, the save is this much harder (Capability API 1.918): Hold Person on one person, 2. */
+  harderAlone: z.number().int().min(1).max(100).optional(),
   /** Another save its target may make in its place, whichever is better for them (Capability API
    *  1.724): 5e's bulette's Deadly Leap, "a Strength or Dexterity saving throw (target's choice)". */
   or: sheetId.optional(),
@@ -5896,9 +5977,6 @@ const catalogRescueSchema: z.ZodType<RulesetCatalogRescue, unknown> = z
   .refine((rescue) => rescue.saves === undefined || rescue.roll === "saves", {
     message: '"saves" narrows a rescue of "saves"',
   })
-  .refine((rescue) => rescue.by !== "reroll" || rescue.roll === "saves", {
-    message: 'Only a failed save is rolled again: "reroll" goes with "saves"',
-  })
   .refine((rescue) => rescue.by !== "twenty" || rescue.roll === "checks", {
     message: 'Only a check counts its d20 as a 20: "twenty" goes with "checks"',
   })
@@ -5938,6 +6016,7 @@ export interface RulesetCatalogApplies {
   escapeDc?: number | "save";
   escapeChecks?: string[];
   heldAtMost?: number;
+  onCritical?: true;
   when?: z.infer<ReturnType<typeof sheetBoundsSchema>>;
   targetIs?: RulesetTargetIs;
   targetHealthAtMost?: number;
@@ -6223,8 +6302,11 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
       .optional(),
     /** Put on only when its action's save lands in one of these result bands (Capability API 1.860), a
      *  successful one included, as `resolution.outcomes.tiers` names them: Fear's frightened 1 on a
-     *  success. Without it, as before, on a failed save. */
+     *  success. Without it, on a failed save. */
     on: uniqueIds(8).optional(),
+    /** Put on only when its action's attack roll is a critical hit (Capability API 1.918): 2e's Ignition, which
+     *  leaves its target burning. */
+    onCritical: z.literal(true).optional(),
     /** With `duration: "until-dispelled"`, it lasts this many days, read off the sheet of whoever
      *  applies it as it goes on (Capability API 1.663): no clock in the fight, and on a sheet it is
      *  still on as the fight ends, counted down by the days that pass. 5e's Quivering Palm, "a
@@ -6348,12 +6430,13 @@ function linkedApplies(list: RulesetCatalogApplies[], ctx: z.RefinementCtx): voi
  *  roll finally leaned, and "ally-adjacent" is a standing ally of the attacker who can act, within
  *  one cell of the target on a board and anywhere at all without one. "ally-adjacent-no-disadvantage"
  *  (Capability API 1.126) also needs the roll's final mode not to be disadvantage. "target-hurt"
- *  (Capability API 1.393) is a target below its most health: Colossus Slayer.
+ *  (Capability API 1.393) is a target below its most health: Colossus Slayer. "two-allies-adjacent"
+ *  (Capability API 1.918) needs two such allies at once: 2e's Pack Attack.
  *
  *  `oncePer` "own-turn" (Capability API 1.393) fires only on its holder's own turn, once in it:
  *  "once on each of your turns" (Divine Strike), never on an opportunity attack between. */
 const riderCoreShape = {
-  /** The one moment a rider fires. More of them arrive with the slice that builds windows. */
+  /** The one moment a rider fires. */
   on: z.literal("hit"),
   when: z
     .array(
@@ -6361,6 +6444,8 @@ const riderCoreShape = {
         "advantage",
         "ally-adjacent",
         "ally-adjacent-no-disadvantage",
+        // Two such allies at once (1.918).
+        "two-allies-adjacent",
         "target-hurt",
         // A target surprised, or one that has not yet taken a turn in the fight (1.544).
         "target-surprised",
@@ -6368,7 +6453,7 @@ const riderCoreShape = {
       ]),
     )
     .min(1)
-    .max(6)
+    .max(7)
     .optional(),
   /** Only on a target holding one of these conditions, a flank's included (Capability API 1.885): Sneak
    *  Attack on somebody off-guard. */
@@ -6466,6 +6551,7 @@ export interface RulesetCatalogArea {
   around?: true;
   throughWalls?: true;
   oneCell?: true;
+  startsAtPoint?: true;
 }
 const catalogAreaSchema: z.ZodType<RulesetCatalogArea, unknown> = z
   .object({
@@ -6498,8 +6584,16 @@ const catalogAreaSchema: z.ZodType<RulesetCatalogArea, unknown> = z
      *  its `size`, where a burst otherwise covers at least the cells around it. 5e's Sphere of
      *  Annihilation, a 2-foot sphere. Only a single burst held at a point. */
     oneCell: z.literal(true).optional(),
+    /** It starts at the cell it is aimed at and runs on away from its user, instead of starting beside them
+     *  (Capability API 1.918): a Lightning Bolt 60 feet long, starting up to 180 feet away. Only a line one cell
+     *  wide, on an entry with a `range`. */
+    startsAtPoint: z.literal(true).optional(),
   })
   .strict()
+  .refine((area) => !area.startsAtPoint || (area.shape === "line" && area.width === undefined), {
+    message: "Only a line one cell wide starts at a point",
+    path: ["startsAtPoint"],
+  })
   .refine((area) => !area.around || (area.shape === "burst" && area.copies === undefined), {
     message: "Only a single burst is centred on its user",
     path: ["around"],
@@ -6539,9 +6633,8 @@ const catalogAreaSchema: z.ZodType<RulesetCatalogArea, unknown> = z
     { message: "Only a single burst held at a point is one cell", path: ["oneCell"] },
   );
 
-/** What an entry DOES. The Engine does not act on it in this slice: it validates it and the client
- *  shows one compact line. A later combat bridge turns it into the Engine's own `CombatSkill`, so
- *  the vocabulary is closed and strict, and a typo is refused now rather than ignored then. */
+/** What an entry DOES, from here down: the vocabulary is closed and strict, so a typo is refused
+ *  when the ruleset loads rather than ignored in play. */
 /** The entries of a catalog whose declared filter reads this (Capability API 1.414): a word, a
  *  number, or one of a list of words. 5e's wizard evocation spells, `{"filter": "school", "equals":
  *  "evocation"}`, and its cantrips, `{"filter": "level", "equals": 0}`. */
@@ -6723,8 +6816,23 @@ const catalogTargetTypesSchema: z.ZodType<
 
 /** A health pool an entry shares out among its targets (Capability API 1.196). Typed by hand:
  *  written out, its inferred type is too long for the definition schema around it to emit. */
-const catalogHealthPoolSchema: z.ZodType<{ dice?: string; flat?: number }, unknown> = z
-  .object(catalogAmountShape)
+const catalogHealthPoolSchema: z.ZodType<
+  { dice?: string; flat?: number; of?: "levels" | "targets"; least?: number; aloneAbove?: number },
+  unknown
+> = z
+  .object({
+    ...catalogAmountShape,
+    /** Shared out in levels instead of health (Capability API 1.918): a creature's own `level` (its Hit Dice), a
+     *  character's sheet level, rounded down and never less than 1. The lowest go first. Old-School Essentials' Sleep,
+     *  `2d8`. `targets` counts everybody as one: `1d4` of those picked. */
+    of: z.enum(["levels", "targets"]).optional(),
+    /** Somebody of a level above this is affected only when nobody else is a target (Capability API 1.918): Sleep on
+     *  one creature of 4+1 Hit Dice, or on several of up to 4. */
+    aloneAbove: z.number().min(0).max(100).optional(),
+    /** At least this many are affected whatever the pool comes to (Capability API 1.918): a turning that succeeds
+     *  turns one at least. */
+    least: z.number().int().min(1).max(20).optional(),
+  })
   .strict()
   .refine((pool) => pool.dice !== undefined || pool.flat !== undefined, '"healthPool" names dice or a flat number');
 
@@ -6853,17 +6961,30 @@ const catalogSummonsSchema: z.ZodType<
 /** Its maker regains health by the damage a blow dealt (1.281): an aboleth's Psychic Drain, all of it;
  *  Vampiric Touch, half of the necrotic. The target's maximum is not touched. */
 export interface RulesetDrain {
+  temporary?: true;
   share?: number;
   damageType?: string;
+  pool?: string;
+  amount?: number;
 }
 const drainSchema: z.ZodType<RulesetDrain, unknown> = z
   .object({
     /** The share of what was dealt that comes back, rounded down: 1 when left out. */
     share: z.number().gt(0).max(1).optional(),
+    /** It comes back as temporary points instead (Capability API 1.918): 2e's Vampiric Feast. */
+    temporary: z.literal(true).optional(),
     /** Only the damage of this type counts. */
     damageType: promptSafeText(40).optional(),
+    /** It goes into this live pool of its maker's sheet instead of their health (Capability API 1.919), `amount` for
+     *  any hit rather than a share of the damage: a vampire's bite drinks Blood. */
+    pool: sheetId.optional(),
+    amount: z.number().int().min(1).max(100).optional(),
   })
-  .strict();
+  .strict()
+  .refine((drain) => drain.amount === undefined || drain.pool !== undefined, {
+    message: '"amount" goes with "pool"',
+    path: ["amount"],
+  });
 
 /** A blow lowering the health maximum (1.203, 1.235), on a creature's action or a catalog entry. */
 export interface RulesetReducesMax {
@@ -7454,11 +7575,31 @@ const attackAgainstSchema = z
     }
   });
 
+const catalogSymbolCheckSchema = z
+  .object({
+    check: sheetId,
+    difficulty: z.number().int().min(0).max(12),
+    hurt: z
+      .object({ half: z.number().int().min(1).max(6).optional(), down: z.number().int().min(1).max(6).optional() })
+      .strict()
+      .optional(),
+    perSuccess: z.number().int().min(1).max(20).optional(),
+    restore: z.object({ pool: sheetId, symbol: sheetId }).strict().optional(),
+    value: z
+      .object({ every: z.number().int().min(1).max(10) })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
 const catalogMechanicsObject = z
   .object({
     kind: z.enum(["attack", "heal", "buff", "debuff", "utility", "rider"]),
     /** Senses a target must have for this to affect it (Capability API 1.127). */
     needs: combatSensesSchema.optional(),
+    /** Only somebody no opponent who can act has within melee reach (Capability API 1.918): Old-School Essentials'
+     *  Bless, for those not yet in melee. */
+    notInMelee: z.literal(true).optional(),
     /** Any one of `needs` is enough (Capability API 1.267): Turn Undead's "can see or hear you". */
     needsAny: z.literal(true).optional(),
     /** The creatures it is aimed at must all stand within this distance of each other (Capability
@@ -7541,6 +7682,12 @@ const catalogMechanicsObject = z
     /** Added to `amount`, read off the user's sheet as the entry is used (Capability API 1.83): 5e's
      *  Second Wind heals 1d10 plus the fighter's level. Needs an amount. */
     amountAdd: rulesetValueRefSchema.optional(),
+    /** Its user makes this check of `combat.checks` first, in a `symbol-pool` fight (Capability API 1.919), and it does
+     *  nothing where that fails. `difficulty` is the dice against it, with `hurt.half` more where its first target has
+     *  lost over half their health and `hurt.down` where they are down. What the result adds: `perSuccess` to the amount
+     *  healed, for each net success; `restore`, a point of a live pool for each of a symbol; `value`, the number of the
+     *  conditions it puts on, one and one more for each `every` successes past the first. */
+    needsCheck: catalogSymbolCheckSchema.optional(),
     damageType: promptSafeText(40).optional(),
     /** More amounts on the same blow, beside `amount`, each rolled and typed on its own. */
     plus: z.array(catalogPlusClauseSchema).max(RULESET_DAMAGE_MAX_PLUS).optional(),
@@ -8121,6 +8268,18 @@ const catalogMechanicsObject = z
      *  `amount`, which it needs none of: 5e's Wish, "up to twenty creatures ... regain all hit points".
      *  A "heal". */
     healsAll: z.literal(true).optional(),
+    /** The kinds of harm it closes on a health track that keeps kinds, lightest first (Capability API 1.909); any other
+     *  kind is left. A "heal". */
+    healsKinds: z.array(sheetId).min(1).max(8).optional(),
+    /** In a pool fight it heals as many points or levels as this pool throws successes (Capability API 1.919), against
+     *  the per-die `target`, in place of an `amount`. A "heal". */
+    healRoll: z
+      .object({
+        dice: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        target: z.number().int().min(2).max(100).optional(),
+      })
+      .strict()
+      .optional(),
     /** Its user picks, as they use it, one entry or creature action of anybody in the fight, and
      *  what it puts on wards its holder off that one alone (Capability API 1.758), from anybody but
      *  themselves, whatever level it is: an entry `<catalog>/<entry>`, or a creature's action by its
@@ -8204,7 +8363,15 @@ const catalogMechanicsObject = z
     dismissesIs: targetIsSchema.optional(),
     /** An amount that grows with the sheet: the table gives the EXTRA dice at each step of the
      *  value it reads, so a trick that grows with a level needs no second entry. */
-    scales: z.object({ from: rulesetValueRefSchema, table: stepTableSchema }).strict().optional(),
+    scales: z
+      .object({
+        from: rulesetValueRefSchema,
+        table: stepTableSchema,
+        /** Each extra die brings this much with it (Capability API 1.918): three darts of 1d6 + 1. */
+        flat: z.number().int().min(-100).max(100).optional(),
+      })
+      .strict()
+      .optional(),
     /** More targets as the sheet grows (Capability API 1.305): the table gives the EXTRA targets at
      *  each step of the value it reads, as `scales` does dice. 5e's eldritch blast, a second beam at
      *  5th level, a third at 11th, a fourth at 17th. */
@@ -8343,9 +8510,18 @@ const catalogMechanicsObject = z
      *  place of its ordinary ones (Capability API 1.856): a weapon that is easy to swing twice. */
     lighter: z.literal(true).optional(),
     /** Budgets this hands its user the moment it is used, for this turn only. Capped where it
-     *  lands, so nothing can be saved up for a later turn. */
+     *  lands, so nothing can be saved up for a later turn. With `at: "round-end"` (Capability API 1.903) they come
+     *  as another turn after everybody has had theirs this round, holding only what was given: W20's Rage actions. */
     gives: z
-      .array(z.object({ budget: sheetId, count: z.number().int().min(1).max(10) }).strict())
+      .array(
+        z
+          .object({
+            budget: sheetId,
+            count: z.number().int().min(1).max(10),
+            at: z.literal("round-end").optional(),
+          })
+          .strict(),
+      )
       .min(1)
       .max(4)
       .optional(),
@@ -9111,6 +9287,20 @@ const catalogMechanicsSchema: z.ZodType<
       message: '"healsAll" heals all the health each target is missing, so it is a "heal", not shared out or by uses',
     });
   }
+  if (mechanics.healsKinds && mechanics.kind !== "heal") {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["healsKinds"],
+      message: '"healsKinds" says which harm a heal closes, so it is on a "heal"',
+    });
+  }
+  if (mechanics.healRoll && (mechanics.kind !== "heal" || mechanics.amount || mechanics.healsAll)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["healRoll"],
+      message: '"healRoll" throws for what it heals, so it is a "heal" without an amount',
+    });
+  }
   if (mechanics.sharesHeal && (mechanics.kind !== "heal" || (!mechanics.amount && !mechanics.amountAdd))) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -9192,6 +9382,7 @@ const catalogMechanicsSchema: z.ZodType<
     !(
       mechanics.amount ||
       mechanics.healsAll ||
+      mechanics.healRoll ||
       mechanics.temporary ||
       mechanics.applies?.length ||
       mechanics.gives ||
@@ -9544,6 +9735,16 @@ const creatureActionFullSchema = z
      *  this attack, in place of the spend's own cost, and how much soak it goes through. */
     criticalCost: z.number().int().min(1).max(10).optional(),
     pierce: z.number().int().min(1).max(100).optional(),
+    /** In a `symbol-pool` fight (Capability API 1.919): the `named` spends its symbols may buy, the difficulty dice more
+     *  that a shot at somebody beside the shooter meets, and what it adds to the injury throw of a critical hit. */
+    buys: uniqueIds(6).optional(),
+    engaged: z.number().int().min(1).max(6).optional(),
+    injuryPlus: z.number().int().min(1).max(100).optional(),
+    /** The target's armor is divided by this before it takes anything off (Capability API 1.919). */
+    armorDivisor: z.number().min(0.1).max(100).optional(),
+    /** Rolls of `combat.attackRoll.defend` its user has not until their next turn once it struck (Capability API 1.919):
+     *  a heavy weapon that has to be readied before it can parry. */
+    spendsDefense: z.array(sheetId).min(1).max(4).optional(),
     /** The amount simply lands: no roll to make. */
     autoHit: z.boolean().optional(),
     damage: creatureDamageSchema.optional(),
@@ -9556,7 +9757,7 @@ const creatureActionFullSchema = z
      *  does, a kind for any of it: a deva's and a unicorn's Healing Touch. */
     ends: catalogEndsSchema.optional(),
     /** Who it may be pointed at, relative to the creature (Capability API 1.121). Without it, the
-     *  other side, as before. */
+     *  other side. */
     targets: z.enum(["ally", "any"]).optional(),
     save: creatureSaveSchema.optional(),
     /** Whoever it lands on is pushed this far straight away from the creature, in the ruleset's own
@@ -9910,7 +10111,7 @@ const creatureActionFullSchema = z
     chance: creatureChanceSchema.optional(),
     /** Creatures it calls into the fight (Capability API 1.325), on its side: `creature` names a
      *  bestiary entry as `"<catalogId>/<entryId>"`, from this ruleset's catalogs or the fight's
-     *  bestiary, and `count` how many (`{"dice": "1d4"}`, or `{"flat": 2}`), eight at most. They
+     *  bestiary, and `count` how many (`{"dice": "1d4"}`, or `{"flat": 2}`), 32 at most. They
      *  appear in the action's `area` where it is aimed, or beside it without one, and roll their
      *  own initiative, or with `"initiative": "after"` act right after it. The Owed's Jars Burst,
      *  Shelves Lean's specters. Or (Capability API 1.446) up to 8 `options` its user picks among as
@@ -10656,7 +10857,7 @@ export const RULESET_WILD_HABITATS = [
 const creatureFields = {
   health: creatureHealthSchema,
   defense: z.number().int().min(0).max(1000),
-  /** In the ruleset's own distance unit, read by the slice that gives a fight positions. */
+  /** In the ruleset's own distance unit. */
   speed: z.number().finite().min(0).max(10000).optional(),
   /** How fast it moves other than walking, in the ruleset's own distance (Capability API 1.113): on a
    *  board a flier crosses water and steps of any height, a swimmer crosses water, and a climber
@@ -10701,8 +10902,7 @@ const creatureFields = {
     })
     .optional(),
   initiativeModifier: z.number().int().min(-50).max(100),
-  /** Scores, keyed by the sheet's own ability ids. Shown to the Game Master; a later slice asks a
-   *  creature for a check with them. */
+  /** Scores, keyed by the sheet's own ability ids. */
   abilities: z.record(z.string(), z.number().int().min(-1000).max(1000)).optional(),
   /** What it adds when it saves, keyed by the sheet's own save ids. One it does not name is zero. */
   saves: z.record(z.string(), z.number().int().min(-50).max(50)).optional(),
@@ -10765,7 +10965,7 @@ const creatureFields = {
           melee: z.literal(true).optional(),
           /** Only at a target surprised, or not yet acted in the fight (Capability API 1.544): a
            *  doppelganger's Ambusher. */
-          whenTarget: z.enum(["surprised", "not-yet-acted"]).optional(),
+          whenTarget: z.enum(["surprised", "not-yet-acted", "unaware"]).optional(),
           /** Only at a target holding one of these that it put on them (Capability API 1.553): a
            *  mimic's Grappler, `["grappled"]`. */
           targetHoldsFromSelf: z.array(sheetId).min(1).max(4).optional(),
@@ -10815,12 +11015,21 @@ const creatureFields = {
     })
     .strict()
     .optional(),
+  /** What it has of the live pools `combat.symbols.creaturePools` names (Capability API 1.919): a leader's strain. */
+  pools: z.record(sheetId, z.number().int().min(1).max(1000)).optional(),
   /** In a pool fight where a style spends initiative: a spending blow whose dice are below this lands
    *  and does nothing. */
   hardness: z.number().int().min(0).max(100).optional(),
   /** The dice it throws to defend itself (Capability API 1.885), where `combat.pool.defend` has rolls; or
    *  the number it rolls at or under to turn a hit aside, where `combat.attackRoll.defend` is (1.893). */
-  defend: z.number().int().min(0).max(100).optional(),
+  defend: z
+    .union([
+      z.number().int().min(0).max(100),
+      /** One number for each of the rolls of `combat.attackRoll.defend` it has, by id (Capability API 1.919). Each answers
+       *  the attacks its roll answers, and wears down as a character's does. */
+      z.record(z.string(), z.number().int().min(0).max(100)),
+    ])
+    .optional(),
   /** Its hands are not free: an action's `twoHanded` alternative does not hold (Capability API 1.102),
    *  as a 5e hobgoblin with a shield swings its longsword one-handed. */
   shield: z.literal(true).optional(),
@@ -10841,6 +11050,9 @@ const creatureFields = {
   /** How it goes about a fight (Capability API 1.763), over its type's and `combat.behavior`, each
    *  key on its own: a 5e wolf's `{ "targets": ["wounded"], "pack": true }`. */
   behavior: combatBehaviorSchema.optional(),
+  /** Its level or Hit Dice (Capability API 1.918), what a `healthPool` shared out in levels counts it as and `upToLevel`
+   *  reads: 4.5 for a creature a little above 4 Hit Dice. Without it, its tier's `level`. */
+  level: z.number().min(0).max(100).optional(),
   /** Its morale score (Capability API 1.762), what a `combat.morale` check that rolls is thrown
    *  against: it breaks on a roll above it. Old-School Essentials' 2 to 12, 12 never breaking. */
   morale: z.number().int().min(0).max(100).optional(),
@@ -10892,6 +11104,15 @@ const creatureFields = {
   /** Conditions it has on through every fight (Capability API 1.263), as a sheet's `keepsOn` entry
    *  gives them: an aura it spreads. */
   keepsOn: uniqueIds(4).optional(),
+  /** Another entry of this bestiary that is the same creature grown stronger (Capability API 1.907): a veteran of the
+   *  guard. It lends its numbers where the fight is far too small for the party. Its tier is worth more. */
+  stronger: z
+    .string()
+    .max(80)
+    .regex(RULESET_ID_PATTERN, "An entry id is lowercase letters, digits and single hyphens")
+    .optional(),
+  /** What it counts for against an encounter budget, in place of its tier's worth (Capability API 1.908). */
+  worth: z.number().min(0).max(100000000).optional(),
   /** What it holds that is no action of its own (Capability API 1.267): a printed shield. A condition
    *  whose `drops` names one of its `tags` lets it fall, and its `defense` goes with it. */
   held: z
@@ -11299,8 +11520,8 @@ const currencyUnitSchema = z
   })
   .strict();
 
-/** An amount of a coin as said: "1 penny", "3 pennies". A coin that names no `one` says its `label` for
- *  one too, as it always has. */
+/** An amount of a coin as said: "1 penny", "3 pennies". A coin that names no `one` says its `label`
+ *  for one too. */
 export function rulesetCoinAmount(unit: { label: string; one?: string }, amount: number): string {
   return `${amount} ${amount === 1 && unit.one ? unit.one : unit.label}`;
 }
@@ -11375,6 +11596,9 @@ const startingGearLineSchema = z
   .object({
     item: rulesetItemRefSchema.optional(),
     coins: sheetId.optional(),
+    /** Money by what it buys (Capability API 1.927), as a loot line's: so many days of plain food, times the count, in
+     *  the money of the game's setting. For a ruleset that has no coins of its own. */
+    worth: z.number().min(0.05).max(100_000).optional(),
     oneOf: z.array(rulesetItemRefSchema).min(2).max(48).optional(),
     /** A plain item by name, where the ruleset lets items be plain (`freeform`). It becomes a stack's
      *  name the Game Master reads, so it is held to the ruleset's label rules. */
@@ -11393,7 +11617,8 @@ const startingGearLineSchema = z
   .superRefine((line, ctx) => {
     if (
       (line.roll !== undefined || line.countFrom !== undefined || line.times !== undefined) &&
-      line.coins === undefined
+      line.coins === undefined &&
+      line.worth === undefined
     )
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -11419,10 +11644,11 @@ const startingGearLineSchema = z
         message: "Only one of the ruleset's items is put on",
       });
     }
-    if ([line.item, line.coins, line.oneOf, line.name].filter((kind) => kind !== undefined).length !== 1) {
+    if ([line.item, line.coins, line.worth, line.oneOf, line.name].filter((kind) => kind !== undefined).length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A starting gear line names an item, coins, a list to pick one from or a plain item, one of them",
+        message:
+          "A starting gear line names an item, coins, a worth, a list to pick one from or a plain item, one of them",
       });
     }
   });
@@ -11836,7 +12062,7 @@ const itemAttackDistanceSchema = orItemStat(z.number().finite().min(0).max(10000
  *  reads it, and so does an item's use that rolls to hit. */
 // Named, so the whole definition's type stays short enough to write down (the builder's rows do the same).
 const itemToHitValueRefSchema = rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>;
-const itemToHitSchema = z
+export const itemToHitSchema = z
   .object({
     abilities: itemAttackAbilitiesSchema.optional(),
     skill: orItemStat(sheetId).optional(),
@@ -11849,6 +12075,12 @@ const itemToHitSchema = z
     sheetBonus: itemToHitValueRefSchema.optional(),
     target: orItemStat(z.number().int().min(1).max(100)).optional(),
   })
+  .strict();
+
+/** What the holder's sheet adds to a weapon that reaches and is also thrown, when it is thrown (Capability API 1.918):
+ *  in place of `toHit.sheetBonus`, and in place of `damage.sheetBonus`, nought without `damage`. */
+const itemAttackThrownSchema = z
+  .object({ toHit: itemToHitValueRefSchema, damage: itemToHitValueRefSchema.optional() })
   .strict();
 
 /** A weapon's damage: its dice, the best of its abilities, a bonus, a type, and what its holder's sheet
@@ -11877,7 +12109,7 @@ const itemAttackDamageBaseSchema = z
   .strict();
 /** One more amount on an item's blow (Capability API 1.169; named for 1.190, which gives a weapon's
  *  mode its own). */
-const itemPlusClauseSchema: z.ZodType<RulesetItemPlusClause, unknown> = z
+export const itemPlusClauseSchema: z.ZodType<RulesetItemPlusClause, unknown> = z
   .object({
     dice: catalogDice.optional(),
     flat: z.number().int().min(-1000).max(10000).optional(),
@@ -11935,6 +12167,10 @@ export interface RulesetItemAttackMode {
   toHit?: number;
   target?: number;
   targets?: number;
+  moreHits?: { per: number; most: number };
+  difficulty?: number;
+  buys?: string[];
+  withOther?: true;
   range?: { normal: number; long?: number };
   plus?: RulesetItemPlusClause[];
   line?: {
@@ -11962,6 +12198,19 @@ const itemAttackModeSchema: z.ZodType<RulesetItemAttackMode, unknown> = z
     toHit: z.number().int().min(-20).max(20).optional(),
     target: z.number().int().min(-10).max(10).optional(),
     targets: z.number().int().min(1).max(20).optional(),
+    /** One roll for several shots at one target (Capability API 1.919), with `combat.attackRoll.under`: one more of them
+     *  hits for every `per` points the roll is under the skill, `most` in all. A successful defense takes away one hit
+     *  and one more for each point it is made by. Automatic fire and the weapon's recoil. */
+    moreHits: z
+      .object({ per: z.number().int().min(1).max(20), most: z.number().int().min(2).max(100) })
+      .strict()
+      .optional(),
+    /** In a `symbol-pool` fight (Capability API 1.919): the difficulty dice more it meets in this mode, and the `named`
+     *  spends its symbols may buy beside the weapon's own. */
+    difficulty: z.number().int().min(1).max(6).optional(),
+    buys: uniqueIds(6).optional(),
+    /** Only while its user holds another weapon that has such a mode too (Capability API 1.919): two weapons at once. */
+    withOther: z.literal(true).optional(),
     /** How far it reaches in this mode, in the ruleset's own distance (Capability API 1.190):
      *  a javelin of lightning hurled as a bolt to 120 feet. */
     range: z
@@ -12164,11 +12413,14 @@ export interface RulesetItemOnHit {
   saveEnds?: { save: string; difficulty: number; at: "turn-end" | "turn-start" | "damaged" };
   targetIs?: RulesetTargetIs;
   oncePerTurn?: true;
+  mode?: string;
 }
 const itemOnHitSchema: z.ZodType<RulesetItemOnHit, unknown> = z
   .object({
     condition: sheetId,
     atLeast: z.number().int().min(0).max(100),
+    /** Only when the weapon is used in this one of its own `modes` (Capability API 1.919): a stake aimed at the heart. */
+    mode: sheetId.optional(),
     /** Its holder may spend the standard budget on this check against `difficulty` to end it
      *  (Capability API 1.511), as a condition's own `checkEnds` is: a net's DC 10 Strength. */
     checkEnds: z
@@ -12220,6 +12472,9 @@ export const rulesetItemAttackSchema = z
       .object({ dice: orItemStat(catalogDice) })
       .strict()
       .optional(),
+    /** Thrown, what the sheet adds in place of the two `sheetBonus`es (Capability API 1.918): a dagger that takes
+     *  Strength in the hand and Dexterity in the air. Only for a weapon with a `reach` and a `range`. */
+    thrown: itemAttackThrownSchema.optional(),
     strikes: rulesetValueRefSchema.optional(),
     /** Its attacks take the lighter steps of `combat.attackRoll.multipleAttack` (Capability API 1.856). */
     lighter: z.literal(true).optional(),
@@ -12254,6 +12509,17 @@ export const rulesetItemAttackSchema = z
      *  this weapon, in place of the spend's own cost, and how much soak it goes through. */
     criticalCost: orItemStat(z.number().int().min(1).max(10)).optional(),
     pierce: orItemStat(z.number().int().min(1).max(100)).optional(),
+    /** In a `symbol-pool` fight (Capability API 1.919): the `named` spends its symbols may buy, the difficulty dice more
+     *  that a shot at somebody beside the shooter meets, and what it adds to the injury throw of a critical hit. */
+    buys: uniqueIds(6).optional(),
+    engaged: z.number().int().min(1).max(6).optional(),
+    injuryPlus: z.number().int().min(1).max(100).optional(),
+    /** The target's armor is divided by this before it takes anything off (Capability API 1.919), with
+     *  `combat.attackRoll.armor`: a laser's 2. */
+    armorDivisor: z.number().min(0.1).max(100).optional(),
+    /** Rolls of `combat.attackRoll.defend` its user has not until their next turn once it struck (Capability API 1.919):
+     *  a heavy weapon that has to be readied before it can parry. */
+    spendsDefense: z.array(sheetId).min(1).max(4).optional(),
     /** A condition the target takes when the harm the blow dealt reaches `atLeast`, for `rounds` of
      *  their own turns or until something takes it off. `atLeast: 0` (Capability API 1.511) is any
      *  hit, harm or not: a net's restraint. */
@@ -13494,13 +13760,21 @@ const combatDamageKindsSchema = z
       .min(1)
       .max(12)
       .optional(),
+    /** Harm of a kind that a target takes only half of, rounded down, after its soak (Capability API 1.908): fists and
+     *  bullets against a vampire. */
+    halved: z
+      .array(z.object({ when: rulesetValueRefSchema, kind: sheetId }).strict())
+      .min(1)
+      .max(12)
+      .optional(),
   })
   .strict();
 
 /** A sheet list that contributes combat skills. Only rows carrying the `_catalog` mark count, and
  *  only when the entry they came from has `mechanics`: a hand-typed row says nothing in numbers.
  *  `onlyWhen` is the boolean column a row must have set (5e's "prepared"); `alwaysWhen` lets a row
- *  through whatever that boolean says (5e's cantrips, which are never prepared). */
+ *  through whatever that boolean says (5e's cantrips, which are never prepared). `onlyWhen` may also name
+ *  a number column (Capability API 1.918), set while it is above 0: how often a spell is memorized. */
 const battleSkillsSchema = z
   .object({
     list: sheetId,
@@ -13510,10 +13784,10 @@ const battleSkillsSchema = z
   .strict();
 
 /** Optional, and absent rather than empty when a ruleset does not opt in: with no `battle` block a
- *  battle behaves exactly as it did before the block existed. It does NOT make combat follow the
- *  ruleset. It lends the Engine's own combat model the sheet's numbers: hit points, an energy pool,
- *  slots, and the catalog-marked rows that become skills. The damage math stays the Engine's, which
- *  is why `coverage.combat` keeps its own meaning and nothing here reads it. */
+ *  battle reads nothing off the sheet. It does NOT make combat follow the ruleset. It lends the
+ *  Engine's own combat model the sheet's numbers: hit points, an energy pool, slots, and the
+ *  catalog-marked rows that become skills. The damage math stays the Engine's, which is why
+ *  `coverage.combat` keeps its own meaning and nothing here reads it. */
 const battleSchema = z
   .object({
     health: combatHealthSchema,
@@ -13562,8 +13836,8 @@ const combatBudgetSchema = z
   })
   .strict();
 
-/** A number that comes from one column of the row it belongs to. Its own object so a later slice
- *  can add another source beside `column` without rewriting the rules that read one. */
+/** A number that comes from one column of the row it belongs to. Its own object so another source
+ *  can be added beside `column` without rewriting the rules that read one. */
 const combatColumnSchema = z.object({ column: sheetId }).strict();
 
 /** A distance one row of an attack list carries: a number column of that same list, or the same
@@ -13572,6 +13846,17 @@ const combatDistanceSourceSchema = z.union([
   combatColumnSchema,
   z.object({ const: z.number().finite().min(0).max(10000) }).strict(),
 ]);
+
+/** A number off the sheet added to an attack list's rows, or only to rows whose `when` column holds the value it names. */
+const rowSheetBonusSchema = z
+  .object({
+    value: rulesetValueRefSchema,
+    when: z
+      .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
+      .strict()
+      .optional(),
+  })
+  .strict();
 
 /** A sheet list whose rows are attacks, and the columns each number comes from. */
 const combatAttackSourceSchema = z
@@ -13594,7 +13879,7 @@ const combatAttackSourceSchema = z
     /** How many strikes ONE spend of this list's budget buys, read off the sheet or written down.
      *  A row taken with no strikes in hand spends the budget and puts the rest in hand; while any
      *  are in hand every row of a list that declares this costs no budget at all. A list that says
-     *  nothing buys one strike a spend, which is what every fight did before this existed. */
+     *  nothing buys one strike a spend. */
     strikes: rulesetValueRefSchema.optional(),
     /** A boolean column that holds ITS OWN row to a single strike, whatever `strikes` says. Some
      *  weapons are one shot a turn however many attacks their wielder has: SRD 5.1's Loading is
@@ -13603,6 +13888,55 @@ const combatAttackSourceSchema = z
      *  shares one count, which is right for swords and wrong for a crossbow. Meaningless without
      *  `strikes`, and refused there, because a list that buys one strike already caps every row. */
     strikesCappedBy: combatColumnSchema.optional(),
+    /** An enum or text column holding a combat condition's id: a row that names one is offered only while its
+     *  holder has that condition (Capability API 1.904), the claws of a war form. Another value asks nothing. */
+    during: combatColumnSchema.optional(),
+    /** Tags a row's blows carry when its column holds the value (Capability API 1.909), read wherever a weapon's own
+     *  tags are: `damageKinds.remap[].tags`, resistances and immunities. A firearm written into a weapons list. */
+    tags: z
+      .array(
+        z
+          .object({
+            when: z
+              .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
+              .strict(),
+            tags: z.array(sheetId).min(1).max(8),
+            /** Not where another column holds this (Capability API 1.919): a crossbow is shot with Firearms, and its
+             *  bolt is no bullet. */
+            unless: z
+              .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
+              .strict()
+              .optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(12)
+      .optional(),
+    /** What the blows of a row do beyond harm when its column holds the value (Capability API 1.919): the conditions a
+     *  hit puts on (`onHit`, as a weapon's own), whom it may be aimed at (`targetHolds`) and what it takes for its
+     *  maker (`drain`). A sweep that knocks down, and a bite that needs somebody held and drinks their Blood. */
+    blows: z
+      .array(
+        z
+          .object({
+            when: z
+              .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
+              .strict(),
+            onHit: z.array(itemOnHitSchema).min(1).max(4).optional(),
+            targetHolds: targetHoldsSchema.optional(),
+            drain: drainSchema.optional(),
+            /** Only a sheet where this is above none has such a row at all: fangs are a vampire's. */
+            who: rulesetValueRefSchema.optional(),
+          })
+          .strict()
+          .refine((blow) => blow.onHit || blow.targetHolds || blow.drain || blow.who, {
+            message: 'Say what the blow does: "onHit", "targetHolds", "drain" or "who"',
+          }),
+      )
+      .min(1)
+      .max(12)
+      .optional(),
     /** Values of the row's ability columns that stand for the best of several abilities (1.793): a
      *  row that reads one swings with whichever of them adds the most to hit, and deals its damage
      *  with that one too. SRD 5.1, Finesse: "you can use your choice of your Strength or Dexterity
@@ -13626,19 +13960,13 @@ const combatAttackSourceSchema = z
         proficiency: combatColumnSchema.optional(),
         /** A number column, added as it stands. */
         bonus: combatColumnSchema.optional(),
+        /** A number column with the per-die target the row is thrown against in a pool fight (Capability API 1.909);
+         *  0 or blank keeps the ruleset's own. A kick at 7 where a punch is at 6. */
+        target: combatColumnSchema.optional(),
         /** A number off the sheet added to every row, or only to rows whose `when` column holds the
          *  value it names (1.800): SRD 5.1's Archery, "+2 bonus to attack rolls you make with ranged
          *  weapons", the features' sum on rows that reach nobody up close. */
-        sheetBonus: z
-          .object({
-            value: rulesetValueRefSchema,
-            when: z
-              .object({ column: sheetId, equals: z.union([z.number().finite(), z.boolean(), z.string().max(80)]) })
-              .strict()
-              .optional(),
-          })
-          .strict()
-          .optional(),
+        sheetBonus: rowSheetBonusSchema.optional(),
       })
       .strict()
       .prefault({}),
@@ -13648,6 +13976,14 @@ const combatAttackSourceSchema = z
         dice: combatColumnSchema,
         ability: combatColumnSchema.optional(),
         bonus: combatColumnSchema.optional(),
+        /** A number off the sheet added to the damage (Capability API 1.907): automatic successes in a pool fight,
+         *  the strength of a vampire's blows on close weapons. */
+        sheetBonus: rowSheetBonusSchema.optional(),
+        /** A number off the sheet added to a pool fight's damage as dice (Capability API 1.908). */
+        sheetDice: rowSheetBonusSchema.optional(),
+        /** The least a hit with one of these rows deals, before a resistance halves it (Capability API 1.911), as a
+         *  weapon item's own `floor`: an old-school hit always does 1 damage. */
+        floor: z.number().int().min(1).max(100).optional(),
         /** A text or enum column naming one of `damageTypes`. */
         type: combatColumnSchema.optional(),
       })
@@ -13658,7 +13994,7 @@ const combatAttackSourceSchema = z
     always: z
       .array(z.record(sheetId, z.union([promptSafeText(200), z.number().finite(), z.boolean()])))
       .min(1)
-      .max(4)
+      .max(12)
       .optional(),
   })
   .strict();
@@ -13677,8 +14013,11 @@ const combatAbilitySourceSchema = battleSkillsSchema.extend({
   actions: z.object({ column: sheetId }).strict().optional(),
   /** `false`: an opponent the Game Master invents gets none of this list, boss or not, and is never
    *  shown it (Capability API 1.874). A bestiary creature's sheet and the party's keep it. Absent,
-   *  an invented opponent may hold it as before. */
+   *  an invented opponent may hold it. */
   invented: z.literal(false).optional(),
+  /** Using a row of this list and walking don't go in one turn (Capability API 1.917), as with Old-School Essentials'
+   *  spells: none is used after a step, and whoever uses one walks no further. */
+  stationary: z.literal(true).optional(),
   /** Entries every sheet's fight has as well as its own rows (Capability API 1.898), each by "catalog/entry" from this
    *  ruleset's own entries, and with `who` only a sheet where that value is above 0: a vampire heals with blood. */
   always: z
@@ -13689,7 +14028,7 @@ const combatAbilitySourceSchema = battleSkillsSchema.extend({
       >,
     )
     .min(1)
-    .max(8)
+    .max(24)
     .optional(),
   /** A row's column selects its own spellcasting references (1.108); other rows keep the source's. */
   byColumn: (
@@ -13723,6 +14062,17 @@ const combatAbilitySourceSchema = battleSkillsSchema.extend({
 /** What a condition DOES, from a closed list the kind implements. A ruleset maps its own condition
  *  ids onto them, so the sheet's conditions and the fight's are one record and a poisoned character
  *  is still poisoned when the fight ends. */
+/** What a bare roll must meet before anything aimed at one creature lands (Capability API 1.918). */
+export interface RulesetConditionFlatCheck {
+  own?: number;
+  against?: number;
+}
+const conditionFlatCheckSchema: z.ZodType<RulesetConditionFlatCheck, unknown> = z
+  .object({ own: z.number().int().min(2).max(100).optional(), against: z.number().int().min(2).max(100).optional() })
+  .strict()
+  .refine((rule) => rule.own !== undefined || rule.against !== undefined, {
+    message: '"flatCheck" says "own", "against" or both',
+  });
 const combatConditionEffectSchema = z.enum([
   "own-attacks-advantage",
   "own-attacks-disadvantage",
@@ -13731,7 +14081,7 @@ const combatConditionEffectSchema = z.enum([
   /** No attack roll against the holder has advantage, whatever gave it, while the holder can act
    *  (Capability API 1.417); a disadvantage still counts: 5e's Elusive. */
   "attacks-against-no-advantage",
-  /** By distance, so they wait for the slice that gives a fight positions. */
+  /** By distance, so they mean something only in a fight with a board. */
   "attacks-against-adjacent-advantage",
   "attacks-against-far-disadvantage",
   "attacks-from-adjacent-critical",
@@ -13739,7 +14089,6 @@ const combatConditionEffectSchema = z.enum([
    *  Adamantine Armor, worn. */
   "criticals-against-normal",
   "cannot-act",
-  /** Reactions and movement are later slices; both are validated now so a ruleset can say it once. */
   "cannot-react",
   "speed-zero",
   "half-move-to-stand",
@@ -13783,7 +14132,9 @@ export const RULESET_SAVE_SCOPED_EFFECTS = ["own-saves-advantage", "own-saves-di
 /** The numbers a condition may change, from a closed list. `defense` is what an attack against the
  *  holder has to reach; `attacks`, `saves` and `checks` are the holder's own rolls; `speed` is how far
  *  the holder walks, in the ruleset's own distance unit. */
-/** `health-max` (Capability API 1.115) halves the health maximum, as 5e's fourth level of exhaustion does. */
+/** `health-max` (Capability API 1.115) halves the health maximum, as 5e's fourth level of exhaustion does.
+ *  With `add` and `minus` it is lowered by that value for each point its condition holds (Capability API 1.918):
+ *  2e's drained, by the holder's level. */
 export const RULESET_COMBAT_MODIFIER_TARGETS = [
   "defense",
   "attacks",
@@ -13885,6 +14236,9 @@ const combatModifierBaseSchema = z
     /** A flat change times the value its condition holds (Capability API 1.860): `-1` under frightened
      *  2 is -2. Only a condition that declares a `value` takes it. */
     perValue: z.number().int().min(-100).max(100).optional(),
+    /** Damage taken only: this much less for every die rolled, a die never counting for less than 1 (Capability API
+     *  1.918): `-1` under Resist Fire. */
+    perDie: z.number().int().min(-20).max(-1).optional(),
     /** The kind of change it is (Capability API 1.860), a name the ruleset picks: on any one number the
      *  best bonus and the worst penalty of each kind count, and changes of different kinds, or of none,
      *  add. A flat or `perValue` change only. */
@@ -13909,7 +14263,8 @@ const combatModifierBaseSchema = z
      *  magic qualifies; `saves` still narrows which save. Nothing matches a save with no source. */
     against: modifierAgainstSchema.optional(),
     mode: z.enum(RULESET_ROLL_MODES).optional(),
-    /** Narrows a change to attacks-taken to attackers that are this (Capability API 1.185). */
+    /** Narrows a change to attacks-taken to attackers that are this (Capability API 1.185), or a change to defense
+     *  (Capability API 1.918): a halfling's +2 against anything larger than a human. */
     from: targetIsSchema.optional(),
     /** Narrows a change to the holder's own attacks or damage to targets that are this (Capability
      *  API 1.726): 5e's Demon Armor, disadvantage on attack rolls against demons. */
@@ -13968,8 +14323,10 @@ const combatModifierBaseSchema = z
     opportunity: z.literal(true).optional(),
     /** The holder's own attacks or damage only at a target that is surprised, or that has not yet
      *  taken a turn in the fight (Capability API 1.544): 5e's Assassinate and a bugbear's Surprise
-     *  Attack. */
-    whenTarget: z.enum(["surprised", "not-yet-acted"]).optional(),
+     *  Attack. `unaware` (Capability API 1.918) is a target that is surprised, that cannot act, or that does
+     *  not see its attacker: a back-stab. */
+    /** `only-foe-engaged` (Capability API 1.919): the one foe within reach of the holder, with nobody else beside them. */
+    whenTarget: z.enum(["surprised", "not-yet-acted", "unaware", "only-foe-engaged"]).optional(),
     /** The holder's own attacks or damage only at a target holding one of these conditions that the
      *  holder put on them (Capability API 1.553): 5e's Grappler, "advantage on attack rolls against a
      *  creature you are grappling", `["grappled"]`. */
@@ -13977,6 +14334,15 @@ const combatModifierBaseSchema = z
     /** A hit by the holder's attack is a critical hit (Capability API 1.544), where the change
      *  reaches: Assassinate's "any hit you score against a creature that is surprised". */
     critical: z.literal(true).optional(),
+    /** The highest skill an attack is rolled at while this holds (Capability API 1.919), with `attackRoll.under`: 9 for a
+     *  blow struck on the run. The holder's own attacks only. */
+    skillMost: z.number().int().min(1).max(1000).optional(),
+    /** In a `symbol-pool` fight (Capability API 1.919), what a flat change is in dice. On `attacks`, `"upgrade"`: so many of
+     *  the holder's own dice are upgraded. On `defense`, `"upgrade"`: so many of the difficulty dice against them are;
+     *  `"setback"`: so many setback dice are thrown with the attack instead of more difficulty dice. */
+    as: z.enum(["upgrade", "setback"]).optional(),
+    /** Half or double speed rounds up (Capability API 1.919). */
+    round: z.literal("up").optional(),
     /** What a card says it does, in place of the phrase the Engine composes from the rest (Capability
      *  API 1.378): 5e's Fey Ancestry, "advantage on saves against being charmed". */
     label: promptSafeText(120).optional(),
@@ -13988,6 +14354,12 @@ const combatModifierBaseSchema = z
       add("whenTarget", '"whenTarget" narrows the holder\'s own attacks or damage');
     if (modifier.targetHoldsFromSelf !== undefined && modifier.to !== "attacks" && modifier.to !== "damage")
       add("targetHoldsFromSelf", '"targetHoldsFromSelf" narrows the holder\'s own attacks or damage');
+    if (
+      modifier.as &&
+      (modifier.flat === undefined ||
+        !(modifier.to === "defense" || (modifier.to === "attacks" && modifier.as === "upgrade")))
+    )
+      add("as", '"as" says what a flat change to defense or to the holder\'s own attacks is in dice');
     if (modifier.critical && modifier.to !== "attacks")
       add("critical", '"critical" makes the holder\'s hits criticals');
     if (modifier.afterHitBy && modifier.to !== "defense")
@@ -14034,6 +14406,7 @@ const combatModifierBaseSchema = z
     if (
       modifier.flat === undefined &&
       modifier.perValue === undefined &&
+      modifier.perDie === undefined &&
       modifier.dice === undefined &&
       modifier.times === undefined &&
       modifier.diceTimes === undefined &&
@@ -14088,8 +14461,8 @@ const combatModifierBaseSchema = z
     ) {
       add("to", '"save-difficulty" moves the difficulty of the saves the holder calls for by a flat amount only');
     }
-    if (modifier.from !== undefined && modifier.to !== "attacks-taken")
-      add("from", '"from" narrows attacks-taken only');
+    if (modifier.from !== undefined && modifier.to !== "attacks-taken" && modifier.to !== "defense")
+      add("from", '"from" narrows attacks-taken or defense');
     if (modifier.at !== undefined && modifier.to !== "attacks" && modifier.to !== "damage")
       add("at", '"at" narrows the holder\'s own attacks or damage');
     if (modifier.atSource && modifier.to !== "attacks")
@@ -14109,8 +14482,13 @@ const combatModifierBaseSchema = z
     if (modifier.abilities !== undefined && modifier.to !== "checks") {
       add("abilities", '"abilities" narrows a change to checks');
     }
-    if (modifier.fromSource && modifier.to !== "damage-taken" && !(modifier.to === "attacks-taken" && modifier.mode)) {
-      add("fromSource", '"fromSource" narrows damage-taken, or the advantage of attacks-taken');
+    if (
+      modifier.fromSource &&
+      modifier.to !== "damage-taken" &&
+      modifier.to !== "defense" &&
+      !(modifier.to === "attacks-taken" && modifier.mode)
+    ) {
+      add("fromSource", '"fromSource" narrows damage-taken, defense, or the advantage of attacks-taken');
     }
     if (modifier.flat === 0) add("flat", "A flat change of 0 changes nothing");
     if (modifier.dice !== undefined && !RULESET_ROLLED_MODIFIER_TARGETS.includes(modifier.to)) {
@@ -14124,6 +14502,7 @@ const combatModifierBaseSchema = z
       modifier.to !== "attacks" &&
       modifier.to !== "checks" &&
       modifier.to !== "saves" &&
+      modifier.to !== "health-max" &&
       modifier.to !== "defense"
     )
       add("add", '"add" changes damage dealt or taken, attacks, checks, saves or defense only');
@@ -14138,6 +14517,9 @@ const combatModifierBaseSchema = z
     }
     if (modifier.diceTimes !== undefined && modifier.to !== "damage") {
       add("diceTimes", '"diceTimes" changes the damage a blow deals only');
+    }
+    if (modifier.perDie !== undefined && modifier.to !== "damage-taken") {
+      add("perDie", '"perDie" lessens damage taken only');
     }
     if (modifier.criticalDice !== undefined && modifier.to !== "damage") {
       add("criticalDice", '"criticalDice" changes the damage a blow deals only');
@@ -14157,9 +14539,14 @@ const combatModifierBaseSchema = z
     }
     if (
       modifier.to === "health-max" &&
-      (modifier.times !== 0.5 || modifier.flat !== undefined || modifier.perValue !== undefined)
+      ((modifier.times === 0.5) === (modifier.add !== undefined && modifier.minus === true) ||
+        modifier.flat !== undefined ||
+        modifier.perValue !== undefined)
     ) {
-      add("times", 'The health maximum is only halved: "times": 0.5 and nothing else');
+      add(
+        "times",
+        'The health maximum is only halved ("times": 0.5) or lowered by a value for each point the condition holds ("add" with "minus"), and nothing else',
+      );
     }
   });
 /** Named as an interface, so every schema that lists modifiers stays short enough for the compiler
@@ -14190,6 +14577,7 @@ function modifiersTakeNoPerValue(
 export interface RulesetConditionValue {
   max: number;
   decreases?: { at: "turn-start" | "turn-end"; by: number };
+  adds?: true;
 }
 const conditionValueSchema: z.ZodType<RulesetConditionValue, unknown> = z
   .object({
@@ -14198,6 +14586,9 @@ const conditionValueSchema: z.ZodType<RulesetConditionValue, unknown> = z
       .object({ at: z.enum(["turn-start", "turn-end"]), by: z.number().int().min(1).max(100) })
       .strict()
       .optional(),
+    /** Put on again, the numbers add up, to `max` at most (Capability API 1.919): an attacker who studies the same
+     *  opponent turn after turn. */
+    adds: z.literal(true).optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -14631,6 +15022,7 @@ export interface RulesetConditionBehavior {
   table?: { dice: string; rows: Array<{ atMost: number; does: "wander" | "nothing" | "strike" | "normal" }> };
   nearest?: true;
   takenOver?: true;
+  attacksWith?: string[];
   actions?: true;
 }
 /** What its holder lets fall from their hands (1.266): Command's "drop", Fear. */
@@ -14759,6 +15151,9 @@ const conditionBehaviorSchema: z.ZodType<RulesetConditionBehavior, unknown> = z
     /** Its holder is out of their player's hands: on each turn they start holding it the Engine plays them, and what
      *  they declared is dropped (Capability API 1.898). A vampire in frenzy. */
     takenOver: z.literal(true).optional(),
+    /** Its holder attacks only with what carries one of these tags, while any such attack can be made (Capability API
+     *  1.910): a werewolf in frenzy drops the sword for its claws. */
+    attacksWith: z.array(sheetId).min(1).max(8).optional(),
     /** With `only`, the condition's own `actions` stay offered too (Capability API 1.601): 5e's Wind
      *  Walk, whose holder may only Dash or revert, the revert one of its actions. */
     actions: z.literal(true).optional(),
@@ -15173,6 +15568,7 @@ const conditionSanctuarySchema: z.ZodType<RulesetConditionSanctuary, unknown> = 
  *  { "flat": 10, "ability": "dex" }, "pierced": ["blindsight", "truesight"] }`. */
 export interface RulesetConditionDuplicates {
   count: number;
+  dice?: string;
   thresholds: number[];
   sides?: number;
   defense: { flat: number; ability?: string };
@@ -15181,6 +15577,8 @@ export interface RulesetConditionDuplicates {
 const conditionDuplicatesSchema: z.ZodType<RulesetConditionDuplicates, unknown> = z
   .object({
     count: z.number().int().min(1).max(10),
+    /** Rolled as it is put on (Capability API 1.918): how many there are, `count` at most. Mirror Image's `1d4`. */
+    dice: catalogDice.optional(),
     thresholds: z.array(z.number().int().min(1).max(100)).min(1).max(10),
     sides: z.number().int().min(2).max(100).optional(),
     defense: z.object({ flat: z.number().int().min(-100).max(100), ability: sheetId.optional() }).strict(),
@@ -15200,6 +15598,18 @@ const conditionDuplicatesSchema: z.ZodType<RulesetConditionDuplicates, unknown> 
     message: "A duplicates threshold is a face of its die",
     path: ["thresholds"],
   });
+
+/** What takes all of a helpless holder's health at once (1.918), typed by name to keep the type short. */
+export interface RulesetConditionFatal {
+  types: string[];
+  blow?: "melee" | "ranged";
+}
+const conditionFatalSchema: z.ZodType<RulesetConditionFatal, unknown> = z
+  .object({
+    types: z.array(promptSafeText(40)).min(1).max(12),
+    blow: z.enum(["melee", "ranged"]).optional(),
+  })
+  .strict();
 
 /** Its holder's speed is not lowered by what entries of these catalogs put on them (Capability API
  *  1.486): a slowing, a halving or a stop that a spell put on does nothing to their walk, and the
@@ -15232,6 +15642,7 @@ export interface RulesetConditionGrants {
   melee?: true;
   names?: string[];
   afterAttack?: RulesetAfterAttackDeclaration;
+  first?: true;
 }
 const conditionGrantsSchema: z.ZodType<RulesetConditionGrants, unknown> = z
   .object({
@@ -15248,6 +15659,9 @@ const conditionGrantsSchema: z.ZodType<RulesetConditionGrants, unknown> = z
     names: attackNamesSchema.optional(),
     /** With `attacks`, only once the attack action has been taken this turn (Capability API 1.242). */
     afterAttack: afterAttackSchema.optional(),
+    /** With `attacks`, the next attack it allows is paid from this budget before any other (Capability API
+     *  1.918): the Strike that comes with 2e's Sudden Charge, whose actions are already paid. */
+    first: z.literal(true).optional(),
   })
   .strict()
   .refine((grants) => !grants.melee || grants.attacks, {
@@ -15412,6 +15826,47 @@ const combatConditionSchema = z
     /** What its holder does to a creature whose space it enters, once a turn each (Capability API
      *  1.504): Fire Form. */
     entering: conditionEnteringSchema.optional(),
+    /** An attack made at its holder hits without needing its roll (Capability API 1.918): any (`any`), or only a
+     *  melee one (`melee`). A helpless target. */
+    alwaysHit: z.enum(["melee", "any"]).optional(),
+    /** A weapon hit that deals one of these damage types takes all the health its holder has left (Capability API
+     *  1.918), with `blow` only a melee or a ranged one: a blade against a sleeper. */
+    fatal: conditionFatalSchema.optional(),
+    /** A bare roll of the attack dice before anything aimed at one creature can land (Capability API 1.918): `own`
+     *  is what its holder must meet to reach anybody on the other side (dazzled 5, blinded 11), `against` what they
+     *  must meet to reach its holder (concealed 5, invisible 11). The highest that applies is rolled once. */
+    flatCheck: conditionFlatCheckSchema.optional(),
+    /** Its holder needs no `flatCheck` to reach somebody for these conditions of theirs (Capability API 1.918): 2e's
+     *  See the Unseen, against the invisible. */
+    seesPast: uniqueIds(8).optional(),
+    /** A blow its holder takes under it harms what they held against it too (Capability API 1.918): the first item
+     *  of `category` in their hands loses as much health as they did, out of the item stat `health`. At half of that
+     *  or less it breaks, and its holder takes on `breaks` for the rest of the fight. 2e's Shield Block. */
+    wearsItem: z.object({ category: sheetId, health: sheetId, breaks: sheetId }).strict().optional(),
+    /** Cover its holder has counts one degree better (Capability API 1.918): lesser cover as half, half as three
+     *  quarters. It gives none where there is none, and what puts it on is shown greyed while its user has no
+     *  cover from anybody on the other side: 2e's Take Cover. */
+    raisesCover: z.literal(true).optional(),
+    /** Whoever has not yet taken a turn in the fight counts as holding this condition against its holder's attacks
+     *  (Capability API 1.918): 2e's Surprise Attack, off-guard. */
+    catchesUnready: sheetId.optional(),
+    /** An attack its holder makes counts as two toward the penalty on their later ones this turn (Capability API
+     *  1.918), where the ruleset has `combat.attackRoll.multipleAttack`: 2e's Vicious Swing. */
+    attacksCountTwice: z.literal(true).optional(),
+    /** Moves what each die has to reach in a pool fight (Capability API 1.919): of its holder's `attacks`, or of those
+     *  `against` its holder, both kept to close or ranged ones by `blow`. Behind cover, shots at them are 2 harder. */
+    dieTargets: z
+      .object({
+        attacks: z.number().int().min(-8).max(8).optional(),
+        against: z.number().int().min(-8).max(8).optional(),
+        blow: z.enum(["melee", "ranged"]).optional(),
+      })
+      .strict()
+      .refine((moved) => !!moved.attacks || !!moved.against, { message: 'Say "attacks", "against" or both' })
+      .optional(),
+    /** Successes its holder's attacks have without rolling them, in a pool fight (Capability API 1.919): nothing cancels
+     *  them, and an attack with one is no botch. A point of Willpower; end it with `endsAfter: "own-attack"`. */
+    attackSuccesses: z.number().int().min(1).max(10).optional(),
     /** Illusory duplicates that draw attacks made against its holder (Capability API 1.505): Mirror
      *  Image. */
     duplicates: conditionDuplicatesSchema.optional(),
@@ -15659,6 +16114,9 @@ const combatConditionSchema = z
      *  5e's Enhance Ability (Bull's Strength) doubles carrying capacity, `{ "carry_capacity":
      *  { "times": 2 } }`. */
     derivedChanges: conditionDerivedChangesSchema.optional(),
+    /** The creature its holder is drawn as on the fight screen while it lasts (Capability API 1.905), by a
+     *  creature's name: a war form is `"Werewolf"`. A picture only: nothing about the rules changes. */
+    drawnAs: label.optional(),
     /** Its holder's dying rolls are made with this (Capability API 1.500): 5e's Beacon of Hope,
      *  `"advantage"`. */
     deathSaves: z.enum(["advantage", "disadvantage"]).optional(),
@@ -15774,6 +16232,27 @@ const combatConditionSchema = z
     saveWhenDamaged: z
       .union([z.literal(true), z.object({ lean: z.enum(["advantage", "disadvantage"]) }).strict()])
       .optional(),
+    /** A bare roll of the attack dice at the end or start of each of its holder's turns, with nothing added, ends it at
+     *  `difficulty` or more (Capability API 1.913), whoever put it on: a flat check of 15 against persistent damage.
+     *  It is rolled after what the condition harms with, and the end of the fight ends it too. */
+    /** A roll of the attack dice at or under this number at the end or start of each of its holder's turns ends it
+     *  (Capability API 1.919), with `attackRoll.under`: stunning shaken off with Health. A creature reads an ability of
+     *  its own. */
+    recovers: z
+      .object({
+        check: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        at: z.enum(["turn-end", "turn-start"]),
+        bonus: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+      })
+      .strict()
+      .optional(),
+    /** Under `combat.economy.step`, the share of its holder's full movement that goes with an action in place of the step
+     *  (Capability API 1.919): 0.5 for an all-out attack. */
+    stepShare: z.number().gt(0).max(1).optional(),
+    flatEnds: z
+      .object({ difficulty: z.number().int().min(1).max(1000), at: z.enum(["turn-end", "turn-start"]) })
+      .strict()
+      .optional(),
     /** Another combatant on the holder's side can spend this budget on their turn to end it
      *  (Capability API 1.125). Reach is in the ruleset's unit; omitted, it is one cell. `self`: its
      *  holder may too (Capability API 1.320), with no check: the showcase's Seed Hopper, torn free
@@ -15851,8 +16330,9 @@ const combatConditionSchema = z
       .optional(),
     /** Its holder may take it off at will, paying 1 of `budget` (Capability API 1.622): offered as
      *  "End" with its label while they hold it. 5e's Ring of Invisibility, "until you use a bonus
-     *  action to become visible again", and the Potion of Gaseous Form. */
-    endable: z.object({ budget: sheetId }).strict().optional(),
+     *  action to become visible again", and the Potion of Gaseous Form. `{ "free": true }` costs nothing
+     *  (Capability API 1.918). */
+    endable: z.union([z.object({ budget: sheetId }).strict(), z.object({ free: z.literal(true) }).strict()]).optional(),
     /** Its holder is never surprised (Capability API 1.237): 5e's Foresight. Read as the fight
      *  begins. */
     cannotBeSurprised: z.literal(true).optional(),
@@ -16193,7 +16673,7 @@ const itemAbilityChangeSchema = z.union([
       /** It goes on top of whatever the score is after every item's `set`, and lifts it to no more
        *  than this (Capability API 1.313): an Ioun Stone of Strength's +2 to at most 20, a Hammer of
        *  Thunderbolts' +4 to at most 30. A score already above it stays. Without `max` an add goes on
-       *  the character's own score, a set higher still winning, as before. */
+       *  the character's own score, a set higher still winning. */
       max: z.number().int().min(-1000).max(1000).optional(),
     })
     .strict(),
@@ -16448,18 +16928,40 @@ export type RulesetItemRequirement = z.infer<typeof rulesetItemRequirementSchema
 
 /** A number a contest reads for whoever takes part in it: a value off the sheet, read once when the
  *  fight begins, the way a defense or a save is. A creature written in plain numbers gives its own. */
-const combatCheckSchema = z.object({ id: sheetId, label, value: rulesetValueRefSchema }).strict();
+const combatCheckSchema = z
+  .object({
+    id: sheetId,
+    label,
+    value: rulesetValueRefSchema,
+    /** How many of its dice are upgraded, in a `symbol-pool` fight (Capability API 1.919). */
+    upgrades: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+  })
+  .strict();
 
 /** A condition a contest's result puts on. `rounds` gives it a clock; without one it lasts until
  *  something ends it. `value` (Capability API 1.862) is the number it goes on at, for a condition that
- *  holds one (a condition held at 2). */
+ *  holds one (a condition held at 2); `"margin"` (Capability API 1.919), with `attackRoll.under`, what the contest was
+ *  won by, a loser who failed their own roll counted as making it by 0. */
 const contestAppliesSchema = z
   .object({
     condition: sheetId,
     rounds: z.number().int().min(1).max(100).optional(),
-    value: z.number().int().min(1).max(100).optional(),
+    value: z.union([z.number().int().min(1).max(100), z.literal("margin")]).optional(),
+    /** `rounds` counted on the winner's turns, from their next one (Capability API 1.918): with 1, "until the
+     *  end of your next turn", 2e's Grapple. `"this-turn"` with 1 ends with the turn it was won in: 2e's Feint. */
+    of: z.enum(["source", "this-turn"]).optional(),
+    /** Over once its holder was attacked by whoever put it on, hit or missed, or after their own next attack
+     *  (Capability API 1.918): 2e's Feint, for the next attack, and Aid. */
+    endsAfter: z.enum(["attacked-by-source", "own-attack"]).optional(),
+    /** Over once its holder is farther than this from whoever won, in the ruleset's own distance unit (Capability
+     *  API 1.918): a grapple whose two are shoved apart. */
+    endsAway: z
+      .object({ beyond: z.number().min(0).max(1000) })
+      .strict()
+      .optional(),
   })
-  .strict();
+  .strict()
+  .refine((entry) => !entry.of || entry.rounds !== undefined, { message: '"of" counts "rounds", so it needs them' });
 
 /** The target's own DC a contest is rolled against (Capability API 1.862): `base` plus the target's
  *  bonus on one of the sheet's saves or one of `combat.checks`. Nobody rolls against it. */
@@ -16511,7 +17013,12 @@ const contestResultSchema = z
     both: z
       .object({
         applies: z
-          .array(z.union([sheetId, contestAppliesSchema.omit({ rounds: true })]))
+          .array(
+            z.union([
+              sheetId,
+              z.object({ condition: sheetId, value: z.number().int().min(1).max(100).optional() }).strict(),
+            ]),
+          )
           .min(1)
           .max(4),
         whileTargetHolds: sheetId,
@@ -16549,6 +17056,20 @@ const contestResultSchema = z
     },
   );
 
+/** What somebody standing in the way is worth as cover (Capability API 1.918). */
+const coverCreaturesSchema: z.ZodType<{ bonus: number }, unknown> = z
+  .object({ bonus: z.number().int().min(1).max(100) })
+  .strict();
+
+/** A slot of its user's a contest needs free (Capability API 1.918), or the tags of a held weapon that does as well. */
+export interface RulesetContestFreeSlot {
+  slot: string;
+  orHolding?: string[];
+}
+const contestFreeSlotSchema: z.ZodType<RulesetContestFreeSlot, unknown> = z
+  .object({ slot: sheetId, orHolding: z.array(promptSafeText(40)).min(1).max(8).optional() })
+  .strict();
+
 /** A CONTEST: both sides throw the fight's own attack dice and add a check, the higher total wins,
  *  and the winner changes what holds the loser or where the loser stands. How grabbing somebody,
  *  shoving them over or away, and breaking free are said, in the ruleset's own words. */
@@ -16576,7 +17097,8 @@ const combatContestBaseSchema = z
     difficulty: z.number().int().min(0).max(1000).optional(),
     /** Rolled against the target's own DC (Capability API 1.862): `base` (10 when left out) plus the
      *  target's bonus on a save of the sheet's (`save`) or a check of `combat.checks` (`check`). The
-     *  target rolls nothing. One of this, `defender` and `difficulty`. */
+     *  target rolls nothing. One of this, `defender` and `difficulty`. With `from`, it is the DC of whoever
+     *  holds the actor, where the hold names none of its own (Capability API 1.918). */
     defenderDc: contestDefenderDcSchema.optional(),
     /** Rolled against the target's own recovery DC where dying is a value (Capability API 1.876), this
      *  much added to it: 2e's Administer First Aid on the dying. Only with `targetDying`, and one of this,
@@ -16585,6 +17107,8 @@ const combatContestBaseSchema = z
     /** Who it may be taken on (Capability API 1.193): the other side, the actor's own, or anybody,
      *  the actor included. The other side when left out. */
     targets: z.enum(["enemy", "ally", "any"]).optional(),
+    /** Never at the actor themselves, with `targets` of "ally" or "any" (Capability API 1.923): nobody aids themselves. */
+    notSelf: z.literal(true).optional(),
     /** Offered only on a target that holds this condition (Capability API 1.193): the wounded. */
     targetHolds: sheetId.optional(),
     /** Offered only on a target that is dying and not yet stable (Capability API 1.193). */
@@ -16609,6 +17133,10 @@ const combatContestBaseSchema = z
     pulls: z.literal(true).optional(),
     /** Who takes a tie. */
     ties: z.enum(["defender", "attacker"]).default("defender"),
+    /** The actor needs one of this item slot free (Capability API 1.918), 2e's "at least one hand free":
+     *  without one it is shown greyed, saying why. A weapon in hand with one of the tags `orHolding` does
+     *  as well, a flail for a Trip. A creature with no sheet always has one. */
+    freeSlot: contestFreeSlotSchema.optional(),
     /** Aimed only at whoever put this condition on the actor, and offered only while it holds: how
      *  breaking free is said. */
     from: z
@@ -17085,6 +17613,12 @@ const combatThreatTierSchema = z
     /** What a creature of this tier counts for against an encounter budget (Capability API 1.803): 5e's
      *  experience points by challenge rating. */
     worth: z.number().min(0).max(100000000).optional(),
+    /** The level or Hit Dice a creature of this tier has where it does not say (Capability API 1.918). */
+    level: z.number().min(0).max(100).optional(),
+    /** Creatures of the bestiary, as `<catalog>/<entry>`, whose numbers an opponent the Game Master invents at this
+     *  tier fights with (Capability API 1.908): the one whose name is nearest, else each in turn. Without it, an
+     *  invented opponent has only the numbers above, so no soak, no defense rolls and no scores of its own. */
+    like: z.array(z.string().min(3).max(161)).min(1).max(12).optional(),
   })
   .strict();
 
@@ -17129,19 +17663,12 @@ const combatThreatBudgetSchema = z
     smallParty: z.number().int().min(1).max(100).optional(),
     largeParty: z.number().int().min(1).max(100).optional(),
     forGame: z.partialRecord(z.enum(["casual", "normal", "hard", "brutal"]), sheetId).optional(),
+    /** The share of the budget a fight should be worth at least (Capability API 1.908). Under it, opponents take their
+     *  stronger forms, invented ones go up a tier, and then more of a kind that came in numbers join. Without it, a
+     *  fight under 0.4 of its budget takes stronger forms and nothing else. */
+    floor: z.number().min(0.1).max(1).optional(),
   })
   .strict();
-
-/** Whether a fight's initiative is a number attacks move with a style that spends it, which is the one
- *  blow hardness stops. */
-export function rulesetSpendsInitiative(combat: {
-  initiative: { resource?: { styles: Array<{ spends?: unknown }> } };
-}) {
-  return !!combat.initiative.resource?.styles.some((style) => style.spends !== undefined);
-}
-const SYMBOL_BLOW_ONLY = 'A critical\'s cost and soak gone through are for a "symbol-pool" fight';
-const HARDNESS_NEEDS_SPENDING =
-  "Hardness stops a spending blow, so initiative is a number attacks move with a style that spends it";
 
 /** One way any attack may be made when initiative is a number attacks move. `takes`: on a hit the
  *  damage successes come off the target's number instead of their health, and the attacker gains them
@@ -17231,6 +17758,17 @@ const combatSymbolSpendSchema = z
       .object({ id: sheetId, by: z.number().int().min(-20).max(20), on: symbolSpendOnSchema })
       .strict()
       .optional(),
+    /** The hit strikes once more for each time it is bought (Capability API 1.919), for the same harm, less soak again:
+     *  automatic fire, or the second of two weapons. Needs `when: "hit"`. */
+    strikes: z.literal(true).optional(),
+    /** The attacker has this much more of a budget for the turn (Capability API 1.919). `limit` is a pool of
+     *  `combat.spendLimits` that one purchase counts against as one point spent. */
+    gives: z
+      .object({ budget: sheetId, count: z.number().int().min(1).max(3), limit: sheetId.optional() })
+      .strict()
+      .optional(),
+    /** Bought only with an attack whose `buys` names it (Capability API 1.919): a mace's Disorient. */
+    named: z.literal(true).optional(),
     /** What the AI weighs it at, in points of harm, in place of what it works out from the effects. */
     worth: z.number().min(0).max(100).optional(),
     text: promptSafeText(200).optional(),
@@ -17254,7 +17792,7 @@ const combatSymbolsSchema = z
       .object({ all: rulesetValueRefSchema.optional(), byKind: z.record(z.string(), rulesetValueRefSchema).optional() })
       .strict()
       .optional(),
-    spends: z.array(combatSymbolSpendSchema).min(1).max(16).optional(),
+    spends: z.array(combatSymbolSpendSchema).min(1).max(24).optional(),
     /** What distance does to a shot on a board (Capability API 1.885): the first band reaching the target adds its
      *  `difficulty` to the dice thrown against it, or takes them off below none. Past the last, the last holds. */
     bands: z
@@ -17279,6 +17817,22 @@ const combatSymbolsSchema = z
       .optional(),
     /** Cover is thrown as setback dice in place of difficulty dice (Capability API 1.885). */
     coverAs: z.literal("setback").optional(),
+    /** An upgrade past the last die adds a die, and the one after that upgrades it (Capability API 1.919), on either
+     *  side of a throw. Without it, upgrades past the last die are lost. */
+    upgradesPast: z.literal(true).optional(),
+    /** How many difficulty dice are upgraded for a shot at somebody who has a friend of the shooter beside them
+     *  (Capability API 1.919), on a board. */
+    intoMelee: z.number().int().min(1).max(3).optional(),
+    /** Live pools that somebody without a sheet loses too, to a spend or an injury (Capability API 1.919): out of
+     *  their own `pools` where their block has them, falling when none is left, and otherwise out of their health. */
+    creaturePools: uniqueIds(4).optional(),
+    /** Creatures of these threat tiers fight as groups (Capability API 1.919): those of one kind on one side, `upTo`
+     *  to a group. The first of a group to use the turn's main budget in a round acts for all of them, with one more of
+     *  its attack's dice upgraded for each other member still standing; the others only move until the next round. */
+    groups: z
+      .object({ tiers: uniqueIds(8), upTo: z.number().int().min(2).max(12) })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -17292,7 +17846,18 @@ const combatInjuriesSchema = z
     label,
     dice: catalogDice,
     perHeld: z.number().int().min(0).max(100).default(0),
+    /** Added for each time past the first that one hit was made a critical one (Capability API 1.919). */
+    again: z.number().int().min(1).max(100).optional(),
+    /** Read off sheets: added where its holder dealt the hit (`worse`), taken off where they suffer it (`spared`)
+     *  (Capability API 1.919). */
+    worse: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+    spared: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+    /** Creatures of these threat tiers are killed by a critical hit, with nothing thrown (Capability API 1.919). */
+    fells: uniqueIds(8).optional(),
     track: sheetId.optional(),
+    /** The live text field where each injury's name and `text` are written down for somebody with a sheet
+     *  (Capability API 1.922). With `track` at 0, a new one replaces what is written there. */
+    note: sheetId.optional(),
     onDown: z.literal(true).optional(),
     results: z
       .array(
@@ -17321,10 +17886,117 @@ const combatInjuriesSchema = z
   })
   .strict();
 
+/** A table thrown on after a critical hit or a critical miss (Capability API 1.919): the first result whose `upTo`
+ *  holds the total is what happens; the last has none and takes everything above. */
+const combatCriticalResult = {
+  upTo: z.number().int().min(-1000).max(1000).optional(),
+  label,
+  text: promptSafeText(300).optional(),
+  condition: sheetId.optional(),
+  /** How many of its holder's turns the condition stays; without it, until something takes it off. */
+  rounds: z.number().int().min(1).max(10).optional(),
+  /** What they hold in these slots, or with these tags, falls to the ground. */
+  drops: z
+    .object({ slots: z.array(sheetId).min(1).max(8).optional(), tags: z.array(sheetId).min(1).max(8).optional() })
+    .strict()
+    .optional(),
+};
+const combatCriticalHitsSchema = z
+  .object({
+    label,
+    dice: catalogDice,
+    results: z
+      .array(
+        z
+          .object({
+            ...combatCriticalResult,
+            /** The harm that many times over. */
+            times: z.number().int().min(2).max(5).optional(),
+            /** Every die of the harm at its highest face. */
+            greatest: z.literal(true).optional(),
+            /** The target's armor counts for this share of itself. */
+            armorTimes: z.number().min(0).max(1).optional(),
+            /** Whatever gets past the armor counts as a major wound. */
+            major: z.literal(true).optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(20),
+  })
+  .strict();
+const combatCriticalMissesSchema = z
+  .object({
+    label,
+    from: z.number().int().min(1).max(1000),
+    below: z
+      .object({ skill: z.number().int().min(1).max(1000), from: z.number().int().min(1).max(1000) })
+      .strict()
+      .optional(),
+    by: z.number().int().min(1).max(100).optional(),
+    dice: catalogDice,
+    results: z.array(z.object(combatCriticalResult).strict()).min(1).max(20),
+  })
+  .strict();
+/** One way to make a weapon attack (Capability API 1.919): what it adds to the attack roll (`toHit`) and to the
+ *  target's defense roll (`defense`), what the armor there takes off beside the target's own (`armor`), and what
+ *  harm that gets past it is multiplied by there (`wounds`, by kind, and `all` for the kinds it does not name).
+ *  `kinds` offers it only to weapons with that kind of harm. `limb` is a part that can only lose `over` of the
+ *  maximum: what goes past that is lost, and the condition is put on. `major` moves the roll against a major wound. */
+const combatAimSchema = z
+  .object({
+    id: sheetId,
+    label: promptSafeText(40),
+    toHit: z.number().int().min(-20).max(20).default(0),
+    defense: z.number().int().min(-20).max(20).optional(),
+    armor: z.number().int().min(0).max(100).optional(),
+    wounds: z.record(z.string(), z.number().min(0.25).max(10)).optional(),
+    kinds: z.array(z.string().trim().min(1).max(80)).min(1).max(12).optional(),
+    limb: z
+      .object({ over: z.number().gt(0).max(1), condition: sheetId })
+      .strict()
+      .optional(),
+    major: z.number().int().min(-20).max(20).optional(),
+  })
+  .strict();
+const combatWoundedSchema = z
+  .object({
+    shock: z
+      .object({
+        condition: sheetId,
+        per: z.number().int().min(1).max(100).optional(),
+        /** Nobody whose sheet reads above 0 here feels it. */
+        unless: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+      })
+      .strict()
+      .optional(),
+    major: z
+      .object({
+        over: z.number().gt(0).max(1),
+        check: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+        /** Added to the number to roll, read off the sheet. */
+        bonus: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+        failed: z.array(sheetId).min(1).max(4),
+        badly: z
+          .object({ by: z.number().int().min(1).max(100), condition: sheetId })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
+    /** Below this share of its health a creature without a sheet has half its movement and half of the defense rolls
+     *  named here, rounded up. */
+    slowed: z
+      .object({ below: z.number().gt(0).max(1), rolls: z.array(sheetId).max(4).default([]) })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
 /** Optional, and absent rather than empty, for the same reason as `catalogs`: a ruleset that says
- *  nothing about combat is read exactly as it was before this block existed. A ruleset may carry
- *  both `combat` and `battle`; the bridge simply never runs for one whose fights follow its own
- *  rules, so an author can keep the older block for an Engine that lacks this one. */
+ *  nothing about combat fights by the Engine's own model, with the numbers `battle` lends it. A ruleset
+ *  may carry both `combat` and `battle`; the bridge simply never runs for one whose fights follow its
+ *  own rules, so an author can keep the older block for an Engine that lacks this one. */
 const combatObjectSchema = z
   .object({
     /** The closed registry of combat kinds. Adding one is an Engine PR with regressions.
@@ -17347,6 +18019,8 @@ const combatObjectSchema = z
         modifier: rulesetValueRefSchema.optional(),
         pool: rulesetValueRefSchema.optional(),
         plus: z.number().int().min(0).max(100).optional(),
+        /** How many dice of `pool` are upgraded, in a `symbol-pool` fight (Capability API 1.919). */
+        upgrades: rulesetValueRefSchema.optional(),
         /** `round` throws everybody's initiative again as each new round begins, and the order
          *  follows it. Once for the whole fight when left out. */
         each: z.enum(["fight", "round"]).optional(),
@@ -17358,6 +18032,12 @@ const combatObjectSchema = z
          *  threw higher acts before anybody of the other (Capability API 1.885). `modifier` then only orders the
          *  people of one side among themselves. */
         side: z.literal(true).optional(),
+        /** Whoever holds a weapon with one of these item tags as the round begins acts after everybody else, whatever
+         *  was thrown (Capability API 1.912). Old-school two-handed swords. */
+        last: uniqueIds(8).optional(),
+        /** With `last`: such a weapon slows nobody who can use an entry of one of these catalogs as the round begins,
+         *  as it is their spell they are waiting to cast (Capability API 1.918). A magic-user's staff. */
+        lastUnlessCasting: uniqueIds(8).optional(),
         /** Nothing is thrown: `modifier` is the number, and the order holds for the whole fight (Capability API
          *  1.885). GURPS's Basic Speed. */
         fixed: z.literal(true).optional(),
@@ -17368,6 +18048,10 @@ const combatObjectSchema = z
         /** The places in the order are the sides' rather than anybody's own (Capability API 1.897): when one of the
          *  party's comes up, any of them who has not acted this round may take it. Genesys's initiative slots. */
         slots: z.literal(true).optional(),
+        /** Whoever plays a character may put their turn off as it begins (Capability API 1.918): 2e's Delay. The
+         *  turn is not begun at all, and as any later turn ends they are asked whether to take it now, at which
+         *  their place in the order moves there. A turn not taken before their next one comes round is lost. */
+        delays: z.literal(true).optional(),
         /** The number is kept and moved by attacks rather than thrown again, and the order follows it
          *  as each round begins. `dice-pool` fights only. */
         resource: combatInitiativeResourceSchema.optional(),
@@ -17393,7 +18077,8 @@ const combatObjectSchema = z
          *  (`resolution.outcomes`, by margin) in place of a hit or a miss. A band that is a critical
          *  success is a critical hit, a success is a hit, anything else a miss; a save's
          *  `onSuccess: "basic"` reads them too. Needs a single die with no natural results
-         *  (`naturals` none and none) and no `criticalFrom`. Without it, attacks work as before. */
+         *  (`naturals` none and none) and no `criticalFrom`. Without it, an attack is a hit or a miss
+         *  against the defense, and `naturals` and `criticalFrom` decide a critical. */
         outcomes: z.literal("resolution").optional(),
         /** A penalty on each attack after the first of a turn (Capability API 1.856): the second takes
          *  `steps[0]`, the third `steps[1]`, and the last step repeats. `lighter` has the steps of an
@@ -17406,6 +18091,9 @@ const combatObjectSchema = z
               .object({ column: sheetId.optional(), steps: rulesetMultipleAttackStepsSchema })
               .strict()
               .optional(),
+            /** Other steps for whoever's sheet reads above 0 at `when`, against a target holding one of these
+             *  conditions that the attacker put on it (Capability API 1.913): a Flurry ranger's prey. */
+            against: multipleAttackAgainstSchema.optional(),
           })
           .strict()
           .optional(),
@@ -17418,9 +18106,28 @@ const combatObjectSchema = z
           .object({
             critical: z.number().int().min(0).max(100).default(4),
             fumble: z.number().int().min(1).max(1000).default(17),
+            /** A higher total that is still a critical hit for a skill of at least `skill` (Capability API 1.919):
+             *  `[{ "skill": 15, "upTo": 5 }, { "skill": 16, "upTo": 6 }]`. */
+            criticalBy: z
+              .array(
+                z
+                  .object({ skill: z.number().int().min(1).max(1000), upTo: z.number().int().min(0).max(1000) })
+                  .strict(),
+              )
+              .min(1)
+              .max(8)
+              .optional(),
           })
           .strict()
           .optional(),
+        /** What else a critical hit does, thrown on a table (Capability API 1.919), with `under`. */
+        criticalHits: combatCriticalHitsSchema.optional(),
+        /** What a critical miss does to whoever made it, thrown on a table (Capability API 1.919), with `under`: a total of
+         *  `from` or more, one of `below.from` or more for a skill under `below.skill`, or `by` more than the skill. */
+        criticalMisses: combatCriticalMissesSchema.optional(),
+        /** Ways a character may make any weapon attack (Capability API 1.919), with `under`, each picked as the attack is
+         *  chosen: a blow at one part of the body, or one that is harder to defend against. */
+        aims: z.array(combatAimSchema).min(1).max(12).optional(),
         /** What a target rolls, at or under, to turn aside an attack that hit (Capability API 1.893), with
          *  `under`: the best of these numbers that may answer the blow, read off the sheet as the fight
          *  begins, plus what adds to its defense. `blows` keeps one to close or to ranged attacks, and
@@ -17437,6 +18144,18 @@ const combatObjectSchema = z
                     value: rulesetValueRefSchema,
                     blows: z.enum(["melee", "ranged"]).optional(),
                     armed: z.literal(true).optional(),
+                    /** Not against an attack with one of these qualities (Capability API 1.919), such as a tag of the
+                     *  weapon item: nobody blocks a bullet. */
+                    notAgainst: z.array(sheetId).min(1).max(8).optional(),
+                    /** What using it wears it down until the defender's next turn (Capability API 1.909): `less` off
+                     *  it for each time it was used, and no more than `uses` times. GURPS's parry and block. */
+                    again: z
+                      .object({
+                        less: z.number().int().min(1).max(20).optional(),
+                        uses: z.number().int().min(1).max(10).optional(),
+                      })
+                      .strict()
+                      .optional(),
                   })
                   .strict(),
               )
@@ -17444,6 +18163,13 @@ const combatObjectSchema = z
               .max(4),
             /** What a creature's own `defend` is called. */
             label: promptSafeText(40).default("Defense"),
+            /** The numbers are read off the sheet again as it changes in the fight, not once as it begins (Capability API
+             *  1.919): a dodge halved by wounds. */
+            live: z.literal(true).optional(),
+            /** Stepping back from a melee attack (Capability API 1.919): what it adds to each of the rolls. Once between
+             *  two turns, only where a free cell farther from the attacker is beside the defender and they can walk, and
+             *  only when it turns the attack aside. The defender ends up in that cell. */
+            retreat: z.record(z.string(), z.number().int().min(1).max(20)).optional(),
           })
           .strict()
           .optional(),
@@ -17453,6 +18179,9 @@ const combatObjectSchema = z
         /** What harm of a kind that got past the armor is multiplied by (Capability API 1.893), rounded
          *  down and never below 1: GURPS's cutting 1.5 and impaling 2. Kinds it does not name stay as they are. */
         wounds: z.record(z.string(), z.number().min(0.25).max(5)).optional(),
+        /** Kinds of harm whose dice never come to less than 1 before armor (Capability API 1.919), however much is taken
+         *  off them. */
+        least: z.array(z.string().trim().min(1).max(80)).min(1).max(12).optional(),
         /** Words a damage column or an item's damage may start with in place of dice (Capability API
          *  1.893), each read off the attacker's sheet as the fight begins: `count` dice of `sides`, plus
          *  `flat`, plus any number written after the word. GURPS's "sw+1" and "thr-1". */
@@ -17482,6 +18211,18 @@ const combatObjectSchema = z
          *  left out. Damage and soak count each die at or above it once, and nothing else: no face
          *  doubles, explodes, cancels or botches on them. */
         damageTarget: z.number().int().min(2).max(100).optional(),
+        /** What a die of a shot has to reach by how far its target is (Capability API 1.919), in place of the ruleset's
+         *  own target: `beside` in the next cell, `long` past the weapon's normal range, which a shot then may be up to
+         *  `longTimes` that range where the weapon names no long range of its own. An attack with a target of its own
+         *  moves by as much. The World of Darkness's 4 and 8. Needs `combat.distance`. */
+        rangeTargets: z
+          .object({
+            beside: z.number().int().min(2).max(100).optional(),
+            long: z.number().int().min(2).max(100).optional(),
+            longTimes: z.number().min(1).max(10).default(2),
+          })
+          .strict()
+          .optional(),
         /** What a target takes off the harm a hit does, by kind. `roll` throws that many dice
          *  against the damage target and each success takes one off; without it the number comes
          *  off the damage dice before they are thrown. `byKind` names kinds of the health track and
@@ -17515,6 +18256,16 @@ const combatObjectSchema = z
                     dice: rulesetValueRefSchema,
                     blows: z.enum(["melee", "ranged"]).optional(),
                     armed: z.literal(true).optional(),
+                    /** Only blows of these kinds of harm (Capability API 1.919), each always or only for a defender whose
+                     *  `when` is above none: bare hands block a knife only for somebody who soaks its wounds. */
+                    stops: z
+                      .array(z.object({ kind: sheetId, when: rulesetValueRefSchema.optional() }).strict())
+                      .min(1)
+                      .max(12)
+                      .optional(),
+                    /** Turning a blow of bare hands, claws or teeth aside this way hurts whoever struck it (Capability API
+                     *  1.919): the defender's own close weapon's damage, without dice for a strong hit. */
+                    hurtsUnarmed: z.literal(true).optional(),
                   })
                   .strict(),
               )
@@ -17549,6 +18300,9 @@ const combatObjectSchema = z
          *  Each attack and defense then loses as many dice as there are actions, and one more for each attack
          *  made before it. */
         split: z.number().int().min(2).max(6).optional(),
+        /** The turn's actions share the dice instead (Capability API 1.908): each attack and defense of a split turn
+         *  rolls its pool divided by the number of actions, rounded down. Needs `split`. */
+        splitShare: z.literal(true).optional(),
       })
       .strict()
       .describe("Required when kind is dice-pool, and refused when it is attack-vs-defense.")
@@ -17583,6 +18337,11 @@ const combatObjectSchema = z
             id: sheetId,
             label: promptSafeText(40),
             on: z.enum(["harmed", "turn-start"]),
+            /** At a turn's start only while a standing opponent has an attack that deals one of these damage types
+             *  (Capability API 1.919): a torch in a hunter's hand. */
+            sees: z.array(promptSafeText(40)).min(1).max(12).optional(),
+            /** Made once in a fight, whatever comes of it (Capability API 1.919). */
+            perFight: z.literal(true).optional(),
             damageTypes: z.array(promptSafeText(40)).min(1).max(12).optional(),
             pool: z
               .object({ id: sheetId, atMost: z.number().int().min(0).max(100) })
@@ -17623,8 +18382,30 @@ const combatObjectSchema = z
         /** Walking spends from a budget of the turn (Capability API 1.864): each purchase of up to a
          *  speed's worth of cells costs one of `budget`, which must count per turn. */
         movementCosts: z.object({ budget: sheetId }).strict().optional(),
+        /** Walking comes before the action (Capability API 1.918): on one's own turn, spending the first budget ends what
+         *  is left of the walk. Old-School Essentials' movement, then missiles, spells and melee. */
+        movementFirst: z.literal(true).optional(),
+        /** A turn bought for the end of the round (`gives` with `at: "round-end"`) is plain (Capability API 1.919): it is
+         *  not split, and nothing that gives such a turn is used in it. */
+        extraTurnsPlain: z.literal(true).optional(),
+        /** An action goes with a step of `distance`, before it, after it or both, and no more (Capability API 1.919).
+         *  Somebody who has walked farther this turn may still attack, but holds `attacking` for it; every other
+         *  action that costs the first budget has to wait. A condition's `stepShare` allows part of the full movement
+         *  instead. */
+        step: z
+          .object({ distance: z.number().finite().gt(0).max(10000), attacking: sheetId })
+          .strict()
+          .optional(),
+        /** Getting up from the ground costs one of the first budget instead of half the movement (Capability API 1.919). */
+        standing: z.literal("action").optional(),
       })
       .strict(),
+    /** What a wound does beside the health it takes (Capability API 1.919), with `attackRoll.under`. `shock` puts on a
+     *  condition with a value, one for each point lost, until the end of the wounded one's next turn; with `per`, one for
+     *  each whole tenth (or other share) of a large health. `major` asks for a roll at or under `check` when one hit takes
+     *  more than `over` of the maximum: a failure puts on `failed`, and one by `badly.by` or more `badly.condition`.
+     *  `slowed` halves what a creature without a sheet has below that share of its health. */
+    wounded: combatWoundedSchema.optional(),
     /** How the fight screen shows this system (Capability API 1.375). `defense.short` heads its
      *  column ("AC"), and `defense.hide` drops the column where the number says nothing (a dice pool's
      *  one success needed). `pools` names the sheet pools shown under a turn, in order; without it the
@@ -17639,8 +18420,8 @@ const combatObjectSchema = z
       })
       .strict()
       .optional(),
-    /** The combat styles a game on this ruleset may play (Capability API 1.379), by id: `classic`,
-     *  `tactical`, or a style a client registered. The New Game wizard and the game's settings offer
+    /** The combat styles a game on this ruleset may play (Capability API 1.379), by id: `turn-based`
+     *  (1.902; `classic` before that, which still works), `tactical`, `cya`, `narrated`, or a style a client registered. The New Game wizard and the game's settings offer
      *  only these, and a game whose saved style is not among them plays the first one listed that the
      *  client has (the first built-in one listed, which the list must hold, when it has none). Left
      *  out, every style is offered. A ruleset whose rules need a board (areas, reach, cover) lists
@@ -17661,6 +18442,9 @@ const combatObjectSchema = z
          *  neighbours a step each, distances counted in hexes, and burst, cone and line shapes drawn on
          *  hexes. Left out, the board is square. Everybody fills one hex on a hex board. */
         hexes: z.literal(true).optional(),
+        /** Every second diagonal a combatant walks in a turn costs a cell more (Capability API 1.918), as 2e's 5 and
+         *  10 feet do. Ranges, reaches and areas still count a diagonal as one cell. Not on a hex board. */
+        diagonals: z.literal("alternate").optional(),
         /** The ranges this system plays by, nearest first, each up to a distance and the last without one
          *  (Capability API 1.897): Genesys's engaged, short, medium, long and extreme. A fight without a board then
          *  keeps track of who is at which range, and characters move from one range to the next. */
@@ -17699,25 +18483,44 @@ const combatObjectSchema = z
         /** What each whole step of a weapon's normal range past the first takes off a shot, up to its long
          *  range (Capability API 1.885): 2e's range increments, -2 each. */
         step: z.number().int().min(-20).max(-1).optional(),
+        /** What the distance takes off an attack from afar (Capability API 1.919), in place of `step`: the first entry whose
+         *  `upTo`, in the ruleset's distance, reaches the target. Past the last one its `value` holds. */
+        byDistance: z
+          .array(
+            z
+              .object({ upTo: z.number().finite().gt(0).max(100000), value: z.number().int().min(-100).max(100) })
+              .strict(),
+          )
+          .min(1)
+          .max(40)
+          .optional(),
+        /** The most steps past the first that count (Capability API 1.918), however far it carries: with 2, a sling's
+         *  long range is one band, not two. */
+        stepsMost: z.number().int().min(1).max(20).optional(),
+        /** No shot or throw at a target this near or nearer, in the ruleset's own distance (Capability API 1.918): 5,
+         *  nobody beside the shooter. A weapon that also reaches is swung at them instead. */
+        notWithin: z.number().finite().gt(0).max(10000).optional(),
       })
       .strict()
       .optional(),
     /**
      * What standing behind something adds to the defense an attack is rolled against (Capability API
-     * 1.74 for everything past `bonus`). Cover is graded by corner lines from the attacker (combat
-     * C6a-2): `bonus` is half cover's, and `threeQuarters` the bigger one when the ruleset has it. A
-     * target out of sight is total cover and cannot be aimed at, so it needs no number. `saves` names
-     * the saves cover helps too, against an action's own save, from where the action comes; `creatures`
-     * makes anybody standing in the way half cover, friend or foe. `groundUnderTarget: false`
-     * (Capability API 1.770) drops the half cover a target has from the ground it stands on (a forest,
-     * ruins), leaving only what stands between: 5e's cover is what is in the way, not underfoot.
+     * 1.74 for everything past `bonus`). Cover is graded by corner lines from the attacker: `bonus` is
+     * half cover's, and `threeQuarters` the bigger one when the ruleset has it. A target out of sight
+     * is total cover and cannot be aimed at, so it needs no number. `saves` names the saves cover helps
+     * too, against an action's own save, from where the action comes; `creatures` makes anybody
+     * standing in the way half cover, friend or foe. `groundUnderTarget: false` (Capability API 1.770)
+     * drops the half cover a target has from the ground it stands on (a forest, ruins), leaving only
+     * what stands between: 5e's cover is what is in the way, not underfoot.
      */
     cover: z
       .object({
         bonus: z.number().int().min(0).max(100),
         threeQuarters: z.number().int().min(0).max(100).optional(),
         saves: z.array(sheetId).min(1).max(12).optional(),
-        creatures: z.literal(true).optional(),
+        /** `{ "bonus": 1 }` (Capability API 1.918): somebody in the way is worth that instead, against attacks
+         *  and the saves cover helps, where nothing else covers the target. 2e's lesser cover. */
+        creatures: z.union([z.literal(true), coverCreaturesSchema]).optional(),
         groundUnderTarget: z.boolean().optional(),
       })
       .strict()
@@ -17760,6 +18563,52 @@ const combatObjectSchema = z
         /** Only those whose sheet reads above 0 here strike at somebody leaving, and only the creatures that
          *  say `strikesLeaving` (Capability API 1.885): a Fighter's Reactive Strike. */
         when: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+        /** What else draws such a strike, made within somebody's reach on one's own turn (Capability API 1.914): using
+         *  an entry out of these catalogs, and attacking from afar. A Reactive Strike at a caster or an archer. */
+        also: opportunityAlsoSchema.optional(),
+      })
+      .strict()
+      .optional(),
+    /** What decides whether a side that may be caught unaware is (Capability API 1.918): when the story says somebody
+     *  begins the fight surprised, their side throws `dice` once, and each of them is surprised only where the total
+     *  is `atMost` or lower. `own` is a sheet's own number in its place, for whoever is harder to surprise. Without
+     *  this block everybody the story names is surprised. Old-School Essentials: 1 or 2 on a d6. `"none"` (Capability
+     *  API 1.919) is for a system where nobody loses a turn to surprise. */
+    surprise: z
+      .union([
+        z
+          .object({
+            dice: z
+              .object({ count: z.number().int().min(1).max(10), sides: z.number().int().min(2).max(100) })
+              .strict(),
+            atMost: z.number().int().min(0).max(1000),
+            own: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+          })
+          .strict(),
+        z.literal("none"),
+      ])
+      .optional(),
+    /** How far a combatant may back out of the melee reach of an opponent who can act and still act that turn, as a
+     *  share of its movement (Capability API 1.918). Walking farther out is a retreat: it empties the turn's first
+     *  budget and puts `condition` on whoever walks, until their next turn starts. The board marks those cells and
+     *  says so before the step. Old-School Essentials' fighting withdrawal (0.5) and retreat. */
+    withdrawal: z
+      .object({ upTo: z.number().min(0).max(1), condition: sheetId })
+      .strict()
+      .optional(),
+    /** What taking a carried weapon or shield in hand, or putting one away, costs in a fight (Capability API 1.921).
+     *  Without it, each is the turn's one free interaction with an object. `freeWhen` names what a character has to
+     *  have for it to cost nothing, as GURPS's Fast-Draw. */
+    drawing: z
+      .object({
+        budget: sheetId,
+        freeWhen: z
+          .object({
+            value: rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>,
+            atLeast: z.number().int().min(-1000).max(1000),
+          })
+          .strict()
+          .optional(),
       })
       .strict()
       .optional(),
@@ -17781,10 +18630,16 @@ const combatObjectSchema = z
       .optional(),
     attacks: z.array(combatAttackSourceSchema).max(8).optional(),
     abilities: z.array(combatAbilitySourceSchema).max(8).optional(),
+    /** Catalog entries everybody with a sheet may use without holding a row for them (Capability API 1.918), as
+     *  `catalog/entry`: the basic actions of a game, 2e's Take Cover. They cost what their mechanics say. */
+    everyone: z.array(promptSafeText(120)).min(1).max(24).optional(),
     standard: z.array(combatStandardActionSchema).max(8).optional(),
     /** What a standard action spends of its budget when it is more than one (Capability API 1.856):
      *  `{ "ready": 2 }`. Only actions named in `standard`. */
     standardCosts: z.partialRecord(combatStandardActionSchema, rulesetActionPriceSchema).optional(),
+    /** What the game calls a standard action, where it isn't the Engine's word (Capability API 1.916):
+     *  `{ "disengage": "Step" }`. Only actions named in `standard`. */
+    standardNames: z.partialRecord(combatStandardActionSchema, z.string().trim().min(1).max(40)).optional(),
     /**
      * What a standard action does BEYOND the flag it sets, for the ones where the flag is not the
      * whole rule. Only `dodge` has such a part today: many systems also make the dodger harder to
@@ -17802,6 +18657,13 @@ const combatObjectSchema = z
          *  helped ally's edge counts only on an attack at one of them. */
         help: z
           .object({ beside: z.literal(true) })
+          .strict()
+          .optional(),
+        /** `disengage` moves its user this far at most, in the ruleset's own distance unit, on nothing but
+         *  itself (Capability API 1.918): 2e's Step, 5 feet that draw no strike. The walk comes with it, is
+         *  not bought, and no further walking this turn goes unanswered for it. */
+        disengage: z
+          .object({ distance: z.number().finite().gt(0).max(10000) })
           .strict()
           .optional(),
       })
@@ -17917,6 +18779,9 @@ const combatObjectSchema = z
                 label,
                 mind: z.enum(COMBAT_MINDS).optional(),
                 behavior: combatBehaviorSchema.optional(),
+                /** The creature every stat block of this type is drawn as (Capability API 1.906), whatever the story
+                 *  calls it: a werewolf in war form. A character of the type keeps their own looks. */
+                drawnAs: label.optional(),
               })
               .strict(),
           )
@@ -17939,6 +18804,26 @@ const combatObjectSchema = z
       .strict()
       .optional(),
     concentration: combatConcentrationSchema.optional(),
+    /** The condition whoever loses health in a round before their own turn in it carries until that turn ends
+     *  (Capability API 1.911). One that `forbids` casting spoils a spell, as old-school rules have it. */
+    harmedBeforeActing: z
+      .object({
+        condition: sheetId,
+        /** So does whoever fails a save against an opponent's action before their turn (Capability API 1.918). */
+        failedSave: z.literal(true).optional(),
+        /** And they lose what they were preparing (Capability API 1.918): 1 of the first of `pools` that has any left,
+         *  only where `who` is above 0 on their sheet. Old-school rules lose the interrupted spell. Nobody says
+         *  beforehand which spell it is, so list the cheapest pool first. */
+        loses: z
+          .object({
+            pools: uniqueIds(12),
+            who: (rulesetValueRefSchema as z.ZodType<RulesetValueRef, unknown>).optional(),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
     /** Senses that see where eyes cannot (Capability API 1.178): darkvision, blindsight, truesight.
      *  A creature says its range; a character's is read off its sheet by `sheet`, nothing at zero.
      *  `blind` is one that works without eyes too: blindsight, tremorsense. Up to 8 before
@@ -18056,6 +18941,11 @@ const combatObjectSchema = z
           .optional(),
         unlessImmune: sheetId.optional(),
         halfDownUnanswered: z.literal(true).optional(),
+        /** `half-down` counts those of its side who can't act as fallen, asleep or held (Capability API 1.918). */
+        countsHelpless: z.literal(true).optional(),
+        /** Its side's losses shake it before its first turn too (Capability API 1.918); otherwise it checks from its
+         *  second turn on. */
+        fromStart: z.literal(true).optional(),
         neverSurrender: z
           .array(sheetId)
           .min(1)
@@ -18096,14 +18986,61 @@ const combatObjectSchema = z
             label: promptSafeText(40),
             by: rulesetValueRefSchema,
             kinds: z.array(sheetId).min(1).max(8).optional(),
+            /** Only for somebody down (Capability API 1.919), who gets up once a level is free: `turn-start` as each of
+             *  their turns comes round, `falling` the moment they fall. An Incapacitated vampire mending with Blood. */
+            whenDown: z.enum(["turn-start", "falling"]).optional(),
+            /** What it costs each time (Capability API 1.919), held to `spendLimits`: without it, nothing closes. */
+            cost: z
+              .object({ pool: sheetId, amount: z.number().int().min(1).max(20).default(1) })
+              .strict()
+              .optional(),
+            /** `by` is a pool thrown against the per-die `target`, and each success closes a mark (Capability API
+             *  1.919): the Rage roll that keeps a werewolf on their feet. */
+            rolled: z
+              .object({ target: z.number().int().min(2).max(100).optional() })
+              .strict()
+              .optional(),
+            /** Tried once in a fight (Capability API 1.919). */
+            perFight: z.literal(true).optional(),
           })
           .strict(),
       )
       .min(1)
       .max(4)
       .optional(),
+    /** What whoever falls is left in, by the harm that took their last level on a health track that keeps kinds
+     *  (Capability API 1.919): the first that fits puts its `condition` on, and `dies` kills them outright. `who` keeps
+     *  it to sheets where that value is above none. A vampire's torpor, and Final Death from aggravated wounds. */
+    felledBy: z
+      .array(
+        z
+          .object({
+            kinds: z.array(sheetId).min(1).max(8),
+            who: rulesetValueRefSchema.optional(),
+            condition: sheetId.optional(),
+            dies: z.literal(true).optional(),
+          })
+          .strict()
+          .refine((rule) => rule.condition !== undefined || rule.dies, {
+            message: 'Say what becomes of them: a "condition", "dies" or both',
+          }),
+      )
+      .min(1)
+      .max(8)
+      .optional(),
     spendLimits: z
-      .array(z.object({ pool: sheetId, max: rulesetValueRefSchema, per: z.enum(["turn", "round"]) }).strict())
+      .array(
+        z
+          .object({
+            pool: sheetId,
+            max: rulesetValueRefSchema,
+            per: z.enum(["turn", "round"]),
+            /** Pools nothing is spent of in a turn or round that spent some of this one, and the other way round
+             *  (Capability API 1.919): a werewolf's Rage and Gnosis. Each needs a limit of its own. */
+            notWith: z.array(sheetId).min(1).max(6).optional(),
+          })
+          .strict(),
+      )
       .min(1)
       .max(12)
       .optional(),
@@ -18209,12 +19146,11 @@ const layerItemsSchema = z
   });
 
 /** A variant of this ruleset the player turns on when a game is created (Low magic, Hard winter),
- *  frozen into the pin for that game's lifetime. The effects are a closed set and every one of them
- *  narrows or appends, so a layer can never teach the Engine a mechanic the ruleset itself could
- *  not declare: guidance is added, enum values are taken away, the ladder is swapped for another
- *  ladder of the same kind, and catalog entries are hidden from the picker. Layers shipped by
- *  OTHER authors are a later slice; these live in the ruleset's own file, so a pinned game can
- *  never lose one. */
+ *  frozen into the pin for that game's lifetime. The effects are a closed set and every one of
+ *  them narrows or appends, so a layer can never teach the Engine a mechanic the ruleset itself
+ *  could not declare: guidance is added, enum values are taken away, the ladder is swapped for
+ *  another ladder of the same kind, and catalog entries are hidden from the picker. They live in
+ *  the ruleset's own file, so a pinned game can never lose one. */
 const rulesetLayerSchema = z
   .object({
     id: sheetId,
@@ -18367,7 +19303,7 @@ function equalsIssue(
 }
 
 /** The declared names a value reference may point at, gathered once per sheet. */
-interface RulesetSheetNames {
+export interface RulesetSheetNames {
   fields: ReadonlyMap<string, RulesetField>;
   abilities: ReadonlySet<string>;
   skills: ReadonlySet<string>;
@@ -18388,13 +19324,6 @@ interface RulesetSheetNames {
   };
 }
 
-/** The values a derived value reads, in the one place that knows where each op keeps them. An enum
- *  table reads a field's or a state's VALUE rather than a number, so it has none. */
-function derivedRefs(derived: z.infer<typeof rulesetDerivedSchema>): RulesetValueRef[] {
-  if (derived.op === "enumTable" || derived.op === "wordsTable") return [];
-  return derived.op === "stepTable" ? [derived.from] : derived.op === "scale" ? [derived.of] : derived.of;
-}
-
 /** The item stats a value counts through `itemStat`, following the derived values it reads: which of
  *  an item's stats a defense, say, already adds up. */
 export function rulesetItemStatsRead(definition: RulesetDefinition, ref: RulesetValueRef): string[] {
@@ -18411,43 +19340,10 @@ export function rulesetItemStatsRead(definition: RulesetDefinition, ref: Ruleset
   return [...stats];
 }
 
-interface RulesetLiveReaders {
+export interface RulesetLiveReaders {
   derived: ReadonlySet<string>;
   skills: ReadonlySet<string>;
   saves: ReadonlySet<string>;
-}
-
-/** The derived values, skills and saves whose number depends on the live state: a derived value
- *  that reads a live track or pool, follows a live state, or reads one of these; a skill or save
- *  capped by one. Derived
- *  values only read the ones above them, and a cap's own chain reads no skill or save (both refused
- *  at import), so one pass top to bottom finds every one. */
-function rulesetLiveReaders(sheet: RulesetSheetSchema): RulesetLiveReaders {
-  const derived = new Set<string>();
-  const capReadsLive = (entries: ReadonlyArray<{ id: string; cap?: RulesetValueRef }>, id: string) => {
-    const cap = entries.find((entry) => entry.id === id)?.cap;
-    return !!cap && readsLive(cap);
-  };
-  function readsLive(ref: RulesetValueRef): boolean {
-    return (
-      ref.liveTrack !== undefined ||
-      ref.livePool !== undefined ||
-      ref.itemStat !== undefined ||
-      (ref.derived !== undefined && derived.has(ref.derived)) ||
-      (ref.skillMod !== undefined && capReadsLive(sheet.skills, ref.skillMod)) ||
-      (ref.saveMod !== undefined && capReadsLive(sheet.saves, ref.saveMod))
-    );
-  }
-  for (const entry of sheet.derived) {
-    if (derivedRefs(entry).some(readsLive) || (entry.op === "enumTable" && entry.from.liveState !== undefined)) {
-      derived.add(entry.id);
-    }
-  }
-  return {
-    derived,
-    skills: new Set(sheet.skills.filter((skill) => capReadsLive(sheet.skills, skill.id)).map((skill) => skill.id)),
-    saves: new Set(sheet.saves.filter((save) => capReadsLive(sheet.saves, save.id)).map((save) => save.id)),
-  };
 }
 
 /** Whether a value adds up a list, directly or through what it reads: a derived value, a skill or
@@ -18477,6 +19373,7 @@ function refReadsListSum(
   return (!!trained.cap && next(trained.cap)) || (!!bonus && next(bonus));
 }
 
+export type RulesetRefReadsSheet = typeof refReadsSheet;
 /** What a value reads off the sheet, directly or through derived values: its abilities, fields, skills,
  *  saves and the lists it adds up. Conservative: a skill or save modifier reads every ability, its cap
  *  and the proficiency bonus, and a modifier off a field's ability reads that field and every ability. */
@@ -18559,161 +19456,18 @@ function abilityReads(
   return into;
 }
 
-function rulesetSheetNames(
-  sheet: RulesetSheetSchema,
-  items?: {
-    categories: ReadonlyArray<{ id: string }>;
-    tags?: ReadonlyArray<{ id: string }>;
-    stats?: ReadonlyArray<{ id: string; type: string }>;
-    slots?: ReadonlyArray<{ id: string }>;
-  },
-): RulesetSheetNames {
-  return {
-    ...(items
-      ? {
-          items: {
-            stats: new Map((items.stats ?? []).map((stat) => [stat.id, stat])),
-            slots: new Set((items.slots ?? []).map((slot) => slot.id)),
-            categories: new Set(items.categories.map((category) => category.id)),
-            tags: new Set((items.tags ?? []).map((tag) => tag.id)),
-          },
-        }
-      : {}),
-    fields: new Map(sheet.fields.map((field) => [field.id, field])),
-    abilities: new Set(sheet.abilities.map((ability) => ability.id)),
-    skills: new Set(sheet.skills.map((skill) => skill.id)),
-    saves: new Set(sheet.saves.map((save) => save.id)),
-    derived: new Set(sheet.derived.map((derived) => derived.id)),
-    pools: new Set(sheet.live.pools.map((pool) => pool.id)),
-    tracks: new Map(sheet.live.tracks.map((track) => [track.id, track])),
-    lists: new Map(sheet.lists.map((list) => [list.id, list])),
-    live: rulesetLiveReaders(sheet),
-  };
-}
-
-/** Why a value reference cannot be resolved against this sheet, one entry per key that is wrong.
- *  Shared on purpose: the sheet's own derived values, a live pool's maximum and a catalog entry's
- *  scaled column are all held to the same rule, so a reference that is good in one is good in all.
- *  `readable` is the derived values THIS reference may read: while the sheet's own derived list is
- *  checked that is the ones declared above the reader, which makes a cycle unrepresentable; every
- *  reader outside that order may name any declared one. `live` is false for a value worked out
- *  without a live state (a maximum, the proficiency bonus, a catalog's scaling), which then may not
- *  read one, directly or through anything that does. */
-function rulesetValueRefIssues(
-  ref: RulesetValueRef,
-  names: RulesetSheetNames,
-  readable: ReadonlySet<string>,
-  live = true,
-): Array<{ key: (typeof VALUE_REF_KEYS)[number] | "read"; message: string }> {
-  const issues: Array<{ key: (typeof VALUE_REF_KEYS)[number] | "read"; message: string }> = [];
-  const add = (key: (typeof VALUE_REF_KEYS)[number] | "read", message: string) => issues.push({ key, message });
-  const noLive = "This value is worked out without the live state, so it cannot read a live track or pool";
-
-  if (ref.field !== undefined) {
-    const field = names.fields.get(ref.field);
-    if (!field) add("field", `Unknown field "${ref.field}"`);
-    else if (field.type !== "number") add("field", `Field "${ref.field}" is not a number`);
-  }
-  if (ref.derived !== undefined && !readable.has(ref.derived)) {
-    add(
-      "derived",
-      names.derived.has(ref.derived)
-        ? `Derived value "${ref.derived}" must be declared above the value that reads it`
-        : `Unknown derived value "${ref.derived}"`,
-    );
-  }
-  for (const key of ["abilityScore", "abilityMod"] as const) {
-    const id = ref[key];
-    if (id !== undefined && !names.abilities.has(id)) add(key, `Unknown ability "${id}"`);
-  }
-  if (ref.abilityModFromField !== undefined) {
-    const field = names.fields.get(ref.abilityModFromField);
-    if (!field) add("abilityModFromField", `Unknown field "${ref.abilityModFromField}"`);
-    else if (field.type !== "enum") add("abilityModFromField", "The field must be an enum of ability ids");
-  }
-  if (ref.skillMod !== undefined && !names.skills.has(ref.skillMod)) {
-    add("skillMod", `Unknown skill "${ref.skillMod}"`);
-  }
-  if (ref.saveMod !== undefined && !names.saves.has(ref.saveMod)) {
-    add("saveMod", `Unknown save "${ref.saveMod}"`);
-  }
-  if (ref.liveTrack !== undefined) {
-    const track = names.tracks.get(ref.liveTrack);
-    if (!track) add("liveTrack", `Unknown track "${ref.liveTrack}"`);
-    else if (!live) add("liveTrack", noLive);
-    else if (ref.read === "penalty" && !track.levels && !track.boxes) {
-      add("read", `"${ref.liveTrack}" is not a wound track, so it has no penalty to read`);
-    }
-  }
-  if (ref.livePool !== undefined) {
-    if (!names.pools.has(ref.livePool)) add("livePool", `Unknown pool "${ref.livePool}"`);
-    else if (!live) add("livePool", noLive);
-  }
-  if (ref.itemStat !== undefined) {
-    const { stat: statId, pick, slot, category, tag } = ref.itemStat;
-    const items = names.items;
-    if (!items) add("itemStat", "This ruleset has no items block, so there are no items to read");
-    else {
-      const stat = statId === undefined ? undefined : items.stats.get(statId);
-      if (statId !== undefined && !stat) add("itemStat", `Unknown item stat "${statId}"`);
-      else if (stat && pick !== "count" && stat.type !== "number") {
-        add("itemStat", `Item stat "${statId}" is not a number`);
-      }
-      if (slot !== undefined && !items.slots.has(slot)) add("itemStat", `Unknown slot "${slot}"`);
-      if (category !== undefined && !items.categories.has(category)) {
-        add("itemStat", `Unknown item category "${category}"`);
-      }
-      if (tag !== undefined && !items.tags.has(tag)) add("itemStat", `Unknown item tag "${tag}"`);
-    }
-    if (!live) {
-      add("itemStat", "This value is worked out without the live state, so it cannot read the items anyone holds");
-    }
-  }
-  if (ref.listSum !== undefined) {
-    const { list: listId, column: columnId, onlyWhen, where } = ref.listSum;
-    const list = names.lists.get(listId);
-    const column = columnId === undefined ? undefined : list?.columns.find((entry) => entry.id === columnId);
-    const marker = onlyWhen === undefined ? undefined : list?.columns.find((entry) => entry.id === onlyWhen);
-    const keyed = where === undefined ? undefined : list?.columns.find((entry) => entry.id === where.column);
-    if ((columnId === undefined) === (ref.listSum.count === undefined))
-      add("listSum", "A list sum adds up a column or counts rows, one of the two");
-    else if (!list) add("listSum", `Unknown list "${listId}"`);
-    else if (columnId !== undefined && !column) add("listSum", `"${listId}" has no column "${columnId}"`);
-    else if (column && column.type !== "number") add("listSum", `Column "${columnId}" is not a number`);
-    else if (onlyWhen !== undefined && !marker) add("listSum", `"${listId}" has no column "${onlyWhen}"`);
-    else if (marker && marker.type !== "boolean") add("listSum", `Column "${onlyWhen}" is not a boolean`);
-    else if (where && !keyed) add("listSum", `"${listId}" has no column "${where.column}"`);
-    else if (
-      where &&
-      keyed &&
-      (keyed.type === "number"
-        ? typeof where.equals !== "number"
-        : keyed.type === "boolean"
-          ? typeof where.equals !== "boolean"
-          : typeof where.equals !== "string")
-    )
-      add("listSum", `Column "${where.column}" never holds ${JSON.stringify(where.equals)}`);
-  }
-  if (!live) {
-    if (ref.derived !== undefined && names.live.derived.has(ref.derived)) {
-      add("derived", `Derived value "${ref.derived}" reads the live state, which this value cannot`);
-    }
-    if (ref.skillMod !== undefined && names.live.skills.has(ref.skillMod)) {
-      add("skillMod", `Skill "${ref.skillMod}" is capped by the live state, which this value cannot read`);
-    }
-    if (ref.saveMod !== undefined && names.live.saves.has(ref.saveMod)) {
-      add("saveMod", `Save "${ref.saveMod}" is capped by the live state, which this value cannot read`);
-    }
-  }
-  return issues;
-}
-
 /** `layersApplied` is true for an EFFECTIVE definition, whose active layers have already been
  *  folded into it. Only one check changes: a layer that narrowed an enum field now names values
  *  the field no longer lists, which is the whole point, so re-running that one would refuse the
  *  Engine's own result. Everything else holds, because applying a layer does not change what the
  *  layer declared. */
-function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCtx, layersApplied = false): void {
+function refineRulesetDefinition(
+  def: RulesetDefinitionBase,
+  ctx: z.RefinementCtx,
+  layersApplied = false,
+  /** The override whose resolution is being read, where it is one. */
+  overriding?: RulesetResolutionOverride,
+): void {
   const issue = (path: PropertyKey[], message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path, message });
 
   if ((RESERVED_RULESET_IDS as readonly string[]).includes(def.id)) {
@@ -18762,7 +19516,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       addIssue: (found: z.IssueData) => nested.push({ ...found, path: found.path ?? [] } as z.ZodIssue),
       path: [],
     } as unknown as z.RefinementCtx;
-    refineRulesetDefinition({ ...def, resolution: made.resolution }, nestedCtx, layersApplied);
+    refineRulesetDefinition({ ...def, resolution: made.resolution }, nestedCtx, layersApplied, override);
     for (const found of nested) {
       if (found.path[0] === "resolution") issue([...path, "set", ...found.path.slice(1)], found.message);
     }
@@ -19131,12 +19885,18 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (mark.under !== undefined) plainTrack(mark.under, ["resolution", "marks", index, "under"]);
   });
   const throwsPool = ["dice-pool", "dice-highest", "symbol-pool"].includes(resolution.kind);
+  // While an override is read, a buy that is only for checks the override does not name.
+  // While the base is read, one whose every check always rolls by an override: that one is read on its own.
+  const elsewhere = (buy: RulesetCheckNames) =>
+    overriding ? namesOtherChecks(buy, overriding) : alwaysOverridden(buy, resolution.overrides);
   resolution.buys?.forEach((buy, index) => {
     const path = ["resolution", "buys", index];
     if (buy.dice !== undefined && !throwsPool)
       issue([...path, "dice"], `A ${resolution.kind} check throws no pool of dice`);
     if (buy.bonus !== undefined && throwsPool)
       issue([...path, "bonus"], `A ${resolution.kind} check is not read as a sum, so nothing can be added to it`);
+    if (buy.reroll && resolution.kind === "dice-sum" && resolution.dice.count === 0 && !elsewhere(buy))
+      issue([...path, "reroll"], "A check with no dice has nothing to throw again");
     if (buy.asked && !sheet.live.states.some((s) => s.id === buy.asked!.state && s.values.includes(buy.asked!.is)))
       issue([...path, "asked"], "It names no state of the sheet with such a value");
   });
@@ -19302,6 +20062,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       )
         issue([...path, "max"], "A party pool maximum reads a constant or a numeric party field");
       checkHideWhen(pool.hideWhen, path, partyFields);
+      if (pool.party) issue([...path, "party"], "A pool of the party sheet is the party's already");
     });
     for (const [index, id] of (party.advancement?.fields ?? []).entries()) {
       if (!["number", "text", "longtext"].includes(partyFields.get(id)?.type ?? ""))
@@ -19390,6 +20151,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (override.when) checkRef(override.when, ["resolution", "overrides", index, "when"], derivedIds);
   });
 
+  if (sheet.advancement?.due) {
+    const { have, need } = sheet.advancement.due;
+    checkRef(have, ["sheet", "advancement", "due", "have"], derivedIds);
+    checkRef(need, ["sheet", "advancement", "due", "need"], derivedIds);
+  }
   sheet.advancement?.buys?.forEach((buy, index) => {
     const at = ["sheet", "advancement", "buys", index];
     if (buy.when) checkRef(buy.when, [...at, "when"], derivedIds);
@@ -20033,6 +20799,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (pool.flips && (pool.flips === pool.id || !sheet.live.pools.some((other) => other.id === pool.flips))) {
       issue(["sheet", "live", "pools", index, "flips"], `"${pool.flips}" is no other pool of the sheet`);
     }
+    if (pool.party && !def.party?.pools.some((other) => other.id === pool.party)) {
+      issue(["sheet", "live", "pools", index, "party"], `Unknown pool "${pool.party}" of the party sheet`);
+    }
     if (pool.moves && !sheet.live.states.some((state) => state.id === pool.moves!.state)) {
       issue(["sheet", "live", "pools", index, "moves", "state"], `Unknown live state "${pool.moves.state}"`);
     }
@@ -20139,15 +20908,22 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
   // Each combat style once, and one of them built in (1.379): a client without a registered style
   // plays the first built-in one listed, never one the list leaves out.
   def.combat?.styles?.forEach((id, index, named) => {
-    if (named.indexOf(id) !== index) issue(["combat", "styles", index], `Duplicate combat style "${id}"`);
+    // `turn-based` and `classic` name the same style (1.902).
+    if (named.findIndex((other) => gameCombatStyleId(other) === gameCombatStyleId(id)) !== index)
+      issue(["combat", "styles", index], `Duplicate combat style "${id}"`);
   });
   if (
     def.combat?.styles &&
-    !def.combat.styles.some((id) => (BUILT_IN_GAME_COMBAT_STYLES as readonly string[]).includes(id))
+    // (Choose Your Action is one every client has, where the ruleset has rules for it)
+    !def.combat.styles.some(
+      (id) =>
+        (BUILT_IN_GAME_COMBAT_STYLES as readonly string[]).includes(gameCombatStyleId(id)) &&
+        (id !== "cya" || !!def.cya),
+    )
   ) {
     issue(
       ["combat", "styles"],
-      "List classic or tactical too (or narrated), for a client that has none of the other styles",
+      "List turn-based or tactical too (or narrated), for a client that has none of the other styles",
     );
   }
 
@@ -20221,12 +20997,22 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         derived: idsOf(sheet.derived),
         fields: idsOf(sheet.fields),
         tracks: idsOf(sheet.live.tracks),
+        wounds: idsOf(sheet.live.tracks.filter((one) => one.levels ?? one.boxes)),
+        notes: idsOf(sheet.live.text),
         pools: idsOf(sheet.live.pools),
         lists: idsOf(sheet.lists),
         conditions: idsOf(sheet.live.conditions),
         bands: idsOf(def.resolution.outcomes?.tiers ?? []),
         buys: idsOf(def.resolution.buys ?? []),
         rests: idsOf(def.rests),
+        items: new Set(
+          (def.catalogs ?? []).flatMap((catalog) =>
+            (catalog.entries ?? []).flatMap((entry) => (entry.item ? [`${catalog.id}/${entry.id}`] : [])),
+          ),
+        ),
+        files: idsOf(
+          (def.catalogs ?? []).filter((one) => (one.asset ?? one.from) !== undefined && one.holds !== "creatures"),
+        ),
         steps: new Set(
           "difficultyLadder" in def.resolution ? def.resolution.difficultyLadder?.map((s) => s.label) : [],
         ),
@@ -20268,6 +21054,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue([...path, "track"], `"${op.track}" is a wound track: it has no start to go back to`);
       if (op.as !== undefined && (!tracks.has(op.as) || woundTracks.has(op.as) || woundTracks.has(op.track ?? "")))
         issue([...path, "as"], `"${op.as}" is no counter to read`);
+      op.without?.forEach((id, at) => {
+        if (!sheet.live.conditions.some((one) => one.id === id))
+          issue([...path, "without", at], `Unknown condition "${id}"`);
+      });
       if (op.state !== undefined) {
         const state = stateById.get(op.state);
         if (!state) issue([...path, "state"], `Unknown state "${op.state}"`);
@@ -20869,6 +21659,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             issue([...path, "within", "filter"], `No text or tags filter "${step.within.filter}"`);
           }
         }
+        step.except?.forEach((id, exceptIndex) => {
+          if (catalogSteps.get(id) !== step.catalog)
+            issue([...path, "except", exceptIndex], `No step "${id}" on the same catalog before this one`);
+        });
         catalogSteps.set(step.id, step.catalog);
       } else if (step.kind === "fields") {
         step.fields.forEach((id, fieldIndex) => {
@@ -21245,7 +22039,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         }
       }
     });
-    builderChoicesIssues(def, issue);
+    builderChoicesIssues(def, issue, refReadsSheet);
     if (abilitySteps > 1) issue(["sheet", "builder", "steps"], "A builder sets the scores in one step");
     // Creation rules (1.155) read the sheet as it stands and sit on a step's badge.
     unique(sheet.builder.constraints ?? [], ["sheet", "builder", "constraints"], "builder rule");
@@ -21318,8 +22112,8 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       return null;
     }
     const typeOf = (id: string) => list.columns.find((column) => column.id === id)?.type;
-    if (source.onlyWhen && typeOf(source.onlyWhen) !== "boolean") {
-      issue([...path, "onlyWhen"], "Must name a boolean column");
+    if (source.onlyWhen && !["boolean", "number"].includes(typeOf(source.onlyWhen) ?? "")) {
+      issue([...path, "onlyWhen"], "Must name a boolean or a number column");
     }
     // `alwaysWhen` is the exception to `onlyWhen`. Alone it would gate nothing, which reads like
     // a filter and lets every row through.
@@ -21442,6 +22236,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     } else if ((initiative.dice === undefined) === (initiative.pool === undefined)) {
       issue(at("initiative"), "Initiative is thrown as dice or as a pool: one of the two");
     }
+    for (const [index, tag] of (initiative.last ?? []).entries())
+      if (!def.items?.tags?.some((one) => one.id === tag))
+        issue(at("initiative", "last", index), `Unknown item tag "${tag}"`);
     if (initiative.side && (!initiative.dice || initiative.checkAbility !== undefined))
       issue(at("initiative", "side"), "A side throws dice, and it is nobody's own check");
     if (initiative.modifier) {
@@ -21563,6 +22360,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         if (guard.upgrades && !resolution.difficulty.upgrade)
           issue(at("symbols", "guard", "upgrades"), "The ruleset has no upgraded difficulty dice");
       }
+      for (const [index, pool] of (combat.symbols.creaturePools ?? []).entries())
+        if (!sheet.live.pools.some((one) => one.id === pool))
+          issue(at("symbols", "creaturePools", index), `Unknown pool "${pool}"`);
       if (combat.symbols.coverAs && !(combat.cover && resolution.setback))
         issue(at("symbols", "coverAs"), "Cover thrown as setback dice needs combat.cover and setback dice");
       combat.symbols.bands?.forEach((band, index, bands) => {
@@ -21607,9 +22407,24 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           !spend.track &&
           !spend.boost &&
           !spend.setback &&
-          !spend.pool
+          !spend.pool &&
+          !spend.strikes &&
+          !spend.gives
         ) {
-          issue(path(), "A spend buys something: damage, critical, condition, track, pool, boost or setback");
+          issue(
+            path(),
+            "A spend buys something: damage, critical, condition, track, pool, boost, setback, strikes or gives",
+          );
+        }
+        // Another strike and a budget are the attacker's (1.919).
+        if (spend.strikes && (spend.when !== "hit" || spend.by !== "attacker"))
+          issue(path("strikes"), "Another strike is bought by the attacker on a hit");
+        if (spend.gives) {
+          if (spend.by !== "attacker") issue(path("gives"), "A budget is given to the attacker");
+          if (!combat.economy.budgets.some((one) => one.id === spend.gives!.budget))
+            issue(path("gives", "budget"), `Unknown budget "${spend.gives.budget}"`);
+          if (spend.gives.limit && !combat.spendLimits?.some((one) => one.pool === spend.gives!.limit))
+            issue(path("gives", "limit"), `"${spend.gives.limit}" has no combat.spendLimits`);
         }
         if (spend.pool) {
           if (!sheet.live.pools.some((pool) => pool.id === spend.pool!.id))
@@ -21639,8 +22454,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             `"${twin.id}" already puts that condition, or one of its kind, on the same one; one throw lands one`,
           );
         }
-        // A condition and a critical land once however many copies are bought, so one is all a throw buys.
-        if ((spend.condition || spend.critical) && spend.max > 1) {
+        // A condition and a critical land once however many copies are bought, so one is all a throw buys. A critical
+        // again counts where the ruleset's injuries say so (1.919).
+        if ((spend.condition || (spend.critical && !combat.injuries?.again)) && spend.max > 1) {
           issue(path("max"), "A condition or a critical lands once, so a spend that gives one is bought at most once");
         }
         if (spend.boost && !resolution.boost) issue(path("boost"), "The ruleset's symbol pool has no boost dice");
@@ -21674,6 +22490,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (test.pool && !sheet.live.pools.some((pool) => pool.id === test.pool!.id))
         issue(here("pool", "id"), `Unknown live pool "${test.pool.id}"`);
       if (test.damageTypes && test.on !== "harmed") issue(here("damageTypes"), 'Damage types go with "on": "harmed"');
+      if (test.sees && test.on !== "turn-start") issue(here("sees"), '"sees" goes with "on": "turn-start"');
       test.applies.forEach((one, which) => {
         if (!conditions.has(one.condition))
           issue(here("applies", which, "condition"), `Unknown condition "${one.condition}"`);
@@ -21700,6 +22517,16 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       for (const tag of remap.tags ?? []) {
         if (!def.items?.tags?.some((entry) => entry.id === tag)) issue([...path, "tags"], `Unknown item tag "${tag}"`);
       }
+    });
+    combat.damageKinds?.halved?.forEach((halved, index) => {
+      const path = at("damageKinds", "halved", index);
+      checkRef(halved.when, [...path, "when"], derivedIds);
+      if (!pooled) issue(path, 'Halved damage kinds need a "dice-pool" fight');
+      const health = combat.health;
+      const kinds =
+        "track" in health ? (sheet.live.tracks.find((track) => track.id === health.track)?.kinds ?? []) : [];
+      if (!kinds.some((kind) => kind.id === halved.kind))
+        issue([...path, "kind"], `"${halved.kind}" is not a kind of the health track`);
     });
     // The same rule the check dice follow: an extreme face is only a face when one die was thrown.
     const naturals = combat.attackRoll?.naturals;
@@ -21749,6 +22576,39 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     }
     if (!under && (combat.attackRoll?.defend || combat.attackRoll?.armor || combat.attackRoll?.wounds))
       issue(at("attackRoll"), 'A defense roll, armor and wounds go with attacks rolled at or under skill ("under")');
+    const rolled = combat.attackRoll;
+    if (
+      !under &&
+      (rolled?.criticalHits || rolled?.criticalMisses || rolled?.aims || combat.wounded || combat.economy.step)
+    )
+      issue(
+        at("attackRoll"),
+        '"criticalHits", "criticalMisses", "aims", "wounded" and "economy.step" go with attacks rolled at or under skill ("under")',
+      );
+    const known = (condition: string | undefined, where: (string | number)[]) => {
+      if (condition !== undefined && !combat.conditions?.some((one) => one.condition === condition))
+        issue(where, `"${condition}" is not a condition of this fight`);
+    };
+    for (const table of ["criticalHits", "criticalMisses"] as const)
+      rolled?.[table]?.results.forEach((result, index, all) => {
+        known(result.condition, at("attackRoll", table, "results", index, "condition"));
+        if ((result.upTo === undefined) !== (index === all.length - 1))
+          issue(at("attackRoll", table, "results", index, "upTo"), 'Every result but the last says its "upTo"');
+      });
+    rolled?.aims?.forEach((aim, index) => known(aim.limb?.condition, at("attackRoll", "aims", index, "limb")));
+    known(combat.economy.step?.attacking, at("economy", "step", "attacking"));
+    known(combat.wounded?.shock?.condition, at("wounded", "shock", "condition"));
+    combat.wounded?.major?.failed.forEach((one, index) => known(one, at("wounded", "major", "failed", index)));
+    known(combat.wounded?.major?.badly?.condition, at("wounded", "major", "badly", "condition"));
+    const shock = combat.conditions?.find((one) => one.condition === combat.wounded?.shock?.condition);
+    if (shock && !shock.value) issue(at("wounded", "shock"), "The condition shock puts on holds a value");
+    if (combat.wounded?.major) checkRef(combat.wounded.major.check, at("wounded", "major", "check"), derivedIds);
+    if (combat.wounded?.major?.bonus) checkRef(combat.wounded.major.bonus, at("wounded", "major", "bonus"), derivedIds);
+    if (combat.wounded?.shock?.unless)
+      checkRef(combat.wounded.shock.unless, at("wounded", "shock", "unless"), derivedIds);
+    for (const id of [...Object.keys(rolled?.defend?.retreat ?? {}), ...(combat.wounded?.slowed?.rolls ?? [])])
+      if (!rolled?.defend?.rolls.some((roll) => roll.id === id))
+        issue(at("attackRoll", "defend"), `"${id}" is none of the defense rolls`);
     for (const roll of combat.attackRoll?.defend?.rolls ?? [])
       checkRef(roll.value, at("attackRoll", "defend", "rolls"), derivedIds);
     if (combat.attackRoll?.armor) checkRef(combat.attackRoll.armor, at("attackRoll", "armor"), derivedIds);
@@ -21763,6 +22623,22 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         at("attackRoll", "multipleAttack"),
         "A penalty on later attacks is added to a summed attack roll, which a dice-pool or symbol-pool fight does not throw: leave multipleAttack out",
       );
+    }
+    if (combat.kind !== "attack-vs-defense")
+      combat.conditions?.forEach((rule, index) => {
+        if (rule.flatEnds)
+          issue(
+            at("conditions", index, "flatEnds"),
+            "A bare roll throws the attack dice, which only an attack-vs-defense fight has: use an applied condition's saveEnds",
+          );
+      });
+    if (multiple?.against) {
+      const where = at("attackRoll", "multipleAttack", "against");
+      checkRef(multiple.against.when, [...where, "when"], derivedIds);
+      multiple.against.conditions.forEach((id, index) => {
+        if (!def.sheet.live.conditions.some((one) => one.id === id))
+          issue([...where, "conditions", index], `Unknown condition "${id}"`);
+      });
     }
     const lighterColumn = multiple?.lighter?.column;
     if (lighterColumn !== undefined) {
@@ -21784,6 +22660,11 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (naturals && combat.attackRoll!.dice.count !== 1 && (naturals.max !== "none" || naturals.min !== "none")) {
       issue(at("attackRoll", "naturals"), "Natural results need a single die; with several dice use none");
     }
+    const harmKind = (kind: string, path: (string | number)[]) => {
+      const { health } = combat;
+      const kinds = "track" in health ? sheet.live.tracks.find((one) => one.id === health.track)?.kinds : undefined;
+      if (!kinds?.some((one) => one.id === kind)) issue(path, `"${kind}" is not a kind of the health track`);
+    };
     if (combat.pool) {
       const sides = resolution.kind === "dice-pool" ? resolution.die.sides : undefined;
       if (combat.pool.damageTarget !== undefined && sides !== undefined && combat.pool.damageTarget > sides) {
@@ -21831,8 +22712,15 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           checkRef(roll.dice, at("pool", "defend", "rolls", index, "dice"), derivedIds);
           if (ids.has(roll.id)) issue(at("pool", "defend", "rolls", index, "id"), `Duplicate defense "${roll.id}"`);
           ids.add(roll.id);
+          roll.stops?.forEach((stop, at2) => {
+            const here = at("pool", "defend", "rolls", index, "stops", at2);
+            harmKind(stop.kind, [...here, "kind"]);
+            if (stop.when) checkRef(stop.when, [...here, "when"], derivedIds);
+          });
         });
       }
+      if (combat.pool.rangeTargets && !combat.distance)
+        issue(at("pool", "rangeTargets"), 'How far a shot goes is measured, so the block declares "distance" too');
     }
     // What one combatant may spend of a pool per turn or round: a pool the sheet keeps, once each.
     const limited = new Set<string>();
@@ -21852,6 +22740,14 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           issue(at("mends", index, "kinds", at2), `Unknown kind of harm "${kind}"`);
       });
       checkRef(rule.by, at("mends", index, "by"), derivedIds);
+      if (rule.cost) declaredPool(rule.cost.pool, at("mends", index, "cost", "pool"));
+      if (rule.rolled && !pooled) issue(at("mends", index, "rolled"), 'A pool is thrown in a "dice-pool" fight only');
+    });
+    combat.felledBy?.forEach((rule, index) => {
+      rule.kinds.forEach((kind, at2) => harmKind(kind, at("felledBy", index, "kinds", at2)));
+      if (rule.who) checkRef(rule.who, at("felledBy", index, "who"), derivedIds);
+      if (rule.condition !== undefined && !conditions.has(rule.condition))
+        issue(at("felledBy", index, "condition"), `Unknown condition "${rule.condition}"`);
     });
     combat.spendLimits?.forEach((limit, index) => {
       const path = at("spendLimits", index);
@@ -21859,8 +22755,27 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       if (limited.has(limit.pool)) issue([...path, "pool"], `"${limit.pool}" is limited twice`);
       limited.add(limit.pool);
       checkRef(limit.max, [...path, "max"], derivedIds);
+      limit.notWith?.forEach((other, at2) => {
+        if (other === limit.pool || !combat.spendLimits!.some((one) => one.pool === other))
+          issue([...path, "notWith", at2], `"${other}" is no other pool with a limit of its own`);
+      });
     });
     // Losing heart (1.762): a save the sheet has, and a condition it knows.
+    const spoiled = combat.harmedBeforeActing?.condition;
+    if (spoiled !== undefined && !combat.conditions?.some((entry) => entry.condition === spoiled))
+      issue(at("harmedBeforeActing", "condition"), `"${spoiled}" has no entry in combat.conditions`);
+    combat.harmedBeforeActing?.loses?.pools.forEach((pool, index) => {
+      if (!sheet.live.pools.some((one) => one.id === pool))
+        issue(at("harmedBeforeActing", "loses", "pools", index), `Unknown live pool "${pool}"`);
+    });
+    if (combat.harmedBeforeActing?.loses?.who)
+      checkRef(combat.harmedBeforeActing.loses.who, at("harmedBeforeActing", "loses", "who"), derivedIds);
+    combat.initiative.lastUnlessCasting?.forEach((id, index) => {
+      if (!def.catalogs?.some((catalog) => catalog.id === id))
+        issue(at("initiative", "lastUnlessCasting", index), `Unknown catalog "${id}"`);
+    });
+    if (combat.initiative.lastUnlessCasting && !combat.initiative.last)
+      issue(at("initiative", "lastUnlessCasting"), '"lastUnlessCasting" is an exception to "last", so it goes with it');
     const morale = combat.morale;
     if (morale) {
       if (
@@ -21926,9 +22841,16 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     };
     if (combat.injuries) {
       const { track, results } = combat.injuries;
+      if (combat.injuries.worse) checkRef(combat.injuries.worse, at("injuries", "worse"), derivedIds);
+      if (combat.injuries.spared) checkRef(combat.injuries.spared, at("injuries", "spared"), derivedIds);
       const counted = track !== undefined ? sheet.live.tracks.find((one) => one.id === track) : undefined;
       if (track !== undefined && (!counted || counted.kinds))
         issue(at("injuries", "track"), `"${track}" is not a plain live track`);
+      const { note } = combat.injuries;
+      if (note !== undefined && !sheet.live.text.some((one) => one.id === note))
+        issue(at("injuries", "note"), `"${note}" is not a live text field`);
+      if (note !== undefined && track === undefined)
+        issue(at("injuries", "note"), "Injuries are written down where a track counts them");
       results.forEach((result, index) => {
         const path = (...rest: (string | number)[]) => at("injuries", "results", index, ...rest);
         const last = index === results.length - 1;
@@ -21951,7 +22873,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     // Everything below means nothing without a cell to measure in, so a ruleset that declares one
     // of them and no `distance` is told here rather than carrying a rule no fight could ever read.
     if (!combat.distance) {
-      const needsDistance = (["ranged", "cover", "elevation", "opportunity", "flanking"] as const).find(
+      const needsDistance = (["ranged", "cover", "elevation", "opportunity", "flanking", "withdrawal"] as const).find(
         (key) => combat[key] !== undefined,
       );
       if (needsDistance) {
@@ -21968,9 +22890,17 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
     if (combat.opportunity) {
       checkBudget(combat.opportunity.budget, at("opportunity", "budget"));
       if (combat.opportunity.when) checkRef(combat.opportunity.when, at("opportunity", "when"), derivedIds);
+      combat.opportunity.also?.catalogs?.forEach((id, index) => {
+        if (!def.catalogs?.some((catalog) => catalog.id === id))
+          issue(at("opportunity", "also", "catalogs", index), `Unknown catalog "${id}"`);
+      });
     }
     if (combat.flanking && !conditions.has(combat.flanking.condition))
       issue(at("flanking", "condition"), `Unknown condition "${combat.flanking.condition}"`);
+    if (combat.withdrawal && !conditions.has(combat.withdrawal.condition))
+      issue(at("withdrawal", "condition"), `Unknown condition "${combat.withdrawal.condition}"`);
+    if (combat.withdrawal && combat.economy.movementCosts)
+      issue(at("withdrawal"), "A retreat gives up the turn's action, so walking is not itself paid for in actions");
     if (combat.ranged?.step !== undefined && combat.kind !== "attack-vs-defense")
       issue(at("ranged", "step"), 'A penalty for each step of range is taken off a summed roll ("attack-vs-defense")');
     // Readying (1.288): released with a budget the fight has, and held by a concentration it keeps.
@@ -21980,12 +22910,19 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         issue(at("readying", "concentrates"), "A spell held by concentration needs combat.concentration");
     }
     if (combat.offHand) checkBudget(combat.offHand.budget, at("offHand", "budget"));
+    if (combat.drawing) checkBudget(combat.drawing.budget, at("drawing", "budget"));
+    if (combat.drawing?.freeWhen)
+      checkRef(combat.drawing.freeWhen.value, at("drawing", "freeWhen", "value"), derivedIds);
     if (combat.offHand?.fullWhen) checkRef(combat.offHand.fullWhen, at("offHand", "fullWhen"), derivedIds);
 
     // Contests: the checks they read, the budget they spend and the conditions they touch all exist,
     // and what they measure in distance needs a cell to measure it in.
     const contestChecks = unique(combat.checks ?? [], at("checks"), "contest check");
-    combat.checks?.forEach((check, index) => checkRef(check.value, at("checks", index, "value"), derivedIds));
+    combat.checks?.forEach((check, index) => {
+      checkRef(check.value, at("checks", index, "value"), derivedIds);
+      if (check.upgrades) checkRef(check.upgrades, at("checks", index, "upgrades"), derivedIds);
+    });
+    if (combat.initiative.upgrades) checkRef(combat.initiative.upgrades, at("initiative", "upgrades"), derivedIds);
     unique(combat.contests ?? [], at("contests"), "contest");
     if (combat.standard?.includes("search") && !combat.hiding)
       issue(at("standard"), "Search looks for whoever is hiding, so it needs combat.hiding");
@@ -22093,7 +23030,12 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         });
       }
       if (contest.from) conditionId(contest.from.holding, [...path, "from", "holding"]);
+      if (contest.freeSlot && !def.items?.slots?.some((slot) => slot.id === contest.freeSlot!.slot)) {
+        issue([...path, "freeSlot", "slot"], `Unknown item slot "${contest.freeSlot.slot}"`);
+      }
       if (contest.targetHolds) conditionId(contest.targetHolds, [...path, "targetHolds"]);
+      if (contest.notSelf && contest.targets !== "ally" && contest.targets !== "any")
+        issue([...path, "notSelf"], '"notSelf" is on a contest pointed at an "ally" or "any" creature');
       contest.actorHolds?.forEach((id, holdIndex) => conditionId(id, [...path, "actorHolds", holdIndex]));
       // A size of the fight's own (1.587).
       if (
@@ -22139,10 +23081,10 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             [...path, "defenderDc"],
             "A pool fight counts successes, so it has no total to meet the target's own DC with",
           );
-        if (contest.pulls || contest.from)
+        if (contest.pulls)
           issue(
             [...path, "defenderDc"],
-            "A contest that breaks free or pulls is rolled against its hold's escape DC, not the target's own",
+            "A contest that pulls is rolled against its hold's escape DC, not the target's own",
           );
       }
       // The target's recovery DC (1.876) is the one a value dying rule makes, met by the dying and nobody else,
@@ -22185,7 +23127,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           );
       }
       // A condition put on at a number (1.862) holds one, no higher than its max.
-      const valued = (entry: { condition: string; value?: number }, where: (string | number)[]) => {
+      const valued = (entry: { condition: string; value?: number | "margin" }, where: (string | number)[]) => {
         if (entry.value === undefined) return;
         const held = combat.conditions?.find((one) => one.condition === entry.condition)?.value;
         if (!held)
@@ -22193,7 +23135,7 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
             [...where, "value"],
             `"${entry.condition}" holds no value, so write one under its combat.conditions entry before a contest puts it on at ${entry.value}`,
           );
-        else if (entry.value > held.max)
+        else if (typeof entry.value === "number" && entry.value > held.max)
           issue([...where, "value"], `"${entry.condition}" holds a value of ${held.max} at most, not ${entry.value}`);
       };
       const damageTypes = combat.damageTypes?.map((type) => type.trim().toLowerCase());
@@ -22358,14 +23300,45 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       // A skill written as text (1.893) is read by its id or its label.
       column(source.toHit.skill?.column, "enum", [...path, "toHit", "skill", "column"], true);
       column(source.strikesCappedBy?.column, "boolean", [...path, "strikesCappedBy", "column"]);
+      column(source.during?.column, "enum", [...path, "during", "column"], true);
+      column(source.toHit.target?.column, "number", [...path, "toHit", "target", "column"]);
+      if (source.toHit.target && !pooled)
+        issue([...path, "toHit", "target"], 'A per-die target needs a "dice-pool" fight');
+      source.tags?.forEach((rule, at2) => {
+        if (typeOf(rule.when.column) === undefined)
+          issue([...path, "tags", at2, "when", "column"], `Unknown column "${rule.when.column}"`);
+        if (rule.unless && typeOf(rule.unless.column) === undefined)
+          issue([...path, "tags", at2, "unless", "column"], `Unknown column "${rule.unless.column}"`);
+      });
+      source.blows?.forEach((rule, at2) => {
+        const here = [...path, "blows", at2];
+        if (typeOf(rule.when.column) === undefined)
+          issue([...here, "when", "column"], `Unknown column "${rule.when.column}"`);
+        if (rule.who) checkRef(rule.who, [...here, "who"], derivedIds);
+        rule.onHit?.forEach((entry, at3) => {
+          if (!conditions.has(entry.condition))
+            issue([...here, "onHit", at3, "condition"], `Unknown condition "${entry.condition}"`);
+          if (entry.mode !== undefined) issue([...here, "onHit", at3, "mode"], 'A row has no modes, so no "mode"');
+        });
+        for (const id of [...(rule.targetHolds?.conditions ?? []), ...(rule.targetHolds?.fromSelf ?? [])])
+          if (!conditions.has(id)) issue([...here, "targetHolds"], `Unknown condition "${id}"`);
+        if (rule.drain?.pool !== undefined && !def.sheet.live.pools.some((one) => one.id === rule.drain!.pool))
+          issue([...here, "drain", "pool"], `Unknown pool "${rule.drain.pool}"`);
+      });
       column(source.toHit.proficiency?.column, "boolean", [...path, "toHit", "proficiency", "column"]);
       column(source.toHit.bonus?.column, "number", [...path, "toHit", "bonus", "column"]);
-      if (source.toHit.sheetBonus) {
-        checkRef(source.toHit.sheetBonus.value, [...path, "toHit", "sheetBonus", "value"], derivedIds);
-        const when = source.toHit.sheetBonus.when;
-        if (when && typeOf(when.column) === undefined)
-          issue([...path, "toHit", "sheetBonus", "when", "column"], `Unknown column "${when.column}"`);
+      for (const [part, key, bonus] of [
+        ["toHit", "sheetBonus", source.toHit.sheetBonus],
+        ["damage", "sheetBonus", source.damage.sheetBonus],
+        ["damage", "sheetDice", source.damage.sheetDice],
+      ] as const) {
+        if (!bonus) continue;
+        checkRef(bonus.value, [...path, part, key, "value"], derivedIds);
+        if (bonus.when && typeOf(bonus.when.column) === undefined)
+          issue([...path, part, key, "when", "column"], `Unknown column "${bonus.when.column}"`);
       }
+      if (source.damage.sheetDice && !pooled)
+        issue([...path, "damage", "sheetDice"], 'Dice off the sheet are added in a "dice-pool" fight only');
       column(
         source.damage.dice.column,
         "dice",
@@ -22470,8 +23443,18 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           `"${name}" is priced here but this ruleset has no "${name}" in combat.standard`,
         );
     }
+    for (const name of Object.keys(combat.standardNames ?? {})) {
+      if (!standard.has(name))
+        issue(
+          at("standardNames", name),
+          `"${name}" is given a name here but this ruleset has no "${name}" in combat.standard`,
+        );
+    }
     if (standard.has("split") !== (combat.pool?.split !== undefined)) {
       issue(at("pool", "split"), 'Splitting a turn needs both "split" in combat.standard and combat.pool.split');
+    }
+    if (combat.pool?.splitShare && combat.pool.split === undefined) {
+      issue(at("pool", "splitShare"), "Actions that share a turn's dice need combat.pool.split");
     }
     // A part of a standard action nobody can take says nothing, and a save the sheet never declared
     // cannot be rolled with advantage.
@@ -22482,6 +23465,9 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
       combat.standardEffects.dodge.saves.forEach((save, index) => {
         if (!saves.has(save)) issue(at("standardEffects", "dodge", "saves", index), `Unknown save "${save}"`);
       });
+    }
+    if (combat.standardEffects?.disengage && !standard.has("disengage")) {
+      issue(at("standardEffects", "disengage"), "This ruleset has no disengage for this to belong to");
     }
     if (combat.standardEffects?.help && !standard.has("help")) {
       issue(at("standardEffects", "help"), "This ruleset has no help for this to belong to");
@@ -23047,8 +24033,15 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
         }
       });
       // Taken off at will (1.622) on a budget the ruleset has.
-      if (entry.endable && !combat.economy.budgets.some((one) => one.id === entry.endable!.budget))
-        issue([...path, "endable", "budget"], `Unknown budget "${entry.endable.budget}"`);
+      if (entry.wearsItem) {
+        if (!combat.conditions?.some((one) => one.condition === entry.wearsItem!.breaks))
+          issue([...path, "wearsItem", "breaks"], `"${entry.wearsItem.breaks}" has no entry in combat.conditions`);
+        if (!def.items?.stats?.some((one) => one.id === entry.wearsItem!.health))
+          issue([...path, "wearsItem", "health"], `Unknown item stat "${entry.wearsItem.health}"`);
+      }
+      const endable = entry.endable;
+      if (endable && "budget" in endable && !combat.economy.budgets.some((one) => one.id === endable.budget))
+        issue([...path, "endable", "budget"], `Unknown budget "${endable.budget}"`);
       // A ward on its holder (1.520): of the ruleset's own catalogs, and never raised by a cast's steps.
       entry.wards?.catalogs.forEach((catalogId, catalogIndex) => {
         if (!def.catalogs?.some((catalog) => catalog.id === catalogId)) {
@@ -23356,6 +24349,12 @@ function refineRulesetDefinition(def: RulesetDefinitionBase, ctx: z.RefinementCt
           if (tier[key][0] > tier[key][1])
             issue(at("threat", "tiers", index, key, 0), "The lowest is above the highest");
         }
+        tier.like?.forEach((ref, place) => {
+          const [catalogId, entryId] = ref.split("/");
+          const catalog = def.catalogs?.find((one) => one.id === catalogId);
+          if (!catalog || catalog.holds !== "creatures" || !entryId)
+            issue(at("threat", "tiers", index, "like", place), `"${ref}" names no creature: write <catalog>/<entry>`);
+        });
       });
       const budget = combat.threat.budget;
       if (budget) {
@@ -23848,174 +24847,9 @@ export type RulesetList = RulesetSheetSchema["lists"][number];
  *  and the `use` command all take it. */
 export type RulesetCatalogEntriesById = Record<string, readonly RulesetCatalogEntry[]>;
 
-/** Whether a row of values could be stored in a list, column by column. Shared on purpose: the
- *  schema runs it over every catalog entry, and the client runs it again over the rows a player
- *  picked, so the picker can never splice in something the editor would then refuse. A sheet's
- *  fields have the same shapes as a list's columns, so a creature's fields are read by it too, and
- *  `noun` says which of the two a message is about. */
-export function rulesetListRowIssues(
-  list: { columns: ReadonlyArray<RulesetListColumn | RulesetField | RulesetItemStat> },
-  values: Record<string, unknown>,
-  noun: "Column" | "Field" | "Stat" = "Column",
-): string[] {
-  const issues: string[] = [];
-  const columns = new Map(list.columns.map((column) => [column.id, column]));
-  for (const [key, value] of Object.entries(values)) {
-    const column = columns.get(key);
-    if (!column) {
-      issues.push(`Unknown ${noun.toLowerCase()} "${key}"`);
-      continue;
-    }
-    if (column.type === "number") {
-      if (typeof value !== "number") issues.push(`${noun} "${key}" takes a number`);
-      else if (column.integer && !Number.isInteger(value)) issues.push(`${noun} "${key}" takes a whole number`);
-      else if (value < column.min || value > column.max) {
-        issues.push(`${noun} "${key}" is outside ${column.min} to ${column.max}`);
-      }
-    } else if (column.type === "boolean") {
-      if (typeof value !== "boolean") issues.push(`${noun} "${key}" takes true or false`);
-    } else if (column.type === "enum") {
-      if (typeof value !== "string" || !column.values.includes(value)) {
-        issues.push(`${noun} "${key}" takes one of its declared values`);
-      }
-    } else if (column.type === "dice") {
-      if (typeof value !== "string" || value.length > 40) issues.push(`${noun} "${key}" takes dice text`);
-    } else if (typeof value !== "string") {
-      issues.push(`${noun} "${key}" takes text`);
-    } else if (value.length > column.maxLength) {
-      issues.push(`${noun} "${key}" is longer than ${column.maxLength} characters`);
-    }
-  }
-  for (const column of list.columns) {
-    if ("required" in column && column.required && values[column.id] === undefined) {
-      issues.push(`${noun} "${column.id}" is required`);
-    }
-  }
-  return issues;
-}
-
 /** Where an issue sits inside the entries array, so the same check can be reported as a zod path
  *  inside `ruleset.json` and as a `path: message` line for a catalog asset. */
 export type RulesetCatalogEntryIssue = { path: (string | number)[]; message: string };
-
-/** A creature's sheet, against the ruleset's own names: every id on it is one the ruleset's sheet
- *  declares, and every value is one that field or column can hold. What the sheet adds up to, its health
- *  above all, is read when a fight is built rather than here, because reading it needs the sheet's
- *  own arithmetic and this file is the one everything else imports. */
-function creatureSheetIssues(
-  definition: RulesetDefinition,
-  sheet: NonNullable<RulesetCreature["sheet"]>,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-  narrowedByLayers: boolean,
-): void {
-  const known = (kind: string, ids: readonly { id: string }[], values: Record<string, unknown>, key: string) => {
-    const names = new Set(ids.map((entry) => entry.id));
-    for (const id of Object.keys(values)) {
-      if (!names.has(id)) add([...at, key, id], `Unknown ${kind} "${id}"`);
-    }
-  };
-  known("ability", definition.sheet.abilities, sheet.abilities, "abilities");
-  // A score is a whole number inside the range the ruleset gives it, exactly as the sheet editor keeps
-  // a character's.
-  for (const ability of definition.sheet.abilities) {
-    const score = sheet.abilities[ability.id];
-    if (score !== undefined && (!Number.isInteger(score) || score < ability.min || score > ability.max)) {
-      add(
-        [...at, "abilities", ability.id],
-        `Ability "${ability.id}" takes a whole number from ${ability.min} to ${ability.max}`,
-      );
-    }
-  }
-  known("skill", definition.sheet.skills, sheet.skills, "skills");
-  known("save", definition.sheet.saves, sheet.saves, "saves");
-  // What a skill or a save is set to is one of the ruleset's own proficiency tiers, and one of the
-  // tiers it offers for that kind when it narrows them.
-  const tierIds = definition.resolution.proficiencyTiers.map((tier) => tier.id);
-  const tiers = new Set(tierIds);
-  const offered = {
-    skills: new Set(definition.sheet.skillTiers ?? tierIds),
-    saves: new Set(definition.sheet.saveTiers ?? tierIds),
-  };
-  for (const key of ["skills", "saves"] as const) {
-    for (const [id, tier] of Object.entries(sheet[key])) {
-      if (!tiers.has(tier)) add([...at, key, id], `Unknown proficiency tier "${tier}"`);
-      else if (!offered[key].has(tier)) add([...at, key, id], `This ruleset does not offer "${tier}" for ${key}`);
-    }
-  }
-  // A field holds what that field holds: a number in its range, one of its values, and so on. A layer
-  // narrows an enum field for what a PLAYER may pick; a creature written against the ruleset keeps its
-  // value, which then reads as the field's default exactly as a character's does. So a definition
-  // whose layers are applied does not hold a creature to the values a layer took out.
-  const enums = new Map(
-    definition.sheet.fields.flatMap((field) => (field.type === "enum" ? [[field.id, field] as const] : [])),
-  );
-  const plain = Object.fromEntries(Object.entries(sheet.fields).filter(([id]) => !enums.has(id)));
-  const others = definition.sheet.fields.filter((field) => !enums.has(field.id));
-  for (const message of rulesetListRowIssues({ columns: others }, plain, "Field")) add([...at, "fields"], message);
-  for (const [id, field] of enums) {
-    const value = sheet.fields[id];
-    if (value === undefined) continue;
-    // The values a layer took out of this field are still the field's own; nothing else is. A layered
-    // definition keeps its `layers`, so exactly those can be read back.
-    const removed = narrowedByLayers
-      ? (definition.layers ?? []).flatMap((layer) =>
-          (layer.fields ?? []).flatMap((entry) => (entry.id === id ? entry.removeValues : [])),
-        )
-      : [];
-    if (typeof value !== "string" || !(field.values.includes(value) || removed.includes(value))) {
-      add([...at, "fields"], `Field "${id}" takes one of its declared values`);
-    }
-  }
-  // A bonus is on a skill or a save, and a whole number inside the range the ruleset gives bonuses,
-  // exactly as a character's is.
-  known("skill or save", [...definition.sheet.skills, ...definition.sheet.saves], sheet.bonuses, "bonuses");
-  const { min: bonusMin, max: bonusMax } = definition.sheet.bonusRange;
-  for (const [id, bonus] of Object.entries(sheet.bonuses)) {
-    if (!Number.isInteger(bonus) || bonus < bonusMin || bonus > bonusMax) {
-      add([...at, "bonuses", id], `Bonus "${id}" takes a whole number from ${bonusMin} to ${bonusMax}`);
-    }
-  }
-  const lists = new Map(definition.sheet.lists.map((list) => [list.id, list]));
-  for (const [listId, rows] of Object.entries(sheet.lists)) {
-    const list = lists.get(listId);
-    if (!list) {
-      add([...at, "lists", listId], `Unknown list "${listId}"`);
-      continue;
-    }
-    if (rows.length > list.maxItems) add([...at, "lists", listId], `"${listId}" holds at most ${list.maxItems} rows`);
-    rows.forEach((row, index) => {
-      // Held to exactly what a catalog's row is held to, less the mark that says which entry it is.
-      const { [RULESET_CATALOG_ROW_KEY]: _mark, [RULESET_STANDS_FOR_ROW_KEY]: _standsFor, ...values } = row;
-      for (const message of rulesetListRowIssues(list, values)) add([...at, "lists", listId, index], message);
-      // A row picked out of a catalog says which entry it is, which is what a fight reads its price
-      // and its mechanics from. The catalog has to be one that holds rows and feeds this list; when
-      // it is written inline, the entry has to be in it too. A row that stands for another entry
-      // (1.493) is held to the same.
-      for (const key of [RULESET_CATALOG_ROW_KEY, RULESET_STANDS_FOR_ROW_KEY]) {
-        const ref = row[key];
-        if (ref === undefined) continue;
-        const where = [...at, "lists", listId, index, key];
-        const slash = typeof ref === "string" ? ref.indexOf("/") : -1;
-        if (typeof ref !== "string" || slash <= 0 || slash === ref.length - 1) {
-          add(where, `"${String(ref)}" is not a <catalog>/<entry> reference`);
-          continue;
-        }
-        const catalogId = ref.slice(0, slash);
-        const catalog = definition.catalogs?.find((candidate) => candidate.id === catalogId);
-        // A bestiary declares no feeds, so it is never one of these.
-        if (!catalog?.feeds?.includes(listId)) {
-          add(where, `No catalog "${catalogId}" feeds the list "${listId}"`);
-          continue;
-        }
-        const entryId = ref.slice(slash + 1);
-        if (catalog.entries && !catalog.from && !catalog.entries.some((entry) => entry.id === entryId)) {
-          add(where, `Catalog "${catalogId}" has no entry "${entryId}"`);
-        }
-      }
-    });
-  }
-}
 
 /** A character's build held to the same rule as a creature's sheet: every id is one the ruleset
  *  declares and every value is one it can hold. One `path: message` line per problem. Professor Mari
@@ -24030,276 +24864,6 @@ export function rulesetSheetBuildIssues(definition: RulesetDefinition, build: Ru
     false,
   );
   return issues;
-}
-
-/** The die a `dice-pool` ruleset throws, which is the die every damage roll of its fights throws. */
-function poolDieSides(definition: RulesetDefinition): number | undefined {
-  return definition.resolution.kind === "dice-pool" ? definition.resolution.die.sides : undefined;
-}
-
-/** Everything a creature must satisfy against the ruleset that declares it: every name it carries
- *  is one the `combat` block or the sheet already has. Shared by the inline catalogs in
- *  `ruleset.json` and by a `catalogs/<id>.json` asset, so both are held to one rule. */
-/** An escape DC is what breaking free of a condition is rolled against, so the fight has a contest
- *  that breaks free of it, and it is a number a summed roll can meet: a pool fight counts successes. */
-/** What is wrong with a target test (1.168): every type and tag it names is the ruleset's own. */
-function targetIsIssues(
-  definition: RulesetDefinition,
-  test: RulesetTargetIs | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  if (!test) return;
-  if (test.except) targetIsIssues(definition, test.except, [...at, "except"], add);
-  test.anyOf?.forEach((one, index) => targetIsIssues(definition, one, [...at, "anyOf", index], add));
-  // Conditions held (1.555) are the fight's own.
-  test.holding?.forEach((id, index) => {
-    if (!definition.combat?.conditions?.some((one) => one.condition === id))
-      add([...at, "holding", index], `Unknown combat condition "${id}"`);
-  });
-  // Sizes (1.403) read combat.sizes.
-  for (const key of ["upToSize", "atLeastSize"] as const) {
-    const size = test[key];
-    if (size === undefined) continue;
-    const sizes = definition.combat?.sizes;
-    if (!sizes) add([...at, key], `"${key}" reads combat.sizes, so the block declares "sizes" too`);
-    else if (!sizes.order.some((one) => one.id === size)) add([...at, key], `Unknown size "${size}"`);
-  }
-  if (test.types === undefined && test.tags === undefined) return;
-  const kinds = definition.combat?.creatureTypes;
-  if (!kinds) {
-    add(at, "This ruleset declares no creature types for a target to be");
-    return;
-  }
-  test.types?.forEach((type, index) => {
-    if (!kinds.types.some((one) => one.id === type)) add([...at, "types", index], `Unknown creature type "${type}"`);
-  });
-  test.tags?.forEach((tag, index) => {
-    if (!kinds.tags?.some((one) => one.id === tag)) add([...at, "tags", index], `Unknown creature tag "${tag}"`);
-  });
-}
-
-/** How much one creature holds inside it (1.405): sizes the fight has. */
-function insideRoomIssues(
-  definition: RulesetDefinition,
-  room: RulesetInsideRoom | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  if (!room?.takes) return;
-  const sizes = definition.combat?.sizes;
-  for (const size of Object.keys(room.takes)) {
-    if (!sizes) add([...at, "takes", size], '"takes" reads combat.sizes, so the block declares "sizes" too');
-    else if (!sizes.order.some((one) => one.id === size)) add([...at, "takes", size], `Unknown size "${size}"`);
-  }
-}
-
-/** The target tests one action, entry or use carries (1.168): on its extra clauses, the conditions it
- *  applies, and who it may be pointed at. */
-function targetTestIssues(
-  definition: RulesetDefinition,
-  carrier: {
-    plus?: ReadonlyArray<{ targetIs?: RulesetTargetIs }>;
-    applies?: ReadonlyArray<{
-      targetIs?: RulesetTargetIs;
-      destroysUpTo?: RulesetDestroysUpTo[];
-      value?: RulesetValueRef | number;
-    }>;
-    targetTypes?: {
-      is?: RulesetTargetIs;
-      not?: RulesetTargetIs;
-      abilityAtMost?: Record<string, number>;
-      abilityAtLeast?: Record<string, number>;
-      notImmuneTo?: string[];
-      calledBySelf?: true;
-    };
-    save?: RulesetSaveExtras;
-    maxAgainst?: RulesetTargetIs;
-    amountAgainst?: { is: RulesetTargetIs; amount: { dice?: string; flat?: number } };
-    amount?: unknown;
-    area?: unknown;
-    pushesOutSaved?: true;
-    heals?: unknown;
-    dismissesIs?: RulesetTargetIs;
-  },
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  saveExtrasIssues(definition, carrier.save, [...at, "save"], add);
-  targetIsIssues(definition, carrier.dismissesIs, [...at, "dismissesIs"], add);
-  carrier.plus?.forEach((clause, index) =>
-    targetIsIssues(definition, clause.targetIs, [...at, "plus", index, "targetIs"], add),
-  );
-  carrier.applies?.forEach((entry, index) =>
-    targetIsIssues(definition, entry.targetIs, [...at, "applies", index, "targetIs"], add),
-  );
-  // Destroyed by tier (1.266): the tiers are the threat scale's, and the bounds read off a sheet.
-  carrier.applies?.forEach((entry, index) =>
-    entry.destroysUpTo?.forEach((row, rowIndex) => {
-      const where = [...at, "applies", index, "destroysUpTo", rowIndex];
-      const tiers = definition.combat?.threat?.tiers;
-      if (!tiers) add([...where, "tier"], "This ruleset has no threat tiers to destroy by");
-      else if (!tiers.some((tier) => tier.id === row.tier))
-        add([...where, "tier"], `Unknown threat tier "${row.tier}"`);
-      if (row.when) {
-        const names = rulesetSheetNames(definition.sheet, definition.items);
-        for (const found of rulesetValueRefIssues(row.when.value, names, names.derived)) {
-          add([...where, "when", "value", found.key], found.message);
-        }
-      }
-    }),
-  );
-  // The value it is put on with (1.274) is read off its applier's sheet.
-  carrier.applies?.forEach((entry, index) => {
-    if (!entry.value || typeof entry.value === "number") return;
-    const names = rulesetSheetNames(definition.sheet, definition.items);
-    for (const found of rulesetValueRefIssues(entry.value, names, names.derived)) {
-      add([...at, "applies", index, "value", found.key], found.message);
-    }
-  });
-  targetIsIssues(definition, carrier.targetTypes?.is, [...at, "targetTypes", "is"], add);
-  targetIsIssues(definition, carrier.targetTypes?.not, [...at, "targetTypes", "not"], add);
-  targetIsIssues(definition, carrier.maxAgainst, [...at, "maxAgainst"], add);
-  targetIsIssues(definition, carrier.amountAgainst?.is, [...at, "amountAgainst", "is"], add);
-  // Instead of the amount it deals (1.629), so only on one that deals some.
-  if (carrier.amountAgainst && (carrier.amount === undefined || carrier.heals))
-    add([...at, "amountAgainst"], '"amountAgainst" is on an entry that deals no damage');
-  if (
-    carrier.amountAgainst &&
-    carrier.amountAgainst.amount.dice === undefined &&
-    carrier.amountAgainst.amount.flat === undefined
-  )
-    add([...at, "amountAgainst", "amount"], '"amountAgainst" says no dice and no flat amount');
-  // Out of its area, those who saved (1.631): so it has both.
-  if (carrier.pushesOutSaved && (!carrier.area || !carrier.save))
-    add([...at, "pushesOutSaved"], '"pushesOutSaved" is on an entry with no area or no save');
-  const abilities = new Set(definition.sheet.abilities.map((ability) => ability.id));
-  for (const key of ["abilityAtMost", "abilityAtLeast"] as const) {
-    for (const id of Object.keys(carrier.targetTypes?.[key] ?? {})) {
-      if (!abilities.has(id)) add([...at, "targetTypes", key, id], `Unknown ability "${id}"`);
-    }
-  }
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  carrier.targetTypes?.notImmuneTo?.forEach((id, index) => {
-    if (!conditions.has(id)) add([...at, "targetTypes", "notImmuneTo", index], `Unknown condition "${id}"`);
-  });
-}
-
-/** What a save says it is against, and who passes it outright (1.181), are the ruleset's own:
- *  its conditions, its damage types where it declares them, and its creature types. */
-function saveExtrasIssues(
-  definition: RulesetDefinition,
-  save: RulesetSaveExtras | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  if (!save) return;
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  const declared = definition.combat?.damageTypes;
-  const types = declared ? new Set(declared.map((type) => type.trim().toLowerCase())) : null;
-  const condition = (list: string[] | undefined, path: (string | number)[]) =>
-    list?.forEach((id, index) => {
-      if (!conditions.has(id)) add([...path, index], `Unknown condition "${id}"`);
-    });
-  const damage = (list: string[] | undefined, path: (string | number)[]) =>
-    list?.forEach((type, index) => {
-      if (types && !types.has(type.trim().toLowerCase())) add([...path, index], `Unknown damage type "${type}"`);
-    });
-  condition(save.against?.conditions, [...at, "against", "conditions"]);
-  damage(save.against?.damage, [...at, "against", "damage"]);
-  condition(save.succeeds?.conditionImmune, [...at, "succeeds", "conditionImmune"]);
-  damage(save.succeeds?.immune, [...at, "succeeds", "immune"]);
-  targetIsIssues(definition, save.succeeds?.is, [...at, "succeeds", "is"], add);
-  save.modes?.forEach((entry, index) => targetIsIssues(definition, entry.is, [...at, "modes", index, "is"], add));
-}
-
-/** What a lowered maximum names (1.203, 1.235): a save and a damage type the ruleset has, and health
- *  in points to lower. */
-function reducesMaxIssues(
-  definition: RulesetDefinition,
-  reduces: RulesetReducesMax,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  if (reduces.save !== undefined && !definition.sheet.saves.some((save) => save.id === reduces.save)) {
-    add([...at, "save"], `Unknown save "${reduces.save}"`);
-  }
-  const types = definition.combat?.damageTypes?.map((type) => type.trim().toLowerCase());
-  if (reduces.damageType && types && !types.includes(reduces.damageType.trim().toLowerCase())) {
-    add([...at, "damageType"], `Unknown damage type "${reduces.damageType}"`);
-  }
-  if (!definition.combat || "track" in definition.combat.health) {
-    add(at, "Only health kept in points has a maximum to lower");
-  }
-}
-
-/** What a target must hold to be picked (1.235): conditions the sheet has. */
-function targetHoldsIssues(
-  definition: RulesetDefinition,
-  holds: RulesetTargetHolds | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  for (const key of ["conditions", "fromSelf"] as const) {
-    holds?.[key]?.forEach((condition, index) => {
-      if (!conditions.has(condition)) add([...at, key, index], `Unknown condition "${condition}"`);
-    });
-  }
-}
-
-/** The kinds the fight's conditions are (1.258), which a cure or an immunity may name. */
-export function rulesetConditionKindIds(definition: RulesetDefinition): Set<string> {
-  return new Set((definition.combat?.conditions ?? []).flatMap((entry) => entry.kinds ?? []));
-}
-
-/** What a cure names (1.176): conditions the sheet has, or their kinds (1.258), and a dying rule for
- *  steadying to stop. */
-function cureIssues(
-  definition: RulesetDefinition,
-  mechanics: {
-    ends?: { conditions: string[]; count?: number; chosen?: true };
-    stabilizes?: true;
-    sparesWounded?: true;
-    tracks?: Array<{ track: string; by: number }>;
-    unseals?: true;
-  },
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  const kinds = rulesetConditionKindIds(definition);
-  mechanics.ends?.conditions.forEach((condition, index) => {
-    if (!conditions.has(condition) && !kinds.has(condition))
-      add([...at, "ends", "conditions", index], `Unknown condition "${condition}"`);
-  });
-  if (
-    mechanics.ends?.count !== undefined &&
-    mechanics.ends.count > mechanics.ends.conditions.length &&
-    // A kind may be any number of conditions (1.258).
-    !mechanics.ends.conditions.some((condition) => kinds.has(condition))
-  ) {
-    add([...at, "ends", "count"], "A cure ends at most as many conditions as it names");
-  }
-  if (mechanics.stabilizes && !definition.combat?.dying) {
-    add([...at, "stabilizes"], "Steadying the dying needs a combat block with a dying rule");
-  }
-  const dying = definition.combat?.dying;
-  if (mechanics.sparesWounded && !(dying?.kind === "value" && dying.wounded !== undefined)) {
-    add([...at, "sparesWounded"], 'Sparing the wounded needs a dying rule that is a value and counts "wounded"');
-  }
-  // A plain track is moved by levels (1.201); a wound track is marked with kinds instead.
-  mechanics.tracks?.forEach((entry, index) => {
-    const track = definition.sheet.live.tracks.find((one) => one.id === entry.track);
-    if (!track) add([...at, "tracks", index, "track"], `Unknown track "${entry.track}"`);
-    else if (track.kinds) add([...at, "tracks", index, "track"], "A wound track is marked, not moved by levels");
-  });
-  if (mechanics.unseals && (!definition.combat || "track" in definition.combat.health)) {
-    add(
-      [...at, "unseals"],
-      "Only health kept in points is sealed, so giving it back needs a combat block that keeps it",
-    );
-  }
 }
 
 /** The senses an obscuring zone or an unseen condition lets through are the fight's own (1.178). */
@@ -24321,186 +24885,6 @@ function rowsWhereIssues(
   }
 }
 
-/** The components something needs, or a zone or condition stops, are the fight's own (1.179). */
-function componentIssues(
-  definition: RulesetDefinition,
-  components: string[] | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const known = new Set((definition.combat?.components ?? []).map((component) => component.id));
-  components?.forEach((component, index) => {
-    if (!known.has(component)) {
-      add(
-        [...at, index],
-        known.size ? `Unknown component "${component}"` : "This ruleset declares no combat components",
-      );
-    }
-  });
-}
-
-/** A ward's own entries (1.645) are of the catalogs it wards. */
-function wardEntriesIssues(
-  wards: RulesetZoneWards | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  wards?.entries?.forEach((ref, index) => {
-    const catalog = ref.slice(0, ref.indexOf("/"));
-    if (!wards.catalogs.includes(catalog))
-      add([...at, "entries", index], `"${ref}" is not of a catalog this ward names`);
-  });
-}
-
-/** What a zone does to whoever stands in it, stops, or wards off names the ruleset's own words (1.179). */
-function zoneInsideIssues(
-  definition: RulesetDefinition,
-  zone: RulesetCatalogZone | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  if (!zone) return;
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  zone.inside?.conditions?.forEach((condition, index) => {
-    if (!conditions.has(condition)) add([...at, "inside", "conditions", index], `Unknown condition "${condition}"`);
-  });
-  const types = definition.combat?.damageTypes?.map((type) => type.trim().toLowerCase());
-  zone.inside?.immune?.forEach((type, index) => {
-    if (types && !types.includes(type.trim().toLowerCase())) {
-      add([...at, "inside", "immune", index], `Unknown damage type "${type}"`);
-    }
-  });
-  // Whom it works on, and the save that shrugs it off (1.460).
-  targetIsIssues(definition, zone.inside?.is, [...at, "inside", "is"], add);
-  // A kind chosen as it is cast (1.466), one of the fight's creature types, in place of `is`.
-  if (zone.inside?.chooses) {
-    if (zone.inside.is) add([...at, "inside", "chooses"], 'Whom it works on is chosen or named in "is", not both');
-    if (!definition.combat?.creatureTypes?.types?.length) {
-      add(
-        [...at, "inside", "chooses"],
-        "A kind is chosen from combat.creatureTypes, which this ruleset does not declare",
-      );
-    }
-  }
-  const insideSave = zone.inside?.save?.save;
-  if (insideSave && !definition.sheet.saves.some((save) => save.id === insideSave)) {
-    add([...at, "inside", "save", "save"], `Unknown save "${insideSave}"`);
-  }
-  componentIssues(definition, zone.forbids?.components, [...at, "forbids", "components"], add);
-  const teleportSave = typeof zone.forbids?.teleport === "object" ? zone.forbids.teleport.save : undefined;
-  if (teleportSave && !definition.sheet.saves.some((save) => save.id === teleportSave)) {
-    add([...at, "forbids", "teleport", "save"], `Unknown save "${teleportSave}"`);
-  }
-  zone.burns?.by.forEach((type, index) => {
-    if (types && !types.includes(type.trim().toLowerCase()))
-      add([...at, "burns", "by", index], `Unknown damage type "${type}"`);
-  });
-  const sections = zone.sections;
-  for (const key of ["vulnerable", "resist", "immune"] as const) {
-    sections?.[key]?.forEach((type, index) => {
-      if (types && !types.includes(type.trim().toLowerCase()))
-        add([...at, "sections", key, index], `Unknown damage type "${type}"`);
-    });
-  }
-  const brokenType = sections?.broken?.damageType;
-  if (brokenType && types && !types.includes(brokenType.trim().toLowerCase())) {
-    add([...at, "sections", "broken", "damageType"], `Unknown damage type "${brokenType}"`);
-  }
-  const brokenSave = sections?.broken?.save;
-  if (brokenSave && !definition.sheet.saves.some((save) => save.id === brokenSave)) {
-    add([...at, "sections", "broken", "save"], `Unknown save "${brokenSave}"`);
-  }
-  if (zone.damageType && types && !types.includes(zone.damageType.trim().toLowerCase())) {
-    add([...at, "damageType"], `Unknown damage type "${zone.damageType}"`);
-  }
-  // Each stage's type and save (1.557).
-  zone.stages?.forEach((stage, index) => {
-    if (stage.damageType && types && !types.includes(stage.damageType.trim().toLowerCase()))
-      add([...at, "stages", index, "damageType"], `Unknown damage type "${stage.damageType}"`);
-    if (stage.save && !definition.sheet.saves.some((save) => save.id === stage.save))
-      add([...at, "stages", index, "save"], `Unknown save "${stage.save}"`);
-    // Shaking concentration needs the ruleset's concentration save (1.580).
-    if (stage.breaksConcentration && !definition.combat?.concentration)
-      add([...at, "stages", index, "breaksConcentration"], "Nothing here is held by concentration to break");
-  });
-  const burnType = zone.burns?.damageType;
-  if (burnType && types && !types.includes(burnType.trim().toLowerCase())) {
-    add([...at, "burns", "damageType"], `Unknown damage type "${burnType}"`);
-  }
-  const catalogs = new Set((definition.catalogs ?? []).map((catalog) => catalog.id));
-  zone.wards?.catalogs.forEach((catalog, index) => {
-    if (!catalogs.has(catalog)) add([...at, "wards", "catalogs", index], `Unknown catalog "${catalog}"`);
-  });
-  wardEntriesIssues(zone.wards, [...at, "wards"], add);
-  zone.forbids?.casts?.forEach((catalog, index) => {
-    if (!catalogs.has(catalog)) add([...at, "forbids", "casts", index], `Unknown catalog "${catalog}"`);
-  });
-  zone.suppresses?.catalogs?.forEach((catalog, index) => {
-    if (!catalogs.has(catalog)) add([...at, "suppresses", "catalogs", index], `Unknown catalog "${catalog}"`);
-  });
-}
-
-function sightIssues(
-  definition: RulesetDefinition,
-  pierced: string[] | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const senses = new Set((definition.combat?.senses ?? []).map((sense) => sense.id));
-  pierced?.forEach((sense, index) => {
-    if (!senses.has(sense)) {
-      add(
-        [...at, "pierced", index],
-        senses.size ? `Unknown sense "${sense}"` : "This ruleset declares no combat senses to see through it",
-      );
-    }
-  });
-}
-
-/** The senses something gives are the fight's own (1.180), each with its range. */
-function senseRangeIssues(
-  definition: RulesetDefinition,
-  senses: Record<string, RulesetSenseGrant> | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const known = new Set((definition.combat?.senses ?? []).map((sense) => sense.id));
-  Object.keys(senses ?? {}).forEach((sense) => {
-    if (!known.has(sense)) {
-      add(
-        [...at, "senses", sense],
-        known.size ? `Unknown sense "${sense}"` : "This ruleset declares no combat senses to give",
-      );
-    }
-  });
-}
-
-/** The conditions whose coming on ends something are the sheet's own (1.440). */
-function gainsIssues(
-  definition: RulesetDefinition,
-  conditions: string[] | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const known = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  conditions?.forEach((condition, index) => {
-    if (!known.has(condition)) add([...at, index], `Unknown condition "${condition}"`);
-  });
-}
-
-/** The catalogs casting from which ends something are the ruleset's own (1.180). */
-function castsIssues(
-  definition: RulesetDefinition,
-  catalogs: string[] | undefined,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const known = new Set((definition.catalogs ?? []).map((catalog) => catalog.id));
-  catalogs?.forEach((catalog, index) => {
-    if (!known.has(catalog)) add([...at, index], `Unknown catalog "${catalog}"`);
-  });
-}
-
 /** A face rolled again (1.408) is one the fight's own single die can show. */
 function rerollsFaceIssues(
   definition: RulesetDefinition,
@@ -24515,865 +24899,6 @@ function rerollsFaceIssues(
   } else if (rerolls.face > dice.sides) {
     add([...at, "face"], `The fight's d${dice.sides} never shows ${rerolls.face}`);
   }
-}
-
-function escapeDcIssues(
-  definition: RulesetDefinition,
-  applies: {
-    condition: string;
-    escapeDc?: number | "save";
-    escapeChecks?: string[];
-    endsWhenHolder?: { casts?: string[]; gains?: string[] };
-    checkEnds?: { check: string };
-    targetHolds?: RulesetTargetHolds;
-    endsOnTarget?: string[];
-    harmsPuller?: { type?: string };
-  },
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  // The check that ends it (1.313) is one of the fight's own.
-  if (applies.checkEnds && !definition.combat?.checks?.some((one) => one.id === applies.checkEnds!.check)) {
-    add([...at, "checkEnds", "check"], `Unknown contest check "${applies.checkEnds.check}"`);
-  }
-  // What ends it when its holder casts (1.180) is cast from the ruleset's own catalogs.
-  castsIssues(definition, applies.endsWhenHolder?.casts, [...at, "endsWhenHolder", "casts"], add);
-  gainsIssues(definition, applies.endsWhenHolder?.gains, [...at, "endsWhenHolder", "gains"], add);
-  // What it asks the target to hold, and ends on them (1.407), are the sheet's own conditions.
-  targetHoldsIssues(definition, applies.targetHolds, [...at, "targetHolds"], add);
-  const known = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  applies.endsOnTarget?.forEach((condition, index) => {
-    if (!known.has(condition)) add([...at, "endsOnTarget", index], `Unknown condition "${condition}"`);
-  });
-  // Only somebody who pulls them out takes it, and only out of a hold that keeps them inside.
-  if (
-    applies.harmsPuller &&
-    !definition.combat?.conditions?.some((one) => one.condition === applies.condition && one.inside)
-  ) {
-    add([...at, "harmsPuller"], `"${applies.condition}" keeps nobody inside a creature to be pulled out of`);
-  }
-  const pullerType = applies.harmsPuller?.type;
-  const damageTypes = definition.combat?.damageTypes?.map((type) => type.trim().toLowerCase());
-  if (pullerType && damageTypes && !damageTypes.includes(pullerType.trim().toLowerCase())) {
-    add([...at, "harmsPuller", "type"], `Unknown damage type "${pullerType}"`);
-  }
-  // The checks that may break it (1.175) are contest checks, and only mean something with an escape DC.
-  applies.escapeChecks?.forEach((check, index) => {
-    if (!definition.combat?.checks?.some((one) => one.id === check)) {
-      add([...at, "escapeChecks", index], `Unknown contest check "${check}"`);
-    }
-  });
-  if (applies.escapeChecks && applies.escapeDc === undefined) {
-    add([...at, "escapeChecks"], 'Checks that break a hold go with the "escapeDc" they are rolled against');
-  }
-  if (applies.escapeDc === undefined) return;
-  const combat = definition.combat;
-  // Broken free of, or pulled out of (1.407).
-  if (
-    !combat?.contests?.some(
-      (contest) =>
-        contest.from?.holding === applies.condition || (contest.pulls && contest.targetHolds === applies.condition),
-    )
-  ) {
-    add([...at, "escapeDc"], `No contest breaks free of "${applies.condition}" for an escape DC to be rolled against`);
-  } else if (combat.kind === "dice-pool" || combat.kind === "symbol-pool") {
-    add([...at, "escapeDc"], `A "${combat.kind}" fight counts successes, so it has no escape DC to meet`);
-  }
-}
-
-function creatureIssues(
-  definition: RulesetDefinition,
-  creature: RulesetCreature,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-  narrowedByLayers: boolean,
-): void {
-  const combat = definition.combat;
-  if (!combat) {
-    return add(at, "This ruleset has no combat block, so there is nothing for a creature to be written in");
-  }
-  creature.keepsOn?.forEach((kept, keptIndex) => {
-    if (!definition.sheet.live.conditions.some((condition) => condition.id === kept))
-      add([...at, "keepsOn", keptIndex], `Unknown condition "${kept}"`);
-  });
-  const heldTags = new Set((definition.items?.tags ?? []).map((tag) => tag.id));
-  creature.held?.forEach((thing, thingIndex) => {
-    thing.tags.forEach((tag, tagIndex) => {
-      if (!heldTags.has(tag)) add([...at, "held", thingIndex, "tags", tagIndex], `Unknown item tag "${tag}"`);
-    });
-  });
-  if (creature.loot !== undefined && !definition.items?.lootTables?.some((table) => table.id === creature.loot)) {
-    add([...at, "loot"], `Unknown loot table "${creature.loot}"`);
-  }
-  creature.inventory?.forEach((line, lineIndex) => {
-    if (line.table !== undefined && !definition.items?.lootTables?.some((table) => table.id === line.table))
-      add([...at, "inventory", lineIndex, "table"], `Unknown loot table "${line.table}"`);
-  });
-  const budgets = new Set(combat.economy.budgets.map((budget) => budget.id));
-  const saves = new Set(definition.sheet.saves.map((save) => save.id));
-  const abilities = new Set(definition.sheet.abilities.map((ability) => ability.id));
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  // Only checked where the ruleset says what its types are. One that declares none reads a type as
-  // free text, exactly as a fight matches it.
-  const damageTypes = combat.damageTypes ? new Set(combat.damageTypes.map((type) => type.trim().toLowerCase())) : null;
-
-  const tiers = combat.threat?.tiers ?? [];
-  if (tiers.length === 0) add([...at, "tier"], "This ruleset declares no threat tiers for a creature to sit on");
-  else if (!tiers.some((tier) => tier.id === creature.tier)) {
-    add([...at, "tier"], `Unknown threat tier "${creature.tier}"`);
-  }
-
-  for (const ability of Object.keys(creature.abilities ?? {})) {
-    if (!abilities.has(ability)) add([...at, "abilities", ability], `Unknown ability "${ability}"`);
-  }
-  for (const save of Object.keys(creature.saves ?? {})) {
-    if (!saves.has(save)) add([...at, "saves", save], `Unknown save "${save}"`);
-  }
-  const checks = new Set((combat.checks ?? []).map((check) => check.id));
-  for (const check of Object.keys(creature.checks ?? {})) {
-    if (!checks.has(check)) add([...at, "checks", check], `Unknown contest check "${check}"`);
-  }
-  if (creature.hiding) hidingTraitsIssues(definition, creature.hiding, [...at, "hiding"], add);
-  if (creature.light && !combat.sight?.darkness)
-    add([...at, "light"], "Light is read where combat.sight.darkness makes the dark real");
-  creature.actions.forEach((action, index) => {
-    if (action.sheds !== undefined && !combat.sight?.darkness)
-      add([...at, "actions", index, "sheds"], "Light is read where combat.sight.darkness makes the dark real");
-  });
-  if (creature.unlit && !creature.actions.some((action) => action.sheds !== undefined && action.sheds !== "out"))
-    add([...at, "unlit"], "A creature that begins with its light out needs an action that lights it");
-  creature.lightOutWhile?.forEach((id, index) => {
-    if (!conditions.has(id)) add([...at, "lightOutWhile", index], `Unknown condition "${id}"`);
-  });
-  if (creature.lightOutWhile && !creature.light && !creature.actions.some((action) => action.sheds !== undefined))
-    add([...at, "lightOutWhile"], "A creature whose light goes out while a condition is on it sheds a light");
-  // Its own modes on checks (1.291) name the sheet's skills.
-  const skills = new Set(definition.sheet.skills.map((skill) => skill.id));
-  creature.checkModes?.forEach((rule, ruleIndex) => {
-    rule.skills.forEach((skill, skillIndex) => {
-      if (!skills.has(skill)) add([...at, "checkModes", ruleIndex, "skills", skillIndex], `Unknown skill "${skill}"`);
-    });
-  });
-  if (creature.passive !== undefined && !combat.hiding) {
-    add([...at, "passive"], "A printed passive Perception is read by hiding, so it needs combat.hiding");
-  }
-  // Its Regeneration (1.396) has no sheet to add anything off.
-  if (creature.regenerates?.add) add([...at, "regenerates", "add"], 'A creature has no sheet to read "add" off');
-  if (creature.hangsOn) hangsOnIssues(definition, creature.hangsOn, [...at, "hangsOn"], add, true);
-  // Moved through by an ability the sheet declares (1.600).
-  if (creature.passableBy && !definition.sheet.abilities.some((one) => one.id === creature.passableBy!.ability))
-    add([...at, "passableBy", "ability"], `Unknown ability "${creature.passableBy.ability}"`);
-  // What it may take as a standard action with another budget (1.291) is one the fight has.
-  creature.actions.forEach((action, index) => {
-    action.standard?.actions.forEach((name, nameIndex) => {
-      if (!combat.standard?.includes(name)) {
-        add([...at, "actions", index, "standard", "actions", nameIndex], `Unknown standard action "${name}"`);
-      }
-    });
-  });
-  if (creature.hover && !creature.speeds?.fly) add([...at, "hover"], "A creature that hovers has a fly speed");
-  // Bearing riders by weight (1.641) needs the fight to weigh them.
-  if (creature.mountCarries && !combat.mounts?.weights)
-    add([...at, "mountCarries"], "A mount that carries by weight needs combat.mounts.weights");
-  if (creature.type !== undefined || creature.tags) {
-    const kinds = combat.creatureTypes;
-    if (!kinds) add([...at, creature.type !== undefined ? "type" : "tags"], "This ruleset declares no creature types");
-    else {
-      if (creature.type !== undefined && !kinds.types.some((one) => one.id === creature.type)) {
-        add([...at, "type"], `Unknown creature type "${creature.type}"`);
-      }
-      creature.tags?.forEach((tag, index) => {
-        if (!kinds.tags?.some((one) => one.id === tag)) add([...at, "tags", index], `Unknown creature tag "${tag}"`);
-      });
-    }
-  }
-  if (creature.size !== undefined) {
-    if (!combat.sizes) add([...at, "size"], "This ruleset declares no sizes for a creature to be");
-    else if (!combat.sizes.order.some((size) => size.id === creature.size)) {
-      add([...at, "size"], `Unknown size "${creature.size}"`);
-    }
-  }
-  const itemTags = new Set((definition.items?.tags ?? []).map((tag) => tag.id));
-  for (const key of ["resist", "vulnerable", "immune"] as const) {
-    creature[key]?.forEach((entry, index) => {
-      const type = typeof entry === "string" ? entry : entry.type;
-      const path = typeof entry === "string" ? [...at, key, index] : [...at, key, index, "type"];
-      if (damageTypes && !damageTypes.has(type.trim().toLowerCase())) add(path, `Unknown damage type "${type}"`);
-      // What gets through is a weapon item's tags, so they are the ruleset's item tags.
-      if (typeof entry === "string") return;
-      entry.except.forEach((tag, tagIndex) => {
-        if (!itemTags.has(tag)) {
-          add(
-            [...at, key, index, "except", tagIndex],
-            itemTags.size ? `Unknown item tag "${tag}"` : "This ruleset declares no item tags for a blow to carry",
-          );
-        }
-      });
-    });
-  }
-  // A track some level reads is shrugged off the same way (1.115): 5e's immunity to exhaustion.
-  const leveled = new Set((combat.levels ?? []).flatMap((level) => (level.track ? [level.track] : [])));
-  // A creature's senses are the fight's own (1.178), each with its range.
-  const senses = new Set((combat.senses ?? []).map((sense) => sense.id));
-  Object.keys(creature.senses ?? {}).forEach((sense) => {
-    if (!senses.has(sense)) {
-      add(
-        [...at, "senses", sense],
-        senses.size ? `Unknown sense "${sense}"` : "This ruleset declares no combat senses for a creature to have",
-      );
-    }
-  });
-  // And what sees through a teleport's smoke (1.279).
-  creature.actions?.forEach((action, index) => {
-    if (action.teleport?.smoke)
-      sightIssues(definition, action.teleport.smoke.pierced, [...at, "actions", index, "teleport", "smoke"], add);
-    // More dice for each step a call was paid (1.586) are the damage's own size.
-    const sidesOf = (dice: string | undefined) => /d(\d+)/.exec(dice ?? "")?.[1];
-    const perSides = sidesOf(action.perCallerStep?.dice);
-    if (action.perCallerStep && !action.damage)
-      add([...at, "actions", index, "perCallerStep"], '"perCallerStep" adds to the action\'s damage, so it has one');
-    else if (perSides && sidesOf(action.damage?.dice) && perSides !== sidesOf(action.damage?.dice))
-      add([...at, "actions", index, "perCallerStep"], '"perCallerStep" rolls dice the size of the damage\'s own');
-  });
-  const kinds = rulesetConditionKindIds(definition);
-  creature.conditionImmunities?.forEach((condition, index) => {
-    if (!conditions.has(condition) && !leveled.has(condition) && !kinds.has(condition)) {
-      add([...at, "conditionImmunities", index], `Unknown condition "${condition}"`);
-    }
-  });
-  if (creature.hardness !== undefined && !rulesetSpendsInitiative(combat)) {
-    add([...at, "hardness"], HARDNESS_NEEDS_SPENDING);
-  }
-  // Soak is a pool fight's, by the health track's own kinds.
-  if (creature.defend !== undefined && !combat.pool?.defend?.rolls && !combat.attackRoll?.defend)
-    add([...at, "defend"], 'This fight\'s "pool" has no "defend" with rolls, so there is nothing to throw');
-  if (creature.guard && !combat.symbols?.guard)
-    add([...at, "guard"], 'This fight\'s "symbols" has no "guard", so there is nothing to throw');
-  if (creature.soak) {
-    if (combat.kind === "symbol-pool") {
-      // A symbol fight takes soak off the harm (1.382), where its `symbols` says it does.
-      if (!combat.symbols?.soak)
-        add([...at, "soak"], 'This fight\'s "symbols" says nothing about soak, so there is no way to take it');
-    } else if (combat.kind !== "dice-pool") {
-      // Armor where attacks are rolled at or under skill (1.893): `all` only.
-      if (!combat.attackRoll?.armor)
-        add([...at, "soak"], 'Soak is for a "dice-pool" or "symbol-pool" fight, or one with armor');
-      else if (creature.soak.byKind) add([...at, "soak", "byKind"], "Armor is one number for every kind (all)");
-    }
-    // How soak is taken, thrown or off the dice, is the ruleset's to say, never the Engine's guess.
-    else if (!combat.pool?.soak)
-      add([...at, "soak"], 'This fight\'s "pool" says nothing about soak, so there is no way to take it');
-    const health = combat.health;
-    const kinds =
-      "track" in health
-        ? new Set(
-            (definition.sheet.live.tracks.find((track) => track.id === health.track)?.kinds ?? []).map(
-              (kind) => kind.id,
-            ),
-          )
-        : null;
-    for (const kind of Object.keys(creature.soak.byKind ?? {})) {
-      if (!kinds) add([...at, "soak", "byKind", kind], "Soak by kind needs health to be a wound track with kinds");
-      else if (!kinds.has(kind)) add([...at, "soak", "byKind", kind], `"${kind}" is not a kind of the health track`);
-    }
-  }
-  // A pool fight throws damage dice of the ruleset's own die, so dice of another size would be a
-  // number nobody could count successes on.
-  const poolDie = combat.kind === "dice-pool" ? poolDieSides(definition) : undefined;
-  const wrongDie = (dice: string | undefined, where: (string | number)[]) => {
-    if (poolDie === undefined || dice === undefined) return;
-    const sides = Number(/d(\d+)/.exec(dice)?.[1]);
-    if (sides !== poolDie) add(where, `A "dice-pool" fight throws d${poolDie}s, so damage dice are d${poolDie}s`);
-  };
-
-  if (creature.sheet) creatureSheetIssues(definition, creature.sheet, [...at, "sheet"], add, narrowedByLayers);
-
-  const catalogIds = new Set((definition.catalogs ?? []).map((catalog) => catalog.id));
-  const byId = new Map<string, RulesetCreatureAction>();
-  creature.actions.forEach((action, index) => {
-    if (byId.has(action.id)) add([...at, "actions", index, "id"], `Duplicate action id "${action.id}"`);
-    byId.set(action.id, action);
-  });
-  creature.actions.forEach((action, index) => {
-    const path = [...at, "actions", index];
-    if (!budgets.has(action.budget)) add([...path, "budget"], `Unknown budget "${action.budget}"`);
-    if (action.brokenNextLair !== undefined) {
-      if (!action.concentration)
-        add([...path, "brokenNextLair"], "Only a creature action held by its concentration is broken");
-      else {
-        const ids = typeof action.brokenNextLair === "string" ? [action.brokenNextLair] : action.brokenNextLair;
-        ids.forEach((id, entry) => {
-          const at = typeof action.brokenNextLair === "string" ? [] : [entry];
-          if (!byId.get(id)?.lair) add([...path, "brokenNextLair", ...at], `"${id}" is not one of its lair actions`);
-          else if (ids.indexOf(id) !== entry) add([...path, "brokenNextLair", ...at], `"${id}" is listed twice`);
-        });
-      }
-    }
-    if (action.draws && !budgets.has(action.draws.spends)) {
-      add([...path, "draws", "spends"], `Unknown budget "${action.draws.spends}"`);
-    }
-    // Sent away on a budget of its own (1.610).
-    const dismissal = action.calls?.dismissible;
-    if (typeof dismissal === "object" && !budgets.has(dismissal.budget)) {
-      add([...path, "calls", "dismissible", "budget"], `Unknown budget "${dismissal.budget}"`);
-    }
-    // Commanded on a budget, with the caller's own attack (1.707): a solar's Flying Sword.
-    if (action.calls?.commandedWith !== undefined && !budgets.has(action.calls.commandedWith)) {
-      add([...path, "calls", "commandedWith"], `Unknown budget "${action.calls.commandedWith}"`);
-    }
-    // Or through one of the caller's own actions (1.736): a chain devil's Multiattack.
-    const commandedBy = action.calls?.commandedBy?.action;
-    if (commandedBy !== undefined) {
-      if (!creature.actions.some((one) => one.id === commandedBy))
-        add([...path, "calls", "commandedBy", "action"], `No action "${commandedBy}" of this creature's`);
-      if (action.calls?.commandedWith !== undefined)
-        add([...path, "calls", "commandedBy"], "Commanded through an action or on a budget, not both");
-    }
-    const struckWith = action.calls?.fromCaller?.action;
-    if (struckWith !== undefined) {
-      const own = byId.get(struckWith);
-      if (!own || own.toHit === undefined || !own.damage)
-        add([...path, "calls", "fromCaller", "action"], `"${struckWith}" is not one of its attacks`);
-    }
-    // Engulfing (1.403): sizes the fight has, and a save the sheet has.
-    if (action.engulf) {
-      const sizes = definition.combat?.sizes;
-      if (!sizes)
-        add([...path, "engulf", "upToSize"], '"upToSize" reads combat.sizes, so the block declares "sizes" too');
-      else if (!sizes.order.some((one) => one.id === action.engulf!.upToSize))
-        add([...path, "engulf", "upToSize"], `Unknown size "${action.engulf.upToSize}"`);
-      if (!definition.sheet.saves.some((one) => one.id === action.engulf!.save.save))
-        add([...path, "engulf", "save", "save"], `Unknown save "${action.engulf.save.save}"`);
-      if (action.area || action.targets !== undefined)
-        add([...path, "engulf"], "An engulf walks to a cell and takes in whom it enters, so it has no area or targets");
-      if (action.toHit !== undefined || action.save)
-        add(
-          [...path, "engulf"],
-          "An engulf is saved against with its own save, so it has no attack roll or save of its own",
-        );
-      insideRoomIssues(definition, action.engulf.room, [...path, "engulf", "room"], add);
-      if (action.engulf.room && action.engulf.atMost !== undefined)
-        add([...path, "engulf", "room"], 'An engulf says how much it holds with "room" or "atMost", not both');
-    }
-    // Kept up on a budget the fight has (1.727), starting again the rounds of what it puts on.
-    if (action.sustains) {
-      if (!budgets.has(action.sustains.budget))
-        add([...path, "sustains", "budget"], `Unknown budget "${action.sustains.budget}"`);
-      if (!action.applies?.some((one) => typeof one.duration === "object" && typeof one.duration.rounds === "number"))
-        add(
-          [...path, "sustains"],
-          '"sustains" starts again the rounds of what it puts on, so it applies a condition lasting some rounds',
-        );
-    }
-    // Leaping onto whoever stands where it lands (1.725): a jump, so the fight has jumping.
-    if (action.leapsOnto) {
-      if (!combat.jumping) add([...path, "leapsOnto"], 'A leap is a jump, so the combat block has "jumping"');
-      if (action.area || action.engulf)
-        add([...path, "leapsOnto"], "A leap lands on whoever stands where it does, so it has no area or engulf");
-      const noRoom = action.leapsOnto.noRoom;
-      if (noRoom && !conditions.has(noRoom)) add([...path, "leapsOnto", "noRoom"], `Unknown condition "${noRoom}"`);
-    }
-    // Aimed only at whoever is this (1.405), as an entry's own reads.
-    if (action.targetTypes) targetTestIssues(definition, { targetTypes: action.targetTypes }, path, add);
-    // Once every attack in a sequence hit (1.405): a sequence's, with conditions it knows and an action
-    // of its own to use.
-    const allHit = action.allHit;
-    if (allHit) {
-      const where = [...path, "allHit"];
-      if (!action.sequence) add(where, '"allHit" is what a sequence does once all of it hit, so it has a "sequence"');
-      else if (!action.sequence.some((step) => byId.get(step.action)?.toHit !== undefined))
-        add(where, '"allHit" needs a sequence with an attack roll in it');
-      targetIsIssues(definition, allHit.targetIs, [...where, "targetIs"], add);
-      allHit.applies?.forEach((applies, appliesIndex) => {
-        const at = [...where, "applies", appliesIndex];
-        if (!conditions.has(applies.condition)) add([...at, "condition"], `Unknown condition "${applies.condition}"`);
-        escapeDcIssues(definition, applies, at, add);
-        if (applies.when) add([...at, "when"], 'A creature has no sheet to read "when" off');
-        if (applies.saveEnds && !saves.has(applies.saveEnds.save))
-          add([...at, "saveEnds", "save"], `Unknown save "${applies.saveEnds.save}"`);
-      });
-      if (allHit.uses !== undefined) {
-        const used = byId.get(allHit.uses);
-        if (!used) add([...where, "uses"], `"${allHit.uses}" is not one of its actions`);
-        else if (used.sequence || used.id === action.id)
-          add([...where, "uses"], `"${allHit.uses}" is a sequence, which another sequence does not use`);
-      }
-    }
-    if (action.ability !== undefined && !definition.sheet.abilities.some((one) => one.id === action.ability)) {
-      add([...path, "ability"], `Unknown ability "${action.ability}"`);
-    }
-    componentIssues(definition, action.components, [...path, "components"], add);
-    if (action.damage?.type && damageTypes && !damageTypes.has(action.damage.type.trim().toLowerCase())) {
-      add([...path, "damage", "type"], `Unknown damage type "${action.damage.type}"`);
-    }
-    action.damage?.qualities?.forEach((tag, tagIndex) => {
-      if (!itemTags.has(tag)) {
-        add(
-          [...path, "damage", "qualities", tagIndex],
-          itemTags.size ? `Unknown item tag "${tag}"` : "This ruleset declares no item tags for a blow to carry",
-        );
-      }
-    });
-    action.qualities?.forEach((tag, tagIndex) => {
-      if (!itemTags.has(tag)) {
-        add(
-          [...path, "qualities", tagIndex],
-          itemTags.size ? `Unknown item tag "${tag}"` : "This ruleset declares no item tags for an action to carry",
-        );
-      }
-    });
-    wrongDie(action.damage?.dice, [...path, "damage", "dice"]);
-    action.damage?.alternatives?.forEach((alternative, alternativeIndex) =>
-      wrongDie(alternative.dice, [...path, "damage", "alternatives", alternativeIndex, "dice"]),
-    );
-    action.damage?.plus?.forEach((clause, clauseIndex) =>
-      wrongDie(clause.dice, [...path, "damage", "plus", clauseIndex, "dice"]),
-    );
-    // Every second amount on the blow is held to the same names the first one is, and a save of its
-    // own needs a number to be rolled against: the clause's, the action's, or nothing at all.
-    action.damage?.plus?.forEach((clause, clauseIndex) => {
-      const where = [...path, "damage", "plus", clauseIndex];
-      if (clause.type && damageTypes && !damageTypes.has(clause.type.trim().toLowerCase())) {
-        add([...where, "type"], `Unknown damage type "${clause.type}"`);
-      }
-      if (!clause.save) return;
-      if (!saves.has(clause.save.save)) add([...where, "save", "save"], `Unknown save "${clause.save.save}"`);
-      if (clause.save.difficulty === undefined && !action.save && action.saveDifficulty === undefined) {
-        add([...where, "save", "difficulty"], "This clause's save has no difficulty to be rolled against");
-      }
-    });
-    if (action.save && !saves.has(action.save.save)) {
-      add([...path, "save", "save"], `Unknown save "${action.save.save}"`);
-    }
-    if (action.save?.or && !saves.has(action.save.or)) add([...path, "save", "or"], `Unknown save "${action.save.or}"`);
-    // A lowered maximum (1.203) is a save against a blow, and only health in points has one to lower.
-    if (action.reducesMax) {
-      reducesMaxIssues(definition, action.reducesMax, [...path, "reducesMax"], add);
-      if (action.reducesMax.onFailedSave && !action.save) {
-        add([...path, "reducesMax", "onFailedSave"], '"onFailedSave" follows the action\'s own save, so it has one');
-      }
-      if (!action.damage) add([...path, "reducesMax"], "A maximum is lowered by the damage taken, so it has damage");
-    }
-    if (action.drain && !action.damage)
-      add([...path, "drain"], "A drain gives back what the blow dealt, so it deals damage");
-    targetHoldsIssues(definition, action.targetHolds, [...path, "targetHolds"], add);
-    targetTestIssues(definition, { plus: action.damage?.plus }, [...path, "damage"], add);
-    targetTestIssues(definition, { applies: action.applies, save: action.save }, path, add);
-    if (action.forms) {
-      shapeFormsIssues(definition, action.applies, path, add);
-      // A stat block has no sheet to read its own cap off.
-      if (action.forms.upTo?.at) add([...path, "forms", "upTo", "at"], 'A creature has no sheet to read "at" off');
-      action.forms.without?.forEach((bar, barIndex) => {
-        if (bar.unless)
-          add([...path, "forms", "without", barIndex, "unless"], 'A creature has no sheet to read "unless" off');
-      });
-    }
-    // What it ends is held to the names a catalog entry's cures are (1.261).
-    if (action.ends) cureIssues(definition, { ends: action.ends }, path, add);
-    action.applies?.forEach((applies, appliesIndex) => {
-      const where = [...path, "applies", appliesIndex];
-      if (!conditions.has(applies.condition)) add([...where, "condition"], `Unknown condition "${applies.condition}"`);
-      escapeDcIssues(definition, applies, where, add);
-      // A stat block has no sheet: what it applies is written down, never read off one.
-      if (applies.when) add([...where, "when"], 'A creature has no sheet to read "when" off');
-      if (applies.saveEnds && !saves.has(applies.saveEnds.save)) {
-        add([...where, "saveEnds", "save"], `Unknown save "${applies.saveEnds.save}"`);
-      }
-    });
-    // The rest that frees what it spares on a sheet (1.674).
-    const sparedUntil = action.oncePerTarget?.until;
-    if (sparedUntil && !definition.rests.some((rest) => rest.id === sparedUntil)) {
-      add([...path, "oncePerTarget", "until"], `Unknown rest "${sparedUntil}"`);
-    }
-    // What those it carries away hold is the ruleset's own (1.685).
-    const carried = action.dismisses && action.dismisses !== true ? action.dismisses.carries?.condition : undefined;
-    if (carried && !conditions.has(carried)) {
-      add([...path, "dismisses", "carries", "condition"], `Unknown condition "${carried}"`);
-    }
-    // What it puts on whoever it drops (1.677), held to the same names; steadying needs dying rules.
-    action.onFell?.applies?.forEach((applies, appliesIndex) => {
-      const where = [...path, "onFell", "applies", appliesIndex];
-      if (!conditions.has(applies.condition)) add([...where, "condition"], `Unknown condition "${applies.condition}"`);
-      if (applies.when) add([...where, "when"], 'A creature has no sheet to read "when" off');
-    });
-    if (action.onFell?.stabilizes && !definition.combat?.dying) {
-      add([...path, "onFell", "stabilizes"], "Steadying the dying needs a combat block with a dying rule");
-    }
-    // What a bad failure puts on instead (1.673), held to the same names.
-    action.save?.failedBy?.applies.forEach((applies, appliesIndex) => {
-      const where = [...path, "save", "failedBy", "applies", appliesIndex];
-      if (!conditions.has(applies.condition)) add([...where, "condition"], `Unknown condition "${applies.condition}"`);
-      if (applies.when) add([...where, "when"], 'A creature has no sheet to read "when" off');
-    });
-    // A charge's clauses, save and conditions are held to the same names the blow's own are (1.186).
-    const charge = action.charge;
-    if (charge) {
-      const where = [...path, "charge"];
-      charge.plus?.forEach((clause, clauseIndex) => {
-        wrongDie(clause.dice, [...where, "plus", clauseIndex, "dice"]);
-        if (clause.type && damageTypes && !damageTypes.has(clause.type.trim().toLowerCase())) {
-          add([...where, "plus", clauseIndex, "type"], `Unknown damage type "${clause.type}"`);
-        }
-        if (clause.save && !saves.has(clause.save.save)) {
-          add([...where, "plus", clauseIndex, "save", "save"], `Unknown save "${clause.save.save}"`);
-        }
-        if (clause.save && clause.save.difficulty === undefined && !charge.save && !action.save) {
-          add(
-            [...where, "plus", clauseIndex, "save", "difficulty"],
-            "This clause's save has no difficulty to be rolled against",
-          );
-        }
-      });
-      targetTestIssues(definition, { plus: charge.plus, applies: charge.applies }, where, add);
-      if (charge.save && !saves.has(charge.save.save))
-        add([...where, "save", "save"], `Unknown save "${charge.save.save}"`);
-      charge.applies?.forEach((applies, appliesIndex) => {
-        const at = [...where, "applies", appliesIndex];
-        if (!conditions.has(applies.condition)) add([...at, "condition"], `Unknown condition "${applies.condition}"`);
-        if (applies.when) add([...at, "when"], 'A creature has no sheet to read "when" off');
-        if (applies.saveEnds && !saves.has(applies.saveEnds.save)) {
-          add([...at, "saveEnds", "save"], `Unknown save "${applies.saveEnds.save}"`);
-        }
-        if (applies.saveEnds && !charge.save && !action.save && action.saveDifficulty === undefined) {
-          add(
-            [...at, "saveEnds"],
-            "A condition that ends on a save needs a difficulty for that save to be rolled against",
-          );
-        }
-      });
-    }
-    // What a reaction answers is named by catalog, so it has to be one this ruleset has.
-    if (action.reaction?.cancelSave && !saves.has(action.reaction.cancelSave.save))
-      add([...path, "reaction", "cancelSave", "save"], `Unknown save "${action.reaction.cancelSave.save}"`);
-    if (action.reaction) reactionAgainstIssues(catalogIds, action.reaction, [...path, "reaction"], add);
-    for (const key of ["criticalCost", "pierce"] as const) {
-      if (action[key] !== undefined && combat.kind !== "symbol-pool") add([...path, key], SYMBOL_BLOW_ONLY);
-    }
-    // Upgraded dice are some of a symbol fight's to-hit dice (1.382).
-    if (action.upgrades !== undefined) {
-      if (combat.kind !== "symbol-pool") add([...path, "upgrades"], 'Upgraded dice are for a "symbol-pool" fight');
-      else if (
-        definition.resolution.kind === "symbol-pool" &&
-        (definition.resolution.pool.build === "sum" || !definition.resolution.pool.upgrade)
-      ) {
-        add([...path, "upgrades"], "The ruleset's symbol pool has no upgraded dice to throw");
-      } else if (action.toHit === undefined) add([...path, "upgrades"], "Upgraded dice are some of its toHit dice");
-      else if (action.upgrades > Math.max(0, action.toHit)) {
-        add([...path, "upgrades"], `Only its ${Math.max(0, action.toHit)} toHit dice can be upgraded`);
-      }
-    }
-    // A creature has no sheet to read a check off, so its own number is written down (1.116).
-    if (action.reaction?.above) {
-      if (combat.kind === "dice-pool" || combat.kind === "symbol-pool") {
-        add(
-          [...path, "reaction", "above"],
-          `A "${combat.kind}" fight counts successes, so it has no DC for a check to meet`,
-        );
-      }
-      if (!creature.sheet && action.reaction.above.check.const === undefined) {
-        add([...path, "reaction", "above", "check"], 'A creature without a sheet writes its check as { "const": n }');
-      }
-    }
-    // What follows a charge (1.546) is one of its actions, a budget and conditions it knows; the
-    // charging action itself once more (1.574), a warhorse's hooves.
-    const then = action.charge?.then;
-    if (then) {
-      const next = byId.get(then.action);
-      if (!next) add([...path, "charge", "then", "action"], `Unknown action "${then.action}"`);
-      if (!combat.economy.budgets.some((one) => one.id === then.budget))
-        add([...path, "charge", "then", "budget"], `Unknown budget "${then.budget}"`);
-      then.targetHolds?.forEach((condition, index) => {
-        if (!definition.sheet.live.conditions.some((one) => one.id === condition))
-          add([...path, "charge", "then", "targetHolds", index], `Unknown condition "${condition}"`);
-      });
-    }
-    // Whom its riders go on is the fight's own kinds and sizes (1.698).
-    targetIsIssues(definition, action.ridersIs, [...path, "ridersIs"], add);
-    // Each side of its contest throws one of the fight's checks (1.695).
-    (["attacker", "defender"] as const).forEach((side) => {
-      action.contest?.[side].forEach((check, checkIndex) => {
-        if (!combat.checks?.some((one) => one.id === check))
-          add([...path, "contest", side, checkIndex], `Unknown check "${check}"`);
-      });
-    });
-    // Each use's own action (1.687): another plain action of this block.
-    action.byUse?.forEach((id, idIndex) => {
-      const where: (string | number)[] = [...path, "byUse", idIndex];
-      const named = byId.get(id);
-      if (!named) return add(where, `Unknown action "${id}"`);
-      if (named.id === action.id) return add(where, "An action cannot name itself for a use");
-      if (named.byUse || named.sequence || named.reaction || named.lair || named.signature)
-        add(where, `"${id}" is not a plain action, so a use cannot make it`);
-    });
-    action.sequence?.forEach((step, stepIndex) => {
-      const where: (string | number)[] = [...path, "sequence", stepIndex, "action"];
-      const named = byId.get(step.action);
-      if (!named) return add(where, `Unknown action "${step.action}"`);
-      if (named.id === action.id) return add(where, "A sequence cannot name itself");
-      // A reaction waits for its moment, so it is never one of the strikes a turn's action makes.
-      if (named.reaction) return add(where, `"${step.action}" is a reaction, so no sequence can make it`);
-      // One budget, one list of strikes. A sequence of sequences would spend one budget on a tree,
-      // and there would be nothing left to say how deep it may go.
-      if (named.sequence) add(where, `"${step.action}" is a sequence, and a sequence cannot name another`);
-      // A signature action is bought with points while somebody else is acting. Inside a sequence it
-      // would be had for a budget on the creature's own turn, which is neither.
-      if (named.signature) add(where, `"${step.action}" is bought with points, so a sequence cannot name it`);
-      // Nor a lair's (1.315), taken on its own count.
-      if (named.lair) add(where, `"${step.action}" is a lair action, so a sequence cannot name it`);
-    });
-    // A blink dog's bite before or after its teleport (1.280): one of its other plain actions.
-    const strike = action.teleport?.strike;
-    if (strike) {
-      const where: (string | number)[] = [...path, "teleport", "strike"];
-      const named = byId.get(strike);
-      if (!named) add(where, `Unknown action "${strike}"`);
-      else if (named.id === action.id) add(where, "A teleport's strike is another action, not the teleport itself");
-      else if (named.reaction || named.sequence || named.teleport || named.signature || named.lair)
-        add(
-          where,
-          `"${strike}" is a reaction, a sequence, a teleport or bought with points, so it is no teleport's strike`,
-        );
-    }
-  });
-
-  // Actions that recharge together roll one set of dice for it (1.186), so they all name the same.
-  const groups = new Map<string, NonNullable<RulesetCreatureAction["recharge"]>>();
-  creature.actions.forEach((action, index) => {
-    const group = action.recharge?.group;
-    if (!group) return;
-    const first = groups.get(group);
-    if (!first) return void groups.set(group, action.recharge!);
-    const same =
-      first.from === action.recharge!.from &&
-      first.dice.count === action.recharge!.dice.count &&
-      first.dice.sides === action.recharge!.dice.sides;
-    if (!same)
-      add(
-        [...at, "actions", index, "recharge"],
-        `Actions recharging as "${group}" roll the same dice from the same number`,
-      );
-  });
-  for (const [group] of groups) {
-    if (creature.actions.filter((action) => action.recharge?.group === group).length < 2) {
-      add([...at, "actions"], `Only one action recharges as "${group}": a group shares its roll with another`);
-    }
-  }
-
-  // What it has back every turn (1.549) is the fight's own budgets.
-  creature.refillsEveryTurn?.forEach((budget, index) => {
-    if (definition.combat && !definition.combat.economy.budgets.some((one) => one.id === budget))
-      add([...at, "refillsEveryTurn", index], `Unknown budget "${budget}"`);
-  });
-  // What many heads hold (1.550) is the ruleset's own conditions; a strike per head needs heads.
-  creature.heads?.whileMany?.forEach((id, index) => {
-    if (!definition.sheet.live.conditions.some((one) => one.id === id))
-      add([...at, "heads", "whileMany", index], `Unknown condition "${id}"`);
-  });
-  creature.actions.forEach((action, actionIndex) =>
-    action.sequence?.forEach((step, index) => {
-      if (step.perHead && !creature.heads)
-        add(
-          [...at, "actions", actionIndex, "sequence", index, "perHead"],
-          "A strike made once per head needs a creature with heads",
-        );
-      // Made after an earlier step hit (1.643): that step is an attack, and comes first.
-      if (step.ifHit !== undefined) {
-        const where = [...at, "actions", actionIndex, "sequence", index, "ifHit"];
-        const earlier = step.ifHit < index ? action.sequence![step.ifHit] : undefined;
-        if (!earlier) add(where, "A step made after another hit names an earlier step of its sequence");
-        else if (creature.actions.find((one) => one.id === earlier.action)?.toHit === undefined)
-          add(where, `"${earlier.action}" rolls no attack, so nothing can follow it hitting`);
-      }
-    }),
-  );
-  // A sequence its maker may leave parts of out (1.643) still does something, in at most 8 ways.
-  creature.actions.forEach((action, actionIndex) => {
-    const optional = action.sequence?.filter((step) => step.optional).length ?? 0;
-    if (optional === 0) return;
-    if (optional === action.sequence!.length)
-      add([...at, "actions", actionIndex, "sequence"], "A sequence keeps at least one step that is not optional");
-    else if (optional > 3) add([...at, "actions", actionIndex, "sequence"], "A sequence has at most 3 optional steps");
-  });
-  // A rampage (1.545) is one of its own actions, bought with one of the fight's budgets.
-  if (creature.rampage) {
-    if (!creature.actions.some((one) => one.id === creature.rampage!.action))
-      add([...at, "rampage", "action"], `Unknown action "${creature.rampage.action}"`);
-    if (definition.combat && !definition.combat.economy.budgets.some((one) => one.id === creature.rampage!.budget))
-      add([...at, "rampage", "budget"], `Unknown budget "${creature.rampage.budget}"`);
-  }
-  // What its turn's roll puts on it (1.543) is the ruleset's own conditions, and can be rolled.
-  creature.rollsAtTurnStart?.forEach((rule, ruleIndex) => {
-    rule.applies.forEach((entry, index) => {
-      if (!definition.sheet.live.conditions.some((one) => one.id === entry.condition))
-        add(
-          [...at, "rollsAtTurnStart", ruleIndex, "applies", index, "condition"],
-          `Unknown condition "${entry.condition}"`,
-        );
-    });
-    const top = /^(\d+)d(\d+)(?:\s*\+\s*(\d+))?$/.exec(rule.dice.trim());
-    if (top && rule.atLeast > Number(top[1]) * Number(top[2]) + Number(top[3] ?? 0))
-      add([...at, "rollsAtTurnStart", ruleIndex, "atLeast"], "No roll of its dice reaches it");
-  });
-  // Its phase (1.894) puts the ruleset's own conditions on it, and leaves it something to do before and after.
-  creature.phase?.applies?.forEach((entry, index) => {
-    if (!definition.sheet.live.conditions.some((one) => one.id === entry.condition))
-      add([...at, "phase", "applies", index, "condition"], `Unknown condition "${entry.condition}"`);
-  });
-  creature.actions.forEach((action, index) => {
-    if (action.inPhase !== undefined && !creature.phase)
-      add([...at, "actions", index, "inPhase"], "Only a creature with a phase has actions of one");
-  });
-  for (const phase of [true, false])
-    if (creature.phase && creature.actions.length && creature.actions.every((action) => action.inPhase === phase))
-      add([...at, "actions"], `It has nothing to do ${phase ? "before" : "once"} its phase begins`);
-  // What harm puts on it (1.542) is the ruleset's own conditions.
-  creature.whenHarmedBy?.forEach((rule, ruleIndex) =>
-    rule.applies.forEach((entry, index) => {
-      if (!definition.sheet.live.conditions.some((one) => one.id === entry.condition))
-        add(
-          [...at, "whenHarmedBy", ruleIndex, "applies", index, "condition"],
-          `Unknown condition "${entry.condition}"`,
-        );
-    }),
-  );
-  // What it does as it dies (1.540) is a burst around it, with the ruleset's own saves and conditions.
-  if (creature.onDeath) {
-    const path = [...at, "onDeath"];
-    if (!creature.onDeath.area?.around)
-      add([...path, "area"], "What it does as it dies is a burst centred on it (area around)");
-    const save = creature.onDeath.save?.save;
-    if (save !== undefined && !definition.sheet.saves.some((one) => one.id === save))
-      add([...path, "save", "save"], `Unknown save "${save}"`);
-    creature.onDeath.applies?.forEach((entry, index) => {
-      if (!definition.sheet.live.conditions.some((one) => one.id === entry.condition))
-        add([...path, "applies", index, "condition"], `Unknown condition "${entry.condition}"`);
-    });
-    // An area it leaves behind stays where it fell, after it is gone.
-    const zone = creature.onDeath.zone;
-    if (zone && (!zone.outlasts || zone.anchor !== "point"))
-      add([...path, "zone"], 'An area left as it dies stays where it fell after it is gone (anchor "point", outlasts)');
-    if (zone?.obscures) sightIssues(definition, zone.obscures.pierced, [...path, "zone", "obscures"], add);
-  }
-  // Every rider names this block's own actions and this ruleset's own damage types.
-  const riderIds = new Set<string>();
-  creature.riders?.forEach((rider, index) => {
-    const path = [...at, "riders", index];
-    wrongDie(rider.amount.dice, [...path, "amount", "dice"]);
-    if (riderIds.has(rider.id)) add([...path, "id"], `Duplicate rider id "${rider.id}"`);
-    riderIds.add(rider.id);
-    if (rider.type && damageTypes && !damageTypes.has(rider.type.trim().toLowerCase())) {
-      add([...path, "type"], `Unknown damage type "${rider.type}"`);
-    }
-    rider.actions?.forEach((id, actionIndex) => {
-      if (!byId.has(id)) add([...path, "actions", actionIndex], `Unknown action "${id}"`);
-    });
-  });
-}
-
-/** The skills and saves a condition, a level or an item's effect names, each one the sheet declares:
- *  its own `skills`, `saves` and `failsSaves`, and each modifier's `skills` and `saves`. */
-/** A `keepsOn` line's `when` (1.653) reads the sheet as anything worked out in play does. */
-function keptWhenIssues(
-  definition: RulesetDefinition,
-  kept: RulesetKeptOn,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  if (typeof kept === "string") return;
-  const names = rulesetSheetNames(definition.sheet, definition.items);
-  for (const issue of rulesetValueRefIssues(kept.when, names, names.derived, true))
-    add([...at, "when", issue.key], issue.message);
-}
-
-function effectNameIssues(
-  entry: {
-    skills?: string[];
-    saves?: string[];
-    failsSaves?: string[];
-    evasion?: string[];
-    modifiers?: Array<{
-      skills?: string[];
-      saves?: string[];
-      ability?: string;
-      abilities?: string[];
-      against?: { conditions?: string[]; damage?: string[]; from?: RulesetTargetIs };
-      from?: RulesetTargetIs;
-      at?: RulesetTargetIs;
-      atLeast?: number | RulesetValueRef;
-      add?: RulesetValueRef;
-      atTypesIn?: string[];
-    }>;
-  },
-  skills: ReadonlySet<string>,
-  saves: ReadonlySet<string>,
-  abilities: ReadonlySet<string>,
-  definition: RulesetDefinition,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const each = (ids: string[] | undefined, known: ReadonlySet<string>, path: (string | number)[], what: string) =>
-    ids?.forEach((id, index) => {
-      if (!known.has(id)) add([...path, index], `Unknown ${what} "${id}"`);
-    });
-  each(entry.skills, skills, [...at, "skills"], "skill");
-  each(entry.saves, saves, [...at, "saves"], "save");
-  each(entry.failsSaves, saves, [...at, "failsSaves"], "save");
-  each(entry.evasion, saves, [...at, "evasion"], "save");
-  entry.modifiers?.forEach((modifier, index) => {
-    // A floor read off the holder's sheet (1.406) reads what the sheet has.
-    if (typeof modifier.atLeast === "object") {
-      const names = rulesetSheetNames(definition.sheet, definition.items);
-      for (const found of rulesetValueRefIssues(modifier.atLeast, names, names.derived)) {
-        add([...at, "modifiers", index, "atLeast", found.key], found.message);
-      }
-    }
-    // What a modifier adds off the holder's sheet (1.413).
-    if (modifier.add) {
-      const names = rulesetSheetNames(definition.sheet, definition.items);
-      for (const found of rulesetValueRefIssues(modifier.add, names, names.derived)) {
-        add([...at, "modifiers", index, "add", found.key], found.message);
-      }
-    }
-    if (modifier.ability !== undefined && !abilities.has(modifier.ability)) {
-      add([...at, "modifiers", index, "ability"], `Unknown ability "${modifier.ability}"`);
-    }
-    // The sheet's own choices it reads (1.429): a text or enum field each.
-    modifier.atTypesIn?.forEach((id, fieldIndex) => {
-      const issue = choiceFieldIssue(definition, id);
-      if (issue) add([...at, "modifiers", index, "atTypesIn", fieldIndex], issue);
-    });
-    each(modifier.skills, skills, [...at, "modifiers", index, "skills"], "skill");
-    each(modifier.abilities, abilities, [...at, "modifiers", index, "abilities"], "ability");
-    each(modifier.saves, saves, [...at, "modifiers", index, "saves"], "save");
-    targetIsIssues(definition, modifier.from, [...at, "modifiers", index, "from"], add);
-    targetIsIssues(definition, modifier.at, [...at, "modifiers", index, "at"], add);
-    targetIsIssues(definition, modifier.against?.from, [...at, "modifiers", index, "against", "from"], add);
-    const against = [...at, "modifiers", index, "against"];
-    each(
-      modifier.against?.conditions,
-      new Set(definition.sheet.live.conditions.map((one) => one.id)),
-      [...against, "conditions"],
-      "condition",
-    );
-    if (definition.combat?.damageTypes) {
-      each(
-        modifier.against?.damage?.map((type) => type.trim().toLowerCase()),
-        new Set(definition.combat.damageTypes.map((type) => type.trim().toLowerCase())),
-        [...against, "damage"],
-        "damage type",
-      );
-    }
-  });
-}
-
-/** Why a sheet field cannot hold a choice the Engine reads by its words (1.429), or null when it can:
- *  a text or enum field the sheet has. */
-function choiceFieldIssue(definition: RulesetDefinition, id: string): string | null {
-  const field = definition.sheet.fields.find((one) => one.id === id);
-  if (!field) return `Unknown field "${id}"`;
-  return field.type === "text" || field.type === "enum"
-    ? null
-    : `"${id}" is a ${field.type} field; a choice is text or enum`;
 }
 
 /** Why a fake cannot pass for its target (Capability API 1.79), or null when it can: the target is
@@ -25400,465 +24925,6 @@ export function rulesetFakeIssue(
   return null;
 }
 
-/** Everything an entry must satisfy against the ruleset that declares it. */
-/** An item against the ruleset's `items` block: every name it uses is one the block declares, and
- *  every stat value is one that stat could hold. */
-function itemIssues(
-  definition: RulesetDefinition,
-  item: RulesetCatalogItem,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const items = definition.items;
-  if (!items) return add(at, "This ruleset has no items block, so there is nothing for an item to be written in");
-  if (!items.categories.some((category) => category.id === item.category)) {
-    add([...at, "category"], `Unknown item category "${item.category}"`);
-  }
-  if (item.rarity !== undefined) {
-    if (!items.rarities?.length) add([...at, "rarity"], "This ruleset declares no rarities");
-    else if (!items.rarities.some((rarity) => rarity.id === item.rarity)) {
-      add([...at, "rarity"], `Unknown rarity "${item.rarity}"`);
-    }
-  }
-  const tags = new Set((items.tags ?? []).map((tag) => tag.id));
-  const tagged = new Set<string>();
-  item.tags?.forEach((tag, index) => {
-    if (!tags.has(tag)) add([...at, "tags", index], `Unknown item tag "${tag}"`);
-    else if (tagged.has(tag)) add([...at, "tags", index], `Duplicate item tag "${tag}"`);
-    tagged.add(tag);
-  });
-  for (const message of rulesetListRowIssues({ columns: items.stats ?? [] }, item.stats ?? {}, "Stat")) {
-    add([...at, "stats"], message);
-  }
-  // What it deals whoever takes it up (1.701) comes off their health, in a type of the ruleset's.
-  item.touchHarms?.forEach((line, index) => {
-    const types = definition.combat?.damageTypes;
-    if (line.type !== undefined && types && !types.some((one) => one.toLowerCase() === line.type!.toLowerCase()))
-      add([...at, "touchHarms", index, "type"], `Unknown damage type "${line.type}"`);
-  });
-  if (item.touchHarms && !(definition.combat?.health ?? definition.battle?.health))
-    add([...at, "touchHarms"], "What an item deals comes off health, so the ruleset says what health is");
-  // What it adds while its wearer meets what a line asks (1.700): number stats of the ruleset's.
-  item.statsIf?.forEach((line, index) => {
-    for (const id of Object.keys(line.add)) {
-      const stat = items.stats?.find((one) => one.id === id);
-      if (!stat) add([...at, "statsIf", index, "add", id], `Unknown stat "${id}"`);
-      else if (stat.type !== "number") add([...at, "statsIf", index, "add", id], `"${id}" is not a number stat`);
-    }
-  });
-  const slots = new Map((items.slots ?? []).map((slot) => [slot.id, slot]));
-  for (const [id, count] of Object.entries(item.slots ?? {})) {
-    const slot = slots.get(id);
-    if (!slot) add([...at, "slots", id], `Unknown slot "${id}"`);
-    else if (count > slot.count) add([...at, "slots", id], `A character has ${slot.count} of slot "${id}"`);
-  }
-  if (
-    item.cost &&
-    !(items.currencies ?? []).some((family) => family.units.some((unit) => unit.id === item.cost!.unit))
-  ) {
-    add(
-      [...at, "cost", "unit"],
-      items.currencies?.length ? `Unknown currency unit "${item.cost.unit}"` : "This ruleset declares no currencies",
-    );
-  }
-  if (item.worth !== undefined && item.cost) add([...at, "worth"], "An item has a cost or a worth, not both");
-  if (item.binds && !items.binding) add([...at, "binds"], "This ruleset declares no binding, so nothing is bound");
-  if (item.sold) {
-    if (!items.market) add([...at, "sold"], "This ruleset declares no market, so nothing is sold anywhere");
-    else if (item.sold.place !== undefined && !items.market.places.some((place) => place.id === item.sold!.place)) {
-      add([...at, "sold", "place"], `Unknown place "${item.sold.place}"`);
-    }
-  }
-  if (item.passesFor !== undefined && item.service) add([...at, "passesFor"], "A service is never a fake");
-  if (item.service) {
-    // Bought and never carried: it costs something, and nothing about carrying or using it applies.
-    if (!item.cost) add([...at, "service"], "A service is bought, so it has a cost");
-    for (const key of ["slots", "stack", "binds", "worn", "carried", "requires", "attack", "use", "charges"] as const) {
-      if (item[key] !== undefined) add([...at, key], "A service is never carried, so it has no " + key);
-    }
-  }
-  const skills = new Set(definition.sheet.skills.map((skill) => skill.id));
-  const saves = new Set(definition.sheet.saves.map((save) => save.id));
-  const abilities = new Map(definition.sheet.abilities.map((ability) => [ability.id, ability]));
-  for (const key of ["worn", "carried"] as const) {
-    const effect = item[key];
-    if (!effect) continue;
-    effectNameIssues(effect, skills, saves, new Set(abilities.keys()), definition, [...at, key], add);
-    itemHideIssues(definition, effect, [...at, key], add);
-    senseRangeIssues(definition, effect.senses, [...at, key], add);
-    for (const [id, change] of Object.entries(effect.abilities ?? {})) {
-      const ability = abilities.get(id);
-      if (!ability) add([...at, key, "abilities", id], `Unknown ability "${id}"`);
-      else if ("set" in change && (change.set < ability.min || change.set > ability.max)) {
-        add([...at, key, "abilities", id, "set"], `"${id}" runs from ${ability.min} to ${ability.max}`);
-      }
-    }
-  }
-  if (item.requires) {
-    // Read off the wearer's sheet with their live state and items, as anything worked out in play is.
-    const names = rulesetSheetNames(definition.sheet, definition.items);
-    item.requires.forEach((requirement, index) => {
-      const path = [...at, "requires", index];
-      for (const issue of rulesetValueRefIssues(requirement.value, names, names.derived, true)) {
-        add([...path, "value", issue.key], issue.message);
-      }
-      effectNameIssues(
-        requirement.otherwise,
-        skills,
-        saves,
-        new Set(abilities.keys()),
-        definition,
-        [...path, "otherwise"],
-        add,
-      );
-      itemHideIssues(definition, requirement.otherwise, [...path, "otherwise"], add);
-      senseRangeIssues(definition, requirement.otherwise.senses, [...path, "otherwise"], add);
-    });
-  }
-  if (item.attack) attackIssues(definition, item, item.attack, [...at, "attack"], add);
-  const toggle = item.toggle;
-  if (toggle && definition.combat && !definition.combat.economy.budgets.some((one) => one.id === toggle.budget)) {
-    add([...at, "toggle", "budget"], `Unknown budget "${toggle.budget}"`);
-  }
-  // Slots freed while on (1.706): only an item that takes some.
-  if (toggle?.freesSlots && !Object.values(item.slots ?? {}).some((count) => count > 0)) {
-    add([...at, "toggle", "freesSlots"], 'An item that frees its slots while on takes some: give it "slots"');
-  }
-  item.attack?.plus?.forEach((clause, index) => {
-    if (clause.when === "toggled" && !toggle) {
-      add([...at, "attack", "plus", index, "when"], 'A clause dealt while the item is on needs the item\'s "toggle"');
-    }
-  });
-  // Ammunition's own clauses (1.657): drawn by a weapon by its tag, so it has one, and never dealt
-  // while switched on, since ammunition has no switch of its own.
-  if (item.ammoRider) {
-    if (!item.tags?.length) {
-      add([...at, "ammoRider"], "Ammunition is drawn by its tag, so an item with an ammoRider has one");
-    }
-    item.ammoRider.plus.forEach((clause, index) => {
-      plusClauseIssues(definition, clause, [...at, "ammoRider", "plus", index], add);
-      if (clause.when === "toggled") {
-        add(
-          [...at, "ammoRider", "plus", index, "when"],
-          "Ammunition has no switch: its clause is dealt always, or on a critical hit",
-        );
-      }
-    });
-  }
-  if (item.use) useIssues(definition, item, item.use, [...at, "use"], add);
-  item.moreUses?.forEach((more, index) =>
-    useIssues(definition, item, more.use, [...at, "moreUses", index, "use"], add),
-  );
-  // Only further uses, where they are rolled for (1.749): a Necklace of Prayer Beads' beads.
-  if (item.moreUses && !item.use && !item.moreUsesRolled)
-    add([...at, "moreUses"], 'More uses go beside a "use", or are rolled for ("moreUsesRolled")');
-  // What holds only while something of the item is left (1.732).
-  for (const side of ["worn", "carried"] as const) {
-    const effect = item[side];
-    effect?.whileLeft?.forEach((line, index) => {
-      const path = [...at, side, "whileLeft", index];
-      for (const key of line.keys) {
-        if (key === "whileLeft" || (effect as Record<string, unknown>)[key] === undefined)
-          add([...path, "keys"], `"${key}" is not something this effect does`);
-      }
-      if (line.charges && !item.charges) add([...path, "charges"], "The item has no charges to hold it");
-      if (line.uses !== undefined && !item.moreUses?.some((more) => more.label === line.uses && more.uses))
-        add([...path, "uses"], `No further use "${line.uses}" that counts its own uses`);
-    });
-  }
-  // What a use rolls for (1.559): its rows are uses of their own, none rolling again.
-  item.useTable?.forEach((row, index) => {
-    if (!row.use) return;
-    useIssues(definition, item, row.use, [...at, "useTable", index, "use"], add);
-    if (row.use.rollsTable)
-      add([...at, "useTable", index, "use", "rollsTable"], "A row of the table rolls nothing more");
-    if (row.use.charges !== undefined)
-      add([...at, "useTable", index, "use", "charges"], "A row is paid for by the use that rolled it");
-  });
-  if (item.use?.rollsTable && !item.useTable)
-    add([...at, "use", "rollsTable"], 'A use that rolls has its item\'s "useTable"');
-  if (item.useTable && !item.use?.rollsTable)
-    add([...at, "useTable"], 'A table is rolled by the item\'s "use", which says "rollsTable"');
-  item.moreUses?.forEach((more, index) => {
-    if (more.use.rollsTable)
-      add([...at, "moreUses", index, "use", "rollsTable"], 'Only the item\'s own "use" rolls its table');
-  });
-  // What it stores (1.524) is off the ruleset's own catalogs.
-  // What it is found holding (1.576): entries of its own catalogs, none past what it holds.
-  item.stores?.found?.from.forEach((one, index) => {
-    const at2 = [...at, "stores", "found", "from", index];
-    if (!item.stores!.catalogs.includes(one.entry.split("/")[0]!))
-      add([...at2, "entry"], `"${one.entry}" is not of a catalog it stores`);
-    if (one.level > item.stores!.levels) add([...at2, "level"], "Found holding more levels than it holds");
-  });
-  item.stores?.catalogs.forEach((catalog, index) => {
-    if (!definition.catalogs?.some((one) => one.id === catalog))
-      add([...at, "stores", "catalogs", index], `Unknown catalog "${catalog}"`);
-  });
-  // What it takes in moves its charges (1.522), so it holds some.
-  if (item.worn?.absorbs?.charges && !item.charges)
-    add([...at, "worn", "absorbs", "charges"], "What it takes in spends or gains its charges, so it holds some");
-  if (item.carried?.absorbs?.charges)
-    add([...at, "carried", "absorbs", "charges"], "Charges are moved by what a worn item takes in");
-  // Charges that pay for a pool group's uses (1.572): a worn item's, with charges, of a group there is.
-  if (item.worn?.paysSlots) {
-    if (!item.charges) add([...at, "worn", "paysSlots"], "What pays with its charges holds some");
-    if (!definition.sheet.live.pools.some((pool) => pool.group === item.worn!.paysSlots))
-      add([...at, "worn", "paysSlots"], `No pool is of the group "${item.worn.paysSlots}"`);
-  }
-  if (item.carried?.paysSlots) add([...at, "carried", "paysSlots"], "Only a worn item's charges pay for a use");
-  // The highest pool they pay for (1.590): one of that group's.
-  for (const where of ["worn", "carried"] as const) {
-    const most = item[where]?.paysSlotsMax;
-    if (most === undefined) continue;
-    const group = item[where]?.paysSlots;
-    if (!group) add([...at, where, "paysSlotsMax"], '"paysSlotsMax" caps "paysSlots", so the item says that too');
-    else if (!definition.sheet.live.pools.some((pool) => pool.id === most && pool.group === group))
-      add([...at, where, "paysSlotsMax"], `No pool "${most}" is of the group "${group}"`);
-  }
-  if (item.carried?.absorbs?.lifetime !== undefined)
-    add([...at, "carried", "absorbs", "lifetime"], "What it ever took in is counted on a worn item");
-  // Rolled counts (1.746): a weight for each further use, each of which counts its own uses.
-  const rolledKinds = item.moreUsesRolled;
-  if (rolledKinds) {
-    if (!item.moreUses || rolledKinds.weights.length !== item.moreUses.length)
-      add([...at, "moreUsesRolled", "weights"], "Rolled counts weigh each further use, one weight apiece");
-    else if (item.moreUses.some((more, n) => (more.usesOf ? rolledKinds.weights[n] !== 0 : !more.uses)))
-      add(
-        [...at, "moreUsesRolled"],
-        "Rolled counts are counts of further uses that count their own uses; one spending another's weighs 0",
-      );
-    if (rolledKinds.weights.every((weight) => weight === 0))
-      add([...at, "moreUsesRolled", "weights"], "Rolled counts weigh some further use above nothing");
-  }
-  // Spending another's count (1.747): one that counts its own, and none of its own beside it.
-  item.moreUses?.forEach((more, index) => {
-    if (more.usesOf === undefined) return;
-    const wanted = more.usesOf.trim().toLowerCase();
-    const other = item.moreUses!.find((one) => one !== more && one.label.trim().toLowerCase() === wanted);
-    if (more.uses)
-      add([...at, "moreUses", index, "usesOf"], "A further use counts its own uses or spends another's, not both");
-    else if (!other?.uses || other.usesOf !== undefined)
-      add([...at, "moreUses", index, "usesOf"], `No further use "${more.usesOf}" that counts its own uses`);
-  });
-  item.moreUses?.forEach((more, index) => {
-    if (more.use.label !== undefined)
-      add([...at, "moreUses", index, "use", "label"], "A further use is named by its own label");
-    // Its own uses are what it spends (1.519), never the item's charges as well.
-    if (more.uses && more.use.charges !== undefined)
-      add([...at, "moreUses", index, "uses"], "A use with its own uses spends those, not the item's charges");
-    // Other uses' effects beside it (1.535): another of the item's, centred on its user, none beside
-    // anything itself.
-    more.alongside?.forEach((label, at2) => {
-      const where = [...at, "moreUses", index, "alongside", at2];
-      const wanted = label.trim().toLowerCase();
-      const named =
-        item.use?.label?.trim().toLowerCase() === wanted
-          ? item.use
-          : item.moreUses?.find((other) => other !== more && other.label.trim().toLowerCase() === wanted)?.use;
-      const self = more.label.trim().toLowerCase() === wanted;
-      if (!named || self) add(where, self ? "A use is never beside itself" : `No other use of the item is "${label}"`);
-      else if (!named.area?.around)
-        add(where, "A use beside another is centred on its user (area around), so nothing is aimed twice");
-      else if (item.moreUses?.some((other) => other.use === named && other.alongside))
-        add(where, "A use beside another has nothing beside it itself");
-    });
-    if (more.uses?.recharge?.after?.fromDeparture && !definition.combat?.roundSeconds)
-      add(
-        [...at, "moreUses", index, "uses", "recharge", "after", "fromDeparture"],
-        'A wait from a departure counts the stay in rounds, so the fight says its "roundSeconds"',
-      );
-    more.uses?.recharge?.rests.forEach((rest, at2) => {
-      if (!definition.rests.some((entry) => entry.id === rest))
-        add([...at, "moreUses", index, "uses", "recharge", "rests", at2], `Unknown rest "${rest}"`);
-    });
-    // Rolled dice (1.536), whose most is its `max`.
-    const rolled = more.uses?.rolled ? /^(\d+)d(\d+)([+-]\d+)?$/.exec(more.uses.rolled) : null;
-    if (rolled && more.uses) {
-      if (Number(rolled[1]) * Number(rolled[2]) + Number(rolled[3] ?? 0) > more.uses.max)
-        add(
-          [...at, "moreUses", index, "uses", "rolled"],
-          "A rolled count never comes up past its max, so max is its most",
-        );
-    }
-  });
-  // Its forms (1.575) are one item's, as charges are, and turning it spends a budget there is.
-  if (item.forms && item.stack !== 1)
-    add([...at, "stack"], "An item that changes form is one to a stack, so its stack is 1");
-  if (
-    item.forms &&
-    definition.combat &&
-    !definition.combat.economy.budgets.some((one) => one.id === item.forms!.budget)
-  )
-    add([...at, "forms", "budget"], `Unknown budget "${item.forms.budget}"`);
-  // Its own uses are one item's, as charges are (1.519).
-  if (item.moreUses?.some((more) => more.uses) && !item.charges && item.stack !== 1)
-    add([...at, "stack"], "An item whose uses count their own is one to a stack, so its stack is 1");
-  if (item.charges) {
-    itemValueChecker(definition, add)(item.charges.max, "number", [...at, "charges", "max"]);
-    // Found with a rolled count (1.573), never past a written most.
-    const found = item.charges.rolled ? /^(\d+)d(\d+)([+-]\d+)?$/.exec(item.charges.rolled) : null;
-    if (found && typeof item.charges.max === "number") {
-      if (Number(found[1]) * Number(found[2]) + Number(found[3] ?? 0) > item.charges.max)
-        add([...at, "charges", "rolled"], "A rolled count never comes up past its max, so max is its most");
-    }
-    // Or by its weapon slaying (1.187): a nine lives stealer's.
-    // Or by one of its weapon's modes (1.190): a javelin of lightning's bolt.
-    if (
-      item.use?.charges === undefined &&
-      !item.attack?.slay?.some((entry) => entry.charges !== undefined) &&
-      !item.attack?.modes?.some((mode) => mode.charges !== undefined) &&
-      !item.attack?.spends?.some((spend) => spend.charges !== undefined) &&
-      // Or by what it takes in (1.522): an Ioun Stone of Absorption's, a Rod of Absorption's gained.
-      !item.worn?.absorbs?.charges
-    ) {
-      add(
-        [...at, "charges"],
-        "An item's charges are spent by its use, its weapon's slay, one of its weapon's modes or its hits, so one of them spends some",
-      );
-    }
-    // Charges are one item's, so a stack of several would hold none of its own.
-    if (item.stack !== 1) add([...at, "stack"], "An item that holds charges is one to a stack, so its stack is 1");
-    // Read off a stat, the item's own number is what it holds: fewer than one is an item never used.
-    const max = item.charges.max;
-    const given = typeof max === "object" ? item.stats?.[max.stat] : undefined;
-    if (typeof given === "number" && given < 1) {
-      add([...at, "stats", (max as { stat: string }).stat], "An item that holds charges holds at least one");
-    }
-    const recharge = item.charges.recharge;
-    if (recharge?.after?.fromDeparture && !definition.combat?.roundSeconds)
-      add(
-        [...at, "charges", "recharge", "after", "fromDeparture"],
-        'A wait from a departure counts the stay in rounds, so the fight says its "roundSeconds"',
-      );
-    recharge?.rests.forEach((rest, index) => {
-      if (!definition.rests.some((entry) => entry.id === rest)) {
-        add([...at, "charges", "recharge", "rests", index], `Unknown rest "${rest}"`);
-      }
-    });
-    if (
-      recharge &&
-      recharge.amount !== "max" &&
-      recharge.amount.dice === undefined &&
-      recharge.amount.flat === undefined
-    ) {
-      add([...at, "charges", "recharge", "amount"], 'A recharge says how many come back, or "max"');
-    }
-  }
-}
-
-/** The kinds of harm and the conditions an item's effect keeps off its holder are the ruleset's own:
- *  damage types checked against `combat.damageTypes` where it declares any, as a creature's are. */
-function itemHideIssues(
-  definition: RulesetDefinition,
-  effect: RulesetItemEffect,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  // A pool fight adds dice to a pool, so a rolled number on an attack would be a number of dice
-  // nobody could throw, as it is for a condition's.
-  if (definition.combat?.kind === "dice-pool" || definition.combat?.kind === "symbol-pool") {
-    const kind = definition.combat.kind;
-    effect.modifiers?.forEach((modifier, index) => {
-      if (modifier.to === "attacks" && modifier.dice !== undefined) {
-        add(
-          [...at, "modifiers", index, "dice"],
-          `A "${kind}" fight adds dice to a pool, so a modifier gives a flat number of dice`,
-        );
-      }
-    });
-  }
-  hideIssues(definition, effect, at, add);
-  // What it holds off (1.477) is the sheet's own conditions, or their kinds (1.484).
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  const kinds = rulesetConditionKindIds(definition);
-  effect.suppresses?.forEach((condition, index) => {
-    if (!conditions.has(condition) && !kinds.has(condition))
-      add([...at, "suppresses", index], `Unknown condition "${condition}"`);
-  });
-  // What it keeps on (1.513) is the sheet's own conditions, and a jump reads one of its abilities.
-  effect.keepsOn?.forEach((kept, index) => {
-    const condition = rulesetKeptOnCondition(kept);
-    if (!conditions.has(condition)) add([...at, "keepsOn", index], `Unknown condition "${condition}"`);
-    keptWhenIssues(definition, kept, [...at, "keepsOn", index], add);
-  });
-  // What it takes in (1.522) is off the ruleset's own catalogs.
-  effect.absorbs?.catalogs.forEach((catalog, index) => {
-    if (!definition.catalogs?.some((one) => one.id === catalog))
-      add([...at, "absorbs", "catalogs", index], `Unknown catalog "${catalog}"`);
-  });
-  if (effect.absorbs?.spends && !definition.combat?.economy.budgets.some((one) => one.id === effect.absorbs!.spends))
-    add([...at, "absorbs", "spends"], `Unknown budget "${effect.absorbs.spends}"`);
-  // What it turns back (1.523), as well.
-  effect.turns?.catalogs.forEach((catalog, index) => {
-    if (!definition.catalogs?.some((one) => one.id === catalog))
-      add([...at, "turns", "catalogs", index], `Unknown catalog "${catalog}"`);
-  });
-  const jumpAbility = effect.jumps?.plus?.ability;
-  if (jumpAbility !== undefined && !definition.sheet.abilities.some((one) => one.id === jumpAbility))
-    add([...at, "jumps", "plus", "ability"], `Unknown ability "${jumpAbility}"`);
-  freedomIssues(definition, effect, at, add);
-}
-
-/** What keeps conditions off by who puts them on (1.191, 1.476), keeps a walk from being lowered and
- *  slips free (1.486), on a condition or an item: the ruleset's own conditions and catalogs. */
-function freedomIssues(
-  definition: RulesetDefinition,
-  entry: Pick<RulesetItemEffect, "conditionImmunitiesFrom" | "speedKeptFrom" | "slipsFree">,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  const catalogIssues = (catalogs: readonly string[] | undefined, where: (string | number)[]) =>
-    catalogs?.forEach((catalog, index) => {
-      if (!definition.catalogs?.some((one) => one.id === catalog))
-        add([...where, index], `Unknown catalog "${catalog}"`);
-    });
-  const conditionIssues = (ids: readonly string[], where: (string | number)[]) =>
-    ids.forEach((condition, index) => {
-      if (!conditions.has(condition)) add([...where, index], `Unknown condition "${condition}"`);
-    });
-  entry.conditionImmunitiesFrom?.forEach((ward, wardIndex) => {
-    const where = [...at, "conditionImmunitiesFrom", wardIndex];
-    conditionIssues(ward.conditions, [...where, "conditions"]);
-    if (ward.from) targetIsIssues(definition, ward.from, [...where, "from"], add);
-    catalogIssues(ward.catalogs, [...where, "catalogs"]);
-  });
-  catalogIssues(entry.speedKeptFrom?.catalogs, [...at, "speedKeptFrom", "catalogs"]);
-  if (entry.slipsFree) {
-    conditionIssues(entry.slipsFree.conditions, [...at, "slipsFree", "conditions"]);
-    catalogIssues(entry.slipsFree.unlessCatalogs, [...at, "slipsFree", "unlessCatalogs"]);
-    if (entry.slipsFree.cost > 0 && !definition.combat?.distance)
-      add([...at, "slipsFree", "cost"], "Slipping free costs some of the walk, so the fight has a distance");
-  }
-}
-
-/** The texts a row's column may read, trimmed and lower case: what it starts as and, scaled by steps of
- *  text (1.411), each one the sheet may bring it to. */
-function rowColumnTexts(row: RulesetCatalogEntryRow, column: string): string[] {
-  const start = row.values?.[column];
-  return [
-    ...(typeof start === "string" ? [start] : []),
-    ...(row.scaled?.[column]?.texts ?? []).map(([, text]) => text),
-  ].map((text) => text.trim().toLowerCase());
-}
-
-/** Hanging on at 1 (1.400): health in points, harm the ruleset has, and on a sheet its own saves and
- *  pools. A creature's block has no sheet, so it neither spends nor tallies. */
-/** The names, trimmed and lower case, of the rows catalog entries write into lists that keep pools: the
- *  counters a hang-on's `spends` (1.404) names. */
-function poolRowNames(definition: RulesetDefinition): Set<string> {
-  const rowNames = new Set<string>();
-  for (const list of definition.sheet.lists) {
-    if (!list.pools) continue;
-    for (const catalog of definition.catalogs ?? [])
-      for (const entry of catalog.entries ?? [])
-        for (const row of entry.rows ?? [])
-          if (row.list === list.id) for (const name of rowColumnTexts(row, list.pools.nameColumn)) rowNames.add(name);
-  }
-  return rowNames;
-}
-
 /** The names an entry's `usesOf` (1.239) finds another entry's counter by, trimmed and lower case: its
  *  counter rows' own, and as a sheet finds any entry, its label and the name its rows are shown under,
  *  of an entry that writes a row into a list that keeps pools. */
@@ -25882,22 +24948,6 @@ function usesOfNames(definition: RulesetDefinition): Set<string> {
   return names;
 }
 
-/** A hang-on's `spends` and `tally` (1.404): a declared pool by id, or a list row's pool by its name,
- *  a row some catalog entry writes into a list that keeps pools. */
-function hangsOnNameIssues(
-  definition: RulesetDefinition,
-  hangs: RulesetHangsOn,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const pools = new Set(definition.sheet.live.pools.map((pool) => pool.id));
-  const rowNames = poolRowNames(definition);
-  const known = (name: string) => pools.has(name) || rowNames.has(name.trim().toLowerCase());
-  if (hangs.spends !== undefined && !known(hangs.spends)) add([...at, "spends"], `Unknown pool "${hangs.spends}"`);
-  if (hangs.save?.tally !== undefined && !known(hangs.save.tally))
-    add([...at, "save", "tally"], `Unknown pool "${hangs.save.tally}"`);
-}
-
 /** The pools hang-ons name (1.404), checked against a ruleset with every catalog's entries joined to it
  *  (1.405): a package's catalog files read beside its ruleset file. */
 export function rulesetHangsOnRowIssues(definition: RulesetDefinition): string[] {
@@ -25914,726 +24964,6 @@ export function rulesetHangsOnRowIssues(definition: RulesetDefinition): string[]
   return issues;
 }
 
-function hangsOnIssues(
-  definition: RulesetDefinition,
-  hangs: RulesetHangsOn,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-  creature = false,
-): void {
-  const health = definition.combat?.health;
-  if (health && "track" in health) add(at, `Health is the wound track "${health.track}", which has no 1 to hang on at`);
-  const declared = definition.combat?.damageTypes?.map((type) => type.trim().toLowerCase());
-  hangs.notFrom?.forEach((kind, index) => {
-    if (declared && !declared.includes(kind.trim().toLowerCase()))
-      add([...at, "notFrom", index], `Unknown damage type "${kind}"`);
-  });
-  const conditions = new Set(definition.sheet.live.conditions.map((one) => one.id));
-  hangs.whileHolding?.forEach((condition, index) => {
-    if (!conditions.has(condition)) add([...at, "whileHolding", index], `Unknown condition "${condition}"`);
-  });
-  if (creature) {
-    if (hangs.ends) add([...at, "ends"], '"ends" ends the combat condition it is on, so it goes on one');
-    if (hangs.spends !== undefined) add([...at, "spends"], 'A creature has no sheet to spend "spends" off');
-    if (hangs.save?.tally !== undefined) add([...at, "save", "tally"], 'A creature has no sheet to keep "tally" on');
-    return;
-  }
-  // A list row's pool, where some catalog's entries are in files of their own, is checked once they
-  // are joined to it (`rulesetHangsOnRowIssues`), not on the ruleset file alone (1.405).
-  const unseen = definition.catalogs?.some((catalog) => (catalog.asset && !catalog.entries) || catalog.from);
-  if (!unseen) hangsOnNameIssues(definition, hangs, at, add);
-  if (hangs.save && !definition.sheet.saves.some((save) => save.id === hangs.save!.save))
-    add([...at, "save", "save"], `Unknown save "${hangs.save.save}"`);
-}
-
-/** Typed hides share a creature's damage words and exception tags (Capability API 1.132). */
-function hideIssues(
-  definition: RulesetDefinition,
-  effect: Pick<RulesetItemEffect, "resist" | "vulnerable" | "immune" | "conditionImmunities">,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const declared = definition.combat?.damageTypes;
-  const types = declared ? new Set(declared.map((type) => type.trim().toLowerCase())) : null;
-  for (const key of ["resist", "vulnerable", "immune"] as const) {
-    effect[key]?.forEach((entry, index) => {
-      const type = typeof entry === "string" ? entry : entry.type;
-      if (typeof entry !== "string")
-        entry.except.forEach((tag, tagIndex) => {
-          if (!definition.items?.tags?.some((one) => one.id === tag))
-            add([...at, key, index, "except", tagIndex], `Unknown item tag "${tag}"`);
-        });
-      if (types && !types.has(type.trim().toLowerCase())) add([...at, key, index], `Unknown damage type "${type}"`);
-    });
-  }
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  const leveled = new Set((definition.combat?.levels ?? []).flatMap((level) => (level.track ? [level.track] : [])));
-  const kinds = rulesetConditionKindIds(definition);
-  effect.conditionImmunities?.forEach((condition, index) => {
-    if (!conditions.has(condition) && !leveled.has(condition) && !kinds.has(condition)) {
-      add([...at, "conditionImmunities", index], `Unknown condition "${condition}"`);
-    }
-  });
-}
-
-/** What is wrong with what an item adds to hit: every id it names and every stat it reads, the
- *  proficiency read off the holder's sheet, and a per-die target only where a pool's target moves. */
-function toHitIssues(
-  definition: RulesetDefinition,
-  toHit: z.infer<typeof itemToHitSchema>,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-  whose: string,
-): void {
-  const value = itemValueChecker(definition, add);
-  value(toHit.abilities, "abilities", [...at, "abilities"]);
-  value(toHit.skill, "skill", [...at, "skill"]);
-  value(toHit.bonus, "number", [...at, "bonus"]);
-  value(toHit.target, "number", [...at, "target"]);
-  for (const key of ["proficiency", "sheetBonus"] as const) {
-    const ref = toHit[key];
-    if (!ref) continue;
-    const names = rulesetSheetNames(definition.sheet, definition.items);
-    for (const issue of rulesetValueRefIssues(ref, names, names.derived, true)) {
-      add([...at, key, issue.key], issue.message);
-    }
-  }
-  if (toHit.target !== undefined) {
-    const target = definition.resolution.kind === "dice-pool" ? definition.resolution.target : undefined;
-    if (!target) {
-      add([...at, "target"], `${whose} own target is a pool fight's; in this ruleset its bonus says the same`);
-    } else if (target.min >= target.max) {
-      add([...at, "target"], `${whose} own target moves the pool's, so target.min is below target.max`);
-    }
-  }
-}
-
-/** What is wrong with an item's use: the saves, damage types and conditions it names are the
- *  ruleset's, a save has a number to be rolled against, the charges it spends are the item's, and
- *  where the ruleset has fights, the budget it spends and what it adds to hit. */
-function useIssues(
-  definition: RulesetDefinition,
-  item: RulesetCatalogItem,
-  use: RulesetItemUse,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const saves = new Set(definition.sheet.saves.map((save) => save.id));
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  const declared = definition.combat?.damageTypes;
-  const types = declared ? new Set(declared.map((type) => type.trim().toLowerCase())) : null;
-  const value = itemValueChecker(definition, add);
-  if (use.save && !saves.has(use.save.save)) add([...at, "save", "save"], `Unknown save "${use.save.save}"`);
-  // What it casts (1.640) is a catalog of the ruleset's, and it casts nothing else.
-  if (use.duplicates && !definition.catalogs?.some((catalog) => catalog.id === use.duplicates!.catalog))
-    add([...at, "duplicates", "catalog"], `Unknown catalog "${use.duplicates.catalog}"`);
-  if (use.duplicates && (use.kind !== "utility" || use.amount || use.applies?.length || use.area))
-    add([...at, "duplicates"], 'A use that casts other entries is a "utility" use that does nothing else');
-  // Its time drawn from the item's charges (1.623): an item that has them, and something it puts on.
-  if (use.chargesPerRound && !item.charges)
-    add([...at, "chargesPerRound"], '"chargesPerRound" spends the item\'s charges, so the item has "charges"');
-  if (use.chargesPerRound && !use.applies?.length)
-    add([...at, "chargesPerRound"], '"chargesPerRound" keeps up what it puts on, so it "applies" something');
-  // A missile kept (1.626): taken as one is caught, dealing nothing of its own.
-  if (
-    use.keepsCaught &&
-    ((typeof use.reaction === "object" ? use.reaction.on : undefined) !== "caught" || use.amount || use.attackRoll)
-  )
-    add([...at, "keepsCaught"], '"keepsCaught" is taken at a "caught" moment and deals nothing of its own');
-  // Only while its user holds one of these (1.617): conditions the sheet has.
-  use.userHolds?.forEach((id, index) => {
-    if (!conditions.has(id)) add([...at, "userHolds", index], `Unknown condition "${id}"`);
-  });
-  // What a lost contest puts on its target (1.618).
-  use.contest?.onLose?.applies.forEach((one, index) => {
-    if (!conditions.has(one.condition))
-      add([...at, "contest", "onLose", "applies", index, "condition"], `Unknown condition "${one.condition}"`);
-  });
-  if (use.sheetDifficulty) {
-    const names = rulesetSheetNames(definition.sheet, definition.items);
-    for (const issue of rulesetValueRefIssues(use.sheetDifficulty, names, names.derived, true)) {
-      add([...at, "sheetDifficulty", issue.key], issue.message);
-    }
-  }
-  // The entry a use that breaks a layer is read as (1.494) is in a catalog there is.
-  if (use.endsLayersAs) {
-    const catalogId = use.endsLayersAs.slice(0, use.endsLayersAs.indexOf("/"));
-    if (!definition.catalogs?.some((catalog) => catalog.id === catalogId)) {
-      add([...at, "endsLayersAs"], `Unknown catalog "${catalogId}"`);
-    }
-  }
-  // What ends a catalog's entries' conditions from an item (1.427): catalogs there are, a sheet it reads.
-  if (use.endsSpells) {
-    castsIssues(definition, use.endsSpells.catalogs, [...at, "endsSpells", "catalogs"], add);
-    if (use.endsSpells.above) {
-      const names = rulesetSheetNames(definition.sheet, definition.items);
-      for (const issue of rulesetValueRefIssues(use.endsSpells.above.check, names, names.derived, true)) {
-        add([...at, "endsSpells", "above", "check", issue.key], issue.message);
-      }
-    }
-  }
-  if (use.amountAdd) {
-    const names = rulesetSheetNames(definition.sheet, definition.items);
-    for (const issue of rulesetValueRefIssues(use.amountAdd, names, names.derived, true)) {
-      add([...at, "amountAdd", issue.key], issue.message);
-    }
-  }
-  // Read off its user's sheet (1.308): a scroll's eldritch blast by its reader's level.
-  if (use.targetsScale) {
-    const names = rulesetSheetNames(definition.sheet, definition.items);
-    for (const issue of rulesetValueRefIssues(use.targetsScale.from, names, names.derived, true)) {
-      add([...at, "targetsScale", "from", issue.key], issue.message);
-    }
-  }
-  if (use.damageType && types && !types.has(use.damageType.trim().toLowerCase())) {
-    add([...at, "damageType"], `Unknown damage type "${use.damageType}"`);
-  }
-  use.plus?.forEach((clause, index) => {
-    if (clause.type && types && !types.has(clause.type.trim().toLowerCase())) {
-      add([...at, "plus", index, "type"], `Unknown damage type "${clause.type}"`);
-    }
-    if (clause.save && !saves.has(clause.save.save)) {
-      add([...at, "plus", index, "save", "save"], `Unknown save "${clause.save.save}"`);
-    }
-  });
-  targetTestIssues(definition, use, at, add);
-  cureIssues(definition, use, at, add);
-  if (use.zone?.obscures) sightIssues(definition, use.zone.obscures.pierced, [...at, "zone", "obscures"], add);
-  if (use.teleport?.smoke) sightIssues(definition, use.teleport.smoke.pierced, [...at, "teleport", "smoke"], add);
-  zoneInsideIssues(definition, use.zone, [...at, "zone"], add);
-  componentIssues(definition, use.components, [...at, "components"], add);
-  if (use.casts !== undefined)
-    castsIssues(definition, [use.casts], at, (_path, message) => add([...at, "casts"], message));
-  // The biggest it reaches is one of the fight's sizes, and it is aimed at somebody (1.317).
-  if (use.targetsUpTo !== undefined) {
-    if (!definition.combat?.sizes?.order.some((one) => one.id === use.targetsUpTo)) {
-      add(
-        [...at, "targetsUpTo"],
-        definition.combat?.sizes
-          ? `Unknown size "${use.targetsUpTo}"`
-          : '"targetsUpTo" reads combat.sizes, so the block declares "sizes" too',
-      );
-    }
-    if (use.area) add([...at, "targetsUpTo"], '"targetsUpTo" is on a use pointed at a creature, not an area');
-  }
-  if (use.clears && !use.area)
-    add([...at, "clears"], '"clears" takes growth off the cells of an area, so the use has one');
-  // What it puts on its own reader (1.311): a scroll of Sunbeam's mote.
-  use.appliesSelf?.forEach((applies, index) => {
-    if (!conditions.has(applies.condition)) {
-      add([...at, "appliesSelf", index, "condition"], `Unknown condition "${applies.condition}"`);
-    }
-  });
-  use.applies?.forEach((applies, index) => {
-    if (!conditions.has(applies.condition)) {
-      add([...at, "applies", index, "condition"], `Unknown condition "${applies.condition}"`);
-    }
-    escapeDcIssues(definition, applies, [...at, "applies", index], add);
-    if (applies.when) {
-      const names = rulesetSheetNames(definition.sheet, definition.items);
-      for (const issue of rulesetValueRefIssues(applies.when.value, names, names.derived)) {
-        add([...at, "applies", index, "when", "value", issue.key], issue.message);
-      }
-    }
-    if (applies.saveEnds && !saves.has(applies.saveEnds.save)) {
-      add([...at, "applies", index, "saveEnds", "save"], `Unknown save "${applies.saveEnds.save}"`);
-    }
-  });
-  // An item has no sheet row to read a save's number off, so it says its own.
-  const asksForSave =
-    !!use.save ||
-    !!use.applies?.some((applies) => applies.saveEnds) ||
-    !!use.plus?.some((clause) => clause.save && clause.save.difficulty === undefined);
-  if (asksForSave && use.saveDifficulty === undefined && !use.sheetDifficulty) {
-    add([...at, "saveDifficulty"], "A use that asks for a save says the number it is saved against");
-  }
-  value(use.saveDifficulty, "number", [...at, "saveDifficulty"]);
-  if (use.charges !== undefined && !item.charges) {
-    add([...at, "charges"], "A use that spends charges is on an item that holds some");
-  }
-  for (const id of Object.keys(use.raises ?? {})) {
-    if (!definition.sheet.abilities.some((ability) => ability.id === id))
-      add([...at, "raises", id], `Unknown ability "${id}"`);
-  }
-  if (use.restore) {
-    const pool = definition.sheet.live.pools.find((entry) => entry.id === use.restore!.pool);
-    const health = definition.combat?.health ?? definition.battle?.health;
-    if (!pool) add([...at, "restore", "pool"], `Unknown pool "${use.restore.pool}"`);
-    else if (health && "pool" in health && health.pool === pool.id) {
-      add([...at, "restore", "pool"], "Health comes back with a heal, not a restore");
-    }
-  }
-  // What it gives back by itself (1.656): a pool group the sheet has, and a budget its sheet reads.
-  if (use.recovers) {
-    if (!definition.sheet.live.pools.some((pool) => pool.group === use.recovers!.group))
-      add([...at, "recovers", "group"], `Unknown pool group "${use.recovers.group}"`);
-    const names = rulesetSheetNames(definition.sheet, definition.items);
-    for (const found of rulesetValueRefIssues(use.recovers.upTo, names, names.derived, false)) {
-      add([...at, "recovers", "upTo", found.key], found.message);
-    }
-  }
-  if (use.toHit && !use.attackRoll) add([...at, "toHit"], "A to-hit is for a use that rolls to hit");
-  if (use.gate) {
-    const { check, unless } = use.gate;
-    const names = rulesetSheetNames(definition.sheet, definition.items);
-    if ("skill" in check && !definition.sheet.skills.some((skill) => skill.id === check.skill)) {
-      add([...at, "gate", "check", "skill"], `Unknown skill "${check.skill}"`);
-    }
-    if ("ability" in check && !definition.sheet.abilities.some((ability) => ability.id === check.ability)) {
-      add([...at, "gate", "check", "ability"], `Unknown ability "${check.ability}"`);
-    }
-    // Both are read off the user's sheet with their live state and items, as a requirement is.
-    if ("value" in check) {
-      for (const issue of rulesetValueRefIssues(check.value, names, names.derived, true)) {
-        add([...at, "gate", "check", "value", issue.key], issue.message);
-      }
-    }
-    if (unless) {
-      for (const issue of rulesetValueRefIssues(unless.value, names, names.derived, true)) {
-        add([...at, "gate", "unless", "value", issue.key], issue.message);
-      }
-    }
-    value(use.gate.difficulty, "number", [...at, "gate", "difficulty"]);
-  }
-  // A track, wound or plain (1.383), carries no buffer, as an ability's temporary points are refused
-  // there too.
-  const health = definition.combat?.health ?? definition.battle?.health;
-  const track =
-    health && "track" in health ? definition.sheet.live.tracks.find((one) => one.id === health.track) : null;
-  if (use.kindChoice && !definition.combat?.creatureTypes)
-    add([...at, "kindChoice"], "This ruleset has no creature types to choose from");
-  // The types picked among as it is used (1.753), the ruleset's own.
-  use.damageTypeChoice?.forEach((type, typeIndex) => {
-    if (
-      definition.combat?.damageTypes &&
-      !definition.combat.damageTypes.some((one) => one.trim().toLowerCase() === type.trim().toLowerCase())
-    )
-      add([...at, "damageTypeChoice", typeIndex], `Unknown damage type "${type}"`);
-  });
-  if (use.teleport && !definition.combat?.distance)
-    add([...at, "teleport"], '"teleport" is measured in cells, so the combat block declares "distance" too');
-  if (use.temporary && track) {
-    add([...at, "temporary"], `Health is the track "${track.id}", which carries no buffer for temporary points`);
-  }
-  // What its use makes is an item (1.745): a scroll of Goodberry's berries.
-  const madeRef = use.makesItems?.item;
-  if (madeRef !== undefined) {
-    const catalogId = madeRef.slice(0, madeRef.indexOf("/"));
-    const catalog = definition.catalogs?.find((one) => one.id === catalogId);
-    if (!catalog) add([...at, "makesItems", "item"], `Unknown entry "${madeRef}"`);
-    else if (catalog.entries && !catalog.from) {
-      const made = catalog.entries.find((one) => `${catalogId}/${one.id}` === madeRef);
-      if (!made) add([...at, "makesItems", "item"], `Unknown entry "${madeRef}"`);
-      else if (!made.item) add([...at, "makesItems", "item"], `"${madeRef}" is not an item`);
-    }
-  }
-  // Used again before a rest (1.744): its rests, save, tracks and conditions are the ruleset's.
-  const again = use.againBeforeRest;
-  if (again) {
-    again.rests.forEach((rest, n) => {
-      if (!definition.rests.some((one) => one.id === rest))
-        add([...at, "againBeforeRest", "rests", n], `Unknown rest "${rest}"`);
-    });
-    if (!saves.has(again.save.save))
-      add([...at, "againBeforeRest", "save", "save"], `Unknown save "${again.save.save}"`);
-    if (definition.resolution.kind !== "dice-sum")
-      add([...at, "againBeforeRest", "save"], "A save on using it again is rolled only where checks are a dice sum");
-    again.tracks?.forEach((moved, n) => {
-      const track = definition.sheet.live.tracks.find((one) => one.id === moved.track);
-      if (!track || track.kinds)
-        add([...at, "againBeforeRest", "tracks", n, "track"], `Unknown track "${moved.track}"`);
-    });
-    again.conditions?.forEach((condition, n) => {
-      if (!conditions.has(condition))
-        add([...at, "againBeforeRest", "conditions", n], `Unknown condition "${condition}"`);
-    });
-  }
-  // Where the ruleset has no fight, the rest is read by nothing.
-  const combat = definition.combat;
-  if (!combat) return;
-  if (!use.free && use.budget === undefined) add([...at, "budget"], "A use spends a budget, or is free");
-  // Weapons wielded while what it calls stands (1.739): it calls, they are weapons, and the budget is.
-  const lends = use.wieldsWhileCalled;
-  if (lends) {
-    if (!use.calls) add([...at, "wieldsWhileCalled"], 'Weapons wielded while called come with a "calls"');
-    if (lends.takes !== undefined && !combat.economy.budgets.some((budget) => budget.id === lends.takes))
-      add([...at, "wieldsWhileCalled", "takes"], `Unknown budget "${lends.takes}"`);
-    lends.items.forEach((ref, n) => {
-      const catalog = definition.catalogs?.find((one) => one.id === ref.slice(0, ref.indexOf("/")));
-      if (!catalog) add([...at, "wieldsWhileCalled", "items", n], `Unknown entry "${ref}"`);
-      else if (catalog.entries && !catalog.from) {
-        const entry = catalog.entries.find((one) => one.id === ref.slice(ref.indexOf("/") + 1));
-        if (!entry) add([...at, "wieldsWhileCalled", "items", n], `Unknown entry "${ref}"`);
-        else if (!entry.item?.attack) add([...at, "wieldsWhileCalled", "items", n], `"${ref}" is not a weapon`);
-      }
-    });
-  }
-  if (use.budget !== undefined && !combat.economy.budgets.some((budget) => budget.id === use.budget)) {
-    add([...at, "budget"], `Unknown budget "${use.budget}"`);
-  }
-  // A call's dismissal on a budget of its own (1.613), and the requirement it reads (1.611).
-  const dismissal = use.calls?.dismissible;
-  if (typeof dismissal === "object" && !combat.economy.budgets.some((budget) => budget.id === dismissal.budget)) {
-    add([...at, "calls", "dismissible", "budget"], `Unknown budget "${dismissal.budget}"`);
-  }
-  if (use.calls?.tamedWhile !== undefined) {
-    if (!definition.sheet.live.conditions.some((condition) => condition.id === use.calls!.tamedWhile))
-      add([...at, "calls", "tamedWhile"], `Unknown condition "${use.calls.tamedWhile}"`);
-    if (use.calls.side !== "none")
-      add(
-        [...at, "calls", "tamedWhile"],
-        'Only a call whose creatures are under nobody\'s control ("side": "none") is tamed',
-      );
-  }
-  const unlessRequirement = use.calls?.hostileUnless;
-  if (
-    unlessRequirement &&
-    !rulesetSheetNames(definition.sheet, definition.items).derived.has(unlessRequirement.derived)
-  ) {
-    add([...at, "calls", "hostileUnless", "derived"], `Unknown derived value "${unlessRequirement.derived}"`);
-  }
-  // A scroll's spell made again (1.583): Telekinesis, Call Lightning.
-  const repeatBudget = use.repeats?.budget;
-  if (repeatBudget !== undefined && !combat.economy.budgets.some((budget) => budget.id === repeatBudget)) {
-    add([...at, "repeats", "budget"], `Unknown budget "${repeatBudget}"`);
-  }
-  // A worn item's rescue (1.259) takes a budget of the fight's own, as an entry's does.
-  const rescueBudget = use.rescue?.budget;
-  if (rescueBudget !== undefined && !combat.economy.budgets.some((budget) => budget.id === rescueBudget)) {
-    add([...at, "rescue", "budget"], `Unknown budget "${rescueBudget}"`);
-  }
-  if (use.toHit) toHitIssues(definition, use.toHit, [...at, "toHit"], add, "An item's");
-  // A pool fight throws harm with the ruleset's own die; healing is an amount and keeps its dice.
-  const poolDie = combat.kind === "dice-pool" ? poolDieSides(definition) : undefined;
-  if (poolDie !== undefined && use.kind !== "heal") {
-    const wrongDie = (dice: string | undefined, path: (string | number)[]) => {
-      if (dice === undefined || Number(/d(\d+)/.exec(dice)?.[1]) === poolDie) return;
-      add(path, `A "dice-pool" fight throws d${poolDie}s, so damage dice are d${poolDie}s`);
-    };
-    wrongDie(use.amount?.dice, [...at, "amount", "dice"]);
-    use.plus?.forEach((clause, index) => wrongDie(clause.dice, [...at, "plus", index, "dice"]));
-  }
-}
-
-/** A checker for one value an item's attack or use writes down or reads off a stat: a stat of the
- *  kind the value is, every word an enum stat may hold one the value could be, and a written ability,
- *  skill or damage type one this ruleset has. */
-function itemValueChecker(
-  definition: RulesetDefinition,
-  add: (path: (string | number)[], message: string) => void,
-): (read: unknown, kind: "number" | "dice" | "abilities" | "skill" | "type", where: (string | number)[]) => void {
-  const stats = new Map((definition.items?.stats ?? []).map((stat) => [stat.id, stat]));
-  const abilities = new Set(definition.sheet.abilities.map((ability) => ability.id));
-  const skills = new Set(definition.sheet.skills.map((skill) => skill.id));
-  const declared = definition.combat?.damageTypes;
-  const damageTypes = declared ? new Set(declared.map((type) => type.trim().toLowerCase())) : null;
-  type Kind = "number" | "dice" | "abilities" | "skill" | "type";
-  /** One value, written down or read off a stat: a stat of the kind the value is, and every word an
-   *  enum stat may hold one the value could be. */
-  return (read: unknown, kind: Kind, where: (string | number)[]) => {
-    if (read === undefined) return;
-    if (typeof read === "object" && read !== null && "stat" in read) {
-      const id = (read as { stat: string }).stat;
-      const stat = stats.get(id);
-      if (!stat) return add([...where, "stat"], `Unknown item stat "${id}"`);
-      const wanted = kind === "abilities" || kind === "skill" ? "enum" : kind;
-      // Damage written in words (1.893) is text a stat holds: "sw+1".
-      const words = kind === "dice" && !!definition.combat?.attackRoll?.damageWords && stat.type === "text";
-      const fits = kind === "type" ? stat.type === "text" || stat.type === "enum" : stat.type === wanted || words;
-      if (!fits) {
-        return add(
-          [...where, "stat"],
-          kind === "type" ? `Item stat "${id}" must be text or enum` : `Item stat "${id}" must be ${wanted}`,
-        );
-      }
-      if (stat.type !== "enum") return;
-      const known = kind === "abilities" ? abilities : kind === "skill" ? skills : kind === "type" ? damageTypes : null;
-      const unknown = known
-        ? stat.values.find((word) => !known.has(kind === "type" ? word.trim().toLowerCase() : word))
-        : undefined;
-      if (unknown !== undefined) {
-        const what = kind === "abilities" ? "an ability" : kind === "skill" ? "a skill" : "a damage type";
-        add([...where, "stat"], `Item stat "${id}" holds "${unknown}", which is not ${what}`);
-      }
-      return;
-    }
-    if (kind === "abilities") {
-      (read as string[]).forEach((id, index) => {
-        if (!abilities.has(id)) add([...where, index], `Unknown ability "${id}"`);
-      });
-    } else if (kind === "skill" && !skills.has(read as string)) {
-      add(where, `Unknown skill "${read as string}"`);
-    } else if (kind === "type" && damageTypes && !damageTypes.has((read as string).trim().toLowerCase())) {
-      add(where, `Unknown damage type "${read as string}"`);
-    }
-  };
-}
-
-/** What is wrong with a weapon's attack: every id it names is the ruleset's, every stat it reads is
- *  one of the item's own kind, and it asks only for what this ruleset's fights can do. */
-function attackIssues(
-  definition: RulesetDefinition,
-  item: RulesetCatalogItem,
-  attack: RulesetItemAttack,
-  at: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  // A ruleset without a combat block has no fight, so a weapon there is carried and read by nothing,
-  // exactly as a catalog entry's `budget` is.
-  const combat = definition.combat;
-  if (!combat) return;
-  // Used while worn, so an item that could never be worn could never be used.
-  const takesSlots = Object.values(item.slots ?? {}).some((count) => count > 0);
-  if (!takesSlots && !item.binds) add(at, "A weapon is used while it is worn, so it takes a slot or binds");
-  if (!combat.economy.budgets.some((budget) => budget.id === attack.budget)) {
-    add([...at, "budget"], `Unknown budget "${attack.budget}"`);
-  }
-  const value = itemValueChecker(definition, add);
-  toHitIssues(definition, attack.toHit, [...at, "toHit"], add, "A weapon's");
-  value(attack.damage.dice, "dice", [...at, "damage", "dice"]);
-  value(attack.damage.abilities, "abilities", [...at, "damage", "abilities"]);
-  value(attack.damage.bonus, "number", [...at, "damage", "bonus"]);
-  value(attack.damage.type, "type", [...at, "damage", "type"]);
-  if (attack.damage.sheetBonus) {
-    const sheetNames = rulesetSheetNames(definition.sheet, definition.items);
-    for (const issue of rulesetValueRefIssues(attack.damage.sheetBonus, sheetNames, sheetNames.derived, true)) {
-      add([...at, "damage", "sheetBonus", issue.key], issue.message);
-    }
-  }
-  if (attack.damage.rerollUpTo) {
-    const sheetNames = rulesetSheetNames(definition.sheet, definition.items);
-    for (const issue of rulesetValueRefIssues(attack.damage.rerollUpTo, sheetNames, sheetNames.derived, true)) {
-      add([...at, "damage", "rerollUpTo", issue.key], issue.message);
-    }
-  }
-  if (attack.damage.oneHanded && !attack.damage.sheetBonus) {
-    add([...at, "damage", "oneHanded"], "oneHanded says when the damage's sheetBonus counts, so it needs one");
-  }
-  value(attack.reach, "number", [...at, "reach"]);
-  value(attack.range?.normal, "number", [...at, "range", "normal"]);
-  value(attack.range?.long, "number", [...at, "range", "long"]);
-  value(attack.versatile?.dice, "dice", [...at, "versatile", "dice"]);
-  // Read off the holder's sheet as the fight finds it.
-  const names = rulesetSheetNames(definition.sheet, definition.items);
-  if (attack.strikes) {
-    for (const issue of rulesetValueRefIssues(attack.strikes, names, names.derived, true)) {
-      add([...at, "strikes", issue.key], issue.message);
-    }
-  }
-  if (attack.damage.minimum) {
-    const minimum = attack.damage.minimum;
-    if ("stat" in minimum) value(minimum, "number", [...at, "damage", "minimum"]);
-    else {
-      for (const issue of rulesetValueRefIssues(minimum, names, names.derived, true)) {
-        add([...at, "damage", "minimum", issue.key], issue.message);
-      }
-      if (minimum.const !== undefined && minimum.const < 0)
-        add([...at, "damage", "minimum"], "Minimum damage dice cannot be negative");
-    }
-    if (combat.kind !== "dice-pool") add([...at, "damage", "minimum"], 'Minimum damage dice need a "dice-pool" fight');
-  }
-  if (attack.strikes?.const !== undefined && attack.strikes.const < 1) {
-    add([...at, "strikes", "const"], "One spend buys at least one strike");
-  }
-  const pooled = definition.resolution.kind === "dice-pool";
-  // A summed fight's hit already deals its dice; a pool fight's deals its successes, and dice on top.
-  // Without dice (1.511) it deals its bonus alone, or only puts on what its hit does: a blowgun, a net.
-  if (!pooled && attack.damage.dice === undefined && attack.damage.bonus === undefined && !attack.onHit?.length)
-    add([...at, "damage", "dice"], "A weapon deals dice, a bonus, or what its hit puts on");
-  if (pooled && attack.damage.rerollUpTo) {
-    add([...at, "damage", "rerollUpTo"], "A pool fight's damage is successes, not faces, so it has nothing to reroll");
-  }
-  if (!combat.distance) {
-    for (const key of ["reach", "range"] as const) {
-      if (attack[key] !== undefined) {
-        add([...at, key], `"${key}" is measured in cells, so the combat block declares "distance" too`);
-      }
-    }
-  }
-  const normal = attack.range?.normal;
-  const long = attack.range?.long;
-  if (typeof normal === "number" && typeof long === "number" && long < normal) {
-    add([...at, "range", "long"], "The long distance is at least the ordinary one");
-  }
-  if (attack.versatile && !takesSlots) {
-    add([...at, "versatile"], "Versatile dice are for a hand free beside the weapon, so it takes a slot");
-  }
-  if (attack.ammo && !(definition.items?.tags ?? []).some((tag) => tag.id === attack.ammo!.tag)) {
-    add([...at, "ammo", "tag"], `Unknown item tag "${attack.ammo.tag}"`);
-  }
-  if (attack.clip) {
-    value(attack.clip.max, "number", [...at, "clip", "max"]);
-    if (!combat.economy.budgets.some((budget) => budget.id === attack.clip!.reload)) {
-      add([...at, "clip", "reload"], `Unknown budget "${attack.clip.reload}"`);
-    }
-    // What was loaded and fired is not picked up again: a share comes back only of what was shot
-    // straight out of the bag.
-    if (attack.ammo?.recover !== undefined) {
-      add(
-        [...at, "ammo", "recover"],
-        "A clip's rounds are not picked up after a fight, so recover is for a weapon without one",
-      );
-    }
-    if (typeof attack.clip.max === "number" && (attack.ammo?.perAttack ?? 1) > attack.clip.max) {
-      add([...at, "ammo", "perAttack"], "One attack would shoot more than the clip holds");
-    }
-  }
-  const modeIds = new Set<string>();
-  attack.modes?.forEach((mode, index) => {
-    const where = [...at, "modes", index];
-    if (modeIds.has(mode.id)) add([...where, "id"], `The mode "${mode.id}" is listed twice`);
-    modeIds.add(mode.id);
-    if (mode.ammo !== undefined) {
-      if (!attack.ammo && !attack.clip) {
-        add([...where, "ammo"], "A mode's ammo is what one attack in it shoots, so the weapon shoots something");
-      } else if (typeof attack.clip?.max === "number" && mode.ammo > attack.clip.max) {
-        add([...where, "ammo"], "One attack in this mode would shoot more than the clip holds");
-      }
-    }
-    if (mode.target !== undefined) {
-      const target = definition.resolution.kind === "dice-pool" ? definition.resolution.target : undefined;
-      if (!target || target.min >= target.max) {
-        add([...where, "target"], "A mode's target moves a pool fight's own, so the pool's target can move");
-      }
-    }
-    // Its own reach, bolt and charges (1.190).
-    if (mode.range && !combat.distance) {
-      add([...where, "range"], '"range" is measured in cells, so the combat block declares "distance" too');
-    }
-    if (mode.range?.long !== undefined && mode.range.long < mode.range.normal) {
-      add([...where, "range", "long"], "The long distance is at least the ordinary one");
-    }
-    if (mode.line) {
-      if (!combat.distance)
-        add([...where, "line"], 'A line runs across the board, so the combat block declares "distance" too');
-      if (!definition.sheet.saves.some((save) => save.id === mode.line!.save.save)) {
-        add([...where, "line", "save", "save"], `Unknown save "${mode.line.save.save}"`);
-      }
-      const types = combat.damageTypes?.map((type) => type.trim().toLowerCase());
-      if (mode.line.type && types && !types.includes(mode.line.type.trim().toLowerCase())) {
-        add([...where, "line", "type"], `Unknown damage type "${mode.line.type}"`);
-      }
-    }
-    mode.plus?.forEach((clause, index) => plusClauseIssues(definition, clause, [...where, "plus", index], add));
-    if (mode.charges !== undefined && !item.charges) {
-      add([...where, "charges"], "A mode that spends charges is on an item that holds some");
-    }
-  });
-  if (attack.offHand && !combat.offHand) {
-    add([...at, "offHand"], "An off-hand attack spends combat.offHand's budget, so the combat block declares one");
-  }
-  value(attack.floor, "number", [...at, "floor"]);
-  value(attack.criticalCost, "number", [...at, "criticalCost"]);
-  value(attack.pierce, "number", [...at, "pierce"]);
-  for (const key of ["criticalCost", "pierce"] as const) {
-    if (attack[key] !== undefined && combat.kind !== "symbol-pool") add([...at, key], SYMBOL_BLOW_ONLY);
-  }
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  const saves = new Set(definition.sheet.saves.map((save) => save.id));
-  const damageTypes = definition.combat?.damageTypes?.map((type) => type.trim().toLowerCase());
-  attack.onHit?.forEach((entry, index) => {
-    if (!conditions.has(entry.condition))
-      add([...at, "onHit", index, "condition"], `Unknown condition "${entry.condition}"`);
-    for (const key of ["save", "saveEnds"] as const) {
-      const save = entry[key]?.save;
-      if (save !== undefined && !saves.has(save)) add([...at, "onHit", index, key, "save"], `Unknown save "${save}"`);
-    }
-    // One that ends on a save has no clock of its own to run beside it.
-    if (entry.saveEnds && entry.rounds !== undefined) {
-      add([...at, "onHit", index, "rounds"], "A condition that ends on a save lasts until it is made, not some rounds");
-    }
-    targetIsIssues(definition, entry.targetIs, [...at, "onHit", index, "targetIs"], add);
-    const check = entry.checkEnds?.check;
-    if (check !== undefined && !combat.checks?.some((one) => one.id === check))
-      add([...at, "onHit", index, "checkEnds", "check"], `Unknown check "${check}"`);
-  });
-  attack.against?.forEach((entry, index) => {
-    targetIsIssues(definition, entry.is, [...at, "against", index, "is"], add);
-    if (entry.marked !== undefined && !conditions.has(entry.marked))
-      add([...at, "against", index, "marked"], `Unknown condition "${entry.marked}"`);
-    if (entry.mode && !(combat.attackRoll?.advantage ?? combat.pool?.advantage)) {
-      add([...at, "against", index, "mode"], "A fight that never rolls twice has no mode to change");
-    }
-  });
-  attack.slay?.forEach((entry, index) => {
-    const where = [...at, "slay", index];
-    targetIsIssues(definition, entry.is, [...where, "is"], add);
-    targetIsIssues(definition, entry.not, [...where, "not"], add);
-    if (entry.save && !saves.has(entry.save.save)) add([...where, "save", "save"], `Unknown save "${entry.save.save}"`);
-    entry.immuneTo?.forEach((type, typeIndex) => {
-      if (damageTypes && !damageTypes.includes(type.trim().toLowerCase()))
-        add([...where, "immuneTo", typeIndex], `Unknown damage type "${type}"`);
-    });
-    // What it spends is the item's own count, so the item has one.
-    if (entry.charges !== undefined && !item.charges) {
-      add([...where, "charges"], "A slay that spends charges is on an item that holds some");
-    }
-    // What a made save leaves instead (1.192) is the ruleset's own conditions.
-    entry.saved?.forEach((applies, appliesIndex) => {
-      if (!conditions.has(applies.condition))
-        add([...where, "saved", appliesIndex, "condition"], `Unknown condition "${applies.condition}"`);
-      escapeDcIssues(definition, applies, [...where, "saved", appliesIndex], add);
-    });
-  });
-  // Charges spent on a hit (1.273) are the item's own, and what they put on the target is the
-  // ruleset's.
-  attack.spends?.forEach((spend, index) => {
-    const where = [...at, "spends", index];
-    if (spend.charges !== undefined && !item.charges)
-      add([...where, "charges"], "Charges spent on a hit are the item's own, so it holds some");
-    // Its own uses (1.534) are one item's, as a further use's are.
-    if (spend.uses && !item.charges && item.stack !== 1)
-      add([...where, "uses"], "An item whose hits count their own uses is one to a stack, so its stack is 1");
-    spend.uses?.recharge?.rests.forEach((rest, at2) => {
-      if (!definition.rests.some((entry) => entry.id === rest))
-        add([...where, "uses", "recharge", "rests", at2], `Unknown rest "${rest}"`);
-    });
-    if (spend.save && !saves.has(spend.save.save)) add([...where, "save", "save"], `Unknown save "${spend.save.save}"`);
-    if (spend.type !== undefined && damageTypes && !damageTypes.includes(spend.type.trim().toLowerCase()))
-      add([...where, "type"], `Unknown damage type "${spend.type}"`);
-    spend.onHit?.forEach((entry, entryIndex) => {
-      if (!conditions.has(entry.condition))
-        add([...where, "onHit", entryIndex, "condition"], `Unknown condition "${entry.condition}"`);
-      for (const key of ["save", "saveEnds"] as const) {
-        const save = entry[key]?.save;
-        if (save !== undefined && !saves.has(save))
-          add([...where, "onHit", entryIndex, key, "save"], `Unknown save "${save}"`);
-      }
-    });
-  });
-  // An oathbow's other weapons (1.192): a condition the ruleset has, in a fight that rolls twice.
-  if (attack.othersWhileMarked) {
-    const rule = attack.othersWhileMarked;
-    if (!conditions.has(rule.condition))
-      add([...at, "othersWhileMarked", "condition"], `Unknown condition "${rule.condition}"`);
-    if (!(combat.attackRoll?.advantage ?? combat.pool?.advantage)) {
-      add([...at, "othersWhileMarked", "mode"], "A fight that never rolls twice has no mode to change");
-    }
-  }
-  attack.plus?.forEach((clause, index) => plusClauseIssues(definition, clause, [...at, "plus", index], add));
-}
-
-/** One clause of an item's blow, or of one of its modes (1.190), against the ruleset's names. */
-function plusClauseIssues(
-  definition: RulesetDefinition,
-  clause: z.infer<typeof itemPlusClauseSchema>,
-  where: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  const saves = new Set(definition.sheet.saves.map((save) => save.id));
-  const damageTypes = definition.combat?.damageTypes?.map((type) => type.trim().toLowerCase());
-  if (clause.type && damageTypes && !damageTypes.includes(clause.type.trim().toLowerCase())) {
-    add([...where, "type"], `Unknown damage type "${clause.type}"`);
-  }
-  if (clause.save && !saves.has(clause.save.save))
-    add([...where, "save", "save"], `Unknown save "${clause.save.save}"`);
-  targetIsIssues(definition, clause.targetIs, [...where, "targetIs"], add);
-  targetIsIssues(definition, clause.not, [...where, "not"], add);
-  if (clause.marked !== undefined && !conditions.has(clause.marked))
-    add([...where, "marked"], `Unknown condition "${clause.marked}"`);
-}
-
 /** What is wrong with one item against the ruleset's `items` block, as plain lines. An item the Game
  *  Master invented is read back through this, exactly as a catalog entry is checked. */
 export function rulesetItemIssues(definition: RulesetDefinition, item: RulesetCatalogItem): string[] {
@@ -26645,12 +24975,6 @@ export function rulesetItemIssues(definition: RulesetDefinition, item: RulesetCa
   lighterIssues(definition, [{ item }], (_path, message) => found.push(message));
   conditionValueIssues(definition, item, (_path, message) => found.push(message));
   return found;
-}
-
-/** Stable keys also separate a skill's tier from its numeric bonus. */
-export function rulesetBuilderRatingKey(target: RulesetBuilderRatingTarget): string {
-  const [kind, id] = Object.entries(target)[0]!;
-  return `${kind}/${id}`;
 }
 
 export function rulesetBuilderRatingBounds(
@@ -26775,491 +25099,6 @@ function builderChoiceIssues(
       );
     }
   }
-}
-
-/** Forward-only choice references and sheet reads keep a change from enabling its own prerequisite.
- * Catalog files are checked with their entries substituted; unknown later files are conservative. */
-function builderChoicesIssues(
-  definition: RulesetDefinition,
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const steps = definition.sheet.builder?.steps ?? [];
-  // A free grant can deactivate paid dots across a group's shared budget, including earlier stages.
-  const ratingGroups = steps.flatMap((step) => (step.kind === "allocate" ? step.groups : []));
-  const ratingPeers = new Map<string, RulesetBuilderRatingTarget[]>();
-  const freeRatingTargets = (target: RulesetBuilderRatingTarget): RulesetBuilderRatingTarget[] => {
-    const key = rulesetBuilderRatingKey(target);
-    const cached = ratingPeers.get(key);
-    if (cached) return cached;
-    const found = new Map([[key, target]]);
-    let size = 0;
-    while (size !== found.size) {
-      size = found.size;
-      for (const group of ratingGroups) {
-        if (group.targets.some((target) => found.has(rulesetBuilderRatingKey(target))))
-          for (const target of group.targets) found.set(rulesetBuilderRatingKey(target), target);
-      }
-    }
-    const peers = [...found.values()];
-    for (const key of found.keys()) ratingPeers.set(key, peers);
-    return peers;
-  };
-  const seen = new Map<string, string>();
-  // A catalog file not read in this pass may hold a choice; so may a borrowed catalog's lender, for the
-  // steps that read it.
-  const unreadFiles = (definition.catalogs ?? []).some((catalog) => catalog.asset && !catalog.entries);
-  const lentChoice = (ref: string) => {
-    const step = steps.find((each) => each.id === ref.slice(0, ref.indexOf("/")));
-    if (step?.kind !== "catalog") return false;
-    if (catalogById.get(step.catalog)?.from) return true;
-    // Or a grant on the step's path gives entries of a borrowed catalog, whose own may not be here.
-    return chained(stepOffers(step).map((entry) => ({ catalog: step.catalog, entry }))).some(({ entry }) =>
-      [...(entry.grants?.entries?.add ?? []), ...(entry.grants?.entries?.choose ?? [])].some(
-        (given) => given.applyGrants && !!catalogById.get(given.catalog)?.from,
-      ),
-    );
-  };
-  const catalogById = new Map((definition.catalogs ?? []).map((catalog) => [catalog.id, catalog]));
-  const hasFilter = (entry: RulesetCatalogEntry, filterId: string, value: string | number) => {
-    const have = entry.filters?.[filterId];
-    return Array.isArray(have) ? typeof value === "string" && have.includes(value) : have === value;
-  };
-  // What a catalog step can offer, by its fixed `filters` and `within` (1.871): an entry it never offers
-  // is never written by it. Its `upTo`, `offeredWhen` and the sheet are read at play, so not here.
-  const offerable = new Map<string, RulesetCatalogEntry[]>();
-  const stepOffers = (step: RulesetBuilderStep, visiting = new Set<string>()): RulesetCatalogEntry[] => {
-    if (step.kind !== "catalog") return [];
-    const cached = offerable.get(step.id);
-    if (cached) return cached;
-    const entries = catalogById.get(step.catalog)?.entries ?? [];
-    const parent = step.within ? steps.find((each) => each.id === step.within!.step) : undefined;
-    // `within` names an earlier step, or the ruleset is refused already: a loop offers everything, and so
-    // does a parent whose entries are not all here yet (a file unread, a lender not yet borrowed from).
-    const parentCatalog = parent?.kind === "catalog" ? catalogById.get(parent.catalog) : undefined;
-    const parentUnread = !!parentCatalog && ((parentCatalog.asset && !parentCatalog.entries) || !!parentCatalog.from);
-    const parentIds =
-      parent && !parentUnread && !visiting.has(step.id)
-        ? new Set(stepOffers(parent, new Set([...visiting, step.id])).map((entry) => entry.id))
-        : null;
-    const offered = entries.filter(
-      (entry) =>
-        entry.variantOf === undefined &&
-        Object.entries(step.filters ?? {}).every(([filterId, value]) =>
-          [value].flat().some((one) => hasFilter(entry, filterId, one)),
-        ) &&
-        (!parentIds ||
-          [entry.filters?.[step.within!.filter]]
-            .flat()
-            .some((value) => typeof value === "string" && parentIds.has(value))),
-    );
-    offerable.set(step.id, offered);
-    return offered;
-  };
-  // The entries a grant gives whose own grants apply (1.871), in the catalogs they come from.
-  const entryIndex = new Map<string, Map<string, RulesetCatalogEntry>>();
-  const entryById = (catalogId: string, id: string) => {
-    let index = entryIndex.get(catalogId);
-    if (!index) {
-      index = new Map((catalogById.get(catalogId)?.entries ?? []).map((entry) => [entry.id, entry]));
-      entryIndex.set(catalogId, index);
-    }
-    return index.get(id);
-  };
-  const givenBy = (entry: RulesetCatalogEntry): { catalog: string; entry: RulesetCatalogEntry }[] => [
-    ...(entry.grants?.entries?.add ?? [])
-      .filter((given) => given.applyGrants)
-      .flatMap((given) =>
-        given.ids.flatMap((id) => {
-          const each = entryById(given.catalog, id);
-          return each ? [{ catalog: given.catalog, entry: each }] : [];
-        }),
-      ),
-    ...(entry.grants?.entries?.choose ?? [])
-      .filter((choice) => choice.applyGrants)
-      .flatMap((choice) => choiceCandidates(choice).map((each) => ({ catalog: choice.catalog, entry: each }))),
-  ];
-  const choiceCandidates = (choice: NonNullable<NonNullable<RulesetCatalogGrants["entries"]>["choose"]>[number]) =>
-    (catalogById.get(choice.catalog)?.entries ?? []).filter(
-      (each) =>
-        (each.rows?.length ?? 0) > 0 &&
-        each.variantOf === undefined &&
-        Object.entries(choice.filters ?? {}).every(([filterId, value]) => hasFilter(each, filterId, value)) &&
-        (!choice.ids || choice.ids.includes(each.id)),
-    );
-  // An entry and every entry its grants give in turn, each once.
-  const chained = (
-    entries: readonly { catalog: string; entry: RulesetCatalogEntry }[],
-  ): { catalog: string; entry: RulesetCatalogEntry }[] => {
-    const found = new Map(entries.map((each) => [`${each.catalog}/${each.entry.id}`, each]));
-    const queue = [...entries];
-    while (queue.length) {
-      for (const next of givenBy(queue.shift()!.entry)) {
-        const ref = `${next.catalog}/${next.entry.id}`;
-        if (found.has(ref)) continue;
-        found.set(ref, next);
-        queue.push(next);
-      }
-    }
-    return [...found.values()];
-  };
-  // The skill or save choices a `fromChoices` may name, by `source_step/choice_id`.
-  const trainedChoices = new Map<string, RulesetBuilderTrainedChoice[]>();
-  const noteChoice = (ref: string, choice: RulesetBuilderTrainedChoice) =>
-    trainedChoices.set(ref, [...(trainedChoices.get(ref) ?? []), choice]);
-  for (const step of steps) {
-    if (step.kind === "trained")
-      for (const choice of step.choose ?? []) if (choice.id) noteChoice(`${step.id}/${choice.id}`, choice);
-    if (step.kind === "catalog")
-      for (const { entry } of chained(
-        (catalogById.get(step.catalog)?.entries ?? []).map((entry) => ({ catalog: step.catalog, entry })),
-      ))
-        for (const choice of entry.grants?.trained?.choose ?? [])
-          if (choice.id) noteChoice(`${step.id}/${choice.id}`, choice);
-  }
-  const choiceIds = (choice: RulesetBuilderTrainedChoice) =>
-    choice.onDuplicate
-      ? definition.sheet[choice.what].map((entry) => entry.id)
-      : (choice.from ?? definition.sheet[choice.what].map((entry) => entry.id));
-  // Every entry a catalog step can offer, and every entry their grants give in turn: what a pick can reach.
-  const reachable = new Set(
-    steps.flatMap((step) =>
-      step.kind === "catalog"
-        ? chained(stepOffers(step).map((entry) => ({ catalog: step.catalog, entry }))).map((each) => each.entry)
-        : [],
-    ),
-  );
-  // A stacked copy applies its grants again each time it is given, so a loop of stacked grants would never
-  // end. Any other grant in a loop gives an entry the character already has, which applies once. One walk
-  // over the stacked grants finds each loop where it closes.
-  const placeOf = new Map<RulesetCatalogEntry, [number, number]>();
-  for (const [catalogIndex, catalog] of (definition.catalogs ?? []).entries())
-    for (const [index, entry] of (catalog.entries ?? []).entries()) placeOf.set(entry, [catalogIndex, index]);
-  const walked = new Map<RulesetCatalogEntry, "open" | "done">();
-  const stackedFrom = (entry: RulesetCatalogEntry) =>
-    (entry.grants?.entries?.add ?? []).flatMap((given, addIndex) =>
-      given.stacks && given.applyGrants
-        ? given.ids.flatMap((id) => {
-            const next = entryById(given.catalog, id);
-            return next ? [{ next, addIndex }] : [];
-          })
-        : [],
-    );
-  // One entry's grants give a stacked entry once: two declarations of it would write two copies and ask
-  // its choices once.
-  for (const [entry, [catalogIndex, index]] of placeOf) {
-    const stackedIds = new Set<string>();
-    (entry.grants?.entries?.add ?? []).forEach((given, addIndex) => {
-      if (!given.stacks || !given.applyGrants) return;
-      for (const id of given.ids) {
-        const ref = `${given.catalog}/${id}`;
-        if (stackedIds.has(ref))
-          add(
-            ["catalogs", catalogIndex, "entries", index, "grants", "entries", "add", addIndex, "ids"],
-            `"${ref}" is given twice by stacked grants of one entry`,
-          );
-        stackedIds.add(ref);
-      }
-    });
-  }
-  // The stacked copies each entry gives in all, through the copies it gives: a chain that fans out is
-  // bounded, since the builder applies every copy whenever the sheet changes.
-  const copiesGiven = new Map<RulesetCatalogEntry, number>();
-  // Walked with a stack of its own, so a long chain never runs out of call stack.
-  for (const start of placeOf.keys()) {
-    if (walked.has(start)) continue;
-    walked.set(start, "open");
-    const path = [{ entry: start, edges: stackedFrom(start), at: 0 }];
-    while (path.length) {
-      const top = path[path.length - 1]!;
-      const edge = top.edges[top.at++];
-      if (!edge) {
-        walked.set(top.entry, "done");
-        // Every stacked ID writes a copy. Only edges that apply grants can give further copies.
-        const direct = (top.entry.grants?.entries?.add ?? []).reduce(
-          (sum, given) => sum + (given.stacks ? given.ids.length : 0),
-          0,
-        );
-        const copies = Math.min(
-          RULESET_BUILDER_STACKED_COPIES_MAX + 1,
-          top.edges.reduce((sum, { next }) => sum + (copiesGiven.get(next) ?? 0), direct),
-        );
-        copiesGiven.set(top.entry, copies);
-        if (copies > RULESET_BUILDER_STACKED_COPIES_MAX) {
-          const [catalogIndex, index] = placeOf.get(top.entry) ?? [-1, -1];
-          add(
-            ["catalogs", catalogIndex, "entries", index, "grants", "entries", "add"],
-            `Stacked grants give more than ${RULESET_BUILDER_STACKED_COPIES_MAX} copies through this entry`,
-          );
-        }
-        path.pop();
-        continue;
-      }
-      if (walked.get(edge.next) === "open") {
-        const [catalogIndex, index] = placeOf.get(top.entry) ?? [-1, -1];
-        add(
-          ["catalogs", catalogIndex, "entries", index, "grants", "entries", "add", edge.addIndex, "stacks"],
-          "A stacked grant whose entries give back the entry that gives them never ends",
-        );
-      } else if (!walked.has(edge.next)) {
-        walked.set(edge.next, "open");
-        path.push({ entry: edge.next, edges: stackedFrom(edge.next), at: 0 });
-      }
-    }
-  }
-  type Writes = Record<"abilities" | "fields" | "skills" | "saves" | "lists", Set<string>>;
-  const ratingWritesInto = (writes: Writes) => (target: RulesetBuilderRatingTarget) => {
-    if ("ability" in target) writes.abilities.add(target.ability);
-    else if ("field" in target) writes.fields.add(target.field);
-    else if ("skill" in target) writes.skills.add(target.skill);
-    else if ("save" in target) writes.saves.add(target.save);
-    else {
-      writes.skills.add(target.bonus);
-      writes.saves.add(target.bonus);
-    }
-  };
-  // Everything a pick of `entry` may write.
-  const entryWrites = (entry: RulesetCatalogEntry, writes: Writes) => {
-    const ratingWrites = ratingWritesInto(writes);
-    const grants = entry.grants;
-    const freeRatingWrites = (target: RulesetBuilderRatingTarget) => {
-      for (const peer of freeRatingTargets(target)) ratingWrites(peer);
-    };
-    for (const grant of grants?.ratings ?? []) freeRatingWrites(grant.target);
-    for (const id of Object.keys(grants?.abilities?.add ?? {})) freeRatingWrites({ ability: id });
-    for (const choice of grants?.abilities?.choose ?? [])
-      for (const ability of definition.sheet.abilities)
-        if ((!choice.from || choice.from.includes(ability.id)) && !choice.except?.includes(ability.id))
-          freeRatingWrites({ ability: ability.id });
-    for (const id of Object.keys(grants?.sets ?? {})) freeRatingWrites({ field: id });
-    for (const what of ["skills", "saves"] as const)
-      for (const id of grants?.trained?.[what] ?? [])
-        freeRatingWrites(what === "skills" ? { skill: id } : { save: id });
-    for (const choice of grants?.trained?.choose ?? [])
-      for (const id of choiceIds(choice)) freeRatingWrites(choice.what === "skills" ? { skill: id } : { save: id });
-    for (const ref of grants?.trained?.fromChoices ?? [])
-      for (const choice of trainedChoices.get(ref) ?? [])
-        for (const id of choiceIds(choice)) freeRatingWrites(choice.what === "skills" ? { skill: id } : { save: id });
-    for (const row of entry.rows ?? []) writes.lists.add(row.list);
-    for (const choice of [...(grants?.entries?.choose ?? []), ...(grants?.entries?.add ?? [])])
-      for (const id of definition.catalogs?.find((catalog) => catalog.id === choice.catalog)?.feeds ?? [])
-        writes.lists.add(id);
-  };
-  const changes = steps.map((step) => {
-    const writes: Writes = {
-      abilities: new Set<string>(),
-      fields: new Set<string>(),
-      skills: new Set<string>(),
-      saves: new Set<string>(),
-      lists: new Set<string>(),
-    };
-    const ratingWrites = ratingWritesInto(writes);
-    if (step.kind === "spend")
-      for (const offer of step.offers) {
-        ratingWrites(offer.target);
-        if (offer.exchange) ratingWrites(offer.exchange.from);
-      }
-    if (step.kind === "allocate")
-      for (const group of step.groups) for (const target of group.targets) ratingWrites(target);
-    if (step.kind === "abilities") for (const ability of definition.sheet.abilities) writes.abilities.add(ability.id);
-    if (step.kind === "fields") for (const id of step.fields) writes.fields.add(id);
-    if (step.kind === "rows" || step.kind === "mark") writes.lists.add(step.list);
-    if (step.kind === "trained")
-      for (const choice of step.choose ?? []) for (const id of choiceIds(choice)) writes[choice.what].add(id);
-    if (step.kind === "catalog") {
-      if (step.field) writes.fields.add(step.field);
-      for (const { entry } of chained(stepOffers(step).map((entry) => ({ catalog: step.catalog, entry }))))
-        entryWrites(entry, writes);
-    }
-    return writes;
-  });
-  // A conditional host also controls the choices displayed there, even when an earlier pick grants them.
-  steps.forEach((step, hostIndex) => {
-    if (!step.when) return;
-    for (const catalog of definition.catalogs ?? [])
-      for (const entry of catalog.entries ?? []) {
-        if (step.kind === "trained" && steps.find((each) => each.kind === "trained") === step) {
-          for (const choice of entry.grants?.trained?.choose ?? [])
-            for (const id of choiceIds(choice)) changes[hostIndex]![choice.what].add(id);
-          // What a later grant raises is what the choices shown here hold (1.871).
-          for (const ref of reachable.has(entry) ? (entry.grants?.trained?.fromChoices ?? []) : [])
-            for (const choice of trainedChoices.get(ref) ?? [])
-              for (const id of choiceIds(choice)) changes[hostIndex]![choice.what].add(id);
-        }
-        if (
-          step.kind === "choices" &&
-          steps.find((each) => each.kind === "choices" && each.catalog === step.catalog) === step
-        )
-          for (const choice of entry.grants?.entries?.choose ?? [])
-            if (choice.catalog === step.catalog) {
-              for (const id of definition.catalogs?.find((each) => each.id === choice.catalog)?.feeds ?? [])
-                changes[hostIndex]!.lists.add(id);
-              // Chosen here, an entry whose grants apply writes all it grants (1.871).
-              if (choice.applyGrants && reachable.has(entry))
-                for (const given of chained(
-                  choiceCandidates(choice).map((each) => ({ catalog: choice.catalog, entry: each })),
-                ))
-                  entryWrites(given.entry, changes[hostIndex]!);
-            }
-      }
-  });
-  steps.forEach((step, index) => {
-    const path = ["sheet", "builder", "steps", index];
-    const checkRead = (ref: RulesetValueRef | undefined, at: (string | number)[], choiceCount = false) => {
-      if (!ref) return;
-      const reads = refReadsSheet(definition, ref);
-      for (const what of ["skills", "saves"] as const)
-        for (const id of reads[what]) {
-          const cap = definition.sheet[what].find((entry) => entry.id === id)?.cap;
-          if (cap) refReadsSheet(definition, cap, reads);
-        }
-      if ((reads.skills.size || reads.saves.size) && definition.resolution.proficiency?.bonus)
-        refReadsSheet(definition, definition.resolution.proficiency.bonus, reads);
-      // Step conditions are declared in the definition and checked again with each catalog file.
-      // A count inside a catalog file cannot inspect another later file's writes.
-      if (
-        choiceCount &&
-        Object.values(reads).some((ids) => ids.size > 0) &&
-        steps
-          .slice(index)
-          .some(
-            (step) =>
-              step.kind === "catalog" &&
-              definition.catalogs?.some(
-                (catalog) => catalog.id === step.catalog && ((catalog.asset && !catalog.entries) || catalog.from),
-              ),
-          )
-      ) {
-        add(at, "A choice count cannot depend on unread later catalog files");
-      }
-      for (const writes of changes.slice(index)) {
-        for (const key of Object.keys(reads) as (keyof typeof reads)[])
-          if ([...reads[key]].some((id) => writes[key].has(id))) {
-            add(at, "Builder conditions and counts may only read values changed by earlier steps");
-            return;
-          }
-      }
-    };
-    if (step.kind === "spend") {
-      const checkSpendRead = (ref: RulesetValueRef | undefined, at: (string | number)[]) => {
-        checkRead(ref, at, true);
-        if (!ref) return;
-        const reads = refReadsSheet(definition, ref);
-        for (const what of ["skills", "saves"] as const)
-          for (const id of reads[what]) {
-            const cap = definition.sheet[what].find((entry) => entry.id === id)?.cap;
-            if (cap) refReadsSheet(definition, cap, reads);
-          }
-        if ((reads.skills.size || reads.saves.size) && definition.resolution.proficiency?.bonus)
-          refReadsSheet(definition, definition.resolution.proficiency.bonus, reads);
-        steps.forEach((other, otherIndex) => {
-          if (other.kind !== "spend") return;
-          for (const key of Object.keys(reads) as (keyof typeof reads)[])
-            if ([...reads[key]].some((id) => changes[otherIndex]![key].has(id)))
-              add(at, "Spending budgets and conditions cannot read purchased targets");
-        });
-      };
-      checkSpendRead(definition.sheet.builder?.pools?.find((pool) => pool.id === step.pool)?.budget, [...path, "pool"]);
-      checkSpendRead(step.when, [...path, "when"]);
-      step.offers.forEach((offer, offerIndex) => {
-        offer.overrides?.forEach((override, overrideIndex) =>
-          checkSpendRead(override.when, [...path, "offers", offerIndex, "overrides", overrideIndex, "when"]),
-        );
-        for (const key of ["when", "minFrom", "maxFrom"] as const)
-          checkSpendRead(offer[key], [...path, "offers", offerIndex, key]);
-      });
-    }
-    checkRead(step.when, [...path, "when"]);
-    if (step.kind === "allocate")
-      step.groups.forEach((group, groupIndex) => {
-        for (const key of ["base", "min", "max", "budget"] as const) {
-          const ref = group[key];
-          if (typeof ref === "object") checkRead(ref, [...path, "groups", groupIndex, key], true);
-        }
-      });
-    // requiredWhen only changes a badge, so it cannot cause a grant cycle.
-    if (step.kind === "catalog" && (step.quotas || step.distinctBy || step.quotaBelow))
-      checkRead(step.countFrom, [...path, "countFrom"]);
-    const groups: {
-      choices: (RulesetBuilderChoice & { what?: string; catalog?: string })[];
-      kind: string;
-      path: (string | number)[];
-    }[] = [];
-    if (step.kind === "trained")
-      groups.push({ choices: step.choose ?? [], kind: "trained", path: [...path, "choose"] });
-    if (step.kind === "catalog") {
-      const catalogIndex = definition.catalogs?.findIndex((catalog) => catalog.id === step.catalog) ?? -1;
-      const catalog = definition.catalogs?.[catalogIndex];
-      if (steps.some((step) => step.kind === "allocate")) {
-        checkRead(step.countFrom, [...path, "countFrom"], true);
-        checkRead(step.upTo?.value, [...path, "upTo", "value"], true);
-      }
-      for (const [entryIndex, entry] of (catalog?.entries ?? []).entries()) {
-        if (entry.grants?.ratings || steps.some((step) => step.kind === "allocate"))
-          checkRead(entry.offeredWhen, ["catalogs", catalogIndex, "entries", entryIndex, "offeredWhen"], true);
-        for (const kind of ["abilities", "trained", "entries"] as const) {
-          groups.push({
-            choices: entry.grants?.[kind]?.choose ?? [],
-            kind,
-            path: ["catalogs", catalogIndex, "entries", entryIndex, "grants", kind, "choose"],
-          });
-        }
-      }
-      // An entry a grant gives whose own grants apply (1.871) offers its choices under this step too.
-      const own = new Set((catalog?.entries ?? []).map((entry) => `${step.catalog}/${entry.id}`));
-      for (const given of chained(stepOffers(step).map((entry) => ({ catalog: step.catalog, entry })))) {
-        if (own.has(`${given.catalog}/${given.entry.id}`)) continue;
-        const givenCatalog = definition.catalogs?.findIndex((each) => each.id === given.catalog) ?? -1;
-        const givenIndex = definition.catalogs?.[givenCatalog]?.entries?.indexOf(given.entry) ?? -1;
-        for (const kind of ["abilities", "trained", "entries"] as const)
-          groups.push({
-            choices: given.entry.grants?.[kind]?.choose ?? [],
-            kind,
-            path: ["catalogs", givenCatalog, "entries", givenIndex, "grants", kind, "choose"],
-          });
-      }
-    }
-    for (const group of groups)
-      group.choices.forEach((choice, choiceIndex) => {
-        const at = [...group.path, choiceIndex];
-        const kind =
-          group.kind === "trained" ? choice.what! : group.kind === "entries" ? `entries:${choice.catalog}` : group.kind;
-        checkRead(choice.countFrom, [...at, "countFrom"], true);
-        // ponytail: references resolve within the definition or this catalog file; cross-file
-        // exclusions need a bundle validation pass with every catalog loaded.
-        for (const ref of choice.excludeChoices ?? [])
-          if (seen.get(ref) !== kind) add([...at, "excludeChoices"], `No earlier choice "${ref}" of the same kind`);
-        if (choice.id) {
-          const key = `${step.id}/${choice.id}`;
-          if (seen.has(key)) add([...at, "id"], `Duplicate builder choice "${key}"`);
-          seen.set(key, kind);
-        }
-      });
-    // A grant raises what an earlier skill or save choice holds (1.871), so it must name one. With a
-    // catalog file not read in this pass, or a lender not yet borrowed from, the choice may be in it: the
-    // check waits for the pass that reads every file. Its step is the ruleset's own, so it must come
-    // first either way.
-    const earlierStep = new Set(steps.slice(0, index + 1).map((each) => each.id));
-    if (step.kind === "catalog")
-      for (const entry of new Set([
-        ...(catalogById.get(step.catalog)?.entries ?? []),
-        ...chained(stepOffers(step).map((entry) => ({ catalog: step.catalog, entry }))).map((each) => each.entry),
-      ]))
-        entry.grants?.trained?.fromChoices?.forEach((ref, refIndex) => {
-          const kind = seen.get(ref);
-          const ofEarlierStep = earlierStep.has(ref.slice(0, ref.indexOf("/")));
-          if (
-            ofEarlierStep &&
-            (kind === "skills" || kind === "saves" || (kind === undefined && (unreadFiles || lentChoice(ref))))
-          )
-            return;
-          const catalogIndex = definition.catalogs?.findIndex((each) => each.entries?.includes(entry)) ?? -1;
-          const entryIndex = definition.catalogs?.[catalogIndex]?.entries?.indexOf(entry) ?? -1;
-          add(
-            ["catalogs", catalogIndex, "entries", entryIndex, "grants", "trained", "fromChoices", refIndex],
-            `No earlier skill or save choice "${ref}"`,
-          );
-        });
-  });
 }
 
 /** A builder grant names the sheet's own scores, skills, saves, tiers and fields, and a field's value
@@ -27407,28 +25246,6 @@ export function rulesetListNameColumn(list: RulesetList): string | undefined {
   return list.pools?.nameColumn ?? list.columns.find((column) => column.type === "text")?.id;
 }
 
-/** What a reaction answers, at its first moment and at every one it is `also` taken at: catalogs
- *  this ruleset has, and entries of them. Whether the entry itself is there is read with the catalog's
- *  own file, which may be kept apart; one that is not simply never opens the moment. */
-function reactionAgainstIssues(
-  catalogIds: ReadonlySet<string>,
-  reaction: RulesetReactionMomentDeclaration,
-  path: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  const one = (against: RulesetReactionMomentDeclaration["against"], at: (string | number)[]) => {
-    against?.catalogs?.forEach((id, index) => {
-      if (!catalogIds.has(id)) add([...at, "catalogs", index], `Unknown catalog "${id}"`);
-    });
-    against?.entries?.forEach((ref, index) => {
-      const id = ref.slice(0, ref.indexOf("/"));
-      if (!catalogIds.has(id)) add([...at, "entries", index], `Unknown catalog "${id}"`);
-    });
-  };
-  one(reaction.against, [...path, "against"]);
-  reaction.also?.forEach((moment, index) => one(moment.against, [...path, "also", index, "against"]));
-}
-
 /** What a pool check effect a row or entry applies (1.156) may ask of this ruleset's dice: a pool, and
  *  faces it lets a check move, as `mechanics.check` is held to. */
 function contextualCheckIssues(
@@ -27457,54 +25274,6 @@ function contextualCheckIssues(
   return found;
 }
 
-/** What a shape change's forms need (1.392): a fight, and a condition with `shape` among what it puts
- *  on, which is what holds the form. */
-function shapeFormsIssues(
-  definition: RulesetDefinition,
-  applies: ReadonlyArray<{ condition: string }> | undefined,
-  path: (string | number)[],
-  add: (path: (string | number)[], message: string) => void,
-): void {
-  if (!definition.combat) {
-    add([...path, "forms"], "A shape is taken in a fight, so the ruleset declares a combat block");
-    return;
-  }
-  const shaped = new Set((definition.combat.conditions ?? []).filter((one) => one.shape).map((one) => one.condition));
-  if (!applies?.some((one) => shaped.has(one.condition))) {
-    add([...path, "forms"], 'The form is held by what it puts on, so "applies" names a condition with "shape"');
-  }
-}
-
-/** Keys under which an author writes free data, never a save: a field's value labels, a value map
- *  (a sheet row's values, a borrowed catalog's `from.sheet.values`) and a resolution override's
- *  patch. Their keys are the author's own strings, so a map there may read `{ save, onSuccess }`. */
-const RULESET_FREE_DATA_KEYS = new Set(["valueLabels", "values", "set"]);
-
-/** Every basic save (Capability API 1.855) inside `value`. Each save that can be basic is the
- *  object under a `save` key (an action's, a creature action's, a clause's, a damage part's), so
- *  only those are read, and the free-data maps above are skipped. `visit` gets the path of its
- *  `onSuccess`. The import check and the package gate both read saves by this, so they agree. */
-export function eachRulesetBasicSave(
-  value: unknown,
-  visit: (path: (string | number)[]) => void,
-  path: (string | number)[] = [],
-  depth = 0,
-): void {
-  if (depth > 40 || value === null || typeof value !== "object") return;
-  if (Array.isArray(value)) {
-    value.forEach((one, index) => eachRulesetBasicSave(one, visit, [...path, index], depth + 1));
-    return;
-  }
-  for (const [key, one] of Object.entries(value)) {
-    if (RULESET_FREE_DATA_KEYS.has(key)) continue;
-    if (key === "save" && one !== null && typeof one === "object" && !Array.isArray(one)) {
-      const save = one as Record<string, unknown>;
-      if (save.onSuccess === "basic" && typeof save.save === "string") visit([...path, key, "onSuccess"]);
-    }
-    eachRulesetBasicSave(one, visit, [...path, key], depth + 1);
-  }
-}
-
 /** Every basic save inside `value`, said once each: it needs the ruleset's
  *  `combat.attackRoll.outcomes` to be "resolution", because the outcome bands are what it reads. */
 function basicSaveIssues(
@@ -27517,207 +25286,6 @@ function basicSaveIssues(
     (at) => add(at, 'A basic save reads the outcome bands, so it needs combat.attackRoll.outcomes "resolution"'),
     path,
   );
-}
-
-/** Every price an action carries (Capability API 1.856) and every `lighter: true` in a ruleset or a
- *  catalog file: `actions` holding a positive number or a `{ column }`, and `lighter` set to true.
- *  Read by position, never by key name anywhere: only the objects that accept the keys are looked
- *  at (an entry's `mechanics`, a creature's actions and `onDeath`, an item's `attack`, `use`,
- *  `useTable` and `moreUses` rows, and `combat.contests` and `combat.abilities`), because many
- *  maps are keyed by ids the author chose, and a field or a budget may be called `actions`.
- *  `visit` gets the path of the key. The import check and the package gate read these alike. */
-export function eachRulesetActionPrice856(document: unknown, visit: (path: (string | number)[]) => void): void {
-  const plain = (value: unknown): Record<string, unknown> | undefined =>
-    value !== null && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : undefined;
-  const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-  /** One object that accepts the keys. */
-  const read = (value: unknown, path: (string | number)[]) => {
-    const one = plain(value);
-    if (!one) return;
-    const price = one.actions;
-    if ((typeof price === "number" && price > 0) || typeof plain(price)?.column === "string") {
-      visit([...path, "actions"]);
-    }
-    if (one.lighter === true) visit([...path, "lighter"]);
-  };
-  const each = (value: unknown, path: (string | number)[], inside: (one: unknown, at: (string | number)[]) => void) =>
-    list(value).forEach((one, index) => inside(one, [...path, index]));
-  const entry = (value: unknown, at: (string | number)[]) => {
-    const one = plain(value);
-    if (!one) return;
-    read(one.mechanics, [...at, "mechanics"]);
-    const creature = plain(one.creature);
-    if (creature) {
-      each(creature.actions, [...at, "creature", "actions"], read);
-      read(creature.onDeath, [...at, "creature", "onDeath"]);
-    }
-    const item = plain(one.item);
-    if (item) {
-      read(item.attack, [...at, "item", "attack"]);
-      read(item.use, [...at, "item", "use"]);
-      each(item.useTable, [...at, "item", "useTable"], (row, where) => read(plain(row)?.use, [...where, "use"]));
-      each(item.moreUses, [...at, "item", "moreUses"], (row, where) => read(plain(row)?.use, [...where, "use"]));
-    }
-  };
-  const root = plain(document);
-  if (!root) return;
-  each(root.entries, ["entries"], entry);
-  each(root.catalogs, ["catalogs"], (catalog, at) => each(plain(catalog)?.entries, [...at, "entries"], entry));
-  const combat = plain(root.combat);
-  each(combat?.contests, ["combat", "contests"], read);
-  each(combat?.abilities, ["combat", "abilities"], read);
-}
-
-/** The keys under which a condition an action puts on is written, as one entry or a list of them. */
-const RULESET_APPLIES_KEYS = ["applies", "appliesSelf", "saved"] as const;
-
-/** Keys holding the author's own data, whose inner names and columns are theirs: a creature's sheet and
- *  its lists, an entry's rows, a combat attack list's `always` rows. A list of rows called `applies`
- *  with the columns `condition` and `duration` is no condition put on. */
-const RULESET_AUTHOR_DATA_KEYS = new Set([...RULESET_FREE_DATA_KEYS, "sheet", "lists", "rows", "always"]);
-
-/** The only places in a ruleset or a catalog file that put conditions on: a catalog entry (a file's
- *  `entries`, the ruleset's own and each catalog's inline ones) and `combat.conditions`. The top-level
- *  `sheet`, `items`, `battle` and the rest hold none. Paths in the result are the document's own. */
-function rulesetAppliedScope(document: unknown): unknown {
-  const root =
-    document !== null && typeof document === "object" && !Array.isArray(document)
-      ? (document as Record<string, any>)
-      : {};
-  return {
-    entries: root.entries,
-    catalogs: Array.isArray(root.catalogs)
-      ? root.catalogs.map((catalog: any) => ({ entries: catalog?.entries }))
-      : undefined,
-    combat: { conditions: root.combat?.conditions },
-  };
-}
-
-/** Where one condition an action puts on is written, for `eachRulesetApplied`. */
-interface RulesetAppliedSite {
-  /** The entry's own path, and the list it is in. */
-  path: (string | number)[];
-  list: Record<string, unknown>[];
-  /** Which of `RULESET_APPLIES_KEYS` it is under, and whether that key's own object rolls a save, or
-   *  is the `failedBy` of one that does. */
-  key: string;
-  rollsSave: boolean;
-  failedBy: boolean;
-  /** The object that key is on, and for a charge's, the action it charges, whose drop or slay it keeps. */
-  holder: Record<string, unknown>;
-  outer?: Record<string, unknown>;
-}
-
-/** Every condition an action puts on inside `value`: an object with a `condition` and a `duration`
- *  under one of `RULESET_APPLIES_KEYS`, wherever the key is written. Read by that shape and that key, so
- *  a map keyed by an author's own ids is no list of them. `visit` also gets whether the object holding
- *  the list rolls a save (it has one), or is the `failedBy` of one that does. */
-function eachRulesetApplied(
-  value: unknown,
-  visit: (entry: Record<string, unknown>, site: RulesetAppliedSite) => void,
-  path: (string | number)[] = [],
-  holder?: { key: string; parent: Record<string, unknown> },
-  depth = 0,
-): void {
-  if (depth > 40 || value === null || typeof value !== "object") return;
-  if (Array.isArray(value)) {
-    value.forEach((one, index) => eachRulesetApplied(one, visit, [...path, index], holder, depth + 1));
-    return;
-  }
-  const node = value as Record<string, unknown>;
-  for (const [key, one] of Object.entries(node)) {
-    if (RULESET_AUTHOR_DATA_KEYS.has(key)) continue;
-    if ((RULESET_APPLIES_KEYS as readonly string[]).includes(key)) {
-      const single = one !== null && typeof one === "object" && !Array.isArray(one);
-      const list = (Array.isArray(one) ? one : single ? [one] : []).filter(
-        (entry): entry is Record<string, unknown> =>
-          entry !== null &&
-          typeof entry === "object" &&
-          typeof (entry as Record<string, unknown>).condition === "string" &&
-          (entry as Record<string, unknown>).duration !== undefined,
-      );
-      const failedBy = holder?.key === "failedBy";
-      // An engulf's own save is the one its action rolls (1.403).
-      const engulfs = (node.engulf as Record<string, unknown> | undefined)?.save !== undefined;
-      // A charge with no save of its own rolls its action's (1.186).
-      const charges = holder?.key === "charge" && holder.parent.save !== undefined;
-      list.forEach((entry) =>
-        visit(entry, {
-          path: [...path, key, ...(Array.isArray(one) ? [(one as unknown[]).indexOf(entry)] : [])],
-          list,
-          key,
-          rollsSave: node.save !== undefined || engulfs || charges || (failedBy && holder?.parent.save !== undefined),
-          failedBy,
-          holder: node,
-          ...(holder?.key === "charge" ? { outer: holder.parent } : {}),
-        }),
-      );
-    }
-    eachRulesetApplied(one, visit, [...path, key], { key, parent: node }, depth + 1);
-  }
-}
-
-/** Every use of the keys of Capability API 1.860 in a ruleset or a catalog file: `value` on a combat
- *  condition, `perValue` and `kind` on the modifiers of a condition, a level, an item and an applied
- *  effect and `perValue` on a condition's budget, and a whole-number `value` or an `on` on a condition an
- *  action puts on. Read by position, never by key name alone: only the objects that accept the keys are
- *  looked at, because a field, a budget or a map may use the same names as ids the author chose, and an
- *  applied `value` that is a reference (1.274) is not new. `visit` gets the path of the key. The import
- *  check and the package gate read these alike. */
-export function eachRulesetConditionValue860(document: unknown, visit: (path: (string | number)[]) => void): void {
-  const plain = (value: unknown): Record<string, unknown> | undefined =>
-    value !== null && typeof value === "object" && !Array.isArray(value)
-      ? (value as Record<string, unknown>)
-      : undefined;
-  const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-  const each = (value: unknown, path: (string | number)[], inside: (one: unknown, at: (string | number)[]) => void) =>
-    list(value).forEach((one, index) => inside(one, [...path, index]));
-  const modifiers = (holder: unknown, path: (string | number)[]) =>
-    each(plain(holder)?.modifiers, [...path, "modifiers"], (one, at) => {
-      const modifier = plain(one);
-      if (modifier?.perValue !== undefined) visit([...at, "perValue"]);
-      if (modifier?.kind !== undefined) visit([...at, "kind"]);
-    });
-  const entry = (value: unknown, at: (string | number)[]) => {
-    const one = plain(value);
-    if (!one) return;
-    modifiers(plain(one.mechanics)?.contextual, [...at, "mechanics", "contextual"]);
-    const item = plain(one.item);
-    if (item) {
-      modifiers(item.worn, [...at, "item", "worn"]);
-      modifiers(item.carried, [...at, "item", "carried"]);
-      each(item.requires, [...at, "item", "requires"], (row, where) =>
-        modifiers(plain(row)?.otherwise, [...where, "otherwise"]),
-      );
-      // Each place an item writes a use.
-      const use = (holder: unknown, where: (string | number)[]) =>
-        modifiers(plain(plain(holder)?.use)?.contextual, [...where, "use", "contextual"]);
-      use(item, [...at, "item"]);
-      each(item.useTable, [...at, "item", "useTable"], use);
-      each(item.moreUses, [...at, "item", "moreUses"], use);
-    }
-  };
-  const root = plain(document);
-  if (!root) return;
-  each(root.entries, ["entries"], entry);
-  each(root.catalogs, ["catalogs"], (catalog, at) => each(plain(catalog)?.entries, [...at, "entries"], entry));
-  const combat = plain(root.combat);
-  each(combat?.conditions, ["combat", "conditions"], (condition, at) => {
-    const one = plain(condition);
-    if (!one) return;
-    if (one.value !== undefined) visit([...at, "value"]);
-    modifiers(one, at);
-    each(one.budgets, [...at, "budgets"], (budget, where) => {
-      if (plain(budget)?.perValue !== undefined) visit([...where, "perValue"]);
-    });
-  });
-  each(combat?.levels, ["combat", "levels"], modifiers);
-  eachRulesetApplied(rulesetAppliedScope(document), (applied, site) => {
-    if (typeof applied.value === "number") visit([...site.path, "value"]);
-    if (applied.on !== undefined) visit([...site.path, "on"]);
-  });
 }
 
 /** The conditions an action puts on, against the ruleset's own: a whole-number `value` (1.860) goes on a
@@ -27835,7 +25403,7 @@ function lighterIssues(
  *  store reads them once every file is in: a name deferred while a file was unread is checked now. */
 export function rulesetBuilderChoicesIssues(definition: RulesetDefinition): RulesetCatalogEntryIssue[] {
   const issues: RulesetCatalogEntryIssue[] = [];
-  builderChoicesIssues(definition, (path, message) => issues.push({ path, message }));
+  builderChoicesIssues(definition, (path, message) => issues.push({ path, message }), refReadsSheet);
   return issues;
 }
 
@@ -27864,6 +25432,7 @@ export function rulesetCatalogEntryIssues(
         if (path[0] === "catalogs" && path[1] === catalogIndex && path[2] === "entries") add(path.slice(3), message);
         else add([], `${path.join(".")}: ${message}`);
       },
+      refReadsSheet,
     );
   const listById = new Map(definition.sheet.lists.map((list) => [list.id, list]));
   const names = rulesetSheetNames(definition.sheet, definition.items);
@@ -27968,6 +25537,12 @@ export function rulesetCatalogEntryIssues(
         `Catalog "${catalog.id}" holds ${holds}, so an entry cannot carry ${kind === "creatures" ? "a creature" : "an item"}`,
       );
     }
+    if (entry.creature?.stronger !== undefined) {
+      const at = [index, "creature", "stronger"];
+      const other = entries.find((one) => one.id === entry.creature!.stronger);
+      if (other === entry) add(at, "A creature's stronger form is another entry, not itself");
+      else if (!other?.creature) add(at, `Unknown creature "${entry.creature.stronger}" in this catalog`);
+    }
     entry.creature?.stores?.catalogs.forEach((catalogId, catalogIndex) => {
       if (!definition.catalogs?.some((one) => one.id === catalogId))
         add([index, "creature", "stores", "catalogs", catalogIndex], `Unknown catalog "${catalogId}"`);
@@ -28059,6 +25634,11 @@ export function rulesetCatalogEntryIssues(
     }
 
     if (entry.grants) grantsIssues(definition, entry.grants, [index, "grants"], add);
+    if (entry.mechanics?.healRoll) {
+      for (const issue of rulesetValueRefIssues(entry.mechanics.healRoll.dice, names, names.derived)) {
+        add([index, "mechanics", "healRoll", "dice", issue.key], issue.message);
+      }
+    }
     if (entry.mechanics?.usableWhen) {
       for (const issue of rulesetValueRefIssues(entry.mechanics.usableWhen.value, names, names.derived)) {
         add([index, "mechanics", "usableWhen", "value", issue.key], issue.message);
@@ -28282,8 +25862,7 @@ export function rulesetCatalogEntryIssues(
     const declaredTypes = definition.combat?.damageTypes
       ? new Set(definition.combat.damageTypes.map((type) => type.trim().toLowerCase()))
       : null;
-    // The entry's OWN damage type is held to the same names its clauses are. It was not, which read
-    // as the first amount being freer than the second one on the very same blow.
+    // The entry's OWN damage type is held to the same names its clauses are.
     if (mechanics?.damageType && declaredTypes && !declaredTypes.has(mechanics.damageType.trim().toLowerCase())) {
       add([index, "mechanics", "damageType"], `Unknown damage type "${mechanics.damageType}"`);
     }
@@ -28673,6 +26252,13 @@ export function rulesetCatalogEntryIssues(
           ? `Unknown size "${mechanics.targetsUpTo}"`
           : '"targetsUpTo" reads combat.sizes, so the block declares "sizes" too',
       );
+    }
+    if (mechanics?.needsCheck && definition.combat) {
+      const { check, restore } = mechanics.needsCheck;
+      if (!definition.combat.checks?.some((one) => one.id === check))
+        add([index, "mechanics", "needsCheck", "check"], `Unknown check "${check}"`);
+      if (restore && !definition.sheet.live.pools.some((one) => one.id === restore.pool))
+        add([index, "mechanics", "needsCheck", "restore", "pool"], `Unknown pool "${restore.pool}"`);
     }
     if (mechanics?.oncePerTarget && !definition.rests.some((one) => one.id === mechanics.oncePerTarget!.until)) {
       add([index, "mechanics", "oncePerTarget", "until"], `Unknown rest "${mechanics.oncePerTarget.until}"`);
@@ -29244,6 +26830,18 @@ function trimmedBorrowedEntry(
   return read.success ? next : rounds > 0 ? trimmedBorrowedEntry(next, read.error.issues, rounds - 1) : null;
 }
 
+/** What a ruleset went without from the catalogs it borrows, told to whoever imports it. */
+export interface BorrowedCatalogReport {
+  /** Entries left out whole. */
+  leftOut: number;
+  /** Entries kept without some of their rules. */
+  partial: number;
+  /** Names the borrower doesn't declare, those that cost the most entries first. */
+  names: string[];
+  /** Catalogs that could not be read at all, and the ruleset each borrows from. */
+  unread: Array<{ label: string; ruleset: string }>;
+}
+
 /** A bestiary borrowed from another ruleset (Capability API 1.220): what the lender's catalog file
  *  holds, read against the borrower. The borrower's header takes the lender's filters and units where
  *  it names none. An entry with something the borrower never declares (a skill, a condition, a tag, a
@@ -29409,107 +27007,11 @@ export type RulesetSheetEnvelope = z.infer<typeof rulesetSheetEnvelopeSchema>;
 export type RulesetSheetMigration = z.infer<typeof sheetMigrationSchema>;
 export type RulesetSheetMigrationStep = z.infer<typeof sheetMigrationStepSchema>;
 
-// Sheets as they travel on a character card or a persona
-
-/** How many rulesets one card or persona may hold a sheet for. */
-export const RULESET_SHEETS_MAX = 32;
-
-function storedRulesetSheetIssue(rulesetId: string, sheet: unknown): string | null {
-  if (!RULESET_REF_ID_PATTERN.test(rulesetId) || rulesetId.length > 140) return `"${rulesetId}" is not a ruleset id`;
-  if (!sheet || typeof sheet !== "object" || Array.isArray(sheet))
-    return `The sheet for "${rulesetId}" is not an object`;
-  let bytes: number;
-  try {
-    bytes = new TextEncoder().encode(JSON.stringify(sheet)).length;
-  } catch {
-    return `The sheet for "${rulesetId}" cannot be serialized`;
-  }
-  return bytes > RULESET_SHEET_MAX_BYTES
-    ? `The sheet for "${rulesetId}" is ${bytes} bytes, over the ${RULESET_SHEET_MAX_BYTES}-byte limit`
-    : null;
-}
-
-/** `rulesetSheets`: starting builds keyed by ruleset id, on `character.data.extensions` and on
- *  `persona.personaStats`. The boundary checks only what must hold for ANY ruleset (a usable key, an
- *  object, the size cap), never the sheet's shape: a sheet for a ruleset this install lacks is kept
- *  dormant under its key and validated against that ruleset only once it is installed and used.
- *  Dropping it would destroy the sheet for everyone downstream of a re-export. */
-export const storedRulesetSheetsSchema = z.record(z.string(), z.unknown()).superRefine((sheets, ctx) => {
-  const ids = Object.keys(sheets);
-  if (ids.length > RULESET_SHEETS_MAX) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: `At most ${RULESET_SHEETS_MAX} ruleset sheets can be stored`,
-    });
-  }
-  for (const id of ids) {
-    const message = storedRulesetSheetIssue(id, sheets[id]);
-    if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [id], message });
-  }
-});
-
-export type StoredRulesetSheets = Record<string, unknown>;
-
-/** For importers: keep every sheet the boundary would accept and drop the rest, so one oversized
- *  or malformed sheet costs the import that sheet and not the whole card. Returns what was dropped
- *  so the caller can say so. Anything that is not a plain object reads as no sheets at all, and so
- *  does a map with nothing left in it, so a caller never writes an empty key. */
-export function capImportedRulesetSheets(value: unknown): {
-  sheets: StoredRulesetSheets | undefined;
-  dropped: string[];
-} {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return { sheets: undefined, dropped: value === undefined || value === null ? [] : ["(not an object)"] };
-  }
-  const sheets: StoredRulesetSheets = {};
-  const dropped: string[] = [];
-  for (const [id, sheet] of Object.entries(value as Record<string, unknown>)) {
-    const message =
-      Object.keys(sheets).length >= RULESET_SHEETS_MAX ? "too many sheets" : storedRulesetSheetIssue(id, sheet);
-    if (message) dropped.push(id.slice(0, 140));
-    else sheets[id] = sheet;
-  }
-  return { sheets: Object.keys(sheets).length > 0 ? sheets : undefined, dropped };
-}
-
-/** What is wrong with somebody's own ways of hiding (1.292): read only where hiding is real, behind
- *  somebody larger only where there are sizes, and lost only with conditions the sheet has. */
-function hidingTraitsIssues(
-  definition: RulesetDefinition,
-  traits: { behindLarger?: true; aware?: RulesetAware; stillWhile?: { holds?: string } },
-  path: Array<string | number>,
-  add: (path: Array<string | number>, message: string) => void,
-): void {
-  if (!definition.combat?.hiding) {
-    add(path, "A way of hiding is read where combat.hiding hides for real, so it needs combat.hiding");
-    return;
-  }
-  if (traits.behindLarger && !definition.combat.sizes) {
-    add([...path, "behindLarger"], "Hiding behind somebody larger reads combat.sizes");
-  }
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  // The camouflage Hide in Plain Sight needs (1.309) is one of the sheet's conditions.
-  const holds = traits.stillWhile?.holds;
-  if (holds !== undefined && !conditions.has(holds))
-    add([...path, "stillWhile", "holds"], `Unknown condition "${holds}"`);
-  if (traits.aware) awareIssues(definition, traits.aware, [...path, "aware"], add);
-}
-
-/** What is wrong with an awareness (1.292, 1.439): lost only with the sheet's conditions, of the
- *  ruleset's own creature types, and read where hiding is real. */
-function awareIssues(
-  definition: RulesetDefinition,
-  aware: RulesetAware,
-  path: Array<string | number>,
-  add: (path: Array<string | number>, message: string) => void,
-): void {
-  if (!definition.combat?.hiding) {
-    add(path, "Awareness is read where combat.hiding hides for real, so it needs combat.hiding");
-    return;
-  }
-  const conditions = new Set(definition.sheet.live.conditions.map((condition) => condition.id));
-  aware.lostWith?.forEach((condition, conditionIndex) => {
-    if (!conditions.has(condition)) add([...path, "lostWith", conditionIndex], `Unknown condition "${condition}"`);
-  });
-  targetIsIssues(definition, aware.of, [...path, "of"], add);
-}
+export {
+  RULESET_CATALOG_ROW_KEY,
+  RULESET_STANDS_FOR_ROW_KEY,
+  rulesetKeptOnCondition,
+  rulesetSpendsInitiative,
+  rulesetListRowIssues,
+  rulesetConditionKindIds,
+} from "./ruleset-entry-issues.js";

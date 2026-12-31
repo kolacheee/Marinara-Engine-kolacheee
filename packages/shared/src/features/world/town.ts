@@ -64,8 +64,8 @@ export interface WorldTown {
   settlementId: string;
   width: number;
   height: number;
-  /** One character per cell, row by row: "." open ground, "s" street, "q" the square; by hand also o, t, w
-   *  and (Phase 2) f, p, ~, b, h (WORLD_TOWN_GROUND). */
+  /** One character per cell, row by row: "." open ground, "s" street, "q" the square; by hand also o, t,
+   *  w, f, p, ~, b, h (WORLD_TOWN_GROUND). */
   ground: string;
   square: { x: number; y: number; w: number; h: number };
   buildings: WorldTownBuilding[];
@@ -564,7 +564,7 @@ function layOutTown(
  * anywhere free (a placed building's move is dropped), then the painted ground, sparing
  * every building and the cell before its door (which may be paved: street, square or path), the middle of
  * the square (its well, where walks to it end) and the market's stalls, then the decorations. What does not
- * fit is skipped, and said. A layout using Phase 2's placements, ground kinds or decorations must also leave
+ * fit is skipped, and said. A layout using placements, ground kinds or decorations must also leave
  * every door reachable from the square. Places count from 1.
  */
 function layOutByHand(
@@ -606,7 +606,7 @@ function layOutByHand(
     // A lot a cell back from its street (generator 3) gets its path when a building moves onto it.
     if (cells[lot.door.y * width + lot.door.x] === ".") cells[lot.door.y * width + lot.door.x] = "p";
   }
-  // Buildings placed anywhere free (Phase 2)
+  // Buildings placed anywhere free
   const middle = { x: square.x + Math.floor(square.w / 2), y: square.y + Math.floor(square.h / 2) };
   const isStall = (x: number, y: number) => stalls.some((stall) => stall.x === x && stall.y === y);
   const seenPlace = new Set<string>();
@@ -714,7 +714,7 @@ function layOutByHand(
       deco.push({ tile: each.tile, x: each.x, y: each.y });
     }
   }
-  // Every door reachable from the square (Phase 2 layouts)
+  // Every door reachable from the square
   const free = entry.place?.length || entry.deco?.length || /[fp~bh]/.test(entry.ground ?? "");
   if (free) {
     const reached = worldTownReach({ width, height, ground: cells.join(""), buildings, stalls, square });
@@ -897,9 +897,20 @@ export const worldTownVisitSchema = z
       .optional(),
     /** HD-2D towns (fork): a visit to a building the world never named ("spot"), in the client's words. */
     label: z.string().min(1).max(120).optional(),
+    /** The last leg went by the city's elevated railway, from that station to the spot (the label). */
+    rode: z.lazy(() => worldTownRideSchema).optional(),
   })
   .strict();
 export type WorldTownVisit = z.infer<typeof worldTownVisitSchema>;
+/** A ride on a city's elevated railway (fork): its line, the station boarded at, and the minutes waited and ridden. */
+export const worldTownRideSchema = z
+  .object({
+    line: z.string().trim().min(1).max(80),
+    from: z.string().trim().min(1).max(80),
+    minutes: z.number().int().min(1).max(180),
+  })
+  .strict();
+export type WorldTownRide = z.infer<typeof worldTownRideSchema>;
 
 /** Where in town the party stands: a building's id or "square", in one settlement. */
 export const worldTownSpotSchema = z
@@ -1062,7 +1073,11 @@ export function worldTownVisitText(
     .filter((person) => person.named)
     .slice(0, 6)
     .map((person) => `${person.name} (${person.role})`);
-  return `In ${settlement?.name ?? "town"}, the party has walked to ${visit.to === WORLD_TOWN_SPOT && visit.label ? visit.label : spotWords(town, visit.to)}.${
+  const to = visit.to === WORLD_TOWN_SPOT && visit.label ? visit.label : spotWords(town, visit.to);
+  const went = visit.rode
+    ? `has taken the ${visit.rode.line} from ${visit.rode.from} to ${to} (about ${visit.rode.minutes} minutes waiting and riding; if the line charges a fare, the party pays it)`
+    : `has walked to ${to}`;
+  return `In ${settlement?.name ?? "town"}, the party ${went}.${
     inside ? ` ${inside}` : ""
   }${there.length ? ` There now: ${there.join(", ")}.` : ""} The Engine has already counted that time. Describe what the party finds there.`;
 }

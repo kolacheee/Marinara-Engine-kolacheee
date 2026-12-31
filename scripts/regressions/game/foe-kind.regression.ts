@@ -52,4 +52,15 @@ assert.deepEqual(Object.fromEntries(state.units.map((unit) => [unit.id, unit.foe
   landlord: "creature",
   rat: null,
 });
+// a "ghoul" told as a man is a living servant, whichever page of the bestiary is nearest; one told as a creature is a corpse
+{
+  const { rolesFor } = await import("../../../packages/client/src/lib/board3d/casting.js");
+  const drawn = (said: string) =>
+    rolesFor({ id: "f1", name: "Pistol ghoul", creature: "ghoul", kit: "modern_day", pictureless: true, said }) as {
+      race?: string;
+    };
+  assert.equal(drawn("thin twitchy man, 20s, work jacket, pistol").race, undefined);
+  assert.equal(drawn("creature on all fours, grey-green drowned skin").race, "revenant");
+  assert.equal(drawn("rotting man in rags").race, "revenant");
+}
 console.log("foe-kind: ok");

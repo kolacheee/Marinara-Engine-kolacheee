@@ -28,7 +28,7 @@ import { landLook, landWalls } from './land.js';
 import { namedProp } from './prop-words.js';
 import { mergeStill } from '../hd2d/merge-static.js';
 import { foeFigures } from './foes.js';
-import { embody, figureFit, figurePlane, fine, markLead, stepBody, stepPet } from '../hd2d/party-figures.js';
+import { embody, figureFit, figurePlane, fine, markLead, stepBody, stepPet, upright } from '../hd2d/party-figures.js';
 import { splitPet } from '../hd2d/folk3d/pet.js';
 
 const WH = 2.3, STUB = .42, EXIT = 5;
@@ -515,7 +515,7 @@ export async function mountDungeon3d(host, opts) {
     if (C.png === png) return;
     C.png = png; C.texture?.dispose(); C.texture = null; embody(C, png, .7); applyTexture(C, C.fallback, false);
     if (!png || C.body) return;
-    const t = new THREE.TextureLoader().load(splitPet(png)[0], () => {
+    const t = new THREE.TextureLoader().load(splitPet(upright(png))[0], () => {
       if (C.dead || C.texture !== t) { t.dispose(); return; }
       fine(t); applyTexture(C, t, true);
     }, undefined, () => { if (C.texture === t) { C.texture = null; applyTexture(C, C.fallback, false); } t.dispose(); });

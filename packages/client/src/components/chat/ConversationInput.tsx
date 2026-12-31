@@ -33,6 +33,7 @@ import { useCreateMessage, useDeleteMessage, useUpdateMessageExtra, useChat, cha
 import { invalidateChatMessages, invalidateChatRecords } from "../../lib/chat-keys";
 import { useConnections } from "../../hooks/use-connections";
 import { characterKeys, ensureCharacterAndPersonaLists } from "../../hooks/use-characters";
+import { translationHeldBack } from "../../hooks/use-provider-permissions";
 import {
   matchSlashCommand,
   shouldExecuteQuickPostAsCommand,
@@ -81,6 +82,7 @@ import { QuickReplyMenu, type QuickReplyAction } from "./QuickReplyMenu";
 import { getChatInputShellClass } from "./chat-input-styles";
 import { MariSuggestionChips } from "./MariSuggestionChips";
 import { resolveChatContextBudget } from "../../lib/professor-mari-context-budget";
+import { RUNS_ON_PHONE } from "../../lib/build-flags";
 import {
   ConversationMediaPickerPanel,
   type ConversationMediaPickerTab,
@@ -501,9 +503,9 @@ export function ConversationInput({
   const guidedPlanStep = activeGuidedPlan ? (activeGuidedPlan[mariPlanCursor] ?? null) : null;
   const chipRowChips = guidedPlanStep ? guidedPlanStep.chips : visibleMariChips;
   const chipRowHint = guidedPlanStep
-    ? `${guidedPlanStep.question} Suggestions only; you can type your own answer.`
+    ? t("ui.chat.chatinput.planStepHint", { question: guidedPlanStep.question })
     : chipRowChips.length > 0
-      ? "Suggestions only. Pick one, or type your own."
+      ? t("ui.chat.chatinput.suggestionsHint")
       : null;
 
   const handleMariChipSelect = useCallback(
@@ -607,7 +609,7 @@ export function ConversationInput({
         return true;
       }
       restoreSubmittedInput(submitted);
-      const message = result.error instanceof Error ? result.error.message : "Failed to post message";
+      const message = result.error instanceof Error ? result.error.message : t("ui.chat.chatinput.failedToPostMessage");
       toast.error(
         result.rollbackFailed
           ? localizeUi("ui.chat.chatinput.value1ThePartialMessageMayNeedToBeRemoved", { value1: message })
@@ -615,7 +617,7 @@ export function ConversationInput({
       );
       return false;
     },
-    [createMessage, deleteMessage, localizeUi, restoreSubmittedInput, updateMessageExtra],
+    [createMessage, deleteMessage, localizeUi, restoreSubmittedInput, updateMessageExtra, t],
   );
 
   // Restore draft
@@ -755,7 +757,9 @@ export function ConversationInput({
         characters: qc.getQueryData<Array<{ id: string; data: unknown }>>(characterKeys.list()),
         personas: qc.getQueryData<Persona[]>(characterKeys.personas),
         applyToUserInput,
-        onTranslationError,
+        onTranslationError: async (error) => {
+          if (!(await translationHeldBack(error, { automatic: true }))) onTranslationError();
+        },
       });
     },
     [applyToUserInput, qc],
@@ -781,7 +785,7 @@ export function ConversationInput({
         try {
           await generate({ chatId: activeChatId, connectionId: null });
         } catch (error) {
-          const msg = error instanceof Error ? error.message : "Generation failed";
+          const msg = error instanceof Error ? error.message : t("ui.game.gamenarration.generationFailed");
           toast.error(msg);
         }
       }
@@ -800,7 +804,6 @@ export function ConversationInput({
       return;
     }
 
-    // Slash command check
     const matched = matchSlashCommand(raw, {
       mode: "conversation",
       availableCapabilityIds,
@@ -808,7 +811,7 @@ export function ConversationInput({
     });
     if (matched) {
       if (isConversationHiddenSlashCommand(matched.command)) {
-        setFeedback("Impersonate is not available in Conversation mode.");
+        setFeedback(t("ui.chat.conversationinput.impersonateIsNotAvailableInConversationMode"));
         return;
       }
       const slashCtx: SlashCommandContext = {
@@ -873,7 +876,7 @@ export function ConversationInput({
         }
       } catch (error) {
         restoreSubmittedInput(submittedInput);
-        const msg = error instanceof Error ? error.message : "Command failed";
+        const msg = error instanceof Error ? error.message : t("ui.chat.chatinput.commandFailed");
         toast.error(msg);
       }
       return;
@@ -999,6 +1002,7 @@ export function ConversationInput({
     availableCapabilityIds,
     conversationGameSlashContributions,
     localizeUi,
+    t,
   ]);
 
   const runQuickSlashCommand = useCallback(
@@ -1304,8 +1308,8 @@ export function ConversationInput({
     }
     const text = textareaRef.current?.value?.trim() ?? "";
     if (!text) return;
-    await runQuickSlashCommand(`/guided ${text}`, "Guided generation failed");
-  }, [activeChatId, isSendBlocked, delayedCharacterInfo, hasPendingAttachments, runQuickSlashCommand, localizeUi]);
+    await runQuickSlashCommand(`/guided ${text}`, t("ui.chat.chatinput.guidedGenerationFailed"));
+  }, [activeChatId, isSendBlocked, delayedCharacterInfo, hasPendingAttachments, runQuickSlashCommand, localizeUi, t]);
 
   const sendCustomQuickReply = useCallback(
     async (content: string) => {
@@ -1323,26 +1327,26 @@ export function ConversationInput({
   const quickReplyActions = useMemo<QuickReplyAction[]>(() => {
     const actions: QuickReplyAction[] = [];
     const getPostOnlyDisabledReason = () => {
-      if (!activeChatId) return "Select or create a chat first.";
-      if (isSendBlocked) return "Wait for the current agents to finish.";
-      if (isReadingAttachments) return "Still reading attached files.";
-      if (!hasInput && attachments.length === 0) return "Type a draft first.";
+      if (!activeChatId) return t("ui.chat.impersonateDraft.noChat");
+      if (isSendBlocked) return t("ui.chat.conversationinput.waitForTheCurrentAgentsToFinish");
+      if (isReadingAttachments) return t("ui.chat.chatinput.stillReadingAttachedFiles");
+      if (!hasInput && attachments.length === 0) return t("ui.chat.chatinput.typeADraftFirst");
       return undefined;
     };
     const getGuideDisabledReason = () => {
-      if (!activeChatId) return "Select or create a chat first.";
+      if (!activeChatId) return t("ui.chat.impersonateDraft.noChat");
       if (isSendBlocked || delayedCharacterInfo) {
         return localizeUi("ui.chat.conversationinput.waitForTheCurrentResponseToBegin");
       }
-      if (hasPendingAttachments) return "Clear or post attachments first.";
-      if (!hasInput) return "Type a direction first.";
+      if (hasPendingAttachments) return t("ui.chat.impersonateDraft.clearAttachments");
+      if (!hasInput) return t("ui.chat.chatinput.typeADirectionFirst");
       return undefined;
     };
     if (showQuickReplyPostOnly) {
       actions.push({
         id: "post-only",
-        label: "Post only",
-        description: "Add your message without a reply",
+        label: t("settings.quickReplies.postOnly.label"),
+        description: t("ui.chat.chatinput.addYourMessageWithoutAReply"),
         icon: <FileText size="0.875rem" />,
         disabled: !activeChatId || isSendBlocked || isReadingAttachments || (!hasInput && attachments.length === 0),
         disabledReason: getPostOnlyDisabledReason(),
@@ -1352,8 +1356,8 @@ export function ConversationInput({
     if (showQuickReplyGuide) {
       actions.push({
         id: "guide-reply",
-        label: "Guide reply",
-        description: "Send as /guided direction",
+        label: t("settings.quickReplies.guide.label"),
+        description: t("ui.chat.chatinput.sendAsGuidedDirection"),
         icon: <WandSparkles size="0.875rem" />,
         disabled: !activeChatId || isSendBlocked || !!delayedCharacterInfo || !hasInput || hasPendingAttachments,
         disabledReason: getGuideDisabledReason(),
@@ -1361,12 +1365,12 @@ export function ConversationInput({
       });
     }
     for (const entry of customQuickReplies) {
-      const label = entry.label.trim() || entry.content.trim().slice(0, 24) || "Quick reply";
+      const label = entry.label.trim() || entry.content.trim().slice(0, 24) || t("ui.chat.chatinput.quickReply");
       if (!entry.content.trim()) continue;
       actions.push({
         id: `custom-${entry.id}`,
         label,
-        description: "Send a saved custom quick reply",
+        description: t("ui.chat.chatinput.sendASavedCustomQuickReply"),
         icon: (
           <span className="text-sm leading-none" aria-hidden="true">
             {entry.icon?.trim() || "✨"}
@@ -1374,11 +1378,11 @@ export function ConversationInput({
         ),
         disabled: !activeChatId || isSendBlocked || isReadingAttachments,
         disabledReason: !activeChatId
-          ? "Select or create a chat first."
+          ? t("ui.chat.impersonateDraft.noChat")
           : isSendBlocked
-            ? "Wait for the current agents to finish."
+            ? t("ui.chat.conversationinput.waitForTheCurrentAgentsToFinish")
             : isReadingAttachments
-              ? "Still reading attached files."
+              ? t("ui.chat.chatinput.stillReadingAttachedFiles")
               : undefined,
         onSelect: () => sendCustomQuickReply(entry.content),
       });
@@ -1399,6 +1403,7 @@ export function ConversationInput({
     handlePostOnlyButton,
     handleGuidedGenerationButton,
     localizeUi,
+    t,
   ]);
 
   // The reply ended (or was stopped): send what waited for it.
@@ -1579,7 +1584,6 @@ export function ConversationInput({
         }, 300);
       }
 
-      // Slash completions
       if (formatted.startsWith("/")) {
         const results = buildConversationSlashCompletions(
           formatted,
@@ -1735,11 +1739,11 @@ export function ConversationInput({
       const token = `sticker:${name}:`;
       // Let the user choose: send it now (triggering a reply) or drop it into the composer to keep typing.
       const choice = await showChoiceDialog({
-        title: "Send sticker",
-        message: "Send the sticker now and let the character reply, or add it to your message so you can keep typing?",
+        title: t("ui.chat.conversationinput.sendSticker"),
+        message: t("ui.chat.conversationinput.sendStickerQuestion"),
         choices: [
-          { key: "send", label: "Send & reply" },
-          { key: "insert", label: "Add to message" },
+          { key: "send", label: t("ui.chat.conversationinput.sendAndReply") },
+          { key: "insert", label: t("ui.chat.conversationinput.addToMessage") },
         ],
       });
       if (choice === "insert") {
@@ -1751,7 +1755,7 @@ export function ConversationInput({
       if (isSendBlocked) return;
       await generate({ chatId: activeChatId, connectionId: null, userMessage: token });
     },
-    [activeChatId, isSendBlocked, generate, insertStickerToken],
+    [activeChatId, isSendBlocked, generate, insertStickerToken, t],
   );
   // Like Reply now on the presence card: the character answers at once, in place of a reply still waiting out its delay.
   // An offline character answers too: picking them is an explicit ask (#10980).
@@ -1786,11 +1790,13 @@ export function ConversationInput({
   const pickerCharacters = activeChatCharacters?.length ? activeChatCharacters : chatCharacters;
   const showCharPicker = !!chatCharacters && chatCharacters.length > 1;
   const showDraftTranslateButton = chatMetadata.showInputTranslateButton === true;
+  const mediaPickerLabel = t(RUNS_ON_PHONE ? "chat.input.mediaAndToolsNoGifs" : "chat.input.mediaAndTools");
   const mobilePickerTabs: ConversationMediaPickerTab[] = [
-    { id: "emoji", label: "Emoji" },
-    { id: "kaomoji", label: "Kaomoji" },
-    { id: "gifs", label: "GIFs" },
-    { id: "stickers", label: "Stickers" },
+    { id: "emoji", label: t("chat.input.emoji") },
+    { id: "kaomoji", label: t("chat.input.kaomoji") },
+    // GIF search needs a key from the Engine's .env file, and an Engine on a phone has no such file.
+    ...(RUNS_ON_PHONE ? [] : [{ id: "gifs" as const, label: t("ui.chat.conversationcommands.gifs") }]),
+    { id: "stickers", label: t("ui.noodle.media.tabs.stickers") },
     { id: "tools", label: t("chat.input.tools") },
   ];
 
@@ -1979,7 +1985,6 @@ export function ConversationInput({
         />
       )}
 
-      {/* @mention autocomplete */}
       {mentionCompletions.length > 0 && (
         <div
           data-chat-input-popup="mentions"
@@ -2004,7 +2009,6 @@ export function ConversationInput({
         </div>
       )}
 
-      {/* :emoji: autocomplete */}
       {emojiCompletions.length > 0 && (
         <div
           data-chat-input-popup="emoji-completions"
@@ -2034,7 +2038,13 @@ export function ConversationInput({
                 </span>
               )}
               <span className="min-w-0 flex-1 truncate font-medium">:{em.name}:</span>
-              <span className="hidden shrink-0 text-xs text-foreground/40 sm:inline">{em.source}</span>
+              <span className="hidden shrink-0 text-xs text-foreground/40 sm:inline">
+                {em.kind === "standard"
+                  ? localizeUi("ui.chat.conversationinput.standardEmoji")
+                  : em.source === "Global"
+                    ? localizeUi("commandCenter.values.global")
+                    : em.source}
+              </span>
             </button>
           ))}
         </div>
@@ -2055,14 +2065,12 @@ export function ConversationInput({
         />
       )}
 
-      {/* Feedback toast */}
       {feedback && (
         <div className="absolute bottom-full left-3 right-3 z-50 mb-2">
           <SlashCommandFeedback feedback={feedback} onDismiss={() => setFeedback(null)} />
         </div>
       )}
 
-      {/* Attachment chips */}
       <ComposerAttachmentChips
         attachments={attachments}
         isReadingAttachments={isReadingAttachments}
@@ -2160,8 +2168,6 @@ export function ConversationInput({
           </div>
         </div>
 
-        {/* Textarea */}
-
         <textarea
           ref={textareaRef}
           data-chat-composer="true"
@@ -2200,8 +2206,8 @@ export function ConversationInput({
                 ? "bg-foreground/10 text-foreground/75 ring-1 ring-foreground/20"
                 : "text-foreground/40 hover:bg-foreground/10 hover:text-foreground/70",
             )}
-            title={mobilePickerOpen ? t("chat.input.showKeyboard") : t("chat.input.mediaAndTools")}
-            aria-label={mobilePickerOpen ? t("chat.input.showKeyboard") : t("chat.input.mediaAndTools")}
+            title={mobilePickerOpen ? t("chat.input.showKeyboard") : mediaPickerLabel}
+            aria-label={mobilePickerOpen ? t("chat.input.showKeyboard") : mediaPickerLabel}
           >
             {mobilePickerOpen ? <Keyboard size="1rem" /> : <Smile size="1rem" />}
           </button>
@@ -2218,8 +2224,8 @@ export function ConversationInput({
                   ? "bg-foreground/10 text-foreground/75 ring-1 ring-foreground/20"
                   : "text-foreground/40 hover:bg-foreground/10 hover:text-foreground/70",
               )}
-              title={t("chat.input.mediaAndTools")}
-              aria-label={t("chat.input.mediaAndTools")}
+              title={mediaPickerLabel}
+              aria-label={mediaPickerLabel}
               aria-expanded={mobilePickerOpen}
             >
               <Smile size="1rem" />
@@ -2317,6 +2323,7 @@ export function ConversationInput({
             }
             disabled={!stopOnSendButton && (isSendBlocked || isReadingAttachments || !activeChatId || !canSubmit)}
             aria-label={queueOnSend ? t("chat.input.send") : sendButtonTitle}
+            data-tour={showRetrySendState ? "chat-retry" : undefined}
             className={cn(
               "flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200 sm:h-8 sm:w-8",
               stopOnSendButton

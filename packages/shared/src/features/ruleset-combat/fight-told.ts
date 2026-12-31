@@ -10,8 +10,13 @@ const LINE = 420;
 export function rulesetFightTold(
   events: ReadonlyArray<{ type: string }>,
   nameOf: (id: string) => string | undefined,
+  /** A condition as the story may say it: who shifted into war form was told as fighting in human shape (Sonnet Werewolf
+   *  playtest, 2026-12-27). Left out, conditions go untold. */
+  conditionOf?: (id: string) => string | undefined,
 ): string[] {
   const rounds: Array<{ round: number; said: string[] }> = [{ round: 1, said: [] }];
+  // The blow that landed as a critical hit, until its damage is told: "source/target".
+  let critical = "";
   let hurt: { key: string; at: number; dealt: number; text: (dealt: number) => string } | undefined;
   const say = (text: string) => {
     hurt = undefined;
@@ -23,6 +28,7 @@ export function rulesetFightTold(
       hurt = undefined;
       if (event.round > rounds.at(-1)!.round) rounds.push({ round: event.round, said: [] });
     } else if (event.type === "attack") {
+      critical = event.outcome === "critical" ? `${event.actorId}/${event.targetId}` : "";
       if (event.outcome === "miss") say(`${who(event.actorId)} missed ${who(event.targetId)} with ${event.label}`);
     } else if (event.type === "damage") {
       if (event.dealt <= 0) {
@@ -40,15 +46,26 @@ export function rulesetFightTold(
         continue;
       }
       const { sourceId, targetId, label } = event;
+      // (which boxes of a wound track it fills)
+      const kind = event.pool?.kind ? ` ${event.pool.kind}` : "";
+      // Told as any other hit, a critical one looked like damage past the weapon's most (Sonnet D&D playtest, 2026-12-27).
+      const great = critical === `${sourceId}/${targetId}` ? ", a critical hit" : "";
       const text = (dealt: number) =>
         sourceId && sourceId !== targetId
-          ? `${who(sourceId)} hurt ${who(targetId)} with ${label ?? "a blow"} (${dealt})`
-          : `${who(targetId)} took ${dealt} from ${label ?? "what ailed them"}`;
+          ? `${who(sourceId)} hurt ${who(targetId)} with ${label ?? "a blow"} (${dealt}${kind}${great})`
+          : `${who(targetId)} took ${dealt}${kind} from ${label ?? "what ailed them"}`;
       hurt = { key, at: said.length, dealt: event.dealt, text };
       said.push(text(event.dealt));
     } else if (event.type === "heal") {
-      if (event.amount > 0)
-        say(`${who(event.sourceId ?? event.targetId)} healed ${who(event.targetId)} (${event.amount})`);
+      const back = event.gained ?? event.amount;
+      // (the roll may have been more than they had lost)
+      if (back > 0)
+        say(
+          `${who(event.sourceId ?? event.targetId)} healed ${who(event.targetId)} (by up to ${back}, now ${event.health} of ${event.maxHealth})`,
+        );
+    } else if (event.type === "condition") {
+      const label = event.active && event.reason === "applied" ? conditionOf?.(event.condition) : undefined;
+      if (label) say(`${who(event.targetId)} is now: ${label}`);
     } else if (event.type === "down") say(`${who(event.actorId)} went down`);
     else if (event.type === "defeated") say(`${who(event.actorId)} was out of the fight`);
     else if (event.type === "morale") {

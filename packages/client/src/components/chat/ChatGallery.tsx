@@ -47,6 +47,7 @@ import { ContextMenu } from "../ui/ContextMenu";
 import {
   groupChatImageVariants,
   BACKGROUND_THUMBNAIL_WIDTH,
+  CHAT_IMAGE_PREVIEW_WIDTH,
   chatAssetKindLabel,
   chatGalleryImageId,
   type ChatAssetBrowserItem,
@@ -991,6 +992,7 @@ export function ChatGallery({
                       <ChatImagePreview
                         src={asset.url}
                         mobileWidth={BACKGROUND_THUMBNAIL_WIDTH}
+                        desktopWidth={CHAT_IMAGE_PREVIEW_WIDTH}
                         alt={asset.prompt || asset.name}
                         loading="lazy"
                         decoding="async"
@@ -1043,13 +1045,12 @@ export function ChatGallery({
             <ImageUploadDropzone
               label={localizeUi("ui.chat.chatgallery.uploadImages")}
               pending={upload.isPending}
-              pendingLabel="Uploading…"
-              dragLabel="Drop images to upload"
+              pendingLabel={localizeUi("ui.chat.chatgallery.uploading")}
+              dragLabel={localizeUi("ui.chat.chatgallery.dropImagesToUpload")}
               onFilesSelected={handleUpload}
               icon={<ImagePlus size="1rem" />}
             />
 
-            {/* Loading state */}
             {isLoading && (
               <p className="text-center text-xs text-[var(--muted-foreground)]">
                 {localizeUi("ui.chat.chatgallery.loadingGallery")}
@@ -1132,7 +1133,8 @@ export function ChatGallery({
                         <ChatImagePreview
                           src={img.url}
                           mobileWidth={BACKGROUND_THUMBNAIL_WIDTH}
-                          alt={img.prompt || "Gallery image"}
+                          desktopWidth={CHAT_IMAGE_PREVIEW_WIDTH}
+                          alt={img.prompt || localizeUi("ui.chat.chatgallery.galleryImage")}
                           loading="lazy"
                           decoding="async"
                           className="aspect-square w-full bg-[var(--secondary)] object-contain transition-transform group-hover:scale-105"
@@ -1376,7 +1378,6 @@ export function ChatGallery({
         />
       )}
 
-      {/* Delete confirmation */}
       {deleteImage && deleteStack && (
         <ChatImageDeleteDialog
           image={deleteImage}
@@ -1390,7 +1391,6 @@ export function ChatGallery({
         />
       )}
 
-      {/* Lightbox */}
       {lightbox && (
         <ChatImageLightbox
           image={lightbox}

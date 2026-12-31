@@ -4,7 +4,8 @@
 //     a start script: the installers and the Termux APK, which name none, see no new answer,
 //   - the real scripts, run in a made-up checkout, print the notice, tell the server which of them started it, finish
 //     the run that updates, and start the version they have when the update target dropped them,
-//   - every script a launcher runs also works when the install is opened through a folder link (#11741, #11747).
+//   - every script a launcher runs also works when the install is opened through a folder link (#11741, #11747),
+//   - a checkout on a branch that release-channels.json lists updates from that branch, and one on any other from main.
 // Windows runs start.bat, the other systems the two shell scripts. run-launcher-regressions.mjs names this file, so
 // Platform Artifact Checks run it on Windows and macOS too.
 import assert from "node:assert/strict";
@@ -42,6 +43,7 @@ const COMPUTERS = [
   ["darwin", "x64", ["dmg"]],
   ["linux", "x64", ["deb", "AppImage"]],
 ];
+const CONTAINER_GUIDE = "/docs/installation/containers.md";
 function checkNotices() {
   for (const retired of [false, true]) {
     const notices = [
@@ -68,12 +70,16 @@ function checkNotices() {
       assert.match(text, /Android app/u);
       assert.match(text, /iPhone app/u);
       assert.match(text, /Docker/u);
+      assert.match(text, /Running it headless, for example on a server, stays supported with Docker[.:]/u);
       assert.match(text, /Your data moves with you\./u);
       assert.ok(text.includes(MOVE_GUIDE_URL));
       if (retired) assert.match(text, /no longer run from start[^ ]* so this copy stays on version 3\.0\.0/u);
       else assert.match(text, /Updates for this way of installing end after version 3\.0\./u);
     }
-    const [phone] = notices.map((lines) => lines.join(" "));
+    const [phone, ...computers] = notices.map((lines) => lines.join(" "));
+    assert.ok(!phone.includes(CONTAINER_GUIDE), "Termux cannot run Docker");
+    for (const text of computers)
+      assert.equal(text.split(CONTAINER_GUIDE).length, 2, "a computer gets the container guide's address once");
     assert.ok(phone.indexOf("Android app") < phone.indexOf("desktop app"), "Termux names the Android app first");
   }
   for (const [platform, arch, extensions] of COMPUTERS) {
@@ -232,8 +238,19 @@ try {
     write(project, `packages/${name}/package.json`, "{}");
     write(project, `packages/${name}/src/index.ts`, "");
   }
-  for (const name of ["protect-launcher-data.mjs", "launcher-notice.mjs", "read-launcher-env.mjs"])
+  for (const name of [
+    "protect-launcher-data.mjs",
+    "launcher-notice.mjs",
+    "read-launcher-env.mjs",
+    "launcher-channel.mjs",
+  ])
     cpSync(join(repositoryRoot, "scripts", name), join(project, "scripts", name));
+  cpSync(join(repositoryRoot, "desktop/channel-names.mjs"), join(project, "desktop/channel-names.mjs"));
+  write(
+    project,
+    "release-channels.json",
+    JSON.stringify({ channels: [{ id: "listed", branch: "ui/listed", label: "Listed" }] }),
+  );
   for (const name of ["check-port-available.mjs", "check-workspace-install.mjs", "check-client-build.mjs"])
     write(project, `scripts/${name}`, "");
   write(project, "scripts/run-server.mjs", 'console.log("SERVER STARTED BY " + process.env.MARINARA_LAUNCHER);\n');
@@ -280,6 +297,11 @@ try {
   const stubs = commit("staging", () => {
     for (const name of LAUNCHERS) write(project, name, "MARINARA_LAUNCHER_RETIRED\nMarinara Engine is an app now.\n");
   });
+  // A listed channel and an unlisted branch, each one commit past the release that the stable channel then dropped.
+  git(project, "branch", "ui/listed", ordinary);
+  const listedTip = commit("ui/listed", () => write(project, "listed.txt", "listed\n"));
+  git(project, "branch", "ui/unlisted", ordinary);
+  const unlistedTip = commit("ui/unlisted", () => write(project, "unlisted.txt", "unlisted\n"));
   git(project, "checkout", "--quiet", "--detach", first);
 
   // ── The guard ──
@@ -361,6 +383,42 @@ try {
     noticeAt(start(updating, launcher), false);
     assert.equal(git(updating, "rev-parse", "HEAD"), ordinary, `${launcher} must still update to an ordinary target`);
 
+    // A listed channel follows its own branch. Any other branch follows its own copy on GitHub too.
+    const listed = install("ui/listed", ordinary, listedTip);
+    start(listed, launcher);
+    assert.equal(
+      git(listed, "rev-parse", "HEAD"),
+      listedTip,
+      `${launcher} must update a listed channel from its branch`,
+    );
+    // One whose branch cannot fast-forward, here for a commit made in the install, is reset to it, as main and staging are.
+    const diverged = install("ui/listed", ordinary, listedTip);
+    git(
+      diverged,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.com",
+      "commit",
+      "--quiet",
+      "--allow-empty",
+      "-m",
+      "local",
+    );
+    start(diverged, launcher);
+    assert.equal(
+      git(diverged, "rev-parse", "HEAD"),
+      listedTip,
+      `${launcher} must reset a listed channel that diverged`,
+    );
+    const unlisted = install("ui/unlisted", first, unlistedTip);
+    start(unlisted, launcher);
+    assert.equal(
+      git(unlisted, "rev-parse", "HEAD"),
+      unlistedTip,
+      `${launcher} must follow an unlisted branch's own copy`,
+    );
+
     // Refused: the target dropped the script (stable channel) or left a stub with the marker (staging channel).
     for (const [branch, retiredTarget, linked] of [
       ["main", deleted, false],
@@ -398,6 +456,7 @@ try {
     "check-launcher-update.mjs": { env: updateAvailable },
     "check-port-available.mjs": { env: { PORT: "none" } },
     "check-workspace-install.mjs": {},
+    "launcher-channel.mjs": { args: ["staging"] },
     "launcher-notice.mjs": { env: { MARINARA_LAUNCHER: "start.sh" } },
     "protect-launcher-data.mjs": { args: ["check-target", deleted], env: { MARINARA_LAUNCHER: "start.sh" } },
     "read-launcher-env.mjs": { args: [".env", "SSL_CERT"] },
@@ -406,6 +465,7 @@ try {
   for (const path of [
     ...Object.keys(launcherScripts).map((name) => `scripts/${name}`),
     "scripts/server-supervisor.mjs",
+    "desktop/channel-names.mjs",
     "packages/server/scripts/write-build-meta.mjs",
   ])
     cpSync(join(repositoryRoot, path), join(realInstall, path));
@@ -425,7 +485,6 @@ try {
     for (const launcher of [
       ...LAUNCHERS,
       "start-local.bat",
-      "win/installer/install.bat",
       "win/installer/installer.nsi",
       "android/app/src/main/java/com/marinara/engine/MainActivity.java",
     ])

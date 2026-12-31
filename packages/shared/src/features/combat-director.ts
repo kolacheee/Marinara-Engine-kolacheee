@@ -24,6 +24,7 @@ import type {
   TacticalEnvironment,
   TacticalTerrain,
 } from "./tactical-combat/types.js";
+import type { TacticalMark } from "./tactical-combat/landmarks.js";
 
 /** Explicit capabilities: names and prose never grant interrupts or boss privileges. */
 export const combatBossSchema = z.object({
@@ -213,15 +214,20 @@ export interface DirectedRulesetCombatant {
   id: string;
   name: string;
   side: RulesetCombatSide;
-  /** The bestiary entry an opponent was made from: what its art is found by (design-game-creature-art.md). */
+  /** The bestiary entry an opponent was made from: what its art is found by. */
   creature?: { catalogId: string; entryId: string };
+  /** The creature they are drawn as for now (1.905): a war form, a wild shape. */
+  drawnAs?: string;
+  /** An opponent's main attack by name, for its figure to hold: "Fire axe", or claws for empty hands. */
+  wields?: string;
+  /** A slow weapon in hand (1.912): they act after everybody else this round. */
+  actsLast?: true;
   initiative: number;
   health: { value: number; max: number; temp: number };
   /** What an attack is rolled against. Sent for both sides: every option's forecast already carries
    *  the chance it would land against this combatant, so the number is not a secret to keep. */
   defense: number;
-  /** How much of `defense` is the cover it stands in (a War-Chief's 21
-   *  with nothing to say 2 of it was cover); left out with none. */
+  /** How much of `defense` is the cover it stands in; left out with none. */
   cover?: number;
   /** `trait` marks one only what they are or carry keeps on them for the whole fight (a halfling's
    *  Lucky, a worn ring's): it is listed, never badged, so it does not hide what the fight did.
@@ -268,8 +274,15 @@ export interface DirectedRulesetCombatant {
   /** What this combatant is holding together, when the ruleset has concentration. */
   concentrating?: string;
   /** A party member's pools their actions spend, as they stand (spell slots, ki): the fight's HUD. */
-  /** `unit` is what one of it is called (1.378). */
-  pools?: Array<{ id: string; label: string; value: number; max: number; unit?: string }>;
+  /** `unit` is what one of it is called (1.378), `limit` how much of it may still be spent this turn or round. */
+  pools?: Array<{
+    id: string;
+    label: string;
+    value: number;
+    max: number;
+    unit?: string;
+    limit?: { left: number; max: number; per: "turn" | "round" };
+  }>;
   /** An opponent's rung of the threat scale, and the lines the Game Master is shown. */
   tier?: string;
   traits?: Array<{ name: string; text: string }>;
@@ -406,8 +419,8 @@ export type DirectedRulesetReason =
   | { why: "keptBack"; label: string; targetId?: string }
   /** An answer it held to an opponent using something, which it could not give: a Counterspell out of reach, or with no line to the caster. */
   | { why: "couldNotAnswer"; label: string; because: RulesetUnansweredBecause }
-  /** The Game Master's own pick: which of the Engine's suggestions it was, and, when it was not the
-   *  first, what the first was ("choice number 3" told the player nothing). */
+  /** The Game Master's own pick: which of the Engine's suggestions it was, and, when it was not
+   *  the first, what the first was. */
   | { why: "gmPick"; rank?: number; over?: { label: string; targetId?: string; ends?: true } };
 type InspectedDamage = RulesetCombatAmount & { type?: string };
 
@@ -426,7 +439,7 @@ export interface DirectedRulesetOption extends RulesetCombatOption {
       self?: boolean;
       result?: string;
     }>;
-    gives?: Array<{ budget: string; count: number }>;
+    gives?: Array<{ budget: string; count: number; at?: "round-end" }>;
     ends?: Array<{ labels: string[]; count?: number }>;
     push?: number;
     recharge?: { dice: { count: number; sides: number }; from: number };
@@ -439,6 +452,8 @@ export interface DirectedRulesetOption extends RulesetCombatOption {
   /** What it is expected to do against each of `targetIds`, where there is more than one to
    *  choose between: the target step shows each one's odds. */
   forecastFor?: Record<string, { hitChance?: number; averageDamage?: number }>;
+  /** The same in each of its modes, by the mode's id. */
+  forecastForMode?: Record<string, Record<string, { hitChance?: number; averageDamage?: number }>>;
   /** For an answer to a held hit: the defense the hit is checked against once it is taken, where it
    *  raises it, and whether the hit then misses. */
   raisesDefense?: { to: number; misses?: true };
@@ -456,13 +471,18 @@ export interface DirectedRulesetOption extends RulesetCombatOption {
   /** An attack's chance to land on each of `targetIds`, by id: the forecast reads only the first,
    *  and a player picking a target wants the odds for the one they pick. */
   hitChances?: Record<string, number>;
-  /** The chance each target fails the option's save, for one that calls for a save (playtest). */
+  /** Chance of failure per target when this option requires a save. */
   saveChances?: Record<string, number>;
   /** How far each of `targetIds` is, in cells, on a board. */
   distances?: Record<string, number>;
   /** Whom it would be pointed at but cannot be now, and why: too far (how far, and its reach, in
    *  cells), no line to them, or not seen ("Nobody in reach" at 61 ft of 60). */
-  beyond?: Array<{ id: string; why: "out-of-reach" | "no-line-of-sight" | "unseen"; cells?: number; reach?: number }>;
+  beyond?: Array<{
+    id: string;
+    why: "out-of-reach" | "no-line-of-sight" | "unseen" | "too-near";
+    cells?: number;
+    reach?: number;
+  }>;
   /** The level it is paid at as it is, and at each pool `payWith` offers, where a level changes
    *  what it does (Sculpt Spells spares one more a level). */
   levels?: { base: number; pay: Record<string, number> };
@@ -518,6 +538,8 @@ export interface DirectedRulesetView {
     outside?: boolean[][];
     /** The rows a road runs along: drawn only. */
     road?: { y: number; rows: number };
+    /** What a cell belongs to, by "x,y": a bridge, a palisade, a tent. Drawn and named only. */
+    marks?: Record<string, TacticalMark>;
     /** Laid out in hexes (1.893): odd rows drawn half a cell to the right. */
     hex?: true;
     distance: { label: string; perCell: number };
@@ -540,6 +562,8 @@ export interface DirectedRulesetView {
   };
   /** Who else of the party may take the turn that has just begun (1.897). */
   slots?: string[];
+  /** What whoever is acting knows but has nothing left to pay for, by name: spells with no slot for them. */
+  spentOut?: string[];
   /** Before the first turn: whom the player sets down, and the squares they may. */
   deploy?: { ids: string[]; cells: Array<{ x: number; y: number }> };
   actorId?: string;
@@ -614,6 +638,8 @@ export interface DirectedRulesetView {
     /** What a readied action waited for, for a window it opened (1.288): `sourceId` coming in reach,
      *  or acting. */
     readied?: "comes" | "acts";
+    /** The one asked put their turn off and may take it now (1.918). */
+    delaying?: true;
     /** Who answers it: the same three the fight has everywhere else. */
     controller: "manual" | "ai" | "gm";
     /** The cells an area being aimed covers, so a board can show who it would catch before anybody

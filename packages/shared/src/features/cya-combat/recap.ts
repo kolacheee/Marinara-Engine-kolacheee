@@ -17,7 +17,7 @@ const FOE_OUT: Record<CyaOut, string> = {
 const PARTY_OUT: Record<CyaOut, string> = {
   down: "knocked out",
   dying: "down and dying",
-  dead: "dead",
+  dead: "dead, killed in this fight. They do not wake, speak or act again, not even if they are the player's own character",
   fled: "got away",
   yielded: "gave up",
   conceded: "gave in on their own terms: their player says how they leave the scene, and it is not their death",
@@ -31,15 +31,20 @@ const ENDED: Record<CyaOutcomeKind, string> = {
   lost: "The party lost.",
   fled: "The party got away.",
   conceded: "The party gave the fight up on its own terms, and stays alive.",
-  talked: "It ended in words, with nobody made to fall.",
+  talked: "It ended in words.",
   ended: "It broke off, with nobody the winner.",
 };
 
 const state = (unit: CyaUnit) =>
   [
-    ...unit.meters.map((meter) => `${meter.label} ${meter.value}${meter.shape === "number" ? "" : `/${meter.max}`}`),
+    ...unit.meters
+      .filter((meter) => meter.max > 0 || meter.shape === "number")
+      .map((meter) => `${meter.label} ${meter.value}${meter.shape === "number" ? "" : `/${meter.max}`}`),
     ...unit.marks,
   ].join(", ");
+
+/** What changes a throw that already lay on the table. */
+const TURNS: ReadonlySet<string> = new Set(["invokes", "foes_spend", "spends"]);
 
 /** The lines of the recap, in plain English: a prompt, not words on the screen. */
 export function cyaRecapLines(fight: CyaState): string[] {
@@ -77,34 +82,76 @@ export function cyaRecapLines(fight: CyaState): string[] {
   // The turns the story will want to know of, the latest last: who was struck down by whom, who broke, who ran.
   const name = (id?: string) => fight.units.find((unit) => unit.id === id)?.name ?? "";
   const told = fight.log
-    .filter((entry) =>
-      entry.text && entry.code !== "bout" ? !entry.code : entry.code === "bout" || entry.code === "does_so",
-    )
+    .filter((entry) => (entry.text && entry.code !== "bout" ? !entry.code : entry.code === "bout"))
     .slice(-12)
-    .map((entry) =>
-      entry.code === "does_so"
-        ? `${name(entry.actor)}: ${String(entry.values?.words ?? "")}`
-        : `${name(entry.actor)}: ${entry.text ?? ""}`,
-    );
+    .map((entry) => `${name(entry.actor)}: ${entry.text ?? ""}`);
   if (told.length) lines.push(`Said and done: ${told.join(" / ")}`);
   // Turn by turn, so the story gives each deed to whoever did it.
-  const deeds: string[] = [];
+  // How each came out is its last throw: what somebody spent on it, or against it, may have turned the first one round
+  // (Sonnet Fate playtest, 2026-12-29: a hit was told as a failure, and a miss as a success).
+  const deeds: Array<{
+    text: string;
+    /** What they took with it, and what it marked on anybody: a bargain the story still owes, a mind that slips. */
+    with?: string[];
+    actor?: string;
+    target?: string;
+    result?: string;
+    good?: boolean;
+    label?: string;
+  }> = [];
   for (const entry of fight.log) {
+    const deed = deeds.at(-1);
     if (entry.code === "does" || entry.code === "does_so")
-      deeds.push(
-        `round ${entry.round}, ${name(entry.actor)}${entry.target ? ` to ${name(entry.target)}` : ""}: ${String(entry.values?.action ?? "")}`,
+      deeds.push({
+        with: entry.values?.with === undefined ? [] : [String(entry.values.with)],
+        text: `round ${entry.round}, ${name(entry.actor)}${entry.target ? ` to ${name(entry.target)}` : ""}: ${String(entry.values?.action ?? "")}${entry.code === "does_so" && entry.values?.words ? `, in their words "${String(entry.values.words)}"` : ""}`,
+        actor: entry.actor,
+        target: entry.target,
+      });
+    else if (entry.code === "loses_turn")
+      deeds.push({ text: `round ${entry.round}, ${name(entry.actor)} loses the turn` });
+    else if (entry.code === "held")
+      deeds.push({ text: `round ${entry.round}, ${name(entry.target)} has hold of ${name(entry.actor)} for a turn` });
+    else if (entry.code === "marks" && deed?.with)
+      deed.with.push(
+        `${entry.actor === deed.actor ? "" : `${name(entry.actor)} `}${entry.values?.counter} ${entry.values?.by}`,
       );
-    else if (
-      entry.rolls?.[0]?.result &&
-      deeds.length &&
-      entry.actor === entry.rolls[0].who &&
-      !deeds.at(-1)!.includes(" (")
-    )
-      deeds.push(`${deeds.pop()!} (${entry.rolls[0].result})`);
-    else if (entry.code?.startsWith("out_")) deeds.push(`${name(entry.actor)} is out of it`);
+    else if ((entry.code === "harm" || entry.code === "harm_rolled") && deed?.with)
+      deed.with.push(`${name(entry.actor)} takes ${entry.values?.amount} harm`);
+    else if (entry.code === "answered" && entry.values?.answer && deed?.actor && !deed.good)
+      [deed.result, deed.good, deed.label] = [
+        `beaten by ${name(deed.target)}'s ${entry.values?.answer}`,
+        false,
+        undefined,
+      ];
+    else if (entry.code?.startsWith("out_"))
+      deeds.push({
+        text: `${name(entry.actor)} ${entry.code === "out_yielded" ? "gives up" : entry.code === "out_fled" ? "gets away" : "is out of it"}`,
+      });
+    // MRPG fights write each deed as a line of its own. A foe's nerve matters only when it breaks, and its leaving says so.
+    else if (entry.text && entry.code?.startsWith("marinara.") && !entry.code.startsWith("marinara.nerve"))
+      deeds.push({ text: `round ${entry.round}, ${entry.text}` });
+    else if (deed?.actor) {
+      const own = entry.rolls?.find((roll) => roll.who === deed.actor);
+      const answer = entry.rolls?.find((roll) => roll.who === deed.target);
+      // Of several shots at once, one that hit is what came of it.
+      const another = !!own?.good && !deed.good && own.label === deed.label;
+      if (own?.result && (deed.result === undefined || another || TURNS.has(entry.code ?? "")))
+        [deed.result, deed.good, deed.label] = [own.result, own.good, own.label];
+      else if (answer?.good && deed.result !== undefined && deed.good !== false && TURNS.has(entry.code ?? ""))
+        [deed.result, deed.good] = ["turned aside after all", false];
+    }
   }
   if (deeds.length)
-    lines.push(`Who did what, the latest last (nobody did anything else): ${deeds.slice(-14).join(" / ")}`);
+    lines.push(
+      `Who did what, the latest last${deeds.length > 60 ? "" : " (nobody did anything else)"}: ${deeds
+        .slice(-60)
+        .map((deed) => {
+          const more = [deed.result, ...(deed.with ?? [])].filter(Boolean).join("; ");
+          return more ? `${deed.text} (${more})` : deed.text;
+        })
+        .join(" / ")}`,
+    );
   return lines;
 }
 

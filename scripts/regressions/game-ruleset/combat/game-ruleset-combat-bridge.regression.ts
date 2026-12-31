@@ -154,7 +154,7 @@ const ENGINE_MAX_HP = 60;
   refuses(
     emberText,
     (doc) => (doc.battle.skills = [{ list: "knacks", onlyWhen: "notes" }]),
-    /battle\.skills\.0\.onlyWhen: Must name a boolean column/,
+    /battle\.skills\.0\.onlyWhen: Must name a boolean or a number column/,
     "a gate is a yes or no on the row",
   );
   refuses(

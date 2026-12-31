@@ -116,6 +116,25 @@ assert.equal(
   "a finished Game Mode reply whose provider put the answer in the reasoning field is still recovered",
 );
 assert.equal(
+  thinkingOnlyReplyPromotable({
+    ...game,
+    finishReason: undefined,
+    providerThinking: "**Examining hidden discoveries**\n\nI am analyzing what the party found under the boards.",
+  }),
+  false,
+  "a summary of the model's thoughts is no story, even with no ending named",
+);
+for (const providerThinking of [
+  "Let me look at the state. We're in combat, day 1. The player has declared: Garran attacks.",
+  "Okay, the user wants the next turn.",
+  "The rain drums on the planks. The ogre turns and [foes: Ogre",
+])
+  assert.equal(
+    thinkingOnlyReplyPromotable({ ...game, finishReason: null, providerThinking }),
+    false,
+    "planning out loud, or a text cut off with no ending named, is no story",
+  );
+assert.equal(
   thinkingOnlyReplyPromotable({ ...game, finishReason: undefined, providerThinking: "Nebel." }),
   true,
   "a provider that reports no finish reason still gets the recovery",
@@ -147,6 +166,17 @@ assert.equal(
     providerThinking: "x",
   }),
   false,
+);
+
+assert.equal(
+  thinkingOnlyReplyPromotable({
+    chatMode: "game",
+    reasoningRequested: true,
+    finishReason: null,
+    providerThinking: "\u200b**Reads the ledger****Works the cord loose****Examining the first leaf**",
+  }),
+  false,
+  "the titles of a thought summary are no reply",
 );
 
 // A plan written with no <think> block and no "Plan:" label still leaves the scene when it names what is hidden
@@ -185,7 +215,7 @@ assert.equal(stripStrayRuleLines("A list:\n- one\n- two"), "A list:\n- one\n- tw
 
 console.log("game-gm-thinking-leak regression passed");
 
-// A thinking model's summary came back as the whole reply and stood in the story (wuxia playtest, 2026-12-23).
+// A thinking model's summary came back as the whole reply and stood in the story.
 {
   const summary =
     "**Analyzing current time and setting**\n\nI am assessing the exact temporal and environmental context, noting the quiet pre-dawn hours. The cool spring air frames the struggles of the prefecture.";
@@ -329,7 +359,7 @@ console.log("game-gm-thinking-leak regression passed");
   }
   const crafting = "I am crafting the response to the player in the requested narrative format.";
   assert.deepEqual(extractLeadingGmPlanning(crafting), { content: "", planning: crafting }, "the reply's own writing");
-  // The same with no title over it (company campaign, 2026-12-23).
+  // The same with no title over it.
   const untitled = "I am verifying the exact syntax for our resource adjustments and the scene that follows.";
   assert.deepEqual(extractLeadingGmPlanning(untitled), { content: "", planning: untitled }, "nor is one with no title");
   assert.deepEqual(extractLeadingGmPlanning(`${untitled}\n\nMist hangs over the yard.`), {
@@ -400,6 +430,11 @@ assert.equal(gameBrokenTurn("The gate opens.\n\n[Bryn Ashdown (Son", cut), "cut"
 assert.equal(gameBrokenTurn("The gate opens onto a yard full of", cut), "cut");
 assert.equal(gameBrokenTurn('The gate opens. "Come in."\n[place: name="Mill"]', cut), null);
 assert.equal(gameBrokenTurn("The gate opens onto a yard full of", told), null);
+// A told fight's round that ends on its dice never says who was hit (Sonnet D&D playtest, 2026-12-29).
+const thrown = 'Fire rolls over the yard.\n[dice: 8d6 = 38 who="Mirelle"]\n[dice: 1d20+1 = 2 (1 + 1) who="Orc 3"]';
+assert.equal(gameBrokenTurn(thrown, { ...told, toldFight: true }), "cut");
+assert.equal(gameBrokenTurn(thrown, told), null, "outside a fight the dice may stand last");
+assert.equal(gameBrokenTurn(`${thrown}\nThe orcs burn.\n[foes: ogre]`, { ...told, toldFight: true }), null);
 
 // A provider that says nothing of why it stopped: a short turn ending mid-sentence is cut, a longer one is trusted.
 const silent = { thinkingLifted: false, finishReason: undefined };
@@ -430,3 +465,16 @@ assert.equal(
 );
 assert.equal(unclosedThinking("<think>plan</think>\nThe gate opens."), null);
 assert.equal(unclosedThinking("The gate opens."), null);
+
+// All a relay kept of the thinking: its titles in a row (a game's reply after a fight, 2026-12-30). None of it is story.
+{
+  const titles = "\u200b**Bridging the timeline gap****Stabilizing the injured patient****Inspecting the dead adept**";
+  assert.equal(extractLeadingGmPlanning(titles).content, "");
+  assert.equal(
+    extractLeadingGmPlanning(`[world: clock="2" result="ok"]${titles}`).content,
+    '[world: clock="2" result="ok"]',
+  );
+  assert.equal(extractLeadingGmPlanning(`${titles}\n\nRain on the slipway.`).content, "Rain on the slipway.");
+  const scene = "**Evening** falls over **Running Water**, and nobody speaks.";
+  assert.equal(extractLeadingGmPlanning(scene).content, scene);
+}

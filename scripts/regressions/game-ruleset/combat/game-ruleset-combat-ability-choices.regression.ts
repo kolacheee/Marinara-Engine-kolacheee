@@ -198,6 +198,62 @@ assert.match(refusal(withChoices({ finesse: ["str", "str"] })), /An ability is n
   assert.doesNotMatch(getCapabilityPackageInstallIssue(manifest(800), ruleset) ?? "", issue);
 }
 
+// The same to the damage (1.907): a strength no weapon's own numbers hold, on the rows a column picks out.
+{
+  const strong = (damage: unknown) =>
+    variant((doc) => {
+      doc.sheet.fields.push({ id: "might", label: "Might", type: "number", min: 0, max: 10, default: 0 });
+      doc.combat.attacks[0].damage.sheetBonus = damage;
+    });
+  const state = createRulesetEncounter({
+    definition: parsed(strong({ value: { field: "might" }, when: { column: "reach", equals: 5 } })),
+    seed: 7,
+    roller: () => 10,
+    combatants: [
+      {
+        id: "ira",
+        name: "Ira",
+        side: "party",
+        build: rulesetSheetBuildSchema.parse({
+          abilities: { str: 14, dex: 10, con: 12, int: 10, wis: 10, cha: 10 },
+          fields: { level: 1, ac: 14, speed: 30, hp_max: 10, might: 3 },
+          lists: {
+            attacks: [
+              { name: "Mace", ability: "str", proficient: true, damage: "1d6", reach: 5 },
+              { name: "Sling", ability: "str", proficient: true, damage: "1d4", reach: 0, range: 30, long_range: 120 },
+            ],
+          },
+        }),
+        live: {},
+        catalogs: {},
+      },
+      sack,
+    ],
+  });
+  const flat = (label: string) =>
+    rulesetCombatant(state, "ira")!.actions.find((action) => action.label === label)!.damage!.flat;
+  assert.equal(flat("Mace"), 2 + 3, "STR and might");
+  assert.equal(flat("Sling"), 2, "a shot takes none");
+  assert.match(refusal(strong({ value: { field: "nope" } })), /nope/);
+  assert.match(refusal(strong({ value: { const: 1 }, when: { column: "nope", equals: 0 } })), /Unknown column "nope"/);
+  const manifest = (minor: number) =>
+    ({
+      schemaVersion: 2,
+      capabilityApi: { major: 1, minor },
+      id: "ruleset-test",
+      kind: ["ruleset"],
+      permissions: [],
+      restartRequired: false,
+      contributions: { assets: { paths: ["ruleset.json"] } },
+    }) as never;
+  const ruleset = {
+    combat: { attacks: [{ list: "attacks", damage: { sheetBonus: { value: { const: 2 } } } }] },
+  } as never;
+  const issue = /damage\.sheetBonus\) requires schemaVersion 2 and capabilityApi 1\.907/;
+  assert.match(getCapabilityPackageInstallIssue(manifest(906), ruleset) ?? "", issue);
+  assert.doesNotMatch(getCapabilityPackageInstallIssue(manifest(907), ruleset) ?? "", issue);
+}
+
 console.log(
   "Ruleset combat ability choices: a row's choice of abilities swings with the best, for damage too; a sheet bonus to hit on the rows a column picks out.",
 );

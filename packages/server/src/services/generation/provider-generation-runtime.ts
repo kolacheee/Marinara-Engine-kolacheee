@@ -238,6 +238,15 @@ export function resolveGenerationParameters(args: GenerationParameterArgs): Reso
   if (runtime.reasoningEffort !== null && keepsCodexDefaultEffort(providerLower, connectionParams, chatParams)) {
     forceParameters("defaults", { reasoningEffort: null });
   }
+  // Nobody chose a level, and the default is the highest there is: a model thought for minutes over a few paragraphs, or
+  // ran out of time and wrote nothing (three replies in four after fights, four in nine of a whole game, 2026-12-30). A
+  // level that was set stays.
+  if (
+    args.chatMode === "game" &&
+    runtime.reasoningEffort === "maximum" &&
+    parameterSources.reasoningEffort === "defaults"
+  )
+    forceParameters("defaults", { reasoningEffort: "medium" });
   let resolvedEffort = resolveProviderReasoningEffort({
     provider: providerLower,
     model: modelLower,

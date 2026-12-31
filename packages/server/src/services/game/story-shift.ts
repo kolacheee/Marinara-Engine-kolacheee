@@ -225,7 +225,7 @@ export function storyWaitDaysWhole(content: string, asked = ""): string {
 
 const TENS = ["twenty", "thirty", "forty", "fifty"];
 const SPOKEN_CLOCK = new RegExp(
-  `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")})[- ](fifteen|(?:${TENS.join("|")})(?:-five)?)(?=[.,;:!?…]| (?:in the (?:morning|evening|afternoon)|and|when)\\b)`,
+  `(^|[.!?…\\n]\\s*)(?:it(?:['’]s| is) (?:now |already |nearly |almost |just past |past )?)?(${HOUR_WORDS.join("|").replace("an", "one")})[- ](fifteen|(?:${TENS.join("|")})(?:-five)?)(?=[.,;:!?…]| (?:in the (?:morning|evening|afternoon)|on (?:a|an|the|this|\\w+day)|of a|and|when|as)\\b)`,
   "giu",
 );
 const ON_THE_HOUR = new RegExp(
@@ -293,12 +293,78 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
 }
 
 /** What a reply takes from the party's bags with its own [inventory: action="remove"] or "use" tags. */
-export function gameToldRemovals(content: string): Array<{ name: string; count: number }> {
+export function gameToldRemovals(content: string): Array<{ name: string; count: number; who?: string }> {
   return [...content.matchAll(createInventoryTagRegex())].flatMap((match) => {
     const tag = parseInventoryTagBody(match[1] ?? "");
     if (tag?.action !== "remove" && tag?.action !== "use") return [];
-    return tag.items.map((name) => ({ name, count: tag.count }));
+    return tag.items.map((name) => ({ name, count: tag.count, ...(tag.who ? { who: tag.who } : {}) }));
   });
+}
+
+const TAKES =
+  "(?:drag|pull|take|rip|tear|tug|yank|wrench|strip|lift|snatch|cut|unbuckle|haul|kick)(?:s|es)?|took|tore|dragg?ed|pulled|yanked|wrenched|stripped|lifted|snatched|pries|pried|tugged|kicked";
+/** Told as gone from its bearer: "Your sword belt, shield and pack are gone", "Rough hands drag the shield off your arm". */
+const TAKEN_AWAY = new RegExp(
+  `\\b(?:is|are|was|were|has been|have been) (?:all |both |now )?(?:gone|taken|confiscated|seized|carried off|stripped (?:from|off))\\b|\\b(?:${TAKES})\\b[^.!?]{0,60}\\b(?:off|from|out of|away)\\b|\\b(?:confiscate|seize|disarm|relieve)[sd]?\\b`,
+  "iu",
+);
+/** The party's own doing, or what has not happened. */
+const NOT_TAKEN =
+  /^(?:you|we)\b(?! (?:are|were|have been) (?:disarmed|stripped|relieved))|\b(?:sheath|scabbard|if|unless|will|would|could|might|don['’]t|doesn['’]t|not|never|nobody|no one)\b/iu;
+const ALL_GEAR = /\b(?:weapons|gear|packs?|bags?|belongings|possessions|equipment|everything you (?:carry|own))\b/iu;
+
+/**
+ * What the last reply told as taken from the party while its bags still hold it, as a reminder for the next: in a lost
+ * fight the captors carried off sword, shield and pack, and the player kept all 45 things (Sonnet D&D playtest,
+ * 2026-12-28). Empty when nothing was taken or the reply took it out itself.
+ */
+export function storyTakenText(
+  reply: string,
+  stacks: ReadonlyArray<{ name: string; holder?: string | null }>,
+  party: readonly string[] = [],
+): string {
+  if (gameToldRemovals(reply).length) return "";
+  const firsts = party.flatMap((name) => name.trim().split(/\s+/u)[0]?.toLowerCase() || []);
+  const told = reply
+    .replace(/\[[^\]]*\]/gu, " ")
+    .replace(/"[^"]*"|“[^”]*”|«[^»]*»/gu, " ")
+    .split(/(?<=[.!?])\s+|\n+/u)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => TAKEN_AWAY.test(sentence) && !NOT_TAKEN.test(sentence))
+    .filter((sentence) => {
+      const own = sentence.toLowerCase();
+      // (one of the party who takes something is no thief of it)
+      if (firsts.some((name) => own.startsWith(name) && !/^['’]/u.test(own.slice(name.length)))) return false;
+      return /\b(?:your|you|our|us)\b/u.test(own) || firsts.some((name) => own.includes(name));
+    })
+    .join(" ")
+    .toLowerCase();
+  if (!told) return "";
+  const words = new Set(told.split(/[^\p{L}]+/u));
+  const named = stacks.filter((stack) => {
+    const own =
+      stack.name
+        .toLowerCase()
+        .replace(/\([^)]*\)/gu, " ")
+        .match(/\p{L}{3,}/gu)
+        ?.at(-1) ?? "";
+    // "sword" of the story is the longsword of the bags
+    return !!own && [...words].some((word) => word === own || (word.length > 4 && own.endsWith(word)));
+  });
+  const all = ALL_GEAR.test(told);
+  if (!named.length && !(all && stacks.length)) return "";
+  const list = named
+    .slice(0, 10)
+    .map((stack) => (stack.holder ? `${stack.name} (${stack.holder})` : stack.name))
+    .join(", ");
+  return [
+    "Your last reply told that somebody took things from the party, but wrote no tag for it, so the party still has them.",
+    list ? `Still in the bags: ${list}.` : "",
+    all ? "The rest of what they carried was told as taken too." : "",
+    'In this reply, write [inventory: action="remove" item="Item" count="1" who="Name"] once for each thing that is really gone. If the party has it back or never lost it, write nothing.',
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 const EATERS =
@@ -339,12 +405,22 @@ const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
 const OTHER_HOUR =
   /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
 
+/** A night told by what lights it, with no word for the hour. (Sonnet Werewolf playtest, 2026-12-27: a full moon over the
+ *  scrapyard, near eleven, under a clock at 08:00.) */
+const NIGHT_LIGHT =
+  /\b(?:moon(?:light|lit)|(?:the|a|full|half|new|crescent|gibbous|swollen|pale) moon\s+(?:is|hangs?|rises?|sits?|rides?|climbs?|shines?|looks?|slides?|lies|stands?|burns?|over|above|low|high|behind)|(?:under|by) (?:the|a) (?:\w+ )?moon|(?:yard|streets?|city|town|village|sky|river|road) (?:is|are|lies?|stands?) (?:already |all )?dark|stars (?:are )?(?:out|overhead|above|wheel)|sodium (?:lamps?|lights?)|street ?(?:lights?|lamps?) (?:buzz|hum|flicker|burn|glow|throw|spill|pool))/iu;
+
 /**
  * The hour the first telling of a game is set at, for a clock nobody has set yet: by a clock it reads out, else by the
  * first part of the day it names (Sonnet cyberpunk playtest, 2026-12-24: the story opened at night in a town at 08:09).
  * Null when it says neither.
  */
-export function storyOpeningClock(content: string): { hour: number; minute: number } | null {
+export function storyOpeningClock(written: string): { hour: number; minute: number } | null {
+  // "a little past eleven" is as good a clock as "eleven o'clock"
+  const content = written.replace(
+    /\b(?:(?:it is |it['’]s )?(?:a (?:little|bit)|just|shortly|not long|well) (?:past|after|gone)|(?:it is|it['’]s) (?:almost|nearly|close to|going on|past)) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?=[,.;:!]| and\b)/giu,
+    "it is $1 o'clock",
+  );
   const prose = content
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
@@ -382,7 +458,8 @@ export function storyOpeningClock(content: string): { hour: number; minute: numb
   const named =
     partIn(prose) ??
     partIn(content.match(/\[bg:([^\]]*)\]/i)?.[1] ?? "") ??
-    partIn(content.match(/["“](?:good )?((?:morning|afternoon|evening)\b[,.!])/i)?.[1] ?? "");
+    partIn(content.match(/["“](?:good )?((?:morning|afternoon|evening)\b[,.!])/i)?.[1] ?? "") ??
+    (NIGHT_LIGHT.test(prose) ? { hour: 22 } : undefined);
   // the clock is looked for from a few hours before that part of the day, so "9:40" at night is the evening's
   const from = { hour: ((named?.hour ?? 8) + 19) % 24, minute: 59 };
   let lag = storyClockLag(content, from, 10 * 60);

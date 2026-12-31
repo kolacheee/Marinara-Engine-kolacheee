@@ -22,6 +22,7 @@ import {
   refuseGameInventoryTags,
   resolveRulesetLayers,
   rollRulesetLootTable,
+  rulesetArmNamed,
   rulesetGatherTable,
   rulesetItemBook,
   rulesetRecipeReady,
@@ -37,6 +38,8 @@ import {
   type RulesetCatalogEntry,
   type RulesetDefinition,
   dropGameLootRepeats,
+  rulesetStartingGearCoins,
+  GAME_SPENT_LINE,
   GAME_LOOT_GIVEN_LINE,
 } from "../../../packages/shared/src/index.js";
 import { getCapabilityPackageInstallIssue } from "../fixtures/ruleset-harness.js";
@@ -53,7 +56,7 @@ const { createGameRulesetsStorage } =
 const { gameInventoryRoutes } = await import("../../../packages/server/src/routes/game-inventory.routes.js");
 const { combatDirectorRoutes } = await import("../../../packages/server/src/routes/combat-director.routes.js");
 const { generateCombatLoot } = await import("../../../packages/server/src/services/game/loot.service.js");
-const { addGameLoot, planGameVictoryLoot, gameLootTagRoller } =
+const { addGameLoot, planGameVictoryLoot, gameLootAheadText, gameLootTagRoller } =
   await import("../../../packages/server/src/services/game/game-loot.service.js");
 const { buildGmFormatReminder } = await import("../../../packages/server/src/services/game/gm-prompts.js");
 
@@ -319,6 +322,16 @@ try {
     assert.deepEqual(rollRulesetLootTable(gravewatch, graveBook, "grave_goods", dice(1, 10, 2)), [
       { item: arms[1]!.item, name: arms[1]!.name, count: 1 },
     ]);
+    // Rolled for a foe, that line finds only what the foe fought with, and nothing for one with claws.
+    const lowest = gravewatch.items?.rarities?.[0]?.id;
+    const weapons = arms
+      .filter((one) => one.entry.item?.attack && rulesetArmNamed(one.name))
+      .map((one) => ({ ...one, entry: { ...one.entry, item: { ...one.entry.item!, rarity: lowest } } }));
+    assert.ok(weapons.length > 0);
+    const drops = (blow: string) =>
+      rollRulesetLootTable(gravewatch, { entries: weapons, coins: [] }, "grave_goods", dice(1, 10, 1), [blow]);
+    for (const { item, name } of weapons) assert.deepEqual(drops(name), [{ item, name, count: 1 }]);
+    assert.deepEqual(drops("Claws"), []);
     // An item a layer took out drops nothing, as a filter that finds none does.
     const hidden = { entries: graveBook.entries.filter((entry) => entry.item !== "kit/warming-tonic") };
     assert.deepEqual(rollRulesetLootTable(gravewatch, hidden, "grave_goods", dice(1, 6)), []);
@@ -472,7 +485,14 @@ try {
     const plan = await planGameVictoryLoot(
       db,
       game.chatId,
-      { tables: ["grave_goods", "grave_goods"], defeated: 2, difficulty: "normal" },
+      {
+        tables: [
+          { table: "grave_goods", blows: [] },
+          { table: "grave_goods", blows: [] },
+        ],
+        defeated: 2,
+        difficulty: "normal",
+      },
       dice(1, 1, 3, 1, 1, 3),
     );
     assert.deepEqual(plan?.ops, [
@@ -676,6 +696,14 @@ try {
     );
     assert.equal(twice[0], twice[1]);
     assert.equal(gameLootTagRoller(ember, undefined, 1), undefined, "no book, no roller");
+    // What the Game Master is told before the reply is what the reply's tag then gives, whatever was rolled first.
+    const ahead = gameLootAheadText(gravewatch, graveBook, 12345)!;
+    for (const { id } of [...gravewatch.items!.lootTables!].reverse()) {
+      const roller = gameLootTagRoller(gravewatch, graveBook, 12345)!;
+      for (const other of gravewatch.items!.lootTables!) if (other.id !== id) roller(other.id);
+      const given = roller(id)!.map((drop) => (drop.count > 1 ? `${drop.count} ${drop.name}` : drop.name));
+      assert.ok(ahead.includes(`- ${id}: ${given.join(", ") || "nothing"}`), id);
+    }
     // Never shown to the player as it is written.
     assert.equal(stripGmTagsKeepReadables('Dust. [loot: table="grave_goods"]').trim(), "Dust.");
     // And the Game Master is told how, only where there are tables.
@@ -919,6 +947,29 @@ try {
     assert.equal(dropGameLootRepeats('Sixty. [inventory: action="earn" amount="60 dollars"]', purse), "Sixty. ");
     const more = '[inventory: action="earn" amount="50 dollars"]';
     assert.equal(dropGameLootRepeats(more, purse), more);
+    // What the fight used up is not taken a second time either; a removal of another number is.
+    const spent =
+      "Ada fired 2 shots.\nAlready taken off what the party carries: Pistol cartridge x2, 22 left in all their bags.";
+    const took =
+      '[inventory: action="remove" item=".38 revolver"] [inventory: action="remove" item="Pistol cartridge" count="2" who="Ada"] ' +
+      '[inventory: action="remove" item="Pistol cartridge" count="2"] [inventory: action="remove" item="Pistol cartridge" count="6"]';
+    assert.equal(
+      dropGameLootRepeats(took, spent),
+      '[inventory: action="remove" item=".38 revolver"]  [inventory: action="remove" item="Pistol cartridge" count="2"] ' +
+        '[inventory: action="remove" item="Pistol cartridge" count="6"]',
+    );
+    const shot = '[inventory: action="remove" item="Cartridge, pistol" count="2"]';
+    const spentComma = `${GAME_SPENT_LINE}Cartridge, pistol x2, 22 left in all their bags.`;
+    assert.equal(
+      dropGameLootRepeats(`${shot}${shot}`, spentComma),
+      shot,
+      "what was fired goes once, with a comma in its name",
+    );
+    assert.equal(
+      dropGameLootRepeats(shot.replace("]", ' result="ok"]'), spent),
+      "",
+      "whatever result the reply claims",
+    );
   }
 
   // ── Money by its worth, and lines of other settings (1.885) ──
@@ -938,6 +989,11 @@ try {
     });
     const priced = parsedOrThrow(doc, "Gravewatch with money by its worth");
     const units = priced.items!.currencies![0]!.units;
+    // Starting money by its worth (1.927): two days for each of the 6 the line counts, 36 of the smallest coin.
+    const money = rulesetStartingGearCoins(priced, { worth: 2, count: 6 })!;
+    assert.equal(money.count * units.find((unit) => unit.id === money.unit)!.value, 36);
+    const penniless = { ...priced, items: { ...priced.items!, plainDay: undefined } } as RulesetDefinition;
+    assert.equal(rulesetStartingGearCoins(penniless, { worth: 2, count: 5 }), null, "a game without money gives none");
     const rolled = (definition: RulesetDefinition, ...faces: number[]) =>
       rollRulesetLootTable(
         definition,

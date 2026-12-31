@@ -231,7 +231,7 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
     { count: sword.damage!.count, sides: sword.damage!.sides, flat: sword.damage!.flat },
     { count: 1, sides: 6, flat: 5 },
   );
-  assert.deepEqual(hero.defends, [{ label: "Dodge", dice: 9 }]);
+  assert.deepEqual(hero.defends, [{ id: "dodge", label: "Dodge", dice: 9 }]);
   assert.deepEqual(hero.soak, { all: 2 });
 }
 
@@ -253,6 +253,19 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
   assert.equal(eventsOf(dodged.events, "attack")[0]!.outcome, "miss");
   assert.equal(eventsOf(dodged.events, "damage").length, 0);
   assert.equal(healthOf(dodged.state, "hero"), 30);
+
+  // A Dodge taken below nothing (an all-out attack) is none: 1+1+1 is not even thrown, and the next die is the damage.
+  const open = fight(dice(), "brute");
+  const bare = {
+    ...open,
+    combatants: open.combatants.map((one) =>
+      one.id === "hero" ? { ...one, defends: one.defends!.map((own) => ({ ...own, dice: -11 })) } : one,
+    ),
+  };
+  const undefended = strike(bare, "brute", "hero", "Axe", 2, 3, 4, 6);
+  assert.equal(eventsOf(undefended.events, "attack")[0]!.outcome, "hit");
+  assert.equal(eventsOf(undefended.events, "attack")[0]!.answer, undefined);
+  assert.equal(healthOf(undefended.state, "hero"), 24);
 
   // 1+1+2 = 4 is a critical: no Dodge, and the next die is the damage.
   const critical = strike(fight(dice(), "brute"), "brute", "hero", "Axe", 1, 1, 2, 6);
@@ -396,6 +409,41 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
   const killed = strikeIn(rules, next, "brute", "hero", "Maul", 3, 3, 3, 6, 6, 6, 3, 6, 6, 6);
   assert.ok(rulesetCombatant(killed.state, "hero")!.defeated, "a step below 0 can still kill");
   assert.match(getCapabilityPackageInstallIssue(manifest(900), document) ?? "", /1\.901 or newer/u);
+  // With a track for what is lost below 0, they still fight on with 1 and not with 0.
+  const deep = parsedOrThrow(
+    {
+      ...document,
+      sheet: {
+        ...document.sheet,
+        live: {
+          ...document.sheet.live,
+          pools: document.sheet.live.pools.map((pool: { id: string }) =>
+            pool.id === document.combat.health.pool ? { ...pool, below: "below_zero" } : pool,
+          ),
+          tracks: [
+            ...(document.sheet.live.tracks ?? []),
+            { id: "below_zero", label: "Below 0", min: 0, max: 1000, default: 0 },
+          ],
+        },
+      },
+    },
+    "fighting on with a track below 0",
+  );
+  const kept = strikeIn(
+    deep,
+    fight(dice(), "brute", deep, maul, undefined, true),
+    "brute",
+    "hero",
+    "Maul",
+    3,
+    3,
+    3,
+    6,
+    6,
+    6,
+    3,
+  );
+  assert.equal(healthOf(kept.state, "hero"), 1);
 }
 
 // ── Dying by how far below 0 ──
@@ -536,6 +584,32 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
     ) ?? "",
     /capabilityApi 1\.893/,
   );
+}
+
+// ── Defenses that wear out until the next turn (Capability API 1.909) ──
+{
+  const worn = parsedOrThrow(
+    hexDoc((doc) => {
+      doc.combat.attackRoll.defend.rolls = [
+        { id: "dodge", label: "Dodge", value: { const: 6 } },
+        { id: "parry", label: "Parry", value: { const: 11 }, again: { less: 4 } },
+        { id: "block", label: "Block", value: { const: 10 }, again: { uses: 1 } },
+      ];
+    }),
+    "defenses that wear out",
+  );
+  let state = fight(dice(), "brute", worn);
+  const answers = [11, 10, 7, 6].map((dice) => dice);
+  for (const [at, expected] of answers.entries()) {
+    state.combatants.find((one) => one.id === "brute")!.budgets = structuredClone(
+      fight(dice(), "brute", worn).combatants.find((one) => one.id === "brute")!.budgets,
+    );
+    // 2+3+4 hits, and 1+1+1 turns it aside.
+    const blow = strikeIn(worn, state, "brute", "hero", "Axe", 2, 3, 4, 1, 1, 1);
+    const attack = eventsOf(blow.events, "attack")[0]!;
+    assert.equal(attack.answer?.dice, expected, `defense ${at + 1}: ${attack.answer?.label}`);
+    state = blow.state;
+  }
 }
 
 // ── What the file may not say ──

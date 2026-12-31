@@ -24,7 +24,8 @@ export type GameGmMode = "standalone" | "character";
 
 /**
  * The combat styles the engine ships with.
- * - `classic`: existing cinematic JRPG menu combat (GameCombatUI + combat.service).
+ * - `classic`: Turn-Based, the cinematic JRPG menu combat (GameCombatUI + combat.service). Rulesets and new games may
+ *   also write it as `turn-based` (`gameCombatStyleId`).
  * - `tactical`: Fire Emblem / FFT style grid battle (tactical-combat feature engine).
  * - `narrated`: no battle screen; the Game Master tells the fight in the story.
  */
@@ -42,12 +43,18 @@ export type GameCombatStyle = BuiltInGameCombatStyle | (string & {});
  *  `combat.styles` (Capability API 1.379) may name. */
 export const GAME_COMBAT_STYLE_ID_PATTERN = /^[a-z][a-z0-9_-]{0,47}$/;
 
+/** The id that means the same as `classic` in what authors write (Capability API 1.902): the name the app shows. */
+export const TURN_BASED_COMBAT_STYLE_ID = "turn-based";
+
+/** A combat style id as the Engine keeps it: `turn-based` is `classic`, and every other id stays as it is. */
+export const gameCombatStyleId = (id: string): GameCombatStyle => (id === TURN_BASED_COMBAT_STYLE_ID ? "classic" : id);
+
 /** Status of a game session. */
 export type GameSessionStatus = "setup" | "active" | "concluded";
 
 /**
  * Which Game Mode a game is played in, chosen when it is created and fixed for its lifetime.
- * - `classic`: the story-led Game Mode as it always was: narration, the scene map, menu or grid
+ * - `classic`: the story-led Game Mode: narration, the scene map, menu or grid
  *   battles. No setting kit, no generated world, no overworld, towns or dungeon maps.
  * - `overworld`: the Overworld RPG: a setting kit and a generated world walked on an overworld, with
  *   its towns, sites and dungeon maps.
@@ -55,7 +62,7 @@ export type GameSessionStatus = "setup" | "active" | "concluded";
 export type GameStyle = "classic" | "overworld";
 
 /** A game's style. A game made before the choice existed has none stored: it is Overworld when it
- *  has a world and Classic when it has none, so every older game plays exactly as it did. */
+ *  has a world and Classic when it has none. */
 export function gameStyleFromMetadata(metadata: Record<string, unknown> | null | undefined): GameStyle {
   const stored = metadata?.gameStyle;
   if (stored === "classic" || stored === "overworld") return stored;
@@ -299,7 +306,7 @@ export interface GameSetupConfig {
   /** A cruel opponent (a `cruel` temperament) may strike those already down. Absent is
    *  never: off unless the game asks for it. */
   cruelOpponents?: boolean;
-  /** Classic Marinara classes (combat overhaul): party members fight with the class progression kept
+  /** Classic Marinara classes: party members fight with the class progression kept
    *  on their card and opponents by tier and archetype, in Classic fights. Absent is off. */
   marinaraClasses?: boolean;
   /** With `marinaraClasses`, a party member who falls in a fight is gone for good. Absent is off. */
@@ -342,7 +349,7 @@ export interface GameSetupConfig {
   ruleset?: import("../schemas/ruleset.schema.js").RulesetRef;
   /** The setting kit chosen or written for a NEW game: the world's own words and the
    *  kinds of change it allows. The server stores it as `chat.metadata.gameWorldKit`. Absent means
-   *  no kit: the Game Master works from genre, setting and tone alone, as before. */
+   *  no kit: the Game Master works from genre, setting and tone alone. */
   worldKit?: import("../schemas/world-kit.schema.js").WorldKit;
   /** The generated world for a NEW game: its seed, generator version, grounding and
    *  brief, stored as `chat.metadata.gameWorld`. Needs `worldKit`; absent means no world. */
@@ -442,7 +449,7 @@ export function resolveGameImageDynamicPromptEnabled(
   return config.enableSpriteGeneration === true && config.gameImageDynamicPromptEnabled === true;
 }
 
-/** Retain the new prompt choice when an older/imported setup omits it; other undefined fields still clear as before. */
+/** Retain the new prompt choice when an older/imported setup omits it; other undefined fields still clear. */
 export function mergeGameSetupConfigPreservingDynamicPrompt(
   stored: Readonly<Partial<GameSetupConfig>>,
   submitted: Readonly<Partial<GameSetupConfig>>,
@@ -694,6 +701,10 @@ export interface SkillCheckResult {
    *  many dice a push threw again. `pushed` is set, 0 included, on every pushed roll. */
   groups?: { label: string; dice: number; banes?: number }[];
   pushed?: number;
+  /** What the number to reach is, where it is no difficulty: "Armor Class" for an attack told in the story. */
+  dcLabel?: string;
+  /** What the hit did, on an attack told in the story: "8 slashing (1d8+3)". */
+  damage?: string;
   /** Somebody rolled against it (1.885): who, with what and how good at it, as asked, and what they rolled. */
   opposed?: { said: string; got: string };
   /** Narrative dice (1.141): net symbols, die ids beside their 1-based rolls, and the face symbols
@@ -750,15 +761,11 @@ export interface GameDicePoolConsumption {
  */
 export interface GameDicePoolMismatch {
   /**
-   * `slot`: a slot other than the one spent, which covers a skipped slot and a reordered
-   * one alike. `value`: a number other than the one spent. `reuse`: a slot this turn had
-   * already spent.
+   * `slot`: a slot other than the one spent, which covers a skipped slot and a reordered one alike.
+   * `value`: a number other than the one spent. `reuse`: a slot this turn had already spent.
    *
-   * There is deliberately no attribute-order kind. The design re-grades "declaration
-   * before value" as a weak signal with no defensive worth — for a thinking model the DC
-   * is chosen in reasoning tokens long before any attribute is emitted — and the engine's
-   * own record writes `pool=` last, so a positional rule would flag the engine's own
-   * shape on every turn. A signal that fires on the correct answer is noise.
+   * There is no attribute-order kind: the engine's own record writes `pool=` last, so a positional
+   * rule would flag it on every turn.
    */
   kind: "slot" | "value" | "reuse";
   size: GameDicePoolSize;
@@ -821,6 +828,10 @@ export interface Combatant extends CombatAttackTraits, RulesetEncounterBlueprint
   movementMode?: TacticalMovementMode;
   /** A foe the Game Master marked as a person or a creature at the fight's setup: how the board draws it. */
   foeKind?: import("./combat-encounter.js").CombatFoeKind;
+  /** The creature they are drawn as for now: a ruleset's war form, a druid's wild shape. */
+  drawnAs?: string;
+  /** An opponent's main attack by name, for its figure to hold: "Fire axe", or claws for empty hands. */
+  wields?: string;
   /** A Classic Marinara fighter (Marinara's own classes): what the screen shows of it. */
   marinara?: import("../features/marinara-combat.js").MarinaraCombatantView;
 }

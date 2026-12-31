@@ -14,6 +14,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitModels, setKitPeriod } from './kits.js';
 import { venueOf, planVenue, fitStations } from './venues.js';
+import { isDwelling } from './dwellings.js';
 import { venueFront } from './venue-fronts.js';
 import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
 import { mergeStill } from './merge-static.js';
@@ -1270,7 +1271,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y);
     const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => at(x + dx, y + dy) === k);
     // a gen2 green inside the town is an orchard close: fruit trees in rows three cells apart, the grass between them open
-    if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
+    if (P.park && P.park(x, y)) { if (r() < .1) treeCells.push([x, y]); }   // a park: shade trees here and there on the lawn
+    else if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
     else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) && !g2NoTree(x, y)) treeCells.push([x, y]);
     if (k === 'out' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < .07) treeCells.push([x, y]); }
   for (const [x, y, orch] of treeCells) { if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
@@ -1278,6 +1280,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // yards: woodpiles, barrels, washing lines, a well; fences along plot lines
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && !treeCells.some(([a, b]) => a === x && b === y)) {
     const v = r();
+    if (P.park && P.park(x, y)) { if (v < .035 && !solids.some((b) => b[0] < x + 1 && b[2] > x && b[1] < y + 1 && b[3] > y)) {   // a bench on the lawn, and nobody's woodpile or washing
+        cube('wood', x + .1, .38, y + .3, x + .9, .44, y + .6, 32, 32, ''); cube('wood', x + .1, .5, y + .26, x + .9, .82, y + .3, 32, 32, ''); for (const px of [x + .16, x + .78]) cube('iron', px, 0, y + .28, px + .06, .5, y + .58, 16, 16, '');
+        solids.push([x + .1, y + .26, x + .9, y + .6]); } continue; }
     if (v < .07) { const turn = r() < .5 ? 0 : Math.PI / 2; if (!XK || XK.roof === 'pitch' || XK.roof === 'shed') place('woodpile', x + .5, y + .5, turn, .9); else place('crate_sacks', x + .5, y + .5, turn, .8); }
     else if (v < .13) place('barrel', x + .35 + r() * .3, y + .4 + r() * .2, r() * 6, .85);
     else if (v < .16) { if (!XK || XK.roof !== 'flat') place('well', x + .5, y + .5, 0, .8); }
@@ -1295,7 +1300,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const FK = XK?.hab || XK?.neon ? 'iron' : XK?.name === 'scrap' ? 'roof_terra' : 'wood', FR = XK?.hab ? 'lamp' : XK?.neon ? 'iron' : 'beam';   // fence pales and rail: steel in the hab and the stacks, sheet scraps in the wastes
   { // fences: where two yard cells belong behind different houses (nearest lot differs), a paling fence on the line between
     const owner = (x, y) => { let best = -1, bd = 9; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const id = lotId[I(x + dx, y + dy)]; if (x + dx < 0 || y + dy < 0 || x + dx >= MW || y + dy >= MH || id < 0) continue; const d = Math.abs(dx) + Math.abs(dy); if (d < bd) { bd = d; best = id; } } return best; };
-    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'yard') {
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'yard' && !(P.park && P.park(x, y))) {
       if (at(x + 1, y) === 'yard' && owner(x, y) !== owner(x + 1, y) && (x + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube(FK, x + .97, 0, y + k * .25 + .03, x + 1.03, .7 + (k % 2) * .06, y + k * .25 + .2, 32, 32, ''); cube(FR, x + .96, .45, y, x + 1.04, .52, y + 1, 32, 32, ''); solids.push([x + .92, y, x + 1.08, y + 1]); }
       if (at(x, y + 1) === 'yard' && owner(x, y) !== owner(x, y + 1) && (x * 2 + y) % 3 !== 0) { for (let k = 0; k < 4; k++) cube(FK, x + k * .25 + .03, 0, y + .97, x + k * .25 + .2, .7 + (k % 2) * .06, y + 1.03, 32, 32, ''); cube(FR, x, .45, y + .96, x + 1, .52, y + 1.04, 32, 32, ''); solids.push([x, y + .92, x + 1, y + 1.08]); }
     } }
@@ -1654,7 +1659,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
     for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
-  const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y)); if (k === 'square') { const own = P.nav?.squareAt?.(x, y); if (own) return own; }
+  const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y)); if (k === 'square') { const own = P.nav?.squareAt?.(x, y); if (own) return own; } if (P.park && P.park(x, y)) return 'Park';
     const d = P.district(x, y), SN = { poor: 'Tanner Row', craft: 'Smiths’ Street', ware: 'Warehouse Lane', cottage: P.basis === 'fishing' ? 'Shore Lane' : 'Back Lane', miner: 'Miners’ Row', rich: 'Bell Street', common: 'Bell Street' };
     return { main: 'High Street', square: P.basis === 'road' ? 'Market street' : P.basis === 'fishing' ? 'Fish market' : 'Market square', street: SN[d], alley: P.basis === 'port' && y > 30 ? 'Quay lane' : 'Alley', lane: P.walls ? 'Wall lane' : SN[d], yardC: 'Churchyard', yard: 'Back yards', road: P.walls ? 'Road out of town' : 'Road', bridge: 'Bridge', out: P.walls ? 'Outside the walls' : 'Meadow', field: 'Fields', wall: 'Town wall', quay: P.basis === 'bridge' ? 'Riverside' : LAKE ? 'Lakeside' : 'Quay', pier: LAKE ? 'Jetty' : 'Pier', beach: LAKE ? 'Lake shore' : P.basis === 'fishing' ? 'Beach' : 'Shore' }[k] || 'Town'; };
   const cellTop = new Float32Array(MW * MH); { const topOf = new Map(); for (const h of houseInfo) if (h.id !== undefined) topOf.set(h.id, Math.max(topOf.get(h.id) || 0, h.top));
@@ -1892,8 +1897,8 @@ function dressParty(W) { const slots = partySlots(partySheets), on = W.lead.m.vi
   W.party.splice(0, W.party.length, ...W.figures.slice(0, slots.length)); }
 // The venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words, read once as venues.
 // Each gets its front on the street here, and its own rooms when entered (enterHouse).
-let venues = new Map();
-const readVenues = (m) => { venues = new Map(); for (const [key, words] of m || []) { const v = venueOf(words, opts.kit || null); if (v) venues.set(key, v); } };
+let venues = new Map(), lived = new Set();   // lived: doors of somebody's own rooms ("the professor's study"), where nothing is sold
+const readVenues = (m) => { venues = new Map(); lived = new Set(); for (const [key, words] of m || []) { if (isDwelling(words)) lived.add(key); const v = venueOf(words, opts.kit || null); if (v) venues.set(key, v); } };
 readVenues(opts.venues);
 const doorKey = (h) => h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other';
 const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? null;
@@ -2160,22 +2165,36 @@ function goTo(plot, inside = false) {
   if (cell === S.tcell && standAt(plot)) { atDoor(plot); tick(0, true); cam.position.copy(camGoal()); save(); return true; }
   goingTo = plot; S.tcell = cell; load(null); return true; }
 
+/** A riverbank or a quay the story names is by the water: the houses nearest to a real landmark may stand streets away from it
+ *  (Sonnet V20 playtest, 2026-12-28: "North Branch riverbank, Goose Island" among shops). */
+function toTheWater(name) { if (!world || !/river ?(?:side|bank|front)|water ?(?:side|front)|shore|quay|wharf|embankment|\bbank\b/i.test(name)) return; const W = world, g = W.P.g, L = W.lead; let best = null;
+  for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) { const d = Math.hypot(x - L.pos.x, y - L.pos.y); if (best && d >= best[0]) continue;
+    if (![[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([i, j]) => WATERK.has(g[W.I(x + i, y + j)])) || !W.cellFree(x, y) || !(W.cellFree(x + 1, y) || W.cellFree(x - 1, y))) continue; best = [d, x, y]; }
+  if (best) { L.pos.set(best[1] + .5, best[2] + .5); L.queue = []; W.trail = []; W.leftDoor = null; setBeside(.4, .1); lastCell = null; } }
+
 /** The spot the party was just brought to goes by the story's name for it. */
-function toldHere() { if (toldNext && world?.lead) { world.told = { name: toldNext, x: world.lead.pos.x, y: world.lead.pos.y }; lastCell = null; } toldNext = toldAt = null; }
+function toldHere() { if (toldNext) toTheWater(toldNext); if (toldNext && world?.lead) { world.told = { name: toldNext, x: world.lead.pos.x, y: world.lead.pos.y }; lastCell = null; } toldNext = toldAt = null; }
 /** To the free ground nearest the spot the story named, when no door of its own was found there. */
 function standInStreet() { if (!toldAt) return; const x = toldAt.x - AC.x * MW, y = toldAt.y - AC.y * MH; if (x < 0 || y < 0 || x >= MW || y >= MH) return; const L = world.lead; let best = null;
   for (let r = 0; r < 9 && !best; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const X = Math.floor(x) + i, Y = Math.floor(y) + j; if (X < 0 || Y < 0 || X >= MW || Y >= MH || !world.cellFree(X, Y)) continue; const d = Math.hypot(i, j - .2); if (!best || d < best[0]) best = [d, X, Y]; }
   if (best) { L.pos.set(best[1] + .5, best[2] + .5); L.queue = []; world.trail = []; setBeside(.4, .1); lastCell = null; } }
 
+/** The water's edge nearest to the party anywhere in the city, for a riverbank or a shore no landmark places. */
+function cityWater(G, name) { if (!/\briver|\bshore|waterfront|water'?s edge|embankment/i.test(name) || /\b(street|avenue|road|hotel|station|house|bar|inn|tavern)\b/i.test(name) || !world?.lead) return null;
+  const wet = /river/i.test(name) ? 2 : 0, x0 = AC.x * MW + world.lead.pos.x, y0 = AC.y * MH + world.lead.pos.y; let best = null;
+  for (let y = 4; y < G.H - 4; y++) for (let x = 4; x < G.W - 4; x++) { const d = Math.hypot(x - x0, y - y0); if (best && d >= best[0]) continue; const k = G.k[G.I(x, y)]; if (k >= 2 && k <= 5) continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => { const q = G.k[G.I(x + i, y + j)]; return wet ? q === 2 : q === 2 || q === 3; })) best = [d, x, y]; }
+  return best ? { x: best[1] + .5, y: best[2] + .5, open: true } : null; }
+
 /** What ground a name speaks of, the likeliest first. */
-const SPOT_GROUND = [[/pier|jetty/i, ['pier', 'quay', 'beach']], [/quay|dock|harbou?r|wharf|waterfront|riverside/i, ['quay', 'pier', 'beach']], [/beach|shore/i, ['beach', 'quay']], [/square|plaza|market|bazaar|cross$/i, ['square', 'main']], [/bridge/i, ['bridge']], [/gate$/i, ['gate']], [/park|garden|field|green$/i, ['field', 'yard', 'out']], [/churchyard|cemetery|graveyard/i, ['yardC']], [/avenue|boulevard|high street/i, ['main', 'street']]];
+const SPOT_GROUND = [[/pier|jetty/i, ['pier', 'quay', 'beach']], [/quay|dock|harbou?r|wharf|waterfront|river ?(?:side|bank|front)|boat ?(?:shed|house)/i, ['quay', 'pier', 'beach']], [/beach|shore/i, ['beach', 'quay']], [/square|plaza|market|bazaar|cross$/i, ['square', 'main']], [/bridge/i, ['bridge']], [/gate$/i, ['gate']], [/park|garden|field|green$/i, ['field', 'yard', 'out']], [/churchyard|cemetery|graveyard/i, ['yardC']], [/avenue|boulevard|high street/i, ['main', 'street']]];
 /** To a part of the town the story named: ground of its kind, the same spot each time; else some street of its own. */
 function goToSpot(name) {
   if (!world || goingTo != null || !name) return; if (IN) leaveHouse();
   // a real city's quarter or landmark: to the houses standing nearest to it, on whichever map they are
-  { const T = townOf(g2spec()), real = T.L && T.Q.city.S.marks ? realSpot(T.Q.city.S, name) : null;
-    // a station: the street under its platforms
-    if (real?.stop) { toldNext = name; toldAt = real; const cell = cellAtG(Math.floor(real.x / MW), Math.floor(real.y / MH)); keys.clear(); walkedAcc += Math.hypot(real.x - (AC.x * MW + world.lead.pos.x), real.y - (AC.y * MH + world.lead.pos.y)) * 1.25;
+  { const T = townOf(g2spec()), real = (T.L && T.Q.city.S.marks ? realSpot(T.Q.city.S, name) : null) ?? (T.L ? cityWater(T.Q.city.S.G, name) : null);
+    // a station: the street under its platforms; a park: its grass; a riverbank: the water's edge
+    if (real?.stop || real?.open) { toldNext = name; toldAt = real; const cell = cellAtG(Math.floor(real.x / MW), Math.floor(real.y / MH)); keys.clear(); walkedAcc += Math.hypot(real.x - (AC.x * MW + world.lead.pos.x), real.y - (AC.y * MH + world.lead.pos.y)) * 1.25;
       if (cell !== S.tcell) { goingTo = 'spot'; S.tcell = cell; load(null); return; } standInStreet(); toldHere(); tick(0, true); cam.position.copy(camGoal()); save(); return; }
     if (real) { T.L.ensure(Math.floor(real.x) - 12, Math.floor(real.y) - 12, Math.floor(real.x) + 12, Math.floor(real.y) + 12);
       let best = null; for (const q of T.lots) { if (q.street === 'alley') continue; const d = Math.hypot(q.x - real.x, q.y - real.y); if (!best || d < best[0]) best = [d, q.plot]; }
@@ -2185,6 +2204,22 @@ function goToSpot(name) {
     if (!cells.length) continue;
     const at = kind === 'square' ? (() => { const mx = cells.reduce((s, c) => s + c[0], 0) / cells.length, my = cells.reduce((s, c) => s + c[1], 0) / cells.length; return cells.reduce((b, c) => (Math.hypot(c[0] - mx, c[1] - my) < Math.hypot(b[0] - mx, b[1] - my) ? c : b)); })() : cells[n % cells.length], c = W.nearFree(...at);
     W.told = { name, x: c[0] + .5, y: c[1] + .5 }; keys.clear(); L.pos.set(c[0] + .5, c[1] + .5); L.queue = []; W.trail = []; W.leftDoor = null; setBeside(.4, .1); lastCell = null; tick(0, true); cam.position.copy(camGoal()); save(); return; } }
+
+const stationWords = (name) => (/station|bahnhof|\bstop\b|halt\b/i.test(name) ? name : `${name} station`);
+/** A station is at hand within this many cells of the party: the street under its platforms. */
+const AT_STATION = 6;
+/** How a ride goes from the station at hand to one by name: the line (or two, with one change) and the minutes spent
+ *  waiting and riding, at about 20 km/h with the stops (the real way's length, a seventh longer than straight). */
+function ridePlan(name) {
+  const T = world && !IN ? townOf(g2spec()) : null, all = T?.L ? T.Q.city.S.stations || [] : []; if (!all.length) return null;
+  const X = AC.x * MW + world.lead.pos.x, Y = AC.y * MH + world.lead.pos.y, from = all.map((s) => [Math.hypot(s.x - X, s.y - Y), s]).filter(([d]) => d <= AT_STATION).sort((a, b) => a[0] - b[0])[0]?.[1], to = all.find((s) => s.name === name);
+  if (!from || !to || from.name === to.name) return null;
+  // the real way's length; a city saved before stations knew theirs: a cell of the drawn town as some 12 metres
+  const km = (a, b) => (a.km && b.km ? Math.hypot(a.km[0] - b.km[0], a.km[1] - b.km[1]) : Math.hypot(a.x - b.x, a.y - b.y) * .012) * 1.15, mins = (k) => k * 3;
+  const both = from.lines.find((l) => to.lines.includes(l));
+  if (both) return { line: both, from: from.name, to: to.name, minutes: Math.max(2, Math.round(3 + mins(km(from, to)))) };
+  let best = null; for (const via of all) { if (via === from || via === to) continue; const a = from.lines.find((l) => via.lines.includes(l)), b = to.lines.find((l) => via.lines.includes(l)); if (!a || !b) continue; const k = km(from, via) + km(via, to); if (!best || k < best.k) best = { k, a, b, via }; }
+  return best && { line: `${best.a}, changing at ${best.via.name} to the ${best.b}`, from: from.name, to: to.name, minutes: Math.round(6 + mins(best.k)) }; }
 
 function load(arriveAt) {
   $('busy')?.classList.remove('off');
@@ -2244,7 +2279,7 @@ const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
 const trains = railTraffic({ seeThrough }); let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goInside = false, toldNext = null, toldAt = null;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
-const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop, empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
+const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop && !lived.has(doorKey(h)) ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop && !lived.has(doorKey(h)), empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
@@ -2476,7 +2511,9 @@ const SCRAP_SWAP = { courtinn: 'flophouse', mansion: 'bossmanor', townhall: 'bos
 const CHURCH_OF = { modern: 'churchm', cyber: 'megachurch', space: 'chapelspace' };
 function planOf(name, o) { return PLANNERS[(name === 'parish' && CHURCH_OF[opts.kit]) || (opts.kit === 'cyber' && name === 'courtinn' && 'capsule') || (opts.kit === 'space' && name === 'courtinn' && 'hostel') || (opts.kit === 'scrap' && SCRAP_SWAP[name]) || (MODERN_KITS.has(opts.kit) && MODERN_SWAP[name]) || ((opts.kit === 'modern' || opts.kit === 'cyber' || opts.kit === 'space') && NOW_SWAP[name]) || (opts.kit === 'eastern' && EASTERN_SWAP[name]) || name](o); }
 /** The people of the building the party is in, at this hour. */
-function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour; const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
+function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
+  if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study
+  const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
   IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
@@ -2484,6 +2521,7 @@ function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNam
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); $('sky').hidden = true; IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
+  if (h.shop && lived.has(doorKey(h))) h.shop = false;
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v ? planVenue(v, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
@@ -2556,6 +2594,11 @@ const api = {
   /** The elevated railway's named stations, the nearest first, each with its line. */
   stations() { const T = world && townOf(g2spec()), all = T?.L ? T.Q.city.S.stations || [] : []; if (!all.length) return []; const X = AC.x * MW + world.lead.pos.x, Y = AC.y * MH + world.lead.pos.y, seen = new Set();
     return all.filter((s) => s.name && !seen.has(s.name) && seen.add(s.name)).map((s) => ({ name: s.name, line: s.lines.join(', '), far: Math.hypot(s.x - X, s.y - Y) })).sort((a, b) => a.far - b.far); },
+  /** By train from the station the party stands at to another (dry: only how; else the party is set down there, and
+   *  the ride is not counted as walked). Null when the party stands at no station, or no line runs between the two. */
+  ride(name, dry = false) { const plan = ridePlan(name); if (!plan || dry) return plan; const walked = walkedAcc; goToSpot(stationWords(name)); walkedAcc = walked; return plan; },
+  /** A station's name as the story would say it, so that a quarter of the same name doesn't take it ("Grenelle"). */
+  stationWords,
   /** Out of the building the party is in, onto the street before its door. */
   stepOut() { if (IN) leaveHouse(); },
   /** Back into the building the party stands before (its door key), as when the view is drawn anew. False when that door isn't at hand. */

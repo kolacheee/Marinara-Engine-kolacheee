@@ -3,15 +3,17 @@ import assert from "node:assert/strict";
 import {
   defaultRulesetSheetBuild,
   parseRulesetDefinition,
+  parseSkillCheckTagBody,
   rulesetSheetBuildSchema,
+  serializeResolvedSkillCheckTag,
 } from "../../../packages/shared/src/index.js";
 import { fiveEText } from "../fixtures/ruleset-harness.js";
 
 const { buildSkillCheckRulesetContext, resolveSkillCheckWithContext, rulesetCheckModifierFor } =
   await import("../../../packages/server/src/services/game/skill-check-resolution.service.js");
-const { rulesetAttackNamed, rulesetSheetAttacks } =
+const { damageThrown, rulesetAttackNamed, rulesetSheetAttacks, rulesetShotTags } =
   await import("../../../packages/server/src/services/game/ruleset-attack-check.service.js");
-const { damageThrown, narratedFoeDefense, narratedPartyAttacksText } =
+const { tellFoeRolls, narratedFoeDefense, narratedPartyAttacksText } =
   await import("../../../packages/server/src/services/game/narrated-foes.service.js");
 
 const parsed = parseRulesetDefinition(JSON.parse(fiveEText));
@@ -50,11 +52,84 @@ assert.equal(rulesetCheckModifierFor(context, "Longbow attack", "A stranger"), 0
 
 const told = narratedPartyAttacksText({ definition, cards: [{ name: "Tamsin", build }], live: null });
 assert.match(told, /Tamsin: defense 14; Longbow \(\+5 to hit, 1d8\+3 piercing damage\)/u);
+// A weapon in the pack is drawn in the story, and rolled with its bonus (Sonnet D&D playtest, 2026-12-27).
+{
+  const item = {
+    label: "Shortbow",
+    slots: ["main_hand"],
+    attack: {
+      budget: "action",
+      toHit: { abilities: ["dex"] },
+      damage: { dice: "1d6", type: "piercing" },
+      range: { normal: 80 },
+    },
+  };
+  const at = (worn: boolean) =>
+    rulesetSheetAttacks(definition, {
+      name: "Tamsin",
+      build,
+      items: [{ item, quantity: 1, worn, name: "Shortbow" }] as never,
+    })!.attacks.find((one) => one.label === "Shortbow")?.toHit;
+  assert.equal(at(true), 3);
+  assert.equal(at(false), at(true));
+  // What the story shoots leaves the bag: twenty arrows stayed twenty (Sonnet D&D playtest, 2026-12-27).
+  const shooting = { ...item, attack: { ...item.attack, ammo: { tag: "arrow" } } };
+  const items = [
+    { item: shooting, quantity: 1, worn: false, name: "Shortbow" },
+    { item: { category: "gear", tags: ["arrow"], ammoRider: {} }, quantity: 2, worn: false, name: "Arrow of Slaying" },
+    { item: { category: "gear", tags: ["arrow"] }, quantity: 20, worn: false, name: "Arrow" },
+  ] as never;
+  const shot = rulesetSheetAttacks(definition, { name: "Tamsin", build, items })!.attacks.find(
+    (one) => one.label === "Shortbow",
+  )!;
+  const taken = { who: "Tamsin", attack: shot, items };
+  assert.equal(
+    rulesetShotTags([taken, taken], "Two shots."),
+    '\n[inventory: action="remove" item="Arrow" count="2" who="Tamsin"]',
+  );
+  assert.equal(rulesetShotTags([taken], '[inventory: action="remove" item="Arrow" count="1" who="Tamsin"]'), "");
+  assert.equal(rulesetShotTags([{ ...taken, attack: read.attacks[0]! }], ""), "");
+}
 // Inside a fight each weapon has its damage thrown beforehand, the same however often the reply is written.
 const page = { round: 2, page: "They come on." };
 const inFight = narratedPartyAttacksText({ definition, cards: [{ name: "Tamsin", build }], live: null }, page);
-assert.match(inFight, /Longbow \(\+5 to hit, 1d8\+3 piercing damage\) \[damage thrown: \d+, \d+, \d+\]/u);
+assert.match(
+  inFight,
+  /Longbow \(\+5 to hit, 1d8\+3 piercing damage\) \[damage thrown: \d+, \d+, \d+; critical hit: \d+\]/u,
+);
 assert.equal(inFight, narratedPartyAttacksText({ definition, cards: [{ name: "Tamsin", build }], live: null }, page));
+// A hit says on its card what it did, by the very numbers the prompt named (Sonnet D&D playtest, 2026-12-29).
+{
+  const toldAttacks = { ...page, catalogs: {}, made: new Map() };
+  const fight = { ruleset: { ...context, toldAttacks } } as never as Parameters<typeof resolveSkillCheckWithContext>[0];
+  const hit = (face: number) => resolveSkillCheckWithContext(fight, { skill: "Longbow", dc: 13 }, () => face);
+  const [, , second, critical] = /Longbow [^[]*\[damage thrown: (\d+), (\d+), \d+; critical hit: (\d+)/u.exec(inFight)!;
+  assert.equal(hit(2).damage, undefined, "a miss does nothing, and uses the first number up");
+  const last = hit(15);
+  assert.equal(last.damage, `${second} piercing (1d8+3)`);
+  assert.equal(hit(20).damage, `${critical} piercing (1d8+3)`);
+  const kept = serializeResolvedSkillCheckTag(last);
+  assert.equal(parseSkillCheckTagBody(kept.slice(13, -1))?.resolvedResult?.damage, last.damage);
+  assert.equal(resolveSkillCheckWithContext(fight, { skill: "Dexterity", dc: 5 }, () => 15).damage, undefined);
+}
+// A spell of the sheet is rolled like a weapon where it is named, and never for a plain "attack".
+{
+  const spell = { label: "Guiding Bolt", toHit: 7, ranged: true, damage: "4d6 radiant", spell: true as const };
+  const all = [...read.attacks, spell];
+  assert.equal(rulesetAttackNamed("Guiding Bolt", all), spell);
+  assert.equal(rulesetAttackNamed("Guiding Bolt spell attack", all), spell);
+  assert.equal(rulesetAttackNamed("spell attack", all), spell);
+  assert.equal(rulesetAttackNamed("attack", all)?.label, "Longbow");
+}
+// A foe's blow is shown with what it rolled, where the wound is one of the hits thrown for it.
+{
+  const rolls = [{ move: "Greataxe", target: "Mirelle", dealt: 9, roll: "19 against 16" }];
+  const wound = (amount: number, from = "Orc: Greataxe") =>
+    `[sheet: who="Mirelle" op="damage" pool="Hit points" amount="${amount}" from="${from}"]`;
+  assert.equal(tellFoeRolls(`Hit. ${wound(9)}`, rolls), `Hit. ${wound(9, "Orc: Greataxe (19 against 16)")}`);
+  for (const other of [wound(8), wound(9, "Orc: Javelin"), '[sheet: who="Mirelle" op="rest" rest="short"]'])
+    assert.equal(tellFoeRolls(other, rolls), other);
+}
 assert.equal(
   damageThrown("1d8+3 piercing", () => 0.99),
   11,
@@ -79,7 +154,10 @@ const under = {
     against: "at-most",
     difficultyLadder: [{ label: "Standard", dc: 0 }],
   },
-  combat: { ...definition.combat, attackRoll: { dice: { count: 1, sides: 20 } } },
+  combat: {
+    ...definition.combat,
+    attackRoll: { dice: { count: 1, sides: 20 }, advantage: true, naturals: { max: "critical-hit", min: "auto-miss" } },
+  },
 } as unknown as typeof definition;
 const old = { ruleset: buildSkillCheckRulesetContext(under, [ranger, blank], ranger) } as never as Parameters<
   typeof resolveSkillCheckWithContext
@@ -119,5 +197,46 @@ const arm = await resolveGameTurnBranches(
 );
 assert.match(JSON.stringify(arm), /The blade bites/u);
 assert.doesNotMatch(JSON.stringify(arm), /The blade slips/u);
+
+// Its number is the target's armor, which the record says: "DC 14" stood on the card of a sword's blow.
+{
+  const armor = definition.sheet.fields.find((one) => one.id === "ac")!.label;
+  const kept = serializeResolvedSkillCheckTag(shoot({ dc: 14 }, 9));
+  assert.match(kept, new RegExp(`dcLabel="${armor}"`, "u"));
+  assert.equal(parseSkillCheckTagBody(kept.slice(13, -1))?.resolvedResult?.dcLabel, armor);
+}
+
+// What is on the attacker changes a told attack as it does a played one: Bless adds its die, poison takes the better roll
+// away, and what helps only ability checks does not count (Sonnet D&D playtest, 2026-12-29).
+{
+  const { rulesetCheckEffects } = await import("../../../packages/shared/src/index.js");
+  const sources = [
+    { name: "Blessed", modifiers: [{ to: "attacks", dice: "1d4" }] },
+    { name: "Poisoned", effects: ["own-attacks-disadvantage", "own-checks-disadvantage"] },
+    { name: "Guidance", modifiers: [{ to: "checks", dice: "1d4" }] },
+    { name: "Reach", modifiers: [{ to: "attacks", flat: 2, whenTarget: "prone" }] },
+  ] as never;
+  const attack = rulesetCheckEffects(sources, null, false, undefined, "weapon");
+  assert.deepEqual([attack.modifiers.map((one) => one.from), attack.disadvantage], [["Blessed"], ["Poisoned"]]);
+  assert.deepEqual(
+    rulesetCheckEffects(sources, null).modifiers.map((one) => one.from),
+    ["Guidance"],
+  );
+}
+// Each shooter pays for their own shots.
+{
+  const items = [{ item: { category: "gear", tags: ["arrow"] }, quantity: 20, worn: false, name: "Arrow" }] as never;
+  const shot = { ...read.attacks[0]!, ammo: { tag: "arrow", per: 1 } };
+  const by = (who: string) => ({ who, attack: shot, items });
+  assert.equal(
+    rulesetShotTags(
+      [by("Tamsin"), by("Tamsin"), by("Bram")],
+      '[inventory: action="remove" item="Arrow" count="1" who="Tamsin"]',
+    )
+      .match(/count="\d" who="\w+"/gu)
+      ?.join(),
+    'count="1" who="Tamsin",count="1" who="Bram"',
+  );
+}
 console.log("attack checks: ok");
 process.exit(0);

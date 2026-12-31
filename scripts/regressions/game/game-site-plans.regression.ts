@@ -17,7 +17,9 @@ import {
 import {
   SITE_LOCK_PROP,
   SITE_TEMPLATE_IDS,
+  gameDungeonPlannedLevel,
   gameDungeonPlannedMap,
+  gameDungeonToldLevel,
   readGameDungeonPlanTags,
   siteApplyTags,
   siteLevelMap,
@@ -166,6 +168,28 @@ const cellar = gameDungeonPlannedMap({
 });
 assert.deepEqual(cellar.at, { x: down.x, y: down.y }, "the party comes down where the stairs are");
 assert.ok(!gameDungeonOnWayOut(cellar), "no way out from the cellar");
+// The story takes the party to another level: by its tag, or told as locked up below.
+{
+  const told = (reply: string) => ground.site!.levels[gameDungeonToldLevel(ground, reply)]?.depth;
+  assert.equal(told("You wake in a low vaulted cellar, your wrists bound."), -1);
+  assert.equal(told("They drag you down the steps into the cellar."), -1);
+  assert.equal(told("You open your eyes to a low vaulted cellar."), -1);
+  assert.equal(told("[bg: low vaulted cellar, damp stone] Water drips."), -1);
+  assert.equal(told('[map: floor="down"]'), -1);
+  assert.equal(told('[map: floor="up"]'), 1);
+  assert.equal(told(`[map: floor="${ground.site!.levels[down.level]!.name}"]`), -1);
+  for (const kept of [
+    "The stairs to the cellar gape before you.",
+    "If you go down into the cellar, he will hear you.",
+    '"They threw you in the cellar once," he says.',
+    "Somewhere below, in the cellar, a dog barks.",
+  ])
+    assert.equal(told(kept), undefined, kept);
+  assert.equal(gameDungeonToldLevel(cellar, "You wake in the cellar."), -1, "there already");
+  const level = gameDungeonPlannedLevel(ground, down.level, "m3")!;
+  assert.deepEqual([level.at, level.name], [cellar.at, ground.name]);
+  assert.equal(gameDungeonPlannedLevel(ground, -1, "m4"), null);
+}
 
 // Walking: a key's room opens its lock; a hidden trap stops the walk and is spent.
 {

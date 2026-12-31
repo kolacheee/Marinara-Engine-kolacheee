@@ -76,7 +76,7 @@ function readBuild(definition: RulesetDefinition, envelope: RulesetSheetEnvelope
 }
 
 /** Entries under the section headings the ruleset puts them in, each group drawn by `render`. A sheet
- *  whose entries name no section is drawn exactly as it always was: one group, no heading. */
+ *  whose entries name no section is drawn as one group with no heading. */
 /** Whether two JSON-shaped values hold the same data, whatever order their keys were written in.
  *  An undefined property counts as absent, as it would in the stored JSON. */
 function sameValue(left: unknown, right: unknown): boolean {
@@ -242,6 +242,8 @@ type RulesetSheetEditorProps = {
   /** What the character holds in the game, so a value that reads their items shows it. The
    *  character and persona editors have none, and show it as with nothing held. */
   items?: ReadonlyArray<RulesetSheetItem>;
+  /** Opened because a level is earned: the guided steps begin where it is raised. */
+  levelUp?: boolean;
 };
 
 /** A ruleset sheet to fill in, in the player's language where the ruleset has a translation (1.811):
@@ -255,7 +257,7 @@ export function RulesetSheetEditor(props: RulesetSheetEditorProps) {
   );
 }
 
-function SheetEditor({ definition, layerOptions, envelope, onChange, live, items }: RulesetSheetEditorProps) {
+function SheetEditor({ definition, layerOptions, envelope, onChange, live, items, levelUp }: RulesetSheetEditorProps) {
   const { t } = useUiTranslation();
   const rt = useRulesetText();
   const { sheet, resolution } = definition;
@@ -373,8 +375,7 @@ function SheetEditor({ definition, layerOptions, envelope, onChange, live, items
   const commit = (patch: Partial<RulesetSheetBuild>) => {
     editedRef.current = true;
     // The one change path, so every edit leaves the ruleset's own cells right. The helper hands
-    // back the very build it was given when nothing scaled changes, which is what today's editor
-    // stored, so an ordinary edit behaves exactly as it always has.
+    // back the very build it was given when nothing scaled changes.
     let patched = { ...build, ...patch };
     const state = readRulesetBuilderState(envelope);
     let builder: RulesetBuilderState | undefined;
@@ -534,6 +535,7 @@ function SheetEditor({ definition, layerOptions, envelope, onChange, live, items
             evaluated={evaluated}
             onApply={commitBuilder}
             outsideGame={live === undefined}
+            levelUp={levelUp}
             gearNote={items === undefined && (definition.items?.startingGear?.length ?? 0) > 0}
           />
         </div>
@@ -725,7 +727,11 @@ function SheetEditor({ definition, layerOptions, envelope, onChange, live, items
                           disabled={atLimit}
                           title={
                             atLimit
-                              ? t("game.ruleset.catalog.listFull", { list: rt(list.label), max: list.maxItems })
+                              ? t("game.ruleset.catalog.listFull", {
+                                  count: list.maxItems,
+                                  list: rt(list.label),
+                                  max: list.maxItems,
+                                })
                               : undefined
                           }
                           onClick={() => setPickerId(catalog.id)}

@@ -88,7 +88,11 @@ export function cyaLikely(
     let base = move.weight;
     // The same thing over and over is met with the same answer.
     const again = data.last?.action === move.action.id ? data.last.times : 0;
-    if (again && moves.length > 1) base *= Math.pow(temper === "mindless" ? 0.8 : 0.45, Math.min(3, again));
+    if (again && moves.length > 1)
+      base *= temper === "mindless" ? [0.8, 0.5, 0.3][Math.min(3, again) - 1]! : Math.pow(0.45, Math.min(3, again));
+    // Nor two things by turns, where it knows more than two.
+    else if (moves.length > 2)
+      base *= Math.pow(0.75, (data.recent ?? []).filter((one) => one === move.action.id).length);
     // What did not work is tried less, what did is tried again.
     if (thinks) base *= 1 + 0.25 * Math.max(-2, Math.min(2, data.tried?.[move.action.id] ?? 0));
     const hinders = move.stops || move.conditions.length > 0;
@@ -163,4 +167,5 @@ export const cyaResolve = (unit: CyaUnit): number =>
 export function cyaDid(unit: CyaUnit, action: string): void {
   const data = fighterData(unit);
   data.last = { action, times: data.last?.action === action ? data.last.times + 1 : 1 };
+  data.recent = [...(data.recent ?? []), action].slice(-4);
 }

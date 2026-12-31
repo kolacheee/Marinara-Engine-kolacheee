@@ -44,7 +44,7 @@ const FAILED_PAUSE_MS = 20_000;
 const askAgainAt = new Map<string, number>();
 const NO_PROSE: ReadonlyMap<string, string> = new Map();
 
-const POOL_SIZES = { hit: 5, critical: 4, miss: 4, heal: 3, ko: 3 } as const;
+const POOL_SIZES = { hit: 5, critical: 4, miss: 4, heal: 3, ko: 3, none: 2 } as const;
 
 function pick(seed: string, count: number): number {
   let hash = 0;
@@ -54,7 +54,9 @@ function pick(seed: string, count: number): number {
 
 /** A free line for a blow, from the pool in the player's language. */
 export function combatNarrationPoolLine(beat: CombatNarrationBeat, t: TFunction): string {
-  const kind = beat.ko && beat.outcome !== "heal" && beat.outcome !== "miss" ? "ko" : beat.outcome;
+  // A blow that landed and hurt nobody reels no one.
+  const harmless = beat.harmless && !beat.ko && (beat.outcome === "hit" || beat.outcome === "critical");
+  const kind = harmless ? "none" : beat.ko && beat.outcome !== "heal" && beat.outcome !== "miss" ? "ko" : beat.outcome;
   const move =
     beat.move ||
     (t(

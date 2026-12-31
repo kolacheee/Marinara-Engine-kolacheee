@@ -21,6 +21,8 @@ export function rulesetCombatIsPool(combat: RulesetCombat): boolean {
 
 /** Whether this fight may roll twice and keep one, whichever kind it is. */
 export function rulesetCombatAdvantage(combat: RulesetCombat): boolean {
+  // Symbol dice have a die for each: one boost for a roll that is helped, one setback for one that is hindered.
+  if (combat.kind === "symbol-pool") return true;
   return combat.attackRoll?.advantage ?? combat.pool?.advantage ?? false;
 }
 
@@ -53,10 +55,12 @@ export function throwRulesetCombatPool(
   mode: RulesetCombatRollMode = "normal",
   /** A per-die target of this throw's own (a weapon's), held to what the ruleset allows. */
   threshold?: number,
+  /** How many of a symbol pool's dice are upgraded (1.919). */
+  upgrades?: number,
 ): RulesetCombatPoolThrow {
   // A symbol pool (1.382) throws its own dice, against none, and counts its net successes.
   if (definition.resolution.kind === "symbol-pool") {
-    const thrown = throwRulesetSymbolPool(definition, roll, { dice, mode });
+    const thrown = throwRulesetSymbolPool(definition, roll, { dice, mode, ...(upgrades ? { upgrades } : {}) });
     return { rolls: thrown.rolls, successes: thrown.successes, botch: false, target: 0, dice: thrown.dice };
   }
   const once = () => {

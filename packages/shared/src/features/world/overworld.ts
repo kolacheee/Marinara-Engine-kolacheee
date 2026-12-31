@@ -10,6 +10,7 @@ import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldLink, type WorldPlac
 import { worldSettlementOf } from "./engine.js";
 import { worldPlaceByName, worldTripDays, type GameWorld } from "./game-world.js";
 import { WORLD_DAYS_CAP, worldAddedPlace, type WorldPresent } from "./ledger.js";
+import { worldOutSite } from "./roam.js";
 
 export { WORLD_GROUND_LOOKS, type WorldGroundLook };
 
@@ -202,7 +203,9 @@ export function worldLastListedPlace(
   let listed = names.length - 1;
   for (; listed >= 0; listed--) {
     const name = names[listed];
-    if (name && (worldPlaceByName(game.world, name) ?? worldAddedPlace(game, present, name))) break;
+    // (a watchtower the story added is out in the land: the spot the party went to for it holds)
+    if (name && (worldPlaceByName(game.world, name) ?? (!worldOutSite(name) && worldAddedPlace(game, present, name))))
+      break;
   }
   // Down the road to a town and in at its gate, the party is in that town, though the story never named it again (Sonnet
   // company playtest, 2026-12-25: two days on "The road to Greystane", then "Bridge Gate", and the map kept it in

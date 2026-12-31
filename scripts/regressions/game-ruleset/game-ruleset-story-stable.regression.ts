@@ -117,6 +117,25 @@ assert.equal(dying.stable, false, "one never stabilised is dying, as before");
   assert.equal(track(standing.live, "death_save_failures"), 0);
 }
 
+// ── A story's blow lays them down, and health back gets them up (Sonnet D&D playtest, 2026-12-27) ──
+{
+  const out = (live: RulesetLiveStates) => (live[KEY]?.conditions ?? []).includes("unconscious");
+  const fell = tell('[sheet: who="Mara" op="damage" pool="hp" amount="25"]', {});
+  assert.ok(out(fell.live), "the sheet says so by itself");
+  assert.match(fell.outcomes[0]!.now!, /0\/20; .*on$/u);
+  const again = tell(
+    '[sheet: who="Mara" op="damage" pool="hp" amount="25"] [sheet: who="Mara" op="condition" condition="Unconscious" state="on"]',
+    {},
+  );
+  assert.ok(again.outcomes.every((one) => one.ok) && out(again.live), "said twice is no mistake");
+  const up = tell('[sheet: who="Mara" op="restore" pool="hp" amount="4"]', fell.live);
+  assert.equal(out(up.live), false);
+  const asleep = tell('[sheet: who="Mara" op="damage" pool="hp" amount="2"]', {
+    [KEY]: { conditions: ["unconscious"] },
+  } as never);
+  assert.ok(out(asleep.live), "one asleep for another reason sleeps on");
+}
+
 // ── Health back ends the stable ──
 {
   const healed = tell('[sheet: who="Mara" op="restore" pool="hp" amount="4"]', steadied.live);

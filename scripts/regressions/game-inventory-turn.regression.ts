@@ -386,6 +386,26 @@ try {
     const cutMeta = typeof cutRow!.metadata === "string" ? JSON.parse(cutRow!.metadata) : cutRow!.metadata;
     assert.equal(cutMeta.gameInventoryTurn, undefined);
 
+    // A fight under way goes with the message that opened it, and stays out of a branch cut before that.
+    const lastTurn = (await chats.listMessages(chat.id)).at(-1)!;
+    await chats.patchMetadata(chat.id, {
+      gameActiveState: "combat",
+      gameCombatState: { party: [], enemies: [], startMessageId: lastTurn.id },
+    });
+    const branchMeta = async (payload: Record<string, unknown>) => {
+      const made = await app.inject({ method: "POST", url: `/api/chats/${chat.id}/branch`, payload });
+      assert.equal(made.statusCode, 200, made.body);
+      const row = await chats.getById(made.json().id);
+      const meta = typeof row!.metadata === "string" ? JSON.parse(row!.metadata) : row!.metadata;
+      return { meta, last: (await chats.listMessages(row!.id)).at(-1)!.id };
+    };
+    const whole = await branchMeta({});
+    assert.equal(whole.meta.gameCombatState.startMessageId, whole.last, "the branch's own copy opens its fight");
+    const before = await branchMeta({ upToMessageId: beforeTurn.id });
+    assert.equal(before.meta.gameCombatState, undefined);
+    assert.equal(before.meta.gameActiveState, "exploration");
+    await chats.patchMetadata(chat.id, { gameActiveState: "exploration", gameCombatState: null });
+
     // Deleting a telling that is not shown: the later ones move down with their results.
     await drop("0");
     assert.equal(await gems(), 3);

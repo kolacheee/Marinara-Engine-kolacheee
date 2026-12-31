@@ -1,4 +1,4 @@
-// A chat's Memory Recall: its chunks, their export and import between chats, and rebuilding them from the messages.
+// A chat's Memory recall: its chunks, their export and import between chats, and rebuilding them from the messages.
 import { logger } from "../../lib/logger.js";
 import {
   BUILT_IN_AGENTS,
@@ -28,6 +28,7 @@ import {
   type ChunkAndEmbedMessagesOptions,
 } from "../memory-recall.js";
 import { newId } from "../../utils/id-generator.js";
+import { vectorNumbers, type PackedVector } from "../../utils/packed-vector.js";
 import { memoryChunks } from "../../db/schema/index.js";
 import { and, desc, eq, inArray } from "../../db/file-query.js";
 import { parseExtra, chatHistoryDropStep } from "../../routes/generate/generate-route-utils.js";
@@ -39,6 +40,7 @@ import {
 } from "../memory-recall-embedding.js";
 import { isLocalEmbedderAvailable } from "../../platform/local-models/local-embedder.js";
 import { isRecord } from "../../utils/large-json.js";
+import { shortVector } from "../../utils/short-vector.js";
 import { ChatRequestError } from "./chat-request-error.js";
 import type { DB } from "../../db/connection.js";
 import { isUsableTimestamp, parseChatMetadata, type ChatsStorage } from "./chat-records.js";
@@ -65,11 +67,11 @@ function normalizeMemoryEmbedding(value: unknown): number[] | null {
   return vector;
 }
 
-function parseMemoryEmbedding(raw: string | Float64Array | null): number[] | null {
+function parseMemoryEmbedding(raw: string | PackedVector | null): number[] | null {
   if (!raw) return null;
   // Projected selects hand back the store's packed vector (#5592); the
   // export payload keeps its plain-array JSON shape either way.
-  if (raw instanceof Float64Array) return normalizeMemoryEmbedding(Array.from(raw));
+  if (typeof raw !== "string") return normalizeMemoryEmbedding(vectorNumbers(raw));
   try {
     return normalizeMemoryEmbedding(JSON.parse(raw));
   } catch {
@@ -99,7 +101,7 @@ function normalizeMemoryRecallImportChunk(value: unknown, importedAt: string): C
   };
 }
 
-/** A Memory Recall chunk in a chat's native JSONL export: text only, since the importing install makes the vectors. */
+/** A Memory recall chunk in a chat's native JSONL export: text only, since the importing install makes the vectors. */
 export type ChatTranscriptMemoryChunk = Omit<ChatMemoryRecallExportChunk, "embedding" | "embeddingSpaceId"> & {
   /** Set on a chunk the chat imported from another chat. */
   sourceChatId?: string;
@@ -175,7 +177,7 @@ export async function listChatMemoryChunks(db: DB, storage: ChatsStorage, chatId
   );
 }
 
-/** A chat's Memory Recall chunks in story order, for its Memory Recall export and its native chat file. */
+/** A chat's Memory recall chunks in story order, for its Memory recall export and its native chat file. */
 export function listMemoryRecallChunks(db: DB, chatId: string) {
   return db
     .select({
@@ -193,7 +195,7 @@ export function listMemoryRecallChunks(db: DB, chatId: string) {
     .orderBy(memoryChunks.firstMessageAt);
 }
 
-/** The Memory Recall export of a chat, and the name its file is saved under. */
+/** The Memory recall export of a chat, and the name its file is saved under. */
 export async function exportChatMemoryRecall(db: DB, storage: ChatsStorage, chatId: string) {
   const chat = await storage.getById(chatId);
   if (!chat) throw new ChatRequestError(404, { error: "Chat not found" });
@@ -240,7 +242,7 @@ export async function importChatMemoryRecall(
   const parsed = readMemoryRecallImportPayload(body);
   if (!parsed) {
     logger.warn("[memory-recall] Rejected invalid import payload for chat %s", chatId);
-    throw new ChatRequestError(400, { error: "Invalid Memory Recall export file" });
+    throw new ChatRequestError(400, { error: "Invalid memory recall export file" });
   }
   if (parsed.chunks.length === 0) {
     logger.warn("[memory-recall] Rejected import with no usable chunks for chat %s", chatId);
@@ -278,7 +280,7 @@ export async function importChatMemoryRecall(
       id: newId(),
       chatId,
       content: chunk.content,
-      embedding: chunk.embedding ? JSON.stringify(chunk.embedding) : null,
+      embedding: chunk.embedding ? JSON.stringify(shortVector(chunk.embedding)) : null,
       embeddingSpaceId: chunk.embedding ? (chunk.embeddingSpaceId ?? null) : null,
       messageCount: chunk.messageCount,
       sourceChatId: importedSourceChatId,
@@ -371,8 +373,8 @@ export async function refreshChatMemoryRecall(db: DB, storage: ChatsStorage, cha
 }
 
 /**
- * Whether something can read the memories of the chat as it is stored now: its Memory Recall, or a custom agent of the
- * chat that is given recalled memories, which gets them with Memory Recall off too.
+ * Whether something can read the memories of the chat as it is stored now: its Memory recall, or a custom agent of the
+ * chat that is given recalled memories, which gets them with Memory recall off too.
  */
 export async function chatMemoriesAreRead(db: DB, storage: ChatsStorage, chatId: string): Promise<boolean> {
   const chat = await storage.getById(chatId);
@@ -404,7 +406,7 @@ const embedderIdentity = (source: ChunkAndEmbedMessagesOptions["embeddingSource"
 let catchUpQueue: Promise<void> = Promise.resolve();
 
 /**
- * Call after a save that can turn a chat's Memory Recall on. When it did, the messages written while it was off are
+ * Call after a save that can turn a chat's Memory recall on. When it did, the messages written while it was off are
  * chunked and embedded in the background. A catch-up that is cut short (recall goes off again, the embedder fails, the
  * server stops) goes on after the chat's next reply.
  */

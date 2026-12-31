@@ -57,9 +57,19 @@ export function RulesetInHand({ view, busy, onDraw, onAmmo }: RulesetInHandProps
         {ownTurn && hands.carried.length > 0 && (
           <Select
             label={localizeUi("game.combat.ruleset.inHand.drawLabel")}
-            title={hands.free ? undefined : localizeUi("game.combat.ruleset.inHand.spent")}
+            title={
+              hands.free
+                ? undefined
+                : hands.costs
+                  ? localizeUi("game.combat.ruleset.inHand.unpaid", { budget: hands.costs })
+                  : localizeUi("game.combat.ruleset.inHand.spent")
+            }
             value={null}
-            placeholder={localizeUi("game.combat.ruleset.inHand.draw")}
+            placeholder={
+              hands.costs
+                ? localizeUi("game.combat.ruleset.inHand.drawFor", { budget: hands.costs })
+                : localizeUi("game.combat.ruleset.inHand.draw")
+            }
             disabled={busy || !hands.free}
             onChange={(next) => {
               const item = Number(next);

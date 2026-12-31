@@ -312,6 +312,7 @@ try {
   assert.equal(s.ruleset!.actorId, "brenna", "still their turn");
   assert.equal(s.ruleset!.events?.length, before.events, "nothing has happened yet");
   assert.match(prompt, /kick the table into the guard's legs/u);
+  assert.ok(JSON.parse(prompt).menu.length > 0, "with what is on the menu anyway");
   assert.ok(!prompt.includes('"seed"'));
   const done = await send({ type: "ruleset", optionId: option.id, targetIds: [option.targetIds[0]] });
   assert.equal(done.statusCode, 200, done.body);
