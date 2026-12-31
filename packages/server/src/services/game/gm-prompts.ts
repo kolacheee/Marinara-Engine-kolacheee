@@ -1168,10 +1168,15 @@ function renderRulesetKindCheckLine(
         `When there are two possible outcomes, add branch="label" to this tag and write the branch block described under DICE.`,
       ]
     : [];
+  // Dice or a chance that come only from a sheet: a person of the story throws the player's best ones (strangerSkill).
+  const outsiders =
+    resolution.kind === "dice-sum"
+      ? "anyone outside the party rolls a plain die."
+      : "somebody outside the party (a doctor, a guide) can roll too, named in who: the engine gives them fitting dice, so ask for that check rather than telling how they did.";
   // With no character of their own, a check without a roller would be rolled off a blank sheet.
   const whoSays = playerIsParty
-    ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. Name the member who performs the action, meaning the one whose player wrote that action. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
-    : `Add who="Character Name" to roll for a party member; without who, the check is rolled for the player. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
+    ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. Name the member who performs the action, meaning the one whose player wrote that action. If a who value could match more than one party member, the check is not rolled; ${outsiders} For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
+    : `Add who="Character Name" to roll for a party member; without who, the check is rolled for the player. If a who value could match more than one party member, the check is not rolled; ${outsiders} For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
   const whoClause = `${whoSays} An option in [choices:] that you will ask a check for ends with that check in parentheses, by its name on the sheet.`;
   // Every ruleset has a ladder, so every ruleset can be asked for a step by name.
   // Somebody who rolls against it, where this kind of dice can have two sides (1.885).

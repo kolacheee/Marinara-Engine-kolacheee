@@ -9,6 +9,7 @@ import {
   parseRulesetDefinition,
   readRulesetBuilderState,
   readRulesetLive,
+  rulesetBuilderFollowRemaining,
   rulesetBuilderInitialize,
   rulesetBuilderInitializePreview,
   rulesetBuilderRemaining,
@@ -135,6 +136,21 @@ assert.equal(sanity(undefined), 60);
 const again = rulesetBuilderInitialize(definition, build, state, catalogs, "start");
 assert.equal(again.build.fields.san_start, 75);
 assert.equal(sanity(spent.live, again.build), 42, "played state is never overwritten");
+
+// Points spent after the starting values were set come off what was left; a field changed since is left alone.
+{
+  const bought = rulesetBuilderSpendAction(definition, build, state, catalogs, "buy", "edge", "buy");
+  const applied = applyRulesetBuilder(definition, build, bought, catalogs);
+  const left = rulesetBuilderInitializePreview(definition, applied.build, applied.state, catalogs, "start")!.rows[1]!
+    .next;
+  assert.ok(typeof left === "number" && left < 7);
+  const followed = rulesetBuilderFollowRemaining(definition, applied.build, applied.state, catalogs);
+  assert.equal(followed.build.fields.xp, left);
+  assert.equal(followed.state.initialized?.start?.xp, left);
+  assert.equal(followed.build.fields.san_start, 60, "only what was left follows");
+  const earned = { ...applied.build, fields: { ...applied.build.fields, xp: 20 } };
+  assert.equal(rulesetBuilderFollowRemaining(definition, earned, applied.state, catalogs).build.fields.xp, 20);
+}
 
 // A character described as it already is never gets written to.
 const described = rulesetBuilderInitialize(

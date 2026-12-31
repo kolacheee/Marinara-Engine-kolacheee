@@ -56,6 +56,8 @@ export interface GameDmScreenData {
   place?: string | null;
   time?: string | null;
   weather?: string | null;
+  /** The game's own difficulty steps, where it plays on a ruleset. */
+  difficulties?: Array<{ label: string; value: string }>;
   /** The DM's story (setup config dmStory): its list lines are the story plan. */
   story?: string;
   /** The story plan step the game is at now (metadata.gameDmBeat). */
@@ -1176,15 +1178,18 @@ export function GameDmScreen({
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
       <span className={TITLE}>{t("game.dm.screen.dcTitle")}</span>
       {(
-        [
-          ["easy", 10],
-          ["medium", 15],
-          ["hard", 20],
-          ["veryHard", 25],
-        ] as const
-      ).map(([level, dc]) => (
-        <span key={dc}>
-          {t(`game.dm.screen.dc.${level}`)} <b className="text-[var(--foreground)]">{dc}</b>
+        screen.difficulties ??
+        (
+          [
+            ["easy", "10"],
+            ["medium", "15"],
+            ["hard", "20"],
+            ["veryHard", "25"],
+          ] as const
+        ).map(([level, value]) => ({ label: t(`game.dm.screen.dc.${level}`), value }))
+      ).map(({ label, value }) => (
+        <span key={label}>
+          {label} <b className="text-[var(--foreground)]">{value}</b>
         </span>
       ))}
     </p>

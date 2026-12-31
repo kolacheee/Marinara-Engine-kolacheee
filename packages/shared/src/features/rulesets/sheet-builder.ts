@@ -3838,6 +3838,40 @@ export function rulesetBuilderInitialize(
   };
 }
 
+/** What an initialize step wrote as a pool's `remaining` follows the pool while the character is still being built:
+ *  points spent after the starting values were set come off the sheet too, and points given back return. A field that
+ *  no longer holds what the step wrote (experience earned or spent since, a number typed in) is left alone. */
+export function rulesetBuilderFollowRemaining(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  state: RulesetBuilderState,
+  catalogs: RulesetCatalogEntriesById,
+): { build: RulesetSheetBuild; state: RulesetBuilderState } {
+  if (state.describing || !state.initialized) return { build, state };
+  let next = { build, state };
+  for (const step of definition.sheet.builder?.steps ?? []) {
+    if (step.kind !== "initialize" || !state.initialized[step.id]) continue;
+    const following = step.writes.filter((write) => write.remaining !== undefined).map((write) => write.field);
+    if (!following.length) continue;
+    const preview = rulesetBuilderInitializePreview(definition, next.build, next.state, catalogs, step.id);
+    for (const row of preview?.rows ?? []) {
+      if (!following.includes(row.field) || row.next === null || row.written === undefined) continue;
+      if (row.now !== row.written || row.next === row.written) continue;
+      next = {
+        build: { ...next.build, fields: { ...next.build.fields, [row.field]: row.next } },
+        state: {
+          ...next.state,
+          initialized: {
+            ...next.state.initialized,
+            [step.id]: { ...next.state.initialized![step.id], [row.field]: row.next },
+          },
+        },
+      };
+    }
+  }
+  return next;
+}
+
 /** What one set of creation dice comes to (1.162): the highest `keep` faces, plus `add`, times
  *  `multiplier`. Faces that are not the dice's own count for nothing. */
 export function rulesetCreationDiceTotal(dice: RulesetCreationDice, faces: readonly number[]): number | null {
