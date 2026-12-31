@@ -6,6 +6,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { takesLetterKeys } from "../../lib/keyboard-shortcuts";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { useTranslation as useUiTranslation } from "react-i18next";
 
@@ -71,6 +72,22 @@ export function GameQteOverlay({
     },
     [remaining, onSelect, onTimeout, immediate],
   );
+
+  // The number shown on an action picks it. No number reaches the choices behind: 2 opened "Something else" there and the
+  // event ran out (Call of Cthulhu playtest N33, 2026-12-31).
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || takesLetterKeys(event.target)) return;
+      if (!/^[1-9]$/.test(event.key)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const at = Number(event.key) - 1;
+      const action = actions[at];
+      if (action && !event.repeat) handleSelect(action.label, at);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [actions, handleSelect]);
 
   const handleDismiss = useCallback(() => {
     if (resolved.current) return;

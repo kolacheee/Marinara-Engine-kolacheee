@@ -601,7 +601,7 @@ export interface SkillCheckResult {
    * cover it, so a record never claims a charm that did nothing.
    */
   used?: string;
-  /** What was bought on it by the ruleset's `buys` and what that left (1.881): "Luck, 7 times (now Luck 38)". */
+  /** What was bought on it by the ruleset's `buys` and what that left (1.881): "Luck × 7 (now Luck 38)". */
   bought?: string;
   /** What the roll wrote on the sheet by itself, by the ruleset's `marks` (1.881): "Stress 5; Trauma 1". */
   marked?: string;

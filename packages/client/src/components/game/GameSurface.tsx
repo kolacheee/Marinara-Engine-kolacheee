@@ -12110,33 +12110,6 @@ function GameSurfaceComponent({
     ],
   );
 
-  useEffect(() => {
-    if (!queuedQte || !latestAssistantMsg?.id) return;
-    if (queuedQte.messageId !== latestAssistantMsg.id) return;
-    if (interruptedInteractiveCommandKeysRef.current.has(interactiveCommandKey(activeChatId, queuedQte.messageId))) {
-      setQueuedQte(null);
-      return;
-    }
-    if (activeQte || roomTurnBlocked) return;
-    if (isStreaming || scenePreparing || assetGenerationBlocksScene || directionsPlaying) return;
-    if (latestNarrationText && !narrationDone) return;
-
-    setActiveQte({ ...queuedQte.qte, deadline: Date.now() + queuedQte.qte.timer * 1000 });
-    setQueuedQte(null);
-  }, [
-    activeChatId,
-    queuedQte,
-    latestAssistantMsg?.id,
-    activeQte,
-    roomTurnBlocked,
-    isStreaming,
-    scenePreparing,
-    assetGenerationBlocksScene,
-    directionsPlaying,
-    latestNarrationText,
-    narrationDone,
-  ]);
-
   // Build combat combatant arrays when a pending encounter arrives
   useEffect(() => {
     if (!pendingEncounter) return;
@@ -13314,6 +13287,43 @@ function GameSurfaceComponent({
     inventoryPlayerName,
     latestAssistantMsg?.content,
     localizeUi,
+  ]);
+
+  useEffect(() => {
+    if (!queuedQte || !latestAssistantMsg?.id) return;
+    if (queuedQte.messageId !== latestAssistantMsg.id) return;
+    if (interruptedInteractiveCommandKeysRef.current.has(interactiveCommandKey(activeChatId, queuedQte.messageId))) {
+      setQueuedQte(null);
+      return;
+    }
+    if (activeQte || roomTurnBlocked) return;
+    if (isStreaming || scenePreparing || assetGenerationBlocksScene || directionsPlaying) return;
+    if (latestNarrationText && !narrationDone) return;
+
+    // A failed roll the player may still pay for is not hurried: the event's timer ran out over the offer and took it
+    // away (Call of Cthulhu playtest N33, 2026-12-31). What the event offers joins the choices instead.
+    if (lateBuyChoices.length > 0) {
+      const { actions } = queuedQte.qte;
+      setActiveChoices((offered) => offered ?? actions);
+      setQueuedQte(null);
+      return;
+    }
+
+    setActiveQte({ ...queuedQte.qte, deadline: Date.now() + queuedQte.qte.timer * 1000 });
+    setQueuedQte(null);
+  }, [
+    activeChatId,
+    queuedQte,
+    latestAssistantMsg?.id,
+    activeQte,
+    roomTurnBlocked,
+    isStreaming,
+    scenePreparing,
+    assetGenerationBlocksScene,
+    directionsPlaying,
+    latestNarrationText,
+    narrationDone,
+    lateBuyChoices,
   ]);
 
   // A reply that offers nothing else still offers these, until it is answered.
