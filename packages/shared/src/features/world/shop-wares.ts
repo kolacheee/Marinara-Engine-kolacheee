@@ -2,6 +2,7 @@
 // lies on. Before, a village's shops sold food, rope and tools only, and every blade or salve took a turn with the
 // Game Master (Sonnet playtests, 2026-12-24: clothes shops with nothing but a tent, a charm nobody would buy).
 import { marinaraItem, marinaraItemIdByName, type MarinaraItemPlace } from "../marinara-items.js";
+import type { GameWorld } from "./game-world.js";
 
 /** `arms`: weapons, armour, ammunition and what is thrown; `dress`: clothes and shoes; `remedy`: what heals or cures;
  *  `charm`: worn trinkets and implants; `meal`: food and drink; `paper`: writings; `ride`: animals and bicycles to ride;
@@ -81,3 +82,20 @@ export function worldWareTrade(name: string, category?: string, place?: Marinara
 /** The dearest thing a settlement's shops keep when its rules say nothing of where a thing is sold, in everyday prices:
  *  a hamlet has spears and leather, plate mail takes a capital. */
 export const worldWareDearest = (rank: number, everyday: number) => everyday * 20 * 10 ** Math.max(0, rank);
+
+/** What there is to buy where the party is, as the Game Master is told it: a shop whose maker wrote its goods sells those
+ *  alone, and a cozy world's shops no weapons, poisons or armor (Sonnet builder playtest, 2026-12-31). */
+export function worldMarketBook<
+  T extends { entries: ReadonlyArray<{ name: string; entry?: { item?: { category?: string } } }> },
+>(book: T, world: GameWorld | null | undefined, at: string | undefined, place?: MarinaraItemPlace | null): T {
+  const key = (name: string) => name.trim().toLowerCase();
+  const sells = at ? world?.world.places.find((each) => key(each.name) === key(at))?.sells : undefined;
+  if (!sells?.length && !world?.edits?.cozy) return book;
+  const own = sells?.length ? new Set(sells.map((good) => key(good.name))) : null;
+  return {
+    ...book,
+    entries: book.entries.filter(({ name, entry }) =>
+      own ? own.has(key(name)) : worldWareTrade(name, String(entry?.item?.category ?? ""), place) !== "arms",
+    ),
+  };
+}

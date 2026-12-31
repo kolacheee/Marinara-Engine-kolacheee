@@ -34,6 +34,7 @@ import {
   worldAnimalPeople,
   worldColorsWorn,
   worldSexSaid,
+  worldPlayerLooks,
   toldFoesLeft,
   worldKitArtFamily,
   worldDrawnSeason,
@@ -10097,6 +10098,7 @@ function GameSurfaceComponent({
         baseMembers.unshift({
           id: "persona:default",
           name: "Player",
+          about: worldPlayerLooks(gameWorld?.edits?.player) || undefined,
           avatarUrl: null,
           canRemove: false,
         });
@@ -10129,7 +10131,18 @@ function GameSurfaceComponent({
       const known = cardLook(member.about, card as Parameters<typeof cardLook>[1]);
       return { ...member, known, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
-  }, [chatCharacterIds, chatMeta, characters, characterMap, gameState, npcs, peopleKit, personaInfo, roomHumans]);
+  }, [
+    chatCharacterIds,
+    chatMeta,
+    characters,
+    characterMap,
+    gameState,
+    gameWorld?.edits?.player,
+    npcs,
+    peopleKit,
+    personaInfo,
+    roomHumans,
+  ]);
 
   /** What was told, by the Game Master and by the player, as far as they are written: a reply still coming in is left out, so nobody changes their
    *  clothes with every word of it. */
@@ -10201,7 +10214,8 @@ function GameSurfaceComponent({
       // somebody the world's maker wrote is what they made them, in the party too
       const name = member.name.trim().toLowerCase();
       const written = gameWorld?.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name);
-      const chosen = written?.figure ?? worldAnimalFigure(written?.species);
+      const own = member.id === "persona:default" ? gameWorld?.edits?.player : written;
+      const chosen = own?.figure ?? worldAnimalFigure(own?.species);
       const look = withAnimal(withFigure(told[i]!, chosen), member.name, animals);
       return { ...member, look: inCompanyGear(look, meta, member.name) };
     });
@@ -10515,7 +10529,10 @@ function GameSurfaceComponent({
   // The practice bout (fork): over the game while it is open, on a copy of the party. Not in a shared room, whose
   // players have one fight between them.
   const practiceStyle =
-    combatSetupConfig?.combatDirector === true && !sheetBase?.roomId && isBattleStyle(effectiveCombatStyle)
+    combatSetupConfig?.combatDirector === true &&
+    !gameWorld?.edits?.cozy &&
+    !sheetBase?.roomId &&
+    isBattleStyle(effectiveCombatStyle)
       ? effectiveCombatStyle
       : null;
   const practiceOpen = usePracticeStore((state) => state.open) && practiceStyle !== null;

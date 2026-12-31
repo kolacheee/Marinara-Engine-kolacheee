@@ -184,7 +184,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           edits.added = [...(edits.added ?? []), ...written.places];
         } else if ("people" in written) {
           count = written.people.length;
-          edits.addedPeople = [...(edits.addedPeople ?? []), ...written.people];
+          if (count) edits.addedPeople = [...(edits.addedPeople ?? []), ...written.people];
+          if (written.player) edits.player = written.player;
           // Whoever the description has travel with the player joins as the game starts.
           if (written.companions) {
             const grown = { ...inputs, edits };
@@ -205,7 +206,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           if (!checked.ok) continue;
           next = checked.story;
         }
-        const file = count ? kept(row.name, { ...inputs, edits }, next) : null;
+        const file =
+          count || ("people" in written && written.player) ? kept(row.name, { ...inputs, edits }, next) : null;
         if (file) {
           const updated = "refused" in file ? null : await store.update(row.id, () => file);
           if (!updated || !("row" in updated)) continue;

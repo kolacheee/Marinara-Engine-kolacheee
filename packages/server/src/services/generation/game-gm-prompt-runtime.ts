@@ -1,4 +1,4 @@
-import { companyContext } from "@marinara-engine/shared";
+import { companyContext, worldPlayerText } from "@marinara-engine/shared";
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {
   activeGamePartyIds,
@@ -366,6 +366,10 @@ export async function injectGameGmPromptRuntime(args: {
       /* ignore */
     }
   }
+
+  // Who the world's maker made the player: all there is of them without a persona, their part in the story with one.
+  const written = dm.mode === "player" ? "" : worldPlayerText(args.world?.edits?.player, playerCard !== null);
+  if (written) playerCard = playerCard ? `${playerCard}\n${written}` : `Name: ${args.personaName}\n${written}`;
 
   for (const participant of currentRoomGeneration()?.participants ?? []) {
     if (participant.isHost) continue;

@@ -4,6 +4,7 @@
 // blocks no cell, keeps clear of doors, stairs and tall furniture, and drops out of sight with the wall it hangs on.
 import * as THREE from 'three';
 import { soft, turned, drape } from './furnish.js';
+import { unarmedWorld } from '../unarmed-world';
 
 // ---------------------------------------------------------------- pixel pictures, 32 texels to the unit like every other surface
 const ART = {};
@@ -158,7 +159,8 @@ export function makeDressing(h, kit) {
     space: { live: ['readout', 'garden', 'locker', 'pictureL', 'handrail'], bed: ['locker', 'pictureL', 'readout', 'garden'], cook: ['cabinets', 'garden', 'vent', 'readout'], work: ['readout', 'locker', 'tools', 'conduits'], other: ['readout', 'handrail', 'vent', 'locker'] },
     scrap: { live: ['tarp', 'plates', 'pinmap', 'lights', 'hubcaps', 'wallshelf'], bed: ['tarp', 'hooks', 'lights', 'plates'], cook: ['pans', 'wallshelf', 'hubcaps', 'plates'], work: ['tools', 'hubcaps', 'plates', 'pinmap'], other: ['plates', 'hooks', 'hubcaps'] },
     eastern: { live: ['scrolls', 'vases', 'lattice', 'scroll', 'booksh', 'scrolls', 'fan'], bed: ['scroll', 'lattice', 'vases', 'scroll'], cook: ['pans', 'herbs', 'vases'], work: ['tools', 'scroll', 'vases', 'tools'], other: ['scroll', 'lattice', 'vases'] } };   // fans and paper lanterns are rare indoors (QC eastern panel: one set on every wall)
-  const S = SETS[name] || SETS.medieval;
+  // no weapons, trophies or hanging meat in a cozy world, whose people may be animals
+  const S = unarmedWorld() ? Object.fromEntries(Object.entries(SETS[name] || SETS.medieval).map(([room, list]) => [room, list.filter((x) => !/^(arms|antlers|hams)$/.test(x))])) : SETS[name] || SETS.medieval;
 
   // ---------------------------------------------------------------- the wall behind it: panelling, studs, wall lights
   const panelled = (pl, q) => !kit && (pl.tier === 'patrician' || pl.tier === 'merchant' || pl.tier === 'civic') && ['live', 'bed'].includes(kindOf(q.t));

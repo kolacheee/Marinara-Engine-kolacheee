@@ -24,7 +24,7 @@ import { gameNoncombatants, gamePartySize, storyPartyNames, storyWorldFacts } fr
 import type { GameRepliesBefore } from "./game-market.service.js";
 import { gameTellsFights } from "./ruleset-registry.service.js";
 import { gameStorySpends } from "./story-item-uses.service.js";
-import { gameClockMinutes } from "./time.service.js";
+import { gameStoryClock } from "./time.service.js";
 
 /** The story's state once what the last reply told (a meeting) and what the party did since count, or null when the story
  *  could not be read ahead. Skill checks and saves wait for the turn, which rolls them. */
@@ -66,7 +66,7 @@ export async function storyAhead(
       partySize: gamePartySize(meta, await gameNoncombatants(db, chatId, meta)),
       facts: storyWorldFacts(meta, present),
       spends: gameStorySpends(meta),
-      clock: gameClockMinutes(meta.gameTime),
+      clock: gameStoryClock(meta.gameTime),
       player: replies.player,
       opened: place ? (dungeonWalk.opened ?? []).map((thing) => ({ place, thing })) : [],
       steps: [

@@ -214,14 +214,21 @@ export const worldSettingFestivals = (kit: Kit) =>
 /** The festivals on a game day: the setting's, its faiths' high days, and the fair of each settlement (`placeId`: only
  *  that one's, beside the common ones). */
 export function worldFestivalsOn(
-  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world" | "edits">,
   day: number,
   placeId?: string | null,
 ): WorldFestival[] {
   const at = yearDay(game.kit, day);
-  const setting = game.brief.ownFestivals
-    ? []
-    : FEASTS[familyOf(game.kit)]!.filter(([on]) => on === at).map(([, name, what]) => ({ name, what }));
+  // A world of only its maker's own keeps no day they never made, and a cozy one none for the dead (Sonnet builder
+  // playtest, 2026-12-31).
+  const setting =
+    game.brief.ownFestivals || game.edits?.onlyMade
+      ? []
+      : FEASTS[familyOf(game.kit)]!.filter(
+          ([on, name, what]) =>
+            on === at &&
+            !(game.edits?.cozy && /\b(?:dead|graves?|ghosts?|tomb|armistice|the lost)\b/iu.test(`${name} ${what}`)),
+        ).map(([, name, what]) => ({ name, what }));
   const own = (game.brief.festivals ?? []).flatMap((feast): WorldFestival[] => {
     if (WORLD_SEASONS.indexOf(feast.season) * WORLD_SEASON_DAYS + feast.day - 1 !== at) return [];
     const kept = feast.place === undefined ? undefined : worldPlaceNamed(game.world.places, feast.place);
@@ -240,7 +247,7 @@ export function worldFestivalsOn(
     .map((faith) => ({ name: `High day of ${faith.name}`, what: `those who keep ${faith.name} gather and give alms` }));
   const town = game.world.places.find((place) => place.id === placeId && place.rank !== undefined);
   const fair =
-    town && dayFor(game, town.id, 223) === at
+    town && !game.edits?.onlyMade && dayFor(game, town.id, 223) === at
       ? [
           {
             name: `${town.name} Fair`,
@@ -301,7 +308,7 @@ export interface GameWorldCalendarMonth extends WorldDate {
 }
 /** Every day from one to another with something on it. */
 export function worldCalendarDays(
-  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world" | "edits">,
   span: { from: number; to: number },
   who: { names: readonly string[]; placeId?: string | null; written?: PeopleWritten },
 ): WorldCalendarDay[] {
@@ -316,7 +323,7 @@ export function worldCalendarDays(
 
 /** The Game Master's lines on the date, and what the next days bring. */
 export function worldCalendarLines(
-  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world" | "edits">,
   day: number,
   who: { names: readonly string[]; placeId?: string | null; written?: PeopleWritten },
 ): string {

@@ -1416,6 +1416,7 @@ export function createOverworld(db: DB) {
       const trade = worldWareTrade(name, String(entry.item?.category ?? ""), place);
       if (!worldWareOnShelves(name, place)) continue;
       if (online && (trade === "arms" || trade === "ride")) continue;
+      if (world.edits?.cozy && trade === "arms") continue;
       listed.add(same(name));
       wares.push({
         supply: "ware",

@@ -234,6 +234,22 @@ export const worldEditsSchema = z
       )
       .max(WORLD_EDITS_MAX_PEOPLE)
       .optional(),
+    /** Who the player's character is in this world, for a game without a persona (Capability API 1.955). With a persona,
+     *  only their part in the story is told. */
+    player: z
+      .object({
+        /** What the story calls them. */
+        name: personName.optional(),
+        /** Their part in the story: "the messenger of Mulberry Hollow, on their first delivery". */
+        role: promptSafeText(400).optional(),
+        sex: z.enum(["woman", "man"]).optional(),
+        species: promptSafeText(40).optional(),
+        years: z.number().int().min(1).max(2000).optional(),
+        look: promptSafeText(400).optional(),
+        figure: z.enum(WORLD_FIGURES).optional(),
+      })
+      .strict()
+      .optional(),
     /** Tactical boards painted for places: `b<n>` ids. */
     battlefields: z.array(worldBattlefieldMapSchema).max(WORLD_BATTLEFIELDS_MAX).optional(),
     /** Towns laid out by hand: buildings moved between the town's lots (a lot by its
@@ -485,11 +501,12 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.955 for a figure chosen by hand for what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
   if (
     edits?.onlyMade ||
+    edits?.player ||
     edits?.addedPeople?.some((person) => person.figure) ||
     edits?.added?.some((place) => place.sells || place.foes) ||
     edits?.places?.some((place) => place.sells || place.note || place.foes)
@@ -549,6 +566,7 @@ export function worldEditsEmpty(edits: WorldEdits | null | undefined): boolean {
       !edits.start &&
       !edits.cozy &&
       !edits.onlyMade &&
+      !edits.player &&
       !edits.added?.length &&
       !edits.people?.length &&
       !edits.addedPeople?.length &&

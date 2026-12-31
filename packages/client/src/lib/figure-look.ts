@@ -20,6 +20,8 @@ export interface FigureLook {
   race?: string;
   /** Which animal, for one who is an animal in clothes (`race` "animalfolk"). */
   animal?: string;
+  /** The color of its fur or feathers, where the words tell one ("a red squirrel"). */
+  furColor?: string;
   /** Works at a forge. */
   smith?: boolean;
   fem?: boolean;
@@ -76,7 +78,9 @@ const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:gr[ae]y-blue|blue-gr[ae]y|slate|slate blue)\b/, "#5c7088"],
   [/\b(?:indigo)\b/, "#34406e"],
   [/\b(?:navy|dark blue|midnight blue)\b/, "#2c3a5e"],
-  [/\b(?:light blue|sky blue|pale blue|powder blue)\b/, "#8ab0d0"],
+  [/\b(?:light blue|sky blue|pale blue|powder blue|(?:pale|light) azure)\b/, "#8ab0d0"],
+  [/\bazure\b/, "#4f8ab8"],
+  [/\b(?:jade|sea[ -]green|celadon)\b/, "#5f9a80"],
   [/\b(?:blue|denim|sapphire|cobalt)\b/, "#40618f"],
   [/\b(?:teal|turquoise|cyan)\b/, "#2f7a80"],
   [/\b(?:dark green|forest green|emerald|olive)\b/, "#3f5a3c"],
@@ -95,6 +99,14 @@ const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:gr[ae]y|silver)\b/, "#8a8a90"],
   [/\b(?:white|cream|ivory)\b/, "#e6e2d8"],
   [/\b(?:black|dark)\b/, "#2a2a30"],
+];
+const FUR: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:red|russet|ginger|rust\w*|copper|orange)\b/, "#b4603a"],
+  [/\b(?:gr[ae]y|silver)\b/, "#8a8486"],
+  [/\b(?:black|dark)\b/, "#3a3638"],
+  [/\b(?:white|snowy|cream)\b/, "#e8e2d8"],
+  [/\b(?:gold(?:en)?|sandy|tan|fawn)\b/, "#c8904a"],
+  [/\b(?:brown|chestnut)\b/, "#7a5238"],
 ];
 const HAIR: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:silver(?:y)?|ice|icy|pale|light)[ -]blue\b/, "#9fb4d0"],
@@ -301,6 +313,7 @@ const HAIRSTYLES: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bcornrows\b/, "cornrows"],
   [/\bbox braids\b/, "boxbraids"],
   [/\b(?:pigtails|twin ?tails)\b/, "twintails"],
+  [/\bhair\b[^,.;]{0,16}\b(?:tied|gathered|drawn|pulled|bound|worn) (?:up )?high\b/, "highpony"],
   [/\bhigh pony ?tail\b/, "highpony"],
   [/\blow pony ?tail\b/, "tied"],
   [/\bpony ?tail\b/, "pony"],
@@ -429,9 +442,13 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
         .map((clause) => (/^\s*(?:[\w'-]+\s+){0,2}[\w-]+\s*$/.test(clause) ? worldAnimalFigure(clause) : undefined))
         .find(Boolean) ?? worldAnimalTold(text));
   const said = clauses.join(" , ");
+  const furColor =
+    animal &&
+    FUR.find(([words]) => new RegExp(`${words.source}[ -](?:[\\w-]+ )?(?:${animal}|fur(?:red)?)\\b`).test(text))?.[1];
   const look: FigureLook = {
     ...(race ? { race } : {}),
     ...(animal ? { race: "animalfolk", animal } : {}),
+    ...(furColor ? { furColor } : {}),
   };
   const she = count(
     text,
@@ -469,8 +486,10 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
         ) || /^\s*old\b/.test(text)
   )
     look.old = true;
+  // told to be younger, nobody has the lined face of an old one of their kind
+  else if (age && age < 50) look.old = false;
   if (
-    /\b(?:huge|enormous|gigantic|giant of a|massive|hulking|mountain of a)\b(?! (?:sword|axe|eyes|hat|smile))/.test(
+    /\b(?:huge|enormous|gigantic|giant of a|massive|hulking|mountain of a)\b(?! (?:[\w-]+ )?(?:sword|axe|eyes|hat|smile|tail|ears?|paws?|teeth|beard|mustache|moustache|horns|antlers|hands|nose|scarf|pack|backpack|bag))/.test(
       said,
     )
   )
@@ -529,15 +548,23 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     const style = HAIRSTYLES.find(([words]) => words.test(at));
     if (style) look.hair = look.fem === false && style[2] ? style[2] : style[1];
     // "a flat cap over short grey hair": the hair's own words, not the cap's
+    // "a grey-streaked topknot": dark hair with grey in it, on somebody who is not old
+    const streaked =
+      !look.old &&
+      /\b(?:gr[ae]y|silver|white)[ -](?:streaked|flecked|threaded|touched)\b|\b(?:streak(?:s|ed)?|flecks|flecked|threads|shot|touch(?:es)?) (?:of|with) (?:gr[ae]y|silver|white)\b/;
+    const greying = streaked && streaked.test(at);
+    if (greying) look.hairStreak = "#a8a4a4";
     look.hairColor = /\bredhead/.test(at)
       ? "#a5522c"
       : (coloured(
-          hairClauses,
+          greying && streaked ? hairClauses.map((clause) => clause.replace(streaked, " ")) : hairClauses,
           /\bhair(?:ed)?\b|\bbraids?\b|\bplaits?\b|\bcurls\b|\bpony ?tail\b|\bbun\b|\bbob\b|\bafro\b|\blocs\b|\bmohawk(?:ed)?\b|\bundercut\b|\bbuzz ?cut\b|\btopknot\b|\bblonde?\b|\bbrunette\b|(?<=\bsides\b.*)\btop\b/,
           HAIR,
-        ) ?? HAIR.find(([words]) => words.test(listed.join(" , ")))?.[1]);
+        ) ??
+        HAIR.find(([words]) => words.test(listed.join(" , ")))?.[1] ??
+        (greying ? "#3a3438" : undefined));
   }
-  look.hairStreak = coloured(clauses, STREAK, DYE);
+  look.hairStreak = coloured(clauses, STREAK, DYE) ?? look.hairStreak;
   look.eyes = coloured(clauses, /\beyes?\b|\beyed\b/, EYES);
   look.skin = SKIN.find(([words]) => words.test(said))?.[1];
   const beard = [
@@ -576,6 +603,15 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (top) {
     look.top = top[1];
     look.topColor = coloured(clauses, top[0], CLOTH);
+    // "pale azure and white robes": the first color is the cloth's and the second its edges'
+    const pair = clauses
+      .map((clause) => clause.slice(0, clause.search(top![0])).match(/((?:[\w-]+ )?[\w-]+) and ((?:[\w-]+ )?[\w-]+) $/))
+      .find(Boolean);
+    const [first, second] = [1, 2].map((i) => CLOTH.find(([words]) => pair && words.test(pair[i]!))?.[1]);
+    if (first && second) {
+      look.topColor = first;
+      look.trimColor = second;
+    }
     if (VESTS.test(top[1]) || JACKETS.test(top[1])) look.underColor = coloured(clauses, under?.[0] ?? UNDER, CLOTH);
     // steel stays steel: the colour is of what is worn below it
     if (top[1] === "cuirass")
@@ -618,11 +654,12 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     look.topColor = apart[0]?.[1];
     if (!look.bottomColor && apart[1]) look.bottomColor = apart[1][1];
   }
-  look.trimColor = coloured(
-    clauses,
-    /\b(?:piping|trim|(?:shoulder|side|chest|sleeve) (?:panels?|stripes?|patches)|panels|stripes|accents)\b/,
-    CLOTH,
-  );
+  look.trimColor =
+    coloured(
+      clauses,
+      /\b(?:piping|trim|(?:shoulder|side|chest|sleeve) (?:panels?|stripes?|patches)|panels|stripes|accents)\b/,
+      CLOTH,
+    ) ?? look.trimColor;
   const sash = /\b(?:sash|cummerbund|baldric)\b/;
   if (sash.test(said)) {
     look.beltColor = coloured(clauses, sash, CLOTH);

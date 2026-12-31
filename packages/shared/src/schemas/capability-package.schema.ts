@@ -2002,6 +2002,7 @@ const capabilityPackageManifestBaseSchema = z
 //        or one of the animals drawn upright and in clothes. An older Engine refuses the edit.
 //        A place says what it `sells` and which `foes` hold it ({who, boss?}), a compiled place can be given a `note`, and a world can hold `onlyMade` (none of the
 //        settlements, places and residents the Engine would add; `POST /api/game-worlds` and `/write` take it).
+//        A world says who the player's character is (`edits.player`: name, role, sex, species, years, look, figure).
 export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 955 } as const);
 
 const capabilityApiVersionSchema = z

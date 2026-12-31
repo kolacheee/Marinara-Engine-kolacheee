@@ -54,6 +54,7 @@ import {
   worldPremiseAsked,
   type WorldBrief,
   worldWarUnwanted,
+  worldPlayerText,
 } from "@marinara-engine/shared";
 import { type StoredChatRecord, parseMeta, parseJSON, parseChatCharacterIds } from "./game-chat-records.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
@@ -1345,6 +1346,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // else what the setup chose, else the Experience's or its story's own. Without it the story arc could
     // start somewhere the first scene then contradicts (#9084).
     const setupStory = setupWorld ? gameStoryFromMetadata(meta, setupWorld) : null;
+    // Who the world's maker made the player, as every turn tells it (game-gm-prompt-runtime.ts).
+    const madePlayer = worldPlayerText(setupWorld?.edits?.player, personaCard !== null);
+    if (madePlayer) personaCard = [personaCard ?? "Name: Player", madePlayer].join("\n");
     const setupIntro = gameIntroFor(
       readGameIntro(meta.gameExperienceIntro) ?? setupStory?.intro,
       readGameIntroChoice(meta.gameIntro),

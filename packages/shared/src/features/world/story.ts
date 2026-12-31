@@ -3856,6 +3856,9 @@ export function storyPaceNotice(story: StoryScript, turn: StoryTurn): string | n
   return `This reply takes the party no further than one step of a quest. If it travels, the reply ends as it arrives, with the people there turning to it; if it meets someone, it ends on their first words to it. Let no more hours pass after that. Nobody else does a step for the party, the player's character says and does nothing the player has not said, and nothing of a later step or of the story's ending is told yet. One obstacle takes one check: failed, it costs the party something (time, noise, a wound, a thing lost) and the way on opens all the same, or another way shows, and it is not rolled for again. End on something the player can answer, never on a check alone. Do not write [session_end].`;
 }
 
+/** How many of the quests that are over the Game Master is reminded of, the latest. */
+const STORY_QUESTS_OVER = 8;
+
 /** What the story says to the Game Master this turn: its values (hidden from the player), the standing
  *  directions in force, what it asks now, the scene just shown, any scene to narrate now, and which of
  *  its own moments are not open now. */
@@ -3903,6 +3906,33 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
         (quest) =>
           `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${storyGoalsText(quest)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
       ),
+    );
+  // What is over stays over: a companion who walked out for good was offered to the party again the next turn (Sonnet
+  // builder playtest, 2026-12-31).
+  const over = storyObjectives(story, turn.state, turn.now)
+    .filter((quest) => quest.summary && (quest.done || quest.failed))
+    .slice(-STORY_QUESTS_OVER);
+  if (over.length)
+    lines.push(
+      "Quests that are over. What came of them holds from now on: never undo it, offer it again or bring back somebody who left because of it:",
+      ...over.map((quest) => {
+        const last = story.events
+          .filter((event) => event.id.startsWith(`${quest.flag}-`) && (turn.state.fired[event.id] ?? 0) > 0)
+          .filter((event) =>
+            event.do.some(
+              (action) =>
+                "set" in action &&
+                action.set === quest.flag &&
+                Number(action.value) === Number(turn.state.flags[quest.flag]),
+            ),
+          )
+          .at(-1);
+        const told = (last?.do ?? [])
+          .flatMap((action) => ("tell" in action ? [action.tell.trim()] : []))
+          .filter((tell) => !/^The quest ".*" is done\b/u.test(tell))
+          .join(" ");
+        return `- "${quest.title}": ${quest.failed ? "lost" : (quest.outcome ?? "done")}.${told ? ` ${told}` : ""}`;
+      }),
     );
   const clocks = story.flags.filter((flag) => flag.clock);
   if (clocks.length) {

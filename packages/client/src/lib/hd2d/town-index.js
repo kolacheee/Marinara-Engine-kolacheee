@@ -205,7 +205,8 @@ function anchorOf(index, worldTown, wb, byWorld, at) {
 }
 
 /** The town as the Game Master is told it: its size, market, quarters and landmarks, gates. */
-export function townBrief(index, people = 0) {
+/** ... `made`: only the places its maker made count, so the generator's own great buildings are left out. */
+export function townBrief(index, people = 0, made = false) {
   // every name as the setting says it: the Game Master was told of a modern city's castle and fishmongers
   const parts = [], say = index.say, walls = !['modern', 'twenties', 'cyber', 'space'].includes(index.kit);
   const pop = Math.round((index.pop || 0) / 50) * 50;
@@ -215,11 +216,12 @@ export function townBrief(index, people = 0) {
   for (const g of index.greats) if (!g.ruin) { const label = say(g.label); kinds.set(label, (kinds.get(label) || 0) + 1); }
   const ruins = index.greats.filter((g) => g.ruin).map((g) => say(g.label));
   const named = [...kinds].map(([label, n]) => (n > 1 ? `${n > 4 ? 'several' : n} ${plural(lc(label))}` : lc(label)));
-  if (named.length) parts.push(`${index.city ? 'Round the main market' : 'In town'}: ${named.slice(0, 14).join(', ')}.`);
-  if (ruins.length) parts.push(`Ruins: ${[...new Set(ruins)].map(lc).join(', ')}.`);
-  if (index.quarters.length) parts.push(`Quarters: ${index.quarters.slice(0, index.marks.length ? 18 : 12).map((q) => `${say(q.name)} (${index.marks.length ? q.way || 'the middle' : say(q.trade)})`).join(', ')}.`);
+  if (made) parts.push('Every other building is a home or a workshop with no part in the story: name no others.');
+  if (named.length && !made) parts.push(`${index.city ? 'Round the main market' : 'In town'}: ${named.slice(0, 14).join(', ')}.`);
+  if (ruins.length && !made) parts.push(`Ruins: ${[...new Set(ruins)].map(lc).join(', ')}.`);
+  if (index.quarters.length && !made) parts.push(`Quarters: ${index.quarters.slice(0, index.marks.length ? 18 : 12).map((q) => `${say(q.name)} (${index.marks.length ? q.way || 'the middle' : say(q.trade)})`).join(', ')}.`);
   const marks = [...new Set(index.landmarks.filter((l) => l.h >= 1.4).map((l) => say(l.name)))];
-  if (marks.length) parts.push(`Landmarks seen across the city: ${marks.slice(0, 8).join(', ')}.`);
+  if (marks.length && !made) parts.push(`Landmarks seen across the city: ${marks.slice(0, 8).join(', ')}.`);
   if (index.square) parts.unshift(`The party's side of town centers on ${index.square}.`);
   if (index.marks.length) parts.push(`Known places by their way from the middle: ${index.marks.slice(0, 16).map((m) => m.name + (m.way ? ` (${m.way})` : '')).join(', ')}.`);
   // the elevated trains run overhead in the drawn streets: the Game Master may send the party to a station of theirs

@@ -479,6 +479,7 @@ import {
   type StoryTurn,
   readWorldLedger,
   worldDaysTold,
+  worldMarketBook,
   worldKitItems,
   gameWorldKitFromMetadata,
   worldHomePaysRent,
@@ -1099,7 +1100,7 @@ import {
   addMinutes,
   createInitialTime,
   formatGameTime,
-  gameClockMinutes,
+  gameStoryClock,
   toldDaysMinutes,
   type GameTime,
 } from "../game/time.service.js";
@@ -2865,7 +2866,7 @@ export function createGenerationRunner(
                   // What items' uses spent of story numbers in fights (1.359), recorded this turn.
                   spends: gameStorySpends(chatMeta),
                   // The game's clock, for what being in a place does over time (1.362).
-                  clock: gameClockMinutes(chatMeta.gameTime),
+                  clock: gameStoryClock(chatMeta.gameTime),
                   // A shade carried lit (1.365), for the exposures it keeps off.
                   shade: storyPartyCarriesShade(exposureSheets),
                   player: input.userMessage ?? replies.player,
@@ -6959,7 +6960,12 @@ export function createGenerationRunner(
             promptMarketBook && promptMarketDay && pinnedGameRuleset?.status === "ok"
               ? rulesetMarketPromptText(
                   pinnedGameRuleset.definition,
-                  promptMarketBook,
+                  worldMarketBook(
+                    promptMarketBook,
+                    promptWorld,
+                    promptMarketDay.place?.name,
+                    marinaraShopPlace(chatMeta),
+                  ),
                   promptMarketDay.place,
                   gameRulesetLayerOptions(pinnedGameRuleset),
                   promptMarketDay.day,
@@ -6967,12 +6973,17 @@ export function createGenerationRunner(
               : promptKitItems?.definition.items?.market
                 ? rulesetMarketPromptText(
                     promptKitItems.definition,
-                    promptItemBook ??
-                      (await loadGameInventoryItemBook(
-                        db,
-                        { metadata: chatMeta, playerName: personaName || null },
-                        "game-master",
-                      )) ?? { entries: [], coins: [] },
+                    worldMarketBook(
+                      promptItemBook ??
+                        (await loadGameInventoryItemBook(
+                          db,
+                          { metadata: chatMeta, playerName: personaName || null },
+                          "game-master",
+                        )) ?? { entries: [], coins: [] },
+                      promptWorld,
+                      (await promptPlace())?.name,
+                      marinaraShopPlace(chatMeta),
+                    ),
                     await promptPlace(),
                   )
                 : undefined;
