@@ -135,9 +135,11 @@ export function houseLook(set, setting, { below = false, wallTint = 0xffffff, fl
       floor: () => draw(`house-floor-${key}`, 128, 128, ff), floorTint: twenties || below ? 0xffffff : floorTint, liquid: 0x2a4650, sconces: true,
       ...AMB.modern, ...(twenties ? { lamp: 0xffc074, amb: [0xb8a890, 0x3a2c1e, .8] } : { lamp: 0xe8f4ff, amb: [0x9aa4b0, 0x22262a, .62], cap: 0x3e3c38 }) };
   }
+  // a wasteland's buildings are the old world's, ruined and squatted (wasteland panel 2026-12-31): stained, debris, tags
+  const scrap = k === 'scrap';
   const floor = () => draw(`house-floor-${fk}-${k}-${old}`, 128, 128, MANOR_OLD_FLOOR[old] || FLOORS[fk][k]);
-  const wall = () => draw(`house-wall-${fk}-${k}-${old}`, W, H, MANOR_OLD[old] || WALLS[fk][k]);
-  return { cave: false, house: { kind, kit, period: setting === 'the_1920s', below, plain: old > 0 }, wall, wallTint, floor, floorTint,
+  const wall = () => draw(`house-wall-${fk}-${k}-${old}${scrap ? '-d' : ''}`, W, H, scrap ? derelict(WALLS[fk][k]) : MANOR_OLD[old] || WALLS[fk][k]);
+  return { cave: false, house: { kind, kit, period: setting === 'the_1920s', below, plain: old > 0, ...(scrap && !below ? { derelict: true } : {}) }, wall, wallTint, floor, floorTint,
     liquid: 0x2a4650, sconces: true, ...AMB[k] };
 }
 
@@ -147,3 +149,5 @@ export const marbleWall = () => draw('mausoleum-wall', W, H, (px, r) => {
     let vx = x + 4 + r() * 20; for (let k = 0; k < 20; k++) { px('#a8a49a', vx, y + 1 + k, 1, 1); vx += (r() - .5) * 2.2; } }
   px('#3a3632', 0, 66, W, 8); px('#6a6660', 0, 66, W, 1); });
 export const marbleFloor = () => draw('mausoleum-floor', 128, 128, tiles('#e6e4de', '#6a6660', '#9a968e', 32));
+/** A lab's white floor tiles, grouted grey (sci-fi panel 2026-12-31: the lab floor read as castle flagstones). */
+export const labFloor = () => draw('lab-floor', 128, 128, tiles('#e8ecee', '#dfe4e8', '#a8b0b6', 16));

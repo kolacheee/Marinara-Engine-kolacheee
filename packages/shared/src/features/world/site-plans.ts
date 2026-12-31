@@ -726,7 +726,7 @@ const EASTERN_SPARE_ROOMS: Record<SiteTemplateId, Record<"top" | "up" | "ground"
  *  cells, the crypt torch stands). A plan kind names a period building type, chosen by the seed where there are several:
  *  the "keep" is a police precinct, a jail, an asylum, a prison or a hotel. Institutions and hotels are laid out as rooms
  *  off a corridor, like a manor; the church keeps its nave on an axis. */
-type PeriodStyle = "twenties" | "modern";
+type PeriodStyle = "twenties" | "modern" | "wasteland";
 const R = (name: string, use: SiteRoomUse, size: 1 | 2 | 3, zone: RoomSpec["zone"], furniture: readonly number[], more: Partial<RoomSpec> = {}): RoomSpec => ({ name, use, size, zone, furniture, ...more });
 const MANSION: TemplateSpec = {
   id: "manor",
@@ -1098,6 +1098,13 @@ const PERIOD_KEEPS: Record<PeriodStyle, readonly (readonly [TemplateSpec, number
     [PRISON, 0.3],
     [HOTEL, 0.3],
   ],
+  // after the fall: the old world's institutions, ruined and held by whoever took them
+  wasteland: [
+    [PRECINCT, 0.3],
+    [PRISON, 0.25],
+    [ASYLUM, 0.25],
+    [HOTEL, 0.2],
+  ],
 };
 /** A period building's template, its kind chosen by the seed (its own draw: the plan's own randomness is untouched). */
 function periodTemplate(style: PeriodStyle, template: SiteTemplateId, seed: number): TemplateSpec {
@@ -1138,7 +1145,7 @@ const PERIOD_SPARE_ROOMS: Record<SiteTemplateId, Record<"top" | "up" | "ground" 
 
 // ── The plan ──
 
-export type SiteStyle = "eastern" | "twenties" | "modern";
+export type SiteStyle = "eastern" | "twenties" | "modern" | "wasteland";
 
 export interface SitePlanInput {
   template: SiteTemplateId;
@@ -1204,7 +1211,7 @@ export interface SitePlan {
 /** The plan of a site: the same input always gives the same building. */
 export function sitePlan(input: SitePlanInput): SitePlan {
   const eastern = input.style === "eastern";
-  const period = input.style === "twenties" || input.style === "modern" ? input.style : null;
+  const period = input.style === "twenties" || input.style === "modern" || input.style === "wasteland" ? input.style : null;
   const spec = period ? periodTemplate(period, input.template, input.seed) : (eastern ? EASTERN_TEMPLATES : TEMPLATES)[input.template];
   const random = marinaraRandom(`site:${input.template}:${input.seed}:${input.wealth}${eastern ? ":e" : period ? `:${period}` : ""}`);
   // The footprint, a little wider or narrower and deeper or shallower than the template's, by its own

@@ -20,7 +20,7 @@ import { tex, M, plain, box, flame, preloadGLB, hd2dAsset } from '../hd2d/models
 import { settingLook, wallFixture, templeBay, templeProp } from './dressing.js';
 import { dungeonSurfaces } from './tilepack.js';
 import { SET_PROPS, owTex, owBase } from './props.js';
-import { HOUSE_SETS, houseLook, marbleFloor, marbleWall } from './house-look.js';
+import { HOUSE_SETS, houseLook, labFloor, marbleFloor, marbleWall } from './house-look.js';
 import { foundTrap, houseDoor, houseLamp, houseModels, houseRug, houseWallItem, madeChest, portcullis, siteLink } from './props-house.js';
 import { buildPiece } from './underground/index.js';
 import { culverts, dressTunnels, furnish, growths, underLook, wallLamp } from './underground/place.js';
@@ -85,7 +85,7 @@ function lookOf(setId, setting, style, map, site) {
     dungeon_sewer: built({ wall: () => tex('brick_a'), wallTint: 0x9aa48a, floor: () => tex('m/floor_slate'), floorTint: 0x8a9480, liquid: 0x4a5a28, amb: [0x7a9a80, 0x1a2014, .95], lamp: 0xffc080, fog: 0x050806, cap: 0x2a2e26, sconces: true, gutter: true }),
     dungeon_temple: built({ wall: () => tex('ashlar'), wallTint: 0xf0d8b0, floor: () => tex('m/floor_hall'), floorTint: 0xe0c8a0, liquid: 0x3a7a8a, amb: [0xb0a080, 0x241a10, .7], lamp: 0xffc070, fog: 0x0a0806, cap: 0x4a3c2c, sconces: true }),
     station_corridor: built({ wall: () => owTex('space/hull_a'), wallTint: 0xd0d8e0, floor: () => owTex('cyber_grate'), floorTint: 0x9aa4b0, liquid: 0x40c8e0, liquidGlow: .6, amb: [0x9ab0d0, 0x1a2028, .85], lamp: 0xe8f4ff, fog: 0x06080c, cap: 0x1c2026, strips: 0xcfe8ff, station: true }),
-    station_lab: built({ wall: () => owTex('space/hull_w'), wallTint: 0xf0f0f0, floor: () => tex('m/floor_hall'), floorTint: 0xdce8f0, liquid: 0x60ff60, liquidGlow: .7, amb: [0xd0e0f0, 0x283038, .8], lamp: 0xf0f8ff, fog: 0x080a0c, cap: 0x262a30, strips: 0xf0f8ff, station: true }),
+    station_lab: built({ wall: () => owTex('space/hull_w'), wallTint: 0xf0f0f0, floor: labFloor, floorTint: 0xdce8f0, liquid: 0x60ff60, liquidGlow: .7, amb: [0xd0e0f0, 0x283038, .8], lamp: 0xf0f8ff, fog: 0x080a0c, cap: 0x262a30, strips: 0xf0f8ff, station: true }),
     station_engine: built({ wall: () => owTex('space/hull_b'), wallTint: 0xb8c0c8, floor: () => owTex('cyber_grate'), floorTint: 0x8a8a90, liquid: 0x40a0ff, liquidGlow: 1, amb: [0xa09080, 0x1a1410, .7], lamp: 0xffb060, fog: 0x08060a, cap: 0x1a1c20, strips: 0xffa040, station: true, pipes: true }),
     station_hydro: built({ wall: () => owTex('space/hull_t'), wallTint: 0xc8e0d0, floor: () => owTex('cyber_grate'), floorTint: 0x90a098, liquid: 0x4aa040, liquidGlow: .3, amb: [0xc0e0c8, 0x1a2418, .95], lamp: 0xf0ffe8, fog: 0x060a08, cap: 0x1c2420, strips: 0xe070ff, station: true }),
   };
@@ -541,7 +541,7 @@ export async function mountDungeon3d(host, opts) {
     const pier = new Set(), column = new Set(); { const seen = new Set(), wallAt = new Set(walls.map(([x, y]) => I(x, y)));
       for (const [x0, y0] of walls) { if (seen.has(I(x0, y0))) continue; const grp = [[x0, y0]]; seen.add(I(x0, y0));
         for (let h = 0; h < grp.length && grp.length <= 6; h++) { const [x, y] = grp[h]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = I(x + dx, y + dy); if (inside(x + dx, y + dy) && wallAt.has(k) && !seen.has(k)) { seen.add(k); grp.push([x + dx, y + dy]); } } }
-        if (grp.length <= 6 && grp.every(([x, y]) => inside(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => wallAt.has(I(x + dx, y + dy)) || !solid(x + dx, y + dy)))) for (const [x, y] of grp) { pier.add(I(x, y)); if (grp.length <= 2 && (!house || house.kind === 'temple')) column.add(I(x, y)); } } }
+        if (grp.length <= 6 && grp.every(([x, y]) => inside(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => wallAt.has(I(x + dx, y + dy)) || !solid(x + dx, y + dy)))) for (const [x, y] of grp) { pier.add(I(x, y)); if (grp.length <= 2 && !look.station && (!house || house.kind === 'temple')) column.add(I(x, y)); } } }
     // a one- or two-cell pier is drawn as a column (base, shaft, capital), not a block whose dark top reads as a hole
     for (const k of column) { const x = k % MW, y = (k - x) / MW, g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g);
       const sm = look.trimMat; box(.86, .22, .86, sm, 0, .11, 0, g); box(.7, .1, .7, sm, 0, .27, 0, g);

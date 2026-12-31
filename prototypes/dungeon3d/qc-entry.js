@@ -11,7 +11,7 @@ globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
 const Q = new URLSearchParams(location.search), n = (k, d) => (Q.has(k) ? +Q.get(k) : d);
 let map, site, info = {}, kept;
 if (Q.get('plan')) {
-  const input = { template: Q.get('plan'), seed: n('seed', 1), wealth: n('wealth', 2), ...(Q.get('undead') === '1' ? { undead: true } : {}), ...(Q.get('fate') ? { fate: Q.get('fate') } : {}), ...(Q.get('terrain') ? { terrain: Q.get('terrain') } : {}), ...(/^wuxia/.test(Q.get('setting') || '') ? { style: 'eastern' } : /^the_1920s/.test(Q.get('setting') || '') ? { style: 'twenties' } : /^modern/.test(Q.get('setting') || '') ? { style: 'modern' } : {}) };
+  const input = { template: Q.get('plan'), seed: n('seed', 1), wealth: n('wealth', 2), ...(Q.get('undead') === '1' ? { undead: true } : {}), ...(Q.get('fate') ? { fate: Q.get('fate') } : {}), ...(Q.get('terrain') ? { terrain: Q.get('terrain') } : {}), ...(/^wuxia/.test(Q.get('setting') || '') ? { style: 'eastern' } : /^the_1920s/.test(Q.get('setting') || '') ? { style: 'twenties' } : /^modern/.test(Q.get('setting') || '') ? { style: 'modern' } : /^post_apo/.test(Q.get('setting') || '') ? { style: 'wasteland' } : {}) };
   const plan = S.sitePlan(input);
   const level = Q.has('level') ? n('level', 0) : plan.entry;
   kept = S.gameDungeonPlannedMap({ plan: input, name: Q.get('name') || 'Site', id: 'qc', level, traps: Q.get('traps') !== '0' });

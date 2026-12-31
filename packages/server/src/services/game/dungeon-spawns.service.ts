@@ -894,6 +894,6 @@ export async function dungeonPlanContext(input: {
   // A wuxia world builds its manors, yamens, temples and tombs in the eastern way (dungeon panel 2026-12-31).
   // A 1920s or modern world builds them as precincts, asylums, hotels, parish churches and mausoleums.
   const family = worldKitArtFamily(gameWorldKitFromMetadata(input.meta) ?? undefined);
-  const style: SiteStyle | null = family === "wuxia" ? "eastern" : family === "jazz_age" ? "twenties" : family === "modern" ? "modern" : null;
+  const style: SiteStyle | null = family === "wuxia" ? "eastern" : family === "jazz_age" ? "twenties" : family === "modern" ? "modern" : family === "wasteland" ? "wasteland" : null;
   return { ...(fate ? { fate } : {}), ...(terrain ? { terrain } : {}), ...(traps ? { traps } : {}), ...(style ? { style } : {}) };
 }
