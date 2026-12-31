@@ -1424,3 +1424,22 @@ process.exit(0);
   provider.fighters.refresh(foe);
   assert.deepEqual(foe.meters.find((one) => one.id === "body")?.filled, [false, true]);
 }
+
+// Harm told outside a fight leaves what the fights' own rules say a grave blow and an empty pool do, and it ends with
+// health (Call of Cthulhu playtest N35, 2026-12-31: 0 Hit Points, and the sheet read "Healthy").
+{
+  const definition = make(under() as never);
+  const build = defaultRulesetSheetBuild(definition);
+  const most = readRulesetLive(definition, build, undefined).pools.find((pool) => pool.id === "hp")!.max;
+  const told = (op: string, amount: number, live = {}) =>
+    applySheetCommandTags(`[sheet: op="${op}" pool="hp" amount="${amount}"]`, {
+      definition,
+      cards: [{ name: "Ada", build }],
+      playerName: "Ada",
+      live,
+    }).live;
+  const wounds = (live: ReturnType<typeof told>) => live.ada?.conditions ?? [];
+  assert.deepEqual(wounds(told("damage", 1)), []);
+  assert.deepEqual(wounds(told("damage", Math.ceil(most / 2))), ["major"]);
+  assert.deepEqual(wounds(told("damage", most)), ["major"], "nobody dies of a told blow by themselves");
+}
