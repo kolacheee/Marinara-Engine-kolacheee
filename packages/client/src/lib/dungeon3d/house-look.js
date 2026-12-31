@@ -69,7 +69,7 @@ const AMB = {   // sky and ground of the fill light, its strength; the lamps' co
   modern: { trim: 0xd8d4c8, amb: [0xb8bcc0, 0x3a3228, .75], lamp: 0xffe0b0, fog: 0x08080a, cap: 0x5a564e, fixture: 'lamp' },
   cyber: { trim: 0x3c4258, amb: [0xb0b4d8, 0x3a2a44, 1.5], lamp: 0xff90d8, fog: 0x07060c, cap: 0x23263a, fixture: 'neon' },
   space: { trim: 0x7a858f, amb: [0xb8c8d8, 0x2a3038, .7], lamp: 0xe8f4ff, fog: 0x07090c, cap: 0x4a545e, fixture: 'panel' },
-  scrap: { trim: 0x5a4c3c, amb: [0xa89c88, 0x2a2018, .85], lamp: 0xffc070, fog: 0x080705, cap: 0x4a4236, fixture: 'bulb' },
+  scrap: { trim: 0x5a4c3c, amb: [0xa89c88, 0x2a2018, 1.2], lamp: 0xffc070, fog: 0x080705, cap: 0x4a4236, fixture: 'scrap' },
   eastern: { trim: 0x5a3024, amb: [0xb0a898, 0x2a2420, .75], lamp: 0xffbd73, fog: 0x080605, cap: 0x32231e, fixture: 'lantern' },
 };
 /** Medieval manor walls by the building's seed (dungeon panel 2026-12-31: the stencilled paper read Victorian):

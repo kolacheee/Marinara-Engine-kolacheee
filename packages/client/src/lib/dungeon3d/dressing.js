@@ -80,6 +80,12 @@ export function wallFixture(g, kind, color, emergency = false) {
     box(.08, .32, .07, red(), 0, 1.9, .02, g);
     box(.08, .06, .35, red(), 0, 2.02, .16, g);
     lantern(g);
+  } else if (kind === 'scrap') {   // wasteland: a bare bulb under a tin-can shade on a bent pipe, its cable stapled down the wall
+    const tin = plain(0x8a8070, { metal: .6, rough: .55 }), cab = plain(0x16140f, { rough: .7 });
+    box(.02, 1.1, .02, cab, .12, 1.3, .01, g); box(.14, .02, .02, cab, .05, 1.85, .01, g);
+    box(.05, .05, .3, tin, 0, 1.92, .15, g);
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, .1, 10, 1, true), tin); shade.position.set(0, 1.84, .3); g.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), diffuser); bulb.position.set(0, 1.77, .3); g.add(bulb);
   } else if (kind === 'bulb') {
     box(.24, .42, .08, iron, 0, 1.65, .04, g);
     box(.18, .28, .15, diffuser, 0, 1.66, .15, g);

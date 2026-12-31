@@ -124,6 +124,21 @@ export function dungeonLook(setId, setting, style) {
  * the traps the party has found) }.
  * Returns { walk(points [{x,y}], ms) -> Promise, place({x,y}), resize(), dispose() }.
  */
+/** A spray-painted word or tag on a canvas, cached by text and colour (round-2 wasteland panel: graffiti should read
+ *  as words: warnings, claims, trade, names). */
+const TAGS = ['KEEP OUT', 'NO WATER', 'DOGS', 'TRADE ->', 'WE LIVE', 'ROT', 'SKAV', 'GONE N', 'BURN IT', 'X 3', 'ASH CREW', 'MINE'];
+const tagCache = new Map();
+function sprayTag(rr) {
+  const text = TAGS[Math.floor(rr() * TAGS.length)], col = ['#e5398c', '#2fb6e8', '#f2d635', '#1a1a1a', '#e8e4d8', '#c83a2a'][Math.floor(rr() * 6)], key = text + col;
+  if (tagCache.has(key)) return tagCache.get(key);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+  x.font = `bold ${text.length > 6 ? 54 : 84}px Impact, 'Arial Black', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineJoin = 'round'; x.strokeStyle = col; x.fillStyle = col; x.globalAlpha = .9; x.lineWidth = 5;
+  x.strokeText(text, 128, 64); x.fillText(text, 128, 64);
+  for (let i = 0; i < 4; i++) { const dx = 40 + i * 50 + (i * 37 % 13); x.fillRect(dx, 80, 3, 12 + (i * 29 % 30)); }   // drips
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; tagCache.set(key, t); return t;
+}
+
 export async function mountDungeon3d(host, opts) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
   await preloadGLB(['barrel', 'chest', 'brazier', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
@@ -430,8 +445,7 @@ export async function mountDungeon3d(host, opts) {
       else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { houseLamp(g, look.fixture, look.lamp); if (!house.derelict || hash(x, y, 63) >= .65) { addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
       else if (look.fixture) {
         wallFixture(g, look.fixture, look.lamp, look.fixture === 'strip');
-        addLight(x + .5, 1.75, y + (look.fixture === 'lantern' ? .32 : .65), look.fixture === 'bulb' ? 2.4 : 2, 5.5, look.lamp, 2);
-        lights[lights.length - 1].wall = [x, y - 1];
+        if (!(house?.derelict && hash(x, y, 64) < .45)) { addLight(x + .5, 1.75, y + (look.fixture === 'lantern' ? .32 : .65), look.fixture === 'bulb' ? 2.4 : 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; }
         if (look.fixture === 'strip') { addLight(x + .78, 1.46, y + .3, .45, 2, 0xe65948); lights[lights.length - 1].wall = [x, y - 1]; }
       }
       else if (look.station) { const dead = look.derelict && hash(x, y, 88) < .5; const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: dead ? 0 : .8 })); s.position.set(0, 1.85, .02); g.add(s); if (!dead) addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
@@ -518,8 +532,8 @@ export async function mountDungeon3d(host, opts) {
         vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
       if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
         if (house?.derelict && hash(x, y, 64) < .45) {   // tags sprayed over the stains (round-2 panel: decay, graffiti)
-          const cols = [0xe5398c, 0x2fb6e8, 0xf2d635, 0x1a1a1a], rr = rngOf(I(x, y) + 31);
-          for (let k = 0; k < 5 + Math.floor(rr() * 5); k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.08 + rr() * .5, .04 + rr() * .1), plain(cols[Math.floor(rr() * cols.length)], { rough: .7 })); m.position.set((rr() - .5) * .8, .6 + rr() * .9, .02 + k * .001); m.rotation.z = (rr() - .5) * 1.4; g.add(m); }
+          const rr = rngOf(I(x, y) + 31), word = sprayTag(rr), m = new THREE.Mesh(new THREE.PlaneGeometry(.95, .48), new THREE.MeshStandardMaterial({ map: word, transparent: true, roughness: .8, depthWrite: false }));
+          m.position.set((rr() - .5) * .15, .75 + rr() * .7, .02); m.rotation.z = (rr() - .5) * .25; g.add(m);
           continue;
         }
         if (house) { if (!house.below) houseWallItem(g, house.plain || house.kind === 'temple' && !outerWall(x, y) ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
