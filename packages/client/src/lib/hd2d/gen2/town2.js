@@ -174,7 +174,7 @@ export function generate(spec) {
     else if (M.shape === 'strand') { y1 = cy - 1; y0 = y1 - M.d + 1; x0 = cl(cx + 1 - (M.w >> 1), 3, W - M.w - 3); x1 = x0 + M.w - 1; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) G.set(x, y, K.SQUARE); }
     else { // a square on the north side of the crossing, astride the north road (a green in a village); or south of it, or off to one side of the north road
       // (1920s and fantasy panels r8-r9 2026-12-31: every seed put the square in the same place, just north of the crossing)
-      const sp = pf.planted ? 0 : seedPick(23), south = sp > .25 && sp < .5 && seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, side = sp >= .5 && sp < .75 ? (seedPick(24) < .5 ? -1 : 1) : 0;
+      const sp = pf.planted ? 0 : seedPick(23), south = sp > .25 && sp < .5 && !(pf.setting === 'cyber' && pf.rank >= 1) && seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, side = (sp >= .5 || (pf.setting === 'cyber' && pf.rank >= 1)) && sp < .75 ? (seedPick(24) < .5 ? -1 : 1) : 0;   /* a stack town's plaza opens off its street, not on the junction (cyber panels r25-r28 2026-12-31: four town seeds with the market where the streets meet) */
       // (1920s panel r12 2026-12-31: both seeds again had the square on the crossing) a quarter of towns hold their market up the north street, set back from the crossing
       const back = sp >= .75 ? 4 + Math.floor(seedPick(25) * 3) : 0;
       if (south) { y0 = cy + 2; y1 = y0 + M.d - 1; } else { y1 = cy - 1 - back; y0 = y1 - M.d + 1; if (y0 < guard + 3) { y0 = guard + 3; y1 = Math.max(y0 + M.d - 1, Math.min(cy - 1, y0 + M.d - 1)); } }

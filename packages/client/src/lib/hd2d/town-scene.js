@@ -1929,8 +1929,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a 1920s town whose square had no room for the war memorial (a market hall in a street market) raises it on open square or green ground near the market
     // (1920s panel r4 2026-12-31: the town had lost its memorial); only the map holding the market draws it
     if (XK?.name === 'twenties' && !P.BLDS.some((b) => b.type === 'marketcross') && P.mx > 0 && P.mx < MW && P.ey > 0 && P.ey < MH) { let best = null;
+      /* a town with a market house raises its memorial by the church, not in the market (1920s panels r27-r28 2026-12-31: the cross stood in front of the market house) */
+      const chD = (P.rank | 0) >= 1 ? (G2B.find((b) => b.type === 'parish')?.doors || [])[0] : null, memT = chD && inG(chD.x, chD.y) ? [chD.x + .5, chD.y + .5] : null;
       for (let y = 2; y < MH - 6; y++) for (let x = 2; x < MW - 3; x++) { let ok = true; for (let j = 0; j < 2 && ok; j++) for (let i = 0; i < 2 && ok; i++) { const kk = at(x + i, y + j); if (kk !== 'square' && kk !== 'green' && kk !== 'yard' || P.bid?.[I(x + i, y + j)] >= 0) ok = false; }
-        if (!ok || solids.some(([a, b2, c, d]) => a < x + 2.4 && c > x - .4 && b2 < y + 2.4 && d > y - .4) || nearDoor(x + 1, y + 1, 1.8)) continue; const dd = Math.hypot(x + 1 - P.mx - 1, y + 1 - P.ey) + (at(x, y) === 'square' ? 0 : 3); if (!best || dd < best[2]) best = [x, y, dd]; }
+        if (!ok || solids.some(([a, b2, c, d]) => a < x + 2.4 && c > x - .4 && b2 < y + 2.4 && d > y - .4) || nearDoor(x + 1, y + 1, 1.8)) continue; const dm = Math.hypot(x + 1 - P.mx - 1, y + 1 - P.ey), dd = memT ? Math.hypot(x + 1 - memT[0], y + 1 - memT[1]) + (dm < 7 ? 40 : 0) : dm + (at(x, y) === 'square' ? 0 : 3); if (!best || dd < best[2]) best = [x, y, dd]; }
       if (best && best[2] < 16) buildCross({ x0: best[0], y0: best[1], W: 2, H: 2, f: 's' }, X); }
     Bk.setLift(null);   /* walls, gates and graves follow the ground: they were drawn at the last building's platform height and sank into a hill (fantasy, 1920s, modern panels r25 2026-12-31: a town church with no churchyard) */
     // a castle ward is closed by a curtain wall, open only where a way comes up to it (a gateway between two piers)
