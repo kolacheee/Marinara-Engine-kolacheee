@@ -538,9 +538,17 @@ export function createOverworld(db: DB) {
     const roam = roamFromMetadata(meta);
     // A spot the world does not list ("the Dorneth road") leaves the party by the last place it does, or where it roamed.
     const listed = worldLastListedPlace(world, present, replies.scoped);
-    const at = roam && listed.since.has((roam.place ?? "").toLowerCase()) ? { x: roam.x, y: roam.y } : null;
+    // (or where the reply said it lies outside the town that lists it: Pathfinder playtest N56, 2026-12-31)
+    const outAt = !!told?.out && !!roam?.place && roam.place === told.name;
+    const at = roam && (outAt || listed.since.has((roam.place ?? "").toLowerCase())) ? { x: roam.x, y: roam.y } : null;
     // Told as outside the settlement and not on the map: near the town, and in none of its beds.
-    const out = !walk && !at && !!told?.out && !!told.name && !worldPlaceByName(world.world, told.name);
+    const toldAt = told?.out && told.name ? worldPlaceByName(world.world, told.name) : undefined;
+    const out =
+      !walk &&
+      !at &&
+      !!told?.out &&
+      !!told.name &&
+      !(toldAt && (toldAt.rank !== undefined || worldIsSite(world, toldAt.id)));
     if (walk)
       return { here: walk.to, walk, at, out, told, present, placeName: undefined, locks, seasons, lights, weathers };
     const place = worldPlaceInForce(
@@ -1611,7 +1619,8 @@ export function createOverworld(db: DB) {
     const land = worldLandNamed(world, placeName);
     const known = land ? undefined : worldPlaceByName(world.world, placeName);
     if (!land && !known && !toldOut && worldToldInTown(world, { name: placeName, size })) return;
-    if (known) {
+    // (a spot of the town that the reply says lies outside it is gone to as one the map does not list)
+    if (known && !(toldOut && known.rank === undefined && !worldIsSite(world, known.id))) {
       // A barrow or a mill the map lists lies outside every town: gone there by the story, the party stands at it, not in
       // the streets or the spot in the fields it left (Sonnet Old-School playtest, 2026-12-27).
       const roamed = meta.gameWorldAt as { near?: unknown } | null | undefined;
@@ -1954,7 +1963,11 @@ export function createOverworld(db: DB) {
   async function overworldLodging(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     // A house the party owns or rents in this town is their bed for the night, free (playtest, 2026-12-23: the party
     // was offered rooms at the inn while its own courtyard house stood in the same town). A stall or warehouse is no bed.
-    if ((await overworldPlace(chatId, meta, world)).out) return null;
+    // (nor is their own bed in reach from out in the land)
+    const { out, at } = await overworldPlace(chatId, meta, world);
+    const near = (each: GameWorld["world"]["places"][number]) =>
+      each.rank !== undefined && Math.hypot(each.at.x - at!.x, each.at.y - at!.y) <= worldPlaceReach(each);
+    if (out || (at && !world.world.places.some(near))) return null;
     const found = await townOf(chatId, meta, world);
     const owned = (found?.present.homes ?? []).filter((each) => each.placeId === found?.town.settlementId);
     const members = await overworldMembers(chatId, meta);
