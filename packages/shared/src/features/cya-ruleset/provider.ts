@@ -25,7 +25,7 @@ import type {
   CyaUnit,
   CyaRollWhy,
 } from "../cya-combat/types.js";
-import { rulesetCheckMarks } from "../rulesets/check-rules.js";
+import { rulesetCheckMarks, rulesetCheckMeets } from "../rulesets/check-rules.js";
 import {
   CyaFighters,
   cyaDistance,
@@ -35,6 +35,7 @@ import {
   type CyaArm,
   type CyaLean,
   type CyaCheckOf,
+  cyaThrowOf,
   type CyaSheet,
 } from "./fighters.js";
 import { reachDreadLimits } from "./dread.js";
@@ -47,6 +48,7 @@ import {
   cyaLeanWords,
   cyaRank,
   cyaRollCard,
+  cyaRulesOf,
   readCyaThrow,
   throwCya,
   type CyaContest,
@@ -410,11 +412,12 @@ export class RulesetCyaProvider implements CyaProvider {
     const { foe } = fighterData(unit);
     const { chase } = notes(state);
     const offers: Offer[] = [];
-    const usable = (def: RulesetCyaAction) => {
+    const usable = (def: RulesetCyaAction, move = false) => {
       const done = fighterData(unit).done?.[def.id] ?? 0;
       if (def.by && def.by !== unit.side) return false;
       if (def.times && done >= def.times) return false;
-      if (def.has && !fighters.has(unit, def.has.list, def.has.names)) return false;
+      // (what a creature can do is said by its moves, not by a list)
+      if (def.has && !move && !fighters.has(unit, def.has.list, def.has.names)) return false;
       if (def.stands && unit.side === "party") {
         const at = fighters.value(unit, { track: def.stands.track });
         if (at < (def.stands.atLeast ?? -Infinity) || at > (def.stands.atMost ?? Infinity)) return false;
@@ -457,7 +460,7 @@ export class RulesetCyaProvider implements CyaProvider {
           ? { dice: -1, bonus: 0, dark: 0 }
           : def.extras?.find((one) => one.id === extra.id);
         return adds && best && unit.run === "player" && (adds.dice || adds.bonus || adds.dark)
-          ? { ...extra, makes: `${best.label} ${this.chance(unit, def, best.value, over.arm, adds)}` }
+          ? { ...extra, makes: `${best.label} ${this.chance(unit, def, best, over.arm, adds)}` }
           : extra;
       });
       // Only a player reads them.
@@ -483,7 +486,7 @@ export class RulesetCyaProvider implements CyaProvider {
           uses: def.uses,
           ...(def.text ? { text: def.text } : {}),
           ...(def.cost ? { cost: def.cost.map((cost) => this.price(cost)).join(", ") } : {}),
-          ...(best ? { chance: `${best.label} ${this.chance(unit, def, best.value, over.arm)}` } : {}),
+          ...(best ? { chance: `${best.label} ${this.chance(unit, def, best, over.arm)}` } : {}),
           ...(over.off ? { off: over.off } : off ? { off: "cost" } : far ? { off: "reach" } : {}),
           ...(def.at === "nobody" || def.at === "self" || far
             ? {}
@@ -512,7 +515,8 @@ export class RulesetCyaProvider implements CyaProvider {
       foe.moves.forEach((move, at) => {
         if (move.inPhase !== undefined && move.inPhase !== !!fighterData(unit).phased) return;
         const def = cya.actions.find((one) => one.id === move.action);
-        if (!def || (move.times && (fighterData(unit).done?.[`move${at}`] ?? 0) >= move.times)) return;
+        if (!def || !usable(def, true) || (move.times && (fighterData(unit).done?.[`move${at}`] ?? 0) >= move.times))
+          return;
         // Nothing grows back while nothing is gone.
         const { left } = fighterData(unit);
         if (def.at === "self" && def.win?.every((one) => (one.step ?? 0) < 0) && (left ?? foe.health) === foe.health)
@@ -894,18 +898,38 @@ export class RulesetCyaProvider implements CyaProvider {
   private price(cost: RulesetCyaMark): string {
     return `${this.counter(cost)} ${cost.by < 0 ? "−" : "+"}${Math.abs(cost.by)}`;
   }
+  /** Whether a counter has as much to give, or as much room left to take it. */
   private affords(unit: CyaUnit, cost: RulesetCyaMark): boolean {
     const live = this.fighters.live(unit);
-    if (!live || cost.by >= 0) return true;
-    if (cost.pool) return (live.pools.find((one) => one.key === cost.pool)?.value ?? 0) + cost.by >= 0;
+    if (!live || !cost.by) return true;
+    if (cost.pool) {
+      const pool = live.pools.find((one) => one.key === cost.pool);
+      if (cost.by < 0) return (pool?.value ?? 0) + cost.by >= 0;
+      return !!pool && pool.value + cost.by <= pool.max - pool.sealed;
+    }
     const track = live.tracks.find((one) => one.id === cost.track);
-    return !!track && track.value + cost.by >= track.min;
+    return !!track && track.value + cost.by >= track.min && track.value + cost.by <= track.max;
+  }
+
+  /** Whether what an action and the extras picked with it cost can be paid together. */
+  covers(ctx: CyaContext, unit: CyaUnit, action: CyaAction, pick: { extras?: string[] }): boolean {
+    const def = this.offers(ctx, unit).find((one) => one.menu.id === action.id)?.def;
+    const costs = [
+      ...(def?.cost ?? []),
+      ...(def?.extras ?? []).flatMap((one) => (one.cost && pick.extras?.includes(one.id) ? [one.cost] : [])),
+    ];
+    const whole = new Map<string, RulesetCyaMark>();
+    for (const cost of costs) {
+      const key = `${cost.track ?? ""}~${cost.pool ?? ""}`;
+      whole.set(key, { ...cost, by: cost.by + (whole.get(key)?.by ?? 0) });
+    }
+    return [...whole.values()].every((cost) => this.affords(unit, cost));
   }
 
   /** How often somebody could pay it. */
   private payments(unit: CyaUnit, cost: RulesetCyaMark): number {
     let times = 0;
-    while (times < 3 && cost.by < 0 && this.affords(unit, { ...cost, by: cost.by * (times + 1) })) times++;
+    while (times < 3 && cost.by && this.affords(unit, { ...cost, by: cost.by * (times + 1) })) times++;
     return times;
   }
 
@@ -966,6 +990,32 @@ export class RulesetCyaProvider implements CyaProvider {
       this.fighters.sheet(unit, { op: "state", state, value });
   }
 
+  /** Up again: what falling wrote on them goes. The wound that felled them stays. */
+  private risen(unit: CyaUnit): void {
+    const { health } = this.cya;
+    if (health.how === "steps") return;
+    delete fighterData(unit).steady;
+    const wound = health.how === "pool" ? (health.major?.conditions ?? []) : [];
+    const ways = health.how === "pool" ? [health.zero, health.zeroMajor, health.major?.fails] : [health.zero];
+    this.unwrite(unit, ways, wound);
+  }
+
+  /** Takes off somebody what a fall wrote on them. */
+  private unwrite(
+    unit: CyaUnit,
+    ways: ReadonlyArray<{ conditions?: readonly string[]; states?: Readonly<Record<string, string>> } | undefined>,
+    stays: readonly string[] = [],
+  ): void {
+    for (const way of ways) {
+      for (const id of way?.conditions ?? [])
+        if (!stays.includes(id) && this.fighters.holds(unit, id)) this.fighters.hold(unit, id, false);
+      for (const id of Object.keys(way?.states ?? {})) {
+        const usual = this.definition.sheet.live.states.find((one) => one.id === id);
+        if (usual) this.fighters.sheet(unit, { op: "state", state: id, value: usual.default ?? usual.values[0]! });
+      }
+    }
+  }
+
   /** The dead are only dead: "Dying. Unconscious. Dead" stood together on the sheet (Sonnet Call of Cthulhu playtest,
    *  2026-12-28). */
   private died(unit: CyaUnit): void {
@@ -1022,7 +1072,6 @@ export class RulesetCyaProvider implements CyaProvider {
   spare(state: CyaState): void {
     const { health, ends } = this.cya;
     const { fighters } = this;
-    const { states } = this.definition.sheet.live;
     for (const unit of state.units) {
       if (unit.side !== "party" || !unit.out || unit.out === "fled" || unit.out === "conceded") continue;
       unit.spared = true;
@@ -1049,13 +1098,7 @@ export class RulesetCyaProvider implements CyaProvider {
         if (left !== undefined && left < 1)
           fighters.sheet(unit, { op: "restore", pool: health.pool, amount: 1 - left, magical: true });
       }
-      for (const way of ways) {
-        for (const id of way.conditions ?? []) if (fighters.holds(unit, id)) fighters.hold(unit, id, false);
-        for (const id of Object.keys(way.states ?? {})) {
-          const usual = states.find((one) => one.id === id);
-          if (usual) fighters.sheet(unit, { op: "state", state: id, value: usual.default ?? usual.values[0]! });
-        }
-      }
+      this.unwrite(unit, ways);
       // Who was all but killed bears a wound that says so, where the ruleset has one.
       if (mortal && health.how === "pool")
         for (const id of health.major?.conditions ?? [])
@@ -1476,6 +1519,8 @@ export class RulesetCyaProvider implements CyaProvider {
     }
     const key = offer.move ? offer.menu.id : offer.def.id;
     data.done = { ...data.done, [key]: add(data.done?.[key], 1) };
+    // However many of a creature's moves are the same action, its own limit is on all of them.
+    if (offer.move) data.done[offer.def.id] = add(data.done[offer.def.id], 1);
     if (offer.built) {
       for (const cost of offer.def.cost ?? []) this.mark(ctx, unit, cost);
       return this.built(ctx, unit, offer, pick.words);
@@ -1534,7 +1579,14 @@ export class RulesetCyaProvider implements CyaProvider {
       if (type === "skill" && id && check?.skills?.includes(id))
         flow.choice = this.fighters.choices(unit, { skills: [id], bonus: check.bonus })[0];
     }
-    if (walksOnly(offer.def)) return this.moveTo(ctx, unit, aimed!);
+    const pay = () => {
+      for (const cost of offer.def.cost ?? []) this.mark(ctx, unit, cost);
+      for (const one of offer.def.extras ?? []) if (one.cost && extras.includes(one.id)) this.mark(ctx, unit, one.cost);
+    };
+    if (walksOnly(offer.def)) {
+      this.moveTo(ctx, unit, aimed!);
+      return pay();
+    }
     const taken = (offer.def.extras ?? []).filter((one) => extras.includes(one.id)).map((one) => one.label);
     ctx.log({
       actor: unit.id,
@@ -1549,8 +1601,7 @@ export class RulesetCyaProvider implements CyaProvider {
     });
     // What it costs comes after what it is: the Game Master's account gives each mark to the deed before it (Sonnet Trophy
     // playtest, 2026-12-30: a bargain's Burden was told as what the briars did).
-    for (const cost of offer.def.cost ?? []) this.mark(ctx, unit, cost);
-    for (const one of offer.def.extras ?? []) if (one.cost && extras.includes(one.id)) this.mark(ctx, unit, one.cost);
+    pay();
     const all = notes(state);
     all.flow = flow;
     all.todo = [{ do: "choose" }];
@@ -1579,7 +1630,7 @@ export class RulesetCyaProvider implements CyaProvider {
     }
     if (offer.built === "clear") {
       const check = cya.weapons?.clear?.check;
-      if (check && !this.plainCheck(ctx, unit, check).success) return;
+      if (check && !this.plainCheck(ctx, unit, check, undefined, undefined, arm).success) return;
       data.jammed = data.jammed?.filter((id) => id !== arm.id);
       ctx.log({ actor: unit.id, code: "clears", values: { weapon: arm.label }, tone: "good" });
       return;
@@ -1607,14 +1658,11 @@ export class RulesetCyaProvider implements CyaProvider {
     check: RulesetCyaCheck,
     stakes?: string,
     /** What asks for it, for the log. */ why?: string,
+    /** The weapon it is about. */ arm?: CyaArm,
   ): CyaThrow & { lost: number } {
-    const of = this.fighters.choices(unit, check)[0]!;
+    const of = this.fighters.choices(unit, check, arm)[0]!;
     const own = this.lean(unit, "any", true, false, undefined, of.value);
-    const thrown = throwCya(
-      this.definition,
-      { label: of.label, value: of.value, isSave: of.type === "save", ...own },
-      ctx.roll,
-    );
+    const thrown = throwCya(this.definition, { ...cyaThrowOf(of), ...own }, ctx.roll);
     const good = (unit.side === "party") === thrown.success;
     ctx.log({
       actor: unit.id,
@@ -1631,7 +1679,7 @@ export class RulesetCyaProvider implements CyaProvider {
     if (!this.fighters.live(unit)) return 0;
     let lost = 0;
     for (const { mark, amount } of rulesetCheckMarks(
-      this.definition,
+      cyaRulesOf(this.definition, of),
       of,
       cyaAsCheck(thrown),
       stakes,
@@ -1735,7 +1783,7 @@ export class RulesetCyaProvider implements CyaProvider {
         const met = this.against(ctx.state, unit, other, def, arm);
         if (def.group !== "attack" && !met.dice && !met.bonus && met.divide === 1 && !met.said.length) return [];
         const chance = cyaChance(
-          this.definition,
+          cyaRulesOf(this.definition, best),
           best.value + own.bonus + met.bonus,
           own.dice + met.dice,
           met.divide,
@@ -1750,13 +1798,14 @@ export class RulesetCyaProvider implements CyaProvider {
   private chance(
     unit: CyaUnit,
     def: RulesetCyaAction,
-    value: number,
+    of: CyaCheckOf,
     arm?: CyaArm,
     more: { bonus?: number; dice?: number; dark?: number } = {},
   ): string {
+    const { value } = of;
     const { bonus, dice, dark } = this.lean(unit, "actions", false, arm?.range !== undefined, undefined, value);
     return cyaChance(
-      this.definition,
+      cyaRulesOf(this.definition, of),
       value + bonus + (more.bonus ?? 0),
       dice + (more.dice ?? 0),
       1,
@@ -1855,12 +1904,13 @@ export class RulesetCyaProvider implements CyaProvider {
       // Asked only what can work: "Dodge -11" for somebody who has given up every defense is no choice (Sonnet GURPS
       // playtest, 2026-12-26).
       for (const one of choices.slice(0, 4)) {
-        if (cyaHopeless(this.definition, one.value + own.bonus)) continue;
+        const rules = cyaRulesOf(this.definition, one);
+        if (cyaHopeless(rules, one.value + own.bonus)) continue;
         options.push({
           id: `${id}~${one.type}~${one.id}`,
           label: choices.length > 1 ? `${answer.label}: ${one.label}` : answer.label,
           value: one.value,
-          chance: `${one.label} ${cyaChance(this.definition, one.value + own.bonus, own.dice, 1, own.dark)}`,
+          chance: `${one.label} ${cyaChance(rules, one.value + own.bonus, own.dice, 1, own.dark)}`,
           ...(answer.text ? { text: answer.text } : {}),
         });
       }
@@ -1975,7 +2025,7 @@ export class RulesetCyaProvider implements CyaProvider {
       options: choices.map((one) => ({
         id: `${one.type}~${one.id}`,
         label: one.label,
-        chance: this.chance(unit, flow.def, one.value, flow.arm, more),
+        chance: this.chance(unit, flow.def, one, flow.arm, more),
       })),
       memo: { best: `${choices[0]!.type}~${choices[0]!.id}` },
     });
@@ -2035,9 +2085,7 @@ export class RulesetCyaProvider implements CyaProvider {
     flow.a = throwCya(
       definition,
       {
-        label: of.label,
-        value: of.value,
-        isSave: of.type === "save",
+        ...cyaThrowOf(of),
         dice,
         bonus,
         dark,
@@ -2075,11 +2123,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const why: CyaRollWhy[] = [];
     const own = this.lean(unit, "answers", true, false, why, flow.with!.value);
     const of = flow.with!;
-    const thrown = throwCya(
-      this.definition,
-      { label: of.label, value: of.value, isSave: of.type === "save", ...own },
-      ctx.roll,
-    );
+    const thrown = throwCya(this.definition, { ...cyaThrowOf(of), ...own }, ctx.roll);
     return why.length ? { ...thrown, why } : thrown;
   }
 
@@ -2243,8 +2287,7 @@ export class RulesetCyaProvider implements CyaProvider {
       }
       if ("buy" in spend) {
         const buy = definition.resolution.buys?.find((one) => one.id === spend.buy);
-        if (!buy || (buy.skills && !(of.type === "skill" && buy.skills.includes(of.id)))) continue;
-        if (buy.saves && !(of.type === "save" && buy.saves.includes(of.id)) && !buy.skills) continue;
+        if (!buy || !rulesetCheckMeets(buy, of)) continue;
         const cost = (times: number): RulesetCyaMark => ({
           ...(buy.track ? { track: buy.track } : { pool: buy.pool }),
           by: (buy.goes === "down" ? -buy.cost : buy.cost) * times,
@@ -2348,13 +2391,14 @@ export class RulesetCyaProvider implements CyaProvider {
       const next = throwCya(
         definition,
         {
-          label: of.label,
+          ...cyaThrowOf(of),
           value: thrown.modifier,
-          isSave: of.type === "save",
           dice: thrown.extra + dice,
           dark: thrown.dark + dark,
           divide: thrown.divide,
-          ...(definition.resolution.kind === "roll-against" ? { dc: thrown.dc - thrown.modifier } : { dc: thrown.dc }),
+          ...(cyaRulesOf(definition, of).resolution.kind === "roll-against"
+            ? { dc: thrown.dc - thrown.modifier }
+            : { dc: thrown.dc }),
         },
         ctx.roll,
       );
@@ -2596,7 +2640,7 @@ export class RulesetCyaProvider implements CyaProvider {
         : effect.to === "actor-side"
           ? cyaIn(state, self.side)
           : effect.to === "target-side"
-            ? cyaIn(state, self.side === "party" ? "foe" : "party")
+            ? cyaIn(state, other?.side ?? (self.side === "party" ? "foe" : "party"))
             : other
               ? [other]
               : flow?.def.at === "nobody"
@@ -2677,6 +2721,7 @@ export class RulesetCyaProvider implements CyaProvider {
       }
       if (effect.back && (unit.out === "down" || unit.out === "dying")) {
         unit.out = undefined;
+        this.risen(unit);
         this.sorelyHurt(unit);
         ctx.log({ actor: unit.id, code: "back", tone: unit.side === "party" ? "good" : "bad" });
       }
@@ -2768,6 +2813,13 @@ export class RulesetCyaProvider implements CyaProvider {
         if (under) data.below = data.below! - under;
         data.left = Math.min(data.foe.health as number, (data.left ?? 0) + amount - under);
       } else this.fighters.sheet(unit, { op: "restore", pool: health.pool, amount });
+    } else if (health.how === "boxes" && data.foe) {
+      // The last ones marked come off, of every kind of harm, as on a sheet.
+      for (const { boxes } of health.kinds) {
+        const row = boxes ? data.boxes?.[boxes] : undefined;
+        for (let gone = amount, at = row?.length ?? 0; row && at-- && gone > 0;)
+          if (row[at]) [row[at], gone] = [false, gone - 1];
+      }
     } else if (health.how === "boxes" && data.live !== undefined) {
       for (const { boxes } of health.kinds) {
         const track = this.definition.sheet.live.tracks.find((one) => one.id === boxes);
@@ -2905,7 +2957,7 @@ export class RulesetCyaProvider implements CyaProvider {
           (live?.tracks.find((track) => track.id === one.track)?.max ?? 0),
     );
     const ways: Array<{ box?: number; boxes?: string; consequences: string[] }> = [];
-    for (let set = 0; set < 2 ** Math.min(5, free.length); set++) {
+    for (let set = 0; set < 2 ** free.length; set++) {
       const taken = free.filter((_, at) => set & (1 << at));
       const left = amount - taken.reduce((sum, one) => sum + one.takes, 0);
       // Nobody takes a wound that was not needed.
