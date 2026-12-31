@@ -10,6 +10,7 @@ import {
   worldCast,
   worldEditIssues,
   worldEditsSchema,
+  worldPlaceReach,
   worldTerrainEntries,
   type GameWorld,
   type WorldEdits,
@@ -86,6 +87,20 @@ assert.deepEqual(inn!.at, home.at);
 assert.equal(inn!.parentId, home.id);
 assert.deepEqual(worldEditIssues(plain, { ...mine, added: places.value.places }), []);
 
+// Out in the land means out of every settlement's own ground, where the overworld would not show it.
+const cave = ask("places", {
+  places: [{ name: "Gull Cave", layer: inner, near: home.id, direction: "south", far: "close" }],
+});
+assert.ok(cave.ok && "places" in cave.value, JSON.stringify(cave));
+for (const town of plain.world.places.filter((place) => place.rank !== undefined)) {
+  const [{ at }] = cave.value.places as [{ at: { x: number; y: number } }];
+  assert.ok(Math.hypot(at.x - town.at.x, at.y - town.at.y) > worldPlaceReach(town), `clear of ${town.name}`);
+}
+const nothing = { part: "places" as const, ask: "A quiet river country.", game: plain, story: null };
+assert.ok(readWrittenWorldPart({ ...nothing, described: true }, { places: [] }).ok, "a description may name no place");
+assert.ok(!readWrittenWorldPart(nothing, { places: [] }).ok);
+assert.match(buildWorldPartPrompt({ ...nothing, described: true }).system, /make no settlement/);
+
 // Quests: new ids clear of the ones there, and what comes after them renamed with them.
 const story = checkStoryScript(draft.game, {
   storyVersion: 1,
@@ -118,7 +133,10 @@ const quests = readWrittenWorldPart(
         title: "Without a boat",
         summary: "Find another way.",
         after: [{ quest: "q2", is: "failed" }],
-        steps: [{ text: "Swim", done: { on: "gm" } }],
+        steps: [
+          { text: "Swim", done: { on: "gm" } },
+          { text: "Beat the drowned", done: { on: "fight", outcome: "victory" } },
+        ],
       },
     ],
   },

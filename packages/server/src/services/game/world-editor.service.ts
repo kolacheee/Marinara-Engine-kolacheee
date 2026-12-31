@@ -14,7 +14,9 @@ import {
   worldGroundLooks,
   worldKitArtFamily,
   worldOverworld3dData,
+  worldOutInTheLand,
   worldPersonByHand,
+  worldPlaceReach,
   worldPlacesByHand,
   worldSeasonNumbers,
   storyPlaceSeasons,
@@ -101,7 +103,8 @@ export function worldForEditor(game: GameWorld) {
       label: layer.label,
       settlements: Boolean(layer.settlements),
     })),
-    sizes: game.kit.sizes.map((size) => ({ id: size.id, label: size.label })),
+    /** `reach`: how many cells from its middle the settlement's own ground goes, where the overworld shows no other place. */
+    sizes: game.kit.sizes.map((size, rank) => ({ id: size.id, label: size.label, reach: worldPlaceReach({ rank }) })),
     placeTags: game.kit.placeTags.map((tag) => ({ id: tag.id, label: tag.label })),
     kit: game.kit.id,
     family: worldKitArtFamily(game.kit) ?? null,
@@ -222,13 +225,19 @@ export function worldPeopleOf(game: GameWorld, placeId: string) {
 /** What a story can name in this world, for a story maker: its places as edited, its groups, the deeds
  *  its kit has on, and the expressions a speaker can wear (its people come from `worldPeopleOf`). */
 export function storyNamesOf(game: GameWorld) {
+  const byId = new Map(game.world.places.map((place) => [place.id, place]));
   return {
-    places: game.world.places.map((place) => ({
-      id: place.id,
-      name: place.name,
-      parentId: place.parentId ?? null,
-      settlement: place.rank !== undefined,
-    })),
+    places: game.world.places.map((place) => {
+      const parent = byId.get(place.parentId ?? "");
+      return {
+        id: place.id,
+        name: place.name,
+        parentId: place.parentId ?? null,
+        settlement: place.rank !== undefined,
+        // Out in the land its settlement stands in, not in its streets.
+        ...(parent?.rank !== undefined && worldOutInTheLand(place, parent) ? { out: true } : {}),
+      };
+    }),
     groups: game.brief.groups.map((group) => group.name),
     powers: worldPowersOf(game),
     deeds: (Object.keys(WORLD_DEED_KINDS) as Array<keyof typeof WORLD_DEED_KINDS>).filter(

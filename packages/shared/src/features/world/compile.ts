@@ -170,7 +170,7 @@ export const WORLD_GROUND_SIZE = {
   sector: [48, 32],
 } as const;
 /** How many settlements a world of each scale has, at least and at most. */
-const SETTLEMENTS = {
+export const WORLD_SETTLEMENTS = {
   site: [1, 1],
   town: [1, 4],
   region: [8, 14],
@@ -1228,7 +1228,7 @@ export function compileWorld({
 
   // How many places each layer has: the brief's own, and at least what the scale asks for.
   const counts = worldStream(seed, "counts");
-  const scaleSettlements = between(SETTLEMENTS[kit.scale][0], SETTLEMENTS[kit.scale][1], counts);
+  const scaleSettlements = between(WORLD_SETTLEMENTS[kit.scale][0], WORLD_SETTLEMENTS[kit.scale][1], counts);
   const scaleTop = kit.scale === "world" ? between(3, 6, counts) : 1;
   const ownAt = (depth: number) => briefPlaces.filter((place) => depthOfLayer.get(place.layer) === depth).length;
   const settlementTarget = Math.max(strict ? 1 : scaleSettlements, ownAt(settlementsDepth));
