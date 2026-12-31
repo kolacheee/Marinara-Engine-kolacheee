@@ -1116,6 +1116,15 @@ function periodTemplate(style: PeriodStyle, template: SiteTemplateId, seed: numb
   for (const [spec, weight] of list) if ((roll -= weight) < 0) return spec;
   return list[list.length - 1]![0];
 }
+/** Rooms a later building's leftover spaces become, by building, before the plain back rooms below: what such a
+ *  building would really have (round-5 panel: "Lumber room" 625 times). */
+const PERIOD_LEFTOVER_BY: Record<SiteTemplateId, readonly SiteSpare[]> = {
+  manor: [["Gun room", 1, [SHELF]], ["Flower room", 1, [T]], ["Boot room", 1, [CHEST]], ["Smoking room", 2, [T]], ["Music room", 2, [T]], ["Still room", 1, [SHELF]], ["Morning room", 2, [T]], ["Telephone room", 1, [T]], ["Housekeeper's room", 1, [BED]], ["Silver pantry", 1, [CHEST]], ["Trunk room", 1, [CHEST]], ["Card room", 2, [T]]],
+  keep: [["Locker room", 2, [CHEST]], ["Records room", 2, [SHELF]], ["Radio room", 1, [T]], ["Property room", 1, [SHELF]], ["Staff room", 2, [T]], ["Visiting room", 2, [T]], ["Treatment room", 1, [BED]], ["Linen store", 1, [SHELF]], ["Chaplain's office", 1, [T]], ["Switchboard", 1, [T]], ["Duty room", 1, [T]], ["Mail room", 1, [SHELF]]],
+  temple: [["Choir vestry", 1, [SHELF]], ["Flower room", 1, [T]], ["Robing room", 1, [CHEST]], ["Ringers' room", 1, [T]], ["Verger's room", 1, [BED]], ["Committee room", 2, [T]], ["Tea room", 1, [T]], ["Coat room", 1, [SHELF]], ["Scout hut room", 2, [CHEST]], ["Hymnal store", 1, [SHELF]]],
+  crypt: [["Ante-room", 1, []], ["Urn store", 1, [SHELF]], ["Side passage", 1, []], ["Bier room", 1, [T]], ["Mourners' room", 2, [T]], ["Old vault", 2, []], ["Tool store", 1, [CHEST]], ["Niche gallery", 2, [SHELF]]],
+};
+
 /** Rooms a later building's leftover spaces become once its spare list is used up, each once. */
 const PERIOD_LEFTOVER_ROOMS: readonly SiteSpare[] = [
   ["Back passage", 1, []],
@@ -1785,7 +1794,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   const target = Math.max(
     leaves.length,
     planned.length - heroes.length + (level.inset ? 0 : 1) + Math.floor(random() * 2) +
-      (plan.style && plan.style !== "eastern" ? Math.round(planned.filter((room) => room.size === 1).length * 0.25) : 0),
+      (plan.style && plan.style !== "eastern" ? Math.round(planned.filter((room) => room.size === 1).length * 0.6) : 0),
   );   // (a period building's cells, closets and box rooms want small spaces: cut more, round-2 panel 2026-12-31)
   siteCut(
     random,
@@ -2096,7 +2105,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     // A small room never takes a hall-sized space (round-2 panel 2026-12-31: a 5x15 seclusion room, an 11x21 box
     // room): a spare one goes unbuilt, and the space gets a purpose its size suits from the spare list below.
     const over = area(best.n) / want[room.size];
-    const spare = placedNamed(siteBaseName(room.name)).length > 0 || /box room|closet|cupboard|store$/i.test(room.name);
+    const spare = /box room|closet|cupboard/i.test(room.name);   // (round-5 panel: never drop a listed cell or store)
     if (spare && !room.heart && !room.locked && ((room.size === 1 && (over > 3.5 || aspect(best.n) > 3)) || (room.size === 2 && over > 4.5))) { skipped.push(room); continue; }
     const fits = !room.locked || (degree[best.n] === 1 && !hasLink(best.n) && best.n !== start);
     owner.set(best.n, fits ? room : { ...room, locked: undefined });
@@ -2133,7 +2142,18 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
       const mate = edges
         .filter((edge) => edge.a === n || edge.b === n)
         .map((edge) => ({ edge, m: edge.a === n ? edge.b : edge.a }))
-        .find(({ m }) => !isPassage(m) && owner.has(m) && !owner.get(m)!.locked && !owner.get(m)!.heart && owner.get(m)!.use !== "open" && !merged.has(m));
+        .find(
+          ({ m, edge }) =>
+            !isPassage(m) &&
+            owner.has(m) &&
+            !owner.get(m)!.locked &&
+            !owner.get(m)!.heart &&
+            owner.get(m)!.use !== "open" &&
+            !merged.has(m) &&
+            ![...merged.values()].some((e) => e.a === m || e.b === m) &&
+            edge.cells.length >= 3 &&
+            area(m) + area(n) <= sizes[owner.get(m)!.size] * 1.8,
+        );   // (round-5 panel: merges grew empty 13x20 halls; only where the room stays near its size, by a wide wall)
       if (mate) {
         const host = owner.get(mate.m)!;
         owner.set(n, { ...host, name: `${host.name}, far end`, heart: undefined, locked: undefined, furniture: host.furniture.slice(0, 1) });
@@ -2142,7 +2162,9 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
       }
     }
     // the list used up: a later building's leftover space is a plain back room of its own, never "Store room 4"
-    const LEFT = plan.style && plan.style !== "eastern" ? PERIOD_LEFTOVER_ROOMS.filter(([name]) => !used.has(name)) : [];
+    const own = plan.style && plan.style !== "eastern" ? PERIOD_LEFTOVER_BY[plan.template].filter(([name]) => !used.has(name)) : [];
+    const turn = own.length ? Math.floor(random() * own.length) : 0;   // which of equally fitting names, by seed
+    const LEFT = own.length ? [...own.slice(turn), ...own.slice(0, turn)] : plan.style && plan.style !== "eastern" ? PERIOD_LEFTOVER_ROOMS.filter(([name]) => !used.has(name)) : [];
     const choices = fresh.length ? fresh : LEFT.length ? LEFT : pool;
     const [name, size, furniture] = choices.reduce((best, each) =>
       Math.abs(Math.log(area(n) / sizes[each[1]])) < Math.abs(Math.log(area(n) / sizes[best[1]])) ? each : best,

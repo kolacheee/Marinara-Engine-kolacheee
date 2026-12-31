@@ -118,7 +118,7 @@ export function roomPiece(set, slot, name, kit, nth = 0, dead = false) {
       if (o.material.isMeshBasicMaterial) { o.material = o.material.clone(); o.material.color.multiplyScalar(.3); } });
     p.scale.multiplyScalar(s); g.add(p);
     const fire = p.userData.fire || type === 'hoodhearth' || type === 'fireplace' || type === 'forge';
-    return { w: w * s, d: d * s, ...(fire ? { light: [0, .9, .1, 2.4, 5, 0xffa860] } : {}), ...(type === 'candlestand' || type === 'altar' ? { light: [0, 1.3, .2, 1.6, 3.5, 0xffd08a] } : {}) };
+    return { w: w * s, d: d * s, ...(fire ? { light: [0, .9, .1, 2.4, 5, 0xffa860] } : {}), ...((type === 'candlestand' || type === 'altar') && !dead && !/^(?:scrap|cyber|space)$/.test(kit) ? { light: [0, 1.3, .2, 1.6, 3.5, 0xffd08a] } : {}) };
   };
 }
 
