@@ -46,6 +46,16 @@ export function marbleColumn(g) {
   box(.56, .14, .56, marble(), 0, 2.36, 0, g);
   shadows(g); return { w: .7, d: .7 };
 }
+/** A bell hung in a heavy oak frame, its rope down through the floor (round-6 to round-10 panels: an empty bell chamber). */
+export function bellFrame(g, r, eastern = false) {
+  const oak = plain(eastern ? 0x7a2a22 : 0x5a3e26, { rough: .8 }), bronze = plain(0x8a6a2a, { metal: .7, rough: .4 });
+  for (const s of [-1, 1]) { box(.12, 2, .12, oak, s * .6, 1, -.25, g); box(.12, 2, .12, oak, s * .6, 1, .25, g); box(.14, .1, .7, oak, s * .6, .05, 0, g); }
+  box(1.36, .14, .14, oak, 0, 1.95, 0, g); box(1.36, .1, .6, oak, 0, .05, 0, g);
+  const bell = new THREE.Mesh(new THREE.LatheGeometry([[0, .62], [.12, .6], [.2, .5], [.24, .3], [.3, .12], [.36, .02], [.34, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 18), bronze);
+  bell.position.y = 1.18; g.add(bell);
+  box(.03, 1.1, .03, plain(0xc8b890, { rough: 1 }), .18, .62, 0, g);
+  shadows(g); return { w: 1.4, d: .8 };
+}
 /** An oil drum, painted and rusted, now and then on its side. */
 export function drum(g, r) {
   const m = plain([0x2a4a7a, 0x8a3020, 0x4a5a3a, 0x6a6a68][Math.floor(r() * 4)], { metal: .5, rough: .6 });

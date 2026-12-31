@@ -6,6 +6,7 @@
 import { furniturePiece } from '../hd2d/interior3d.js';
 import { build } from '../hd2d/models.js';
 import { buddhaTriad, coffin } from './props-east.js';
+import { bellFrame } from './props-period.js';
 
 /** [w, d, scale] a piece is built at for one map cell. */
 const SIZE = {
@@ -53,7 +54,7 @@ const RECIPES = [
   [/evidence room|pharmacy|liquor|linen|storage|coal store|safe room/i, { 0: 'crate', 2: 'shelf', 3: 'barrel', 4: 'crate' }],
   [/day room|lounge|visiting room|waiting room|muster room|hotel lobby|drawing room|morning room|rectory parlour/i, { 0: 'table', 2: 'sideboard', 3: 'fireplace' }],
   [/dining hall|mess hall|parish hall|sunday school/i, { 0: 'longtable', 2: 'shelf' }],
-  [/master bedroom|guest room|suite|^bedroom|spare bedroom/i, { 0: 'table', 1: 'bed', 2: 'wardrobe' }],
+  [/master bedroom|guest room|suite|^bedroom|spare bedroom/i, { 0: 'table', 1: 'bed', 2: 'wardrobe', 3: 'fireplace' }],
   [/lodge room/i, { 0: 'altar', 1: 'altar', 3: 'candlestand' }],
   [/crypt corridor|family room|columbarium|receiving vault|coffin store|side vault/i, { 0: 'tomb', 1: 'tomb', 2: 'tomb', 3: 'candlestand', 4: 'tomb' }],
   [/bell tower|drum tower|bell loft|drum loft|watch post/i, { 0: 'crate', 2: 'rack', 4: 'barrel' }],
@@ -96,6 +97,7 @@ export function roomPiece(set, slot, name, kit, nth = 0, dead = false) {
   if (type === 'brazier') return null;   // the set's own brazier lights the room
   if (type === 'tomb' && kit === 'eastern') return (g, r) => coffin(g, r);
   if (type === 'altar' && kit === 'eastern' && nth === 0 && /temple/.test(set) && /^main hall$|stupa vault/i.test(name)) return (g, r) => buddhaTriad(g, r);
+  if (slot === 0 && /^bell chamber|^bell loft/i.test(name || '')) return (g, r) => bellFrame(g, r, kit === 'eastern');
   if (type === 'bones') return (g, r) => {   // an ossuary's stacked bones: two or three piles heaped together
     for (let k = 0, n = 2 + Math.floor(r() * 2); k < n; k++) {
       const b = build('bones', Math.floor(r() * 9)); if (!b) continue;

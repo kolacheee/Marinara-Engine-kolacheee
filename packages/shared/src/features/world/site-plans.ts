@@ -270,7 +270,7 @@ const TEMPLATES: Record<SiteTemplateId, TemplateSpec> = {
         inset: true,
         chance: 0.7,
         rooms: [
-          { name: "Bell chamber", use: "squat", size: 2, zone: "public", furniture: [] },
+          { name: "Bell chamber", use: "squat", size: 2, zone: "public", furniture: [T] },
           { name: "Ringers' loft", use: "squat", size: 1, zone: "private", furniture: [CHEST] },
         ],
       },
@@ -744,7 +744,7 @@ const MANSION: TemplateSpec = {
       depth: 1,
       rooms: [
         R("Landing", "post", 2, "public", [T]),
-        R("Master bedroom", "holders", 3, "private", [BED, SHELF, T], { heart: true }),
+        R("Master bedroom", "holders", 2, "private", [BED, SHELF, T, FIRE], { heart: true }),
         R("Dressing room", "quiet", 1, "private", [SHELF]),
         R("Bathroom", "squat", 1, "private", [T]),
         R("Bedroom", "holders", 2, "guest", [BED, SHELF], { count: [1, 3] }),
@@ -1014,7 +1014,7 @@ const PARISH_CHURCH: TemplateSpec = {
     [42, 27],
   ],
   levels: [
-    { id: "bells", name: "Bell tower", depth: 1, inset: true, chance: 0.8, rooms: [R("Bell chamber", "squat", 2, "public", []), R("Organ loft", "squat", 1, "private", [SHELF])] },
+    { id: "bells", name: "Bell tower", depth: 1, inset: true, chance: 0.8, rooms: [R("Bell chamber", "squat", 2, "public", [T]), R("Organ loft", "squat", 1, "private", [SHELF])] },
     {
       id: "ground",
       name: "Church",
@@ -2507,7 +2507,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
       const one = plan.template !== "crypt" && slot === BED && !SITE_DORMS.has(siteBaseName(room.name));
       // one table to a bedroom, a bathroom, a landing or an office, one bench in a court hall (round-5 panels: five
       // tables down a master bedroom, ten magistrate's tables)
-      const single = slot === T && /bedroom|bathroom|landing|office|study|court hall|guest room|suite|nursery/i.test(room.name);
+      const single = (slot === T && /bedroom|bathroom|landing|office|study|court hall|guest room|suite|nursery|bell chamber/i.test(room.name)) || (slot === SHELF && /bedroom|guest room|suite|nursery|dressing room/i.test(room.name));   // (one wardrobe to a bedroom: round-9 panels, five in a master bedroom)
       const count = triad ? 1 :
         feast && kind === "center"
           ? middle.length
