@@ -72,13 +72,40 @@ const AMB = {   // sky and ground of the fill light, its strength; the lamps' co
   scrap: { trim: 0x5a4c3c, amb: [0xa89c88, 0x2a2018, .85], lamp: 0xffc070, fog: 0x080705, cap: 0x4a4236, fixture: 'bulb' },
   eastern: { trim: 0x5a3024, amb: [0xb0a898, 0x2a2420, .75], lamp: 0xffbd73, fog: 0x080605, cap: 0x32231e, fixture: 'lantern' },
 };
+/** Medieval manor walls by the building's seed (dungeon panel 2026-12-31: the stencilled paper read Victorian):
+ *  limewash over a timber frame, limewash painted with red false-ashlar lines, and a painted cloth hung above a
+ *  plank dado. Index 0 is the stencilled plaster above. */
+const MANOR_OLD = [
+  null,
+  (px, r) => { px('#e2dccb', 0, 0, W, H); speck(px, r, W, 0, H, ['#d8d1be', '#ebe6d6', '#cfc7b2'], 260);
+    for (const x of [0, 31]) { px('#5a3c26', x, 0, 5, H); px('#7a5638', x + 1, 0, 1, H); px('#3e2818', x + 4, 0, 1, H); }
+    px('#5a3c26', 0, 30, W, 4); px('#7a5638', 0, 30, W, 1); px('#3e2818', 0, 33, W, 1);
+    for (let k = 0; k < 14; k++) { px('#5a3c26', 6 + k * 1.7, 34 + k * 2.6, 3, 3); px('#5a3c26', 56 - k * 1.7, 34 + k * 2.6, 3, 3); }
+    px('#4c3220', 0, 0, W, 3); px('#3a2416', 0, 70, W, 4); },
+  (px, r) => { px('#e6dcc4', 0, 0, W, H); speck(px, r, W, 0, H, ['#dcd2b8', '#ece4ce'], 220);
+    for (let y = 9; y < 62; y += 13) { px('#a8503a', 0, y, W, 1); const o = (Math.floor(y / 13) % 2) * 16; for (let x = o; x < W; x += 32) px('#a8503a', x, y + 1, 1, 12); }
+    for (let x = 4; x < W; x += 16) { px('#a8503a', x + 3, 66, 2, 2); }
+    px('#8a3a2a', 0, 0, W, 3); px('#6a4a32', 0, 62, W, 8); px('#8a6646', 0, 62, W, 1); px('#3a2416', 0, 70, W, 4); },
+  (px, r) => { px('#d8cfb8', 0, 0, W, 8); speck(px, r, W, 0, 8, ['#cec4ac'], 30);
+    px('#6a2e28', 0, 8, W, 36); speck(px, r, W, 8, 44, ['#5e2822', '#763630', '#62302a'], 260);
+    for (let x = 4; x < W; x += 16) { px('#c49a4a', x + 4, 18, 4, 4); px('#c49a4a', x + 5, 16, 2, 8); px('#c49a4a', x + 3, 19, 6, 2); px('#2e4a3a', x + 12, 32, 3, 3); }
+    px('#c49a4a', 0, 9, W, 1); px('#c49a4a', 0, 42, W, 1); for (let x = 2; x < W; x += 5) px('#4a1e1a', x, 44, 2, 2);
+    for (let x = 0; x < W; x += 8) { px('#6e4a2e', x, 47, 8, 23); px('#86603c', x, 47, 1, 23); px('#4a3020', x + 7, 47, 1, 23); }
+    px('#4c3220', 0, 45, W, 2); px('#3a2416', 0, 70, W, 4); },
+];
+const MANOR_OLD_FLOOR = [null, null, tiles('#9a4a32', '#c8a878', '#5e4634', 16), planks(['#7a5a3c', '#6e5034', '#86664a'], '#3e2a1a', 10)];
 const FAMILY = { building_manor: 'manor', building_keep: 'keep', building_temple: 'temple' };
 export const HOUSE_SETS = Object.keys(FAMILY);
 /** The look of a planned building's set in a setting (the shape of scene.js lookOf's entries). */
-export function houseLook(set, setting) {
+export function houseLook(set, setting, { below = false, wallTint = 0xffffff, floorTint = 0xffffff, variant = 0 } = {}) {
   setKitPeriod(setting);
   const kind = FAMILY[set], kit = houseKit(setting), k = kit || 'medieval';
-  const floor = () => draw(`house-floor-${kind}-${k}`, 128, 128, FLOORS[kind][k]);
-  return { cave: false, house: { kind, kit, period: setting === 'the_1920s' }, wall: () => draw(`house-wall-${kind}-${k}`, W, H, WALLS[kind][k]), wallTint: 0xffffff, floor, floorTint: 0xffffff,
+  // below ground every building is its keep's coursed stone and flagged floor: no wallpaper or parquet in a cellar
+  // or a family crypt (dungeon panel 2026-12-31)
+  const fk = below ? 'keep' : kind;
+  const old = fk === 'manor' && k === 'medieval' ? 1 + variant % (MANOR_OLD.length - 1) : 0;   // never the stencilled paper in a fantasy manor
+  const floor = () => draw(`house-floor-${fk}-${k}-${old}`, 128, 128, MANOR_OLD_FLOOR[old] || FLOORS[fk][k]);
+  const wall = () => draw(`house-wall-${fk}-${k}-${old}`, W, H, MANOR_OLD[old] || WALLS[fk][k]);
+  return { cave: false, house: { kind, kit, period: setting === 'the_1920s', below, plain: old > 0 }, wall, wallTint, floor, floorTint,
     liquid: 0x2a4650, sconces: true, ...AMB[k] };
 }

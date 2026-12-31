@@ -76,6 +76,8 @@ export interface WorldTownHd2dSpec {
   houses?: (typeof WORLD_TOWN_HOUSES)[number];
   fair?: boolean;
   stilts?: boolean;
+  /** A light on the shore: a lighthouse village, a headland or a harbour with a beacon. */
+  lighthouse?: boolean;
 }
 
 const hash = (text: string) => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
@@ -268,6 +270,8 @@ export function worldTownHd2dSpec(
     ...(made.houses ? { houses: made.houses } : {}),
     ...(made.fair ? { fair: true } : {}),
     ...(made.stilts && !cpop ? { stilts: true, ground: "flat" as const } : {}),
+    // (Pixelforge playtest, 2026-12-31: the lighthouse village Linnet Head had no lighthouse)
+    ...(coast && !cpop && !around.lake && (/light-?house|beacon|\blight\b/.test(`${tags} ${place.note ?? ""}`.toLowerCase()) || /\b(?:head|point|ness)$/iu.test(place.name.trim())) ? { lighthouse: true } : {}),
   };
 }
 
@@ -347,6 +351,7 @@ export const worldTownHd2dSpecSchema = z
     houses: z.enum(WORLD_TOWN_HOUSES).optional(),
     fair: z.boolean().optional(),
     stilts: z.boolean().optional(),
+    lighthouse: z.boolean().optional(),
   })
   .strict();
 
