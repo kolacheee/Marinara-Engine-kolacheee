@@ -92,7 +92,7 @@ class Grid {
         d = Math.hypot(dx, dy);
       if (d < 1) break;
       // prefer the joint direction closest to the target, wander a little
-      const [jx, jy] = Math.abs(dirs[0]![0]! * dx + dirs[0]![1]! * dy) > Math.abs(dirs[1]![0]! * dx + dirs[1]![1]! * dy) ? dirs[0]! : dirs[1]!;
+      const [jx, jy] = (Math.abs(dirs[0]![0]! * dx + dirs[0]![1]! * dy) > Math.abs(dirs[1]![0]! * dx + dirs[1]![1]! * dy) ? dirs[0]! : dirs[1]!) as [number, number];
       const s = Math.sign(jx * dx + jy * dy) || 1;
       let mx = dx / d + jx * s * 0.6 + (r() - 0.5) * wander * 2,
         my = dy / d + jy * s * 0.6 + (r() - 0.5) * wander * 2;
@@ -177,7 +177,7 @@ class Grid {
     const done: number[] = [];
     for (const c of cells) {
       const i = c.y * this.w + c.x;
-      if (this.ground[i] === "floor" && this.props[i] < 0) {
+      if (this.ground[i] === "floor" && this.props[i]! < 0) {
         this.ground[i] = "liquid";
         done.push(i);
       }
@@ -205,7 +205,7 @@ class Grid {
       y1 = box ? box.y + box.h : this.h;
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
-        if (!this.floor(x, y) || this.props[y * this.w + x] >= 0) continue;
+        if (!this.floor(x, y) || this.props[y * this.w + x]! >= 0) continue;
         const s = this.solidN(x, y);
         const wet = [
           [0, -1],
@@ -243,9 +243,9 @@ function place(G: Grid, r: Rnd, slot: number, n: number, box: DungeonRoom | null
     const k = Math.floor(r() * pool.length);
     const c = pool.splice(k, 1)[0]!;
     const i = c.y * G.w + c.x;
-    if (G.props[i] >= 0) continue;
+    if (G.props[i]! >= 0) continue;
     G.props[i] = slot;
-    if (!walkOver && !G.connected((j) => G.props[j] >= 0 && !G.walkOver(G.props[j]!))) {
+    if (!walkOver && !G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) {
       G.props[i] = -1;
       continue;
     }
@@ -290,7 +290,7 @@ function byDistance(G: Grid, rooms: DungeonRoom[], from: Pt): DungeonRoom[] {
     const c = q[h]!,
       x = c % W;
     for (const n of [x > 0 ? c - 1 : -1, x < W - 1 ? c + 1 : -1, c - W, c + W])
-      if (n >= 0 && n < G.ground.length && d[n] < 0 && G.ground[n] === "floor") {
+      if (n >= 0 && n < G.ground.length && d[n]! < 0 && G.ground[n] === "floor") {
         d[n] = d[c]! + 1;
         q.push(n);
       }
@@ -455,7 +455,7 @@ function nearestFloor(G: Grid, p: Pt): Pt {
     bd = 1e9;
   for (let y = 0; y < G.h; y++)
     for (let x = 0; x < G.w; x++)
-      if (G.floor(x, y) && G.props[y * G.w + x] < 0) {
+      if (G.floor(x, y) && G.props[y * G.w + x]! < 0) {
         const d = Math.abs(x - p.x) + Math.abs(y - p.y) - (G.solidN(x, y) >= 2 ? 0.5 : 0);
         if (d < bd) [bd, best] = [d, { x, y }];
       }
@@ -784,7 +784,7 @@ function temple(w: number, h: number, r: Rnd): CarvedLayout {
   // props: the altar on the axis, the idol behind it once, braziers flanking, statues at the doors, fallen columns
   G.props[(sanct.y + 2) * w + cx] = 1;
   if (G.floor(cx, sanct.y + 1)) G.props[(sanct.y + 1) * w + cx] = 4;
-  for (const dx of [-2, 2]) if (G.floor(cx + dx, sanct.y + 2) && G.props[(sanct.y + 2) * w + cx + dx] < 0) G.props[(sanct.y + 2) * w + cx + dx] = 7;
+  for (const dx of [-2, 2]) if (G.floor(cx + dx, sanct.y + 2) && G.props[(sanct.y + 2) * w + cx + dx]! < 0) G.props[(sanct.y + 2) * w + cx + dx] = 7;
   for (const f of fallen) if (G.floor(f.x, f.y)) G.props[f.y * w + f.x] = 2;
   place(G, r, 0, range(r, 1, 2), fore, "corner");
   place(G, r, 3, range(r, 2, 4), null, "corner"); // urns
