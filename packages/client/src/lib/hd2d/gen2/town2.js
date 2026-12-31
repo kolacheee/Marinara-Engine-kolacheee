@@ -153,8 +153,12 @@ export function generate(spec) {
     if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); y1 = y0 + L - 1; x0 = 1e4; x1 = -1;
       for (let y = y0; y <= y1; y++) { const t = (y - y0) / (L - 1), w = Math.round(mw + (M.wmax - mw) * (pf.planted ? 1 : Math.sin(Math.PI * t))), c = ns[y] + mw / 2, a = Math.round(c - w / 2), b = a + w - 1; for (let x = a; x <= b; x++) if (!isWater(G.at(x, y))) G.set(x, y, K.SQUARE); x0 = Math.min(x0, a); x1 = Math.max(x1, b); } }
     else if (M.shape === 'strand') { y1 = cy - 1; y0 = y1 - M.d + 1; x0 = cl(cx + 1 - (M.w >> 1), 3, W - M.w - 3); x1 = x0 + M.w - 1; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) G.set(x, y, K.SQUARE); }
-    else { // a square on the north side of the crossing, astride the north road (a green in a village)
-      y1 = cy - 1; y0 = y1 - M.d + 1; x0 = cl(cx + 1 - (M.w >> 1) + ri(-2, 2), guard + 1, W - guard - M.w - 1); x1 = x0 + M.w - 1;
+    else { // a square on the north side of the crossing, astride the north road (a green in a village); or south of it, or off to one side of the north road
+      // (1920s and fantasy panels r8-r9 2026-12-31: every seed put the square in the same place, just north of the crossing)
+      const sp = pf.planted ? 0 : seedPick(23), south = sp > .62 && sp < .84 && seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, side = sp >= .84 ? (seedPick(24) < .5 ? -1 : 1) : 0;
+      if (south) { y0 = cy + 2; y1 = y0 + M.d - 1; } else { y1 = cy - 1; y0 = y1 - M.d + 1; }
+      const rx0 = ns[south ? y0 : y1] ?? cx;
+      x0 = side > 0 ? cl(rx0 + mw, guard + 1, W - guard - M.w - 1) : side < 0 ? cl(rx0 - M.w, guard + 1, W - guard - M.w - 1) : cl(cx + 1 - (M.w >> 1) + ri(-2, 2), guard + 1, W - guard - M.w - 1); x1 = x0 + M.w - 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!isWater(G.at(x, y))) G.set(x, y, K.SQUARE);
       if (!pf.planted && M.shape === 'square') for (const c of [0, 1]) if (r() < .5) { const nx = ri(2, 3), ny = ri(2, 3); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = c ? x1 - i : x0 + i, y = y0 + j; if (G.at(x, y) === K.SQUARE && Math.abs(x - cx - 1) > 2) G.set(x, y, K.OUT); } } }
     P.market = { x0, y0, x1, y1, shape: M.shape, cx: (x0 + x1 + 1) / 2, cy: (y0 + y1 + 1) / 2 };

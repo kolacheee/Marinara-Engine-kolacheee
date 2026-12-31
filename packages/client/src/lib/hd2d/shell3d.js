@@ -107,6 +107,15 @@ export function buildShell(b, pl, X) {
       for (let a = X0; a < X1 - .1; a += .5) for (const z of [Z0, Z1 - .2]) cube('ashlar', a, Hh, z, Math.min(X1, a + .28), Hh + .4, z + .2, 64, 64, 'b'); for (let a = Z0; a < Z1 - .1; a += .5) for (const x of [X0, X1 - .2]) cube('ashlar', x, Hh, a, x + .2, Hh + .4, Math.min(Z1, a + .28), 64, 64, 'b'); continue; }
     if (tower && /worship|see|abbey/.test(b.role) && X.kitName && towerTop(X.kitName, { THREE, geo, cube, poly: face }, Hh, (X0 + X1) / 2, (Z0 + Z1) / 2, lx / 2 + .1, lz / 2 + .1, snow)) continue;   // a setting's own crown
     if (tower) towered = true;
+    if (tower && (b.role === 'worship' || b.role === 'see' || b.role === 'abbey') && Math.min(lx, lz) > 2.3) {   // a broad tower base seen from above read as a transept (1920s panel r9 2026-12-31): it ends in a lead flat and a narrower belfry stage rises from it, so the tower shows by its height and its long shadow
+      const mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2, hs = Math.min(1.1, Math.min(lx, lz) * .36), Hb = Hh + 3.2;
+      cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .04, Z1, 64, 64, ''); cube('ashlar', X0 - .04, Hh, Z0 - .04, X1 + .04, Hh + .3, Z1 + .04, 32, 32, '');
+      cube('ashlar', mx - hs, Hh, mz - hs, mx + hs, Hb, mz + hs, 64, 64, 'b');
+      for (const [ax, az, nx, nz] of [[mx, mz + hs, 0, 1], [mx, mz - hs, 0, -1], [mx - hs, mz, -1, 0], [mx + hs, mz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, Hb - 1.1, Math.min(az, az + nz * o), ax + .22, Hb - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), Hb - 1.1, az - .22, Math.max(ax, ax + nx * o), Hb - .35, az + .22, 16, 16, ''); }
+      if (X.kitName) cube('plaster_white', mx - .22, Hb - 1.75, mz + hs + .005, mx + .22, Hb - 1.3, mz + hs + .02, 16, 16, '');   // a clock face
+      const sh = hs * 4.6, apex = V(mx, Hb + sh, mz), c = [V(mx - hs - .06, Hb, mz - hs - .06), V(mx + hs + .06, Hb, mz - hs - .06), V(mx + hs + .06, Hb, mz + hs + .06), V(mx - hs - .06, Hb, mz + hs + .06)];
+      for (let i = 0; i < 4; i++) face(X.kitName && !snow ? 'copper' : rk, [c[i], c[(i + 1) % 4], apex], V(mx, Hb, mz));
+      geo('gold', new THREE.BoxGeometry(.05, .5, .05), new THREE.Matrix4().makeTranslation(mx, Hb + sh + .25, mz)); towered = true; continue; }
     if (tower) { const church = b.role === 'worship' || b.role === 'see' || b.role === 'abbey', sh = church ? Math.max(lx, lz) * (b.role === 'see' ? 1.6 : 2.2) : Math.max(lx, lz) * .8, mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2, apex = V(mx, Hh + sh, mz), c = [V(X0 - .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z1 + .1), V(X0 - .1, Hh, Z1 + .1)];
       for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(mx, Hh, mz));
       if (church) { geo('gold', new THREE.SphereGeometry(.12, 8, 6), new THREE.Matrix4().makeTranslation(mx, Hh + sh + .08, mz)); geo('gold', new THREE.BoxGeometry(.05, .5, .05), new THREE.Matrix4().makeTranslation(mx, Hh + sh + .35, mz));
@@ -139,7 +148,7 @@ export function buildShell(b, pl, X) {
     for (const [ax, az, nx, nz] of [[cx, t1z, 0, 1], [cx, t0z, 0, -1], [t0x, cz, -1, 0], [t1x, cz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, th - 1, Math.min(az, az + nz * o), ax + .22, th - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), th - 1, az - .22, Math.max(ax, ax + nx * o), th - .35, az + .22, 16, 16, ''); }
     if (X.era === 'twenties' || X.kitName === 'modern') cube('plaster_white', cx - .25, th - 1.7, t1z + .005, cx + .25, th - 1.2, t1z + .02, 16, 16, '');   // a clock face
     const sh = b.role === 'chapel' ? 1.6 : tw * 2.6, apex = V(cx, th + sh, cz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
-    for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(cx, th, cz));
+    for (let i = 0; i < 4; i++) face('copper', [c[i], c[(i + 1) % 4], apex], V(cx, th, cz));   // a green copper spire: seen from above a slate spire read as one more roof (1920s panel r9 2026-12-31)
     geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(cx, th + sh + .22, cz));
     solids.push([t0x, t0z, t1x, t1z]); }
   // a 1920s town hall carries a clock turret on its ridge (1920s panel r7 2026-12-31: the hall at the head of the market street had no clock)
