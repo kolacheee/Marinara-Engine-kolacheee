@@ -72,8 +72,24 @@ export function flowerVase(g, r) {
   shadows(g); return { w: .5, d: .5 };
 }
 
+/** A loose, cracked floor slab, one corner sunk (for the spike trap: the trap the words call a loose slab). */
+export function looseSlab(g, r) {
+  const st = plain(0x8a8680, { rough: .9 }), dark = plain(0x18161a, { rough: 1 });
+  box(.86, .03, .86, dark, 0, .005, 0, g);
+  const a = box(.5, .05, .82, st, -.19, .02, 0, g); a.rotation.z = .05; const b = box(.32, .05, .82, st, .26, .005, 0, g); b.rotation.z = -.12; b.rotation.y = .04;
+  return { w: .9, d: .9 };
+}
+
+/** A riveted steel strongbox with a brass plate (for the chest). */
+export function strongbox(g, r) {
+  const steel = plain(0x4a4e54, { metal: .7, rough: .45 });
+  box(.6, .36, .4, steel, 0, .18, 0, g); box(.62, .06, .42, steel, 0, .39, 0, g); box(.14, .1, .02, bronze(), 0, .26, .21, g);
+  for (const x of [-.27, .27]) box(.03, .38, .42, plain(0x2a2c30, { metal: .7, rough: .5 }), x, .19, 0, g);
+  shadows(g); g.rotation.y = (r() - .5) * .4; return { w: .6, d: .4 };
+}
+
 /** The period piece for a set's slot. */
 export const PERIOD_PROPS = {
-  dungeon_crypt: { 0: casket, 1: cryptFront, 2: wreathStand, 6: flowerVase, 7: marbleColumn },
+  dungeon_crypt: { 0: casket, 1: cryptFront, 2: wreathStand, 3: strongbox, 4: looseSlab, 6: flowerVase, 7: marbleColumn },
   dungeon_sewer: { 6: cabinet, 7: drum },
 };

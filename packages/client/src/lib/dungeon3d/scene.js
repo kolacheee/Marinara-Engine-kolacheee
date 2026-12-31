@@ -70,8 +70,13 @@ function triplanar(m, scale) {
 /** How each set looks: walls (sculpted rock or blocks), floor, liquid, light. */
 function lookOf(setId, setting, style, map, site) {
   // a 1920s or modern crypt is a mausoleum: pale marble and limestone, a tiled floor, electric light (round-2 panel)
-  if (setId === 'dungeon_crypt' && /^(?:the_1920s|modern)/.test(setting || ''))
-    return ({ cave: false, wall: marbleWall, wallTint: 0xffffff, floor: marbleFloor, floorTint: 0xffffff, liquid: 0x34443a, amb: [0xa8acb8, 0x26242a, 1.1], lamp: setting === 'the_1920s' ? 0xffc074 : 0xe8f0ff, fog: 0x06060a, cap: 0x8a8680, sconces: true });
+  // (round-3 panel: the two settings and every level looked the same) the 1920s one new, warm marble and a checker
+  // floor; the modern one the same century on, stained grey and worn; below the first floor an older brick vault
+  if (setId === 'dungeon_crypt' && /^(?:the_1920s|modern)/.test(setting || '')) {
+    const deep = (map?.floor ?? 1) > 1 || (site?.depth ?? 0) < -1, now = /^modern/.test(setting);
+    if (deep) return ({ cave: false, wall: () => tex('brick_a'), wallTint: now ? 0x9a9488 : 0xb4a490, floor: () => tex('m/floor_worn'), floorTint: 0x9a968c, liquid: 0x34443a, amb: [0x9a9ca8, 0x201e22, 1.0], lamp: now ? 0xe8f0ff : 0xffc074, fog: 0x06060a, cap: 0x5a544c, sconces: true });
+    return ({ cave: false, wall: marbleWall, wallTint: now ? 0xb4b2aa : 0xfff4e4, floor: now ? () => tex('m/floor_worn') : marbleFloor, floorTint: now ? 0xb0aca4 : 0xffffff, liquid: 0x34443a, amb: now ? [0x98a0ac, 0x22242a, .95] : [0xb8ac98, 0x2a2420, 1.15], lamp: now ? 0xe8f0ff : 0xffc074, fog: 0x06060a, cap: 0x8a8680, sconces: true });
+  }
   const under = underLook(setId, setting, style, { tex, owTex, ground: groundLayer });
   if (under) return under;
   if (HOUSE_SETS.includes(setId)) return houseLook(setId, setting, map ? { below: levelBelow(map, site), ...housePalette(setId.replace('building_', ''), map.seed) } : {});
