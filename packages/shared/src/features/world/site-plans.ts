@@ -862,14 +862,17 @@ function siteFrame(plan: SitePlan) {
   // narthex at the door to the apse at the far end; a keep's bailey, the open yard inside its gate, with
   // ranges along the curtain walls either side and the gate range across the front, and the keep itself
   // behind it, the only part with floors above and cellars below.
-  const heroes: { court?: SiteRect; nave?: SiteRect; narthex?: SiteRect } = {};
+  const heroes: { court?: SiteRect; nave?: SiteRect; narthex?: SiteRect; apse?: SiteRect } = {};
   const ranges: SiteRect[] = [];
   let block: SiteRect | undefined;
   if (plan.template === "temple") {
     const nw = Math.max(5, Math.min(9, Math.round(inner.w * 0.26)));
     const nx = cx - Math.floor(nw / 2);
     const nh = 3;
-    heroes.nave = { x: nx, y: inner.y, w: nw, h: inner.h - nh - 1 };
+    // the sanctuary closes the axis at the far end (dungeon panel 2026-12-31: it was a side room off the nave)
+    const ah = inner.h >= 16 ? 4 : 3;
+    heroes.apse = { x: nx, y: inner.y, w: nw, h: ah };
+    heroes.nave = { x: nx, y: inner.y + ah + 1, w: nw, h: inner.h - nh - 1 - ah - 1 };
     heroes.narthex = { x: nx, y: inner.y + inner.h - nh, w: nw, h: nh };
     leaves = [
       { x: inner.x, y: inner.y, w: nx - 1 - inner.x, h: inner.h },
@@ -892,7 +895,7 @@ function siteFrame(plan: SitePlan) {
     siteCut(random, ranges, [], ranges.length + Math.floor(long / 8), { passage: 0, wide: 0 }, () => true, 3);
   }
   const cy = block ? block.y + Math.floor(block.h / 2) : fy + Math.floor(plan.height / 2);
-  const heroRects = [heroes.nave, heroes.narthex, heroes.court].filter((r): r is SiteRect => !!r);
+  const heroRects = [heroes.apse, heroes.nave, heroes.narthex, heroes.court].filter((r): r is SiteRect => !!r);
   siteCut(
     random,
     leaves,
@@ -1068,12 +1071,13 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     ? [{ x: left + 1, y: top + 1, w: right - left - 1, h: bottom - top - 1 }]
     : [...frame.leaves, ...(plan.template === "keep" && level.depth === 0 ? frame.ranges : [])].map((r) => ({ ...r }));
   const passages: SiteRect[] = level.inset ? [] : frame.passages.map((r) => ({ ...r }));
-  const heroes: Array<{ r: SiteRect; kind: "court" | "nave" | "narthex" }> = level.inset
+  const heroes: Array<{ r: SiteRect; kind: "court" | "nave" | "narthex" | "apse" }> = level.inset
     ? []
     : plan.template === "temple"
       ? [
           { r: { ...frame.heroes.nave! }, kind: "nave" as const },
           { r: { ...frame.heroes.narthex! }, kind: "narthex" as const },
+          ...(frame.heroes.apse ? [{ r: { ...frame.heroes.apse }, kind: "apse" as const }] : []),
         ]
       : plan.template === "keep" && level.depth === 0
         ? [{ r: { ...frame.heroes.court! }, kind: "court" as const }]
@@ -1159,7 +1163,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
 
   // ── The spaces as a graph: two are neighbours across one wall ──
   const nodes: SiteRect[] = [...passages, ...leaves, ...heroes.map((each) => each.r), ...extras.map((each) => each.r)];
-  const heroAt = (kind: "court" | "nave" | "narthex") => {
+  const heroAt = (kind: "court" | "nave" | "narthex" | "apse") => {
     const k = heroes.findIndex((each) => each.kind === kind);
     return k < 0 ? -1 : passages.length + leaves.length + k;
   };
@@ -1255,6 +1259,10 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   if (heroAt("nave") >= 0) {
     const hall = claim((room) => SITE_HALL_ROOMS.has(room.name));
     if (hall) owner.set(heroAt("nave"), hall);
+  }
+  if (heroAt("apse") >= 0) {
+    const holy = claim((room) => room.name === "Sanctuary" || room.name === "Crypt chapel" || room.name === "Burial vault");
+    if (holy) owner.set(heroAt("apse"), holy);
   }
   if (heroAt("narthex") >= 0 && entry) {
     const way = claim((room) => SITE_ENTRY_ROOMS.has(room.name));

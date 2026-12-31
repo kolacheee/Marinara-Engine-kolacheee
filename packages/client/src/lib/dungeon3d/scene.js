@@ -128,6 +128,8 @@ export async function mountDungeon3d(host, opts) {
   const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
   const G = (x, y) => inside(x, y) ? map.ground[I(x, y)] : 'rock', P = (x, y) => inside(x, y) ? map.props[I(x, y)] : -1;
   const open = (x, y) => G(x, y) === 'floor' || G(x, y) === 'liquid', solid = (x, y) => !open(x, y);
+  // a wall with nothing open north of it is an outer wall: only there can a window be (temples' glass)
+  const outerWall = (x, y) => { for (let yy = y - 1; yy >= 0; yy--) if (open(x, yy)) return false; return true; };
   const disposers = [];
   const surfaces = await dungeonSurfaces(opts.tilePack, map);
   if (surfaces) disposers.push(() => surfaces.dispose());
@@ -478,7 +480,7 @@ export async function mountDungeon3d(host, opts) {
       const dark = plain(0x0c0a0c, { rough: 1 }), bone = plain(0xd8d0b8, { rough: .9 }), slime = plain(0x3a5a20, { rough: .3 }), cloth = plain(0x8a2a24, { rough: 1 }), rag = plain(0x6a3a30, { rough: 1 }), goldT = plain(0xc8a040, { metal: .6, rough: .4 }),
         vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
       if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
-        if (house) { if (!house.below) houseWallItem(g, house.plain ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
+        if (house) { if (!house.below) houseWallItem(g, house.plain || house.kind === 'temple' && !outerWall(x, y) ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
         else if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
         else if (sewer) { box(.18, 1.3, .015, slime, (hash(x, y, 24) - .5) * .6, .65, .01, g); if (hash(x, y, 25) < .4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .22, 10, 1, true), pipe); p.rotation.x = Math.PI / 2; p.position.set(0, .45, .1); g.add(p); box(.12, .3, .02, slime, 0, .2, .02, g); } }
         else if (temple && !look.eastern) { if (hash(x, y, 28) < .55) continue; const rh = .5 + hash(x, y, 29) * .6; box(.36, rh, .02, rag, 0, 1.95 - rh / 2, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }
@@ -495,7 +497,7 @@ export async function mountDungeon3d(host, opts) {
     const pier = new Set(), column = new Set(); { const seen = new Set(), wallAt = new Set(walls.map(([x, y]) => I(x, y)));
       for (const [x0, y0] of walls) { if (seen.has(I(x0, y0))) continue; const grp = [[x0, y0]]; seen.add(I(x0, y0));
         for (let h = 0; h < grp.length && grp.length <= 6; h++) { const [x, y] = grp[h]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = I(x + dx, y + dy); if (inside(x + dx, y + dy) && wallAt.has(k) && !seen.has(k)) { seen.add(k); grp.push([x + dx, y + dy]); } } }
-        if (grp.length <= 6 && grp.every(([x, y]) => inside(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => wallAt.has(I(x + dx, y + dy)) || !solid(x + dx, y + dy)))) for (const [x, y] of grp) { pier.add(I(x, y)); if (grp.length <= 2 && !house) column.add(I(x, y)); } } }
+        if (grp.length <= 6 && grp.every(([x, y]) => inside(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => wallAt.has(I(x + dx, y + dy)) || !solid(x + dx, y + dy)))) for (const [x, y] of grp) { pier.add(I(x, y)); if (grp.length <= 2 && (!house || house.kind === 'temple')) column.add(I(x, y)); } } }
     // a one- or two-cell pier is drawn as a column (base, shaft, capital), not a block whose dark top reads as a hole
     for (const k of column) { const x = k % MW, y = (k - x) / MW, g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g);
       const sm = look.trimMat; box(.86, .22, .86, sm, 0, .11, 0, g); box(.7, .1, .7, sm, 0, .27, 0, g);
