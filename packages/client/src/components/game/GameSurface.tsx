@@ -5524,6 +5524,9 @@ function GameSurfaceComponent({
     let loads = 0;
     let was = false;
     const loaded = (event: Event) => {
+      // A roll of a turn that did not happen is not waited on: its card held the story up (GURPS playtest N28, 2026-12-31).
+      setPendingSkillChecks([]);
+      useGameModeStore.getState().setDiceRollResult(null);
       // Gone back to the fight's own beginning, it is fought again (below).
       if ((event as CustomEvent<GameCheckpointLoaded | undefined>).detail?.fightAgain) return;
       const load = ++loads;

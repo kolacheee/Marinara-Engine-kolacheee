@@ -489,7 +489,7 @@ export function buildInitPrompt(
   inst += language?.trim()
     ? `- Write ALL text values (names, environment, descriptions, attack names, item names, etc.) in ${language.trim()}, the language of this game, wherever the scene is set.\n`
     : `- Write ALL text values (names, environment, descriptions, attack names, item names, etc.) in the same language the chat history is written in, wherever the scene is set.\n`;
-  inst += `- Surprise: give "surprised": true to every party member or enemy the scene shows was caught unaware (it did not notice the ambush or the attackers before the fight began). Leave it out for anyone who saw it coming, and for everybody when nobody was caught off guard.\n`;
+  inst += `- Surprise: give "surprised": true to every party member or enemy the scene shows was caught unaware (it did not notice the ambush or the attackers before the fight began). Leave it out for anyone who saw it coming, for whoever attacked first or chose the fight, and for everybody when nobody was caught off guard.\n`;
   if (ruleset) {
     inst += `\nTHIS GAME'S RULESET RESOLVES ITS OWN FIGHTS. Describe every enemy in the ruleset's own terms as well:\n`;
     inst += `- Threat tiers, listed from easiest to hardest. Use an id exactly as written: ${ruleset.tiers.map((tier) => `${tier.id} (${tier.label}${tier.worth !== undefined ? `, worth ${tier.worth}` : ""})`).join(", ") || "this ruleset declares none"}.\n`;
