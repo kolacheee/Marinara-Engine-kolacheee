@@ -32,6 +32,7 @@ import { CYA_NAMESPACE } from "../../packages/server/src/services/game/cya-rules
 import {
   createCheckpointService,
   saveToldFightEnd,
+  standingMessages,
 } from "../../packages/server/src/services/game/checkpoint.service.js";
 import { getTurnGameView } from "../../packages/server/src/services/turn-games/turn-game-runner.service.js";
 
@@ -339,10 +340,23 @@ try {
     assert.deepEqual((await saves()).sort(), ["combat_end", "combat_start"]);
     const ended = (await checkpointSvc.listForChat(chat.id)).find((one) => one.triggerType === "combat_end")!;
     assert.equal(ended.messageId, told!.id, "the save has the reply that tells it");
+    // The screen writes what that reply did to the widgets a moment later: the save has it too.
+    const widgets = [{ id: "miles", type: "counter", label: "Miles", position: "hud_left", config: { count: 1 } }];
+    const put = await app.inject({ method: "PUT", url: `/api/game/${chat.id}/widgets`, payload: { widgets } });
+    assert.equal(put.statusCode, 200, put.body);
+    const kept = async () => JSON.parse(String((await chats.getById(chat.id))!.metadata)).gameWidgetState ?? null;
+    const counted = await kept();
+    assert.ok(counted);
     await load(begins!.id);
+    assert.equal(await kept(), null);
     const again = await owed();
     assert.deepEqual([again.messageId, again.over], [reply.id, false], "the save of its beginning opens it again");
+    const played = await chats.listMessages(chat.id);
+    assert.ok(!standingMessages(played).some((one) => one.id === told!.id), "what it took back is no story any more");
+    await goTo("combat");
+    assert.equal((await saves()).filter((one) => one === "combat_start").length, 1, "and is not saved a second time");
     await load(ended.id);
+    assert.deepEqual(await kept(), counted);
     assert.equal(await owed(), null);
   }
 

@@ -1,5 +1,6 @@
 // The directed fight a game chat has on the board: starting it, saving each step with what it spends and drops,
 // commands from the host and a shared room's players, the Game Master's own decisions, and the saved fight read back.
+import { standingMessages } from "./checkpoint.service.js";
 import { takeFightSeed } from "./fight-seeds.js";
 import {
   RULESET_PARTY_KEY,
@@ -1178,7 +1179,12 @@ export function createCombatDirectorSessions(
         // setup call forces them too; this is the start straight from the Game Master's own fight tag.
         const wild =
           resolved?.status === "ok" && !(await latestStoryFight(db, input.chatId, meta))
-            ? await rulesetWildOpponents(db, input.chatId, meta, await chats.listMessages(input.chatId))
+            ? await rulesetWildOpponents(
+                db,
+                input.chatId,
+                meta,
+                standingMessages(await chats.listMessages(input.chatId)),
+              )
             : null;
         // In a held area of a site it is whoever stands there; won, the area is cleared.
         const siteHere =
@@ -1193,7 +1199,9 @@ export function createCombatDirectorSessions(
         const inSite = await rulesetDungeonOpponents(meta, siteHere);
         // The setup made its enemies of the ones the story named, where those are not the holders.
         const lastReply = async () =>
-          (await chats.listMessages(input.chatId)).filter((one) => one.role === "assistant").at(-1)?.content;
+          standingMessages(await chats.listMessages(input.chatId))
+            .filter((one) => one.role === "assistant")
+            .at(-1)?.content;
         const toldInSite =
           !!inSite &&
           !!dungeonFightAsTold(

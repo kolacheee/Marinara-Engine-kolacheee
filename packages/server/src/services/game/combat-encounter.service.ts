@@ -1,3 +1,4 @@
+import { standingMessages } from "./checkpoint.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 // The work behind the combat encounter routes: setting a fight up, a turn of a model-run fight, and its summary.
@@ -252,7 +253,8 @@ export function createCombatEncounters(db: DB) {
       );
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
-      const chatMessages = await chats.listMessages(chatId);
+      const allMessages = await chats.listMessages(chatId);
+      const chatMessages = standingMessages(allMessages);
       const depth = settings.historyDepth || 8;
       const recentMsgs: ChatMessage[] = chatMessages.slice(-depth).map((m: any) => ({
         role: (m.role === "narrator" ? "system" : m.role) as "user" | "assistant" | "system",
@@ -272,7 +274,7 @@ export function createCombatEncounters(db: DB) {
             string | undefined;
         const liveRow = await gsStorage.getForGeneration(chatId, {
           preferLatestVisible: true,
-          visibleAnchor: resolveVisibleGameStateAnchor(chatMessages),
+          visibleAnchor: resolveVisibleGameStateAnchor(allMessages),
         });
         rulesetBrief = await encounterRulesetBrief(
           resolved.definition,
@@ -719,7 +721,7 @@ export function createCombatEncounters(db: DB) {
       );
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
-      const chatMessages = await chats.listMessages(chatId);
+      const chatMessages = standingMessages(await chats.listMessages(chatId));
       const depth = settings.historyDepth || 8;
       const recentMsgs: ChatMessage[] = chatMessages.slice(-depth).map((m: any) => ({
         role: (m.role === "narrator" ? "system" : m.role) as "user" | "assistant" | "system",

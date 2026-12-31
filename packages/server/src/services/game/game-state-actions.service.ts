@@ -158,6 +158,8 @@ export function createGameStateActions(db: DB) {
     // The end of a fight that a loaded save shows again is no fight's beginning. One just over is saved once the story
     // has been told (saveToldFightEnd).
     const untold = enteringCombat || leavingCombat ? await untoldFightEnd(db, chatId) : null;
+    // The save of its beginning opened it again: that save is there.
+    const again = enteringCombat && (meta.gameFightOwed as { over?: boolean } | null | undefined)?.over === false;
 
     await chats.patchMetadata(chatId, (current) => {
       assertSoloGameSettled(current);
@@ -179,7 +181,7 @@ export function createGameStateActions(db: DB) {
     }
 
     // Auto-checkpoint on combat transitions
-    if ((enteringCombat || leavingCombat) && !untold) {
+    if ((enteringCombat || leavingCombat) && !untold && !again) {
       try {
         const stateStore = createGameStateStorage(db);
         const snap = await stateStore.getLatest(chatId);

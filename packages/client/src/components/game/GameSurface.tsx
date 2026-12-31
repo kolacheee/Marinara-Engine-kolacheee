@@ -11613,7 +11613,12 @@ function GameSurfaceComponent({
       if (untoldDefeats.has(activeChatId)) return;
       // Told already, and the reply to it is on its way or can be asked for again.
       const from = messages.findIndex((message) => message.id === owedFight.messageId);
-      if (messages.slice(from + 1).some((message) => message.role === "user" && message.content.includes("[combat_result]"))) return;
+      if (
+        messages
+          .slice(from + 1)
+          .some((message) => message.role === "user" && message.content.includes("[combat_result]"))
+      )
+        return;
     }
     fightOwedOpenedRef.current = owedFight.at;
     endedDirectedFightRef.current = null;
@@ -11918,6 +11923,8 @@ function GameSurfaceComponent({
 
   const typedRef = useRef<TypedForScene | null>(null);
   const handleRequestManualCombatStart = useCallback(async () => {
+    // Taken now: the window with the input closes under the question.
+    const typed = hostedRoom ? null : typedRef.current;
     // Pre-dialog guards so the player is never asked to confirm a request that
     // must fail — the core re-checks all of them (fresh, via refs) afterwards.
     if (combatUiActive) {
@@ -11943,7 +11950,6 @@ function GameSurfaceComponent({
     if (!confirmed) return;
     // What the player had typed is how they go into it: said in the story first, so the fight is set up from it.
     const chatId = activeChatId;
-    const typed = hostedRoom ? null : typedRef.current;
     if (chatId && typed?.text) {
       try {
         await api.post(`/chats/${chatId}/messages`, { role: "user", characterId: null, content: typed.text });
@@ -11951,6 +11957,8 @@ function GameSurfaceComponent({
         toastError(error, t("ui.game.gamesurfacecomponent.combatWordsNotSaved"));
         return;
       }
+      typed.clear();
+      // (the input may be another one by now)
       typedRef.current?.clear();
       void invalidateChatMessages(queryClient, chatId);
       if (activeChatIdRef.current !== chatId) return;
@@ -17125,7 +17133,7 @@ function GameSurfaceComponent({
                                   focusToken={gameInputFocusToken}
                                   sendToken={gameInputSendToken}
                                   onSendTokenUnsent={retryWithoutUnsentTurn}
- typedRef={typedRef}
+                                  typedRef={typedRef}
                                   hostedRoom={hostedRoom}
                                   roomRoundId={roomRoundId}
                                   onIllustrate={hostedRoom ? undefined : handleManualSceneIllustration}
@@ -17243,7 +17251,7 @@ function GameSurfaceComponent({
                               focusToken={gameInputFocusToken}
                               sendToken={gameInputSendToken}
                               onSendTokenUnsent={retryWithoutUnsentTurn}
- typedRef={typedRef}
+                              typedRef={typedRef}
                               hostedRoom={hostedRoom}
                               roomRoundId={roomRoundId}
                               onIllustrate={hostedRoom ? undefined : handleManualSceneIllustration}

@@ -143,6 +143,28 @@ export async function untoldFightEnd(db: DB, chatId: string): Promise<string | n
   return over ? reply : null;
 }
 
+/** The messages of a chat without what a loaded save took back: that never happened. */
+export const standingMessages = <T extends { extra?: unknown }>(messages: readonly T[]): T[] =>
+  messages.filter((message) => !recordOrEmpty(parseJsonRecord(message.extra).undoneByCheckpoint).by);
+
+/** The screen applies what the last reply did to the widgets a moment after the save of the fight's end was made: they
+ *  belong to it, as long as nothing has been said since. */
+export async function widgetsOfToldFight(db: DB, chatId: string, widgets: unknown): Promise<void> {
+  const [save] = await db
+    .select()
+    .from(gameCheckpoints)
+    .where(eq(gameCheckpoints.chatId, chatId))
+    .orderBy(desc(gameCheckpoints.createdAt))
+    .limit(1);
+  if (save?.triggerType !== "combat_end" || !save.gameMetadataData) return;
+  const played = await createChatsStorage(db).listMessages(chatId);
+  if (played.some((message) => message.createdAt > save.createdAt)) return;
+  await db
+    .update(gameCheckpoints)
+    .set({ gameMetadataData: JSON.stringify({ ...parseJsonRecord(save.gameMetadataData), gameWidgetState: widgets }) })
+    .where(eq(gameCheckpoints.id, save.id));
+}
+
 /** Makes the save of a fight's end once the story has been told it: the experience and the quests that reply gave are in
  *  it. */
 export async function saveToldFightEnd(db: DB, chatId: string): Promise<void> {

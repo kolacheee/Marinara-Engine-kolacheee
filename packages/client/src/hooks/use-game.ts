@@ -977,6 +977,7 @@ export function useSyncGameState(activeChatId: string, chatMeta: Record<string, 
   }, [activeChatId]);
 
   // Sync metadata into the game store
+  const storedWidgetsRef = useRef<string | null>(null);
   useEffect(() => {
     if (!chatMeta.gameId) return;
     const state = useGameModeStore.getState();
@@ -1024,9 +1025,12 @@ export function useSyncGameState(activeChatId: string, chatMeta: Record<string, 
       ? normalizeHudWidgets(chatMeta.gameWidgetState as HudWidget[])
       : null;
     const blueprintWidgets = Array.isArray(bp?.hudWidgets) ? normalizeHudWidgets(bp.hudWidgets) : null;
+    // A loaded save from before the widgets first changed has none stored: they are the ones the game began with again.
+    const cleared = !persistedWidgets && storedWidgetsRef.current === activeChatId;
+    storedWidgetsRef.current = persistedWidgets ? activeChatId : null;
     const nextWidgets =
       persistedWidgets ??
-      (activeGameChanged || activeSessionChanged || state.hudWidgets.length === 0 ? blueprintWidgets : null);
+      (activeGameChanged || activeSessionChanged || cleared || state.hudWidgets.length === 0 ? blueprintWidgets : null);
 
     if (nextWidgets) {
       const nextSignature = getHudWidgetStateSignature(nextWidgets);
