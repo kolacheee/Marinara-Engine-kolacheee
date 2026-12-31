@@ -15972,7 +15972,7 @@ function GameSurfaceComponent({
   // The quest the player follows in the log, else the one a tracker keeps.
   const followedQuest = storyQuests?.open.find((quest) => quest.name === storyQuests.followed);
   const menuQuest = followedQuest
-    ? { name: followedQuest.name, next: followedQuest.goal, left: followedQuest.left }
+    ? { name: followedQuest.name, next: followedQuest.goal, left: followedQuest.left, reached: followedQuest.reached }
     : activeQuest && {
         name: activeQuest.name,
         next: activeQuest.objectives.find((objective) => !objective.completed)?.text,

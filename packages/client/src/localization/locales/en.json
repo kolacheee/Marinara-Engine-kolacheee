@@ -8190,6 +8190,7 @@
   "game.quests.none": "No open quests. Quests you take on in the story are listed here.",
   "game.quests.optional": "(optional)",
   "game.quests.over": "Finished",
+  "game.quests.reached": "You completed this step. The quest continues with the next reply.",
   "game.quests.time.days": "A few days left",
   "game.quests.time.late": "It may be too late",
   "game.quests.time.now": "There is hardly any time left",

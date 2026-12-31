@@ -1820,6 +1820,45 @@ export function storyObjectives(story: StoryScript, state: StoryState, now?: Sto
   });
 }
 
+/** The objectives as `state` has them, with what the party has done since the last reply marked at once. `ahead` is the
+ *  story as the next turn will find it. A quest that moved on is only `reached`: its next step, its reward and a failure
+ *  are the next reply's to tell. */
+export function storyObjectivesAhead(
+  story: StoryScript,
+  state: StoryState,
+  ahead: StoryState,
+  now?: StoryMoment,
+): Array<StoryObjective & { reached?: true }> {
+  const later = new Map(storyObjectives(story, ahead, now).map((quest) => [quest.flag, quest]));
+  const stepOf = (at: StoryState, flag: string) => Number(at.flags[flag]) || 0;
+  return storyObjectives(story, state, now).map((quest) => {
+    const next = later.get(quest.flag);
+    if (!next || quest.done || quest.failed || next.failed) return quest;
+    const stepped = !!story.flags.find((flag) => flag.id === quest.flag)?.quest?.steps;
+    const reached = next.done || (stepped && stepOf(ahead, quest.flag) > stepOf(state, quest.flag));
+    if (!reached)
+      return {
+        ...quest,
+        text: next.text,
+        ...(next.goals ? { goals: next.goals } : {}),
+        ...(next.progress ? { progress: next.progress } : {}),
+      };
+    return {
+      ...quest,
+      reached: true as const,
+      ...(quest.goals
+        ? {
+            goals: quest.goals.map((goal) =>
+              goal.optional || goal.state !== "open"
+                ? goal
+                : { ...goal, state: "done" as const, ...(goal.times ? { at: goal.times } : {}) },
+            ),
+          }
+        : {}),
+    };
+  });
+}
+
 /** The tracks a script cues (1.345), for its Experience's music to have. */
 export function storyMusicCues(written: StoryScript): string[] {
   const story = storyAsPlayed(written);
