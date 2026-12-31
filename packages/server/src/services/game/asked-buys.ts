@@ -164,7 +164,7 @@ export function withAskedUse(
 
 /** The telling turns the player's own detail down. */
 const TURNED_DOWN =
-  /(?<!\p{L})(?:(?:you|that|this|it) (?:cannot|can['’]t|can not|could not|couldn['’]t|(?:do|does|did)(?:n['’]t| not) (?:fit|hold|work))|(?:is|are|was)(?:n['’]t| not) (?:possible|allowed|true)|(?:declaration|detail|claim) (?:fails|is refused|does not|doesn['’]t))(?!\p{L})/iu;
+  /(?<!\p{L})(?:(?:you|that|this|it) (?:cannot|can['’]t|can not|could not|couldn['’]t|(?:do|does|did)(?:n['’]t| not) (?:fit|hold|work))|(?:is|are|was)(?:n['’]t| not) (?:possible|allowed|true)|(?:you|he|she|they) (?:still )?(?:keep|keeps|retain|retains) (?:\p{L}+ ){0,3}points?|(?:declaration|detail|claim)(?: is| was)? (?:fails|failed|refused|declined|denied|rejected|does not|doesn['’]t))(?!\p{L})/iu;
 
 /**
  * The reply with the point the player says they spend taken, where it is spent on no roll: a detail of the world declared

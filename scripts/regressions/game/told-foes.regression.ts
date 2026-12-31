@@ -176,4 +176,13 @@ assert.deepEqual(byComma("Dire Wolf, goblin archer"), ["Dire Wolf", "goblin arch
 const lupines = [{ label: "Young Lupine" }, { label: "Lupine" }];
 assert.equal(toldFoeCreature("Lupine in war form", lupines)?.label, "Lupine");
 assert.equal(toldFoeCreature("a young Lupine", lupines)?.label, "Young Lupine");
+// Told with bare hands, it brings no weapon of its kind.
+const bare = toldFoeEnemies(readToldFoes("[foes: Davy (unarmed, bare fists and kicks); Vance the Red]"), [
+  { id: "e1", name: "Davy" },
+  { id: "e2", name: "Vance the Red" },
+]);
+assert.deepEqual(
+  bare.map((one) => one.unarmed),
+  [true, undefined],
+);
 console.log("told foes: ok");

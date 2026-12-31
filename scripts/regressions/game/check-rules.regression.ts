@@ -455,6 +455,7 @@ try {
       `${granted} [sheet: who="Ada" op="track" track="Fate Points" by="-1"]`,
       `${granted} [skill_check: skill="Prowl" dc="2" buy="invoke"]`,
       "You cannot declare that here.",
+      "Declaration declined. You keep both Fate Points.",
     ])
       assert.equal(after(told), told);
     assert.equal(after(granted, "How many Fate Points do I have?"), granted);

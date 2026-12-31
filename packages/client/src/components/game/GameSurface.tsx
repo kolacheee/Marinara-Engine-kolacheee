@@ -15300,7 +15300,13 @@ function GameSurfaceComponent({
             setupFailed={setupFailure?.chatId === activeChatId && !setupFailure.running}
             setupFailureMessage={setupAsPage ? setupFailureText : null}
             onDismissSetupFailure={() => setSetupFailure(null)}
-            onStopGeneration={gameSetup.isPending ? gameSetup.cancel : undefined}
+            onStopGeneration={
+              gameSetup.isPending
+                ? gameSetup.cancel
+                : createGame.isPending
+                  ? () => createGame.cancel(activeChatId)
+                  : undefined
+            }
             isLoading={
               createGame.isPending ||
               gameSetup.isPending ||

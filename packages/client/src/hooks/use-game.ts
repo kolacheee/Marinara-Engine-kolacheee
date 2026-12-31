@@ -269,7 +269,17 @@ export function useCreateGame() {
   const store = useGameModeStore;
   const { t } = useTranslation();
 
-  return useMutation({
+  /** Stops the making of the game while its places are named, which can take minutes: nothing of it is saved yet. */
+  const cancel = useCallback(
+    (chatId: string) => {
+      const notStopped = () => void toast.error(t("game.setup.stopFailed"));
+      void api
+        .post<{ aborted?: boolean }>("/generate/abort", { chatId })
+        .then((stopped) => (stopped.aborted ? undefined : notStopped()), notStopped);
+    },
+    [t],
+  );
+  const mutation = useMutation({
     mutationFn: (data: {
       name: string;
       setupConfig: GameSetupConfig;
@@ -291,6 +301,10 @@ export function useCreateGame() {
       qc.invalidateQueries({ queryKey: chatKeys.list() });
     },
     onError: (err) => {
+      if (isRequestCancelled(err)) {
+        toast.info(t("game.setup.cancelled"));
+        return;
+      }
       console.error("[createGame] Error:", err);
       const code =
         err instanceof ApiError && isJsonRecord(err.payload) && typeof err.payload.code === "string"
@@ -300,6 +314,7 @@ export function useCreateGame() {
       toast.error(layerRefusal ? t(layerRefusal) : err.message || t("game.session.createFailed"), { duration: 10000 });
     },
   });
+  return { ...mutation, cancel };
 }
 
 /**
