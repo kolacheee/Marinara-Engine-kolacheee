@@ -2340,6 +2340,9 @@ export interface MarinaraEncounterFoe {
   name?: string;
   tier: MarinaraEnemyTier;
   level: number;
+  /** Placed by the world's maker: it is always in the fight, weaker when the party could not take it. With "level"
+   *  the maker chose its level too, and that stays. */
+  placed?: "foe" | "level";
 }
 
 /** The difficulty a total threat makes for this party: the highest band it reaches, or "beyond" over Deadly. */
@@ -2819,7 +2822,7 @@ export function marinaraFitEncounter(input: {
     // boss's escort first, and the last foe (or a boss) stays however strong it is.
     if (input.fixedLevels) {
       const escort = foes.filter((foe) => foe.tier !== "boss");
-      if (foes.length <= 1 || !escort.length) break;
+      if (foes.length <= Math.max(1, input.keep ?? 0) || !escort.length) break;
       const top = escort.sort((a, b) => worth(b) - worth(a))[0]!;
       foes.splice(foes.indexOf(top), 1);
       changes.push(`Dropped ${top.familyId} to fit a ${input.difficulty} fight.`);

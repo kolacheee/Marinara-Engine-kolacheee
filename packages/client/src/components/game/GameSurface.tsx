@@ -13927,7 +13927,9 @@ function GameSurfaceComponent({
           ]
             .filter(Boolean)
             .join(", ");
-          return `${p.name}: ${p.hp}/${p.maxHp} HP (${hpPct}%)${resources ? `; ${resources}` : ""}${effects}${ko}`;
+          // Nobody is left lying there: the Engine has them up again with 1 HP.
+          const up = p.ko && outcome === "victory" ? " (knocked out, and back on their feet with 1 HP)" : "";
+          return `${p.name}: ${p.hp}/${p.maxHp} HP (${hpPct}%)${resources ? `; ${resources}` : ""}${effects}${ko}${up}`;
         });
         const count = (name: string, quantity?: number) => (quantity && quantity > 1 ? `${name} ×${quantity}` : name);
         const lootText = (loot ?? [])
@@ -15076,7 +15078,7 @@ function GameSurfaceComponent({
                 <span>{setupConfig.genre as string}</span>
                 <span className="text-[var(--muted-foreground)]/50 dark:text-white/20">|</span>
                 {/* Left out when it is only the empty Setting box's stand-in, "A fantasy world" (p11-21). */}
-                {chosenGameSetting(setupConfig) ? (
+                {chosenGameSetting(setupConfig) && chosenGameSetting(setupConfig) !== worldOverview ? (
                   <>
                     <span>{chosenGameSetting(setupConfig)}</span>
                     <span className="text-[var(--muted-foreground)]/50 dark:text-white/20">|</span>
@@ -17663,6 +17665,9 @@ function GameSurfaceComponent({
             storyEnding !== null &&
             storyEndingKey !== storyEndingClosed &&
             !storyEndingClosedBefore &&
+            !isStreaming &&
+            // The last reply is read first.
+            (!latestNarrationText || narrationDone) &&
             sessionStatus !== "concluded" &&
             !replayActive &&
             !confirmEndSessionOpen
@@ -17671,7 +17676,8 @@ function GameSurfaceComponent({
           title={storyEnding?.title ?? ""}
           width="max-w-lg"
         >
-          <div className="flex flex-col gap-4" data-story-ending="">
+          {/* The window takes the focus, not its buttons, so the Enter that turned the last page neither closes it nor ends the session. */}
+          <div className="flex flex-col gap-4 outline-none" data-story-ending="" data-autofocus="" tabIndex={-1}>
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
               {localizeUi("ui.game.storyEnding.theEnd")}
             </p>

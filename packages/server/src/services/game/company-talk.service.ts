@@ -223,6 +223,7 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
       ...(quest.main ? { main: true } : {}),
       ...(quest.left ? { left: quest.left } : {}),
       ...(quest.goals ? { goals: quest.goals } : {}),
+      ...(quest.past ? { past: quest.past } : {}),
       ...(quest.reached ? { reached: true } : {}),
       ...(quest.drop
         ? { drop: true, ...(spends.some((spend) => spend.flag === quest.drop) ? { dropping: true } : {}) }
@@ -260,12 +261,16 @@ export function createCompanyTalk(db: DB) {
       const plot = storyPlotOf(meta, replies);
       const followed = typeof meta.gameQuestFollowed === "string" ? meta.gameQuestFollowed : null;
       const script = await scriptQuests(db, chatId, meta, game.before);
-      const open = [...script.open, ...storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day)].sort(
-        (a, b) => +!!b.main - +!!a.main,
-      );
+      // A thread the Game Master opened for one of the story's own quests is that quest.
+      const own = new Set([...script.open, ...script.ended].map((quest) => quest.name.trim().toLowerCase()));
+      const isOther = (quest: { name: string }) => !own.has(quest.name.trim().toLowerCase());
+      const open = [
+        ...script.open,
+        ...storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day).filter(isOther),
+      ].sort((a, b) => +!!b.main - +!!a.main);
       return {
         open,
-        ended: [...[...plot.ended].reverse(), ...script.ended],
+        ended: [...[...plot.ended].reverse().filter(isOther), ...script.ended],
         followed: open.find((quest) => quest.name === followed)?.name ?? open[0]?.name ?? null,
       };
     },

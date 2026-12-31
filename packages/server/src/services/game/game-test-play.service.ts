@@ -77,7 +77,8 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
     if (setup.ruleset?.length && !ruleset)
       return refuse(400, "None of the rules this Experience is written for is installed.");
 
-    const setting = setup.setting ?? inputs.brief.premise ?? source.name;
+    // Never the premise: the player reads this first, and the premise tells who did it. The Game Master has it with the world.
+    const setting = setup.setting ?? source.name;
     let refused: GameRouteRefusal | null = null;
     const created = await game.executeCreateGame(
       {

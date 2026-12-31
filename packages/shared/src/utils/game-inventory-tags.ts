@@ -537,8 +537,10 @@ export function applyGameInventoryTags(
           // A proposal first makes the item of the ruleset it describes, or finds the one of that name
           // already made, and the answer says what the Engine changed. Without a ruleset to invent in,
           // its parts are ignored and the name is added.
-          const invented =
+          const made =
             request.proposal && rules?.invent ? rules.invent({ name: item, ...request.proposal }, current) : undefined;
+          // What the Experience itself gives always arrives: by its name where the ruleset makes no new items.
+          const invented = made && "refused" in made && requests[tagIndex]?.story ? undefined : made;
           if (invented && "refused" in invented) {
             return serializeInventoryTag(shown, { ok: false, reason: invented.refused });
           }

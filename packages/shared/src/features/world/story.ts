@@ -1678,6 +1678,8 @@ export interface StoryObjective {
   /** What there is to do now, when it is more than one thing or something counted (1.888): the steps open together, the
    *  optional ones, and what of them is done or missed. */
   goals?: StoryGoal[];
+  /** The needed steps behind the party, in order. */
+  past?: string[];
   /** Which of its other endings it had, by title (1.888). */
   outcome?: string;
   /** The number the player's giving it up adds to (1.888). */
@@ -1783,6 +1785,10 @@ export function storyObjectives(story: StoryScript, state: StoryState, now?: Sto
       const met = needed.filter(
         (part) => step > part.open || (step === part.open && !!part.flag && Number(state.flags[part.flag]) > 0),
       ).length;
+      const past = steps.filter((_, index) => {
+        const part = parts?.[index] ?? { open: index + 1 };
+        return !part.optional && step > part.open;
+      });
       const first =
         goals.find((goal) => goal.state === "open" && !goal.optional) ?? goals.find((goal) => !goal.optional);
       const outcome = ended && step > steps.length ? ended.titles[Number(state.flags[ended.flag]) - 1] : undefined;
@@ -1794,6 +1800,7 @@ export function storyObjectives(story: StoryScript, state: StoryState, now?: Sto
           done: step > steps.length,
           ...(needed.length > 1 ? { progress: { at: step < 0 ? 0 : met, goal: needed.length } } : {}),
           ...(goals.length > 1 || goals.some((goal) => goal.times) ? { goals } : {}),
+          ...(past.length ? { past } : {}),
           ...(outcome ? { outcome } : {}),
           ...(drop && step >= 1 && step <= steps.length ? { drop } : {}),
           ...(step < 0 ? { failed: true as const } : {}),
@@ -2939,6 +2946,20 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   const ledger: StoryLedgerEntry[] = [];
   let flagsSoFar = storyState(story, []).flags;
   const risen = new Map(rising.map((event) => [event.id, !storyConditionsHold(event.if, flagsSoFar, party)]));
+  // Since which reply a quest has waited for its meetings and deeds. One from before does not count: the keeper met on
+  // the first day would take the lamp while the party still stood in the cave with it (live playtest, 2026-12-31).
+  const awaited = story.events.filter(
+    (event) =>
+      (event.when.on === "meet" || event.when.on === "deed") && /^quest-.+-(?!begins$)[a-z\d-]+$/u.test(event.id),
+  );
+  const awaitedSince = new Map<string, number>();
+  const awaitFrom = (index: number) => {
+    for (const event of awaited) {
+      if (!storyConditionsHold(event.if, flagsSoFar, party)) awaitedSince.delete(event.id);
+      else if (!awaitedSince.has(event.id)) awaitedSince.set(event.id, index);
+    }
+  };
+  awaitFrom(0);
   // Where this turn's walk set out from and came to (1.349).
   let setOutFrom: string | null = null;
   // The flags as they stood before the Game Master's own tags in the latest reply, so a clock they or this
@@ -2964,6 +2985,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     ledger.push(...entries);
     for (const entry of entries) if (entry.event) lastHappened.set(entry.event, index);
     flagsSoFar = storyState(story, ledger).flags;
+    awaitFrom(index);
     for (const event of rising) {
       if (entries.some((entry) => entry.event === event.id)) risen.set(event.id, false);
       if (!storyConditionsHold(event.if, flagsSoFar, party)) risen.set(event.id, true);
@@ -3227,6 +3249,10 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   for (const entry of world.latest ? readStoryLedger([world.latest]) : [])
     if (entry.event && entry.by !== "engine" && events.get(entry.event)?.when.on === "chosen") chosen.add(entry.event);
   const rolled = new Map<string, "pass" | "fail">();
+  const awaitedIds = new Set(awaited.map((event) => event.id));
+  /** The replies a meeting or a deed may have happened in: for a quest's, those since it has waited for it. */
+  const repliesFor = (event: StoryEvent) =>
+    awaitedIds.has(event.id) ? world.replies.slice(awaitedSince.get(event.id) ?? Infinity) : world.replies;
   const matches = (event: StoryEvent): boolean => {
     const times = fired[event.id] ?? 0;
     const when = event.when;
@@ -3246,11 +3272,11 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         );
       case "meet":
         return times === 0
-          ? metIn(when.person, world.replies)
+          ? metIn(when.person, repliesFor(event))
           : event.repeat === true && metIn(when.person, world.latest ? [world.latest] : []);
       case "deed":
         return times === 0
-          ? world.replies.some((reply) =>
+          ? repliesFor(event).some((reply) =>
               readWorldLedger([reply]).some((entry) => deedMatches(entry, when.deed, when.place)),
             )
           : event.repeat === true && latestDeeds.some((entry) => deedMatches(entry, when.deed, when.place));
@@ -3798,6 +3824,7 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
         (quest) =>
           `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${storyGoalsText(quest)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
       ),
+      "Take the party no further than one of these steps in a reply. When it comes to the place, the person or the danger a step asks for, end the reply there and let the player act; what follows from the step, and any ending, waits until the Engine says it has happened.",
     );
   const clocks = story.flags.filter((flag) => flag.clock);
   if (clocks.length) {

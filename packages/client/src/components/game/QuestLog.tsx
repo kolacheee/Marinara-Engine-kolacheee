@@ -99,6 +99,11 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
             {t(followed ? "game.quests.followed" : "game.quests.follow")}
           </button>
         </div>
+        {quest.past ? (
+          <ul className="mt-1 flex flex-col gap-1">
+            {quest.past.map((text, index) => goalLine({ text, state: "done" }, index))}
+          </ul>
+        ) : null}
         {quest.goals ? (
           <ul className="mt-1 flex flex-col gap-1 text-white/85">{quest.goals.map(goalLine)}</ul>
         ) : (

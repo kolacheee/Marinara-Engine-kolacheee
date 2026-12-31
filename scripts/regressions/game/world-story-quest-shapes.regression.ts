@@ -24,6 +24,7 @@ import {
   storyTurn,
   storyTurnParty,
   storyTurnPromptText,
+  worldCast,
   type GameWorld,
   type StoryScriptInput,
   type StoryTurnWorld,
@@ -384,6 +385,27 @@ const won = (amount: number) => ({ add: "won", amount });
   assert.match(paid.prepend, /\[inventory: action="remove" item="Silver bell" count="3"\]/);
   assert.match(paid.prepend, /\[inventory: action="earn" amount="12 silver"\]/);
   assert.equal(paid.sheet, '[sheet: who="party" op="advance" field="XP" by="50"]');
+}
+
+// ── A meeting from before the step does not do it; a finished step stays in the log ──
+{
+  const maren = game.world.places.flatMap((place) => worldCast(game, place.id)).find((person) => person.named)!;
+  const { next, log, replies } = play({
+    quests: [
+      quest({
+        steps: [
+          { text: "Take the lamp.", done: gm },
+          { text: "Bring it to her.", done: { on: "meet", person: maren.id } },
+        ],
+      }),
+    ],
+  });
+  next(`${maren.name} waves from the tower.`);
+  assert.deepEqual(next(mark("quest-bell-1")).tripped, []);
+  assert.deepEqual(next().tripped, [], "met before the lamp was found");
+  assert.deepEqual(log().past, ["Take the lamp."]);
+  next(`${maren.name} stands at the foot of the tower.`);
+  assert.deepEqual(next().tripped, ["quest-bell-2"], replies.join("\n"));
 }
 
 // ── What does not fit ──
