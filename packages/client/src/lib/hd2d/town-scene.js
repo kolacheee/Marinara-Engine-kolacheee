@@ -132,8 +132,11 @@ const SEEN = new WeakMap(), seenThrough = (m) => { if (!SEEN.has(m)) SEEN.set(m,
 const TEXDIM = { stained: [32, 32], roof_snow: [48, 40], plaster_cream: [128, 128], plaster_ochre: [128, 128], plaster_rose: [128, 128], plaster_white: [128, 128], roof_terra: [48, 40], roof_brown: [48, 40], ridge_terra: [48, 40], ridge_brown: [48, 40] };
 function Buckets() {
   const B = {};
-  let grp = null, lift = null, instead = null; const add = (key, geo) => { if (instead) { geo.computeBoundingBox(); instead.union(geo.boundingBox); geo.dispose(); return; }   // a NaN texture coordinate (a bad size passed by a caller) blacks out the whole frame through the post passes: zero it
-    const ua = geo.attributes.uv?.array; if (ua && ua.some((v) => !Number.isFinite(v))) { for (let i = 0; i < ua.length; i++) if (!Number.isFinite(ua[i])) ua[i] = 0; } if (lift !== null) geo.userData.dy = lift; (B[key] = B[key] || []).push(geo); if (grp) grp.push(geo); };
+  let grp = null, lift = null, instead = null, tint = null; const add = (key, geo) => { if (instead) { geo.computeBoundingBox(); instead.union(geo.boundingBox); geo.dispose(); return; }   // a NaN texture coordinate (a bad size passed by a caller) blacks out the whole frame through the post passes: zero it
+    const ua = geo.attributes.uv?.array; if (ua && ua.some((v) => !Number.isFinite(v))) { for (let i = 0; i < ua.length; i++) if (!Number.isFinite(ua[i])) ua[i] = 0; } if (lift !== null) geo.userData.dy = lift;
+    // a building's own colours (colour channels, owner 2026-12-31): its limewash, roof, doors and timbers tinted in the vertices
+    const tc = tint && tint(key); if (tc) { const n = geo.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(tc, i * 3); geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); key = key + '~t'; }
+    (B[key] = B[key] || []).push(geo); if (grp) grp.push(geo); };
   // everything built inside fn vanishes from the see-through cut as one piece (lamp posts, signs, banners, chimneys)
   const group = (fn) => { const prev = grp; grp = []; fn(); const gs = grp; grp = prev; const bb = new THREE.Box3(); for (const g of gs) { g.computeBoundingBox(); bb.union(g.boundingBox); }
     const c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2; for (const g of gs) g.userData.anc = [c.x, c.y, c.z, r]; for (const g of gs) g.userData.whole = true; if (prev) prev.push(...gs); };
@@ -173,7 +176,7 @@ function Buckets() {
   };
   // any three.js geometry placed with a matrix (cylinders, cones, rotated beams)
   const geo = (key, g0, mtx) => { let g = g0.index ? g0.toNonIndexed() : g0; g.applyMatrix4(mtx); for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a); add(key, g); };
-  return { B, quad, quadF, tri, cube, geo, V, group, setLift: (v) => { lift = v; }, get lift() { return lift; },
+  return { B, quad, quadF, tri, cube, geo, V, group, setLift: (v) => { lift = v; }, get lift() { return lift; }, setTint: (fn) => { tint = fn || null; },
     /** From here on nothing is drawn, only measured (a pack's building stands there instead), until it is called with false: that gives the box it filled. */
     measure: (on) => { const was = instead; instead = on ? new THREE.Box3() : null; return was; } };
 }
@@ -299,6 +302,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // ground: merged per texture, 4-cell texture span
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
   if (LAKE) GT.beach = 'path';
+  // a village is a green with dirt lanes, not a paved little town; a churchyard is grass (town panel 2026-12-31)
+  if (!XK && !spec.plan) { GT.church = 'grass'; if (P.rank === 0) Object.assign(GT, { square: 'grass', main: 'path', street: 'dirt', alley: 'dirt' }); }
   if (XK) Object.assign(GT, XK.gt);
   if (S.stilts) for (const k of ['main', 'road', 'street', 'alley', 'lane', 'lot', 'square', 'bld', 'court']) GT[k] = 'floor_wood';   // walks of planks from house to house
   const XG = XK ? XK.ground(day) : {};   // a lake's shore is shingle and gravel, not sand
@@ -471,11 +476,20 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (let i = houseInfo.length - 1; i >= smoke; i--) { const h = houseInfo[i]; if (h.smoke) houseInfo.splice(i, 1); else if (h.top !== undefined) h.top = size.y * k; }
     for (const { at, color, intensity } of piece.lights || []) { const p = new THREE.Vector3(...at).multiplyScalar(k).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y).add(g.position); addLight(p.x, p.y, p.z, day ? 0 : intensity, 5, parseInt(color.slice(1), 16), 1); } void ours; };
   const ownNames = new Map(opts.ownBuildings || []);   // door key -> the pack's building made for the one of that name
+  // each house's colour channels (owner 2026-12-31: colourable channels, so no two rows look alike): limewash in the colours
+  // of the time (white, cream, buff, ochre, Suffolk pink, a grey-green), a roof a shade off its neighbours', timbers black
+  // or silvered or left brown, door and shutters in the painter's colours; a setting's kit keeps its own walls but still
+  // varies its roofs, doors and trims
+  const WASH = XK ? [[1, 1, 1], [.97, .97, .95], [1, .98, .94], [.95, .97, 1], [1, .96, .93]] : [[1, 1, 1], [1, .97, .9], [1, .93, .82], [1, .9, .86], [.93, .96, .9], [.98, .95, .92], [1, .99, .96]];
+  const PAINT = [[.55, .75, .55], [.75, .45, .4], [.5, .6, .8], [.85, .75, .55], [.6, .5, .42], [1, 1, 1], [.45, .55, .5]];
+  const houseTint = (L) => { const t = rngOf(seed * 1291 + ((L.plot ?? L.id) + 1) * 613), wash = WASH[Math.floor(t() * WASH.length)], roof = .88 + t() * .2, rw = 1 + (t() - .5) * .06, tim = t() < .3 ? [.62, .6, .6] : t() < .5 ? [1.12, 1.06, 1] : [1, 1, 1], paint = PAINT[Math.floor(t() * PAINT.length)];
+    return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch)$/.test(key) ? [roof * rw, roof, roof / rw] : /^shutter_|^door$/.test(key) ? paint : key === 'beam' ? tim : null; };
   for (const L of lots) { swapDone(); yield;
     if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
     Bk.setLift(lotPlat[L.id]);
     // each house draws from its own stream (fork): a house burned or left empty leaves every other house as it was
     const r = rngOf(seed * 977 + ((L.plot ?? L.id) + 1) * 7919), ri = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = (a) => a[Math.floor(r() * a.length)];
+    Bk.setTint(houseTint(L));
     const isInn = L === innLot, hj = .9 + r() * .2, fate = isInn ? '' : lotFate(L), owned = !!CH && (CH.owned || []).includes(L.plot ?? L.id);
     // a city quarter keeps its own walls, roofs and timber framing (its chief trade colours the shop signs); the poor and the rich keep theirs
     const sty0 = STY[L.dist], qk = P.nav && L.ward >= 0 ? P.nav.quarter(L.ward) : null;
@@ -512,7 +526,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     lotSt.set(L.id, st);
     const timber = r() < sty.timber && st > 1 && (!XK || XK.timber), wallK = pick(sty.walls), gk = pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;
     // the block's own roof, from the block's own stream: the same whichever house in it is drawn first (one may be burned)
-    const bk = comp[I(L.x, L.y)] + ':' + L.dist; if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); blockRoof.set(bk, sty.roofs[Math.floor(rb0() * sty.roofs.length)]); } let roofK = r() < .15 ? pick(sty.roofs) : blockRoof.get(bk); const roofVar = roofK + '#' + Math.floor(r() * 4);
+    const bk = comp[I(L.x, L.y)] + ':' + L.dist; if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); blockRoof.set(bk, sty.roofs[Math.floor(rb0() * sty.roofs.length)]); } let roofK = r() < .4 ? pick(sty.roofs) : blockRoof.get(bk); const roofVar = roofK + '#' + Math.floor(r() * 4);
     const jet = timber && (!XK || XK.jetty) ? .55 : 0, shutter0 = pick(['shutter_g', 'shutter_b', 'shutter_r', 'door']), shutter = XK && !XK.shutters ? 'door' : shutter0, flowers = L.dist !== 'poor' && r() < .45 && fate !== 'empty' && (!XK || XK.flowers), flowerK = pick(['fl_r', 'fl_y', 'fl_w', 'fl_p']);
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
     const isShop = !isInn && !byGate && L.dist !== 'cottage' && L.dist !== 'miner' && L.dist !== 'ware' && (L.street === 'main' || L.street === 'square' || L.street === 'quay' || (L.street === 'street' && r() < .35)) && W >= 2 && !aleLots.has(L.id) && fate !== 'empty' && !owned;
@@ -857,7 +871,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     }
     // snow on sills and roofs is the roof material swap; autumn adds nothing to houses
   }
-  swapDone(); Bk.setLift(null);
+  swapDone(); Bk.setLift(null); Bk.setTint(null);
 
   yield;
   // ---------- church: nave, tower with spire, buttresses, tall windows; churchyard with graves and a yew ----------
@@ -1147,7 +1161,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // stalls stand where the whole stall fits on the square, clear of the fountain, the landmarks' fronts and the road through
   const inGh = (x, z, m) => gh && x > gh.x - m && x < gh.x + gh.w + m && z > gh.y - m && z < gh.y + gh.d + 1 + m;
   const sqAll = (x0, z0, x1, z1) => { for (let y = Math.floor(z0); y <= Math.floor(z1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) if (at(x, y) !== 'square') return false; return true; };
-  const stallSpots = [], stallBase = [2, 4, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
+  const stallSpots = [], stallBase = [!XK && !spec.plan ? 0 : 2, 4, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
   // round the fountain where the plan has one; else (the gen-2 towns) on square cells about five from the market cross, nearest first
   const stallTry = P.fountain ? [[4, -2.5], [6.5, -2.5], [-4, 2], [-6.5, 2], [9, -2.5], [4.5, 2.2], [-4, -2.5], [-6.5, -2.5], [7, 2.2], [-9, 2]].map(([ox, oz]) => [fx + ox, fz + oz])
     : (() => { const c = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 3.2 && d < 11) c.push([x + .5, y + .3, Math.abs(d - 5) + ((x * 7 + y * 3) % 5) * .15]); } return c.sort((a, b) => a[2] - b[2]).map(([x, y]) => [x, y]); })();
@@ -1578,7 +1592,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (dy) g.translate(0, dy, 0); if (a && !done.has(a)) { done.add(a); a[1] += dy; } } }
   for (const [k, geos] of Object.entries(Bk.B)) { yield; for (const g of geos) { const lim = g.userData.whole ? 99 : /^(cloth|iron|lamp)/.test(k) ? 1.4 : /^ashlar/.test(k) ? .45 : 0; let a = g.userData.anc; if (!a) { g.computeBoundingBox(); bb.copy(g.boundingBox); bb.getCenter(bc); bb.getSize(bs); a = [bc.x, bc.y, bc.z, bs.length() / 2]; }
     const n = g.attributes.position.count, arr = new Float32Array(n * 4), w = a[3] <= lim ? -(a[3] + .01) : 1; for (let i = 0; i < n; i++) arr.set([a[0], a[1], a[2], w], i * 4); g.setAttribute('aAnc', new THREE.BufferAttribute(arr, 4)); } }
-  for (const [k, geos] of Object.entries(Bk.B)) { yield; const m = new THREE.Mesh(mergeGeometries(geos), Mt[k] || Mt.stone); m.customDepthMaterial = depthSee; m.castShadow = k !== 'glass' && k !== 'glass_lit' && k !== 'lamp' && k !== 'stained' && k !== 'floor'; m.receiveShadow = k !== 'floor'; scene.add(m); geos.length = 0; }   // the pieces are merged: kept, they held 138 MB for as long as the town stood
+  const tintMat = (k) => { const base = Mt[k.slice(0, -2)] || Mt.stone, key = k; if (Mt[key]) return Mt[key]; const m = base.clone(); m.vertexColors = true; m.onBeforeCompile = base.onBeforeCompile; return (Mt[key] = m); };
+  for (const [k, geos] of Object.entries(Bk.B)) { yield; const m = new THREE.Mesh(mergeGeometries(geos), k.endsWith('~t') ? tintMat(k) : Mt[k] || Mt.stone); m.customDepthMaterial = depthSee; m.castShadow = k !== 'glass' && k !== 'glass_lit' && k !== 'lamp' && k !== 'stained' && k !== 'floor'; m.receiveShadow = k !== 'floor'; scene.add(m); geos.length = 0; }   // the pieces are merged: kept, they held 138 MB for as long as the town stood
   // see-through for the Blender props too (trees in front of the party)
   const seen = new Map(), see = (m) => { if (!seen.has(m)) { const c = seeThrough(m.clone()); seen.set(m, c); } return seen.get(m); };
   for (const g of props) g.traverse((o) => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(see) : see(o.material); if (!o.customDepthMaterial) o.customDepthMaterial = depthSee; } });
