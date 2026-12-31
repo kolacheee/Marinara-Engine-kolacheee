@@ -368,9 +368,17 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (op(-1, 0) && op(0, 1) && !op(1, 0) && !op(0, -1)) return [[x, y + 1], [x + 1, y + 1], [x, y]];
     if (op(1, 0) && op(0, 1) && !op(-1, 0) && !op(0, -1)) return [[x + 1, y + 1], [x + 1, y], [x, y + 1]];
     return null; };
+  /* a bend in a grown town's way is worn round, not a square step (fantasy, eastern and scrap panels r9-r18 2026-12-31: streets like staircases of square cells):
+     where a lane, street or road turns, the open ground inside the bend takes the way's surface on the slant and the way's outer corner goes back to the ground */
+  const OPENK = new Set(['yard', 'out', 'green', 'field']), BENDK = new Set(['lane', 'street', 'road', 'main', 'alley']), bendOK = !XK || XK.name === 'eastern' || XK.name === 'scrap';
+  const CORN = [[-1, 0, 0, -1, (x, y) => [[x, y], [x, y + 1], [x + 1, y]]], [1, 0, 0, -1, (x, y) => [[x + 1, y], [x, y], [x + 1, y + 1]]], [-1, 0, 0, 1, (x, y) => [[x, y + 1], [x + 1, y + 1], [x, y]]], [1, 0, 0, 1, (x, y) => [[x + 1, y + 1], [x + 1, y], [x, y + 1]]]];
+  const bendCut = (x, y, k) => { if (!bendOK || !inG(x, y)) return null;
+    if (OPENK.has(k)) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (BENDK.has(ka) && ka === kb && at(x + ax + bx, y + ay + by) === ka && !BENDK.has(at(x - ax, y - ay)) && !BENDK.has(at(x - bx, y - by))) return [tri3(x, y), GT[ka] || 'dirt']; } }
+    else if (BENDK.has(k)) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (OPENK.has(ka) && OPENK.has(kb) && OPENK.has(at(x + ax + bx, y + ay + by)) && at(x - ax, y - ay) === k && at(x - bx, y - by) === k) return [tri3(x, y), GT[ka] || 'grass']; } }
+    return null; };
   const seaCorner = (cx, cz) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => at(cx + dx, cz + dy) === 'sea');
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { const k = at(x, y); let t = GT[k] || 'grass';
-    if (k === 'yard' && ((x * 7 + y * 13) % 5 === 0) && (!XK || XK.roof !== 'flat')) t = 'dirt';
+    if (k === 'yard' && ((x * 7 + y * 13) % 5 === 0) && (!XK || XK.roof !== 'flat') && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => /^(lot|bld)$/.test(at(x + dx, y + dy) || '')) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) === 'yard')) t = 'dirt';   /* worn ground only by a house's back door, not lone dirt squares across open ground (scrap panels r13-r18, fantasy r18 2026-12-31: chequered dirt cells) */
     if (k === 'bld' && (!XK || XK.name === 'twenties' || XK.name === 'modern') && P.BLDS && inG(x, y)) { const bb = P.BLDS.find((q) => q.id === P.bid[I(x, y)]); if (bb && /^(parish|chapel)$/.test(bb.type)) t = 'grass'; }   // a church's plot round its walls is churchyard turf, not a paved platform (fantasy panel r5)   // a farmyard's worn patches; a modern garden stays lawn
     if (snow && (t === 'grass' || t === 'dirt' || t === 'path' || t === 'field' || t === 'sand')) t = 'snow';
     const stp = HA && STEPK.has(k) ? stepAt(x, y, 4) : null;
@@ -379,6 +387,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a field's corner where it meets open ground on two sides is cut on the slant (panels r6-r8 2026-12-31: every field edge stepped like a staircase)
     if ((k === 'field' || k === 'yard' || k === 'yardC') && !snow) { const cc = k === 'field' ? fieldCut(x, y) : plateCut(x, y); if (cc) { const ot = GT.out || 'grass', g = new THREE.BufferGeometry(), pts = cc.map(([cx, cz]) => [cx, .008 + (cornerOf(x, y, cx, cz) || 0), cz]);
       g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(pts.flatMap(([px, , pz]) => [px / 4, -pz / 4]), 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 1]);   // both windings: it shows from above whichever way the corners run
+      (byTex[ot] = byTex[ot] || []).push(g); } }
+    if (!snow) { const bc = bendCut(x, y, k); if (bc) { const [cc, ot] = bc, g = new THREE.BufferGeometry(), pts = cc.map(([cx, cz]) => [cx, .01 + (cornerOf(x, y, cx, cz) || 0), cz]);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(pts.flatMap(([px, , pz]) => [px / 4, -pz / 4]), 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 1]);
       (byTex[ot] = byTex[ot] || []).push(g); } }
     // seams: where this map meets a neighbour, a skirt hangs down from the edge so a small height step between the two maps never opens a crack onto the sky
     if (EB) for (const [sd, on, a, b] of [['w', x === 0, [x, y + 1], [x, y]], ['e', x === MW - 1, [x + 1, y], [x + 1, y + 1]], ['n', y === 0, [x, y], [x + 1, y]], ['s', y === MH - 1, [x + 1, y + 1], [x, y + 1]]]) { if (!on || !EB[sd].exists) continue;
@@ -1935,7 +1946,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inG(nx, ny) || P.apr[I(nx, ny)] === b.id || P.bid[I(nx, ny)] === b.id) continue; const nk = at(nx, ny);
           const GW = EW || (b.apron === 'burial' && eg), isG = eg && eg[0] === x && eg[1] === y && eg[2] === dx && eg[3] === dy; if ((WAYK.has(nk) && (!GW || isG)) || ((EW || b.apron === 'burial') && isG) || nk === 'yardC') continue;   // open to the street (a gateway) and to another precinct; an eastern compound keeps one gate on its axis
           const t = EW ? .26 : .36, [x0, z0, x1, z1] = dx > 0 ? [x + 1 - t, y, x + 1, y + 1] : dx < 0 ? [x, y, x + t, y + 1] : dy > 0 ? [x, y + 1 - t, x + 1, y + 1] : [x, y, x + 1, y + t];
-          group(() => { if (EW) { cube('plaster_cream', x0, 0, z0, x1, 1.75, z1, 32, 32, ''); cube('roof_slate', x0 - .06, 1.75, z0 - .06, x1 + .06, 1.9, z1 + .06, 32, 32, ''); return; } cube(b.apron === 'burial' ? 'ashlar_dark' : 'stone', x0, 0, z0, x1, .9, z1, 64, 64, 'b'); cube('stone', x0 - .05, .9, z0 - .05, x1 + .05, 1.02, z1 + .05, 32, 32, '');   /* thick and capped so it reads from above (1920s, modern panels r16-r17 2026-12-31: graves with no boundary) */ }); solids.push([x0, z0, x1, z1]); } }
+          group(() => { if (EW) { cube('plaster_cream', x0, 0, z0, x1, 1.75, z1, 32, 32, ''); cube('roof_slate', x0 - .06, 1.75, z0 - .06, x1 + .06, 1.9, z1 + .06, 32, 32, ''); return; } cube(b.apron === 'burial' ? 'ashlar_dark' : 'stone', x0, 0, z0, x1, .55, z1, 64, 64, 'b'); cube('stone', x0 - .05, .55, z0 - .05, x1 + .05, .66, z1 + .05, 32, 32, '');   /* thick and capped so it reads from above, knee to chest high (1920s, modern panels r16-r19 2026-12-31: graves with no boundary, then a storey-high wall) */ }); solids.push([x0, z0, x1, z1]); } }
       if (!cs.length) continue;
       // a churchyard's gate is a lychgate, a little roofed gate, and a flagged path runs from it to the church door (1920s and modern panels r13-r14 2026-12-31: no gate, no path)
       if (!EW && b.apron === 'burial' && eg) { const [gx, gy, dx, dy] = eg, dr = (b.doors || [])[0], inA = (x, y) => inG(x, y) && P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC';
