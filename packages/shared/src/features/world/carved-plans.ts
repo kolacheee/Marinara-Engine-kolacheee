@@ -524,11 +524,12 @@ function sewer(w: number, h: number, r: Rnd): CarvedLayout {
   const L = across ? w : h,
     S = across ? h : w;
   const P = (a: number, b: number): Pt => (across ? { x: a, y: b } : { x: b, y: a });
-  const mid = Math.floor(S / 2) + range(r, -2, 2);
+  const mid = Math.floor(S / 2) + range(r, -4, 4);
   const two = r() < 0.6; // walkways both sides
   // trunk: walk | channel x2 | walk
-  const t0 = 3,
-    t1 = L - 4;
+  // the trunk need not cross the whole map: it may start or stop short (a culvert's end, a later extension)
+  const t0 = 3 + (r() < 0.4 ? range(r, 2, Math.floor(L / 6)) : 0),
+    t1 = L - 4 - (r() < 0.4 ? range(r, 2, Math.floor(L / 6)) : 0);
   for (let a = t0; a <= t1; a++) {
     G.set(P(a, mid - 1).x, P(a, mid - 1).y, "floor");
     G.set(P(a, mid).x, P(a, mid).y, "liquid");
@@ -573,6 +574,26 @@ function sewer(w: number, h: number, r: Rnd): CarvedLayout {
   for (const a of [...bridges, ...joins]) {
     G.set(P(a, mid).x, P(a, mid).y, "floor");
     G.set(P(a, mid + 1).x, P(a, mid + 1).y, "floor");
+  }
+  // a cistern hall at a branch's end now and then: a pillared tank with a walk round its rim (dungeon panel
+  // 2026-12-31: every sewer was one trunk and a few drains)
+  if (r() < 0.45) {
+    const a = joins[Math.floor(r() * joins.length)]!;
+    const up = r() < 0.5;
+    const ca = 9 + 2 * range(r, 0, 1),
+      cb = 7;
+    const b0 = up ? mid - 3 - cb - range(r, 1, 3) : mid + (two ? 4 : 3) + range(r, 1, 3);
+    const hb = box(a - Math.floor(ca / 2), b0, ca, cb);
+    if (hb.x >= 3 && hb.y >= 3 && hb.x + hb.w <= w - 3 && hb.y + hb.h <= h - 3) {
+      G.rect(hb.x, hb.y, hb.w, hb.h);
+      G.rect(hb.x + 1, hb.y + 1, hb.w - 2, hb.h - 2, "liquid");
+      for (let yy = hb.y + 2; yy < hb.y + hb.h - 2; yy += 2) for (let xx = hb.x + 2; xx < hb.x + hb.w - 2; xx += 2) G.ground[yy * w + xx] = "rock";
+      // the walk out to the drain
+      const near = up ? hb.y + hb.h : hb.y - 1;
+      const toward = up ? mid - 2 : mid + (two ? 3 : 2);
+      G.run(across ? { x: a + 1, y: near } : { x: near, y: a + 1 }, across ? { x: a + 1, y: toward } : { x: toward, y: a + 1 }, 1);
+      rooms.push(hb);
+    }
   }
   // side rooms off the walkway: a smugglers' store, a rat warren, a flushing chamber
   const sideRooms: DungeonRoom[] = [];
@@ -736,6 +757,10 @@ function temple(w: number, h: number, r: Rnd): CarvedLayout {
   const fore = { x: cx - 2, y: bottom - 2, w: 5, h: 3 };
   const hall = { x: cx - Math.floor(nave / 2), y: hallY, w: nave, h: Math.max(5, fore.y - 1 - hallY) };
   for (const b of [sanct, hall, fore]) G.rect(b.x, b.y, b.w, b.h);
+  // a cross plan now and then: transept arms across the hall's upper third
+  const cross = r() < 0.45 && hall.h >= 9;
+  const ty = hall.y + Math.floor(hall.h / 3);
+  if (cross) G.rect(Math.max(3, hall.x - 4), ty, Math.min(w - 6, hall.w + 8), 3);
   // doorways between them on the axis
   G.rect(cx - 1, sanct.y + sanct.h, 3, 1);
   G.rect(cx - 1, hall.y + hall.h, 3, 1);
@@ -743,6 +768,7 @@ function temple(w: number, h: number, r: Rnd): CarvedLayout {
   const fallen: Pt[] = [];
   for (const px of [hall.x + 1, hall.x + hall.w - 2])
     for (let y = hall.y + 1; y < hall.y + hall.h - 1; y += 2) {
+      if (cross && y >= ty && y < ty + 3) continue;
       if (r() < 0.3) fallen.push({ x: px, y });
       else G.ground[y * w + px] = "rock";
     }
@@ -791,7 +817,23 @@ function temple(w: number, h: number, r: Rnd): CarvedLayout {
   if (sideRooms.length) place(G, r, 6, 1, sideRooms[sideRooms.length - 1]!, "any", true); // spilt offerings in the treasury
   place(G, r, 2, range(r, 1, 3), null, "open"); // more fallen drums
   settle(G);
-    return { ground: G.ground, rooms, props: G.props, way: { x: cx, y: fore.y + fore.h - 1 } };
+  return mirror({ ground: G.ground, rooms, props: G.props, way: { x: cx, y: fore.y + fore.h - 1 } }, w, h, r() < 0.5, r() < 0.5);
+}
+
+/** A layout mirrored left to right and/or top to bottom (a temple's axis may run either way). */
+function mirror(l: CarvedLayout, w: number, h: number, fx: boolean, fy: boolean): CarvedLayout {
+  if (!fx && !fy) return l;
+  const X = (x: number) => (fx ? w - 1 - x : x),
+    Y = (y: number) => (fy ? h - 1 - y : y);
+  const ground = l.ground.slice(),
+    props = l.props.slice();
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      ground[Y(y) * w + X(x)] = l.ground[y * w + x]!;
+      props[Y(y) * w + X(x)] = l.props[y * w + x]!;
+    }
+  const rooms = l.rooms.map((b) => ({ ...b, x: fx ? w - b.x - b.w : b.x, y: fy ? h - b.y - b.h : b.y }));
+  return { ground, rooms, props, way: l.way ? { x: X(l.way.x), y: Y(l.way.y) } : l.way };
 }
 
 /** The layout of a carved set by its own planner, or null for a set that keeps the old rooms-and-corridors map. */
