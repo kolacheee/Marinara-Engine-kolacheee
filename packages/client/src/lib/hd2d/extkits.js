@@ -139,7 +139,7 @@ const KITS = {
   // the 1920s: brick terraces and shopfronts with stone cornices, slate roofs on the houses, granite setts, gas lamps
   twenties: {
     walls: 'none', roof: 'flat', mixed: true, timber: false, jetty: false, shutters: false, dormers: true, ale: false, flowers: true, balc: false, bay: true, fascia: true, cellar: true, gaslamp: true, lampC: 0xffd8a0,
-    gt: { lane: 'cobble', main: 'setts', street: 'setts', alley: 'cobble', quay: 'setts', lot: 'grass', bridge: 'setts', pier: 'floor_wood' },
+    gt: { square: 'cobble', lane: 'cobble', main: 'setts', street: 'setts', alley: 'cobble', quay: 'setts', lot: 'grass', bridge: 'setts', pier: 'floor_wood' },
     ground: () => ({ setts: tmat(G.setts('#7e7c78', '#74726e', '#8a8680', '#5e5c58'), { rough: .85 }), pave: tmat(G.slabs('#b4aea4', '#a8a298', '#8a847a', 32)) }),
     mats: (day) => ({
       plaster_cream: tmat(G.brick('#9a4c3a', '#7e3a2c', '#ae5e48', '#a8968a')), plaster_ochre: tmat(G.brick('#c4a46e', '#ac8c5a', '#d4b884', '#d2c4aa')), plaster_rose: tmat(G.brick('#7a4636', '#64382a', '#8c5442', '#968a7c')), plaster_white: tmat(G.paint('#e6dcc6', '#dcd2bc', '#eee6d2')),
