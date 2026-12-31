@@ -485,7 +485,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // the far settings' own ranges (town panels 2026-12-31): modern render in pastels and siding hues; cyber concrete and panels a
   // shade apart, never two neighbours alike; colony panels a few per cent off; scrap sheet in galvanised grey, rust, faded red,
   // olive, bleached teal or cream (about half grey or rust)
-  const KWASH = { modern: [[1, 1, 1], [1, .95, .86], [.92, .96, 1], [1, .9, .88], [.92, 1, .92], [1, 1, .88], [.95, .93, .98]],
+  const KWASH = { modern: [[1, 1, 1], [1, .84, .72], [.8, .89, 1], [.84, .96, .82], [1, .93, .66], [.86, .87, .92], [1, .86, .86], [.96, .9, .8]],   // stronger: the modern panel r3 still saw one cream for every house
     cyber: [[1, 1, 1], [.88, .9, .96], [1, .94, .9], [.82, .82, .86], [.94, 1, .98], [.9, .86, .94]],
     space: [[1, 1, 1], [.96, .98, 1.04], [1.03, 1, .96], [.97, 1.02, .98], [1.02, .98, 1.02]],
     scrap: [[1, 1, 1], [1, 1, 1], [1.1, .82, .66], [1.05, .78, .7], [.86, .92, .7], [.75, .95, .95], [1.12, 1.05, .9], [1.08, .84, .68]] };
@@ -548,7 +548,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // eastern: posts on the low street houses, never stripes on a hall
     const timber = r() < sty.timber && st > 1 && (!XK || XK.timber) && !(XK?.paper && (st > 2 || L.dist === 'rich' || L.dist === 'ware')), wallK = pick(sty.walls), gk = pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;
     // the block's own roof, from the block's own stream: the same whichever house in it is drawn first (one may be burned)
-    const bk = comp[I(L.x, L.y)] + ':' + L.dist; if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); blockRoof.set(bk, sty.roofs[Math.floor(rb0() * sty.roofs.length)]); } let roofK = r() < .4 ? pick(sty.roofs) : blockRoof.get(bk); const roofVar = roofK + '#' + Math.floor(r() * 4);
+    const bk = comp[I(L.x, L.y)] + ':' + L.dist; if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); blockRoof.set(bk, sty.roofs[Math.floor(rb0() * sty.roofs.length)]); } let roofK = r() < .4 ? pick(sty.roofs) : blockRoof.get(bk); if (!XK && (P.rank | 0) === 0 && r() < .75) roofK = 'roof_thatch';   // a village is thatched (fantasy panel r3 2026-12-31)
+    const roofVar = roofK + '#' + Math.floor(r() * 4);
     const jet = timber && (!XK || XK.jetty) ? .55 : 0, shutter0 = pick(['shutter_g', 'shutter_b', 'shutter_r', 'door']), shutter = XK && !XK.shutters ? 'door' : shutter0, flowers = L.dist !== 'poor' && r() < .45 && fate !== 'empty' && (!XK || XK.flowers), flowerK = pick(['fl_r', 'fl_y', 'fl_w', 'fl_p']);
     const byGate = P.gates.some((G) => Math.hypot(L.x + L.w / 2 - G.cx, L.y + L.d / 2 - G.cy) < 5.5);   // just inside the gate: plain fronts, no awnings or signs poking into the passage view
     const isShop = !isInn && !byGate && L.dist !== 'cottage' && L.dist !== 'miner' && L.dist !== 'ware' && (L.street === 'main' || L.street === 'square' || L.street === 'quay' || (L.street === 'street' && r() < .35)) && W >= 2 && !aleLots.has(L.id) && fate !== 'empty' && !owned;
@@ -770,7 +771,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (const d of [-.44, -.16]) lbox('iron', a - hw + .02, d - .02, .04, a + hw - .02, d + .02, .05, 16, 16, ''); lbox('iron', a - .05, -.33, .04, a + .05, -.27, .06, 16, 16, '');
       HS.cellarAt = toW(a, -.3); HS.cellarSx = cs.sx; } }
     // roof: ridge along the front for most, gable to the street on narrow deep plots; overhangs at eaves, none into a neighbour
-    const hRoof = XK?.mixed && st <= 3 && (L.dist === 'cottage' || L.dist === 'poor' || (L.dist === 'common' && L.street !== 'main' && L.street !== 'square') || (XK.name === 'twenties' && (P.rank === 0 || st < 3 || (L.street !== 'main' && L.street !== 'square')))) ? 'pitch' : XK?.roof;   // 1920s panel: slate roofs on all but the shopping streets' three-storey blocks   // modern towns mix pitched-roof houses into the flat blocks
+    // modern panel r3 2026-12-31: houses keep pitched or hipped roofs; flat roofs with plant only on shops and blocks on the main street and square
+    const hRoof = XK?.name === 'modern' && st <= 3 && (P.rank === 0 || (L.street !== 'main' && L.street !== 'square') || L.dist === 'cottage' || L.dist === 'poor') ? 'pitch' : XK?.mixed && st <= 3 && (L.dist === 'cottage' || L.dist === 'poor' || (L.dist === 'common' && L.street !== 'main' && L.street !== 'square') || (XK.name === 'twenties' && (P.rank === 0 || st < 3 || (L.street !== 'main' && L.street !== 'square')))) ? 'pitch' : XK?.roof;   // 1920s panel: slate roofs on all but the shopping streets' three-storey blocks   // modern towns mix pitched-roof houses into the flat blocks
     const gableFront = (L.f !== 'N' && (W <= 3 && D >= 3 && r() < (L.dist === 'ware' ? .95 : L.street === 'main' || L.street === 'square' ? .8 : .6)) || (W === 2 && D === 2 && r() < (L.dist === 'ware' ? .8 : .3))) && !XK?.paper;
     HS.gable = gableFront; HS.out = { l: cellOut(0, D / 2, 'l'), r: cellOut(W, D / 2, 'r'), b: cellOut(W / 2, D - .5, 'b') };
     const rk = roofVar, ridgeK = roofK.replace('roof', 'ridge');
@@ -863,7 +865,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         tri(wk, P3(da + dw / 2, dd0, dy0 + dh), P3(da - dw / 2, dd0, dy0 + dh), P3(da, dd0, ap - .03)); }); }
       // chimney on the ridge near one end
       const hasC = r() < .75; if (XK && XK.chimney === 'pipe' && hasC) group(() => { const ca = r() < .5 ? .4 : W - .4, cd = mid + .35, y0 = ry - .3 - .2; lbox('iron', ca - .06, cd - .06, y0, ca + .06, cd + .06, ry + .7, 16, 16, ''); lbox('iron', ca - .11, cd - .11, ry + .7, ca + .11, cd + .11, ry + .76, 16, 16, ''); houseInfo.push({ smoke: P3(ca, cd, ry + .8) }); });
-      else if ((hasC || L.dist === 'rich' || L.dist === 'ware') && !XK) { group(() => { const ca = hasC ? (r() < .5 ? .45 : W - .45) : (L.id % 2 ? .45 : W - .45), cd = mid + (hasC ? (r() < .5 ? .3 : -.1) : .3); lbox(L.dist === 'craft' ? 'brick' : 'stone', ca - .2, cd - .16, ry - .6, ca + .2, cd + .16, ry + .55, 32, 32, 'b');
+      else if ((hasC || L.dist === 'rich' || L.dist === 'ware' || XK?.name === 'twenties') && (!XK || XK.name === 'twenties')) { group(() => { const ca = hasC ? (r() < .5 ? .45 : W - .45) : (L.id % 2 ? .45 : W - .45), cd = mid + (hasC ? (r() < .5 ? .3 : -.1) : .3); lbox(L.dist === 'craft' || XK?.name === 'twenties' ? 'brick' : 'stone', ca - .2, cd - .16, ry - .6, ca + .2, cd + .16, ry + .55, 32, 32, 'b');
         lbox('stone', ca - .25, cd - .21, ry + .55, ca + .25, cd + .21, ry + .63, 32, 32, ''); lbox('dark', ca - .12, cd - .08, ry + .631, ca + .12, cd + .08, ry + .632, 16, 16, '');
         HS.chim = [ca, cd]; houseInfo.push({ smoke: P3(ca, cd, ry + .7) }); }); }
       houseInfo.push({ id: L.id, top: ry });
@@ -1330,6 +1332,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (XK && !XK.gaslamp) { group(() => { cube('beam', x - .06, 0, z - .06, x + .06, 2.5, z + .06, 16, 16, ''); cube('beam', x - .05, 2.38, z - .45, x + .05, 2.46, z + .06, 16, 16, '');   // a timber post and arm with a red paper lantern
         cube('lamp', x - .14, 1.84, z - .58, x + .14, 2.28, z - .3, 16, 16, ''); cube('beam', x - .1, 2.28, z - .54, x + .1, 2.34, z - .34, 16, 16, ''); cube('beam', x - .1, 1.78, z - .54, x + .1, 1.84, z - .34, 16, 16, ''); });
       addLight(x, 2.0, z - .44, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xff6a40, 2); solids.push([x - .08, z - .08, x + .08, z + .08]); return; }
+    // the medieval town (fantasy panel r3 2026-12-31: a post lantern is a 19th-century fitting): a fire basket on an iron stand, and none on a village green
+    if (!XK) { if ((P.rank | 0) === 0) return; group(() => { for (const [a, b] of [[-1, -1], [1, -1], [0, 1]]) { const m = new THREE.Matrix4().makeRotationX(b * .12).premultiply(new THREE.Matrix4().makeRotationZ(-a * .12)).setPosition(x + a * .1, .55, z + b * .1); geo('iron', new THREE.CylinderGeometry(.018, .022, 1.1, 5), m); }
+        geo('iron', new THREE.CylinderGeometry(.2, .1, .18, 8, 1, true), new THREE.Matrix4().makeTranslation(x, 1.16, z)); geo('lamp', new THREE.CylinderGeometry(.16, .1, .12, 8), new THREE.Matrix4().makeTranslation(x, 1.18, z)); });
+      addLight(x, 1.5, z, day ? 0 : 4.2, 7.5, 0xffa050, 2); solids.push([x - .15, z - .15, x + .15, z + .15]); return; }
     group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.3, z + .05, 16, 16, ''); cube('iron', x - .12, 0, z - .12, x + .12, .18, z + .12, 16, 16, '');
     cube('lamp', x - .13, 2.0, z - .13, x + .13, 2.38, z + .13, 16, 16, ''); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cube('iron', x + a * .14 - .025, 1.98, z + b * .14 - .025, x + a * .14 + .025, 2.4, z + b * .14 + .025, 16, 16, '');
     cube('iron', x - .18, 1.94, z - .18, x + .18, 2.0, z + .18, 16, 16, ''); cube('iron', x - .19, 2.38, z - .19, x + .19, 2.46, z + .19, 16, 16, ''); geo('iron', new THREE.ConeGeometry(.14, .2, 4).rotateY(Math.PI / 4), new THREE.Matrix4().makeTranslation(x, 2.56, z)); });
@@ -1393,7 +1399,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a gen2 green inside the town is an orchard close: fruit trees in rows three cells apart, the grass between them open
     if (P.park && P.park(x, y)) { if (r() < .1) treeCells.push([x, y]); }   // a park: shade trees here and there on the lawn
     else if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
-    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) && !g2NoTree(x, y)) treeCells.push([x, y]);
+    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
     if (k === 'out' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < .07) treeCells.push([x, y]); }
   for (const [x, y, orch] of treeCells) { if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
     const t = place('tree', x + .5, y + .5, r() * 6, orch ? .58 + r() * .14 : .85 + r() * .3, true, x * 7 + y); }
@@ -1403,7 +1409,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (P.park && P.park(x, y)) { if (v < .035 && !solids.some((b) => b[0] < x + 1 && b[2] > x && b[1] < y + 1 && b[3] > y)) {   // a bench on the lawn, and nobody's woodpile or washing
         cube('wood', x + .1, .38, y + .3, x + .9, .44, y + .6, 32, 32, ''); cube('wood', x + .1, .5, y + .26, x + .9, .82, y + .3, 32, 32, ''); for (const px of [x + .16, x + .78]) cube('iron', px, 0, y + .28, px + .06, .5, y + .58, 16, 16, '');
         solids.push([x + .1, y + .26, x + .9, y + .6]); } continue; }
-    if (v < .07) { const turn = r() < .5 ? 0 : Math.PI / 2; if (!XK || XK.roof === 'pitch' || XK.roof === 'shed') place('woodpile', x + .5, y + .5, turn, .9); else place('crate_sacks', x + .5, y + .5, turn, .8); }
+    // the later settings kept their yards tidier (1920s, modern, space panels r3 2026-12-31: loose drums and crates dotted every yard): a third as many
+    const tidy = XK && XK.name !== 'eastern' && XK.name !== 'scrap' && v < .13 && ((v > .025 && v < .07) || v > .085);
+    if (tidy) { /* nothing in this yard cell */ }
+    else if (v < .07) { const turn = r() < .5 ? 0 : Math.PI / 2; if (!XK || XK.roof === 'pitch' || XK.roof === 'shed') place('woodpile', x + .5, y + .5, turn, .9); else place('crate_sacks', x + .5, y + .5, turn, .8); }
     else if (v < .13) place('barrel', x + .35 + r() * .3, y + .4 + r() * .2, r() * 6, .85);
     else if (v < .16) { if (!XK || XK.roof !== 'flat') place('well', x + .5, y + .5, 0, .8); }
     else if (v < .22 && at(x + 1, y) === 'yard' && (!XK || !XK.noWash)) { // washing line between two posts with cloth
@@ -1625,7 +1634,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (pg.length) { const m = new THREE.Mesh(mergeGeometries(pg), new THREE.MeshStandardMaterial({ map: tex('m/puddle'), alphaTest: .5, roughness: .12, metalness: .15, color: day ? 0xffffff : 0x8090b0 })); m.receiveShadow = true; scene.add(m); } }
   // tufts and flowers where grass meets paving
   { const tm = new THREE.MeshStandardMaterial({ map: tex('m/tuft'), alphaTest: .5, side: THREE.DoubleSide, roughness: 1, color: snow ? 0xdde4ee : autumn ? 0xd8b060 : 0xffffff });
-    const tg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (!(k === 'yard' || k === 'yardC' || k === 'out')) continue;
+    const tg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (!(k === 'yard' || k === 'yardC' || k === 'out')) continue; if (XK?.name === 'space' || (XK?.name === 'cyber' && k !== 'out')) continue;   // no weeds in plated or paved ground (cyber and space panels r3)
       const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !['yard', 'yardC', 'out'].includes(at(x + dx, y + dy)));
       for (let n = 0; n < (edge ? 5 : 2); n++) { const px = x + r(), pz = y + r(); for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.32, .24); g.rotateY(a + r()); g.translate(px, .12 + hAt(px, pz), pz); tg.push(g); } } }
     if (tg.length) { const tmM = new THREE.Mesh(mergeGeometries(tg), tm); tmM.receiveShadow = true; scene.add(tmM); } }

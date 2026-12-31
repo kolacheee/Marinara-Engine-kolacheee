@@ -74,6 +74,7 @@ export function buildShell(b, pl, X) {
   const rk = snow ? 'roof_snow' : b.role === 'worship' || b.role === 'see' || b.role === 'abbey' || b.role === 'chapel' || b.role === 'bridgechapel' || b.role === 'mint' || b.role === 'stronghold' || b.role === 'mendicant' || b.role === 'care' || b.role === 'seat' || b.role === 'hall' ? 'roof_slate' : b.type === 'barn' || b.role === 'mill' ? 'roof_thatch' : b.role === 'noxious' || b.role === 'dye' || b.role === 'shaft' || b.role === 'smelt' || b.role === 'crane' ? 'roof_brown' : 'roof_terra';
   const ridgeK = snow ? 'roof_snow' : rk.replace('roof_', 'ridge_');
   const bands = [], roofs = [], opens = [];   // timber-framed wall bands, roof tops (for chimneys), openings (windows, doors) the studs keep clear of
+  let towered = false;
   for (const q of rects) {
     const u0 = q.x0 * sx, u1 = (q.x1 + 1) * sx, v0 = q.y0 * sy, v1 = (q.y1 + 1) * sy, Hh = hOf(q.t);
     if (u1 - u0 < .2 || v1 - v0 < .2) continue;
@@ -105,6 +106,7 @@ export function buildShell(b, pl, X) {
       if (X.flat) { cube('stone', X0 - .02, Hh, Z0 - .02, X1 + .02, Hh + .3, Z0 + .12, 32, 32, ''); cube('stone', X0 - .02, Hh, Z1 - .12, X1 + .02, Hh + .3, Z1 + .02, 32, 32, ''); cube('stone', X0 - .02, Hh, Z0, X0 + .12, Hh + .3, Z1, 32, 32, ''); cube('stone', X1 - .12, Hh, Z0, X1 + .02, Hh + .3, Z1, 32, 32, ''); continue; }
       for (let a = X0; a < X1 - .1; a += .5) for (const z of [Z0, Z1 - .2]) cube('ashlar', a, Hh, z, Math.min(X1, a + .28), Hh + .4, z + .2, 64, 64, 'b'); for (let a = Z0; a < Z1 - .1; a += .5) for (const x of [X0, X1 - .2]) cube('ashlar', x, Hh, a, x + .2, Hh + .4, Math.min(Z1, a + .28), 64, 64, 'b'); continue; }
     if (tower && /worship|see|abbey/.test(b.role) && X.kitName && towerTop(X.kitName, { THREE, geo, cube, poly: face }, Hh, (X0 + X1) / 2, (Z0 + Z1) / 2, lx / 2 + .1, lz / 2 + .1, snow)) continue;   // a setting's own crown
+    if (tower) towered = true;
     if (tower) { const church = b.role === 'worship' || b.role === 'see' || b.role === 'abbey', sh = church ? Math.max(lx, lz) * (b.role === 'see' ? 1.6 : 2.2) : Math.max(lx, lz) * .8, mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2, apex = V(mx, Hh + sh, mz), c = [V(X0 - .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z0 - .1), V(X1 + .1, Hh, Z1 + .1), V(X0 - .1, Hh, Z1 + .1)];
       for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(mx, Hh, mz));
       if (church) { geo('gold', new THREE.SphereGeometry(.12, 8, 6), new THREE.Matrix4().makeTranslation(mx, Hh + sh + .08, mz)); geo('gold', new THREE.BoxGeometry(.05, .5, .05), new THREE.Matrix4().makeTranslation(mx, Hh + sh + .35, mz));
@@ -127,6 +129,19 @@ export function buildShell(b, pl, X) {
       if (X.paper) { const vw = ov / (half + ov), gq = Hh > h0 ? uk : gk; sweptGable((cc, p, q) => face(gq, [cc, p, q], V(mx, Hh, Z0 + 1)), V(X0, Hh, Z0), V(X1, Hh, Z0), V(mx, Hh + rise, Z0), vw, vw, rise + .12); sweptGable((cc, p, q) => face(gq, [cc, p, q], V(mx, Hh, Z1 - 1)), V(X1, Hh, Z1), V(X0, Hh, Z1), V(mx, Hh + rise, Z1), vw, vw, rise + .12); } else { face(Hh > h0 ? uk : gk, [V(X0, Hh, Z0), V(X1, Hh, Z0), V(mx, Hh + rise, Z0)], V(mx, Hh, Z0 + 1)); face(Hh > h0 ? uk : gk, [V(X1, Hh, Z1), V(X0, Hh, Z1), V(mx, Hh + rise, Z1)], V(mx, Hh, Z1 - 1)); }
       cube(ridgeK, mx - .09, Hh + rise - .06, Z0 - ov, mx + .09, Hh + rise + .07, Z1 + ov, 32, 32, ''); roofs.push({ X0, X1, Z0, Z1, Hh, top: (x, z) => Hh + rise * (1 - Math.abs(x - mx) / half) }); }
   }
+  // a church whose plan has no tower storey still gets one (1920s panel r3 2026-12-31: the church was a plain box, no town landmark): a square west tower and spire
+  // at one short end of its main range, for the settings that draw European churches
+  if (!towered && /worship|chapel/.test(b.role) && rects.length && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern')) {
+    const q = rects[0], [xa, za] = T(q.x0 * sx, q.y0 * sy), [xb, zb] = T((q.x1 + 1) * sx, (q.y1 + 1) * sy), X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
+    const alongX = X1 - X0 >= Z1 - Z0, tw = Math.min(b.role === 'chapel' ? 1.3 : 1.9, (alongX ? Z1 - Z0 : X1 - X0) * .6), Hh = hOf(q.t), th = Hh + (b.role === 'chapel' ? 1.4 : 3.2);
+    const cx = alongX ? X0 + tw / 2 + .05 : (X0 + X1) / 2, cz = alongX ? (Z0 + Z1) / 2 : Z1 - tw / 2 - .05, t0x = cx - tw / 2, t1x = cx + tw / 2, t0z = cz - tw / 2, t1z = cz + tw / 2;
+    cube('ashlar', t0x, 0, t0z, t1x, th, t1z, 64, 64, 'b'); cube('ashlar', t0x - .06, th - .12, t0z - .06, t1x + .06, th, t1z + .06, 32, 32, '');
+    for (const [ax, az, nx, nz] of [[cx, t1z, 0, 1], [cx, t0z, 0, -1], [t0x, cz, -1, 0], [t1x, cz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, th - 1, Math.min(az, az + nz * o), ax + .22, th - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), th - 1, az - .22, Math.max(ax, ax + nx * o), th - .35, az + .22, 16, 16, ''); }
+    if (X.era === 'twenties' || X.kitName === 'modern') cube('plaster_white', cx - .25, th - 1.7, t1z + .005, cx + .25, th - 1.2, t1z + .02, 16, 16, '');   // a clock face
+    const sh = b.role === 'chapel' ? 1 : tw * 1.6, apex = V(cx, th + sh, cz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
+    for (let i = 0; i < 4; i++) face(rk, [c[i], c[(i + 1) % 4], apex], V(cx, th, cz));
+    geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(cx, th + sh + .22, cz));
+    solids.push([t0x, t0z, t1x, t1z]); }
   // an open court laid to grass (a cloister garth, a garden) shows turf, not the building's paving
   for (const q of pl.floors[0].rooms) if (q.open && /grass|garden/.test(q.floor || '')) box('turf', q.x0 * sx, q.y0 * sy, .004, (q.x1 + 1) * sx, (q.y1 + 1) * sy, .02, 'b');
   // windows from the plan, on outside walls only, floor by floor

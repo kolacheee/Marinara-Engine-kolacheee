@@ -28,6 +28,8 @@ export function mapsFor(pop, rank) { const need = pop / 4.75 * 12.5 + 600 * (ran
 export function generate(spec) {
   const gm = spec.grammar, seed = spec.seed | 0, B0 = spec.base || null, pf = B0 ? B0.pf : profileOf(spec);   // spec.base: fill one ward of a city skeleton (its grid window, ground, market, gates)
   const r = rngOf(seed * 7919 + BASES.indexOf(pf.basis) * 131 + pf.rank * 17 + (pf.planted ? 7 : 0) + 1);
+  // the first draw of rngOf on a small seed is never low (seeds 1-8 all gave .37 or more, so no town was ever a T): a third draw of a spread seed
+  const seedPick = (k) => { const f = rngOf(seed * 7907 + k * 104729); f(); f(); return f(); };
   const ri = (a, b) => a + Math.floor(r() * (b - a + 1)), pick = (a) => a[Math.floor(r() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const G = B0 ? B0.G : makeGrid(spec.W || MW * pf.maps[0], spec.H || MH * pf.maps[1]), { W, H, I } = G, k = G.k;
   // positions are laid out for one 52x48 map and stretched to the town's size; sizes (widths, depths) are not
@@ -77,10 +79,12 @@ export function generate(spec) {
   const kinks = pf.setting === 'eastern' && pf.basis === 'road' ? [H - 10, 9] : [];
   { let x = cx; for (let y = H - 1; y >= 0; y--) { if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
       ns[y] = x; if (pf.basis === 'fishing' && y > cy) continue; if (pf.basis === 'port' && y >= seaY - 2) continue; for (let j = 0; j < mw; j++) G.lay(x + j, y, K.MAIN); } }
-  const ew = pf.basis === 'road' ? null : pf.basis === 'fishing' ? 2 : pf.rank >= 1 ? 2 : 2;
+  // panel round 3 (2026-12-31: every seed was the same crossroads): one village in three is a street village, its green on the one street
+  const streetVillage = !pf.planted && pf.basis === 'market' && pf.rank === 0 && seedPick(2) < .33; P.streetVillage = streetVillage;
+  const ew = pf.basis === 'road' || streetVillage ? null : pf.basis === 'fishing' ? 2 : pf.rank >= 1 ? 2 : 2;
   // the plan's shape by seed (town panel 2026-12-31: every town was the same crossroads): a market or mining town is a
   // T where the cross road ends at the north road one time in three, coming in from the west or the east
-  const tee = !pf.planted && (pf.basis === 'market' || pf.basis === 'mining') && rngOf(seed * 61 + 3)() < .36 ? (rngOf(seed * 67 + 5)() < .5 ? 'w' : 'e') : null; P.tee = tee;
+  const tee = !pf.planted && (pf.basis === 'market' || pf.basis === 'mining') && seedPick(4) < .36 ? (rngOf(seed * 67 + 5)() < .5 ? 'w' : 'e') : null; P.tee = tee;
   if (ew) { const cxx = ns[cy] ?? cx; if (tee === 'w') G.line(0, cy, cxx + mw - 1, cy, ew, K.MAIN); else if (tee === 'e') G.line(cxx, cy, W - 1, cy, ew, K.MAIN); else G.line(0, cy, W - 1, cy, ew, pf.basis === 'fishing' ? K.STREET : K.MAIN); }
   if (pf.basis === 'port') G.line(0, seaY - 3, W - 1, seaY - 3, 1, K.QUAY), G.line(0, seaY - 2, W - 1, seaY - 2, 2, K.QUAY);
   cx = ns[cy]; }
@@ -94,7 +98,9 @@ export function generate(spec) {
     cyber: { parish: 1, brewhouse: 1, almshouse: 1, friary: 0, shambles: 0, tannery: 1, mill: 1, barn: 0, courtinn: 2 }, space: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 0, tannery: 0, mill: 0, barn: 0, courtinn: 2 },
     scrap: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 1, tannery: 1, courtinn: 1 }, eastern: { parish: 2, brewhouse: 2, almshouse: 1 } }[pf.setting];
   const capped = (list) => { if (!CAP) return list; const n = {}; return list.filter((b) => { const c = CAP[b.type]; if (c === undefined) return true; n[b.type] = (n[b.type] || 0) + 1; return n[b.type] <= c; }); };
-  const specs = (spec.buildings || capped(gm.counts(pf, r))).map((b) => gm.spec(b.type, b.variant));
+  // every 1920s village raised a war memorial too (1920s panel r3 2026-12-31): the market cross slot carries it at rank 0
+  const withMemorial = (list) => pf.setting === 'twenties' && !list.some((b) => b.type === 'marketcross' || b.type === 'markethouse') ? [...list, { type: 'marketcross' }] : list;
+  const specs = (spec.buildings || withMemorial(capped(gm.counts(pf, r)))).map((b) => gm.spec(b.type, b.variant));
   // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
   // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
   // other; the town gets one if its plan had none. A town's ward of a city keeps its plan (the 3D town still gives
@@ -126,7 +132,8 @@ export function generate(spec) {
   G.town = R;
 
   // ---------------- the market place ----------------
-  const M = gm.market(pf);
+  // and a market town one time in three holds its market in a widened main street (the English street market), not a square off the crossing
+  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && seedPick(3) < .35 ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
   if (B0) P.market = B0.market; else
   { let x0, y0, x1, y1;
     if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); y1 = y0 + L - 1; x0 = 1e4; x1 = -1;
