@@ -80,8 +80,9 @@ export function generate(spec) {
   // panels r6-r8 2026-12-31 (every setting: straight streets meeting at right angles): a grown town's north road bends once each side of the market,
   // three cells over three rows well clear of it, and comes back to the crossing where the plan put it
   const bendRows = new Map(); let bendS = 0;
-  if (!pf.planted && !kinks.length) { const sb = rngOf(seed * 71 + 3); for (const [y0, side] of [[cy - 12 - Math.floor(sb() * 6), 'n'], [cy + 12 + Math.floor(sb() * 6), 's']]) { const d = sb() < .5 ? -1 : 1;
-      if (y0 < 9 || y0 > H - 9 || (seaY > 0 && y0 >= seaY - 6) || (riverY > 0 && Math.abs(y0 - riverY) < 7)) continue; if (side === 's') bendS = d; for (let t = 0; t < 3; t++) bendRows.set(y0 - t, d); } }
+  if (!pf.planted && !kinks.length) { const sb = rngOf(seed * 71 + 3); const bo = () => (pf.rank | 0) === 0 ? 10 + Math.floor(sb() * 3) : 12 + Math.floor(sb() * 6);   // a village map is shorter: its bends come nearer (fantasy and scrap panels r9-r10 2026-12-31: one dead straight street through the village)
+    for (const [y0, side] of [[cy - bo(), 'n'], [cy + bo(), 's']]) { const d = sb() < .5 ? -1 : 1;
+      if (y0 < 6 || y0 > H - 6 || (seaY > 0 && y0 >= seaY - 6) || (riverY > 0 && Math.abs(y0 - riverY) < 7)) continue; if (side === 's') bendS = d; for (let t = 0; t < 3; t++) bendRows.set(y0 - t, d); } }
   { let x = cl(cx - 3 * bendS, 6, W - 7 - mw); for (let y = H - 1; y >= 0; y--) { if (bendRows.has(y)) { const nx = cl(x + bendRows.get(y), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; } else if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
       ns[y] = x; if (pf.basis === 'fishing' && y > cy) continue; if (pf.basis === 'port' && y >= seaY - 2) continue; for (let j = 0; j < mw; j++) G.lay(x + j, y, K.MAIN); } }
   // panel round 3 (2026-12-31: every seed was the same crossroads): one village in three is a street village, its green on the one street
@@ -150,13 +151,16 @@ export function generate(spec) {
   const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && (seedPick(3) < .35 || pf.setting === 'eastern') ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
   if (B0) P.market = B0.market; else
   { let x0, y0, x1, y1;
-    if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); y1 = y0 + L - 1; x0 = 1e4; x1 = -1;
+    if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); { const up = cl(cy - L + 2, guard + 2, H - guard - L - 2); let ok = !pf.planted && pf.setting !== 'eastern' && seedPick(26) >= .5; for (let y = up; ok && y < up + L; y++) if (ns[y] == null) ok = false; if (ok) y0 = up; }   // half the street markets run up the north street from the crossing rather than across it (1920s panel r12 2026-12-31)
+      y1 = y0 + L - 1; x0 = 1e4; x1 = -1;
       for (let y = y0; y <= y1; y++) { const t = (y - y0) / (L - 1), w = Math.round(mw + (M.wmax - mw) * (pf.planted ? 1 : Math.sin(Math.PI * t))), c = ns[y] + mw / 2, a = Math.round(c - w / 2), b = a + w - 1; for (let x = a; x <= b; x++) if (!isWater(G.at(x, y))) G.set(x, y, K.SQUARE); x0 = Math.min(x0, a); x1 = Math.max(x1, b); } }
     else if (M.shape === 'strand') { y1 = cy - 1; y0 = y1 - M.d + 1; x0 = cl(cx + 1 - (M.w >> 1), 3, W - M.w - 3); x1 = x0 + M.w - 1; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) G.set(x, y, K.SQUARE); }
     else { // a square on the north side of the crossing, astride the north road (a green in a village); or south of it, or off to one side of the north road
       // (1920s and fantasy panels r8-r9 2026-12-31: every seed put the square in the same place, just north of the crossing)
-      const sp = pf.planted ? 0 : seedPick(23), south = sp > .62 && sp < .84 && seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, side = sp >= .84 ? (seedPick(24) < .5 ? -1 : 1) : 0;
-      if (south) { y0 = cy + 2; y1 = y0 + M.d - 1; } else { y1 = cy - 1; y0 = y1 - M.d + 1; }
+      const sp = pf.planted ? 0 : seedPick(23), south = sp > .25 && sp < .5 && seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, side = sp >= .5 && sp < .75 ? (seedPick(24) < .5 ? -1 : 1) : 0;
+      // (1920s panel r12 2026-12-31: both seeds again had the square on the crossing) a quarter of towns hold their market up the north street, set back from the crossing
+      const back = sp >= .75 ? 4 + Math.floor(seedPick(25) * 3) : 0;
+      if (south) { y0 = cy + 2; y1 = y0 + M.d - 1; } else { y1 = cy - 1 - back; y0 = y1 - M.d + 1; if (y0 < guard + 3) { y0 = guard + 3; y1 = Math.max(y0 + M.d - 1, Math.min(cy - 1, y0 + M.d - 1)); } }
       const rx0 = ns[south ? y0 : y1] ?? cx;
       x0 = side > 0 ? cl(rx0 + mw, guard + 1, W - guard - M.w - 1) : side < 0 ? cl(rx0 - M.w, guard + 1, W - guard - M.w - 1) : cl(cx + 1 - (M.w >> 1) + ri(-2, 2), guard + 1, W - guard - M.w - 1); x1 = x0 + M.w - 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!isWater(G.at(x, y))) G.set(x, y, K.SQUARE);

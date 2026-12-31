@@ -122,9 +122,16 @@ export function buildShell(b, pl, X) {
         // belfry openings below the eaves
         for (const [ax, az, nx, nz] of [[mx, Z1, 0, 1], [mx, Z0, 0, -1], [X0, mz, -1, 0], [X1, mz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .3, Hh - 1.1, Math.min(az, az + nz * o), ax + .3, Hh - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), Hh - 1.1, az - .3, Math.max(ax, ax + nx * o), Hh - .35, az + .3, 16, 16, ''); } }
       continue; }
-    if (X.flat && !(tower && /worship|see|abbey/.test(b.role)) && !(X.era === 'twenties' && /worship|see|abbey|chapel|seat/.test(b.role))) {   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
+    if (X.flat && !(tower && /worship|see|abbey/.test(b.role)) && X.era !== 'twenties') {   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
       cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .03, Z1, 64, 64, '');
       for (const [a0, a1, c0, c1] of [[X0 - .02, X1 + .02, Z0 - .02, Z0 + .1], [X0 - .02, X1 + .02, Z1 - .1, Z1 + .02], [X0 - .02, X0 + .1, Z0, Z1], [X1 - .1, X1 + .02, Z0, Z1]]) cube('parapet', a0, Hh, c0, a1, Hh + .32, c1, 32, 32, '');
+      // a big flat roof is busy (cyber panels r13-r14 2026-12-31: a huge low box with a bare walled roof read as an empty walled yard): plant boxes, tanks, skylights and a dish
+      if (X.kitName && lx * lz > 18 && !snow) { let k = (b.id ?? 0) * 7 + 3; const nx = Math.max(1, Math.floor(lx / 2.6)), nz = Math.max(1, Math.floor(lz / 2.6));
+        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { k = (k * 31 + 7) % 97; const cx = X0 + (i + .5) * lx / nx, cz = Z0 + (j + .5) * lz / nz, t = k % 5;
+          if (t === 0) cube('iron', cx - .45, Hh, cz - .35, cx + .45, Hh + .5, cz + .35, 32, 32, 'b');
+          else if (t === 1) geo('lead', new THREE.CylinderGeometry(.35, .35, .7, 10), new THREE.Matrix4().makeTranslation(cx, Hh + .35, cz));
+          else if (t === 2) cube(day ? 'glass' : 'glass_lit', cx - .6, Hh + .02, cz - .4, cx + .6, Hh + .12, cz + .4, 16, 16, '');
+          else if (t === 3) { cube('iron', cx - .05, Hh, cz - .05, cx + .05, Hh + .6, cz + .05, 16, 16, ''); geo('plaster_white', new THREE.SphereGeometry(.32, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-1), new THREE.Matrix4().makeTranslation(cx, Hh + .65, cz)); } } }
       roofs.push({ X0, X1, Z0, Z1, Hh, top: () => Hh }); continue; }
     const alongX = lx >= lz, half = (alongX ? lz : lx) / 2, rise = Math.min(b.role === 'see' || b.role === 'abbey' ? 3.4 : 2.6, half * (b.role === 'worship' || b.role === 'see' || b.role === 'abbey' ? 1.0 : .85)), ov = .22, ey = Hh - .12;
     if (alongX) { const mz = (Z0 + Z1) / 2, a = V(X0 - ov, ey, Z1 + ov), bb = V(X1 + ov, ey, Z1 + ov), c = V(X1 + ov, Hh + rise, mz), dd = V(X0 - ov, Hh + rise, mz), e = V(X1 + ov, ey, Z0 - ov), f = V(X0 - ov, ey, Z0 - ov);
@@ -143,16 +150,21 @@ export function buildShell(b, pl, X) {
   if (!towered && /worship|chapel/.test(b.role) && rects.length && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern')) {
     const q = rects[0], [xa, za] = T(q.x0 * sx, q.y0 * sy), [xb, zb] = T((q.x1 + 1) * sx, (q.y1 + 1) * sy), X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
     const alongX = X1 - X0 >= Z1 - Z0, tw = Math.min(b.role === 'chapel' ? 1.3 : 1.7, (alongX ? Z1 - Z0 : X1 - X0) * .55), Hh = hOf(q.t), th = Hh + (b.role === 'chapel' ? 5 : 8.5);   // (1920s panel r8 2026-12-31: seen from above a broad, low tower read as a transept)
-    const hiEnd = X.focus ? (alongX ? X.focus[0] > (X0 + X1) / 2 : X.focus[1] > (Z0 + Z1) / 2) : alongX ? b.f === 'e' : b.f !== 'n', cx = alongX ? (hiEnd ? X1 - tw / 2 - .05 : X0 + tw / 2 + .05) : X.focus ? (X.focus[0] > (X0 + X1) / 2 ? X1 - tw / 2 - .05 : X0 + tw / 2 + .05) : (X0 + X1) / 2, cz = alongX ? (X.focus ? (X.focus[1] > (Z0 + Z1) / 2 ? Z1 - tw / 2 - .05 : Z0 + tw / 2 + .05) : (Z0 + Z1) / 2) : (hiEnd ? Z1 - tw / 2 - .05 : Z0 + tw / 2 + .05), t0x = cx - tw / 2, t1x = cx + tw / 2, t0z = cz - tw / 2, t1z = cz + tw / 2;
+    const hiEnd = X.focus ? (alongX ? X.focus[0] > (X0 + X1) / 2 : X.focus[1] > (Z0 + Z1) / 2) : alongX ? b.f === 'e' : b.f !== 'n', cx = alongX ? (hiEnd ? X1 - tw / 2 - .05 : X0 + tw / 2 + .05) : X.focus ? (X.focus[0] > (X0 + X1) / 2 ? X1 - tw / 2 - .05 : X0 + tw / 2 + .05) : (X0 + X1) / 2, cz = alongX ? (X.focus ? (X.focus[1] > (Z0 + Z1) / 2 ? Z1 - tw / 2 - .05 : Z0 + tw / 2 + .05) : (Z0 + Z1) / 2) : (hiEnd ? Z1 - tw / 2 - .05 : Z0 + tw / 2 + .05);
+    // the tower stands clear of the nave on its own ground, at the end toward the square, where that ground is open (1920s panels r14-r15 2026-12-31: the spire rose out of the nave roof)
+    let tcx = cx, tcz = cz; { const o = tw / 2 + .02, ox2 = alongX ? (cx > (X0 + X1) / 2 ? X1 + o : X0 - o) : cx, oz2 = alongX ? cz : (cz > (Z0 + Z1) / 2 ? Z1 + o : Z0 - o);
+      if (X.kitName && X.out && [[-1, -1], [1, -1], [-1, 1], [1, 1]].every(([a, c]) => { const px = ox2 + a * (tw / 2 - .05), pz = oz2 + c * (tw / 2 - .05); return X.out(px, pz) || (b.x0 != null && px > b.x0 && px < b.x0 + b.W && pz > b.y0 && pz < b.y0 + b.H); })) { tcx = ox2; tcz = oz2; } }
+    const t0x = tcx - tw / 2, t1x = tcx + tw / 2, t0z = tcz - tw / 2, t1z = tcz + tw / 2;
     cube('ashlar', t0x, 0, t0z, t1x, th, t1z, 64, 64, 'b'); cube('ashlar', t0x - .06, th - .12, t0z - .06, t1x + .06, th, t1z + .06, 32, 32, '');
-    for (const [ax, az, nx, nz] of [[cx, t1z, 0, 1], [cx, t0z, 0, -1], [t0x, cz, -1, 0], [t1x, cz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, th - 1, Math.min(az, az + nz * o), ax + .22, th - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), th - 1, az - .22, Math.max(ax, ax + nx * o), th - .35, az + .22, 16, 16, ''); }
-    if (X.era === 'twenties' || X.kitName === 'modern') cube('plaster_white', cx - .25, th - 1.7, t1z + .005, cx + .25, th - 1.2, t1z + .02, 16, 16, '');   // a clock face
-    const sh = b.role === 'chapel' ? 1.6 : tw * 2.6, apex = V(cx, th + sh, cz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
-    for (let i = 0; i < 4; i++) face('copper', [c[i], c[(i + 1) % 4], apex], V(cx, th, cz));   // a green copper spire: seen from above a slate spire read as one more roof (1920s panel r9 2026-12-31)
-    geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(cx, th + sh + .22, cz));
+    for (const [ax, az, nx, nz] of [[tcx, t1z, 0, 1], [tcx, t0z, 0, -1], [t0x, tcz, -1, 0], [t1x, tcz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, th - 1, Math.min(az, az + nz * o), ax + .22, th - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), th - 1, az - .22, Math.max(ax, ax + nx * o), th - .35, az + .22, 16, 16, ''); }
+    if (X.era === 'twenties' || X.kitName === 'modern') cube('plaster_white', tcx - .25, th - 1.7, t1z + .005, tcx + .25, th - 1.2, t1z + .02, 16, 16, '');   // a clock face
+    const sh = b.role === 'chapel' ? 1.6 : tw * 2.6, apex = V(tcx, th + sh, tcz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
+    for (let i = 0; i < 4; i++) face('copper', [c[i], c[(i + 1) % 4], apex], V(tcx, th, tcz));   // a green copper spire: seen from above a slate spire read as one more roof (1920s panel r9 2026-12-31)
+    geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(tcx, th + sh + .22, tcz));
     solids.push([t0x, t0z, t1x, t1z]); }
   // a 1920s town hall carries a clock turret on its ridge (1920s panel r7 2026-12-31: the hall at the head of the market street had no clock)
-  if (b.role === 'seat' && X.era === 'twenties' && roofs.length) { const r0 = roofs.reduce((a, c) => ((c.X1 - c.X0) * (c.Z1 - c.Z0) > (a.X1 - a.X0) * (a.Z1 - a.Z0) ? c : a)), cx = (r0.X0 + r0.X1) / 2, cz = (r0.Z0 + r0.Z1) / 2, y0 = r0.top(cx, cz) - .3, h = .45;
+  if (/^(seat|hall|guild|care|mint)$/.test(b.role || '') && X.era === 'twenties' && roofs.length && !(X.turrets > 1)) { X.turrets = (X.turrets || 0) + 1;   // (1920s panel r11 2026-12-31: a town map with no church had nothing above its roofs): a hall, an exchange or an infirmary carries the clock where the town hall is elsewhere
+    const r0 = roofs.reduce((a, c) => ((c.X1 - c.X0) * (c.Z1 - c.Z0) > (a.X1 - a.X0) * (a.Z1 - a.Z0) ? c : a)), cx = (r0.X0 + r0.X1) / 2, cz = (r0.Z0 + r0.Z1) / 2, y0 = r0.top(cx, cz) - .3, h = .45;
     cube('plaster_white', cx - h, y0, cz - h, cx + h, y0 + 1.5, cz + h, 32, 32, 'b');
     for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const fx = cx + nx * (h + .01), fz = cz + nz * (h + .01); cube('dark', fx - (nz ? .26 : .01), y0 + .75, fz - (nx ? .26 : .01), fx + (nz ? .26 : .01), y0 + 1.27, fz + (nx ? .26 : .01), 16, 16, ''); }
     const apex = V(cx, y0 + 2.4, cz), c = [V(cx - h - .08, y0 + 1.5, cz - h - .08), V(cx + h + .08, y0 + 1.5, cz - h - .08), V(cx + h + .08, y0 + 1.5, cz + h + .08), V(cx - h - .08, y0 + 1.5, cz + h + .08)];
@@ -189,7 +201,7 @@ export function buildShell(b, pl, X) {
     entries.push({ side: s, at: [px + nx * .35, pz + nz * .35], n: [nx, nz] }); }
   // a setting's plain walls: a long blank run of outside wall gets windows of its own (the plan lights only its rooms' needs, and
   // a flank of four bare cells on a street reads as a dead slab: town audit #6); never across a door, a window or a party wall
-  if (X.kitName && X.plainWalls && !X.paper) pl.floors.forEach((F, fi) => { const have = new Set((F.windows || []).filter((wn) => !wn.e && wn.side).map((wn) => wn.side + wn.i));
+  if (X.kitName && X.plainWalls && !X.paper && !/worship|chapel|see|abbey/.test(b.role || "")) pl.floors.forEach((F, fi) => { const have = new Set((F.windows || []).filter((wn) => !wn.e && wn.side).map((wn) => wn.side + wn.i));
     const fill = (s, i) => { const [u, v] = s === 'f' ? [(i + .5) * sx, 0] : s === 'b' ? [(i + .5) * sx, d] : s === 'l' ? [0, (i + .5) * sy] : [w, (i + .5) * sy];
       const ix = s === 'f' || s === 'b' ? i : s === 'l' ? 0 : Wi - 1, iy = s === 'f' ? 0 : s === 'b' ? Di - 1 : i; if (top[iy * Wi + ix] <= fi) return;
       const [nx, nz] = outward(s), [px, pz] = T(u, v); if (X.out && !X.out(px + nx * .5, pz + nz * .5)) return;
