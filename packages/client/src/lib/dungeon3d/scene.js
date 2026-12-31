@@ -796,11 +796,17 @@ export async function mountDungeon3d(host, opts) {
   resize();
   const ro = new ResizeObserver(resize); ro.observe(host);
   // lift: the view aims this far south of the party, so the party stands higher on screen (above the Engine's narration)
+  // the camera keeps to the part of the map that is built (a building's plan sits in a margin of solid ground)
+  const camBox = (() => { let x0 = MW, x1 = 0, y0 = MH, y1 = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (open(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return x1 < x0 ? { x0: 0, x1: MW, y0: 0, y1: MH } : { x0: x0 - 1, x1: x1 + 2, y0: y0 - 1, y1: y1 + 2 }; })();
   const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => {
     // the view slides toward the map so little of the frame is the void past its edge, the party kept well inside it
     // (round-6 to round-9 panels: zoomed shots half black)
-    const hw = 6.2 * Z, hh = 3.6 * Z, fit = (v, half, size) => { const want = size > half * 2 ? Math.min(size - half, Math.max(half, v)) : size / 2; return v + Math.max(-half * .3, Math.min(half * .3, want - v)); };
-    return new THREE.Vector3(fit(lead.pos.x, hw, MW), 8.4 * Z, fit(lead.pos.y, hh, MH) + LIFT + 9.9 * Z); };
+    const hw = 6.2 * Z, hh = 3.6 * Z, fit = (v, half, lo, hi) => { const size = hi - lo, want = size > half * 2 ? Math.min(hi - half, Math.max(lo + half, v)) : lo + size / 2; return v + Math.max(-half * .3, Math.min(half * .3, want - v)); };
+    // the ground the frame really shows (a tilted view: little past the party toward the camera, much beyond it): the near
+    // edge of the frame is kept on the map, where the void past it fills most of the picture (round-12 to 15 panels)
+    const pitch = Math.atan2(8.4 * Z - .75, 9.9 * Z + .5), hf = cam.fov * Math.PI / 360, reach = LIFT + 9.9 * Z, near = reach - 8.4 * Z / Math.tan(pitch + hf), far = pitch > hf ? reach - 8.4 * Z / Math.tan(pitch - hf) : -1e9;
+    let fz = fit(lead.pos.y, hh, camBox.y0, camBox.y1); if (near - far < camBox.y1 - camBox.y0) { if (fz + near > camBox.y1) fz = Math.max(camBox.y1 - near, camBox.y0 - far); if (fz + far < camBox.y0) fz = Math.min(camBox.y0 - far, camBox.y1 - near); }
+    return new THREE.Vector3(fit(lead.pos.x, hw, camBox.x0, camBox.x1), 8.4 * Z, fz + LIFT + 9.9 * Z); };
 
   // ---------- the doors and chests of a map made by hand: swapped as they are opened, the scene left standing ----------
   const things = new Map();
