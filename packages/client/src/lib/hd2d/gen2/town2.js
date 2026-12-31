@@ -410,7 +410,9 @@ export function generate(spec) {
   // suburbs: along the roads out of the gates (walled) or out of the town (open), a plot deep either side
   const sub = B0 ? B0.sub : new Uint8Array(G.n);
   if (!B0) { const ways0 = cells((kk) => kk === K.MAIN || kk === K.ROAD); const d = field(G, ways0, (kk) => kk === K.OUT, 7);
-    const gd = field(G, P.gates.length ? P.gates.map((g) => I(g.cx | 0, g.cy | 0)) : cells((kk, i) => R[i] && (kk === K.MAIN)), () => true);
+    // a modern ring road has no gates: the suburbs start where the main roads cross it (modern panel 2026-12-31: houses with gardens past the ring road)
+    const dIn = pf.blvd ? field(G, cells((kk, i) => G.ins[i] === 1), () => true, 4) : null;
+    const gd = field(G, pf.blvd ? cells((kk, i) => kk === K.MAIN && !inTown(i) && dIn[i] <= 3) : P.gates.length ? P.gates.map((g) => I(g.cx | 0, g.cy | 0)) : cells((kk, i) => R[i] && (kk === K.MAIN)), () => true);
     const len = pf.rank >= 2 ? 14 : pf.rank === 1 ? 9 : 5;
     for (let i = 0; i < G.n; i++) if (!inTown(i) && k[i] === K.OUT && d[i] <= 6 && gd[i] <= len && !N8.some(([dx, dy]) => { const x = i % W + dx, y = ((i / W) | 0) + dy; return G.in(x, y) && (k[I(x, y)] === K.DITCH || k[I(x, y)] === K.WALL); })) sub[i] = 1; }
   const land = (i) => k[i] === K.OUT && (inTown(i) || sub[i]);
