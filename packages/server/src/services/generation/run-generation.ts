@@ -168,6 +168,7 @@ import {
   storyHoursBeforeDays,
   storyNightAfterArrival,
   storyNightMends,
+  storyNightWakes,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -13354,6 +13355,18 @@ export function createGenerationRunner(
             return projectGameSnapshotLocation(current, await ownerSpatialProjectionPromise);
           };
 
+          // Whether the days told end in a morning: a new day begun, or "days=1" for a night slept from 22:00.
+          const turnNightSlept = () =>
+            (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay) ||
+            (turnClockDays === 1 &&
+              storyNightWakes(
+                fullResponse,
+                addMinutes(
+                  (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime(),
+                  storyHoursBeforeDays(fullResponse),
+                ),
+              ));
+
           // What the clock still lacks of the hour the reply itself tells ("The dashboard clock reads 22:06").
           // After days told or walked, also the part of the day the telling ends in; a walk's own hours are never taken back.
           const turnClockLag = (clock: GameTime, passed: number) => {
@@ -13374,6 +13387,8 @@ export function createGenerationRunner(
             if (!(turnClockDays > 0 || turnHoursMinutes >= 12 * 60 || (turnToldWalk?.days ?? 0) >= 0.5))
               return storyMorningLag(fullResponse, clock);
             const lag = storyDayPartLag(fullResponse, clock, turnToldWalk && !turnClockDays ? 0 : undefined);
+            // the morning a new day began in is never turned back into the night before it
+            if (lag < 0 && clock.hour * 60 + clock.minute + lag < 0 && turnNightSlept()) return 0;
             return passed + lag < 0 ? 0 : lag;
           };
           // Another room of a dungeon, searched and stood in, takes its ten minutes where the reply tells no time (Sonnet
@@ -13395,7 +13410,7 @@ export function createGenerationRunner(
                       storyHoursBeforeDays(fullResponse),
                     ),
                     turnClockDays,
-                    (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay),
+                    turnNightSlept(),
                   ) +
                   storyHoursAfterDays(fullResponse)
               : turnToldWalk && turnToldWalk.days > 0
@@ -13988,7 +14003,11 @@ export function createGenerationRunner(
               if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
                 await createOverworld(db).overworldFedByStory(input.chatId);
               if (chatMode === "game" && turnWorld && turnPlaceTold)
-                await createOverworld(db).overworldTownTold(input.chatId, turnPlaceTold);
+                await createOverworld(db).overworldTownTold(
+                  input.chatId,
+                  turnPlaceTold,
+                  turnPlace?.name === turnPlaceTold ? turnPlace.size : undefined,
+                );
               if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
                 await createOverworld(db).overworldTripTold(
                   input.chatId,
@@ -13998,6 +14017,7 @@ export function createGenerationRunner(
                   answeredGamePlaces([fullResponse]).flatMap(({ place }) => place.name ?? []),
                   mapJoinedTold(fullResponse, turnPlace.name),
                   worldSetOut(input.userMessage ?? "", fullResponse),
+                  turnPlace.size,
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);

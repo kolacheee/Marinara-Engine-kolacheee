@@ -13,6 +13,7 @@ import { useQueries } from "@tanstack/react-query";
 import { Check, Minus, Pencil, Plus, Sparkles, X } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { showConfirmDialog } from "../../lib/app-dialogs";
 import { toastError } from "../../lib/error-text";
 import {
   rulesetConditionIcons,
@@ -677,6 +678,9 @@ export function GameRulesetSheet({
     if (pending) waitForLive(pending.then(() => notice));
     else setRestNotice(notice);
   };
+  // A rest is asked about first: it goes onto the sheet as it stands once that is answered.
+  const applyRef = useRef(apply);
+  applyRef.current = apply;
 
   /** Typing a pool value straight in is the same move as spending or restoring the difference, so
    *  it stays sparse: a value back at its default drops out and follows the maximum again. */
@@ -1490,15 +1494,22 @@ export function GameRulesetSheet({
                         key={rest.id}
                         type="button"
                         disabled={settled}
-                        onClick={() => {
+                        onClick={async () => {
                           if (settled) return;
+                          const sure = await showConfirmDialog({
+                            title: localizeUi("game.ruleset.sheet.restConfirmTitle", { name: text(rest.label) }),
+                            message: localizeUi("game.ruleset.sheet.restConfirmMessage", { who: cardName }),
+                            confirmLabel: localizeUi("game.ruleset.sheet.restConfirm"),
+                          });
+                          if (!sure) return;
                           const owns = new Set(rulesetRestDiceEntries(rest.dice).map((entry) => entry.pool));
                           const picked = Object.fromEntries(
                             Object.entries(restDice).filter(([pool, count]) => owns.has(pool) && count > 0),
                           );
                           const diceFrom = Object.keys(picked).length > 0 ? picked : undefined;
                           setRestDice({});
-                          if (!onRest) return apply({ op: "rest", rest: rest.id, ...(diceFrom ? { diceFrom } : {}) });
+                          if (!onRest)
+                            return applyRef.current({ op: "rest", rest: rest.id, ...(diceFrom ? { diceFrom } : {}) });
                           // The features ticked for this rest, with the spent pools picked for each.
                           const recover = (restOffers[rest.id] ?? []).flatMap((offer) => {
                             const chosen = restRecover[`${rest.id}/${offer.name}`];

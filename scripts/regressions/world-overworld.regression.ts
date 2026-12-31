@@ -31,7 +31,9 @@ import {
   readWorldLedger,
   worldGroundCells,
   worldGroundLooks,
+  worldIsSite,
   worldLastListedPlace,
+  worldPlaceForTag,
   worldOverworldHere,
   worldPresent,
   worldRoute,
@@ -272,6 +274,23 @@ try {
   assert.equal(worldLastListedPlace(game, present, [...way, told("Bridge Gate")]).name, next);
   assert.equal(worldLastListedPlace(game, present, [...way, told("The Old Mill Yard")]).name, next);
   assert.equal(worldLastListedPlace(game, present, [...way, told("A Hollow in the Gorse")]).name, from);
+  // Home from a barrow by a spot of the town: by the town in its name, or by the size it is told with (playtests N36).
+  const site = world.places.find((place) => place.rank === undefined && worldIsSite(game, place.id));
+  const out = [told(from), told(site?.name ?? "The road to nowhere at all"), told("King's Road")];
+  const market = worldLastListedPlace(game, present, [...out, told(`${next} Market`)]);
+  assert.equal(market.name, next);
+  assert.deepEqual([...market.since], [`${next} market`.toLowerCase()], "a spot roamed to before it is left");
+  assert.notEqual(worldLastListedPlace(game, present, [...out, told(`${next} Road`)]).name, next);
+  const size = worldPlaceForTag(game, from)!.size!;
+  const sized = (name: string) => `[place: name="${name}" size="${size}" result="ok"]`;
+  assert.equal(worldLastListedPlace(game, present, [...out, sized("East Gate"), sized("Market Close")]).name, from);
+  const other = settlements.find((place) => worldPlaceForTag(game, place.name)!.size !== size);
+  if (other)
+    assert.equal(
+      worldLastListedPlace(game, present, [told(from), told(`The road to ${other.name}`), sized("East Gate")]).name,
+      from,
+      "a gate of the size of the town it left is not the next town's",
+    );
 
   // ── Routes ──
   assert.equal(worldRoute(world, start.id, start.id), null, "nowhere to walk");

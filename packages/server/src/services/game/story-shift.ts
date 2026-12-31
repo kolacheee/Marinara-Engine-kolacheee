@@ -106,6 +106,13 @@ export function storyNightAfterArrival(content: string): boolean {
   return /\[place:/i.test(before) && nightSlept(before + content.slice(night.index));
 }
 
+/** Whether a reply tells a night slept from the evening on and the party awake in the morning after it. */
+export function storyNightWakes(content: string, from: { hour: number }): boolean {
+  if (from.hour >= 5 && from.hour < 17) return false;
+  const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
+  return nightSlept(content) && /\b(?:mornings?|dawn|daybreak|sunrise|first light)\b/iu.test(prose);
+}
+
 const nightSlept = (content: string) =>
   /\b(?:sle(?:ep|eps|pt)|asleep|wak(?:e|es)|woke|awoke|dreamless|overnight|(?:a|the|that) night(?:'s|’s)? (?:rest|sleep))\b/i.test(
     content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
@@ -401,9 +408,10 @@ const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
   ],
   [/\b(?:to)?night\b/i, 22],
 ];
-/** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift". */
+/** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift",
+ *  "that's tonight" said in the morning. */
 const OTHER_HOUR =
-  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
+  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|(?:that['’]?s|that is|is|for|be|happens?)\s+(?:tonight|this evening)|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
 
 /** A night told by what lights it, with no word for the hour. (Sonnet Werewolf playtest, 2026-12-27: a full moon over the
  *  scrapyard, near eleven, under a clock at 08:00.) */

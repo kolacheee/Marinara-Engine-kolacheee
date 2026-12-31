@@ -5,6 +5,7 @@ import {
   gameToldRemovals,
   storyClockLag,
   storyDayPartLag,
+  storyNightWakes,
   storyHoursAfterDays,
   storyHoursBeforeDays,
   storyHoursMinutes,
@@ -250,3 +251,17 @@ assert.equal(storyTripDaysHeld(trip, "Four days away, then home."), trip);
   ])
     assert.doesNotMatch(taken(kept), /Shield|Longsword/u, kept);
 }
+
+// CoC whole game: a morning told, then "*Tomorrow evening.* That's tonight." turned the clock back to the night before.
+assert.equal(
+  storyDayPartLag("Tuesday morning. You've slept through the night.\n\n*Tomorrow evening.*\n\nThat's tonight.", {
+    hour: 8,
+    minute: 0,
+  }),
+  0,
+);
+// "days=1" for a night slept is the next morning when it began in the evening.
+const nightTold = "You sleep through the night. Grey morning comes over the harbour.";
+assert.equal(storyNightWakes(nightTold, { hour: 22 }), true);
+assert.equal(storyNightWakes(nightTold, { hour: 9 }), false);
+assert.equal(storyNightWakes("You march all day and make camp.", { hour: 22 }), false);
