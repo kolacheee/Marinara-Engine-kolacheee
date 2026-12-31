@@ -109,9 +109,10 @@ export function worldCalendarStartTold(kit: Kit, told: string): number | undefin
 }
 
 /** A kit whose year stands where the setup says play begins. A kit that says so itself keeps its own. */
-export function worldKitStarted<T extends Kit>(kit: T, told: string): T {
+export function worldKitStarted<T extends Kit>(kit: T, told: string, held?: WorldSeason): T {
   if (kit.calendar.start !== undefined) return kit;
-  const start = worldCalendarStartTold(kit, told);
+  // A world it is always autumn in begins in autumn, whatever date the setup tells.
+  const start = held ? WORLD_SEASONS.indexOf(held) * WORLD_SEASON_DAYS : worldCalendarStartTold(kit, told);
   return start ? { ...kit, calendar: { ...kit.calendar, start } } : kit;
 }
 

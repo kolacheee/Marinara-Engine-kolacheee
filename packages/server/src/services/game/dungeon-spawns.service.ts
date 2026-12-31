@@ -56,6 +56,7 @@ import {
   gameDungeonMet,
   marinaraBestiaryFor,
   marinaraEnemyFamilyByName,
+  marinaraDrawnAs,
   MARINARA_BESTIARY_SETTINGS,
   marinaraRandom,
   readGameDungeonFoeTags,
@@ -424,12 +425,12 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
   }));
 }
 
-/** Whether a placed foe is one of the people. A game whose world has no bestiary of its own (a written setting) goes by
+/** What a placed foe is of the bestiary. A game whose world has no bestiary of its own (a written setting) goes by
  *  what any setting calls it, so a "Bruiser" there is no wolf (live playtest, 2026-12-31). */
-function placedPerson(foe: GameDungeonFoe, setting: MarinaraBestiarySetting | null): boolean {
-  if (setting) return placedFamily(foe, setting, foe.level ?? 1)?.kind === "humanoid";
+function placedAs(foe: GameDungeonFoe, setting: MarinaraBestiarySetting | null): MarinaraEnemyFamily | undefined {
+  if (setting) return placedFamily(foe, setting, foe.level ?? 1);
   const named = MARINARA_BESTIARY_SETTINGS.map((each) => marinaraEnemyFamilyByName(foe.creature, each)).find(Boolean);
-  return (named ?? placedFamily(foe, "high_fantasy", foe.level ?? 1))?.kind === "humanoid";
+  return named ?? placedFamily(foe, "high_fantasy", foe.level ?? 1);
 }
 
 function placedFamily(
@@ -508,6 +509,7 @@ export async function dungeonFoeMarks(input: Parameters<typeof dungeonSiteHere>[
       return {
         name: foe.name ?? (family && marinaraEnemyName(family, setting, foe.level)) ?? foe.familyId,
         ...(family?.kind === "humanoid" ? { person: true as const } : {}),
+        ...(foe.name ? marinaraDrawnAs(family, setting, foe.level) : {}),
       };
     });
   const areas = (site?.areas ?? []).flatMap((area): DungeonFoeMark[] => {
@@ -540,11 +542,13 @@ export async function dungeonFoeMarks(input: Parameters<typeof dungeonSiteHere>[
             placed: foe,
           })
         : null;
-      const person = !known && placedPerson(foe, setting);
+      const family = known ? undefined : placedAs(foe, setting);
+      const person = family?.kind === "humanoid";
+      const kind = foe.name || !setting ? marinaraDrawnAs(family, setting ?? "high_fantasy", foe.level ?? 1) : {};
       const name = foe.name ?? foe.creature;
       const members = known
         ? drawn(known.foes)
-        : Array.from({ length: foe.count ?? 1 }, () => ({ name, ...(person ? { person: true as const } : {}) }));
+        : Array.from({ length: foe.count ?? 1 }, () => ({ name, ...(person ? { person: true as const } : kind) }));
       return {
         id: foe.id,
         name: membersName(members),

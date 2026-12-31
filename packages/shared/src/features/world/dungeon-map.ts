@@ -14,6 +14,7 @@ import {
   gameDungeonThingCells,
   gameDungeonThings,
   madeDungeonWalkText,
+  dungeonTrapSettled,
   type MadeDungeonState,
 } from "./made-dungeon.js";
 import { UNDERGROUND_PIECES, type UndergroundPlacedPiece } from "./underground-looks.js";
@@ -1077,6 +1078,8 @@ export const gameDungeonWalkSchema = z
         area: z.number().int().min(0).max(40),
         dc: z.number().int().min(1).max(40),
         what: z.string().max(160).optional(),
+        /** What it did, where the Engine settled it itself. */
+        said: z.string().max(240).optional(),
       })
       .strict()
       .optional(),
@@ -1601,7 +1604,7 @@ export function gameDungeonWalkText(map: GameDungeonMap, walk: GameDungeonWalk):
     ? ` On the way they found the key that opens ${walk.unlocked.join(" and ")}; the lock is open.`
     : "";
   const trap = walk.trap
-    ? ` In ${where(walk.trap.area)} they set off a hidden trap (DC ${walk.trap.dc}): their walk stopped there. Resolve it by the rules (a save, or its harm) and describe it.`
+    ? ` In ${where(walk.trap.area)} they set off a hidden trap (DC ${walk.trap.dc}): their walk stopped there. ${dungeonTrapSettled(walk.trap.said)}`
     : "";
   return `The party walked from ${where(from)} to ${where(to)} of ${map.name} (${walk.minutes} minute${walk.minutes === 1 ? "" : "s"}).${opened}${trap}${
     walk.found

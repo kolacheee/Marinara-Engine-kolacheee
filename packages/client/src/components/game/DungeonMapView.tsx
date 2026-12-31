@@ -738,6 +738,7 @@ export function DungeonMapView({
           result.step.trap.what
             ? t("game.dungeon.trapSprungWhat", { what: result.step.trap.what })
             : t("game.dungeon.trapSprung"),
+          { description: result.step.trap.said },
         );
       const points = [centreOf(kept.at), ...result.path.map(centreOf)];
       const duration = Math.min(WALK_LONGEST_MS, Math.max(300, result.path.length * WALK_MS_PER_CELL));
@@ -872,7 +873,8 @@ export function DungeonMapView({
       toast.info(t(result.why === "locked" ? "game.dungeon.thingLocked" : "game.dungeon.thingEmpty", { name }));
       return;
     }
-    if (result.trap) toast.warning(t("game.dungeon.trapSprungWhat", { what: result.trap.what }));
+    if (result.trap)
+      toast.warning(t("game.dungeon.trapSprungWhat", { what: result.trap.what }), { description: result.trap.said });
     const found = [
       ...(result.holds ?? []).map((each) => (each.count > 1 ? `${each.count} × ${each.item}` : each.item)),
       ...(result.money ? [result.money] : []),

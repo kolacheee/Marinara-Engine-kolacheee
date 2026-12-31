@@ -88,7 +88,7 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
         setupConfig: {
           genre: setup.genre?.join(", ") ?? inputs.kit.label,
           setting,
-          tone: setup.tone?.join(", ") ?? "Serious",
+          tone: setup.tone?.join(", ") ?? (edits?.cozy ? "Whimsical" : "Serious"),
           difficulty: (setup.difficulty ?? "Normal").toLowerCase(),
           rating: setup.rating ?? "sfw",
           gameStyle: "overworld",

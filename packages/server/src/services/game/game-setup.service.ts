@@ -720,7 +720,10 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       parsedCreateGameInput.setupConfig.worldKit = worldKitStarted(
         parsedCreateGameInput.setupConfig.worldKit,
         setupCalendarText(parsedCreateGameInput.setupConfig, preferences),
+        gameWorld.brief.environments.find((each) => each.place === "world" && each.season)?.season,
       );
+    // A cozy world asks for light violence, unless the player chose otherwise (the rating's own text asks for danger).
+    if (gameWorld?.edits?.cozy) parsedCreateGameInput.setupConfig.violence ??= "mild";
     // A cosy or everyday game has no wars, when its world doesn't say how war fits it.
     const { genre, tone, setting: setIn, playerGoals } = parsedCreateGameInput.setupConfig;
     if (

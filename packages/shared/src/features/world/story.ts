@@ -2803,6 +2803,16 @@ function fullName(name: string): RegExp {
   return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, "iu");
 }
 
+/** A person's words without the quotation marks their writer put around them, which the line has already (Sonnet builder
+ *  playtest, 2026-12-31: they showed as a second pair). */
+const cutsceneSays = (text: string): string =>
+  text
+    .trim()
+    .replace(/^["“]([^"“”]*)["”]$/u, "$1")
+    // One line of the story: a line break would end it.
+    .replace(/\s*\n\s*/g, " ")
+    .replace(/"/g, "'");
+
 /** A scene shown as written, in the narration's own grammar: narration lines as they are, a person's
  *  words as their line with their expression. Names are the world's, never the script's, and keep no
  *  brackets. */
@@ -2829,7 +2839,7 @@ function storyPages(
       lines.push(page.text);
       continue;
     }
-    lines.push(`[${name}] [main] [${page.expression ?? "neutral"}]: "${page.text.replace(/"/g, "'")}"`);
+    lines.push(`[${name}] [main] [${page.expression ?? "neutral"}]: "${cutsceneSays(page.text)}"`);
   }
   return lines.join("\n\n");
 }

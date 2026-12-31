@@ -1986,6 +1986,18 @@ export function marinaraEnemyFamilyByName(
   );
 }
 
+/** What a foe with a name of its own is drawn as: "Bell Wardens" that are Barrow Bones are skeletons (Sonnet builder
+ *  playtest, 2026-12-31: they were dogs on the map and guards in the fight). A person is drawn from their name. */
+export function marinaraDrawnAs(
+  family: MarinaraEnemyFamily | undefined,
+  setting: MarinaraBestiarySetting,
+  level: number,
+): { drawnAs?: string } {
+  if (!family || family.kind === "humanoid") return {};
+  const [low, high] = family.levels;
+  return { drawnAs: marinaraEnemyName(family, setting, Math.max(low, Math.min(high, level))) ?? family.id };
+}
+
 /**
  * A boss's name: the family's next, grander band in the setting (a boss Footpad is a Roadknife),
  * or its own band's name when it is already at the top.
