@@ -6,9 +6,9 @@ import {
   normalizeGameDifficulty,
   cyaFoeKinds,
   cyaRulesetLives,
+  refreshCyaUnit,
   cyaRulesetProvider,
   dungeonAreaNumberAt,
-  fighterData,
   gameDungeonMapFromMetadata,
   normalizeCharacterLookupName,
   type CyaRulesetFoe,
@@ -261,12 +261,17 @@ export const cyaRulesetRules: CyaRules = {
       refresh(now: CyaState) {
         for (const unit of now.units) {
           if (unit.side !== "party" || !sheets[unit.id]) continue;
-          fighterData(unit).live = lives[nameKey(unit.card)];
-          provider.fighters.refresh(unit);
+          refreshCyaUnit(definition!.cya!, provider.fighters, unit, lives[nameKey(unit.card)]);
         }
       },
       async keep(tx: DB, now: CyaState) {
         const { visibleAnchor, lives: stored } = await livesOf(tx, chatId);
+        // Somebody wrote on a sheet while the step was made: theirs stays, and the step is taken again on it.
+        for (const unit of now.units) {
+          const key = nameKey(unit.card);
+          if (unit.side === "party" && sheets[unit.id] && JSON.stringify(stored[key]) !== JSON.stringify(lives[key]))
+            return false;
+        }
         const next = { ...stored };
         const after = definition!.cya!.after;
         const setup = (game.meta.gameSetupConfig ?? {}) as { permadeath?: boolean };
@@ -287,6 +292,7 @@ export const cyaRulesetRules: CyaRules = {
         if (JSON.stringify(next) !== JSON.stringify(stored))
           await writeGameRulesetLive(tx, chatId, visibleAnchor, next);
         table.lives = next;
+        return true;
       },
       // What was fired comes off what is carried. A weapon the ruleset names no ammunition for is only told of.
       async finish(tx: DB, now: CyaState) {

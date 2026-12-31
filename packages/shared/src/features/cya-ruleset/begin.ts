@@ -498,8 +498,12 @@ function asKind(unit: CyaUnit, kind: RulesetCyaFoe): void {
 function fallenBefore({ health, ends }: RulesetCya, live: ReturnType<CyaFighters["live"]>): CyaUnit["out"] {
   if (!live) return undefined;
   const has = (ids?: readonly string[]) => !!ids?.some((id) => live.conditions.find((one) => one.id === id)?.active);
-  // Lost for good before this fight: the wood has them, or their mind is gone. (Sonnet Trophy playtest, 2026-12-26)
-  const lost = ends?.find((one) => has(one.conditions));
+  // Lost for good before this fight: the wood has them, or their mind is gone.
+  const at = (id: string, end: "max" | "min") => {
+    const track = live.tracks.find((one) => one.id === id);
+    return !!track && (end === "max" ? track.value >= track.max : track.value <= track.min);
+  };
+  const lost = ends?.find((one) => has(one.conditions) || at(one.track, one.at));
   if (lost) return lost.out;
   if (health.how !== "pool") return undefined;
   if (has(health.dead)) return "dead";
@@ -511,6 +515,24 @@ function fallenBefore({ health, ends }: RulesetCya, live: ReturnType<CyaFighters
   const pool = live.pools.find((one) => one.key === health.pool);
   // Where health goes on below nothing, whoever has nothing left may still stand.
   return pool && pool.max > 0 && pool.value <= 0 && !health.below ? health.zero.out : undefined;
+}
+
+/** Takes over a sheet that may have changed since the last step: somebody whose health was written to nothing is down,
+ *  and somebody who was brought round stands. How else they left the fight stays. */
+export function refreshCyaUnit(cya: RulesetCya, fighters: CyaFighters, unit: CyaUnit, live: unknown): void {
+  const data = fighterData(unit);
+  const before = fallenBefore(cya, fighters.live(unit));
+  data.live = live as typeof data.live;
+  const now = fallenBefore(cya, fighters.live(unit));
+  const felled = (out: CyaUnit["out"]) => out === "down" || out === "dying" || out === "dead";
+  if (before !== now && (unit.out === before || (felled(unit.out) && felled(before)))) {
+    if (now) unit.out = now;
+    else {
+      delete unit.out;
+      delete data.steady;
+    }
+  }
+  fighters.refresh(unit);
 }
 
 /** The live half of everybody's sheet, as the fight has left it. */

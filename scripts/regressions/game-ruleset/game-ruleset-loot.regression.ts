@@ -39,6 +39,7 @@ import {
   type RulesetDefinition,
   dropGameLootRepeats,
   rulesetStartingGearCoins,
+  GAME_SPENT_LINE,
   GAME_LOOT_GIVEN_LINE,
 } from "../../../packages/shared/src/index.js";
 import { getCapabilityPackageInstallIssue } from "../fixtures/ruleset-harness.js";
@@ -956,6 +957,13 @@ try {
       dropGameLootRepeats(took, spent),
       '[inventory: action="remove" item=".38 revolver"]  [inventory: action="remove" item="Pistol cartridge" count="2"] ' +
         '[inventory: action="remove" item="Pistol cartridge" count="6"]',
+    );
+    const shot = '[inventory: action="remove" item="Cartridge, pistol" count="2"]';
+    const spentComma = `${GAME_SPENT_LINE}Cartridge, pistol x2, 22 left in all their bags.`;
+    assert.equal(
+      dropGameLootRepeats(`${shot}${shot}`, spentComma),
+      shot,
+      "what was fired goes once, with a comma in its name",
     );
   }
 
