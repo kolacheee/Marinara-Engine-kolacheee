@@ -539,7 +539,10 @@ export function createOverworld(db: DB) {
     // A spot the world does not list ("the Dorneth road") leaves the party by the last place it does, or where it roamed.
     const listed = worldLastListedPlace(world, present, replies.scoped);
     const at = roam && listed.since.has((roam.place ?? "").toLowerCase()) ? { x: roam.x, y: roam.y } : null;
-    if (walk) return { here: walk.to, walk, at, told, present, placeName: undefined, locks, seasons, lights, weathers };
+    // Told as outside the settlement and not on the map: near the town, and in none of its beds.
+    const out = !walk && !at && !!told?.out && !!told.name && !worldPlaceByName(world.world, told.name);
+    if (walk)
+      return { here: walk.to, walk, at, out, told, present, placeName: undefined, locks, seasons, lights, weathers };
     const place = worldPlaceInForce(
       world,
       told,
@@ -551,6 +554,7 @@ export function createOverworld(db: DB) {
           ? roam.near
           : (worldOverworldSpot(world, present, place && place !== told ? place.name : listed.name)?.id ?? null),
       at,
+      out,
       told,
       walk: null,
       present,
@@ -643,15 +647,18 @@ export function createOverworld(db: DB) {
       | { kind: "craft"; recipe: string; by?: string; at?: WorldPoint }
       | { kind: "camp"; rooms?: boolean; at?: WorldPoint },
   ) {
-    const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
+    const { here, walk, at: stoodAt, out } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
     if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
-    const inTown = world.world.places.some(
-      (each) =>
-        each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= worldPlaceReach(each),
-    );
+    // ("Rest at home" was offered beside a clay pit an hour out: Pathfinder playtest N53, 2026-12-31)
+    const inTown =
+      !out &&
+      world.world.places.some(
+        (each) =>
+          each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= worldPlaceReach(each),
+      );
     const recipe =
       body.kind === "craft"
         ? (await overworldRecipes(chatId, meta, world)).find((each) => each.id === body.recipe)
@@ -1947,6 +1954,7 @@ export function createOverworld(db: DB) {
   async function overworldLodging(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     // A house the party owns or rents in this town is their bed for the night, free (playtest, 2026-12-23: the party
     // was offered rooms at the inn while its own courtyard house stood in the same town). A stall or warehouse is no bed.
+    if ((await overworldPlace(chatId, meta, world)).out) return null;
     const found = await townOf(chatId, meta, world);
     const owned = (found?.present.homes ?? []).filter((each) => each.placeId === found?.town.settlementId);
     const members = await overworldMembers(chatId, meta);

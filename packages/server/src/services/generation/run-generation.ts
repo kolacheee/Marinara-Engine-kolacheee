@@ -425,6 +425,7 @@ import {
   gamePlaceTagBeginsDay,
   worldKitSize,
   worldRoadTold,
+  parseGmTags,
   worldLeftByRoad,
   worldSetOut,
   worldPlaceByName,
@@ -12495,14 +12496,24 @@ export function createGenerationRunner(
 
           // The GM can give a guest an item without being allowed to speak for them. Speaker
           // matching stays limited to AI companions, but equipment and bags include every seat.
+          // Whoever joins with this very reply can be handed things in it: a hired guard's spear and armor were refused
+          // as nobody's (Pathfinder playtest N53, 2026-12-31).
+          const joining =
+            chatMode === "game"
+              ? parseGmTags(fullResponse).partyChanges.flatMap(({ characterName, change }) =>
+                  change === "add" &&
+                  !canonicalGamePartyNames.some((name) => name.toLowerCase() === characterName.toLowerCase())
+                    ? [characterName]
+                    : [],
+                )
+              : [];
           const inventoryParty = {
             player: gameStandIn ?? (personaName || undefined),
-            members: roomPolicy
-              ? [
-                  ...canonicalGamePartyNames,
-                  ...roomPolicy.participants.filter((p) => !p.isHost).map((p) => p.persona.name),
-                ]
-              : canonicalGamePartyNames,
+            members: [
+              ...canonicalGamePartyNames,
+              ...(roomPolicy ? roomPolicy.participants.filter((p) => !p.isHost).map((p) => p.persona.name) : []),
+              ...joining,
+            ],
           };
           // Ruleset sheet commands (Game mode)
           // After every rewrite above, so only the commands of the reply that is actually saved
@@ -12577,6 +12588,34 @@ export function createGenerationRunner(
                 if (withRolls !== fullResponse) {
                   fullResponse = withRolls;
                   contentReplaced = true;
+                }
+                // A power the player says they use, told only after its roll or without one.
+                if (
+                  chatMode === "game" &&
+                  !input.continueMessageId &&
+                  fullResponse.trim() &&
+                  !(await gameTellsFights(chatMeta))
+                ) {
+                  const own = sheetContext.cards.find((card) => card.name === sheetContext.playerName);
+                  const said = own
+                    ? (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).player
+                    : null;
+                  turnRulesetCatalogs ??= await loadTurnRulesetCatalogs(sheetContext, fullResponse, { force: true });
+                  const paid =
+                    own && said
+                      ? withAskedUse(
+                          fullResponse,
+                          sheetContext.definition,
+                          own.build,
+                          turnRulesetCatalogs,
+                          said,
+                          own.name,
+                        )
+                      : fullResponse;
+                  if (paid !== fullResponse) {
+                    fullResponse = paid;
+                    contentReplaced = true;
+                  }
                 }
                 rulesetSheetTurn = applyGameRulesetSheetTurn(
                   sheetContext,
@@ -13448,8 +13487,11 @@ export function createGenerationRunner(
                 ? 0
                 : // a rest taken on the map is already on the clock, and the turn only tells it (Sonnet company
                   // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
+                  // (a few minutes told are what came after it: the walk to town, Pathfinder playtest N53)
                   turnToldActs?.lines.some((line) => OVERWORLD_RESTED.test(line))
-                  ? 0
+                  ? turnHoursTold < 4 * 60
+                    ? turnHoursTold
+                    : 0
                   : turnHoursMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
                     ? turnHoursMinutes
                     : turnShiftMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))

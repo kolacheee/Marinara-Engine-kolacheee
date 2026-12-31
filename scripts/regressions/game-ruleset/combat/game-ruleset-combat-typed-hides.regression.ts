@@ -287,7 +287,7 @@ try {
   let protectedState = use(fight({ conditions: ["frightened"] }), "holder", "brave");
   assert.ok(
     protectedState.events.some(
-      (event) => event.type === "condition" && event.condition === "frightened" && event.reason === "immune",
+      (event) => event.type === "condition" && event.condition === "frightened" && event.reason === "recovered",
     ),
   );
   assert.ok(!rulesetCombatConditions(definition, who(protectedState.state)).includes("frightened"));

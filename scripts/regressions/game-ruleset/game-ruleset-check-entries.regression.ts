@@ -380,17 +380,24 @@ try {
     const record = parseSkillCheckTagBody(/\[skill_check:([^\]]+)\]/.exec(rolled.content)![1]!);
     assert.equal(record?.useEntry, "Steady Hand", "and it reads back as the ask it was");
 
+    // The player says they use it, and the reply's own check left it off (Werewolf playtest N52): paid all the same.
+    const { withAskedUse } = await import("../../../packages/server/src/services/game/asked-buys.js");
+    const leftOff = `She breathes out. [skill_check: skill="Nerve" dc="1"]`;
+    const asked = (said: string) => withAskedUse(leftOff, gravewatch, build, catalogs, said, "Bram");
+    assert.match(asked("I use Steady Hand."), /use="Steady Hand"\]/);
+    assert.equal(asked("I don't use Steady Hand."), leftOff);
+
     // A turn that names no entry never asks for the catalogs at all.
-    let asked = 0;
+    let read = 0;
     await resolveSkillCheckTagsInContent(`[skill_check: skill="Nerve" dc="1"]`, {
       loadContext: async () => contextFor(null, null),
       rulesetPinned: true,
       loadCatalogs: async () => {
-        asked += 1;
+        read += 1;
         return catalogs;
       },
     });
-    assert.equal(asked, 0, "an ordinary turn reads no catalog file");
+    assert.equal(read, 0, "an ordinary turn reads no catalog file");
   }
 
   // ── The tag reader ──

@@ -113,11 +113,26 @@ export function storyNightWakes(content: string, from: { hour: number }): boolea
   return nightSlept(content) && /\b(?:mornings?|dawn|daybreak|sunrise|first light)\b/iu.test(prose);
 }
 
+const PARTY_SLEEPS = /\b(?:you|everyone|everybody|the party) (?:all )?(?:wakes?|woke|awoke|sleeps?|slept)\b/iu;
+
+/** Midnight passed in the few minutes or hours a reply tells: ten minutes over a wound from 23:51 are a new day and no
+ *  night's rest (Pathfinder playtest N53, 2026-12-31). */
+const onlyPastMidnight = (content: string) => {
+  const day = [...content.matchAll(NEW_DAY)].at(-1);
+  if (!day || PARTY_SLEEPS.test(content) || /\[world:[^\]]*\bdays\s*=/iu.test(content)) return false;
+  if (/\[world:[^\]]*\b(?:hours|minutes)\s*=/iu.test(content.slice(day.index + day[0].length))) return false;
+  const before = [
+    ...content.slice(0, day.index).matchAll(/\[world:[^\]]*\b(hours|minutes)\s*=\s*"?(\d+(?:\.\d+)?)/giu),
+  ];
+  const minutes = before.reduce((sum, [, unit, count]) => sum + Number(count) * (/^h/iu.test(unit!) ? 60 : 1), 0);
+  return minutes > 0 && minutes < 240;
+};
+
 /** The small hours told in figures after hours on the way ("3:49 in the morning"): the new day began under way, not
  *  with a night's rest (MRPG playtest N50, 2026-12-31: a night's march with a friend carried healed everybody). */
 const upInTheNight = (content: string) =>
   /\[world:[^\]]*\bhours\s*=/iu.test(content) &&
-  !/\b(?:you|everyone|everybody|the party) (?:all )?(?:wakes?|woke|awoke|sleeps?|slept)\b/iu.test(content) &&
+  !PARTY_SLEEPS.test(content) &&
   /\b(?:0?[1-4][:.][0-5]\d(?: ?a\.?m\b| in the morning\b)|0[0-4]:[0-5]\d\b)/iu.test(
     content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
   );
@@ -133,7 +148,7 @@ const nightSlept = (content: string) =>
  * nothing, and a companion began a fight on wounds from a week before (Sonnet company playtest, 2026-12-25).
  */
 export function storyNightMends(content: string): "full" | "half" | undefined {
-  if (/\[mend:/i.test(content) || upInTheNight(content)) return undefined;
+  if (/\[mend:/i.test(content) || upInTheNight(content) || onlyPastMidnight(content)) return undefined;
   const newDay = [...content.matchAll(NEW_DAY)].length > 0;
   const days = [...content.matchAll(/\[world:[^\]]*\bdays\s*=\s*"?(\d+(?:\.\d+)?)/gi)].reduce(
     (sum, [, count]) => sum + Number(count),
@@ -156,6 +171,8 @@ export function storyNewDayLag(
   rested = false,
 ): number {
   if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length || upInTheNight(content)) return 0;
+  // (only ten minutes past midnight, the clock is right as it is)
+  if (clock.day !== from.day && onlyPastMidnight(content)) return 0;
   const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 12;
   if (clock.day !== from.day && !small) return 0;
   const morning = (small ? 0 : 1440) + 7 * 60 - clock.hour * 60 - clock.minute;

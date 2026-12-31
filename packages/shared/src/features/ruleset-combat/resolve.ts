@@ -6446,7 +6446,8 @@ function endImmuneConditions(ctx: RulesetCombatContext, target: RulesetCombatant
   );
   for (const condition of ended) {
     if (rulesetCombatConditions(ctx.definition, target).includes(condition))
-      removeCondition(ctx, target, condition, "immune");
+      // ("is immune to Shield Block", of the one whose shield just broke)
+      removeCondition(ctx, target, condition, "recovered");
   }
 }
 

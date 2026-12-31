@@ -124,7 +124,6 @@ export function withAskedUse(
       );
       if (!mechanics || !pools.length) continue;
       const lower = name.trim().toLowerCase();
-      if (!prose.includes(lower) && !pools.some((pool) => prose.includes(pool.toLowerCase()))) return content;
       // Paid for already, by its name or out of its pool.
       const paid = [...content.matchAll(/\[(?:sheet|skill_check):[^\]]*\]/giu)].some(
         ([tag]) =>
@@ -147,8 +146,10 @@ export function withAskedUse(
           done = true;
           return tag.replace(/\s*\]$/u, ` use="${name.trim()}"]`);
         });
+        // (the check it helps is the use of it, whether or not the words around it say so: playtest N52)
         if (done) return checked;
       }
+      if (!prose.includes(lower) && !pools.some((pool) => prose.includes(pool.toLowerCase()))) return content;
       return `${content.trimEnd()}\n[sheet: who="${player.trim()}" op="use" name="${name.trim()}"]`;
     }
   }
