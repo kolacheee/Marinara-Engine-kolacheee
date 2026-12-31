@@ -13936,6 +13936,7 @@ export function createGenerationRunner(
                   turnClockDays || turnPassed() / (24 * 60),
                   worldRoadTold(turnWorld.world, fullResponse),
                   answeredGamePlaces([fullResponse]).flatMap(({ place }) => place.name ?? []),
+                  mapJoinedTold(fullResponse, turnPlace.name),
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name)
                 await createOverworld(db).overworldMapArrives(input.chatId, turnPlace.name, turnWorld);
@@ -19652,4 +19653,14 @@ export async function stopGeneration(
   // identity-checked finally block. Deleting here opens a same-chat race where
   // a replacement request can register before the aborted request has unwound.
   return { aborted: true, count: abortControllers.length };
+}
+
+/** Whether a reply put a place on the map as a new one joined to another: [map_update: new_location="X" connected_to="Y"]
+ *  (playtest N25, 2026-12-31: the road out of town it named stayed the town's streets on screen). */
+function mapJoinedTold(reply: string, name: string): boolean {
+  const want = name.trim().toLowerCase();
+  return [...reply.matchAll(/\[map_update:([^\]]*)\]/giu)].some(([, body]) => {
+    const at = /new_location="([^"]*)"/iu.exec(body ?? "")?.[1]?.trim().toLowerCase();
+    return at === want && /connected_to="[^"]+"/iu.test(body ?? "");
+  });
 }

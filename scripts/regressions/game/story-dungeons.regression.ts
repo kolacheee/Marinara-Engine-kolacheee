@@ -119,6 +119,13 @@ try {
     await createOverworld(db).overworldTripTold(chat.id, "The Pale Throat", 0.1);
     assert.equal((await meta()).gameWorldAt?.near, throat!.id);
     assert.equal((await meta()).gameWorldView, "overworld");
+    // A road forty minutes out that the reply put on the map joined to the town is out of it, and a milestone always is;
+    // a road merely named is a street (playtest N25, 2026-12-31: "Upland Road" stayed the town's streets on screen).
+    for (const [name, days, joined, out] of [["Upland Road", 40 / 1440, true, true], ["Abbey Road", 40 / 1440, false, false], ["First Milestone", 0, false, true], ["Mill Lane", 0, true, false]] as const) {
+      await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
+      await createOverworld(db).overworldTripTold(chat.id, name, days, name, [name], joined);
+      assert.equal((await meta()).gameWorldView, out ? "overworld" : "town", `${id}: ${name}`);
+    }
     await chats.removeMessage(gone);
     await keepStoryDungeons(db, { chatId: chat.id, messageId: gone, reply: "Nothing." });
     await chats.patchMetadata(chat.id, { gameWorldAt: null });
