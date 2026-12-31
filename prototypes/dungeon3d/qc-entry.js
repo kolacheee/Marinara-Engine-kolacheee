@@ -56,5 +56,5 @@ if (/^cave_/.test(map.set)) for (let y = 1; y < map.height - 1 && gather.length 
 }
 const api = await mountDungeon3d(document.getElementById('host'), { map, at, setting: Q.get('setting') || undefined, site, gather, hoard: Q.get('hoard') === '1', low: Q.get('low') === '1', full: true,
   partySheets: [0, 1, 2, 3].map((i) => `/packages/client/public/party-sprites/high_fantasy/${i}.png`), zoom: n('zoom', 1.3), lift: n('lift', 1.6), onPick: (x, y) => api.walk([{ x, y }], 600) });
-window.__qc = { map, kept, text, rooms: map.rooms.length, at };
+window.__qc = { map, kept, text, rooms: map.rooms.length, at, api };
 setTimeout(() => (document.body.dataset.ready = '1'), 300);
