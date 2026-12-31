@@ -228,6 +228,33 @@ export async function mountDungeon3d(host, opts) {
     }
   }
 
+  // ---------- who lives in a wasteland ruin now (round-2 wasteland panel 2026-12-31): a firing post of sandbags and sheet
+  // at the way in, bedrolls round a fire barrel where squatters sleep, scavenged loot heaped in the stores; some rooms empty
+  if (house?.derelict && !house.below && /^post_apo/.test(opts.setting || '')) {
+    const POST = /entrance|lobby|sally port|booking|front desk|stair hall|gate|muster|narthex|vestibule/i, SQUAT = /bed|dormitor|guest room|cell|day room|ward|squad room|office|servants|nursery|parlour|lounge|sitting|card room|bar room|garret/i, STORE = /store|pantry|larder|supply|liquor|linen|laundry|armoury|evidence|kitchen/i;
+    const sheet = plain(0x7a6a58, { metal: .4, rough: .8 }), rust = plain(0x8a4a2a, { metal: .3, rough: .9 }), sand = plain(0x9a8a68, { rough: 1 }), cloth = [0x5a6a4a, 0x6a4a3a, 0x4a5060, 0x8a7a5a];
+    const edgeCells = (r) => { const out = []; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { if (G(x, y) !== 'floor' || P(x, y) >= 0 || linkAt.has(I(x, y))) continue; const d = [[0, -1], [1, 0], [0, 1], [-1, 0]].find(([dx, dy]) => solid(x + dx, y + dy)); if (d) out.push([x, y, d]); } return out; };
+    (map.rooms || []).forEach((r, i) => {
+      const name = map.roomNames?.[i] || '', rr = rngOf(map.seed * 31 + i * 7 + 5); if (rr() < .3) return;
+      const cells = edgeCells(r).sort(() => rr() - .5); if (!cells.length) return;
+      const put = (x, y, d) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); g.rotation.y = Math.atan2(-d[0], -d[1]); scene.add(g); return g; };
+      if (POST.test(name)) for (const [x, y, d] of cells.slice(0, 2)) { const g = put(x, y, d);   // sandbags under a sheet-metal shield, a firing slot
+        for (let k = 0; k < 2; k++) for (let j = 0; j < 3 - k; j++) { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .2, 3, 6), sand); b.rotation.z = Math.PI / 2; b.position.set(-.3 + j * .3 + k * .15, .1 + k * .18, .2); b.castShadow = true; g.add(b); }
+        const p = box(.9, .7, .03, rr() < .5 ? sheet : rust, 0, .75, .32, g); p.rotation.z = (rr() - .5) * .12; }
+      else if (SQUAT.test(name)) { const n = Math.min(cells.length, 1 + Math.floor(rr() * 3));
+        for (const [x, y, d] of cells.slice(0, n)) { const g = put(x, y, d), c = plain(cloth[Math.floor(rr() * cloth.length)], { rough: 1 });   // a bedroll and a rolled blanket
+          box(.62, .06, 1.3, c, 0, .03, .05, g).rotation.y = (rr() - .5) * .3; const roll = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .55, 8), plain(cloth[Math.floor(rr() * cloth.length)], { rough: 1 })); roll.rotation.z = Math.PI / 2; roll.position.set(0, .1, -.5); g.add(roll); }
+        const fb = cells[n]; if (fb) { const g = put(fb[0], fb[1], fb[2]);   // the fire barrel they cook on
+          const d = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .8, 14), rust); d.position.y = .4; d.castShadow = true; g.add(d);
+          const fire = new THREE.Mesh(new THREE.ConeGeometry(.18, .32, 8), new THREE.MeshBasicMaterial({ color: 0xffa040 })); fire.position.y = .92; g.add(fire);
+          addLight(fb[0] + .5, 1.1, fb[1] + .5, 2.2, 5, 0xff9a40, 1); } }
+      else if (STORE.test(name)) for (const [x, y, d] of cells.slice(0, Math.min(cells.length, 2 + Math.floor(rr() * 3)))) { const g = put(x, y, d);   // scavenged loot: crates, tins, a tied bundle
+        box(.5, .4, .45, plain(0x8a6a44, { rough: .9 }), -.12, .2, .1, g); if (rr() < .6) box(.38, .3, .36, plain(0x6a7a5a, { rough: .8 }), -.1, .55, .1, g);
+        for (let k = 0; k < 4; k++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .11, 8), plain([0xb8b0a0, 0xc84a3a, 0x4a7ab8][k % 3], { metal: .5, rough: .4 })); t.position.set(.25 + (k % 2) * .11, .055 + Math.floor(k / 2) * .11, -.05 + (rr() - .5) * .1); g.add(t); }
+        if (rr() < .5) { const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), plain(cloth[Math.floor(rr() * 4)], { rough: 1 })); b.scale.set(1.2, .7, 1); b.position.set(.15, .14, .3); g.add(b); } }
+    });
+  }
+
   // ---------- open courts ----------
   // a planned building's court, ward or garth is open to the sky: paved in stone, never a rug, with its fittings (a vat or
   // a well, an incense burner in a temple's court, a tree) and a cool daylight wash (eastern panel 2026-12-31)
