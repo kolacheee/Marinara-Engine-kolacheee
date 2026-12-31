@@ -233,7 +233,12 @@ export function rulesetSparedLive(
         : dying
           ? [dying.failures, dying.successes]
           : [];
+  // Who comes back from dying is the more wounded for it, spared or not (Pathfinder playtest N34, 2026-12-31).
+  const wounded = dying?.kind === "value" ? dying.wounded : undefined;
+  const wasDying =
+    dying?.kind === "value" && (read(live).tracks.find((track) => track.id === dying.track)?.value ?? 0) > 0;
   for (const track of counted) apply({ op: "track", track, to: 0 });
+  if (wounded && wasDying) apply({ op: "track", track: wounded, by: 1 });
   const out = [dying?.condition, dying?.kind === "saves" ? dying.knockOut?.condition : undefined];
   for (const condition of new Set(out))
     if (condition && read(live).conditions.some((entry) => entry.id === condition && entry.active))
