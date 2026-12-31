@@ -4,6 +4,7 @@
 // shelves are wine racks, a kitchen's fire a hearth under its hood, a chapel's table an altar and a cell's bed a pallet.
 // Also each building's palette by its seed, and which of its levels are below ground (stone, no hangings or rugs).
 import { furniturePiece } from '../hd2d/interior3d.js';
+import { build } from '../hd2d/models.js';
 
 /** [w, d, scale] a piece is built at for one map cell. */
 const SIZE = {
@@ -39,7 +40,8 @@ const RECIPES = [
   [/chapel|sanctuary|apse|reliquary|vestry/i, { 0: 'altar', 2: 'image', 3: 'candlestand' }],
   [/nave|narthex/i, { 2: 'image', 3: 'candlestand' }],
   [/cloister|chapter/i, { 0: 'lectern', 2: 'image' }],
-  [/family crypt|family vault|burial vault|founder's tomb|^tomb|sealed vault|old vault|mortuary|embalming/i, { 0: 'tomb', 1: 'tomb', 2: 'image', 3: 'candlestand' }],
+  [/ossuary|charnel|bone pit/i, { 0: 'bones', 1: 'bones', 2: 'bones', 3: 'candlestand', 4: 'bones' }],
+  [/family crypt|family vault|burial vault|founder's tomb|^tomb|sealed vault|old vault|mortuary|embalming|crypt chapel/i, { 0: 'tomb', 1: 'tomb', 2: 'tomb', 3: 'candlestand', 4: 'tomb' }],
   [/treasury|vault/i, { 0: 'coffer', 2: 'shelf', 4: 'coffer' }],
   [/bedroom|guest|chamber|quarters|chaplain/i, { 0: 'table', 2: 'cupboard', 3: 'fireplace' }],
 ];
@@ -56,6 +58,13 @@ export function roomPiece(set, slot, name, kit, nth = 0) {
   if (type && nth > 0 && ONE[type]) type = ONE[type];
   if (!type) return null;
   if (type === 'brazier') return null;   // the set's own brazier lights the room
+  if (type === 'bones') return (g, r) => {   // an ossuary's stacked bones: two or three piles heaped together
+    for (let k = 0, n = 2 + Math.floor(r() * 2); k < n; k++) {
+      const b = build('bones', Math.floor(r() * 9)); if (!b) continue;
+      b.position.set((r() - .5) * .5, k * .12, (r() - .5) * .4); b.rotation.y = r() * 6.28; g.add(b);
+    }
+    return { w: 1, d: 1 };
+  };
   const [w, d, s] = SIZE[type] || [1, 1, .8];
   return (g, r) => {
     const p = furniturePiece(kit, type, w, d, { night: true, forms: false }, r);
@@ -87,7 +96,7 @@ const HOUSE_TINTS = {
 /** A planned building's palette by its seed: wall and floor tints (every level of one building agrees). */
 export function housePalette(kind, seed) {
   const list = HOUSE_TINTS[kind] || HOUSE_TINTS.manor, [wall, floor] = list[pickOf(seed || 1, 3, list.length)];
-  return { wallTint: wall, floorTint: floor };
+  return { wallTint: wall, floorTint: floor, variant: pickOf(seed || 1, 11, 4) };
 }
 
 /** Families for the carved sets by seed: wall and floor tints over their textures, the liquid, the wall-top colour.
@@ -95,8 +104,8 @@ export function housePalette(kind, seed) {
 const CARVED = {
   cave_rock: [{}, { wallTint: 0xe8b498, floorTint: 0xd8b0a0, cap: 0x3a2620, liquid: 0x2a3e44 }, { wallTint: 0xb8bcc4, floorTint: 0xb0b4bc, cap: 0x2a2c30, liquid: 0x243848 }, { wallTint: 0xf4f0e4, floorTint: 0xe0dccc, cap: 0x4a4840, liquid: 0x3a5a5a }],
   cave_ice: [{}, { wallTint: 0xa0d4c8, floorTint: 0x98c8bc, liquid: 0x1e5450 }, { wallTint: 0xc0c8cc, floorTint: 0xb4bcc0, liquid: 0x334a56 }],
-  cave_crystal: [{}, { wallTint: 0xc8c4bc, floorTint: 0xb8b4ac, liquid: 0xd0b870, lamp: 0xfff0c8, amb: [0xb0a890, 0x201c14, .8] }, { wallTint: 0x88b8a4, floorTint: 0x88a89c, liquid: 0x30d0a0, lamp: 0xa8ffd8, amb: [0x78c0a0, 0x102018, .8] }],
-  cave_lava: [{}, { wallTint: 0xb07a68, floorTint: 0xa07468, cap: 0x2a1410 }, { wallTint: 0xa8a080, floorTint: 0x9a9478, lamp: 0xffe070, cap: 0x26241c }],
+  cave_crystal: [{}, { wallTint: 0xc8c4bc, floorTint: 0xb8b4ac, liquid: 0xd0b870, lamp: 0xfff0c8, amb: [0xb0a890, 0x201c14, 1.2] }, { wallTint: 0x88b8a4, floorTint: 0x88a89c, liquid: 0x30d0a0, lamp: 0xa8ffd8, amb: [0x78c0a0, 0x102018, 1.2] }],
+  cave_lava: [{}, { wallTint: 0x6a4a40, floorTint: 0x8a6a60, cap: 0x2a1410 }, { wallTint: 0x585448, floorTint: 0x7a766a, lamp: 0xffe070, cap: 0x26241c }],
   dungeon_crypt: [{}, { wallTint: 0xe8b8a0, floorTint: 0xc0a090, cap: 0x3a2620 }, { wallTint: 0xf8f0dc, floorTint: 0xd8d0bc, cap: 0x4a4436 }, { wallTint: 0xc0bca8, floorTint: 0xa89c88, cap: 0x2e2c24 }],
   dungeon_sewer: [{}, { wallTint: 0xd08a70, floorTint: 0x9a8a78, liquid: 0x4c4a28, cap: 0x2e2018 }, { wallTint: 0x9a9c8c, floorTint: 0x8a8c80, liquid: 0x3f4a28, cap: 0x22241e }],
   dungeon_temple: [{}, { wallTint: 0xfff4ea, floorTint: 0xf0e8dc, liquid: 0x3a6670, cap: 0x5a5448 }, { wallTint: 0xb8c4a4, floorTint: 0xb0b8a0, liquid: 0x245048, cap: 0x2e3428 }],

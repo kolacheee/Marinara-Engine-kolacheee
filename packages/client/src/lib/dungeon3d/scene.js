@@ -72,11 +72,11 @@ function lookOf(setId, setting, style, map, site) {
   if (HOUSE_SETS.includes(setId)) return houseLook(setId, setting, map ? { below: levelBelow(map, site), ...housePalette(setId.replace('building_', ''), map.seed) } : {});
   const rock = (o) => ({ cave: true, ...o }), built = (o) => ({ cave: false, ...o });
   const L = {
-    cave_rock: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xd8c8b8, floor: () => groundLayer('ash'), floorTint: 0xd8cab8, liquid: 0x2a4652, amb: [0x8a98c0, 0x2a2018, 1.3], lamp: 0xffc890, fog: 0x050608 }),
+    cave_rock: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xf4e4d4, floor: () => groundLayer('ash'), floorTint: 0xd8cab8, liquid: 0x3c6c7a, amb: [0x9aa8c8, 0x30261c, 1.7], lamp: 0xffc890, fog: 0x050608 }),
     cave_ice: rock({ wall: () => owTex('space/ice'), wallTint: 0xa8c0dc, floor: () => groundLayer('snow'), floorTint: 0x98b0cc, liquid: 0x285a80, amb: [0x98b8f0, 0x182840, .5], wallScale: .35, lamp: 0xd8ecff, fog: 0x0a1420 }),
-    cave_crystal: rock({ wall: () => owTex('space/rock_b'), wallTint: 0x9a90b0, floor: () => groundLayer('rock_dark'), floorTint: 0xa8a0c0, liquid: 0x30d0c0, liquidGlow: 1, amb: [0x8a78c8, 0x1c1028, .8], lamp: 0xd0b8ff, fog: 0x07050c, wallCrystals: true }),
-    cave_lava: rock({ wall: () => owTex('space/rock_hot'), wallE: () => owTex('space/rock_hot_e'), wallTint: 0x8a7a70, floor: () => groundLayer('rock_dark'), floorTint: 0x8a7a76, liquid: 0xff5a10, liquidGlow: 1, lava: true, amb: [0xc07860, 0x2a1008, 1], lamp: 0xffa060, fog: 0x0c0504 }),
-    dungeon_crypt: built({ wall: () => tex('crypt_stone'), wallTint: 0xd0d0dc, floor: () => tex('m/floor_worn'), floorTint: 0xa8a8b4, liquid: 0x34443a, amb: [0x7a86b0, 0x1c1820, 1.0], lamp: 0xffb070, fog: 0x06060a, cap: 0x2c303c, sconces: true }),
+    cave_crystal: rock({ wall: () => owTex('space/rock_b'), wallTint: 0x9a90b0, floor: () => groundLayer('rock_dark'), floorTint: 0xa8a0c0, liquid: 0x30d0c0, liquidGlow: 1, amb: [0x9a88d0, 0x241632, 1.2], lamp: 0xd0b8ff, fog: 0x07050c, wallCrystals: true }),
+    cave_lava: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xb09890, floor: () => groundLayer('rock_dark'), floorTint: 0x8a7a76, liquid: 0xff5a10, liquidGlow: 1, lava: true, amb: [0xd08870, 0x341810, 1.6], lamp: 0xffa060, fog: 0x0c0504 }),
+    dungeon_crypt: built({ wall: () => tex('crypt_stone'), wallTint: 0xd0d0dc, floor: () => tex('m/floor_worn'), floorTint: 0xa8a8b4, liquid: 0x34443a, amb: [0x8a94b8, 0x221e26, 1.3], lamp: 0xffb070, fog: 0x06060a, cap: 0x2c303c, sconces: true }),
     dungeon_sewer: built({ wall: () => tex('brick_a'), wallTint: 0x9aa48a, floor: () => tex('m/floor_slate'), floorTint: 0x8a9480, liquid: 0x4a5a28, amb: [0x7a9a80, 0x1a2014, .95], lamp: 0xffc080, fog: 0x050806, cap: 0x2a2e26, sconces: true, gutter: true }),
     dungeon_temple: built({ wall: () => tex('ashlar'), wallTint: 0xf0d8b0, floor: () => tex('m/floor_hall'), floorTint: 0xe0c8a0, liquid: 0x3a7a8a, amb: [0xb0a080, 0x241a10, .7], lamp: 0xffc070, fog: 0x0a0806, cap: 0x4a3c2c, sconces: true }),
     station_corridor: built({ wall: () => owTex('space/hull_a'), wallTint: 0xd0d8e0, floor: () => owTex('cyber_grate'), floorTint: 0x9aa4b0, liquid: 0x40c8e0, liquidGlow: .6, amb: [0x9ab0d0, 0x1a2028, .85], lamp: 0xe8f4ff, fog: 0x06080c, cap: 0x1c2026, strips: 0xcfe8ff, station: true }),
@@ -190,6 +190,32 @@ export async function mountDungeon3d(host, opts) {
     if (fp.light) { const [lx, ly, lz, pw, dist, col] = fp.light; wl.set(lx, ly, lz); g.localToWorld(wl); addLight(wl.x, wl.y, wl.z, pw, dist, col, 1); }
   }
 
+  // ---------- the lair ----------
+  // a cave's deepest chamber (furthest walk from the way in, where the holders' strongest wait: dungeon-spawns.ts) holds
+  // what they hoard: a heap of coin and plate in a ring of gnawed bones, lit faintly gold so the goal reads from afar
+  // (dungeon panel 2026-12-31: no carved map had a goal)
+  if (/^cave_/.test(map.set) && !map.drawnProps && map.entrance && map.rooms?.length > 1) {
+    const dist = new Int32Array(MW * MH).fill(-1), q = [I(map.entrance.x, map.entrance.y)]; dist[q[0]] = 0;
+    for (let h = 0; h < q.length; h++) { const c = q[h], x = c % MW, y = (c - x) / MW; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (!inside(nx, ny) || G(nx, ny) !== 'floor' || dist[I(nx, ny)] >= 0) continue; dist[I(nx, ny)] = dist[c] + 1; q.push(I(nx, ny)); } }
+    let best = null, far = -1;
+    for (const r of map.rooms) for (let y = r.y + 1; y < r.y + r.h - 1; y++) for (let x = r.x + 1; x < r.x + r.w - 1; x++) {
+      if (G(x, y) !== 'floor' || P(x, y) >= 0 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => G(x + dx, y + dy) !== 'floor' || P(x + dx, y + dy) >= 0)) continue;
+      const d = dist[I(x, y)]; if (d > far) { far = d; best = [x, y]; } }
+    if (best && far > 8) {
+      const [hx, hy] = best, rnd = rngOf(map.seed * 31 + 7), g = new THREE.Group(); g.position.set(hx + .5, 0, hy + .5); scene.add(g);
+      const gold = plain(0xd8a838, { metal: .75, rough: .35 }), dull = plain(0x9a7a3a, { metal: .6, rough: .5 }), bone = plain(0xd8d0b8, { rough: .9 });
+      const coin = new THREE.CylinderGeometry(.045, .045, .012, 8);
+      for (let i = 0; i < 70; i++) { const a = rnd() * 6.28, rr = Math.sqrt(rnd()) * .42, m = new THREE.Mesh(coin, rnd() < .7 ? gold : dull); m.position.set(Math.cos(a) * rr, .01 + (.42 - rr) * .32 * rnd(), Math.sin(a) * rr); m.rotation.set((rnd() - .5) * .9, 0, (rnd() - .5) * .9); g.add(m); }
+      const heap = new THREE.Mesh(new THREE.SphereGeometry(.34, 10, 6, 0, 6.28, 0, 1.2), gold); heap.scale.y = .38; heap.position.y = -.02; g.add(heap);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(.05, .025, .13, 8), gold); cup.position.set(.12, .14, -.05); g.add(cup);
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .015, 12), dull); plate.position.set(-.16, .09, .1); plate.rotation.set(.6, 0, .3); g.add(plate);
+      for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + rnd() * .4, b = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .22 + rnd() * .12, 5), bone); b.position.set(Math.cos(a) * .62, .02, Math.sin(a) * .62); b.rotation.set(Math.PI / 2, 0, a + (rnd() - .5)); g.add(b); }
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), bone); skull.position.set(-.55, .07, -.2); g.add(skull);
+      g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+      addLight(hx + .5, .7, hy + .5, 1.4, 3.5, 0xffc860, 2);
+    }
+  }
+
   // ---------- floor ----------
   const underBridge = (x, y, a) => { const b = buildPiece('bridge', { style: look.under, seed: x * 7 + y }); b.position.set(x + .5, 0, y + .5); b.rotation.y = a * Math.PI / 2; b.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(b); };
   const plane = (x, y, h, span) => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.translate(x + .5, h, y + .5);
@@ -199,7 +225,7 @@ export async function mountDungeon3d(host, opts) {
       const wet = G(x, y) === 'liquid'; if (wet && look.wet) continue; if (wet) lq.push([x, y]);   // (a flooded land is water all round: land.js)
       const g = plane(x, y, 0, look.floorSpan || 4); fl.push(g);
       // patchy tone, darker into corners: no tiled sameness across a big cave
-      const c = []; for (let k = 0; k < 4; k++) { const px = g.attributes.position.getX(k), pz = g.attributes.position.getZ(k); const v = (.78 + vnoise(px / 3, pz / 3) * .3) * (wet ? look.land ? .8 : .45 : 1); c.push(v, v, v); } cols.push(...c);
+      const c = []; for (let k = 0; k < 4; k++) { const px = g.attributes.position.getX(k), pz = g.attributes.position.getZ(k); const v = (.78 + vnoise(px / 3, pz / 3) * .3) * (wet ? look.land ? .8 : .72 : 1); c.push(v, v, v); } cols.push(...c);
       g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); }
     const bridged = look.under && look.straight ? culverts(map, G) : []; for (const [x, y, across2] of bridged) { lq.push([x, y]); underBridge(x, y, across2); }
     if (fl.length) { const ft = look.floor(); const m = new THREE.Mesh(mergeGeometries(fl), new THREE.MeshStandardMaterial({ map: ft, color: look.floorTint, vertexColors: true, roughness: look.station ? .55 : .92, metalness: look.station ? .3 : 0 })); surfaces?.apply(m.material, 'floor'); m.receiveShadow = true; scene.add(m); }
@@ -216,7 +242,7 @@ export async function mountDungeon3d(host, opts) {
       const lt = look.lava ? owTex('space/lava').clone() : tex('m/water').clone(); lt.repeat.set(MW / 2, MH / 2); lt.needsUpdate = true;
       const lm = look.lava
         ? new THREE.MeshStandardMaterial({ map: lt, emissiveMap: (() => { const e = owTex('space/lava_e').clone(); e.repeat.set(MW / 2, MH / 2); e.needsUpdate = true; return e; })(), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.6, roughness: .8 })
-        : new THREE.MeshStandardMaterial({ map: lt, color: look.liquid, roughness: .1, metalness: .2, opacity: .9, ...(look.liquidGlow ? { emissive: new THREE.Color(look.liquid), emissiveIntensity: (look.station ? .4 : .45) * look.liquidGlow } : {}) });
+        : new THREE.MeshStandardMaterial({ map: lt, color: look.liquid, roughness: .1, metalness: .2, opacity: .9, ...(look.liquidGlow ? { emissive: new THREE.Color(look.liquid), emissiveIntensity: (look.station ? .4 : .45) * look.liquidGlow } : { emissive: new THREE.Color(look.liquid), emissiveIntensity: .18 }) });
       Object.assign(lm, { transparent: true, alphaMap: mk(12, .3, .5, .5), depthWrite: false });
       surfaces?.apply(lm, 'liquid', look.lava ? 1.6 : (look.station ? .4 : .45) * (look.liquidGlow || 0));
       look.liquidMesh = sheet(lm, .014);
@@ -270,7 +296,7 @@ export async function mountDungeon3d(host, opts) {
       base[k * 3] = wx + jx; base[k * 3 + 1] = h; base[k * 3 + 2] = wy + jz; heightAt[k] = h; }
     const colors = new Float32Array(pos.count * 3); geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const rockMat = triplanar(new THREE.MeshStandardMaterial({ map: look.wall(), color: look.wallTint, vertexColors: true, roughness: .95, flatShading: true,
-      ...(look.wallE ? { emissiveMap: look.wallE(), emissive: new THREE.Color(0xff6a20), emissiveIntensity: 1.1 } : {}) }), look.wallScale || .5);
+      ...(look.wallE ? { emissiveMap: look.wallE(), emissive: new THREE.Color(0xff5a18), emissiveIntensity: .32 } : {}) }), look.wallScale || .5);
     surfaces?.apply(rockMat, 'wall');
     const rockMesh = new THREE.Mesh(geo, rockMat);
     rockMesh.castShadow = rockMesh.receiveShadow = true; scene.add(rockMesh);
@@ -317,7 +343,10 @@ export async function mountDungeon3d(host, opts) {
     const tall = mk(WH), stub = mk(STUB);
     { const c = new THREE.Color(); walls.forEach(([x, y], i) => { const h = hash(x, y, 1), h2 = hash(x, y, 2), v = .8 + h * .2; c.setRGB(v * (1 - h2 * .05), v, v * (1 + (h2 - .5) * .06)); tall.setColorAt(i, c); stub.setColorAt(i, c); }); }
     // the dark mass of rock round the dungeon: full height behind (north), stub height in front, so the frame never shows void
-    { const fm = new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 }), F = 40;
+    { // the solid ground round a carved crypt, sewer or ruin is earth, not floor tiles: a plain dark mass (dungeon panel
+      // 2026-12-31: the tiled cap read as a second floor of dark squares)
+      const earth = !house && !look.station && /^dungeon_/.test(map.set), F = 40;
+      const fm = earth ? new THREE.MeshStandardMaterial({ color: new THREE.Color(look.cap ?? 0x302820).multiplyScalar(.35), roughness: 1 }) : new THREE.MeshStandardMaterial({ map: capT, color: look.cap, roughness: 1 });
       surfaces?.apply(fm, 'wall');
       const slab = (x0, z0, x1, z1, h) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); const m = new THREE.Mesh(g, fm); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, h, (z0 + z1) / 2); scene.add(m); };
       const hi = [], lo = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (!solid(x, y) || walls.some(([a, b]) => a === x && b === y)) continue; let hides = false; for (let k = 1; k <= 3 && !hides; k++) if (open(x, y - k) || open(x - 1, y - k) || open(x + 1, y - k)) hides = true; (hides ? lo : hi).push([x, y]); }
@@ -432,7 +461,7 @@ export async function mountDungeon3d(host, opts) {
         for (const sd of [-1, 1]) box(L - .2, .05, .06, kerb, 0, .025, sd * .28, g);
         for (let i = 1; i < L - 1; i += 3) box(.3, .03, .66, plank, -L / 2 + i + .5, .05, 0, g); } }
     // rugs down the middle of a manor's rooms (cells its furniture leaves free may still lie under them)
-    if (house?.kind === 'manor' && !house.below) for (const [i, r] of (map.rooms || []).entries()) { if (r.w < 4 || r.h < 4 || hash(i, 3, map.seed % 97) < .25) continue; const w = Math.min(4.4, r.w - 1.4), d = Math.min(3, r.h - 1.6);
+    if (house?.kind === 'manor' && !house.below && !house.plain) for (const [i, r] of (map.rooms || []).entries()) { if (r.w < 4 || r.h < 4 || hash(i, 3, map.seed % 97) < .25) continue; const w = Math.min(4.4, r.w - 1.4), d = Math.min(3, r.h - 1.6);
       let clear = true; for (const l of links) if (l.x >= r.x && l.x < r.x + r.w && l.y >= r.y && l.y < r.y + r.h && Math.abs(l.x + .5 - r.x - r.w / 2) < w / 2 + .5 && Math.abs(l.y + .5 - r.y - r.h / 2) < d / 2 + .5) clear = false; if (!clear) continue;
       const g = houseRug(house, w, d, hash(i, 7)); g.position.set(r.x + r.w / 2, .004, r.y + r.h / 2); scene.add(g); }
     // wall dressing on the faces the view sees (north walls facing into a room) and debris strewn on the floor, per set:
@@ -442,7 +471,7 @@ export async function mountDungeon3d(host, opts) {
       const dark = plain(0x0c0a0c, { rough: 1 }), bone = plain(0xd8d0b8, { rough: .9 }), slime = plain(0x3a5a20, { rough: .3 }), cloth = plain(0x8a2a24, { rough: 1 }), rag = plain(0x6a3a30, { rough: 1 }), goldT = plain(0xc8a040, { metal: .6, rough: .4 }),
         vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
       if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
-        if (house) { if (!house.below) houseWallItem(g, house, hash(x, y, 22), rngOf(I(x, y) + 5)); }
+        if (house) { if (!house.below) houseWallItem(g, house.plain ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
         else if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
         else if (sewer) { box(.18, 1.3, .015, slime, (hash(x, y, 24) - .5) * .6, .65, .01, g); if (hash(x, y, 25) < .4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .22, 10, 1, true), pipe); p.rotation.x = Math.PI / 2; p.position.set(0, .45, .1); g.add(p); box(.12, .3, .02, slime, 0, .2, .02, g); } }
         else if (temple && !look.eastern) { if (hash(x, y, 28) < .55) continue; const rh = .5 + hash(x, y, 29) * .6; box(.36, rh, .02, rag, 0, 1.95 - rh / 2, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }
@@ -454,9 +483,20 @@ export async function mountDungeon3d(host, opts) {
         const im = new THREE.InstancedMesh(bg, bm, bits.length); im.receiveShadow = true;
         bits.forEach(([x, z, r], i) => { dummy.position.set(x, sewer ? .008 : .015, z); dummy.rotation.set(0, r * 6.28, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); dummy.rotation.set(0, 0, 0); scene.add(im); } }
     if (look.pipes) { const pm = plain(0x8a6a4a, { metal: .6, rough: .45 }); for (const [x, y] of walls) if (open(x, y + 1)) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 8), pm); p.rotation.z = Math.PI / 2; p.position.set(x + .5, 1.2 + (x % 2) * .14, y + 1.07); p.castShadow = true; scene.add(p); onWall(x, y, p); } }
+    // free-standing piers and columns (a wall group of a few cells with open floor all round) are never cut down:
+    // as stubs they read as black pits in the floor (dungeon panel 2026-12-31), and they hide little of the room
+    const pier = new Set(), column = new Set(); { const seen = new Set(), wallAt = new Set(walls.map(([x, y]) => I(x, y)));
+      for (const [x0, y0] of walls) { if (seen.has(I(x0, y0))) continue; const grp = [[x0, y0]]; seen.add(I(x0, y0));
+        for (let h = 0; h < grp.length && grp.length <= 6; h++) { const [x, y] = grp[h]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = I(x + dx, y + dy); if (inside(x + dx, y + dy) && wallAt.has(k) && !seen.has(k)) { seen.add(k); grp.push([x + dx, y + dy]); } } }
+        if (grp.length <= 6 && grp.every(([x, y]) => inside(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => wallAt.has(I(x + dx, y + dy)) || !solid(x + dx, y + dy)))) for (const [x, y] of grp) { pier.add(I(x, y)); if (grp.length <= 2 && !house) column.add(I(x, y)); } } }
+    // a one- or two-cell pier is drawn as a column (base, shaft, capital), not a block whose dark top reads as a hole
+    for (const k of column) { const x = k % MW, y = (k - x) / MW, g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g);
+      const sm = look.trimMat; box(.86, .22, .86, sm, 0, .11, 0, g); box(.7, .1, .7, sm, 0, .27, 0, g);
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(.27, .31, WH - .62, 12), wm(WH)); sh.position.y = .32 + (WH - .62) / 2; sh.castShadow = sh.receiveShadow = true; g.add(sh);
+      box(.7, .1, .7, sm, 0, WH - .25, 0, g); box(.86, .2, .86, sm, 0, WH - .1, 0, g); }
     applyCut = (cut) => {
-      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut); dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
-        dummy.position.y = STUB / 2; dummy.scale.setScalar(front ? 1 : 0); dummy.updateMatrix(); stub.setMatrixAt(i, dummy.matrix); for (const o of deco.get(I(x, y)) || []) o.visible = !front; });
+      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut) && !pier.has(I(x, y)), col = column.has(I(x, y)); dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front || col ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
+        dummy.position.y = STUB / 2; dummy.scale.setScalar(front && !col ? 1 : 0); dummy.updateMatrix(); stub.setMatrixAt(i, dummy.matrix); for (const o of deco.get(I(x, y)) || []) o.visible = !front; });
       dummy.scale.setScalar(1); tall.instanceMatrix.needsUpdate = stub.instanceMatrix.needsUpdate = true;
       lights.forEach((L) => { if (L.wall !== undefined) L.off = frontOf(L.wall[0], L.wall[1], cut); });
     };

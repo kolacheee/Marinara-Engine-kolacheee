@@ -412,7 +412,7 @@ function cave(set: string, w: number, h: number, r: Rnd): CarvedLayout {
     rooms = [first, ...byDistance(G, rooms, start)];
     // water: a stream along a passage (rock), a lava river down the tube, meltwater pools, a glowing geode pool
     const deep = rooms[rooms.length - 1]!;
-    const pools = rooms.slice(1).filter(() => r() < (ice ? 0.5 : crystal ? 0.3 : lava ? 0.6 : 0.4));
+    const pools = rooms.slice(1).filter(() => r() < (ice ? 0.5 : crystal ? 0.55 : lava ? 0.6 : 0.4));
     if (crystal) pools.push(deep);
     for (const rm of pools) {
       const cx = rm.x + rm.w / 2,
