@@ -9,6 +9,7 @@ import {
   marinaraClassBlock,
   marinaraEnemyFamily,
   marinaraEnemyFamilyByName,
+  marinaraDrawnAs,
   marinaraEnemyName,
   marinaraFoeAiHints,
   GAME_HURT_STAT,
@@ -391,6 +392,13 @@ export function marinaraFightStart(input: {
       ? marinaraFoeAiHints(fighter.familyId, marinaraRandom(`${input.seed ?? input.gameId}:${fighter.id}:temperament`))
       : undefined;
     if (family && !extra.aiHints?.temperament) extra.aiHints = { ...extra.aiHints, ...family };
+    // One with a name of its own is drawn as what it is.
+    const kind = fighter.familyId ? marinaraEnemyFamily(fighter.familyId) : undefined;
+    if (kind && input.setting && !extra.drawnAs) {
+      const { drawnAs } = marinaraDrawnAs(kind, input.setting, fighter.level);
+      if (!drawnAs) extra.foeKind ??= "person";
+      else if (!fighter.name.toLowerCase().startsWith(drawnAs.toLowerCase())) extra.drawnAs = drawnAs;
+    }
     return marinaraCombatant(fighter, extra);
   });
   // Easy games soften bosses: hits on them can't be walled off or dodged as often.

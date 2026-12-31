@@ -198,7 +198,7 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
   quests: () => [
     `Return {"quests": [{"id", "title", "summary", "main", "companion", "from", "place", "after", "begins", "limit", "steps", "reward", "outcomes", "fails", "onFail"}]}.`,
     `- "id" is q1, q2 and so on, new ids that no quest in the list has. "title" at most 80 characters. "summary" is what it is about, as the player's quest log says it, at most 300 characters. Never give away a secret in it.`,
-    `- "main": true for the main questline only. "companion": the id of the person whose own quest it is, only for a companion's quest. "from": the id of who gives it. "place": the id of where.`,
+    `- "main": true for the main questline only. "companion": the id of the person whose own quest it is, only for a companion's quest. Such a quest begins once they travel with the party, unless its own "reward" is that they join. "from": the id of who gives it. "place": the id of where.`,
     `- "after" lists ids of quests that must be done first, from your own or the list. A questline is quests that each come after the one before. Leave it out for a quest open from the start.`,
     `- One of them may be {"quest": id, "is": "failed"} for a quest that only comes when the other is lost, or {"quest": id, "is": "over"} for either way.`,
     `- "begins": {"on": "gm"} for a quest someone offers in play. Leave it out for one that begins by itself once what comes before it is done.`,

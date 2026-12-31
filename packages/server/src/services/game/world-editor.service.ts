@@ -219,6 +219,8 @@ export function worldPeopleOf(game: GameWorld, placeId: string) {
     named: person.named,
     role: person.role,
     byHand: worldPersonByHand(person.id),
+    // The place in town they are found at.
+    ...(person.at ? { at: person.at } : {}),
   }));
 }
 

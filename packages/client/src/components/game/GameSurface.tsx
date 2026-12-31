@@ -12029,7 +12029,10 @@ function GameSurfaceComponent({
   const classicInventoryOpener = activeExperienceChrome?.providesInventory ? undefined : () => setInventoryOpen(true);
   // Narrated has no battle to set up either: the player starts one by writing it.
   const classicCombatStarter =
-    activeExperienceChrome?.providesCombat || fightsNarrated ? undefined : handleRequestManualCombatStart;
+    // A cozy world has no fights to start.
+    activeExperienceChrome?.providesCombat || fightsNarrated || gameWorld?.edits?.cozy
+      ? undefined
+      : handleRequestManualCombatStart;
 
   // Engine state handed to the surface slot, recomputed per turn so the surface tracks streaming and
   // new messages. Builds nothing unless the surface is mounted, so a Classic game never pays for it.

@@ -92,7 +92,17 @@ function limitText(limit: NonNullable<StoryQuestWritten["limit"]>): string {
   ].join(" and ");
 }
 
-/** The conditions for a quest to begin: its own, the quests before it done, and its companion along. */
+/** Whether somebody joins the party in the quest itself: it can't wait for them to be in it (Sonnet builder playtest,
+ *  2026-12-31: a companion's quest with the companion as its reward could never begin). */
+const storyQuestBrings = (quest: StoryQuestWritten, person: string): boolean =>
+  [
+    ...(quest.onBegin ?? []),
+    ...(quest.reward ?? []),
+    ...quest.steps.flatMap((step) => step.do ?? []),
+    ...(quest.outcomes ?? []).flatMap((outcome) => outcome.do ?? []),
+  ].some((act) => "recruit" in act && act.recruit === person);
+
+/** The conditions for a quest to begin: its own, the quests before it done, and its companion along unless they join in it. */
 function beginsIf(quest: StoryQuestWritten, byId: ReadonlyMap<string, StoryQuestWritten>): StoryCondition[] {
   return [
     ...storyQuestAfter(quest).flatMap(({ quest: id, is, outcome }): StoryCondition[] => {
@@ -106,7 +116,9 @@ function beginsIf(quest: StoryQuestWritten, byId: ReadonlyMap<string, StoryQuest
       const failed: Single = { flag, is: "=", value: FAILED };
       return [is === "over" ? { any: [done, failed] } : is === "failed" ? failed : done];
     }),
-    ...(quest.companion ? [{ party: quest.companion, is: "in" as const }] : []),
+    ...(quest.companion && !storyQuestBrings(quest, quest.companion)
+      ? [{ party: quest.companion, is: "in" as const }]
+      : []),
     ...(quest.if ?? []),
   ];
 }

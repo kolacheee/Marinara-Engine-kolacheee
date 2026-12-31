@@ -9116,6 +9116,7 @@
   "game.world.setup.canonEvents": "Dated events kept unchanged from the lore: {{count}}.",
   "game.world.setup.companions": "Who starts with you",
   "game.world.setup.companionsHelp": "This world's companions who join from the first turn. Untick anyone you want to leave behind.",
+  "game.world.setup.companionsNoPersona": "You have not chosen a persona. Without one, you have no character of your own and control the companions who start with you.",
   "game.world.setup.download": "Download this world",
   "game.world.setup.earth": "Map",
   "game.world.setup.earthArea": "Area",

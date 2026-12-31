@@ -32,6 +32,7 @@ import {
   type GameWorld,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
+import { trapHarm } from "./game-traps.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameHomeGatherCoins, gameHomeMoney } from "./game-homes.service.js";
@@ -76,6 +77,15 @@ export function madeDungeonNamed(
   return place ? madeDungeonMap(world, metadata, place.id) : null;
 }
 
+/** Money a maker wrote as a bare number is so many of the world's own everyday coin (Sonnet builder playtest,
+ *  2026-12-31: "40" in a chest became an item named "40"). */
+function coinsWritten(written: string, money: Awaited<ReturnType<typeof gameHomeMoney>>): string {
+  if (!/^\s*\d+\s*$/u.test(written)) return written;
+  const coins = (money?.family ?? []).filter((coin) => !coin.rare);
+  const coin = coins[Math.floor(coins.length / 2)];
+  return coin ? `${written.trim()} ${coin.name}` : written;
+}
+
 /** The party opens a door or a chest of the map it is on. `forced` is the story's or the Game Master's say, whatever the
  *  lock and wherever on the map the party stands. */
 export async function useMadeDungeonThing(
@@ -116,6 +126,8 @@ export async function useMadeDungeonThing(
     );
     did = use;
     if (!use?.ok || use.map === map) return same;
+    const harm = use.trap ? trapHarm(fresh, use.trap) : null;
+    if (harm) use.trap!.said = harm.said;
     let bag = stacks;
     const journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
     const left: string[] = [];
@@ -135,6 +147,7 @@ export async function useMadeDungeonThing(
     };
     for (const each of use.holds ?? []) add(each.item, each.count);
     if (use.money) {
+      use.money = coinsWritten(use.money, money);
       // As a story pays it: by the game's own coins, or as a thing by that name where it has none.
       const paid = applyGameInventoryTags(
         `[inventory: action="earn" amount="${use.money}"]`,
@@ -170,7 +183,12 @@ export async function useMadeDungeonThing(
       stacks: bag,
       journal,
       value: null,
-      metadata: { gameDungeonMap: use.map, gameDungeonWalk: walk, ...madeDungeonPatch(fresh, use.map, map) },
+      metadata: {
+        gameDungeonMap: use.map,
+        gameDungeonWalk: walk,
+        ...madeDungeonPatch(fresh, use.map, map),
+        ...(harm?.cards ? { gameCharacterCards: harm.cards } : {}),
+      },
     };
   });
   if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });

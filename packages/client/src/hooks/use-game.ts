@@ -1790,7 +1790,7 @@ export function useDungeonWalk() {
         /** This walk's own news on a planned building: locks it opened, a trap it set off. */
         step?: {
           unlocked: string[];
-          trap?: { area: number; dc: number; what?: string };
+          trap?: { area: number; dc: number; what?: string; said?: string };
           /** A hidden way in the party noticed: where it leads. */
           found?: string;
           /** Somebody new is about down there. */
@@ -1849,7 +1849,7 @@ export function useDungeonThing() {
         key?: string;
         holds?: Array<{ item: string; count: number }>;
         money?: string;
-        trap?: { what: string; dc: number };
+        trap?: { what: string; dc: number; said?: string };
         map?: GameDungeonMap;
         walk?: GameDungeonWalk;
       }>(`/game/${data.chatId}/map/use`, { map: data.map, thing: data.thing }),

@@ -75,6 +75,7 @@ import {
   madeDungeonPatch,
   madeDungeonWalk,
 } from "@marinara-engine/shared";
+import { trapHarm } from "./game-traps.js";
 import { z } from "zod";
 import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
 import type { DB } from "../../db/connection.js";
@@ -515,7 +516,7 @@ export function createGamePlaces(db: DB) {
     let step: {
       unlocked: string[];
       found?: string;
-      trap?: { area: number; dc: number; what?: string };
+      trap?: { area: number; dc: number; what?: string; said?: string };
       /** Somebody new is about: the map's foes are to be asked for again. */
       stirred?: true;
     } = {
@@ -563,7 +564,9 @@ export function createGamePlaces(db: DB) {
       const cellsWalked = (before?.cells ?? 0) + path.length;
       minutes = Math.max(0, dungeonWalkMinutes(cellsWalked) - (before?.cells ? before.minutes : 0));
       const unlocked = [...(before?.unlocked ?? []), ...walked.unlocked].slice(-12);
-      const trap = walked.trap ?? before?.trap;
+      const harm = walked.trap ? trapHarm(fresh, walked.trap) : null;
+      if (harm && step.trap) step.trap = { ...step.trap, said: harm.said };
+      const trap = step.trap ?? before?.trap;
       walk = {
         id: crypto.randomUUID(),
         map: kept.id,
@@ -594,6 +597,7 @@ export function createGamePlaces(db: DB) {
         // Away again from whoever had reached it.
         gameDungeonMet: null,
         gameTime: time,
+        ...(harm?.cards ? { gameCharacterCards: harm.cards } : {}),
         ...(wandering
           ? {
               gameDungeonSites: gameDungeonSitesWith(

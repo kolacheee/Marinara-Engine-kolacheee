@@ -1,4 +1,5 @@
 import { useFoeTelling, usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { inForm } from "../../lib/drawn-as";
 import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useUIStore } from "../../stores/ui.store";
 import { CombatAiControls } from "./CombatAiControls";
@@ -1362,7 +1363,7 @@ export function TacticalCombatUI({
           x,
           y,
           z: ground3d(x, y),
-          who: {
+          who: inForm(unit, plain && kitId) ?? {
             id: unit.id,
             name: unit.name,
             kit: kitId,
