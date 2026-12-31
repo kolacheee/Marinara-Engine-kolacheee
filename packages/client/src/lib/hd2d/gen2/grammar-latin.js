@@ -150,7 +150,7 @@ export const LATIN = {
     const has = (s) => (pf.spec || []).includes(s);
     // worship: one parish per ~1,200-1,500 people (planted towns are under-churched; old boroughs over)
     const nW = Math.max(1, Math.round(pf.pop / (pf.planted ? 1600 : 1200)));
-    for (let i = 0; i < nW; i++) add('parish', 1, i === 0 ? (has('cloth') || rk >= 3 ? 'L' : rk >= 1 ? 'M' : 'S') : 'S');
+    for (let i = 0; i < nW; i++) add('parish', 1, i === 0 ? (has('cloth') || rk >= 2 ? 'L' : rk >= 1 ? 'M' : 'S') : 'S');
     if (rk >= 1) { add(rk >= 2 || r() < .5 ? 'townhall' : 'guildhall'); add(en ? 'marketcross' : 'markethouse'); }
     if (rk >= 1) add('courtinn', ri(1, 2) + (pf.basis === 'road' || pf.basis === 'port' ? 1 : 0) + (rk >= 2 ? 1 : 0));
     if (rk >= 2) add('friary', pf.pop > 2500 ? ri(1, 2) : ri(0, 1));

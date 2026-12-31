@@ -79,27 +79,40 @@ export function generate(spec) {
   const kinks = pf.setting === 'eastern' && pf.basis === 'road' ? [H - 10, 9] : [];
   // panels r6-r8 2026-12-31 (every setting: straight streets meeting at right angles): a grown town's north road bends once each side of the market,
   // three cells over three rows well clear of it, and comes back to the crossing where the plan put it
-  const bendRows = new Map(); let bendS = 0;
-  if (!pf.planted && !kinks.length) { const sb = rngOf(seed * 71 + 3); const bo = () => (pf.rank | 0) === 0 ? 10 + Math.floor(sb() * 3) : 12 + Math.floor(sb() * 6);   // a village map is shorter: its bends come nearer (fantasy and scrap panels r9-r10 2026-12-31: one dead straight street through the village)
+  const bendRows = new Map(); let bendS = 0, off0 = 0;
+  // streets r19 2026-12-31 (every setting's panels, nineteen rounds: straight streets, then square jogs): a grown town's road meanders, a slow wave of two or three
+  // cells either side, still and straight through the market rows, easing in beyond them; a step of a cell a row draws on the slant
+  const engineered = /^(modern|cyber|space)$/.test(pf.setting || '');   /* a road of our own day or later is engineered straight (modern panels r24-r25 2026-12-31: the village road jogged sideways and ran into a house) */
+  if (!pf.planted && !kinks.length && pf.walled) { const sb = rngOf(seed * 71 + 3); const bo = () => (pf.rank | 0) === 0 ? 10 + Math.floor(sb() * 3) : 12 + Math.floor(sb() * 6);   /* a walled town keeps its old single bends: a wandering road met its wall outside a gate passage */
     for (const [y0, side] of [[cy - bo(), 'n'], [cy + bo(), 's']]) { const d = sb() < .5 ? -1 : 1;
       if (y0 < 6 || y0 > H - 6 || (seaY > 0 && y0 >= seaY - 6) || (riverY > 0 && Math.abs(y0 - riverY) < 7)) continue; if (side === 's') bendS = d; for (let t = 0; t < 3; t++) bendRows.set(y0 - t, d); } }
-  { let x = cl(cx - 3 * bendS, 6, W - 7 - mw); for (let y = H - 1; y >= 0; y--) { if (bendRows.has(y)) { const nx = cl(x + bendRows.get(y), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; } else if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
+  else if (!pf.planted && !kinks.length && !engineered) { const sb = rngOf(seed * 71 + 3), A = (pf.rank | 0) === 0 ? 1.6 + sb() * 1.2 : 2 + sb() * 1.6, Pd = 6 + sb() * 5, ph = sb() * 6.28, dzN = 11, dzS = 6;
+    const wetR = (y) => (seaY > 0 && y >= seaY - 6) || (riverY > 0 && Math.abs(y - riverY) < 7);
+    const off = (y) => { const d = y - cy, dz = d < 0 ? dzN : dzS, r = Math.max(0, Math.min(1, (Math.abs(d) - dz) / 6)); return wetR(y) ? null : Math.round(A * r * Math.sin(d / Pd + ph)); };
+    let prev = null; for (let y = H - 1; y >= 0; y--) { const o = off(y); if (o === null) continue; if (prev === null) { off0 = o; prev = o; continue; } if (o !== prev) bendRows.set(y, o - prev); prev = o; } }
+  { let x = cl(cx + off0 - 3 * bendS, 6, W - 7 - mw); for (let y = H - 1; y >= 0; y--) { if (bendRows.has(y)) { const nx = cl(x + bendRows.get(y), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; } else if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !engineered && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
       ns[y] = x; if (pf.basis === 'fishing' && y > cy) continue; if (pf.basis === 'port' && y >= seaY - 2) continue; for (let j = 0; j < mw; j++) G.lay(x + j, y, K.MAIN); } }
   // panel round 3 (2026-12-31: every seed was the same crossroads): one village in three is a street village, its green on the one street
-  const streetVillage = !pf.planted && pf.basis === 'market' && pf.rank === 0 && seedPick(2) < .33; P.streetVillage = streetVillage;
+  const streetVillage = !pf.planted && pf.basis === 'market' && pf.rank === 0 && seedPick(2) < .45;   /* (cyber panels r19-r21 2026-12-31: villages kept coming out as the same crossroads) */ P.streetVillage = streetVillage;
   const ew = pf.basis === 'road' || streetVillage ? null : pf.basis === 'fishing' ? 2 : pf.rank >= 1 ? 2 : 2;
   // the plan's shape by seed (town panel 2026-12-31: every town was the same crossroads): a market or mining town is a
   // T where the cross road ends at the north road one time in three, coming in from the west or the east
-  const tee = !pf.planted && (pf.basis === 'market' || pf.basis === 'mining') && seedPick(4) < .36 ? (rngOf(seed * 67 + 5)() < .5 ? 'w' : 'e') : null; P.tee = tee;
+  const tee = !pf.planted && (pf.basis === 'market' || pf.basis === 'mining') && seedPick(4) < (pf.rank === 0 || pf.setting === 'cyber' ? .5 : .36) ? (rngOf(seed * 67 + 5)() < .5 ? 'w' : 'e') : null; P.tee = tee;
   // the cross road steps aside two cells some way out on each side the same way (panels r6-r8 2026-12-31)
   if (ew) { const cxx = ns[cy] ?? cx, kk = pf.basis === 'fishing' ? K.STREET : K.MAIN, sw = rngOf(seed * 73 + 11), wet = (y) => (seaY > 0 && y >= seaY - 5) || (riverY > 0 && Math.abs(y - riverY) < 5);
-    const oW = pf.planted || pf.basis === 'fishing' || pf.basis === 'port' ? 0 : sw() < .5 ? -2 : 2, oE = pf.planted || pf.basis === 'fishing' || pf.basis === 'port' ? 0 : sw() < .5 ? -2 : 2;
+    const oW = pf.planted || engineered || pf.basis === 'fishing' || pf.basis === 'port' ? 0 : sw() < .5 ? -2 : 2, oE = pf.planted || engineered || pf.basis === 'fishing' || pf.basis === 'port' ? 0 : sw() < .5 ? -2 : 2;
     const bxW = Math.max(4, cxx - 12 - Math.floor(sw() * 6)), bxE = Math.min(W - 6, cxx + mw + 11 + Math.floor(sw() * 6));
     const arm = (x0, x1, o, bx, west) => { if (!o || wet(cy + o) || cy + o < 4 || cy + o > H - 5) { G.line(x0, cy, x1, cy, ew, kk); return; }
       if (west) { G.line(0, cy + o, bx, cy + o, ew, kk); G.line(bx, Math.min(cy, cy + o), bx, Math.max(cy, cy + o), ew, kk); G.line(bx, cy, x1, cy, ew, kk); }
       else { G.line(x0, cy, bx, cy, ew, kk); G.line(bx, Math.min(cy, cy + o), bx, Math.max(cy, cy + o), ew, kk); G.line(bx, cy + o, W - 1, cy + o, ew, kk); } };
+    /* the cross road meanders too (streets r19 2026-12-31), still at the crossing, a slow wave beyond it; a planted, fishing or port town keeps it straight */
+    const wave = !(pf.planted || engineered || pf.walled || pf.basis === 'fishing' || pf.basis === 'port'), A2 = (pf.rank | 0) === 0 ? 1.4 + sw() * 1.2 : 1.8 + sw() * 1.6, P2 = 6 + sw() * 5, ph2 = sw() * 6.28;
+    const yOff = (x) => { const d = Math.abs(x - (cxx + mw / 2)) - 9, r = Math.max(0, Math.min(1, d / 6)), o = Math.round(A2 * r * Math.sin((x - cxx) / P2 + ph2)); return wet(cy + o) || wet(cy + o + ew) || cy + o < 4 || cy + o > H - 5 ? 0 : o; };
+    const armW = (x0, x1) => { let py = null; for (let x = x0; x <= x1; x++) { const y = cy + yOff(x); G.line(x, Math.min(y, py ?? y), x, Math.max(y, py ?? y) + ew - 1, 1, kk); py = y; } };
+    if (wave) { if (tee !== 'e') armW(0, cxx + mw - 1); if (tee !== 'w') armW(cxx, W - 1); }
+    else {
     if (tee !== 'e') arm(0, cxx + mw - 1, oW, bxW, true);
-    if (tee !== 'w') arm(cxx, W - 1, oE, bxE, false); }
+    if (tee !== 'w') arm(cxx, W - 1, oE, bxE, false); } }
   if (pf.basis === 'port') G.line(0, seaY - 3, W - 1, seaY - 3, 1, K.QUAY), G.line(0, seaY - 2, W - 1, seaY - 2, 2, K.QUAY);
   cx = ns[cy]; }
   P.cross = [cx + 1, cy];
@@ -114,7 +127,11 @@ export function generate(spec) {
   const capped = (list) => { if (!CAP) return list; const n = {}; return list.filter((b) => { const c = CAP[b.type]; if (c === undefined) return true; n[b.type] = (n[b.type] || 0) + 1; return n[b.type] <= c; }); };
   // every 1920s village raised a war memorial too (1920s panel r3 2026-12-31): the market cross slot carries it at rank 0
   const withMemorial = (list) => pf.setting === 'twenties' && !list.some((b) => b.type === 'marketcross') ? [...list, { type: 'marketcross' }] : list;
-  const specs = (spec.buildings || withMemorial(capped(gm.counts(pf, r)))).map((b) => gm.spec(b.type, b.variant));
+  /* an eastern market street keeps open ground round a stone lantern (eastern panels r20-r22 2026-12-31: a market house on posts split the market in two) */
+  /* most cyber villages have no megachurch (cyber panels r19-r23 2026-12-31: the same vented hall in its forecourt in every village) */
+  const cyberVil = (list) => pf.setting === 'cyber' && pf.rank === 0 && seedPick(41) < .65 ? list.filter((b) => b.type !== 'parish') : list;
+  const eastMark = (list) => pf.setting === 'eastern' ? list.map((b) => b.type === 'markethouse' ? { ...b, type: 'marketcross' } : b) : list;
+  const specs = (spec.buildings || cyberVil(eastMark(withMemorial(capped(gm.counts(pf, r)))))).map((b) => gm.spec(b.type, b.variant));
   // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
   // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
   // other; the town gets one if its plan had none. A town's ward of a city keeps its plan (the 3D town still gives
@@ -189,6 +206,8 @@ export function generate(spec) {
   const onQuayOK = (sp) => sp.req.some((q) => q.t === 'quay');
   const LOOSE = new Set(['near', 'far', 'edge', 'south', 'high', 'back']);
   const placeOne = (sp0, phaseNote) => {
+    // a Chinese temple faces south down its axis (eastern panels r9-r20 2026-12-31: the village temple's gate hall faced north, away from the square)
+    if (pf.setting === 'eastern' && sp0.role === 'worship' && !sp0.southTried) { const r0 = placeOne({ ...sp0, orient: [{ f: 's', m: 0 }, { f: 's', m: 1 }], southTried: 1 }, phaseNote); if (r0) return r0; sp0 = { ...sp0, southTried: 1 }; }
     const sp = B0 && B0.loose ? { ...sp0, req: sp0.req.filter((q) => LOOSE.has(q.t)) } : sp0;   // inside a precinct: the town's social needs (market, main street, gate) do not apply
     let nCand = 0, nBlk = 0, nApr = 0, nSeam = 0; const rolesNow = new Map(), roleNow = (q) => { if (!rolesNow.has(q)) rolesNow.set(q, roleAt(q)); return rolesNow.get(q); };   // nothing is placed during the search; the commonest rejections are counted without the report's string keys
     const ap = sp.apron, opts = sp.orient || ALLO, cands = [], quayOK = !B0 && onQuayOK(sp), why = {};
@@ -333,7 +352,7 @@ export function generate(spec) {
   const onMk = (s) => s.req.some((q) => q.t === 'onMarket' || q.t === 'inMarket') ? 1 : 0;
   const byPhase = (p) => specs.filter((s) => s.phase === p).sort((a, b) => (B0 && B0.loose ? 0 : onMk(b) - onMk(a)) || b.w * b.d - a.w * a.d);   // in a precinct the biggest first: the great church before its lesser buildings
   // a building that finds no site tries its grammar's smaller variant before it is dropped
-  const place = (sp, ph) => { let cur = sp; for (;;) { const b = placeOne(cur, ph); if (b) return b; const v = gm.smaller && gm.smaller(cur.type, cur.variant, !!B0); if (!v) return null; cur = gm.spec(v.type, v.variant); note(`${ph}: trying ${cur.type} ${cur.variant}`); } };
+  const place = (sp, ph) => { let cur = sp; for (;;) { const b = placeOne(cur, ph); if (b) return b; const v = gm.smaller && gm.smaller(cur.type, cur.variant, !!B0); if (!v) return null; if (pf.setting === 'eastern' && v.type === 'markethouse') return null;   /* a town hall that does not fit never shrinks into a hall in the eastern market (eastern panel r24 2026-12-31) */ cur = gm.spec(v.type, v.variant); note(`${ph}: trying ${cur.type} ${cur.variant}`); } };
   for (const sp of byPhase(1)) place(sp, 'market');
   for (const sp of byPhase(2)) place(sp, 'worship/lord');
   refields();
@@ -465,7 +484,10 @@ export function generate(spec) {
     const i0 = run[0].i, cls = plotKind(run[0].wk, i0), pc = (B0 && B0.plots || gm.plots)[cls], D = ri(pc.d[0], pc.d[1]), every = ri(gm.crossLaneEvery[0], gm.crossLaneEvery[1]);
     let n = 0;
     for (let a = 0; a < run.length;) {
-      let w = ri(pc.w[0], pc.w[1]); if (r() < gm.merge && cls !== 'edge') w += 1; w = Math.min(w, run.length - a);
+      let w = ri(pc.w[0], pc.w[1]); if (r() < gm.merge && cls !== 'edge') w += 1;
+      /* a village house stands on its own with a side yard beside it (fantasy panels r19-r22 2026-12-31: villages were built of joined town rows) */
+      const detach = !B0 && pf.rank === 0 && cls !== 'market'; if (detach) w = Math.max(w, 2) + (r() < .6 ? 1 : 0);
+      w = Math.min(w, run.length - a);
       let cols = run.slice(a, a + w).map((c) => c.i);
       if (!cols.every(land)) { a++; continue; }
       { const m0 = mapOf(cols[0]), cut = cols.findIndex((c) => mapOf(c) !== m0); if (cut > 0) { cols = cols.slice(0, cut); w = cut; } }
@@ -476,8 +498,9 @@ export function generate(spec) {
       if (housed >= pf.households) return;
       const id = P.plots.length, hd = Math.min(dep, ri(pc.house[0], pc.house[1])), vacant = r() < pc.gap; if (!vacant) housed += (B0 && B0.hhPerHouse || gm.hhPerHouse)[cls] || 1;
       let xs = [], ys = [];
-      for (const c of cols) { let x = c % W, y = (c / W) | 0; for (let j = 0; j < dep; j++) { const ii = I(x, y); k[ii] = vacant ? K.GREEN : j < hd ? K.HOUSE : K.GARDEN; G.pid[ii] = id; xs.push(x); ys.push(y); if (j === dep - 1 && dep === D) { const tx = x - fx, ty = y - fy; if (G.in(tx, ty) && land(I(tx, ty))) tailCand.add(I(tx, ty)); } x -= fx; y -= fy; } }
-      const hx = [], hy = []; for (const c of cols) { let x = c % W, y = (c / W) | 0; for (let j = 0; j < hd; j++) { hx.push(x); hy.push(y); x -= fx; y -= fy; } }
+      const sideC = detach && cols.length >= 2 ? cols[cols.length - 1] : -1;
+      for (const c of cols) { let x = c % W, y = (c / W) | 0; for (let j = 0; j < dep; j++) { const ii = I(x, y); k[ii] = vacant ? K.GREEN : j < hd && c !== sideC ? K.HOUSE : K.GARDEN; G.pid[ii] = id; xs.push(x); ys.push(y); if (j === dep - 1 && dep === D) { const tx = x - fx, ty = y - fy; if (G.in(tx, ty) && land(I(tx, ty))) tailCand.add(I(tx, ty)); } x -= fx; y -= fy; } }
+      const hx = [], hy = []; for (const c of cols) { if (c === sideC) continue; let x = c % W, y = (c / W) | 0; for (let j = 0; j < hd; j++) { hx.push(x); hy.push(y); x -= fx; y -= fy; } }
       P.plots.push({ id, cls, dist: gm.district(F.mkt[cols[0]], F.water[cols[0]] <= 3, !inTown(cols[0])), f: s, x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs) + 1, d: Math.max(...ys) - Math.min(...ys) + 1, street: run[0].wk, vacant,
         house: vacant ? null : { x: Math.min(...hx), y: Math.min(...hy), w: Math.max(...hx) - Math.min(...hx) + 1, d: Math.max(...hy) - Math.min(...hy) + 1 } });
       a += w; n++; }

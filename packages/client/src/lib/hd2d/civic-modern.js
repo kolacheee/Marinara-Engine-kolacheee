@@ -106,7 +106,7 @@ export function planSchoolModern(opt = {}) {
 // aisle facing the altar on its platform, and beside it the toilets, the church hall with its kitchen and the vestry.
 // style: 'modern' a parish church, 'cyber' a megachurch (screens, a stage, more seats), 'space' a quiet multi-faith chapel.
 export function planChurchModern(opt = {}) {
-  const ref = planParish(opt), style = opt.style || 'modern', Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, hx1 = bx1 - 7, c = Math.floor((bx0 + hx1) / 2), rx = hx1 + 1;
+  const ref = planParish({ ...opt, aisles: true }), style = opt.style || 'modern', Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, hx1 = bx1 - 7, c = Math.floor((bx0 + hx1) / 2), rx = hx1 + 1;
   const foy = R(0, 'foyer', bx0, 0, bx1, 3, { floor: 'hall' }), hall = R(1, 'worship', bx0, 4, hx1, by1, { floor: style === 'space' ? 'floor' : 'boards' });
   const wc = R(2, 'toilets', rx, 4, bx1, 6, { floor: 'worn' }), ch = R(3, 'churchhall', rx, 7, bx1, 16, { floor: 'floor' }), kit = R(4, 'kitchen', rx, 17, bx1, 19, { floor: 'worn' }), ves = R(5, 'vestry', rx, 20, bx1, by1, { floor: 'floor' });
   const rooms = [foy, hall, wc, ch, kit, ves];
@@ -309,7 +309,7 @@ export function planSheltered(opt = {}) {
 // with the stage across the back (screens either side, lights, the lectern), rows of seats either side of the aisle, the
 // sound desk at the back; the side wing with the children's room, the toilets and the green room behind the stage.
 export function planMegachurch(opt = {}) {
-  const ref = planParish(opt), Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, ax1 = bx1 - 7, c = Math.floor((bx0 + ax1) / 2), wx = ax1 + 1;
+  const ref = planParish({ ...opt, aisles: true }), Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, ax1 = bx1 - 7, c = Math.floor((bx0 + ax1) / 2), wx = ax1 + 1;
   const foy = R(0, 'foyer', bx0, 0, bx1, 4, { floor: 'hall' }), aud = R(1, 'auditorium', bx0, 5, ax1, by1, { floor: 'floor' });
   const kids = R(2, 'kidsroom', wx, 5, bx1, 10, { floor: 'floor' }), wc = R(3, 'toilets', wx, 11, bx1, 13, { floor: 'worn' }), grn = R(4, 'greenroom', wx, 14, bx1, by1, { floor: 'floor' });
   const rooms = [foy, aud, kids, wc, grn];
@@ -337,7 +337,7 @@ export function planMegachurch(opt = {}) {
 // benches in a ring round a planted bed under the big window onto the stars, the memorial wall; a garden atrium, the
 // counselling room and the toilets beside it.
 export function planChapelSpace(opt = {}) {
-  const ref = planParish(opt), Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, W = bx1 - bx0 + 1, cx1 = bx0 + Math.floor(W * .55), cc = Math.floor((bx0 + cx1) / 2), c = Math.floor((bx0 + bx1) / 2), gx = cx1 + 1;
+  const ref = planParish({ ...opt, aisles: true }), Wi = ref.Wi, Di = ref.Di, bx0 = 2, bx1 = Wi - 3, by1 = Di - 3, W = bx1 - bx0 + 1, cx1 = bx0 + Math.floor(W * .55), cc = Math.floor((bx0 + cx1) / 2), c = Math.floor((bx0 + bx1) / 2), gx = cx1 + 1;
   const foy = R(0, 'foyer', bx0, 0, bx1, 3, { floor: 'hall' }), ch = R(1, 'quietroom', bx0, 4, cx1, by1, { floor: 'floor' }), gar = R(2, 'atrium', gx, 4, bx1, 12, { floor: 'worn' });
   const cou = R(3, 'counselling', gx, 13, bx1, 17, { floor: 'floor' }), wc = R(4, 'toilets', gx, 18, bx1, by1, { floor: 'worn' }), rooms = [foy, ch, gar, cou, wc];
   const d = [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c + 1},0`, -1, 0, { street: 1 }), door(`h,${cc},4`, 0, 1), door(`h,${gx + 3},4`, 0, 2), door(`h,${gx + 3},13`, 2, 3), door(`v,${gx},${by1 - 1}`, 1, 4)];
