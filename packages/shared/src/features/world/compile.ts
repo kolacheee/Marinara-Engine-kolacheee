@@ -19,6 +19,7 @@ import {
   worldEarthSizeRank,
 } from "./earth.js";
 import { worldEarthEraScale } from "./earth-history.js";
+import { worldBriefDistances } from "./brief-distances.js";
 import type { WorldPlaceHold } from "./hold-kinds.js";
 import type { WorldLandFields, WorldResource, WorldRiver } from "./land.js";
 import {
@@ -1616,6 +1617,62 @@ export function compileWorld({
         });
       } else {
         members.forEach((member, position) => (drafts[member]!.cell = cells[position]!));
+      }
+    }
+  }
+
+  // Places the brief says lie a day's walk (an hour up the river, two days' ride) from another are laid that far off.
+  if (generatorVersion >= 11 && !earthGround && brief) layBriefDistances();
+  function layBriefDistances() {
+    const towns = atDepth(settlementsDepth).filter((entry) => entry.draft.brief && entry.draft.cell !== undefined);
+    const said = worldBriefDistances(
+      brief!.premise,
+      towns.map(({ draft }) => {
+        const size = kit.sizes.find((each) => each.id === draft.brief!.size);
+        return {
+          name: draft.brief!.name,
+          size: size ? `${size.id} ${size.label}`.toLowerCase() : undefined,
+          tags: draft.brief!.tags,
+          note: draft.brief!.note,
+          start: draft.brief!.start,
+        };
+      }),
+    );
+    if (!said.length) return;
+    const perCell = WORLD_DAYS_PER_CELL[kit.scale] ?? 1 / 4;
+    const byName = new Map(towns.map((entry) => [nameKey(entry.draft.brief!.name), entry.draft]));
+    const others = () =>
+      atDepth(settlementsDepth).flatMap((entry) => (entry.draft.cell !== undefined ? [entry.draft] : []));
+    const xy = (cell: number) => [cell % width, Math.floor(cell / width)] as const;
+    const apart = (a: number, b: number) => Math.hypot(xy(a)[0] - xy(b)[0], xy(a)[1] - xy(b)[1]);
+    const fixed = new Set<Draft>();
+    for (const each of said) {
+      const draft = byName.get(nameKey(each.place));
+      const from = byName.get(nameKey(each.from));
+      if (!draft || !from || fixed.has(draft)) continue;
+      fixed.add(from);
+      // (ways wind: a day's road is a little less than a day in a straight line)
+      const want = Math.max(1.5, each.days / perCell / 1.25);
+      const now = apart(draft.cell!, from.cell!);
+      if (Math.abs(now - want) <= Math.max(1, want * 0.35)) {
+        fixed.add(draft);
+        continue;
+      }
+      const near = others().filter((other) => other !== draft);
+      let best: { cell: number; miss: number } | null = null;
+      for (const cell of allCells) {
+        if (kindOf(cell) !== "open") continue;
+        if (near.some((other) => apart(other.cell!, cell) < 2)) continue;
+        const miss = Math.abs(apart(cell, from.cell!) - want) + (asksShore(draft) ? shore[cell]! / 4 : 0);
+        if (!best || miss < best.miss) best = { cell, miss };
+      }
+      if (!best || best.miss >= Math.abs(now - want)) continue;
+      draft.cell = best.cell;
+      fixed.add(draft);
+      // it now lies in whichever outer place holds that ground, unless the brief named the one it is in
+      if (!draft.brief?.parent && settlementsDepth > 0) {
+        const holder = atDepth(settlementsDepth - 1).find((entry) => entry.draft.cells?.includes(best!.cell));
+        if (holder) draft.parent = holder.index;
       }
     }
   }

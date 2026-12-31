@@ -32,6 +32,10 @@ const TWENTIES =
 const MODERN =
   /\b(?:modern[- ]day|present[- ]day|modern (?:nights?|times|city|world)|contemporary|(?:our|today)(?:'s|’s)? (?:own )?(?:world|day)|smartphones?|internet)\b/iu;
 
+/** Rules for any world, which may name several as examples ("3 for knights, 10 for starships") and ask for none (Sonnet
+ *  GURPS playtest N43, 2026-12-31: choosing them turned a fantasy game into a space opera). */
+const ANY_AGE = /\bany (?:\w+ (?:and|or) )?(?:settings?|places?|genres?|eras?)\b/iu;
+
 /** The kit some words ask for, or null where they do not say. */
 function kitTold(text: string): string | null {
   if (!text.trim()) return null;
@@ -56,7 +60,7 @@ function kitTold(text: string): string | null {
 
 /** The starter kit the player's words ask for, else the one their ruleset is written for, else null. */
 export function worldKitAsked(text: string, ruleset?: string | null): string | null {
-  const theirs = ruleset ? kitTold(ruleset) : null;
+  const theirs = ruleset && !ANY_AGE.test(ruleset) ? kitTold(ruleset) : null;
   const told = kitTold(text);
   // A year of our time, in a game whose rules are of vampires, is one with vampires in it.
   if (told === "modern_day" && theirs === "modern_supernatural") return theirs;

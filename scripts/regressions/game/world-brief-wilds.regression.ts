@@ -2,7 +2,14 @@
 // (a cursed wood was a hamlet 44 days from the village at its edge, Sonnet Trophy playtest, 2026-12-27).
 import assert from "node:assert/strict";
 
-import { WORLD_STARTER_KITS, checkWorldBrief, parseWorldKit } from "../../../packages/shared/src/index.js";
+import {
+  WORLD_DAYS_PER_CELL,
+  WORLD_STARTER_KITS,
+  checkWorldBrief,
+  compileGameWorld,
+  parseWorldKit,
+  worldBriefDistances,
+} from "../../../packages/shared/src/index.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);
@@ -64,5 +71,39 @@ assert.deepEqual(
   [["Rankin", true]],
 );
 assert.equal(read([{ name: "The Refinery", note: "Survivors trade behind its walls." }]).places.length, 1);
+
+// A distance the brief tells is how far apart the world lays them: a hamlet "a day's walk from the capital" was 56 days
+// off (Trophy Dark playtest N39, 2026-12-31).
+const [capital, hamlet] = [kit.sizes.at(-1)!.id, kit.sizes[0]!.id];
+assert.deepEqual(
+  worldBriefDistances("The village stands a day's walk from the capital.", [
+    { name: "Bressic", size: "capital city" },
+    { name: "Avriss", size: "hamlet village", start: true },
+  ]),
+  [{ place: "Avriss", from: "Bressic", days: 1 }],
+);
+assert.deepEqual(
+  worldBriefDistances("The siege of Bressic lasted three days.", [{ name: "Bressic" }, { name: "Avriss" }]),
+  [],
+);
+const told = checkWorldBrief(kit, {
+  briefVersion: 1,
+  premise: "Avriss stands a day's walk from Bressic, and Morrow Keep lies four days' ride north of Bressic.",
+  places: [
+    { name: "Bressic", note: "The capital.", layer, size: capital },
+    { name: "Avriss", note: "A hamlet under the hills.", layer, size: hamlet, start: true },
+    { name: "Morrow Keep", note: "A border fort.", layer },
+  ],
+});
+assert.ok(told.ok, JSON.stringify(told));
+const perCell = WORLD_DAYS_PER_CELL[kit.scale];
+for (const seed of [1, 2, 3, 4, 5]) {
+  const { places } = compileGameWorld({ kit, seed, grounding: "expand", brief: told.brief });
+  const at = (name: string) => places.find((place) => place.name === name)!.at;
+  const days = (a: string, b: string) => Math.hypot(at(a).x - at(b).x, at(a).y - at(b).y) * perCell;
+  assert.ok(days("Avriss", "Bressic") <= 1.4, `seed ${seed}: Avriss ${days("Avriss", "Bressic")} days from Bressic`);
+  const keep = days("Morrow Keep", "Bressic");
+  assert.ok(keep >= 2 && keep <= 5, `seed ${seed}: Morrow Keep ${keep} days from Bressic`);
+}
 
 console.log("world brief wilds: ok");

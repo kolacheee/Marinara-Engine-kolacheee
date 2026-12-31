@@ -18,6 +18,7 @@ import {
   worldStoryDungeonSpot,
   worldStoryDungeonsWith,
   worldStoryTownSize,
+  WORLD_DAYS_PER_CELL,
   type GameDungeonTag,
   type GameWorld,
   type WorldPoint,
@@ -164,6 +165,25 @@ export async function keepStoryDungeons(
       if ((!tag.reveal || cameTo(tag.name)) && (known.dungeon || known.hold)) {
         stands = { id: known.id, at: known.at };
         outside ||= tag.reveal === true;
+        // A place the story found, walked to in far less time than the map gives it (playtest N40, 2026-12-31: put a day off,
+        // reached in 18 minutes): it moves to the spot by the party, where the walk ended.
+        const minutes = Number(/\[world:[^\]]*\bminutes\s*=\s*"(\d{1,4})"/iu.exec(input.reply)?.[1] ?? NaN);
+        const ours = dungeons.find((each) => same(each.name, known.name));
+        const perCell = (WORLD_DAYS_PER_CELL as Record<string, number>)[world.kit.scale] ?? 1 / 4;
+        if (ours && partyAt && minutes > 0 && minutes <= 180) {
+          const tripMin = Math.hypot(known.at.x - partyAt.x, known.at.y - partyAt.y) * perCell * 1440;
+          const near =
+            tripMin > minutes * 3 ? worldStoryDungeonSpot(world, known.name, partyAt, { days: minutes / 1440 }) : null;
+          if (near) {
+            dungeons = worldStoryDungeonsWith(
+              dungeons.filter((each) => each !== ours),
+              [{ ...ours, at: near }],
+            );
+            world = withWorldStoryDungeons(base, { gameWorld: { ...(meta.gameWorld as object), dungeons } });
+            const moved = worldPlaceByName(world.world, known.name);
+            if (moved) stands = { id: moved.id, at: moved.at };
+          }
+        }
       }
       continue;
     }

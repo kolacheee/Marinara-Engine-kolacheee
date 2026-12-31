@@ -20,6 +20,11 @@ const asks: Array<[string, string | null, string?]> = [
   ["A quiet jianghu tale", "wuxia_xianxia"],
   ["The realm of Eldoria in the year 1405", null],
   ["A small village by a lake", null],
+  [
+    "A border town",
+    null,
+    "Any place and time: settle the Tech Level first (3 for knights, 8 for today, 10 for starships).",
+  ],
   ["A gang of thieves", null, "Gothic heists amid ghosts and rival crews."],
 ];
 for (const [text, kit, ruleset] of asks) assert.equal(worldKitAsked(text, ruleset), kit, `${text} / ${ruleset ?? ""}`);
