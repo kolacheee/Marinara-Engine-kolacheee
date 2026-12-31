@@ -1665,8 +1665,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // wrecks left where they died along the ways of a scrap town (scrap panels r11-r12 2026-12-31: no car, truck or bus hulk in any view): stripped vehicles
   // nosed in at odd angles on the open ground by a street, sunk on one side, a tyre or two beside them
   if (XK?.name === 'scrap') { const WY = new Set(['street', 'main', 'lane', 'road', 'square']), rw = rngOf(seed * 313 + 9); let n = 0;
-    const cand = []; for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { const k = at(x, y); if (k !== 'out' && k !== 'yard' && k !== 'field') continue; if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WY.has(at(x + dx, y + dy)))) continue; cand.push([x, y, rw()]); }
-    cand.sort((a, b) => a[2] - b[2]);
+    const cand = []; for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { const k = at(x, y); if (k !== 'out' && k !== 'yard') continue; if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WY.has(at(x + dx, y + dy)))) continue; cand.push([x, y, rw()]); }
+    const mcx = P.mx > 0 && P.mx < MW ? P.mx : MW / 2, mcy = P.ey > 0 && P.ey < MH ? P.ey : MH / 2; for (const c of cand) c[2] = Math.hypot(c[0] - mcx, c[1] - mcy) + c[2] * 8; cand.sort((a, b) => a[2] - b[2]);   // nearest the market first, where people pass them
     for (const [x, y] of cand) { if (n >= 7) break; const cx = x + .5, cz = y + .5;
       if (nearDoor(cx, cz, 1.8) || solids.some((b) => cx + 1 > b[0] && cx - 1 < b[2] && cz + 1 > b[1] && cz - 1 < b[3])) continue;
       const g = place('vehicle', cx, cz, rw() * Math.PI * 2, 1, false, x * 31 + y * 7); if (!g) continue; n++; solids.push([cx - .8, cz - .8, cx + .8, cz + .8]);
@@ -1822,8 +1822,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // (fantasy, modern and 1920s panels r12 2026-12-31: graves scattered over open lawn, no boundary, no path to the door): the churchyard is closed by a low
     // wall with one gate on a way, nearest the church door, and a flagged path runs from the gate to the door
     if (!XK || XK.name === 'twenties' || XK.name === 'modern') for (const b of P.BLDS) { if (!/^(parish|chapel)$/.test(b.type) || b.apron === 'burial') continue; const rg = rngOf(seed * 53 + b.id * 11);
-      const inS = new Set(), okC = (x, y) => { if (!inG(x, y)) return false; const kk = at(x, y); if (kk !== 'yard' && kk !== 'yardC' && kk !== 'green') return false; return !((lotId[I(x, y)] >= 0 && P.g[I(x, y)] !== 'yardC') || P.bid?.[I(x, y)] >= 0); };
-      for (let y = b.y0 - 4; y < b.y0 + b.H + 4; y++) for (let x = b.x0 - 4; x < b.x0 + b.W + 4; x++) if (okC(x, y)) inS.add(I(x, y));
+      const inS = new Set(), okC = (x, y) => { if (!inG(x, y)) return false; const kk = at(x, y); if (kk !== 'yard' && kk !== 'yardC' && kk !== 'green' && kk !== 'out') return false; return !((lotId[I(x, y)] >= 0 && P.g[I(x, y)] !== 'yardC') || P.bid?.[I(x, y)] >= 0); };
+      const RY = (P.rank | 0) === 0 ? 2 : 3; for (let y = b.y0 - RY; y < b.y0 + b.H + RY; y++) for (let x = b.x0 - RY; x < b.x0 + b.W + RY; x++) if (okC(x, y)) inS.add(I(x, y));   // (1920s and modern panels r13 2026-12-31: a village churchyard bigger than the village centre)
       // only ground that touches the church or another churchyard cell joined to it: a flood out from the church walls
       { const keep = new Set(), q = []; for (const i of inS) { const x = i % MW, y = (i / MW) | 0; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inG(x + dx, y + dy) && P.bid?.[I(x + dx, y + dy)] === b.id)) { keep.add(i); q.push(i); } }
         while (q.length) { const i = q.pop(), x = i % MW, y = (i / MW) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = I(x + dx, y + dy); if (inG(x + dx, y + dy) && inS.has(j) && !keep.has(j)) { keep.add(j); q.push(j); } } }
@@ -1915,11 +1915,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (!snow) { const cm = new THREE.MeshStandardMaterial({ map: tex('m/tuft'), alphaTest: .5, side: THREE.DoubleSide, roughness: 1, color: autumn ? 0xc8a050 : 0xc8e078 }), cg = [], h = autumn ? .14 : .3;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
       const cut = fieldCut(x, y), inCut = (px, pz) => { if (!cut) return false; const [a, b, c] = cut, sg = (p, q, r2) => (p[0] - r2[0]) * (q[1] - r2[1]) - (q[0] - r2[0]) * (p[1] - r2[1]), pt = [px, pz], d1 = sg(pt, a, b), d2 = sg(pt, b, c), d3 = sg(pt, c, a); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
-      for (const o of [.17, .5, .83]) for (let t = .1; t < 1; t += .2) { const px = x + (ns ? o : t), pz = y + (ns ? t : o); if (inCut(px, pz)) continue; for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.26, h); g.rotateY(a + .4); g.translate(px, h / 2, pz); cg.push(g); } } }
+      for (const o of [.17, .5, .83]) for (let t = .1; t < 1; t += .2) { const px = x + (ns ? o : t), pz = y + (ns ? t : o); if (inCut(px, pz)) continue; for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.26, h); g.rotateY(a + .4); g.translate(px, hAt(px, pz) + h / 2, pz); cg.push(g); } } }
     if (cg.length) { const m = new THREE.Mesh(mergeGeometries(cg), cm); m.receiveShadow = true; scene.add(m); }
     // ridge and furrow (fantasy panel r4 2026-12-31: fields read as bare brown patches): low ridges along each strip's way, two to a cell
     if (!XK || XK.name === 'eastern') { const rg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; if (fieldCut(x, y)) continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
-        for (const o of [.25, .75]) { const g = new THREE.BoxGeometry(ns ? .22 : 1, .07, ns ? 1 : .22); g.translate(x + (ns ? o : .5), .035, y + (ns ? .5 : o)); rg.push(g); } }
+        for (const o of [.25, .75]) { const g = new THREE.BoxGeometry(ns ? .22 : 1, .07, ns ? 1 : .22); g.translate(x + (ns ? o : .5), hAt(x + .5, y + .5) + .035, y + (ns ? .5 : o)); rg.push(g); } }
       if (rg.length) { const m = new THREE.Mesh(mergeGeometries(rg), new THREE.MeshStandardMaterial({ color: autumn ? 0x7a6040 : 0x5e4a30, roughness: 1 })); m.receiveShadow = true; m.castShadow = true; scene.add(m); } } }
   // salvage along the rampart (scrap panels r6-r7 2026-12-31: no wrecks anywhere, a clean concrete wall): car hulks on their bellies and sheets of rusted
   // panel stood against the wall's inner face, every few cells
@@ -1948,13 +1948,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // a colony grows nothing in the open air (space panel r4 2026-12-31): every field strip lies under a pressurised glass tunnel running its way, ribbed each cell
   if (XK?.name === 'space') { const tg = [], rg = [], R0 = .48;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 6) * 7 + Math.floor(y / 4) * 3) % 2) === 0;
-      const g = new THREE.CylinderGeometry(R0, R0, 1, 10, 1, true, 0, Math.PI); g.rotateZ(Math.PI / 2); if (ns) g.rotateY(Math.PI / 2); g.translate(x + .5, 0, y + .5); tg.push(g);
-      const rb = new THREE.TorusGeometry(R0 + .01, .025, 4, 10, Math.PI); if (!ns) rb.rotateY(Math.PI / 2); rb.translate(x + (ns ? .5 : 0), 0, y + (ns ? 0 : .5)); rg.push(rb);
+      const g = new THREE.CylinderGeometry(R0, R0, 1, 10, 1, true, 0, Math.PI); g.rotateZ(Math.PI / 2); if (ns) g.rotateY(Math.PI / 2); const gy = hAt(x + .5, y + .5); g.translate(x + .5, gy, y + .5); tg.push(g);   /* on the ground as it lies (space panels r6-r13 2026-12-31: on hill ground the tunnels sat under the terrain and only the crops showed) */
+      const rb = new THREE.TorusGeometry(R0 + .01, .025, 4, 10, Math.PI); if (!ns) rb.rotateY(Math.PI / 2); rb.translate(x + (ns ? .5 : 0), gy, y + (ns ? 0 : .5)); rg.push(rb);
       // a service spine along the crown and a sealed end wherever the tunnel stops (space panels r6-r12 2026-12-31: seen from above the rows read as open crops with glass bits at the ends)
-      const sp = new THREE.BoxGeometry(ns ? .12 : 1, .05, ns ? 1 : .12); sp.translate(x + .5, R0 + .01, y + .5); rg.push(sp);
+      const sp = new THREE.BoxGeometry(ns ? .12 : 1, .05, ns ? 1 : .12); sp.translate(x + .5, gy + R0 + .01, y + .5); rg.push(sp);
       for (const sg of [-1, 1]) { const ex = ns ? x : x + sg, ey = ns ? y + sg : y; if (at(ex, ey) === 'field' && (((Math.floor(ex / 6) * 7 + Math.floor(ey / 4) * 3) % 2) === 0) === ns) continue;
-        const cap = new THREE.CircleGeometry(R0, 10, 0, Math.PI); if (ns) cap.rotateY(sg > 0 ? Math.PI : 0); else cap.rotateY(sg > 0 ? -Math.PI / 2 : Math.PI / 2); cap.translate(x + .5 + (ns ? 0 : sg * .5), 0, y + .5 + (ns ? sg * .5 : 0)); rg.push(cap); } }
-    if (tg.length) { const m = new THREE.Mesh(mergeGeometries(tg), new THREE.MeshStandardMaterial({ color: 0xc8e2f2, transparent: true, opacity: .8, roughness: .1, metalness: .2, side: THREE.DoubleSide, depthWrite: false })); scene.add(m);
+        const cap = new THREE.CircleGeometry(R0, 10, 0, Math.PI); if (ns) cap.rotateY(sg > 0 ? Math.PI : 0); else cap.rotateY(sg > 0 ? -Math.PI / 2 : Math.PI / 2); cap.translate(x + .5 + (ns ? 0 : sg * .5), gy, y + .5 + (ns ? sg * .5 : 0)); rg.push(cap); } }
+    if (tg.length) { const m = new THREE.Mesh(mergeGeometries(tg), new THREE.MeshStandardMaterial({ color: 0xdcecf6, roughness: .15, metalness: .25, side: THREE.DoubleSide })   /* frosted glazing, not clear (space panel r13 2026-12-31: the crops still read as open rows) */); scene.add(m);
       const m2 = new THREE.Mesh(mergeGeometries(rg), new THREE.MeshStandardMaterial({ color: 0xd8dce0, roughness: .5, metalness: .6 })); m2.castShadow = true; scene.add(m2); } }
 
   // the season on the trees: autumn leaves in two oranges, winter boughs laden white
