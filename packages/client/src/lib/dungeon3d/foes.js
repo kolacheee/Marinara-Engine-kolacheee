@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { assetPacksReady } from "../asset-packs.js";
 import { petSize } from "../hd2d/folk3d/pet.js";
+import { pictureBody } from "./foe-picture.js";
 
 const { min, max, hypot, atan2, sin, cos, sign, abs } = Math;
 const SHOWN = 5,
@@ -62,11 +63,31 @@ export function foeFigures(scene, { open, kit, low = false }) {
       })
       .catch((e) => console.error("[dungeon foes]", e));
   };
+  /** a picture with its shadow and ring, which stays turned to the camera */
+  const standing = (picture, G) => {
+    const root = new THREE.Group(),
+      shade = new THREE.Mesh(disc, blob),
+      ring = new THREE.Mesh(hoop, red),
+      k = G.heart ? 1.18 : 1;
+    picture.root.scale.setScalar(k);
+    picture.root.castShadow = !low;
+    shade.rotation.x = ring.rotation.x = -Math.PI / 2;
+    shade.position.y = 0.014;
+    ring.position.y = 0.02;
+    const wide = min(2.2, max(1, picture.wide * k));
+    shade.scale.setScalar(wide);
+    ring.scale.setScalar(wide);
+    root.add(picture.root, shade, ring);
+    scene.add(root);
+    return { root, body: picture, picture, k, tall: picture.tall * k, x: null, y: null, yaw: 0 };
+  };
   const bodyFor = (G, who, i) => {
     const said = { name: who.name, id: `${G.id}-${i}`, kit, many: G.members.length > 1, pictureless: true };
     const role =
       (who.creature && casting.rolesFor({ ...said, creature: who.creature })) ||
       casting.rolesFor(who.person ? { ...said, creature: "foe-person" } : said);
+    // a creature with a picture of its own is drawn from it, unless an asset pack has a model of it
+    if (who.picture && !role?.model) return standing(pictureBody(who.picture), G);
     const body = role && casting.bodyOf(role, low ? 0.3 : 0.45);
     if (!body) return null;
     const long = role.long ?? LONG[role.size ?? "medium"] ?? 1.15,
@@ -181,7 +202,8 @@ export function foeFigures(scene, { open, kit, low = false }) {
             turn = wrap(to - one.yaw);
           one.yaw += sign(turn) * min(abs(turn), dt * 8);
           one.root.position.set(one.x, 0, one.y);
-          one.root.rotation.y = one.yaw;
+          if (one.picture) one.picture.face(one.yaw);
+          else one.root.rotation.y = one.yaw;
           one.body.update(dt, v / one.k);
         });
         const first = G.made[0];

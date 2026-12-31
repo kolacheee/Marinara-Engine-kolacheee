@@ -8,6 +8,8 @@ import { TOOLS } from './pastimes.js';
 import { CYCLE } from './motion.js';
 import { inColours } from './colours.js';
 import { makeKin, NEIGHBOURS, PEOPLES } from './peoples.js';
+import { unarmedWorld } from '../../unarmed-world';
+import { disarmed } from './unarmed.js';
 
 /** Settings whose clothes are made for the 3D figures; the others still wear the drawn people. */
 const DRESSED = new Set(['medieval', ...Object.keys(OUTFITS)]);
@@ -32,7 +34,7 @@ function toned(list, tones, seed) { const homes = new Map(), all = tones.reduce(
 /** list: [{ seed, kid, role, home }]. place() them between begin() and end(), each by its number in the list. */
 export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, tones } = {}) {
   if (tones?.length) list = toned(list, tones, seed);
-  const race = peopling(list, set, people, seed), who = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))), C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
+  const race = peopling(list, set, people, seed), all = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))), who = unarmedWorld() ? all.map(disarmed) : all, C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
   const x = new Float32Array(n).fill(NaN), z = new Float32Array(n), turn = new Float32Array(n), step = new Float32Array(n), go = new Float32Array(n), pace = new Float32Array(n);
   const box = new THREE.Frustum(), M = new THREE.Matrix4(), at = new THREE.Sphere(new THREE.Vector3(), 1.6); let seen = null;
   who.forEach((_, i) => { turn[i] = list[i].turn ?? Math.sin(i * 7.3) * 1.3; step[i] = (i * .377) % 1; });

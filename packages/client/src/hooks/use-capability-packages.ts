@@ -17,6 +17,7 @@ import {
   type StampedCapabilityCatalog,
   type RulesetCatalogPayload,
   type PackageDocumentationRead,
+  type ExperienceRulesetInstall,
   type BorrowedCatalogReport,
 } from "@marinara-engine/shared";
 import { api, ApiError } from "../lib/api-client";
@@ -864,7 +865,10 @@ export function useImportExperienceFile() {
         headers: { "Content-Type": EXPERIENCE_FILE_CONTENT_TYPE },
         body: file,
       });
-      const body = (await response.json().catch(() => ({}))) as InstalledCapabilityPackage & { error?: string };
+      const body = (await response.json().catch(() => ({}))) as InstalledCapabilityPackage & {
+        error?: string;
+        rulesetInstalls?: ExperienceRulesetInstall[];
+      };
       if (!response.ok) throw new ApiError(response.status, body.error || response.statusText, body);
       return body;
     },

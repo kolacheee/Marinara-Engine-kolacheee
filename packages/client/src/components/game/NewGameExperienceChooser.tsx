@@ -13,6 +13,14 @@ import { Switch } from "../ui/Switch";
 import { pickFiles } from "../../lib/pick-files";
 const SECONDARY_BUTTON =
   "flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] px-3 text-xs font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 disabled:opacity-50";
+/** Why a ruleset the Experience brings was not installed. */
+const RULESET_NOT_INSTALLED = {
+  installed: "",
+  disabled: "game.experienceFile.rulesetDisabled",
+  conflict: "game.experienceFile.rulesetConflict",
+  invalid: "game.experienceFile.rulesetInvalid",
+} as const;
+
 export function NewGameExperienceChooser({
   experiences,
   activeId,
@@ -66,7 +74,13 @@ export function NewGameExperienceChooser({
     importExperienceFile.mutate(pendingFile.file, {
       onSuccess: (installed) => {
         setPendingFile(null);
-        setFileNotice(localizeUi("game.experienceFile.imported", { name: installed.manifest.name }));
+        const missing = (installed.rulesetInstalls ?? []).filter((each) => each.status !== "installed");
+        setFileNotice(
+          [
+            localizeUi("game.experienceFile.imported", { name: installed.manifest.name }),
+            ...missing.map((each) => localizeUi(RULESET_NOT_INSTALLED[each.status], { name: each.name })),
+          ].join(" "),
+        );
         setOpen(true);
         onSelect(installed.id, installed);
       },

@@ -13,5 +13,7 @@ export const gameWorlds = fileTable("game_worlds", {
   name: text("name").notNull(),
   /** The world share file's JSON text. */
   file: text("file").notNull(),
+  /** A story its maker is still writing (JSON text), or null: kept beside the finished one, and never played. */
+  storyDraft: text("story_draft"),
   updatedAt: text("updated_at").notNull(),
 });
