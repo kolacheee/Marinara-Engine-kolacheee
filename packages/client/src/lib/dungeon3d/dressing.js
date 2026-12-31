@@ -1,3 +1,4 @@
+import { owTex } from './props.js';
 // Setting-specific decoration only: these builders never add collision or change map cells.
 import * as THREE from 'three';
 import { box, plain } from '../hd2d/models.js';
@@ -27,6 +28,9 @@ export function settingLook(look, set, setting) {
       fixture, lamp: { bulb: 0xffcd8b, sodium: 0xffb454, strip: 0x80dce8 }[fixture],
       amb: fixture === 'strip' ? [0x779fae, 0x182226, .95] : look.amb,
     });
+    // a storm drain of today is poured concrete, not old brick (round-6 panel: the storm drain still drew a medieval sewer)
+    if (setting === 'modern_day' || setting === 'post_apocalyptic') Object.assign(look, { wall: () => owTex('concrete'), wallTint: setting === 'modern_day' ? 0xb8bab4 : 0xa09884,
+      floor: () => owTex('concrete_dark'), floorTint: 0x9a9c96, amb: [0x9aa4a8, 0x1c2024, 1.3], cap: 0x34363a });
   }
   if (set === 'dungeon_temple' && (setting === 'wuxia' || setting === 'wuxia_xianxia')) {
     Object.assign(look, { eastern: true, fixture: 'lantern', wall: () => dungeonTexture('plaster'),

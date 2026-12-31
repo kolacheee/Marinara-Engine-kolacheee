@@ -173,7 +173,7 @@ export async function mountDungeon3d(host, opts) {
   // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
   // (a map made by hand calls its props what they are: the model of that, where there is one)
   const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : /^(?:the_1920s|modern)/.test(opts.setting || '') && !house ? PERIOD_PROPS[map.set] : /^post_apo/.test(opts.setting || '') && !house && map.set === 'dungeon_sewer' ? PERIOD_PROPS.dungeon_sewer : null;   // eastern or period pieces for medieval ones
-  const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => east[slot] || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
+  const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => (slot === 3 && map.set === 'dungeon_sewer' && /^the_1920s/.test(opts.setting || '') ? null : east[slot]) || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
   const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
   // a prop faces away from the wall it stands against (or the room, when free)
@@ -493,7 +493,7 @@ export async function mountDungeon3d(host, opts) {
     const coldTorch = (x, y) => { if (!house) return false; const i = roomAt(x, y); if (i < 0) return hash(x, y, 61) < .6; return !LIVED.test(map.roomNames?.[i] || '') && hash(i, map.seed % 89, 62) < .7; };
     const placed = {}, sconce = (x, y) => { const g = new THREE.Group(); g.position.set(x + .5, 0, y + .02); scene.add(g);
       if (look.under) { const [lx, ly, lz, pw, dist, col] = wallLamp(g, look); g.position.z = y; addLight(x + .5 + lx, ly, y + lz, pw + .3, dist, col, 2); lights[lights.length - 1].wall = [x, y - 1]; }
-      else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { const dead = house.derelict && hash(x, y, 63) < .65; houseLamp(g, look.fixture, look.lamp, dead); if (!dead) { addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
+      else if (house && ['lamp', 'neon', 'panel'].includes(look.fixture)) { const dead = house.derelict && hash(x, y, 63) < .88; houseLamp(g, look.fixture, look.lamp, dead); if (!dead) { addLight(x + .5, 1.75, y + .5, 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; } }   // (a derelict building's power is mostly off)
       else if (look.fixture) {
         wallFixture(g, look.fixture, look.lamp, look.fixture === 'strip');
         if (!(house?.derelict && hash(x, y, 64) < .45)) { addLight(x + .5, 1.75, y + (look.fixture === 'lantern' ? .32 : .65), look.fixture === 'bulb' ? 2.4 : 2, 5.5, look.lamp, 2); lights[lights.length - 1].wall = [x, y - 1]; }
@@ -533,10 +533,6 @@ export async function mountDungeon3d(host, opts) {
           box(.76, .025, .32, gold, 0, .092, 0, g);
         }
         else if (temple) { box(1.06, .07, .34, gold, 0, H + .02, 0, g); box(.3, .14, .04, gold, 0, H + .14, .16, g); for (const s of [-1, 1]) box(jw + .04, .08, .3, gold, s * (.5 - jw / 2), .04, 0, g); }
-        else if (sewer && east === PERIOD_PROPS.dungeon_sewer) {   // a storm drain's walls: conduit runs, junction boxes, hazard stencils (round-5 panel: words said storm drain, walls said medieval sewer)
-          const steel = plain(0x5a6068, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }); box(.9, .05, .05, steel, 0, 1.55, .04, g); box(.9, .05, .05, steel, 0, 1.45, .04, g);
-          if (hash(x, y, 93) < .5) { box(.32, .4, .14, plain(0x6a7078, { metal: .5, rough: .5 }), (hash(x, y, 94) - .5) * .4, 1.1, .07, g); box(.18, .1, .01, warn, (hash(x, y, 94) - .5) * .4, 1.2, .145, g); }
-          else box(.5, .14, .01, warn, 0, .5, .015, g); }
         else if (sewer) { for (let i = 0; i < 6; i++) box(.03, .42, .03, rust, -.3 + i * .12, H - .2, .1, g); box(.66, .04, .04, rust, 0, H - .38, .1, g); }
         else if (!look.under) { const gate = new THREE.Group(); gate.position.set(-.5 + jw, 0, .12); gate.rotation.y = -1.35; g.add(gate);   // hung on the left jamb, swung back
           for (let i = 0; i < 5; i++) box(.03, 1.45, .03, iron, .06 + i * .13, .76, 0, gate); for (const yy of [.3, 1.2]) box(.6, .04, .03, iron, .32, yy, 0, gate); }
@@ -585,6 +581,11 @@ export async function mountDungeon3d(host, opts) {
     { const crypt = map.set === 'dungeon_crypt', sewer = map.set === 'dungeon_sewer' && !look.land, temple = map.set === 'dungeon_temple';
       const dark = plain(0x0c0a0c, { rough: 1 }), bone = plain(0xd8d0b8, { rough: .9 }), slime = plain(0x3a5a20, { rough: .3 }), cloth = plain(0x8a2a24, { rough: 1 }), rag = plain(0x6a3a30, { rough: 1 }), goldT = plain(0xc8a040, { metal: .6, rough: .4 }),
         vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
+      if (sewer && east === PERIOD_PROPS.dungeon_sewer) for (const [x, y] of walls) { if (!open(x, y + 1)) continue;   // a storm drain's walls: conduit runs on every face, junction boxes and hazard stencils (round-6 panel)
+        const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
+        box(1, .05, .05, vent, 0, 1.62, .04, g); box(1, .04, .04, vent, 0, 1.5, .04, g);
+        const h = hash(x, y, 93); if (h < .22) { box(.34, .42, .14, plain(0x6a7078, { metal: .5, rough: .5 }), 0, 1.15, .07, g); box(.2, .1, .01, warn, 0, 1.26, .145, g); }
+        else if (h < .4) { for (let i = 0; i < 5; i++) box(.12, .16, .01, i % 2 ? dark : warn, -.24 + i * .12, .42, .012, g); } }
       if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
         if (house?.derelict && hash(x, y, 64) < .45) {   // tags sprayed over the stains (round-2 panel: decay, graffiti)
           const rr = rngOf(I(x, y) + 31), word = sprayTag(rr), m = new THREE.Mesh(new THREE.PlaneGeometry(.95, .48), new THREE.MeshStandardMaterial({ map: word, transparent: true, roughness: .8, depthWrite: false }));
@@ -625,7 +626,8 @@ export async function mountDungeon3d(host, opts) {
         for (let h = 0; h < grp.length && grp.length <= 6; h++) { const [x, y] = grp[h]; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = I(x + dx, y + dy); if (inside(x + dx, y + dy) && wallAt.has(k) && !seen.has(k)) { seen.add(k); grp.push([x + dx, y + dy]); } } }
         if (grp.length <= 6 && grp.every(([x, y]) => inside(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => wallAt.has(I(x + dx, y + dy)) || !solid(x + dx, y + dy)))) for (const [x, y] of grp) { pier.add(I(x, y)); if (grp.length <= 2 && !look.station && (!house || house.kind === 'temple')) column.add(I(x, y)); } } }
     // a one- or two-cell pier is drawn as a column (base, shaft, capital), not a block whose dark top reads as a hole
-    for (const k of column) { const x = k % MW, y = (k - x) / MW, g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g);
+    const colGroups = [];
+    for (const k of column) { const x = k % MW, y = (k - x) / MW, g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g); colGroups.push([y, g]);
       if (east && east === PERIOD_PROPS[map.set] && map.set !== 'dungeon_crypt' || /^post_apo/.test(opts.setting || '') && !house && !look.station && map.set !== 'dungeon_crypt') {   // a later world's piers: square concrete, stained and chipped
         const cm = plain(0x8a8880, { rough: .95 }); box(.56, WH, .56, cm, 0, WH / 2, 0, g); box(.6, .14, .6, plain(0x4a4a44, { rough: 1 }), 0, .07, 0, g);
         if (hash(x, y, 91) < .5) box(.04, .5 + hash(x, y, 92) * .6, .58, plain(0x5a4a30, { rough: 1 }), .27, .6, 0, g); continue; }
@@ -633,9 +635,10 @@ export async function mountDungeon3d(host, opts) {
       const sh = new THREE.Mesh(new THREE.CylinderGeometry(.27, .31, WH - .62, 12), wm(WH)); sh.position.y = .32 + (WH - .62) / 2; sh.castShadow = sh.receiveShadow = true; g.add(sh);
       box(.7, .1, .7, sm, 0, WH - .25, 0, g); box(.86, .2, .86, sm, 0, WH - .1, 0, g); }
     applyCut = (cut) => {
-      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut) && !pier.has(I(x, y)), col = column.has(I(x, y)); dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front || col ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
+      walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut) && (!pier.has(I(x, y)) || y - cut <= 2), col = column.has(I(x, y));   // (a pier right in front of the party is cut too: round-6 panel, members hidden) dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front || col ? 0 : 1); dummy.updateMatrix(); tall.setMatrixAt(i, dummy.matrix);
         dummy.position.y = STUB / 2; dummy.scale.setScalar(front && !col ? 1 : 0); dummy.updateMatrix(); stub.setMatrixAt(i, dummy.matrix); for (const o of deco.get(I(x, y)) || []) o.visible = !front; });
       dummy.scale.setScalar(1); tall.instanceMatrix.needsUpdate = stub.instanceMatrix.needsUpdate = true;
+      for (const [y, g] of colGroups) g.visible = !(y >= cut && y - cut <= 2);
       lights.forEach((L) => { if (L.wall !== undefined) L.off = frontOf(L.wall[0], L.wall[1], cut); });
     };
   }

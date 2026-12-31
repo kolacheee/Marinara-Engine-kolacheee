@@ -2496,15 +2496,19 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     const reps = Math.max(1, Math.min(5, Math.round((area.w * area.h) / 14)));
     let budget = Math.max(1, Math.floor((area.w * area.h) / 4));
     const tiny = Math.min(area.w, area.h) < 3;
+    let firstSlot = true;
     for (const slot of room.furniture) {
-      const kind = siteFurnitureRole(plan.template, slot);
+      // the Buddhas sit at the middle of the main hall's back wall, facing the door (round-5 eastern panel: in a corner)
+      const triad = firstSlot && plan.style === "eastern" && plan.template === "temple" && /^(?:Main hall|Stupa vault)$/.test(room.name);
+      firstSlot = false;
+      const kind = triad ? "back" : siteFurnitureRole(plan.template, slot);
       // A bed is one to a room but in a dormitory; everything else set out along a wall or down the middle
       // repeats with the room's size.
       const one = plan.template !== "crypt" && slot === BED && !SITE_DORMS.has(siteBaseName(room.name));
       // one table to a bedroom, a bathroom, a landing or an office, one bench in a court hall (round-5 panels: five
       // tables down a master bedroom, ten magistrate's tables)
       const single = slot === T && /bedroom|bathroom|landing|office|study|court hall|guest room|suite|nursery/i.test(room.name);
-      const count =
+      const count = triad ? 1 :
         feast && kind === "center"
           ? middle.length
           : !one && !single && (kind === "center" || kind === "wall" || kind === "scatter" || kind === "pillar")

@@ -133,7 +133,7 @@ export function houseLook(set, setting, { below = false, wallTint = 0xffffff, fl
     const key = `${kind}-${below ? 'b' : twenties ? 't' : 'm'}-${variant}`;
     return { cave: false, house: { kind, kit, period: twenties, derelict: today, below }, wall: () => draw(`house-wall-${key}`, W, H, wf), wallTint: twenties || below ? 0xffffff : wallTint,
       floor: () => draw(`house-floor-${key}`, 128, 128, ff), floorTint: twenties || below ? 0xffffff : floorTint, liquid: 0x2a4650, sconces: true,
-      ...AMB.modern, ...(twenties ? { lamp: 0xffc074, amb: [0xb8a890, 0x3a2c1e, .8] } : { lamp: 0xe8f4ff, amb: [0x9aa4b0, 0x22262a, .62], cap: 0x3e3c38 }) };
+      ...AMB.modern, ...(twenties ? { lamp: 0xffc074, amb: [0xb8a890, 0x3a2c1e, .8] } : { lamp: 0xe8f4ff, amb: [0x9aa4b0, 0x22262a, 1.05], cap: 0x3e3c38 }) };
   }
   // a wasteland's buildings are the old world's, ruined and squatted (wasteland panel 2026-12-31): stained, debris, tags
   const scrap = k === 'scrap';

@@ -814,7 +814,7 @@ const PERIOD_WORDS: ReadonlyArray<readonly [RegExp, SetWords]> = [
  *  a spike trap, a sewer with torches): by set, then period. Props keep the set's slots. */
 const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWords>>>> = (() => {
   const mausoleum: SetWords = { label: "Mausoleum", floor: "marble and brick", wall: "marble crypt fronts", liquid: "a murky channel", props: ["a casket on a bier", "a crypt front", "a wreath stand", "a bronze-bound strongbox", "a loose floor slab", "stairs down", "a flower vase", "a marble column"] };
-  const sewer: SetWords = { label: "Storm drain", floor: "concrete walkways", wall: "brick and concrete culverts", liquid: "drain water", props: ["a drain grate", "an outfall pipe", "junk", "a rat nest", "a crate", "a ladder up", "an electrical cabinet", "a chemical drum"] };
+  const sewer: SetWords = { label: "Storm drain", floor: "concrete walkways", wall: "brick and concrete culverts", liquid: "drain water", props: ["a drain grate", "an outfall pipe", "junk", "heaped bin bags", "a crate", "a ladder up", "an electrical cabinet", "a chemical drum"] };
   return {
     dungeon_crypt: {
       twenties: mausoleum,
@@ -840,9 +840,28 @@ const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWor
         { label: "Institution", floor: "linoleum and terrazzo", wall: "painted plaster over glazed brick", liquid: "standing water", props: ["a table", "an iron bed", "steel shelving", "a radiator", "a locker", "a door", "a locked door", "rubble"] },
       ]),
     ),
-    dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } },
+    dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 3), "a rat nest", ...sewer.props.slice(4, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } },
   };
 })();
+
+/** Which period buildings a planned set can be (round-6 panel: a mansion's attic with a card room was called a speakeasy). */
+const PERIOD_KINDS: Readonly<Record<string, readonly string[]>> = {
+  building_manor: ["Mansion"],
+  building_keep: ["Police station", "Asylum", "Prison", "Hotel", "Speakeasy"],
+  building_temple: ["Parish church"],
+  building_crypt: ["Mausoleum"],
+};
+/** A period building's words: of the kinds its set can be, the one most of the level's rooms name. */
+function periodWordsFor(setId: string, names: readonly string[]): SetWords | undefined {
+  const kinds = PERIOD_KINDS[setId];
+  let best: SetWords | undefined, most = 0;
+  for (const [pattern, words] of PERIOD_WORDS) {
+    if (kinds && !kinds.includes(words.label)) continue;
+    const count = names.filter((name) => pattern.test(name)).length;
+    if (count > most) { best = words; most = count; }
+  }
+  return best;
+}
 
 /** The map in words for the Game Master: each room's props, and where the way out is. */
 export function dungeonMapWords(map: DungeonMap): string {
@@ -850,7 +869,7 @@ export function dungeonMapWords(map: DungeonMap): string {
   const names = map.roomNames ?? [];
   const set =
     (names.some((name) => EASTERN_ROOMS.test(name)) && EASTERN_SET_WORDS[base.id]) ||
-    PERIOD_WORDS.find(([pattern]) => names.some((name) => pattern.test(name)))?.[1] ||
+    periodWordsFor(base.id, names) ||
     (map.period ? CARVED_PERIOD_WORDS[base.id]?.[map.period] : undefined) ||
     base;
   if (!map.rooms.length) {
