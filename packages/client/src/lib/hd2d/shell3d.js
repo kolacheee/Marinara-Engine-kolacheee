@@ -143,7 +143,10 @@ export function buildShell(b, pl, X) {
     geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(cx, th + sh + .22, cz));
     solids.push([t0x, t0z, t1x, t1z]); }
   // an open court laid to grass (a cloister garth, a garden) shows turf, not the building's paving
-  for (const q of pl.floors[0].rooms) if (q.open && /grass|garden/.test(q.floor || '')) box('turf', q.x0 * sx, q.y0 * sy, .004, (q.x1 + 1) * sx, (q.y1 + 1) * sy, .02, 'b');
+  for (const q of pl.floors[0].rooms) if (q.open && (/grass|garden/.test(q.floor || '') || /worship|chapel/.test(b.role))) { box('turf', q.x0 * sx, q.y0 * sy, .004, (q.x1 + 1) * sx, (q.y1 + 1) * sy, .02, 'b');
+    // a church's open ground is its churchyard (fantasy panel r5 2026-12-31: paved platforms, no graves): headstones in rows, a path left clear down the middle
+    if (/worship|chapel/.test(b.role) && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern')) { const mid = (q.x0 + q.x1) / 2;
+      for (let y = q.y0; y <= q.y1; y += 2) for (let x = q.x0; x <= q.x1; x++) { if (Math.abs(x - mid) < 1 || (x * 7 + y * 3) % 5 === 0) continue; const u = (x + .3) * sx, v = (y + .4) * sy; box('ashlar_dark', u, v, 0, u + .4 * sx, v + .1 * sy, .55); } } }
   // windows from the plan, on outside walls only, floor by floor
   const outward = (side) => { const [ax, az] = T(w / 2, d / 2), [bx, bz] = side === 'f' ? T(w / 2, 0) : side === 'b' ? T(w / 2, d) : side === 'l' ? T(0, d / 2) : T(w, d / 2); const dx = bx - ax, dz = bz - az; return Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0] : [0, Math.sign(dz)]; };
   pl.floors.forEach((F, fi) => { for (const wn of F.windows || []) { if (wn.e || !wn.side) continue; const s = wn.side, i = wn.i; if (fi === 0 && openSide(s)) continue;
