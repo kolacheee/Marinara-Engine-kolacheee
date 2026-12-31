@@ -21,10 +21,13 @@ import {
   worldEditsCapabilityMinor,
   worldEditsSchema,
   type DungeonFoeMark,
+  marinaraFoeFighters,
+  toldFoeEnemies,
 } from "../../../packages/shared/src/index.js";
 import {
   dungeonFightEndPatch,
   dungeonFoeMarks,
+  dungeonPlacedTold,
   dungeonHeldHere,
   dungeonMetPatch,
   gameDungeonFightOver,
@@ -215,4 +218,32 @@ assert.deepEqual(gameDungeonFoeMoves({ ...meta, ...area }, map), { a2: { x: 9, y
 const told = gameDungeonFoesPromptText(map, map.foes!, marks, true);
 assert.match(told, /f1: 3 × Bandit, level 4, at 9,1, walking to 14,1 and back\./);
 assert.match(told, /f2: Old Fang \(hound\), elite, at 13,5, standing there\./);
+
+// A written setting has no bestiary: the placed group is still people, and fights in its own number and name (live
+// playtest, 2026-12-31: three grey wolves on the map, and a fourth enemy named after their kind).
+const smugglers = { id: "f1", x: 9, y: 1, creature: "Bruiser", name: "Whistle Cave Smugglers", count: 3 };
+const strange = { gameDungeonMap: { ...map, foes: [smugglers] } };
+const strangeSetup = { genre: "coastal_mystery" };
+const drawn = (await dungeonFoeMarks({ ...input(), meta: strange, setup: strangeSetup })).find(({ id }) => id === "f1");
+assert.deepEqual(
+  drawn?.members.map(({ person }) => person),
+  [true, true, true],
+);
+assert.deepEqual(
+  toldFoeEnemies(
+    [dungeonPlacedTold(smugglers)],
+    [1, 2, 3].map((n) => ({ name: `Whistle Cave Smuggler ${n}` })).concat({ name: "Bruiser" }),
+  ).map(({ name }) => name),
+  ["Whistle Cave Smuggler 1", "Whistle Cave Smuggler 2", "Whistle Cave Smuggler 3"],
+);
+const crowd = marinaraFoeFighters({
+  foes: [1, 2, 3].map((n) => ({ id: `s${n}`, name: `Smuggler ${n}` })),
+  partyLevels: [1],
+  partyAverageHp: 30,
+  difficulty: "normal",
+  keepNumber: 3,
+  soften: true,
+});
+assert.equal(crowd.fighters.length, 3);
+assert.ok(crowd.fighters.every((foe) => foe.mods.some((mod) => mod.source === "crowd" && mod.pct! < 0)));
 console.log("dungeon foes: ok");
