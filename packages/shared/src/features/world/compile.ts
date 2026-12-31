@@ -18,6 +18,7 @@ import {
   worldEarthGround,
   worldEarthSizeRank,
 } from "./earth.js";
+import type { WorldPlaceGood } from "./edits.js";
 import { worldEarthEraScale } from "./earth-history.js";
 import { worldBriefDistances } from "./brief-distances.js";
 import type { WorldPlaceHold } from "./hold-kinds.js";
@@ -76,6 +77,8 @@ export interface WorldPlace {
   tags: string[];
   note?: string;
   lore?: string[];
+  /** What it sells, as its maker listed it. */
+  sells?: WorldPlaceGood[];
   /** True for a place the brief named; false for one the compile drew. */
   named: boolean;
   /** The names it went by before a hand edit renamed it, still read as it. */

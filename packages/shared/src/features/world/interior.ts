@@ -156,7 +156,10 @@ const headOfName = (name: string) =>
   name
     .trim()
     .split(/,\s/u)[0]!
-    .replace(/(\S)\s+(?:of|behind|beside|below|under|above|outside|near|by|off|opposite|next to|in front of|across from)\s.+$/iu, "$1");
+    .replace(
+      /(\S)\s+(?:of|behind|beside|below|under|above|outside|near|by|off|opposite|next to|in front of|across from)\s.+$/iu,
+      "$1",
+    );
 
 /** Open ground a story names: no building, so no rooms, whatever building its name has in it (Sonnet Werewolf playtest,
  *  2026-12-29: a pump house yard was furnished as a servants' hall). */
@@ -168,14 +171,33 @@ const OPEN_AIR =
 export function worldInteriorUse(
   building: Pick<WorldTownBuilding, "kind" | "role" | "name">,
   tags: readonly string[] = [],
+  note?: string,
 ): WorldInteriorUse {
   if (building.kind === "home") return "home";
   if (building.kind === "landmark") return "hall";
-  for (const words of [tags.join(" ").replace(/_/g, " "), building.role ?? "", building.name ?? ""].map(plain)) {
+  for (const words of [
+    tags.join(" ").replace(/_/g, " "),
+    building.role ?? "",
+    building.name ?? "",
+    note ? worldPlaceIs(note) : "",
+  ].map(plain)) {
     if (!words) continue;
     for (const [use, pattern] of USE_WORDS) if (pattern.test(words)) return use;
   }
   return building.kind === "place" ? "hall" : "workroom";
+}
+
+/** What a place is, from its description: the words up to where it stands, who keeps it or what else is told of it ("A lantern
+ *  shop run by an old badger" is a lantern shop), and what it is said to sell. */
+export function worldPlaceIs(note: string): string {
+  const first = note.split(/[.;:!?]\s|[\n(]/u)[0]!;
+  const is = first
+    .split(
+      /,|\s(?:that|where|which|who|whose|with|by|beside|behind|near|next to|on|in|at|under|above|across|opposite|run|kept|owned|full|since|from|of the|overlooking|known|famous)\s/iu,
+    )[0]!
+    .trim();
+  const sells = /\b(?:sell(?:s|ing)?|repairs?|bakes?|mends?)\s+([^.;:!?,]{3,60})/iu.exec(note)?.[1];
+  return `${is}${sells ? `, ${sells} shop` : ""}`.slice(0, 120);
 }
 
 /** Whether a building has rooms: not when it stands for a part of town (a quarter, a district), by its
@@ -835,7 +857,7 @@ export function layOutInterior(game: GameWorld, town: WorldTown, building: World
   const draw = worldPlaceDraw(game, town.settlementId);
   const random = worldStream(draw.seed, "interior", draw.id, building.id);
   const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
-  const use = building.use ?? worldInteriorUse(building, place?.tags);
+  const use = building.use ?? worldInteriorUse(building, place?.tags, place?.note);
   const tier = Math.min(3, Math.max(0, Math.round((town.width - 22) / 10)));
   const homeOf = (id: string) => town.homeOf[id] === building.id;
   const workOf = (id: string) => town.workOf[id] === building.id;

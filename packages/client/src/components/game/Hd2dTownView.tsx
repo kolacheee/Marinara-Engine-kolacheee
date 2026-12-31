@@ -70,7 +70,14 @@ import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-ov
 import { usePartyWalkers } from "./PartySpriteArt";
 import type { FigureLook } from "../../lib/figure-look";
 import { weakDevice } from "../../lib/weak-device";
-import type { Hd2dCompany, Hd2dDoor, Hd2dTownApi, Hd2dTownOptions, Hd2dWhere } from "../../lib/hd2d/town-scene";
+import type {
+  Hd2dCompany,
+  Hd2dDoor,
+  Hd2dTownApi,
+  Hd2dTownOptions,
+  Hd2dVenueDoor,
+  Hd2dWhere,
+} from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
 import { setRealCity } from "../../lib/hd2d/real-cities.js";
 import { useChat } from "../../hooks/use-chats";
@@ -314,7 +321,10 @@ export function Hd2dTownView({
     index: Hd2dTownIndex;
     byKey: Map<string, string>;
     spotWords: (key: string, info: Hd2dDoor) => string;
-    venues: () => Array<readonly [string, string]>;
+    venues: () => Hd2dVenueDoor[];
+    /** What the world's building behind a door sells, and its heading; null when it sells nothing, undefined when the
+     *  world has no such building of its own. */
+    shopAt: (key: string) => { title: string; about?: string; listed?: string } | null | undefined;
     toldDoor: (words: string, taken: ReadonlySet<string>) => string | null;
   } | null>(null);
   /** The story itself went through the next door: no visit is told, no minutes are added. */
@@ -363,6 +373,8 @@ export function Hd2dTownView({
   const storeMutation = useTownHomeStore();
   // Buying and selling at a shop's counter or a stall, with no model call: what it is called, while the party is there.
   const [counter, setCounter] = useState<string | null>(null);
+  /** The world's own building that counter is in, where it has one: what it is and what its maker listed. */
+  const [shopOf, setShopOf] = useState<{ about?: string; listed?: string } | null>(null);
   /** The inn the party is in, by name, where there is dice and cards; and whether it sits at the table. */
   const [tavernHere, setTavern] = useState<string | null>(null);
   const tavern = heldBy ? null : tavernHere;
@@ -767,8 +779,14 @@ export function Hd2dTownView({
             // (a building the story names a shop has a counter too, whatever house it stands in,
             // and one it names somebody's cottage has none)
             const livedIn = !!toldAs && LIVED_IN.test(toldAs.slice(1).join(" "));
-            const sells = !door.owned && !door.empty && !livedIn && (door.shop || SHOP_WORDS.test(counterName(door)));
-            setCounter(sells ? counterName(door) : null);
+            const known = toldAs ? undefined : placingRef.current?.shopAt(door.key);
+            const sells =
+              !door.owned &&
+              !door.empty &&
+              !livedIn &&
+              (known === undefined ? door.shop || SHOP_WORDS.test(counterName(door)) : known !== null);
+            setCounter(sells ? (known?.title ?? counterName(door)) : null);
+            setShopOf(sells && known ? known : null);
             setTavern(
               !door.owned &&
                 !door.empty &&
@@ -822,6 +840,7 @@ export function Hd2dTownView({
             if (who.kind === "company") openCompanyPage();
             if (who.kind === "stall") {
               setCounter(t("game.town3d.counter.stall"));
+              setShopOf(null);
               setAllNight(false);
               setStallShut(!!who.shut);
               setShopping("counter");
@@ -899,14 +918,28 @@ export function Hd2dTownView({
                 }
                 // A cinema, a garage, a mage's tower: their own fronts on the street and their own rooms inside.
                 api?.setVenues([
-                  ...indexLib.venueDoors(live.current.town, byKey),
+                  ...indexLib.venueDoors(live.current.town, byKey, plainKit),
                   ...toldVenues(readToldDoors(chatId, settlementId)),
                 ]);
                 placingRef.current = {
                   index,
                   byKey,
                   spotWords: (key, info) => indexLib.spotWords(index, key, info),
-                  venues: () => indexLib.venueDoors(live.current.town, byKey),
+                  venues: () => indexLib.venueDoors(live.current.town, byKey, plainKit),
+                  shopAt: (key) => {
+                    const building = live.current.town?.buildings.find((each) => each.id === byKey.get(key));
+                    if (!building || building.kind === "home") return undefined;
+                    const shop = indexLib.buildingShop(building, plainKit);
+                    // a workplace without a name keeps the words of its door
+                    if (!building.name) return shop?.room ? { title: shop.room } : undefined;
+                    return (
+                      shop && {
+                        title: building.name,
+                        about: [building.about, shop.room].filter(Boolean).join(", "),
+                        ...(building.sells ? { listed: building.id } : {}),
+                      }
+                    );
+                  },
                   toldDoor: (words, taken) => indexLib.toldDoor(index, words, taken, sceneChron),
                 };
                 // For the Places window: what the story knows by name, then the town's own great buildings near its middle.
@@ -1472,7 +1505,7 @@ export function Hd2dTownView({
           }
           overworld={overworld}
           held={carried}
-          goods={shopGoodsFor(counter ?? "", overworld.supplyShop ?? [])}
+          goods={shopGoodsFor(counter ?? "", overworld.supplyShop ?? [], shopOf ?? undefined)}
           disabled={!canWalk || (shopping === "counter" && shopShut) || trading}
           waiting={
             shopping === "counter" && shopShut

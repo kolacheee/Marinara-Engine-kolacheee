@@ -1227,6 +1227,9 @@ export interface OverworldState {
     runsOn?: string;
     /** The trade that sells a `ware` (shared world/shop-wares.ts). */
     trade?: WorldWareTrade;
+    /** The places whose makers listed it as sold there; `only`: no other shop has it. */
+    at?: string[];
+    only?: true;
   }>;
   /** Why prices here are not the usual ones: a siege, a failed harvest, a good year. */
   dearth?: WorldDearthKind;

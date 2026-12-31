@@ -544,6 +544,7 @@ export function worldWhereYouAreText(
     );
   if (place.tags.length) lines.push(`- Known for: ${place.tags.map((tag) => labelOf(kit.placeTags, tag)).join(", ")}.`);
   if (place.note) lines.push(`- ${place.note}`);
+  if (place.sells?.length) lines.push(`- For sale here: ${place.sells.map((good) => good.name).join(", ")}.`);
   if (place.hold && place.rank !== undefined) lines.push(`- ${worldHoldLine(place)}`);
   lines.push(
     ...worldLandLines(
@@ -626,7 +627,18 @@ export function worldWhereYouAreText(
     ? inside.filter((each) => byId.has(each.id) && worldOutInTheLand(each as WorldPlace, settlement))
     : [];
   const within = inside.filter((each) => !out.includes(each));
-  if (within.length) lines.push(`- Inside it: ${within.map((each) => each.name).join(", ")}.`);
+  // What its maker says of a place inside it is told with its name.
+  const told = (each: (typeof inside)[number]) => {
+    const own = byId.get(each.id);
+    if (!own || !(own.byHand || own.sells || game.edits?.places?.some((edit) => edit.id === own.id && edit.note)))
+      return each.name;
+    const parts = [
+      own.note?.replace(/\.$/u, ""),
+      own.sells?.length ? `sells ${own.sells.map((good) => good.name).join(", ")}` : undefined,
+    ].filter(Boolean);
+    return parts.length ? `${each.name} (${parts.join("; ")})` : each.name;
+  };
+  if (within.length) lines.push(`- Inside it: ${within.map(told).join(", ")}.`);
   if (out.length)
     lines.push(
       `- Out in the land by it, a journey away and not inside it: ${out

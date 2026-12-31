@@ -419,7 +419,7 @@ export function worldHomeAsk(
 export function coinsNamed(name: string): string {
   return name
     .replace(
-      /^(.*?\b)?(dollar|cent|credit|coin|crown|pound|euro|franc|ruble|token|tael|ducat|florin|shilling|mark|centime|rupee|anna|peso|centavo|guilder|escudo|piastre|kopek)(?= of |$)/iu,
+      /^(.*?\b)?(dollar|cent|credit|coin|crown|pound|euro|franc|ruble|token|tael|ducat|florin|shilling|mark|centime|rupee|anna|peso|centavo|guilder|escudo|piastre|kopek|button|acorn|bead|shell|cap|chip|bit|feather|pearl|seed|piece|note|bill|pin|ring|disc|gem|scale|nut|stamp|plate|crystal|thaler|denier|obol|sovereign|farthing|nickel|dime|quarter)(?= of |$)/iu,
       "$&s",
     )
     .replace(/\bpenny$/iu, "pence");

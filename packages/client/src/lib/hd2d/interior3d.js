@@ -93,6 +93,15 @@ function wares(goods, W, D, y, z, g, k = 0, x0 = 0) {
       case 'cooper': { cyl(.08, .07, .16, mat.wood(), x, y + .08, z, g, 10); for (const hy of [.03, .13]) cyl(.083, .083, .015, mat.iron(), x, y + hy, z, g, 10); break; }   // little kegs and piggins
       case 'dyer': { box(.16, .06, .18, plain(WARE.dyes[j], { rough: 1 }), x, y + .03, z, g); break; }   // dyed hanks of yarn
       case 'carpenter': { box(.22, .05, .1, mat.wood(), x, y + .025, z, g); box(.04, .03, .08, mat.iron(), x + .06, y + .065, z, g); break; }   // planes
+      case 'lamps': { const d = mat.dark(); if (j === 4) { box(.16, .05, .12, mat.wood(), x, y + .025, z, g); for (const c of [-.05, 0, .05]) cyl(.014, .014, .12, mat.candle(), x + c, y + .11, z, g, 6); break; }   // lanterns: a base, a lit pane, a cap and its ring
+        box(.13, .025, .13, d, x, y + .012, z, g); box(.09, .13, .09, plain(0xffc860, { emissive: 0xffb040, ei: .9 }), x, y + .09, z, g); for (const a of [-1, 1]) for (const b of [-1, 1]) box(.014, .13, .014, d, x + a * .05, y + .09, z + b * .05, g); cyl(.02, .09, .05, d, x, y + .18, z, g, 4); const t = new THREE.Mesh(new THREE.TorusGeometry(.025, .007, 5, 8), d); t.position.set(x, y + .225, z); g.add(t); break; }
+      case 'books': { let u = -.1; for (let t = 0; t < 5; t++) { const h = .15 + ((i * 3 + t * 5 + k) % 4) * .018; box(.034, h, .14, plain(WARE.cloth[(j + t) % 5], { rough: .9 }), x + u, y + h / 2, z, g); u += .04; } break; }
+      case 'post': { if (j % 2) { box(.2, .11, .16, plain(0xb08a58, { rough: 1 }), x, y + .055, z, g); box(.2, .004, .02, mat.linen(), x, y + .112, z, g); box(.02, .004, .16, mat.linen(), x, y + .112, z, g); } else for (let t = 0; t < 4; t++) box(.15, .012, .1, t % 2 ? mat.linen() : plain(0xd8c49a, { rough: 1 }), x + (t % 2) * .012, y + .006 + t * .013, z, g); break; }   // parcels and bundles of letters
+      case 'flowers': { cyl(.055, .042, .11, mat.clay(), x, y + .055, z, g, 9); const c = plain([0xd8506a, 0xf0b840, 0xe8e4f0, 0x9a6ac8, 0xe87a3a][j], { rough: 1 }); for (const [a, b, h] of [[-.05, 0, .2], [.05, .02, .21], [0, -.03, .25], [.01, .05, .18]]) { cyl(.006, .006, h - .1, WARE.green(), x + a * .7, y + .1 + (h - .1) / 2, z + b, g, 4); const f = new THREE.Mesh(new THREE.SphereGeometry(.034, 7, 5), c); f.position.set(x + a, y + h + .01, z + b); g.add(f); } break; }
+      case 'toys': { const c = plain(WARE.cloth[j], { rough: .8 }); if (j % 3 === 0) { box(.09, .09, .09, c, x - .05, y + .045, z, g); box(.09, .09, .09, WARE.turned(), x + .05, y + .045, z, g); box(.09, .09, .09, plain(WARE.cloth[(j + 2) % 5], { rough: .8 }), x, y + .135, z, g); }   // blocks, a ball, a little figure
+        else if (j % 3 === 1) { const b = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 7), c); b.position.set(x, y + .075, z); g.add(b); } else { cyl(.035, .06, .13, c, x, y + .065, z, g, 8); const b = new THREE.Mesh(new THREE.SphereGeometry(.042, 8, 6), WARE.turned()); b.position.set(x, y + .165, z); g.add(b); } break; }
+      case 'jewels': { box(.15, .03, .13, plain(0x5a2430, { rough: 1 }), x, y + .015, z, g); const gold = plain(0xe0b040, { rough: .35 }); const t = new THREE.Mesh(new THREE.TorusGeometry(.035, .009, 6, 12), gold); t.rotation.x = -Math.PI / 2; t.position.set(x - .03, y + .04, z); g.add(t); box(.028, .03, .028, plain([0x3a8ad8, 0xc83a4a, 0x3aa868, 0xd8d8e8, 0xa850c8][j], { rough: .3 }), x + .045, y + .045, z, g); break; }
+      case 'butcher': { const c = j % 2 ? plain(0xa84a3a, { rough: .8 }) : plain(0xc87a5a, { rough: .8 }); if (j % 3 === 2) { for (const a of [-.05, 0, .05]) { const b = cyl(.022, .022, .16, c, x + a, y + .025, z, g, 7); b.rotation.x = Math.PI / 2; } } else { const b = new THREE.Mesh(new THREE.SphereGeometry(.09, 9, 7), c); b.scale.set(1.1, .7, .85); b.position.set(x, y + .06, z); g.add(b); cyl(.018, .018, .12, mat.linen(), x + .1, y + .07, z, g, 6).rotation.z = 1.3; } break; }   // sausages and hams
       default: cyl(.07, .06, .2, (i + k) % 2 ? mat.clay() : mat.pewter(), x, y + .1, z, g); } } }
 
 // ---------------------------------------------------------------- props from the plan, fitted to their cells (origin: footprint centre, front faces +z)
@@ -615,6 +624,8 @@ export function furniturePiece(kit, type, w, d, o = {}, rnd = null) {
   if (rnd) Math.random = rnd;
   try { const make = () => standIn('furniture', type, kit || 'medieval', BUILD[type]?.(w, d, { forms: true, p: {}, ...o }) || null); return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
 }
+// the plain shelf and table that show a small shop's own wares in the settings whose shelves hold books (venues.js tradeshop)
+const GOODS_ON = { shelf: BUILD.shelf, table: BUILD.table };
 function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
@@ -815,7 +826,7 @@ function buildInterior0(pl, opt = {}) {
           const d = oy && c.x + c.w === t.x ? [1, 0] : oy && t.x + t.w === c.x ? [-1, 0] : ox && c.y + c.h === t.y ? [0, 1] : ox && t.y + t.h === c.y ? [0, -1] : null; if (d) { best = d; break; } }
         if (best) TUCK.set(c, { rot: best[1] > 0 ? 2 : best[1] < 0 ? 0 : best[0] > 0 ? 1 : 3, dx: best[0] * (c.type === 'stool' ? .3 : .36), dy: best[1] * (c.type === 'stool' ? .3 : .36) }); } }
     for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
-      const m = standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
+      const m = pl.venue === 'tradeshop' && p.goods && KITN && KITN !== 'medieval' && (p.type === 'shelf' || p.type === 'table') ? GOODS_ON[p.type](fw, fd, { goods: p.goods, forms: false }) : standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
       const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
       m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][tk && (p.w === 1 && p.h === 1) ? tk.rot : p.rot] || 0;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(m);

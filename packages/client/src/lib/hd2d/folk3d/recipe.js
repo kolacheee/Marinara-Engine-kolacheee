@@ -39,7 +39,7 @@ export const CLOTHES = { hair: names('hair'), beard: names('beard'), top: names(
 export { FACE_PARTS, IRISES };
 /** how they stand about; `armed` poses are for those with a weapon in the right hand */
 export const POSE_LIST = POSE_NAMES, isArmed = (R) => R.parts.some((x) => x.startsWith('extra:') && GEAR.arms.includes(x.slice(6)) && !/shield$|bow$/.test(x));
-export const STYLES = Object.keys(FACE_STYLES), RACES = Object.keys(PEOPLES).filter((x) => !['reptilian', 'avian', 'amphibian'].includes(x));
+export const STYLES = Object.keys(FACE_STYLES), RACES = Object.keys(PEOPLES).filter((x) => !['reptilian', 'avian', 'amphibian', 'animalfolk'].includes(x));
 /** settings by the wardrobe's own names; the first is the one without a name there */
 export const SETTINGS = ['medieval', 'eastern', 'scrap', 'modern', 'cyber', 'space', 'twenties'];
 export const COLOURS = Object.keys(SLOT);

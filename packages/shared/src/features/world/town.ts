@@ -24,7 +24,13 @@ import {
 import type { GameWorld } from "./game-world.js";
 import type { WorldPresent } from "./ledger.js";
 import { WORLD_PEOPLE_DEFAULTS, worldCast, worldPeopleNow, type WorldPerson } from "./people.js";
-import { worldBuildingHasRooms, worldInteriorEditIssues, worldInteriorUse, worldNamedPlaceUse } from "./interior.js";
+import {
+  worldBuildingHasRooms,
+  worldInteriorEditIssues,
+  worldInteriorUse,
+  worldNamedPlaceUse,
+  worldPlaceIs,
+} from "./interior.js";
 import type { WorldInteriorUse } from "./furniture.js";
 import { worldMapEditIssues, worldSiteEditIssues } from "./place-maps.js";
 import { worldBandEditIssues } from "./spawns.js";
@@ -48,6 +54,10 @@ export interface WorldTownBuilding {
   name?: string;
   /** Work: the trade (the kit's word for the role) of the people who work here. */
   role?: string;
+  /** What its maker or the world says it is, in a few words ("a lantern shop"), for its trade and its rooms. */
+  about?: string;
+  /** Its maker listed what it sells. */
+  sells?: true;
   /** Who lives here (a home) or works here (anything else). */
   people: string[];
   /** What its rooms are furnished as, worked out once when the town is laid out (from
@@ -512,7 +522,10 @@ function layOutTown(
   // What each building is furnished as, once: the schedule and the rooms both read it.
   for (const building of buildings) {
     const place = building.placeId ? world.places.find((each) => each.id === building.placeId) : undefined;
-    if (worldBuildingHasRooms(game, building)) building.use = worldInteriorUse(building, place?.tags);
+    if (worldBuildingHasRooms(game, building)) building.use = worldInteriorUse(building, place?.tags, place?.note);
+    const about = place?.note && worldPlaceIs(place.note);
+    if (about) building.about = about;
+    if (place?.sells) building.sells = true;
   }
   // Someone whose workplace found no lot is in the square by day.
   for (const [personId, at] of Object.entries(workOf)) {

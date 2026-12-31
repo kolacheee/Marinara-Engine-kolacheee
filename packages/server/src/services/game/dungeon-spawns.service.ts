@@ -55,7 +55,10 @@ import {
   gameDungeonFoeTagsPatch,
   gameDungeonMet,
   marinaraBestiaryFor,
+  marinaraEncounterRating,
+  marinaraEncounterThreat,
   marinaraEnemyFamilyByName,
+  marinaraEnemySettingCap,
   marinaraDrawnAs,
   MARINARA_BESTIARY_SETTINGS,
   marinaraRandom,
@@ -423,6 +426,46 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
     placed: foe.level ? ("level" as const) : ("foe" as const),
     ...(name && name !== family.id ? { name } : {}),
   }));
+}
+
+/**
+ * How hard a maker's enemies are for parties of one to six, by the Engine's own rules: the group as it is placed, against
+ * a party of the level the enemies have (a test builder had no way to tell before playing it, 2026-12-31). A creature the
+ * Engine doesn't know by name is measured as the closest match a game would use; `exact` says none was guessed.
+ */
+export function placedFoesDanger(
+  setting: MarinaraBestiarySetting,
+  foes: readonly Pick<GameDungeonFoe, "creature" | "count" | "level" | "tier">[],
+): { level: number; exact: boolean; ratings: Array<ReturnType<typeof marinaraEncounterRating>> } | null {
+  const given = foes.find((foe) => foe.level)?.level;
+  let exact = true;
+  const found = foes.flatMap((foe) => {
+    const placed = { ...foe, id: "", x: 0, y: 0 } as GameDungeonFoe;
+    const family = placedFamily(placed, setting, foe.level ?? given ?? 1);
+    if (!family) return [];
+    const named = marinaraEnemyFamilyByName(foe.creature, setting);
+    if (named?.id !== family.id) exact = false;
+    // With no level given, the first one this creature is met at under that name.
+    const bands = family.names[setting] ?? [];
+    const band = bands.find((each) => each.name?.toLowerCase() === foe.creature.trim().toLowerCase());
+    const from = Math.max(family.levels[0], band?.from ?? family.levels[0]);
+    return [{ foe, family, from }];
+  });
+  if (!found.length) return null;
+  const level = given ?? Math.max(...found.map((each) => each.from));
+  const group: MarinaraEncounterFoe[] = found.flatMap(({ foe, family }) =>
+    Array.from({ length: Math.min(12, foe.count ?? 1) }, () => ({
+      familyId: family.id,
+      tier: foe.tier ?? ("standard" as const),
+      level: Math.max(family.levels[0], Math.min(marinaraEnemySettingCap(family, setting), foe.level ?? level)),
+    })),
+  );
+  const threat = marinaraEncounterThreat(group, level);
+  return {
+    level,
+    exact,
+    ratings: [1, 2, 3, 4, 5, 6].map((size) => marinaraEncounterRating(threat, { level, size })),
+  };
 }
 
 /** What a placed foe is of the bestiary. A game whose world has no bestiary of its own (a written setting) goes by

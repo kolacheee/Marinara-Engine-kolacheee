@@ -185,9 +185,9 @@ function beastHead(p, { lumps, light, nose, lip, mid = [0, .4, .08], lipR = .008
   p.lip = lip; if (lip) { const c = new THREE.CatmullRomCurve3(lip.map((q) => V(...onSkin(f, ...q, 0)))), half = Array.from({ length: 9 }, (_, i) => onSkin(f, ...c.getPoint(i / 8).toArray(), .006)), all = [...half.slice(1).reverse().map(([x, y, z]) => [-x, y, z]), ...half]; H(p, pipe(all, [.002, lipR, lipR, lipR, lipR, lipR, .002], { n: 28, seg: 5 }), m('dark', 'plain'), { kind: 4 }); }
   return f; }
 /** the whole of a head's parts, set higher on the neck */
-const lifted = (h, make) => (p) => { const add = p.add; p.lift = p.raised = h; p.add = function (j, g, mt, o = {}) { return add.call(this, j, g, mt, j === 'head' ? { ...o, at: [(o.at ?? [0])[0], (o.at?.[1] ?? 0) + h * this.hs, o.at?.[2] ?? 0] } : o); }; try { make(p); } finally { p.add = add; delete p.lift; } };
+export const lifted = (h, make) => (p) => { const add = p.add; p.lift = p.raised = h; p.add = function (j, g, mt, o = {}) { return add.call(this, j, g, mt, j === 'head' ? { ...o, at: [(o.at ?? [0])[0], (o.at?.[1] ?? 0) + h * this.hs, o.at?.[2] ?? 0] } : o); }; try { make(p); } finally { p.add = add; delete p.lift; } };
 const LIFT = { wolfhead: .06, foxhead: .08, cathead: .08, bigcathead: .07, bearhead: .05, boarhead: .05, mousehead: .1, lizardhead: .16, dragonhead: .13, froghead: .1, sharkhead: .13, turtlehead: .13, bathead: .1, hawkhead: .09, crowhead: .1, owlhead: .08, songhead: .08, bullhead: .04 };
-const whiskers = (p, y, z, x = .07, l = .3) => twice(p, (s) => { for (const k of [-1, 0, 1]) H(p, pipe([[s * x, y + k * .022, z], [s * (x + l * .5), y + .012 + k * .05, z + .02], [s * (x + l), y - .01 + k * .09, z - .06]], [.0045, .004, .002], { n: 5, seg: 4 }), m('linen', 'plain'), { kind: 4 }); });
+export const whiskers = (p, y, z, x = .07, l = .3) => twice(p, (s) => { for (const k of [-1, 0, 1]) H(p, pipe([[s * x, y + k * .022, z], [s * (x + l * .5), y + .012 + k * .05, z + .02], [s * (x + l), y - .01 + k * .09, z - .06]], [.0045, .004, .002], { n: 5, seg: 4 }), m('linen', 'plain'), { kind: 4 }); });
 /** cheek fur: soft pointed locks sweeping back and down */
 const jowls = (p, L = [[.3, .4, .0, .2], [.31, .28, -.02, .22], [.26, .17, -.03, .2]]) => twice(p, (s) => { for (const [x, y, z, l] of L) H(p, pipe([[s * (x - .08), y + .03, z + .06], [s * (x + .02), y - .02, z + .01], [s * (x + l * .55), y - l * .55, z - l * .45], [s * (x + l * .62), y - l * .95, z - l * .62]], [.07, .078, .045, .004], { n: 9, seg: 8 }), m('skin', 'plain')); });
 /** heavy brows, so an animal looks out from under something */
@@ -247,8 +247,8 @@ Object.assign(KIN, {
 });
 
 const beastFace = { form: 'oval', contour: .35, lashes: 0, nose: 'none', mouth: 'none', brow: 'none', mark: 'none', mark2: 'none', lipstick: 0, shadowK: 0, flush: 0, flushNose: 0, eyeX: .185, eyeY: .445, jaw: 0, chin: 0, cheek: 0, bridge: 0, taper: 0, hollow: 0 };
-const beast = (o) => ({ skin: FUR, fur: 'skin', iris: AMBER, hair: 'none', beard: 0, ...o, face: (c) => ({ ...beastFace, eye: c.pick(['almond', 'cat', 'round', 'sharp', 'droopy']), size: .088, pupil: c.pick(['plain', 'dark', 'soft']), irisK: .76, eyeX: .212, eyeY: .5, paint: c.inner, ...(typeof o.face === 'function' ? o.face(c) : o.face) }) });
-const small = (tall, wide, headK) => ({ tall, wide, headK });
+export const beast = (o) => ({ skin: FUR, fur: 'skin', iris: AMBER, hair: 'none', beard: 0, ...o, face: (c) => ({ ...beastFace, eye: c.pick(['almond', 'cat', 'round', 'sharp', 'droopy']), size: .088, pupil: c.pick(['plain', 'dark', 'soft']), irisK: .76, eyeX: .212, eyeY: .5, paint: c.inner, ...(typeof o.face === 'function' ? o.face(c) : o.face) }) });
+export const small = (tall, wide, headK) => ({ tall, wide, headK });
 /** skin, hairs, iris, horn, glow, fur, inner: colours to pick from ('skin' or 'hair' = the same as that); hair: 'none' or styles; add: KIN parts, or a function that picks them;
  *  bottom: a KIN part instead of what they wear below; head: a KIN part instead of the head; tall, wide, headK: their build; face: see faces.js */
 /** the shapes these are made of, for whoever builds on */

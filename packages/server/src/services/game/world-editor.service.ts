@@ -93,6 +93,9 @@ export function worldForEditor(game: GameWorld) {
       at: place.at,
       ...(place.size ? { size: place.size, rank: place.rank } : {}),
       tags: place.tags,
+      ...(place.note ? { note: place.note } : {}),
+      /** The description names it: it stays in a world of only the maker's own (`edits.onlyMade`). */
+      ...(place.named ? { named: true } : {}),
     })),
     startId: compiled.startId,
     /** The groups a person added by hand may lead. */
@@ -246,6 +249,8 @@ export function storyNamesOf(game: GameWorld) {
       (deed) => game.kit.change.kinds[WORLD_DEED_KINDS[deed]].on,
     ),
     expressions: STORY_EXPRESSIONS,
+    // The setting its enemies are measured in.
+    kit: { id: game.kit.id, family: worldKitArtFamily(game.kit) ?? null },
   };
 }
 

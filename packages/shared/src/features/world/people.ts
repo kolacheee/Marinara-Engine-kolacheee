@@ -6,6 +6,7 @@
 // there), from the place's own stream, so they are the same people on every read.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
+import { worldAnimalFigure, worldAnimalPeople } from "./animal-figures.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
 import { WORLD_HOLD_KINDS, WORLD_HOLD_NAMES } from "./hold-kinds.js";
@@ -251,7 +252,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   const from = worldStream(draw.seed, "from", draw.id);
   const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
   const newcomers = new Map<string, WorldNewcomer>();
-  const count = Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
+  const count = edits?.onlyMade
+    ? 0
+    : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
   for (let index = 0; index < count; index++) {
     // Most are of the place's own people; some came from elsewhere, mostly from near by.
     const newcomer = place.hold ? undefined : worldNewcomer(game, settlement, arrivals, from);
@@ -307,6 +310,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       if (kind) person.kind = kind;
     });
   }
+  // In a world of animals everybody the world draws is one too.
+  const animals = place.hold ? undefined : worldAnimalPeople(game);
+  if (animals) for (const person of people) person.kind = pick(animals, worldStream(draw.seed, "animal", person.id));
   // The town's past (the chronicle): some of its people died, and someone took up their work and house.
   // A person renamed by hand is the one the owner meant, so they lived.
   const renamed = new Set((edits?.people ?? []).map((each) => each.id));
@@ -638,7 +644,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     person.group ? `of ${person.group}` : "",
     person.manner ?? (person.byHand ? "" : `${person.temperament}, cares about ${person.value}, ${person.speech}`),
     person.kind ?? "",
-    ...(person.byHand && person.kind
+    ...(isCreature(person)
       ? [creatureTold(person)]
       : [
           [
@@ -669,6 +675,10 @@ export const worldPersonDrive = (person: WorldPerson): string =>
     .filter(Boolean)
     .join("; ");
 
+/** Somebody whose looks the drawn words, which are a human's, say nothing of. */
+const isCreature = (person: WorldPerson): boolean =>
+  !!person.kind && (!!person.byHand || worldAnimalFigure(person.kind) !== undefined);
+
 /** What the maker said of somebody who is not human: nothing is drawn for them, as the drawn words are a human's. */
 const creatureTold = (person: WorldPerson): string =>
   [
@@ -682,7 +692,7 @@ const creatureTold = (person: WorldPerson): string =>
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 export const worldPersonLook = (person: WorldPerson): string =>
   [
-    person.byHand && person.kind
+    isCreature(person)
       ? [person.kind, creatureTold(person)].filter(Boolean).join(", ")
       : `${person.sex ? `a ${worldSexSaid(person.sex, person.years)}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${
           person.look

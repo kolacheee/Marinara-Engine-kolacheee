@@ -2,7 +2,7 @@
 // card has no sprite was a stranger in the setting's clothes: a medic in a grey hoodie walked about in a black suit
 // (Sonnet modern playtest, 2026-12-23). Only what the words say plainly is read; the rest stays made from the name.
 
-import { worldFigurePeoples } from "@marinara-engine/shared";
+import { WORLD_ANIMAL_FIGURES, worldAnimalFigure, worldAnimalTold, worldFigurePeoples } from "@marinara-engine/shared";
 import { unarmedWorld } from "./unarmed-world";
 
 export interface FigureLook {
@@ -18,6 +18,8 @@ export interface FigureLook {
   folk?: boolean;
   /** What people they are of, where the words say it outright ("dwarf"): one of lib/hd2d/folk3d/peoples.js. */
   race?: string;
+  /** Which animal, for one who is an animal in clothes (`race` "animalfolk"). */
+  animal?: string;
   /** Works at a forge. */
   smith?: boolean;
   fem?: boolean;
@@ -421,9 +423,15 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     .filter((clause) => clause.trim());
   // Only a word that stands by itself ("Dwarf, middle-aged, stocky"): a vampire hunter is no vampire.
   const race = clauses.flatMap((clause) => (/^\s*[\w-]+\s*$/.test(clause) ? worldFigurePeoples(clause) : []))[0];
+  const animal = race
+    ? undefined
+    : (clauses
+        .map((clause) => (/^\s*(?:[\w'-]+\s+){0,2}[\w-]+\s*$/.test(clause) ? worldAnimalFigure(clause) : undefined))
+        .find(Boolean) ?? worldAnimalTold(text));
   const said = clauses.join(" , ");
   const look: FigureLook = {
     ...(race ? { race } : {}),
+    ...(animal ? { race: "animalfolk", animal } : {}),
   };
   const she = count(
     text,
@@ -681,6 +689,24 @@ const NO_POLES = new Set(["modern_day", "the_1920s"]);
 
 /** Whether a thing by this name is a weapon a figure can hold. */
 export const isDrawnWeapon = (name: string) => ARMS.some(([words]) => words.test(name.toLowerCase()));
+
+/** The look with the figure a world's maker chose for somebody ("human", a people or an animal), whatever the words say. */
+export function withFigure(look: FigureLook, figure: string | undefined): FigureLook {
+  if (!figure) return look;
+  const { race: _race, animal: _animal, ...rest } = look;
+  if (figure === "human") return rest;
+  return WORLD_ANIMAL_FIGURES.includes(figure)
+    ? { ...rest, race: "animalfolk", animal: figure }
+    : { ...rest, race: figure };
+}
+
+/** Somebody of a world of animals nobody called one: an animal of theirs, the same for the same name. */
+export function withAnimal(look: FigureLook, name: string, animals: readonly string[] | undefined): FigureLook {
+  if (!animals?.length || look.race || look.none) return look;
+  let h = 7;
+  for (const c of name.trim().toLowerCase()) h = (Math.imul(h, 31) + c.codePointAt(0)!) >>> 0;
+  return { ...look, race: "animalfolk", animal: animals[h % animals.length]! };
+}
 
 /** The weapon somebody has equipped, as their figure holds it; undefined when it has no picture. */
 function armOf(weapon: EquippedWeapon | undefined, kit: string | null | undefined): string | undefined {

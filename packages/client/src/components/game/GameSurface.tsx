@@ -1,7 +1,7 @@
 import { FoeTellingContext, PartySpriteProvider, type FoeTelling } from "./PartySpriteArt";
 import { defaultPartySpriteArt, figureKit } from "../../lib/party-sprite-member";
 import { equippedWeapon } from "../../lib/equipped-weapon";
-import { figureLook, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
+import { figureLook, withAnimal, withFigure, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
@@ -30,6 +30,8 @@ import {
   worldBattlefields,
   worldElementId,
   worldElementSet,
+  worldAnimalFigure,
+  worldAnimalPeople,
   worldColorsWorn,
   worldSexSaid,
   toldFoesLeft,
@@ -10056,8 +10058,11 @@ function GameSurfaceComponent({
     const { main, second, wear } = worn;
     return { ...look, colours: { main, second, ...(wear === "mark" ? { mark: true } : {}) } };
   };
+  /** The animals the people of this world are, when it is a world of animals. */
+  const animals = useMemo(() => (gameWorld ? worldAnimalPeople(gameWorld) : undefined), [gameWorld]);
   /** What is known of somebody's looks, for their figure. */
-  const looksOf = (name: string): FigureLook => {
+  const looksOf = (name: string): FigureLook => withAnimal(looksKnown(name), name, animals);
+  const looksKnown = (name: string): FigureLook => {
     // whoever was "Merriweather's minder" until he said "Name's Duro" is one man under both names
     const names = namesOf(name);
     const called = names.map((each) => each.trim().toLowerCase());
@@ -10066,13 +10071,18 @@ function GameSurfaceComponent({
     // what the game keeps of them, then what the story told, then what their name says
     // somebody the world's maker described looks as written, whatever the story's cast list says
     const written = gameWorld?.edits?.addedPeople?.find(
-      (each) => (each.look || each.noFigure || each.species) && called.includes(each.name.trim().toLowerCase()),
+      (each) =>
+        (each.look || each.noFigure || each.species || each.figure) && called.includes(each.name.trim().toLowerCase()),
     );
     if (written?.noFigure) return { none: true };
     if (written) {
-      const { sex, years, look = "", species } = written;
+      const { sex, years, look = "", species, figure } = written;
       const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${look}`;
-      return inColors({ ...told(figureLook(words, femOfWords(sex))), folk: true }, name, npc?.description)!;
+      return inColors(
+        { ...withFigure(told(figureLook(words, femOfWords(sex))), figure), folk: true },
+        name,
+        npc?.description,
+      )!;
     }
     const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
     const as = names[0] === name ? {} : { as: names[0] };
@@ -10094,8 +10104,15 @@ function GameSurfaceComponent({
   const partyMembers = useMemo(() => {
     const told = JSON.parse(membersTold) as FigureLook[];
     const meta = { gameCompanyColors: chatMeta.gameCompanyColors, gameMemberGear: chatMeta.gameMemberGear };
-    return cardMembers.map((member, i) => ({ ...member, look: inCompanyGear(told[i]!, meta, member.name) }));
-  }, [cardMembers, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
+    return cardMembers.map((member, i) => {
+      // somebody the world's maker wrote is what they made them, in the party too
+      const name = member.name.trim().toLowerCase();
+      const written = gameWorld?.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name);
+      const chosen = written?.figure ?? worldAnimalFigure(written?.species);
+      const look = withAnimal(withFigure(told[i]!, chosen), member.name, animals);
+      return { ...member, look: inCompanyGear(look, meta, member.name) };
+    });
+  }, [animals, cardMembers, gameWorld, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
    *  then anybody who has left the party but still carries something. */

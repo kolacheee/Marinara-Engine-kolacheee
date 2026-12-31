@@ -459,6 +459,7 @@ import {
   storyQuestPlaces,
   storyState,
   gameCombatStyleInPlay,
+  storyScenesAhead,
   storyTurn,
   storyChoiceShown,
   stripChoicesTags,
@@ -13064,6 +13065,34 @@ export function createGenerationRunner(
               ) {
                 assistantSpatialDirective = { type: "move", destinationId: mapped.id };
               }
+            }
+          }
+          // A scene of the story this reply has led to (the party came to its place) is shown at the reply's end, before
+          // the choices it closes with.
+          const storyScenesTold = turnWorld && fullResponse.trim() ? await turnStory() : null;
+          if (turnWorld && storyScenesTold) {
+            const before = await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null);
+            const scenes = storyScenesAhead(
+              storyScenesTold.story,
+              {
+                game: turnWorld,
+                replies: before.all,
+                repliesBefore: (before.carried?.replies ?? 0) + before.all.length - (before.carried?.tags ? 1 : 0),
+                added: turnPresent?.places,
+                day: turnPresent?.day ?? 0,
+                playerName: personaName,
+                party: storyPartyNames(chatMeta),
+                partySize: storyScenesTold.turn.partySize,
+                ...(turnPresent ? { facts: storyWorldFacts(chatMeta, turnPresent) } : {}),
+              },
+              fullResponse,
+            );
+            if (scenes.length) {
+              const choices = /\s*\[choices:[^\]]*\]\s*$/iu.exec(fullResponse);
+              const told = choices ? fullResponse.slice(0, choices.index) : fullResponse.trimEnd();
+              fullResponse = `${told}\n\n${scenes.join("\n\n")}${choices ? `\n\n${choices[0].trim()}` : ""}`;
+              turnShownScenes = [...turnShownScenes, ...scenes];
+              contentReplaced = true;
             }
           }
           // The past the reply asks for: answered in place, carried on the next turn.

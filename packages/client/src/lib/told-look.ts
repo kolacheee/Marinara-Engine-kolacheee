@@ -1,4 +1,5 @@
 import { worldTitleSex } from "@marinara-engine/shared";
+import { worldAnimalTold } from "@marinara-engine/shared";
 import { figureLook, figureLookQuery, type EquippedWeapon, type FigureLook } from "./figure-look";
 
 /** Words in a name that say what somebody is, not who: not enough to find them in the story by. */
@@ -345,7 +346,10 @@ export function cardLook(
   const known = plain.fem === undefined && fem !== undefined ? { ...figureLook(about, fem), fem } : plain;
   // a trade or a weapon in the short words is not how they look
   const { folk: _folk, arm: _arm, ...more } = figureLook(short, fem);
-  return withTold(known, more);
+  // a card is somebody's: "a young mouse from the mill" is no mouse underfoot
+  const texts = [about, short, ...extra].filter((each): each is string => typeof each === "string");
+  const animal = known.race || more.race ? undefined : texts.map((each) => worldAnimalTold(each, true)).find(Boolean);
+  return { ...withTold(known, more), ...(animal ? { race: "animalfolk", animal } : {}) };
 }
 
 const NAME = "\\p{Lu}[\\p{L}'’-]+(?:\\s(?:(?:of|the|von|van|de)\\s)?\\p{Lu}[\\p{L}'’-]+){0,2}";

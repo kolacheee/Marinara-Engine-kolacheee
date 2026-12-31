@@ -2329,6 +2329,8 @@ export interface StoryTurn {
   /** The scenes shown as written, as the player sees them: told to the Game Master to follow on, and
    *  kept as written by any rewrite. */
   shown: string[];
+  /** Those a reply can show as soon as it is written (`storyScenesAhead`): of an event it brought about itself. */
+  ahead: string[];
   /** What the story asks of the Game Master this turn. */
   tells: string[];
   /** As `StoryTurnWorld.narratedFights`. */
@@ -2811,6 +2813,8 @@ const cutsceneSays = (text: string): string =>
     .replace(/^["“]([^"“”]*)["”]$/u, "$1")
     // One line of the story: a line break would end it.
     .replace(/\s*\n\s*/g, " ")
+    // A quotation inside the line keeps its double marks, as curly ones: straight ones would end the line.
+    .replace(/"([^"]*)"/g, "“$1”")
     .replace(/"/g, "'");
 
 /** A scene shown as written, in the narration's own grammar: narration lines as they are, a person's
@@ -2905,6 +2909,38 @@ function sheetTagBodies(text: string): string[] {
     opening.lastIndex = end + 1;
   }
   return bodies;
+}
+
+/** What a reply itself can bring about, with nothing the player does after it. */
+const STORY_TOLD_TRIGGERS: ReadonlySet<StoryEvent["when"]["on"]> = new Set([
+  "arrive",
+  "leave",
+  "meet",
+  "deed",
+  "flags",
+  "gm",
+]);
+
+/**
+ * The scenes this reply has brought about (the party came to the place, met the person, or the Game Master marked the
+ * event), to be shown at its end. They used to wait for the next turn, so an arrival's scene played after the party had
+ * been told of the place and had moved on (Sonnet builder playtest, 2026-12-31). The next turn still trips the event and
+ * does everything else it does; `storyTurn` sees that the scene has been shown.
+ */
+export function storyScenesAhead(
+  story: StoryScript,
+  world: Omit<StoryTurnWorld, "latest" | "told" | "fight">,
+  reply: string,
+): string[] {
+  if (!story.cutscenes.some((cutscene) => cutscene.kind === "pages")) return [];
+  return storyTurn(story, {
+    ...world,
+    replies: [...world.replies, reply],
+    repliesBefore: world.repliesBefore + 1,
+    latest: reply,
+    told: [],
+    fight: null,
+  }).ahead.filter((pages) => !reply.includes(pages));
 }
 
 /**
@@ -3015,6 +3051,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   const shownFlags = new Set(state.shown);
   const prepend: string[] = [];
   const shown: string[] = [];
+  const ahead: string[] = [];
   const tells: string[] = [];
   const beats: string[][] = [];
   const tripped: string[] = [];
@@ -3118,12 +3155,20 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
    *  reply, whose deeds went with its tag and whose beats it was told to narrate as it marked it. */
   const fights = new Map(story.fights.map((fight) => [fight.id, fight]));
   const endings = new Map(story.endings.map((ending) => [ending.id, ending]));
-  const showScene = (id: string, byEngine: boolean) => {
+  const showScene = (id: string, byEngine: boolean, early = false) => {
     const cutscene = cutscenes.get(id);
     if (cutscene?.kind === "pages") {
       const pages = storyPages(game, cutscene, world.playerName, flags, party);
       // A scene all of whose pages are held back by their conditions shows nothing.
       if (pages.replace(/^\[bg: [^\]]*\]/u, "").trim()) {
+        if (early) ahead.push(pages);
+        // The reply that brought it about has shown it already.
+        if (early && world.latest?.includes(pages)) {
+          tells.push(
+            "The scene at the end of your last reply has been shown to the player as the story's writer wrote it. Continue from it and do not tell it again.",
+          );
+          return;
+        }
         prepend.push(pages);
         shown.push(pages);
       }
@@ -3189,7 +3234,8 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     }
     for (const action of event.do) {
       if ("tell" in action) tells.push(action.tell);
-      else if ("cutscene" in action) showScene(action.cutscene, byEngine);
+      else if ("cutscene" in action)
+        showScene(action.cutscene, byEngine, !byEngine || STORY_TOLD_TRIGGERS.has(event.when.on));
       else if ("world" in action && byEngine) prepend.push(storyWorldTag(game, action.world));
     }
   };
@@ -3446,6 +3492,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     ...(released ? { released } : {}),
     prepend: prepend.length ? `${prepend.join("\n\n")}\n\n` : "",
     shown,
+    ahead,
     tells,
     ...(world.narratedFights ? { narratedFights: true } : {}),
     beats,

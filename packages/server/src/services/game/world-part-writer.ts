@@ -172,21 +172,22 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
     `Return {"people": [{"place", "name", "role", "sex", "species", "noFigure", "years", "look", "manner", "wants", "secret", "leads"}]}.`,
     `- "place" is the id of the settlement they live in, or of a place inside one. "role" is their work or standing in a few words (at most 40 characters).`,
     `- "sex" is "woman" or "man", "years" how old they are in whole years. Leave either out for someone it does not fit.`,
-    `- "species" is what they are when they are not human ("fox", "dwarf", "house spirit"). Leave it out for humans. "noFigure" is true only for someone without a human-like body, such as an animal, a dragon or a voice in a machine.`,
+    `- "species" is what they are when they are not human ("fox", "dwarf", "house spirit"). Leave it out for humans. Animals who live like people are drawn as animals in clothes. "noFigure" is true only for someone who can't be drawn that way, such as an animal that goes on four legs, a dragon or a voice in a machine.`,
     `- "look" is one line on their body, hair, skin and clothes, only what can be seen. "manner" is one line on how they speak and act, something a player would remember.`,
     `- "wants" is one line on what they are after right now. "secret" is one line on what they hide, and when they would admit it. Only the Game Master reads both. Leave "secret" out for someone with nothing to hide.`,
     `- "leads" is a group's name from the list, only for the person who leads it. Leave it out for everyone else.`,
     `- Names suit their culture's naming note and repeat nobody's name in the list.`,
   ],
   places: (input) => [
-    `Return {"places": [{"name", "layer", "near", "direction", "far", "size", "tags", "note", "prosperity"}]}.`,
+    `Return {"places": [{"name", "layer", "near", "direction", "far", "size", "tags", "note", "sells", "prosperity"}]}.`,
     `- "layer" is a layer id: ${input.game.kit.layers
       .slice(settlementDepth(input.game))
       .map((layer) => layer.id)
       .join(" or ")}. Never an outer one.`,
     `- "near" is the id of a settlement on the map. A settlement you add stands out from it. Any other place belongs to it: "far" "in" for one inside its streets (an inn, a temple), else out in the land around it (a mine, a ruin, a shrine).`,
     `- "direction" is one of north, northeast, east, southeast, south, southwest, west, northwest. "far" is one of in, close, day, distant.`,
-    `- "size" (settlements only) is a size id, "tags" are tag ids, "prosperity" (settlements only) is poor, modest or rich. "note" is one line of at most 240 characters on what it is.`,
+    `- "size" (settlements only) is a size id, "tags" are tag ids, "prosperity" (settlements only) is poor, modest or rich. "note" is one line of at most 240 characters that begins with what it is ("A lantern shop run by an old badger").`,
+    `- "sells" is only for a shop, a stall or anywhere else that sells things over a counter: 3 to 8 goods {"name", "cost"} that suit it and the maker's words, "name" what the buyer gets ("Honey bun"), "cost" one of cheap, ordinary, costly, precious. Leave it out for every other place.`,
     `- Every place has a proper name of its own that no other place has.`,
   ],
   town: () => [
@@ -415,7 +416,9 @@ function readPlaces(input: WorldPartInput, rows: Row[]): Read {
         id: `e${++n}`,
         ...only(
           row,
-          settlement ? ["name", "layer", "size", "tags", "note", "prosperity"] : ["name", "layer", "tags", "note"],
+          settlement
+            ? ["name", "layer", "size", "tags", "note", "prosperity"]
+            : ["name", "layer", "tags", "note", "sells"],
         ),
         ...(settlement ? (near.parentId ? { parentId: near.parentId } : {}) : { parentId: near.id }),
         at: { x: cell.x, y: cell.y },

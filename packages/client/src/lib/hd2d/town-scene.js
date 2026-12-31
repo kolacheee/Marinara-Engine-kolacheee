@@ -2511,8 +2511,10 @@ function dressParty(W) { const slots = partySlots(partySheets), on = W.lead.m.vi
   W.party.splice(0, W.party.length, ...W.figures.slice(0, slots.length)); }
 // The venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words, read once as venues.
 // Each gets its front on the street here, and its own rooms when entered (enterHouse).
-let venues = new Map(), lived = new Set();   // lived: doors of somebody's own rooms ("the professor's study"), where nothing is sold
-const readVenues = (m) => { venues = new Map(); lived = new Set(); for (const [key, words] of m || []) { if (isDwelling(words)) lived.add(key); const v = venueOf(words, opts.kit || null); if (v) venues.set(key, v); } };
+let venues = new Map(), names = new Map(), noShop = new Set(), lived = new Set();   // names: what the world calls a door's building; noShop: those that sell nothing
+   // lived: doors of somebody's own rooms ("the professor's study"), where nothing is sold
+const readVenues = (m) => { venues = new Map(); names = new Map(); noShop = new Set(); lived = new Set(); for (const [key, words, more] of m || []) { if (isDwelling(words)) lived.add(key); if (more?.name) { names.set(key, more.name); if (!more.sells) noShop.add(key); } const v = venueOf(words, opts.kit || null, more?.about); if (v) venues.set(key, v); } };
+const sellsAt = (h) => h.shop && !lived.has(doorKey(h)) && !noShop.has(doorKey(h));
 readVenues(opts.venues);
 const doorKey = (h) => h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other';
 const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? null;
@@ -2905,7 +2907,7 @@ const SPEED = 4.2;
 let zEff = 1.35; const camGoal = () => { const L = world.lead; const z = zEff; return new THREE.Vector3(L.pos.x, (window.CAMH || 9.4) * z + (world.camY || 0), L.pos.y + (window.CAMD || 8.4) * z); };
 const trains = railTraffic({ seeThrough }); let clock = 0, lastCell = -1, shadowTick = 0, walkedAcc = 0, readyOnce = false, goingTo = null, goingSince = 0, goInside = false, toldNext = null, toldAt = null;
 // what the Engine is told of a door the party walks through: the building's town-wide key and its words
-const doorInfo = (h) => ({ key: doorKey(h), label: NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : h.shop && !lived.has(doorKey(h)) ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!h.shop && !lived.has(doorKey(h)), empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
+const doorInfo = (h) => ({ key: doorKey(h), label: names.get(doorKey(h)) || NM(h.label || (h.owned ? 'Home' : h.empty ? 'Empty house' : h.inn ? 'Inn' : sellsAt(h) ? 'Shop' : h.gate ? 'Gatehouse' : 'House')), inn: !!h.inn, shop: !!sellsAt(h), empty: !!h.empty, owned: !!h.owned, house: h.plot != null && h.W ? { w: h.W, d: h.D, st: h.st, dist: h.dist } : null, ward: h.ward ?? -1, street: world && h.door ? world.where(Math.floor(h.door[0]), Math.floor(h.door[1])) : '', tcell: S.tcell });
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
@@ -3148,7 +3150,7 @@ function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNam
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); $('sky').hidden = true; IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
-  if (h.shop && lived.has(doorKey(h))) h.shop = false;
+  if (h.shop && !sellsAt(h)) h.shop = false;
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building

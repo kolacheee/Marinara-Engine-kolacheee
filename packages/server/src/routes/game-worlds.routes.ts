@@ -53,6 +53,7 @@ import {
   worldViewForEditor,
   worldInteriorForEditor,
 } from "../services/game/world-editor.service.js";
+import { placedFoesDanger } from "../services/game/dungeon-spawns.service.js";
 import { GameRouteRefusal } from "../services/game/game-request-results.js";
 import { createGameSetup } from "../services/game/game-setup.service.js";
 import { createGameTestPlay, gameTestPlaySchema } from "../services/game/game-test-play.service.js";
@@ -115,9 +116,14 @@ const OLD_GENERATOR_REFUSAL =
   "This world was made by an earlier version of the world generator. You can still play it as it was made, but you can no longer edit it.";
 
 /** A new world made cozy, and what its writer is told. */
-const COZY_EDITS = { editsVersion: 1, cozy: true } satisfies WorldEdits;
+const editsOf = ({ cozy, onlyMade }: { cozy?: boolean; onlyMade?: boolean }): { edits?: WorldEdits } =>
+  cozy || onlyMade
+    ? { edits: { editsVersion: 1, ...(cozy ? { cozy: true } : {}), ...(onlyMade ? { onlyMade: true } : {}) } }
+    : {};
 const COZY_ASK =
   "This is a cozy world. Leave out war, violence, killing, weapons and monsters. Give its places, groups and people everyday work, friendships, rivalries, traditions and small troubles.";
+const ONLY_MADE_ASK =
+  "Use only the settlements, places, groups and people this description speaks of. Do not invent others.";
 
 export async function gameWorldsRoutes(app: FastifyInstance) {
   const store = createGameWorldsStorage(app.db);
@@ -230,6 +236,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         seed: z.number().int().min(0).max(0xffffffff).optional(),
         grounding: z.enum(WORLD_GROUNDINGS).optional(),
         cozy: z.boolean().optional(),
+        /** Only the places and people the maker describes or makes (`edits.onlyMade`). */
+        onlyMade: z.boolean().optional(),
       })
       .safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: "A world needs a name and a setting kit." });
@@ -253,7 +261,7 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           seed,
           grounding: body.data.grounding ?? "expand",
           brief: brief.brief,
-          ...(body.data.cozy ? { edits: COZY_EDITS } : {}),
+          ...editsOf(body.data),
         },
         null,
       ),
@@ -302,6 +310,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         scale: z.enum(WORLD_SCALES).optional(),
         /** A cozy world (`edits.cozy`): it is written without fights, weapons or war too. */
         cozy: z.boolean().optional(),
+        /** Only the places and people the maker describes or makes (`edits.onlyMade`). */
+        onlyMade: z.boolean().optional(),
         grounding: z.enum(WORLD_GROUNDINGS).optional(),
         /** A main questline is written for it too. */
         quests: z.boolean().optional(),
@@ -309,9 +319,9 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       })
       .safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: "A world needs a name and a description." });
-    const { name, connectionId, cozy } = body.data;
+    const { name, connectionId, cozy, onlyMade } = body.data;
     const asked = {
-      setting: cozy ? `${body.data.setting}\n\n${COZY_ASK}` : body.data.setting,
+      setting: [body.data.setting, cozy && COZY_ASK, onlyMade && ONLY_MADE_ASK].filter(Boolean).join("\n\n"),
       genre: body.data.genre || "As the setting says",
       tone: body.data.tone || "As the setting says",
       ...(connectionId ? { connectionId } : {}),
@@ -329,7 +339,10 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       kit = written.kit;
     }
     if (body.data.scale) kit = { ...kit, scale: body.data.scale };
-    const written = await writeWorldBrief({ ...asked, kit, grounding: body.data.grounding ?? "expand" }, abort);
+    const written = await writeWorldBrief(
+      { ...asked, kit, grounding: body.data.grounding ?? (onlyMade ? "strict" : "expand") },
+      abort,
+    );
     if (written instanceof GameRouteRefusal) return reply.status(written.status).send(written.body);
     const seed = body.data.seed ?? Math.floor(Math.random() * 0xffffffff);
     const file = kept(
@@ -339,7 +352,7 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         seed,
         grounding: body.data.grounding ?? "expand",
         brief: written.brief,
-        ...(cozy ? { edits: COZY_EDITS } : {}),
+        ...editsOf(body.data),
       },
       null,
     );
@@ -610,6 +623,30 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       .parse(req.query);
     const setting = marinaraWorldBestiarySetting(kit, family);
     return { creatures: setting ? marinaraBestiaryNames(setting) : [] };
+  });
+
+  // POST /danger {kit, family, foes}: how hard a group of enemies is for parties of one to six, by the Engine's own rules.
+  app.post("/danger", { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } }, async (req, reply) => {
+    const asked = z
+      .object({
+        kit: z.string().max(80).default(""),
+        family: z.string().max(40).default(""),
+        foes: z
+          .array(
+            z.object({
+              creature: z.string().min(1).max(200),
+              count: z.number().int().min(1).max(99).optional(),
+              level: z.number().int().min(1).max(40).optional(),
+              tier: z.enum(["minion", "standard", "elite", "boss"]).optional(),
+            }),
+          )
+          .min(1)
+          .max(20),
+      })
+      .safeParse(req.body);
+    if (!asked.success) return reply.status(400).send({ error: "These enemies can't be read." });
+    const setting = marinaraWorldBestiarySetting(asked.data.kit, asked.data.family);
+    return { danger: setting ? placedFoesDanger(setting, asked.data.foes) : null };
   });
 
   app.get<{ Params: { id: string } }>(

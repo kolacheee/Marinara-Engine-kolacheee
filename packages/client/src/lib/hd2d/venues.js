@@ -137,6 +137,15 @@ function shopfloor(o) { const goods = o.goods || 'grocer', wear = goods === 'clo
       P('till', 1, 1, 2, 1, 0); P('stool', 1, 2, 1, 1, 2); if (wear) { for (const [x, y] of [[4, 3], [8, 3], [12, 3], [4, 5], [8, 5], [12, 5]]) P('clothesrail', x, y, 2, 1, 0); for (const x of [9, 11, 14]) P('mannequin', x, 0, 1, 1, 0); P('mirrorstation', 1, 7, 2, 1, 0); P('aisle', 7, 7, 3, 1, 0, { goods }); P('settle', 13, 7, 2, 1, 0); }
       else { for (const [x, y] of [[4, 3], [8, 3], [12, 3], [4, 5], [8, 5], [12, 5]]) P('aisle', x, y, 3, 1, 0, { goods }); if (arms) { P('weaponwall', 1, 7, 2, 1, 0); P('weaponwall', 7, 7, 2, 1, 0); P('weaponwall', 13, 7, 2, 1, 0); P('mannequin', 9, 0, 1, 1, 0); P('mannequin', 14, 0, 1, 1, 0); } else { P(goods === 'books' ? 'bookstack' : 'fridges', 1, 7, 3, 1, 0); P(goods === 'books' ? 'bookstack' : 'fridges', 7, 7, 3, 1, 0); P('planter', 15, 0, 1, 1, 0); P('crate', 14, 7, 1, 1, 0); } }
       for (const [x, y] of [[0, 11], [1, 11], [8, 11], [9, 11]]) P('crate', x, y, 1, 1, 0); P('shelf', 3, 11, 1, 1, 0); P('shelf', 5, 11, 1, 1, 0); P('barrel', 9, 8, 1, 1, 0); P('desk', 12, 11, 1, 1, 0); P('chair', 12, 10, 1, 1, 2); P('chest', 15, 11, 1, 1, 0); P('cupboard', 14, 11, 1, 1, 0); }); }
+// ---- a small shop of one trade in any setting: the counter and shelves with its own wares at the street, its work room behind
+const SHOP_TOOL = { baker: ['oven', 2, 2, 'trough', 2, 1], chandler: ['dipframe', 2, 1, 'tub', 1, 1], lamps: ['workbench', 2, 1, 'crate', 1, 1], tailor: ['cuttingtable', 2, 1, 'rack', 1, 1], shoemaker: ['lastbench', 2, 1, 'stool', 1, 1], cutler: ['grindstone', 1, 1, 'bench', 2, 1], ironmonger: ['workbench', 2, 1, 'crate', 1, 1], apothecary: ['workbench', 2, 1, 'tub', 1, 1], jewels: ['workbench', 2, 1, 'chest', 1, 1], flowers: ['workbench', 2, 1, 'tub', 1, 1], toys: ['workbench', 2, 1, 'basket', 1, 1], books: ['workbench', 2, 1, 'crate', 1, 1], post: ['desk', 1, 1, 'crate', 1, 1], grocer: ['scales', 1, 1, 'barrel', 1, 1], butcher: ['table', 2, 1, 'tub', 1, 1] };
+function tradeshop(o) { const g = o.trade, [tool, tw, th, more, mw, mh] = SHOP_TOOL[g] || SHOP_TOOL.grocer, r = vr(o.seed, 5179), flip = r() < .5, Wi = 12, m = (x, w = 1) => (flip ? Wi - x - w : x), dx = flip ? 6 : 5;   // the counter to the left or the right, by the seed
+  return one('tradeshop', Wi, 9, [['shop', 0, 0, 11, 4, 'floor'], ...(flip ? [['stock', 0, 5, 3, 8, 'boards'], ['workroom', 4, 5, 11, 8, 'worn']] : [['workroom', 0, 5, 7, 8, 'worn'], ['stock', 8, 5, 11, 8, 'boards']])], [`h,${m(1)},5`, `v,${flip ? 4 : 8},6`], [dx], [...front(2, 9), ...left(3), ...right(3), ...back(5)],
+    { shop: o.room || 'Shop', workroom: o.work || 'Work room', stock: 'Stockroom' }, (P) => {
+      P('counter', m(1, 3), 2, 3, 1, 0, { goods: g }); P('stool', m(3), 3, 1, 1, 0, { fixed: 1 }); for (const x of [2, 3, 4, 6, 7, 9, 10]) P('shelf', m(x), 4, 1, 1, 0, { goods: g });
+      P('table', m(7, 2), 2, 2, 1, 0, { goods: g }); P('table', m(8, 2), 0, 2, 1, 2, { goods: g }); P('shelf', m(11), 2, 1, 1, flip ? 1 : 3, { goods: g }); P('shelf', m(11), 3, 1, 1, flip ? 1 : 3, { goods: g }); P(g === 'grocer' ? 'barrel' : g === 'baker' ? 'basket' : 'chest', m(0), 0, 1, 1, 2); if (g === 'grocer') P('sack', m(1), 0, 1, 1, 2);
+      P(tool, m(2, tw), 9 - th, tw, th, 0, g === 'butcher' ? { plain: 1 } : {}); P(more, m(5, mw), 9 - mh, mw, mh, 0); P('table', m(4, 2), 6, 2, 1, 0, { plain: 1 }); P('shelf', m(7), 8, 1, 1, 0, { goods: g }); P('candlestand', m(0), 7, 1, 1, 0);
+      for (const x of [8, 11]) P('crate', m(x), 8, 1, 1, 0); P(g === 'baker' ? 'sack' : 'barrel', m(9), 8, 1, 1, 0); P(g === 'baker' ? 'sack' : 'shelf', m(10), 8, 1, 1, 0); P('chest', m(11), 5, 1, 1, flip ? 1 : 3); }); }
 function gaming(o) { const k = o.kit, cas = o.casino || !powered(k);
   return one('gaming', 17, 13, [['hall', 0, 0, 16, 9, 'floor'], ['office', 0, 10, 5, 12, 'floor'], ['store', 6, 10, 10, 12, 'boards'], ['wc', 11, 10, 16, 12, 'tiles']], ['h,3,10', 'h,8,10', 'h,13,10'], [7, 8], [...front(2, 5, 11, 14), ...left(3)],
     { hall: o.room || (cas ? 'Gaming hall' : 'Arcade'), office: 'House office', store: 'Store', wc: 'Washroom' }, (P) => {
@@ -188,14 +197,14 @@ export function fitStations(pl, stations, kit = null) {
 }
 
 /** Venue planners by kind; each takes { kit, ...variant } (a venueOf() answer spread in). */
-export const VENUES = { cinema, club, library, cafe, garage, factory, office, station, barber, dojo, magetower, laboratory, glasshouse, shopfloor, gaming, workshop, depot };
+export const VENUES = { cinema, club, library, cafe, garage, factory, office, station, barber, dojo, magetower, laboratory, glasshouse, shopfloor, tradeshop, gaming, workshop, depot };
 
 // A building's words, most particular first; `only` keeps a reading to the settings that have such a place.
 const W = [
   [/\b(jazz|blues|speakeas\w*|cabaret|juke ?joint)\b/, { kind: 'club', jazz: 1 }], [/\b(night ?club|disco\w*|dance ?(club|hall)|rave|strip ?club)\b/, { kind: 'club' }], [/\bclub\b(?! ?house)/, { kind: 'club' }, 'new'],
   [/\b(theat(er|re)s?|playhouse|opera|music ?hall|auditorium|amphitheat\w+)\b/, { kind: 'cinema', live: 1 }], [/\b(cinema|movie\w*|picture ?(house|palace)|holo-?(theat\w+|cinema)|multiplex)\b/, { kind: 'cinema' }],
   [/\b(mage'?s?|wizard'?s?|sorcer\w+|arcan\w+|warlock'?s?|witch'?s?)\b.*\b(tower|sanctum|spire|academy|study|house|guild)\b|\b(sanctum|orrery|observatory)\b/, { kind: 'magetower' }],
-  [/\b(alchem\w+|laborator\w+|\blabs?\b|research|bio-?tech|cloning)\b/, { kind: 'laboratory' }], [/\b(librar\w+|archives?|scriptorium|athenaeum)\b/, { kind: 'library' }], [/\b(book ?(shop|store|seller)\w*)\b/, { kind: 'shopfloor', goods: 'books', room: 'Bookshop' }],
+  [/\b(alchem\w+|laborator\w+|\blabs?\b|research|bio-?tech|cloning)\b/, { kind: 'laboratory' }], [/\b(librar\w+|archives?|scriptorium|athenaeum)\b/, { kind: 'library' }], [/\b(book ?(shop|store|seller)\w*)\b/, { kind: 'shopfloor', goods: 'books', room: 'Bookshop' }, 'new'],
   [/\b(casino|gambling|gaming (den|hall|house)|card ?(room|house)|betting|roulette)\b/, { kind: 'gaming', casino: 1, room: 'Casino floor' }], [/\b(arcade|pool ?hall|billiard\w*|snooker|bowling|game ?cent(er|re))\b/, { kind: 'gaming' }, 'new'],
   [/\b(tea ?(house|room|shop)s?)\b/, { kind: 'cafe', room: 'Tea room' }], [/\b(noodle\w*|ramen|sushi|dumpling\w*)\b/, { kind: 'cafe', bar: 1, room: 'Noodle bar' }], [/\b(cafe|café|coffee\w*|espresso)\b/, { kind: 'cafe' }], [/\b(diner|restaurant|bistro|eatery|cantina|canteen|mess ?hall|cook ?shop|pizz\w+|burger\w*|grill)\b/, { kind: 'cafe', room: 'Dining room' }], [/\b(cocktail|dive|sports|wine|space|synth)[ -]?bar\b|\bbar\b/, { kind: 'cafe', bar: 1, room: 'Bar' }, 'new'],
   [/\b(garage|mechanic\w*|auto ?(shop|body|repair)|chop ?shop|car ?(repair|dealer\w*)|body ?shop|motor ?pool|vehicle (bay|shop))\b/, { kind: 'garage' }], [/\b(cart ?wright|wain ?wright|wheel ?wright|coach ?(builder|maker))\w*\b/, { kind: 'garage' }],
@@ -203,15 +212,31 @@ const W = [
   [/\b(barber\w*|hair ?\w*|salon|beauty|tattoo\w*|nail ?(bar|studio)|piercing)\b/, { kind: 'barber' }], [/\b(dojo|sect|martial|kung ?fu|sword ?(school|hall)|training (hall|ground|yard)|fenc\w+ (school|hall)|hall of arms|gym\w*|boxing|fight ?(club|pit)|arena)\b/, { kind: 'dojo' }],
   [/\b(green ?house|glass ?house|hydroponic\w*|vertical farm|botanic\w*|conservatory|grow ?(house|op))\b/, { kind: 'glasshouse' }],
   [/\b(data ?(haven|cent(er|re))|server ?farm|net ?cafe|hacker\w*)\b/, { kind: 'office', data: 1 }], [/\b(factory|factories|manufactor\w*|assembly|fabricat\w+|foundry|cannery|steel ?works|plant)\b/, { kind: 'factory' }],
+  [/\b(post|mail) ?(office|house|room|station)\b|\bparcels?\b/, { kind: 'tradeshop', trade: 'post', room: 'Post office', work: 'Sorting room' }],
+  [/\b(baker(y|ies|'?s)?|bake ?(house|shop)|patisserie|confection\w*|cake ?shop|sweet ?shop|candy ?(shop|store))\b/, { kind: 'tradeshop', trade: 'baker', room: 'Bakery', work: 'Bakehouse' }],
+  [/\b(butcher\w*|charcuterie)\b/, { kind: 'tradeshop', trade: 'butcher', room: 'Butcher\'s shop', work: 'Cutting room' }],
+  [/\b(lanterns?|lamps?)\b(?! ?(light|lit|post|house))/, { kind: 'tradeshop', trade: 'lamps', room: 'Lamp shop' }],
+  [/\b(candles?|chandler\w*)\b/, { kind: 'tradeshop', trade: 'chandler', room: 'Candle shop', work: 'Dipping room' }],
+  [/\b(toys?|puppets?|dolls?)\b(?! ?(theat|show))/, { kind: 'tradeshop', trade: 'toys', room: 'Toy shop' }],
+  [/\b(florist\w*|flower\w* ?(shop|stall|seller)?s?)\b(?= *$|.*shop)/, { kind: 'tradeshop', trade: 'flowers', room: 'Flower shop' }],
+  [/\b(jewell?er\w*|goldsmith\w*|silversmith\w*|clock ?maker\w*|watch ?maker\w*)\b/, { kind: 'tradeshop', trade: 'jewels', room: 'Jewellery shop' }],
+  [/\b(tailor\w*|draper\w*|mercer\w*|seamstress\w*|dress ?maker\w*|hatter\w*|milliner\w*|haberdasher\w*|yarn|wool ?shop)\b/, { kind: 'tradeshop', trade: 'tailor', room: 'Tailor\'s shop', work: 'Cutting room' }],
+  [/\b(cobbler\w*|shoe\w*|cordwainer\w*|boot ?maker\w*)\b/, { kind: 'tradeshop', trade: 'shoemaker', room: 'Shoe shop' }],
+  [/\b(apothecar\w*|herbalist\w*|potions?|remed(y|ies))\b(?!.*\b(hospital|clinic)\b)/, { kind: 'tradeshop', trade: 'apothecary', room: 'Apothecary\'s shop', work: 'Still room' }],
+  [/\b(ironmonger\w*|hardware|tinker\w*)\b/, { kind: 'tradeshop', trade: 'ironmonger', room: 'Hardware shop' }],
   [/\b(boutique|fashion|clothes|clothing|couture|dress ?shop|department ?store|thrift)\b/, { kind: 'shopfloor', goods: 'clothes', room: 'Boutique' }], [/\b(gun ?\w*|arms ?dealer|armou?ry|weapon\w*)\b/, { kind: 'shopfloor', goods: 'arms', room: 'Arms shop' }, 'new'], [/\b(electronic\w*|cyber ?ware|tech ?shop|phone ?shop|parts ?shop|pawn\w*)\b/, { kind: 'shopfloor', goods: 'tech', room: 'Tech shop' }, 'new'],
   [/\b(super ?market|grocer\w*|convenience|corner ?(shop|store)|general ?store|mini ?mart|drug ?store|pharmac\w*|mall|provisions|commissary|trading ?post)\b/, { kind: 'shopfloor', goods: 'grocer' }, 'new'],
   [/\b(office\w*|corporat\w*|head ?quarters|agency|law ?firm|news ?paper|broker\w*|bureau|insur\w+|start-?up)\b/, { kind: 'office' }, 'new'],
-  [/\b(shops?|stores?|cobbler\w*|shoe\w*|locksmith\w*|hardware|ironmonger\w*|jewell?er\w*|watch ?maker\w*|tailor\w*|stationer\w*|florist\w*)\b/, { kind: 'shopfloor', goods: 'tech', room: 'Shop' }, 'new'],
+  [/\b(shops?|stores?|locksmith\w*|stationer\w*)\b/, { kind: 'shopfloor', goods: 'tech', room: 'Shop' }, 'new'],
+  [/\b(book\w*|stationer\w*|scriven\w*|map ?maker\w*)\b.*\b(shop|store)\b|\bbook ?(shop|store|seller)\w*/, { kind: 'tradeshop', trade: 'books', room: 'Bookshop', work: 'Bindery' }],
+  [/\b(armou?rer\w*|weapon\w*|cutler\w*|blade ?smith\w*|sword ?smith\w*)\b/, { kind: 'tradeshop', trade: 'cutler', room: 'Arms shop', work: 'Grinding room' }],
+  [/\b(grocer\w*|green ?grocer\w*|general ?(store|dealer)|provision\w*|trading ?post|market ?(shop|hall)|corner ?shop|spices?)\b/, { kind: 'tradeshop', trade: 'grocer', room: 'Shop', work: 'Packing room' }],
 ];
 // Words that say a plan of its own already covers it (inn, hospital, hall, police...): those keep it.
 const TAKEN = /\b(inn|tavern|hotel|hostel|hospital|clinic|school|college|temple|church|chapel|shrine|cathedral|town ?hall|city ?hall|police|bank|barracks|warehouse|bath ?house|mill)\b/;
 /** What venue a building's words name, as { kind, ...variant }, or null. `kit`: the setting's interior kit (null: medieval). */
-export function venueOf(words, kit = null) {
+export function venueOf(words, kit = null, about = '') { return venueSaid(words, kit) ?? (about ? venueSaid(about, kit) : null); }
+function venueSaid(words, kit) {
   const w = String(words || '').toLowerCase().replace(/[_\s]+/g, ' ');
   for (const [re, v, only] of W) { if (only === 'new' && old(kit)) continue; const m = re.exec(w); if (!m) continue; const t = TAKEN.exec(w); if (t && t.index < m.index) return null; return { ...v }; }
   return null;

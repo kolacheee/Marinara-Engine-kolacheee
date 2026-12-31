@@ -1998,7 +1998,11 @@ const capabilityPackageManifestBaseSchema = z
 // 1.952: `below` on a check of `cya` (a throw that goes well under a number of theirs).
 // 1.953: `fades` on a heal (a live track that takes from it, one point more with each use).
 // 1.954: `world.clock` plays a rest as a new session begins (`at: "session"`).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 954 } as const);
+// 1.955: `figure` on a person added to a world (`edits.addedPeople[]`): the 3D figure that stands for them, "human", a people
+//        or one of the animals drawn upright and in clothes. An older Engine refuses the edit.
+//        A place says what it `sells`, a compiled place can be given a `note`, and a world can hold `onlyMade` (none of the
+//        settlements, places and residents the Engine would add; `POST /api/game-worlds` and `/write` take it).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 955 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

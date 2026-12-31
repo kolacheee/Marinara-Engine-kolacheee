@@ -169,6 +169,7 @@ import {
   worldWareDearest,
   worldWareOnShelves,
   worldWareTrade,
+  WORLD_GOOD_COSTS,
   type WorldWareTrade,
   worldMarketFromMetadata,
   worldMarketPays,
@@ -1329,6 +1330,9 @@ export function createOverworld(db: DB) {
       said: string;
       runsOn?: string;
       trade?: WorldWareTrade;
+      /** The places here whose makers listed it; `only`: no other counter has it. */
+      at?: string[];
+      only?: true;
     }> = [];
     const rank = online ? world.kit.sizes.length : town.rank;
     const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
@@ -1422,6 +1426,27 @@ export function createOverworld(db: DB) {
       });
     }
     goods.push(...wares.sort((a, b) => a.trade!.localeCompare(b.trade!) || a.price - b.price));
+    // What the maker of the world says its own shops sell (edits.ts `sells`).
+    for (const shop of online ? [] : world.world.places.filter((each) => each.parentId === town.id && each.sells))
+      for (const { name, cost } of shop.sells!) {
+        const known = goods.find((each) => each.name.toLowerCase() === name.trim().toLowerCase());
+        if (known) {
+          (known.at ??= []).push(shop.id);
+          continue;
+        }
+        const price = cost
+          ? Math.max(1, Math.round(money.everyday * WORLD_GOOD_COSTS[cost]))
+          : (priced(name)?.price ?? money.everyday);
+        goods.push({
+          supply: "ware",
+          trade: worldWareTrade(name, undefined, place),
+          name: name.trim(),
+          price,
+          said: worldHomeSaid(price, money.family),
+          at: [shop.id],
+          only: true,
+        });
+      }
     // A war, a failed harvest or a good year on the shelves (dearth.ts); what comes by parcel is as it always is.
     const dearth = online ? undefined : worldTownDearth(world, present, town.id, day);
     if (dearth)

@@ -7,6 +7,7 @@ import { foe } from "./foes.js";
 import { inColours, inGear } from "./colours.js";
 import { PARTIES } from "./party.js";
 import { PEOPLES, makeKin } from "./peoples.js";
+import "./animal-folk.js";
 import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, dice, figureOf, recipeOf, toggle, wear } from "./recipe.js";
 
 const { SLOT } = TAILOR;
@@ -37,7 +38,7 @@ export function companion(kit, name, look) {
   const who = someone(kit, name, look);
   // somebody said to be a dwarf is one
   return typeof look?.race === "string" && Object.hasOwn(PEOPLES, look.race)
-    ? makeKin(who, look.race, dice(seedOf(name)), { fem: look.fem })
+    ? makeKin(who, look.race, dice(seedOf(name)), { fem: look.fem, variant: look.animal })
     : who;
 }
 function someone(kit, name, look) {
@@ -459,7 +460,12 @@ export function dressed(kit, L, make, me) {
   let F = figureOf(cleanRecipe({ ...R, shape, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
   // one of another people: the same clothes and bearing on them
   if (typeof L.race === "string" && Object.hasOwn(PEOPLES, L.race) && !R.race)
-    F = makeKin(F, L.race, dice(seedOf(col.skin + col.hair + R.face.eye)), { fem: R.fem, kid, old: L.old });
+    F = makeKin(F, L.race, dice(seedOf(col.skin + col.hair + R.face.eye)), {
+      fem: R.fem,
+      kid,
+      old: L.old,
+      variant: L.animal,
+    });
   // in the colours of whom they serve, over clothes of no colour of their own
   if (L.colours) F = inColours(F, L.colours, !!hex(L.topColor));
   if (L.gear) F = inGear(F, L.gear);

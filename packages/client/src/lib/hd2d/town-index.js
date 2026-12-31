@@ -6,6 +6,7 @@
 // The same spec and the same world town give the same placing on every visit: a city's wards round its
 // main market are filled before the index is read, whatever the party walked through first.
 // ──────────────────────────────────────────────
+import { venueOf } from './venues.js';
 import { isDwelling } from './dwellings.js';
 import { townOf } from './gen2/adapt.js';
 import { extKitFor } from './extkits.js';
@@ -304,10 +305,18 @@ export function toldDoor(index, words, taken, chron = null) {
   let h = 5381; for (const c of name) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0;
   return near.length ? near[h % near.length].key : null;
 }
-export function venueDoors(worldTown, byKey) {
+export function venueDoors(worldTown, byKey, kit = null) {
   const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
-  for (const [key, id] of byKey) { const b = all.get(id); if (b && b.kind !== 'home') out.push([key, wordsOf(b)]); }
+  for (const [key, id] of byKey) { const b = all.get(id); if (b && b.kind !== 'home') out.push([key, `${b.name || ''} ${b.role || ''}`.trim() || wordsOf(b), { about: `${b.about || ''} ${b.kind === 'landmark' ? 'hall' : b.use && b.use !== 'store' ? b.use : ''}`.trim(), ...(b.name ? { name: b.name, sells: !!buildingShop(b, kit) } : {}) }]); }
   return out;
+}
+/** What a building of the world sells over a counter, or null: { room } when its rooms are one trade's shop ("Bakery"). What
+ *  its maker listed, else what its name, its description or its people's trade say (Sonnet builder, 2026-12-31: a harbour
+ *  office sold groceries, a bakery blades). */
+export function buildingShop(b, kit = null) {
+  const v = venueOf(`${b.name || ''} ${b.role || ''}`, kit, b.about), shop = v && (v.kind === 'tradeshop' || v.kind === 'shopfloor');
+  if (b.sells || shop || b.use === 'shop') return { room: shop ? v.room : undefined };
+  return (b.use === 'workshop' || b.use === 'clinic') && /\b(smith\w*|\w+smiths?|forge|armou?r\w*|apothecar\w*|herbal\w*|pharmac\w*|alchem\w*)\b/i.test(`${b.name || ''} ${b.role || ''} ${b.about || ''}`) ? {} : null;
 }
 
 /** The doors of the town's buildings the player's asset packs have a building for, by its name: [door key, the piece's name].
