@@ -252,7 +252,7 @@ try {
   );
   assert.notEqual(short.fight.turn?.unit, short.fight.units[0]!.id);
   // Brought round on the sheet between two steps, she stands in the next one, and keeps what was written.
-  await down("Ada", 5);
+  await down("Ada", 9); // more than the foe can hit her for in the same step
   const { revision, turn } = short.fight;
   const stood = await sessions.command(chat.id, next, revision, { type: "pass", unit: turn!.unit });
   assert.ok(stood.ok && stood.fight);
