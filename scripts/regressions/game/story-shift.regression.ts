@@ -229,6 +229,11 @@ assert.equal(storyNewDayLag(slept, { day: 34, hour: 15, minute: 32 }, { day: 34,
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 0, minute: 1 }), 7 * 60 - 1);
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 7, minute: 46 }), 0);
 assert.equal(storyNewDayLag(slept, { day: 35, hour: 7, minute: 0 }, { day: 35, hour: 7, minute: 0 }, true), 0);
+// Arrived late at night with nobody asleep: only just the new day, not its morning.
+const lateIn =
+  '[place: name="Stormhallow" day="new"] It is late at night and the gate is barred. A lantern moves behind it.';
+assert.equal(storyNewDayLag(lateIn, { day: 34, hour: 19, minute: 0 }, { day: 34, hour: 23, minute: 0 }), 70);
+assert.equal(storyNewDayLag(lateIn, { day: 34, hour: 22, minute: 0 }, { day: 35, hour: 0, minute: 30 }), 0);
 assert.equal(storyNewDayLag("Grey light.", { day: 34, hour: 22, minute: 0 }, { day: 34, hour: 23, minute: 0 }), 0);
 
 // The trip the player set out on is as long as they said.
