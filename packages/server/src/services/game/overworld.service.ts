@@ -246,7 +246,13 @@ import { loyaltyDayPatch } from "./game-loyalty.service.js";
 import { gameRosterMemberName, parseGameJsonList } from "./game-roster.service.js";
 import { getStoredPartyCharacterIds } from "./game-party-roster.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
-import { gameLivesByNight, gameNightSlept, gameSunset, gameUnderTheSun, NIGHT_TOO_SOON } from "./game-world-rules.service.js";
+import {
+  gameLivesByNight,
+  gameNightSlept,
+  gameSunset,
+  gameUnderTheSun,
+  NIGHT_TOO_SOON,
+} from "./game-world-rules.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
 import {
   gameHomeGatherCoins,
