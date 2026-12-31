@@ -2595,6 +2595,17 @@ const OUT_OF_TOWN = new Set([
   "dungeon",
 ]);
 
+/** A finished fight whose result the story has not heard yet. */
+interface FightToTell {
+  result: string;
+  fight?: DirectedFightOrigin;
+  /** The fight's key where another tab may have told it already. */
+  sharedKey?: string;
+  asked?: true;
+}
+/** The lost fights that wait for the player's word, by chat. */
+const untoldDefeats = new Map<string, FightToTell>();
+
 function GameSurfaceComponent({
   activeChatId,
   chat,
@@ -8103,6 +8114,92 @@ function GameSurfaceComponent({
     },
     [chatMeta.gameSessionStatus, hostedRoom, localizeUi, sendMessage],
   );
+  const tellFight = useCallback(
+    async ({ result, fight, sharedKey }: FightToTell) => {
+      let undone = false;
+      const loadedSince = () => void (undone = true);
+      window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loadedSince);
+      // The same fight may have been ended in another tab: its result is told once.
+      const told = !!sharedKey && !!activeChatId && (await cyaResultTold(activeChatId, sharedKey));
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loadedSince);
+      // A checkpoint loaded meanwhile took the fight back.
+      if (undone) return;
+      if (told) await queryClient.invalidateQueries({ queryKey: chatKeys.messages(activeChatId!) });
+      else sendCombatResult(result, fight);
+    },
+    [activeChatId, queryClient, sendCombatResult],
+  );
+  const tellFightRef = useRef(tellFight);
+  tellFightRef.current = tellFight;
+
+  // A lost fight waits for the player to say how it goes on, in its own game only: leaving the game puts the question
+  // away and coming back asks again. Closing the notice in the game is playing on; a checkpoint loaded ends the matter.
+  const [defeatsAsked, setDefeatsAsked] = useState(0);
+  useEffect(() => {
+    const untold = activeChatId ? untoldDefeats.get(activeChatId) : undefined;
+    if (!activeChatId || !untold) return;
+    let notice: string | number | undefined;
+    let settled = false;
+    const putAway = () => {
+      settled = true;
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+      if (notice !== undefined) toast.dismiss(notice);
+    };
+    const loaded = () => {
+      untoldDefeats.delete(activeChatId);
+      putAway();
+    };
+    const playOn = () => {
+      if (settled) return;
+      settled = true;
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+      untoldDefeats.delete(activeChatId);
+      void tellFightRef.current(untold);
+    };
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    const openCheckpoints = () =>
+      useUIStore.getState().openModal("game-checkpoints", { chatId: activeChatId, highlight: "combat_start" });
+    // Kept up while the list is open, so playing on is still there if none is loaded.
+    const keepAsking = () => {
+      notice = toast.info(localizeUi("game.combat.partyFallen"), {
+        action: {
+          label: localizeUi("game.combat.partyFallenCheckpoint"),
+          onClick: (event) => {
+            event.preventDefault();
+            openCheckpoints();
+          },
+        },
+        cancel: { label: localizeUi("game.combat.partyFallenPlayOn"), onClick: playOn },
+        // The message on its own line, the two choices under it: beside them it wrapped in a column
+        // about 85 px wide (game panel 6, polish).
+        className: "mari-toast-stacked",
+        onDismiss: playOn,
+        duration: Number.POSITIVE_INFINITY,
+      });
+    };
+    if (untold.asked) keepAsking();
+    else {
+      untold.asked = true;
+      // Asked in the middle of the screen first: the notice in the corner alone went unseen, and the game stood
+      // still behind it (Sonnet D&D and GURPS playtests, 2026-12-27).
+      void showChoiceDialog({
+        title: localizeUi("game.combat.partyFallenTitle"),
+        message: localizeUi("game.combat.partyFallen"),
+        layout: "row",
+        hideCancel: true,
+        choices: [
+          { key: "on", label: localizeUi("game.combat.partyFallenPlayOn") },
+          { key: "checkpoint", label: localizeUi("game.combat.partyFallenCheckpoint") },
+        ],
+      }).then((choice) => {
+        if (settled) return;
+        if (choice === "on") return playOn();
+        keepAsking();
+        if (choice === "checkpoint") openCheckpoints();
+      });
+    }
+    return putAway;
+  }, [activeChatId, defeatsAsked, localizeUi]);
 
   // Background seam: the experience pushes a background and we render it behind the narration, so it
   // doesn't have to draw an opaque layer of its own.
@@ -13846,75 +13943,14 @@ function GameSurfaceComponent({
         // the user-visible bubble by stripGmTagsKeepReadables, leaving only the cosmetic italic
         // prefix. Solo play and the room each handle the state transition.
         const result = `${prefix}\n\n[combat_result]\n${recap}\n[/combat_result]`;
-        const tell = async () => {
-          let undone = false;
-          const loadedSince = () => void (undone = true);
-          window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loadedSince);
-          // The same fight may have been ended in another tab: its result is told once.
-          const told = !!cya && !!fightKey && !!activeChatId && (await cyaResultTold(activeChatId, fightKey));
-          window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loadedSince);
-          // A checkpoint loaded meanwhile took the fight back.
-          if (undone) return;
-          if (told) await queryClient.invalidateQueries({ queryKey: chatKeys.messages(activeChatId) });
-          else sendCombatResult(result, fight);
-        };
+        const told: FightToTell = { result, fight, sharedKey: cya && fightKey ? fightKey : undefined };
         // The whole party fallen: both ways on offer, a checkpoint or the story, and
         // the story told only once the player has picked it (the Game Master
-        // was already writing on while the checkpoints were open). Closing the notice is playing on; a
-        // checkpoint loaded puts it away with nothing sent.
-        if (outcome === "defeat" && !summary.yielded && !onTerms) {
-          let settled = false;
-          const playOn = () => {
-            if (settled) return;
-            settled = true;
-            window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-            void tell();
-          };
-          const loaded = () => {
-            settled = true;
-            window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-            if (notice !== undefined) toast.dismiss(notice);
-          };
-          window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
-          const openCheckpoints = () =>
-            useUIStore.getState().openModal("game-checkpoints", { chatId: activeChatId, highlight: "combat_start" });
-          let notice: string | number | undefined;
-          // Kept up while the list is open, so playing on is still there if none is loaded.
-          const keepAsking = () => {
-            notice = toast.info(localizeUi("game.combat.partyFallen"), {
-              action: {
-                label: localizeUi("game.combat.partyFallenCheckpoint"),
-                onClick: (event) => {
-                  event.preventDefault();
-                  openCheckpoints();
-                },
-              },
-              cancel: { label: localizeUi("game.combat.partyFallenPlayOn"), onClick: playOn },
-              // The message on its own line, the two choices under it: beside them it wrapped in a column
-              // about 85 px wide (game panel 6, polish).
-              className: "mari-toast-stacked",
-              onDismiss: playOn,
-              duration: Number.POSITIVE_INFINITY,
-            });
-          };
-          // Asked in the middle of the screen first: the notice in the corner alone went unseen, and the game stood
-          // still behind it (Sonnet D&D and GURPS playtests, 2026-12-27).
-          void showChoiceDialog({
-            title: localizeUi("game.combat.partyFallenTitle"),
-            message: localizeUi("game.combat.partyFallen"),
-            layout: "row",
-            hideCancel: true,
-            choices: [
-              { key: "on", label: localizeUi("game.combat.partyFallenPlayOn") },
-              { key: "checkpoint", label: localizeUi("game.combat.partyFallenCheckpoint") },
-            ],
-          }).then((choice) => {
-            if (settled) return;
-            if (choice === "on") return playOn();
-            keepAsking();
-            if (choice === "checkpoint") openCheckpoints();
-          });
-        } else void tell();
+        // was already writing on while the checkpoints were open).
+        if (outcome === "defeat" && !summary.yielded && !onTerms && activeChatId) {
+          untoldDefeats.set(activeChatId, told);
+          setDefeatsAsked((count) => count + 1);
+        } else void tellFightRef.current(told);
 
         // Journal: record combat outcome. The server's addCombatEntry only persists
         // (description, outcome) into JournalEntry.content, so fold the structured recap

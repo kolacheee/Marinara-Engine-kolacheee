@@ -27,6 +27,7 @@ import { gameRoutes } from "../../packages/server/src/routes/game.routes.js";
 import { createChatsStorage } from "../../packages/server/src/services/storage/chats.storage.js";
 import { createGameStateStorage } from "../../packages/server/src/services/storage/game-state.storage.js";
 import { createGameEngineStateStorage } from "../../packages/server/src/services/storage/game-engine-state.storage.js";
+import { COMBAT_DIRECTOR_NAMESPACE } from "../../packages/server/src/services/game/combat-director-session.js";
 import { CYA_NAMESPACE } from "../../packages/server/src/services/game/cya-rules.js";
 import { createCheckpointService } from "../../packages/server/src/services/game/checkpoint.service.js";
 import { getTurnGameView } from "../../packages/server/src/services/turn-games/turn-game-runner.service.js";
@@ -64,6 +65,23 @@ const mkEngineState = (chatId: string, messageId: string, marker: string) =>
     state: JSON.stringify({ marker }),
     committed: true,
   });
+
+const emptyState = {
+  swipeIndex: 0,
+  date: "",
+  time: "",
+  location: "",
+  weather: "",
+  temperature: "",
+  worldCustomFields: [],
+  presentCharacters: [],
+  recentEvents: [],
+  playerStats: null,
+  personaStats: null,
+  fieldLocks: {},
+  hiddenTrackerFields: [],
+  committed: true,
+} as unknown as Parameters<typeof stateStore.create>[0];
 
 const app = Fastify();
 app.decorate("db", db);
@@ -107,24 +125,7 @@ try {
       content: "turn 1",
     } as Parameters<typeof chats.createMessage>[0]);
     assert.ok(m1);
-    await stateStore.create({
-      chatId: chat.id,
-      messageId: m1.id,
-      swipeIndex: 0,
-      date: "",
-      time: "",
-      location: "",
-      weather: "",
-      temperature: "",
-      worldCustomFields: [],
-      presentCharacters: [],
-      recentEvents: [],
-      playerStats: null,
-      personaStats: null,
-      fieldLocks: {},
-      hiddenTrackerFields: [],
-      committed: true,
-    } as Parameters<typeof stateStore.create>[0]);
+    await stateStore.create({ ...emptyState, chatId: chat.id, messageId: m1.id });
     await mkEngineState(chat.id, m1.id, "checkpoint");
     // A Choose Your Action fight, found under the message that began it.
     const mkFight = (messageId: string, round: number) =>
@@ -228,6 +229,72 @@ try {
         [[m1.id, 1]],
         "a fight that is gone comes back with the checkpoint that has it",
       );
+    }
+  }
+
+  // ── Part 3: a fight on the board, won, undone by a save and fought again ──
+  {
+    const chat = await chats.create({ name: "fight fought again", mode: "game", characterIds: [] });
+    assert.ok(chat);
+    createdChatIds.push(chat.id);
+    const reply = await chats.createMessage({
+      chatId: chat.id,
+      role: "assistant",
+      characterId: null,
+      content: "They draw. [state: combat]",
+    } as Parameters<typeof chats.createMessage>[0]);
+    assert.ok(reply);
+    await stateStore.create({ ...emptyState, chatId: chat.id, messageId: reply.id });
+    const save = async (triggerType: "combat_start" | "combat_end") => {
+      const snapshot = (await stateStore.getLatest(chat.id))!;
+      await tick(8);
+      const id = await checkpointSvc.create({
+        chatId: chat.id,
+        snapshotId: snapshot.id,
+        messageId: snapshot.messageId,
+        label: triggerType,
+        triggerType,
+        gameState: triggerType === "combat_start" ? "combat" : "exploration",
+      });
+      await tick(8);
+      return id;
+    };
+    const load = async (checkpointId: string) => {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/game/checkpoint/load",
+        payload: { chatId: chat.id, checkpointId },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      await tick(8);
+    };
+    const fight = (gameType: string, round: number) =>
+      engineStore.create({
+        chatId: chat.id,
+        messageId: reply.id,
+        swipeIndex: 0,
+        gameType,
+        schemaVersion: 1,
+        state: JSON.stringify({ round }),
+        committed: true,
+      });
+    const rounds = async (gameType: string) =>
+      (await engineStore.listForChat(chat.id, gameType)).map((row) => [row.messageId, JSON.parse(row.state).round]);
+    for (const gameType of [COMBAT_DIRECTOR_NAMESPACE, CYA_NAMESPACE]) {
+      const first = await fight(gameType, 1);
+      const began = await save("combat_start");
+      await engineStore.updateStateById(first, JSON.stringify({ round: 5 }));
+      const won = await save("combat_end");
+      await load(began);
+      assert.deepEqual(await rounds(gameType), [], "the save of its beginning has it fought anew");
+      const second = await fight(gameType, 1);
+      const beganAgain = await save("combat_start");
+      await engineStore.updateStateById(second, JSON.stringify({ round: 9 }));
+      await load(beganAgain);
+      assert.deepEqual(await rounds(gameType), [], "also where it was begun after a load");
+      await load(won);
+      assert.deepEqual(await rounds(gameType), [[reply.id, 5]], "the won fight is won again, not waiting to begin");
+      await engineStore.deleteForChat(chat.id, gameType);
     }
   }
 

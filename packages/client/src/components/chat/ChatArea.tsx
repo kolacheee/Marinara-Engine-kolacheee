@@ -276,7 +276,7 @@ import { useChatCovered, useFirstRunSlotTaken } from "../../lib/first-run-queue"
 import { HoldMessageTip } from "../overhaul/HoldMessageTip";
 import { useCombatScreenStore } from "../../stores/combat-screen.store";
 import { readChatHelpMode } from "../../lib/chat-help-events";
-import { isMessageHiddenFromUser } from "../../lib/chat-message-visibility";
+import { isMessageHiddenFromUser, isUndoneByCheckpoint, isVisibleGameMessage } from "../../lib/chat-message-visibility";
 import { findGroupGreetingIds, GroupGreetingIdsContext } from "../../lib/group-greetings";
 import { useStableCallback } from "../../hooks/use-stable-callback";
 import { Spinner } from "../ui/Spinner";
@@ -4685,6 +4685,17 @@ const LocalChatArea = memo(function LocalChatArea({
     }
     fetchNextPage();
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  // A game shows its last reply. Where a loaded save undid a whole page of turns, that reply is on an older one.
+  useEffect(() => {
+    if (!isGameChat || !messages?.length || !hasNextPage || isFetchingNextPage) return;
+    if (
+      !messages.some(
+        (m) => ["assistant", "narrator"].includes(m.role) && !isUndoneByCheckpoint(m) && isVisibleGameMessage(m),
+      )
+    )
+      void fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, isGameChat, messages]);
 
   // Home on the first loaded message (the key handler above): load one older page, then focus its first message.
   const focusFirstAfterLoadRef = useRef<HTMLElement | null>(null);

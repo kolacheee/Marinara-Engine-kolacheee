@@ -114,9 +114,9 @@ export interface CapturedEngineState {
   gameType: string;
   schemaVersion: number;
   state: string;
-  /** The message the row stood under, for a state that stays with it (a Choose Your Action fight). */
+  /** The message the row stood under, for a state that stays with it (the Engine's own fights). */
   messageId?: string;
-  /** For such a fight that was still on: the chat's `gameCombatState`, which says which one is open. */
+  /** For a Choose Your Action fight that was still on: the chat's `gameCombatState`, which says which one is open. */
   open?: Record<string, unknown>;
 }
 
@@ -441,12 +441,8 @@ export function createCheckpointService(db: DB) {
         gameType: row.gameType,
         schemaVersion: row.schemaVersion,
         state: row.state,
-        ...(row.gameType === CYA_NAMESPACE
-          ? {
-              messageId: row.messageId,
-              ...(cyaOpen?.startMessageId === row.messageId ? { open: cyaOpen } : {}),
-            }
-          : {}),
+        ...(row.gameType.startsWith(ENGINE_FIGHT_PREFIX) ? { messageId: row.messageId } : {}),
+        ...(row.gameType === CYA_NAMESPACE && cyaOpen?.startMessageId === row.messageId ? { open: cyaOpen } : {}),
       }));
       // Taken while the fight was still being set up: it is open and has no row yet, so a load begins it anew.
       if (cyaOpen && !capturedEngineStates.some((one) => one.open))
@@ -659,7 +655,19 @@ export function createGameCheckpoints(
     const later = new Set(played.slice(end + 1).map((message) => message.id));
     // The save of a fight's beginning is made with the fight just set up under the same reply, or a moment before: it is
     // fought from the start again. (Sonnet Trophy playtest, 2026-12-26: it came back lost, in its seventh round.)
-    const begins = cp.triggerType === "combat_start" ? new Set([cp.messageId, played[end]!.id]) : new Set<string>();
+    // Begun after another load, the save stands on that load's own line, and the fight on the last reply above it.
+    const reply = played
+      .slice(0, end + 1)
+      .filter((message) => {
+        if (message.role !== "assistant" && message.role !== "narrator") return false;
+        const was = undoneBy(message);
+        return !was || was.by === back;
+      })
+      .at(-1);
+    const begins =
+      cp.triggerType === "combat_start"
+        ? new Set([cp.messageId, played[end]!.id, ...(reply ? [reply.id] : [])])
+        : new Set<string>();
     const fights = createGameEngineStateStorage(db);
     for (const row of await fights.listForChat(cp.chatId))
       if (
@@ -807,10 +815,10 @@ export function createGameCheckpoints(
       }
     })();
     // The save of a fight's beginning has it fought anew (above), not found as it stood.
-    const cyaFight =
+    const fights =
       cp.triggerType === "combat_start"
-        ? undefined
-        : capturedEngineStates.find((one) => one.gameType === CYA_NAMESPACE && one.state);
+        ? []
+        : capturedEngineStates.filter((one) => one.gameType.startsWith(ENGINE_FIGHT_PREFIX) && one.state);
     const cyaPointer =
       cp.triggerType === "combat_start"
         ? undefined
@@ -835,14 +843,15 @@ export function createGameCheckpoints(
         gameType.startsWith(EXPERIENCE_GAME_TYPE_PREFIX)
           ? await chats.allocateWriteOrdinal(input.chatId, { metadataQueueHeld: true })
           : null;
-      // A Choose Your Action fight is found under the message that began it, which the load keeps: it goes back to where
-      // it stood there, and a fight begun since never was.
+      // A fight of the Engine's own is found under the message that began it, which the load keeps: it goes back to where
+      // it stood there, and a fight begun since never was. (A won fight that an earlier load had taken away was missing
+      // here, so its story began it over again.)
       // One of the checkpoint's own millisecond goes as well: what the checkpoint saw of it is put back below.
       const before = new Date(Date.parse(cp.createdAt) - 1).toISOString();
       await engineStore.deleteAfter(input.chatId, before, CYA_NAMESPACE);
-      const fight = cyaFight;
-      if (fight?.messageId) {
-        const row = await engineStore.getByChatAndMessage(input.chatId, fight.messageId, 0, CYA_NAMESPACE);
+      for (const fight of fights) {
+        if (!fight.messageId) continue;
+        const row = await engineStore.getByChatAndMessage(input.chatId, fight.messageId, 0, fight.gameType);
         if (row) await engineStore.updateStateById(row.id, fight.state);
         // An older checkpoint loaded before this one had taken the fight away. It counts as begun no later than this
         // checkpoint, so loading that older one again takes it away again.
@@ -851,7 +860,7 @@ export function createGameCheckpoints(
             chatId: input.chatId,
             messageId: fight.messageId,
             swipeIndex: 0,
-            gameType: CYA_NAMESPACE,
+            gameType: fight.gameType,
             schemaVersion: fight.schemaVersion,
             state: fight.state,
             committed: true,
@@ -860,7 +869,7 @@ export function createGameCheckpoints(
       }
       if (capturedEngineStates.length > 0) {
         for (const captured of capturedEngineStates) {
-          if (captured.gameType === CYA_NAMESPACE) continue;
+          if (captured.gameType.startsWith(ENGINE_FIGHT_PREFIX)) continue;
           // Restore clones take the same monotonic stamp as the save/import family (#5405) —
           // an unstamped now() here could tie a concurrent save in the same millisecond,
           // and ties resolve differently in-process vs after a shard reload, so the NEXT
@@ -884,7 +893,7 @@ export function createGameCheckpoints(
         // No usable capture (pre-#5102 checkpoint, empty chat at capture time, or a
         // corrupt blob): the createdAt re-lookup is strictly better than nothing.
         const cpEngineRow = await engineStore.getLatestAtOrBefore(input.chatId, cp.createdAt);
-        if (cpEngineRow && cpEngineRow.gameType !== CYA_NAMESPACE) {
+        if (cpEngineRow && !cpEngineRow.gameType.startsWith(ENGINE_FIGHT_PREFIX)) {
           await engineStore.create({
             chatId: input.chatId,
             messageId: restoreMsg.id,

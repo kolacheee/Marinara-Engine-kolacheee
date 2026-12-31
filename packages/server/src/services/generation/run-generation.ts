@@ -1262,6 +1262,7 @@ import {
   type ResolvedGameRuleset,
 } from "../game/ruleset-registry.service.js";
 import { withAskedBuy, withPaidCheckOnce } from "../game/asked-buys.js";
+import { withTightGmTags } from "../game/gm-tag-spacing.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
 import {
   buildGameSkillModifierView,
@@ -12010,6 +12011,11 @@ export function createGenerationRunner(
           if (cleanedReply.trimmedEnding) sendSseEvent(reply, { type: "reply_trimmed" });
           const oocMessages = cleanedReply.oocMessages;
 
+          if (chatMode === "game" && !input.impersonate) {
+            const tight = withTightGmTags(fullResponse);
+            if (tight !== fullResponse) contentReplaced = true;
+            fullResponse = tight;
+          }
           // The outcome rewrite must see the commands it is asked to retain or reject.
           const gameDraftWithCommands = fullResponse;
 
