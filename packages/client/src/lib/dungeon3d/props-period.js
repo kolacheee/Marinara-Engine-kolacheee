@@ -62,8 +62,18 @@ export function cabinet(g, r) {
   shadows(g); return { w: .6, d: .4 };
 }
 
+/** A bronze flower vase on a marble pedestal, lilies or dried stems in it (for the brazier). */
+export function flowerVase(g, r) {
+  box(.4, .7, .4, marble(), 0, .35, 0, g); box(.46, .06, .46, marble(), 0, .73, 0, g);
+  const v = new THREE.Mesh(new THREE.CylinderGeometry(.11, .07, .32, 12), r() < .5 ? bronze() : verd()); v.position.y = .92; g.add(v);
+  const fresh = r() < .5, stem = plain(fresh ? 0x3a6a2a : 0x6a5a3a, { rough: 1 }), head = plain(fresh ? 0xf0ece0 : 0x7a5a40, { rough: .9 });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28, t = .1 + r() * .06; const s = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .4, 4), stem); s.position.set(Math.cos(a) * t * .5, 1.24, Math.sin(a) * t * .5); s.rotation.set(Math.sin(a) * .3, 0, -Math.cos(a) * .3); g.add(s);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 4), head); h.position.set(Math.cos(a) * t, 1.44, Math.sin(a) * t); g.add(h); }
+  shadows(g); return { w: .5, d: .5 };
+}
+
 /** The period piece for a set's slot. */
 export const PERIOD_PROPS = {
-  dungeon_crypt: { 0: casket, 1: cryptFront, 2: wreathStand, 7: marbleColumn },
+  dungeon_crypt: { 0: casket, 1: cryptFront, 2: wreathStand, 6: flowerVase, 7: marbleColumn },
   dungeon_sewer: { 6: cabinet, 7: drum },
 };

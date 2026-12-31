@@ -273,9 +273,9 @@ export function gameDungeonSiteMap(input: {
       ...(input.traps ? { traps: true } : {}),
     });
   const floors = dungeonSiteFloors(dungeonSiteOrigin(input.setId, input.name), input.siteSeed);
-  const { style: _style, ...rest } = input;
-  void _style;
-  return gameDungeonMapForFloor({ ...rest, floor: input.floor ?? 1, floors });
+  const { style, ...rest } = input;
+  const made = gameDungeonMapForFloor({ ...rest, floor: input.floor ?? 1, floors });
+  return style ? { ...made, period: style } : made;
 }
 
 /** One floor's band within its site's: two levels deeper for each floor down. */

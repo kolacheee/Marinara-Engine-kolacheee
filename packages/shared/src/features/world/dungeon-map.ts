@@ -347,6 +347,8 @@ export interface DungeonMap {
   blocked?: ReadonlySet<number>;
   /** The look of a place underground and the pieces in it (underground-looks.ts). */
   style?: string;
+  /** The world's period for a carved place (gameDungeonMapSchema.period). */
+  period?: string;
   pieces?: readonly UndergroundPlacedPiece[];
 }
 
@@ -808,6 +810,21 @@ const PERIOD_WORDS: ReadonlyArray<readonly [RegExp, SetWords]> = [
   [/crypt corridor|columbarium|receiving vault|family room|coffin store/i, { label: "Mausoleum", floor: "marble and brick", wall: "marble crypt fronts", liquid: "a murky channel", props: ["a casket on a bier", "a crypt front", "a wreath stand", "a bronze-bound chest", "a loose floor slab", "stairs down", "a flower vase", "a marble column"] }],
 ];
 
+/** A carved place's words in a later world (round-2 panels 2026-12-31: a modern crypt with a sarcophagus and
+ *  a spike trap, a sewer with torches): by set, then period. Props keep the set's slots. */
+const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWords>>>> = (() => {
+  const mausoleum: SetWords = { label: "Mausoleum", floor: "marble and brick", wall: "marble crypt fronts", liquid: "a murky channel", props: ["a casket on a bier", "a crypt front", "a wreath stand", "a bronze-bound strongbox", "a loose floor slab", "stairs down", "a flower vase", "a marble column"] };
+  const sewer: SetWords = { label: "Storm drain", floor: "concrete walkways", wall: "brick and concrete culverts", liquid: "drain water", props: ["a drain grate", "an outfall pipe", "junk", "a rat nest", "a crate", "a ladder up", "an electrical cabinet", "a chemical drum"] };
+  return {
+    dungeon_crypt: {
+      twenties: mausoleum,
+      modern: mausoleum,
+      wasteland: { label: "Looted mausoleum", floor: "cracked marble and grit", wall: "smashed crypt fronts", liquid: "a murky channel", props: ["a pried-open casket", "a smashed crypt front", "a toppled wreath stand", "a looted strongbox", "a loose floor slab", "stairs down", "a shrine of scavenged candles", "a cracked concrete column"] },
+    },
+    dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } },
+  };
+})();
+
 /** The map in words for the Game Master: each room's props, and where the way out is. */
 export function dungeonMapWords(map: DungeonMap): string {
   const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
@@ -815,6 +832,7 @@ export function dungeonMapWords(map: DungeonMap): string {
   const set =
     (names.some((name) => EASTERN_ROOMS.test(name)) && EASTERN_SET_WORDS[base.id]) ||
     PERIOD_WORDS.find(([pattern]) => names.some((name) => pattern.test(name)))?.[1] ||
+    (map.period ? CARVED_PERIOD_WORDS[base.id]?.[map.period] : undefined) ||
     base;
   if (!map.rooms.length) {
     // A map made by hand has no areas, and its pack's props are its own: what it is, not what stands
@@ -1071,6 +1089,8 @@ export const gameDungeonMapSchema = z
       .optional(),
     /** The look of a place underground, and what stands in it (underground-looks.ts). */
     style: z.string().max(40).optional(),
+    /** The world's period for a carved place outside the medieval sets (a modern sewer, a 1920s crypt): its words. */
+    period: z.enum(["eastern", "twenties", "modern", "wasteland"]).optional(),
     pieces: z
       .array(
         z
@@ -1263,6 +1283,7 @@ export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
     ...(blocked.length ? { blocked: new Set(blocked) } : {}),
     ...(map.style ? { style: map.style } : {}),
     ...(map.pieces ? { pieces: map.pieces } : {}),
+    ...(map.period ? { period: map.period } : {}),
   };
 }
 
@@ -1793,6 +1814,7 @@ export function gameDungeonStoryFloor(kept: GameDungeonMap, way: "down" | "up", 
     id,
   });
   return {
+    ...(kept.period ? { period: kept.period } : {}),
     ...next,
     ...(kept.place ? { place: kept.place } : {}),
     ...(way === "up" && next.down ? { at: next.down } : {}),

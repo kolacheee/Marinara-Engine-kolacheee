@@ -813,6 +813,7 @@ export function createGamePlaces(db: DB) {
         ...next,
         ...(kept.place ? { place: kept.place } : {}),
         ...(kept.style ? { style: kept.style } : {}),
+        ...(kept.period ? { period: kept.period } : {}),
         // Up, the party comes out at the way down of the floor above.
         ...(!down && next.down ? { at: next.down } : {}),
       };
