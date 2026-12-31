@@ -136,37 +136,67 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       updatedAt: row.updatedAt,
     };
   };
-  /** Adds the people a world's description speaks of to a world just written: how many, or null when they could not
-   *  be written and the world is as it was. */
-  const addDescribedPeople = async (
-    row: GameWorldRow,
+  /** Adds what a world's description speaks of to a world just written, one part at a time: how many of each, or null
+   *  for a part that could not be written. The world is kept already, so nothing that fails here can lose it. */
+  const addDescribed = async (
+    first: GameWorldRow,
+    parts: ReadonlyArray<"places" | "people" | "quests">,
     asked: { setting: string; connectionId?: string },
     abort: (timeoutMs: number, label: string) => AbortSignal,
-  ): Promise<{ row: GameWorldRow; people: number | null }> => {
-    try {
-      const read = readRow(row);
-      if (!read) return { row, people: null };
-      const written = await writeWorldPart(
-        {
-          part: "people",
-          ask: asked.setting,
-          described: true,
-          game: read.game,
-          story: null,
-          ...(asked.connectionId ? { connectionId: asked.connectionId } : {}),
-        },
-        abort,
-      );
-      if (written instanceof GameRouteRefusal || !("people" in written)) return { row, people: null };
-      if (!written.people.length) return { row, people: 0 };
-      const { world: _world, frozen: _frozen, compiled: _compiled, ...inputs } = read.game;
-      const file = kept(row.name, { ...inputs, edits: { editsVersion: 1, addedPeople: written.people } }, null);
-      const updated = "refused" in file ? null : await store.update(row.id, () => file);
-      return updated && "row" in updated ? { row: updated.row, people: written.people.length } : { row, people: null };
-    } catch (error) {
-      logger.warn(error, "[game/worlds] %s: the people it describes could not be written", row.id);
-      return { row, people: null };
+  ) => {
+    let row = first;
+    const made: Partial<Record<(typeof parts)[number], number | null>> = {};
+    for (const part of parts) {
+      made[part] = null;
+      try {
+        const read = readRow(row);
+        if (!read) continue;
+        const { game, story } = read;
+        // A kit whose innermost places are the settlements has nothing smaller to put on the map.
+        if (part === "places" && !game.kit.layers[game.kit.layers.findIndex((layer) => layer.settlements) + 1]) {
+          made[part] = 0;
+          continue;
+        }
+        const written = await writeWorldPart(
+          {
+            part,
+            ask: asked.setting,
+            described: true,
+            game,
+            story,
+            ...(asked.connectionId ? { connectionId: asked.connectionId } : {}),
+          },
+          abort,
+        );
+        if (written instanceof GameRouteRefusal) continue;
+        const { world: _world, frozen: _frozen, compiled: _compiled, ...inputs } = game;
+        const edits = { ...game.edits, editsVersion: game.edits?.editsVersion ?? (1 as const) };
+        let next = story;
+        let count = 0;
+        if ("places" in written) {
+          count = written.places.length;
+          edits.added = [...(edits.added ?? []), ...written.places];
+        } else if ("people" in written) {
+          count = written.people.length;
+          edits.addedPeople = [...(edits.addedPeople ?? []), ...written.people];
+        } else if ("quests" in written) {
+          count = written.quests.length;
+          const checked = checkStoryScript(game, { storyVersion: 1, ...story, quests: written.quests });
+          if (!checked.ok) continue;
+          next = checked.story;
+        }
+        const file = count ? kept(row.name, { ...inputs, edits }, next) : null;
+        if (file) {
+          const updated = "refused" in file ? null : await store.update(row.id, () => file);
+          if (!updated || !("row" in updated)) continue;
+          row = updated.row;
+        }
+        made[part] = count;
+      } catch (error) {
+        logger.warn(error, "[game/worlds] %s: the %s it describes could not be written", row.id, part);
+      }
     }
+    return { row, made };
   };
   /** The world by id, read; a 404 sent when there is none (or it no longer reads). */
   const worldOr404 = async (id: string, reply: { status: (code: number) => { send: (body: unknown) => unknown } }) => {
@@ -268,6 +298,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         /** A cozy world (`edits.cozy`): it is written without fights, weapons or war too. */
         cozy: z.boolean().optional(),
         grounding: z.enum(WORLD_GROUNDINGS).optional(),
+        /** A main questline is written for it too. */
+        quests: z.boolean().optional(),
         connectionId: z.string().min(1).optional(),
       })
       .safeParse(req.body);
@@ -309,9 +341,10 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
     if ("refused" in file) return reply.status(400).send({ error: file.refused });
     const row = await store.create(name, file.file);
     logger.info("[game/worlds] %s: written by the model", row.id);
-    // Then the people the description speaks of. The world is kept already, so nothing that fails here can lose it.
-    const { row: peopled, people } = await addDescribedPeople(row, asked, abort);
-    return { world: summary(peopled), people, notes: written.repairs };
+    // Then the places and people the description speaks of, and the questline between them.
+    const parts = ["places", "people", ...(body.data.quests ? (["quests"] as const) : [])] as const;
+    const { row: filled, made } = await addDescribed(row, parts, asked, abort);
+    return { world: summary(filled), ...made, notes: written.repairs };
   });
 
   // PUT /api/game-worlds/:id {name}

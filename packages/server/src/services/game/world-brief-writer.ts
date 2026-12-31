@@ -7,6 +7,7 @@ import {
   WORLD_CHANGE_KINDS,
   WORLD_PEOPLE_ARCHETYPES,
   WORLD_PEOPLE_TEMPERS,
+  WORLD_SETTLEMENTS,
   checkWorldBrief,
   withWorldCanon as withCanon,
   worldBriefSchema,
@@ -17,6 +18,7 @@ import {
   type WorldCanonMore,
   type WorldKit,
 } from "@marinara-engine/shared";
+import { isRecord } from "../../utils/large-json.js";
 
 /** The kit's words the model needs, as a compact list rather than the whole kit. */
 export function kitWords(kit: WorldKit): string {
@@ -64,10 +66,33 @@ export interface WorldBriefWritingInput {
   earth?: { year?: number };
 }
 
+/** The most settlements a small world may have, or null for one with room for any the setting names. */
+const fewSettlements = (kit: WorldKit) =>
+  kit.scale === "site" || kit.scale === "town" ? WORLD_SETTLEMENTS[kit.scale][1] : null;
+
+/** What the model wrote with no more settlements than a small world has: where the game starts stays, and then the
+ *  first ones named. The lore's own are never left out. */
+function withFewSettlements(kit: WorldKit, data: Record<string, unknown>, canon: WorldBriefPlace[]) {
+  const most = fewSettlements(kit);
+  const layer = kit.layers.find((each) => each.settlements)?.id;
+  if (!most || !Array.isArray(data.places)) return data;
+  const lore = new Set(canon.map((place) => place.name.toLowerCase()));
+  const places = data.places.filter(isRecord);
+  const isLore = (place: Record<string, unknown>) => lore.has(String(place.name).toLowerCase());
+  const settlements = places.filter((place) => place.layer === layer);
+  const keep = new Set(
+    [...settlements]
+      .sort((a, b) => +isLore(b) - +isLore(a) || +(b.start === true) - +(a.start === true))
+      .filter((place, at) => at < most || isLore(place)),
+  );
+  return { ...data, places: places.filter((place) => place.layer !== layer || keep.has(place)) };
+}
+
 export function buildWorldBriefPrompt(input: WorldBriefWritingInput): { system: string; user: string } {
   const canon = input.canon ?? [];
   const canonEvents = input.canonEvents ?? [];
   const kindsOn = WORLD_CHANGE_KINDS.filter((kind) => input.kit.change.kinds[kind].on);
+  const most = fewSettlements(input.kit);
   const system = [
     `You write the brief for a role-playing game's world: what exists in it, described in the setting's own words. Code lays out the world from your brief, so say what exists and what it is like. Never say where anything is on a map.`,
     `Return one JSON object only: {"briefVersion": 1, "premise": "...", "places": [...], "placeNames": [...], "groups": [...], "peoples": [...], "folk": [...], "faiths": [...], "peopleNames": [...], "events": [...], "environments": [...], "war": {...}}. No prose, no code fences.`,
@@ -76,7 +101,9 @@ export function buildWorldBriefPrompt(input: WorldBriefWritingInput): { system: 
     `- "places": the major places, each {"name", "layer", "parent", "size", "tags", "note", "start"}. "layer" is a layer id below; "parent" is the name of another place in this list in an outer layer; "size" (settlements only) is a size id; "tags" are tag ids; "note" is one line of at most 240 characters. Mark the one place the party starts in with "start": true. Every place has a proper name: a place the setting only describes ("a river mill town", "the neighbouring town", "the city") is given a name of its own, never the description. A district, quarter or street of a city is no settlement: name it in the city's note, never as a place of its own hours away. The same goes for a wood, a moor, a marsh or a ruin where nobody lives: name it in the note of the settlement it lies beside.`,
     input.strict
       ? `- Add no places of your own: the world contains only the lore's places.`
-      : `- Write 8 to 30 places: the outer places and the settlements that matter. The rest of the world is drawn by code.`,
+      : most
+        ? `- This is a small world: write ${most === 1 ? "exactly 1 settlement" : `1 to ${most} settlements, never more than ${most}`}, and the outer places they lie in. A place the setting names where nobody lives (a cave, a lighthouse, a ruin, a wood) is never a settlement: name it in the note of the settlement it lies beside.`
+        : `- Write 8 to 30 places: the outer places and the settlements that matter. The rest of the world is drawn by code.`,
     PLACE_NAMES_RULE,
     `- "groups": the 3 to 12 groups that matter most in the present day, each {"name", "kind", "seat", "note", "colors", "allies", "rivals"}: "kind" is a kind of group id below (households and shops count as well as powers); "seat" is the name of a place in "places"; "note" is what it wants, in one line; "colors" the two colors its members wear ("deep red and gold"), only for a group whose people dress alike (an army, a house, a guild, a gang), rivals never in the same; "allies" and "rivals" are names of other groups here.`,
     `- "peoples": every non-human people, race or species the setting describes (none when it describes none; humans are not one), up to ${WORLD_BRIEF_LIMITS.peoples}, each {"name", "kind", "archetype", "temper", "form", "want", "note", "home", "allies", "rivals"}: "kind" what they are in a few words; "archetype" the folklore role they fit most, one of ${WORLD_PEOPLE_ARCHETYPES.join(", ")}; "temper" how they treat humans, one of ${WORLD_PEOPLE_TEMPERS.join(", ")}; "form", "want" and "note" one line each, in the setting's own terms; "home" the name of a place in "places" they live by; "allies" and "rivals" names of other peoples here. Code adds peoples of its own only to fill out a world with fewer.`,
@@ -165,7 +192,12 @@ export function readWrittenWorldBrief(
     return { ok: false, issues: ["brief: Not a JSON object"] };
   return checkWorldBrief(
     kit,
-    withCanon({ ...(data as Record<string, unknown>), briefVersion: 1 }, canon, canonEvents, canonMore),
+    withCanon(
+      { ...withFewSettlements(kit, data as Record<string, unknown>, canon), briefVersion: 1 },
+      canon,
+      canonEvents,
+      canonMore,
+    ),
     canon.map((place) => place.name),
   );
 }

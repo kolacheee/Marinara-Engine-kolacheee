@@ -12,6 +12,8 @@ import {
   compileGameWorld,
   worldEditIssues,
   worldEditsSchema,
+  worldOutInTheLand,
+  worldPlaceReach,
   worldTerrainEntries,
   type GameWorld,
   type StoryScript,
@@ -34,7 +36,7 @@ export interface WorldPartInput {
   /** The settlement asked about, for its people or how it is built. */
   place?: string;
   language?: string;
-  /** The ask is a whole world's description: only the people it speaks of are made, and there may be none. */
+  /** The ask is a whole world's description: only what it speaks of is made, and there may be none of it. */
   described?: true;
 }
 
@@ -77,7 +79,8 @@ function worldWords(input: WorldPartInput): string {
     `${place.id}: ${place.name} (${[
       layer(place),
       place.size && game.kit.sizes.find((size) => size.id === place.size)?.label,
-      place.parentId && `in ${byId.get(place.parentId)?.name}`,
+      place.parentId &&
+        `${place.depth > depth && worldOutInTheLand(place, byId.get(place.parentId)!) ? "outside" : "in"} ${byId.get(place.parentId)?.name}`,
       place.id === game.world.startId && "the game starts here",
     ]
       .filter(Boolean)
@@ -106,6 +109,7 @@ function worldWords(input: WorldPartInput): string {
     }
   }
   const { brief } = game;
+  const maps = game.edits?.maps ?? [];
   return [
     kitWords(game.kit),
     ...(brief.premise ? [`Premise: ${brief.premise}`] : []),
@@ -136,6 +140,20 @@ function worldWords(input: WorldPartInput): string {
       : []),
     ...(story?.fights.length
       ? [``, `Fights ready to be used (id: name):`, ...story.fights.map((fight) => `${fight.id}: ${fight.name}`)]
+      : []),
+    ...(input.part === "quests" && maps.length
+      ? [
+          ``,
+          `What stands on maps made by hand (place id, thing id: what it is):`,
+          ...maps.flatMap((map) => [
+            ...(map.foes ?? []).map((foe) => `${map.place}, ${foe.id}: enemies, ${foe.name ?? foe.creature}`),
+            ...(map.doors ?? []).map((door) => `${map.place}, ${door.id}: ${door.name ?? "a locked door"}`),
+            ...(map.chests ?? []).map(
+              (chest) =>
+                `${map.place}, ${chest.id}: ${chest.name ?? "a chest"}${chest.holds?.length ? ` with ${chest.holds.map((each) => each.item).join(", ")}` : ""}`,
+            ),
+          ]),
+        ]
       : []),
     ...(story?.directions.length
       ? [
@@ -182,7 +200,7 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
     `- "after" lists ids of quests that must be done first, from your own or the list. A questline is quests that each come after the one before. Leave it out for a quest open from the start.`,
     `- One of them may be {"quest": id, "is": "failed"} for a quest that only comes when the other is lost, or {"quest": id, "is": "over"} for either way.`,
     `- "begins": {"on": "gm"} for a quest someone offers in play. Leave it out for one that begins by itself once what comes before it is done.`,
-    `- "steps": 1 to 8, each {"text", "done", "tell", "limit"}. "text" is what to do, at most 200 characters. "done" is what finishes it, one of: {"on": "arrive", "place": place id}; {"on": "meet", "person": person id}; {"on": "fight", "outcome": "victory", "fight": fight id from the list}; {"on": "gm"} when the Game Master judges it. Use arrive and meet wherever a step is about getting somewhere or finding someone, gm for everything else. "tell" is a secret for the Game Master as the step is finished: what is found, who lies, what happens next.`,
+    `- "steps": 1 to 8, each {"text", "done", "tell", "limit"}. "text" is what to do, at most 200 characters. "done" is what finishes it, one of: {"on": "arrive", "place": place id}; {"on": "meet", "person": person id}; {"on": "fight", "outcome": "victory"} for winning a fight while it is the step to do, with "fight": a fight id from the list or "foe": {"place": place id, "thing": enemies' id} when it is one of those; {"on": "opened", "place": place id, "thing": id} for a door or chest from the list; {"on": "gm"} when the Game Master judges it. The Engine finishes every kind but gm by itself, so use arrive, meet, fight and opened wherever they fit, and gm only for what a talk, a search or a decision settles: at most every other step. "tell" is a secret for the Game Master as the step is finished: what is found, who lies, what happens next.`,
     `- A step may also have "optional": true for something extra the quest can be done without, "together": true when it can be done in any order with the step before it, and "times": 2 or more for something to be done that often ("Search 3 of the graves"; its "done" must be gm, fight, meet or arrive). Use them where they fit, not on every quest.`,
     `- "outcomes", only when the quest can truly end another way than by its last step: a list of {"id", "title", "on": the same kinds as "done", "tell", "do": a list like "reward"}. "title" is how it ended, as the quest log says it ("The bandit goes free"); its "do" comes in place of "reward".`,
     `- "reward": a list of {"give": {"item": name, "summary": what it is}}, {"tell": what the Game Master makes happen} {"take": {"item": name}} for what the party hands over, {"earn": {"amount": "20 silver"}} in the world's own coins, or {"recruit": person id} for someone who joins the party.`,
@@ -208,9 +226,13 @@ export function buildWorldPartPrompt(input: WorldPartInput): { system: string; u
     `Return one JSON object only. No prose around it, no code fences.`,
     ...SHAPES[input.part](input),
     ...(input.part === "opening" ? [`- No double braces and no angle brackets.`] : [`- ${TEXT_RULE}`]),
-    input.described
-      ? `- The maker's words describe the whole world. Make every person they name or clearly speak of ("the bell priest who hates the guild"), at most 24, with all that is said of each: their work, looks, ways, wants and secrets, and where they live. Make nobody else. When they speak of no single person, return {"people": []}.`
-      : `- Write as many as the maker asks for, or 3 when they do not say. Be specific: names, trades, wants and things, never moods.`,
+    input.described && input.part === "places"
+      ? `- The maker's words describe the whole world. Make every place they name or clearly speak of that someone could go to ("the smugglers' sea cave", "the old mine", "the lighthouse") and that the list does not have yet, at most 8, each out in the land unless it is clearly in a town. "layer" is "${input.game.kit.layers[settlementDepth(input.game) + 1]?.id}" for all of them: make no settlement. A name for a cave, mine, crypt, ruin or tunnel says so ("Gull Cave"). When they speak of no such place, return {"places": []}.`
+      : input.described && input.part === "quests"
+        ? `- The maker's words describe the whole world. Write its main questline: 1 to 3 quests with "main": true, each after the one before, 3 to 6 steps in the first, from the trouble the words speak of to how it is settled. The first begins where the game starts. Use the people and places the words speak of, by their ids.`
+        : input.described
+          ? `- The maker's words describe the whole world. Make every person they name or clearly speak of ("the bell priest who hates the guild"), at most 24, with all that is said of each: their work, looks, ways, wants and secrets, and where they live. Make nobody else. When they speak of no single person, return {"people": []}.`
+          : `- Write as many as the maker asks for, or 3 when they do not say. Be specific: names, trades, wants and things, never moods.`,
     ...languageRule(input.language),
   ].join("\n");
   const place = input.place && input.game.world.places.find((each) => each.id === input.place);
@@ -274,7 +296,7 @@ const DIRECTIONS: Record<string, [number, number]> = {
   west: [-1, 0],
   northwest: [-0.7, -0.7],
 };
-const DISTANCES: Record<string, number> = { close: 2, day: 5, distant: 10 };
+const DISTANCES: Record<string, number> = { close: 3, day: 5, distant: 10 };
 
 /** The land cell nearest to where a place was asked for, clear of every other place. */
 function cellFor(
@@ -284,6 +306,8 @@ function cellFor(
   far: unknown,
   taken: Array<{ x: number; y: number }>,
   apart: number,
+  /** Land that is a settlement's own, where the overworld shows no other place. */
+  towns: Array<{ at: { x: number; y: number }; reach: number }> = [],
 ): { x: number; y: number } | null {
   const [dx, dy] = DIRECTIONS[String(direction)] ?? [1, 0];
   const reach = DISTANCES[String(far)] ?? DISTANCES.close!;
@@ -298,6 +322,7 @@ function cellFor(
       if (kinds[parseInt(ground[y * width + x]!, 36)] !== "open") continue;
       const away = Math.hypot(x - target.x, y - target.y);
       if (away >= least || taken.some((each) => Math.hypot(each.x - x, each.y - y) < apart)) continue;
+      if (towns.some((each) => Math.hypot(each.at.x - x, each.at.y - y) <= each.reach)) continue;
       least = away;
       best = { x, y };
     }
@@ -343,6 +368,9 @@ function readPlaces(input: WorldPartInput, rows: Row[]): Read {
   const depth = settlementDepth(game);
   const places = new Map(game.world.places.map((place) => [place.id, place]));
   const taken = game.world.places.filter((place) => place.depth >= depth).map((place) => place.at);
+  const towns = game.world.places
+    .filter((place) => place.depth === depth)
+    .map((place) => ({ at: place.at, reach: worldPlaceReach(place) + 0.5 }));
   let n = Math.max(0, ...(game.edits?.added ?? []).map((each) => Number(each.id.slice(1)) || 0));
   const issues: string[] = [];
   const fresh: Row[] = [];
@@ -355,7 +383,9 @@ function readPlaces(input: WorldPartInput, rows: Row[]): Read {
     else {
       const settlement = at === depth;
       const inside = !settlement && (row.far === "in" || row.far === undefined);
-      const cell = inside ? near.at : cellFor(game, near.at, row.direction, row.far, taken, settlement ? 2 : 1);
+      const cell = inside
+        ? near.at
+        : cellFor(game, near.at, row.direction, row.far, taken, settlement ? 2 : 1, settlement ? [] : towns);
       if (!cell) {
         issues.push(`"${name}": there is no free land near ${near.name}.`);
         continue;
@@ -436,7 +466,7 @@ function readQuests(input: WorldPartInput, rows: Row[]): Read {
     };
     // One way or a list of them, each written either as the trigger itself or with it under "on".
     const fails = (Array.isArray(row.fails) ? row.fails : [row.fails]).filter(isRecord).map((way) => ({
-      on: isRecord(way.on) ? way.on : only(way, ["on", "place", "person", "outcome", "fight"]),
+      on: isRecord(way.on) ? way.on : only(way, ["on", "place", "person", "outcome", "fight", "foe", "thing"]),
       ...only(way, ["tell"]),
     }));
     return {
@@ -481,8 +511,12 @@ function readOpening(input: WorldPartInput, data: unknown): Read {
 export function readWrittenWorldPart(input: WorldPartInput, data: unknown): Read {
   if (input.part === "town") return readTown(input, data);
   if (input.part === "opening") return readOpening(input, data);
-  if (input.described && isRecord(data) && Array.isArray(data.people) && !data.people.length)
-    return { ok: true, value: { people: [] } };
+  if (input.described && isRecord(data)) {
+    if (input.part === "people" && Array.isArray(data.people) && !data.people.length)
+      return { ok: true, value: { people: [] } };
+    if (input.part === "places" && Array.isArray(data.places) && !data.places.length)
+      return { ok: true, value: { places: [] } };
+  }
   const rows = listOf(data, input.part);
   if (!rows) return { ok: false, issues: [`Return {"${input.part}": [...]} with at least one entry.`] };
   if (input.part === "people") return readPeople(input, rows);
