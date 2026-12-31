@@ -8,16 +8,20 @@ import { plain, box } from '../hd2d/models.js';
 const lacquer = () => plain(0x5a1a16, { rough: .45 }), black = () => plain(0x1c1414, { rough: .5 }), gold = () => plain(0xc49a4a, { metal: .6, rough: .4 });
 const talisman = () => plain(0xe0c040, { rough: .9 }), stone = () => plain(0x9a968a, { rough: .95 });
 
-/** A coffin: a heavy lacquered box, its lid swept up at the head, a yellow talisman pasted across it. */
+/** A coffin on a low stone plinth: tapered from a tall, wide head end to a lower foot, the lid's head swept up,
+ *  lacquered dark red with a gilt end panel, a yellow talisman pasted across it now and then. */
 export function coffin(g, r) {
   const L = lacquer(), q = new THREE.Group(); g.add(q);
-  box(.62, .42, 1.5, L, 0, .21, 0, q);
-  box(.7, .1, 1.58, L, 0, .47, 0, q);
-  box(.74, .22, .14, L, 0, .5, -.76, q); box(.66, .14, .1, L, 0, .46, .78, q);   // the swept-up head, the lower foot
-  box(.4, .3, .015, gold(), 0, .25, -.755, q);
-  if (r() < .7) box(.12, .012, .5, talisman(), (r() - .5) * .2, .53, (r() - .5) * .3, q);
+  box(.86, .14, 1.78, stone(), 0, .07, 0, q);
+  const taper = (geo, k) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getZ(i) / 1.56) + .5; p.setX(i, p.getX(i) * (1 - t * .22)); p.setY(i, p.getY(i) * (1 - t * k)); } geo.computeVertexNormals(); return geo; };
+  const body = new THREE.Mesh(taper(new THREE.BoxGeometry(.66, .5, 1.56), .28), L); body.position.y = .14 + .25 - .03; q.add(body);
+  const lid = new THREE.Mesh(taper(new THREE.BoxGeometry(.74, .12, 1.64), .3), L); lid.position.y = .7; q.add(lid);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(.8, .2, .12), L); head.position.set(0, .78, -.82); head.rotation.x = -.35; q.add(head);
+  box(.42, .34, .012, gold(), 0, .42, -.785, q);
+  if (r() < .7) box(.1, .012, .5, talisman(), (r() - .5) * .16, .77, (r() - .5) * .3, q);
+  q.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   q.rotation.y = r() < .5 ? 0 : Math.PI;
-  return { w: .7, d: 1.6 };
+  return { w: .86, d: 1.78 };
 }
 /** A stoneware jar, glazed brown or celadon, with a cloth tied over its mouth. */
 export function jar(g, r) {
@@ -52,6 +56,26 @@ export function redColumn(g, r) {
   const c = new THREE.Mesh(new THREE.CylinderGeometry(.22, .24, 2.1, 12), plain(0x8c2a22, { rough: .5 })); c.position.y = 1.25; c.castShadow = c.receiveShadow = true; g.add(c);
   box(.56, .12, .56, plain(0x2e4a3a, { rough: .6 }), 0, 2.32, 0, g);
   return { w: .7, d: .7 };
+}
+
+/** A courtyard's fittings: a great water vat (eastern) or a well head, an incense burner on legs, a small tree. */
+export function courtPiece(g, r, kind, east) {
+  if (kind === 0) {   // the vat or the well
+    const m = east ? plain(0x5a6a5a, { metal: .4, rough: .5 }) : stone();
+    const v = new THREE.Mesh(new THREE.CylinderGeometry(.42, .34, .62, 16, 1, true), m); v.position.y = .31; g.add(v);
+    const w = new THREE.Mesh(new THREE.CircleGeometry(.4, 16), plain(0x2a4650, { rough: .1 })); w.rotation.x = -Math.PI / 2; w.position.y = .55; g.add(w);
+    box(.9, .06, .9, stone(), 0, .03, 0, g);
+  } else if (kind === 1) {   // incense burner
+    const b = plain(0x6a5a3a, { metal: .6, rough: .45 });
+    for (const [x, z] of [[-.16, -.1], [.16, -.1], [0, .18]]) box(.05, .3, .05, b, x, .15, z, g);
+    const bowl = new THREE.Mesh(new THREE.SphereGeometry(.26, 12, 6, 0, 6.28, 0, 1.7), b); bowl.rotation.x = Math.PI; bowl.position.y = .52; g.add(bowl);
+    const lid = new THREE.Mesh(new THREE.ConeGeometry(.2, .3, 8), b); lid.position.y = .66; g.add(lid);
+  } else {   // a small tree in a stone bed
+    box(.8, .16, .8, stone(), 0, .08, 0, g);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .9, 6), plain(0x4a3424, { rough: 1 })); t.position.y = .6; g.add(t);
+    for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(.28 + r() * .1, 0), plain(east ? 0x4a6a3a : 0x3e5a30, { rough: .9 })); c.position.set((r() - .5) * .4, 1.1 + r() * .3, (r() - .5) * .4); g.add(c); }
+  }
+  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
 }
 
 /** The eastern piece for a set's slot, or null to keep the set's own. */

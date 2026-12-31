@@ -26,7 +26,7 @@ import { buildPiece } from './underground/index.js';
 import { culverts, dressTunnels, furnish, growths, underLook, wallLamp } from './underground/place.js';
 import { landLook, landWalls } from './land.js';
 import { namedProp } from './prop-words.js';
-import { EAST_PROPS, coffin, tablets } from './props-east.js';
+import { EAST_PROPS, coffin, courtPiece, tablets } from './props-east.js';
 import { carvedPalette, housePalette, levelBelow, roomPiece } from './room-dress.js';
 import { mergeStill } from '../hd2d/merge-static.js';
 import { foeFigures } from './foes.js';
@@ -192,6 +192,21 @@ export async function mountDungeon3d(host, opts) {
     g.traverse((o) => { if (o !== g && o.userData.lights) for (const L of o.userData.lights) { wl.set(L.x, L.y, L.z); o.localToWorld(wl); addLight(wl.x, wl.y + .1, wl.z, 2.6 * L.s, 5.5, 0xffa860, 2); } });
     for (const [lx, ly, lz, pw, dist, col] of fp.lights || []) { wl.set(lx, ly, lz); g.localToWorld(wl); addLight(wl.x, wl.y, wl.z, pw, dist, col, pw >= 2.2 ? 2 : 1); }
     if (fp.light) { const [lx, ly, lz, pw, dist, col] = fp.light; wl.set(lx, ly, lz); g.localToWorld(wl); addLight(wl.x, wl.y, wl.z, pw, dist, col, 1); }
+  }
+
+  // ---------- open courts ----------
+  // a planned building's court, ward or garth is open to the sky: paved in stone, never a rug, with its fittings (a vat or
+  // a well, an incense burner in a temple's court, a tree) and a cool daylight wash (eastern panel 2026-12-31)
+  const OPEN = /courtyard|incense court|inner ward|cloister garth|open court|front court|spirit way/i;
+  const openRooms = house ? (map.rooms || []).map((r, i) => (OPEN.test(map.roomNames?.[i] || '') ? r : null)).filter(Boolean) : [];
+  for (const [k, r] of openRooms.entries()) {
+    const pv = tex('m/floor_slate').clone(); pv.repeat.set(r.w / 2, r.h / 2); pv.needsUpdate = true;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.h), new THREE.MeshStandardMaterial({ map: pv, color: 0xe4e0d6, roughness: .95 }));
+    m.rotation.x = -Math.PI / 2; m.position.set(r.x + r.w / 2, .006, r.y + r.h / 2); m.receiveShadow = true; scene.add(m);
+    const rr = rngOf(map.seed * 13 + k), east = house.kit === 'eastern', free = (x, y) => G(x, y) === 'floor' && P(x, y) < 0 && !linkAt.has(I(x, y));
+    const spots = [[r.x + (r.w >> 1), r.y + (r.h >> 1), east && /incense/i.test(map.roomNames?.[map.rooms.indexOf(r)] || '') ? 1 : 0], [r.x + 1, r.y + 1, 2], [r.x + r.w - 2, r.y + 1, 2]];
+    for (const [x, y, kind] of spots) { if (!free(x, y) || r.w < 5 || r.h < 4) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g); courtPiece(g, rr, kind, east); solids.push([x + .15, y + .15, x + .85, y + .85]); }
+    addLight(r.x + r.w / 2, 3.6, r.y + r.h / 2, 3.2, Math.max(r.w, r.h) * 1.3, 0xd8e0ff, 2);
   }
 
   // ---------- the lair ----------
@@ -472,7 +487,7 @@ export async function mountDungeon3d(host, opts) {
         for (const sd of [-1, 1]) box(L - .2, .05, .06, kerb, 0, .025, sd * .28, g);
         for (let i = 1; i < L - 1; i += 3) box(.3, .03, .66, plank, -L / 2 + i + .5, .05, 0, g); } }
     // rugs down the middle of a manor's rooms (cells its furniture leaves free may still lie under them)
-    if (house?.kind === 'manor' && !house.below && !house.plain) for (const [i, r] of (map.rooms || []).entries()) { if (r.w < 4 || r.h < 4 || hash(i, 3, map.seed % 97) < .25) continue; const w = Math.min(4.4, r.w - 1.4), d = Math.min(3, r.h - 1.6);
+    if (house?.kind === 'manor' && !house.below && !house.plain) for (const [i, r] of (map.rooms || []).entries()) { if (openRooms.includes(r) || r.w < 4 || r.h < 4 || hash(i, 3, map.seed % 97) < .25) continue; const w = Math.min(4.4, r.w - 1.4), d = Math.min(3, r.h - 1.6);
       let clear = true; for (const l of links) if (l.x >= r.x && l.x < r.x + r.w && l.y >= r.y && l.y < r.y + r.h && Math.abs(l.x + .5 - r.x - r.w / 2) < w / 2 + .5 && Math.abs(l.y + .5 - r.y - r.h / 2) < d / 2 + .5) clear = false; if (!clear) continue;
       const g = houseRug(house, w, d, hash(i, 7)); g.position.set(r.x + r.w / 2, .004, r.y + r.h / 2); scene.add(g); }
     // wall dressing on the faces the view sees (north walls facing into a room) and debris strewn on the floor, per set:

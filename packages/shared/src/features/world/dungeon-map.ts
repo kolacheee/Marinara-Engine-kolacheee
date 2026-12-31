@@ -761,9 +761,45 @@ export function finishDungeonMap(input: {
   return map;
 }
 
+/** An eastern building's rooms (site-plans EASTERN_TEMPLATES) tell its words apart from the western plans'. */
+const EASTERN_ROOMS =
+  /ancestral hall|incense court|mountain gate|spirit way|stele pavilion|magistrate|clerks' office|coffin chamber|sutra library|main courtyard|embroidery tower|heavenly kings|cage jail|offering hall/i;
+type SetWords = { label: string; floor: string; wall: string; liquid: string; props: readonly string[] };
+const EASTERN_SET_WORDS: Record<string, SetWords> = {
+  building_manor: {
+    label: "Courtyard house",
+    floor: "grey brick tiles and reed mats",
+    wall: "plastered walls and lattice doors",
+    liquid: "standing water",
+    props: ["a low table", "a canopied bed", "scroll shelves", "a brick stove", "a camphor chest", "a door", "a locked door", "rubble"],
+  },
+  building_keep: {
+    label: "Yamen",
+    floor: "grey brick paving",
+    wall: "rammed-earth and brick walls",
+    liquid: "standing water",
+    props: ["a magistrate's table", "a plank bed", "a halberd rack", "a charcoal brazier", "an iron-bound chest", "a door", "a locked door", "rubble"],
+  },
+  building_temple: {
+    label: "Temple halls",
+    floor: "grey stone tiles",
+    wall: "red lacquered columns and plaster walls",
+    liquid: "a flooded floor",
+    props: ["a row of prayer cushions", "an altar with incense", "sutra shelves", "a bronze incense burner", "an offering box", "a door", "a locked door", "rubble"],
+  },
+  dungeon_crypt: {
+    label: "Tomb",
+    floor: "worn stone slabs",
+    wall: "brick vaults",
+    liquid: "a murky channel",
+    props: ["a lacquered coffin", "a skeleton", "an oil lamp", "a grave-goods chest", "a spike trap", "stairs down", "a cracked bronze tripod", "a red lacquered column"],
+  },
+};
+
 /** The map in words for the Game Master: each room's props, and where the way out is. */
 export function dungeonMapWords(map: DungeonMap): string {
-  const set = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
+  const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
+  const set = (map.roomNames?.some((name) => EASTERN_ROOMS.test(name)) && EASTERN_SET_WORDS[base.id]) || base;
   if (!map.rooms.length) {
     // A map made by hand has no areas, and its pack's props are its own: what it is, not what stands
     // there by the set's names (the place's name and the story say that), unless it says so itself (1.357).

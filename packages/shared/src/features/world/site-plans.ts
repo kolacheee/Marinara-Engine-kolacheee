@@ -1116,11 +1116,12 @@ function siteFrame(plan: SitePlan) {
   const ranges: SiteRect[] = [];
   let block: SiteRect | undefined;
   if (plan.layout === "temple") {
-    const nw = Math.max(5, Math.min(9, Math.round(inner.w * 0.26)));
+    const nw = Math.max(5, Math.min(plan.style ? 13 : 9, Math.round(inner.w * (plan.style ? 0.22 + random() * 0.16 : 0.26))));
     const nx = cx - Math.floor(nw / 2);
     const nh = 3;
     // the sanctuary closes the axis at the far end (dungeon panel 2026-12-31: it was a side room off the nave)
-    const ah = inner.h >= 16 ? 4 : 3;
+    // (an eastern temple's main hall is its biggest: the far third of the axis)
+    const ah = plan.style ? Math.max(5, Math.round(inner.h * 0.32)) : inner.h >= 16 ? 4 : 3;
     heroes.apse = { x: nx, y: inner.y, w: nw, h: ah };
     heroes.nave = { x: nx, y: inner.y + ah + 1, w: nw, h: inner.h - nh - 1 - ah - 1 };
     heroes.narthex = { x: nx, y: inner.y + inner.h - nh, w: nw, h: nh };
@@ -1376,7 +1377,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     for (let y = r.y; y < r.y + r.h; y++)
       for (let x = r.x; x < r.x + r.w; x++) ground[cell(x, y)] = !shape || shape(x, y) ? "floor" : "wall";
   };
-  if (!level.inset && level.depth >= 0 && plan.template === "keep") {
+  if (!level.inset && level.depth >= 0 && plan.template === "keep" && !plan.style) {
     const s = plan.wealth === 3 ? 4 : 3;
     // Each tower stands out past a corner, flush with the first rooms inside it.
     const towers: SiteRect[] = [
