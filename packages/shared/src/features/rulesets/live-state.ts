@@ -2928,7 +2928,8 @@ export function applyRulesetSheetOp(
         setWounds(entry.track.id, state);
         entry.value = filledOf(work);
         // Several steps on one track (a kind each) are said once, as the last leaves it.
-        const said = `${entry.track.label} ${entry.value}/${entry.track.max}`;
+        // (it counts wounds, so a bare "Health 0/7" read as no health left)
+        const said = `${entry.track.label} ${entry.value}/${entry.track.max} marked`;
         const at = saidTracks.get(entry.track.id);
         if (at === undefined) saidTracks.set(entry.track.id, changes.push(said) - 1);
         else changes[at] = said;
