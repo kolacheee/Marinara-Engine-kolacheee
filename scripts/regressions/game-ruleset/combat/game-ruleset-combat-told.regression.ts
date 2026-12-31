@@ -64,4 +64,11 @@ assert.deepEqual(
   rulesetFightTold(shifted, nameOf, () => "In war form"),
   ["Round 1: Elin is now: In war form."],
 );
+assert.deepEqual(
+  rulesetFightTold(
+    [{ type: "symbol-spend", label: "It costs strength" }, damage("rowan", "archer", "It costs strength", 1)],
+    nameOf,
+  ),
+  ["Round 1: Goblin archer took 1 from It costs strength."],
+);
 console.log("Fight account regressions passed.");

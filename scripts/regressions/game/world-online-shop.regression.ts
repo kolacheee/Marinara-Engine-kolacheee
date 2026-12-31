@@ -185,7 +185,9 @@ try {
     });
     await overworld.overworldTownTold(chatId, "The Kiln");
     assert.ok((await meta()).gameWorldAt);
+    await chats.patchMetadata(chatId, () => ({ gameWorldView: "overworld" }));
     await overworld.overworldTownTold(chatId, "Tin Clinic");
+    assert.equal((await meta()).gameWorldView, "town", "the screen goes in with the story");
     assert.equal((await meta()).gameWorldAt, null);
   }
 } finally {

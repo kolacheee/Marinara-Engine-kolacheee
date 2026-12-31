@@ -1566,7 +1566,12 @@ export function createOverworld(db: DB) {
       const left = tags.findIndex((place) => place.out);
       if (first < 0 || left < first || tags.some((place) => place.out && same(place))) return;
     }
-    await createChatsStorage(db).patchMetadata(chatId, () => ({ gameWorldAt: null }));
+    // The screen goes in with the story, as it went out with it (Sonnet OSE playtest N47, 2026-12-31: at a stall in the
+    // town, with the fields outside it on the screen).
+    await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+      gameWorldAt: null,
+      ...(fresh.gameWorldView === "overworld" ? { gameWorldView: "town" } : {}),
+    }));
   }
 
   /** A trip the story tells as far as the road ("The road to Mile Forty", three days walked): the map's party goes that

@@ -2429,6 +2429,8 @@ function moveTrack(
   target: RulesetCombatant,
   track: string,
   by: number,
+  /** Bookkeeping, which the log leaves out. */
+  quiet = false,
 ): void {
   const declared = ctx.definition.sheet.live.tracks.find((entry) => entry.id === track);
   if (!declared || declared.kinds) return;
@@ -2442,7 +2444,8 @@ function moveTrack(
   }
   const to = target.sheet ? trackValue(ctx, target, track) : target.tracks![track]!;
   if (to === from) return;
-  ctx.events.push({ type: "track", targetId: target.id, sourceId: actor.id, track, label: declared.label, from, to });
+  if (!quiet)
+    ctx.events.push({ type: "track", targetId: target.id, sourceId: actor.id, track, label: declared.label, from, to });
   // Held to a maximum a level may have halved, as the fight's opening holds it (1.115).
   const health = healthOf(ctx, target);
   if (target.health && target.health.value > health.max) target.health.value = health.max;
@@ -22179,7 +22182,7 @@ function resolveActionBodyIn(
         sparesWounded: action.sparesWounded,
         kinds: action.healsKinds ?? (pool ? woundKinds(ctx) : undefined),
       });
-      if (action.fades) moveTrack(ctx, actor, target, action.fades, 1);
+      if (action.fades) moveTrack(ctx, actor, target, action.fades, 1, true);
       if (healsSelf > 0 && target.id !== actor.id) {
         dealHeal(ctx, actor, { sourceId: actor.id, rolls: [], flat: healsSelf, amount: healsSelf, magical: true });
         healsSelf = 0;

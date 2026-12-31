@@ -1142,7 +1142,7 @@ import {
 } from "@marinara-engine/shared";
 import { planGameToolCalls } from "./game-tool-planning.js";
 import { gameBrokenTurn } from "../game/game-broken-turn.js";
-import { extractLeadingGmPlanning, stripStrayRuleLines } from "../game/gm-planning.js";
+import { extractLeadingGmPlanning, stripAskedDice, stripStrayRuleLines } from "../game/gm-planning.js";
 import { countProfessorMariCommands, handleProfessorMariCommand } from "./professor-mari-command-runtime.js";
 import { handleTurnGameCommand } from "./turn-game-command-runtime.js";
 import { dispatchCapabilityConversationAction } from "../capability-packages/capability-command-registry.service.js";
@@ -11632,7 +11632,7 @@ export function createGenerationRunner(
           // A markdown rule between an OOC note and the scene is no story (a lone
           // `---` stood where an OOC answer was).
           if (chatMode === "game" && !input.impersonate) {
-            const unruled = stripStrayRuleLines(fullResponse);
+            const unruled = stripAskedDice(stripStrayRuleLines(fullResponse));
             if (unruled !== fullResponse) {
               fullResponse = unruled;
               contentReplaced = true;

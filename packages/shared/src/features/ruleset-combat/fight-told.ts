@@ -19,6 +19,9 @@ export function rulesetFightTold(
   ];
   // The blow that landed as a critical hit, until its damage is told: "source/target".
   let critical = "";
+  // What dice symbols buy has a name of its own and is nobody's weapon: "hurt the drone with It costs strength" was the
+  // drone's own strain (Sonnet Genesys playtest N46, 2026-12-31).
+  const bought = new Set<string>();
   let hurt: { key: string; at: number; dealt: number; text: (dealt: number) => string } | undefined;
   const say = (text: string) => {
     hurt = undefined;
@@ -33,7 +36,8 @@ export function rulesetFightTold(
     if (event.type === "round") {
       hurt = undefined;
       if (event.round > rounds.at(-1)!.round) rounds.push({ round: event.round, said: [], hits: [], ends: [] });
-    } else if (event.type === "attack") {
+    } else if (event.type === "symbol-spend") bought.add(event.label);
+    else if (event.type === "attack") {
       critical = event.outcome === "critical" ? `${event.actorId}/${event.targetId}` : "";
       if (event.outcome === "miss") say(`${who(event.actorId)} missed ${who(event.targetId)} with ${event.label}`);
     } else if (event.type === "damage") {
@@ -58,13 +62,15 @@ export function rulesetFightTold(
       // Told as any other hit, a critical one looked like damage past the weapon's most (Sonnet D&D playtest, 2026-12-27).
       const great = critical === `${sourceId}/${targetId}` ? ", a critical hit" : "";
       const text = (dealt: number) =>
-        sourceId && sourceId !== targetId
+        sourceId && sourceId !== targetId && !(label && bought.has(label))
           ? `${who(sourceId)} hurt ${who(targetId)} with ${label ?? "a blow"} (${dealt}${kind}${great})`
           : `${who(targetId)} took ${dealt}${kind} from ${label ?? "what ailed them"}`;
       hurt = { key, at: said.length, dealt: event.dealt, text };
       said.push(text(event.dealt));
       hits.push([
-        sourceId && sourceId !== targetId ? `${who(sourceId)} hurt ${who(targetId)}` : `${who(targetId)} was hurt`,
+        sourceId && sourceId !== targetId && !(label && bought.has(label))
+          ? `${who(sourceId)} hurt ${who(targetId)}`
+          : `${who(targetId)} was hurt`,
         event.dealt,
       ]);
     } else if (event.type === "heal") {

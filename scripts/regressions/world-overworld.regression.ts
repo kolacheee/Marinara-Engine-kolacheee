@@ -285,6 +285,13 @@ try {
   const sized = (name: string) => `[place: name="${name}" size="${size}" result="ok"]`;
   assert.equal(worldLastListedPlace(game, present, [...out, sized("East Gate"), sized("Market Close")]).name, from);
   const other = settlements.find((place) => worldPlaceForTag(game, place.name)!.size !== size);
+  // A spot told before the party left is home in its own town, whatever size it is told with (playtest N46).
+  if (other && site) {
+    const cut = `[place: name="Red Cut" size="${worldPlaceForTag(game, other.name)!.size}" result="ok"]`;
+    const trail = '[place: name="Boot Trail" out="yes" result="ok"]';
+    assert.equal(worldLastListedPlace(game, present, [cut, told(site.name), trail, cut]).name, undefined, "the start");
+    assert.equal(worldLastListedPlace(game, present, [told(from), cut, told(site.name), trail, cut]).name, from);
+  }
   if (other)
     assert.equal(
       worldLastListedPlace(game, present, [told(from), told(`The road to ${other.name}`), sized("East Gate")]).name,
