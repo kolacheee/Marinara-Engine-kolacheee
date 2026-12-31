@@ -883,6 +883,7 @@ export const gameDungeonMapSchema = z
           .regex(/^[a-z]{1,12}$/u)
           .optional(),
         undead: z.literal(true).optional(),
+        style: z.literal("eastern").optional(),
         traps: z.literal(true).optional(),
         level: z.number().int().min(0).max(9),
         levels: z

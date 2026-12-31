@@ -26,6 +26,7 @@ import { buildPiece } from './underground/index.js';
 import { culverts, dressTunnels, furnish, growths, underLook, wallLamp } from './underground/place.js';
 import { landLook, landWalls } from './land.js';
 import { namedProp } from './prop-words.js';
+import { EAST_PROPS, coffin, tablets } from './props-east.js';
 import { carvedPalette, housePalette, levelBelow, roomPiece } from './room-dress.js';
 import { mergeStill } from '../hd2d/merge-static.js';
 import { foeFigures } from './foes.js';
@@ -147,7 +148,8 @@ export async function mountDungeon3d(host, opts) {
 
   // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
   // (a map made by hand calls its props what they are: the model of that, where there is one)
-  const own = SET_PROPS[map.set] || SET_PROPS.cave_rock, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
+  const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : null;   // eastern pieces for European ones
+  const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => east[slot] || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
   const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
   // a prop faces away from the wall it stands against (or the room, when free)
@@ -481,6 +483,7 @@ export async function mountDungeon3d(host, opts) {
         vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
       if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
         if (house) { if (!house.below) houseWallItem(g, house.plain || house.kind === 'temple' && !outerWall(x, y) ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
+        else if (crypt && east) { box(.5, .32, .04, dark, 0, .95, .015, g); tablets(g, rngOf(I(x, y) + 9), .8); }   // ancestor tablets, not skulls
         else if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
         else if (sewer) { box(.18, 1.3, .015, slime, (hash(x, y, 24) - .5) * .6, .65, .01, g); if (hash(x, y, 25) < .4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .22, 10, 1, true), pipe); p.rotation.x = Math.PI / 2; p.position.set(0, .45, .1); g.add(p); box(.12, .3, .02, slime, 0, .2, .02, g); } }
         else if (temple && !look.eastern) { if (hash(x, y, 28) < .55) continue; const rh = .5 + hash(x, y, 29) * .6; box(.36, rh, .02, rag, 0, 1.95 - rh / 2, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }

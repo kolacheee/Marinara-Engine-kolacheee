@@ -5,6 +5,7 @@
 // Also each building's palette by its seed, and which of its levels are below ground (stone, no hangings or rugs).
 import { furniturePiece } from '../hd2d/interior3d.js';
 import { build } from '../hd2d/models.js';
+import { coffin } from './props-east.js';
 
 /** [w, d, scale] a piece is built at for one map cell. */
 const SIZE = {
@@ -22,6 +23,18 @@ const SIZE = {
 /** Room names (first match wins) and the piece each slot becomes there. Slots: 0 the middle (tables), 1 beds, 2 shelves,
  *  3 the fire at the back wall, 4 the chest in a corner (a manor's chests hold loot: those stay chests). */
 const RECIPES = [
+  // eastern buildings (site-plans EASTERN_TEMPLATES): matched first, their names being their own
+  [/ancestral hall/i, { 0: 'altar', 2: 'image', 3: 'candlestand' }],
+  [/hall of heavenly kings|^main hall$|pagoda chamber|stupa vault|side hall/i, { 0: 'altar', 1: 'altar', 2: 'image', 3: 'candlestand' }],
+  [/court hall/i, { 0: 'desk', 2: 'rack', 3: 'chairstate' }],
+  [/main hall|gate hall/i, { 0: 'table', 2: 'cupboard', 3: 'chairstate' }],
+  [/east wing|west wing|rear quarters|magistrate's residence|abbot's|maids' room|guest quarters|servants' rooms|embroidery/i, { 0: 'table', 1: 'bed', 2: 'cupboard', 3: 'woodpile' }],
+  [/monks' quarters/i, { 0: 'table', 1: 'pallet', 2: 'shelf' }],
+  [/clerks'|archive|sutra|book loft|study|tea room|medicine room/i, { 0: 'desk', 2: 'shelf' }],
+  [/cage jail|cage cell|secret cell/i, { 0: 'stocks', 1: 'pallet', 2: 'rack', 4: 'tub' }],
+  [/coffin chamber|side chamber|front chamber|niche chamber/i, { 0: 'tomb', 1: 'tomb', 2: 'tomb', 3: 'candlestand', 4: 'tomb' }],
+  [/grain cellar|grain store|jar store|granary|loft store|hidden vault|strongroom|goods chamber|relic/i, { 0: 'crate', 2: 'shelf', 3: 'barrel', 4: 'sack' }],
+  [/bell tower|drum tower|bell loft|drum loft|watch post/i, { 0: 'crate', 2: 'rack', 4: 'barrel' }],
   [/bell|ringers|watch room|signal|lookout|beacon|wall walk|tower top/i, { 0: 'crate', 2: 'rack', 4: 'barrel' }],
   [/kitchen|bakehouse|brewhouse/i, { 0: 'trough', 1: 'pallet', 2: 'dresser', 3: 'hoodhearth', 4: 'woodpile' }],
   [/wine cellar|rock cellars|cut cellar|^cellar/i, { 0: 'stillage', 2: 'stillage', 3: 'barrel', 4: 'barrel' }],
@@ -58,6 +71,7 @@ export function roomPiece(set, slot, name, kit, nth = 0) {
   if (type && nth > 0 && ONE[type]) type = ONE[type];
   if (!type) return null;
   if (type === 'brazier') return null;   // the set's own brazier lights the room
+  if (type === 'tomb' && kit === 'eastern') return (g, r) => coffin(g, r);
   if (type === 'bones') return (g, r) => {   // an ossuary's stacked bones: two or three piles heaped together
     for (let k = 0, n = 2 + Math.floor(r() * 2); k < n; k++) {
       const b = build('bones', Math.floor(r() * 9)); if (!b) continue;

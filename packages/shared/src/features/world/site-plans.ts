@@ -360,6 +360,220 @@ const TEMPLATES: Record<SiteTemplateId, TemplateSpec> = {
   },
 };
 
+/** The eastern (wuxia / xianxia) buildings (dungeon panel 2026-12-31: the European plans reskinned read wrong):
+ *  a courtyard compound round an open court, a magistrate's yamen or a walled fort, a temple of halls one behind the
+ *  other on its axis, and a tomb of chambers behind a spirit way. Same sets and slots as the fantasy ones; the
+ *  client draws them with the eastern kit. */
+const EASTERN_TEMPLATES: Record<SiteTemplateId, TemplateSpec> = {
+  manor: {
+    id: "manor",
+    set: "building_manor",
+    footprint: [
+      [30, 21],
+      [38, 25],
+      [46, 29],
+    ],
+    levels: [
+      {
+        id: "tower",
+        name: "Embroidery tower",
+        depth: 1,
+        inset: true,
+        wealth: 3,
+        rooms: [
+          { name: "Embroidery room", use: "quiet", size: 2, zone: "private", furniture: [T, SHELF] },
+          { name: "Book loft", use: "squat", size: 1, zone: "private", furniture: [SHELF] },
+        ],
+      },
+      {
+        id: "ground",
+        name: "Courtyard house",
+        depth: 0,
+        rooms: [
+          { name: "Gate hall", use: "post", size: 2, zone: "public", furniture: [T] },
+          { name: "Main courtyard", use: "open", size: 3, zone: "public", furniture: [] },
+          { name: "Main hall", use: "holders", size: 3, zone: "public", furniture: [T, T] },
+          { name: "Ancestral hall", use: "holders", size: 2, zone: "private", heart: true, furniture: [T, FIRE] },
+          { name: "East wing", use: "holders", size: 2, zone: "guest", furniture: [BED, CHEST] },
+          { name: "West wing", use: "holders", size: 2, zone: "guest", furniture: [BED, SHELF] },
+          { name: "Rear quarters", use: "holders", size: 2, zone: "private", furniture: [BED, CHEST], count: [1, 2] },
+          { name: "Kitchen", use: "holders", size: 2, zone: "service", furniture: [FIRE, T, CHEST] },
+          { name: "Study", use: "quiet", size: 1, zone: "private", wealth: 2, locked: true, furniture: [SHELF, T] },
+          { name: "Storeroom", use: "store", size: 1, zone: "service", furniture: [CHEST, SHELF] },
+          { name: "Servants' rooms", use: "squat", size: 1, zone: "service", furniture: [BED] },
+        ],
+      },
+      {
+        id: "cellar",
+        name: "Grain cellar",
+        depth: -1,
+        dry: true,
+        chance: 0.5,
+        rooms: [
+          { name: "Grain cellar", use: "squat", size: 2, zone: "service", furniture: [CHEST, CHEST] },
+          { name: "Hidden vault", use: "store", size: 1, zone: "deep", wealth: 2, locked: true, furniture: [CHEST, CHEST] },
+        ],
+      },
+      {
+        id: "crypt",
+        name: "Family tomb",
+        depth: -2,
+        when: "undead",
+        rooms: [
+          { name: "Tomb passage", use: "post", size: 2, zone: "public", furniture: [] },
+          { name: "Front chamber", use: "holders", size: 2, zone: "public", furniture: [T] },
+          { name: "Coffin chamber", use: "holders", size: 3, zone: "deep", heart: true, furniture: [T, CHEST] },
+          { name: "Side chamber", use: "holders", size: 1, zone: "deep", furniture: [CHEST], count: [1, 2] },
+        ],
+      },
+    ],
+  },
+  keep: {
+    id: "keep",
+    set: "building_keep",
+    footprint: [
+      [28, 21],
+      [34, 25],
+      [40, 29],
+    ],
+    levels: [
+      {
+        id: "top",
+        name: "Watchtower",
+        depth: 1,
+        inset: true,
+        chance: 0.6,
+        rooms: [
+          { name: "Watch post", use: "post", size: 2, zone: "public", furniture: [T] },
+          { name: "Drum loft", use: "squat", size: 1, zone: "private", furniture: [CHEST] },
+        ],
+      },
+      {
+        id: "ground",
+        name: "Yamen",
+        depth: 0,
+        rooms: [
+          { name: "Gate hall", use: "post", size: 2, zone: "public", furniture: [SHELF] },
+          { name: "Court hall", use: "holders", size: 3, zone: "public", furniture: [T, T] },
+          { name: "Magistrate's residence", use: "holders", size: 3, zone: "private", heart: true, furniture: [BED, FIRE, CHEST] },
+          { name: "Clerks' office", use: "holders", size: 2, zone: "public", furniture: [T, SHELF] },
+          { name: "Archive", use: "quiet", size: 1, zone: "private", locked: true, furniture: [SHELF, SHELF] },
+          { name: "Guard barracks", use: "holders", size: 2, zone: "service", furniture: [BED, BED, CHEST] },
+          { name: "Kitchen", use: "holders", size: 2, zone: "service", furniture: [FIRE, T] },
+          { name: "Cage jail", use: "squat", size: 1, zone: "deep", furniture: [BED], count: [1, 2] },
+          { name: "Granary", use: "store", size: 2, zone: "service", furniture: [CHEST, CHEST] },
+        ],
+      },
+      {
+        id: "strongroom",
+        name: "Strongroom",
+        depth: -1,
+        dry: true,
+        chance: 0.5,
+        rooms: [
+          { name: "Strongroom", use: "store", size: 1, zone: "deep", locked: true, furniture: [CHEST, CHEST] },
+          { name: "Secret cell", use: "squat", size: 1, zone: "deep", furniture: [BED], count: [1, 3] },
+          { name: "Guard post", use: "post", size: 2, zone: "public", furniture: [T] },
+        ],
+      },
+    ],
+  },
+  temple: {
+    id: "temple",
+    set: "building_temple",
+    footprint: [
+      [28, 21],
+      [34, 25],
+      [42, 29],
+    ],
+    levels: [
+      {
+        id: "pagoda",
+        name: "Pagoda",
+        depth: 1,
+        inset: true,
+        chance: 0.6,
+        rooms: [
+          { name: "Pagoda chamber", use: "quiet", size: 2, zone: "public", furniture: [BED] },
+          { name: "Bell loft", use: "squat", size: 1, zone: "private", furniture: [CHEST] },
+        ],
+      },
+      {
+        id: "ground",
+        name: "Temple halls",
+        depth: 0,
+        rooms: [
+          { name: "Mountain gate", use: "post", size: 2, zone: "public", furniture: [T] },
+          { name: "Incense court", use: "open", size: 3, zone: "public", furniture: [FIRE] },
+          { name: "Main hall", use: "holders", size: 2, zone: "private", heart: true, furniture: [BED, FIRE] },
+          { name: "Hall of Heavenly Kings", use: "holders", size: 2, zone: "public", furniture: [BED, FIRE] },
+          { name: "Bell tower", use: "squat", size: 1, zone: "public", furniture: [CHEST] },
+          { name: "Drum tower", use: "squat", size: 1, zone: "public", furniture: [CHEST] },
+          { name: "Sutra library", use: "quiet", size: 2, zone: "private", wealth: 2, furniture: [SHELF, T] },
+          { name: "Abbot's quarters", use: "holders", size: 1, zone: "private", locked: true, furniture: [BED, SHELF] },
+          { name: "Monks' quarters", use: "holders", size: 2, zone: "guest", furniture: [BED], count: [1, 2] },
+          { name: "Refectory", use: "holders", size: 2, zone: "service", furniture: [T, T] },
+        ],
+      },
+      {
+        id: "relics",
+        name: "Relic crypt",
+        depth: -1,
+        dry: true,
+        chance: 0.5,
+        rooms: [
+          { name: "Relic passage", use: "post", size: 2, zone: "public", furniture: [] },
+          { name: "Relic chamber", use: "store", size: 1, zone: "deep", locked: true, furniture: [CHEST] },
+          { name: "Stupa vault", use: "holders", size: 2, zone: "deep", furniture: [BED, FIRE] },
+        ],
+      },
+    ],
+  },
+  crypt: {
+    id: "crypt",
+    set: "dungeon_crypt",
+    footprint: [
+      [24, 17],
+      [30, 19],
+      [36, 23],
+    ],
+    levels: [
+      {
+        id: "offering",
+        name: "Offering hall",
+        depth: 0,
+        rooms: [
+          { name: "Spirit way", use: "post", size: 3, zone: "public", furniture: [7, 7] },
+          { name: "Stele pavilion", use: "quiet", size: 1, zone: "public", furniture: [2] },
+          { name: "Offering hall", use: "holders", size: 3, zone: "private", furniture: [2, 3] },
+          { name: "Keeper's lodge", use: "store", size: 1, zone: "service", furniture: [3] },
+        ],
+      },
+      {
+        id: "passage",
+        name: "Tomb passage",
+        depth: -1,
+        rooms: [
+          { name: "Sloped passage", use: "post", size: 2, zone: "public", furniture: [2] },
+          { name: "Front chamber", use: "holders", size: 2, zone: "public", furniture: [3, 2] },
+          { name: "Side chamber", use: "holders", size: 1, zone: "private", furniture: [0, 3], count: [2, 3] },
+          { name: "Stone door hall", use: "store", size: 1, zone: "deep", locked: true, furniture: [7] },
+        ],
+      },
+      {
+        id: "rear",
+        name: "Rear chamber",
+        depth: -2,
+        rooms: [
+          { name: "Guardian hall", use: "post", size: 2, zone: "public", furniture: [7, 7, 2] },
+          { name: "Coffin chamber", use: "holders", size: 3, zone: "deep", heart: true, furniture: [0, 2, 3] },
+          { name: "Goods chamber", use: "store", size: 1, zone: "private", locked: true, furniture: [3, 3] },
+        ],
+      },
+    ],
+  },
+};
+
 /** The map looks building plans add (fantasy and history; a science fiction building is a station). */
 export const SITE_TEMPLATE_SETS: Readonly<Record<SiteTemplateId, string>> = Object.freeze(
   Object.fromEntries(SITE_TEMPLATE_IDS.map((id) => [id, TEMPLATES[id].set])) as Record<SiteTemplateId, string>,
@@ -480,6 +694,34 @@ const SITE_SPARE_ROOMS: Record<SiteTemplateId, Record<"top" | "up" | "ground" | 
   },
 };
 
+/** An eastern building's spare rooms. */
+const EASTERN_SPARE_ROOMS: Record<SiteTemplateId, Record<"top" | "up" | "ground" | "below", readonly SiteSpare[]>> = {
+  manor: {
+    top: [["Loft store", 1, [CHEST]]],
+    up: [["Loft store", 1, [CHEST]]],
+    ground: [["Side room", 1, [T]], ["Tea room", 1, [T, SHELF]], ["Maids' room", 1, [BED]], ["Medicine room", 1, [SHELF, T]], ["Storeroom", 2, [CHEST, SHELF]]],
+    below: [["Jar store", 1, [CHEST]], ["Grain store", 2, [CHEST, CHEST]]],
+  },
+  keep: {
+    top: [["Watch post", 1, [T]]],
+    up: [["Watch post", 1, [T]]],
+    ground: [["Clerks' room", 1, [T, SHELF]], ["Guard post", 1, [SHELF]], ["Granary", 2, [CHEST, CHEST]], ["Stable", 2, [CHEST]], ["Archive", 1, [SHELF]]],
+    below: [["Cage cell", 1, [BED]], ["Strongroom", 1, [CHEST]]],
+  },
+  temple: {
+    top: [["Bell loft", 1, [CHEST]]],
+    up: [["Sutra loft", 1, [SHELF]]],
+    ground: [["Side hall", 2, [BED, FIRE]], ["Meditation room", 1, [T]], ["Guest quarters", 1, [BED]], ["Storeroom", 1, [CHEST]], ["Kitchen", 2, [FIRE, T]]],
+    below: [["Relic niche", 1, [CHEST]]],
+  },
+  crypt: {
+    top: [["Offering room", 1, [3]]],
+    up: [["Offering room", 1, [3]]],
+    ground: [["Offering room", 2, [2, 3]], ["Side shrine", 1, [2]]],
+    below: [["Side chamber", 1, [0]], ["Niche chamber", 2, [0, 2]], ["Goods chamber", 1, [3]]],
+  },
+};
+
 // ── The plan ──
 
 export interface SitePlanInput {
@@ -491,6 +733,8 @@ export interface SitePlanInput {
   terrain?: SiteTerrain;
   /** Its holders are undead: the plan grows a crypt for them (a vampire's mansion). */
   undead?: boolean;
+  /** Built in the eastern (wuxia) way: courtyard compounds, temple halls on an axis, chambered tombs. */
+  style?: "eastern";
 }
 
 export interface SitePlanRoom {
@@ -524,6 +768,9 @@ export interface SitePlanLink {
 
 export interface SitePlan {
   template: SiteTemplateId;
+  /** How its ground floor is laid out: an eastern courtyard house is laid round a court like a keep's bailey. */
+  layout: SiteTemplateId;
+  style?: "eastern";
   set: string;
   seed: number;
   wealth: 1 | 2 | 3;
@@ -539,8 +786,9 @@ export interface SitePlan {
 
 /** The plan of a site: the same input always gives the same building. */
 export function sitePlan(input: SitePlanInput): SitePlan {
-  const spec = TEMPLATES[input.template];
-  const random = marinaraRandom(`site:${input.template}:${input.seed}:${input.wealth}`);
+  const eastern = input.style === "eastern";
+  const spec = (eastern ? EASTERN_TEMPLATES : TEMPLATES)[input.template];
+  const random = marinaraRandom(`site:${input.template}:${input.seed}:${input.wealth}${eastern ? ":e" : ""}`);
   // The footprint, a little wider or narrower and deeper or shallower than the template's, by its own
   // rolls so the rooms rolled after stay put.
   const shape = marinaraRandom(`site-shape:${input.template}:${input.seed}:${input.wealth}`);
@@ -636,6 +884,8 @@ export function sitePlan(input: SitePlanInput): SitePlan {
   }
   return {
     template: input.template,
+    layout: eastern && input.template === "manor" ? "keep" : input.template,
+    ...(eastern ? { style: "eastern" as const } : {}),
     set: spec.set,
     seed: input.seed,
     wealth: input.wealth,
@@ -682,7 +932,7 @@ export interface SiteLevelMap {
 }
 
 /** The rooms that are a level's great room: the biggest space on it. */
-const SITE_HALL_ROOMS = new Set(["Great hall", "Nave", "Undercroft", "Burial hall"]);
+const SITE_HALL_ROOMS = new Set(["Great hall", "Nave", "Undercroft", "Burial hall", "Main hall", "Court hall", "Incense court", "Front chamber", "Offering hall"]);
 /** The rooms the way in opens into. */
 /** Rooms whose tables are set end to end down the middle. */
 const SITE_FEAST_ROOMS = new Set(["Great hall", "Dining room", "Refectory", "Servants' hall", "Chapter house"]);
@@ -729,7 +979,7 @@ const SITE_NEXT_TO: Record<string, readonly string[]> = {
 };
 const siteBaseName = (name: string) => name.replace(/ \d+$/u, "");
 
-const SITE_ENTRY_ROOMS = new Set(["Entrance hall", "Gatehouse", "Narthex", "Vestibule"]);
+const SITE_ENTRY_ROOMS = new Set(["Entrance hall", "Gatehouse", "Narthex", "Vestibule", "Gate hall", "Mountain gate", "Spirit way", "Sloped passage", "Tomb passage", "Relic passage"]);
 /** The open court of a building that has one, when its plan names no open room for it. */
 const SITE_COURT_NAMES: Record<SiteTemplateId, string> = {
   manor: "Courtyard",
@@ -845,9 +1095,9 @@ function siteFrame(plan: SitePlan) {
   const style = SITE_STYLES[plan.template];
   // Stone buildings stand on walls two thick; a keep's corner towers and a temple's apse stand out
   // past them, so the map leaves room round the building for them.
-  const wall = plan.template === "keep" || plan.template === "temple" ? 2 : 1;
-  const fx = plan.template === "keep" ? 6 : 2;
-  const fy = plan.template === "keep" ? 6 : plan.template === "temple" ? 5 : 2;
+  const wall = plan.layout === "keep" || plan.layout === "temple" ? 2 : 1;
+  const fx = plan.layout === "keep" && !(plan.style && plan.template === "manor") ? 6 : 2;
+  const fy = plan.layout === "keep" && !(plan.style && plan.template === "manor") ? 6 : plan.layout === "temple" ? 5 : 2;
   const [left, right, top, bottom] = [fx, fx + plan.width - 1, fy, fy + plan.height - 1];
   const cx = fx + Math.floor(plan.width / 2);
   const inner: SiteRect = {
@@ -865,7 +1115,7 @@ function siteFrame(plan: SitePlan) {
   const heroes: { court?: SiteRect; nave?: SiteRect; narthex?: SiteRect; apse?: SiteRect } = {};
   const ranges: SiteRect[] = [];
   let block: SiteRect | undefined;
-  if (plan.template === "temple") {
+  if (plan.layout === "temple") {
     const nw = Math.max(5, Math.min(9, Math.round(inner.w * 0.26)));
     const nx = cx - Math.floor(nw / 2);
     const nh = 3;
@@ -878,7 +1128,7 @@ function siteFrame(plan: SitePlan) {
       { x: inner.x, y: inner.y, w: nx - 1 - inner.x, h: inner.h },
       { x: nx + nw + 1, y: inner.y, w: inner.x + inner.w - (nx + nw + 1), h: inner.h },
     ];
-  } else if (plan.template === "keep") {
+  } else if (plan.layout === "keep") {
     const nb = Math.round(inner.h * 0.55);
     block = { x: inner.x, y: inner.y, w: inner.w, h: nb };
     const yb = inner.y + nb + 1;
@@ -949,7 +1199,7 @@ function siteFrame(plan: SitePlan) {
   };
   const total = plan.width * plan.height;
   // A castle keeps its square of curtain walls.
-  for (let k = 0; k < 2 && random() < style.corner && plan.template !== "keep"; k++) {
+  for (let k = 0; k < 2 && random() < style.corner && plan.layout !== "keep"; k++) {
     const corners = leaves
       .map((r, n) => ({ r, n }))
       .filter(({ r, n }) => {
@@ -1040,7 +1290,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   const left = fx + inset;
   const right = fx + plan.width - 1 - inset;
   // A keep's floors above and below are the keep alone; its bailey and ranges are on the ground only.
-  const keepOnly = plan.template === "keep" && level.depth !== 0 && frame.block;
+  const keepOnly = plan.layout === "keep" && level.depth !== 0 && frame.block;
   const top = frame.top;
   const bottom = keepOnly ? frame.block!.y + frame.block!.h - 1 + frame.wall : frame.bottom;
   const entry = index === plan.entry;
@@ -1069,17 +1319,17 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   let planned = [...level.rooms];
   const leaves: SiteRect[] = level.inset
     ? [{ x: left + 1, y: top + 1, w: right - left - 1, h: bottom - top - 1 }]
-    : [...frame.leaves, ...(plan.template === "keep" && level.depth === 0 ? frame.ranges : [])].map((r) => ({ ...r }));
+    : [...frame.leaves, ...(plan.layout === "keep" && level.depth === 0 ? frame.ranges : [])].map((r) => ({ ...r }));
   const passages: SiteRect[] = level.inset ? [] : frame.passages.map((r) => ({ ...r }));
   const heroes: Array<{ r: SiteRect; kind: "court" | "nave" | "narthex" | "apse" }> = level.inset
     ? []
-    : plan.template === "temple"
+    : plan.layout === "temple"
       ? [
           { r: { ...frame.heroes.nave! }, kind: "nave" as const },
           { r: { ...frame.heroes.narthex! }, kind: "narthex" as const },
           ...(frame.heroes.apse ? [{ r: { ...frame.heroes.apse }, kind: "apse" as const }] : []),
         ]
-      : plan.template === "keep" && level.depth === 0
+      : plan.layout === "keep" && level.depth === 0
         ? [{ r: { ...frame.heroes.court! }, kind: "court" as const }]
         : [];
   /** Which of the building's main spaces (its wings) each space of this level lies in. */
@@ -1144,7 +1394,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
         });
       }
   }
-  if (!level.inset && level.depth === 0 && plan.template === "temple") {
+  if (!level.inset && level.depth === 0 && plan.template === "temple" && !plan.style) {
     // The apse: a rounded end past the far wall, behind the altar; in the middle, or off the middle of
     // whichever room meets the far wall nearest it when the middle is a corner left off.
     const along = [
@@ -1261,7 +1511,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     if (hall) owner.set(heroAt("nave"), hall);
   }
   if (heroAt("apse") >= 0) {
-    const holy = claim((room) => room.name === "Sanctuary" || room.name === "Crypt chapel" || room.name === "Burial vault");
+    const holy = claim((room) => ["Sanctuary", "Crypt chapel", "Burial vault", "Main hall", "Stupa vault"].includes(room.name));
     if (holy) owner.set(heroAt("apse"), holy);
   }
   if (heroAt("narthex") >= 0 && entry) {
@@ -1382,7 +1632,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
   // A space the plan has no room for gets a purpose of its own from what such a building has on such a
   // floor, the one whose size suits it best, each once (panel 2026-11-16: no "Box room 3").
   const pool =
-    SITE_SPARE_ROOMS[plan.template][
+    (plan.style ? EASTERN_SPARE_ROOMS : SITE_SPARE_ROOMS)[plan.template][
       level.inset ? "top" : level.depth > 0 ? "up" : level.depth < 0 ? "below" : "ground"
     ];
   const used = new Map<string, number>();
@@ -1801,6 +2051,7 @@ export function sitePlanInputFor(input: {
   terrain?: SiteTerrain;
   wealth?: 1 | 2 | 3;
   undead?: boolean;
+  style?: "eastern";
 }): SitePlanInput {
   const words = input.name.toLowerCase();
   const random = marinaraRandom(`site-input:${input.seed}:${words}`);
@@ -1818,6 +2069,7 @@ export function sitePlanInputFor(input: {
     ...(input.fate ? { fate: input.fate } : {}),
     ...(input.terrain ? { terrain: input.terrain } : {}),
     ...(undead ? { undead: true } : {}),
+    ...(input.style ? { style: input.style } : {}),
   };
 }
 
@@ -1871,6 +2123,7 @@ export function gameDungeonPlannedMap(input: {
       ...(input.plan.fate ? { fate: input.plan.fate } : {}),
       ...(input.plan.terrain ? { terrain: input.plan.terrain } : {}),
       ...(input.plan.undead ? { undead: true as const } : {}),
+      ...(input.plan.style ? { style: input.plan.style } : {}),
       ...(input.traps ? { traps: true as const } : {}),
       level,
       levels: plan.levels.map((each) => ({ name: each.name, depth: each.depth })),
@@ -1897,6 +2150,7 @@ export function sitePlanInputOf(map: GameDungeonMap): SitePlanInput | null {
     ...(site.fate ? { fate: site.fate as SiteFate } : {}),
     ...(site.terrain ? { terrain: site.terrain as SiteTerrain } : {}),
     ...(site.undead ? { undead: true } : {}),
+    ...(site.style === "eastern" ? { style: "eastern" as const } : {}),
   };
 }
 

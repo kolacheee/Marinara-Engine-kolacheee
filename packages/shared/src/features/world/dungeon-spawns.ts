@@ -252,6 +252,8 @@ export function gameDungeonSiteMap(input: {
   terrain?: SiteTerrain;
   /** The game's rules can find traps (a ruleset with a skill for it): a building has them. */
   traps?: boolean;
+  /** Its buildings are built in the eastern way (a wuxia world). */
+  style?: "eastern";
 }): GameDungeonMap {
   // A building (a manor, a keep, a temple, a crypt) is laid out to a plan of the whole of it.
   const template = siteTemplateForSet(input.setId);
@@ -263,13 +265,16 @@ export function gameDungeonSiteMap(input: {
         seed: input.siteSeed,
         ...(input.fate ? { fate: input.fate } : {}),
         ...(input.terrain ? { terrain: input.terrain } : {}),
+        ...(input.style ? { style: input.style } : {}),
       }),
       name: input.name,
       id: input.id,
       ...(input.traps ? { traps: true } : {}),
     });
   const floors = dungeonSiteFloors(dungeonSiteOrigin(input.setId, input.name), input.siteSeed);
-  return gameDungeonMapForFloor({ ...input, floor: input.floor ?? 1, floors });
+  const { style: _style, ...rest } = input;
+  void _style;
+  return gameDungeonMapForFloor({ ...rest, floor: input.floor ?? 1, floors });
 }
 
 /** One floor's band within its site's: two levels deeper for each floor down. */

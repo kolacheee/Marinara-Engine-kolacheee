@@ -4,6 +4,8 @@
 // ruleset's creatures (`rulesetDungeon`), in the same areas, cleared and filled again by the same rules.
 
 import {
+  gameWorldKitFromMetadata,
+  worldKitArtFamily,
   activeGamePartyCards,
   dungeonAreaFoesNow,
   dungeonFromGameDungeonMap,
@@ -870,7 +872,7 @@ export async function dungeonPlanContext(input: {
   meta: Record<string, unknown>;
   name: string;
   placeId?: string;
-}): Promise<{ fate?: DungeonSiteFate; terrain?: SiteTerrain; traps?: boolean }> {
+}): Promise<{ fate?: DungeonSiteFate; terrain?: SiteTerrain; traps?: boolean; style?: "eastern" }> {
   const { world } = input;
   const place =
     (input.placeId ? world?.world.places.find((each) => each.id === input.placeId) : undefined) ??
@@ -888,5 +890,7 @@ export async function dungeonPlanContext(input: {
           ? "city"
           : undefined;
   const traps = (await gameTrapSkills(input.meta)).length > 0;
-  return { ...(fate ? { fate } : {}), ...(terrain ? { terrain } : {}), ...(traps ? { traps } : {}) };
+  // A wuxia world builds its manors, yamens, temples and tombs in the eastern way (dungeon panel 2026-12-31).
+  const eastern = worldKitArtFamily(gameWorldKitFromMetadata(input.meta) ?? undefined) === "wuxia";
+  return { ...(fate ? { fate } : {}), ...(terrain ? { terrain } : {}), ...(traps ? { traps } : {}), ...(eastern ? { style: "eastern" as const } : {}) };
 }
