@@ -4759,6 +4759,7 @@ function mechanicsAction(
     };
   }
   if (heals && mechanics.healsKinds) action.healsKinds = mechanics.healsKinds;
+  if (heals && mechanics.fades) action.fades = mechanics.fades;
   const temporary = amountOf(mechanics.temporary);
   if (temporary) action.temporary = temporary;
   const healthPool = amountOf(mechanics.healthPool);

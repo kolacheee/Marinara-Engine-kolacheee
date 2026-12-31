@@ -1996,7 +1996,8 @@ const capabilityPackageManifestBaseSchema = z
 //        `/write` a `scale`, and `PUT /api/game-worlds/:id/story/draft` (or `/api/game/:id/story/draft`) keeps an
 //        unfinished story. An Experience's map pack can bring whole rulesets (`mapPack.rules`), installed as `local/<id>`.
 // 1.952: `below` on a check of `cya` (a throw that goes well under a number of theirs).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 952 } as const);
+// 1.953: `fades` on a heal (a live track that takes from it, one point more with each use).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 953 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
