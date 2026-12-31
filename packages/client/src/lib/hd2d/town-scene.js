@@ -30,6 +30,7 @@ import { assetModel, standIn } from '../asset-packs.js';
 import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset, cloneGLB, GLB_NAMES, HASGLB } from './models.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
+import { K as GK, isWater as gWater } from './gen2/grid.js';
 import { realSpot, stationName } from './gen2/cityturn.js';
 import { streetsBelow } from './gen2/below.js';
 import { buildRails, railTraffic } from './town-rails.js';
@@ -303,6 +304,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
   if (LAKE) GT.beach = 'path';
   // a village is a green with dirt lanes, not a paved little town; a churchyard is grass (town panel 2026-12-31)
+  if (P.rank === 0 && P.basis === 'fishing' && XK && XK.name !== 'space' && XK.name !== 'cyber') Object.assign(GT, { square: 'path', main: XK.name === 'twenties' ? 'cobble' : 'path' });   // a fish camp's hard is shingle and cobbles, no paved plaza (Pixelforge playtest 2026-12-31)
   if (!XK && !spec.plan) { GT.church = 'grass'; if (P.rank === 0) Object.assign(GT, { square: 'grass', main: 'path', street: 'dirt', alley: 'dirt' }); }
   if (XK) Object.assign(GT, XK.gt);
   if (S.stilts) for (const k of ['main', 'road', 'street', 'alley', 'lane', 'lot', 'square', 'bld', 'court']) GT[k] = 'floor_wood';   // walks of planks from house to house
@@ -1100,6 +1102,24 @@ function* raiseWorld(spec, day, season, arriveAt) {
   }
 
   yield;
+  // ---------- a lighthouse (Pixelforge playtest 2026-12-31: the lighthouse village Linnet Head had none) ----------
+  // on the town's most seaward open cell: the shore or open ground with the most sea round it, clear of buildings; picked over the
+  // whole town so only the map that holds it draws it; the most sea about it, and away out along the shore
+  if (S.lighthouse && spec.gen === 2 && !spec.cpop) { try {
+    const T = townOf(g2spec()), G = T.Q.G, win = P.win || spec.win || [0, 0], ox = win[0] * MW, oy = win[1] * MH;
+    let best = null; for (let y = 3; y < G.H - 3; y++) for (let x = 3; x < G.W - 3; x++) { const kk = G.at(x, y); if (kk !== GK.BEACH && kk !== GK.OUT && kk !== GK.GREEN && kk !== GK.FIELD) continue;
+      let sea = 0, built = false; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const k2 = G.at(x + dx, y + dy); if (gWater(k2)) sea++; if ((Math.abs(dx) <= 2 && Math.abs(dy) <= 2 && (k2 === GK.BLD || k2 === GK.HOUSE || k2 === GK.WALL)) || (Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && gWater(k2))) built = true; }
+      if (built || sea < 10) continue; const sc = sea + Math.abs(x - (T.Q.market?.cx ?? G.W / 2)) * .15 + ((x * 7 + y * 13) % 5) * .1; if (!best || sc > best[2]) best = [x, y, sc]; }
+    if (best) { const lx = best[0] - ox + .5, lz = best[1] - oy + .5;
+      if (lx > 1 && lz > 1 && lx < MW - 1 && lz < MH - 1 && !solids.some(([a, b, c, d]) => a < lx + 1.2 && c > lx - 1.2 && b < lz + 1.2 && d > lz - 1.2)) {
+        const M4 = (y) => new THREE.Matrix4().makeTranslation(lx, y, lz), band = XK?.name === 'space' ? 'lamp' : 'cloth_red', body = XK?.name === 'scrap' ? 'roof_terra' : XK?.name === 'eastern' ? 'plaster_cream' : 'plaster_white';
+        geo('stone', new THREE.CylinderGeometry(1.05, 1.15, .4, 16), M4(.2));
+        for (let k = 0; k < 4; k++) geo(k % 2 ? band : body, new THREE.CylinderGeometry(.72 - (k + 1) * .07, .72 - k * .07, 1.25, 16), M4(.4 + k * 1.25 + .625));
+        const top = .4 + 5; geo('stone', new THREE.CylinderGeometry(.62, .5, .14, 16), M4(top + .07)); geo('iron', new THREE.TorusGeometry(.6, .03, 4, 16).rotateX(Math.PI / 2), M4(top + .4));
+        geo('glass_lit', new THREE.CylinderGeometry(.34, .34, .62, 12), M4(top + .45)); geo('iron', new THREE.ConeGeometry(.46, .45, 12), M4(top + .98)); geo('iron', new THREE.SphereGeometry(.07, 6, 4), M4(top + 1.24));
+        cube('door', lx - .22, .4, lz + .62, lx + .22, 1.35, lz + .72, 32, 32, '');
+        addLight(lx, top + .45, lz, day ? 0 : 6, 18, 0xfff0c0, 2); solids.push([lx - 1.1, lz - 1.1, lx + 1.1, lz + 1.1]); } }
+  } catch { /* a town plan that will not compute leaves it out */ } }
   // ---------- the square: fountain, market cross, stalls, lamps, trees ----------
   const props = [];
   const nearDoor = (x, z, r0) => HOUSES.some((h) => h.door && Math.hypot(h.door[0] - x, h.door[1] - z) < r0);   // nothing solid stands in front of a door
