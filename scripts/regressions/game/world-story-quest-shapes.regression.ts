@@ -194,8 +194,9 @@ const won = (amount: number) => ({ add: "won", amount });
     ],
     events: [{ id: "scene", when: { on: "arrive", place }, do: [{ tell: "It rains." }] }],
   });
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [], "not before its quest, and never for a scene alone");
   next();
-  assert.deepEqual([...storyQuestPlaces(story, replies)], [], "not before its step, and never for a scene alone");
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [place], "from the quest's beginning");
   next(mark("quest-bell-1"));
   next();
   assert.deepEqual([...storyQuestPlaces(story, replies)], [place]);
@@ -406,6 +407,30 @@ const won = (amount: number) => ({ add: "won", amount });
   assert.deepEqual(log().past, ["Take the lamp."]);
   next(`${maren.name} stands at the foot of the tower.`);
   assert.deepEqual(next().tripped, ["quest-bell-2"], replies.join("\n"));
+}
+
+// ── An optional step written first does not hold the quest up ──
+{
+  const place = game.world.places.find((each) => each.name === "Millbrook")!.id;
+  const { next, log } = play({
+    quests: [
+      quest({
+        steps: [
+          { text: "Ring the bell.", done: gm, optional: true },
+          { text: "Go to Millbrook.", done: { on: "arrive", place } },
+          { text: "Raise it.", done: gm },
+        ],
+      }),
+    ],
+  });
+  next();
+  assert.deepEqual(
+    log().goals!.map((goal) => goal.text),
+    ["Ring the bell.", "Go to Millbrook."],
+  );
+  assert.deepEqual(next("", { told: readToldLedger('[place: name="Millbrook"]') }).tripped, ["quest-bell-2"]);
+  next(mark("quest-bell-3"));
+  assert.equal(log().done, true);
 }
 
 // ── What does not fit ──

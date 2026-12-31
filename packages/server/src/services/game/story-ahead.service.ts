@@ -26,8 +26,8 @@ import { gameTellsFights } from "./ruleset-registry.service.js";
 import { gameStorySpends } from "./story-item-uses.service.js";
 import { gameClockMinutes } from "./time.service.js";
 
-/** The story's state once what the party did since the last reply counts, or null when it did nothing or the story could
- *  not be read ahead. Skill checks and saves wait for the turn, which rolls them. */
+/** The story's state once what the last reply told (a meeting) and what the party did since count, or null when the story
+ *  could not be read ahead. Skill checks and saves wait for the turn, which rolls them. */
 export async function storyAhead(
   db: DB,
   chatId: string,
@@ -41,7 +41,6 @@ export async function storyAhead(
     const visit = worldTownVisitFromMetadata(meta);
     const dungeonWalk = gameDungeonWalkFromMetadata(meta);
     const homes = worldHomesPendingFromMetadata(meta);
-    if (!walk && !visit && !dungeonWalk && !homes.length && !replies.player) return null;
     const town = visit ? worldTown(game, visit.settlementId, worldPresent(game, replies.ledger)) : null;
     const walkTags = walk ? worldWalkTags(game, walk) : "";
     const visitTags = visit && town ? worldTownVisitTags(town, visit) : "";

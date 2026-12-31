@@ -1,6 +1,12 @@
 // A small world has no more settlements than its size says, however many the model names.
 import assert from "node:assert/strict";
-import { WORLD_STARTER_KITS, compileGameWorld, parseWorldKit } from "../../../packages/shared/src/index.js";
+import {
+  WORLD_STARTER_KITS,
+  compileGameWorld,
+  parseWorldKit,
+  worldAsksShore,
+  worldTerrainEntries,
+} from "../../../packages/shared/src/index.js";
 import {
   buildWorldBriefPrompt,
   readWrittenWorldBrief,
@@ -34,4 +40,38 @@ assert.equal(lore.filter(({ name }) => settled(lore).includes(name)).length, 5, 
 const asked = { kit, genre: "", setting: "A valley.", tone: "" };
 assert.match(buildWorldBriefPrompt(asked).system, /never more than 4/);
 assert.match(buildWorldBriefPrompt({ ...asked, kit: { ...kit, scale: "region" } }).system, /Write 8 to 30 places/);
+
+// A fishing village stands by the water, where the land has any (live playtest, 2026-12-31).
+{
+  assert.ok(worldAsksShore(["Dole Head", "The lighthouse keeper's village"]) && worldAsksShore(["x", "fishing_port"]));
+  assert.ok(!worldAsksShore(["Bayton", "An important support post, seat of the spaceport"]));
+  const water = new Set(
+    worldTerrainEntries(kit)
+      .filter((entry) => entry.kind === "water")
+      .map((entry) => entry.id),
+  );
+  const away = (note: string) => {
+    let sum = 0;
+    let worlds = 0;
+    for (let seed = 1; seed <= 24; seed++) {
+      const read = readWrittenWorldBrief(kit, { ...written, places: [{ ...written.places[5]!, note }] }, []);
+      assert.ok(read.ok);
+      const { ground, terrain, width, places } = compileGameWorld({
+        kit,
+        seed,
+        grounding: "expand",
+        brief: read.brief,
+      });
+      const cells = [...ground].flatMap((each, cell) => (water.has(terrain[parseInt(each, 36)]!) ? [cell] : []));
+      if (!cells.length) continue;
+      const { x, y } = places.find((place) => place.name === "Tallowick")!.at;
+      sum += Math.min(...cells.map((cell) => Math.hypot((cell % width) - x, Math.floor(cell / width) - y)));
+      worlds++;
+    }
+    return sum / worlds;
+  };
+  const [shore, inland] = [away("A fishing village."), away("A quiet village.")];
+  assert.ok(shore < 3 && shore < inland, `${shore} cells from the water against ${inland}`);
+  console.log(`shore ${shore.toFixed(1)}, any ${inland.toFixed(1)}`);
+}
 console.log("world-brief-small: ok");

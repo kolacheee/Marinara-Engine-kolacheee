@@ -10,10 +10,12 @@ import {
   checkStoryScript,
   storyQuestAfter,
   compileGameWorld,
+  worldAsksShore,
   worldEditIssues,
   worldEditsSchema,
   worldOutInTheLand,
   worldPlaceReach,
+  worldShoreNear,
   worldTerrainEntries,
   type GameWorld,
   type StoryScript,
@@ -308,6 +310,8 @@ function cellFor(
   apart: number,
   /** Land that is a settlement's own, where the overworld shows no other place. */
   towns: Array<{ at: { x: number; y: number }; reach: number }> = [],
+  /** By the water, where there is any near: a lighthouse, a sea cave. */
+  shore = false,
 ): { x: number; y: number } | null {
   const [dx, dy] = DIRECTIONS[String(direction)] ?? [1, 0];
   const reach = DISTANCES[String(far)] ?? DISTANCES.close!;
@@ -315,12 +319,15 @@ function cellFor(
   const { width, height, ground, terrain } = game.world;
   const entries = worldTerrainEntries(game.kit);
   const kinds = terrain.map((id) => entries.find((entry) => entry.id === id)?.kind ?? "open");
+  const kindAt = (cell: number) => kinds[parseInt(ground[cell]!, 36)];
+  const near = shore ? worldShoreNear((cell) => kindAt(cell) === "water", width, height) : null;
   let best: { x: number; y: number } | null = null;
   let least = Infinity;
   for (let y = 1; y < height - 1; y++)
     for (let x = 1; x < width - 1; x++) {
-      if (kinds[parseInt(ground[y * width + x]!, 36)] !== "open") continue;
-      const away = Math.hypot(x - target.x, y - target.y);
+      if (kindAt(y * width + x) !== "open") continue;
+      const off = Math.hypot(x - target.x, y - target.y);
+      const away = off - (near && off <= 5 ? near[y * width + x]! * 10 : 0);
       if (away >= least || taken.some((each) => Math.hypot(each.x - x, each.y - y) < apart)) continue;
       if (towns.some((each) => Math.hypot(each.at.x - x, each.at.y - y) <= each.reach)) continue;
       least = away;
@@ -385,7 +392,20 @@ function readPlaces(input: WorldPartInput, rows: Row[]): Read {
       const inside = !settlement && (row.far === "in" || row.far === undefined);
       const cell = inside
         ? near.at
-        : cellFor(game, near.at, row.direction, row.far, taken, settlement ? 2 : 1, settlement ? [] : towns);
+        : cellFor(
+            game,
+            near.at,
+            row.direction,
+            row.far,
+            taken,
+            settlement ? 2 : 1,
+            settlement ? [] : towns,
+            worldAsksShore(
+              [name, row.note, ...(Array.isArray(row.tags) ? row.tags : [])].map((each) =>
+                each === undefined ? undefined : String(each),
+              ),
+            ),
+          );
       if (!cell) {
         issues.push(`"${name}": there is no free land near ${near.name}.`);
         continue;

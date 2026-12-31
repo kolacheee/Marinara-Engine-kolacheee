@@ -217,6 +217,12 @@ const personSchema = z
     sex: z.enum(["woman", "man"]).optional(),
     years: z.number().int().min(0).max(100_000).optional(),
     skin: word.optional(),
+    // As their maker wrote them (edits.addedPeople).
+    look: text.optional(),
+    manner: text.optional(),
+    wants: text.optional(),
+    secret: text.optional(),
+    at: id.optional(),
     came: word.optional(),
     family: text.optional(),
     small: z.boolean().optional(),
