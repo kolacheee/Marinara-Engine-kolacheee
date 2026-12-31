@@ -459,6 +459,7 @@ import {
   storyChoiceShown,
   stripChoicesTags,
   storyTurnParty,
+  storyPaceNotice,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -7170,6 +7171,8 @@ export function createGenerationRunner(
           // prompt out of the cache.
           // An item the player names that no bag holds is said as a fact of this turn: a small model
           // reads past the pack's general rule and hands it over anyway.
+          const paceStory = await turnStory();
+          const pace = paceStory ? storyPaceNotice(paceStory.story, paceStory.turn) : null;
           const turnNotices = gmTurnNotices({
             playerMessage:
               input.userMessage ??
@@ -7180,6 +7183,7 @@ export function createGenerationRunner(
               stack.nickname ? [stack.name, stack.nickname] : [stack.name],
             ),
           });
+          if (pace) turnNotices.push(pace);
           const formatReminder = resolvePromptMacros(
             buildGmFormatReminder({ ...gmReminderArgs, part: "turn", turnNotices }),
           );

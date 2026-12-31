@@ -181,7 +181,12 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           edits.addedPeople = [...(edits.addedPeople ?? []), ...written.people];
         } else if ("quests" in written) {
           count = written.quests.length;
-          const checked = checkStoryScript(game, { storyVersion: 1, ...story, quests: written.quests });
+          const checked = checkStoryScript(game, {
+            storyVersion: 1,
+            ...story,
+            ...(written.endings ? { endings: written.endings } : {}),
+            quests: written.quests,
+          });
           if (!checked.ok) continue;
           next = checked.story;
         }

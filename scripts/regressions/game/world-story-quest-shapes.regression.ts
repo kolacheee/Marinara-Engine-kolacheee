@@ -19,6 +19,7 @@ import {
   storyCapabilityMinor,
   storyObjectives,
   storyObjectivesAhead,
+  storyPaceNotice,
   storyQuestPlaces,
   storyState,
   storyTurn,
@@ -391,7 +392,7 @@ const won = (amount: number) => ({ add: "won", amount });
 // ── A meeting from before the step does not do it; a finished step stays in the log ──
 {
   const maren = game.world.places.flatMap((place) => worldCast(game, place.id)).find((person) => person.named)!;
-  const { next, log, replies } = play({
+  const { next, log, replies, story } = play({
     quests: [
       quest({
         steps: [
@@ -403,7 +404,9 @@ const won = (amount: number) => ({ add: "won", amount });
   });
   next(`${maren.name} waves from the tower.`);
   assert.deepEqual(next(mark("quest-bell-1")).tripped, []);
-  assert.deepEqual(next().tripped, [], "met before the lamp was found");
+  const told = next();
+  assert.deepEqual(told.tripped, [], "met before the lamp was found");
+  assert.match(storyPaceNotice(story, told)!, /no further than one step/);
   assert.deepEqual(log().past, ["Take the lamp."]);
   next(`${maren.name} stands at the foot of the tower.`);
   assert.deepEqual(next().tripped, ["quest-bell-2"], replies.join("\n"));

@@ -22,11 +22,13 @@ export function QuestTimeLeft({ left }: { left: StoryTimeLeft }) {
       ? undefined
       : hours === 0
         ? t("game.quests.left.none")
-        : days && hours % 24
-          ? t("game.quests.left.both", { days, hours: hours % 24 })
-          : days
-            ? t("game.quests.left.days", { count: days })
-            : t("game.quests.left.hours", { count: hours });
+        : left.minutes! < 120
+          ? t("game.quests.left.minutes", { count: left.minutes })
+          : days && hours % 24
+            ? t("game.quests.left.both", { days, hours: hours % 24 })
+            : days
+              ? t("game.quests.left.days", { count: days })
+              : t("game.quests.left.hours", { count: hours });
   const turns = left.turns === undefined ? undefined : t("game.quests.left.turns", { count: left.turns });
   return (
     <span className={cn("inline-flex items-center gap-1", isShort(left) && "text-amber-200")}>

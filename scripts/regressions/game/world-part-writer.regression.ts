@@ -154,6 +154,32 @@ assert.deepEqual(quests.value.quests[1]!.fails, [{ on: { on: "gm" }, tell: "The 
 assert.deepEqual(quests.value.quests[1]!.limit, { hours: 48, tell: "The flood comes." });
 assert.equal(quests.value.quests[1]!.onFail?.length, 1);
 
+// The main questline a described world gets ends the story with its last quest.
+{
+  const step = { text: "Do it", done: { on: "gm" } };
+  const line = readWrittenWorldPart(
+    { part: "quests", ask: "a lost lamp", described: true, game: draft.game, story: null },
+    {
+      quests: [
+        { id: "q1", title: "Lost", summary: "Find it.", main: true, steps: [step] },
+        {
+          id: "q2",
+          title: "Lit",
+          summary: "Light it.",
+          main: true,
+          after: ["q1"],
+          steps: [step],
+          reward: [{ tell: "Everyone cheers." }],
+          ending: { title: "The light", epilogue: "The boats come home." },
+        },
+      ],
+    },
+  );
+  assert.ok(line.ok && "quests" in line.value, JSON.stringify(line));
+  assert.deepEqual(line.value.quests[1]!.reward?.at(-1), { ending: "the-end" });
+  assert.equal(line.value.endings?.[0]?.title, "The light");
+}
+
 // How a town is built, what people know, and the opening.
 const town = ask("town", { plan: { walled: true, houses: "stone", made_up: 1 } }, home.id);
 assert.ok(town.ok && "plan" in town.value);
