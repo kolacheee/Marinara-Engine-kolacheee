@@ -15,7 +15,9 @@ export function profileOf(spec) {
   // one map of a town at real density (spec.multi off), or the whole town at its real size over as many maps as it needs
   const pop = spec.pop || (spec.multi ? [200, 750, 2000, 3500][rank] * (.85 + r() * .3) | 0 : [150, 320, 250, 280][rank] + Math.round((r() - .5) * 40));
   const water = basis === "fishing" ? false : spec.water ?? (basis === "bridge" || basis === "port" || basis === "mining" || r() < .6);
-  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? (spec.wallMode === 'ring' && rank >= 1) || spec.wallMode === 'ring0' || (spec.wallMode === 'rect' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 53 + 11)() < .4))) : rank >= 3 || (rank >= 2 && rngOf((spec.seed | 0) * 53 + 11)() < .75)) && basis !== 'fishing'), wallMode: spec.wallMode || null,
+  return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? (spec.wallMode === 'ring' && rank >= 1) || spec.wallMode === 'ring0' || (spec.wallMode === 'rect' && basis !== 'road' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 53 + 11)() < .4))) : rank >= 3 || (rank >= 2 && rngOf((spec.seed | 0) * 53 + 11)() < .75)) && basis !== 'fishing'), wallMode: spec.wallMode || null,
+    // the setting (town panels 2026-12-31): a modern town's wall is long gone, its line a ring road (rank 2, or half the rank-1 towns)
+    setting: spec.setting || null, blvd: spec.setting === 'modern' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 59 + 3)() < .5)),
     lord: spec.lord ?? (rank >= 2 && r() < .35), region: spec.region || 'en', spec: spec.specs || [], water, maps: spec.maps || (spec.multi ? mapsFor(pop, rank) : [1, 1]) };
 }
 
@@ -71,7 +73,9 @@ export function generate(spec) {
     const sx0 = near(cx + 1 - 13, cx + 1 + 13, MW, W); if (sx0 >= 0) cx = cx + 1 < sx0 ? sx0 - 15 : sx0 + 13;
     const sy0 = near(cy - 16, cy + 8, MH, H); if (sy0 >= 0 && pf.basis !== 'fishing') cy = cy - 4 < sy0 ? Math.min(sy0 - 9, seaY > 0 ? seaY - 4 : 1e4, riverY > 0 ? riverY - 6 : 1e4) : sy0 + 17; }
   // the north-south road: a grown town's wanders a cell now and then (never across the market rows)
-  { let x = cx; for (let y = H - 1; y >= 0; y--) { if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
+  // an eastern post town (eastern panel 2026-12-31): one long street with a right-angle kink at each end, where the highway entered
+  const kinks = pf.setting === 'eastern' && pf.basis === 'road' ? [H - 10, 9] : [];
+  { let x = cx; for (let y = H - 1; y >= 0; y--) { if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
       ns[y] = x; if (pf.basis === 'fishing' && y > cy) continue; if (pf.basis === 'port' && y >= seaY - 2) continue; for (let j = 0; j < mw; j++) G.lay(x + j, y, K.MAIN); } }
   const ew = pf.basis === 'road' ? null : pf.basis === 'fishing' ? 2 : pf.rank >= 1 ? 2 : 2;
   // the plan's shape by seed (town panel 2026-12-31: every town was the same crossroads): a market or mining town is a
@@ -83,7 +87,14 @@ export function generate(spec) {
   P.cross = [cx + 1, cy];
 
   // ---------------- the town's ground: grown out from the crossing along its roads to the area it needs ----------------
-  const specs = (spec.buildings || gm.counts(pf, r)).map((b) => gm.spec(b.type, b.variant));
+  // a setting's own building list (town panels 2026-12-31: every setting had two parishes, a friary, almshouses and five brewhouses,
+  // only renamed): past the medieval settings, one place of worship, one brewery, one almshouse; no friary or shambles in the
+  // industrial and later settings; the colony and the stacks keep no mills or barns
+  const CAP = { twenties: { parish: 1, brewhouse: 1, almshouse: 1, friary: 0, shambles: 0, tannery: 1, courtinn: 2 }, modern: { parish: 1, brewhouse: 1, almshouse: 1, friary: 0, shambles: 0, tannery: 0, barn: 1, courtinn: 2 },
+    cyber: { parish: 1, brewhouse: 1, almshouse: 1, friary: 0, shambles: 0, tannery: 1, mill: 1, barn: 0, courtinn: 2 }, space: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 0, tannery: 0, mill: 0, barn: 0, courtinn: 2 },
+    scrap: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 1, tannery: 1, courtinn: 1 }, eastern: { parish: 2, brewhouse: 2, almshouse: 1 } }[pf.setting];
+  const capped = (list) => { if (!CAP) return list; const n = {}; return list.filter((b) => { const c = CAP[b.type]; if (c === undefined) return true; n[b.type] = (n[b.type] || 0) + 1; return n[b.type] <= c; }); };
+  const specs = (spec.buildings || capped(gm.counts(pf, r))).map((b) => gm.spec(b.type, b.variant));
   // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
   // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
   // other; the town gets one if its plan had none. A town's ward of a city keeps its plan (the 3D town still gives
@@ -298,12 +309,12 @@ export function generate(spec) {
   for (const sp of byPhase(2)) place(sp, 'worship/lord');
   refields();
   for (const sp of byPhase(3)) place(sp, 'water works');
-  if (pf.walled) { walls(); refields(); } else if (pf.wallMode === 'old' && pf.rank >= 2) walls(true);   // a setting whose towns outgrew their walls: only the old town keeps a ring, no ditch
+  if (pf.walled) { walls(); refields(); } else if (pf.blvd) walls(false, true); else if (pf.wallMode === 'old' && pf.rank >= 2) walls(true);   // a setting whose towns outgrew their walls: only the old town keeps a ring, no ditch
   for (const sp of byPhase(5)) place(sp, 'edge');
   for (const sp of byPhase(6)) place(sp, 'frontage');
 
   // ---------------- walls: a ring just outside the town ground, gates where roads cross, a lane inside ----------------
-  function walls(old = false) {
+  function walls(old = false, blvd = false) {
     const In = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) In[i] = R[i];
     for (const b of B) if (R[I(b.cx | 0, b.cy | 0)]) for (let y = b.box.y0; y < b.box.y0 + b.box.h; y++) for (let x = b.box.x0; x < b.box.x0 + b.box.w; x++) In[I(x, y)] = 1;
     // straighten: rows in bands of like extent, each band one rectangle, so the wall runs in long straight lengths
@@ -329,9 +340,21 @@ export function generate(spec) {
       for (let y = bx.y0 - 2; y < bx.y0 + bx.h + 2; y++) for (let x = bx.x0 - 2; x < bx.x0 + bx.w + 2; x++) { if (!G.in(x, y)) continue; const inside = x >= bx.x0 && y >= bx.y0 && x < bx.x0 + bx.w && y < bx.y0 + bx.h; if (inside) { if (!In[I(x, y)]) all = false; } else if (In[I(x, y)]) near = true; }
       if (near && !all) for (let y = bx.y0 - 1; y <= bx.y0 + bx.h; y++) for (let x = bx.x0 - 1; x <= bx.x0 + bx.w; x++) if (G.in(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1 && !isWater(k[I(x, y)])) In[I(x, y)] = 1; }
     const ring = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = I(x, y); if (In[i]) continue; if (N8.some(([dx, dy]) => In[I(x + dx, y + dy)])) ring.push(i); }
-    const runs = [], onRing = new Uint8Array(G.n); for (const i of ring) onRing[i] = 1;
+    const runs = [], onRing = new Uint8Array(G.n); for (const i of ring) onRing[i] = 1; const onRing0 = (j) => !!onRing[j];
     const doorAt = new Uint8Array(G.n); for (const b of B) for (const d of b.doors) if (G.in(d.x, d.y)) doorAt[I(d.x, d.y)] = 1;
+    if (blvd) { // the wall's line as a ring road (modern panel 2026-12-31): where it ran, the road; the gates junctions; no ditch, towers or gatehouses
+      const lay = (i) => { const kk = k[i]; if (isWater(kk) || kk === K.BEACH || kk === K.QUAY || kk === K.BLD || kk === K.APRON || kk === K.COURT || kk === K.BRIDGE || doorAt[i]) return; k[i] = K.ROAD; };
+      for (const i of ring) { lay(i); const x = i % W, y = (i / W) | 0; for (const [dx, dy] of N4) { const x2 = x + dx, y2 = y + dy; if (G.in(x2, y2) && x2 > 0 && y2 > 0 && x2 < W - 1 && y2 < H - 1 && !In[I(x2, y2)] && !onRing[I(x2, y2)]) lay(I(x2, y2)); } }   // two lanes wide
+      for (let i = 0; i < G.n; i++) G.ins[i] = In[i]; return; }
+    // scrap (panels 2026-12-31): one way in (two at rank 2), the gate nearest the market on the main roads; the other roads stop at the fence
+    let keepGate = null; if (pf.setting === 'scrap') { const seen0 = new Uint8Array(G.n), runs0 = [];
+      for (const i of ring) { if (seen0[i] || !(k[i] === K.MAIN || k[i] === K.ROAD || k[i] === K.STREET || k[i] === K.BRIDGE)) continue; const q = [i], run = []; seen0[i] = 1;
+        while (q.length) { const j = q.pop(); run.push(j); for (const [dx, dy] of N8) { const x2 = j % W + dx, y2 = ((j / W) | 0) + dy, j2 = I(x2, y2); if (G.in(x2, y2) && onRing0(j2) && !seen0[j2] && (k[j2] === K.MAIN || k[j2] === K.ROAD || k[j2] === K.STREET || k[j2] === K.BRIDGE)) { seen0[j2] = 1; q.push(j2); } } }
+        const main = run.some((j) => k[j] === K.MAIN || k[j] === K.ROAD), cx = run.reduce((a, j) => a + j % W, 0) / run.length, cy = run.reduce((a, j) => a + ((j / W) | 0), 0) / run.length;
+        runs0.push({ run, score: (main ? 0 : 1000) + Math.hypot(cx - P.cross[0], cy - P.cross[1]) }); }
+      runs0.sort((a, b) => a.score - b.score); keepGate = new Set(runs0.slice(0, pf.rank >= 2 ? 2 : 1).flatMap((g) => g.run)); }
     for (const i of ring) { const kk = k[i]; if (isWater(kk) || kk === K.BEACH || kk === K.QUAY) continue; if (kk === K.BLD || kk === K.APRON || kk === K.COURT) continue;
+      if (keepGate && !keepGate.has(i) && !doorAt[i]) { k[i] = K.WALL; continue; }
       if (doorAt[i]) { k[i] = K.GATE; G.apr[i] = -2; continue; }   // a building already standing where the wall runs keeps its door: a postern
       if (kk === K.MAIN || kk === K.ROAD || kk === K.STREET || kk === K.BRIDGE) { k[i] = K.GATE; continue; } if (kk === K.LANE || kk === K.TRACK) { // a postern only where the lane really passes through (a way inside and a way outside); a lane running along the wall line is walled over
         const x = i % W, y = (i / W) | 0, thr = (want) => N4.some(([dx, dy]) => { const j = I(x + dx, y + dy); return G.in(x + dx, y + dy) && !!In[j] === want && isWay(k[j]) && (want || !onRing[j]); });
