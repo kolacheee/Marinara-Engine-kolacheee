@@ -19,6 +19,7 @@ import {
   storyCapabilityMinor,
   storyObjectives,
   storyObjectivesAhead,
+  storyQuestPlaces,
   storyState,
   storyTurn,
   storyTurnParty,
@@ -175,6 +176,31 @@ const won = (amount: number) => ({ add: "won", amount });
   assert.equal(there!.reached, true);
   assert.equal(there!.text, "Go to Millbrook.", "the next step is the next reply's to tell");
   assert.equal(there!.done, false);
+}
+
+// ── A place a quest sends the party to is open from that step on ──
+{
+  const place = game.world.places.find((each) => each.name === "Millbrook")!.id;
+  const { next, story, replies } = play({
+    quests: [
+      quest({
+        steps: [
+          { text: "Ask the miller.", done: gm },
+          { text: "Go to Millbrook.", done: { on: "arrive", place } },
+          { text: "Report back.", done: gm },
+        ],
+      }),
+    ],
+    events: [{ id: "scene", when: { on: "arrive", place }, do: [{ tell: "It rains." }] }],
+  });
+  next();
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [], "not before its step, and never for a scene alone");
+  next(mark("quest-bell-1"));
+  next();
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [place]);
+  next("", { told: readToldLedger('[place: name="Millbrook"]') });
+  next();
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [place], "and it stays open once the step is done");
 }
 
 // ── Counted: by the Game Master, and by the Engine ──

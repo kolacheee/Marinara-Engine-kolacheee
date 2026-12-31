@@ -449,6 +449,7 @@ import {
   readStoryLedger,
   storyFightBroken,
   storyFightOutcome,
+  storyQuestPlaces,
   storyState,
   gameCombatStyleInPlay,
   storyTurn,
@@ -6604,13 +6605,16 @@ export function createGenerationRunner(
             const hour = (chatMeta.gameTime as { hour?: unknown } | undefined)?.hour;
             const text = map ? gameDungeonMapPromptText(map, typeof hour === "number" ? hour : undefined) : "";
             // The sites the story keeps closed, and how to open one.
+            const siteStory = promptWorld ? gameStoryFromMetadata(chatMeta, promptWorld) : null;
+            const siteReplies = promptWorld ? (await promptRepliesAll()).all : [];
             const locksText = promptWorld
               ? worldSiteLocksText(
                   promptWorld,
                   worldSiteLocks(
                     promptWorld,
-                    gameStoryFromMetadata(chatMeta, promptWorld),
-                    (await promptRepliesAll()).all,
+                    siteStory,
+                    siteReplies,
+                    siteStory ? storyQuestPlaces(siteStory, siteReplies) : undefined,
                   ),
                 )
               : "";

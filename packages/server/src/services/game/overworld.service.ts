@@ -49,6 +49,7 @@ import {
   storySeasonAt,
   type StoryScript,
   storyPlaceSeasons,
+  storyQuestPlaces,
   storyTownSpots,
   WORLD_TOWN_SPOT_MAX,
   storyState,
@@ -518,7 +519,7 @@ export function createOverworld(db: DB) {
     // The sites the story keeps closed until the Game Master opens them (design-game-overworld-sites.md).
     // Reveals from every session (carried ones first), not only this one's.
     const story = gameStoryFromMetadata(meta, world);
-    const locks = worldSiteLocks(world, story, replies.all);
+    const locks = worldSiteLocks(world, story, replies.all, story ? storyQuestPlaces(story, replies.all) : undefined);
     // The places the story holds at a season whatever the day (1.351).
     const storySeasons = story
       ? storyPlaceSeasons(story, storyState(story, readStoryLedger(replies.all)).seasons, world)

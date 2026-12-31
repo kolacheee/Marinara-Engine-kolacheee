@@ -2043,6 +2043,22 @@ function clocksFilled(story: StoryScript, before: StoryState["flags"], after: St
   );
 }
 
+/** The places a quest has sent the party to so far: where a step waits that is open now or was done. The story keeps a
+ *  place it names shut until the Game Master opens it (`worldSiteLocks`), but never one a quest asks the party to go into. */
+export function storyQuestPlaces(story: StoryScript, replies: readonly string[]): Set<string> {
+  const quests = new Set(story.flags.filter((flag) => flag.quest).map((flag) => flag.id));
+  const state = quests.size ? storyState(story, readStoryLedger(replies)) : null;
+  const places = new Set<string>();
+  for (const event of story.events) {
+    const { when } = event;
+    const place = when.on === "fight" ? when.foe?.place : "place" in when ? when.place : undefined;
+    if (!state || !place || when.on === "leave") continue;
+    const asked = (event.if ?? []).filter((each) => "flag" in each && quests.has(each.flag));
+    if (asked.length && (state.fired[event.id] || storyConditionsHold(asked, state.flags))) places.add(place);
+  }
+  return places;
+}
+
 /** Whether every condition holds for these flag values. */
 export function storyConditionsHold(
   list: StoryEvent["if"],

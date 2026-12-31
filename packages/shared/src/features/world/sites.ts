@@ -190,6 +190,8 @@ export function worldSiteLocks(
   game: GameWorld,
   story: StoryScript | null | undefined,
   replies: readonly string[],
+  /** The places a quest has sent the party to (`storyQuestPlaces`), open unless the creator locked them. */
+  asked?: ReadonlySet<string>,
 ): Map<string, WorldSiteLock> {
   const locks = new Map<string, WorldSiteLock>();
   // The creator's lock (Pixelforge's `edits.sites`) where there is one; else sealed when the story names it,
@@ -198,7 +200,9 @@ export function worldSiteLocks(
   for (const site of worldSites(game)) {
     const lock =
       worldSiteLock(game, site.id) ??
-      ((named.has(site.id) && !worldSiteIsOpen(game, site.id)) || site.hold?.sealed ? "sealed" : "open");
+      ((named.has(site.id) && !asked?.has(site.id) && !worldSiteIsOpen(game, site.id)) || site.hold?.sealed
+        ? "sealed"
+        : "open");
     if (lock !== "open") locks.set(site.id, lock);
   }
   if (!locks.size) return locks;
