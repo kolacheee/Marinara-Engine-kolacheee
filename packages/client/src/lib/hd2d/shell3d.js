@@ -75,8 +75,49 @@ export function buildShell(b, pl, X) {
   const ridgeK = snow ? 'roof_snow' : rk.replace('roof_', 'ridge_');
   const bands = [], roofs = [], opens = [];   // timber-framed wall bands, roof tops (for chimneys), openings (windows, doors) the studs keep clear of
   let towered = false;
+  // a parish church's massing (fantasy and 1920s panels r15-r20 2026-12-31: one square box roof with the chancel and porch stuck on at
+  // the same height read as a stair-stepped block): a tall nave over the middle bays, aisles under lean-to roofs (a clerestory between),
+  // or three parallel ridges (a hall church), or one aisle only; a lower, narrower chancel; a low porch whose ridge runs across the nave
+  const M = pl.mass, CM = M && /worship/.test(b.role || '') && !X.paper && !X.flat && (!X.kitName || X.era === 'twenties'), caps = [];
+  if (CM) { const wb = (x0, y0, x1, y1) => { const [xa, za] = T(x0 * sx, y0 * sy), [xb, zb] = T((x1 + 1) * sx, (y1 + 1) * sy); return [Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]; };
+    const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = 'ashlar', ov = .2, hs = ((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 10;
+    const style = !M.ail ? 'single' : pl.lift ? 'basilica' : hs < 4 ? 'basilica' : hs < 7 ? 'hall' : 'aisle1';
+    const walls = (B, y1) => { cube(gk, B[0], 0, B[1], B[2], y1, B[3], 64, 64, 'b'); solids.push(B.slice()); caps.push({ B, top: y1 }); };
+    const gable = (B, eave, rise, alongX, key = rk) => { const [X0, Z0, X1, Z1] = B, ey = eave - .1;
+      if (alongX) { const mz = (Z0 + Z1) / 2; face(key, [V(X0 - ov, ey, Z1 + ov), V(X1 + ov, ey, Z1 + ov), V(X1 + ov, eave + rise, mz), V(X0 - ov, eave + rise, mz)], V((X0 + X1) / 2, eave, mz - 5)); face(key, [V(X1 + ov, ey, Z0 - ov), V(X0 - ov, ey, Z0 - ov), V(X0 - ov, eave + rise, mz), V(X1 + ov, eave + rise, mz)], V((X0 + X1) / 2, eave, mz + 5));
+        face(gk, [V(X0, eave, Z0), V(X0, eave, Z1), V(X0, eave + rise, mz)], V(X0 + 1, eave, mz)); face(gk, [V(X1, eave, Z1), V(X1, eave, Z0), V(X1, eave + rise, mz)], V(X1 - 1, eave, mz)); cube(ridgeK, X0 - ov, eave + rise - .06, mz - .09, X1 + ov, eave + rise + .07, mz + .09, 32, 32, ''); }
+      else { const mx = (X0 + X1) / 2; face(key, [V(X1 + ov, ey, Z0 - ov), V(X1 + ov, ey, Z1 + ov), V(mx, eave + rise, Z1 + ov), V(mx, eave + rise, Z0 - ov)], V(mx - 5, eave, (Z0 + Z1) / 2)); face(key, [V(X0 - ov, ey, Z1 + ov), V(X0 - ov, ey, Z0 - ov), V(mx, eave + rise, Z0 - ov), V(mx, eave + rise, Z1 + ov)], V(mx + 5, eave, (Z0 + Z1) / 2));
+        face(gk, [V(X0, eave, Z0), V(X1, eave, Z0), V(mx, eave + rise, Z0)], V(mx, eave, Z0 + 1)); face(gk, [V(X1, eave, Z1), V(X0, eave, Z1), V(mx, eave + rise, Z1)], V(mx, eave, Z1 - 1)); cube(ridgeK, mx - .09, eave + rise - .06, Z0 - ov, mx + .09, eave + rise + .07, Z1 + ov, 32, 32, ''); } };
+    // a lean-to against a higher wall: the slope rises from the outer eave to the wall on the side toward (tx, tz)
+    const leanTo = (B, yLo, yHi, tx, tz, key = rk) => { const [X0, Z0, X1, Z1] = B, cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2, alongZ = Math.abs(tx - cx) * (Z1 - Z0) > Math.abs(tz - cz) * (X1 - X0), below = V(cx, yLo - 4, cz);
+      if (alongZ) { const hi = tx > cx ? X1 : X0, lo = hi === X1 ? X0 : X1, lo2 = hi === X1 ? X0 - ov : X1 + ov; face(key, [V(lo2, yLo - .1, Z0 - ov), V(lo2, yLo - .1, Z1 + ov), V(hi, yHi, Z1 + ov), V(hi, yHi, Z0 - ov)], below);
+        for (const z of [Z0, Z1]) face(gk, [V(lo, yLo, z), V(hi, yLo, z), V(hi, yHi, z)], V(cx, yLo, cz)); }
+      else { const hi = tz > cz ? Z1 : Z0, lo = hi === Z1 ? Z0 : Z1, lo2 = hi === Z1 ? Z0 - ov : Z1 + ov; face(key, [V(X0 - ov, yLo - .1, lo2), V(X1 + ov, yLo - .1, lo2), V(X1 + ov, yHi, hi), V(X0 - ov, yHi, hi)], below);
+        for (const x of [X0, X1]) face(gk, [V(x, yLo, lo), V(x, yLo, hi), V(x, yHi, hi)], V(cx, yLo, cz)); } };
+    const Hg = hOf(1), lift = pl.lift ? UH : 0, sA = M.sA, nA = M.nA, Ha = Math.max(2.5, Hg * .74), Hn = (style === 'basilica' ? Hg + 1.3 : style === 'aisle1' ? Hg + .7 : Hg) + lift;
+    const nave = style === 'single' ? wb(M.X0, sA[0], M.xC - 1, nA[1]) : style === 'aisle1' ? wb(M.X0, M.arcS, M.xC - 1, nA[1]) : wb(M.X0, M.arcS, M.xC - 1, M.arcN), nc = [(nave[0] + nave[2]) / 2, (nave[1] + nave[3]) / 2];
+    const aisles = style === 'single' ? [] : style === 'aisle1' ? [wb(M.X0, sA[0], M.xC - 1, M.arcS - 1)] : [wb(M.X0, sA[0], M.xC - 1, M.arcS - 1), wb(M.X0, M.arcN + 1, M.xC - 1, nA[1])];
+    const halfN = (uX ? nave[3] - nave[1] : nave[2] - nave[0]) / 2;
+    walls(nave, Hn); gable(nave, Hn, Math.min(2.8, halfN * 1.05), uX);
+    for (const A of aisles) { if (style === 'hall') { walls(A, Hn); gable(A, Hn, Math.min(1.9, (uX ? A[3] - A[1] : A[2] - A[0]) / 2 * 1.05), uX); }
+      else { walls(A, Ha); leanTo(A, Ha, Hn - (style === 'basilica' ? .95 : .55), nc[0], nc[1], rk);   /* a clerestory church's aisles under low lead roofs, the clerestory windows above them */ }
+      // buttresses on the bay lines of the aisle's outer wall
+      const out = uX ? (Math.abs(A[1] - nc[1]) > Math.abs(A[3] - nc[1]) ? [A[1], -1] : [A[3], 1]) : (Math.abs(A[0] - nc[0]) > Math.abs(A[2] - nc[0]) ? [A[0], -1] : [A[2], 1]);
+      for (let x = M.X0 + 2; x < M.xC - 1; x += 3) { const [px, pz] = T((x + .5) * sx, 0), t = .16, hb = (style === 'hall' ? Hn : Ha) - .35;
+        if (uX) cube(gk, px - t, 0, Math.min(out[0], out[0] + out[1] * .35), px + t, hb, Math.max(out[0], out[0] + out[1] * .35), 32, 32, 'b'); else cube(gk, Math.min(out[0], out[0] + out[1] * .35), 0, pz - t, Math.max(out[0], out[0] + out[1] * .35), hb, pz + t, 32, 32, 'b'); } }
+    // the clerestory: small windows in the nave wall above the aisle roofs
+    if (style === 'basilica') for (const [z, n] of uX ? [[nave[1], -1], [nave[3], 1]] : [[nave[0], -1], [nave[2], 1]]) for (let x = M.X0 + 1; x < M.xC - 1; x += 3) { const [px, pz] = T((x + 1) * sx, 0), o = .02, y0 = Hn - .78, y1 = Hn - .3, hw = .2;
+      if (uX) cube('stained', px - hw, y0, Math.min(z + n * o, z + n * (o + .015)), px + hw, y1, Math.max(z + n * o, z + n * (o + .015)), 16, 16, ''); else cube('stained', Math.min(z + n * o, z + n * (o + .015)), y0, pz - hw, Math.max(z + n * o, z + n * (o + .015)), y1, pz + hw, 16, 16, ''); }
+    // the chancel: lower and narrower than the nave, its ridge below the nave's
+    const chan = wb(M.xC, M.mid[0], Wi - 1, M.mid[1]), Hc = Math.min(Hn - .5, Hg) , halfC = (uX ? chan[3] - chan[1] : chan[2] - chan[0]) / 2;
+    walls(chan, Hc); gable(chan, Hc, Math.min(2.2, halfC * 1.0, Hn + Math.min(2.8, halfN * 1.05) - Hc - .5), uX);
+    for (const [x, y] of [[Wi - 1, M.mid[0]], [Wi - 1, M.mid[1]]]) { const [px, pz] = T((x + 1) * sx, (y + .5) * sy); cube(gk, px - .2, 0, pz - .2, px + .2, Hc - .5, pz + .2, 32, 32, 'b'); }   // angle buttresses at the east end
+    // the porch: low, its gable facing out
+    const por = wb(M.px0, 0, M.px1, sA[0] - 1), Hp = Math.min(2.3, Ha - .1), halfP = (uX ? por[2] - por[0] : por[3] - por[1]) / 2;
+    walls(por, Hp); gable(por, Hp, Math.min(1.6, halfP * 1.1), !uX); }
   for (const q of rects) {
     const u0 = q.x0 * sx, u1 = (q.x1 + 1) * sx, v0 = q.y0 * sy, v1 = (q.y1 + 1) * sy, Hh = hOf(q.t);
+    if (CM && q.t < 3) continue;
     if (u1 - u0 < .2 || v1 - v0 < .2) continue;
     // walls: the ground storey in stone or plaster, upper storeys in plaster over timber where the plan is timber-framed
     const gk = stoneAt(0) ? 'ashlar' : 'plaster_cream', uk = stoneAt(1) ? 'ashlar' : 'plaster_white';
@@ -102,7 +143,7 @@ export function buildShell(b, pl, X) {
     const tower = q.t >= 3 && (q.t === tall || q.t >= 4 && /worship|see|abbey/.test(b.role)) && (Math.max(lx, lz) <= 4.2 && rects.length > 1 || b.role === 'stronghold' || b.role === 'gate' || b.role === 'tower' || (b.role === 'worship' && Math.max(lx, lz) <= 10 && rects.length > 1));   // a parish church's west tower, broad as it is (town panel 2026-12-31: towns had no church towers)
     // most English parish towers of the time end in battlements and pinnacles, some in a spire
     const crenel = tower && b.role === 'worship' && !X.kitName && ((b.id ?? 0) * 7 + (b.x0 ?? 0)) % 5 < 3;   // a keep, a gatehouse or a tower house is a tower whatever its size
-    if (tower && (b.role === 'stronghold' || b.role === 'gate' || b.role === 'tower' || crenel)) { if (crenel) for (const [px, pz] of [[X0, Z0], [X1 - .24, Z0], [X0, Z1 - .24], [X1 - .24, Z1 - .24]]) cube('ashlar', px, Hh, pz, px + .24, Hh + .95, pz + .24, 64, 64, 'b');   // the pinnacles at the corners cube(snow ? 'roof_snow' : 'stone', X0 + .2, Hh - .05, Z0 + .2, X1 - .2, Hh + .02, Z1 - .2, 64, 64, '');   // the lead flat behind the parapet
+    if (tower && (b.role === 'stronghold' || b.role === 'gate' || b.role === 'tower' || crenel)) { if (crenel) for (const [px, pz] of [[X0, Z0], [X1 - .24, Z0], [X0, Z1 - .24], [X1 - .24, Z1 - .24]]) cube('ashlar', px, Hh, pz, px + .24, Hh + .95, pz + .24, 64, 64, 'b'); /* the pinnacles at the corners */ if (crenel) towered = true; if (crenel) cube(snow ? 'roof_snow' : 'stone', X0 + .2, Hh - .05, Z0 + .2, X1 - .2, Hh + .02, Z1 - .2, 64, 64, '');   // the lead flat behind the parapet
       if (X.flat) { cube('stone', X0 - .02, Hh, Z0 - .02, X1 + .02, Hh + .3, Z0 + .12, 32, 32, ''); cube('stone', X0 - .02, Hh, Z1 - .12, X1 + .02, Hh + .3, Z1 + .02, 32, 32, ''); cube('stone', X0 - .02, Hh, Z0, X0 + .12, Hh + .3, Z1, 32, 32, ''); cube('stone', X1 - .12, Hh, Z0, X1 + .02, Hh + .3, Z1, 32, 32, ''); continue; }
       for (let a = X0; a < X1 - .1; a += .5) for (const z of [Z0, Z1 - .2]) cube('ashlar', a, Hh, z, Math.min(X1, a + .28), Hh + .4, z + .2, 64, 64, 'b'); for (let a = Z0; a < Z1 - .1; a += .5) for (const x of [X0, X1 - .2]) cube('ashlar', x, Hh, a, x + .2, Hh + .4, Math.min(Z1, a + .28), 64, 64, 'b'); continue; }
     if (tower && /worship|see|abbey/.test(b.role) && X.kitName && towerTop(X.kitName, { THREE, geo, cube, poly: face }, Hh, (X0 + X1) / 2, (Z0 + Z1) / 2, lx / 2 + .1, lz / 2 + .1, snow)) continue;   // a setting's own crown
@@ -181,7 +222,7 @@ export function buildShell(b, pl, X) {
       const [u, v] = s === 'f' ? [(i + .5) * sx, 0] : s === 'b' ? [(i + .5) * sx, d] : s === 'l' ? [0, (i + .5) * sy] : [w, (i + .5) * sy];
       const ix = s === 'f' || s === 'b' ? i : s === 'l' ? 0 : Wi - 1, iy = s === 'f' ? 0 : s === 'b' ? Di - 1 : i; if (ix < 0 || iy < 0 || ix >= Wi || iy >= Di || top[iy * Wi + ix] <= fi) continue;
       const [nx, nz] = outward(s), [px, pz] = T(u, v); if (X.out && !X.out(px + nx * .5, pz + nz * .5)) continue;
-      const y0 = fi === 0 ? .7 : hOf(fi) + .45, lancet = wn.kind === 'lancet', loop = wn.kind === 'loop', hh = lancet ? Math.min(h0 - 1.2, 2.2) : loop ? .7 : .62, hw = loop ? .06 : lancet ? .22 : .24;
+      const y0 = fi === 0 ? .7 : hOf(fi) + .45, lancet = wn.kind === 'lancet', loop = wn.kind === 'loop', cap = caps.find((c) => px >= c.B[0] - .05 && px <= c.B[2] + .05 && pz >= c.B[1] - .05 && pz <= c.B[3] + .05), hh = lancet ? Math.min(h0 - 1.2, 2.2, cap ? cap.top - 1.2 - .4 - .25 : 9) : loop ? .7 : .62, hw = loop ? .06 : lancet ? .22 : .24;
       const key = lancet ? 'stained' : loop || wn.kind === 'grate' || wn.kind === 'louvre' ? 'dark' : wn.kind === 'shut' || wn.kind === 'shutters' ? 'shutter_g' : X.paper ? (day ? 'shoji' : 'shoji_lit') : day ? 'glass' : 'glass_lit';
       const o = .02, ax = nx ? px + nx * o : px - hw, bx = nx ? px + nx * (o + .015) : px + hw, az = nz ? pz + nz * o : pz - hw, bz = nz ? pz + nz * (o + .015) : pz + hw;
       opens.push({ px, pz, hw: hw + .08, y0: y0 + (lancet ? .5 : 0) - .1, y1: y0 + hh + (lancet ? .5 : 0) + .05 });

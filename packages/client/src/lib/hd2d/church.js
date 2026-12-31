@@ -77,8 +77,11 @@ import { spiral as spiralK, R as RK, door as doorK, ewin, plan as planK } from '
 export function planParish(opt = {}) {
   // the size is the one the town drew outside (its plan at seed 1); the seed only furnishes it
   const r = rngOf((opt.seed || 1) * 613 + 7), rz = rngOf(613 + 7), bays = opt.bays || 6 + Math.floor(rz() * 3), lop = opt.lop ?? rz() < .3; r(); r();
-  const TW = 9, TD = 10, X0 = TW, NL = bays * 3, xC = X0 + NL, CL = 12, Wi = xC + CL;
-  const sA = [5, 9], arcS = 10, mid = [11, 18], arcN = 19, nA = [20, lop ? 23 : 24], Di = nA[1] + 1, ty0 = 10, ty1 = ty0 + TD - 1;
+  // a small church (a village's, a chapelry's) has no aisles: one long nave half again to twice as long as it is wide, a short chancel
+  // (fantasy panels r15-r20 2026-12-31: two bays of nave across a twenty-cell width drew a church squarer than it was long)
+  const ail = opt.aisles ?? bays >= 5;
+  const TW = ail ? 9 : 8, TD = ail ? 10 : 8, X0 = TW, NL = (ail ? bays : Math.max(5, bays + 2)) * 3, xC = X0 + NL, CL = ail ? 12 : 9, Wi = xC + CL;
+  const sA = ail ? [5, 9] : [5, 5], arcS = ail ? 10 : 4, mid = ail ? [11, 18] : [6, 13], arcN = ail ? 19 : 15, nA = ail ? [20, lop ? 23 : 24] : [14, 14], Di = ail ? nA[1] + 1 : 15, ty0 = ail ? 10 : 6, ty1 = ty0 + TD - 1;
   const px0 = X0 + 3, px1 = px0 + 5, doorX = px0 + 2;
   const tower = RK(0, 'tower', 0, ty0, TW - 1, ty1), nave = RK(1, 'nave', X0, sA[0], xC - 1, Di - 1), chancel = RK(2, 'chancel', xC, mid[0], Wi - 1, mid[1]), porch = RK(3, 'porch', px0, 0, px1, sA[0] - 1, { floor: 'pave' });
   const rooms = [tower, nave, chancel, porch], doors = [doorK(`h,${doorX},0`, -1, 3, { street: 1 }), doorK(`h,${doorX + 1},0`, -1, 3, { street: 1 })];
@@ -87,15 +90,15 @@ export function planParish(opt = {}) {
   for (let y = mid[0]; y <= mid[1]; y++) doors.push(doorK(`v,${xC},${y}`, 1, 2));                         // the chancel arch
   const props = [], roomOf = (x, y) => rooms.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1)?.id ?? -1;
   const P = (type, x, y, w, h, rot, more = {}) => props.push({ type, room: roomOf(x, y), x, y, w, h, rot, ...more });
-  const scr = xC - 1, pcl = xC - 6, alley = [14, 15];
+  const scr = xC - 1, pcl = xC - 6, alley = ail ? [14, 15] : [9, 10];
   // arcade piers on the bay lines; not where a parclose screen runs
-  const piers = new Set(); for (let x = X0 + 2; x < xC - 1; x += 3) for (const y of [arcS, arcN]) { P('pier', x, y, 1, 1, 0); piers.add(x + ',' + y); }
+  const piers = new Set(); if (ail) for (let x = X0 + 2; x < xC - 1; x += 3) for (const y of [arcS, arcN]) { P('pier', x, y, 1, 1, 0); piers.add(x + ',' + y); }
   // the rood screen across the chancel arch with its middle door, the rood on its loft above; parclose screens close the aisle chapels
   for (let y = mid[0]; y <= mid[1]; y++) if (!alley.includes(y)) P('screen', scr, y, 1, 1, 1, { end: y === mid[0] ? 's' : y === mid[1] ? 'n' : '' });
   P('rood', scr, alley[0], 1, 2, 1, { walk: 1 });
   const sDoor = sA[0] + 2, nDoor = nA[0] + 2;
-  for (let y = sA[0]; y <= sA[1]; y++) if (y !== sDoor && !piers.has(pcl + ',' + y)) P('parclose', pcl, y, 1, 1, 1);
-  for (let y = nA[0]; y <= nA[1]; y++) if (y !== nDoor && !piers.has(pcl + ',' + y)) P('parclose', pcl, y, 1, 1, 1);
+  if (ail) for (let y = sA[0]; y <= sA[1]; y++) if (y !== sDoor && !piers.has(pcl + ',' + y)) P('parclose', pcl, y, 1, 1, 1);
+  if (ail) for (let y = nA[0]; y <= nA[1]; y++) if (y !== nDoor && !piers.has(pcl + ',' + y)) P('parclose', pcl, y, 1, 1, 1);
   // the chancel: two ranks of stalls each side, the eagle lectern, sedilia on the south wall and the Easter sepulchre on the north, the high altar on its footpace
   P('stall', xC + 1, mid[0], 3, 1, 2); P('stall', xC + 1, mid[1], 3, 1, 0); P('stall', xC + 4, mid[0], 3, 1, 2); P('stall', xC + 4, mid[1], 3, 1, 0); P('lectern', xC + 3, alley[0], 1, 1, 1);
   const ac = alley[0]; P('highaltar', Wi - 1, ac - 1, 1, 3, 3); P('footpace', Wi - 2, ac - 2, 1, 5, 3, { walk: 1 }); P('candlestand', Wi - 2, ac - 3, 1, 1, 0); P('candlestand', Wi - 2, ac + 3, 1, 1, 0);
@@ -103,11 +106,11 @@ export function planParish(opt = {}) {
   // chapels at the east ends of the aisles: altar on the east wall, a light, an image, often a founder's tomb
   const chapel = (y0, y1, north) => { const c = Math.floor((y0 + y1) / 2); P('altar', xC - 1, c, 1, 2, 3); P('candlestand', xC - 1, c - 1, 1, 1, 0); P('image', xC - 1, north ? y1 : y0, 1, 1, north ? 0 : 2);
     if (r() < .75) P('tomb', pcl + 2, north ? y1 : y0, 2, 1, north ? 0 : 2); };
-  chapel(sA[0], sA[1], false); chapel(nA[0], nA[1], true);
+  if (ail) { chapel(sA[0], sA[1], false); chapel(nA[0], nA[1], true); }
   // the pulpit against the north arcade near the east end, facing the people; benches in two blocks either side of the alley
   P('pulpit', xC - 4, mid[1], 1, 1, 0);
   for (let x = X0 + 4; x <= xC - 5; x++) { P('pew', x, mid[0], 1, 3, 1); if (x !== xC - 4) P('pew', x, alley[1] + 1, 1, 3, 1); }
-  for (let x = X0 + 3; x <= pcl - 2; x++) if ((x - X0) % 3 !== 2) P('pew', x, nA[0] + 1, 1, 3, 1);
+  if (ail) for (let x = X0 + 3; x <= pcl - 2; x++) if ((x - X0) % 3 !== 2) P('pew', x, nA[0] + 1, 1, 3, 1);
   // the font by the south door (baptism begins at the church door), St Christopher painted on the north wall facing it
   P('font', X0 + 1, sA[0] + 1, 2, 2, 0); P('wallpaint', doorX - 1, Di - 1, 3, 1, 0, { walk: 1 });
   // a bench along the porch walls (parish business, weddings at the church door), a holy water stoup by the inner door
@@ -118,7 +121,7 @@ export function planParish(opt = {}) {
   // windows: three-light lancets along the aisles, the west window of the tower, a great east window, the chancel's side windows
   const win = [];
   for (let x = X0 + 1; x < xC; x += 3) { if (x < px0 - 1 || x > px1 + 1) win.push(ewin(`h,${x},${sA[0]}`, 'lancet')); win.push({ side: 'b', i: x, kind: 'lancet' }); }
-  win.push(ewin(`v,${X0},${sA[0] + 2}`, 'lancet'), ewin(`v,${X0},${nA[0] + 2}`, 'lancet'), { side: 'l', i: alley[0], kind: 'lancet' });
+  if (ail) win.push(ewin(`v,${X0},${sA[0] + 2}`, 'lancet'), ewin(`v,${X0},${nA[0] + 2}`, 'lancet')); win.push({ side: 'l', i: alley[0], kind: 'lancet' });
   for (let y = ac - 1; y <= ac + 1; y++) win.push({ side: 'r', i: y, kind: 'lancet' });
   for (let x = xC + 2; x < Wi - 1; x += 3) win.push(ewin(`h,${x},${mid[0]}`, 'lancet'), ewin(`h,${x},${mid[1] + 1}`, 'lancet'));
   win.push(ewin(`v,${px0},2`, 'win'), ewin(`v,${px1 + 1},2`, 'win'));
@@ -137,5 +140,5 @@ export function planParish(opt = {}) {
     open: [], rank: '0+, one per parish (a town of rank 2+ has several parishes)' };
   // a great town church (XL): a clerestory lifts the nave and chancel over the aisles, the west tower rises a stage higher
   const lift = opt.xl ? [{ x0: X0, y0: mid[0], x1: Wi - 1, y1: mid[1], t: 2 }, { x0: 0, y0: ty0, x1: TW - 1, y1: ty1, t: 4 }] : null;
-  return planK({ kind: 'church', tier: 'church', Wi, Di, floors: [f0, f1, f2], names: ZN, zone, site, core: { kind: 'spiral', cells: [[0, ty0]] }, doorX, wallH0: opt.xl ? 5.2 : 4.6, lift });
+  return planK({ kind: 'church', tier: 'church', Wi, Di, floors: [f0, f1, f2], names: ZN, zone, site, core: { kind: 'spiral', cells: [[0, ty0]] }, doorX, wallH0: opt.xl ? 5.2 : 4.6, lift, mass: { ail, X0, xC, sA, nA, arcS, arcN, mid, px0, px1 } });
 }
