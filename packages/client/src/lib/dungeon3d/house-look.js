@@ -75,10 +75,13 @@ const AMB = {   // sky and ground of the fill light, its strength; the lamps' co
 const FAMILY = { building_manor: 'manor', building_keep: 'keep', building_temple: 'temple' };
 export const HOUSE_SETS = Object.keys(FAMILY);
 /** The look of a planned building's set in a setting (the shape of scene.js lookOf's entries). */
-export function houseLook(set, setting) {
+export function houseLook(set, setting, { below = false, wallTint = 0xffffff, floorTint = 0xffffff } = {}) {
   setKitPeriod(setting);
   const kind = FAMILY[set], kit = houseKit(setting), k = kit || 'medieval';
-  const floor = () => draw(`house-floor-${kind}-${k}`, 128, 128, FLOORS[kind][k]);
-  return { cave: false, house: { kind, kit, period: setting === 'the_1920s' }, wall: () => draw(`house-wall-${kind}-${k}`, W, H, WALLS[kind][k]), wallTint: 0xffffff, floor, floorTint: 0xffffff,
+  // below ground every building is its keep's coursed stone and flagged floor: no wallpaper or parquet in a cellar
+  // or a family crypt (dungeon panel 2026-12-31)
+  const fk = below ? 'keep' : kind;
+  const floor = () => draw(`house-floor-${fk}-${k}`, 128, 128, FLOORS[fk][k]);
+  return { cave: false, house: { kind, kit, period: setting === 'the_1920s', below }, wall: () => draw(`house-wall-${fk}-${k}`, W, H, WALLS[fk][k]), wallTint, floor, floorTint,
     liquid: 0x2a4650, sconces: true, ...AMB[k] };
 }

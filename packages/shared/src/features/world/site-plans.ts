@@ -181,9 +181,9 @@ const TEMPLATES: Record<SiteTemplateId, TemplateSpec> = {
         depth: -3,
         when: "undead",
         rooms: [
-          { name: "Family crypt", use: "holders", size: 3, zone: "deep", heart: true, furniture: [CHEST, FIRE] },
+          { name: "Family crypt", use: "holders", size: 3, zone: "deep", heart: true, furniture: [T, CHEST, FIRE] },
           { name: "Ossuary", use: "squat", size: 2, zone: "deep", furniture: [SHELF] },
-          { name: "Tomb", use: "holders", size: 1, zone: "deep", furniture: [CHEST], count: [1, 2] },
+          { name: "Tomb", use: "holders", size: 1, zone: "deep", furniture: [T, CHEST], count: [1, 2] },
         ],
       },
     ],
@@ -1260,17 +1260,8 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     const way = claim((room) => SITE_ENTRY_ROOMS.has(room.name));
     if (way) owner.set(heroAt("narthex"), way);
   }
-  // The great room: the biggest space, and on the level the party comes in by, near the door.
-  const great = claim((room) => SITE_HALL_ROOMS.has(room.name));
-  if (great) {
-    const worth = (n: number) => area(n) - (entry ? 10 * depth[n]! : 0);
-    const best = free().reduce<{ r: SiteRect; n: number } | undefined>(
-      (most, each) => (!most || worth(each.n) > worth(most.n) ? each : most),
-      undefined,
-    );
-    if (best) owner.set(best.n, great);
-  }
-  // An open court: a space inside the ground floor, walled on every side.
+  // An open court first (dungeon panel 2026-12-31: the great hall was set in the bailey, then the bailey took the
+  // space back, so 75 of 90 keeps had no hall): a space inside the ground floor, walled on every side.
   let court = heroAt("court");
   if (court >= 0)
     owner.set(
@@ -1302,6 +1293,16 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
         },
       );
     }
+  }
+  // The great room: the biggest space, and on the level the party comes in by, near the door.
+  const great = claim((room) => SITE_HALL_ROOMS.has(room.name));
+  if (great) {
+    const worth = (n: number) => area(n) - (entry ? 10 * depth[n]! : 0);
+    const best = free().reduce<{ r: SiteRect; n: number } | undefined>(
+      (most, each) => (!most || worth(each.n) > worth(most.n) ? each : most),
+      undefined,
+    );
+    if (best) owner.set(best.n, great);
   }
   // The way in opens into the entrance hall.
   const hallIn = entry ? claim((room) => SITE_ENTRY_ROOMS.has(room.name)) : undefined;
@@ -1671,7 +1672,10 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
           ? middle.length
           : !one && (kind === "center" || kind === "wall" || kind === "scatter" || kind === "pillar")
             ? reps
-            : 1;
+            : // stores and cellars are stacked with what they keep (dungeon panel 2026-12-31: huge bare cellars)
+              kind === "corner" && (room.use === "store" || level.depth < 0)
+              ? Math.min(3, reps + 1)
+              : 1;
       const spots = tiny
         ? everywhere()
         : kind === "back"
@@ -1698,6 +1702,12 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     if (room.ruined)
       for (let k = 0; k < Math.ceil((area.w * area.h) / 6); k++)
         put(SITE_RUBBLE_PROP, area.x + Math.floor(random() * area.w), area.y + Math.floor(random() * area.h));
+    // Time's own decay in a building left to ruin (dungeon panel 2026-12-31: abandoned places looked swept): fallen
+    // plaster and beams in a corner of about half the rooms. (A crypt's slot 7 is its pillar.)
+    else if (plan.template !== "crypt" && corners.length && random() < 0.45) {
+      const [cx, cy] = corners[Math.floor(random() * corners.length)]!;
+      put(SITE_RUBBLE_PROP, cx, cy);
+    }
   }
   // Traps, only where the rules can find them: in the ways and in the holders' rooms and stores, never on
   // a link, a door or the way in.

@@ -555,12 +555,22 @@ export function DungeonMapView({
   // Keyed by what it holds, so a step taken doesn't rebuild the scene.
   const siteKey =
     kept?.links?.length || foundTraps.length
-      ? JSON.stringify([kept?.site?.level ?? 0, kept?.links ?? [], foundTraps.map(({ x, y }) => ({ x, y }))])
+      ? JSON.stringify([
+          kept?.site?.level ?? 0,
+          kept?.links ?? [],
+          foundTraps.map(({ x, y }) => ({ x, y })),
+          kept?.site?.levels?.[kept.site.level]?.depth ?? null,
+        ])
       : null;
   const site3d = useMemo<Dungeon3dSite | null>(() => {
     if (!siteKey) return null;
-    const [level, siteLinks, traps] = JSON.parse(siteKey) as [number, Dungeon3dSite["links"], Dungeon3dSite["traps"]];
-    return { level, links: siteLinks, traps };
+    const [level, siteLinks, traps, depth] = JSON.parse(siteKey) as [
+      number,
+      Dungeon3dSite["links"],
+      Dungeon3dSite["traps"],
+      number | null,
+    ];
+    return { level, links: siteLinks, traps, ...(depth === null ? {} : { depth }) };
   }, [siteKey]);
   // The doors and chests of a map made by hand, as they stand now: only these change as one is opened.
   const thingsKey =

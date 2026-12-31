@@ -16,7 +16,7 @@ if (Q.get('plan')) {
   const level = Q.has('level') ? n('level', 0) : plan.entry;
   kept = S.gameDungeonPlannedMap({ plan: input, name: Q.get('name') || 'Site', id: 'qc', level, traps: Q.get('traps') !== '0' });
   map = S.dungeonFromGameDungeonMap(kept);
-  site = { level, links: kept.links || [], traps: (kept.traps || []).map((t) => ({ x: t.x, y: t.y })) };
+  site = { level, depth: plan.levels[level]?.depth, links: kept.links || [], traps: (kept.traps || []).map((t) => ({ x: t.x, y: t.y })) };
   info.levels = plan.levels.map((l, i) => `${i}: ${l.name} (depth ${l.depth}${l.flooded ? ', flooded' : ''}) rooms: ${l.rooms.map((r) => r.name).join(', ')}`);
   info.level = level; info.entry = plan.entry;
 } else {

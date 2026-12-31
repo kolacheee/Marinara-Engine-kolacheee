@@ -54,6 +54,8 @@ export interface Dungeon3dPerson {
 export interface Dungeon3dSite {
   /** This floor's number (0 = the top). */
   level: number;
+  /** How far it is above (1, 2) or below (-1, -2) the ground floor: a level below ground is drawn in stone. */
+  depth?: number;
   links: ReadonlyArray<{ x: number; y: number; level: number; kind: string }>;
   /** Traps the party has found. */
   traps: ReadonlyArray<{ x: number; y: number }>;

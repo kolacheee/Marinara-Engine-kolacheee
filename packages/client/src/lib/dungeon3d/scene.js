@@ -26,6 +26,7 @@ import { buildPiece } from './underground/index.js';
 import { culverts, dressTunnels, furnish, growths, underLook, wallLamp } from './underground/place.js';
 import { landLook, landWalls } from './land.js';
 import { namedProp } from './prop-words.js';
+import { carvedPalette, housePalette, levelBelow, roomPiece } from './room-dress.js';
 import { mergeStill } from '../hd2d/merge-static.js';
 import { foeFigures } from './foes.js';
 import { embody, figureFit, figurePlane, fine, markLead, stepBody, stepPet, upright } from '../hd2d/party-figures.js';
@@ -65,17 +66,17 @@ function triplanar(m, scale) {
 }
 
 /** How each set looks: walls (sculpted rock or blocks), floor, liquid, light. */
-function lookOf(setId, setting, style) {
+function lookOf(setId, setting, style, map, site) {
   const under = underLook(setId, setting, style, { tex, owTex, ground: groundLayer });
   if (under) return under;
-  if (HOUSE_SETS.includes(setId)) return houseLook(setId, setting);
+  if (HOUSE_SETS.includes(setId)) return houseLook(setId, setting, map ? { below: levelBelow(map, site), ...housePalette(setId.replace('building_', ''), map.seed) } : {});
   const rock = (o) => ({ cave: true, ...o }), built = (o) => ({ cave: false, ...o });
   const L = {
-    cave_rock: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xd8c8b8, floor: () => groundLayer('ash'), floorTint: 0xc8b8a8, liquid: 0x1a3040, amb: [0x8a98c0, 0x2a2018, 1.3], lamp: 0xffc890, fog: 0x050608 }),
+    cave_rock: rock({ wall: () => owTex('space/rock_a'), wallTint: 0xd8c8b8, floor: () => groundLayer('ash'), floorTint: 0xd8cab8, liquid: 0x2a4652, amb: [0x8a98c0, 0x2a2018, 1.3], lamp: 0xffc890, fog: 0x050608 }),
     cave_ice: rock({ wall: () => owTex('space/ice'), wallTint: 0xa8c0dc, floor: () => groundLayer('snow'), floorTint: 0x98b0cc, liquid: 0x285a80, amb: [0x98b8f0, 0x182840, .5], wallScale: .35, lamp: 0xd8ecff, fog: 0x0a1420 }),
     cave_crystal: rock({ wall: () => owTex('space/rock_b'), wallTint: 0x9a90b0, floor: () => groundLayer('rock_dark'), floorTint: 0xa8a0c0, liquid: 0x30d0c0, liquidGlow: 1, amb: [0x8a78c8, 0x1c1028, .8], lamp: 0xd0b8ff, fog: 0x07050c, wallCrystals: true }),
     cave_lava: rock({ wall: () => owTex('space/rock_hot'), wallE: () => owTex('space/rock_hot_e'), wallTint: 0x8a7a70, floor: () => groundLayer('rock_dark'), floorTint: 0x8a7a76, liquid: 0xff5a10, liquidGlow: 1, lava: true, amb: [0xc07860, 0x2a1008, 1], lamp: 0xffa060, fog: 0x0c0504 }),
-    dungeon_crypt: built({ wall: () => tex('crypt_stone'), wallTint: 0xd0d0dc, floor: () => tex('m/floor_worn'), floorTint: 0xa8a8b4, liquid: 0x2a3424, amb: [0x6a78a8, 0x18141c, .7], lamp: 0xffb070, fog: 0x06060a, cap: 0x2c303c, sconces: true }),
+    dungeon_crypt: built({ wall: () => tex('crypt_stone'), wallTint: 0xd0d0dc, floor: () => tex('m/floor_worn'), floorTint: 0xa8a8b4, liquid: 0x34443a, amb: [0x7a86b0, 0x1c1820, 1.0], lamp: 0xffb070, fog: 0x06060a, cap: 0x2c303c, sconces: true }),
     dungeon_sewer: built({ wall: () => tex('brick_a'), wallTint: 0x9aa48a, floor: () => tex('m/floor_slate'), floorTint: 0x8a9480, liquid: 0x4a5a28, amb: [0x7a9a80, 0x1a2014, .95], lamp: 0xffc080, fog: 0x050806, cap: 0x2a2e26, sconces: true, gutter: true }),
     dungeon_temple: built({ wall: () => tex('ashlar'), wallTint: 0xf0d8b0, floor: () => tex('m/floor_hall'), floorTint: 0xe0c8a0, liquid: 0x3a7a8a, amb: [0xb0a080, 0x241a10, .7], lamp: 0xffc070, fog: 0x0a0806, cap: 0x4a3c2c, sconces: true }),
     station_corridor: built({ wall: () => owTex('space/hull_a'), wallTint: 0xd0d8e0, floor: () => owTex('cyber_grate'), floorTint: 0x9aa4b0, liquid: 0x40c8e0, liquidGlow: .6, amb: [0x9ab0d0, 0x1a2028, .85], lamp: 0xe8f4ff, fog: 0x06080c, cap: 0x1c2026, strips: 0xcfe8ff, station: true }),
@@ -83,7 +84,8 @@ function lookOf(setId, setting, style) {
     station_engine: built({ wall: () => owTex('space/hull_b'), wallTint: 0xb8c0c8, floor: () => owTex('cyber_grate'), floorTint: 0x8a8a90, liquid: 0x40a0ff, liquidGlow: 1, amb: [0xa09080, 0x1a1410, .7], lamp: 0xffb060, fog: 0x08060a, cap: 0x1a1c20, strips: 0xffa040, station: true, pipes: true }),
     station_hydro: built({ wall: () => owTex('space/hull_t'), wallTint: 0xc8e0d0, floor: () => owTex('cyber_grate'), floorTint: 0x90a098, liquid: 0x4aa040, liquidGlow: .3, amb: [0xc0e0c8, 0x1a2418, .95], lamp: 0xf0ffe8, fog: 0x060a08, cap: 0x1c2420, strips: 0xe070ff, station: true }),
   };
-  return settingLook(L[setId] || L.cave_rock, setId, setting);
+  const look = settingLook({ ...(L[setId] || L.cave_rock) }, setId, setting);
+  return map ? carvedPalette(look, setId, map.seed) : look;
 }
 
 /** A set's look with the materials its props are built of (rockMat, iceMat ...); returns the wall texture. */
@@ -120,7 +122,7 @@ export function dungeonLook(setId, setting, style) {
 export async function mountDungeon3d(host, opts) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
   await preloadGLB(['barrel', 'chest', 'brazier', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
-  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = (map.look && landLook(map.look, { season: opts.season, hour: opts.hour, words: map.words }, { tex, owTex, ground: groundLayer })) || lookOf(map.set, opts.setting, map.style), rnd = rngOf(map.seed || 1);
+  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = (map.look && landLook(map.look, { season: opts.season, hour: opts.hour, words: map.words }, { tex, owTex, ground: groundLayer })) || lookOf(map.set, opts.setting, map.style, map, opts.site), rnd = rngOf(map.seed || 1);
   const house = look.house, links = opts.site?.links || [], linkAt = new Map(links.map((l) => [l.y * MW + l.x, l]));
   if (house) await preloadGLB(houseModels(map.set, house.kit));
   const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
@@ -159,12 +161,15 @@ export async function mountDungeon3d(host, opts) {
     if (!best) return Math.PI; return Math.abs(best[0]) > Math.abs(best[1]) * 1.5 ? (best[0] > 0 ? Math.PI / 2 : -Math.PI / 2) : best[1] > 0 ? 0 : Math.PI;
   };
   const trapAt = new Set((opts.site?.traps || []).map((t) => t.y * MW + t.x));
+  // a planned building's piece is what its room is for (room-dress.js): the cellar's shelves are wine racks
+  const drawn = new Map(), roomBuilder = (x, y, slot) => { const i = (map.rooms || []).findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h); if (i < 0) return null;
+    const k = i * 10 + slot, nth = drawn.get(k) || 0; drawn.set(k, nth + 1); return roomPiece(map.set, slot, map.roomNames?.[i], house.kit, nth); };
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const link = linkAt.get(I(x, y)), slot = P(x, y), trap = trapAt.has(I(x, y)); if (!link && !trap && (slot < 0 || !builders[slot])) continue;
     const g = new THREE.Group(), r = rngOf(map.seed * 31 + I(x, y) * 7 + slot);
     const barred = across(x, y);
     const fp = (link ? siteLink(g, r, look, link.kind, link.level < opts.site.level) : trap && slot < 0 ? foundTrap(g, r) : map.set === 'dungeon_crypt' && slot === 6 && opts.site && barred !== null ? portcullis(g, look)
-      : (look.eastern && templeProp(g, slot)) || builders[slot](g, r, { look, x, y, wall: solid(x, y - 1) || solid(x - 1, y) || solid(x + 1, y) || solid(x, y + 1) })) || { w: .6, d: .6 };
+      : (look.eastern && templeProp(g, slot)) || (house && roomBuilder(x, y, slot) || builders[slot])(g, r, { look, x, y, wall: solid(x, y - 1) || solid(x - 1, y) || solid(x + 1, y) || solid(x, y + 1) })) || { w: .6, d: .6 };
     const set0 = house && slot === 0 && !link ? seated(x, y) : null;   // tables run with their row, pews face the altar
     const rot = set0 !== null ? set0 : link || trap && slot < 0 ? facing(x, y) : fp.span ? barred ?? facing(x, y) : slot === EXIT ? (look.station || fp.hole ? 0 : house ? wayOut(x, y) : facing(x, y)) : facing(x, y) + (fp.walk && !fp.square ? r() * 6.28 : (r() - .5) * .25);
     g.rotation.y = rot;
@@ -207,7 +212,7 @@ export async function mountDungeon3d(host, opts) {
         for (let k = 0; k < a.length; k += 4) { const px = (k / 4) % c.width, py = Math.floor(k / 4 / c.width), v = a[k + 3] / 255 + (vnoise(px / K * 1.7, py / K * 1.7) - .5) * nz, t = Math.min(1, Math.max(0, (v - lo) / (hi - lo))); a[k] = a[k + 1] = a[k + 2] = Math.round(t * t * (3 - 2 * t) * 255); a[k + 3] = 255; }
         g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
       const sheet = (mat, h) => { const g = new THREE.PlaneGeometry(MW, MH); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat); m.position.set(MW / 2, h, MH / 2); m.receiveShadow = true; scene.add(m); return m; };
-      sheet(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: look.station || look.land ? .2 : .45, alphaMap: mk(18, .12, .4, .5), depthWrite: false }), .006);
+      sheet(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: look.station || look.land ? .2 : .3, alphaMap: mk(18, .12, .4, .5), depthWrite: false }), .006);
       const lt = look.lava ? owTex('space/lava').clone() : tex('m/water').clone(); lt.repeat.set(MW / 2, MH / 2); lt.needsUpdate = true;
       const lm = look.lava
         ? new THREE.MeshStandardMaterial({ map: lt, emissiveMap: (() => { const e = owTex('space/lava_e').clone(); e.repeat.set(MW / 2, MH / 2); e.needsUpdate = true; return e; })(), emissive: new THREE.Color(0xff7a20), emissiveIntensity: 1.6, roughness: .8 })
@@ -427,20 +432,20 @@ export async function mountDungeon3d(host, opts) {
         for (const sd of [-1, 1]) box(L - .2, .05, .06, kerb, 0, .025, sd * .28, g);
         for (let i = 1; i < L - 1; i += 3) box(.3, .03, .66, plank, -L / 2 + i + .5, .05, 0, g); } }
     // rugs down the middle of a manor's rooms (cells its furniture leaves free may still lie under them)
-    if (house?.kind === 'manor') for (const [i, r] of (map.rooms || []).entries()) { if (r.w < 4 || r.h < 4 || hash(i, 3, map.seed % 97) < .25) continue; const w = Math.min(4.4, r.w - 1.4), d = Math.min(3, r.h - 1.6);
+    if (house?.kind === 'manor' && !house.below) for (const [i, r] of (map.rooms || []).entries()) { if (r.w < 4 || r.h < 4 || hash(i, 3, map.seed % 97) < .25) continue; const w = Math.min(4.4, r.w - 1.4), d = Math.min(3, r.h - 1.6);
       let clear = true; for (const l of links) if (l.x >= r.x && l.x < r.x + r.w && l.y >= r.y && l.y < r.y + r.h && Math.abs(l.x + .5 - r.x - r.w / 2) < w / 2 + .5 && Math.abs(l.y + .5 - r.y - r.h / 2) < d / 2 + .5) clear = false; if (!clear) continue;
       const g = houseRug(house, w, d, hash(i, 7)); g.position.set(r.x + r.w / 2, .004, r.y + r.h / 2); scene.add(g); }
     // wall dressing on the faces the view sees (north walls facing into a room) and debris strewn on the floor, per set:
     // burial niches with skulls (crypt), slime streaks and outflow pipes (sewer), hanging banners (temple), vents, panels
     // and warning plates (stations); bone chips, rubble, puddles, papers on the floor
     { const crypt = map.set === 'dungeon_crypt', sewer = map.set === 'dungeon_sewer' && !look.land, temple = map.set === 'dungeon_temple';
-      const dark = plain(0x0c0a0c, { rough: 1 }), bone = plain(0xd8d0b8, { rough: .9 }), slime = plain(0x3a5a20, { rough: .3 }), cloth = plain(0x8a2a24, { rough: 1 }), goldT = plain(0xc8a040, { metal: .6, rough: .4 }),
+      const dark = plain(0x0c0a0c, { rough: 1 }), bone = plain(0xd8d0b8, { rough: .9 }), slime = plain(0x3a5a20, { rough: .3 }), cloth = plain(0x8a2a24, { rough: 1 }), rag = plain(0x6a3a30, { rough: 1 }), goldT = plain(0xc8a040, { metal: .6, rough: .4 }),
         vent = plain(0x4a525c, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }), pipe = plain(0x6a5040, { metal: .5, rough: .6 });
       if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g);
-        if (house) houseWallItem(g, house, hash(x, y, 22), rngOf(I(x, y) + 5));
+        if (house) { if (!house.below) houseWallItem(g, house, hash(x, y, 22), rngOf(I(x, y) + 5)); }
         else if (crypt) for (const yy of [.55, 1.25]) { box(.5, .32, .04, dark, 0, yy, .015, g); if (hash(x, yy, 22) < .6) { const sk = new THREE.Mesh(new THREE.SphereGeometry(.07, 6, 4), bone); sk.position.set((hash(x, y, 23) - .5) * .25, yy - .09, .05); g.add(sk); } }
         else if (sewer) { box(.18, 1.3, .015, slime, (hash(x, y, 24) - .5) * .6, .65, .01, g); if (hash(x, y, 25) < .4) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .22, 10, 1, true), pipe); p.rotation.x = Math.PI / 2; p.position.set(0, .45, .1); g.add(p); box(.12, .3, .02, slime, 0, .2, .02, g); } }
-        else if (temple && !look.eastern) { box(.36, 1.1, .02, cloth, 0, 1.4, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }
+        else if (temple && !look.eastern) { if (hash(x, y, 28) < .55) continue; const rh = .5 + hash(x, y, 29) * .6; box(.36, rh, .02, rag, 0, 1.95 - rh / 2, .03, g); box(.4, .05, .05, goldT, 0, 1.97, .03, g); box(.14, .14, .025, goldT, 0, 1.45, .045, g); }
         else if (look.station && !look.bays) { box(.42, .26, .04, vent, (hash(x, y, 26) - .5) * .3, 1.2, .02, g); for (let i = 0; i < 4; i++) box(.36, .02, .05, dark, (hash(x, y, 26) - .5) * .3, 1.12 + i * .055, .03, g); if (hash(x, y, 27) < .5) box(.2, .12, .02, warn, .25, .7, .02, g); } }
       const swept = look.under && !sewer && !/^(?:catacomb|deep_road)$/.test(map.set);   // (people live there: no loose stones on the floor)
       const bits = []; for (let y = 0; y < MH && !swept; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || P(x, y) >= 0 || house && house.kind !== 'keep' || hash(x, y, 31) > (look.station ? .1 : .35)) continue; const n = 1 + Math.floor(hash(x, y, 32) * 3); for (let i = 0; i < n; i++) bits.push([x + .15 + hash(x, y, 33 + i) * .7, y + .15 + hash(x, y, 40 + i) * .7, hash(x, y, 50 + i)]); }
