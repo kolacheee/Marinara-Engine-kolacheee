@@ -2894,15 +2894,18 @@ function buildPeoples(
       relations: [],
       home,
       nearId: near.id,
+      // Animals who live like people live in the place itself, not hidden near it.
       haunt: at(
-        pick(
-          bodyTags.has("rooted")
-            ? variant.haunts
-                .filter((haunt) => !/orbit|station|moon/.test(haunt))
-                .concat("the wilds beyond {near}")
-                .slice(0, 2)
-            : variant.haunts,
-        ),
+        ANIMAL_FOLK.test(spec?.kind ?? "")
+          ? "{near}, where they live like people"
+          : pick(
+              bodyTags.has("rooted")
+                ? variant.haunts
+                    .filter((haunt) => !/orbit|station|moon/.test(haunt))
+                    .concat("the wilds beyond {near}")
+                    .slice(0, 2)
+                : variant.haunts,
+            ),
       ),
       deeds: fitting(variant.deeds).map((deed) => at(deed).replaceAll("{name}", name)),
     });
@@ -2944,6 +2947,9 @@ function buildPeoples(
 export function worldPeopleKind(people: WorldPeople): string {
   return people.kind;
 }
+
+/** A people of animals who live like people, as a brief says it. */
+const ANIMAL_FOLK = /\banimals?\b.*\b(?:like people|clothes|clothed|talk\w*)\b|\banthropomorphic\b/iu;
 
 const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 

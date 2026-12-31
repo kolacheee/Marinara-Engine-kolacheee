@@ -36,7 +36,9 @@ import {
   toldFoeSpokenOf,
   dungeonPlaceSaid,
   toldFoeLine,
+  toldFoeOne,
   toldFoesAre,
+  type WorldPlaceFoes,
   rulesetDungeonFoes,
   rulesetToldFoes,
   worldHistory,
@@ -98,6 +100,8 @@ export interface DungeonSiteHere {
   fresh: boolean;
   /** The replies it was made from, while it is. */
   replies?: readonly string[];
+  /** Who the world's maker says holds it. */
+  made?: WorldPlaceFoes;
 }
 
 /** The setting whose bestiary a game's dungeons draw from, or null for a game they have none in (a Legacy
@@ -204,9 +208,21 @@ export function dungeonSiteHere(input: {
     kept ??
     newDungeonSiteState(input.world, map, input.partyPlace, gamePartyLevel(input.meta), difficulty, input.replies);
   // Who the story said holds it, of the Engine's own bestiary (a ruleset's own creatures: `dungeonSiteAsTold`).
+  const made = map.place ? input.world?.world.places.find((place) => place.id === map.place)?.foes : undefined;
   if (!kept && !input.meta.gameRuleset) {
-    const holder = toldFamily(dungeonToldTag(input.replies ?? [], map.name).foes, setting, state.band);
+    const told = made ? { foes: made.who, boss: made.boss } : dungeonToldTag(input.replies ?? [], map.name);
+    const holder =
+      toldFamily(told.foes, setting, state.band) ??
+      // A band with only a name of its own ("the Cut Strings") is people.
+      (made &&
+        placedFamily(
+          { creature: made.who } as GameDungeonFoe,
+          setting,
+          Math.round((state.band.low + state.band.high) / 2),
+        )?.id);
     if (holder) state.holder = holder;
+    const who = made && readToldFoeList(made.who)[0]?.name;
+    if (who) state.called = { holder: toldFoeOne(who).slice(0, 80), ...(made.boss ? { lord: made.boss } : {}) };
   }
   const site = dungeonSiteFor({
     setId: map.set,
@@ -228,6 +244,7 @@ export function dungeonSiteHere(input: {
     state,
     fresh: !kept,
     replies: input.replies,
+    ...(made ? { made } : {}),
   };
 }
 
@@ -683,7 +700,11 @@ export async function dungeonSiteAsTold(
   const bestiary = await gameRulesetBestiary(meta);
   if (!bestiary?.creatures.length) return here.state;
   const source = rulesetDungeonSource(meta, bestiary);
-  const told = rulesetSiteTold(source, here.site, dungeonToldTag(replies, here.map.name));
+  const told = rulesetSiteTold(
+    source,
+    here.site,
+    here.made ? { foes: here.made.who, boss: here.made.boss } : dungeonToldTag(replies, here.map.name),
+  );
   const lord =
     told.lord ?? (told.called?.lord ? undefined : rulesetSiteLord(source, here.site, here.map.name, replies));
   return { ...here.state, ...told, ...(lord ? { lord } : {}) };

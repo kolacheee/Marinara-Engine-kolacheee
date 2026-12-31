@@ -1,6 +1,7 @@
-import { gameRosterPlace } from "./game-roster-place.js";
 // Game: changes to a game's party (#10605): a character sheet redrawn, a recruit or a removal, a room player joining
 // an MRPG game under way, and a Legacy game's upgrade to Classic classes.
+import { loadGameWorld } from "./game-world.service.js";
+import { gameRosterPlace } from "./game-roster-place.js";
 import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
 import { z } from "zod";
 import {
@@ -20,6 +21,7 @@ import {
   gameRouteRecruitPartyMemberSchema,
   storyPerson,
   experienceDressedNpc,
+  worldAddedPersonNamed,
   worldPersonNpc,
   copyRulesetSheetForGame,
   readMarinaraStatAmounts,
@@ -685,6 +687,14 @@ export function createGameParty(db: DB) {
         requestedName,
         input.chatId,
       );
+    }
+
+    // Somebody the world's maker wrote joins as they were written: a hedgehog friend met in the first scene became a
+    // human stranger's card (live check, 2026-12-31).
+    if (npcRecruit && !companions && (fallbackTrackedNpc || !npcRecruit.description?.trim())) {
+      const world = await loadGameWorld(db, input.chatId, meta);
+      const person = world && worldAddedPersonNamed(world, npcRecruit.name);
+      if (person) npcRecruit = { ...npcRecruit, ...worldPersonNpc(world, person), id: npcRecruit.id };
     }
 
     const recruit = matches[0] ?? null;

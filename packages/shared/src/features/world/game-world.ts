@@ -20,7 +20,14 @@ import {
   type WorldPlace,
 } from "./compile.js";
 import { worldBeyondText } from "./beyond.js";
-import { applyWorldEdits, checkWorldEdits, worldEditsSchema, worldPlaceNamed, type WorldEdits } from "./edits.js";
+import {
+  applyWorldEdits,
+  checkWorldEdits,
+  worldEditsSchema,
+  worldPlaceNamed,
+  type WorldEdits,
+  type WorldPlaceFoes,
+} from "./edits.js";
 import { worldEditsFightable } from "./battlefield-maps.js";
 import { WORLD_RESOURCE_WORDS } from "./land.js";
 import { worldCastNow, worldCastSize, worldPersonDrive, worldPersonSheet, type WorldPerson } from "./people.js";
@@ -240,6 +247,9 @@ function worldCityOfQuarter(world: CompiledWorld, name: string | undefined): Wor
   const cities = world.places.filter((place) => place.rank !== undefined && worldCityQuarter(place.name, name));
   return cities.length === 1 ? cities[0] : undefined;
 }
+
+/** "Cut Strings, bandits with cudgels, led by Kelda Rafter". */
+export const worldPlaceFoesWords = (foes: WorldPlaceFoes) => `${foes.who}${foes.boss ? `, led by ${foes.boss}` : ""}`;
 
 /** A place of a settlement that lies past its walls (a cave, a shrine a day's walk out). */
 export const worldOutInTheLand = (place: WorldPlace, settlement: WorldPlace) =>
@@ -545,6 +555,10 @@ export function worldWhereYouAreText(
   if (place.tags.length) lines.push(`- Known for: ${place.tags.map((tag) => labelOf(kit.placeTags, tag)).join(", ")}.`);
   if (place.note) lines.push(`- ${place.note}`);
   if (place.sells?.length) lines.push(`- For sale here: ${place.sells.map((good) => good.name).join(", ")}.`);
+  if (place.foes)
+    lines.push(
+      `- Enemies hold this place: ${worldPlaceFoesWords(place.foes)}. Use these, and make up no other enemies and no other leader for it. Once the party has beaten or driven them out, they are gone.`,
+    );
   if (place.hold && place.rank !== undefined) lines.push(`- ${worldHoldLine(place)}`);
   lines.push(
     ...worldLandLines(
@@ -644,7 +658,12 @@ export function worldWhereYouAreText(
       `- Out in the land by it, a journey away and not inside it: ${out
         .map((each) => {
           const days = worldTrip(game, settlement!.id, each.id)?.days;
-          return `${each.name}${days ? ` (${worldTripDays(kit, days)})` : ""}`;
+          const foes = byId.get(each.id)?.foes;
+          const about = [
+            ...(days ? [worldTripDays(kit, days)] : []),
+            ...(foes ? [`enemies there: ${worldPlaceFoesWords(foes)}`] : []),
+          ];
+          return `${each.name}${about.length ? ` (${about.join("; ")})` : ""}`;
         })
         .join(", ")}.`,
     );

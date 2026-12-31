@@ -14240,7 +14240,24 @@ export function createGenerationRunner(
               const added = named
                 .filter((person) => !known.has(person.id) && !listed.has(person.name.trim().toLowerCase()))
                 .map((person) => experienceDressedNpc(worldPersonNpc(namedWorld, person), people));
-              return added.length > 0 ? { gameNpcs: [...npcs, ...added] } : {};
+              // One the scene has listed by name alone is told of now.
+              let filled = false;
+              const told = npcs.map((npc) => {
+                const person =
+                  !npc.worldId && !npc.description?.trim()
+                    ? named.find((each) => each.name.trim().toLowerCase() === npc.name.trim().toLowerCase())
+                    : undefined;
+                if (!person) return npc;
+                filled = true;
+                const {
+                  id: _id,
+                  description,
+                  descriptionSource,
+                  ...known
+                } = experienceDressedNpc(worldPersonNpc(namedWorld, person), people);
+                return { ...known, ...npc, description, descriptionSource, worldId: person.id, role: known.role };
+              });
+              return added.length > 0 || filled ? { gameNpcs: [...told, ...added] } : {};
             });
           }
           // Whoever the reply made up and let speak under their own name goes into the journal (story-cast.ts).

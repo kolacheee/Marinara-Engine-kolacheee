@@ -18,7 +18,7 @@ import {
   worldEarthGround,
   worldEarthSizeRank,
 } from "./earth.js";
-import type { WorldPlaceGood } from "./edits.js";
+import type { WorldPlaceGood, WorldPlaceFoes } from "./edits.js";
 import { worldEarthEraScale } from "./earth-history.js";
 import { worldBriefDistances } from "./brief-distances.js";
 import type { WorldPlaceHold } from "./hold-kinds.js";
@@ -79,6 +79,8 @@ export interface WorldPlace {
   lore?: string[];
   /** What it sells, as its maker listed it. */
   sells?: WorldPlaceGood[];
+  /** Who its maker says holds it, for the rooms the Engine draws there. */
+  foes?: WorldPlaceFoes;
   /** True for a place the brief named; false for one the compile drew. */
   named: boolean;
   /** The names it went by before a hand edit renamed it, still read as it. */
@@ -954,6 +956,17 @@ interface Draft {
   pop?: number;
 }
 
+/** A shop, an inn, a school: what stands in a settlement's streets, unless its description puts it out of town. Laid a walk
+ *  out, a village's three shops were missing from its own streets (Sonnet builder playtest, 2026-12-31). */
+const IN_STREETS =
+  /\b(?:\w*shop|store|market|bazaar|bakery|bakehouse|butchery?|grocer(?:y|'?s)?|inn|tavern|pub|bar|cafe|caf\u00e9|teahouse|tea ?house|restaurant|diner|saloon|hotel|hostel|boarding ?house|post ?office|(?:town|guild|village|city) ?hall|guildhall|office|bank|school|library|theat(?:er|re)|cinema|smithy|forge|clinic|hospital|pit ?head|wash ?house|harbou?r|docks?|wharf|quay|mill|chapel|church|pharmacy|apothecary|barber|tailor|bath ?house|police station|courthouse|museum|gallery|gym|arcade|night ?club|casino)s?\b/iu;
+const OUT_OF_TOWN =
+  /\b(?:outside|beyond|miles?|leagues?|hours?|days?|abandoned|ruin(?:s|ed)?|caves?|cliffs?|islands?|in the (?:woods|forest|hills|mountains|desert|wilds?|marsh|swamp)|on the road|roadside|wayside|out in)\b/iu;
+function worldStandsInStreets(place: { name: string; note?: string }): boolean {
+  const is = place.note?.split(/[.;:!?,]\s|\s(?:that|where|which|who|run|kept|owned|with|known|famous)\s/iu)[0] ?? "";
+  return IN_STREETS.test(`${place.name} ${is}`) && !OUT_OF_TOWN.test(`${place.name} ${place.note ?? ""}`);
+}
+
 /** Picks well-spread cells: of a handful of candidates, the one furthest from those already taken. */
 function spreadCells(
   candidates: number[],
@@ -1797,8 +1810,10 @@ export function compileWorld({
       // A place the brief puts in one of the settlements goes there; every other is in the main one.
       const named = own[index]?.parent ? briefIndex.get(nameKey(own[index]!.parent!)) : undefined;
       const home = named !== undefined && drafts[named]!.depth === settlementsDepth ? named : main.index;
-      const cell =
+      const free =
         home === main.index ? cells[index]! : spreadCells(near(drafts[home]!.cell!), 1, [], width, random)[0]!;
+      const cell =
+        generatorVersion >= 11 && own[index] && worldStandsInStreets(own[index]!) ? drafts[home]!.cell! : free;
       drafts.push({
         depth: deepest,
         parent: home,

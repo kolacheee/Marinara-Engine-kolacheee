@@ -15527,7 +15527,7 @@ function GameSurfaceComponent({
                     value={chat.connectionId || null}
                     disabled={isStreaming || startGame.isPending || updateChat.isPending}
                     onChange={(id) => handleStartScreenConnectionChange(id ?? "")}
-                    defaultLabel={localizeUi("ui.game.gamesurfacecomponent.none")}
+                    defaultLabel={localizeUi("connections.select.default")}
                     inherits="main"
                     extraOptions={[{ value: "random", label: localizeUi("connections.switcher.shuffle") }]}
                   />

@@ -185,6 +185,15 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         } else if ("people" in written) {
           count = written.people.length;
           edits.addedPeople = [...(edits.addedPeople ?? []), ...written.people];
+          // Whoever the description has travel with the player joins as the game starts.
+          if (written.companions) {
+            const grown = { ...inputs, edits };
+            const checked = checkStoryScript(
+              { ...grown, world: compileGameWorld(grown) },
+              { storyVersion: 1, ...story, companions: written.companions.map((person) => ({ person })) },
+            );
+            if (checked.ok) next = checked.story;
+          }
         } else if ("quests" in written) {
           count = written.quests.length;
           const checked = checkStoryScript(game, {
@@ -362,7 +371,16 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
     // Then the places and people the description speaks of, and the questline between them.
     const parts = ["places", "people", ...(body.data.quests ? (["quests"] as const) : [])] as const;
     const { row: filled, made } = await addDescribed(row, parts, asked, abort);
-    return { world: summary(filled), ...made, notes: written.repairs };
+    // The places the brief itself put inside a settlement were described too.
+    const whole = readRow(filled)?.game;
+    const depth = whole?.kit.layers.findIndex((layer) => layer.settlements) ?? 0;
+    const inside = whole?.world.places.filter((place) => place.named && place.depth > depth).length ?? 0;
+    return {
+      world: summary(filled),
+      ...made,
+      ...(made.places === null ? {} : { places: Math.max(made.places ?? 0, inside) }),
+      notes: written.repairs,
+    };
   });
 
   // PUT /api/game-worlds/:id {name}

@@ -98,6 +98,9 @@ const placeName = promptSafeText(60).refine((value) => value.trim().length > 0, 
 const personName = promptSafeText(40).refine((value) => value.trim().length > 0, "A name cannot be blank");
 const cell = z.object({ x: z.number().int().min(0).max(255), y: z.number().int().min(0).max(255) }).strict();
 
+const foeWords = (max: number) =>
+  promptSafeText(max).refine((value) => !value.includes('"'), "Text cannot contain double quotes");
+
 /** What a maker's shop asks for a thing, against the price of an everyday good: money differs from ruleset to ruleset. */
 export const WORLD_GOOD_COSTS = Object.freeze({ cheap: 0.25, ordinary: 1, costly: 8, precious: 40 } as const);
 export const WORLD_PLACE_SELLS_MAX = 16;
@@ -109,6 +112,13 @@ const placeSells = z
   .max(WORLD_PLACE_SELLS_MAX)
   .optional();
 export type WorldPlaceGood = NonNullable<z.infer<typeof placeSells>>[number];
+/** Who holds a mine, a ruin or a camp, in the maker's words, and who leads them (Capability API 1.955): the Engine puts
+ *  them in the rooms it draws there. A live test's "bandits in the old mine" got no enemies at all (2026-12-31). */
+const placeFoes = z
+  .object({ who: foeWords(80), boss: foeWords(60).optional() })
+  .strict()
+  .optional();
+export type WorldPlaceFoes = NonNullable<z.infer<typeof placeFoes>>;
 
 /** The 3D figures a maker can choose for somebody. */
 export const WORLD_FIGURES = ["human", ...WORLD_PEOPLE_FIGURES, ...WORLD_ANIMAL_FIGURES] as [string, ...string[]];
@@ -136,6 +146,7 @@ export const worldEditsSchema = z
             at: cell.optional(),
             note: promptSafeText(240).optional(),
             sells: placeSells,
+            foes: placeFoes,
           })
           .strict(),
       )
@@ -165,6 +176,7 @@ export const worldEditsSchema = z
             tags: z.array(ref).max(4).optional(),
             note: promptSafeText(240).optional(),
             sells: placeSells,
+            foes: placeFoes,
             culture: ref.optional(),
             prosperity: z.enum(WORLD_PROSPERITIES).optional(),
             /** A place kept when the world was grown again (reroll.ts): the seed and id it was first drawn from. */
@@ -473,14 +485,14 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.955 for a figure chosen by hand and for what a place sells, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.955 for a figure chosen by hand for what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
   if (
     edits?.onlyMade ||
     edits?.addedPeople?.some((person) => person.figure) ||
-    edits?.added?.some((place) => place.sells) ||
-    edits?.places?.some((place) => place.sells || place.note)
+    edits?.added?.some((place) => place.sells || place.foes) ||
+    edits?.places?.some((place) => place.sells || place.note || place.foes)
   )
     return 955;
   if (edits?.cozy || edits?.addedPeople?.some((person) => person.wants || person.secret || person.at)) return 951;
@@ -747,6 +759,7 @@ export function applyWorldEdits(
     }
     if (edit.note) place.note = edit.note;
     if (edit.sells) place.sells = edit.sells;
+    if (edit.foes) place.foes = edit.foes;
   }
   const settlementsDepth = kit.layers.findIndex((layer) => layer.settlements);
   for (const add of edits!.added ?? []) {
@@ -771,6 +784,7 @@ export function applyWorldEdits(
       tags: [...(add.tags ?? [])],
       ...(add.note ? { note: add.note } : {}),
       ...(add.sells ? { sells: add.sells } : {}),
+      ...(add.foes ? { foes: add.foes } : {}),
       named: true,
       byHand: true,
       ...(add.drawn ? { drawn: add.drawn } : {}),

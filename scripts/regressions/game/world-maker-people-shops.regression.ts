@@ -7,21 +7,32 @@ import {
   WORLD_STARTER_KITS,
   checkWorldBrief,
   compileGameWorld,
+  gameDungeonMapFromDungeon,
+  generateDungeonMap,
   marinaraBestiaryNames,
   parseWorldKit,
+  worldAddedPersonNamed,
   worldAnimalFigure,
   worldAnimalTold,
   worldCast,
   worldEditsSchema,
   worldEditsVersioned,
   worldHomeSaid,
+  worldOutInTheLand,
+  worldPeopleNamed,
   worldPlaceIs,
   worldTown,
+  worldWhereYouAreText,
   type GameWorld,
 } from "../../../packages/shared/src/index.js";
 import { figureLook, withFigure } from "../../../packages/client/src/lib/figure-look.js";
 import { buildingShop } from "../../../packages/client/src/lib/hd2d/town-index.js";
-import { placedFoesDanger } from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
+import {
+  dungeonFoeMarks,
+  dungeonSiteHere,
+  placedFoesDanger,
+} from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
+import { readWrittenWorldPart } from "../../../packages/server/src/services/game/world-part-writer.js";
 
 // ── Figures ──
 assert.equal(worldAnimalFigure("Hedgehog"), "hedgehog");
@@ -103,6 +114,97 @@ const money = [
   { name: "button", value: 1 },
 ];
 assert.equal(worldHomeSaid(9, money), "1 brass button 4 buttons");
+
+// ── Shops the description names stand in the streets, a cave or an inn on the road does not ──
+const oneTown = { ...kit, scale: "town" as const };
+const told = checkWorldBrief(oneTown, {
+  briefVersion: 1,
+  premise: "A village",
+  places: [
+    { name: "Hazel Dell", layer: layer.id, size: kit.sizes[0]!.id, tags: [], start: true },
+    ...[
+      ["Dell Post", "A post office where the postmice sort letters."],
+      ["Gull Cave", "A sea cave the smugglers' shop used."],
+      ["The Last Lantern", "An inn on the road, an hour from the village."],
+    ].map(([name, note]) => ({ name, note, layer: kit.layers[at + 1]!.id, parent: "Hazel Dell", tags: [] })),
+  ],
+  placeNames: [],
+  events: [],
+});
+assert.ok(told.ok);
+const laid = compileGameWorld({
+  kit: oneTown,
+  seed: 21,
+  grounding: "expand",
+  brief: told.brief,
+  generatorVersion: 11,
+} as never);
+const placed = (name: string) => laid.places.find((place) => place.name === name)!;
+const out = (name: string) => worldOutInTheLand(placed(name), placed("Hazel Dell"));
+assert.deepEqual(placed("Dell Post").at, placed("Hazel Dell").at);
+assert.equal(out("Dell Post"), false);
+assert.ok(placed("Gull Cave").at !== undefined && placed("The Last Lantern").at.x !== undefined);
+assert.notDeepEqual(placed("Gull Cave").at, placed("Hazel Dell").at);
+assert.notDeepEqual(placed("The Last Lantern").at, placed("Hazel Dell").at);
+
+// ── What the description's own writer adds: a shop's keeper lives in town, a friend comes along, a village's pit is in the
+// village, and whoever holds the old mine is in its rooms under the name they were given (live playtest, 2026-12-31) ──
+const village = make({
+  editsVersion: 1,
+  places: [{ id: dell.id, note: "A mining village around the Dell Pithead." }],
+  added: [shop(1, "The Lantern Shop", "A lantern shop run by an old badger")],
+});
+const described = { game: village, story: null, ask: "", described: true as const };
+const folk = readWrittenWorldPart({ ...described, part: "people" } as never, {
+  people: [
+    { place: "e1", name: "Barnaby Burrowes", role: "Lantern keeper", species: "badger" },
+    { place: dell.id, name: "Bramble", role: "A friend", species: "hedgehog", companion: true },
+  ],
+});
+assert.ok(folk.ok && "people" in folk.value);
+const [barnaby, bramble] = folk.value.people;
+assert.deepEqual([barnaby!.placeId, barnaby!.at], [dell.id, "e1"]);
+assert.deepEqual((folk.value as { companions?: string[] }).companions, [bramble!.id]);
+const peopled = make({ ...village.edits, addedPeople: folk.value.people });
+assert.deepEqual(
+  worldPeopleNamed(peopled, ["e1"], "Barnaby Burrowes looks up.").map((person) => person.name),
+  ["Barnaby Burrowes"],
+  "the keeper is met in the shop",
+);
+assert.equal(worldAddedPersonNamed(peopled, "bramble")?.name, "Bramble");
+const inner = kit.layers[at + 1]!.id;
+const sites = readWrittenWorldPart({ ...described, part: "places" } as never, {
+  places: [
+    { name: "The Dell Pithead", layer: inner, near: dell.id, far: "close" },
+    {
+      name: "Old Cutter Mine",
+      layer: inner,
+      near: dell.id,
+      far: "close",
+      foes: { who: "bandits", boss: "Kelda Rafter" },
+    },
+  ],
+});
+assert.ok(sites.ok && "places" in sites.value);
+const [pit, mine] = sites.value.places;
+assert.deepEqual(pit!.at, dell.at);
+assert.notDeepEqual(mine!.at, dell.at);
+const held = make({ ...village.edits, added: [...village.edits!.added!, ...sites.value.places] });
+assert.match(
+  worldWhereYouAreText(held, { place: held.world.places.find((place) => place.id === mine!.id)! }),
+  /Enemies hold this place: bandits, led by Kelda Rafter/u,
+);
+const rooms = gameDungeonMapFromDungeon(generateDungeonMap("dungeon_mine", 9, "medium"), "Old Cutter Mine", "map-1");
+const meta = {
+  gameDungeonMap: { ...rooms, place: mine!.id },
+  gameSetupConfig: { marinaraClasses: true, genre: "fantasy" },
+  gameWorldKit: { id: "high_fantasy" },
+};
+const visit = { meta, setup: meta.gameSetupConfig, world: held, partyPlace: "Old Cutter Mine" };
+assert.deepEqual(dungeonSiteHere(visit)!.state.called, { holder: "bandit", lord: "Kelda Rafter" });
+const marks = await dungeonFoeMarks(visit);
+assert.ok(marks.some((mark) => mark.members.some((member) => member.name === "bandit" && member.person)));
+assert.equal(marks.flatMap((mark) => mark.members).filter((member) => member.name === "Kelda Rafter").length, 1);
 
 // ── How hard placed enemies are ──
 const skeleton = marinaraBestiaryNames("high_fantasy").find((each) => /walking skeleton/iu.test(each.about))!;

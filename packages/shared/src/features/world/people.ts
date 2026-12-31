@@ -748,7 +748,13 @@ export function worldPeopleNamed(
   // first (where the scene is now) is the one the reply means.
   const seen = new Set<string>();
   const named: WorldPerson[] = [];
-  for (const placeId of placeIds) {
+  // Whoever keeps a shop in town is one of the town's people: they are the ones met in it too.
+  const towns = placeIds.flatMap((id) => {
+    const place = game.world.places.find((each) => each.id === id);
+    const town = game.world.places.find((each) => each.id === place?.parentId);
+    return place?.rank === undefined && town?.rank !== undefined ? [town.id] : [];
+  });
+  for (const placeId of new Set([...placeIds, ...towns])) {
     for (const person of worldCastNow(game, placeId, present)) {
       const key = person.name.toLowerCase();
       if (!person.named || seen.has(key) || !fullNameMatcher(person.name).test(text)) continue;
@@ -757,6 +763,12 @@ export function worldPeopleNamed(
     }
   }
   return named;
+}
+
+/** Somebody the world's maker added, by their name in full. */
+export function worldAddedPersonNamed(game: GameWorld, name: string): WorldPerson | undefined {
+  const added = game.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name.trim().toLowerCase());
+  return added && worldCast(game, added.placeId).find((person) => person.id === added.id);
 }
 
 /** A person the world drew, as the tracked NPC the game keeps once the party has met them. */

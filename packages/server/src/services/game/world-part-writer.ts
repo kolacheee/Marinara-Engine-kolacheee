@@ -5,6 +5,7 @@
 import { isRecord } from "../../utils/large-json.js";
 import {
   STORY_MAX,
+  STORY_PARTY_MAX,
   WORLD_TOWN_BASES,
   WORLD_TOWN_HOUSES,
   checkStoryScript,
@@ -44,7 +45,8 @@ export interface WorldPartInput {
 
 /** What a part's proposals are, by part: each list or object goes into the edit layer or the story as it stands. */
 export type WorldPartWritten =
-  | { people: NonNullable<WorldEdits["addedPeople"]> }
+  /** `companions`: who of them travels with the player from the start, by id (a whole world's description only). */
+  | { people: NonNullable<WorldEdits["addedPeople"]>; companions?: string[] }
   | { places: NonNullable<WorldEdits["added"]> }
   | { plan: NonNullable<NonNullable<WorldEdits["towns"]>[number]["plan"]> }
   | { quests: StoryScript["quests"]; endings?: StoryScript["endings"] }
@@ -99,7 +101,7 @@ function worldWords(input: WorldPartInput): string {
       .slice(0, few)) {
       const more = added.get(person.id);
       people.push(
-        `${person.id}: ${person.name}, ${[person.role, more?.years && `${more.years} years old`].filter(Boolean).join(", ")}, at ${place.name}${[
+        `${person.id}: ${person.name}, ${[person.role, more?.years && `${more.years} years old`].filter(Boolean).join(", ")}, at ${byId.get(more?.at ?? "")?.name ?? place.name}${[
           more?.manner,
           more?.wants && `Wants: ${more.wants}`,
           more?.secret && `Secret: ${more.secret}`,
@@ -168,8 +170,13 @@ function worldWords(input: WorldPartInput): string {
 }
 
 const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
-  people: () => [
-    `Return {"people": [{"place", "name", "role", "sex", "species", "noFigure", "years", "look", "manner", "wants", "secret", "leads"}]}.`,
+  people: (input) => [
+    `Return {"people": [{"place", "name", "role", "sex", "species", "noFigure", "years", "look", "manner", "wants", "secret", "leads"${input.described ? `, "companion"` : ""}}]}.`,
+    ...(input.described
+      ? [
+          `- "companion" is true only for someone the maker says travels with the player from the start ("my friend Rowan comes with me"). Their "place" is where the game starts. Leave it out for everyone else.`,
+        ]
+      : []),
     `- "place" is the id of the settlement they live in, or of a place inside one. "role" is their work or standing in a few words (at most 40 characters).`,
     `- "sex" is "woman" or "man", "years" how old they are in whole years. Leave either out for someone it does not fit.`,
     `- "species" is what they are when they are not human ("fox", "dwarf", "house spirit"). Leave it out for humans. Animals who live like people are drawn as animals in clothes. "noFigure" is true only for someone who can't be drawn that way, such as an animal that goes on four legs, a dragon or a voice in a machine.`,
@@ -179,15 +186,16 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
     `- Names suit their culture's naming note and repeat nobody's name in the list.`,
   ],
   places: (input) => [
-    `Return {"places": [{"name", "layer", "near", "direction", "far", "size", "tags", "note", "sells", "prosperity"}]}.`,
+    `Return {"places": [{"name", "layer", "near", "direction", "far", "size", "tags", "note", "sells", "foes", "prosperity"}]}.`,
     `- "layer" is a layer id: ${input.game.kit.layers
       .slice(settlementDepth(input.game))
       .map((layer) => layer.id)
       .join(" or ")}. Never an outer one.`,
-    `- "near" is the id of a settlement on the map. A settlement you add stands out from it. Any other place belongs to it: "far" "in" for one inside its streets (an inn, a temple), else out in the land around it (a mine, a ruin, a shrine).`,
-    `- "direction" is one of north, northeast, east, southeast, south, southwest, west, northwest. "far" is one of in, close, day, distant.`,
+    `- "near" is the id of a settlement on the map. A settlement you add stands out from it. Any other place belongs to it: "far" "in" for one in its streets or right at its edge, minutes away on foot, that is part of its daily life (an inn, a temple, a mill, a harbor, the pit its people work in), else out in the land around it (a ruin, a cave, a shrine).`,
+    `- "direction" is one of north, northeast, east, southeast, south, southwest, west, northwest. "far" is one of in, close (about three hours on foot), day, distant.`,
     `- "size" (settlements only) is a size id, "tags" are tag ids, "prosperity" (settlements only) is poor, modest or rich. "note" is one line of at most 240 characters that begins with what it is ("A lantern shop run by an old badger").`,
     `- "sells" is only for a shop, a stall or anywhere else that sells things over a counter: 3 to 8 goods {"name", "cost"} that suit it and the maker's words, "name" what the buyer gets ("Honey bun"), "cost" one of cheap, ordinary, costly, precious. Leave it out for every other place.`,
+    `- "foes" is only for a place that enemies hold (bandits in a mine, wolves in a den): {"who", "boss"}. "who" says what they are, with the kind of creature or person in plain words and their own name if they have one ("Cut Strings bandits", at most 80 characters). "boss" is the name of who leads them, only when the maker names one. Leave it out for every other place.`,
     `- Every place has a proper name of its own that no other place has.`,
   ],
   town: () => [
@@ -198,7 +206,7 @@ const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
   ],
   quests: () => [
     `Return {"quests": [{"id", "title", "summary", "main", "companion", "from", "place", "after", "begins", "limit", "steps", "reward", "outcomes", "fails", "onFail"}]}.`,
-    `- "id" is q1, q2 and so on, new ids that no quest in the list has. "title" at most 80 characters. "summary" is what it is about, as the player's quest log says it, at most 300 characters. Never give away a secret in it.`,
+    `- "id" is q1, q2 and so on, new ids that no quest in the list has. "title" at most 80 characters. "summary" is what it is about, as the player's quest log says it, at most 300 characters. Say when its trouble began if that matters ('since last night'), so the story keeps to it. Never give away a secret in it.`,
     `- "main": true for the main questline only. "companion": the id of the person whose own quest it is, only for a companion's quest. Such a quest begins once they travel with the party, unless its own "reward" is that they join. "from": the id of who gives it. "place": the id of where.`,
     `- "after" lists ids of quests that must be done first, from your own or the list. A questline is quests that each come after the one before. Leave it out for a quest open from the start.`,
     `- One of them may be {"quest": id, "is": "failed"} for a quest that only comes when the other is lost, or {"quest": id, "is": "over"} for either way.`,
@@ -230,7 +238,7 @@ export function buildWorldPartPrompt(input: WorldPartInput): { system: string; u
     ...SHAPES[input.part](input),
     ...(input.part === "opening" ? [`- No double braces and no angle brackets.`] : [`- ${TEXT_RULE}`]),
     input.described && input.part === "places"
-      ? `- The maker's words describe the whole world. Make every place they name or clearly speak of that someone could go to ("the smugglers' sea cave", "the old mine", "the lighthouse") and that the list does not have yet, at most 8, each out in the land unless it is clearly in a town. "layer" is "${input.game.kit.layers[settlementDepth(input.game) + 1]?.id}" for all of them: make no settlement. A name for a cave, mine, crypt, ruin or tunnel says so ("Gull Cave"). When they speak of no such place, return {"places": []}.`
+      ? `- The maker's words describe the whole world. Make every place they name or clearly speak of that someone could go to ("the smugglers' sea cave", "the old mine", "the lighthouse") and that the list does not have yet, at most 8, each out in the land unless the words make it part of a town or village (its pithead, its mill, its chapel). "layer" is "${input.game.kit.layers[settlementDepth(input.game) + 1]?.id}" for all of them: make no settlement. A name for a cave, mine, crypt, ruin or tunnel says so ("Gull Cave"). When they speak of no such place, return {"places": []}.`
       : input.described && input.part === "quests"
         ? `- The maker's words describe the whole world. Write its main questline: 1 to 3 quests with "main": true, each after the one before, 3 to 6 steps in the first, from the trouble the words speak of to how it is settled. The first begins where the game starts. Use the people and places the words speak of, by their ids. The last of these quests also has "ending": {"title", "epilogue"}: how the story ends once it is done, with "title" at most 80 characters and "epilogue" one or two paragraphs, at most 1200 characters.`
         : input.described
@@ -343,13 +351,20 @@ function readPeople(input: WorldPartInput, rows: Row[]): Read {
   const next = new Map<string, number>();
   for (const { id, placeId } of input.game.edits?.addedPeople ?? [])
     next.set(placeId, Math.max(next.get(placeId) ?? 0, Number(id.slice(id.lastIndexOf("-e") + 2)) || 0));
+  const places = new Map(input.game.world.places.map((place) => [place.id, place]));
   const fresh = rows.map((row) => {
-    const placeId = String(row.place ?? input.place ?? "");
+    // Somebody of a shop or an inn in town lives in the town and is found there: under the town's people, not hidden
+    // away with the shop (Sonnet builder playtest, 2026-12-31).
+    const named = places.get(String(row.place ?? input.place ?? ""));
+    const town = named?.rank === undefined ? places.get(named?.parentId ?? "") : undefined;
+    const found = named && town?.rank !== undefined && !worldOutInTheLand(named, town) ? named.id : undefined;
+    const placeId = found ? town!.id : String(row.place ?? input.place ?? "");
     const n = (next.get(placeId) ?? 0) + 1;
     next.set(placeId, n);
     return {
       id: `${placeId}-e${n}`,
       placeId,
+      ...(found ? { at: found } : {}),
       ...only(row, [
         "name",
         "role",
@@ -368,7 +383,15 @@ function readPeople(input: WorldPartInput, rows: Row[]): Read {
   const checked = checkedEdits(input.game, {
     addedPeople: [...(input.game.edits?.addedPeople ?? []), ...fresh] as WorldEdits["addedPeople"],
   });
-  return checked.ok ? { ok: true, value: { people: checked.edits.addedPeople!.slice(-fresh.length) } } : checked;
+  if (!checked.ok) return checked;
+  const companions = input.described ? fresh.filter((_, at) => rows[at]!.companion === true).map(({ id }) => id) : [];
+  return {
+    ok: true,
+    value: {
+      people: checked.edits.addedPeople!.slice(-fresh.length),
+      ...(companions.length ? { companions: companions.slice(0, STORY_PARTY_MAX) } : {}),
+    },
+  };
 }
 
 function readPlaces(input: WorldPartInput, rows: Row[]): Read {
@@ -390,7 +413,11 @@ function readPlaces(input: WorldPartInput, rows: Row[]): Read {
     else if (!near || near.depth !== depth) issues.push(`"${name}": "near" must be the id of a settlement.`);
     else {
       const settlement = at === depth;
-      const inside = !settlement && (row.far === "in" || row.far === undefined);
+      // What the settlement's own description names is part of it, however far out it was written (live playtest,
+      // 2026-12-31: a village's pithead lay three hours from its washhouse).
+      const part =
+        row.far !== "day" && row.far !== "distant" && spokenOf(near.note ?? "", name.replace(/^the\s+/iu, ""));
+      const inside = !settlement && (row.far === "in" || row.far === undefined || part);
       const cell = inside
         ? near.at
         : cellFor(
@@ -418,7 +445,7 @@ function readPlaces(input: WorldPartInput, rows: Row[]): Read {
           row,
           settlement
             ? ["name", "layer", "size", "tags", "note", "prosperity"]
-            : ["name", "layer", "tags", "note", "sells"],
+            : ["name", "layer", "tags", "note", "sells", "foes"],
         ),
         ...(settlement ? (near.parentId ? { parentId: near.parentId } : {}) : { parentId: near.id }),
         at: { x: cell.x, y: cell.y },
