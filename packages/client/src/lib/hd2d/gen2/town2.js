@@ -79,11 +79,17 @@ export function generate(spec) {
   const kinks = pf.setting === 'eastern' && pf.basis === 'road' ? [H - 10, 9] : [];
   // panels r6-r8 2026-12-31 (every setting: straight streets meeting at right angles): a grown town's north road bends once each side of the market,
   // three cells over three rows well clear of it, and comes back to the crossing where the plan put it
-  const bendRows = new Map(); let bendS = 0;
-  if (!pf.planted && !kinks.length) { const sb = rngOf(seed * 71 + 3); const bo = () => (pf.rank | 0) === 0 ? 10 + Math.floor(sb() * 3) : 12 + Math.floor(sb() * 6);   // a village map is shorter: its bends come nearer (fantasy and scrap panels r9-r10 2026-12-31: one dead straight street through the village)
+  const bendRows = new Map(); let bendS = 0, off0 = 0;
+  // streets r19 2026-12-31 (every setting's panels, nineteen rounds: straight streets, then square jogs): a grown town's road meanders, a slow wave of two or three
+  // cells either side, still and straight through the market rows, easing in beyond them; a step of a cell a row draws on the slant
+  if (!pf.planted && !kinks.length && pf.walled) { const sb = rngOf(seed * 71 + 3); const bo = () => (pf.rank | 0) === 0 ? 10 + Math.floor(sb() * 3) : 12 + Math.floor(sb() * 6);   /* a walled town keeps its old single bends: a wandering road met its wall outside a gate passage */
     for (const [y0, side] of [[cy - bo(), 'n'], [cy + bo(), 's']]) { const d = sb() < .5 ? -1 : 1;
       if (y0 < 6 || y0 > H - 6 || (seaY > 0 && y0 >= seaY - 6) || (riverY > 0 && Math.abs(y0 - riverY) < 7)) continue; if (side === 's') bendS = d; for (let t = 0; t < 3; t++) bendRows.set(y0 - t, d); } }
-  { let x = cl(cx - 3 * bendS, 6, W - 7 - mw); for (let y = H - 1; y >= 0; y--) { if (bendRows.has(y)) { const nx = cl(x + bendRows.get(y), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; } else if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
+  else if (!pf.planted && !kinks.length) { const sb = rngOf(seed * 71 + 3), A = (pf.rank | 0) === 0 ? 1.6 + sb() * 1.2 : 2 + sb() * 1.6, Pd = 6 + sb() * 5, ph = sb() * 6.28, dzN = 11, dzS = 6;
+    const wetR = (y) => (seaY > 0 && y >= seaY - 6) || (riverY > 0 && Math.abs(y - riverY) < 7);
+    const off = (y) => { const d = y - cy, dz = d < 0 ? dzN : dzS, r = Math.max(0, Math.min(1, (Math.abs(d) - dz) / 6)); return wetR(y) ? null : Math.round(A * r * Math.sin(d / Pd + ph)); };
+    let prev = null; for (let y = H - 1; y >= 0; y--) { const o = off(y); if (o === null) continue; if (prev === null) { off0 = o; prev = o; continue; } if (o !== prev) bendRows.set(y, o - prev); prev = o; } }
+  { let x = cl(cx + off0 - 3 * bendS, 6, W - 7 - mw); for (let y = H - 1; y >= 0; y--) { if (bendRows.has(y)) { const nx = cl(x + bendRows.get(y), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; } else if (kinks.includes(y)) { const nx = cl(x + (y === kinks[0] ? 8 : -8), 6, W - 7 - mw); G.line(Math.min(x, nx), y - mw + 1, Math.max(x, nx) + mw - 1, y - mw + 1, mw, K.MAIN); x = nx; } else if (!pf.planted && Math.abs(y - cy) > 10 && y > 12 && y < H - 12 && y % 7 === 0 && r() < .5 && !(seaY > 0 && y >= seaY - 4) && !(riverY > 0 && Math.abs(y - riverY) < 5)) { const nx = cl(x + pick([-1, 1]), 6, W - 7 - mw); G.line(Math.min(x, nx), y, Math.max(x, nx) + mw - 1, y, 1, K.MAIN); x = nx; }
       ns[y] = x; if (pf.basis === 'fishing' && y > cy) continue; if (pf.basis === 'port' && y >= seaY - 2) continue; for (let j = 0; j < mw; j++) G.lay(x + j, y, K.MAIN); } }
   // panel round 3 (2026-12-31: every seed was the same crossroads): one village in three is a street village, its green on the one street
   const streetVillage = !pf.planted && pf.basis === 'market' && pf.rank === 0 && seedPick(2) < .33; P.streetVillage = streetVillage;
@@ -98,8 +104,14 @@ export function generate(spec) {
     const arm = (x0, x1, o, bx, west) => { if (!o || wet(cy + o) || cy + o < 4 || cy + o > H - 5) { G.line(x0, cy, x1, cy, ew, kk); return; }
       if (west) { G.line(0, cy + o, bx, cy + o, ew, kk); G.line(bx, Math.min(cy, cy + o), bx, Math.max(cy, cy + o), ew, kk); G.line(bx, cy, x1, cy, ew, kk); }
       else { G.line(x0, cy, bx, cy, ew, kk); G.line(bx, Math.min(cy, cy + o), bx, Math.max(cy, cy + o), ew, kk); G.line(bx, cy + o, W - 1, cy + o, ew, kk); } };
+    /* the cross road meanders too (streets r19 2026-12-31), still at the crossing, a slow wave beyond it; a planted, fishing or port town keeps it straight */
+    const wave = !(pf.planted || pf.walled || pf.basis === 'fishing' || pf.basis === 'port'), A2 = (pf.rank | 0) === 0 ? 1.4 + sw() * 1.2 : 1.8 + sw() * 1.6, P2 = 6 + sw() * 5, ph2 = sw() * 6.28;
+    const yOff = (x) => { const d = Math.abs(x - (cxx + mw / 2)) - 9, r = Math.max(0, Math.min(1, d / 6)), o = Math.round(A2 * r * Math.sin((x - cxx) / P2 + ph2)); return wet(cy + o) || wet(cy + o + ew) || cy + o < 4 || cy + o > H - 5 ? 0 : o; };
+    const armW = (x0, x1) => { let py = null; for (let x = x0; x <= x1; x++) { const y = cy + yOff(x); G.line(x, Math.min(y, py ?? y), x, Math.max(y, py ?? y) + ew - 1, 1, kk); py = y; } };
+    if (wave) { if (tee !== 'e') armW(0, cxx + mw - 1); if (tee !== 'w') armW(cxx, W - 1); }
+    else {
     if (tee !== 'e') arm(0, cxx + mw - 1, oW, bxW, true);
-    if (tee !== 'w') arm(cxx, W - 1, oE, bxE, false); }
+    if (tee !== 'w') arm(cxx, W - 1, oE, bxE, false); } }
   if (pf.basis === 'port') G.line(0, seaY - 3, W - 1, seaY - 3, 1, K.QUAY), G.line(0, seaY - 2, W - 1, seaY - 2, 2, K.QUAY);
   cx = ns[cy]; }
   P.cross = [cx + 1, cy];
