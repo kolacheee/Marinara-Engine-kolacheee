@@ -83,3 +83,21 @@ export const EAST_PROPS = {
   dungeon_crypt: { 0: coffin, 7: redColumn },
   dungeon_sewer: { 6: jar, 7: jar },
 };
+
+/** A Buddha triad on a stepped dais (eastern round-3 panel: the main hall had no images): the seated Buddha in the
+ *  middle, larger, two attendants either side, gilt, with halos and lotus seats; an offering table before them. */
+export function buddhaTriad(g, r) {
+  const dais = plain(0x6a2a20, { rough: .5 }), skin = gold(), robe = plain(r() < .5 ? 0xb88a3a : 0xc49a4a, { metal: .5, rough: .45 }), lotus = plain(0xd8a8a0, { rough: .6 });
+  box(2.4, .2, 1.1, dais, 0, .1, 0, g); box(2.1, .2, .8, dais, 0, .3, -.05, g);
+  const seated = (x, s) => {
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(.26 * s, .2 * s, .14 * s, 12), lotus); seat.position.set(x, .47 + .07 * s, -.05); g.add(seat);
+    const body = new THREE.Mesh(new THREE.ConeGeometry(.24 * s, .5 * s, 12), robe); body.position.set(x, .54 + .14 * s + .25 * s, -.05); g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.1 * s, 12, 10), skin); head.position.set(x, .54 + .14 * s + .55 * s, -.05); g.add(head);
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(.045 * s, 8, 6), skin); knot.position.set(x, .54 + .14 * s + .67 * s, -.05); g.add(knot);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(.2 * s, .02 * s, 6, 20), skin); halo.position.set(x, .54 + .14 * s + .56 * s, -.14); g.add(halo);
+  };
+  seated(0, 1.5); seated(-.75, 1.05); seated(.75, 1.05);
+  box(1.2, .06, .4, lacquer(), 0, .62, .42, g); for (const x of [-.5, .5]) box(.06, .56, .3, lacquer(), x, .32, .42, g);
+  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  return { w: 2.4, d: 1.1, light: [0, 1.4, .6, 1.8, 4, 0xffd08a] };
+}

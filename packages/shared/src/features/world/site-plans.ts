@@ -1801,6 +1801,17 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
       ),
     plan.template === "crypt" ? 3 : 4,
   );
+  // an eastern temple's Hall of Heavenly Kings stands on the axis between the gate and the court (eastern round-3
+  // panel: it sat off the axis in a side cell)
+  let kingsRect: SiteRect | null = null;
+  const naveHero = heroes.find((each) => each.kind === "nave");
+  if (plan.style === "eastern" && level.depth === 0 && naveHero && naveHero.r.h >= 9 && planned.some((room) => room.name === "Hall of Heavenly Kings")) {
+    const nv = naveHero.r;
+    const kh = nv.h >= 13 ? 4 : 3;
+    kingsRect = { x: nv.x, y: nv.y + nv.h - kh, w: nv.w, h: kh };
+    nv.h -= kh + 1;
+    leaves.push(kingsRect);
+  }
   for (const r of [...leaves, ...passages, ...heroes.map((each) => each.r)]) carve(r);
   const thick = level.inset ? 1 : frame.wall;
 
@@ -1952,6 +1963,11 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     const hall = claim((room) => SITE_HALL_ROOMS.has(room.name));
     if (hall) owner.set(heroAt("nave"), hall);
   }
+  if (kingsRect) {
+    const at = nodes.indexOf(kingsRect);
+    const kings = claim((room) => room.name === "Hall of Heavenly Kings");
+    if (kings && at >= 0) owner.set(at, kings);
+  }
   if (heroAt("apse") >= 0) {
     const holy = claim((room) => ["Sanctuary", "Crypt chapel", "Burial vault", "Main hall", "Stupa vault"].includes(room.name));
     if (holy) owner.set(heroAt("apse"), holy);
@@ -2061,6 +2077,13 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
         for (const at of placedNamed(mate)) s += neighbours(n, at) ? -2.5 : 0.5 / Math.max(1, placedNamed(mate).length);
       const wing = firstWing.get(room.zone);
       if (wing !== undefined && wing !== wingOf(nodes[n]!)) s += 1;
+      // a drum tower across the axis from the bell tower, the pair either side of the court
+      const bell = room.name === "Drum tower" ? placedNamed("Bell tower")[0] : undefined;
+      if (bell !== undefined) {
+        const b = nodes[bell]!, r0 = nodes[n]!;
+        const mx = 2 * frame.cx - (b.x + b.w / 2), my = b.y + b.h / 2;
+        s += 0.6 * (Math.abs(r0.x + r0.w / 2 - mx) + Math.abs(r0.y + r0.h / 2 - my)) - 4;
+      }
       if (plan.style && plan.style !== "eastern" && aspect(n) > 3) s += 3;   // an office is no 4x20 strip (round-3 panel)
       return s;
     };

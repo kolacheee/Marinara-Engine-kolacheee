@@ -5,7 +5,7 @@
 // Also each building's palette by its seed, and which of its levels are below ground (stone, no hangings or rugs).
 import { furniturePiece } from '../hd2d/interior3d.js';
 import { build } from '../hd2d/models.js';
-import { coffin } from './props-east.js';
+import { buddhaTriad, coffin } from './props-east.js';
 
 /** [w, d, scale] a piece is built at for one map cell. */
 const SIZE = {
@@ -94,6 +94,7 @@ export function roomPiece(set, slot, name, kit, nth = 0, dead = false) {
   if (!type) return null;
   if (type === 'brazier') return null;   // the set's own brazier lights the room
   if (type === 'tomb' && kit === 'eastern') return (g, r) => coffin(g, r);
+  if (type === 'altar' && kit === 'eastern' && nth === 0 && /temple/.test(set) && /^main hall$|stupa vault/i.test(name)) return (g, r) => buddhaTriad(g, r);
   if (type === 'bones') return (g, r) => {   // an ossuary's stacked bones: two or three piles heaped together
     for (let k = 0, n = 2 + Math.floor(r() * 2); k < n; k++) {
       const b = build('bones', Math.floor(r() * 9)); if (!b) continue;
