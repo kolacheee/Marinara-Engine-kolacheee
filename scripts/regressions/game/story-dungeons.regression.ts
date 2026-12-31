@@ -121,7 +121,12 @@ try {
     assert.equal((await meta()).gameWorldView, "overworld");
     // A road forty minutes out that the reply put on the map joined to the town is out of it, and a milestone always is;
     // a road merely named is a street (playtest N25, 2026-12-31: "Upland Road" stayed the town's streets on screen).
-    for (const [name, days, joined, out] of [["Upland Road", 40 / 1440, true, true], ["Abbey Road", 40 / 1440, false, false], ["First Milestone", 0, false, true], ["Mill Lane", 0, true, false]] as const) {
+    for (const [name, days, joined, out] of [
+      ["Upland Road", 40 / 1440, true, true],
+      ["Abbey Road", 40 / 1440, false, false],
+      ["First Milestone", 0, false, true],
+      ["Mill Lane", 0, true, false],
+    ] as const) {
       await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
       await createOverworld(db).overworldTripTold(chat.id, name, days, name, [name], joined);
       assert.equal((await meta()).gameWorldView, out ? "overworld" : "town", `${id}: ${name}`);
@@ -149,6 +154,19 @@ try {
     assert.deepEqual(await dungeons(), []);
     assert.equal("dungeons" in (await meta()).gameWorld, false);
 
+    // Found far off and reached in minutes, it moves to where the walk ended (playtest N40, 2026-12-31).
+    const foundWheel = await tell(`[map: found name="Split Wheel" kind="dungeon" near="${town.name}" days="3"]`);
+    const farWheel = (await dungeons()).find((each) => each.name === "Split Wheel")!;
+    const townAt = town.at;
+    const off = (at: { x: number; y: number }) => Math.hypot(at.x - townAt.x, at.y - townAt.y);
+    const cameWheel = await tell(
+      '[map: kind="dungeon" name="Split Wheel"] [world: minutes="18"] The mill stands by the road.',
+    );
+    const nearWheel = (await dungeons()).find((each) => each.name === "Split Wheel")!;
+    assert.ok(off(nearWheel.at) <= Math.max(2, off(farWheel.at) / 2), `${id}: walked to in 18 minutes, it is near`);
+    await chats.removeMessage(cameWheel);
+    await chats.removeMessage(foundWheel);
+    await tell("Back in town.");
     // A town's own crypt stays in town; a ruin gone into from there gets a spot, and the party stands at it.
     await tell('[map: kind="dungeon" name="The Old Crypt"]');
     assert.deepEqual(await dungeons(), [], "a crypt under the town");
