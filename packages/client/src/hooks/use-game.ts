@@ -1734,6 +1734,7 @@ export function useTownVisit() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.town(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
     },
   });
 }
@@ -1807,6 +1808,7 @@ export function useDungeonWalk() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
     },
   });
 }
@@ -1830,6 +1832,7 @@ export function useDungeonMeet() {
     },
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
     },
   });
 }
@@ -1861,6 +1864,7 @@ export function useDungeonThing() {
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
     },
   });
 }
@@ -1874,6 +1878,7 @@ export function useDungeonLeave() {
     onSettled: async (_res, _error, variables) => {
       // The chat first: a ladder up into a town says where in it the party stands before the town is drawn.
       await qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
       await qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
     },
   });

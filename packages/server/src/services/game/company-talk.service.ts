@@ -22,6 +22,7 @@ import {
   readStoryLedger,
   readStoryPlot,
   storyObjectives,
+  storyObjectivesAhead,
   storyPerson,
   storyPlotText,
   storyQuests,
@@ -41,6 +42,7 @@ import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore, type GameRepliesBefore } from "./game-market.service.js";
 import { gameRosterPlace } from "./game-roster-place.js";
+import { storyAhead } from "./story-ahead.service.js";
 import { gameStorySpends, keepStorySpend } from "./story-item-uses.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { storyTakenText } from "./story-shift.js";
@@ -194,7 +196,9 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
   // Given up since the story's last turn: every spend it has recorded is in the replies.
   const recorded = new Set(readStoryLedger(replies.all).map((entry) => entry.spend));
   const spends = gameStorySpends(meta).filter((spend) => !recorded.has(spend.id));
-  for (const quest of storyObjectives(story, storyState(story, readStoryLedger(replies.all)), {
+  const state = storyState(story, readStoryLedger(replies.all));
+  const ahead = await storyAhead(db, chatId, meta, world, story, replies);
+  for (const quest of storyObjectivesAhead(story, state, ahead ?? state, {
     turn: replies.all.length - (replies.carried?.tags ? 1 : 0) + (replies.carried?.replies ?? 0) + 1,
     clock: gameClockMinutes(meta.gameTime),
   })) {
@@ -219,6 +223,7 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
       ...(quest.main ? { main: true } : {}),
       ...(quest.left ? { left: quest.left } : {}),
       ...(quest.goals ? { goals: quest.goals } : {}),
+      ...(quest.reached ? { reached: true } : {}),
       ...(quest.drop
         ? { drop: true, ...(spends.some((spend) => spend.flag === quest.drop) ? { dropping: true } : {}) }
         : {}),

@@ -14,9 +14,11 @@ import {
   compileGameWorld,
   parseWorldKit,
   readStoryLedger,
+  readToldLedger,
   storyAsPlayed,
   storyCapabilityMinor,
   storyObjectives,
+  storyObjectivesAhead,
   storyState,
   storyTurn,
   storyTurnParty,
@@ -140,6 +142,39 @@ const won = (amount: number) => ({ add: "won", amount });
   assert.equal(end.state.flags.won, 10);
   assert.equal(log().done, true);
   assert.equal(next().state.flags.won, 11, "the reward once");
+}
+
+// ── The quest log between replies: what the party did is marked at once, what comes of it waits for the reply ──
+{
+  const place = game.world.places.find((each) => each.name === "Millbrook")!;
+  const { next, story, replies } = play({
+    quests: [
+      quest({
+        steps: [
+          { text: "Go to Millbrook.", done: { on: "arrive", place: place.id } },
+          { text: "Betray the miller.", done: gm },
+        ],
+      }),
+    ],
+  });
+  next();
+  const before = storyState(story, readStoryLedger(replies));
+  const ahead = (told: string) =>
+    storyTurn(story, {
+      game,
+      replies,
+      repliesBefore: replies.length,
+      latest: replies.at(-1)!,
+      told: readToldLedger(told),
+      day: 0,
+      fight: null,
+    }).state;
+  const [still] = storyObjectivesAhead(story, before, ahead(""));
+  assert.equal(still!.reached, undefined, "nothing done, nothing marked");
+  const [there] = storyObjectivesAhead(story, before, ahead('[place: name="Millbrook"]'));
+  assert.equal(there!.reached, true);
+  assert.equal(there!.text, "Go to Millbrook.", "the next step is the next reply's to tell");
+  assert.equal(there!.done, false);
 }
 
 // ── Counted: by the Game Master, and by the Engine ──
