@@ -1134,6 +1134,7 @@ export function ChatSettingsDrawer({
       { marinara: marinaraPlaysCya(metadata) },
     ),
   );
+  const offersCya = gamePlaysCya(rulesetDefinition, { marinara: marinaraPlaysCya(metadata) });
   const selectedGameGmPromptTemplateId = useMemo(() => {
     const selected = typeof metadata.gameGmPromptTemplateId === "string" ? metadata.gameGmPromptTemplateId.trim() : "";
     return selected && GAME_GM_BUILT_IN_PROMPT_TEMPLATES.some((template) => template.id === selected) ? selected : null;
@@ -3680,7 +3681,7 @@ export function ChatSettingsDrawer({
                   rulesetResolvesFights={rulesetResolvesFights}
                   rulesetHasPositions={rulesetHasPositions}
                   allowedStyles={allowedCombatStyles}
-                  offersCya={gamePlaysCya(rulesetDefinition, { marinara: marinaraPlaysCya(metadata) })}
+                  offersCya={offersCya}
                   onCombatStyleChange={(gameCombatStyle) => updateMeta.mutate({ id: chat.id, gameCombatStyle })}
                   asks={metadata.gameCombatAsk === true}
                   onAsksChange={(gameCombatAsk) => updateMeta.mutate({ id: chat.id, gameCombatAsk })}

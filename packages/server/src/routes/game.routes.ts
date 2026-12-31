@@ -8,6 +8,7 @@ import {
   gameRouteCombatTacticalStartBodySchema,
   gameRouteConcludeSessionSchema,
   gameRouteDiceRollSchema,
+  gameRouteDmAssistSchema,
   gameRouteEntryIndexSchema,
   gameRouteExperienceGenerationSchema,
   gameRouteExperienceStateBodySchema,
@@ -84,6 +85,7 @@ import {
   worldEarthSchema,
   worldPartWriteSchema,
 } from "../services/game/world-writing.service.js";
+import { createDmAssist } from "../services/game/dm-assist.service.js";
 import { createRoomGameRuntime, type RoomGameRuntime } from "../services/multiplayer/game-runtime.js";
 import { guardSoloGameWrite } from "../services/multiplayer/pending-game-reply.js";
 import type { MultiplayerService } from "../services/multiplayer/service.js";
@@ -520,6 +522,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       "game/world-canon",
       "the world wizard",
       readWorldCanon(input, (timeoutMs, label) => createResponseAbortSignal(reply, timeoutMs, label)),
+    );
+  });
+
+  const assistDm = createDmAssist(app.db);
+
+  // POST /game/dm-assist {chatId, kind, text}: a human DM's AI tool. Nothing is stored; the text goes back to the DM.
+  app.post("/dm-assist", async (req, reply) => {
+    const input = gameRouteDmAssistSchema.parse(req.body);
+    return sendGameServiceResult(
+      reply,
+      await assistDm(input, (timeoutMs, label) => createResponseAbortSignal(reply, timeoutMs, label)),
     );
   });
 

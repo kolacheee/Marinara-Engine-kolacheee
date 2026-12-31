@@ -11,6 +11,7 @@ You do not have to use every mechanic. You can skip combat and dice and play for
 - [Game Mode: Combat](combat.md): encounters, the action menu, damage math and quick-time events.
 - [Game Mode: MRPG Classes](mrpg-classes.md): choosing classes, stats, levels and promotions, the class sheet, shared games, and moving a Legacy game over.
 - [Game Mode: Story Settings](story-settings.md): content rating, story style, violence and content boundaries.
+- [Game Mode: Running a Game as the DM](running-as-dm.md): write the scenes yourself while the AI handles the rules, as DM or Co-DM.
 - [Game Mode: Party and NPCs](party-and-npcs.md): Character profiles, sheets and the Adventure journal.
 - [Game Mode: Sessions and Saves](sessions-and-saves.md): ending and starting sessions, history and checkpoints.
 - [Game Mode: Map, Time, and Weather](map-time-weather.md): map views, the clock, weather and morale.
@@ -59,7 +60,7 @@ The page starts with one short part, **Who's playing**. Everything else sits fol
 | --- | --- |
 | **Who's playing** | **Party members**, **Your persona** (the character you play), **Your goals** for the adventure and the **Model** that runs the Game Master. Each member's starting MRPG tree comes from the **Game mode** section of their card (see [Choose a character's trees](mrpg-classes.md#choose-a-characters-trees)). |
 | **More options: Game** | An optional **Scene effects model**, **Custom parameters** and the **Game mode** (**Visual novel** only for now, shown as plain text rather than a choice). **Experiences** plays the game through a downloaded experience. |
-| **More options: World** | **Genre**, **Setting**, **Tone**, **Difficulty**, **Combat** (**Turn-based**, **Tactical** or **Narrated**, see [Combat](combat.md)), the boss and companion options, **Content rating**, **Story style**, **Violence**, **Content boundaries** and **Language**. Every new game plays on **MRPG** (Marinara RPG) classes (see [MRPG classes](mrpg-classes.md)). When a ruleset is installed, a **Rules** choice appears (see [Choose rules](#choose-rules)). |
+| **More options: World** | **Genre**, **Setting**, **Tone**, **Difficulty**, **Combat** (**Turn-based**, **Tactical**, **Choose Your Action** or **Narrated**, see [Combat](combat.md)), the boss and companion options, **Content rating**, **Story style**, **Violence**, **Content boundaries** and **Language**. Every new game plays on **MRPG** (Marinara RPG) classes (see [MRPG classes](mrpg-classes.md)). When a ruleset is installed, a **Rules** choice appears (see [Choose rules](#choose-rules)). |
 | **More options: Game Master** | **Game Master** (**Standalone GM** or a character card), **GM intro message** (see [The GM intro message](#the-gm-intro-message)) and optional **Preferences**. |
 | **More options: the rest** | **Lorebooks** the GM treats as canon (a lorebook is a set of background world facts, see [Lorebooks](../lorebooks/overview.md)). **Features**: **Quick time events**, **Enable agents** with a card for each downloaded agent (**Illustrator**, **Music DJ**, **Lorebook Keeper**), **Game audio**, **Custom HUD widgets**, **Start Muted** and **Adjust game assets for this game**. **GM instructions**: **Game presentation** and the **GM prompt**. |
 

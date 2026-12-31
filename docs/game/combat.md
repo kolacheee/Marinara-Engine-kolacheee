@@ -16,7 +16,7 @@ A ruleset that uses its character sheet in Marinara's own battles keeps the comb
 
 ## Choose a battle system
 
-You choose between Turn-Based, Tactical, Choose Your Action and Narrated with **Combat preference** on the setup wizard's **World** step. To change it later, open **Chat settings**, expand **Combat style** and pick a **Battle system**. A ruleset that runs its own fights can limit the choices.
+You choose between Turn-Based, Tactical, Choose Your Action and Narrated with **Combat** under **World** on the **New game** setup page. To change it later, open **Chat settings**, expand **Combat style** and pick a **Battle system**. A ruleset that runs its own fights can limit the choices.
 
 ### Which type suits your game
 
