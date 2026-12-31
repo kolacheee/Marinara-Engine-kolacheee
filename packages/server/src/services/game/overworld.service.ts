@@ -1619,15 +1619,26 @@ export function createOverworld(db: DB) {
     })();
     if (land && !entered) return;
     // Out into land the world has no place in: from the settlement only, since whoever is out there already stays put.
-    const stood = !land && !to && !at ? world.world.places.find((place) => place.id === here) : undefined;
+    // (a spot kept inside a town's own reach is in that town too: "out" from there left the streets on the screen, Trophy
+    // Dark playtest N41, 2026-12-31)
+    const outside = toldOut || worldOutSite(placeName);
+    const around =
+      at && outside
+        ? world.world.places.find(
+            (place) =>
+              place.rank !== undefined && Math.hypot(place.at.x - at.x, place.at.y - at.y) <= worldPlaceReach(place),
+          )
+        : undefined;
+    const stood = !land && !to ? (at ? around : world.world.places.find((place) => place.id === here)) : undefined;
     const wild =
-      stood && (toldOut || worldOutSite(placeName) || !worldAddedPlace(world, present, placeName))
+      stood && (outside || !worldAddedPlace(world, present, placeName))
         ? worldWildSpot(world, stood.at, placeName, worldOutDays(days, names), undefined, joined, setOut, toldOut)
         : null;
     if (!to && !wild && !entered) {
       // Out in the land already: the party stays on its spot, and the spot takes the name of where it now is.
-      if (at && meta.gameWorldAt && (toldOut || worldOutSite(placeName) || !worldAddedPlace(world, present, placeName)))
+      if (at && meta.gameWorldAt && (outside || !worldAddedPlace(world, present, placeName)))
         await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+          ...(outside && fresh.gameWorldView === "town" ? { gameWorldView: "overworld" } : {}),
           gameWorldAt: fresh.gameWorldAt ? { ...(fresh.gameWorldAt as object), place: placeName } : null,
         }));
       return;

@@ -166,6 +166,15 @@ try {
       "The Fox Ford",
     ]);
     assert.equal((await meta()).gameWorldAt.place, "The Fox Ford");
+    // out of the town from a spot kept inside it: the streets leave the screen too (Trophy Dark playtest N41, 2026-12-31)
+    await chats.patchMetadata(chatId, {
+      gameWorldView: "town",
+      gameWorldAt: { ...town.at, near: town.id, place: "North Stile" },
+    });
+    await overworld.overworldTripTold(chatId, "The White Cuts", 0, undefined, [], true, false, undefined, true);
+    const cuts = await meta();
+    assert.deepEqual([cuts.gameWorldView, cuts.gameWorldAt.place], ["overworld", "The White Cuts"]);
+    assert.ok(cuts.gameWorldAt.x !== town.at.x || cuts.gameWorldAt.y !== town.at.y);
   }
 } finally {
   await closeDB();

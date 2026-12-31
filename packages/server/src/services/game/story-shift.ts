@@ -147,7 +147,7 @@ export function storyNewDayLag(
   rested = false,
 ): number {
   if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length) return 0;
-  const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 17;
+  const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 12;
   if (clock.day !== from.day && !small) return 0;
   const morning = (small ? 0 : 1440) + 7 * 60 - clock.hour * 60 - clock.minute;
   return morning + storyDayPartLag(content, { hour: 7, minute: 0 }, 0);
@@ -272,7 +272,17 @@ const CLOCK_SAYS = new RegExp(
  * tells none, or an hour the clock has only just passed.
  */
 export function storyClockLag(content: string, now: { hour: number; minute: number }, within = 6 * 60): number {
-  const prose = spokenAsFigures(content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "));
+  // A clock read before the night the reply goes on to tell is not what it says now (Genesys playtest N42, 2026-12-31:
+  // "16:20" at the clinic's door, then a night's sleep, and the morning stood at 16:20).
+  const night = [...content.matchAll(NEW_DAY)].at(-1);
+  const since = night ? content.slice(night.index + night[0].length) : content;
+  const prose = spokenAsFigures(
+    since
+      .replace(/\[[^\]]*\]/g, " ")
+      // a scene's own heading: "Day 2 of spring — 06:00"
+      .replace(/\bDay \d+\b[^.!?\n]{0,30}?[—–,·-]\s*(?=\d{1,2}:\d{2}\b)/giu, " It is ")
+      .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
+  );
   let lag = 0;
   for (const [, h, m, half] of prose.matchAll(CLOCK_SAYS)) {
     if (m === undefined && !half) continue;

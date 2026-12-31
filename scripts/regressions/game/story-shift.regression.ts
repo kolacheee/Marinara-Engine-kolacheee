@@ -265,3 +265,10 @@ const nightTold = "You sleep through the night. Grey morning comes over the harb
 assert.equal(storyNightWakes(nightTold, { hour: 22 }), true);
 assert.equal(storyNightWakes(nightTold, { hour: 9 }), false);
 assert.equal(storyNightWakes("You march all day and make camp.", { hour: 22 }), false);
+// The clock read at the clinic's door is not the morning's, and the scene's own heading is (Genesys playtest N42).
+const clinic =
+  "The wall clock reads 16:20. She sleeps.\n" +
+  '[place: name="Tin Clinic" day="new" result="ok"]\n**Day 2 of spring — 06:00** The lamps come up.';
+assert.equal(storyClockLag(clinic, { hour: 1, minute: 19 }), 281);
+assert.equal(storyClockLag(clinic.replace("— 06:00", ""), { hour: 1, minute: 19 }), 0);
+assert.equal(storyNewDayLag(slept, { day: 1, hour: 15, minute: 40 }, { day: 2, hour: 1, minute: 19 }), 341);
