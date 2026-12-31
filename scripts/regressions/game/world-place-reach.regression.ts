@@ -152,6 +152,12 @@ assert.ok(tested >= 1, "a big town was walked");
     ),
   );
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The Hollow Wood", 0));
+  // a walk of minutes ends just past the town's edge, not cells away (playtests N28 and N29, 2026-12-31: the town left was "3 days" off)
+  {
+    const near = worldWildSpot({ kit, world } as never, from.at, "First Milestone", 24 / 1440)!;
+    const d = Math.hypot(near.x - from.at.x, near.y - from.at.y);
+    assert.ok(d <= Math.max(3, worldPlaceReach(from) + 0.7) + 1.5, `a short walk ends near the town (${d.toFixed(1)} cells)`);
+  }
   assert.ok(worldWildSpot({ kit, world } as never, from.at, "The scrub", 0));
   for (const site of [
     "Dunnet Farm",

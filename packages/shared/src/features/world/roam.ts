@@ -165,7 +165,11 @@ export function worldWildSpot(
   const wants = LAND_WORDS.find(([words]) => words.test(said))?.[1];
   const ahead = land ? Math.hypot(land.towards.x - from.x, land.towards.y - from.y) : 0;
   const settled = world.places.filter((place) => place.rank !== undefined);
-  const far = Math.max(3, Math.min(land ? Math.max(3, ahead - 2) : 12, days / grid.perCell));
+  // A short walk out of a town ends just past its edge, not three cells off: on a realm's map three cells are days, and the
+  // place left was listed days away after a walk of minutes (Opus GURPS and MRPG playtests N28 and N29, 2026-12-31).
+  const left = settled.find((place) => Math.hypot(place.at.x - from.x, place.at.y - from.y) <= worldPlaceReach(place));
+  const floor = land ? 3 : left ? Math.min(3, worldPlaceReach(left) + 0.7) : 3;
+  const far = Math.max(floor, Math.min(land ? Math.max(3, ahead - 2) : 12, days / grid.perCell));
   const random = marinaraRandom(`${world.seed}:wild:${name.trim().toLowerCase()}`);
   let best: { x: number; y: number; cost: number } | null = null;
   for (let y = 0; y < grid.height; y++)
