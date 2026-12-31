@@ -4,6 +4,7 @@ import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
   storyClockLag,
+  storyClockStands,
   storyDayPartLag,
   storyNightWakes,
   storyHoursAfterDays,
@@ -184,6 +185,14 @@ const crawled =
   'Day two. Two in the morning. [world: hours="15"] The rain eases. Neither of you has slept. [place: name="The Flitch" day="new"]';
 assert.equal(storyNightMends(crawled), undefined, "nobody slept on the wagon (playtest N54)");
 assert.equal(storyNightMends(crawled.replace("Two in the morning", "Late")), undefined);
+// The hour read out is the hour, whatever else is spoken of (playtest N59: a watch until half past ten at night, and the
+// clock stood at eight the next morning).
+const watch =
+  "It's **10:30 at night** when the lantern appears. The river swallowed every step you climbed this morning.";
+assert.equal(storyClockLag(watch, { hour: 21, minute: 0 }), 90);
+assert.equal(storyClockStands(watch, { hour: 22, minute: 30 }), true);
+assert.equal(storyClockStands(watch, { hour: 10, minute: 30 }), false);
+assert.equal(storyDayPartLag(watch, { hour: 22, minute: 30 }), 0);
 const bell = "The town bell strikes twice. Day 2. Two in the morning.";
 assert.equal(storyDayPartLag(bell, { hour: 1, minute: 54 }), 6, "two at night is no morning (playtest N57)");
 assert.equal(storyDayPartLag("You stop at nine in the evening.", { hour: 15, minute: 0 }), 360);

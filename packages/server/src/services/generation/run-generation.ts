@@ -158,6 +158,7 @@ import { loadGameWorld } from "../game/game-world.service.js";
 import {
   gameToldRemovals,
   storyClockLag,
+  storyClockStands,
   storyDayPartLag,
   storyMorningLag,
   storyNewDayLag,
@@ -13442,7 +13443,8 @@ export function createGenerationRunner(
           const turnClockLag = (clock: GameTime, passed: number) => {
             if (chatMode !== "game" || input.impersonate || input.regenerateMessageId || !chatMeta.gameWorld) return 0;
             const read = storyClockLag(fullResponse, clock);
-            if (read > 0) return read;
+            // The hour the reply reads out is the hour, whatever part of the day it speaks of besides.
+            if (read > 0 || (passed > 0 && storyClockStands(fullResponse, clock))) return read;
             const began = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
             const unslept =
               turnClockDays || turnToldWalk

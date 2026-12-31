@@ -938,6 +938,13 @@
   font-size: 0.9375rem;
   text-align: left;
 }
+/* What a boss does this round, beside the turn order and under the line that says what happened (playtest N60). */
+.is-rules > .gm-fighttop:has(> .gm-mechanics) {
+  z-index: 11;
+  top: 5.75rem;
+  left: calc(var(--gm-side) + 2rem);
+  justify-items: start;
+}
 /* Four lines over the board at most, and never too narrow for a sentence: the combat log has the whole of it. */
 .gm-ruletop > .gm-fightsay > span {
   display: -webkit-box;

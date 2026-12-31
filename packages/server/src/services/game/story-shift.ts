@@ -278,6 +278,17 @@ const hourOf = (word: string) =>
  *  game opened at 22:20). */
 const spokenAsFigures = (prose: string) =>
   prose
+    // "It's **10:30 at night**" (Pathfinder playtest N59, 2026-12-31: half past ten read as nothing, and the clock at 08:00)
+    .replace(/\*+/g, "")
+    .replace(
+      /\b(\d{1,2}[:.]\d{2}) (?:in the (morning|afternoon|evening)|at (night))\b/giu,
+      (said, time: string, part?: string) => {
+        const hour = Number.parseInt(time, 10);
+        if (hour < 1 || hour > 12) return said;
+        const early = part ? part.toLowerCase() === "morning" : hour < 6 || hour === 12;
+        return `${time} ${early ? "a" : "p"}m`;
+      },
+    )
     .replace(SPOKEN_CLOCK, (_, before: string, hour: string, minutes: string) => {
       const [ten, five] = minutes.toLowerCase().split("-");
       const past = ten === "fifteen" ? 15 : (TENS.indexOf(ten!) + 2) * 10 + (five ? 5 : 0);
@@ -299,6 +310,18 @@ const CLOCK_SAYS = new RegExp(
  * tells none, or an hour the clock has only just passed.
  */
 export function storyClockLag(content: string, now: { hour: number; minute: number }, within = 6 * 60): number {
+  return storyClockRead(content, now, within) ?? 0;
+}
+
+/** Whether the last hour a reply tells in figures is the one the clock already shows, give or take a few minutes. */
+export function storyClockStands(content: string, now: { hour: number; minute: number }): boolean {
+  const early = (now.hour * 60 + now.minute + 1440 - 15) % 1440;
+  const read = storyClockRead(content, { hour: Math.floor(early / 60), minute: early % 60 }, 6 * 60);
+  return read !== undefined && read <= 30;
+}
+
+/** How far on the hour told is, or undefined where the reply tells none. */
+function storyClockRead(content: string, now: { hour: number; minute: number }, within: number): number | undefined {
   // A clock read before the night the reply goes on to tell is not what it says now (Genesys playtest N42, 2026-12-31:
   // "16:20" at the clinic's door, then a night's sleep, and the morning stood at 16:20).
   const night = [...content.matchAll(NEW_DAY)].at(-1);
@@ -311,6 +334,7 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
       .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
   );
   let lag = 0;
+  let figures = false;
   for (const [, h, m, half] of prose.matchAll(CLOCK_SAYS)) {
     if (m === undefined && !half) continue;
     let hour = Number(h);
@@ -320,6 +344,7 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
     const told = hour * 60 + Number(m ?? 0);
     // figures up to twelve without am or pm can be either half of the day: only a few hours on is surely meant
     const either = !half && hour >= 1 && hour <= 12;
+    figures = true;
     lag = either ? Math.min(at(told), at(told + 720)) : at(told);
     if (either && lag > within) lag = 0;
   }
@@ -333,6 +358,7 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
     const late = hour >= 4 && hour <= 12 ? hour * 60 - now.hour * 60 - now.minute : 0;
     if (late > 0 && late <= 3 * 60) lag = late;
   }
+  if (!figures && !lag) return undefined;
   return lag <= 16 * 60 ? lag : 0;
 }
 
@@ -448,7 +474,7 @@ const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
 /** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift",
  *  "that's tonight" said in the morning. */
 const OTHER_HOUR =
-  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|(?:that['’]?s|that is|is|for|be|happens?)\s+(?:tonight|this evening)|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
+  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|(?:that['’]?s|that is|is|for|be|happens?)\s+(?:tonight|this evening)|(?:earlier\s+)?this\s+morning|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
 
 /** A night told by what lights it, with no word for the hour. (Sonnet Werewolf playtest, 2026-12-27: a full moon over the
  *  scrapyard, near eleven, under a clock at 08:00.) */

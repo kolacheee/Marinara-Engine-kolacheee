@@ -6578,6 +6578,7 @@
   "game.combat.ruleset.refusal.ideaFailed": "The Game Master couldn’t turn that into an action. Try describing it differently.",
   "game.combat.ruleset.refusal.ideaNobody": "Nobody on your side needs that kind of help right now.",
   "game.combat.ruleset.refusal.ideaNoTime": "This character has nothing left this turn to try that with.",
+  "game.combat.ruleset.refusal.ideaNoWay": "That can’t be done from where this character stands. Move first, or try something else.",
   "game.combat.ruleset.refusal.insufficient": "This character can't pay for that.",
   "game.combat.ruleset.refusal.interactionSpent": "This character already used their free object interaction this turn.",
   "game.combat.ruleset.refusal.noAmmo": "That weapon can't fire that.",
