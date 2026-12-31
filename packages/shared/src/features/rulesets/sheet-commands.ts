@@ -43,10 +43,12 @@ import {
   rulesetRecoveriesOfGroup,
   rulesetRestOnlyPool,
   readRulesetLive,
+  rulesetEntryNamed,
   rulesetTrackMoved,
   rulesetTrackNamed,
   rulesetRestNamed,
 } from "./live-state.js";
+import { rulesetShapeOf, rulesetShapesBeside, rulesetSheetWithAlways } from "./always-entries.js";
 import { settleRulesetSheetWounds } from "./sheet-wounds.js";
 import { rulesetSheetDead } from "./combat-bridge.js";
 import { rulesetDyingTally, settleRulesetSheetDying, type RulesetDyingTally } from "./sheet-dying.js";
@@ -342,8 +344,39 @@ export function applySheetCommandTags(
     pools: string[];
     healed: Set<string>;
   }> = [];
+  /** The sheet with this condition on, and off it any other shape it takes the place of. */
+  const inShape = (card: SheetCommandCard, stored: unknown, condition: string): RulesetSheetOpResult => {
+    const put = (from: unknown, id: string, active: boolean) =>
+      applyRulesetSheetOp(
+        ctx.definition,
+        card.build,
+        from,
+        { op: "condition", condition: id, active },
+        ctx.roll,
+        card.items,
+      );
+    let on = put(stored, condition, true);
+    if (!on.ok) return on;
+    const { now } = on;
+    const held = readRulesetLive(ctx.definition, card.build, on.live, card.items).conditions;
+    for (const other of rulesetShapesBeside(ctx.definition, condition)) {
+      if (!held.some((one) => one.id === other && one.active)) continue;
+      const off = put(on.live, other, false);
+      if (off.ok) on = off;
+    }
+    return { ...on, now };
+  };
   const useOn = (card: SheetCommandCard, key: string, op: Extract<RulesetSheetOp, { op: "use" }>) => {
-    const plan = planRulesetUse(ctx.definition, card.build, live[key], ctx.catalogs ?? {}, op);
+    let plan = planRulesetUse(ctx.definition, card.build, live[key], ctx.catalogs ?? {}, op);
+    let named = rulesetEntryNamed(ctx.definition, card.build, ctx.catalogs ?? {}, op.name);
+    if (!plan.ok && plan.reason === "unknown-entry") {
+      // One the ruleset gives everybody like them: a werewolf's change of shape.
+      const given = rulesetSheetWithAlways(ctx.definition, card.build, ctx.catalogs ?? {});
+      if (given.build !== card.build) {
+        plan = planRulesetUse(ctx.definition, given.build, live[key], given.catalogs, op);
+        named = rulesetEntryNamed(ctx.definition, given.build, given.catalogs, op.name);
+      }
+    }
     if (!plan.ok) {
       if (plan.reason !== "unknown-entry") return { ok: false, reason: plan.reason } as const;
       const paid = payNamedPool(card, key, op);
@@ -422,6 +455,14 @@ export function applySheetCommandTags(
     if (shaped) {
       state = { ...((state ?? live[key] ?? {}) as RulesetLiveState), shaped: shaped.shaped };
       paid.push(`in the shape of ${shaped.shaped.as}`);
+    }
+    // A shape they change into at will stays on the sheet until they change back.
+    const shape = named.ok ? rulesetShapeOf(ctx.definition, named.entry) : null;
+    if (shape) {
+      const on = inShape(card, state ?? live[key], shape);
+      if (!on.ok) return on;
+      state = on.live;
+      paid.push(on.now);
     }
     // An ability that costs nothing, such as a cantrip or a passive feature, is fine and changes
     // nothing: it is the Game Master saying what happened, not asking to spend.
@@ -508,6 +549,14 @@ export function applySheetCommandTags(
     const moves = op.to !== undefined ? op.to - track.value : (op.by ?? 0);
     return (track.value >= track.max && moves < 0) || (track.value <= track.min && moves > 0);
   };
+  /** The id of the condition a tag names, where it is one of several that shut each other out. */
+  const shapeNamed = (name: string): string | undefined => {
+    const wanted = name.trim().toLowerCase();
+    const declared = ctx.definition.sheet.live.conditions;
+    const id = (declared.find((one) => one.id === wanted) ?? declared.find((one) => one.label.toLowerCase() === wanted))
+      ?.id;
+    return id && rulesetShapesBeside(ctx.definition, id).length > 0 ? id : undefined;
+  };
   const applyTo = (card: SheetCommandCard, said: RulesetSheetOp): RulesetSheetOpResult => {
     const key = normalizeCharacterLookupName(card.name);
     const rest = said.op === "rest" ? restNamed(said.rest) : undefined;
@@ -547,6 +596,9 @@ export function applySheetCommandTags(
       } else
         result =
           takeShifts(ctx.definition, card, live[key], given) ??
+          (given.op === "condition" && given.active && given.value === undefined && shapeNamed(given.condition)
+            ? inShape(card, live[key], shapeNamed(given.condition)!)
+            : null) ??
           applyRulesetSheetOp(ctx.definition, card.build, live[key], given, ctx.roll, card.items);
       if (result.ok && op.op === "rest" && op.use) result = restEnds(card, op, result);
       // Dice they do not have cost nobody the rest itself: each of the two is taken as it was written.

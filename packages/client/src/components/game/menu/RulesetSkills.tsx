@@ -5,6 +5,8 @@ import {
   isRulesetItemHidden,
   readRulesetSheetEnvelope,
   rulesetRankDisplayText,
+  rulesetShapeOf,
+  rulesetSheetWithAlways,
   rulesetSkillsWorthNaming,
   type RulesetDefinition,
 } from "@marinara-engine/shared";
@@ -53,6 +55,8 @@ function Skills({
     const build = readRulesetSheetEnvelope(definition, sheet)?.build ?? defaultRulesetSheetBuild(definition);
     const evaluated = evaluateRulesetSheet(definition, build);
     const named = rulesetSkillsWorthNaming(definition, evaluated);
+    // The shapes the ruleset lets everybody like them take stand on no sheet.
+    const shown = rulesetSheetWithAlways(definition, build, {}, (entry) => !!rulesetShapeOf(definition, entry)).build;
     return {
       skills: definition.sheet.skills
         .filter((skill) => named.has(skill.id))
@@ -64,7 +68,7 @@ function Skills({
         })),
       lists: definition.sheet.lists
         .filter((list) => !isRulesetItemHidden(list, build, definition))
-        .map((list) => ({ list, rows: rulesetListRowsShown(definition, list.id, build.lists?.[list.id]) }))
+        .map((list) => ({ list, rows: rulesetListRowsShown(definition, list.id, shown.lists?.[list.id]) }))
         .filter(({ rows }) => Array.isArray(rows) && rows.length > 0),
     };
   }, [definition, sheet]);

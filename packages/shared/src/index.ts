@@ -456,6 +456,7 @@ export * from "./features/rulesets/sheet-math.js";
 export * from "./features/rulesets/symbol-dice-notation.js";
 export * from "./features/rulesets/clocks.js";
 export * from "./features/rulesets/live-state.js";
+export * from "./features/rulesets/always-entries.js";
 export * from "./features/rulesets/sheet-commands.js";
 export * from "./features/rulesets/prepare.js";
 export * from "./features/rulesets/sheet-prompt.js";

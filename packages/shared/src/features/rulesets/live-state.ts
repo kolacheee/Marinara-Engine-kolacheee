@@ -2057,10 +2057,17 @@ function healKeptOffBy(definition: RulesetDefinition, conditions: readonly strin
  *  clears)", or the only label that begins with it, "Catch your breath after a scene". */
 export function rulesetRestNamed(definition: RulesetDefinition, name: string) {
   const { rests } = definition;
-  const begun = rests.filter((entry) => entry.label.trim().toLowerCase().startsWith(`${name.trim().toLowerCase()} `));
+  name = name.replace(/[\u2018\u2019]/gu, "'");
+  const labelled = (label: string) => label.replace(/[\u2018\u2019]/gu, "'");
+  // (a night as the world calls it, "A night's sleep", is the rest it plays)
+  const nights = (definition.world?.night ?? []).filter((one) => one.label && sameName(labelled(one.label), name));
+  const begun = rests.filter((entry) =>
+    labelled(entry.label).trim().toLowerCase().startsWith(`${name.trim().toLowerCase()} `),
+  );
   return (
-    rests.find((entry) => sameName(entry.id, name) || sameName(entry.label, name)) ??
-    rests.find((entry) => sameName(entry.label.replace(/\s*\([^)]*\)\s*$/u, ""), name)) ??
+    rests.find((entry) => sameName(entry.id, name) || sameName(labelled(entry.label), name)) ??
+    rests.find((entry) => sameName(labelled(entry.label).replace(/\s*\([^)]*\)\s*$/u, ""), name)) ??
+    (nights.length === 1 ? rests.find((entry) => entry.id === nights[0]!.rest) : undefined) ??
     (name.trim() && begun.length === 1 ? begun[0] : undefined)
   );
 }

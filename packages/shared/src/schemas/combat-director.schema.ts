@@ -30,12 +30,12 @@ export const combatDirectorKeySchema = z
 export const combatDirectorNumSchema = z.number().finite().min(0).max(1000000);
 
 /** A count of rounds carried in from the story: a potion that lasts an hour is 600 of them. More than
- *  a fight's most is the rest of the fight, never a reason to refuse the fight. */
+ *  a fight's most is the rest of the fight, never a reason to refuse the fight; nor is a length below none, which a
+ *  setup writes for one without an end (Sonnet V20 playtest N44, 2026-12-31). */
 export const combatDirectorRoundsSchema = z
   .number()
-  .int()
-  .min(0)
-  .transform((value) => Math.min(value, COMBAT_DIRECTOR_MOST_ROUNDS));
+  .finite()
+  .transform((value) => Math.min(Math.max(0, Math.trunc(value)), COMBAT_DIRECTOR_MOST_ROUNDS));
 
 export const combatDirectorSlotsSchema = z.record(z.string().regex(/^[1-9]$/), z.number().int().min(0).max(100));
 
