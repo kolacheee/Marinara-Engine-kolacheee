@@ -1085,9 +1085,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
         const run = Math.floor((x + y * 3) / 3), hv = ((run * 7919 + WSD * 31) % 97) / 97, kind = Math.floor(hv * 4), Hs = WH2 - .5 + ((x * 13 + y * 7) % 5) * .18;
         if (kind === 0) cube(WK, x, 0, y, x + 1, Hs, y + 1, 64, 64, 'b');
         else if (kind === 1) { cube(WK, x + .1, 0, y + .1, x + .9, 1.1, y + .9, 64, 64, 'b'); cube((x + y) % 3 ? 'roof_terra' : 'iron', x, 1.1, y, x + 1, Hs, y + 1, 32, 32, 'b'); for (const t of [.15, .85]) cube('iron', x + t - .04, 0, y + t - .04, x + t + .04, Hs + .1, y + t + .04, 16, 16, ''); }
-        else if (kind === 2) { for (let k = 0; k < 3; k++) { const o = (k % 2) * .08, kk = ['roof_terra', 'iron', 'boat_r', 'boat_b', 'roof_terra'][(x * 3 + y + k * 2) % 5]; cube(kk, x + o, k * .9, y + o, x + 1 - o, k * .9 + .82, y + 1 - o, 32, 32, 'b'); cube('dark', x + .2 + o, k * .9 + .45, y - .01, x + .8 - o, k * .9 + .72, y + 1.01, 16, 16, ''); } }
+        else if (kind === 2) { for (let k = 0; k < 3; k++) { const o = (k % 2) * .08, kk = ['roof_terra', 'iron', 'boat_r', 'boat_b', 'roof_terra', 'iron', 'wood'][((x * 7919 + y * 104729 + k * 31 + WSD) >>> 0) % 7]; cube(kk, x + o, k * .9, y + o, x + 1 - o, k * .9 + .82, y + 1 - o, 32, 32, 'b'); cube('dark', x + .2 + o, k * .9 + .45, y - .01, x + .8 - o, k * .9 + .72, y + 1.01, 16, 16, ''); } }
         else { cube(WK, x + .05, 0, y + .05, x + .95, Hs * .55, y + .95, 64, 64, 'b'); for (let k = 0; k < 4; k++) for (const [ox, oz] of [[.27, .27], [.73, .73]]) geo('dark', new THREE.TorusGeometry(.2, .09, 6, 10).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x + ox, Hs * .55 + .09 + k * .19, y + oz)); }
-        if ((x * 5 + y) % 3 === 0) cube('roof_terra', x + .3, Hs, y + .35, x + .42, Hs + .55 + ((x + y) % 3) * .15, y + .65, 16, 16, ''); }
+        if (((x * 2654435761 + y * 40503) >>> 0) % 7 === 0) cube('roof_terra', x + .3, Hs, y + .35, x + .42, Hs + .55 + ((x + y) % 3) * .15, y + .65, 16, 16, ''); }
       else cube(WK, x, 0, y, x + 1, WH2, y + 1, 64, 64, 'b');
       const n = x * 7 + y * 3;
       for (const [dx, dy] of [[0, 1], [0, -1], [-1, 0], [1, 0]]) { if (ins(x + dx, y + dy) || at(x + dx, y + dy) === 'wall') continue; const outer = dy > 0 ? 's' : dy < 0 ? 'n' : dx < 0 ? 'w' : 'e';
@@ -1328,7 +1328,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const stallTry = P.fountain ? [[4, -2.5], [6.5, -2.5], [-4, 2], [-6.5, 2], [9, -2.5], [4.5, 2.2], [-4, -2.5], [-6.5, -2.5], [7, 2.2], [-9, 2]].map(([ox, oz]) => [fx + ox, fz + oz])
     : (() => { const c = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 3.2 && d < 11) c.push([x + .5, y + .3, Math.abs(d - 5) + ((x * 7 + y * 3) % 5) * .15]); } return c.sort((a, b) => a[2] - b[2]).map(([x, y]) => [x, y]); })();
   // the setting's square structure (built with the others below) keeps its spot: chosen now, before the stalls take the square
-  let sqFeat = null; { const pk = (a) => { const f = rngOf(seed * 7919 + 17 + (P.rank | 0) * 31); f(); f(); return a[Math.floor(f() * a.length)]; }, sk = XK && { cyber: 'holo', space: (P.rank | 0) === 0 ? pk(['lander', 'mast', 'lander']) : pk(['greenhouse', 'lander', 'lander', 'mast']), eastern: 'drum', scrap: pk(['cistern', 'windpump', 'lookout']) }[XK.name];   // space and scrap panels r5-r6: the same centrepiece every seed
+  let sqFeat = null; { const pk = (a) => { const f = rngOf(seed * 7919 + 17 + (P.rank | 0) * 31); f(); f(); return a[Math.floor(f() * a.length)]; }, sk = XK && { cyber: (P.rank | 0) > 0 ? 'holo' : null, space: (P.rank | 0) === 0 ? pk(['lander', 'mast', 'lander']) : pk(['greenhouse', 'lander', 'lander']), eastern: 'drum', scrap: pk(['cistern', 'windpump', 'lookout']) }[XK.name];   // space and scrap panels r5-r6: the same centrepiece every seed
     if (sk) { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) if (at(x + i, y + j) !== 'square') return false; return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
       let bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; sqFeat = [x, y, sk]; } }
       if (sqFeat) solids.push([sqFeat[0] - .5, sqFeat[1] - .5, sqFeat[0] + n + .5, sqFeat[1] + n + .5]); } }
@@ -1619,8 +1619,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (x % 2 === 0 && HARD(x, y - 1)) { let y2 = y; while (y2 < y + 5 && WK.has(at(x, y2 + 1))) y2++; if (y2 < y + 5 && HARD(x, y2 + 1)) cable(x + .5, y, x + .5, y2 + 1, 3.3 + r() * 1.2, r() < .3); } }
     // and across the market, house to house over the stalls, higher and with more signs hung from them (cyber panel r9 2026-12-31: the town market had none)
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (at(x, y) !== 'square') continue;
-      if (y % 3 === 0 && HARD(x - 1, y)) { let x2 = x; while (x2 < x + 15 && WK.has(at(x2 + 1, y))) x2++; if (x2 - x >= 4 && x2 < x + 15 && HARD(x2 + 1, y)) cable(x, y + .5, x2 + 1, y + .5, 4.6 + r() * .8, r() < .7); }
-      if (x % 3 === 0 && HARD(x, y - 1)) { let y2 = y; while (y2 < y + 15 && WK.has(at(x, y2 + 1))) y2++; if (y2 - y >= 4 && y2 < y + 15 && HARD(x, y2 + 1)) cable(x + .5, y, x + .5, y2 + 1, 4.6 + r() * .8, r() < .7); } } }
+      if (y % 4 === 1 && at(x - 1, y) === 'lot') { let x2 = x; while (x2 < x + 15 && WK.has(at(x2 + 1, y))) x2++; if (x2 - x >= 4 && x2 < x + 15 && at(x2 + 1, y) === 'lot') cable(x, y + .5, x2 + 1, y + .5, 4.9, true); }   // (cyber panel r11: a scaffold grid of lines at many heights, some ending in the air): a few, all at one height, house to house
+      } }
   // traffic on the ways themselves (cyber, modern, 1920s and scrap panels r5-r6 2026-12-31: almost no vehicles): cars kept to one side of a street, along it,
   // apart from each other, the gates, the start and every doorway
   { const CAP = { neon: 8, modern: 6, scrap: 4, twenties: P.rank > 0 ? 4 : 1 }, cap = XK?.neon ? CAP.neon : CAP[XK?.name] ?? 0, ROADS = new Set(['main', 'street']), placed2 = [], rv = rngOf(seed * 89 + 3);
@@ -1925,7 +1925,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (XK) { const OPENK = new Set(['out', 'field', 'yard']), placed = [], rS = rngOf(seed * 7 + 991), want = 2 + (P.rank | 0);
     const free = (x, y, n) => { for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (!inG(x + i, y + j) || !OPENK.has(at(x + i, y + j))) return false; } return ![...solids, ...reserved].some(([a, b, c, d]) => a < x + n && c > x && b < y + n && d > y); };
     const M = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), C = (rt, rb, h, n = 10) => new THREE.CylinderGeometry(rt, rb, h, n);
-    const KINDS = { modern: ['watertower', 'mast'], twenties: ['mast', 'mast'], cyber: ['holo', 'arcology', 'holo'], space: ['greenhouse', 'pad', 'mast'], scrap: ['ruin', 'tank', 'lookout', 'windpump'], eastern: ['pagoda', 'pavilion'] }[XK.name] || [];
+    const KINDS = { modern: ['watertower', 'mast'], twenties: [], cyber: ['holo', 'arcology', 'holo'], space: ['greenhouse', 'pad', 'mast'], scrap: ['ruin', 'tank', 'lookout', 'windpump'], eastern: ['pagoda', 'pavilion'] }[XK.name] || [];
     const build1 = (kind, x, y, n) => { const cx = x + n / 2, cz = y + n / 2, g0 = 0; Bk.setLift(hAt(cx, cz));   // the whole structure stands at its centre's ground height
       group(() => {
         if (kind === 'watertower' || kind === 'tank') { const H = kind === 'tank' ? 3.2 : 4.6, R2 = kind === 'tank' ? .8 : 1.05, tk = kind === 'tank' ? 'roof_terra' : 'parapet';

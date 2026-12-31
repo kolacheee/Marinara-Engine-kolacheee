@@ -122,7 +122,7 @@ export function buildShell(b, pl, X) {
         // belfry openings below the eaves
         for (const [ax, az, nx, nz] of [[mx, Z1, 0, 1], [mx, Z0, 0, -1], [X0, mz, -1, 0], [X1, mz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .3, Hh - 1.1, Math.min(az, az + nz * o), ax + .3, Hh - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), Hh - 1.1, az - .3, Math.max(ax, ax + nx * o), Hh - .35, az + .3, 16, 16, ''); } }
       continue; }
-    if (X.flat && !(tower && /worship|see|abbey/.test(b.role)) && !(X.era === 'twenties' && /worship|see|abbey|chapel|seat/.test(b.role))) {   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
+    if (X.flat && !(tower && /worship|see|abbey/.test(b.role)) && X.era !== 'twenties') {   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
       cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .03, Z1, 64, 64, '');
       for (const [a0, a1, c0, c1] of [[X0 - .02, X1 + .02, Z0 - .02, Z0 + .1], [X0 - .02, X1 + .02, Z1 - .1, Z1 + .02], [X0 - .02, X0 + .1, Z0, Z1], [X1 - .1, X1 + .02, Z0, Z1]]) cube('parapet', a0, Hh, c0, a1, Hh + .32, c1, 32, 32, '');
       roofs.push({ X0, X1, Z0, Z1, Hh, top: () => Hh }); continue; }
@@ -152,7 +152,8 @@ export function buildShell(b, pl, X) {
     geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(cx, th + sh + .22, cz));
     solids.push([t0x, t0z, t1x, t1z]); }
   // a 1920s town hall carries a clock turret on its ridge (1920s panel r7 2026-12-31: the hall at the head of the market street had no clock)
-  if (b.role === 'seat' && X.era === 'twenties' && roofs.length) { const r0 = roofs.reduce((a, c) => ((c.X1 - c.X0) * (c.Z1 - c.Z0) > (a.X1 - a.X0) * (a.Z1 - a.Z0) ? c : a)), cx = (r0.X0 + r0.X1) / 2, cz = (r0.Z0 + r0.Z1) / 2, y0 = r0.top(cx, cz) - .3, h = .45;
+  if (/^(seat|hall|guild|care|mint)$/.test(b.role || '') && X.era === 'twenties' && roofs.length && !(X.turrets > 1)) { X.turrets = (X.turrets || 0) + 1;   // (1920s panel r11 2026-12-31: a town map with no church had nothing above its roofs): a hall, an exchange or an infirmary carries the clock where the town hall is elsewhere
+    const r0 = roofs.reduce((a, c) => ((c.X1 - c.X0) * (c.Z1 - c.Z0) > (a.X1 - a.X0) * (a.Z1 - a.Z0) ? c : a)), cx = (r0.X0 + r0.X1) / 2, cz = (r0.Z0 + r0.Z1) / 2, y0 = r0.top(cx, cz) - .3, h = .45;
     cube('plaster_white', cx - h, y0, cz - h, cx + h, y0 + 1.5, cz + h, 32, 32, 'b');
     for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const fx = cx + nx * (h + .01), fz = cz + nz * (h + .01); cube('dark', fx - (nz ? .26 : .01), y0 + .75, fz - (nx ? .26 : .01), fx + (nz ? .26 : .01), y0 + 1.27, fz + (nx ? .26 : .01), 16, 16, ''); }
     const apex = V(cx, y0 + 2.4, cz), c = [V(cx - h - .08, y0 + 1.5, cz - h - .08), V(cx + h + .08, y0 + 1.5, cz - h - .08), V(cx + h + .08, y0 + 1.5, cz + h + .08), V(cx - h - .08, y0 + 1.5, cz + h + .08)];
