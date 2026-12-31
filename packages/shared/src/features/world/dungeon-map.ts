@@ -863,6 +863,19 @@ function periodWordsFor(setId: string, names: readonly string[]): SetWords | und
   return best;
 }
 
+/** Today's and a wasteland's buildings stand derelict (the 3D view draws them stained, unlit, littered): their
+ *  words say so (round-13 panels: a modern manor told as "parquet and carpets" with a fireplace). */
+function derelictWords(words: SetWords): SetWords {
+  const worn = (text: string | undefined) => text && `${text.replace(/^(?:an?|the) /, "")}, stained, damp and peeling`;
+  return {
+    ...words,
+    label: `Derelict ${words.label.toLowerCase()}`,
+    ...(words.floor ? { floor: `${words.floor.replace(/\bcarpets?\b/, "rotten carpet")}, littered and water-stained` } : {}),
+    ...(words.wall ? { wall: worn(words.wall) } : {}),
+    ...(words.props ? { props: words.props.map((prop) => prop === "a fireplace" ? "a cold, boarded fireplace" : prop === "a stove" ? "a rusted stove" : prop) } : {}),
+  };
+}
+
 /** What a room's own piece is called where the room says so (round-11 panel: a bell chamber's bell was "a pew", a
  *  bedroom's wardrobe "bookcases"): the same slots the 3D view draws by room name. */
 function roomPropWord(name: string | undefined, prop: number): string | undefined {
@@ -876,11 +889,12 @@ function roomPropWord(name: string | undefined, prop: number): string | undefine
 export function dungeonMapWords(map: DungeonMap): string {
   const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
   const names = map.roomNames ?? [];
-  const set =
+  const set0 =
     (names.some((name) => EASTERN_ROOMS.test(name)) && EASTERN_SET_WORDS[base.id]) ||
     periodWordsFor(base.id, names) ||
     (map.period ? CARVED_PERIOD_WORDS[base.id]?.[map.period] : undefined) ||
     base;
+  const set = (map.period === "modern" || map.period === "wasteland") && set0 !== base && base.id.startsWith("building_") ? derelictWords(set0) : set0;
   if (!map.rooms.length) {
     // A map made by hand has no areas, and its pack's props are its own: what it is, not what stands
     // there by the set's names (the place's name and the story say that), unless it says so itself (1.357).
@@ -910,7 +924,7 @@ export function dungeonMapWords(map: DungeonMap): string {
         if (prop >= 0) counts.set(prop, (counts.get(prop) ?? 0) + 1);
       }
     const name = map.roomNames?.[index];
-    const said = (prop: number) => roomPropWord(name, prop) ?? set.props[prop]!;
+    const said = (prop: number) => { const own = roomPropWord(name, prop); return own === "a fireplace" && set !== set0 ? "a cold, boarded fireplace" : own ?? set.props[prop]!; };
     const things = [...counts].map(([prop, n]) => (n > 1 ? `${said(prop)} (${n})` : said(prop)));
     if (liquid) things.push(set.liquid);
     return `area ${index + 1}${name ? ` (${name})` : ""}${things.length ? `: ${things.join(", ")}` : ""}`;
