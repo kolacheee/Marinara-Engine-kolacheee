@@ -1570,13 +1570,25 @@ function siteFrame(plan: SitePlan) {
     // the sanctuary closes the axis at the far end (dungeon panel 2026-12-31: it was a side room off the nave)
     // (an eastern temple's main hall is its biggest: the far third of the axis)
     const ah = plan.style === "eastern" ? Math.max(5, Math.round(inner.h * 0.32)) : inner.h >= 16 ? 4 : 3;
-    heroes.apse = { x: nx, y: inner.y, w: nw, h: ah };
+    // an eastern main hall is broader than the court before it, the widest building on the axis (round-4 panel: a
+    // side hall was bigger than the main hall)
+    const aw = plan.style === "eastern" ? Math.min(inner.w - 8, nw + 2 * (3 + Math.floor(random() * 3))) : nw;
+    const ax = cx - Math.floor(aw / 2);
+    heroes.apse = { x: ax, y: inner.y, w: aw, h: ah };
     heroes.nave = { x: nx, y: inner.y + ah + 1, w: nw, h: inner.h - nh - 1 - ah - 1 };
     heroes.narthex = { x: nx, y: inner.y + inner.h - nh, w: nw, h: nh };
-    leaves = [
-      { x: inner.x, y: inner.y, w: nx - 1 - inner.x, h: inner.h },
-      { x: nx + nw + 1, y: inner.y, w: inner.x + inner.w - (nx + nw + 1), h: inner.h },
-    ];
+    leaves =
+      aw > nw
+        ? [
+            ...(ax - 1 - inner.x >= 3 ? [{ x: inner.x, y: inner.y, w: ax - 1 - inner.x, h: ah }] : []),
+            ...(inner.x + inner.w - (ax + aw + 1) >= 3 ? [{ x: ax + aw + 1, y: inner.y, w: inner.x + inner.w - (ax + aw + 1), h: ah }] : []),
+            { x: inner.x, y: inner.y + ah + 1, w: nx - 1 - inner.x, h: inner.h - ah - 1 },
+            { x: nx + nw + 1, y: inner.y + ah + 1, w: inner.x + inner.w - (nx + nw + 1), h: inner.h - ah - 1 },
+          ]
+        : [
+            { x: inner.x, y: inner.y, w: nx - 1 - inner.x, h: inner.h },
+            { x: nx + nw + 1, y: inner.y, w: inner.x + inner.w - (nx + nw + 1), h: inner.h },
+          ];
   } else if (plan.layout === "keep") {
     const nb = Math.round(inner.h * 0.55);
     block = { x: inner.x, y: inner.y, w: inner.w, h: nb };
@@ -2086,6 +2098,8 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
         for (const at of placedNamed(mate)) s += neighbours(n, at) ? -2.5 : 0.5 / Math.max(1, placedNamed(mate).length);
       const wing = firstWing.get(room.zone);
       if (wing !== undefined && wing !== wingOf(nodes[n]!)) s += 1;
+      // the bell tower on the east of the court, as the main hall looks out (round-4 panel: bell west, drum east)
+      if (room.name === "Bell tower" && plan.style === "eastern") s += nodes[n]!.x + nodes[n]!.w / 2 < frame.cx ? 6 : 0;
       // a drum tower across the axis from the bell tower, the pair either side of the court
       const bell = room.name === "Drum tower" ? placedNamed("Bell tower")[0] : undefined;
       if (bell !== undefined) {
@@ -2274,7 +2288,7 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
     doors.push(door && n !== court ? { ...door, room: k, locked: !!room.locked && n !== start } : null);
     opens.push(side);
     // A great room's pillars: two rows of them down a big one, clear of its doors and links.
-    if (SITE_HALL_ROOMS.has(room.name) && plan.template !== "manor" && r.w >= 7 && r.h >= 7) {
+    if (SITE_HALL_ROOMS.has(room.name) && plan.template !== "manor" && room.use !== "open" && !(plan.style === "eastern" && room.name === "Main hall") && r.w >= 7 && r.h >= 7) {   // (no columns standing in a court or before the Buddhas)
       const doorway = (x: number, y: number) =>
         [
           [x - 1, y],
@@ -2487,10 +2501,13 @@ export function siteLevelMap(plan: SitePlan, index: number, options: { traps?: b
       // A bed is one to a room but in a dormitory; everything else set out along a wall or down the middle
       // repeats with the room's size.
       const one = plan.template !== "crypt" && slot === BED && !SITE_DORMS.has(siteBaseName(room.name));
+      // one table to a bedroom, a bathroom, a landing or an office, one bench in a court hall (round-5 panels: five
+      // tables down a master bedroom, ten magistrate's tables)
+      const single = slot === T && /bedroom|bathroom|landing|office|study|court hall|guest room|suite|nursery/i.test(room.name);
       const count =
         feast && kind === "center"
           ? middle.length
-          : !one && (kind === "center" || kind === "wall" || kind === "scatter" || kind === "pillar")
+          : !one && !single && (kind === "center" || kind === "wall" || kind === "scatter" || kind === "pillar")
             ? reps
             : // stores and cellars are stacked with what they keep (dungeon panel 2026-12-31: huge bare cellars)
               kind === "corner" && (room.use === "store" || level.depth < 0)

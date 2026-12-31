@@ -91,7 +91,7 @@ export function roomPiece(set, slot, name, kit, nth = 0, dead = false) {
   const hit = RECIPES.find(([re]) => re.test(name));
   let type = hit?.[1][slot];
   if (type && nth > 0 && ONE[type]) type = ONE[type];
-  if (type === 'desk' && nth > 0 && /court hall/i.test(name)) type = 'rack';   // one magistrate's bench, staves racked along the walls (eastern round 3)
+
   if (!type) return null;
   if (type === 'brazier') return null;   // the set's own brazier lights the room
   if (type === 'tomb' && kit === 'eastern') return (g, r) => coffin(g, r);
