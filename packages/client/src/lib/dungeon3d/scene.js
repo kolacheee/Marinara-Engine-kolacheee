@@ -506,7 +506,7 @@ export async function mountDungeon3d(host, opts) {
       }
       else if (look.station) { const dead = look.derelict && hash(x, y, 88) < .5; const s = new THREE.Mesh(new THREE.BoxGeometry(.7, .06, .04), new THREE.MeshStandardMaterial({ color: look.strips, emissive: new THREE.Color(look.strips), emissiveIntensity: dead ? 0 : .8 })); s.position.set(0, 1.85, .02); g.add(s); if (!dead) addLight(x + .5, 1.8, y + .3, 1.6, 5.5, look.strips, 2); }
       else { const ir = plain(0x2a2628, { metal: .5, rough: .5 }); box(.06, .3, .06, ir, 0, 1.45, .06, g); box(.12, .05, .14, ir, 0, 1.6, .1, g);
-        if (coldTorch(x, y)) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
+        if (coldTorch(x, y) || house && /^(?:modern|post_apo)/.test(opts.setting || '')) box(.07, .12, .07, plain(0x1e1814, { rough: 1 }), 0, 1.68, .1, g);   // a burnt-out stub: nobody tends this room
         else { flame(g, 0, 1.64, .1, .8); addLight(x + .5, 1.8, y + .25, 2.8, 5.5, look.lamp, 2); } }
       return g; };
     for (let y = 1; y < MH; y++) for (let x = 0; x < MW; x++) { if (G(x, y) !== 'floor' || !solid(x, y - 1) || P(x, y) >= 0 || under?.walled.has(I(x, y - 1))) continue; const key = y, prev = placed[key] = placed[key] || [];
@@ -739,9 +739,13 @@ export async function mountDungeon3d(host, opts) {
   let trail = [];
   const hits = (px, py, r = .2) => { for (let y = Math.floor(py - r); y <= Math.floor(py + r); y++) for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++) if (!open(x, y) || G(x, y) === 'liquid') { const qx = Math.max(x, Math.min(px, x + 1)), qy = Math.max(y, Math.min(py, y + 1)); if ((px - qx) ** 2 + (py - qy) ** 2 < r * r) return true; }
     return solids.some((b) => { const qx = Math.max(b[0], Math.min(px, b[2])), qy = Math.max(b[1], Math.min(py, b[3])); return (px - qx) ** 2 + (py - qy) ** 2 < r * r; }); };
-  const place = (at) => { lead.pos.set(at.x + .5, at.y + .5); trail = [];
-    // the others gather on free cells round the leader (never inside a wall or a prop)
-    const spots = [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1], [0, -1], [-1, -1], [1, -1], [0, 2], [-2, 0], [2, 0]].map(([dx, dy]) => [at.x + dx + .5, at.y + dy + .5]).filter(([x, y]) => !hits(x, y, .15));
+  const place = (at0) => {
+    // a leader set down on a prop steps to the nearest clear cell (round-6 panels: members inside sarcophagi and tables)
+    let at = at0; if (hits(at.x + .5, at.y + .5, .3)) { let best = null; for (let d = 1; d <= 3 && !best; d++) for (let dy = -d; dy <= d && !best; dy++) for (let dx = -d; dx <= d; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue; const x = at.x + dx, y = at.y + dy; if (!hits(x + .5, y + .5, .4)) { best = { x, y }; break; } } if (best) at = best; }
+    lead.pos.set(at.x + .5, at.y + .5); trail = [];
+    // the others gather on free cells round the leader (never inside a wall or a prop), clear ones first
+    const near = (x, y) => hits(x, y, .62) ? 1 : 0;
+    const spots = [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1], [0, -1], [-1, -1], [1, -1], [0, 2], [-2, 0], [2, 0], [-1, 2], [1, 2], [-2, 1], [2, 1]].map(([dx, dy]) => [at.x + dx + .5, at.y + dy + .5]).filter(([x, y]) => !hits(x, y, .3)).map((p, k) => [...p, near(p[0], p[1]) * 20 + k]).sort((p, q) => p[2] - q[2]);
     party.slice(1).forEach((C, i) => { const s = spots[i] || [at.x + .5, at.y + .5]; C.pos.set(s[0], s[1]); });
     party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); };
   place(opts.at);
