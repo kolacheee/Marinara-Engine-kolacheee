@@ -9,6 +9,8 @@ const labelClass = "text-[0.6875rem] font-semibold uppercase tracking-wider text
 /** One cell in words, or nothing where it holds nothing worth reading. */
 function cellText(column: RulesetList["columns"][number], value: unknown, text: RulesetText, yes: string): string[] {
   if (value === undefined || value === null || value === "" || value === false) return [];
+  // "None" of something is nothing to sum a row up by.
+  if (column.type === "enum" && value === "none") return [];
   const label = text(column.label);
   if (value === true) return [`${label}: ${yes}`];
   if (column.type === "enum") return typeof value === "string" ? [text(column.valueLabels?.[value] ?? value)] : [];
