@@ -1080,6 +1080,8 @@ function settleCells(
   site: Float64Array,
   width: number,
   random: () => number,
+  /** What each of them asks of the ground on top of that: a fishing village, the shore. */
+  asks: ReadonlyArray<Float64Array | null> = [],
 ): number[] {
   const chosen = new Array<number>(ranks.length);
   if (candidates.length === 0) return [];
@@ -1106,7 +1108,7 @@ function settleCells(
         if (used.has(cell)) return { cell, score: -Infinity };
         const crowd = Math.min(1, near[position]! / wanted);
         const crowdBig = big ? Math.min(1, nearBig[position]! / wantedBig) : 1;
-        return { cell, score: site[cell]! + 3 * (crowd - 1) + 3 * (crowdBig - 1) };
+        return { cell, score: site[cell]! + (asks[index]?.[cell] ?? 0) + 3 * (crowd - 1) + 3 * (crowdBig - 1) };
       })
       .sort((a, b) => b.score - a.score || a.cell - b.cell);
     const best = scored.slice(0, Math.min(4, scored.length)).filter((entry) => entry.score > -Infinity);
@@ -1116,6 +1118,38 @@ function settleCells(
     set(cell, big);
   }
   return chosen;
+}
+
+/** Words that put a place at the water's edge: "the fishing village", "Dole Head Light", "a sea cave". */
+const SHORE_WORDS =
+  /(?<!space)(?:\b(?:sea|sea-?side|port|ports|harbou?rs?|docks?|quays?|quayside|wharf|wharves|piers?|jetty|beach|cove|bay|coast|coastal|shore|shoreline|sea ?cliffs?|sea ?caves?|fishing|fishermen|fishers|fisher(?:folk|man)?|ferry|shipyard|light ?house|smugglers? cove)\b)/iu;
+export const worldAsksShore = (words: ReadonlyArray<string | undefined>) =>
+  SHORE_WORDS.test(words.filter(Boolean).join(". ").replace(/[_-]/gu, " "));
+
+/** How near each cell is to water: 1 beside it, down to 0 from nine cells away; all 0 where there is none. */
+export function worldShoreNear(isWater: (cell: number) => boolean, width: number, height: number): Float64Array {
+  const away = new Int32Array(width * height).fill(-1);
+  let edge: number[] = [];
+  for (let cell = 0; cell < away.length; cell++) if (isWater(cell)) edge.push(cell);
+  for (const cell of edge) away[cell] = 0;
+  for (let step = 1; edge.length && step <= 9; step++) {
+    const next: number[] = [];
+    for (const cell of edge)
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const [x, y] = [(cell % width) + dx, Math.floor(cell / width) + dy];
+        const at = y * width + x;
+        if (x < 0 || y < 0 || x >= width || y >= height || away[at] !== -1) continue;
+        away[at] = step;
+        next.push(at);
+      }
+    edge = next;
+  }
+  return Float64Array.from(away, (step) => (step < 0 ? 0 : Math.max(0, 1 - Math.max(0, step - 1) / 8)));
 }
 
 /** What a settlement's tag needs of the ground around it, read from the tag's words: a port needs water
@@ -1548,6 +1582,9 @@ export function compileWorld({
 
   // Where everything is: nested patches of ground, and settlements on open ground
   const allCells = Array.from({ length: width * height }, (_, index) => index);
+  const shore = worldShoreNear((cell) => kindOf(cell) === "water", width, height).map((near) => near * 4);
+  const asksShore = (draft: (typeof drafts)[number]) =>
+    !!draft.brief && worldAsksShore([draft.brief.name, draft.brief.note, ...draft.brief.tags]);
   for (let depth = 0; depth <= (earthGround ? -1 : settlementsDepth); depth++) {
     const random = worldStream(seed, "positions", depth);
     const groups = new Map<number | null, number[]>();
@@ -1567,6 +1604,7 @@ export function compileWorld({
               site,
               width,
               random,
+              members.map((member) => (asksShore(drafts[member]!) ? shore : null)),
             )
           : spreadCells(candidates, members.length, taken, width, random);
       taken.push(...cells);

@@ -65,10 +65,12 @@ export function storyQuestSteps(quest: Pick<StoryQuestWritten, "id" | "steps">):
     return stages.length - 1;
   });
   return quest.steps.map((step, index) => {
-    const stage = stages[Math.min(stageOf[index]!, stages.length - 1)] ?? [0];
+    const at = Math.min(stageOf[index]!, stages.length - 1);
+    const stage = stages[at] ?? [0];
     const flag = storyQuestFlag(quest.id);
     return {
-      open: stage[0]! + 1,
+      // A quest begins at 1, also when an optional step is written before the first needed one.
+      open: at <= 0 ? 1 : stage[0]! + 1,
       optional: !!step.optional,
       ...(step.optional || stage.length > 1 ? { flag: `${flag}-s${index + 1}` } : {}),
       ...(step.times ? { counter: `${flag}-n${index + 1}` } : {}),
