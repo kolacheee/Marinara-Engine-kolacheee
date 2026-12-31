@@ -232,7 +232,7 @@ function buildWorld(...args) { const work = raiseWorld(...args); for (;;) { cons
 function* raiseWorld(spec, day, season, arriveAt) {
   // a lake's shore, not the sea's (fork): greener, still water, timber banks and jetties, no quays or tide
   const LAKE = !!(spec.lake || spec.csite === 'lake');
-  if (XK?.walls && spec.gen === 2 && !spec.cpop) spec = { ...spec, wallMode: XK.walls };   // the setting's walls: a full ring, only round the old town, or none
+  if (XK?.walls && spec.gen === 2 && !spec.cpop) spec = { ...spec, wallMode: XK.walls, setting: XK.name };   // the setting's walls: a full ring, only round the old town, or none
   const seed = spec.seed, P = spec.gen === 2 ? plan2(spec) : plan(spec), { at, I, sq, ch, gh, r, ri, pick } = P, inG = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
   const { lots, lotId } = P.carved || carve(P);
   yield;
@@ -1119,6 +1119,31 @@ function* raiseWorld(spec, day, season, arriveAt) {
         geo('glass_lit', new THREE.CylinderGeometry(.34, .34, .62, 12), M4(top + .45)); geo('iron', new THREE.ConeGeometry(.46, .45, 12), M4(top + .98)); geo('iron', new THREE.SphereGeometry(.07, 6, 4), M4(top + 1.24));
         cube('door', lx - .22, .4, lz + .62, lx + .22, 1.35, lz + .72, 32, 32, '');
         addLight(lx, top + .45, lz, day ? 0 : 6, 18, 0xfff0c0, 2); solids.push([lx - 1.1, lz - 1.1, lx + 1.1, lz + 1.1]); } }
+  } catch { /* a town plan that will not compute leaves it out */ } }
+  // ---------- the colony's landing field (space panel 2026-12-31: the main road should end at the pad the town lives by) ----------
+  // beside the main road where it leaves the town, as far out as the plan allows: an 8x8 apron of plates with hazard edging, lights,
+  // a control booth and a shuttle standing on it; picked over the whole town so only the map that holds it draws it
+  if (XK?.name === 'space' && spec.gen === 2 && !spec.cpop) { try {
+    const T = townOf(g2spec()), G = T.Q.G, win = P.win || spec.win || [0, 0], ox = win[0] * MW, oy = win[1] * MH, c0 = T.Q.cross || [G.W / 2, G.H / 2], n = 8;
+    const open = (x, y) => { const kk = G.at(x, y); return kk === GK.OUT || kk === GK.FIELD; };
+    let best = null; for (let y = 2; y < G.H - n - 2; y++) for (let x = 2; x < G.W - n - 2; x++) {
+      let ok = true; for (let j = -1; j <= n && ok; j++) for (let i = -1; i <= n && ok; i++) if (!open(x + i, y + j)) ok = false; if (!ok) continue;
+      // touching a road on one side
+      let road = false; for (let j = -10; j < n + 10 && !road; j++) for (let i = -10; i < n + 10; i++) { if (i >= -1 && i <= n && j >= -1 && j <= n) continue; const kk = G.at(x + i, y + j); if (kk === GK.MAIN || kk === GK.ROAD) { road = true; break; } }
+      if (!road) continue; const sc = Math.hypot(x + n / 2 - c0[0], y + n / 2 - c0[1]) - (Math.floor((x + n / 2) / MW) !== Math.floor((x - 1) / MW) || Math.floor((x + n) / MW) !== Math.floor(x / MW) || Math.floor((y + n) / MH) !== Math.floor(y / MH) ? 999 : 0);
+      if (!best || sc > best[2]) best = [x, y, sc]; }
+    if (best && best[2] > 0) { const px = best[0] - ox, pz = best[1] - oy;
+      if (px >= 0 && pz >= 0 && px + n <= MW && pz + n <= MH) { const cx = px + n / 2, cz = pz + n / 2, M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+        cube('roof_flat', px, 0, pz, px + n, .12, pz + n, 64, 64, 'b');
+        for (let t = 0; t < n * 2; t++) { const k = t % 2 ? 'cloth_ochre' : 'dark'; cube(k, px + t * .5, .12, pz, px + t * .5 + .5, .14, pz + .2, 16, 16, ''); cube(k, px + t * .5, .12, pz + n - .2, px + t * .5 + .5, .14, pz + n, 16, 16, ''); cube(k, px, .12, pz + t * .5, px + .2, .14, pz + t * .5 + .5, 16, 16, ''); cube(k, px + n - .2, .12, pz + t * .5, px + n, .14, pz + t * .5 + .5, 16, 16, ''); }
+        geo('cloth_ochre', new THREE.TorusGeometry(2.6, .07, 3, 32).rotateX(Math.PI / 2), M4(cx, .15, cz)); cube('cloth_ochre', cx - .9, .12, cz - .08, cx + .9, .15, cz + .08, 16, 16, ''); for (const sg of [-1, 1]) cube('cloth_ochre', cx + sg * .9 - .08, .12, cz - 1.1, cx + sg * .9 + .08, .15, cz + 1.1, 16, 16, '');
+        for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; geo('lamp', new THREE.BoxGeometry(.14, .1, .14), M4(cx + Math.cos(a) * 3.2, .17, cz + Math.sin(a) * 3.2)); }
+        // the shuttle: a body, a nose, two wings and fins, on its legs
+        const sx = cx + 1.2, sz = cz - .4; geo('plaster_white', new THREE.CylinderGeometry(.55, .65, 2.6, 12).rotateZ(Math.PI / 2), M4(sx, 1.05, sz)); geo('plaster_white', new THREE.ConeGeometry(.55, 1, 12).rotateZ(-Math.PI / 2), M4(sx + 1.8, 1.05, sz));
+        geo('glass', new THREE.SphereGeometry(.3, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), M4(sx + 1.2, 1.45, sz)); cube('iron', sx - 1, .95, sz - 1.6, sx + .4, 1.05, sz + 1.6, 32, 32, ''); cube('cloth_ochre', sx - 1.3, 1.05, sz - .05, sx - .6, 1.9, sz + .05, 16, 16, '');
+        for (const [dx, dz] of [[-.8, -.5], [-.8, .5], [1, 0]]) cube('iron', sx + dx - .05, .12, sz + dz - .05, sx + dx + .05, .55, sz + dz + .05, 16, 16, '');
+        cube('panel' in Mt ? 'panel' : 'plaster_white', px + .5, .12, pz + n - 2.2, px + 2.1, 1.6, pz + n - .6, 32, 32, 'b'); cube('glass_lit', px + .45, 1.1, pz + n - 2.25, px + 2.15, 1.5, pz + n - .55, 32, 32, ''); cube('iron', px + 1.25, 1.6, pz + n - 1.45, px + 1.35, 2.6, pz + n - 1.35, 16, 16, '');
+        addLight(cx, 1.5, cz, day ? 0 : 3, 10, 0xd8f0ff, 2); solids.push([px + .5, pz + n - 2.2, px + 2.1, pz + n - .6], [sx - 1.4, sz - 1.6, sx + 2.4, sz + 1.6]); } }
   } catch { /* a town plan that will not compute leaves it out */ } }
   // ---------- the square: fountain, market cross, stalls, lamps, trees ----------
   const props = [];
@@ -2122,7 +2147,7 @@ function rebuildWalk() {
   const t = new THREE.DataTexture(d, TW, TH, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.NearestFilter; t.needsUpdate = true; if (U.walk.value) U.walk.value.dispose(); U.walk.value = t; }
 // a gen2 town over several maps plays the part of a city plan: its maps are the plan's cells
 const G2 = () => true, MULTI = () => townNow().W * townNow().H > 1;
-const g2spec = () => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, plan: S.plan || '', city: S.city || '', cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(S.stilts ? { stilts: true, lake: true } : {}), ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls } : {}) });
+const g2spec = () => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), chron: S.chron || null, seed: +S.seed, basis: S.basis, rank: Math.min(2, +S.rank), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, plan: S.plan || '', city: S.city || '', cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(S.stilts ? { stilts: true, lake: true } : {}), ...(XK?.walls && !(+S.cpop) ? { wallMode: XK.walls, setting: XK.name } : {}) });
 function townNow() { const T = townOf(g2spec()), [w, h] = T.maps, mk = T.Q.market; const core = mk ? Math.min(h - 1, Math.floor(mk.cy / MH)) * w + Math.min(w - 1, Math.floor(mk.cx / MW)) : 0; return { W: w, H: h, built: new Int8Array(w * h), core }; }
 const curCell = () => S.tcell >= 0 && S.tcell < townNow().W * townNow().H ? S.tcell : (S.tcell = townNow().core);
 function cellAtG(x, y) { const P = townNow(); return x < 0 || y < 0 || x >= P.W || y >= P.H ? -1 : y * P.W + x; }
