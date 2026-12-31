@@ -131,7 +131,8 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
     const player = await gameHomePlayerName(db, chatId);
     await game.applyWrittenSetup(chatId, {
       worldOverview: setting,
-      characterCards: [{ name: player ?? "User" }],
+      // With no persona the game screen calls them "Player"; another name here would be a second person in the party.
+      characterCards: [{ name: player ?? "Player" }],
     });
     // A site the world keeps closed is opened too, or its map could not be entered from where the test begins.
     const insideName = inside && (inside as string).replace(/["[\]]/g, "");

@@ -60,7 +60,7 @@ export async function buildCharacterContext(
 }
 
 /** A ruleset game with no persona plays its first character card as the player, as its sheets, bags
- *  and fights do: a fight is set up and told around that character, never a "User" with no sheet. */
+ *  and fights do: a fight is set up and told around that character, never a "Player" with no sheet. */
 export function withStandIn(
   identity: { personaName: string; personaCtx: string; found: boolean },
   chatMeta: Record<string, unknown> | null,
@@ -141,7 +141,7 @@ export async function buildPersonaContext(
     personaCharacterId,
     mode: chatMode,
   });
-  if (!persona) return { personaName: "User", personaCtx: "No persona information available.", found: false };
+  if (!persona) return { personaName: "Player", personaCtx: "No persona information available.", found: false };
   let ctx = `Name: ${persona.name}\n`;
   const description = cardPromptText(persona.description);
   const personality = cardPromptText(persona.personality);
