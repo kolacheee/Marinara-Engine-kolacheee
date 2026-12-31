@@ -965,6 +965,11 @@ try {
       shot,
       "what was fired goes once, with a comma in its name",
     );
+    assert.equal(
+      dropGameLootRepeats(shot.replace("]", ' result="ok"]'), spent),
+      "",
+      "whatever result the reply claims",
+    );
   }
 
   // ── Money by its worth, and lines of other settings (1.885) ──

@@ -1112,7 +1112,7 @@ function dropGameSpentRepeats(reply: string, recap: string): string {
     const asked = parseInventoryTagBody(body);
     // (a name with a comma in it reads as two things, and as the whole of what was written)
     const item = (asked?.items.length === 1 ? asked.items[0] : asked?.whole)?.toLowerCase();
-    if (asked?.action !== "remove" || !item || /\bresult\s*=/iu.test(body)) return tag;
+    if (asked?.action !== "remove" || !item) return tag;
     const { count } = asked;
     const found = spent.findIndex(
       (one) => one.count === count && (one.item === item || `${one.item}s` === item || one.item === `${item}s`),
@@ -1140,7 +1140,7 @@ function dropLootRepeats(reply: string, recap: string): string {
     // Money is also written as one amount ("60 dollars"), in the plural where the purse says "dollar ×60".
     const sum = /^(\d{1,9})\s*(\S.*)$/u.exec(attributes.get("amount")?.trim().toLowerCase() ?? "");
     const item = attributes.get("item")?.trim().toLowerCase() ?? sum?.[2];
-    if ((action !== "add" && action !== "earn") || !item || attributes.has("result")) return tag;
+    if ((action !== "add" && action !== "earn") || !item) return tag;
     const count = Number(attributes.get("count") ?? sum?.[1] ?? 1);
     const drop = [item, item.replace(/s$/u, ""), `${item}s`]
       .map((name) => `, ${count > 1 ? `${name} ×${count}` : name},`)
