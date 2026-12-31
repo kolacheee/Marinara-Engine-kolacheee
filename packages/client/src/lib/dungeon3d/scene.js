@@ -533,6 +533,10 @@ export async function mountDungeon3d(host, opts) {
           box(.76, .025, .32, gold, 0, .092, 0, g);
         }
         else if (temple) { box(1.06, .07, .34, gold, 0, H + .02, 0, g); box(.3, .14, .04, gold, 0, H + .14, .16, g); for (const s of [-1, 1]) box(jw + .04, .08, .3, gold, s * (.5 - jw / 2), .04, 0, g); }
+        else if (sewer && east === PERIOD_PROPS.dungeon_sewer) {   // a storm drain's walls: conduit runs, junction boxes, hazard stencils (round-5 panel: words said storm drain, walls said medieval sewer)
+          const steel = plain(0x5a6068, { metal: .6, rough: .5 }), warn = plain(0xe8c020, { rough: .6 }); box(.9, .05, .05, steel, 0, 1.55, .04, g); box(.9, .05, .05, steel, 0, 1.45, .04, g);
+          if (hash(x, y, 93) < .5) { box(.32, .4, .14, plain(0x6a7078, { metal: .5, rough: .5 }), (hash(x, y, 94) - .5) * .4, 1.1, .07, g); box(.18, .1, .01, warn, (hash(x, y, 94) - .5) * .4, 1.2, .145, g); }
+          else box(.5, .14, .01, warn, 0, .5, .015, g); }
         else if (sewer) { for (let i = 0; i < 6; i++) box(.03, .42, .03, rust, -.3 + i * .12, H - .2, .1, g); box(.66, .04, .04, rust, 0, H - .38, .1, g); }
         else if (!look.under) { const gate = new THREE.Group(); gate.position.set(-.5 + jw, 0, .12); gate.rotation.y = -1.35; g.add(gate);   // hung on the left jamb, swung back
           for (let i = 0; i < 5; i++) box(.03, 1.45, .03, iron, .06 + i * .13, .76, 0, gate); for (const yy of [.3, 1.2]) box(.6, .04, .03, iron, .32, yy, 0, gate); }

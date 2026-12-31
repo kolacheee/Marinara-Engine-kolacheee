@@ -1523,7 +1523,7 @@ const BUILDING_LOOKS: ReadonlyArray<[RegExp, string]> = [
     "building_keep",
   ],
   [
-    /\b(manors?|mansions?|estate|villa|hall|house|lodge|palace|chateau|(?:way|coaching |relay |post )-?(?:stations?|inns?|house)|inns?|taverns?|farm(?:house|stead)s?|(?:wind|water)?mills?|granary|barns?|tollhouse)\b/u,
+    /\b(manors?|mansions?|estate|villa|hall|house|lodge|palace|chateau|(?:way|coaching |relay |post )-?(?:stations?|inns?|house)|inns?|taverns?|farm(?:house|stead)s?|(?:wind|water)?mills?|granary|barns?|tollhouse|wheels?|lofts?|yards?|workshops?|smith(?:y|ies)|forges?|bakery|brewery|tannery|stables?)\b/u,   // (a working building is a house, never a crypt: playtest 2026-12-31, a mill called Split Wheel)
     "building_manor",
   ],
 ];

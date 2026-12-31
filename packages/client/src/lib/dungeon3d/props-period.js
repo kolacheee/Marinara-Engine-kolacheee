@@ -88,8 +88,16 @@ export function strongbox(g, r) {
   shadows(g); g.rotation.y = (r() - .5) * .4; return { w: .6, d: .4 };
 }
 
+/** Black bin bags and a split mattress heaped in a corner (for the rat nest: the rats still live in it). */
+export function binBags(g, r) {
+  const bag = plain(0x16161a, { rough: .35, metal: .1 });
+  for (let i = 0; i < 4 + Math.floor(r() * 3); i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.16 + r() * .08, 8, 6), bag); b.scale.set(1, .75, 1); b.position.set((r() - .5) * .6, .12 + (i > 3 ? .18 : 0), (r() - .5) * .5); g.add(b); }
+  if (r() < .5) { const m = box(.7, .1, .4, plain(0x8a7a5a, { rough: 1 }), .1, .05, .25, g); m.rotation.y = r(); }
+  shadows(g); return { w: .8, d: .7 };
+}
+
 /** The period piece for a set's slot. */
 export const PERIOD_PROPS = {
   dungeon_crypt: { 0: casket, 1: cryptFront, 2: wreathStand, 3: strongbox, 4: looseSlab, 6: flowerVase, 7: marbleColumn },
-  dungeon_sewer: { 6: cabinet, 7: drum },
+  dungeon_sewer: { 3: binBags, 6: cabinet, 7: drum },
 };
