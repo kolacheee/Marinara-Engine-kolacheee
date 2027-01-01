@@ -62,6 +62,7 @@ import type {
   WorldTownHd2dSpot,
   WorldTownHd2dBrief,
   WorldTownHd2dSpec,
+  WorldTownDistrict,
   WorldTownBelowKept,
   WorldTownHd2dKept,
   WorldTownHd2dChronicle,
@@ -1578,7 +1579,14 @@ export type TownState = WorldTown & {
   at: string;
   visit: WorldTownVisit | null;
   /** HD-2D towns (fork): the town's plan as first seen, and its chronicle drawn over it (older servers: none). */
-  hd2d?: { spec: WorldTownHd2dSpec; kept: boolean; chron: WorldTownHd2dChronicle } | null;
+  hd2d?: {
+    spec: WorldTownHd2dSpec;
+    kept: boolean;
+    chron: WorldTownHd2dChronicle;
+    /** A giant city's district the party is in, and all its districts. */
+    district?: string;
+    districts?: WorldTownDistrict[];
+  } | null;
   /** Homes (fork): the party's homes in this town, those paid for at a door and not yet told among them. */
   homes?: WorldHome[];
   /** How many of the company's carts stand in this town (fork). */
@@ -1760,6 +1768,19 @@ export function useTownHd2dSave() {
         ...(data.kept ? { kept: data.kept } : {}),
         ...(data.below ? { below: data.below } : {}),
       }),
+  });
+}
+
+/** Go to another district of a giant city: the town is drawn again as that district. */
+export function useTownDistrict() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; settlementId: string; key: string }) =>
+      api.post<{ ok: true }>(`/game/${data.chatId}/town/hd2d`, { district: { settlementId: data.settlementId, key: data.key } }),
+    onSuccess: (_d, variables) => {
+      qc.invalidateQueries({ queryKey: gameKeys.town(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
   });
 }
 

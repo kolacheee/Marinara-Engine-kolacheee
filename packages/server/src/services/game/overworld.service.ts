@@ -137,6 +137,9 @@ import {
   worldTownHd2dBriefSchema,
   worldTownHd2dChronicle,
   worldTownHd2dKeptFromMetadata,
+  worldTownDistrictNow,
+  worldTownDistricts,
+  worldTownDistrictsFromMetadata,
   worldTownHd2dKeptSchema,
   worldTownHd2dKeptWith,
   worldMonuments,
@@ -335,6 +338,8 @@ export const saveTownHd2dSchema = z
     kept: worldTownHd2dKeptSchema.optional(),
     /** The town's streets, for the tunnels under it. */
     below: worldTownBelowKeptSchema.optional(),
+    /** The party goes to another district of a giant city. */
+    district: z.object({ settlementId: z.string().min(1).max(16), key: z.string().min(1).max(40) }).strict().optional(),
   })
   .strict();
 export const roamOverworldSchema = z.object({
@@ -2565,8 +2570,13 @@ export function createOverworld(db: DB) {
     const found = world ? await townOf(chatId, meta, world) : null;
     if (!world || !found) return { town: null };
     const id = found.town.settlementId;
-    const kept = worldTownHd2dKeptFromMetadata(meta).find((each) => each.settlementId === id);
-    const spec = worldTownHd2d(world) ? (kept?.spec ?? worldTownHd2dSpec(world, id)) : null;
+    // a giant city is walked a district at a time: the one the party went to last, else where it is entered
+    const districtKey = worldTownDistrictNow(world, id, meta);
+    const districts = districtKey ? worldTownDistricts(world, id).list : [];
+    const kept = worldTownHd2dKeptFromMetadata(meta).find(
+      (each) => each.settlementId === id && (each.district ?? "") === districtKey,
+    );
+    const spec = worldTownHd2d(world) ? (kept?.spec ?? worldTownHd2dSpec(world, id, undefined, districtKey || undefined)) : null;
     const settlement = world.world.places.find((place) => place.id === id);
     const prosperity = found.present.prosperity[id] ?? settlement?.prosperity ?? "modest";
     const hd2d = spec
@@ -2574,6 +2584,7 @@ export function createOverworld(db: DB) {
           spec,
           kept: !!kept,
           chron: worldTownHd2dChronicle(worldTownChronicle(world, id, found.present), prosperity),
+          ...(districtKey ? { district: districtKey, districts } : {}),
         }
       : null;
     const homes = (found.present.homes ?? []).filter((home) => home.placeId === id);
@@ -3013,6 +3024,9 @@ export function createOverworld(db: DB) {
         ? { gameTownHd2dKept: worldTownHd2dKeptWith(worldTownHd2dKeptFromMetadata(fresh), body.kept) }
         : {}),
       ...(body.below ? { gameTownBelow: worldTownStreetsKeptWith(worldTownStreetsKept(fresh), body.below) } : {}),
+      ...(body.district
+        ? { gameTownDistricts: { ...worldTownDistrictsFromMetadata(fresh), [body.district.settlementId]: body.district.key } }
+        : {}),
     }));
     if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
     return { ok: true };

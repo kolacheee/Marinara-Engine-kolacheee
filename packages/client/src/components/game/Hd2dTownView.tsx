@@ -58,6 +58,7 @@ import {
   useOverworld,
   useTown,
   useTownHd2dSave,
+  useTownDistrict,
   useTownHome,
   useTownVisit,
   useDungeonEnter,
@@ -385,6 +386,11 @@ export function Hd2dTownView({
 
   const settlementId = town?.settlementId ?? null;
   const settlement = settlementId ? game.world.places.find((place) => place.id === settlementId) : undefined;
+  // a giant city is walked a district at a time (shared world/town-hd2d.ts worldTownDistricts)
+  const district = town?.hd2d?.district || undefined;
+  const districts = town?.hd2d?.districts ?? [];
+  const districtName = districts.find((each) => each.key === district)?.name;
+  const districtMutation = useTownDistrict();
   // The town as first seen (the server keeps it), else as the world lays it out now.
   const spec = useMemo(
     () => town?.hd2d?.spec ?? (settlementId ? worldTownHd2dSpec(game, settlementId) : null),
@@ -463,13 +469,14 @@ export function Hd2dTownView({
       chatId,
       spot: {
         settlementId,
+        ...(district ? { district } : {}),
         c: Math.max(-1, Math.min(4096, at.tcell ?? -1)),
         x: Math.max(-64, Math.min(128, at.x)),
         y: Math.max(-64, Math.min(128, at.y)),
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chatId, settlementId]);
+  }, [chatId, settlementId, district]);
   // What lies under the town, down a manhole or a grate in its streets (shared world/below.ts).
   // A settlement underground has no streets under the sky (shared world/holds.ts): it is gone into from the map.
   const underground = game.world.places.some((place) => place.id === settlementId && place.hold);
@@ -701,7 +708,7 @@ export function Hd2dTownView({
         // Drawn anew while the party was in a building (a turn told of new times in town): it is still in there.
         const inThere = readPartyWithin(chatId);
         const within = inThere?.settlementId === settlementId ? inThere : null;
-        const kept = within ?? live.current.spots.find((spot) => spot.settlementId === settlementId);
+        const kept = within ?? live.current.spots.find((spot) => spot.settlementId === settlementId && (spot.district ?? "") === (district ?? ""));
         await assetPacksReady();
         if (cancelled) return;
         api = await mountHd2dTown(host, {
@@ -928,10 +935,18 @@ export function Hd2dTownView({
                 const streets = under ? (api?.streets() ?? null) : null;
                 saveMutation.mutate({
                   chatId,
-                  brief: { settlementId, text: indexLib.townBrief(index, realCity?.pop) },
+                  brief: {
+                    settlementId,
+                    ...(district ? { district } : {}),
+                    text: (
+                      (districtName
+                        ? `The party is in ${districtName}, one district of ${settlement?.name ?? "the city"} (the others: ${districts.filter((each) => each.key !== district).map((each) => each.name).join(", ")}). `
+                        : "") + indexLib.townBrief(index, realCity?.pop)
+                    ).slice(0, 1500),
+                  },
                   // The town's plan kept as first seen, so its streets never move.
-                  ...(live.current.town?.hd2d && !live.current.town.hd2d.kept ? { kept: { settlementId, spec } } : {}),
-                  ...(streets ? { below: { settlementId, streets } } : {}),
+                  ...(live.current.town?.hd2d && !live.current.town.hd2d.kept ? { kept: { settlementId, ...(district ? { district } : {}), spec } } : {}),
+                  ...(streets ? { below: { settlementId, ...(district ? { district } : {}), streets } } : {}),
                 });
                 keepSpot();
               } catch (error) {
@@ -1295,6 +1310,19 @@ export function Hd2dTownView({
                     onPick: () => setShopping("online"),
                   },
                 ]
+              : []),
+            // the city's other districts, each drawn as a town of its own (the owner, 2027-01-01)
+            ...(canWalk && !inside && settlementId
+              ? districts
+                  .filter((each) => each.key !== district)
+                  .map((each) => ({
+                    id: `district ${each.key}`,
+                    name: each.name,
+                    note: t("game.town3d.district", { city: settlement?.name ?? "" }),
+                    onPick: () => {
+                      if (!districtMutation.isPending) districtMutation.mutate({ chatId, settlementId, key: each.key });
+                    },
+                  }))
               : []),
             { id: "leave", name: t("game.town.leave"), note: t("game.hud.leaveTown"), onPick: leave },
           ]}
