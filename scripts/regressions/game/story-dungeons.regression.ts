@@ -15,6 +15,8 @@ import {
   worldHistory,
   worldPresent,
   worldSites,
+  WORLD_DAYS_PER_CELL,
+  worldStoryDungeonSpot,
   worldStoryDungeonsText,
   worldTown,
   worldTrip,
@@ -220,6 +222,12 @@ try {
     await tell(`[map: found name="Mallow Reach" kind="village" near="${town.name}" days="1"]`);
     const [reach] = await added();
     assert.equal(reach?.name, "Mallow Reach", `${id}: a village told of`);
+    // told only hours off, it stands nearer than one told days away (playtest N98, 2027-01-01)
+    const apart = (days: number) => {
+      const at = worldStoryDungeonSpot(first, "Fennick Cross", town.at, { town: true, days })!;
+      return Math.hypot(at.x - town.at.x, at.y - town.at.y);
+    };
+    assert.ok(apart(0.1) < apart(WORLD_DAYS_PER_CELL[first.kit.scale] * 6), `${id}: hours off is near`);
     const wider = await world();
     assert.ok(worldTrip(wider, town.id, reach!.id)!.days > 0, `${id}: a road leads there`);
     assert.ok(worldTown(wider, reach!.id), `${id}: it has streets`);

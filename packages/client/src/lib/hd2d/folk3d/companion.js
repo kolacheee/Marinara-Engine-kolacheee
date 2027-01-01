@@ -22,6 +22,8 @@ const WARDROBE = {
     wuxia_xianxia: "eastern",
   },
   CALLINGS = ["soldier", "scout", "priest", "mage", "veteran", "druid"],
+  /** who goes dressed as what, where their class or their card says what they are (figure-look.ts `calling`) */
+  CALLED = { fighter: ["soldier", "veteran"], scout: ["scout"], priest: ["priest"], mage: ["mage"], druid: ["druid"] },
   ROUGH =
     /\b(?:bandit|brigand|outlaw|robber|raider|reaver|pirate|poacher|smuggler|thug|ruffian|cutthroat|marauder|deserter|bow(?:man|woman)|archer|cutter|cudgel|club|guard|soldier|sentry|watch(?:man)?|mercenary|scout|hunter)s?\b/i;
 /** a number out of a name, the same whatever its capitals or spaces */
@@ -53,7 +55,8 @@ function someone(kit, name, look) {
   if (look?.folk) return person(seed, { set, ...(typeof look.fem === "boolean" ? { fem: look.fem } : {}) });
   if (!set || !PARTIES[kit]) {
     // a bandit or a bowman goes in no wizard's hat (live playtest, 2026-12-31)
-    const callings = ROUGH.test(name) ? ["soldier", "scout", "veteran"] : CALLINGS;
+    const called = Object.hasOwn(CALLED, look?.calling ?? "") ? CALLED[look.calling] : null,
+      callings = called ?? (ROUGH.test(name) ? ["soldier", "scout", "veteran"] : CALLINGS);
     const p = foe(callings[(h >>> 8) % callings.length], seed),
       own = person(seed + 400, { fem: p.fem });
     p.face = { ...own.face, eye: own.face.eye === "shut" ? "almond" : own.face.eye };
@@ -250,7 +253,7 @@ const described = (kit, name, L) =>
     : dressed(
         kit,
         L,
-        (i) => companion(kit, nth(name, i), L.folk ? FOLK : undefined),
+        (i) => someone(kit, nth(name, i), L.folk ? FOLK : { calling: L.calling }),
         firstOf(L.fem, (i) => companion(kit, nth(name, i))),
       );
 /** the same name with a few letters after it is somebody else */

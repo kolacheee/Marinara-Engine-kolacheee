@@ -15,6 +15,7 @@ import { worldSettlementOf } from "./engine.js";
 import { gameWorldSchema, worldKitSize, worldPlaceByName, type GameWorld } from "./game-world.js";
 import { WORLD_HOLD_KINDS, worldHoldKindOf, worldHoldStyle, type WorldHoldKind } from "./hold-kinds.js";
 import { worldTrip } from "./sites.js";
+import { worldPlaceReach } from "./overworld.js";
 import { worldRoamOpen, type WorldPoint } from "./roam.js";
 import { WORLD_STORY_DUNGEONS_MAX, type WorldStoryDungeon } from "./story-dungeon-schema.js";
 
@@ -247,8 +248,10 @@ export function worldStoryDungeonSpot(
   const taken = new Set(places.map((place) => `${place.at.x},${place.at.y}`));
   const side = SIDES[(said.way ?? "").toLowerCase().replace(/[^a-z]/gu, "")];
   const asked = said.days ? said.days / (WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4) : NEAR_CELLS;
-  // (a town keeps clear of the ones there are)
-  const want = said.here ? 0 : Math.max(said.town ? 4 : 1, Math.min(FAR_CELLS, asked));
+  // (a town keeps clear of the ones there are; one told only hours off stands as near as it can: two hours down the road
+  // were three and a half days on the map, playtest N98, 2027-01-01)
+  const clear = said.days && asked < 4 ? 2 : 4;
+  const want = said.here ? 0 : Math.max(said.town ? clear : 1, Math.min(FAR_CELLS, asked));
   const towns = said.town ? places.filter((place) => place.rank !== undefined) : [];
   let hash = 0x811c9dc5;
   for (const char of name.toLowerCase()) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
@@ -261,7 +264,13 @@ export function worldStoryDungeonSpot(
       const [dx, dy] = [x - from.x, y - from.y];
       const far = Math.hypot(dx, dy);
       if (!said.here && far < 1) continue;
-      if (towns.some((place) => Math.hypot(place.at.x - x, place.at.y - y) < 4)) continue;
+      if (
+        towns.some(
+          (place) =>
+            Math.hypot(place.at.x - x, place.at.y - y) < Math.min(4, Math.max(clear, worldPlaceReach(place) + 0.5)),
+        )
+      )
+        continue;
       // off the side it was said to be on costs as much as standing too near or too far
       const off = side && far ? 1 - (dx * side[0] + dy * side[1]) / (far * Math.hypot(...side)) : 0;
       const chance = (Math.imul(hash ^ (y * width + x), 0x9e3779b1) >>> 0) / 0xffffffff;
