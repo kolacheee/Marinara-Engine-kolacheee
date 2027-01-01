@@ -17,6 +17,7 @@ import {
   companyConvoy,
   companyCapacity,
   companyBeds,
+  companyBuildingBeds,
   companyBedsFree,
   companyRecruitFits,
   companyUpgrade,
@@ -370,3 +371,8 @@ assert.deepEqual(
     "dim",
   );
 }
+
+// One building's beds (the party sleeps there instead of the inn when there is one for each): its kind's own, the beds
+// bought for it and the bedrooms it has grown (2027-01-01).
+assert.equal(companyBuildingBeds({ kind: "warehouse" }), 2);
+assert.equal(companyBuildingBeds({ kind: "warehouse", upgrades: { beds: 1 }, shape: { rooms: { beds: 3 } } }), 7);

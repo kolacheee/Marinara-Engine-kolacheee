@@ -211,6 +211,7 @@ import {
   companyPropertyAsk,
   companySellPieces,
   COMPANY_BEDS,
+  companyBuildingBeds,
   COMPANY_WARNING_TITLE,
   COMPANY_BUILDINGS,
   companyGuardAsk,
@@ -2058,11 +2059,22 @@ export function createOverworld(db: DB) {
     const found = await townOf(chatId, meta, world);
     const owned = (found?.present.homes ?? []).filter((each) => each.placeId === found?.town.settlementId);
     const members = await overworldMembers(chatId, meta);
+    // the company's buildings here, with the beds each has grown or bought (a tavern's letting rooms among them)
+    const built = companyBuildingsHere(companyFromMetadata(meta), found?.town.settlementId ?? "");
+    // (a warehouse's own two are the watchman's: only beds bought or grown there count for the party)
+    const beds = (words: string, kind: keyof typeof COMPANY_BEDS) =>
+      Math.max(
+        COMPANY_BEDS[kind],
+        ...built.filter((b) => b.words === words && b.kind === kind).map((b) => companyBuildingBeds(b)),
+      ) - (kind === "warehouse" ? COMPANY_BEDS.warehouse : 0);
     const home =
       owned.find((each) => !each.kind || each.kind === "home") ??
-      // rooms over a shop or workshop do as well, with beds for everyone (Sonnet village company playtest, 2026-12-23)
+      // rooms over a shop or workshop do as well, with beds for everyone (Sonnet village company playtest, 2026-12-23),
+      // and so does a warehouse that has grown bedrooms
       owned.find(
-        (each) => (each.kind === "storefront" || each.kind === "workshop") && COMPANY_BEDS[each.kind] >= members,
+        (each) =>
+          (each.kind === "storefront" || each.kind === "workshop" || each.kind === "warehouse") &&
+          beds(each.words, each.kind) >= members,
       );
     const money = await gameHomeMoney(db, chatId);
     const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
