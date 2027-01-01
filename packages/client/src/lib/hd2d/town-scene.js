@@ -16,7 +16,7 @@ import { kitModels, setKitPeriod, kitPeriod } from './kits.js';
 import { venueOf, planVenue, fitStations, companyTradeRoom } from './venues.js';
 import { isDwelling } from './dwellings.js';
 import { venueFront } from './venue-fronts.js';
-import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
+import { companyPiece, COMPANY_PIECES, PEN_KINDS, penAnimals } from './company-pieces.js';
 import { mergeStill } from './merge-static.js';
 import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
@@ -2785,8 +2785,8 @@ const doorKey = (h) => h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.
 const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? null;
 // What the party's company has here: rooms (door key -> { kind, stations }) for the buildings it owns, and the pieces it
 // keeps out of doors (its carts and stalls on the square, its fields on open ground).
-let company = { rooms: new Map(), pieces: [] }, fieldMap = null;   // fieldMap: the map of a large town its fields are on
-const readCompany = (c) => { fieldMap = null; company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k]).slice(0, 12) }; };
+let company = { rooms: new Map(), pieces: [] }, fieldMap = null, penMap = new Map();   // penMap: the map each pen went on (by its place in the list), the first with room for it   // fieldMap: the map of a large town its fields are on
+const readCompany = (c) => { fieldMap = null; penMap = new Map(); company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k.split('|')[0]]).slice(0, 16) }; };   // a pen's piece is 'pen|sheep,goat': the pen, then the animals shown in it
 readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
 // a business the company runs there is furnished as that trade's house in this setting (a bar, a bakery, a garage), where a venue plan has one
@@ -2833,25 +2833,30 @@ function dressVenues(W) {
   if (!all.children.length) return; W.fronts = new THREE.Group(); mergeStill(all, W.fronts); W.root.add(W.fronts); }
 function dressCompany(W) {
   if (W.goods) { W.goods.traverse((o) => o.geometry?.dispose?.()); W.goods.removeFromParent(); W.goods = null; for (const b of W.goodsBox) { const i = W.solids.indexOf(b); if (i >= 0) W.solids.splice(i, 1); } for (const c of W.goodsCell) W.blockedCell.delete(c); }
+  if (W.herds) { W.herds.traverse((o) => o.geometry?.dispose?.()); W.herds.removeFromParent(); W.herds = null; }
   W.goodsAt = []; W.goodsBox = []; W.goodsCell = []; if (!company.pieces.length) return;
   // in a town of several maps the carts and stalls stand on the market's own; fields too, else on the first map found with open ground
   const T = MULTI() ? townNow() : null, core = !T || cellAtG(W.gx, W.gy) === T.core, key = wkey(W.gx, W.gy);
   const g = W.P.g, at = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH ? null : g[W.I(x, y)]), stalls = W.stalls || [], doors = [...(W.P.HOUSES || []), ...(W.P.BENTRY || []), W.P.CHURCH, W.P.GUILD].filter((h) => h?.door).map((h) => h.door), trees = new Set((W.treeCells || []).map(([x, y]) => W.I(x, y)));
   const mid = stalls.length ? [stalls.reduce((n, q) => n + q[0], 0) / stalls.length, stalls.reduce((n, q) => n + q[1], 0) / stalls.length] : [MW / 2, MH / 2], lead = W === world && W.lead ? W.lead.pos : null;
   // the free ground of a kind nearest the market: level, clear of doors, stalls, trees and whatever else stands there
-  const spot = (kinds, w, d, gap, room = 1) => { let best = null, bs = 1e9; for (let y = 1; y + d < MH; y++) for (let x = 1; x + w < MW; x++) { const cx = x + w / 2, cy = y + d / 2, far = Math.hypot(cx - mid[0], cy - mid[1]) + (w > 3 && [1, 2, 3].some((k) => at(Math.floor(cx), y + d - 1 + k) === 'lot') ? 24 : 0); if (far >= bs) continue; let ok = true, lo = 1e9, hi = -1e9;
-      for (let j = 0; j < d && ok; j++) for (let i = 0; i < w && ok; i++) { const q = W.I(x + i, y + j), e = W.hAt(x + i + .5, y + j + .5); lo = Math.min(lo, e); hi = Math.max(hi, e); ok = kinds.includes(at(x + i, y + j)) && !W.blockedCell.has(q) && !trees.has(q) && hi - lo < .3; }
+  const spot = (kinds, w, d, gap, room = 1, near = null, tg = 0, flat = .3) => { let best = null, bs = 1e9, c0 = near || mid; for (let y = 1; y + d < MH; y++) for (let x = 1; x + w < MW; x++) { const cx = x + w / 2, cy = y + d / 2, far = Math.hypot(cx - c0[0], cy - c0[1]) + (w > 3 && [1, 2, 3].some((k) => at(Math.floor(cx), y + d - 1 + k) === 'lot') ? 24 : 0); if (far >= bs) continue; let ok = true, lo = 1e9, hi = -1e9;
+      for (let j = 0; j < d && ok; j++) for (let i = 0; i < w && ok; i++) { const q = W.I(x + i, y + j), e = W.hAt(x + i + .5, y + j + .5); lo = Math.min(lo, e); hi = Math.max(hi, e); ok = kinds.includes(at(x + i, y + j)) && !W.blockedCell.has(q) && !trees.has(q) && hi - lo < flat; }
+      for (let j = -tg; j < d + tg * 3 && ok; j++) for (let i = -tg; i < w + tg && ok; i++) if ((i < 0 || j < 0 || i >= w || j >= d) && trees.has(W.I(Math.max(0, Math.min(MW - 1, x + i)), Math.max(0, Math.min(MH - 1, y + j))))) ok = false;   // a pen keeps clear of the trees' crowns, and of any between it and the camera
       if (!ok || W.solids.some((b) => x - gap < b[2] && x + w + gap > b[0] && y - gap < b[3] && y + d + gap > b[1])) continue;
       if (doors.some((q) => q[0] > x - 1.3 && q[0] < x + w + 1.3 && q[1] > y - 1.3 && q[1] < y + d + 1.6) || stalls.some((q) => Math.abs(q[0] - cx) < w / 2 + 1.3 * room && Math.abs(q[1] - cy) < d / 2 + 1.1 * room) || W.goodsAt.some((q) => Math.abs(q.x - cx) < (w + q.w) / 2 + .6 * room && Math.abs(q.z - cy) < (d + q.d) / 2 + .8 * room) || (lead && lead.x > x - .4 && lead.x < x + w + .4 && lead.y > y - .4 && lead.y < y + d + .4)) continue;
-      best = [cx, cy, lo]; bs = far; } return best; };
+      best = [cx, cy, flat > .3 ? (lo + hi) / 2 - .05 : lo]; bs = far; } return best; };
   const all = new THREE.Group();
-  for (const kind of company.pieces) { if (kind === 'field' ? fieldMap !== null && fieldMap !== key : !core) continue;
-    const [w, d] = COMPANY_PIECES[kind], at2 = kind === 'field' ? spot(['field', 'out'], w, d, .1) ?? spot(['yard'], w, d, .1) : spot(['square'], w, d, .25) ?? spot(['square', 'main'], w, d, 0, .45) ?? spot(['square', 'main', 'street', 'yard', 'out', 'field'], w, d, 0, .45); if (!at2) continue; if (kind === 'field') fieldMap = key;
+  const herds = new THREE.Group(); let penN = 0, farm = null;
+  for (const [n, piece] of company.pieces.entries()) { const [kind, kept = ''] = piece.split('|'), pen = PEN_KINDS.has(kind); if (pen ? penMap.has(n) && penMap.get(n) !== key : kind === 'field' ? fieldMap !== null && fieldMap !== key : !core) continue;
+    const [w, d] = COMPANY_PIECES[kind], at2 = pen ? spot(['out', 'yard', 'field'], w, d, .7, 1, farm, 1) ?? spot(['out', 'yard', 'field', 'lot'], w, d, .45, 1, farm) ?? spot(['out', 'yard', 'field', 'lot'], w, d, .3, .5) ?? spot(['out', 'yard', 'field', 'lot', 'green'], w, d, 0, .4) ?? spot(['out', 'yard', 'field', 'lot', 'green'], w, d, .3, .4, farm, 0, .55) ?? spot(['out', 'yard', 'field', 'lot', 'green', 'cliff'], w, d, 0, .1, null, 0, .8) : kind === 'field' ? spot(['field', 'out'], w, d, .1) ?? spot(['yard'], w, d, .1) : spot(['square'], w, d, .25) ?? spot(['square', 'main'], w, d, 0, .45) ?? spot(['square', 'main', 'street', 'yard', 'out', 'field'], w, d, 0, .45); if (!at2) continue; if (kind === 'field') fieldMap = key; if (pen) penMap.set(n, key); if (pen || kind === 'field') farm ??= [at2[0], at2[1]];   // the pens gather by the first of the farm's pieces
     const [x, z, y] = at2, q = companyPiece(kind, { kit: opts.kit || null, townKit: opts.townKit || null, day: S.day }); q.position.set(x, y, z); all.add(q); W.goodsAt.push({ kind, x, z, w, d });
+    if (pen && kept) { const h = penAnimals(kind, kept.split(','), ((W.gx || 0) * 31 + (W.gy || 0) * 7 + penN++ * 17 + 3) | 0); h.position.set(x, y, z); herds.add(h); }
     // a cart or stall is solid, and folk walk round it; a field may be walked into
-    if (kind !== 'field') { const b = [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
+    if (kind !== 'field') { const b = pen ? [x - w / 2 + .1, z - d / 2 + .1, x + w / 2 - .1, z + d / 2 - .1] : [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
   W.goods = new THREE.Group(); mergeStill(all, W.goods); const glass = []; all.traverse((o) => { if (o.isMesh) glass.push(o); }); for (const o of glass) W.goods.attach(o);   // the dome's glass is not joined
-  W.root.add(W.goods); }
+  if (opts.debug) { (window.__goodsBy ??= {})[key] = W.goodsAt.map((q) => ({ ...q, X: (W.gx ?? AC.x) * MW + q.x, Y: (W.gy ?? AC.y) * MH + q.z })); window.__goods = Object.values(window.__goodsBy).flat(); }   // review stills: where the company's pieces went
+  W.root.add(W.goods); if (herds.children.length) { W.herds = herds; W.root.add(herds); } }
 // Pieces a maker put down in the town (WorldTown.pieces): a prop's name, where in town-wide cells and how it is turned.
 let pieces = [...(opts.pieces || [])]; const unread = new Set();
 /** The models the pieces need that no scene has read yet: true once any came. */
