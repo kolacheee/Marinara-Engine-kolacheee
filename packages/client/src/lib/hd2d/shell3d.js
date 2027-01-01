@@ -71,7 +71,7 @@ export function buildShell(b, pl, X) {
   // which sides of a rectangle's ground storey stand open (a room with openSides: 1 = all round, or a string of sides 'f','b','l','r')
   const openOf = (q) => { const rs = pl.floors[0].rooms.filter((r) => r.openSides && r.x0 <= q.x1 && r.x1 >= q.x0 && r.y0 <= q.y1 && r.y1 >= q.y0); if (!rs.length) return null; const v = rs[0].openSides; return typeof v === 'string' ? v : true; };
   const openSide = (c) => { const v = pl.floors[0].rooms.find((r) => r.openSides)?.openSides; return v ? (typeof v === 'string' ? v.includes(c) : true) : false; };
-  const rk = snow ? 'roof_snow' : b.role === 'worship' || b.role === 'see' || b.role === 'abbey' || b.role === 'chapel' || b.role === 'bridgechapel' || b.role === 'mint' || b.role === 'stronghold' || b.role === 'mendicant' || b.role === 'care' || b.role === 'seat' || b.role === 'hall' ? 'roof_slate' : b.type === 'barn' || b.role === 'mill' ? 'roof_thatch' : b.role === 'noxious' || b.role === 'dye' || b.role === 'shaft' || b.role === 'smelt' || b.role === 'crane' ? 'roof_brown' : b.role === 'marketmark' ? ['roof_terra', 'roof_slate', 'roof_brown'][(((b.x0 | 0) * 7 + (b.y0 | 0) * 13) % 3 + 3) % 3] : 'roof_terra';   // each market house its own roof (1920s rewrite panels 2-3 2027-01-01: the same red roof in every town)
+  const rk = snow ? 'roof_snow' : b.role === 'worship' || b.role === 'see' || b.role === 'abbey' || b.role === 'chapel' || b.role === 'bridgechapel' || b.role === 'mint' || b.role === 'stronghold' || b.role === 'mendicant' || b.role === 'care' || b.role === 'seat' || b.role === 'hall' ? (b.role === 'worship' ? ['roof_slate', 'roof_slate', 'roof_terra', 'roof_slate', 'roof_brown'][(((b.x0 | 0) * 3 + (b.y0 | 0) * 7) % 5 + 5) % 5] : 'roof_slate') :   /* a parish church roofed in slate, clay tile or old brown tile (1920s rewrite panels 1-4, modern panel 2 2027-01-01: one church model everywhere) */ b.type === 'barn' || b.role === 'mill' ? 'roof_thatch' : b.role === 'noxious' || b.role === 'dye' || b.role === 'shaft' || b.role === 'smelt' || b.role === 'crane' ? 'roof_brown' : b.role === 'marketmark' ? ['roof_terra', 'roof_slate', 'roof_brown'][(((b.x0 | 0) * 7 + (b.y0 | 0) * 13) % 3 + 3) % 3] : 'roof_terra';   // each market house its own roof (1920s rewrite panels 2-3 2027-01-01: the same red roof in every town)
   const ridgeK = snow ? 'roof_snow' : rk.replace('roof_', 'ridge_');
   const bands = [], roofs = [], opens = [];   // timber-framed wall bands, roof tops (for chimneys), openings (windows, doors) the studs keep clear of
   let towered = false;
@@ -80,7 +80,7 @@ export function buildShell(b, pl, X) {
   // or three parallel ridges (a hall church), or one aisle only; a lower, narrower chancel; a low porch whose ridge runs across the nave
   const M = pl.mass, CM = M && /worship/.test(b.role || '') && !X.paper && (!X.flat || X.era === 'twenties' || X.kitName === 'modern') && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern'), caps = [];   /* most modern towns kept their old parish church (modern rewrite panel 1 2027-01-01: every church the same flat box) */
   if (CM) { const wb = (x0, y0, x1, y1) => { const [xa, za] = T(x0 * sx, y0 * sy), [xb, zb] = T((x1 + 1) * sx, (y1 + 1) * sy); return [Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]; };
-    const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = 'ashlar', ov = .2, hs = ((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 10;
+    const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = ['ashlar', 'ashlar', 'ashlar_dark', 'brick'][(((b.x0 | 0) * 11 + (b.y0 | 0) * 5) % 4 + 4) % 4], ov = .2, hs = ((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 10;
     const style = !M.ail ? 'single' : pl.lift ? 'basilica' : hs < 4 ? 'basilica' : hs < 7 ? 'hall' : 'aisle1';
     const walls = (B, y1) => { cube(gk, B[0], 0, B[1], B[2], y1, B[3], 64, 64, 'b'); solids.push(B.slice()); caps.push({ B, top: y1 }); };
     const gable = (B, eave, rise, alongX, key = rk) => { const [X0, Z0, X1, Z1] = B, ey = eave - .1;
@@ -112,6 +112,8 @@ export function buildShell(b, pl, X) {
     const chan = wb(M.xC, M.mid[0], Wi - 1, M.mid[1]), Hc = Math.min(Hn - .5, Hg) , halfC = (uX ? chan[3] - chan[1] : chan[2] - chan[0]) / 2;
     walls(chan, Hc); gable(chan, Hc, Math.min(2.2, halfC * 1.0, Hn + Math.min(2.8, halfN * 1.05) - Hc - .5), uX);
     for (const [x, y] of [[Wi - 1, M.mid[0]], [Wi - 1, M.mid[1]]]) { const [px, pz] = T((x + 1) * sx, (y + .5) * sy); cube(gk, px - .2, 0, pz - .2, px + .2, Hc - .5, pz + .2, 32, 32, 'b'); }   // angle buttresses at the east end
+    // some churches grew a north chapel off the nave by the chancel arch, its ridge across the nave's (modern panel 2, 1920s panels 1-4 2027-01-01: one church body everywhere)
+    if (!M.ail && (((b.x0 | 0) * 13 + (b.y0 | 0) * 3) % 3 + 3) % 3 === 0) { const tr = wb(M.xC - 7, Di, M.xC - 2, Di + 3), Ht = Math.max(1.6, Hc - .4), halfT = (uX ? tr[2] - tr[0] : tr[3] - tr[1]) / 2; walls(tr, Ht); gable(tr, Ht, Math.min(1.8, halfT * 1.0), !uX); }
     // the porch: low, its gable facing out
     const por = wb(M.px0, 0, M.px1, sA[0] - 1), Hp = Math.min(2.3, Ha - .1), halfP = (uX ? por[2] - por[0] : por[3] - por[1]) / 2;
     walls(por, Hp); gable(por, Hp, Math.min(1.6, halfP * 1.1), !uX); }
