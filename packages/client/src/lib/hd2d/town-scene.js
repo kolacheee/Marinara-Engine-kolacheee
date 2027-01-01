@@ -59,7 +59,8 @@ const owns = (e) => { if (paused) return false; const on = document.activeElemen
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="gm-skin gm-prompt hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 setKitPeriod(opts.townKit);
-const XK = extKitFor(opts.townKit || opts.kit);   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
+const XK = extKitFor(opts.townKit || opts.kit);
+const HAUNT = opts.mood === 'haunted';   // the haunted condition (gothic, small-town horror): a grey dusk, mist close in, colour drained in the grade   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)
 
@@ -295,7 +296,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const cornerOf = (x, y, cx, cz) => { const f = flatAt(x, y); return f === f ? f : hn(cx, cz); };
   const hAt = (px, pz) => { const f = flatAt(Math.floor(px), Math.floor(pz)); return f === f ? f : hnF(px, pz); };
   const scene = new THREE.Scene();
-  const sky = day ? 0xa9c4dc : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 18, 40);
+  const sky = day ? (HAUNT ? 0x8e9a98 : 0xa9c4dc) : HAUNT ? 0x0a1014 : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = HAUNT ? new THREE.Fog(sky, 11, 28) : new THREE.Fog(sky, 18, 40);
   const Mt = mats(day, season), Bk = Buckets(), { quad, quadF, tri, cube, geo, V, group } = Bk;
   if (LAKE && !Mt.lakeWater) { Mt.lakeWater = Mt.water.clone(); if (season !== 'winter') { Mt.lakeWater.color.setHex(0x6f9c80); Mt.lakeWater.roughness = .05; } }
   // open water off a city of our own day: bright under the sky, not the deep green of a pond (a black Lake Michigan, 2026-12-26)
@@ -2367,7 +2368,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
 
   yield;
   // ---------- light ----------
-  const sun = new THREE.DirectionalLight(day ? 0xffe6c0 : 0x8aa0f0, day ? 3.4 : 1.25);
+  const sun = new THREE.DirectionalLight(day ? (HAUNT ? 0xd8d6cc : 0xffe6c0) : 0x8aa0f0, day ? (HAUNT ? 2.1 : 3.4) : HAUNT ? .9 : 1.25);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun); scene.add(sun.target);
   scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x6c7898, day ? 0x5a4a38 : 0x1c2238, day ? 1.25 : XK ? 2.6 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
@@ -2656,7 +2657,8 @@ function makeComposer(scene) {
   composer.addPass(new OutputPass());
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
-      c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
+      c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5;${HAUNT ? `
+      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .45) * vec3(.94,1.,.98); c = pow(c, vec3(1.1)) * .93 + vec3(.03,.035,.04);` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
 }
 const setBloom = () => { bloom.strength = S.day ? .18 : .4; bloom.threshold = S.day ? .97 : .85; };
 function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; frame(); if (world) makeComposer(IN ? IN.I.scene : MS); }

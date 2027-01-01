@@ -37,6 +37,8 @@ export interface Hd2dTownOptions {
   /** The game's day number: every seventh is a rest day in town. */
   day?: number;
   season?: string;
+  /** "haunted": the haunted condition's grey dusk, close mist and drained colour (gothic and small-town horror). */
+  mood?: string;
   feast?: boolean;
   /** A statue to the party stands in the square. */
   statue?: boolean;
