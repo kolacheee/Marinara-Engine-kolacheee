@@ -8,6 +8,7 @@ import type { CyaAction, CyaCommand, CyaMeter, CyaRoll, CyaView } from "@marinar
 import type { Combatant } from "@marinara-engine/shared";
 import { leaveCyaSetup, useCyaCommand, useCyaStart, type CyaFightView as Fight } from "../../hooks/use-cya-fight";
 import { ApiError } from "../../lib/api-client";
+import { usePlayerShownAs, withPlayerShownAs } from "../../lib/player-shown-as";
 import { useCyaText } from "../../lib/cya-text";
 import { formatNumber } from "../../lib/format";
 import { prefersReducedMotion } from "../../lib/reduced-motion";
@@ -85,6 +86,7 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
   const [told, setTold] = useState(0);
   /** The fighters as they stood before the lines still to be told. */
   const [before, setBefore] = useState<Unit[] | null>(null);
+  const shownAs = usePlayerShownAs();
   const ground = fight?.scene ? sceneryTold(fight.look, fight.scene) : null;
   const picture = useFightPicture(
     fight?.scene
@@ -107,13 +109,19 @@ function CyaFight({ ctx }: { ctx: CombatSurfaceContext }) {
       const { current, setGameState } = useGameStateStore.getState();
       if (next.lives && (!current || current.chatId === chatId))
         setGameState({ ...(current ?? createEmptyGameState(chatId)), rulesetLive: next.lives });
+      // A player with no persona is shown by the name the world's maker gave them; the game keeps calling them "Player".
+      const shown = {
+        ...next,
+        units: withPlayerShownAs(next.units, shownAs),
+        log: withPlayerShownAs(next.log, shownAs),
+      };
       setFight((had) => {
         if (tell && had) setBefore(had.units);
-        return next;
+        return shown;
       });
       if (!tell || prefersReducedMotion()) setTold(next.log.at(-1)?.id ?? 0);
     },
-    [chatId],
+    [chatId, shownAs],
   );
 
   const refused = useCallback(
