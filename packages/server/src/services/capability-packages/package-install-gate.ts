@@ -9267,6 +9267,9 @@ function capabilityPackageInstallIssueFor(
     return 'A ruleset whose fighters pay from the party sheet ("party" on a live pool) requires schemaVersion 2 and capabilityApi 1.950 or newer';
   if (!declaresApi(957) && plainRecord(plainRecord(plainRecord(ruleset)?.cya)?.invoke)?.raised !== undefined)
     return 'A ruleset whose rows better an invocation ("raised" on the invoke of Choose Your Action) requires schemaVersion 2 and capabilityApi 1.957 or newer';
+  const aims958 = plainRecord(plainRecord(plainRecord(ruleset)?.combat)?.attackRoll)?.aims;
+  if (!declaresApi(958) && Array.isArray(aims958) && aims958.some((aim) => plainRecord(aim)?.blows !== undefined))
+    return 'A ruleset with a way to attack only up close or only from afar ("blows" on an aim) requires schemaVersion 2 and capabilityApi 1.958 or newer';
   const clock954 = plainRecord(plainRecord(ruleset)?.world)?.clock;
   if (!declaresApi(954) && Array.isArray(clock954) && clock954.some((turn) => plainRecord(turn)?.at === "session"))
     return 'A ruleset whose world clock plays a rest as a session begins (at: "session") requires schemaVersion 2 and capabilityApi 1.954 or newer';
