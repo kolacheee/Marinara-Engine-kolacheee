@@ -2,6 +2,10 @@
 // and by material, spots and takes follow them, and good stuff makes better work.
 import assert from "node:assert/strict";
 import {
+  WORLD_LEGENDARY_FINDS,
+  WORLD_LEGEND_DIFFICULTY,
+  worldGatherDifficulty,
+  worldKitArtFamily,
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
   checkWorldBrief,
@@ -104,6 +108,33 @@ for (const id of ["high_fantasy", "post_apocalyptic", "space_opera"]) {
       const hide = worldGatherYields(game).find((each) => each.kind === "game" && each.item !== node.item)!.item;
       assert.deepEqual(take.also, { item: hide, count: Math.ceil(take.count / 2) }, `${id}: a hunt's hides`);
     } else assert.equal(take.also, undefined, `${id}: only a hunt brings hides`);
+    // a legendary find: only a master, only at the hardest spots, now and then (2027-01-01)
+    assert.equal(take.legend, undefined, "a beginner finds nothing legendary");
+    const hard = worldGatherDifficulty(game, node) >= WORLD_LEGEND_DIFFICULTY;
+    const found = Array.from(
+      { length: 200 },
+      (_, counter) => worldGatherRoll(game, node, counter, undefined, 10).legend,
+    );
+    const legendary = WORLD_LEGENDARY_FINDS[worldKitArtFamily(kit) ?? "fantasy"]?.[node.kind];
+    if (!hard || !legendary)
+      assert.ok(
+        found.every((each) => !each),
+        `${id}/${node.id}: no legend at an easy spot`,
+      );
+    else {
+      assert.ok(
+        found.every((each) => !each || each === legendary),
+        `${id}/${node.id}: the kind's own legend`,
+      );
+      const share = found.filter(Boolean).length / found.length;
+      assert.ok(share > 0.02 && share < 0.25, `${id}/${node.id}: legendary finds are rare (${share})`);
+      assert.ok(
+        Array.from({ length: 200 }, (_, counter) => worldGatherRoll(game, node, counter, undefined, 9)).every(
+          (each) => !each.legend,
+        ),
+        `${id}: only a master`,
+      );
+    }
   }
   // game roams a land's open ground and woods; a star map's places are worked from orbit
   assert.equal(

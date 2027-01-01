@@ -399,6 +399,7 @@ import {
   gameDungeonFightOver,
 } from "../game/dungeon-spawns.service.js";
 import { deepRoadMapFrom, holdMapWithRoads, townBelowMapWithFolk } from "../game/game-map.service.js";
+import { withoutGiftsAgain } from "../game/story-gifts.js";
 import { keepStoryDungeons, storyDungeonPlace, worldViewOutOf } from "../game/story-dungeons.service.js";
 import {
   findExistingSceneBackground,
@@ -656,6 +657,7 @@ import {
 import { gameLootAheadText, gameLootTagRoller } from "../game/game-loot.service.js";
 import {
   gameMarketDayFor,
+  marketPlaceIn,
   gameMarketWorldPlace,
   gameRepliesBefore,
   loadGameKitMarket,
@@ -6989,7 +6991,7 @@ export function createGenerationRunner(
                     promptMarketDay.place?.name,
                     marinaraShopPlace(chatMeta),
                   ),
-                  promptMarketDay.place,
+                  marketPlaceIn(promptWorld, promptMarketDay.place, pinnedGameRuleset.definition.items?.market?.places),
                   gameRulesetLayerOptions(pinnedGameRuleset),
                   promptMarketDay.day,
                 )
@@ -7007,7 +7009,7 @@ export function createGenerationRunner(
                       (await promptPlace())?.name,
                       marinaraShopPlace(chatMeta),
                     ),
-                    await promptPlace(),
+                    marketPlaceIn(promptWorld, await promptPlace(), promptKitItems.definition.items?.market?.places),
                   )
                 : undefined;
           const promptLootAhead =
@@ -13072,6 +13074,7 @@ export function createGenerationRunner(
                 }
               }
               const storyPrefix = storyTurnTold && fullResponse.trim() ? storyTurnTold.turn.prepend : "";
+              if (storyPrefix) fullResponse = withoutGiftsAgain(fullResponse, storyPrefix);
               if (told || storyPrefix) {
                 fullResponse = `${told}${storyPrefix}${fullResponse}`;
                 contentReplaced = true;

@@ -11,7 +11,11 @@ export function CombatSpoils({ spoils }: { spoils?: DirectedCombatView["spoils"]
     <div data-component="CombatSpoils" className="gm-spoils">
       {spoils.growth?.length ? (
         <section className="gm-window">
-          <h3>{localizeUi("game.combat.spoils.experience")}</h3>
+          <h3>
+            {localizeUi(
+              spoils.growth.some((one) => one.xp > 0) ? "game.combat.spoils.experience" : "game.combat.spoils.after",
+            )}
+          </h3>
           <ul className="gm-rows">
             {spoils.growth.map((one) => (
               <li key={one.name} className="flex-wrap">

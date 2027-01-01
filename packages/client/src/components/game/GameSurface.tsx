@@ -14549,7 +14549,9 @@ function GameSurfaceComponent({
         // The whole party fallen: both ways on offer, a checkpoint or the story, and
         // the story told only once the player has picked it (the Game Master
         // was already writing on while the checkpoints were open).
-        if (outcome === "defeat" && !summary.yielded && !onTerms && activeChatId) {
+        // (not when everybody is on their feet: the question stood there after a won fight, live playtest, 2027-01-01)
+        const standing = !fought && !cya && summary.party.length > 0 && summary.party.every((one) => one.hp > 0);
+        if (outcome === "defeat" && !standing && !summary.yielded && !onTerms && activeChatId) {
           untoldDefeats.set(activeChatId, told);
           setDefeatsAsked((count) => count + 1);
         } else void tellFightRef.current(told);

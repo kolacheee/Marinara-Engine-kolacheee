@@ -206,6 +206,8 @@ export function worldBuildingHasRooms(game: GameWorld, building: WorldTownBuildi
   if (building.kind !== "place") return true;
   const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
   const layer = place ? game.kit.layers.find((each) => each.id === place.layer) : undefined;
+  // An orchard or a yard a maker adds is open ground (Sonnet builder playtest, 2027-01-01: one had a sofa and a clock).
+  if (layer && OPEN_AIR.test(headOfName(building.name ?? place?.name ?? ""))) return false;
   if (layer && !PART_OF_TOWN.test(`${layer.label} ${layer.id}`)) return true;
   // What a maker adds inside a town is a building, whatever the kit calls that layer, unless its name says otherwise.
   if (layer)

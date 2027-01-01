@@ -63,6 +63,11 @@ import {
   worldCityQuarter,
   worldSeenBits,
   worldPlaceReach,
+  WORLD_GATHER_MINUTES,
+  GAME_GATHER_SKILL,
+  gameLifeSkillLevel,
+  gameLifeSkillPerks,
+  type WorldGatherKind,
   type WeatherType,
   type WorldSeason,
 } from "@marinara-engine/shared";
@@ -100,6 +105,8 @@ import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { useHd2dPrebuild } from "../../hooks/use-hd2d-prebuild";
 import type { Overworld3dApi } from "../../lib/overworld3d/scene";
 import { Overworld3dView } from "./Overworld3dView";
+import { OverworldWorkBar } from "./OverworldWorkBar";
+import { useOverworldWorkStore } from "../../stores/overworld-work.store";
 
 /** What the game screen can ask of the overworld: send the real time it has passed so far. */
 export type WorldOverworldHandle = OverworldClockHandle;
@@ -454,7 +461,11 @@ export function WorldOverworld({
     roamFoodRef.current = daysOfFood(overworld?.supplies);
   }, [overworld?.supplies, time]);
   const met = Boolean(overworld?.walk?.met);
-  const roamHeld = met || !canWalk || walking;
+  // the party stays put while somebody works (OverworldWorkBar)
+  const working = useOverworldWorkStore((state) => !!state.job);
+  const roamHeld = met || !canWalk || walking || working;
+  // work left running stops when the map goes (another chat, a fight's screen)
+  useEffect(() => () => useOverworldWorkStore.getState().stop(), [chatId]);
   useEffect(() => scene3d?.haltRoam(roamHeld), [scene3d, roamHeld]);
   // Exploration: a light fog over the land the party has not seen (the Engine keeps what it has).
   const seen = overworld?.seen ?? null;
@@ -600,6 +611,23 @@ export function WorldOverworld({
       }
       try {
         await flush();
+        // the work plays out in real time before it is done (Kenshi-style, the owner 2027-01-01)
+        const kind = node.kind as WorldGatherKind | undefined;
+        if (kind && Object.hasOwn(WORLD_GATHER_MINUTES, kind)) {
+          const skill = GAME_GATHER_SKILL[kind];
+          const levelled = workers.map((each) => ({ name: each.name, level: gameLifeSkillLevel(each.skills[skill]) }));
+          const by =
+            levelled.find((each) => each.name === worker) ??
+            levelled.reduce<(typeof levelled)[number] | undefined>(
+              (best, each) => (best && best.level >= each.level ? best : each),
+              undefined,
+            );
+          const minutes = WORLD_GATHER_MINUTES[kind] * gameLifeSkillPerks(by?.level ?? 1).time;
+          const done = await useOverworldWorkStore
+            .getState()
+            .run({ label: t(`game.work.gather.${kind}`), who: by?.name, minutes });
+          if (!done) return;
+        }
         const spot = scene3dRef.current?.partyAt();
         const res = await actMutation.mutateAsync({
           chatId,
@@ -611,9 +639,11 @@ export function WorldOverworld({
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
         toast.success(
-          res.found
-            ? t("game.overworld3d.gatheredFound", { count: res.count, item: res.item, found: res.found })
-            : t("game.overworld3d.gathered", { count: res.count, item: res.item }),
+          res.legend
+            ? t("game.overworld3d.gatheredLegend", { count: res.count, item: res.item, legend: res.legend })
+            : res.found
+              ? t("game.overworld3d.gatheredFound", { count: res.count, item: res.item, found: res.found })
+              : t("game.overworld3d.gathered", { count: res.count, item: res.item }),
           res.by ? { description: res.by } : undefined,
         );
         tellLevel(res.levelUp);
@@ -621,7 +651,7 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [actMutation, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, tellLevel],
+    [actMutation, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, workers, tellLevel],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
   const stacks = useMemo(() => {
@@ -1040,9 +1070,11 @@ export function WorldOverworld({
     kit.sizes.find((entry) => entry.id === place.size)?.label ?? place.size ?? "";
   const placeWords = (place: WorldPlace) =>
     siteIds.has(place.id)
-      ? worldSiteIsOpen(game, place.id)
-        ? t("game.overworld.siteOpenWords")
-        : t("game.overworld.siteWords")
+      ? sealed(place.id)
+        ? t("game.overworld.siteWordsShut")
+        : worldSiteIsOpen(game, place.id)
+          ? t("game.overworld.siteOpenWords")
+          : t("game.overworld.siteWords")
       : [
           sizeLabel(place),
           ...(ruined.has(place.id) ? [t("game.overworld.ruined")] : []),
@@ -1115,6 +1147,7 @@ export function WorldOverworld({
 
   return (
     <>
+      <OverworldWorkBar />
       <div
         ref={containerRef}
         className="absolute inset-0 z-0 overflow-clip bg-black"

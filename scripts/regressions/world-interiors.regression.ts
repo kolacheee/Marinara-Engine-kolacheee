@@ -546,6 +546,7 @@ try {
   assert.equal(named("Pump House Yard"), false, "a yard has no rooms");
   assert.equal(named("Courtyard of the Old Temple"), false, "nor a temple's courtyard");
   assert.equal(named("Garden behind the inn, Old Town"), false, "nor a garden behind an inn");
+  assert.equal(named("Tansy Orchard"), false, "nor an orchard");
   assert.equal(named("The Garden Shed"), true, "a shed in a garden has");
   assert.equal(named("Yard Office"), true, "and an office in a yard");
   // A house for machines is a workroom, not a hall.
