@@ -205,6 +205,45 @@ function CompanyBusiness({
             />{" "}
             {t("game.company.business.buyIn")}
           </label>
+          {view.hire ? (
+            <label>
+              {t("game.company.business.hands", {
+                wage: worldHomeSaid(view.hire.wage, view.company.currency),
+              })}{" "}
+              <select
+                value={building.hands ?? 0}
+                disabled={busy}
+                onChange={(e) => send({ action: "hands", buildingId: id, count: Number(e.target.value) })}
+              >
+                {Array.from({ length: view.hire.max + 1 }, (_, n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {view.hire?.drink === "licence" ? (
+            building.licence ? (
+              <p>{t("game.company.business.licenced")}</p>
+            ) : (
+              <p>
+                {t("game.company.business.noLicence")}{" "}
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={busy}
+                  onClick={() => send({ action: "licence", buildingId: id })}
+                >
+                  {t("game.company.business.buyLicence", {
+                    price: worldHomeSaid(view.hire.licence, view.company.currency),
+                  })}
+                </button>
+              </p>
+            )
+          ) : view.hire?.drink === "prohibition" ? (
+            <p>{t("game.company.business.speakeasy")}</p>
+          ) : null}
         </>
       ) : null}
     </div>

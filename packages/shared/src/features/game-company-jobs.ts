@@ -21,6 +21,9 @@ import {
   companyBusinessDay,
   companyBusinessSeats,
   companyServeCapacity,
+  companyDrinkLaw,
+  COMPANY_HAND_WAGE,
+  COMPANY_HANDS_MAX,
   type CompanyBusinessDay,
   type CompanyGoodUse,
 } from "./game-business.js";
@@ -376,6 +379,8 @@ export interface CompanyJobDay {
   practice?: Pick<GameLifeSkillPractice, "skill" | "minutes" | "difficulty">;
   /** A business's day, for the one who keeps its book. */
   business?: CompanyBusinessDay;
+  /** Paid to hired hands that day. */
+  wages?: number;
 }
 
 /** One reserve's working day at their post. Changes `company` (the stash) and returns the market after any sale. */
@@ -594,6 +599,8 @@ export function companyJobDay(args: {
     const people = (args.reserves ?? [reserve]).filter(
       (r) => r.post.kind === "place" && r.post.placeId === placeId,
     ).length;
+    const hands = Math.max(0, Math.min(COMPANY_HANDS_MAX, business.hands ?? 0));
+    const law = companyDrinkLaw(world.family);
     const result = companyBusinessDay({
       trade: business.trade!,
       items: stash.items,
@@ -611,18 +618,28 @@ export function companyJobDay(args: {
       ),
       // drink kept in a cellar ages into something better
       markup: 1 + Math.min(0.3, 0.05 * companyRoomsGive(companyBuildingShape(business)).cellar),
-      capacity: (levels.length ? levels : [gameLifeSkillLevel(skills.trading)]).reduce(
-        (sum, level) => sum + companyServeCapacity(level),
-        0,
-      ),
+      // hired hands serve like beginners beside the members
+      capacity:
+        (levels.length ? levels : [gameLifeSkillLevel(skills.trading)]).reduce(
+          (sum, level) => sum + companyServeCapacity(level),
+          0,
+        ) +
+        hands * companyServeCapacity(1),
+      drink: law === "free" || (law === "licence" && business.licence) ? "open" : law === "licence" ? "none" : "secret",
       ...(service !== undefined ? { serviceLevel: service } : {}),
       bedsFree: Math.max(0, companyBeds(company, placeId) - people),
       ...(business.buyIn ? { buyIn: { money: stash.money } } : {}),
       roll: roll(1, 31),
+      luck: roll(1, 37),
     });
     business.standing = result.standing;
-    stash.money += result.earned - result.spent;
-    out.earned += result.earned - result.spent;
+    // the hands are paid for the day whatever it brought, and a raid's fine is paid from the till
+    const wages = Math.round(hands * COMPANY_HAND_WAGE * place.dayFood);
+    const fine = result.raid?.fine ?? 0;
+    const net = result.earned - result.spent - wages - fine;
+    stash.money = Math.max(0, stash.money + net);
+    out.earned += net;
+    if (wages) out.wages = wages;
     for (const [item, n] of Object.entries(result.sold)) out.made[item] = (out.made[item] ?? 0) - n;
     out.business = result;
     if (!result.served) out.stopped = result.customers ? "nothing-to-serve" : "no-customers";

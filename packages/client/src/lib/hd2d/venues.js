@@ -15,8 +15,14 @@ const front = (...is) => is.map((i) => ({ side: 'f', i, kind: 'win' })), back = 
 const vr = (seed, salt) => { const r = rngOf(((seed || 1) * 7919 + salt * 104729) >>> 0); r(); r(); r(); return r; };
 function one(kind, Wi, Di, rs, inner, st, windows, names, fill, extra = {}) {
   const rooms = rs.map(([t, x0, y0, x1, y1, floor], i) => R(i, t, x0, y0, x1, y1, floor ? { floor } : {})), at = (x, y) => rooms.find((q) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1)?.id ?? -1;
-  const doors = [...streets(...st), ...inner.map((e) => { const [k, x, y] = e.split(','); return door(e, k === 'h' ? at(+x, +y - 1) : at(+x - 1, +y), at(+x, +y)); })], A = props(rooms); fill(A.P);
-  const pl = plan({ kind, tier: extra.tier || 'civic', Wi, Di, floors: [{ f: 0, rooms, doors, props: A.list, stair: noStair(), windows }], names, site: null, doorX: st[0], posts: extra.posts ?? false, core: null }); pl.venue = kind; pl.roomNames = names; return pl;
+  const doors = [...streets(...st), ...inner.map((e) => { const [k, x, y] = e.split(','); return door(e, k === 'h' ? at(+x, +y - 1) : at(+x - 1, +y), at(+x, +y)); })], A = props(rooms);
+  // tidy: a piece that would stand on another, in a doorway or across a wall is left out (a company trade's plans draw their
+  // rooms from shared parts in three layouts; what was left out is kept on the plan for checks)
+  const dropped = [], P = !extra.tidy ? A.P : (() => { const taken = new Set([...st.map((x) => x + ',0'), ...inner.flatMap((e) => { const [k, x, y] = e.split(','); return k === 'h' ? [`${x},${y - 1}`, `${x},${y}`] : [`${x - 1},${y}`, `${x},${y}`]; })]);
+    return (t, x, y, w = 1, h = 1, ...more) => { const cells = []; for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) cells.push(i + ',' + j); const walk = more[1]?.walk, inOne = rooms.some((q) => x >= q.x0 && x + w - 1 <= q.x1 && y >= q.y0 && y + h - 1 <= q.y1);
+      if (!inOne || (!walk && cells.some((c) => taken.has(c)))) { dropped.push(`${t}@${x},${y}`); return; } if (!walk) for (const c of cells) taken.add(c); return A.P(t, x, y, w, h, ...more); }; })();
+  fill(P);
+  const pl = plan({ kind, tier: extra.tier || 'civic', Wi, Di, floors: [{ f: 0, rooms, doors, props: A.list, stair: noStair(), windows }], names, site: null, doorX: st[0], posts: extra.posts ?? false, core: null }); pl.venue = kind; pl.roomNames = names; if (dropped.length) pl.dropped = dropped; return pl;
 }
 const wc = (P, x0, y0, x1, y1) => { P('closestool', x0, y1, 1, 1, 0); if (x1 - x0 > 1) P('closestool', x0 + 2, y1, 1, 1, 0); P('washstand', x1, y0, 1, 1, 3); };
 const seat = (P, x, y, o = {}) => { P('cafetable', x, y, 1, 1, 0); P('chair', x - 1, y, 1, 1, 1); if (o.two !== false) P('chair', x + 1, y, 1, 1, 3); };
@@ -66,12 +72,32 @@ function cafe(o) { const k = o.kit, tea = k === 'eastern', bar = o.bar;
       if (tea) { /* tables set above */ }
       else { seat(P, 2, 1); P('booth', 12, 0, 2, 2, 0); P('booth', 12, 3, 2, 2, 0); seat(P, 9, 2); seat(P, 9, 5); } if (!tea) { P('planter', 0, 0, 1, 1, 0); P('planter', 13, 6, 1, 1, 0); }
       if (powered(k)) { P('stove', 1, 10, 1, 1, 0); P('worktop', 2, 10, 3, 1, 0); P('fridges', 7, 10, 2, 1, 0); } else { P('hearth', 1, 10, 2, 1, 0, { cook: 1 }); P('dresser', 4, 10, 2, 1, 0); P('barrel', 7, 10, 1, 1, 0); } P('table', 2, 8, 2, 1, 0, { plain: 1 }); P('washstand', 0, 7, 1, 1, 1); wc(P, 9, 7, 13, 10); }); }
-function garage(o) { const k = o.kit, carts = old(k);
-  return one('garage', 17, 11, [['bay', 0, 0, 11, 10, 'earth'], ['front', 12, 0, 16, 4, 'floor'], ['parts', 12, 5, 16, 10, 'earth']], ['v,12,2', 'v,12,8'], [4, 5], [...front(9, 14), ...back(4)],
-    { bay: carts ? "Cartwright's yard" : k === 'space' ? 'Vehicle bay' : 'Workshop bays', front: 'Front office', parts: carts ? 'Timber store' : 'Parts store' }, (P) => {
-      { const r = vr(o.seed, 2321), bays = [[1, 4], [5, 4], [9, 3]].map(([x, y], i) => [x, y, i === 2 ? 'carfloor' : 'carlift']); if (r() < .5) [bays[0][2], bays[2][2]] = ['carfloor', 'carlift'];   // which bays hold a lift, which stand empty or hold a car on the floor (QC panels: two lifts and three cars at every seed)
-        const empty = Math.floor(r() * 3); bays.forEach(([x, y, t], i) => { if (i === empty && r() < .6) { P('crate', x, y + 1, 1, 1, 0); P('tyres', x + 1, y + 2, 1, 1, 0); } else P(t, x, y, 2, 3, 0); }); } P('toolwall', 1, 10, 3, 1, 0); P('toolwall', 5, 10, 3, 1, 0); P('tyres', 11, 10, 1, 1, 0); P('tyres', 9, 10, 1, 1, 0); P('barrel', 0, 0, 1, 1, 0); P('tyres', 0, 2, 1, 1, 0); P('crate', 7, 0, 1, 1, 0); P('tyres', 8, 0, 1, 1, 0);
-      P('till', 14, 3, 2, 1, 0); P('stool', 14, 4, 1, 1, 2); P('settle', 14, 0, 2, 1, 2); P('planter', 12, 0, 1, 1, 0); for (const x of [13, 15]) P('shelf', x, 10, 1, 1, 0); P('crate', 16, 10, 1, 1, 0); P('tyres', 16, 6, 1, 1, 0); P('tyres', 15, 6, 1, 1, 0); P('barrel', 13, 5, 1, 1, 0); }); }
+/** A garage in three plans (business panel r2: one building at every seed): bays with the office and parts store to one
+ *  side; the office and parts counter across the street front with the bays behind and a door out the back; two bays
+ *  either side of the office and stores, one of them a wash and paint bay. Extras by seed: a compressor, an engine on its
+ *  stand, a diagnostic cart, a motorbike (a hover bike where there is power), chargers for the cars in cyber. */
+function garage(o) { const k = o.kit, carts = old(k), r = vr(o.seed, 2321), L = layOf(o.seed), cyber = k === 'cyber', tech = k === 'cyber' || k === 'space';
+  const names = { bay: carts ? "Cartwright's yard" : k === 'space' ? 'Vehicle bay' : 'Workshop bays', wash: carts ? 'Wheel shed' : k === 'space' ? 'Decon bay' : 'Wash and paint bay', front: 'Front office', parts: carts ? 'Timber store' : 'Parts store' };
+  const extras = (P, spots) => { const kinds = [carts ? 'workbench' : 'compressor', carts ? 'barrel' : 'enginestand', carts ? 'crate' : 'diagterm']; spots.forEach(([x, y, rot], i) => { if (i < 3 && (i === 0 || r() < .75)) P(kinds[i], x, y, 1, 1, rot); }); };
+  const bike = (P, x, y, rot) => { if (!carts && r() < .7) P('motorbike', x, y, 1, 2, rot); };
+  const office = (P, x0, y0, x1, y1, tx, ty, narrow) => { P('till', tx, ty, 2, 1, 0); P('stool', tx, ty + 1, 1, 1, 2); if (!narrow) P('settle', x1 - 1, y0, 2, 1, 2); P('planter', x0, y0, 1, 1, 0); if (tech) P('diagterm', x0, y1, 1, 1, 1); else P('filing', x0, y1, 1, 1, 1); };
+  const parts = (P, xs, y, rot) => { for (const x of xs) P('shelf', x, y, 1, 1, rot); };
+  if (L === 1) return tidy('garage', 17, 11, [['front', 0, 0, 9, 2, 'floor'], ['parts', 10, 0, 16, 2, 'earth'], ['bay', 0, 3, 16, 10, 'earth']], ['h,6,3', 'h,14,3', 'v,10,1'], [4, 5], [...front(2, 8, 13), ...back(3, 12)], names, (P) => {
+    office(P, 0, 0, 9, 2, 1, 0); P('tyres', 9, 2, 1, 1, 0); parts(P, [11, 12, 13, 15, 16], 2, 0); P('crate', 16, 0, 1, 1, 0); P('tyres', 10, 0, 1, 1, 0);
+    const lifts = [[1, 5], [4, 5], [8, 5], [11, 5]]; lifts.forEach(([x, y], i) => P(i === (Math.floor(r() * 4)) ? 'carfloor' : 'carlift', x, y, 2, 3, 0));
+    P('toolwall', 1, 10, 3, 1, 0); P('toolwall', 8, 10, 3, 1, 0); P('workbench', 5, 10, 2, 1, 0); extras(P, [[14, 6, 3], [14, 8, 3], [15, 4, 3]]); bike(P, 16, 8, 3); P('tyres', 0, 9, 1, 1, 1); P('barrel', 16, 10, 1, 1, 0); P('tyres', 12, 10, 1, 1, 0);
+    if (cyber) { P('charger', 3, 8, 1, 1, 0); P('charger', 10, 8, 1, 1, 0); } });
+  if (L === 2) return tidy('garage', 17, 11, [['bay', 0, 0, 6, 10, 'earth'], ['front', 7, 0, 10, 4, 'floor'], ['parts', 7, 5, 10, 10, 'earth'], ['wash', 11, 0, 16, 10, k === 'space' ? 'floor' : 'tiles']], ['v,7,2', 'v,11,2', 'h,9,5', 'v,7,8', 'v,11,8'], [8, 9], [...front(1, 5, 12, 15), ...left(5), ...right(5)], names, (P) => {
+    office(P, 7, 0, 10, 4, 8, 3, true); parts(P, [8, 9], 10, 0); P('shelf', 10, 7, 1, 1, 3); P('crate', 10, 10, 1, 1, 0); P('tyres', 7, 6, 1, 1, 1);
+    P(r() < .5 ? 'carlift' : 'carfloor', 1, 2, 2, 3, 0); P('carlift', 4, 2, 2, 3, 0); P('toolwall', 1, 10, 3, 1, 0); P('tyres', 6, 10, 1, 1, 0); P('tyres', 0, 7, 1, 1, 1); extras(P, [[5, 7, 0], [2, 7, 0], [4, 9, 0]]);
+    P('carfloor', 13, 3, 2, 3, 0); P('barrel', 11, 0, 1, 1, 0); P('barrel', 16, 0, 1, 1, 0); P('crate', 16, 10, 1, 1, 0); P(carts ? 'workbench' : 'compressor', 11, 9, 1, 1, 1); P('tub', 16, 7, 1, 1, 3); bike(P, 12, 7, 0);
+    if (!carts) P('fuelpump', 15, 0, 1, 1, 2); if (cyber) P('charger', 15, 4, 1, 1, 3); });
+  return tidy('garage', 17, 11, [['bay', 0, 0, 11, 10, 'earth'], ['front', 12, 0, 16, 4, 'floor'], ['parts', 12, 5, 16, 10, 'earth']], ['v,12,2', 'v,12,8'], [4, 5], [...front(9, 14), ...back(4)], names, (P) => {
+    { const bays = [[1, 4], [5, 4], [9, 3]].map(([x, y], i) => [x, y, i === 2 ? 'carfloor' : 'carlift']); if (r() < .5) [bays[0][2], bays[2][2]] = ['carfloor', 'carlift'];   // which bays hold a lift, which stand empty or hold a car on the floor (QC panels: two lifts and three cars at every seed)
+      const empty = Math.floor(r() * 3); bays.forEach(([x, y, t], i) => { if (i === empty && r() < .6) { P('crate', x, y + 1, 1, 1, 0); P('tyres', x + 1, y + 2, 1, 1, 0); } else P(t, x, y, 2, 3, 0); }); }
+    P('toolwall', 1, 10, 3, 1, 0); P('toolwall', 5, 10, 3, 1, 0); P('tyres', 11, 10, 1, 1, 0); P('barrel', 0, 0, 1, 1, 0); P('tyres', 0, 2, 1, 1, 0); P('crate', 7, 0, 1, 1, 0); if (!carts || k === 'scrap') P('fuelpump', 10, 0, 1, 1, 2);   // a pump at the bay door (business panel r1)
+    extras(P, [[9, 10, 0], [8, 8, 0], [4, 8, 0]]); if (cyber) { P('charger', 3, 3, 1, 1, 0); P('charger', 11, 5, 1, 1, 3); }
+    office(P, 12, 0, 16, 4, 14, 3); for (const x of [13, 15]) P('shelf', x, 10, 1, 1, 0); P('crate', 16, 10, 1, 1, 0); P('tyres', 16, 6, 1, 1, 0); bike(P, 13, 6, 1); P('barrel', 12, 5, 1, 1, 0); }); }
 function factory(o) { const k = o.kit;
   return one('factory', 21, 14, [['works', 0, 0, 15, 13, 'earth'], ['lockers', 16, 0, 20, 3, 'floor'], ['office', 16, 4, 20, 7, 'floor'], ['store', 16, 8, 20, 13, 'earth']], ['v,16,1', 'v,16,6', 'v,16,10'], [6, 7], [...front(2, 11), ...back(3, 7, 11), ...left(4, 9)],
     { works: old(k) ? 'Manufactory' : k === 'space' ? 'Fabrication deck' : 'Works floor', lockers: 'Locker room', office: "Foreman's office", store: 'Loading store' }, (P) => {
@@ -197,67 +223,190 @@ export function fitStations(pl, stations, kit = null) {
 }
 
 // ---------------------------------------------------------------- what a company's business needs that no town plan had (business plan asset step, 2027-01-01)
-/** A gym (the modern company's "Gym and spa"): the front desk and juice bar, a sauna and two changing rooms at the street, the
- *  training floor behind with a row of running machines, bikes and rowers, a free-weights corner on rubber, bags and mats. */
-function gym(o) { const k = o.kit, r = vr(o.seed, 6113), wide = r() < .5;
-  return one('gym', 18, 14, [['reception', 0, 0, 6, 3, 'tiles'], ['sauna', 7, 0, 11, 3, 'boards'], ['changing', 12, 0, 14, 3, 'tiles'], ['changing', 15, 0, 17, 3, 'tiles'], ['hall', 0, 4, 17, 13, 'floor']], ['h,4,4', 'h,9,4', 'h,13,4', 'h,16,4'], [3], [...front(1, 5, 9, 13, 16), ...left(7, 11), ...right(7, 11)],
-    { reception: o.room || 'Reception', sauna: 'Sauna', changing: 'Changing room', hall: 'Training floor' }, (P) => {
-      P('till', 0, 1, 2, 1, 1); P('coffeebar', 4, 3, 3, 1, 0); P('stool', 4, 2, 1, 1, 2); P('stool', 6, 2, 1, 1, 2); P('planter', 0, 0, 1, 1, 0); P('settle', 5, 0, 2, 1, 2);
-      P('saunabench', 7, 0, 5, 1, 2); P('saunabench', 7, 2, 1, 1, 1); P('bucket', 11, 3, 1, 1, 0);
-      for (const x0 of [12, 15]) { P('lockers', x0, 0, 3, 1, 2); P('form', x0, 2, 2, 1, 0); P('shower', x0 + 2, 3, 1, 1, 3); }
-      // the cardio row faces the front wall; which machines and how many move by seed
-      const row = wide ? ['treadmill', 'treadmill', 'treadmill', 'treadmill', 'bike', 'bike', 'rower', 'rower'] : ['treadmill', 'treadmill', 'treadmill', 'bike', 'bike', 'bike', 'rower'];
-      row.forEach((t, i) => P(t, 1 + i, 5, 1, t === 'bike' ? 1 : 2, 0));
-      P('gymfloor', 9, 8, 9, 6, 0, { walk: 1 }); P('mirrorwall', 9, 13, 5, 1, 0, { walk: 1 }); P('dumbbells', 10, 12, 3, 1, 0); P('squatrack', 15, 12, 2, 2, 0); if (r() < .6) P('squatrack', 15, 9, 2, 2, 3); else P('weights', 16, 9, 2, 1, 3);
-      P('weightbench', 10, 8, 1, 2, 2); P('weightbench', 13, 8, 1, 2, 2); P('crate', 17, 8, 1, 1, 3);
-      P('gymfloor', 0, 8, 9, 6, 0, { walk: 1 }); for (const y of [9, 11]) P('punchbag', 0, y, 1, 1, 1); for (const x of [3, 4, 5, 6]) if (x < 6 || r() < .5) P('yogamat', x, 10, 1, 2, 0, { walk: 1 }); P('kettlebells', 3, 13, 3, 1, 0); P('planter', 0, 13, 1, 1, 0); P('bin', 8, 13, 1, 1, 0);
-      for (let y = 9; y <= 12; y += 3) P('bike', 17, y, 1, 1, 3); }); }
-/** A livery stable (a post station in the east, a caravan yard in the wastes): a row of stalls along the back, the hay and the
- *  tack room at one end, the ostler's room at the street, a water trough and a cart or two in the aisle. */
-function stable(o) { const k = o.kit, r = vr(o.seed, 6131), flip = false,   /* vary() mirrors it by seed */ m = (x, w = 1) => (flip ? 17 - x - w + 1 : x), coats = ['bay', 'bay', 'chestnut', 'black', 'grey'];
-  const rooms = flip ? [['office', 13, 0, 17, 3, 'floor'], ['tack', 13, 4, 17, 8, 'boards'], ['aisle', 0, 0, 12, 8, 'earth']] : [['office', 0, 0, 4, 3, 'floor'], ['tack', 0, 4, 4, 8, 'boards'], ['aisle', 5, 0, 17, 8, 'earth']];
-  return one('stable', 18, 9, rooms, [flip ? 'v,13,2' : 'v,5,2', flip ? 'v,13,6' : 'v,5,6'], [flip ? 6 : 11, flip ? 7 : 12], [...front(flip ? 15 : 2), ...left(2), ...right(2), ...back(2, 15)],
-    { office: k === 'eastern' ? 'Post office' : "Ostler's room", tack: 'Tack and hay', aisle: k === 'eastern' ? 'Post stables' : k === 'scrap' ? 'Pens' : 'Stables' }, (P) => {
-      for (let x = 5; x <= 16; x++) P('horsestall', m(x), 7, 1, 2, 0, r() < .65 ? { horse: coats[Math.floor(r() * coats.length)] } : {});
-      P('hay', m(14), 1, 2, 2, 0); P('tub', m(6), 5, 1, 1, 0); P('mountblock', m(8), 1, 1, 1, 0);
-      if (r() < .6) P('openwagon', m(11, 2), 2, 2, 3, 0); else P('cart', m(11, 2), 3, 2, 1, 0); P('bucket', m(10), 5, 1, 1, 0);
-      P('bed', m(0), 0, 1, 2, flip ? 3 : 1); P('desk', m(3), 3, 1, 1, 0); P('chair', m(3), 2, 1, 1, 2); P('chest', m(1), 3, 1, 1, 0); P('candlestand', m(4), 0, 1, 1, 0);
-      for (const y of [4, 6]) P('rack', m(0), y, 1, 2, flip ? 3 : 1); P('hay', m(3), 7, 2, 2, 0); P('sack', m(2), 8, 1, 1, 0); P('chest', m(3), 4, 1, 1, 2); }); }
-/** A smithy (a machine shop after the old days): the forge on the back wall with its bellows and anvil, the quench tub, the
- *  grindstone and the iron rack; the counter and the wares at the street; the smith sleeps in the back. After the old days the
- *  same room holds lathes, benches and a tool wall, the forge a gas one (kits-works.js). */
-function smithy(o) { const k = o.kit, machine = powered(k), r = vr(o.seed, 6151), flip = false,   /* vary() mirrors it by seed */ m = (x, w = 1) => (flip ? 15 - x - w + 1 : x);
-  return one('smithy', 16, 11, [['shop', 0, 0, 15, 2, 'floor'], ['forge', 0, 3, 11, 10, machine ? 'floor' : 'earth'], ['back', 12, 3, 15, 10, 'boards']], [`h,${m(2)},3`, `h,${m(9)},3`, flip ? 'v,4,6' : 'v,12,6'], [m(6), m(7)], [...front(2, 12), ...left(6), ...right(6), ...back(5)],
-    { shop: machine ? 'Front counter' : 'Shop', forge: machine ? 'Machine shop' : 'Forge', back: machine ? 'Stores' : "Smith's room" }, (P) => {
-      P('counter', m(1, 3), 1, 3, 1, 0, { goods: 'smith' }); P('stool', m(2), 2, 1, 1, 0); P(machine ? 'toolwall' : 'weaponwall', m(8, 2), 2, 2, 1, 0); P('armsrack', m(15), 0, 1, 1, flip ? 1 : 3); P('table', m(11, 2), 0, 2, 1, 0, { goods: 'ironmonger' }); P('chest', m(0), -1, 1, 1, 2); for (const x of [5, 6, 12, 13, 14]) P('shelf', m(x), 2, 1, 1, 0, { goods: machine ? 'ironmonger' : 'smith' }); P('barrel', m(4), 2, 1, 1, 0); if (!machine) P('armsrack', m(15), 1, 1, 1, flip ? 1 : 3);
-      P('forge', m(1, 2), 9, 2, 2, 0); if (k !== 'space') P('anvil', m(3), 7, 1, 1, 0); P('tub', m(0), 7, 1, 1, flip ? 3 : 1); P('grindstone', m(7), 10, 1, 1, 0); P('ironrack', m(9, 2), 10, 2, 1, 0); if (!machine) P('charcoal', m(4, 2), 9, 2, 2, 0); else { P('barrel', m(4), 10, 1, 1, 0); P('crate', m(5), 10, 1, 1, 0); }   /* an oil drum and parts where the old forge kept its fuel */ P('bucket', m(2), 7, 1, 1, 0);
-      if (machine) { P('lathe', m(5, 2), 5, 2, 1, 0); P('lathe', m(5, 2), 7, 2, 1, 0); P('workbench', m(9, 2), 5, 2, 1, 2); P('workbench', m(9, 2), 7, 2, 1, 0); P('toolwall', m(3, 3), 3, 3, 1, 2); } else { P('bellows', m(0), 9, 1, 1, flip ? 3 : 1); P('workbench', m(8, 2), 5, 2, 1, 2); P('woodpile', m(11), 3, 1, 1, flip ? 1 : 3); P('anvil', m(5), 6, 1, 1, 0); P('choppingblock', m(6), 7, 1, 1, 0); P('toolwall', m(3, 3), 3, 3, 1, 2); }
-      P('bed', m(14), 9, 1, 2, 0); P('chest', m(12), 10, 1, 1, 0); P('shelf', m(15), 5, 1, 1, flip ? 1 : 3); P('barrel', m(12), 3, 1, 1, 2); P('crate', m(13), 3, 1, 1, 2); }); }
-/** A bathhouse (a wash house in the wastes, the 1920s' Turkish baths with a barber): the front room with its pegs and the
- *  keeper's counter, the great bath shared by all in the hall behind (owner 2027-01-01: one big bath, not a row of tubs), a
- *  sweating room, and the furnace that heats the water. */
-function baths(o) { const k = o.kit, r = vr(o.seed, 6197), tw = k === 'twenties' || o.barber;
-  return one('baths', 16, 13, [['entry', 0, 0, 9, 3, 'floor'], ['furnace', 10, 0, 15, 3, 'earth'], ['bathhall', 0, 4, 11, 12, 'tiles'], ['sweat', 12, 4, 15, 12, 'tiles']], ['h,2,4', 'h,7,4', 'v,12,8', 'v,10,1'], [4, 5], [...front(1, 8), ...left(7, 10), ...back(3, 8)],
-    { entry: tw ? 'Barber and baths' : 'Changing room', furnace: k === 'scrap' ? 'Fire room' : 'Furnace room', bathhall: k === 'scrap' ? 'Wash house' : 'Great bath', sweat: 'Sweating room' }, (P) => {
-      P('counter', 6, 1, 2, 1, 0); P('stool', 7, 2, 1, 1, 2); for (const y of [0, 1, 2]) P(k === 'scrap' ? 'crate' : 'cupboard', 0, y, 1, 1, 1); P('form', 1, 3, 3, 1, 0); P('candlestand', 9, 0, 1, 1, 3);
-      if (tw) { P('barberchair', 3, 1, 1, 1, 2); P('mirrorstation', 3, 0, 2, 1, 2); }
-      const pw = r() < .5 ? 7 : 6, px = Math.floor((12 - pw) / 2); P('pool', px, 7, pw, 4, 0); P('form', px, 5, 3, 1, 0); if (r() < .6) P('form', px + pw - 3, 5, 3, 1, 0); for (const y of [7, 9]) P('bucket', 0, y, 1, 1, 1); P('form', 11, 6, 1, 3, 3); P('washstand', 0, 12, 1, 1, 1); P('candlestand', 11, 12, 1, 1, 3);
-      P('saunabench', 13, 12, 3, 1, 0); P('saunabench', 15, 5, 1, 3, 3); P('brazier', 13, 7, 1, 1, 0); P('bucket', 12, 11, 1, 1, 1);
-      P('copper', 10, 2, 2, 2, 0); P('woodpile', 15, 3, 1, 1, 3); P('woodpile', 12, 3, 1, 1, 0); P('barrel', 15, 0, 1, 1, 3); P('tub', 13, 0, 1, 1, 2); }); }
-/** A hall of hired swords (an escort agency, a detective or security firm): the front room where contracts are taken, the
- *  common hall with its long table and the board of jobs, an armoury, the captain's office and a bunk room. */
-function guardhall(o) { const k = o.kit, desk = powered(k) || k === 'twenties', r = vr(o.seed, 6173);
-  return one('guardhall', 17, 13, [['front', 0, 0, 7, 4, desk ? 'tiles' : 'floor'], ['captain', 8, 0, 12, 4, 'floor'], ['armoury', 13, 0, 16, 4, 'boards'], ['common', 0, 5, 10, 12, 'floor'], ['bunks', 11, 5, 16, 12, 'boards']], ['h,3,5', 'v,8,2', 'v,13,2', 'h,14,5', 'v,11,9'], [3, 4], [...front(1, 6, 10, 15), ...left(8), ...right(8), ...back(4)],
-    { front: desk ? 'Front office' : 'Contract room', captain: desk ? "Chief's office" : "Captain's room", armoury: 'Armoury', common: desk ? 'Briefing room' : 'Common hall', bunks: 'Bunk room' }, (P) => {
-      P(desk ? 'till' : 'desk', 1, 3, 2, 1, 0); P('chair', 1, 2, 1, 1, 0); P('settle', 5, 0, 2, 1, 2); P('board', 7, 2, 1, 1, 3); P(desk ? 'planter' : 'candlestand', 0, 0, 1, 1, 0);
-      P('desk', 10, 3, 1, 1, 0); P('chair', 10, 2, 1, 1, 0); P('coffer', 12, 0, 1, 1, 3); P(desk ? 'cupboard' : 'chest', 8, 0, 1, 1, 1); P('bookstack', 11, 4, 2, 1, 0);
-      P('weaponwall', 13, 4, 2, 1, 0); P('armsrack', 16, 1, 1, 1, 3); P('armsrack', 16, 3, 1, 1, 3); P(desk ? 'lockers' : 'chest', 13, 0, 2, 1, 2);
-      if (desk && r() < .6) { P('holotable', 3, 8, 3, 2, 0); for (const x of [3, 5]) { P('chair', x, 7, 1, 1, 2); P('chair', x, 10, 1, 1, 0); } } else { P('longtable', 2, 8, 5, 1, 0, { nochair: 1 }); P('form', 2, 7, 5, 1, 2); P('form', 2, 9, 5, 1, 0); }
-      P('board', 0, 12, 1, 1, 0); P(desk ? 'coffeebar' : 'barrel', 8, 12, desk ? 3 : 1, 1, 0); P(desk ? 'settle' : 'hearth', 4, 12, 2, 1, 0, desk ? {} : { cook: 1 }); P('weaponwall', 0, 6, 1, 2, 1);
-      for (const x of [12, 14, 16]) P(desk ? 'bed' : 'bunk', x, 11, 1, 2, 0); P('chest', 13, 12, 1, 1, 0); P('chest', 15, 12, 1, 1, 0); P(desk ? 'lockers' : 'chest', 12, 5, 2, 1, 2); }); }
+/** Which of a trade's floor plans a seed draws: seeds 1, 2, 3 are the three plans, and vary() mirrors every other seed, so
+ *  neighbouring seeds (and two buildings of one trade) don't come out the same room (business panel r1 2027-01-01). */
+const tidy = (kind, Wi, Di, rs, inner, st, windows, names, fill) => one(kind, Wi, Di, rs, inner, st, windows, names, fill, { tidy: 1 });
+const layOf = (seed, n = 3) => (((seed || 1) - 1) % n + n) % n;
+/** A gym (the modern company's "Gym and spa"): the front desk and juice bar, a sauna and two changing rooms, the training
+ *  floor with a row of running machines, bikes and rowers, a free-weights corner on rubber, bags and mats. Cyber adds a VR
+ *  pod, a limb-calibration chair and a fight ring. Three plans. */
+function gym(o) { const k = o.kit, r = vr(o.seed, 6113), wide = r() < .5, L = layOf(o.seed), cy = k === 'cyber';
+  const names = { reception: o.room || 'Reception', sauna: 'Sauna', changing: 'Changing room', hall: 'Training floor' };
+  const cardio = (P, x, y, vert) => { const row = wide ? ['treadmill', 'treadmill', 'treadmill', 'bike', 'bike', 'rower', 'rower'] : ['treadmill', 'treadmill', 'bike', 'bike', 'bike', 'rower']; row.forEach((t, i) => vert ? P(t, x, y + i, t === 'bike' ? 1 : 2, 1, 1) : P(t, x + i, y, 1, t === 'bike' ? 1 : 2, 0)); };
+  const weights = (P, x, y) => { P('gymfloor', x, y, 7, 5, 0, { walk: 1 }); P('mirrorwall', x, y + 4, 4, 1, 0, { walk: 1 }); P('dumbbells', x + 1, y + 3, 3, 1, 0); P('squatrack', x + 5, y + 3, 2, 2, 0); P('weightbench', x, y, 1, 2, 2); P('weightbench', x + 3, y, 1, 2, 2); if (r() < .6) P('squatrack', x + 5, y, 2, 2, 3); else P('weights', x + 5, y, 2, 1, 3); };
+  const mats = (P, x, y) => { P('gymfloor', x, y, 6, 4, 0, { walk: 1 }); for (const yy of [y, y + 2]) P('punchbag', x, yy, 1, 1, 1); for (const xx of [x + 2, x + 3, x + 4]) if (xx < x + 4 || r() < .5) P('yogamat', xx, y + 1, 1, 2, 0, { walk: 1 }); P('kettlebells', x + 2, y + 3, 3, 1, 0); };
+  const cyberKit = (P, x, y, mx = x + 3, my = y - 1) => { if (!cy) return; P('capsule', x, y, 1, 2, 0); P('ripperchair', x + 1, y, 1, 2, 0); P('mats', mx, my, 3, 3, 0, { walk: 1 }); };
+  const desk = (P, x0) => { P('till', x0, 1, 2, 1, 1); P('coffeebar', x0 + 6, 0, 1, 2, 3); P('stool', x0 + 5, 1, 1, 1, 1); P('stool', x0 + 5, 2, 1, 1, 1); P('planter', x0, 0, 1, 1, 0); P('settle', x0 + 1, 3, 2, 1, 0); };
+  const change = (P, x0, y0, w, h) => { P('lockers', x0, y0, Math.min(3, w), 1, 2); P('form', x0, y0 + 2, 2, 1, 0); P('shower', x0 + w - 1, y0 + h - 1, 1, 1, 3); };
+  if (L === 1) return tidy('gym', 18, 14, [['reception', 0, 0, 6, 3, 'tiles'], ['changing', 7, 0, 9, 3, 'tiles'], ['changing', 10, 0, 12, 3, 'tiles'], ['sauna', 13, 0, 17, 3, 'boards'], ['hall', 0, 4, 17, 13, 'floor']], ['h,4,4', 'h,8,4', 'h,11,4', 'h,15,4'], [3], [...front(1, 5, 9, 13, 16), ...left(7, 11), ...right(7, 11)], names, (P) => {
+    desk(P, 0); change(P, 7, 0, 3, 4); change(P, 10, 0, 3, 4); P('saunabench', 13, 0, 5, 1, 2); P('saunabench', 17, 2, 1, 2, 3); P('bucket', 13, 3, 1, 1, 0);
+    cardio(P, 0, 6, true); weights(P, 9, 9); mats(P, 3, 10); cyberKit(P, 11, 5); if (!cy) { P('bike', 17, 5, 1, 1, 3); P('bike', 17, 6, 1, 1, 3); } P('planter', 17, 13, 1, 1, 0); P('bin', 8, 13, 1, 1, 0); });
+  if (L === 2) return tidy('gym', 18, 14, [['reception', 0, 0, 6, 3, 'tiles'], ['changing', 0, 4, 6, 7, 'tiles'], ['changing', 0, 8, 6, 10, 'tiles'], ['sauna', 0, 11, 6, 13, 'boards'], ['hall', 7, 0, 17, 13, 'floor']], ['v,7,2', 'v,7,6', 'v,7,9', 'v,7,12'], [3], [...front(1, 5, 9, 13, 16), ...left(5, 9, 12), ...right(7, 11)], names, (P) => {
+    desk(P, 0); change(P, 0, 4, 3, 4); change(P, 0, 8, 3, 3); P('saunabench', 0, 13, 5, 1, 0); P('saunabench', 0, 11, 1, 2, 1); P('bucket', 5, 11, 1, 1, 0);
+    cardio(P, 8, 0, false); weights(P, 11, 9); mats(P, 8, 4); cyberKit(P, 14, 3, 14, 5); if (!cy) P('kettlebells', 15, 5, 2, 1, 3); P('planter', 17, 2, 1, 1, 0); P('bin', 8, 13, 1, 1, 0); });
+  return tidy('gym', 18, 14, [['reception', 0, 0, 6, 3, 'tiles'], ['sauna', 7, 0, 11, 3, 'boards'], ['changing', 12, 0, 14, 3, 'tiles'], ['changing', 15, 0, 17, 3, 'tiles'], ['hall', 0, 4, 17, 13, 'floor']], ['h,4,4', 'h,9,4', 'h,13,4', 'h,16,4'], [3], [...front(1, 5, 9, 13, 16), ...left(7, 11), ...right(7, 11)], names, (P) => {
+    desk(P, 0); P('saunabench', 7, 0, 5, 1, 2); P('saunabench', 7, 2, 1, 1, 1); P('bucket', 11, 3, 1, 1, 0); change(P, 12, 0, 3, 4); change(P, 15, 0, 3, 4);
+    cardio(P, 1, 5, false); weights(P, 10, 9); mats(P, 0, 10); cyberKit(P, 12, 6); if (!cy) { P('bike', 17, 6, 1, 1, 3); P('bike', 17, 7, 1, 1, 3); } P('planter', 0, 8, 1, 1, 0); P('bin', 8, 13, 1, 1, 0); }); }
+/** A livery stable (a post station in the east, a caravan yard in the wastes): a row of stalls, the tack and hay, the ostler's
+ *  room, and along the aisle a trough, feed bins and the cart by the wide door. Three plans. */
+function stable(o) { const k = o.kit, r = vr(o.seed, 6131), L = layOf(o.seed), coats = ['bay', 'bay', 'chestnut', 'black', 'grey'], east = k === 'eastern', bin = 'barrel';   /* feed barrels */
+  const names = { office: east ? 'Post office' : "Ostler's room", tack: 'Tack and hay', aisle: east ? 'Post stables' : k === 'scrap' ? 'Pens' : 'Stables', bay: 'Cart bay' };
+  const stalls = (P, x0, x1, y, rot = 0) => { for (let x = x0; x <= x1; x++) P('horsestall', x, y, 1, 2, rot, r() < .65 ? { horse: coats[Math.floor(r() * coats.length)] } : {}); };
+  const office = (P, x0, y0) => { P('bed', x0, y0, 1, 2, 1); P('desk', x0 + 3, y0 + 3, 1, 1, 0); P('chair', x0 + 3, y0 + 2, 1, 1, 2); P('chest', x0 + 1, y0 + 3, 1, 1, 0); P('candlestand', x0 + 4, y0, 1, 1, 0); if (east) P('board', x0 + 2, y0, 1, 1, 2); };
+  const tack = (P, x0, y0, w, h) => { for (let y = y0; y < y0 + h - 1; y += 2) P('rack', x0, y, 1, 2, 1); P('hay', x0 + w - 2, y0 + h - 2, 2, 2, 0); P('sack', x0 + 2, y0 + h - 1, 1, 1, 0); P('chest', x0 + w - 1, y0, 1, 1, 3); if (east) P('armsrack', x0 + 2, y0, 1, 1, 2); };
+  const farrier = (P, x, y) => { P('anvil', x, y, 1, 1, 0); P('tub', x + 1, y, 1, 1, 0); };
+  if (L === 1) return tidy('stable', 18, 9, [['office', 0, 0, 4, 3, 'floor'], ['bay', 5, 0, 13, 3, 'earth'], ['tack', 14, 0, 17, 3, 'boards'], ['aisle', 0, 4, 17, 8, 'earth']], ['v,5,1', 'v,14,1', 'h,9,4', 'h,10,4'], [11, 12], [...front(2, 15), ...left(2, 6), ...right(2, 6), ...back(2, 15)], names, (P) => {
+    office(P, 0, 0); P(r() < .6 ? 'openwagon' : 'wagon', 6, 0, 2, 3, 0); P('mountblock', 13, 3, 1, 1, 0); P(bin, 9, 0, 1, 1, 2); P(bin, 10, 0, 1, 1, 2);
+    P('rack', 14, 2, 1, 2, 1); P('hay', 16, 2, 2, 2, 0); P('chest', 17, 0, 1, 1, 3);
+    stalls(P, 0, 17, 7); P('trough', 0, 4, 2, 1, 2); P('trough', 15, 4, 2, 1, 2); P('bucket', 4, 5, 1, 1, 0); if (r() < .5) farrier(P, 12, 5); else P('hay', 12, 5, 2, 1, 0); });
+  if (L === 2) return tidy('stable', 18, 9, [['office', 13, 0, 17, 3, 'floor'], ['tack', 13, 4, 17, 8, 'boards'], ['aisle', 0, 0, 12, 8, 'earth']], ['v,13,2', 'v,13,6'], [11, 12], [...front(15), ...left(2), ...right(2), ...back(2, 15)], names, (P) => {
+    stalls(P, 2, 12, 7); for (let y = 1; y <= 5; y++) P('horsestall', 0, y, 2, 1, 1, r() < .6 ? { horse: coats[Math.floor(r() * coats.length)] } : {});
+    P(r() < .6 ? 'openwagon' : 'cart', 7, 1, 2, 3, 0); P('trough', 3, 0, 2, 1, 2); P(bin, 5, 0, 1, 1, 2); P(bin, 6, 0, 1, 1, 2); P('bucket', 10, 5, 1, 1, 0); if (r() < .6) farrier(P, 4, 5);
+    P('bed', 17, 0, 1, 2, 3); P('desk', 14, 3, 1, 1, 0); P('chair', 14, 2, 1, 1, 2); P('chest', 16, 3, 1, 1, 0); P('candlestand', 13, 0, 1, 1, 0); if (east) P('board', 15, 0, 1, 1, 2);
+    for (const y of [4, 6]) P('rack', 17, y, 1, 2, 3); P('hay', 13, 7, 2, 2, 0); P('sack', 15, 8, 1, 1, 0); });
+  return tidy('stable', 18, 9, [['office', 0, 0, 4, 3, 'floor'], ['tack', 0, 4, 4, 8, 'boards'], ['aisle', 5, 0, 17, 8, 'earth']], ['v,5,2', 'v,5,6'], [11, 12], [...front(2), ...left(2), ...right(2), ...back(2, 15)], names, (P) => {
+    stalls(P, 5, 16, 7); P('trough', 14, 0, 2, 1, 2); P(bin, 6, 0, 1, 1, 2); P(bin, 7, 0, 1, 1, 2); P('mountblock', 9, 0, 1, 1, 0); P('hay', 16, 0, 2, 2, 0);
+    P(r() < .6 ? 'openwagon' : 'cart', 8, 2, 2, 3, 0); P('tub', 6, 5, 1, 1, 0); P('bucket', 12, 5, 1, 1, 0); if (r() < .5) farrier(P, 14, 4);
+    office(P, 0, 0); tack(P, 0, 4, 5, 5); }); }
+/** A smithy (a machine shop after the old days): the forge with its bellows, anvil and quench tub, the grindstone and iron
+ *  rack; a shop with its goods at the street; the smith's room. After the old days: lathes, a drill press, a welding bench, a
+ *  parts counter, and the back room is a store. Three plans. */
+function smithy(o) { const k = o.kit, machine = powered(k), r = vr(o.seed, 6151), L = layOf(o.seed), farrier = !machine && r() < .6;
+  const names = { shop: machine ? 'Parts counter' : 'Shop', forge: machine ? 'Machine shop' : 'Forge', back: machine ? 'Stores' : "Smith's room", store: machine ? 'Stores' : 'Coal store' };
+  const goods = machine ? 'ironmonger' : 'smith';
+  const room = (P, x0, y0, x1, y1) => { if (machine) { P('shelf', x0, y1, 1, 1, 1, { goods }); P('crate', x1, y1, 1, 1, 0); P('barrel', x1, y0, 1, 1, 3); P('crate', x0 + 1, y1, 1, 1, 0); P('cupboard', x1, y0 + 1, 1, 1, 3); } else { P('bed', x1, y1 - 1, 1, 2, 0); P('chest', x0, y1, 1, 1, 0); P('shelf', x0, y0, 1, 1, 1); P('candlestand', x1, y0, 1, 1, 3); } };
+  const forge = (P, x, y, rot) => { P('forge', x, y, 2, 2, rot); };
+  if (L === 1) return tidy('smithy', 16, 11, [['shop', 0, 0, 9, 3, 'floor'], ['back', 10, 0, 15, 3, 'boards'], ['forge', 0, 4, 15, 10, machine ? 'floor' : 'earth']], ['h,4,4', 'h,12,4'], [6, 7], [...front(2, 12), ...left(6), ...right(6), ...back(5, 10)], names, (P) => {
+    P('counter', 2, 2, 3, 1, 0, { goods }); P('stool', 3, 3, 1, 1, 0); P(machine ? 'cupboard' : 'armsrack', 0, 0, 1, 1, 1); P(machine ? 'toolwall' : 'weaponwall', 0, 1, 1, 2, 1); for (const x of [8, 9]) P('shelf', x, 3, 1, 1, 0, { goods }); P('table', 8, 0, 2, 1, 2, { goods: 'ironmonger' });
+    room(P, 10, 0, 15, 3); forge(P, 14, 6, 3); P('tub', machine ? 13 : 13, machine ? 9 : 8, 1, 1, 0); P('grindstone', 1, 10, 1, 1, 0); P('ironrack', 3, 10, 2, 1, 0);
+    if (machine) { P('lathe', 2, 6, 2, 1, 0); P('lathe', 2, 8, 2, 1, 0); P('stampress', 6, 6, 2, 2, 0); P('workbench', 9, 10, 2, 1, 0); P('toolwall', 6, 10, 3, 1, 0); P('barrel', 15, 10, 1, 1, 3); P('crate', 0, 5, 1, 1, 1); }
+    else { P('anvil', 12, 7, 1, 1, 0); P('bellows', 15, 8, 1, 1, 3); P('charcoal', 14, 4, 2, 2, 0); P('workbench', 6, 10, 2, 1, 0); P('toolwall', 9, 10, 3, 1, 0); P('choppingblock', 10, 7, 1, 1, 0); P('anvil', 11, 6, 1, 1, 0); P('ironrack', 5, 5, 2, 1, 2); P('crate', 2, 5, 1, 1, 0); if (farrier) { P('trough', 0, 5, 1, 2, 1); P('woodpile', 0, 8, 1, 1, 1); P('tub', 3, 8, 1, 1, 0); } else P('woodpile', 0, 5, 1, 1, 1); P('bucket', 12, 9, 1, 1, 0); } });   // the striker's anvil beside the smith's, both by the forge mouth (business panel r2)
+  if (L === 2) return tidy('smithy', 16, 11, [['back', 0, 0, 3, 4, 'boards'], ['shop', 4, 0, 15, 2, 'floor'], ['store', 0, 5, 3, 10, 'earth'], ['forge', 4, 3, 15, 10, machine ? 'floor' : 'earth']], ['v,4,1', 'h,11,3', 'v,4,8', 'h,1,5'], [6, 7], [...front(1, 12), ...left(7), ...right(6), ...back(9)], names, (P) => {
+    P('counter', 12, 1, 3, 1, 0, { goods }); P('stool', 13, 0, 1, 1, 2); for (const x of [8, 9]) P('shelf', x, 2, 1, 1, 0, { goods }); P(machine ? 'toolwall' : 'weaponwall', 4, 2, 2, 1, 0); P(machine ? 'cupboard' : 'armsrack', 15, 2, 1, 1, 3); P('table', 9, 0, 2, 1, 2, { goods: 'ironmonger' });
+    room(P, 0, 0, 3, 4); forge(P, 8, 9, 0); P('tub', 7, 7, 1, 1, 0); P('grindstone', 14, 10, 1, 1, 0); P('ironrack', 12, 10, 2, 1, 0); P('workbench', 15, 5, 1, 2, 3); P('toolwall', 4, 4, 1, 3, 1);
+    if (machine) { P('lathe', 11, 5, 2, 1, 0); P('lathe', 11, 7, 2, 1, 0); P('stampress', 5, 8, 2, 2, 0); P('crate', 0, 10, 1, 1, 0); P('crate', 0, 9, 1, 1, 1); P('barrel', 3, 10, 1, 1, 0); P('shelf', 0, 6, 1, 1, 1, { goods }); }
+    else { P('anvil', 9, 7, 1, 1, 0); P('bellows', 10, 10, 1, 1, 0); P('charcoal', 0, 9, 2, 2, 0); P('woodpile', 2, 10, 1, 1, 0); P('barrel', 0, 6, 1, 1, 1); P('crate', 3, 6, 1, 1, 3); P('choppingblock', 12, 6, 1, 1, 0); if (farrier) { P('trough', 5, 5, 2, 1, 0); P('anvil', 6, 7, 1, 1, 0); } P('bucket', 7, 9, 1, 1, 0); } });
+  return tidy('smithy', 16, 11, [['shop', 0, 0, 15, 2, 'floor'], ['forge', 0, 3, 11, 10, machine ? 'floor' : 'earth'], ['back', 12, 3, 15, 10, 'boards']], ['h,2,3', 'h,9,3', 'v,12,6'], [6, 7], [...front(2, 12), ...left(6), ...right(6), ...back(5)], names, (P) => {
+    P('counter', 1, 1, 3, 1, 0, { goods }); P('stool', 2, 0, 1, 1, 2); P(machine ? 'toolwall' : 'weaponwall', 11, 2, 2, 1, 0); P(machine ? 'cupboard' : 'armsrack', 15, 0, 1, 1, 3); P('table', 12, 0, 2, 1, 2, { goods: 'ironmonger' }); for (const x of [4, 5]) P('shelf', x, 2, 1, 1, 0, { goods }); P('chest', 0, 0, 1, 1, 1); P('barrel', 14, 2, 1, 1, 0);
+    forge(P, 1, 9, 0); if (k !== 'space') P('anvil', 3, 7, 1, 1, 0); P('tub', 0, 7, 1, 1, 1); P('grindstone', 7, 10, 1, 1, 0); P('ironrack', 9, 10, 2, 1, 0); P('bucket', 2, 7, 1, 1, 0); P('toolwall', 3, 3, 3, 1, 2);
+    if (machine) { P('lathe', 5, 5, 2, 1, 0); P('lathe', 5, 7, 2, 1, 0); P('workbench', 9, 5, 2, 1, 2); P('stampress', 9, 7, 2, 2, 0); P('barrel', 4, 10, 1, 1, 0); P('crate', 5, 10, 1, 1, 0); }
+    else { P('bellows', 0, 9, 1, 1, 1); P('charcoal', 4, 9, 2, 2, 0); P('workbench', 8, 5, 2, 1, 2); P('woodpile', 11, 4, 1, 1, 3); P('anvil', 5, 6, 1, 1, 0); P('choppingblock', 6, 7, 1, 1, 0); if (farrier) { P('trough', 9, 7, 2, 1, 0); P('anvil', 10, 8, 1, 1, 0); } }
+    room(P, 12, 3, 15, 10); }); }
+/** A bathhouse: the front room with its pegs and the keeper's counter, the great bath shared by all (owner 2027-01-01: one big
+ *  bath, not a row of tubs), a sweating room and the furnace. The east rests after the bath with tea on couches; a station's
+ *  baths are a soak pool with loungers, steam pods and a plant room; the 1920s keeps its barber. Three plans. */
+function baths(o) { const k = o.kit, r = vr(o.seed, 6197), tw = k === 'twenties' || o.barber, L = layOf(o.seed), sp = k === 'space', east = k === 'eastern';
+  const names = { entry: tw ? 'Barber and baths' : east ? 'Tea and rest room' : sp ? 'Lounge' : 'Changing room', furnace: sp ? 'Plant room' : k === 'scrap' ? 'Fire room' : 'Furnace room', bathhall: sp ? 'Soak pool' : k === 'scrap' ? 'Wash house' : 'Great bath', sweat: sp ? 'Steam room' : 'Sweating room' };
+  const entry = (P, x0, y0, x1, y1) => { const free = []; for (let x = x0 + 1; x < x1; x++) if (x !== 4 && x !== 5) free.push(x); const pairs = []; for (let i = 0; i + 1 < free.length; i++) if (free[i + 1] === free[i] + 1) { pairs.push(free[i]); i++; }
+    for (let y = y0; y < Math.min(y1, y0 + 3); y++) P(k === 'scrap' ? 'crate' : sp ? 'lockers' : 'cupboard', x0, y, 1, 1, 1); P('candlestand', x1, y0, 1, 1, 3);
+    const [c, a2, b2] = [pairs[pairs.length - 1], pairs[0], pairs[1]]; P('counter', c, y0 + 1, 2, 1, 2); P('stool', c, y0, 1, 1, 0);
+    if (tw) { for (const x of [a2, b2]) if (x != null && x !== c) { P('mirrorstation', x, y0, 2, 1, 2); P('barberchair', x, y0 + 1, 1, 1, 2); P('barberchair', x + 1, y0 + 1, 1, 1, 2); } P('shoeshine', x1, y1 - 1, 1, 1, 3); P('hatstand', x1, y1, 1, 1, 3); }   // two chairs at each mirror, a shoeshine stand, a hat stand (business panel r2)
+    else if (east) { for (const x of [a2, b2]) if (x != null && x !== c) { P('settle', x, y0, 2, 1, 2); P('teatable', x, y0 + 1, 2, 1, 0); } }
+    else if (sp) { if (a2 !== c) P('massagebed', a2, y0, 1, 2, 2); if (b2 != null && b2 !== c) P('planter', b2, y0, 1, 1, 0); }
+    else if (a2 !== c) P('form', a2, y0 + 1, 2, 1, 0); };
+  const pool = (P, x0, y0, x1, y1) => { const pw = Math.min(7, x1 - x0 - 3) - (r() < .5 ? 0 : 1), px = x0 + Math.floor((x1 - x0 + 1 - pw) / 2), py = y0 + 2; P('pool', px, py, pw, 4, 0);
+    if (sp) { P('lounger', px, py + 4, 1, 2, 0); P('lounger', px + 2, py + 4, 1, 2, 0); if (pw > 5) P('lounger', px + pw - 1, py + 4, 1, 2, 0); } else { P('form', px, py + 5, 3, 1, 0); if (r() < .6) P('form', px + pw - 3, py + 5, 3, 1, 0); }
+    if (!sp) { P('bucket', x0, py, 1, 1, 1); P('bucket', x0, py + 2, 1, 1, 1); P('washstand', x0, y1, 1, 1, 1); } else P('planter', x0, y1, 1, 1, 0); P('candlestand', x1, y1, 1, 1, 3); };
+  const sweat = (P, x0, y0, x1, y1) => { if (sp) { P('capsule', x0 + 1, y1 - 1, 1, 2, 0); P('capsule', x1 - 1, y1 - 1, 1, 2, 0); P('lounger', x1, y0, 1, 2, 3); return; } const bench = tw ? 'sweatbench' : 'saunabench'; P(bench, x0 + 1, y1, x1 - x0, 1, 0); P(bench, x1, y0 + 1, 1, 3, 3); P(tw ? 'stoneheater' : 'brazier', x0 + 1, y0 + 2, 1, 1, 0); P('bucket', x0, y1 - 1, 1, 1, 1); };   // the 1920s: tiered slatted benches and a hot-stone heater (the kit swap made sofas and a floor lamp)
+  const furnace = (P, x0, y0, x1, y1) => { if (sp) { P('boiler', x0, y1 - 1, 2, 2, 0); P('tank', x1, y1, 1, 1, 3); P('crate', x1, y0, 1, 1, 3); return; } P('copper', x0, y1 - 1, 2, 2, 0); P('woodpile', x1, y1, 1, 1, 3); P('woodpile', x0 + 2, y1, 1, 1, 0); P('barrel', x1, y0, 1, 1, 3); P('tub', x0 + 2, y0, 1, 1, 2); };
+  if (L === 1) return tidy('baths', 16, 13, [['entry', 0, 0, 9, 3, 'floor'], ['sweat', 10, 0, 15, 5, 'tiles'], ['bathhall', 0, 4, 9, 12, 'tiles'], ['furnace', 10, 6, 15, 12, 'earth']], ['h,2,4', 'h,7,4', 'v,10,1', 'v,10,9'], [4, 5], [...front(1, 8, 13), ...left(7, 10), ...back(3, 8)], names, (P) => {
+    entry(P, 0, 0, 9, 3); sweat(P, 10, 0, 15, 5); pool(P, 0, 4, 9, 12); furnace(P, 11, 6, 15, 12); });
+  if (L === 2) return tidy('baths', 16, 13, [['entry', 0, 0, 15, 2, 'floor'], ['bathhall', 0, 3, 11, 12, 'tiles'], ['sweat', 12, 3, 15, 7, 'tiles'], ['furnace', 12, 8, 15, 12, 'earth']], ['h,8,3', 'v,12,5', 'v,12,10'], [4, 5], [...front(1, 10, 14), ...left(7, 10), ...back(3, 8)], names, (P) => {
+    entry(P, 9, 0, 15, 2); P('form', 0, 2, 3, 1, 0); P('cupboard', 0, 0, 1, 1, 1); pool(P, 0, 4, 11, 12); sweat(P, 12, 3, 15, 7); furnace(P, 12, 8, 15, 12); });
+  return tidy('baths', 16, 13, [['entry', 0, 0, 9, 3, 'floor'], ['furnace', 10, 0, 15, 3, 'earth'], ['bathhall', 0, 4, 11, 12, 'tiles'], ['sweat', 12, 4, 15, 12, 'tiles']], ['h,2,4', 'h,7,4', 'v,12,8', 'v,10,1'], [4, 5], [...front(1, 8), ...left(7, 10), ...back(3, 8)], names, (P) => {
+    entry(P, 0, 0, 9, 3); furnace(P, 11, 0, 15, 3); pool(P, 0, 4, 11, 12); sweat(P, 12, 8, 15, 12); }); }
+/** A hall of hired swords (an escort agency, a detective or security firm): a front room with the board of contracts and a
+ *  bench for callers, a captain's room, an armoury, a common hall with its training corner, and bunks. Where there is power the
+ *  bunks are a control room with its wall of monitors and the common hall a ready room with lockers. Three plans. */
+function guardhall(o) { const k = o.kit === 'modern' && o.period === 'twenties' ? 'twenties' : o.kit, desk = powered(k) || k === 'twenties', tech = powered(k), r = vr(o.seed, 6173), L = layOf(o.seed), east = k === 'eastern';
+  const names = { front: desk ? 'Front office' : 'Contract room', captain: desk ? "Chief's office" : "Captain's room", armoury: 'Armoury', common: tech ? 'Ready room' : desk ? 'Briefing room' : 'Common hall', bunks: tech ? 'Control room' : k === 'twenties' ? 'Wire room' : 'Bunk room', yard: 'Training yard' };
+  const frontRoom = (P, x0, y0, x1, y1) => { P(desk ? 'till' : 'desk', x0 + 1, y1 - 1, 2, 1, 0); P('chair', x0 + 1, y1 - 2, 1, 1, 0); P('settle', x1 - 2, y0, 2, 1, 2); P('board', x1, y0, 1, 2, 3); P(desk ? 'planter' : 'candlestand', x0, y0, 1, 1, 0); P('coffer', x0, y1, 1, 1, 0); P(k === 'twenties' ? 'hatstand' : 'chair', x1, y1, 1, 1, 3); if (y1 - y0 >= 4) P(k === 'twenties' ? 'pinmap' : tech ? 'monitorwall' : 'board', x0 + 4, y1, 2, 1, 0); };   // a strongbox for the fees, a job board (business panel r2)
+  const captain = (P, x0, y0, x1, y1) => { P('desk', x1 - 2, y1 - 1, 1, 1, 0); P('chair', x1 - 2, y1 - 2, 1, 1, 0); P('coffer', x1, y0, 1, 1, 3); P(desk ? 'cupboard' : 'chest', x0, y0, 1, 1, 1); P('bookstack', x0, y1, 2, 1, 0); if (east) P('image', x1, y1, 1, 1, 3); };
+  const armoury = (P, x0, y0, x1, y1) => { P('weaponwall', x1 - 1, y1, 2, 1, 0); P('armsrack', x1, y0, 1, 1, 3); P(tech ? 'cupboard' : 'armsrack', x1, y0 + 2, 1, 1, 3); P(desk ? 'lockers' : 'chest', x0, y0, 2, 1, 2); };
+  const bunks = (P, x0, y0, x1, y1) => { if (tech) { P('monitorwall', x0 + 1, y1, 3, 1, 0); P('chair', x0 + 1, y1 - 1, 1, 1, 0); P('chair', x0 + 3, y1 - 1, 1, 1, 0); P('serverrack', x1, y0, 1, 1, 3); P('desk', x1, y1 - 2, 1, 1, 3); P('chair', x1 - 1, y1 - 2, 1, 1, 1); return; }
+    // the 1920s agency's wire room: the switchboard and its operator, the pinned city map, the files, one cot for the night man
+    if (k === 'twenties') { P('switchboard', x0 + 1, y1, 2, 1, 0); P('chair', x0 + 1, y1 - 1, 1, 1, 0); P('pinmap', x1, y0, 1, 2, 3); P('filing', x0, y0, 1, 1, 1); P('filing', x0, y0 + 1, 1, 1, 1); P('desk', x1 - 1, y1 - 1, 1, 1, 3); P('chair', x1 - 2, y1 - 1, 1, 1, 1); P('bed', x1, y1 - 1, 1, 2, 0); return; }
+    for (let x = x0 + 1; x <= x1; x += 2) P(k === 'twenties' && x > x0 + 1 ? 'chest' : desk ? 'bed' : 'bunk', x, y1 - 1, 1, 2, 0); P('chest', x0, y1, 1, 1, 0); P(desk ? 'lockers' : 'chest', x0 + 1, y0, 2, 1, 2); };
+  const train = (P, x0, y0, big) => { P(tech ? 'gymfloor' : 'mats', x0, y0, 3, 3, 0, { walk: 1 }); P(tech ? 'punchbag' : 'dummy', x0 + 3, y0 + 1, 1, 1, 0); if (big) { P('dummy', x0 + 1, y0 + 3, 1, 1, 0); P('armsrack', x0 - 1, y0 + 2, 1, 1, 1); } };
+  const hall = (P, x0, y0, tableAt) => { if (tech && r() < .7) { P('holotable', tableAt[0], tableAt[1], 3, 2, 0); P('chair', tableAt[0], tableAt[1] - 1, 1, 1, 2); P('chair', tableAt[0] + 2, tableAt[1] - 1, 1, 1, 2); P('chair', tableAt[0], tableAt[1] + 2, 1, 1, 0); P('chair', tableAt[0] + 2, tableAt[1] + 2, 1, 1, 0); }
+    else { P('longtable', tableAt[0], tableAt[1], 5, 1, 0, { nochair: 1 }); P('form', tableAt[0], tableAt[1] - 1, 5, 1, 2); P('form', tableAt[0], tableAt[1] + 1, 5, 1, 0); } };
+  if (L === 1) return tidy('guardhall', 17, 13, [['front', 0, 0, 7, 4, desk ? 'tiles' : 'floor'], ['yard', 8, 0, 16, 4, tech ? 'floor' : 'earth'], ['captain', 0, 5, 4, 8, 'floor'], ['armoury', 0, 9, 4, 12, 'boards'], ['common', 5, 5, 11, 12, 'floor'], ['bunks', 12, 5, 16, 12, 'boards']], ['v,8,2', 'h,2,5', 'h,6,5', 'v,5,10', 'v,12,8'], [3, 4], [...front(1, 6, 10, 15), ...left(7, 10), ...right(8), ...back(8)], names, (P) => {
+    frontRoom(P, 0, 0, 7, 4); train(P, 10, 1, true); if (east) P('gong', 16, 0, 1, 1, 3); P('weaponwall', 14, 4, 2, 1, 0); captain(P, 0, 5, 4, 8); armoury(P, 0, 9, 4, 12);
+    hall(P, 5, 5, [6, 8]); P('board', 11, 6, 1, 2, 3); P(desk ? 'coffeebar' : 'hearth', 7, 12, desk ? 3 : 2, 1, 0, desk ? {} : { cook: 1 }); P(tech ? 'lockers' : 'barrel', 5, 12, tech ? 2 : 1, 1, 0); bunks(P, 12, 5, 16, 12); });
+  if (L === 2) return tidy('guardhall', 17, 13, [['front', 0, 0, 7, 3, desk ? 'tiles' : 'floor'], ['bunks', 8, 0, 16, 3, 'boards'], ['captain', 0, 4, 4, 7, 'floor'], ['armoury', 0, 8, 4, 12, 'boards'], ['common', 5, 4, 16, 12, 'floor']], ['h,6,4', 'h,12,4', 'h,2,4', 'v,5,10'], [3, 4], [...front(1, 6, 10, 15), ...left(6, 10), ...right(8), ...back(8, 13)], names, (P) => {
+    frontRoom(P, 0, 0, 7, 3); bunks(P, 8, 0, 16, 3); captain(P, 0, 4, 4, 7); armoury(P, 0, 8, 4, 12);
+    hall(P, 5, 4, [6, 9]); train(P, 13, 8, true); P('board', 5, 12, 2, 1, 0); P(desk ? 'coffeebar' : 'hearth', 8, 12, desk ? 3 : 2, 1, 0, desk ? {} : { cook: 1 }); P(tech ? 'lockers' : 'barrel', 16, 4, 1, 2, 3); P('weaponwall', 11, 12, 2, 1, 0); if (east) P('gong', 16, 7, 1, 1, 3); });
+  return tidy('guardhall', 17, 13, [['front', 0, 0, 7, 4, desk ? 'tiles' : 'floor'], ['captain', 8, 0, 12, 4, 'floor'], ['armoury', 13, 0, 16, 4, 'boards'], ['common', 0, 5, 10, 12, 'floor'], ['bunks', 11, 5, 16, 12, 'boards']], ['h,3,5', 'v,8,2', 'v,13,2', 'h,14,5', 'v,11,9'], [3, 4], [...front(1, 6, 10, 15), ...left(8), ...right(8), ...back(4)], names, (P) => {
+    frontRoom(P, 0, 0, 7, 4); captain(P, 8, 0, 12, 4); armoury(P, 13, 0, 16, 4);
+    hall(P, 0, 5, [1, 8]); train(P, 7, 9, false); P('board', 0, 12, 1, 1, 0); P(desk ? 'coffeebar' : 'hearth', 2, 12, desk ? 3 : 2, 1, 0, desk ? {} : { cook: 1 }); P('weaponwall', 0, 6, 1, 2, 1); if (east) P('gong', 10, 5, 1, 1, 3); bunks(P, 11, 5, 16, 12); }); }
+/** An enchanter's house, its own in every setting: the shop of charged goods at the street (cases of rings and blades, scrolls,
+ *  crystals), and the working room made the centre: a circle on the floor, the working altar with a blade on it, a focus on its
+ *  pillar, a lectern, candles about the circle. The 1920s is a spiritualist's parlour round a séance table, cyberpunk a firmware
+ *  tuner's with a diagnostic chair and servers, space an attunement lab with containment vats, the wastes a charm-maker's shack
+ *  with charms strung on wire and a brazier. Three plans. */
+const ENCHANT = { medieval: ["Enchanter's shop", 'Enchanting room'], eastern: ['Talisman shop', 'Talisman hall'], twenties: ["Spiritualist's parlour", 'Séance room'], modern: ['Crystal shop', 'Ritual room'], cyber: ['Firmware tuner', 'Tuning bay'], space: ['Attunement lab', 'Containment room'], scrap: ["Charm-maker's shack", 'Charm room'] };
+function enchanter(o) { const k0 = o.kit || 'medieval', k = k0 === 'modern' && o.period === 'twenties' ? 'twenties' : k0, r = vr(o.seed, 6211), L = layOf(o.seed), [shopName, workName] = ENCHANT[k] || ENCHANT.medieval;
+  const names = { shop: shopName, work: workName, study: k === 'cyber' || k === 'space' ? 'Server room' : 'Library' };
+  const goods = k === 'cyber' || k === 'space' ? 'tech' : k === 'twenties' ? 'books' : 'enchanter';
+  // business panel r2: no more than two bookcases in the 1920s and the wastes (they read as bookshops), none of paper where
+  // there is power; display tables kit-swap into café tables, so the goods stand in glass cases there
+  let shelvesLeft = 2; const books = (P, x, y, w, h, rot) => { const cells = w * h;
+    if (k === 'cyber' || k === 'space') { for (let n = 0; n < cells; n++) P(n % 2 ? 'shelving' : 'serverrack', w > 1 ? x + n : x, w > 1 ? y : y + n, 1, 1, rot, { goods }); return; }
+    if ((k === 'twenties' || k === 'scrap') && shelvesLeft-- <= 0) { for (let n = 0; n < cells; n++) P(k === 'scrap' ? 'crate' : n === 0 ? 'wardrobe' : 'candlestand', w > 1 ? x + n : x, w > 1 ? y : y + n, 1, 1, rot); return; }
+    P('bookstack', x, y, w, h, rot); };
+  const dtable = (P, x, y, w, h, rot) => P(k === 'medieval' || k === 'eastern' || k === 'modern' ? 'table' : 'glowcase', x, y, w, h, rot, { goods });
+  // the circle at (ax, ay) 3x3, the altar behind it at B [x, y, w, h, rot], two free cells S and a free wall run F [x, y, w, h, rot]
+  const work = (P, ax, ay, B, S, F) => {
+    if (k === 'twenties') { P('carpet', ax, ay, 3, 3, 0, { walk: 1 }); P('seance', ax, ay, 2, 2, 0); P('chair', ax + 2, ay, 1, 1, 3); P('chair', ax + 2, ay + 1, 1, 1, 3); P('chair', ax, ay + 2, 1, 1, 2); P('chair', ax + 1, ay + 2, 1, 1, 2); P('wardrobe', B[0], B[1], 1, 1, B[4]); P('glowcase', ...S[0], 1, 1, 0); P('candlestand', ...S[1], 1, 1, 0); P('dresser', ...F); return; }   // a spirit cabinet behind, a crystal ball under glass
+    P('arcane', ax, ay, 3, 3, 0, { walk: 1 });
+    if (k === 'cyber') { P('ripperchair', ax + 1, ay + 1, 1, 2, 0, { walk: 1 }); P('serverrack', B[0], B[1], 1, 1, B[4]); P('shelving', B[3] === 1 ? B[0] + 1 : B[0], B[3] === 1 ? B[1] : B[1] + 1, 1, 1, B[4], { goods }); P('serverrack', ...S[0], 1, 1, 0); P('serverrack', ...S[1], 1, 1, 0); P('holotable', ...F); return; }   // the diagnostic chair in the sigil, wired to the racks
+    if (k === 'space') { P('labbench', ...B); P('serverrack', ...S[0], 1, 1, 0); P('serverrack', ...S[1], 1, 1, 0); P('holotable', ...F); return; }   // the pods and scanner are the sigil itself
+    P('workaltar', ...B);
+    for (const [x, y] of [[ax - 1, ay - 1], [ax + 3, ay - 1], [ax - 1, ay + 3], [ax + 3, ay + 3]]) P('candlestand', x, y, 1, 1, 0);
+    if (k === 'scrap') { P('brazier', ax + 1, ay + 1, 1, 1, 0, { walk: 1 }); P('charmline', ...F); P('charmline', ...S[0], 2, 1, 0); P('crate', ...S[1], 1, 1, 0); return; }   // the brazier in the middle of the charm room, charms strung about
+    P('focus', ax + 1, ay + 1, 1, 1, 0, { walk: 1 }); P('crystals', ...S[0], 1, 1, 0); P('lectern', ...S[1], 1, 1, 0); P('enchantbench', ...F); };   // the focus in the circle's heart
+  const shelves = (P, xs, y, rot) => { for (const x of xs) P(k === 'cyber' || k === 'space' ? 'shelving' : 'shelf', x, y, 1, 1, rot, { goods }); }, column = (P, x, ys, rot) => { for (const y of ys) P(k === 'cyber' || k === 'space' ? 'shelving' : 'shelf', x, y, 1, 1, rot, { goods }); };
+  const cases = (P, x, y, w, h, rot) => P(k === 'scrap' ? 'table' : 'glowcase', x, y, w, h, rot, k === 'scrap' ? { goods } : {});
+  if (L === 1) return tidy('enchanter', 12, 10, [['shop', 0, 0, 6, 9, 'floor'], ['work', 7, 0, 11, 9, k === 'scrap' ? 'earth' : 'boards']], ['v,7,7'], [5, 6], [...front(2, 9), ...left(3, 7), ...right(3, 7), ...back(3, 9)], names, (P) => {
+    P('counter', 2, 6, 3, 1, 0, { goods }); P('stool', 3, 7, 1, 1, 0); cases(P, 0, 1, 1, 2, 1); cases(P, 0, 4, 1, 2, 1); shelves(P, [0, 1, 2, 3, 4], 9, 0); dtable(P, 3, 2, 2, 1, 0); P('crystals', 6, 9, 1, 1, 3); P('candlestand', 6, 2, 1, 1, 3); dtable(P, 3, 4, 2, 1, 0); cases(P, 6, 4, 1, 2, 3);
+    work(P, 8, 2, [11, 2, 1, 3, 3], [[8, 7], [10, 7]], [8, 9, 2, 1, 0]); books(P, 8, 0, 3, 1, 2); P('crystals', 11, 0, 1, 1, 3); P('chest', 11, 9, 1, 1, 3); });
+  if (L === 2) return tidy('enchanter', 12, 10, [['study', 0, 0, 2, 3, 'floor'], ['shop', 3, 0, 11, 3, 'floor'], ['work', 0, 4, 11, 9, k === 'scrap' ? 'earth' : 'boards']], ['v,3,1', 'h,9,4'], [5, 6], [...front(1, 9), ...left(6), ...right(2, 6), ...back(3, 9)], names, (P) => {
+    books(P, 0, 0, 1, 3, 1); P('chair', 1, 2, 1, 1, 0); P('candlestand', 2, 0, 1, 1, 3); P('chest', 0, 3, 1, 1, 1); P('readingdesk', 1, 3, 2, 1, 0);
+    P('counter', 8, 2, 3, 1, 0, { goods }); P('stool', 10, 3, 1, 1, 0); cases(P, 3, 3, 2, 1, 0); cases(P, 5, 3, 2, 1, 0); column(P, 11, [0, 1], 3); dtable(P, 7, 0, 2, 1, 2); P('crystals', 3, 0, 1, 1, 1); dtable(P, 4, 1, 2, 1, 0);
+    work(P, 2, 6, [2, 9, 3, 1, 0], [[7, 6], [6, 8]], [11, 5, 1, 2, 3]); books(P, 7, 9, 3, 1, 0); P('crystals', 11, 9, 1, 1, 3); P('stool', 7, 7, 1, 1, 0); });
+  return tidy('enchanter', 12, 10, [['shop', 0, 0, 11, 3, 'floor'], ['work', 0, 4, 11, 9, k === 'scrap' ? 'earth' : 'boards']], ['h,2,4'], [5, 6], [...front(2, 9), ...left(2, 6), ...right(2, 6), ...back(3, 9)], names, (P) => {
+    P('counter', 8, 2, 3, 1, 0, { goods }); P('stool', 9, 3, 1, 1, 0); cases(P, 3, 1, 2, 1, 2); cases(P, 3, 2, 2, 1, 0); books(P, 5, 3, 3, 1, 0); column(P, 0, [0, 1, 2], 1); column(P, 11, [0, 1], 3); P('crystals', 11, 3, 1, 1, 3); dtable(P, 6, 1, 2, 1, 0); P('crystals', 1, 3, 1, 1, 0);
+    work(P, 4, 6, [4, 9, 3, 1, 0], [[9, 6], [8, 8]], [0, 5, 1, 2, 1]); books(P, 9, 9, 3, 1, 0); P('crystals', 11, 4, 1, 1, 3); P('stool', 1, 8, 1, 1, 0); }); }
+/** A brewery laid out as the brewing goes, grain to cask (business panel r1: the old brewhouse was gear along the walls): the
+ *  mill by the mash tun, the copper on its fire with the hop sacks, the cooler, the block of fermenting vessels in the middle,
+ *  the casks (kegs, where there is power) by the door; a store and the brewer's room. The east makes rice wine: the steamer on
+ *  its stove, the spreading mats, the qu racks, rows of sealed jars. The 1920s hides a barrel store behind a shelf; powered
+ *  settings bottle. Three plans. */
+function brewery(o) { const k0 = o.kit || 'medieval', tw = k0 === 'modern' && o.period === 'twenties', k = tw ? 'twenties' : k0, east = k === 'eastern', tech = powered(k0), r = vr(o.seed, 6229), L = layOf(o.seed);
+  const names = { brewing: east ? 'Wine hall' : tech ? 'Brew floor' : k === 'scrap' ? 'Brew shed' : 'Brewhouse', store: east ? 'Jar store' : tech ? 'Keg store' : 'Cask store', office: tw ? 'Back store' : east ? "Steward's room" : tech ? 'Office' : "Brewer's room" };
+  // the line: mill [x,y], mash [x,y], copper [x,y] (2x2 each), cooler [x,y,w,h,rot], ferment block at [x,y] (2 rows of n), by the door [x,y]
+  const line = (P, mill, mash, cop, cool, fer, n, hops = [[cop[0] + 2, cop[1]], [cop[0] + 2, cop[1] + 1]]) => {
+    if (east) { P('steamer', ...cop, 2, 2, 0); P('sack', ...hops[1], 1, 1, 0); P('tatami', ...cool, { walk: 1 }); P('qurack', mash[0], mash[1] + 1, 2, 1, 0); P('sack', ...mill, 1, 1, 0); P('sack', mill[0], mill[1] - 1, 1, 1, 0);
+      for (let j = 0; j < 3; j++) for (let i = 0; i < n + 2; i++) P('barrel', fer[0] + i, fer[1] + j, 1, 1, 0); P('woodpile', cop[0] - 1, cop[1] + 1, 1, 1, 0); P('basket', cool[0], cool[1], 1, 1, 0); P('tub', cop[0] - 1, cop[1], 1, 1, 0); return; }   // a dense grid of jars, steamed rice on the mat, a water vat (business panel r2)
+    P(tech ? 'stampress' : 'millstones', ...mill, 2, 2, 0); P('mashtun', ...mash, 2, 2, 0); P('copper', ...cop, 2, 2, 0); for (const h of hops) P('sack', ...h, 1, 1, 0); P('cooler', ...cool);
+    if (tech) { for (let j = 0; j < 2; j++) for (let i = 0; i < n + 1; i++) P('tun', fer[0] + i, fer[1] + j, 1, 1, 0); } else for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) P('tun', fer[0] + i * 2, fer[1] + j * 2, 2, 2, 0);   /* steel tanks stand shoulder to shoulder (r2: scattered) */ if (!tech) P('woodpile', cop[0] - 1, cop[1] + 1, 1, 1, 0); };
+  const casks = (P, x, y, w) => { if (tech) { P('kegs', x, y, 2, 1, 2); if (w > 3) P('kegs', x + 2, y, 2, 1, 2); if (k !== 'cyber' && k !== 'space') P('conveyor', x, y + 1, 3, 1, 0); else P('tank', x + 4, y, 1, 1, 2); return; } if (east) { for (let i = 0; i < w; i++) P('barrel', x + i, y, 1, 1, 2); return; } P('stillage', x, y, w, 1, 2); for (let i = 0; i < w; i++) P('barrel', x + i, y + 1, 1, 1, 2); };
+  const office = (P, x0, y0, x1, y1) => { if (tw) { P('shelf', x0, y0, 1, 1, 1); P('bookstack', x0 + 1, y0, 2, 1, 2); for (let y = y0 + 1; y <= y1; y++) P('barrel', x1, y, 1, 1, 3); P('crate', x0, y1, 1, 1, 0); return; } P('desk', x1 - 1, y1, 1, 1, 0); P('chair', x1 - 1, y1 - 1, 1, 1, 2); P(tech ? 'cupboard' : 'chest', x0, y1, 1, 1, 0); P(tech ? 'planter' : 'candlestand', x1, y0, 1, 1, 3); P('shelf', x0, y0, 1, 1, 1); };
+  const store = (P, x0, y0, x1, y1) => { for (let y = y0 + 1; y <= y1; y++) P(east ? 'barrel' : 'sack', x0, y, 1, 1, 1); for (let x = x0 + 1; x < x1; x++) P(east ? 'barrel' : 'sack', x, y1, 1, 1, 0); P(tech ? 'palletrack' : 'barrel', x1 - 1, y0, tech ? 2 : 1, 1, 2); P('crate', x1, y1, 1, 1, 3); if (!tech && !east) P('basket', x0 + 1, y0, 1, 1, 2); };
+  if (L === 1) return tidy('brewery', 18, 12, [['office', 0, 0, 4, 3, 'floor'], ['brewing', 5, 0, 17, 11, tech ? 'floor' : 'worn'], ['store', 0, 4, 4, 11, 'boards']], ['v,5,1', 'v,5,8'], [8, 9], [...front(2, 13), ...left(6, 9), ...right(3, 7, 10), ...back(8, 14)], names, (P) => {
+    office(P, 0, 0, 4, 3); store(P, 0, 4, 4, 11);
+    line(P, [16, 10], [16, 7], [16, 4], [14, 1, 3, 2, 2], [9, 6], 3, [[14, 4], [15, 4]]); casks(P, 11, 0, 3); });   // the line comes forward down the right wall, the vessels in the middle, casks at the door
+  // the brewhouse along the street with the line against its back wall, the fermenting room behind it, casks by the door
+  if (L === 2) return tidy('brewery', 18, 12, [['brewing', 0, 0, 12, 5, tech ? 'floor' : 'worn'], ['ferment', 0, 6, 12, 11, tech ? 'floor' : 'earth'], ['store', 13, 0, 17, 5, 'boards'], ['office', 13, 6, 17, 11, 'floor']], ['h,11,6', 'v,13,3', 'v,13,8'], [8, 9], [...front(3, 15), ...left(3, 9), ...right(3, 8), ...back(4, 10)], { ...names, brewing: east ? 'Steaming hall' : names.brewing, ferment: east ? 'Jar hall' : 'Fermenting room' }, (P) => {
+    store(P, 13, 0, 17, 5); office(P, 13, 6, 17, 11);
+    line(P, [1, 4], [3, 4], [6, 4], [9, 4, 2, 2, 0], [1, 7], 4, [[8, 4], [8, 5]]); casks(P, 1, 0, 4); P('bucket', 12, 0, 1, 1, 0);
+    if (!east) { casks(P, 9, 10, 3); P('tub', 12, 11, 1, 1, 0); } else for (let i = 0; i < 4; i++) P('barrel', 8 + i, 11, 1, 1, 0); });
+  return tidy('brewery', 18, 12, [['store', 0, 0, 5, 3, 'boards'], ['brewing', 0, 4, 17, 11, tech ? 'floor' : 'worn'], ['entry', 6, 0, 13, 3, 'floor'], ['office', 14, 0, 17, 3, 'floor']], ['h,3,4', 'h,9,4', 'h,10,4', 'h,15,4'], [8, 9], [...front(2, 11, 15), ...left(7, 10), ...right(7, 10), ...back(4, 13)], { ...names, entry: tech ? 'Taproom' : 'Cask room' }, (P) => {
+    store(P, 0, 0, 5, 3); office(P, 14, 0, 17, 3); casks(P, 6, 1, 3); if (!tech) { P('counter', 11, 1, 2, 1, 0); P('stool', 12, 0, 1, 1, 2); } else { P('counter', 11, 3, 2, 1, 0); P('stool', 13, 3, 1, 1, 3); }
+    line(P, [0, 10], [0, 7], [3, 10], [6, 10, 3, 2, 0], [10, 6], 3); P('bucket', 16, 11, 1, 1, 0); }); }
 
 /** Venue planners by kind; each takes { kit, ...variant } (a venueOf() answer spread in). */
-export const VENUES = { cinema, club, library, cafe, garage, factory, office, station, barber, dojo, magetower, laboratory, glasshouse, shopfloor, tradeshop, gaming, workshop, depot, gym, stable, smithy, guardhall, baths };
+export const VENUES = { cinema, club, library, cafe, garage, factory, office, station, barber, dojo, magetower, laboratory, glasshouse, shopfloor, tradeshop, gaming, workshop, depot, gym, stable, smithy, guardhall, baths, enchanter, brewery };
 
 // A building's words, most particular first; `only` keeps a reading to the settings that have such a place.
 const W = [
@@ -272,7 +421,7 @@ const W = [
   [/\b(smithy|smithies|black ?smith\w*|farrier\w*|forge|machine ?shop|repair ?shop|fab ?shop|metal ?works?)\b/, { kind: 'smithy' }],
   [/\b(livery|stables?|post ?station|caravan ?(yard|serai)|caravanserai|corral|paddock|horse ?yard)\b/, { kind: 'stable' }],
   [/\b(gym\w*|fitness|health ?club|weight ?room)\b/, { kind: 'gym' }, 'new'],
-  [/\b(enchant\w*|talisman\w*|charm ?shop|rune ?(smith|shop)\w*)\b/, { kind: 'tradeshop', trade: 'enchanter', room: "Enchanter's shop", work: 'Enchanting room' }],
+  [/\b(enchant\w*|talisman\w*|charm ?shop|rune ?(smith|shop)\w*)\b/, { kind: 'enchanter' }],
   [/\b(garage|mechanic\w*|auto ?(shop|body|repair)|chop ?shop|car ?(repair|dealer\w*)|body ?shop|motor ?pool|vehicle (bay|shop))\b/, { kind: 'garage' }], [/\b(cart ?wright|wain ?wright|wheel ?wright|coach ?(builder|maker))\w*\b/, { kind: 'garage' }],
   [/\b(bus|train|rail\w*|metro|subway|tram|maglev|monorail|coach|transit|shuttle|ferry) ?-?(station|terminal|depot|stop|hub)\b|\b(terminal|spaceport|starport|airport|departure\w*)\b/, { kind: 'station' }],
   [/\b(barber\w*|hair ?\w*|salon|beauty|tattoo\w*|nail ?(bar|studio)|piercing)\b/, { kind: 'barber' }], [/\b(dojo|sect|martial|kung ?fu|sword ?(school|hall)|training (hall|ground|yard)|fenc\w+ (school|hall)|hall of arms|gym\w*|boxing|fight ?(club|pit)|arena)\b/, { kind: 'dojo' }],
@@ -316,13 +465,13 @@ export function companyTradeRoom(trade, kit = null, period = null) { const tw = 
   switch (trade) {
     case 'tavern': return { kind: 'cafe', bar: 1, room: older ? 'Taproom' : 'Bar' };
     case 'food': return venueOf('cafe', kit);
-    case 'brewery': return { planner: 'brewhouse', front: 'brewery' };
+    case 'brewery': return { kind: 'brewery', ...(tw ? { period: 'twenties' } : {}) };
     case 'smithy': return { kind: 'smithy' };
     case 'apothecary': return venueOf('apothecary', kit);
     case 'outfitter': return venueOf('tailor', kit);
     case 'stable': return older ? { kind: 'stable' } : { kind: 'garage' };
-    case 'bathhouse': return (kit === 'modern' || kit === 'cyber') && !tw ? { kind: 'gym' } : kit === 'eastern' || kit === 'space' ? { planner: kit === 'eastern' ? 'bathe' : 'spa', front: 'bathhouse' } : { kind: 'baths', ...(tw ? { barber: 1 } : {}) };   // the eastern bath hall and the station spa have their own great baths
+    case 'bathhouse': return (kit === 'modern' || kit === 'cyber') && !tw ? { kind: 'gym' } : { kind: 'baths', ...(tw ? { barber: 1, period: 'twenties' } : {}) };   // one great bath everywhere: the east rests with tea, a station soaks in a pool (business panel r1)
     case 'gaming': return venueOf('gaming house', kit);
     case 'escort': return { kind: 'guardhall' };
-    case 'enchanter': return venueOf('enchanter', kit);
+    case 'enchanter': return { kind: 'enchanter', ...(tw ? { period: 'twenties' } : {}) };
     default: return null; } }

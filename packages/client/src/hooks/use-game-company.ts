@@ -68,6 +68,8 @@ export interface CompanyView {
     /** Lamps here are electric and burn nothing. */
     powered?: boolean;
   }>;
+  /** Hired hands' daily wage each and how many a business may take; the law on drink here and a licence's price. */
+  hire?: { wage: number; max: number; drink: "free" | "licence" | "prohibition"; licence: number };
   /** A cart's price here, or null where none is sold. */
   cart?: number | null;
   permits?: Array<{ length: "day" | "week" | "season"; price: number }>;

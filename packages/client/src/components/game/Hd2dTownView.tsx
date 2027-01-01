@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
   companyBuildingId,
+  companyBuildingShape,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   dungeonSetForPlace,
   worldCityQuarter,
@@ -426,7 +427,21 @@ export function Hd2dTownView({
   const chron = town?.hd2d?.chron ?? null;
   // The party's homes here (fork, homes step 3): lived in again whatever the past left them, with a sign.
   const homesKey = JSON.stringify(housed(town?.homes).map((home) => [home.words, home.key ?? "", home.status ?? ""]));
-  const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + homesKey : "";
+  // the company's buildings the party has grown: storeys added, a cellar dug, bays built on (drawn on the house outside)
+  const { data: companyView } = useGameCompany(chatId);
+  const grownRef = useRef<Map<string, { up: number; cellar: number; annex: number }>>(new Map());
+  grownRef.current = new Map(
+    (companyView?.company.buildings ?? []).flatMap((b) => {
+      if (!b.shape) return [];
+      const base = companyBuildingShape({ kind: b.kind });
+      const up = Math.max(0, b.shape.storeys - base.storeys);
+      const cellar = b.shape.basements > 0 ? 1 : 0;
+      const annex = b.shape.size.w * b.shape.size.d > base.size.w * base.size.d ? 1 : 0;
+      return up || cellar || annex ? [[b.words, { up, cellar, annex }] as const] : [];
+    }),
+  );
+  const grownKey = JSON.stringify([...grownRef.current]);
+  const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + homesKey + grownKey : "";
   const clockMinutes = time ? (time.day * 24 + time.hour) * 60 + time.minute + pendingMinutes : null;
   const hour = clockMinutes === null ? 11 : (clockMinutes / 60) % 24;
   const day = clockMinutes === null ? 0 : Math.floor(clockMinutes / 1440);
@@ -729,7 +744,13 @@ export function Hd2dTownView({
           }
         }
         homeWordsRef.current = new Map([...plots].map(([plot, words]) => [`p${plot}`, words]));
-        const sceneChron = plots.size ? { ...(chron ?? {}), owned: [...plots.keys()] } : chron;
+        const grown = Object.fromEntries(
+          [...plots].flatMap(([plot, words]) => {
+            const g = grownRef.current.get(words);
+            return g ? [[plot, g] as const] : [];
+          }),
+        );
+        const sceneChron = plots.size ? { ...(chron ?? {}), owned: [...plots.keys()], grown } : chron;
         // Drawn anew while the party was in a building (a turn told of new times in town): it is still in there.
         const inThere = readPartyWithin(chatId);
         const within = inThere?.settlementId === settlementId ? inThere : null;
@@ -1089,7 +1110,6 @@ export function Hd2dTownView({
   }, [guests, turnKey, placed]);
   // The company's carts, stalls, fields and stations: drawn again when one is bought, moved or lost.
   // the businesses the company runs here, so their rooms are furnished for the trade
-  const { data: companyView } = useGameCompany(chatId);
   const businessRef = useRef<Map<string, { words: string; trade: string }>>(new Map());
   businessRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) => {

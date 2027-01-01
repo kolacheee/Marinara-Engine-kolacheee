@@ -92,7 +92,7 @@ import {
   worldGatherDifficulty,
   worldGatherHash,
   worldGatherNode,
-  worldNodeInSeason,
+  worldGatherNodeOn,
   worldDrawnSeason,
   worldGatherRoll,
   worldHomeAsk,
@@ -4068,9 +4068,7 @@ export function createOverworld(db: DB) {
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body);
     const target = body.target;
     const spot = worldGatherNode(world, target);
-    const node =
-      spot &&
-      worldNodeInSeason(world, spot, worldDrawnSeason(world, ((meta.gameTime as GameTime) ?? createInitialTime()).day));
+    const node = spot && worldGatherNodeOn(world, spot, ((meta.gameTime as GameTime) ?? createInitialTime()).day);
     if (!node) return new GameRouteRefusal(404, { error: "Nothing to gather there." });
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });

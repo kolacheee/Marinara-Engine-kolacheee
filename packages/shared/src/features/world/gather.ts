@@ -260,10 +260,34 @@ export function worldNodeInSeason<T extends Pick<WorldGatherNode, "kind" | "item
   return node.item === item ? node : { ...node, item, rare };
 }
 
-/** The gathering nodes as they stand on a game day, the fields in their season. */
+/** The gathering nodes as they stand on a game day, the fields in their season and any find lying in plain sight. */
 export function worldGatherNodesOn(game: GameWorld, day: number): WorldGatherNode[] {
   const season = worldDrawnSeason(game, day);
-  return worldGatherNodes(game).map((node) => worldNodeInSeason(game, node, season));
+  return worldGatherNodes(game).map((node) => worldNodeShowing(game, worldNodeInSeason(game, node, season), day));
+}
+/** A node as it stands on a game day (what worldGatherNodesOn gives for it). */
+export const worldGatherNodeOn = (game: GameWorld, node: WorldGatherNode, day: number): WorldGatherNode =>
+  worldNodeShowing(game, worldNodeInSeason(game, node, worldDrawnSeason(game, day)), day);
+
+/** Share of nodes that show a rare find in plain sight in each growing spell (WORLD_GATHER_REGROW_DAYS days). */
+export const WORLD_RARE_SHOWING = 0.06;
+/** Share of the hardest spots (WORLD_LEGEND_DIFFICULTY) that show the setting's legendary find in a growing spell. */
+export const WORLD_LEGEND_SHOWING = 0.04;
+/** Whether a rare or legendary find lies at a node in plain sight (the owner 2027-01-01): the same for client and
+ *  server, from the world's seed, the node and the growing spell the day falls in. Taking from it brings the rare
+ *  find for sure, and the legendary one for a master (worldGatherRoll). */
+export function worldNodeShowing(game: GameWorld, node: WorldGatherNode, day: number): WorldGatherNode {
+  const spell = Math.floor(day / WORLD_GATHER_REGROW_DAYS),
+    id = Number(node.id.slice(1)) || 0;
+  const legendary = WORLD_LEGENDARY_FINDS[worldKitArtFamily(game.kit) ?? "fantasy"]?.[node.kind];
+  if (
+    legendary &&
+    worldGatherHash(game.seed, id, spell, 37) < WORLD_LEGEND_SHOWING &&
+    worldGatherDifficulty(game, node) >= WORLD_LEGEND_DIFFICULTY
+  )
+    return { ...node, showing: "legendary", legend: legendary };
+  if (worldGatherHash(game.seed, id, spell, 31) < WORLD_RARE_SHOWING) return { ...node, showing: "rare" };
+  return node;
 }
 
 /** Days a taken node takes to grow back. */
@@ -295,6 +319,10 @@ export interface WorldGatherNode {
   amount: WorldRichAmount;
   /** What comes with each take beside the common good: a hunt's hides. */
   also?: string;
+  /** A rare (or legendary) find lying there in plain sight (worldNodeShowing), which the map draws beside the common
+   *  good; taking from the node brings it. `legend` names the legendary find. */
+  showing?: "rare" | "legendary";
+  legend?: string;
 }
 
 /** A small seeded hash (0..1) of integers. */
@@ -501,7 +529,8 @@ export function worldGatherRoll(
   level = 1,
 ): WorldGatherTake {
   const roll = worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 7);
-  const rare = roll > 0.9 - perks.rare;
+  // a rare find lying in plain sight is taken for sure; elsewhere one turns up now and then
+  const rare = node.showing === "rare" || roll > 0.9 - perks.rare;
   const extra = worldGatherHash(game.seed, counter, 13) < perks.extra ? 1 : 0;
   const count = 1 + Math.floor(worldGatherHash(game.seed, counter, 11) * 3) + extra;
   const item = node.item;
@@ -518,13 +547,17 @@ export function worldGatherRoll(
   // one hide for each beast or two brought down
   const also = node.also ? { item: node.also, count: Math.max(1, Math.ceil(count / 2)) } : undefined;
   const legendary = WORLD_LEGENDARY_FINDS[worldKitArtFamily(game.kit) ?? "fantasy"]?.[node.kind];
+  // a legendary find in plain sight is a master's for sure, and left where it lies by anyone less
+  const seen = node.showing === "legendary" ? (node.legend ?? legendary) : undefined;
   const legend =
     legendary &&
     level >= 10 &&
-    worldGatherDifficulty(game, node) >= WORLD_LEGEND_DIFFICULTY &&
-    worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 23) < WORLD_LEGEND_ODDS
-      ? legendary
+    (seen ||
+      (worldGatherDifficulty(game, node) >= WORLD_LEGEND_DIFFICULTY &&
+        worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 23) < WORLD_LEGEND_ODDS))
+      ? (seen ?? legendary)
       : undefined;
+  const left = seen && !legend ? ` (left the ${seen} where it lay: only a master can take it)` : "";
   return {
     item,
     ...(quality ? { quality } : {}),
@@ -534,7 +567,7 @@ export function worldGatherRoll(
     ...(also ? { also } : {}),
     ...(legend ? { legend } : {}),
     minutes: Math.round(WORLD_GATHER_MINUTES[node.kind] * perks.time),
-    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${also ? ` and ${also.count} × ${also.item}` : ""}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}${legend ? ` and found 1 × ${legend} (a legendary find)` : ""}`,
+    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${also ? ` and ${also.count} × ${also.item}` : ""}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}${legend ? ` and found 1 × ${legend} (a legendary find)` : ""}${left}`,
   };
 }
 

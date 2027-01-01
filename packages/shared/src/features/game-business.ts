@@ -303,6 +303,30 @@ export const companyBusinessSeats = (kind: Building, comfort = 0) =>
 /** Where a business starts in its town's eyes, out of 100. */
 export const COMPANY_STANDING_START = 30;
 
+/** Hired hands from the town (plan call: members or hired hands at a daily wage): at most this many to a business, each
+ *  serving like a beginner, each paid this many days of food a day the house is open. First-pass numbers. */
+export const COMPANY_HANDS_MAX = 3;
+export const COMPANY_HAND_WAGE = 0.4;
+
+/** What the law says about selling drink, by the setting's family (plan call: a licence where the setting has one): free
+ *  in the old worlds and the wastes, a licence to buy in the present day and among the stars, and the 1920s forbid it
+ *  outright, so a house pours in secret (a speakeasy: dearer drink, and now and then the police). */
+export type CompanyDrinkLaw = "free" | "licence" | "prohibition";
+export const companyDrinkLaw = (family: string | undefined): CompanyDrinkLaw =>
+  family === "jazz_age" ? "prohibition" : family === "modern" || family === "scifi" ? "licence" : "free";
+/** A drink licence, bought once for a house, in days of food. */
+export const COMPANY_LICENCE_DAYS = 30;
+/** A speakeasy's drink goes for this much more; the police come on about one day in this many, take half the drink and
+ *  fine the house this many days of food. */
+export const COMPANY_SPEAKEASY_MARKUP = 1.4;
+export const COMPANY_RAID_ODDS = 0.04;
+export const COMPANY_RAID_FINE_DAYS = 10;
+/** A well-liked house draws its rivals' spite now and then (plan call: rivals split the trade, and sometimes make
+ *  trouble the Game Master can tell): from this standing, on about one day in this many, standing falls by a few. */
+export const COMPANY_RIVAL_STANDING = 55;
+export const COMPANY_RIVAL_ODDS = 0.03;
+export const COMPANY_RIVAL_HIT = 6;
+
 /** Customers one person serves in a day; more with practice. */
 export const companyServeCapacity = (tradeLevel = 1) => 12 + 2 * tradeLevel;
 
@@ -344,6 +368,10 @@ export interface CompanyBusinessDay {
   /** Spent buying in from the town's market, by piece. */
   spent: number;
   bought: Record<string, number>;
+  /** The police came (a speakeasy): drink taken, by piece, and the fine paid. */
+  raid?: { seized: Record<string, number>; fine: number };
+  /** A rival made trouble: standing lost. */
+  rival?: number;
 }
 
 /** A business's day: customers take what the store has of what the trade serves, the best first; services and let beds
@@ -369,7 +397,11 @@ export function companyBusinessDay(args: {
   markup?: number;
   /** Buying in from the town's market what the store has run out of, with the money the place holds. */
   buyIn?: { money: number };
+  /** Drink by the law here: sold openly, not at all (no licence), or in secret (a speakeasy). */
+  drink?: "open" | "none" | "secret";
   roll: number;
+  /** A second roll in 0..1, for the police and the rivals. */
+  luck?: number;
 }): CompanyBusinessDay {
   const spec = COMPANY_TRADE_SPECS[args.trade];
   const customers = companyBusinessCustomers(args);
@@ -397,7 +429,7 @@ export function companyBusinessDay(args: {
   const price = (worth: number, quality?: GameInventoryQuality, use?: CompanyGoodUse) =>
     worth *
     spec.markup *
-    (use === "drink" ? (args.markup ?? 1) : 1) *
+    (use === "drink" ? (args.markup ?? 1) * (args.drink === "secret" ? COMPANY_SPEAKEASY_MARKUP : 1) : 1) *
     (quality ? GAME_QUALITY_WORTH[quality].sells : 1) *
     args.dayFood;
   let earned = 0;
@@ -421,6 +453,7 @@ export function companyBusinessDay(args: {
   for (let c = 0; c < seen; c++) {
     let got = false;
     for (const use of spec.serves) {
+      if (use === "drink" && args.drink === "none") continue; // no licence: no drink poured
       const stack = pick(use);
       if (!stack && args.buyIn) {
         // nothing in store: bought from the town's market for this customer, and served at once
@@ -475,6 +508,23 @@ export function companyBusinessDay(args: {
   if (away > 0.25) move -= 1;
   if (customers && !out.served) move -= 1;
   out.standing = Math.max(0, Math.min(100, args.standing + move));
+  const luck = args.luck ?? 1;
+  if (args.drink === "secret" && out.served && luck < COMPANY_RAID_ODDS) {
+    // the police: half of every drink in the store is poured away, and the house is fined; the town hears of it
+    const seized: Record<string, number> = {};
+    for (const stack of args.items)
+      if (!stack.holder && companyGoodUse(stack.name, args.uses) === "drink") {
+        const n = Math.ceil(stack.quantity / 2);
+        stack.quantity -= n;
+        seized[stack.name] = (seized[stack.name] ?? 0) + n;
+      }
+    args.items.splice(0, args.items.length, ...args.items.filter((s) => s.quantity > 0));
+    out.raid = { seized, fine: Math.round(COMPANY_RAID_FINE_DAYS * args.dayFood) };
+    out.standing = Math.max(0, out.standing - 3);
+  } else if (out.standing >= COMPANY_RIVAL_STANDING && luck > 1 - COMPANY_RIVAL_ODDS) {
+    out.rival = COMPANY_RIVAL_HIT;
+    out.standing = Math.max(0, out.standing - COMPANY_RIVAL_HIT);
+  }
   return out;
 }
 
