@@ -318,7 +318,7 @@ export function buildCross(b, X) {
     solids.push([cx - .7, cz - .7, cx + .7, cz + .7]); return; }
   if (k === 'eastern' && ev === 2) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);   // an old tree on a raised stone bed, a bronze incense burner on three legs before it
     cube('stone', cx - .9, 0, cz - .9, cx + .9, .4, cz + .9, 32, 32, 'b'); geo('wood', new THREE.CylinderGeometry(.18, .28, 1.8, 8), M4(cx, 1.3, cz - .1));
-    for (const [dx, dy, dz, r] of [[0, 2.5, -.1, .9], [-.5, 2.2, .2, .6], [.5, 2.3, -.3, .65]]) geo('plant', new THREE.SphereGeometry(r, 9, 7), M4(cx + dx, dy, cz + dz));
+    for (const [dx, dy, dz, r] of [[0, 2.5, -.1, .9], [-.5, 2.2, .2, .6], [.5, 2.3, -.3, .65]]) geo(r > .7 ? 'fl_g' : 'boat_g', new THREE.IcosahedronGeometry(r, 1), M4(cx + dx, dy, cz + dz));
     for (const a of [0, 2.1, 4.2]) cube('iron', cx + Math.cos(a) * .15 - .02, .4, cz + 1.25 + Math.sin(a) * .15 - .02, cx + Math.cos(a) * .15 + .02, .62, cz + 1.25 + Math.sin(a) * .15 + .02, 16, 16, ''); geo('iron', new THREE.CylinderGeometry(.24, .18, .26, 10), M4(cx, .75, cz + 1.25));
     solids.push([cx - 1, cz - 1, cx + 1, cz + 1.5]); return; }
   if (k === 'eastern') { cube('stone', cx - .5, 0, cz - .5, cx + .5, .14, cz + .5, 32, 32, 'b'); cube('stone', cx - .3, .14, cz - .3, cx + .3, .54, cz + .3, 32, 32, 'b'); }
