@@ -18,6 +18,8 @@ import {
   worldRecipeNotes,
   worldRecipes,
   worldRecipesResearched,
+  worldKitItems,
+  rulesetItemBook,
 } from "../../../packages/shared/src/index.js";
 
 const dir = mkdtempSync(join(tmpdir(), "recipe-research-"));
@@ -95,6 +97,60 @@ try {
   });
   const made = await act({ kind: "craft", recipe: tonic.id });
   assert.match(made.line ?? JSON.stringify(made), new RegExp(`made 1 × .*${tonic.output.item}`));
+  // Bench work (the owner, 2027-01-01): a town's public workshops open by daylight only and charge a small fee; a
+  // workshop of the company's own there works at any hour its windows or lamps light it.
+  const forge = recipes.find((each) => each.station === "forge" && !each.legendary)!;
+  const coin = worldKitItems(parsed.kit)!;
+  const coins = rulesetItemBook(coin.definition, coin.entries, { plain: "allow", actor: "player" }).coins[0]!;
+  const bench = async (hour: number, company?: Record<string, unknown>) => {
+    await chats.patchMetadata(chat.id, {
+      gameTime: { day: 40, hour, minute: 0 },
+      gameRecipesResearched: [tonic.id, forge.id],
+      gameInventory: [
+        { id: "purse", item: coins.item, name: coins.name, quantity: 100000 },
+        ...forge.inputs.map((input) => stack(input.item, input.count)),
+      ],
+      gameCompany: company ?? null,
+    });
+    return act({ kind: "craft", recipe: forge.id });
+  };
+  assert.match(refusal(await bench(23)), /public workshops are closed until 6:00/, "closed at night");
+  const byDay = await bench(10);
+  assert.match(byDay.line ?? JSON.stringify(byDay), /in a public workshop for /, "open by day, for a fee");
+  const purse = ((await meta()).gameInventory as Array<{ id: string; quantity: number }>).find(
+    (each) => each.id === "purse",
+  );
+  assert.ok(purse && purse.quantity < 100000, "the fee is paid");
+  const shop = (lighting: { windows: number; lamps: number }, fuel: boolean) => ({
+    buildings: [
+      {
+        placeId: town.id,
+        words: "a smithy",
+        owners: ["Hero"],
+        how: "bought",
+        price: 10,
+        day: 1,
+        kind: "workshop",
+        stations: ["forge"],
+        shop: false,
+        rentPerMonth: 0,
+        nextRentDay: 999,
+        lighting,
+      },
+    ],
+    stashes: { [town.id]: { items: fuel ? [{ id: "oil", name: "Lamp oil", quantity: 5 }] : [], money: 0, orders: [] } },
+    members: {},
+    supplies: [],
+    currency: [],
+  });
+  assert.match(
+    refusal(await bench(23, shop({ windows: 1, lamps: 0 }, false))),
+    /too dark to work in \(no lamps and it's night\)/,
+  );
+  const lit = await bench(23, shop({ windows: 0, lamps: 2 }, true));
+  assert.match(lit.line ?? JSON.stringify(lit), /in the smithy$/, "its own lit workshop works at night, for free");
+  const dim = await bench(10, shop({ windows: 1, lamps: 0 }, false));
+  assert.match(dim.line ?? JSON.stringify(dim), /in the smithy \(in dim light\)/);
   console.log("recipe research regressions passed");
 } finally {
   await closeDB();

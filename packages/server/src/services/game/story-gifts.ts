@@ -22,3 +22,17 @@ export function withoutGiftsAgain(reply: string, given: string): string {
     return "";
   });
 }
+
+/** The reply with what an open quest is after marked as the story's to give: a failed check beside it is a hitch in the
+ *  telling, and the thing told as carried off stays carried off (live playtest, 2027-01-01: the stolen saddle was refused
+ *  on a failed check and the quest went on without it). `quests` are the words of the open quests. */
+export function withQuestItemsSourced(reply: string, quests: string): string {
+  const sought = wordsOf(quests);
+  return reply.replace(GIFT, (tag) => {
+    if (/\b(?:source|from)\s*=/iu.test(tag)) return tag;
+    const words = [...wordsOf(itemOf(tag))];
+    const found = words.filter((word) => sought.has(word));
+    const meant = sought.has(words.at(-1) ?? "") && found.length >= Math.min(2, words.length);
+    return meant ? tag.replace(/\]$/u, ' source="story"]') : tag;
+  });
+}

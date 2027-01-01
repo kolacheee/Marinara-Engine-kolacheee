@@ -485,6 +485,11 @@ const OTHER_HOUR =
 const BY_THEN =
   /((?:^|[.!?…]["”]?\s+|\n\s*))by\s+((?:the\s+)?(?:dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|nightfall|evening)\b)(?![^.!?\n]*\b(?:will|would|must|should|shall|has to|have to|needs?|could|might|may|can|tomorrow|['’]ll)\b)/giu;
 
+/** An hour the opening looks ahead to, in the middle of a sentence: "and at midnight the train carries it away" (Sonnet
+ *  builder playtest, 2027-01-01: the heist began at its own deadline). */
+const AT_A_LATER_HOUR =
+  /(?<=[\p{L}\p{N},;:–—-]\s+)at\s+(?:midnight|noon|midday|dawn|daybreak|sunrise|first light|dusk|sunset|sundown|nightfall)\b(?=[^.!?\n]*\b(?:will|leaves?|departs?|sails?|carries|takes|closes?|opens?|ends?|begins?|starts?|arrives?|comes?|goes|is gone|must|has to)\b)/giu;
+
 /** A night told by what lights it, with no word for the hour. (Sonnet Werewolf playtest, 2026-12-27: a full moon over the
  *  scrapyard, near eleven, under a clock at 08:00.) */
 const NIGHT_LIGHT =
@@ -504,6 +509,7 @@ export function storyOpeningClock(written: string): { hour: number; minute: numb
   const prose = content
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
+    .replace(AT_A_LATER_HOUR, " ")
     .replace(OTHER_HOUR, " ");
   const partIn = (text: string) =>
     DAY_PARTS.flatMap(([words, hour]) => {
