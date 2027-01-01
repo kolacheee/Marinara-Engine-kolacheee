@@ -99,7 +99,7 @@ import { createGameWorldSnapshotsStorage } from "../storage/game-world-snapshots
 import { resolveEffectiveSpatialState } from "../spatial-context/state-resolution.js";
 import { createSpatialContextStorage } from "../storage/spatial-context.storage.js";
 import { resolveOwnerSpatialProjection, formatOwnerSpatialBreadcrumb } from "../spatial-context/projection.js";
-import { createCheckpointService } from "./checkpoint.service.js";
+import { createCheckpointService, standingMessages } from "./checkpoint.service.js";
 import { buildStructuredRecap, type Journal, createJournal } from "./journal.service.js";
 import { buildJsonRepairPayload, type JsonRepairRouteResult } from "./game-request-results.js";
 import {
@@ -198,7 +198,7 @@ export function createGameSessions(
       }
 
       const sessionNumber = summaries.length + 1;
-      const latestSessionMessages = await chats.listMessages(latestSession.id);
+      const latestSessionMessages = standingMessages(await chats.listMessages(latestSession.id));
       let latestSessionEndingBeat: string | null = null;
       for (let i = latestSessionMessages.length - 1; i >= 0; i--) {
         const message = latestSessionMessages[i]!;
@@ -562,7 +562,7 @@ export function createGameSessions(
     const prevSummaries = normalizeStoredSessionSummaries(meta.gamePreviousSessionSummaries);
     const sessionNumber = prevSummaries.length + 1;
 
-    const messages = await chats.listMessages(chatId);
+    const messages = standingMessages(await chats.listMessages(chatId));
     const relevantMessages = applyGameSegmentEditsForPrompt(messages, meta).filter(
       (message) => message.role !== "system",
     );
@@ -1077,7 +1077,7 @@ export function createGameSessions(
     }
     const existingNextSessionRequest = prevSummaries[targetIndex]?.nextSessionRequest?.trim() || null;
 
-    const messages = await chats.listMessages(chatId);
+    const messages = standingMessages(await chats.listMessages(chatId));
     const conclusionHeader = `**Session ${sessionNumber} Concluded**`;
     const relevantMessages = applyGameSegmentEditsForPrompt(messages, meta).filter(
       (message) => message.role !== "system" && !isSessionConclusionMessage(message.content),
@@ -1304,7 +1304,7 @@ export function createGameSessions(
 
     const conclusionHeader = `**Session ${sessionNumber} Concluded**`;
     const nextContent = `**Session ${sessionNumber} Concluded**\n\n${appliedConclusion.summary.summary}\n\n*Party Dynamics:* ${appliedConclusion.summary.partyDynamics}`;
-    const messages = await chats.listMessages(chatId);
+    const messages = standingMessages(await chats.listMessages(chatId));
     const existingConclusionMessage = [...messages]
       .reverse()
       .find((message) => message.role === "narrator" && message.content.trim().startsWith(conclusionHeader));
@@ -1353,7 +1353,7 @@ export function createGameSessions(
     const targetMeta = parseMeta(targetSession.metadata);
     const setupConfig =
       (currentMeta.gameSetupConfig as GameSetupConfig | null) ?? (targetMeta.gameSetupConfig as GameSetupConfig | null);
-    const targetMessages = await chats.listMessages(targetSession.id);
+    const targetMessages = standingMessages(await chats.listMessages(targetSession.id));
     const relevantMessages = applyGameSegmentEditsForPrompt(targetMessages, targetMeta).filter(
       (message) => message.role !== "system" && !isSessionConclusionMessage(message.content),
     );

@@ -13,7 +13,7 @@ import * as STY from './styles.js';
 import { squat, stackTower, factory } from './cyber.js';
 import { crash } from './refined.js';
 import { collapsed, foundation } from './refined-new.js';
-import { deadTower, deadHouse, ivy } from './overgrown.js';
+import { deadTower, deadHouse, ivy, ruinedCity } from './overgrown.js';
 
 const CON = ['concrete', 'concrete_dark'];
 const HOLO = ['cyber_holo_ad_face', 'cyber_holo_ad_bottle', 'cyber_holo_ad_shoe'];
@@ -86,7 +86,7 @@ export function planDowntown(W) {
     fld.shells = keep; }
 }
 export function scrapRuins(W, K, free, winter = false) {
-  const wild = W.data.variant === 'overgrown';
+  const wild = ruinedCity(W.data);
   for (const fld of W.ruinFields || []) for (const [x, z, a, fl, tall] of fld.towers || []) { const r = rng(strSeed(`tw${x.toFixed(2)},${z.toFixed(2)}`));
     const w = tall ? 1.3 + r() * .5 : 1.05 + r() * .45;
     // the overgrown city: most towers still stand, empty and green; one in four is gutted to its frame, ivy up the stumps

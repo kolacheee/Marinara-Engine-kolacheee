@@ -40,6 +40,14 @@ export function FightWeather({ weather }: { weather: NonNullable<SceneryOptions[
     let width = 0;
     let height = 0;
     let bits: { x: number; y: number; near: number; sway: number }[] = [];
+    // rain hitting the ground: short-lived splashes low in the picture, where the ground is
+    const splashing = !!fall.length && weather.type !== "sandstorm";
+    let splashes: { x: number; y: number; age: number }[] = [];
+    // a storm: the whole layer flashes now and then, and a bolt is drawn in the sky with the flash
+    const storming = weather.type === "storm";
+    let flash = 0;
+    let nextFlash = 2 + Math.random() * 5;
+    let bolt: [number, number][] = [];
     const measure = () => {
       width = el.clientWidth;
       height = el.clientHeight;
@@ -66,28 +74,82 @@ export function FightWeather({ weather }: { weather: NonNullable<SceneryOptions[
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       pen.clearRect(0, 0, width, height);
-      pen.beginPath();
-      for (const bit of bits) {
-        bit.x += (drift + (fall.length ? 0 : Math.sin(now / 900 + bit.sway) * 14)) * bit.near * dt;
-        bit.y += fall.speed * bit.near * dt;
-        if (bit.y > height + 30) bit.y -= height + 60;
-        if (bit.x > width + 30) bit.x -= width + 60;
-        if (fall.length) {
-          const reach = (fall.length * bit.near) / pace;
-          pen.moveTo(bit.x, bit.y);
-          pen.lineTo(bit.x - drift * reach, bit.y - fall.speed * reach);
-        } else {
-          pen.moveTo(bit.x, bit.y);
-          pen.arc(bit.x, bit.y, fall.size * bit.near, 0, 6.3);
+      if (storming) {
+        nextFlash -= dt;
+        if (nextFlash <= 0) {
+          flash = 0.3;
+          nextFlash = 3 + Math.random() * 8;
+          let x = width * (0.15 + Math.random() * 0.7);
+          let y = 0;
+          bolt = [[x, y]];
+          while (y < height * 0.55) {
+            y += 10 + Math.random() * 26;
+            x += (Math.random() - 0.5) * 40;
+            bolt.push([x, y]);
+          }
+        }
+        if (flash > 0) {
+          flash = Math.max(0, flash - dt);
+          pen.fillStyle = `rgba(214,224,255,${(flash * 0.9).toFixed(3)})`;
+          pen.fillRect(0, 0, width, height);
+          if (flash > 0.12 && bolt.length) {
+            pen.beginPath();
+            bolt.forEach(([bx, by], i) => (i ? pen.lineTo(bx, by) : pen.moveTo(bx, by)));
+            pen.strokeStyle = "rgba(140,165,255,0.5)";
+            pen.lineWidth = 6;
+            pen.stroke();
+            pen.strokeStyle = "rgba(246,249,255,0.95)";
+            pen.lineWidth = 2;
+            pen.stroke();
+          }
         }
       }
-      if (fall.length) {
+      // far drops are thinner and fainter than near ones, so the rain has depth
+      for (const far of [true, false]) {
+        pen.beginPath();
+        for (const bit of bits) {
+          if (bit.near < 0.75 !== far) continue;
+          bit.x += (drift + (fall.length ? 0 : Math.sin(now / 900 + bit.sway) * 14)) * bit.near * dt;
+          bit.y += fall.speed * bit.near * dt;
+          if (bit.y > height + 30) {
+            bit.y -= height + 60;
+            if (splashing && !far && splashes.length < 90)
+              splashes.push({ x: bit.x, y: height * (0.66 + Math.random() * 0.3), age: 0 });
+          }
+          if (bit.x > width + 30) bit.x -= width + 60;
+          if (fall.length) {
+            const reach = (fall.length * bit.near) / pace;
+            pen.moveTo(bit.x, bit.y);
+            pen.lineTo(bit.x - drift * reach, bit.y - fall.speed * reach);
+          } else {
+            pen.moveTo(bit.x, bit.y);
+            pen.arc(bit.x, bit.y, fall.size * bit.near, 0, 6.3);
+          }
+        }
+        pen.globalAlpha = far ? 0.55 : 1;
+        if (fall.length) {
+          pen.strokeStyle = fall.color;
+          pen.lineWidth = fall.size * (far ? 0.7 : 1.25);
+          pen.stroke();
+        } else {
+          pen.fillStyle = fall.color;
+          pen.fill();
+        }
+        pen.globalAlpha = 1;
+      }
+      if (splashing) {
+        pen.beginPath();
+        splashes = splashes.filter((splash) => (splash.age += dt) < 0.18);
+        for (const splash of splashes) {
+          const spread = 2 + splash.age * 30;
+          pen.moveTo(splash.x - spread, splash.y - splash.age * 10);
+          pen.lineTo(splash.x - spread * 0.4, splash.y);
+          pen.moveTo(splash.x + spread, splash.y - splash.age * 10);
+          pen.lineTo(splash.x + spread * 0.4, splash.y);
+        }
         pen.strokeStyle = fall.color;
-        pen.lineWidth = fall.size;
+        pen.lineWidth = 1.2;
         pen.stroke();
-      } else {
-        pen.fillStyle = fall.color;
-        pen.fill();
       }
     };
     frame = requestAnimationFrame(draw);
@@ -95,7 +157,7 @@ export function FightWeather({ weather }: { weather: NonNullable<SceneryOptions[
       cancelAnimationFrame(frame);
       sized.disconnect();
     };
-  }, [shown, fall, wind]);
+  }, [shown, fall, wind, weather.type]);
 
   return shown ? (
     <canvas ref={canvas} data-fight-weather={weather.type} className="absolute inset-0 h-full w-full" />

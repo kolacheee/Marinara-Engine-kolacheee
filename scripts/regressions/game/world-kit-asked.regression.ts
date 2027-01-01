@@ -22,6 +22,20 @@ const asks: Array<[string, string | null, string?]> = [
   ["Survivors of the walking dead hole up in a mall", "zombie_outbreak"],
   ["Vampires and a zombie in New Orleans", "modern_supernatural"],
   ["A necromancer's zombie plague sweeps the elven kingdom", "high_fantasy"],
+  // nuclear winter and the drowned world have looks of their own (sub-settings plan)
+  ["Twenty years of nuclear winter, survivors in bunkers", "nuclear_winter"],
+  ["The seas rose and swallowed the coast; we live on rooftops", "drowned_world"],
+  ["A drowned world of boat clans", "drowned_world"],
+  // the haunted kits (sub-settings plan)
+  ["Gothic horror: hunting vampires across a land of fog and graveyards", "gothic_horror"],
+  ["A small-town horror story, kids keep going missing by the lake", "small_town_horror"],
+  ["Vampires in Chicago, 1998", "modern_supernatural"],
+  // the Wild West (sub-settings plan)
+  ["A Wild West game: outlaws, a sheriff and a dusty frontier town", "wild_west"],
+  ["Cowboys driving cattle to Abilene", "wild_west"],
+  ["A samurai game: a ronin wanders the Sengoku wars", "feudal_japan"],
+  ["Ninja and the shogun's castle in Edo-period Japan", "feudal_japan"],
+  ["A wasteland after the bombs", "post_apocalyptic"],
   ["A quiet jianghu tale", "wuxia_xianxia"],
   ["The realm of Eldoria in the year 1405", null],
   ["A small village by a lake", null],

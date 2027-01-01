@@ -42,6 +42,7 @@ assert.deepEqual(
   [
     "high_fantasy",
     "wuxia_xianxia",
+    "feudal_japan",
     "modern_day",
     "modern_supernatural",
     "the_1920s",
@@ -49,6 +50,11 @@ assert.deepEqual(
     "space_opera",
     "post_apocalyptic",
     "zombie_outbreak",
+    "nuclear_winter",
+    "drowned_world",
+    "gothic_horror",
+    "small_town_horror",
+    "wild_west",
   ],
 );
 for (const kit of kits) {

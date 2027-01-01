@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Kit, box, cyl, spire, TD } from './kit.js';
 import { mat, tex } from './mats.js';
 import { C, LID } from './worldmap.js';
+import { worldPlanetTypes } from '@marinara-engine/shared';
 import { fbm, hash2, rng, strSeed } from './noise.js';
 import { wheel } from './grand-settings.js';
 import { shipCourier, shipFreighter, shipHauler, defence, tradeHub } from './refined-new.js';
@@ -139,8 +140,6 @@ function bigRock(K, F, key, size, seed) { const g = rockGeo(seed, 2, size); g.sc
 // ---- planets
 const TYPES = { terran_a: { atm: 0x6ab0ff, clouds: 1 }, terran_b: { atm: 0x70d0c0, clouds: 1 }, ocean: { atm: 0x60c0ff, clouds: 1 }, desert: { atm: 0xf0b070 }, ice: { atm: 0xc0e8ff }, lava: { atm: 0xff6030, e: 1 },
   barren: {}, rust: { atm: 0xe09070 }, gas_a: { atm: 0xf0d0a0, gas: 1, ring: 'ring_a' }, gas_b: { atm: 0x70c8f0, gas: 1, ring: 'ring_b' }, gas_c: { atm: 0xe080d0, gas: 1, ring: 'ring_c' }, toxic: { atm: 0xd0e060 } };
-const BY_TAG = { agriculture: ['terran_a', 'terran_b', 'ocean'], mining: ['barren', 'rust', 'lava'], research_station: ['ice', 'gas_b', 'toxic', 'gas_c'], trade_hub: ['desert', 'ocean', 'gas_a'], spaceport: ['terran_a', 'desert'],
-  frontier: ['rust', 'ice', 'desert'], ancient_ruins: ['barren', 'toxic', 'desert'], capital: ['terran_a', 'terran_b', 'ocean'] };
 // atmosphere: a hard-edged pixel limb, not a soft halo. Per fragment, the view ray's closest approach to the planet
 // centre (in planet radii) picks a band: a thin lit haze inside the limb, a bright rim, a fainter outer shell; band edges
 // are broken by a 2x2-pixel ordered dither, and the night side drops a band. Bands only, no smooth falloff.
@@ -291,7 +290,7 @@ export async function build(W, opt) {
     } }
 
   // ---- places
-  const P = new Map(), discs = [], later = [], used = {}, R0 = rng(seed + 77), keep = [];   // keep: [x, z, r] discs the rocks stay out of
+  const P = new Map(), discs = [], later = [], R0 = rng(seed + 77), keep = [];   // keep: [x, z, r] discs the rocks stay out of
   const shipMesh = SHIPS.map((f) => { const K = new Kit(); f(K, F0()); return done(K); });
   const ship = (i) => { const g = shipMesh[i % shipMesh.length].clone(); g.scale.setScalar(1.8); return g; };   // readable from d 16 to 40
   const marker = (g, r, col, dbl) => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(.7), transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
@@ -312,9 +311,8 @@ export async function build(W, opt) {
       if (hab) {   // a wheel habitat, spinning on a tilted axis
         r = 1.5; cy = 1.9; body = new THREE.Group(); const tl = new THREE.Group(), w = station(wheel, 1.05); tl.rotation.set(-.3, 0, .25 + R() * .2); tl.add(w); body.add(tl); anim.push((t) => { w.rotation.y = t * .12; }); orb = 2.1;
       } else {
-        let cand = []; for (const t of tags) cand.push(...(BY_TAG[t] || [])); if (rank >= 3) cand = cand.filter((t) => !TYPES[t].gas); if (rank === 4) cand = ['terran_a'];
-        if (!cand.length) cand = Object.keys(TYPES).filter((t) => rank < 3 || !TYPES[t].gas);
-        cand.sort((a, b) => (used[a] | 0) - (used[b] | 0) || a.localeCompare(b)); const lo = cand.filter((t) => (used[t] | 0) === (used[cand[0]] | 0)), type = lo[Math.floor(R() * lo.length)]; used[type] = (used[type] | 0) + 1;
+        // the planet's type is the shared pick (colony towns take their weather from it); one draw kept so the rest stays as it was
+        R(); const type = worldPlanetTypes(W.data.places, seed).get(p.id) || 'barren';
         r = [.8, 1.05, 1, 1.6, 2.4][rank] * (.94 + R() * .12) * (TYPES[type].gas ? 1.3 : 1); cy = r + .5;
         body = planet(type, r, R, anim, rank === 4 ? { ring: false } : {}); orb = Math.max(r * 1.22 + .5, (body.userData.ringR || 0) + .45);
       }
@@ -500,7 +498,7 @@ export async function build(W, opt) {
     console.log('[space] rocks', items.map((l) => l.length).join('/'), 'wells', wells.length);
   }
 
-  return { group: root, floorH,
+  return { group: root, floorH, wells: wells.map(({ x, z }) => ({ x, z })),
     tick(t, cam) { U.uT.value = t; for (const f of anim) f(t, cam); for (const b of bills) b.quaternion.copy(cam.quaternion); },
     // the scene's look: black sky, a cool key light with little fill, so bodies keep a dark side
     light(scene, sun) { scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 80, 200); sun.color.set(0xfff2e0); sun.intensity = 2.7;

@@ -44,6 +44,28 @@ const unit = (id: string, side: Combatant["side"] = "player"): Combatant => ({
 const rain: CombatWeather = { version: 1, type: "rain", wind: "windy", visibility: "reduced", exposure: "exposed" };
 const storm: CombatWeather = { ...rain, type: "storm", wind: "gale", visibility: "poor" };
 const snow: CombatWeather = { ...rain, type: "snow" };
+// Space weather hurts only whoever is out in it, and aboard a ship nobody is.
+{
+  const flare = (environment: string, exposure?: CombatWeather["exposure"]) => {
+    const state = createCombatDirector({
+      id: "flare",
+      anchor: "a",
+      party: [{ ...unit("hero"), speed: 10000 }],
+      enemies: [{ ...unit("foe", "enemy"), speed: 0, attack: 0 }],
+      style: "classic",
+      gm: false,
+      difficulty: "normal",
+      seed: 1,
+      weather: resolveCombatWeather("solar_flare", environment, exposure),
+    });
+    commandCombatDirector(state, { type: "classic", action: { type: "defend" } });
+    return state.log.filter((one) => /from the solar flare/u.test(one.text)).length;
+  };
+  assert.equal(flare("spaceship"), 0);
+  assert.ok(flare("spaceship", "exposed") >= 2, "the hero and the foe both");
+  assert.equal(resolveCombatWeather("radiation", "a spacewalk along the hull")?.exposure, "exposed");
+  assert.equal(resolveCombatWeather("radiation", "the bridge")?.exposure, "unknown");
+}
 // Exercise the director's actual round boundary so dropping weather en route to
 // scripted mechanics cannot silently bypass the shared elemental rules.
 const roundMechanicDamage = (weather?: CombatWeather, element?: string) => {

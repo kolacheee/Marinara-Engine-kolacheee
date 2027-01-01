@@ -211,6 +211,9 @@ export function rulesetDisarmAsTold(foe: RulesetCombatant): void {
   if (left.some((action) => action.kind === "attack" && action.damage && !action.reaction)) foe.actions = left;
 }
 
+/** What is thrown once and gone: nobody has one the story never spoke of. */
+const SPARE = /\b(?:grenades?|flashbangs?|dynamite|bombs?|explosives?|molotovs?|satchel charges?)\b/iu;
+
 const SHORT_BLADE = /\b(?:knife|knives|dagger|dirk|stiletto|shiv|switchblade|kukri)\b/iu;
 
 /**
@@ -221,6 +224,8 @@ export function rulesetArmAsTold(
   definition: RulesetDefinition,
   foe: RulesetCombatant,
   told: NonNullable<ReturnType<typeof rulesetToldArm>>,
+  /** Everything the story gave it, in its own words. */
+  words = "",
 ): void {
   const armed = foe.actions.filter((action) => blowArm(action));
   const like = (kinds: readonly Arm[]) => armed.find((action) => kinds.includes(blowArm(action)!));
@@ -236,6 +241,11 @@ export function rulesetArmAsTold(
     armOfItsOwn(definition, foe, told);
   if (!near) return;
   near.told = true;
+  // (a guard told with a club opened with the gas grenade of his bestiary entry: live Werewolf playtest, 2027-01-01)
+  if (!SPARE.test(`${told.name} ${words}`))
+    foe.actions = foe.actions.filter(
+      (action) => action === near || !(action.uses || action.use) || !SPARE.test(action.label),
+    );
   // "A knife" may be the creature's own better-named one, but a machete is a machete.
   const trade =
     told.name.toLowerCase() === told.word &&
@@ -264,7 +274,8 @@ export function rulesetArmAsTold(
     foe.actions = foe.actions.filter((action) => !left.includes(blowArm(action) ?? ""));
     return;
   }
-  const others = JSON.stringify(foe.actions.map(({ id: _id, label: _label, ...rest }) => rest));
+  // (never by its damage: a pistol whose id is "silver" stayed for its own silver)
+  const others = JSON.stringify(foe.actions.map(({ id: _id, label: _label, damage: _damage, ...rest }) => rest));
   foe.actions = foe.actions.filter(
     (action) => action === near || !blowArm(action) || others.includes(JSON.stringify(action.id)),
   );

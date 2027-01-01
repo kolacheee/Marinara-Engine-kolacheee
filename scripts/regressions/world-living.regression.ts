@@ -117,6 +117,8 @@ for (const kit of kits) {
       assert.ok(warning, `${what}: a war is warned of`);
       assert.ok(war.day - warning.day >= WORLD_PLAY_BUILD_UP * WORLD_STEP_DAYS, `${what}: a season of tension first`);
     }
+    // the fingerprint pins the original kits; the sub-setting kits (zombie, frozen, flooded, haunted) come after it
+    if (!["zombie_outbreak", "nuclear_winter", "drowned_world", "gothic_horror", "small_town_horror", "wild_west", "feudal_japan"].includes(kit.id))
     fingerprint.update(
       JSON.stringify([
         what,

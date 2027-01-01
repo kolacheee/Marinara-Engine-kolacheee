@@ -59,7 +59,8 @@ const owns = (e) => { if (paused) return false; const on = document.activeElemen
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="gm-skin gm-prompt hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 setKitPeriod(opts.townKit);
-const XK = extKitFor(opts.townKit || opts.kit);   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
+const XK = extKitFor(opts.townKit || opts.kit);
+const HAUNT = opts.mood === 'haunted';   // the haunted condition (gothic, small-town horror): a grey dusk, mist close in, colour drained in the grade   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)
 
@@ -74,6 +75,8 @@ renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 host.prepend(renderer.domElement); renderer.domElement.style.position = 'absolute'; renderer.domElement.style.inset = '0';
+// the station's alert lighting at the edges of the view (space weather: wxBeacons), over the scene and under the UI
+const alertGlow = document.createElement('div'); Object.assign(alertGlow.style, { position: 'absolute', inset: '0', pointerEvents: 'none', opacity: '0' }); renderer.domElement.after(alertGlow);
 // the game view takes keyboard focus (not the page or a control), so held letters never reach the OS text system (Mac accent picker)
 renderer.domElement.tabIndex = 0; renderer.domElement.style.outline = 'none'; renderer.domElement.setAttribute('inputmode', 'none'); if (opts.focus !== false) setTimeout(() => renderer.domElement.focus({ preventScroll: true }), 0);
 const S = { hour: 10, seed: 1, day: true, hq: true, zoom: 1.35, season: 'summer', basis: 'market', rank: 3, gen: 2, planted: false, ground: 'hill', place: 'town', city: '' };
@@ -293,7 +296,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const cornerOf = (x, y, cx, cz) => { const f = flatAt(x, y); return f === f ? f : hn(cx, cz); };
   const hAt = (px, pz) => { const f = flatAt(Math.floor(px), Math.floor(pz)); return f === f ? f : hnF(px, pz); };
   const scene = new THREE.Scene();
-  const sky = day ? 0xa9c4dc : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 18, 40);
+  const sky = day ? (HAUNT ? 0x8e9a98 : 0xa9c4dc) : HAUNT ? 0x0a1014 : 0x0e1428; scene.background = new THREE.Color(sky); scene.fog = HAUNT ? new THREE.Fog(sky, 11, 28) : new THREE.Fog(sky, 18, 40);
   const Mt = mats(day, season), Bk = Buckets(), { quad, quadF, tri, cube, geo, V, group } = Bk;
   if (LAKE && !Mt.lakeWater) { Mt.lakeWater = Mt.water.clone(); if (season !== 'winter') { Mt.lakeWater.color.setHex(0x6f9c80); Mt.lakeWater.roughness = .05; } }
   // open water off a city of our own day: bright under the sky, not the deep green of a pond (a black Lake Michigan, 2026-12-26)
@@ -607,7 +610,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a village of the old world builds low (fantasy panel r8 2026-12-31: three-storey town houses on the green), and the eastern house is one or two storeys under its roof (eastern panels r6-r8)
     if ((!XK && (P.rank | 0) === 0) || XK?.paper) st = Math.min(st, 2);
     if (!XK && (P.rank | 0) === 0 && !isInn) st = Math.min(st, L.street === 'square' ? (L.id % 2 ? 2 : 1) : (L.id % 4 === 0 ? 2 : 1));   // a village of cottages, the odd two-storey house on the green (fantasy panels r24-r30 2026-12-31: tall two-storey boxes)
-    if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
+    if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;
+    if (XK?.name === 'western') st = Math.min(st, (P.rank | 0) >= 2 ? 3 : 2);   // a frontier town: one and two storeys of frame, a three-storey hotel at most   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
     if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
     if (XK?.paper && !isInn) st = Math.min(st, (P.rank | 0) === 0 ? 1 : L.street === 'main' || L.street === 'square' ? 2 : (L.id % 3 === 0 ? 2 : 1));   /* eastern houses are one storey, shophouses on the main street two (eastern panels r20-r30 2026-12-31: houses too tall) */
     // cyber (panels 2026-12-31): height follows the centre: towers by the market, mid-rises past it, low sprawl at the edge
@@ -1014,6 +1018,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
       lbox('beam', mid - .05, front - .5, ry - .45, mid + .05, front, ry - .35, 32, 32, '');
       if ((r() < .7 || L.dist === 'rich' || L.dist === 'ware') && !XK) { const cd = D * .65; lbox('stone', W - .45, cd - .16, eave + rise * .45, W - .05, cd + .16, ry + .5, 32, 32, 'b'); lbox('stone', W - .5, cd - .21, ry + .5, W, cd + .21, ry + .58, 32, 32, ''); HS.chim = [W - .25, cd]; houseInfo.push({ smoke: P3(W - .25, cd, ry + .65) }); }
       houseInfo.push({ id: L.id, top: ry });
+    }
+    // a frontier store's false front: a tall flat board over the street face that hides the roof, with a cornice along its top
+    if (XK?.name === 'western' && (isShop || L.street === 'main' || L.street === 'square')) {
+      const top = eave + (gableFront ? Math.min(1.7, W * .62) : Math.min(1.5, (D + topJ) * .5)) + .3 + (L.id % 3) * .15, fz = -topJ;
+      lbox(wallK, -.02, fz - .07, eave - .05, W + .02, fz - .01, top, 32, 32, '');
+      lbox('beam', -.12, fz - .2, top, W + .12, fz - .01, top + .12, 32, 32, ''); lbox('beam', -.12, fz - .14, eave - .12, W + .12, fz - .01, eave - .04, 32, 32, '');
+      if (L.id % 2) lbox('beam', W * .3, fz - .12, top + .12, W * .7, fz - .02, top + .4, 32, 32, '');   // a raised crest over the middle
     }
     // snow on sills and roofs is the roof material swap; autumn adds nothing to houses
   }
@@ -1588,8 +1599,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     else if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
     // open garden ground behind the houses, out of reach of any of them, is an orchard in rows (1920s panel r9 2026-12-31: empty walled lawns at the map edges)
     else if (k === 'yard' && (!XK || XK.name === 'twenties' || XK.name === 'modern') && x % 3 === 1 && y % 3 === 1 && nb && !g2NoTree(x, y) && (() => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i2 = I(x + dx, y + dy); if (x + dx >= 0 && y + dy >= 0 && x + dx < MW && y + dy < MH && lotId[i2] >= 0 && !dropLot.has(lotId[i2])) return false; } return true; })()) treeCells.push([x, y, 1]);
-    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
-    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? 0 : .07)) treeCells.push([x, y]); }
+    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : XK?.name === 'western' ? .25 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
+    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? 0 : XK?.name === 'western' ? .015 : .07)) treeCells.push([x, y]); }
   for (const [x, y, orch] of treeCells) { if (XK?.name === 'space') break;   // (space panel r7 2026-12-31: a lone hydroponic column on bare plating reads as a stray tank)
     if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
     const t = place('tree', x + .5, y + .5, r() * 6, orch ? .58 + r() * .14 : .85 + r() * .3, true, x * 7 + y); if (t) treeObjs.push([x, y, t]); }
@@ -1918,7 +1929,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   yield;
   // ---------- gen2: every planned building raised from its own interior plan, turned and mirrored as the town placed it ----------
   P.BENTRY = [];
-  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, rank: P.rank | 0, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, era: XK?.name || null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
+  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, rank: P.rank | 0, sd: seed | 0, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, era: XK?.name || null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
     // where the square is: a church tower stands at the end of the nave that faces it (1920s panel r7 2026-12-31: the tower stood at the far end, out of sight of the market)
     { let sxs = 0, szs = 0, n = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.g[I(x, y)] === 'square') { sxs += x + .5; szs += y + .5; n++; } X.focus = n ? [sxs / n, szs / n] : [MW / 2, MH / 2]; }
     for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
@@ -2365,7 +2376,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
 
   yield;
   // ---------- light ----------
-  const sun = new THREE.DirectionalLight(day ? 0xffe6c0 : 0x8aa0f0, day ? 3.4 : 1.25);
+  const sun = new THREE.DirectionalLight(day ? (HAUNT ? 0xd8d6cc : 0xffe6c0) : 0x8aa0f0, day ? (HAUNT ? 2.1 : 3.4) : HAUNT ? .9 : 1.25);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun); scene.add(sun.target);
   scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : 0x6c7898, day ? 0x5a4a38 : 0x1c2238, day ? 1.25 : XK ? 2.6 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
@@ -2629,12 +2640,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells, waysDown };
+  return { ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, lamps: lights, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells, waysDown };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
 const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
-let composer, gtao, bloom, tilts = [], insetPx = 0;
+let composer, gtao, bloom, tilts = [], insetPx = 0, heatPass = null;
+const heatU = { uHeat: { value: 0 }, uT: { value: 0 } };   // heat shimmer (a heat wave), set each frame by wxTick
 const vs = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 function makeComposer(scene) {
   const w = hostW(), h = hostH();
@@ -2644,6 +2656,12 @@ function makeComposer(scene) {
   gtao = new GTAOPass(scene, cam, w, h); gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1, thickness: .25, scale: 1.1 }); seeThrough(gtao.normalMaterial); if (has3dFolk(FOLK)) rigNormals(gtao); gtao.normalMaterial.side = THREE.DoubleSide; gtao.blendIntensity = .8; gtao.enabled = S.hq; composer.addPass(gtao);
   { const orig = gtao.render.bind(gtao); gtao.render = (...a) => { const fx = world ? world.puffs : []; fx.forEach((s) => (s.visible = false)); orig(...a); fx.forEach((s) => (s.visible = true)); }; }
   composer.addPass(bloom = new UnrealBloomPass(new THREE.Vector2(w, h), .4, .4, .85)); setBloom();
+  // heat shimmer: rows of the picture shifted sideways by whole pixels, wavering, strongest low in the view
+  heatPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, ...heatU }, vertexShader: vs,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uHeat, uT; uniform vec2 res; varying vec2 vUv;
+    void main(){ vec2 uv = vUv; float row = floor(vUv.y * res.y / 3.), w = sin(row * .9 + uT * 5.) + .6 * sin(row * .37 - uT * 3.1);
+      uv.x += floor(w * uHeat * (1.4 - vUv.y) + .5) / res.x; gl_FragColor = texture2D(tDiffuse, uv); }` });
+  heatPass.uniforms.uHeat = heatU.uHeat; heatPass.uniforms.uT = heatU.uT; heatPass.enabled = false; composer.addPass(heatPass);
   const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .55 }, band: { value: .36 }, amount: { value: 2.6 * Math.min(1, w / 1600) + .8 } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
     void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.55 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
@@ -2654,7 +2672,8 @@ function makeComposer(scene) {
   composer.addPass(new OutputPass());
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
-      c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
+      c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5;${HAUNT ? `
+      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .45) * vec3(.94,1.,.98); c = pow(c, vec3(1.1)) * .93 + vec3(.03,.035,.04);` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
 }
 const setBloom = () => { bloom.strength = S.day ? .18 : .4; bloom.threshold = S.day ? .97 : .85; };
 function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; frame(); if (world) makeComposer(IN ? IN.I.scene : MS); }
@@ -3079,6 +3098,7 @@ const doorInfo = (h) => ({ key: doorKey(h), label: names.get(doorKey(h)) || NM(h
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
+// near: how far in front of the party a haze already starts (fog, blizzard, sandstorm), so it is hazy up close too;
 // p/n: what falls and how much of it; fall: its speed; wind: how hard it drives across; indoors: the share of people who stay in
 const WXT = {
   clear: { dim: 1, sun: 1, fogN: 1, fogF: 1, indoors: 0 },
@@ -3086,16 +3106,26 @@ const WXT = {
   overcast: { dim: .86, sun: .25, fogN: .82, fogF: .82, tint: 0x99a1ab, tm: .55, indoors: .1 },
   rain: { dim: .8, sun: .18, fogN: .7, fogF: .72, tint: 0x8a929c, tm: .6, p: 'rain', n: 2200, fall: 13, wind: .6, indoors: .55 },
   heavy_rain: { dim: .72, sun: .12, fogN: .5, fogF: .58, tint: 0x78808a, tm: .7, p: 'rain', n: 3800, fall: 15, wind: 1.2, indoors: .8 },
-  storm: { dim: .62, sun: .08, fogN: .45, fogF: .52, tint: 0x5c6472, tm: .75, p: 'rain', n: 4200, fall: 16, wind: 3, flash: true, indoors: .9 },
+  storm: { dim: .5, sun: .05, fogN: .42, fogF: .5, tint: 0x464e5e, tm: .82, p: 'rain', n: 4600, fall: 17, wind: 7, flash: true, indoors: .9 },
   snow: { dim: .95, sun: .35, fogN: .7, fogF: .72, tint: 0xd6dbe2, tm: .55, p: 'snow', n: 2400, fall: 1.1, wind: .4, indoors: .4 },
-  blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
-  fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, tint: 0xc6cace, tm: .8, indoors: .2 },
-  wind: { dim: 1, sun: 1, fogN: 1, fogF: 1, p: 'leaf', n: 140, fall: .7, wind: 3.5, indoors: .15 },
+  blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, near: 5, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
+  fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, near: 7, tint: 0xc6cace, tm: .8, indoors: .2 },
+  wind: { dim: 1, sun: 1, fogN: 1, fogF: 1, p: 'leaf', n: 450, fall: .7, wind: 3.5, indoors: .15 },
   hail: { dim: .75, sun: .15, fogN: .62, fogF: .66, tint: 0x8a929c, tm: .6, p: 'hail', n: 2200, fall: 11, wind: .8, indoors: .85 },
-  sandstorm: { dim: .8, sun: .3, fogN: .22, fogF: .38, tint: 0xc4a274, tm: .85, p: 'dust', n: 3400, fall: .4, wind: 7, indoors: .85 },
-  heat_wave: { dim: 1.06, sun: 1.1, fogN: .9, fogF: 1, tint: 0xf2e2c2, tm: .25, indoors: .35 },
+  sandstorm: { dim: .74, sun: .12, fogN: .04, fogF: .22, near: 7, tint: 0xb89464, tm: .9, p: 'dust', n: 6500, fall: .4, wind: 9, indoors: .85 },
+  heat_wave: { dim: 1.08, sun: 1.1, fogN: .75, fogF: .9, tint: 0xf4dcb0, tm: .4, heat: 1, indoors: .35 },
+  // space weather (owner, 2027-01-01) reaches a station or a sealed dome only through its hull: flickering lights and arcs in
+  // an ion storm, an amber alert pulsing through a flare, a green one under radiation, the deck shaking as debris strikes
+  // flicker: lamps dip now and then; pulse: an alert colour the light swells toward and back; shake: how hard the view jolts
+  ion_storm: { space: true, dim: .95, sun: .85, fogN: 1, fogF: 1, tint: 0x8a9cff, tm: .08, flash: true, flicker: 1, indoors: .4 },
+  solar_flare: { space: true, dim: 1.03, sun: 1.05, fogN: 1, fogF: 1, tint: 0xffc890, tm: .1, pulse: 0xff9a10, lampK: 3.5, indoors: .6 },
+  debris_shower: { space: true, dim: .97, sun: .9, fogN: 1, fogF: 1, shake: .07, p: 'grit', n: 700, fall: 1.2, wind: .2, indoors: .35 },
+  radiation: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, pulse: 0x40ff70, indoors: .7 },
+  nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xc048d8, tm: .35, band: [200, 80, 220], indoors: .15 },
+  gravity_lensing: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, tint: 0xc0b8ff, tm: .08, indoors: .05 },
 };
-let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3;
+let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3, wxLamp = 1, wxAlert = 0, wxSpike = false, wxDip = 0, wxDipNext = 1, wxShake = 0, wxShakeNext = 4;
+const wxPulse = new THREE.Color();
 const wxSky = new THREE.Color(), wxTint = new THREE.Color();
 function setWeather(kind) { const k = WXT[kind] ? kind : 'clear'; if (k === wxKind) return; wxKind = k; WX = WXT[k]; S.weather = k;
   if (wxP) { MS.remove(wxP.obj); wxP.obj.geometry.dispose(); wxP.obj.material.dispose(); wxP = null; } if (WX.p) wxP = wxMake(WX.p, WX.n); }
@@ -3103,25 +3133,87 @@ function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', bas
   for (let i = 0; i < n * 3; i += 3) { base[i] = Math.random() * box[0]; base[i + 1] = Math.random() * box[1]; base[i + 2] = Math.random() * box[2]; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
-    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xbf9a68, leaf: 0x7a8a3a }[kind], size: { snow: .15, hail: .07, dust: .07, leaf: .14 }[kind], transparent: true, opacity: kind === 'dust' ? .45 : .92, depthWrite: false }));
+    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0xc0a044, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .1, dust: .1, leaf: .2, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' ? .85 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
+// lightning: a jagged pixel bolt from the sky to the ground somewhere ahead of the party with each storm flash
+let wxBolt = null, wxBoltHold = false;
+window.__wxBolt = () => { if (world) { wxStrike(world, world.lead); wxBoltHold = true; } };   // review stills: a bolt that stays lit
+function wxStrike(W, L) {
+  if (!wxBolt) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(5000 * 3), 3));
+    const core = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf4f8ff, size: 3, sizeAttenuation: false, depthWrite: false, fog: false }));
+    const glow = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8fa8ff, size: 8, sizeAttenuation: false, transparent: true, opacity: .45, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    core.frustumCulled = glow.frustumCulled = false; core.renderOrder = 9; glow.renderOrder = 8; core.visible = glow.visible = false; MS.add(glow, core); wxBolt = { g, core, glow }; }
+  const a = wxBolt.g.attributes.position.array, x0 = L.pos.x + (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 6), z0 = L.pos.y - 4 - Math.random() * 5, gy = W.hAt(x0, z0); let n = 0;
+  const run = (x, y, z, toY, branch) => { while (y > toY && n < 5000) { const ny = y - (.3 + Math.random() * .8), nx = x + (Math.random() - .5) * 1.6, nz = z + (Math.random() - .5) * .4, k = Math.ceil(Math.hypot(y - ny, nx - x) / .015);
+    for (let i = 0; i < k && n < 5000; i++, n++) { const f = i / k; a.set([x + (nx - x) * f, y + (ny - y) * f, z + (nz - z) * f], n * 3); }
+    if (branch && Math.random() < .2) run(nx, ny, nz, ny - 1.5 - Math.random() * 3, false); x = nx; y = ny; z = nz; } };
+  run(x0, W.camY + 10, z0, gy, true); wxBolt.g.setDrawRange(0, n); wxBolt.g.attributes.position.needsUpdate = true; }
+// alert beacons: a small hard-edged light on each nearby lamp post that pulses the alert colour (amber in a flare, green
+// under radiation) and blinks cyan-white with an ion storm's spikes; hidden in any other weather
+let beaconTex = null;
+const beacons = [];
+function wxBeacons(W) {
+  // the edge of the view washes with the alert colour as it pulses, and flicks cyan-white with an ion storm's spikes
+  // drawn in hard bands, like the pixel art under it, never a soft airbrushed falloff
+  { const c = wxSpike ? [191, 232, 255] : WX.pulse ? [wxPulse.r, wxPulse.g, wxPulse.b].map((v) => Math.round(v * 255)) : WX.band || null;
+    const o = wxSpike ? .4 : WX.pulse ? .45 + wxAlert * .55 : WX.band ? .8 + .2 * Math.sin(clock * .7) : 0;
+    const bg = !c ? '' : !wxSpike && !WX.pulse
+      // a nebula surge: the gas banked over the deck in stepped layers from the top of the view
+      ? `linear-gradient(to bottom, rgba(${c},.34) 0 10%, rgba(${c},.22) 10% 20%, rgba(${c},.12) 20% 31%, rgba(${c},.05) 31% 42%, rgba(${c},0) 42%)`
+      // an alert: a stepped frame round the edge of the view, two hard bands deep
+      : ['top', 'bottom', 'left', 'right'].map((d) => `linear-gradient(to ${d}, rgba(${c},.5) 0 1.6vmin, rgba(${c},.22) 1.6vmin 3.6vmin, rgba(${c},0) 3.6vmin)`).join(',');
+    if (bg && alertGlow.dataset.bg !== bg) { alertGlow.style.background = bg; alertGlow.dataset.bg = bg; }
+    alertGlow.style.opacity = o.toFixed(2); }
+  const on = wxAlert > 0 || wxSpike || (WX.pulse && wxKind);
+  if (!on && !beacons.some((b) => b.visible)) return;
+  if (!beaconTex) { const n = 16, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2); if (r > 1) continue; const a = r < .3 ? 1 : r < .5 ? .6 : r > .72 && r < .9 ? .35 : 0; if (!a) continue; g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 1, 1); }
+    beaconTex = new THREE.CanvasTexture(c); beaconTex.magFilter = THREE.NearestFilter; beaconTex.colorSpace = THREE.SRGBColorSpace; }
+  const L = W.lead.pos, near = (W.lamps || []).filter((o) => o.power > 0 && Math.abs(o.x - L.x) < 16 && Math.abs(o.z - L.y) < 14).slice(0, 40);
+  for (let i = 0; i < Math.max(near.length, beacons.length); i++) {
+    let b = beacons[i];
+    if (!b) { b = beacons[i] = new THREE.Sprite(new THREE.SpriteMaterial({ map: beaconTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); b.renderOrder = 7; MS.add(b); }
+    const o = near[i], show = !!o && (wxSpike || !!WX.pulse);
+    b.visible = show; if (!show) continue;
+    b.position.set(o.x, o.y + .2, o.z);
+    if (wxSpike) { b.material.color.setHex(0xbfe8ff); b.material.opacity = 1; b.scale.setScalar(.7); }
+    else { b.material.color.copy(wxPulse); b.material.opacity = .35 + wxAlert * .65; b.scale.setScalar(.45 + wxAlert * .35); }
+  }
+}
 // each frame: what falls round the party, the light, the sky and fog drawn from the world's own (never changed)
 function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   if (!W.wxBase) W.wxBase = { sky: W.scene.background.clone(), fog: W.scene.fog.color.clone() };
   if (WX.tint) { wxTint.setHex(WX.tint); if (!day) wxTint.multiplyScalar(.22); }
-  wxSky.copy(W.wxBase.sky); if (WX.tint) wxSky.lerp(wxTint, WX.tm); MS.background = wxSky;
+  wxSky.copy(W.wxBase.sky); if (WX.tint) wxSky.lerp(wxTint, WX.tm);
   fog.color.copy(W.wxBase.fog); if (WX.tint) fog.color.lerp(wxTint, WX.tm);
-  { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN; fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party, never in front of it
+  const alert = WX.pulse ? .5 + .5 * Math.sin(clock * 2.6) : 0;
+  if (WX.pulse) { wxPulse.setHex(WX.pulse); wxSky.lerp(wxPulse, alert * .06); fog.color.lerp(wxPulse, alert * .06); }
+  MS.background = wxSky;
+  { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN - (WX.near || 0); fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party; only a thick haze (near) starts in front of it
   if (W.sun.userData.i0 === undefined) W.sun.userData.i0 = W.sun.intensity; W.sun.intensity = W.sun.userData.i0 * (day ? WX.sun : 1);
   let ex = day ? WX.dim : 1 - (1 - WX.dim) * .5;
-  if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
+  if (heatPass) { heatU.uHeat.value = WX.heat && day ? 1 : 0; heatU.uT.value = clock; heatPass.enabled = heatU.uHeat.value > 0; }
+  if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; if (!WX.space) wxStrike(W, L); } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
+  if (WX.pulse) ex *= 1 + .02 * alert;
+  wxAlert = WX.pulse ? alert : 0;
+  // space weather lights the deck itself: the sun's colour turns toward the storm's tint and swells with an alert
+  if (!W.sun.userData.c0) W.sun.userData.c0 = W.sun.color.clone();
+  W.sun.color.copy(W.sun.userData.c0); if (WX.space) { if (WX.tint) W.sun.color.lerp(wxTint.setHex(WX.tint), WX.tm); if (WX.pulse) W.sun.color.lerp(wxPulse, alert * .12); }
+  // an ion storm: the lamps dip for a moment now and then, the light with them
+  wxLamp = 1;
+  if (WX.flicker) { wxDipNext -= dt; if (wxDipNext <= 0) { wxDip = .08 + Math.random() * .14; wxDipNext = .6 + Math.random() * 3; } wxSpike = false; if (wxDip > 0) { wxDip -= dt; if (Math.random() < .5) { wxLamp = .15; ex *= .9; } else wxSpike = true; } }
   renderer.toneMappingExposure = ex;
+  // debris striking the hull: the view jolts for half a second every few seconds
+  if (WX.shake) { wxShakeNext -= dt; if (wxShakeNext <= 0) { wxShake = .5; wxShakeNext = 2 + Math.random() * 6; }
+    if (wxShake > 0) { wxShake -= dt; wxLamp = Math.min(wxLamp, .5 + Math.random() * .5); const k = WX.shake * wxShake * 2; cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; } }
+  if (wxBolt) { const on = wxFlash > .04 || wxBoltHold; wxBolt.core.visible = wxBolt.glow.visible = on; }
   if (!wxP) return; const { n, base, box, line } = wxP, a = wxP.obj.geometry.attributes.position.array, fall = WX.fall, wind = WX.wind || 0;
   const ox = L.pos.x - box[0] / 2, oy = W.camY - 1, oz = L.pos.y - box[2] + 6, t = clock, leaf = wxP.kind === 'leaf';
   for (let i = 0, j = 0; i < n * 3; i += 3) { const ph = base[i] * 1.7 + base[i + 2];
     const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
-    const X = ox + x, Y = oy + (leaf ? y * .35 : y), Z = oz + z;
-    a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .04; a[j++] = Y - .6; a[j++] = Z; } }
+    // hail lands on the ground (about the party's height) and bounces up once before it goes
+    const Y = wxP.kind === 'hail' ? oy + 1 + (y >= .45 ? y - .45 : (.45 - y) * .8) : oy + (leaf ? y * .35 : y), X = ox + x, Z = oz + z;
+    a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .6 / fall; a[j++] = Y + .6; a[j++] = Z; } }   // the streak trails up-wind, so a storm's rain slants
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 function tick(dt, force) {
   if (world && !IN && !ED) promptOutdoors();
@@ -3176,12 +3268,19 @@ function tick(dt, force) {
   W.rim.position.set(L.pos.x + 3, 5 + W.camY, L.pos.y - 9); W.rim.target.position.set(L.pos.x, W.camY, L.pos.y);
   W.partyLight.position.set(L.pos.x, 1.7 + W.hAt(L.pos.x, L.pos.y + 1.6), L.pos.y + 1.6);
   if (L.moving && (++shadowTick % 3 === 0)) for (const pl of W.pool) if (pl.castShadow && pl.userData.lamp && Math.hypot(pl.position.x - L.pos.x, pl.position.z - L.pos.y) < pl.distance + 1) pl.shadow.needsUpdate = true;
-  for (const pl of W.pool) if (pl.userData.base) pl.intensity = pl.userData.base * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
+  for (const pl of W.pool) if (pl.userData.base) {
+    pl.intensity = pl.userData.base * wxLamp * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
+    // space weather: the station's lamps turn into alert lights (amber in a flare, green under radiation) or spike cyan-white in an ion storm
+    pl.color.setHex(pl.userData.lamp?.color ?? 0xffffff);
+    if (wxAlert > 0) { pl.color.lerp(wxPulse, WX.lampK ? 1 : .85); pl.intensity = Math.max(pl.intensity, pl.userData.base) * (1 + wxAlert * (WX.lampK || 2.5)); }
+    if (wxSpike) { pl.color.setHex(0xbfe8ff); pl.intensity = pl.userData.base * 3; }
+  }
   for (const s of W.puffs) { const t = (clock * .18 + s.userData.ph) % 1; s.position.set(s.userData.base.x + t * .5, s.userData.base.y + t * 1.6, s.userData.base.z - t * .2); s.scale.setScalar(.25 + t * .45); s.material.opacity = .26 * Math.sin(t * Math.PI); }
   { const want = S.zoom * (W.P.at(L.cell[0], L.cell[1]) === 'square' ? 1.22 : 1); zEff = force ? want : zEff + (want - zEff) * Math.min(1, dt * 2.5); }
   cam.position.lerp(camGoal(), force ? 1 : Math.min(1, dt * 5));
   MS.fog.near = 13 * zEff + 4; MS.fog.far = 13 * zEff + 34;
   wxTick(W, L, dt);
+  wxBeacons(W);
   cam.lookAt(cam.position.x, .75 + W.camY, cam.position.z - (window.CAMD || 8.4) * zEff - .5);
   U.inside.value = W.P.walls && W.P.walls.ins[W.I(Math.max(0, Math.min(MW - 1, L.cell[0])), Math.max(0, Math.min(MH - 1, L.cell[1])))] ? 1 : 0; U.party.value.set(L.pos.x, .8 + W.hAt(L.pos.x, L.pos.y), L.pos.y); { const T = world.party[world.party.length - 1]; U.tail.value.set(T.pos.x, .8 + W.hAt(T.pos.x, T.pos.y), T.pos.y); const pm = (i) => world.party[Math.min(i, world.party.length - 1)]; for (const [u, C] of [[U.p1, pm(1)], [U.p2, pm(2)]]) u.value.set(C.pos.x, .8 + W.hAt(C.pos.x, C.pos.y), C.pos.y); } U.cam.value.copy(cam.position);
   // a maker's view cuts nothing open and has nobody walking in it: whom the cut is for stands behind the camera
@@ -3414,7 +3513,7 @@ const api = {
   position() { if (!world) return null; const L = world.lead; return { tcell: S.tcell, x: L.pos.x, y: L.pos.y }; },
   dispose() { disposed = true; renderer.setAnimationLoop(null); ro.disconnect(); for (const [t, ev, fn, o] of listeners) t.removeEventListener(ev, fn, o); listeners.length = 0;
     ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
-    composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
+    composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); alertGlow.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
 if (opts.debug) window.__hd2d = api;
 return api;

@@ -19,6 +19,8 @@ import {
   dungeonHeldHere,
   dungeonSiteHere,
 } from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
+import { marinaraBriefsAsTold } from "../../../packages/server/src/services/game/cya-marinara.service.js";
+import { standingMessages } from "../../../packages/server/src/services/game/checkpoint.service.js";
 import { gameDungeonSiteMap } from "../../../packages/shared/src/index.js";
 
 // The tag, as a Game Master writes it.
@@ -29,6 +31,14 @@ assert.deepEqual(readToldFoes("They charge.\n[foes: 3 raiders; Vance the Red; tw
 ]);
 assert.deepEqual(readToldFoes("[foes: 2x wolves, the wight]"), [{ name: "wolves", count: 2 }, { name: "wight" }]);
 assert.deepEqual(readToldFoes("[foes: 40 rats]"), [{ name: "rats", count: 8 }], "never more than a fight holds");
+assert.deepEqual(
+  readToldFoes("[foes: 10 Toller spearman; 6 Toller archer]").map((one) => one.count),
+  [5, 3],
+  "some of every kind",
+);
+assert.deepEqual(readToldFoes("[foes: 2 robbers; place= indoors in a dark pumphouse]"), [
+  { name: "robbers", count: 2 },
+]);
 assert.deepEqual(readToldFoes("[foes: ]"), []);
 assert.deepEqual(readToldFoes("[foes: 3 raiders"), [], "a tag left open");
 assert.equal(toldFoeLine(readToldFoes("[foes: 3 raiders; a wight]")), "3 × raiders, wight");
@@ -51,6 +61,32 @@ assert.deepEqual(
 );
 assert.equal(new Set(enemies.map((one) => one.id).filter(Boolean)).size, 2, "no id twice");
 assert.equal(toldFoeEnemies([], [raider]).length, 1, "nobody named: as written");
+// Its whole health, where the story gives it in numbers; what is left of it is something else.
+const hulk = toldFoeEnemies(readToldFoes("[foes: Sludge Hulk (Strength 6, Brawl 4, Health 12, armor 2)]"), [
+  { name: "Sludge Hulk", creature: "Greater Bane" },
+]);
+assert.equal(hulk[0]!.toldHealth, 12);
+assert.equal(toldFoeEnemies(readToldFoes("[foes: Bandit (3 of 7 health left)]"), [raider])[0]!.toldHealth, undefined);
+assert.equal(toldFoeEnemies(readToldFoes("[foes: Bandit (11 HP, club)]"), [raider])[0]!.toldHealth, 11);
+// As many as the story told also in Choose Your Action, each with an id of its own.
+const dogs = marinaraBriefsAsTold(readToldFoes("[foes: 2 feral dogs]"), [
+  { id: "foe1", name: "Feral dog", marinara: { family: { familyId: "wolf" } } },
+] as never);
+assert.deepEqual(
+  dogs.map((one) => [one.id, one.marinara?.family?.familyId]),
+  [
+    ["foe1", "wolf"],
+    ["foe2", "wolf"],
+  ],
+);
+// What a loaded save took back is told to nobody again.
+assert.deepEqual(
+  standingMessages([
+    { id: "a", extra: {} },
+    { id: "b", extra: JSON.stringify({ undoneByCheckpoint: { by: "save" } }) },
+  ]).map((one) => one.id),
+  ["a"],
+);
 // Who the page says cannot be in it, by the whole name or the first.
 const absent = toldAbsent("He is still in the trunk. [foes: Vance][absent: Marcus Vale; rosa]\n[state: combat]");
 assert.deepEqual(["Marcus", "Marcus Vale", "Rosa", "Rosalind", "Vance"].map(absent), [true, true, true, false, false]);
@@ -205,5 +241,6 @@ assert.equal(
   "Sivrel",
 );
 assert.equal(readToldFoes("[foes: Wolf, a guard]").length, 2);
+assert.equal(readToldFoes("[foes: Risen Pilgrim, a level 0 zombie]").length, 1);
 assert.equal(readToldFoes("[foes: Brask; 2 robbers; indoors in a dark pumphouse with an iron cover]").length, 2);
 console.log("told foes: ok");

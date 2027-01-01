@@ -11,11 +11,23 @@ import { MODERN, panel } from './modern.js';
 import { clump, trunk } from './trees.js';
 
 const SH = .26;   // a storey, as modern.js
-const IVY = ['#3e5a2a', '#4a6a30', '#56763a', '#3a5230'];
+const IVY_GREEN = ['#3e5a2a', '#4a6a30', '#56763a', '#3a5230'];
+let IVY = IVY_GREEN, BED = ['#4a6a34', '#5a7a3a'], LOOK = 'overgrown';
+/** The ruined city's climbing growth by look (scene.js sets it per world): ivy when overgrown, drifted snow and hoarfrost
+ *  when frozen, dark weed and silt lines when flooded. Rooftop beds and yard rows follow (under snow when frozen). */
+export function setRuinLook(variant) {
+  LOOK = variant;
+  IVY = variant === 'frozen' ? ['#e8eef0', '#dce4e8', '#ccd6dc', '#f2f6f8'] : variant === 'flooded' ? ['#3a4634', '#46503a', '#4e5a40', '#34402e'] : IVY_GREEN;
+  BED = variant === 'frozen' ? ['#e4eaee', '#dae2e6'] : ['#4a6a34', '#5a7a3a'];
+}
 const GRIME = ['#c8c2b0', '#b8b4a4', '#aaa89a', '#bcb2a0'];
 const FACADES = ['modern_facade_office', 'modern_facade_brick', 'modern_facade_concrete', 'modern_facade_concrete'];
 
 /** Everything a call adds to the kit under a glowing key ('…!e') moves to an unlit dark pane: nobody lives there. */
+/** The looks of the ruined city of today (kit variants): overgrown (zombie), frozen (nuclear winter), flooded (drowned world). */
+export const RUINED_CITY = new Set(['overgrown', 'frozen', 'flooded']);
+export const ruinedCity = (data) => RUINED_CITY.has(data?.variant);
+
 export function unlit(K, draw) {
   const before = new Map([...K.b].map(([k, a]) => [k, a.length]));
   draw();
@@ -52,7 +64,7 @@ function broken(K, F, w, h, z, R, share = .35) {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (R() < share) box(K, F, '#101014', w / cols * .7, .08, .006, -w / 2 + (c + .5) * w / cols, r * SH + .07, z);
 }
 // boards nailed over a shopfront or a window: a few planks, some askew
-function boards(K, F, w, h, x, y, z, R, rot = 0) {
+export function boards(K, F, w, h, x, y, z, R, rot = 0) {
   const n = Math.max(2, Math.round(h / .035));
   for (let i = 0; i < n; i++) if (R() < .85) { const g = new THREE.BoxGeometry(w * (.9 + R() * .2), .022, .008); g.rotateZ((R() - .5) * .25); if (rot) g.rotateY(rot); g.translate(x, y + (i + .5) * h / n, z); K.push('board', F.apply(g)); }
 }
@@ -97,15 +109,18 @@ export function deadHouse(K, F, w, d, R, winter) {
 // ---- the holdouts (settlements)
 function holdHouse(K, F, w, d, storeys, c) {
   MODERN.house(K, F, w, d, storeys, c); const R = c.R;
+  // the drowned world: a skiff tied up at the front door where the water stands over the street (flood level .22, scene.js)
+  if (LOOK === 'flooded') { const lift = .22 - F.m.elements[13]; if (lift > .03 && R() < .6) { const x = (R() - .5) * w * .5, z = d / 2 + .16, t = R() < .5 ? 0 : .3;
+    const S = F.sub(x, lift - .03, z, t); box(K, S, 'wood', .34, .06, .13, 0, 0, 0); box(K, S, '#3a2e24', .28, .02, .09, 0, .035, 0); box(K, S, 'wood', .04, .015, .13, .05, .05, 0); } }
   if (c.zone === 0 || c.zone === 1) { const h = storeys * SH;
     boards(K, F, w * .85, SH * .6, 0, -.03, d / 2 + .014, R);                   // the street front boarded against the dead
     if (R() < .5) { cyl(K, F, 'corr_grey', .05, .05, .09, (R() - .5) * w * .5, h, (R() - .5) * d * .4, 8); }   // a rain tank on the roof
-    if (R() < .45) for (let i = 0; i < 2; i++) box(K, F, '#4a6a34', w * .3, .025, .08, (R() - .5) * w * .3, h, -d * .3 + i * .12);   // rooftop beds
+    if (R() < .45) for (let i = 0; i < 2; i++) box(K, F, BED[0], w * .3, .025, .08, (R() - .5) * w * .3, h, -d * .3 + i * .12);   // rooftop beds
     if (R() < .3) ivy(K, F, w, d, h, R, .25);
     return; }
   if (R() < .35) tarp(K, F, w, d, R);
   if (R() < .6) boards(K, F, .09, .09, (R() < .5 ? -1 : 1) * .1, .04, d / 2 - .1, R);
-  if (R() < .5) for (let i = 0; i < 3; i++) box(K, F, '#5a7a3a', w * .5, .02, .035, 0, -.045, -d / 2 + .1 + i * .06);   // vegetable rows in the back yard
+  if (R() < .5) for (let i = 0; i < 3; i++) box(K, F, BED[1], w * .5, .02, .035, 0, -.045, -d / 2 + .1 + i * .06);   // vegetable rows in the back yard
   if (R() < .3) ivy(K, F, w * .6, d * .5, SH, R, .3);
 }
 // a blue tarp roped over a leaking roof (the detached house's roof sits toward the lot's front, modern.js detached())

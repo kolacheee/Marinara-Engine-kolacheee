@@ -13,13 +13,13 @@ import { twentiesPieces } from './twenties.js';
 /** A period with rooms of its own over another kit's: the 1920s over the present day. A page shows one world, so each
  *  scene sets it for its world before it furnishes a room. */
 let PERIOD = null;
-export const setKitPeriod = (setting) => { PERIOD = setting === 'the_1920s' || setting === 'twenties' ? 'twenties' : null; };
+export const setKitPeriod = (setting) => { PERIOD = setting === 'the_1920s' || setting === 'twenties' || setting === 'western' ? 'twenties' : null; };
 export const kitPeriod = () => PERIOD;
 
 /** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
 export function interiorKitFor(family, kitId) {
   if (kitId === 'cyberpunk') return 'cyber';
-  if (kitId === 'zombie_outbreak') return 'modern';   // the overgrown town of today: homes of today inside, the 'fallen' exterior kit outside (townKitFor)
+  if (kitId === 'zombie_outbreak' || kitId === 'nuclear_winter' || kitId === 'drowned_world') return 'modern';   // the overgrown town of today: homes of today inside, the 'fallen' exterior kit outside (townKitFor)
   switch (family) {
     case 'modern': case 'jazz_age': return 'modern';   // the 1920s' own pieces and finishes go over it (setKitPeriod, twenties.js)
     case 'scifi': return 'space';
@@ -32,8 +32,10 @@ export function interiorKitFor(family, kitId) {
 /** The exterior kit a world's towns wear over their interior kit, where it has its own (null: the interior kit's): the 1920s
  *  streets over the modern flat, the overgrown town over the modern houses. */
 export function townKitFor(family, kitId, variant) {
+  if (variant === 'western' || kitId === 'wild_west') return 'western';
+  if (variant === 'japanese' || kitId === 'feudal_japan') return 'japanese';
   if (family === 'jazz_age') return 'twenties';
-  if (variant === 'overgrown' || kitId === 'zombie_outbreak') return 'fallen';
+  if (['overgrown', 'frozen', 'flooded'].includes(variant) || ['zombie_outbreak', 'nuclear_winter', 'drowned_world'].includes(kitId)) return 'fallen';
   return null;
 }
 
@@ -303,7 +305,7 @@ export function makeKit(name, h) {
     saunabench: (w, d) => { const g = new THREE.Group(), slat = pl(0xc89a60, { rough: .7 }), z = -d * .1;
       box(w * .96, .06, d * .4, slat, 0, .45, z + d * .2, g); box(w * .96, .45, .05, slat, 0, .22, z + d * .4, g); box(w * .96, .06, d * .4, slat, 0, .9, z - d * .2, g); box(w * .96, .45, .05, slat, 0, .67, z, g);
       box(.4, .5, .4, pl(0x2a2a2c, { metal: .5, rough: .5 }), w / 2 - .25, .25, d / 2 - .25, g); for (let i = 0; i < 5; i++) cyl(.06, .06, .06, pl(0x6a6660, { rough: .9 }), w / 2 - .35 + (i % 3) * .1, .53, d / 2 - .3 + Math.floor(i / 3) * .1, g, 6); return g; },
-    shower: (w, d) => { const g = new THREE.Group(), pm = name === 'space' ? pl(0xc8d0da, { rough: .4 }) : name === 'cyber' ? pl(0x3a3e4a, { metal: .3, rough: .4 }) : pl(0x8aa0a8, { rough: .45 }), z0 = -d / 2;   // a shower cubicle: tray, partitions, the rose on the wall, a glass door
+    shower: (w, d) => { const g = new THREE.Group(), pm = name === 'space' ? pl(0xc8d0da, { rough: .4 }) : name === 'cyber' ? pl(0x7a8494, { metal: .3, rough: .35 }) : pl(0x8aa0a8, { rough: .45 }), z0 = -d / 2;   // a shower cubicle: tray, partitions, the rose on the wall, a glass door
       box(w * .94, .06, d * .94, pl(0xe8eaec, { rough: .3 }), 0, .03, 0, g); for (const sx of [-1, 1]) box(.04, 1.95, d * .96, pm, sx * (w / 2 - .02), 1.0, 0, g);
       cyl(.012, .012, .5, met(), 0, 1.75, z0 + .06, g); cyl(.08, .08, .02, met(), 0, 2.0, z0 + .14, g); box(w * .8, 1.7, .02, pl(0xb8d8e8, { metal: .3, rough: .05 }), 0, 1.0, d / 2 - .03, g); return g; },
     wardrobe: (w, d) => { const g = new THREE.Group(), z = -d * .15, body = name === 'space' ? white : name === 'cyber' ? dk() : name === 'scrap' ? tm(TEX.corr('#7a7c78', '#6a6c68', '#7a4a2a')) : wd();   // a tall two-door wardrobe (QC layouts r2: the cupboard is a fridge)

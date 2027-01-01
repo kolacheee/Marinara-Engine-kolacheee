@@ -12355,6 +12355,7 @@ function resolveContest(
     ctx.events.push({ type: "morale", actorId: target.id, trigger: "scared", outcome: "flee" });
   }
   if (action.snatches) snatch(ctx, actor, action, target);
+  if (result.learns) study(ctx, actor, target);
   // Whom it hurt, for the moment that asks about it.
   return result.damage && contestDamage(ctx, actor, action, target, result.damage) > 0 ? target : undefined;
 }
@@ -13836,6 +13837,7 @@ function takeReaction(
         targetId: at.id,
         label: strike.label,
         budget: budget ?? "",
+        answer: true,
       });
       countAttack(ctx, taking);
       spendAvailability(ctx, taking, strike);
@@ -18213,6 +18215,24 @@ function struck(
         event.optionId === action.id,
     );
   return last?.type === "attack" && (last.outcome === "hit" || last.outcome === "critical");
+}
+
+/** What a player's described try finds out about its target, read off its stat block. */
+function study(ctx: RulesetCombatContext, actor: RulesetCombatant, target: RulesetCombatant): void {
+  const types = (list: ReadonlyArray<string | { type: string }> | undefined) => [
+    ...new Set((list ?? []).map((one) => (typeof one === "string" ? one : one.type))),
+  ];
+  const saves = Object.entries(target.block?.saves ?? {}).sort(([, a], [, b]) => a - b);
+  ctx.events.push({
+    type: "studied",
+    actorId: actor.id,
+    targetId: target.id,
+    defense: rulesetDefenseAgainst(ctx.definition, ctx.combat, ctx.state, target, actor).defense,
+    vulnerable: types(target.block?.vulnerable),
+    resist: types(target.block?.resist),
+    immune: types(target.block?.immune),
+    ...(saves.length > 1 && saves[0]![1] < saves.at(-1)![1] ? { weakest: saves[0]![0] } : {}),
+  });
 }
 
 /** What a player's described try takes from its target: a weapon or a shield of theirs lies at the taker's feet, and

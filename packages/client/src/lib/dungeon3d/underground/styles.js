@@ -29,7 +29,7 @@ export const STONES = {
 export { UNDERGROUND_STYLES };
 const BY_ID = new Map(UNDERGROUND_STYLES.map((s) => [s.id, s]));
 const FIRST = { undercity: 'human_shanty', warren: 'thieves_den', hold_dwarf: 'dwarf_forge', cavern_drow: 'drow_spider', deep_road: 'road_dwarf', bunker: 'bunker_family', catacomb: 'catacomb_bone' };
-const SEWERS = { the_1920s: 'sewer_brick', modern_day: 'sewer_concrete', post_apocalyptic: 'sewer_concrete', zombie_outbreak: 'sewer_concrete', cyberpunk: 'sewer_steel', space_opera: 'sewer_steel' };
+const SEWERS = { the_1920s: 'sewer_brick', modern_day: 'sewer_concrete', post_apocalyptic: 'sewer_concrete', zombie_outbreak: 'sewer_concrete', nuclear_winter: 'sewer_concrete', drowned_world: 'sewer_concrete', cyberpunk: 'sewer_steel', space_opera: 'sewer_steel' };
 
 /** The whole style of a map: an entry by id, the nearest one of the people it names, or the set's first. */
 export function styleOf(given, set, setting) {
