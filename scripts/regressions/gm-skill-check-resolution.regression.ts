@@ -448,6 +448,13 @@ assert.match(outOfBounds.content, /dc="99"/u);
 // client's own mutation path is what resolves those. It fires on a check with no
 // resolvedResult, so the client reader must keep returning exactly that.
 
+// The Engine rolls: handing the Game Master a result is no choice (playtest N98, 2027-01-01).
+{
+  const asked = '[choices: "Provide Oswin\'s Find Traps result for the paving."|"Withdraw from the temple."]';
+  const rolled = '[skill_check: skill="Find Traps" dc="1" rolls="6" total="6" result="failure"]';
+  assert.deepEqual(parseGmTags(`${asked}\n${rolled}`).choices, ["Withdraw from the temple."]);
+  assert.equal(parseGmTags(asked).choices?.length, 2);
+}
 const legacySparse = parseGmTags(`[skill_check: skill="Stealth" dc="15" rolls="9"]`);
 assert.equal(legacySparse.skillChecks.length, 1);
 assert.equal(legacySparse.skillChecks[0]!.resolvedResult, undefined, "a sparse tag must still ask for a server roll");

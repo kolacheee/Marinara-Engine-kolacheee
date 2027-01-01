@@ -3068,7 +3068,7 @@ export function marinaraFitEncounter(input: {
     if (input.fixedLevels) {
       const escort = foes.filter((foe) => foe.tier !== "boss" && !foe.lead);
       if (foes.length <= Math.max(1, input.keep ?? 0) || !escort.length) break;
-      const top = escort.sort((a, b) => worth(b) - worth(a))[0]!;
+      const top = escort.reverse().sort((a, b) => worth(b) - worth(a))[0]!;
       foes.splice(foes.indexOf(top), 1);
       changes.push(`Dropped ${top.familyId} to fit a ${input.difficulty} fight.`);
       continue;
@@ -3090,8 +3090,12 @@ export function marinaraFitEncounter(input: {
       foes[index] = { ...top, level: top.level - 1 };
       changes.push(`${top.familyId}: level ${top.level} → ${top.level - 1} to fit a ${input.difficulty} fight.`);
     } else {
-      foes.splice(index, 1);
-      changes.push(`Dropped ${top.familyId} to fit a ${input.difficulty} fight.`);
+      // Of equals the last told goes: the first is as a rule the one the story is about. (Sonnet D&D playtest, 2027-01-01)
+      const last = [...foes]
+        .reverse()
+        .find((foe) => foe.tier === top.tier && !foe.lead === !top.lead && worth(foe) === worth(top))!;
+      foes.splice(foes.indexOf(last), 1);
+      changes.push(`Dropped ${last.familyId} to fit a ${input.difficulty} fight.`);
     }
   }
   if (foes.length && !foes.some((foe) => FAMILY_BY_ID.get(foe.familyId)!.row === "front"))

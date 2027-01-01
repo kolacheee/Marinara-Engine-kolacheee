@@ -2,7 +2,7 @@
 // party's bars, the keys, and the list of places. The story's own window is GameNarration's; it takes `StoryKey` from here.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { StoryTimeLeft } from "@marinara-engine/shared";
+import type { StoryTimeLeft, WeatherType } from "@marinara-engine/shared";
 import { CircleCheck, Eye, MapPin, Menu, MessageSquare, Play, ScrollText, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
@@ -13,6 +13,7 @@ import type { FigureLook } from "../../lib/figure-look";
 import { personSheet } from "../../lib/person-sheet";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
+import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
 import { GAME_OPEN_KEYS_EVENT, GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
 import { useReserveSheet, usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./menu/game-menu-types";
@@ -101,6 +102,37 @@ function placeCardBottom(card: HTMLDivElement | null) {
 }
 
 /** Top left: the place, and its quarter, weather and hour under it. */
+/** The weather's small pixel icon from the overworld weather sheet (round 16), shown before the place window's line.
+ * Space weather has no icon yet, so none is drawn for it. */
+function WeatherIcon({ kind, time }: { kind: string; time: string }) {
+  const [frames, setFrames] = useState<OverworldWeatherArt["frames"] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadOverworldWeatherArt().then((art) => live && setFrames(art?.frames ?? null));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const clock = time.match(/(\d{1,2}):\d{2}\s*(am|pm)?/i);
+  const meridiem = clock?.[2]?.toLowerCase();
+  const hour = !clock ? 12 : meridiem ? (Number(clock[1]) % 12) + (meridiem === "pm" ? 12 : 0) : Number(clock[1]);
+  const frame = frames?.[overworldWeatherIcon(kind as WeatherType, hour)];
+  if (!frame) return null;
+  const [x, y, w, h] = frame;
+  return (
+    <i
+      className="gm-weather-icon"
+      aria-hidden
+      style={{
+        width: w,
+        height: h,
+        backgroundImage: "url(/images/overworld-weather/weather.png)",
+        backgroundPosition: `-${x}px -${y}px`,
+      }}
+    />
+  );
+}
+
 export function GameHudPlace({
   place,
   weather,
@@ -125,10 +157,16 @@ export function GameHudPlace({
   const kind = weather?.trim().toLowerCase().replace(/\s+/g, "_");
   const told = weather && t(`game.combat.weather.type.${kind}`, { defaultValue: weather.replaceAll("_", " ") });
   const line = [spot ? spot.detail : told, time].filter(Boolean).join(" · ");
+  const iconKind = spot ? spot.weather : kind;
   return (
     <div ref={placeCardBottom} className="gm-window gm-place" data-component="GameHud.Place">
       <b>{name}</b>
-      {line ? <span>{line}</span> : null}
+      {line ? (
+        <span className="gm-place-line">
+          {iconKind ? <WeatherIcon kind={iconKind} time={time} /> : null}
+          <span>{line}</span>
+        </span>
+      ) : null}
       {foes.length ? (
         <ul className="gm-told-foes" aria-label={t("game.hud.enemies")}>
           {foes.map((foe, at) => {

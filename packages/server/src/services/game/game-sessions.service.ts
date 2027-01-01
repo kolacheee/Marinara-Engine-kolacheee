@@ -1,5 +1,6 @@
 // Game: a game's sessions (#10605): starting the next one, concluding one, and regenerating a summary, its Lorebook
 // Keeper entries or the campaign's progression, each with the JSON repair the player can apply by hand.
+import { sessionBeginsAt } from "./session-begins.js";
 import { storyCarry } from "./company-talk.service.js";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import {
@@ -281,6 +282,13 @@ export function createGameSessions(
         gameSceneAmbient: null,
         gameRecentMusic: [],
         gameRecentSpotifyTracks: [],
+        // In a town's streets the new session stands where the last one left the party, before its first reply says so
+        // (Sonnet Call of Cthulhu playtest, 2027-01-01: gone home to the flat, and the recap read at the general store).
+        gameBeginsInside: undefined,
+        gameBeginsAt: sessionBeginsAt(
+          prevMeta,
+          latestSessionMessages.filter(isGameMasterReply).map((message) => message.content),
+        ),
         ...(carriedSetupConfig ? { gameSetupConfig: carriedSetupConfig } : {}),
         gamePartyCharacterIds: carriedPartyIds,
         enableAgents: carriedSetupConfig?.enableAgents ?? prevMeta.enableAgents === true,

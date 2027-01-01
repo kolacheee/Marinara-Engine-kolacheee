@@ -513,7 +513,9 @@ function layOutTown(
       // With no homes to give, it stands in place of a part of town the Engine named, whose people join another's (Sonnet
       // builder playtest, 2027-01-01: eight named quarters filled a town, and the quest giver's mill was nowhere).
       const parts = buildings.filter((each) => each.kind === "place" && inside.some(({ id }) => id === each.placeId));
-      const empty = lived.find((each) => each.people.length === 0) ?? lived[0] ?? parts.at(-1);
+      // (nor is the last home given away: a hospital its maker drew was nowhere in a small town, builder round 14)
+      const empty =
+        lived.find((each) => each.people.length === 0) ?? (lived.length > 1 ? lived[0] : undefined) ?? parts.at(-1);
       if (!empty) break;
       if (empty.kind === "place") {
         const other = parts.find((each) => each !== empty) ?? buildings.find((each) => each !== empty);

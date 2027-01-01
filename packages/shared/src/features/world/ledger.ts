@@ -832,7 +832,7 @@ function foldPresent(
             .map((place) => [place.id, FORTUNE_OF[place.prosperity!]]),
         ),
         prosperity: {},
-        ruined: [],
+        ruined: game.world.places.filter((place) => place.abandoned).map((place) => place.id),
         keepers: { ...history.keepers },
         leaders: { ...history.leaders },
         relations: { ...history.relations },

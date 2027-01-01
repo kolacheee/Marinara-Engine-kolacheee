@@ -1034,10 +1034,11 @@ export function rulesetActiveConditions(
   ]);
 }
 
-/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. */
-export function rulesetAimModes(combat: RulesetCombat, type: string | undefined): RulesetCombatMode[] {
+/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. `shoots` is
+ *  one that only shoots: a bow is offered no feint of the blade (1.958). */
+export function rulesetAimModes(combat: RulesetCombat, type: string | undefined, shoots = false): RulesetCombatMode[] {
   return (combat.attackRoll?.aims ?? []).flatMap((aim) =>
-    aim.kinds && !(type && aim.kinds.includes(type))
+    (aim.kinds && !(type && aim.kinds.includes(type))) || (aim.blows && (aim.blows === "ranged") !== shoots)
       ? []
       : [{ id: `aim-${aim.id}`, label: aim.label, toHit: aim.toHit, aim }],
   );
@@ -4179,7 +4180,7 @@ function itemAttackActions(
       return [moded];
     };
     const offHand = attack.offHand && combat.offHand ? combat.offHand : undefined;
-    const aimModes = rulesetAimModes(combat, type);
+    const aimModes = rulesetAimModes(combat, type, reach === undefined && normal !== undefined);
     const weapon: RulesetCombatAction = {
       id: `item:${index}`,
       kind: "attack",

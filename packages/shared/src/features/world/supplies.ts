@@ -84,14 +84,18 @@ const FAMILY: Record<
     food: "Beans and jerky",
     light: "Lamp oil",
     tent: "Canvas tent",
-    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "pony", "mule", "wagon", "buckboard", "stagecoach", "mount"], 6]],
+    upkeep: [
+      ["Fodder", "Fodder sacks", ["horse", "horses", "pony", "mule", "wagon", "buckboard", "stagecoach", "mount"], 6],
+    ],
     starving: "Starving",
   },
   victorian: {
     food: "Tinned provisions",
     light: "Lamp oil",
     tent: "Canvas tent",
-    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "carriage", "cab", "hansom", "cart", "coach", "omnibus"], 6]],
+    upkeep: [
+      ["Fodder", "Fodder sacks", ["horse", "horses", "carriage", "cab", "hansom", "cart", "coach", "omnibus"], 6],
+    ],
     starving: "Starving",
   },
   scifi: {
@@ -119,6 +123,15 @@ const SHOP_ALIASES: Record<string, RegExp> = {
 
 /** Whether a thing by this name is a meal carried along. */
 export const worldIsFood = (name: string): boolean => SHOP_ALIASES.provisions!.test(name);
+
+/** Whether a thing in the bags is plain bread or dry food that a day on the road may use up, by its name alone. */
+export const worldIsRoadFood = (name: string): boolean =>
+  /\b(?:loaf|loaves|bread|rations?|sandwich(?:es)?|buns?|jerky|biscuits?|hard ?tack)$/iu.test(
+    name
+      .replace(/\([^()]*\)/g, " ")
+      .replace(/\s+of\s+(?:\p{L}+ )?bread\s*$/iu, " bread")
+      .trim(),
+  );
 
 /** The rations a fight leaves or a shop sells as a stamina item (Hard-tack, a Ration Bar, Steamed Buns): food too,
  *  eaten after the party's own (Sonnet company playtest, 2026-12-23: out of provisions with a Hard-tack in the bag). */

@@ -132,6 +132,7 @@ import {
   worldSites,
   worldKitArtFamily,
   worldKitWords,
+  worldIsRoadFood,
   worldSupplies,
   worldSupplyFeeds,
   worldSecondMeals,
@@ -268,6 +269,7 @@ import { createGameStateStorage } from "../storage/game-state.storage.js";
 import {
   gameLivesByNight,
   gameNightSlept,
+  gameNightTooSoon,
   gameSunset,
   gameUnderTheSun,
   NIGHT_TOO_SOON,
@@ -749,23 +751,20 @@ export function createOverworld(db: DB) {
     // Only a night's rest takes rooms: a campfire recipe made in town took the party's coin for rooms and made nothing
     // (gathering test, 2026-12-23). There it is made at a hearth in town.
     const lodging = body.kind === "camp" && inTown && !aboard ? await overworldLodging(chatId, meta, world) : null;
-    // (a mine or cellar at a settlement with no rooms to let is camped in like any other: MRPG playtest N85, 2027-01-01)
-    // (nor is anybody in the way at a place where nobody lives)
-    const deserted = world.world.places.some(
-      (each) =>
-        each.rank !== undefined &&
-        Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= worldPlaceReach(each) &&
-        worldNobodyLives(world, each.id),
-    );
-    if (
-      body.kind === "camp" &&
-      inTown &&
-      world.kit.scale !== "sector" &&
-      !lodging &&
-      !deserted &&
-      !gameDungeonMapFromMetadata(meta)
-    )
-      return new GameRouteRefusal(409, { error: "There are no rooms to be had here. Make camp out in the wild." });
+    // Where a settlement has no rooms to let, or the party is at a mine or a ruin beside it, it camps as in the wild.
+    // (MRPG playtest N85 and Sonnet Old-School playtest, 2027-01-01: told to camp in the wild, out in the wild)
+    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging && body.rooms)
+      return new GameRouteRefusal(409, { error: "There are no rooms to be had here." });
+    // A night that would give nobody anything back is not paid for.
+    const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime | undefined) ?? createInitialTime());
+    const nowHour = ((meta.gameTime as GameTime | undefined) ?? createInitialTime()).hour;
+    if (lodging?.money && !lodging.home && nowHour >= 6 && nowHour < 16 && !(await gameLivesByNight(meta))) {
+      const hours = await gameNightTooSoon(db, chatId, nowMinutes);
+      if (hours > 0)
+        return new GameRouteRefusal(409, {
+          error: `It is too soon to sleep again: rooms taken now would give nothing back. Try again in ${hours === 1 ? "an hour" : `${hours} hours`}, or from 16:00 on for the night.`,
+        });
+    }
     const townName = lodging
       ? world.world.places
           .filter((each) => each.rank !== undefined)
@@ -991,7 +990,7 @@ export function createOverworld(db: DB) {
         ? await overworldUseSupplies(chatId, meta, world, {
             // Food is used only on days away from a settlement (the owner, 2026-12-18): a week of nights at home in London
             // ate every tin and left the party starving (Sonnet 1920s playtest, 2026-12-26).
-            awayMinutes: lodging || (inTown && world.kit.scale !== "sector") ? 0 : minutes,
+            awayMinutes: lodging ? 0 : minutes,
             // light only for the evening before sleep, none aboard a ship (loop panel r2: batteries burned while asleep)
             darkMinutes:
               world.kit.scale === "sector" || lodging
@@ -1025,7 +1024,10 @@ export function createOverworld(db: DB) {
             }
           : {};
       });
-    const mended = mend ? await gameNightSlept(db, chatId, gameTimeMinutes(time) - minutes) : [];
+    // Rooms taken in the afternoon are for the evening too: the sleep is the last hours before the morning.
+    const mended = mend
+      ? await gameNightSlept(db, chatId, gameTimeMinutes(time) - Math.min(minutes, WORLD_CAMP_HOURS * 60))
+      : [];
     const restLine =
       supplied?.rest === "none" && !roughNight
         ? "nothing restored: the party went hungry"
@@ -1314,7 +1316,15 @@ export function createOverworld(db: DB) {
 
   async function overworldSupplyList(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const definition = await overworldRulesetDefinition(meta);
-    if (!definition?.items) return worldSupplies(world);
+    if (!definition?.items) {
+      // Bread the story sold under a name of its own is food for the road too, but never a thing a quest waits for (live
+      // playtest, 2027-01-01: two loaves bought for the way were still in the bag after two days on foot).
+      const wanted = JSON.stringify(gameStoryFromMetadata(meta, world) ?? "").toLowerCase();
+      const held = normalizeGameInventoryStacks(meta.gameInventory)
+        .map((stack) => stack.name)
+        .filter((name) => worldIsRoadFood(name) && !wanted.includes(name.toLowerCase()));
+      return worldSupplies(world, null, undefined, held);
+    }
     const book = await loadGameInventoryItemBook(db, { chatId }, "player");
     if (!definition.items.supplies?.length)
       return worldSupplies(
@@ -1594,15 +1604,6 @@ export function createOverworld(db: DB) {
         // how many each use takes (a day's food for the whole party), for the map to warn a walk longer than the food
         ...(members ? { perUse: (supply.per === "member" ? Math.max(1, members) : 1) * supply.count } : {}),
       }));
-  }
-
-  function overworldHeld(stacks: readonly GameInventoryStack[]) {
-    return (name: string) => {
-      const want = name.toLowerCase();
-      return stacks
-        .filter((stack) => stack.name.toLowerCase() === want || stack.nickname?.toLowerCase() === want)
-        .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
-    };
   }
 
   function overworldHabitatShare(world: GameWorld, cells: readonly number[]) {
@@ -2000,17 +2001,6 @@ export function createOverworld(db: DB) {
     return (
       worldRulesetRecipes(definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name) ??
       worldRecipes(world)
-    );
-  }
-
-  function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
-    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
-    const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
-    // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
-    const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
-    return worldTravelMeans(
-      world.kit,
-      names.filter((name) => !standing.has(name)),
     );
   }
 
@@ -4344,6 +4334,28 @@ export function createOverworld(db: DB) {
     overworldProvisionsPrice,
     overworldStoryDearth,
   };
+}
+
+/** How many of a thing the party's stacks hold, by its name or nickname. */
+function overworldHeld(stacks: readonly GameInventoryStack[]) {
+  return (name: string) => {
+    const want = name.toLowerCase();
+    return stacks
+      .filter((stack) => stack.name.toLowerCase() === want || stack.nickname?.toLowerCase() === want)
+      .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
+  };
+}
+
+/** The ways the party can travel with what is in its bags. */
+export function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
+  const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+  const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
+  // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
+  const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
+  return worldTravelMeans(
+    world.kit,
+    names.filter((name) => !standing.has(name)),
+  );
 }
 
 /** A spot out in the land the story put a name on: where it lies and the place it lies by. */

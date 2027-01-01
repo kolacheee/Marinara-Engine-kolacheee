@@ -51,6 +51,9 @@ export function worldWaystoneWords(game: GameWorld): WorldWaystoneWords | null {
   const id = game.kit.id;
   if (/cyber/.test(id)) return null;
   if (family === "scifi") return { town: "transit gate", wild: "ancient gate", went: "stepped through", minutes: 60 };
+  // Samurai Japan and Joseon Korea are lands of the past, whose travelers hire a boat or a palanquin (Sonnet builder
+  // playtest, 2027-01-01: a teleportation array in an Edo castle town).
+  if (["japan", "korea"].includes(worldKitWordsFamily(game.kit) ?? "")) return null;
   if (family === "wuxia")
     return { town: "teleportation array", wild: "teleportation array", went: "stepped through", minutes: 60 };
   if (/supernatural/.test(id)) return { town: "ley stone", wild: "ley stone", went: "stepped through", minutes: 60 };
@@ -100,6 +103,8 @@ const COACH: Record<string, string> = {
   wuxia: "escort agency",
   jazz_age: "motor coach line",
   wasteland: "caravan company",
+  japan: "palanquin and packhorse service",
+  korea: "palanquin and packhorse service",
 };
 
 /** A one-town map's buses and trains, per family. */
@@ -138,6 +143,7 @@ const TAXI: Record<string, string> = {
   korea: "gama palanquin",
 };
 
+const crossesLand = (way: { crosses?: string }) => way.crosses !== "water" && way.crosses !== "any";
 const lineCache = new WeakMap<GameWorld["world"], WorldTransportLine[]>();
 
 /** The transport lines a world has for hire: a line for each way the kit gates that a company would run (a ship
@@ -158,7 +164,8 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
   const lines: WorldTransportLine[] = [];
   if (kit.scale !== "town")
     for (const way of kit.travel) {
-      if (!way.needs?.length) continue;
+      // (nobody rents out a car or a bicycle among the dead: Sonnet builder playtest, 2027-01-01)
+      if (!way.needs?.length || (family === "wasteland" && crossesLand(way))) continue;
       const hired = HIRED.find(([words]) => words.test(way.id));
       if (!hired) continue;
       const [, word, fare, ports] = hired;
@@ -173,7 +180,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
       // A line carries the party by its own way, and by the public ways to and from its offices.
       lines.push({ id: `line-${way.id}`, word, ways: [way.id, ...open], offices, fare, pace: 1 });
     }
-  const coach = COACH[family];
+  const coach = COACH[words] ?? COACH[family];
   // A coach goes the public ways twice as fast as the party would on foot or by its own cart.
   if (coach && larger.length >= 2)
     lines.push({ id: "coach", word: coach, ways: open, offices: larger, fare: 3, pace: 2 });
@@ -227,7 +234,14 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
           fare: 0.6,
           pace: 8,
         });
-      lines.push({ id: "taxi", word: TAXI[words] ?? TAXI[family] ?? "taxi", ways: open, offices: all, fare: 3, pace: 14 }); // door to door, no stops: the fastest way across town (loop panel r2: a taxi took as long as the bus)
+      lines.push({
+        id: "taxi",
+        word: TAXI[words] ?? TAXI[family] ?? "taxi",
+        ways: open,
+        offices: all,
+        fare: 3,
+        pace: 14,
+      }); // door to door, no stops: the fastest way across town (loop panel r2: a taxi took as long as the bus)
     }
   }
   lineCache.set(game.world, lines);

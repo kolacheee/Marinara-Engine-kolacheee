@@ -60,6 +60,8 @@ const briefPlace = z
     note: promptSafeText(240).optional(),
     /** Where the party starts. */
     start: z.literal(true).optional(),
+    /** A settlement nobody lives in any more: it stands in ruins, with no shops and no people. */
+    abandoned: z.boolean().optional(),
     /** The lore entries this place comes from (canon), when it was read from the player's lore. */
     lore: z.array(z.string().max(64)).max(20).optional(),
   })
@@ -379,6 +381,8 @@ export const worldBriefSchema = z
           WORLD_BRIEF_LIMITS.allPeopleNames,
         { message: `At most ${WORLD_BRIEF_LIMITS.allPeopleNames} people's names in total` },
       ),
+    /** The world overview the game's setup wrote about this map: the distances it tells between its places are laid on the map. */
+    overview: promptSafeText(3000).optional(),
   })
   .strict();
 

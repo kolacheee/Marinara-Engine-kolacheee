@@ -332,10 +332,31 @@ export function lookTold(about: string | FigureLook | undefined, telling?: Telli
   return telling.words.reduce((look, words) => withTold(look, figureLook(words, look.fem)), start);
 }
 
+const CALLINGS: ReadonlyArray<readonly [NonNullable<FigureLook["calling"]>, RegExp]> = [
+  [
+    "fighter",
+    /\b(?:fighter|soldier|warrior|knight|paladin|barbarian|mercenary|sellsword|veteran|man-at-arms|guardsman)\b/iu,
+  ],
+  ["scout", /\b(?:thief|rogue|ranger|scout|hunter|huntress|archer|burglar|assassin|trapper)\b/iu],
+  ["priest", /\b(?:cleric|priest|priestess|acolyte|chaplain)\b/iu],
+  ["mage", /\b(?:magic-user|mage|wizard|sorcerer|sorceress|warlock|witch|spellcaster|illusionist)\b/iu],
+  ["druid", /\b(?:druid|shaman)\b/iu],
+];
+/** What somebody is by the first of these words that says it, and in it by what it names first (playtest N98, 2027-01-01:
+ *  an old soldier stood in every scene in a wizard's robes and hat, as his name happened to fall). */
+function callingOf(words: readonly unknown[]): FigureLook["calling"] {
+  for (const each of words) {
+    if (typeof each !== "string") continue;
+    const named = CALLINGS.map(([calling, said]) => ({ calling, at: each.search(said) })).filter(({ at }) => at >= 0);
+    if (named.length) return named.sort((a, b) => a.at - b.at)[0]!.calling;
+  }
+  return undefined;
+}
+
 /** What somebody's card says of their looks, with what the card made for this game says of who they are. */
 export function cardLook(
   about: string | undefined,
-  card?: { shortDescription?: unknown; extra?: unknown },
+  card?: { shortDescription?: unknown; extra?: unknown; class?: unknown },
 ): FigureLook {
   const extra =
     card?.extra && typeof card.extra === "object" ? Object.values(card.extra as Record<string, unknown>) : [];
@@ -349,7 +370,12 @@ export function cardLook(
   // a card is somebody's: "a young mouse from the mill" is no mouse underfoot
   const texts = [about, short, ...extra].filter((each): each is string => typeof each === "string");
   const animal = known.race || more.race ? undefined : texts.map((each) => worldAnimalTold(each, true)).find(Boolean);
-  return { ...withTold(known, more), ...(animal ? { race: "animalfolk", animal } : {}) };
+  const calling = callingOf([card?.class, about, short]);
+  return {
+    ...withTold(known, more),
+    ...(calling ? { calling } : {}),
+    ...(animal ? { race: "animalfolk", animal } : {}),
+  };
 }
 
 const NAME = "\\p{Lu}[\\p{L}'’-]+(?:\\s(?:(?:of|the|von|van|de)\\s)?\\p{Lu}[\\p{L}'’-]+){0,2}";

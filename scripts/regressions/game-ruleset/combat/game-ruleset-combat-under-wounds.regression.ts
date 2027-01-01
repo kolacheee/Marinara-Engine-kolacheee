@@ -6,6 +6,7 @@
  *   - Criticals by skill, the tables of critical hits and misses.
  *   - Creature defenses by roll that wear down, one no blow of a kind is answered with, and stepping back.
  *   - Armor divided.
+ *   - A way to attack kept to blades, and one kept to what shoots (1.958).
  */
 import assert from "node:assert/strict";
 
@@ -13,6 +14,7 @@ import {
   applyRulesetCombatChoice,
   createRulesetEncounter,
   parseRulesetDefinition,
+  rulesetAimModes,
   rulesetCombatant,
   rulesetCombatConditions,
   rulesetCombatHealth,
@@ -140,6 +142,26 @@ const FAILS = [5, 5, 5];
 const walk = (state: RulesetEncounterState, x: number) =>
   act(state, "ann", { optionId: "move:walk", to: { x, y: 2 } }).state;
 
+// A feint of the blade is not offered with a bow (Sonnet GURPS playtest, 2027-01-01).
+{
+  const aims = [
+    { id: "feint", label: "Feint", toHit: -4, defense: -2, blows: "melee" as const },
+    { id: "neck", label: "At the neck", toHit: -5 },
+    { id: "steady", label: "Steady", toHit: 1, blows: "ranged" as const },
+  ];
+  const aimed = structuredClone(doc);
+  aimed.combat.attackRoll.aims = aims;
+  const parsed = parseRulesetDefinition(aimed);
+  assert.ok(parsed.ok);
+  const offered = (shoots: boolean) =>
+    rulesetAimModes(parsed.definition.combat!, "piercing", shoots).map((mode) => mode.label);
+  assert.deepEqual(offered(false), ["Feint", "At the neck"]);
+  assert.deepEqual(offered(true), ["At the neck", "Steady"]);
+  const issue = (minor: number) =>
+    getCapabilityPackageInstallIssue(manifest(minor) as never, parsed.definition as never, undefined as never) ?? "";
+  assert.match(issue(957), /1\.958/u);
+  assert.doesNotMatch(issue(958), /1\.958/u);
+}
 // A step leaves the attack as it is; two make it a blow on the run, at 9 at most.
 {
   const near = strike(walk(fight({}, {}, 2), 4), [...NINE, ...FAILS]);

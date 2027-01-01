@@ -180,7 +180,13 @@ import {
   storyOpeningClock,
   storyShiftMinutes,
 } from "../game/story-shift.js";
-import { createOverworld, marinaraShopPlace, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
+import {
+  createOverworld,
+  marinaraShopPlace,
+  overworldMeans,
+  OVERWORLD_RESTED,
+  OVERWORLD_WORKED,
+} from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
   gameNoncombatants,
@@ -477,6 +483,7 @@ import {
   storyQuestTripsText,
   storyPerson,
   worldOverworldSpot,
+  worldTrip,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -1115,6 +1122,7 @@ import {
   gameLimitClock,
   gameStoryClock,
   toldDaysMinutes,
+  toldTripMinutes,
   type GameTime,
 } from "../game/time.service.js";
 import { runTurnGameBotTurns } from "../turn-games/turn-game-bot-runner.service.js";
@@ -6851,7 +6859,7 @@ export function createGenerationRunner(
                 const hd2dTown = hd2dPlace ? worldTown(promptWorld, hd2dPlace.id, present) : null;
                 const layoutLine =
                   hd2dBrief && hd2dPlace
-                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay, canonicalGamePartyNames) : undefined)}\n`
+                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay, canonicalGamePartyNames) : undefined, hd2dPlace.abandoned)}\n`
                     : "";
                 // Homes bought or rented at a door since the last turn (fork): the Game Master narrates them.
                 const homesTold = (await turnHomesPromise).length
@@ -6937,6 +6945,7 @@ export function createGenerationRunner(
                       promptWorld,
                       worldOverworldSpot(promptWorld, present, before?.name)?.id,
                       chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
+                      overworldMeans(promptWorld, chatMeta),
                     )
                   : "";
                 const walked =
@@ -13678,7 +13687,11 @@ export function createGenerationRunner(
             if (unslept > 0) return unslept;
             if (!(turnClockDays > 0 || turnHoursMinutes >= 12 * 60 || (turnToldWalk?.days ?? 0) >= 0.5))
               return storyMorningLag(fullResponse, clock);
-            const lag = storyDayPartLag(fullResponse, clock, turnToldWalk && !turnClockDays ? 0 : undefined);
+            const lag = storyDayPartLag(
+              fullResponse,
+              clock,
+              (turnToldWalk && !turnClockDays) || turnTripMinutes() ? 0 : undefined,
+            );
             // the morning a new day began in is never turned back into the night before it
             if (lag < 0 && clock.hour * 60 + clock.minute + lag < 0 && turnNightSlept()) return 0;
             return passed + lag < 0 ? 0 : lag;
@@ -13691,10 +13704,25 @@ export function createGenerationRunner(
             const area = map ? readGameDungeonAreaTag(fullResponse, map) : 0;
             return map && area && gameDungeonMapInArea(map, area) !== map ? 10 : 0;
           };
+          // The map's own time for a trip the reply told from one place to another.
+          const turnTripMinutes = () => {
+            if (!turnWorld || turnToldWalk || !turnPlace?.name || turnPlace.name === turnPlaceBefore?.name) return null;
+            const present = worldPresent(turnWorld, turnReplies?.ledger ?? []);
+            const [from, to] = [turnPlaceBefore?.name, turnPlace.name].map(
+              (name) => worldOverworldSpot(turnWorld!, present, name)?.id,
+            );
+            return from && to && from !== to
+              ? toldTripMinutes(
+                  turnClockDays,
+                  worldTrip(turnWorld, from, to, overworldMeans(turnWorld, chatMeta))?.days,
+                )
+              : null;
+          };
           // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).
           const turnPassed = () =>
             turnClockDays > 0
-              ? storyTripMinutes(fullResponse, input.userMessage ?? "") ||
+              ? turnTripMinutes() ||
+                storyTripMinutes(fullResponse, input.userMessage ?? "") ||
                 storyHoursBeforeDays(fullResponse) +
                   toldDaysMinutes(
                     addMinutes(

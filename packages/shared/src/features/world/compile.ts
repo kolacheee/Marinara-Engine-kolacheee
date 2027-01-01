@@ -10,7 +10,7 @@ import { mulberry32 } from "../tactical-combat/rng.js";
 import type { WorldBrief, WorldBriefPlace, WorldEarth } from "../../schemas/world-brief.schema.js";
 import { worldBriefDeepestLayer } from "../../schemas/world-brief.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { genreArtFamily, worldKitArtFamily } from "./art-family.js";
+import { genreArtFamily, worldKitArtFamily, worldKitVariant } from "./art-family.js";
 import {
   WORLD_EARTH_KM_PER_DAY,
   worldEarthDrainage,
@@ -74,6 +74,8 @@ export interface WorldPlace {
   size?: string;
   rank?: number;
   prosperity?: WorldProsperity;
+  /** A settlement nobody lives in any more, from the world's first day. */
+  abandoned?: true;
   tags: string[];
   note?: string;
   lore?: string[];
@@ -1887,6 +1889,83 @@ export function compileWorld({
     }
   }
 
+  // The setup's world overview tells distances between the map's own places, by the names they were just given ("a day's
+  // walk down the east road lies Ardevain"): those places are laid that far off too (OSE playtest 2027-01-01: the first
+  // quest's town a day away in the overview, 22 days on the map).
+  if (generatorVersion >= 11 && !earthGround && brief?.overview) layOverviewDistances(brief.overview);
+  function layOverviewDistances(text: string) {
+    const towns = atDepth(settlementsDepth).filter((entry) => entry.draft.cell !== undefined && entry.draft.name);
+    if (towns.length < 2) return;
+    const xy = (cell: number) => [cell % width, Math.floor(cell / width)] as const;
+    const apart = (a: number, b: number) => Math.hypot(xy(a)[0] - xy(b)[0], xy(a)[1] - xy(b)[1]);
+    // the overview is told from where the party starts: the same town the start below picks, and it stays
+    const greatest = towns.reduce((best, entry) => ((entry.draft.size ?? 0) > (best.draft.size ?? 0) ? entry : best));
+    const asked = brief?.startSize ? kit.sizes.findIndex((size) => size.id === brief.startSize) : -1;
+    const rankOff = (draft: Draft) => Math.abs((draft.size ?? 0) - asked);
+    const start =
+      towns.find((entry) => entry.draft.brief?.start)?.draft ??
+      (asked < 0
+        ? greatest.draft
+        : [...towns]
+            .map((entry) => entry.draft)
+            .sort(
+              (a, b) =>
+                rankOff(a) - rankOff(b) || apart(a.cell!, greatest.draft.cell!) - apart(b.cell!, greatest.draft.cell!),
+            )[0]!);
+    const said = worldBriefDistances(
+      text,
+      towns.map(({ draft }) => ({
+        name: draft.name!,
+        size: (() => {
+          const size = draft.size === undefined ? undefined : kit.sizes[draft.size];
+          return size ? `${size.id} ${size.label}`.toLowerCase() : undefined;
+        })(),
+        tags: draft.tags,
+        start: draft === start,
+      })),
+    );
+    if (!said.length) return;
+    const perCell = WORLD_DAYS_PER_CELL[kit.scale] ?? 1 / 4;
+    const byName = new Map(towns.map((entry) => [nameKey(entry.draft.name!), entry.draft]));
+    const fixed = new Set<Draft>([start]);
+    for (const each of said) {
+      const draft = byName.get(nameKey(each.place));
+      const from = byName.get(nameKey(each.from));
+      if (!draft || !from || draft === from) continue;
+      // the start and a place already laid stay; the other one moves
+      const mover = !fixed.has(draft) ? draft : !fixed.has(from) ? from : undefined;
+      if (!mover) continue;
+      const anchor = mover === draft ? from : draft;
+      const want = Math.max(1.5, each.days / perCell / 1.25);
+      const now = apart(draft.cell!, from.cell!);
+      fixed.add(anchor);
+      if (Math.abs(now - want) <= Math.max(1, want * 0.35)) {
+        fixed.add(mover);
+        continue;
+      }
+      // a town of the asked starting size may not come nearer the greatest town than the start, or the start would change
+      const keepsStart = (cell: number) =>
+        asked < 0 ||
+        rankOff(mover) > rankOff(start) ||
+        apart(cell, greatest.draft.cell!) > apart(start.cell!, greatest.draft.cell!);
+      const near = towns.map((entry) => entry.draft).filter((other) => other !== mover);
+      let best: { cell: number; miss: number } | null = null;
+      for (const cell of allCells) {
+        if (kindOf(cell) !== "open") continue;
+        if (near.some((other) => apart(other.cell!, cell) < 2) || !keepsStart(cell)) continue;
+        const miss = Math.abs(apart(cell, anchor.cell!) - want) + (asksShore(mover) ? shore[cell]! / 4 : 0);
+        if (!best || miss < best.miss) best = { cell, miss };
+      }
+      if (!best || best.miss >= Math.abs(now - want)) continue;
+      mover.cell = best.cell;
+      fixed.add(mover);
+      if (!mover.brief?.parent && settlementsDepth > 0) {
+        const holder = atDepth(settlementsDepth - 1).find((entry) => entry.draft.cells?.includes(best!.cell));
+        if (holder) mover.parent = holder.index;
+      }
+    }
+  }
+
   // Generator 4: fields and suburbs only near the settlements, before the ways are laid over the ground.
   // On Earth a real city's built-up ground is as wide as its people make it (about 5.5 km across a
   // million, 34 km for Tokyo's 37), with its fields a few kilometres further.
@@ -1935,6 +2014,8 @@ export function compileWorld({
       at: { x: cell % width, y: Math.floor(cell / width) },
       culture: draft.culture ?? cultures[0]!,
       ...(settlement ? { size: kit.sizes[draft.size!]!.id, rank: draft.size!, prosperity: draft.prosperity! } : {}),
+      // (never where the party begins: it starts among people)
+      ...(settlement && draft.brief?.abandoned && !draft.brief.start ? { abandoned: true as const } : {}),
       tags: draft.tags ?? (draft.brief?.tags ? [...draft.brief.tags] : []),
       ...(draft.brief?.note ? { note: draft.brief.note } : {}),
       ...(draft.brief?.lore?.length ? { lore: [...draft.brief.lore] } : {}),
@@ -2066,50 +2147,72 @@ function settingPlaceNames(seed: number, kit: WorldKit): (culture: string) => st
     /cyber|megacity|arcology/i.test(
       `${kit.id} ${kit.label} ${kit.summary} ${kit.layers.map((layer) => layer.id).join(" ")}`,
     );
+  const variant = worldKitVariant(kit);
   const vocab =
-    kit.variant === "korean"
+    variant === "korean"
       ? [
           "Han Cheong Dong Seo Nam Buk Song Gyeong Jeon Hwa Pyeong Gang An Yang Sin Cheon Geum Baek",
           "-ri -dong -gol -chon ju won seong san do po gang nae",
         ]
-      : kit.variant === "japanese"
-      ? [
-          "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
-          "mura machi zawa hara kawa yama saki shima da ta oka hama",
-        ]
-      : family === "wuxia"
-      ? [
-          "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
-          "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
-        ]
-      : family === "modern" || family === "jazz_age"
+      : variant === "japanese"
         ? [
-            "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
-            "ford ton ham bury wick bridge field haven brook vale",
+            "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
+            "mura machi zawa hara kawa yama saki shima da ta oka hama",
           ]
-        : family === "wasteland"
+        : variant === "norse"
           ? [
-              "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
-              "well yard ridge shelter camp hollow watch reach pit crossing",
+              "Arn Bjorn Eld Falk Grim Hrafn Holm Kald Lund Orm Sig Skar Stein Sol Thor Ulf Vind",
+              "gard stad vik fjord nes dal by heim borg",
             ]
-          : cyber
+          : variant === "arabian"
             ? [
-                "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
-                "Ward Block District Stack Hub Loop Grid Spire",
+                "Qasr Wadi Bir Ain Tell Jabal Dar Ras Bab",
+                "al-Rih al-Nur al-Qamar al-Safa al-Milh al-Zahra al-Nakhl al-Bahr al-Shams al-Fidda al-Warda al-Saqr al-Yasmin",
               ]
-            : family === "scifi"
+            : variant === "pirate"
               ? [
-                  "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
-                  "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                  "Gull Coral Salt Palm Storm Rum Shark Turtle Anchor Gallows Silver Pearl Parrot Cutlass Hangman's Lantern",
+                  "Cay Bay Cove Harbor Reef Point Haven Landing",
                 ]
-              : [
-                  "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
-                  "ador ath enor eth ilor imar ond oris oth uin yth aren",
-                ];
+              : variant === "western"
+                ? [
+                    "Dry Dusty Silver Copper Red Lone Broken Coyote Eagle Bitter Sage Cotton Buffalo Rattlesnake Mesquite Widow's",
+                    "Creek Gulch Springs Flats Bluff Ridge Rock Crossing Wells",
+                  ]
+                : family === "wuxia"
+                  ? [
+                      "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
+                      "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
+                    ]
+                  : family === "modern" || family === "jazz_age"
+                    ? [
+                        "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
+                        "ford ton ham bury wick bridge field haven brook vale",
+                      ]
+                    : family === "wasteland"
+                      ? [
+                          "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
+                          "well yard ridge shelter camp hollow watch reach pit crossing",
+                        ]
+                      : cyber
+                        ? [
+                            "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
+                            "Ward Block District Stack Hub Loop Grid Spire",
+                          ]
+                        : family === "scifi"
+                          ? [
+                              "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
+                              "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                            ]
+                          : [
+                              "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
+                              "ador ath enor eth ilor imar ond oris oth uin yth aren",
+                            ];
   const stems = vocab[0]!.split(" ");
   const ends = vocab[1]!.split(" ");
-  const prefixes = family === "modern" || family === "jazz_age" ? ["", "New ", "Port ", "Saint "] : [""];
-  const joiner = family === "scifi" ? " " : "";
+  const prefixes =
+    (family === "modern" || family === "jazz_age") && variant !== "western" ? ["", "New ", "North ", "East "] : [""];
+  const joiner = family === "scifi" || ["arabian", "pirate", "western"].includes(variant ?? "") ? " " : "";
   const states = new Map<string, { offset: number; next: number }>();
   const capacity = stems.length * ends.length * prefixes.length;
   return (culture) => {
