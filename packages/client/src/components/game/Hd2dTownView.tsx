@@ -38,6 +38,7 @@ import {
   worldInteriorByHand,
   worldTownPeoples,
   worldTownTones,
+  worldClimateAt,
   worldPlaceMap,
   worldHomeIsTenancy,
   worldTownBelow,
@@ -824,6 +825,10 @@ export function Hd2dTownView({
           kit: plainKit,
           townKit,
           people: settlement ? worldTownPeoples(game, settlement) : null,
+          // A habitat, a floating town or a dome on an airless rock is sealed in: lit by its own lamps, not a sun.
+          habitat: settlement
+            ? worldClimateAt(game, settlement.at.y * game.world.width + settlement.at.x).zone === "space"
+            : false,
           alone: game.edits?.onlyMade === true,
           tones: settlementId ? (worldTownTones(game, settlementId) ?? null) : null,
           guards: live.current.guards,

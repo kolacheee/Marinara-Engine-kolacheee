@@ -32,6 +32,8 @@ export interface Hd2dCompany {
   pieces: ReadonlyArray<"cart" | "stall" | "field">;
 }
 export interface Hd2dTownOptions {
+  /** A sealed habitat (a station, a floating town, a dome on an airless rock): lit by its own lamps at every hour, no sun. */
+  habitat?: boolean;
   spec: Record<string, unknown>;
   hour?: number;
   /** The game's day number: every seventh is a rest day in town. */

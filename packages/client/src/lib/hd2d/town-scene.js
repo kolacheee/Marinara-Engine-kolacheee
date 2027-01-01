@@ -2896,6 +2896,8 @@ function specFor(cell) { const T = townNow(); return { ...g2spec(), win: [cell %
 function linkWalk(W) { W.ext.fn = !MULTI() ? null : (x, y) => { const dx = x < 0 ? -1 : x >= MW ? 1 : 0, dz = y < 0 ? -1 : y >= MH ? 1 : 0; const N = worlds.get(wkey(W.gx + dx, W.gy + dz)); return !!N && N !== W && N.canWalk(x - dx * MW, y - dz * MH); }; }
 /** Morning and nightfall: the maps change over one at a time, the party's own first, each raised a little a frame while
  *  the old one still shows (rebuilding them all at once held the picture for a second, and the streets beside vanished). */
+// a sealed habitat has no sun over it: it is lit by its own lamps at every hour (space playtest 2027-01-01: Halimara lit like a sunny open day)
+function isDayHour(h) { return !opts.habitat && h >= 6 && h < 20; }
 function turnDay() { S.day = !S.day; save(); scheduleRing(); }
 /** Puts a map raised anew where the party's own is, everyone and the camera where they were. */
 function swapIn(N) {
@@ -3285,7 +3287,7 @@ function tick(dt, force) {
       let hid = false; for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !hid; d += .2) if (W.topW(Math.floor(C.pos.x + ox), Math.floor(C.pos.y + d)) - W.hAt(C.pos.x, C.pos.y) > d * 1.12 - .15) hid = true; C.m.visible = C.sh.visible = !hid && !C.away; C.tex?.userData.breathe?.(clock); }
     const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 10 + C.speed * 7)) * .035 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }
   if (opts.clock !== false) S.hour = (S.hour + dt / 60) % 24;   // one game minute a second
-  if (S.day !== (S.hour >= 6 && S.hour < 20)) turnDay();
+  if (S.day !== isDayHour(S.hour)) turnDay();
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.guests ??= []; if (!IN) tickGuests(W, W, dt);
   trains.tick(W, clock, S.hour);
@@ -3342,10 +3344,10 @@ function gridOf(P) { const o = []; for (let y = 0; y < MH; y++) { let r = ''; fo
 function drawSky(W) { const cv = $('sky'), nav = W && W.P.nav; if (!nav || IN) { cv.hidden = true; return; } cv.hidden = false; if (cv.width !== 760 * 2) { cv.width = 760 * 2; cv.height = 84 * 2; } cv.getContext('2d').setTransform(2, 0, 0, 2, 0, 0);
   const c = cv.getContext('2d'), Wd = 760, Hd = 84, base = Hd - 18, L = W.lead, px = L.pos.x, py = L.pos.y, FOV = 80 * Math.PI / 180;
   c.clearRect(0, 0, Wd, Hd); const day = S.day, g = c.createLinearGradient(0, 0, 0, Hd);
-  g.addColorStop(0, day ? 'rgba(214,226,238,.92)' : 'rgba(22,28,48,.9)'); g.addColorStop(1, day ? 'rgba(238,232,218,.92)' : 'rgba(34,36,52,.9)');
+  g.addColorStop(0, day ? 'rgba(150,166,184,.62)' : 'rgba(22,28,48,.78)'); g.addColorStop(1, day ? 'rgba(170,166,150,.62)' : 'rgba(34,36,52,.78)');   // a muted strip, not a glaring white bar over the town (space playtest 2027-01-01, Hesperane)
   c.beginPath(); c.roundRect(1, 1, Wd - 2, Hd - 2, 10); c.fillStyle = g; c.fill(); c.strokeStyle = day ? 'rgba(90,80,60,.35)' : 'rgba(200,210,240,.25)'; c.lineWidth = 1; c.stroke();
   c.fillStyle = day ? 'rgba(120,128,110,.45)' : 'rgba(120,130,160,.35)'; c.fillRect(10, base, Wd - 20, 1.5);   // the horizon
-  c.font = '700 10px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = day ? 'rgba(60,60,60,.55)' : 'rgba(220,226,240,.6)'; c.fillText('N', Wd / 2, 12); c.fillText('W', 16, 12); c.fillText('E', Wd - 16, 12);
+  c.font = '700 10px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = day ? 'rgba(30,32,40,.7)' : 'rgba(220,226,240,.6)'; c.fillText('N', Wd / 2, 12); c.fillText('W', 16, 12); c.fillText('E', Wd - 16, 12);
   const ink = day ? 'rgba(52,58,78,' : 'rgba(180,192,220,', seen = [];
   for (const l of nav.landmarks) { const dx = l.x - px, dy = py - l.y, d = Math.hypot(dx, dy); if (dy <= 0 || d < 24) continue; const a = Math.atan2(dx, dy); if (Math.abs(a) > FOV) continue;
     seen.push({ ...l, d, u: Wd / 2 + a / FOV * (Wd / 2 - 24), s: 1.35 * Math.max(.4, Math.min(1, 80 / d)) * Math.min(1.25, .55 + l.h * .3) }); }
@@ -3486,7 +3488,7 @@ const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, fla
 setWeather(S.weather || 'clear');
 
 Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, hq: opts.hq ?? S.hq });
-S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
+S.day = isDayHour(S.hour); S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 await readPieces();
 if (opts.zoom) S.zoom = opts.zoom;
