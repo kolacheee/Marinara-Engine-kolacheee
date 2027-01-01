@@ -498,6 +498,7 @@ export function Hd2dTownView({
     sceneWeather,
     partySheets,
     locked: overworld?.locked,
+    sendTurn: onSendTurn,
   });
   live.current = {
     hour,
@@ -513,6 +514,7 @@ export function Hd2dTownView({
     sceneWeather,
     partySheets,
     locked: overworld?.locked,
+    sendTurn: onSendTurn,
   };
 
   // A loaded checkpoint took this walk back: where it had come to is not kept over the save's own spot, and the game
@@ -962,7 +964,12 @@ export function Hd2dTownView({
             visitMutation.mutate(
               { chatId, to: WORLD_TOWN_SPOT, label: label.slice(0, 120), walked },
               {
-                onSuccess: () => toast.success(t("game.town.approached", { name: label })),
+                // Somebody the story knows answers at once, as on a place's map: a talk that only showed a notice read as
+                // a key that does nothing (Sonnet builder playtest, 2027-01-01).
+                onSuccess: () =>
+                  who.name && live.current.sendTurn
+                    ? live.current.sendTurn(t("game.dungeon.goUpToNobody", { name: who.name }))
+                    : toast.success(t("game.town.approached", { name: label })),
                 onError: (error) =>
                   toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
               },

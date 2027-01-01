@@ -25,7 +25,7 @@ import { gameNoncombatants, gamePartySize, storyPartyNames, storyWorldFacts } fr
 import type { GameRepliesBefore } from "./game-market.service.js";
 import { gameTellsFights } from "./ruleset-registry.service.js";
 import { gameStorySpends } from "./story-item-uses.service.js";
-import { gameStoryClock } from "./time.service.js";
+import { gameLimitClock } from "./time.service.js";
 
 /** What the player's own acts and the passing of time set off, as against a day, a count of turns or the story's start. */
 const ACTED = new Set<StoryScript["events"][number]["when"]["on"]>([
@@ -84,7 +84,7 @@ export async function storyAhead(
       partySize: gamePartySize(meta, await gameNoncombatants(db, chatId, meta)),
       facts: storyWorldFacts(meta, present),
       spends: gameStorySpends(meta),
-      clock: gameStoryClock(meta.gameTime),
+      clock: gameLimitClock(meta.gameTime, meta.gameWorld),
       player: replies.player,
       done: gameDungeonDone(meta, game.edits?.maps),
       opened: place ? (dungeonWalk.opened ?? []).map((thing) => ({ place, thing })) : [],

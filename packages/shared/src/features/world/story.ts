@@ -1708,7 +1708,9 @@ function storyLastsLeft(when: StoryEvent["when"], since: StoryMoment, now: Story
   if (when.on !== "lasts") return null;
   // Set in the reply numbered `since.turn`: the player has as many turns of their own after it, all of the last one too.
   if ("turns" in when) return { turns: Math.max(0, since.turn + when.turns + 1 - now.turn) };
-  if (now.clock === undefined || since.clock === undefined) return null;
+  if (now.clock === undefined) return null;
+  // Begun before the game had a time (its opening): none of it is gone yet.
+  if (since.clock === undefined) return { minutes: when.hours * 60 };
   return { minutes: Math.max(0, since.clock + when.hours * 60 - now.clock) };
 }
 
@@ -3572,12 +3574,16 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     if (event.when.on !== "lasts" && !(event.repeat && event.when.on === "flags" && storyReadsWorld(event.if)))
       continue;
     const holds = !ended && (event.repeat === true || !fired[event.id]) && storyConditionsHold(event.if, flags, party);
-    if (holds && lasting[event.id] && !(event.when.on === "lasts" && thisTurn.has(event.id))) continue;
-    if (!holds && !lasting[event.id]) continue;
-    if (holds) lasting[event.id] = moment;
+    const before = lasting[event.id];
+    // One begun before the game had a time counts from the first time it has.
+    const untimed = before && before.clock === undefined && moment.clock !== undefined;
+    if (holds && before && !untimed && !(event.when.on === "lasts" && thisTurn.has(event.id))) continue;
+    if (!holds && !before) continue;
+    const since = untimed ? { ...before, clock: moment.clock } : moment;
+    if (holds) lasting[event.id] = since;
     else delete lasting[event.id];
     prepend.push(
-      storyRecord({ lasts: { id: event.id, ...(holds ? { since: moment } : {}) }, set: [], show: [] }, "engine"),
+      storyRecord({ lasts: { id: event.id, ...(holds ? { since } : {}) }, set: [], show: [] }, "engine"),
     );
   }
 

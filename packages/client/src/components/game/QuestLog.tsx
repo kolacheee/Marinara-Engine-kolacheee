@@ -172,7 +172,7 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
       {data.open.length ? (
         <ul className="flex flex-col gap-2">{data.open.map(open)}</ul>
       ) : (
-        <p className="py-4 text-center text-xs text-white/50">{t("game.quests.none")}</p>
+        <p className="py-4 text-center text-xs text-white/50">{t(data.waiting ? "game.quests.next" : "game.quests.none")}</p>
       )}
       {data.ended.length ? (
         <section className="flex flex-col gap-2">

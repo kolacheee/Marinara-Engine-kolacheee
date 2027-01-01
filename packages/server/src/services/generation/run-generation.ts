@@ -1109,6 +1109,7 @@ import {
   addMinutes,
   createInitialTime,
   formatGameTime,
+  gameLimitClock,
   gameStoryClock,
   toldDaysMinutes,
   type GameTime,
@@ -2881,7 +2882,7 @@ export function createGenerationRunner(
                   // What items' uses spent of story numbers in fights (1.359), recorded this turn.
                   spends: gameStorySpends(chatMeta),
                   // The game's clock, for what being in a place does over time (1.362).
-                  clock: gameStoryClock(chatMeta.gameTime),
+                  clock: gameLimitClock(chatMeta.gameTime, chatMeta.gameWorld),
                   // A shade carried lit (1.365), for the exposures it keeps off.
                   shade: storyPartyCarriesShade(exposureSheets),
                   player: input.userMessage ?? replies.player,
@@ -7205,7 +7206,7 @@ export function createGenerationRunner(
                             pinnedGameRuleset.definition,
                             turnSheetCards,
                             parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
-                            gameStoryClock(chatMeta.gameTime),
+                            gameStoryClock(chatMeta.gameTime, chatMeta.gameWorld),
                           ),
                         ],
                       }

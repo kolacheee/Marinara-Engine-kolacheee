@@ -8514,6 +8514,7 @@
   "game.quests.left.turns_other": "{{count}} turns left",
   "game.quests.main": "Main story",
   "game.quests.missed": "Missed",
+  "game.quests.next": "No open quests. Continue the story to see what comes next.",
   "game.quests.none": "No open quests. Quests you take on in the story are listed here.",
   "game.quests.optional": "(optional)",
   "game.quests.over": "Finished",

@@ -16563,6 +16563,7 @@ function GameSurfaceComponent({
         world={gameWorld}
         turnKey={narrationTurnKey(latestAssistantMsg)}
         quest={menuQuest}
+        questWaits={!menuQuest && !!storyQuests?.waiting}
         onEditSheet={(memberId) =>
           characters.some((character) => character.id === memberId)
             ? () => useUIStore.getState().openCharacterDetail(memberId, { initialTab: "stats" })

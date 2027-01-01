@@ -27,9 +27,21 @@ import {
   type GameWorld,
   type StoryTurnWorld,
 } from "../../../packages/shared/src/index.js";
+import { setupCardsWithPlayer } from "../../../packages/server/src/services/game/game-setup.service.js";
 import { withQuestItemsSourced } from "../../../packages/server/src/services/game/story-gifts.js";
 import { partyKitContext } from "../../../packages/server/src/services/game/combat-encounter-context.js";
 import { storyOpeningClock } from "../../../packages/server/src/services/game/story-shift.js";
+
+// Without a persona the card of the maker's player is the player's own, not a companion beside them.
+const cardNames = (names: string[], made: string | undefined, alone: boolean) =>
+  setupCardsWithPlayer(
+    names.map((name) => ({ name })),
+    made,
+    alone,
+  ).map(({ name }) => name);
+assert.deepEqual(cardNames(["Miss Ivy Penrose"], undefined, true), ["Player"]);
+assert.deepEqual(cardNames(["Wren", "ivy penrose"], "Ivy Penrose", false), ["Wren", "Player"]);
+assert.deepEqual(cardNames(["Wren"], "Ivy Penrose", false), ["Wren"]);
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);

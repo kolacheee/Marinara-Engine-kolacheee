@@ -345,8 +345,9 @@ export function worldTripDays(kit: WorldKit, count: number): string {
 }
 
 function describe(kit: WorldKit, place: WorldPlace, present?: WorldPresent): string {
-  // A place renamed by hand says what it was called, so earlier narration still reads.
-  const once = place.aliases?.length ? `, once called ${place.aliases.join(", ")}` : "";
+  // A place renamed by hand says what it was called, so earlier narration still reads; never as a fact of the world,
+  // for most were renamed while the world was made (Sonnet builder playtest, 2027-01-01).
+  const once = place.aliases?.length ? `; older messages may say ${place.aliases.join(", ")}` : "";
   const layer = labelOf(kit.layers, place.layer);
   if (place.size === undefined) return `${place.name} (${layer}${once})`;
   const state = present?.ruined.includes(place.id) ? "in ruins" : (present?.prosperity[place.id] ?? place.prosperity);
