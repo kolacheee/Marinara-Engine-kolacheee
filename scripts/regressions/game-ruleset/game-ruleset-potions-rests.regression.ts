@@ -169,4 +169,18 @@ const healer = run(
   { itemHealsUser: potion },
 );
 assert.equal(value(healer, bran, "hp"), 11);
+// So is less than half of what the item always gives, told beside a check that succeeded with no word of its source.
+const beside = (amount: number, check = "") =>
+  value(
+    run(
+      `Bran drinks. ${check}[inventory: action="use" item="Potion of Healing" who="Bran"] [sheet: who="Bran" op="restore" pool="hp" amount="${amount}"]`,
+      { itemHealsUser: (item) => potion(item) && 5 },
+    ),
+    bran,
+    "hp",
+  );
+const won = `[skill_check: skill="Medicine" dc="2" result="success"] `;
+assert.equal(beside(1, won), 11);
+assert.equal(beside(4, won), 10);
+assert.equal(beside(1), 10);
 // Another character's restore is theirs.

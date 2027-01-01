@@ -5,6 +5,7 @@
 // rewritten with the outcome. A refusal is kept in the reply on purpose — the narration has to be
 // able to see that the spell was never cast.
 
+import { createSkillCheckTagRegex } from "../../utils/skill-check-tag.js";
 import {
   RULESET_PARTY_KEY,
   rulesetPartyDefinition,
@@ -96,7 +97,7 @@ export interface SheetCommandContext {
   /** Whether an item the reply uses (`[inventory: action="use"]`), by the name it gives, heals
    *  whoever uses it. The Engine heals them with that use once the sheet commands are done, so a
    *  restore of their health beside it is not paid again. Absent, no item is known to heal. */
-  itemHealsUser?: (item: string) => boolean;
+  itemHealsUser?: (item: string) => boolean | number;
   /** What an ability used in the reply gives back to one it heals, thrown by the Engine, and how many it heals at once:
    *  it stands in for the number a restore beside that use names. Null for an ability whose healing is not the sheet's
    *  to say. Each is told as it was before the use was paid. */
@@ -978,6 +979,8 @@ export function applySheetCommandTags(
   // sheet commands. Each such use stands for one restore of that character's health. Not where the
   // reply also uses an ability on the sheet: that restore may be the ability's.
   const itemHeals = new Map<string, string[]>();
+  const checkWon = () =>
+    [...content.matchAll(createSkillCheckTagRegex())].some(([tag]) => /\bresult\s*=\s*"?[\w ]*success/iu.test(tag));
   if (ctx.itemHealsUser && !castsToo && healthPoolOf !== undefined) {
     for (const match of content.matchAll(createInventoryTagRegex())) {
       const body = match[1] ?? "";
@@ -1110,9 +1113,16 @@ export function applySheetCommandTags(
       // Health an item used in this reply heals: the item's use heals it, once.
       const items = itemHeals.get(key);
       // (what a healer's own work gives beside it is its own: a Medicine roll beside the painkillers, Genesys playtest,
-      // 2027-01-01)
+      // 2027-01-01) Told with no word of where it comes from, beside a check that succeeded, less than half of what the
+      // item always gives is that work too.
       const from = plain(parsed.from ?? "");
-      const its = (items ?? []).findIndex((item) => !from || from.includes(plain(item)) || plain(item).includes(from));
+      const less = (item: string) => {
+        const gives = ctx.itemHealsUser?.(item);
+        return typeof gives === "number" && op.amount * 2 < gives && checkWon();
+      };
+      const its = (items ?? []).findIndex((item) =>
+        from ? from.includes(plain(item)) || plain(item).includes(from) : !less(item),
+      );
       if (items && its >= 0 && healsHealth(card, op)) {
         const item = items.splice(its, 1)[0]!;
         const reads = rulesetPoolNowText(ctx.definition, card.build, live[key], op.pool, card.items);

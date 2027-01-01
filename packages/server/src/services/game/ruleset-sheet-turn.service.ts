@@ -87,7 +87,7 @@ export interface GameRulesetSheetContext {
   away?: string[];
   /** Whether an item the reply uses heals whoever uses it, by the name the reply gives it: the
    *  Engine's own heal for that use stands in for a restore of their health beside it. */
-  itemHealsUser?: (item: string) => boolean;
+  itemHealsUser?: (item: string) => boolean | number;
   /** The game's clock as the turn began, in minutes: a rest of a kind with none of it passed since the
    *  last is refused. Absent where the game keeps none. */
   clock?: number;
@@ -326,7 +326,7 @@ export async function loadGameRulesetSheetContext(
   const stacks = await gameInventoryTurnStart(db, meta, regenerateMessageId);
   // And which items the reply uses heal their user, so the sheet commands do not heal them again.
   const usesItems = !!reply && replyUsesItem(reply.content);
-  let itemHealsUser: ((item: string) => boolean) | undefined;
+  let itemHealsUser: ((item: string) => boolean | number) | undefined;
   const readsItems = rulesetReadsItems(pinned.definition) && stacks.some((stack) => stack.item);
   if (readsItems || usesItems) {
     // Imported here: the inventory service reads this module's cards.
@@ -372,12 +372,12 @@ function replyUsesItem(content: string): boolean {
 
 /** Whether the item a use names heals whoever uses it outside a fight, as `useRulesetItemOutsideFight`
  *  heals them: its first use a heal not aimed at the other side. Named as the ruleset names it, or as
- *  a stack the party carries is called. */
+ *  a stack the party carries is called. Where it always gives the same, how much. */
 function rulesetItemHealsUser(
   book: Pick<RulesetItemBook, "itemOf" | "itemNamed">,
   stacks: readonly GameInventoryStack[],
   name: string,
-): boolean {
+): boolean | number {
   const wanted = normalizeCharacterLookupName(name);
   const carried = stacks.find(
     (stack) =>
@@ -386,7 +386,8 @@ function rulesetItemHealsUser(
   );
   const item = (carried?.item ? book.itemOf(carried.item) : book.itemNamed(name))?.entry.item;
   const use = item?.use;
-  return use?.kind === "heal" && use.targets !== "enemy" && use.amount !== undefined;
+  if (use?.kind !== "heal" || use.targets === "enemy" || use.amount === undefined) return false;
+  return !use.amount.dice && use.amount.flat ? use.amount.flat : true;
 }
 
 /** The cards of a game's party whose member left it, as its sheet context counts them, for the chat's
