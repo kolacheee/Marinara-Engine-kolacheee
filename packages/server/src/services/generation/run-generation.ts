@@ -469,6 +469,8 @@ import {
   stripChoicesTags,
   storyTurnParty,
   storyPaceNotice,
+  storyQuestTripsText,
+  worldOverworldHere,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -6887,8 +6889,18 @@ export function createGenerationRunner(
                     logger.warn(error, "[game/overworld] Could not read the road for the Game Master");
                     return "";
                   });
+                const tripsFrom = await turnStory();
+                const tripsLine = tripsFrom
+                  ? storyQuestTripsText(
+                      tripsFrom.story,
+                      tripsFrom.turn,
+                      promptWorld,
+                      worldOverworldHere(promptWorld, present, before?.name)?.id,
+                    )
+                  : "";
                 const walked =
                   layoutLine +
+                  (tripsLine ? `${tripsLine}\n` : "") +
                   (roadLine ? `${roadLine}\n` : "") +
                   (pricesLine ? `${pricesLine}\n` : "") +
                   (actsLine ? `${actsLine}\n` : "") +
@@ -7257,7 +7269,9 @@ export function createGenerationRunner(
           // An item the player names that no bag holds is said as a fact of this turn: a small model
           // reads past the pack's general rule and hands it over anyway.
           const paceStory = await turnStory();
-          const pace = paceStory ? storyPaceNotice(paceStory.story, paceStory.turn) : null;
+          const pace = paceStory
+            ? storyPaceNotice(paceStory.story, paceStory.turn, (await promptRepliesAll()).all)
+            : null;
           const turnNotices = gmTurnNotices({
             playerMessage:
               input.userMessage ??

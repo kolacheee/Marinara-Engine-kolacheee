@@ -176,7 +176,20 @@ export function newDungeonSiteState(
         ),
       )
     : (map.floors ?? 1);
-  return { band: dungeonSiteBand(origin, region, floors), ...(fate ? { fate } : {}), cleared: {} };
+  const band = dungeonSiteBand(origin, region, floors);
+  // Whom the world's maker put there is who its story sends the party to, so they are a match for it, whatever the land
+  // around is like, unless the maker or the story set the land's own levels (live playtest, 2026-12-31: a party of level 1
+  // sent to free somebody from foes of level 5 to 11).
+  const set =
+    world &&
+    (world.edits?.bands?.some((each) => each.place === anchor?.id) ||
+      worldWithStoryBands(world, replies).storyBands?.has(anchor?.id ?? ""));
+  const over = place?.foes && partyLevel !== undefined && !set ? band.low - Math.max(1, Math.round(partyLevel)) : 0;
+  return {
+    band: over > 0 ? { low: band.low - over, high: band.high - over } : band,
+    ...(fate ? { fate } : {}),
+    cleared: {},
+  };
 }
 
 /** The Game Master's replies for the band of a site the party has not been in before (the story's

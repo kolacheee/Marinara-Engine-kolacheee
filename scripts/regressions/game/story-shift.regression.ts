@@ -196,6 +196,11 @@ assert.equal(storyDayPartLag(watch, { hour: 22, minute: 30 }), 0);
 const bell = "The town bell strikes twice. Day 2. Two in the morning.";
 assert.equal(storyDayPartLag(bell, { hour: 1, minute: 54 }), 6, "two at night is no morning (playtest N57)");
 assert.equal(storyDayPartLag("You stop at nine in the evening.", { hour: 15, minute: 0 }), 360);
+// An hour with no half of the day, read out after the last word for the time of day (live playtest, 2026-12-31).
+const late = "You reach the ridge at dusk. Hours later the lamps of Tallow End show. It's half past eleven.";
+assert.equal(storyDayPartLag(late, { hour: 23, minute: 28 }), 0);
+assert.equal(storyDayPartLag(late, { hour: 22, minute: 40 }), 50);
+assert.equal(storyDayPartLag("The sign says nine o'clock. Dusk falls.", { hour: 19, minute: 0 }), 0);
 assert.equal(storyNewDayLag(crawled, { day: 1, hour: 10, minute: 44 }, { day: 2, hour: 2, minute: 0 }), 0);
 const tended = '[world: minutes="10"] You sleeplessly tend the wound. [place: name="Yellow Clay Bend" day="new"]';
 assert.equal(storyNightMends(tended.replace("sleeplessly", "asleep")), undefined, "ten minutes past midnight");

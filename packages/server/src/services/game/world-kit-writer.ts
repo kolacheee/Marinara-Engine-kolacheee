@@ -63,7 +63,23 @@ export const WRITTEN_WORLD_KIT_ID = "written";
 export function readWrittenWorldKit(data: unknown): { ok: true; kit: WorldKit } | { ok: false; issues: string[] } {
   if (!data || typeof data !== "object" || Array.isArray(data))
     return { ok: false, issues: ["kit: Not a JSON object"] };
-  return parseWorldKit({ ...(data as Record<string, unknown>), schemaVersion: 1, id: WRITTEN_WORLD_KIT_ID });
+  const { scenes, ...kit } = data as Record<string, unknown>;
+  return parseWorldKit({
+    ...kit,
+    // Models give every list ids, which a fight's places have none of: a whole round was lost to it each time (live
+    // playtest, 2026-12-31).
+    ...(scenes === undefined || scenes === null
+      ? {}
+      : {
+          scenes: Array.isArray(scenes)
+            ? scenes.map((scene) =>
+                scene && typeof scene === "object" ? { label: scene.label ?? scene.name, like: scene.like } : scene,
+              )
+            : scenes,
+        }),
+    schemaVersion: 1,
+    id: WRITTEN_WORLD_KIT_ID,
+  });
 }
 
 /** The second turn after a refusal: the reasons, so the model can correct them. */

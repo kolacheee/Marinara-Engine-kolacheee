@@ -19,6 +19,8 @@ import {
   storyAsPlayed,
   storyCapabilityMinor,
   storyObjectives,
+  storyPaceNotice,
+  storyQuestTripsText,
   storyState,
   storyTurn,
   storyTurnPromptText,
@@ -258,6 +260,38 @@ const after: Quest = {
   );
   assert.match(refused([{ ...after, after: [{ quest: "after", is: "failed" }] }]), /waits for itself/);
   refused([{ ...bell, limit: { hours: 1, turns: 1 } }]);
+}
+
+// ── What the Game Master is told so a quest moves on: how far it is, what the Engine itself gives, and that nothing new
+// stands in the way of a party that got nowhere for several replies (live playtest, 2026-12-31) ──
+{
+  const { story, next } = play([
+    {
+      id: "book",
+      title: "The survey",
+      summary: "Bring the survey back.",
+      steps: [
+        { text: "Look around.", done: { on: "gm" } },
+        { text: "Reach the town.", done: { on: "arrive", place: away.id } },
+      ],
+      reward: [{ give: { item: "Old survey" } }],
+    },
+  ]);
+  const replies: string[] = [];
+  const reply = (clock: number, said?: string) => {
+    const turn = next(clock, said);
+    replies.push(`${turn.prepend}${said ?? ""}`);
+    return turn;
+  };
+  const first = reply(100);
+  assert.match(storyTurnPromptText(story, first), /Engine itself puts "Old survey" in the party's inventory/);
+  assert.ok(storyQuestTripsText(story, first, game, start.id).includes(`${away.name} about`));
+  assert.equal(storyQuestTripsText(story, first, game, away.id), "");
+  let turn = first;
+  for (let n = 1; n <= 4; n++) turn = reply(100 + n);
+  assert.match(storyPaceNotice(story, turn, replies.slice(0, 4))!, /^This reply takes the party no further/);
+  for (let n = 5; n <= 7; n++) turn = reply(100 + n);
+  assert.match(storyPaceNotice(story, turn, replies)!, /^The party has been at "The survey" for 7 replies/);
 }
 
 console.log("world-story-quest-limits: ok");

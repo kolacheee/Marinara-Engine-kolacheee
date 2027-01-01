@@ -575,6 +575,11 @@ const NIGHT_PASSED =
 const HOUR_OF_DAY =
   /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:[:.](\d{2}))?(?: o['’]clock)? (?:in the (morning|afternoon|evening)|at (night))\b/giu;
 
+/** An hour with no half of the day: "half past eleven", "a quarter to six", "nine o'clock". */
+const CLOCK_SAID =
+  /\b(?:(half|(?:a )?quarter|five|ten|twenty) (past|to) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2}) o['’]clock)\b(?! (?:in the|at night|tomorrow))/giu;
+const MINUTES_SAID: Record<string, number> = { half: 30, quarter: 15, "a quarter": 15, five: 5, ten: 10, twenty: 20 };
+
 /** The hours a part of the day may be told at, from and to, in the order of DAY_PARTS. */
 const PART_HOURS: ReadonlyArray<readonly [number, number]> = [
   [23, 25],
@@ -602,8 +607,20 @@ export function storyDayPartLag(content: string, clock: { hour: number; minute: 
     const all = [...prose.matchAll(new RegExp(words.source, "gi"))];
     return all.length ? [{ at: all.at(-1)!.index, hour, span: PART_HOURS[part]! }] : [];
   }).sort((a, b) => b.at - a.at)[0];
-  if (!last) return 0;
   const now = clock.hour * 60 + clock.minute;
+  // The hour read out after any word for the time of day is when it is, in the half of the day the clock is nearer to (live
+  // playtest, 2026-12-31: "It's half past eleven" at the end of a long trip, and the dusk before it set the clock back).
+  const said = [...prose.matchAll(CLOCK_SAID)].at(-1);
+  if (said && (!last || said.index > last.at)) {
+    const word = (said[3] ?? said[4])!.toLowerCase();
+    const hour = (Number(word) || HOUR_WORDS.indexOf(word) + 1 || 1) % 12;
+    const minutes = said[1] ? MINUTES_SAID[said[1].toLowerCase()]! * (said[2]!.toLowerCase() === "to" ? -1 : 1) : 0;
+    const off = ((((hour * 60 + minutes - now) % 720) + 720) % 720) as number;
+    const near = off > 360 ? off - 720 : off;
+    // Only a little off: the clock knows better than a sign on a wall or a time agreed on.
+    return last && Math.abs(near) > 30 && Math.abs(near) <= 120 && (near > 0 || -near <= back) ? near : 0;
+  }
+  if (!last) return 0;
   // (MRPG playtest N57, 2026-12-31: a night walked through to "Two in the morning" stood at eight)
   const exact = [...prose.matchAll(HOUR_OF_DAY)].at(-1);
   if (exact && last.at >= exact.index && last.at < exact.index + exact[0].length) {
