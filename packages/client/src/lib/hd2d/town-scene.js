@@ -2645,7 +2645,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
 
 // ---------- camera and post (as the dungeon walk) ----------
 const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
-let composer, gtao, bloom, tilts = [], insetPx = 0;
+let composer, gtao, bloom, tilts = [], insetPx = 0, heatPass = null;
+const heatU = { uHeat: { value: 0 }, uT: { value: 0 } };   // heat shimmer (a heat wave), set each frame by wxTick
 const vs = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
 function makeComposer(scene) {
   const w = hostW(), h = hostH();
@@ -2655,6 +2656,12 @@ function makeComposer(scene) {
   gtao = new GTAOPass(scene, cam, w, h); gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1, thickness: .25, scale: 1.1 }); seeThrough(gtao.normalMaterial); if (has3dFolk(FOLK)) rigNormals(gtao); gtao.normalMaterial.side = THREE.DoubleSide; gtao.blendIntensity = .8; gtao.enabled = S.hq; composer.addPass(gtao);
   { const orig = gtao.render.bind(gtao); gtao.render = (...a) => { const fx = world ? world.puffs : []; fx.forEach((s) => (s.visible = false)); orig(...a); fx.forEach((s) => (s.visible = true)); }; }
   composer.addPass(bloom = new UnrealBloomPass(new THREE.Vector2(w, h), .4, .4, .85)); setBloom();
+  // heat shimmer: rows of the picture shifted sideways by whole pixels, wavering, strongest low in the view
+  heatPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, ...heatU }, vertexShader: vs,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uHeat, uT; uniform vec2 res; varying vec2 vUv;
+    void main(){ vec2 uv = vUv; float row = floor(vUv.y * res.y / 3.), w = sin(row * .9 + uT * 5.) + .6 * sin(row * .37 - uT * 3.1);
+      uv.x += floor(w * uHeat * (1.4 - vUv.y) + .5) / res.x; gl_FragColor = texture2D(tDiffuse, uv); }` });
+  heatPass.uniforms.uHeat = heatU.uHeat; heatPass.uniforms.uT = heatU.uT; heatPass.enabled = false; composer.addPass(heatPass);
   const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .55 }, band: { value: .36 }, amount: { value: 2.6 * Math.min(1, w / 1600) + .8 } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
     void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.55 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
@@ -3103,10 +3110,10 @@ const WXT = {
   snow: { dim: .95, sun: .35, fogN: .7, fogF: .72, tint: 0xd6dbe2, tm: .55, p: 'snow', n: 2400, fall: 1.1, wind: .4, indoors: .4 },
   blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, near: 5, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
   fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, near: 7, tint: 0xc6cace, tm: .8, indoors: .2 },
-  wind: { dim: 1, sun: 1, fogN: 1, fogF: 1, p: 'leaf', n: 140, fall: .7, wind: 3.5, indoors: .15 },
+  wind: { dim: 1, sun: 1, fogN: 1, fogF: 1, p: 'leaf', n: 450, fall: .7, wind: 3.5, indoors: .15 },
   hail: { dim: .75, sun: .15, fogN: .62, fogF: .66, tint: 0x8a929c, tm: .6, p: 'hail', n: 2200, fall: 11, wind: .8, indoors: .85 },
   sandstorm: { dim: .74, sun: .12, fogN: .04, fogF: .22, near: 7, tint: 0xb89464, tm: .9, p: 'dust', n: 6500, fall: .4, wind: 9, indoors: .85 },
-  heat_wave: { dim: 1.06, sun: 1.1, fogN: .9, fogF: 1, tint: 0xf2e2c2, tm: .25, indoors: .35 },
+  heat_wave: { dim: 1.08, sun: 1.1, fogN: .75, fogF: .9, tint: 0xf4dcb0, tm: .4, heat: 1, indoors: .35 },
   // space weather (owner, 2027-01-01) reaches a station or a sealed dome only through its hull: flickering lights and arcs in
   // an ion storm, an amber alert pulsing through a flare, a green one under radiation, the deck shaking as debris strikes
   // flicker: lamps dip now and then; pulse: an alert colour the light swells toward and back; shake: how hard the view jolts
@@ -3126,8 +3133,21 @@ function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', bas
   for (let i = 0; i < n * 3; i += 3) { base[i] = Math.random() * box[0]; base[i + 1] = Math.random() * box[1]; base[i + 2] = Math.random() * box[2]; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
-    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0x7a8a3a, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .07, dust: .1, leaf: .14, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' ? .85 : .92, depthWrite: false }));
+    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0xc0a044, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .1, dust: .1, leaf: .2, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' ? .85 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
+// lightning: a jagged pixel bolt from the sky to the ground somewhere ahead of the party with each storm flash
+let wxBolt = null, wxBoltHold = false;
+window.__wxBolt = () => { if (world) { wxStrike(world, world.lead); wxBoltHold = true; } };   // review stills: a bolt that stays lit
+function wxStrike(W, L) {
+  if (!wxBolt) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(5000 * 3), 3));
+    const core = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf4f8ff, size: 3, sizeAttenuation: false, depthWrite: false, fog: false }));
+    const glow = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x8fa8ff, size: 8, sizeAttenuation: false, transparent: true, opacity: .45, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    core.frustumCulled = glow.frustumCulled = false; core.renderOrder = 9; glow.renderOrder = 8; core.visible = glow.visible = false; MS.add(glow, core); wxBolt = { g, core, glow }; }
+  const a = wxBolt.g.attributes.position.array, x0 = L.pos.x + (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 6), z0 = L.pos.y - 4 - Math.random() * 5, gy = W.hAt(x0, z0); let n = 0;
+  const run = (x, y, z, toY, branch) => { while (y > toY && n < 5000) { const ny = y - (.3 + Math.random() * .8), nx = x + (Math.random() - .5) * 1.6, nz = z + (Math.random() - .5) * .4, k = Math.ceil(Math.hypot(y - ny, nx - x) / .015);
+    for (let i = 0; i < k && n < 5000; i++, n++) { const f = i / k; a.set([x + (nx - x) * f, y + (ny - y) * f, z + (nz - z) * f], n * 3); }
+    if (branch && Math.random() < .2) run(nx, ny, nz, ny - 1.5 - Math.random() * 3, false); x = nx; y = ny; z = nz; } };
+  run(x0, W.camY + 10, z0, gy, true); wxBolt.g.setDrawRange(0, n); wxBolt.g.attributes.position.needsUpdate = true; }
 // alert beacons: a small hard-edged light on each nearby lamp post that pulses the alert colour (amber in a flare, green
 // under radiation) and blinks cyan-white with an ion storm's spikes; hidden in any other weather
 let beaconTex = null;
@@ -3172,7 +3192,8 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN - (WX.near || 0); fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party; only a thick haze (near) starts in front of it
   if (W.sun.userData.i0 === undefined) W.sun.userData.i0 = W.sun.intensity; W.sun.intensity = W.sun.userData.i0 * (day ? WX.sun : 1);
   let ex = day ? WX.dim : 1 - (1 - WX.dim) * .5;
-  if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
+  if (heatPass) { heatU.uHeat.value = WX.heat && day ? 1 : 0; heatU.uT.value = clock; heatPass.enabled = heatU.uHeat.value > 0; }
+  if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; if (!WX.space) wxStrike(W, L); } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
   if (WX.pulse) ex *= 1 + .02 * alert;
   wxAlert = WX.pulse ? alert : 0;
   // space weather lights the deck itself: the sun's colour turns toward the storm's tint and swells with an alert
@@ -3185,11 +3206,13 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   // debris striking the hull: the view jolts for half a second every few seconds
   if (WX.shake) { wxShakeNext -= dt; if (wxShakeNext <= 0) { wxShake = .5; wxShakeNext = 2 + Math.random() * 6; }
     if (wxShake > 0) { wxShake -= dt; wxLamp = Math.min(wxLamp, .5 + Math.random() * .5); const k = WX.shake * wxShake * 2; cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; } }
+  if (wxBolt) { const on = wxFlash > .04 || wxBoltHold; wxBolt.core.visible = wxBolt.glow.visible = on; }
   if (!wxP) return; const { n, base, box, line } = wxP, a = wxP.obj.geometry.attributes.position.array, fall = WX.fall, wind = WX.wind || 0;
   const ox = L.pos.x - box[0] / 2, oy = W.camY - 1, oz = L.pos.y - box[2] + 6, t = clock, leaf = wxP.kind === 'leaf';
   for (let i = 0, j = 0; i < n * 3; i += 3) { const ph = base[i] * 1.7 + base[i + 2];
     const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
-    const X = ox + x, Y = oy + (leaf ? y * .35 : y), Z = oz + z;
+    // hail lands on the ground (about the party's height) and bounces up once before it goes
+    const Y = wxP.kind === 'hail' ? oy + 1 + (y >= .45 ? y - .45 : (.45 - y) * .8) : oy + (leaf ? y * .35 : y), X = ox + x, Z = oz + z;
     a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .6 / fall; a[j++] = Y + .6; a[j++] = Z; } }   // the streak trails up-wind, so a storm's rain slants
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 function tick(dt, force) {

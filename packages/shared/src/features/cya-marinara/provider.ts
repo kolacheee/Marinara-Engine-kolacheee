@@ -189,6 +189,8 @@ export interface CyaMarinaraFightInput {
   known?: string[];
   /** Foes the Game Master marked as willing to talk sooner. */
   listens?: string[];
+  /** Foes of the story the party's strength left no room for, by name. */
+  stayedOut?: readonly string[];
 }
 
 const mr = (state: CyaState) => state.data!.marinara as MarinaraNotes;
@@ -276,6 +278,14 @@ export function createCyaMarinaraFight(input: CyaMarinaraFightInput): CyaState {
   const alone = fighters.filter((one) => one.side === "party");
   if (alone.length === 1) alone[0]!.next = Math.min(...fighters.map((one) => one.next)) - 1e-3;
   for (const unit of state.units) sync(state, unit);
+  if (input.stayedOut?.length)
+    state.log.push({
+      id: 1,
+      round: state.round,
+      code: "stayed_out",
+      values: { who: input.stayedOut.join(", ") },
+      tone: "plain",
+    });
   return state;
 }
 

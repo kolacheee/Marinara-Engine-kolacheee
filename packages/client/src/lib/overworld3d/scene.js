@@ -142,12 +142,18 @@ export async function mountOverworld3d(host, opts) {
 
   // ---- post: bloom, tilt-shift (top and bottom of the frame soft), vignette, grade
   const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }';
-  let composer = null;
+  let composer = null, heatPass = null;
   function makeComposer() {
     const [w, h] = size();
     composer?.dispose();
     composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(w, h);
     composer.addPass(new RenderPass(scene, cam));
+    // heat shimmer: rows of the picture shifted sideways by whole pixels, wavering, strongest low in the view (a heat wave)
+    heatPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uHeat: { value: 0 }, uT: { value: 0 }, res: { value: new THREE.Vector2(w, h) } }, vertexShader: vs,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float uHeat, uT; uniform vec2 res; varying vec2 vUv;
+      void main(){ vec2 uv = vUv; float row = floor(vUv.y * res.y / 3.), w = sin(row * .9 + uT * 5.) + .6 * sin(row * .37 - uT * 3.1);
+        uv.x += floor(w * uHeat * (1.6 - vUv.y) + .5) / res.x; gl_FragColor = texture2D(tDiffuse, uv); }` });
+    heatPass.enabled = false; composer.addPass(heatPass);
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), ...(SPACE ? SPACE.bloom : [day ? .16 : neonNight ? .7 : .45, .45, day ? .96 : .78])));
     const strongTilt = opts.tiltShift === 'strong';
     const tilt = (dir) => new ShaderPass({ uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(w, h) }, dir: { value: dir }, focus: { value: .5 }, band: { value: strongTilt ? .26 : .38 }, amount: { value: strongTilt ? 2.4 * Math.min(1, w / 1600) + .8 : .35 * Math.min(1, w / 1600) } }, vertexShader: vs,
@@ -323,7 +329,7 @@ export async function mountOverworld3d(host, opts) {
     NODES.tick(now / 1000); UNSEEN?.tick(now / 1000);
     if (opts.onNodeNear) { const [pcx, pcy] = partyCell(), n = NODES.near(pcx, pcy, opts.nodeReach ?? 1.1), id = n ? n.id : null;
       if (id !== nodeNear) { nodeNear = id; NODES.setActive(id); opts.onNodeNear(n); } }
-    water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt);
+    water.tick(now / 1000); for (const x of extras) x.tick?.(now / 1000, cam); WX?.tick(now / 1000, cam, tgt); { const ht = WX?.heat?.() ?? 0; if (heatPass) { heatPass.enabled = ht > .05; heatPass.uniforms.uHeat.value = ht; heatPass.uniforms.uT.value = now / 1000; } }
     composer.render(); frames++;
     if (frames === 3) { log('ready'); readyCb?.(); readyCb = null; }
   }

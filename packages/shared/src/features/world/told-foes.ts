@@ -201,12 +201,28 @@ function toldByComma(list: string): string[] {
   return out;
 }
 
+/** More than a fight holds are fewer of each, and some of every kind (ten spearmen and six archers were eight spearmen: an OSE playtest, 2027-01-01). */
+function withinTheMost(foes: readonly ToldFoe[]): ToldFoe[] {
+  const total = foes.reduce((sum, one) => sum + (one.count ?? 1), 0);
+  if (total <= TOLD_FOES_MAX) return [...foes];
+  const counts = foes.map((one) => Math.max(1, Math.floor(((one.count ?? 1) * TOLD_FOES_MAX) / total)));
+  const sum = () => counts.reduce((all, one) => all + one, 0);
+  // What rounding left over goes to the kind that is shortest of its share, and is taken from the biggest.
+  while (sum() < TOLD_FOES_MAX) {
+    const short = foes.map((one, at) => (one.count ?? 1) / counts[at]!);
+    const at = short.indexOf(Math.max(...short));
+    if (short[at]! <= 1) break;
+    counts[at]! += 1;
+  }
+  while (sum() > TOLD_FOES_MAX && Math.max(...counts) > 1) counts[counts.indexOf(Math.max(...counts))]! -= 1;
+  return foes.map((one, at) => (one.count ? { ...one, count: counts[at]! } : one));
+}
+
 /** "3 raiders; Vance the Red", split by semicolons, else by commas. */
 export function readToldFoeList(list: string): ToldFoe[] {
   // (eight long names, each with its health behind it)
   const body = list.slice(0, 1600);
-  const out: ToldFoe[] = [];
-  let left = TOLD_FOES_MAX;
+  const all: ToldFoe[] = [];
   const split = splitOutside(body, ";");
   for (const part of (split.length > 1 ? split : toldByComma(body)).flatMap(toldApart)) {
     const said = part
@@ -220,7 +236,7 @@ export function readToldFoeList(list: string): ToldFoe[] {
       .replace(/^(?:whatever|whichever|any|all|the remaining|remaining|the rest of the)\s+(?=\p{L})/iu, "")
       .replace(/\s+(?:that are |who are )?(?:still (?:standing|stand|up|fighting)|left standing)$/iu, "");
     const read = /^(?:(\d{1,3})\s*(?:x|×)?\s+|(one|two|three|four|five|six|seven|eight|an?)\s+)?(.+)$/iu.exec(said);
-    if (!read || left <= 0) continue;
+    if (!read || all.length >= TOLD_FOES_MAX) continue;
     const word = read[2]?.toLowerCase();
     const told = read[1] ? Number(read[1]) : word ? Math.max(1, NUMBERS.indexOf(word) + 1) : undefined;
     // Whoever the bracket says is dead or gone fights no more.
@@ -229,15 +245,15 @@ export function readToldFoeList(list: string): ToldFoe[] {
     const name = read[3]!.replace(/^the\s+/iu, "").trim();
     // ("3 robbers; indoors in a dark cramped pumphouse" had the pumphouse fight: live playtest, 2027-01-01)
     if (
-      /^(?:indoors|outdoors|inside|outside|in|on|at|near|under|beneath|along|among|amid)\s/iu.test(name) &&
-      !isKind(name)
+      /^place\s*=/iu.test(name) ||
+      (/^(?:indoors|outdoors|inside|outside|in|on|at|near|under|beneath|along|among|amid)\s/iu.test(name) &&
+        !isKind(name))
     )
       continue;
     if (!/\p{L}/u.test(name) || count === 0 || /^(?:none|nobody|no one|no foes)\b/iu.test(name)) continue;
-    const many = count === undefined ? undefined : Math.min(count, left);
-    out.push({ name, ...(many ? { count: many } : {}) });
-    left -= many ?? 1;
+    all.push({ name, ...(count ? { count } : {}) });
   }
+  const out = withinTheMost(all);
   // The same foe named and then described is one of it (a GURPS playtest, 2026-12-27: "Bear" and "black bear raiding
   // the bait carcasses" were fought as two bears).
   return out.filter((foe) => {

@@ -11,7 +11,7 @@ export function findMissingGameSetupFields(setupData: unknown): string[] {
   const missing: string[] = [];
   if (!setup.storyArc) missing.push("storyArc");
   if (!setup.worldOverview) missing.push("worldOverview");
-  if (!Array.isArray(setup.plotTwists) || setup.plotTwists.length === 0) missing.push("plotTwists");
+  // plotTwists may be missing: a player can ask for a plain story, and setup failed twice over it (2027-01-01).
   const startingNpcs = setup.startingNpcs;
   if (!Array.isArray(startingNpcs) || startingNpcs.length === 0) {
     missing.push("startingNpcs");

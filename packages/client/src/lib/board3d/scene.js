@@ -185,7 +185,7 @@ export async function mountBoard3d(host, opts = {}) {
   root.add(sun); root.add(sun.target);
   // a cool fill from the far side against the warm key: the HD-2D two-tone light, so no board is lit in one hue
   const fill = new THREE.DirectionalLight(0x7890e0, .8); root.add(fill); root.add(fill.target);
-  let built = null, lastB = null, L = null, disposed = false, lifts = false, air = null, rain = null, storm = false, space = null, jolt = 0, joltIn = 3, dip = 0, dipIn = 2;
+  let built = null, lastB = null, L = null, disposed = false, lifts = false, air = null, rain = null, splash = null, bolt = null, storm = false, space = null, jolt = 0, joltIn = 3, dip = 0, dipIn = 2;
   // Decoded sheets belong to this mounted view, keyed by the pack object (ids/versions can be reused).
   const packImages = new WeakMap();
   const packImage = (pack, sheet) => { if (!packImages.has(pack)) packImages.set(pack, new Map()); const images = packImages.get(pack);
@@ -205,10 +205,11 @@ export async function mountBoard3d(host, opts = {}) {
         vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` });
     tilts = [tilt(new THREE.Vector2(1, 0)), tilt(new THREE.Vector2(0, 1))]; tilts.forEach((p) => composer.addPass(p));
     composer.addPass(new OutputPass());
+    // (the haze is thin near the front of the board and thick at its far edge)
     grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, lo: { value: new THREE.Vector3(.9, .95, 1.08) }, hi: { value: new THREE.Vector3(1.05, 1, .92) }, haze: { value: 0 }, hazeC: { value: new THREE.Color(.6, .62, .66) }, sat: { value: 1 } }, vertexShader: vs,
       fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 lo, hi, hazeC; uniform float haze, sat; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
         c = mix(c, c * lo, 1. - smoothstep(.0, .45, l)); c = mix(c, c * hi, smoothstep(.5, 1., l)); c = (c - .5) * 1.07 + .5;
-        c = mix(c, hazeC, haze * (.55 + .45 * vUv.y)); vec2 p = vUv - .5; float v = smoothstep(.85, .3, length(p * vec2(1.0, 1.2))); gl_FragColor = vec4(clamp(c * mix(.62, 1., v), 0., 1.), 1.); }` });
+        c = mix(c, hazeC, haze * (.3 + .9 * smoothstep(.2, 1., vUv.y))); vec2 p = vUv - .5; float v = smoothstep(.85, .3, length(p * vec2(1.0, 1.2))); gl_FragColor = vec4(clamp(c * mix(.62, 1., v), 0., 1.), 1.); }` });
     composer.addPass(grade);
   }
 
@@ -951,21 +952,27 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       lamps.forEach((l) => { l.intensity *= 1.7; l.userData.base = l.intensity; }); if (grade) { grade.uniforms.lo.value.set(.88, .95, 1.12); grade.uniforms.hi.value.set(1, 1, 1.03); } }
     else if (HOUR === 'dusk' || HOUR === 'dawn') { sun.color.set(HOUR === 'dusk' ? 0xffc294 : 0xffd4b4); sun.intensity *= .9; hemi.color.set(HOUR === 'dusk' ? 0xb8b0e0 : 0xc8c8ec); hemi.intensity *= .95; if (grade) grade.uniforms.hi.value.set(1.09, .99, .9); }
     // ---------- the fight's weather, out of doors: a duller sun, rain or snow falling, haze, a storm's flashes
-    rain = null; storm = false; space = SPACE_WEATHER[b.weather?.type] ?? null; jolt = dip = 0; if (grade) { grade.uniforms.haze.value = 0; }
+    rain = null; splash = null; bolt = null; storm = false; space = SPACE_WEATHER[b.weather?.type] ?? null; jolt = dip = 0; if (grade) { grade.uniforms.haze.value = 0; }
     const WX = b.weather, outside = !D && !look.indoor;
     // (b.open: a picture drawn once behind a fight. What falls there is FightWeather's, or it would hang still in the air.)
     if (WX && outside) { const t = WX.type, open = WX.exposure !== 'sheltered', windK = { calm: 0, breezy: .3, windy: .8, gale: 1.6 }[WX.wind] || 0;
       const dim = { cloudy: .75, overcast: .5, rain: .5, heavy_rain: .38, storm: .3, snow: .65, blizzard: .42, fog: .55, hail: .42, sandstorm: .5 }[t];
       if (dim) { sun.intensity *= dim; hemi.color.lerp(new THREE.Color(0xb8bcc4), .5); if (built.clouds) g.children.forEach((m) => { if (m.material?.alphaMap === built.clouds) m.material.opacity = .16 + (1 - dim) * .3; }); }
-      const haze = Math.max({ fog: .45, sandstorm: .4, blizzard: .35, heavy_rain: .15, storm: .15, rain: .06 }[t] || 0, WX.visibility === 'poor' ? .4 : WX.visibility === 'reduced' ? .2 : 0);
-      if (grade) { grade.uniforms.haze.value = haze; grade.uniforms.hazeC.value.set(t === 'sandstorm' ? 0xc8a878 : 0xa8b0b8); if (t === 'heat_wave') grade.uniforms.hi.value.set(1.14, 1, .82); }
+      const haze = Math.max({ fog: .62, sandstorm: .45, blizzard: .4, heavy_rain: .2, storm: .22, rain: .08 }[t] || 0, WX.visibility === 'poor' ? .4 : WX.visibility === 'reduced' ? .2 : 0) * (b.open ? 1.5 : 1);   // a painted backdrop has no squares to keep readable
+      if (grade) { grade.uniforms.haze.value = Math.min(.75, haze); grade.uniforms.hazeC.value.set(t === 'sandstorm' ? 0xc8a878 : t === 'fog' ? 0xccd2d8 : 0xa8b0b8); if (t === 'heat_wave') grade.uniforms.hi.value.set(1.14, 1, .82); }
       if (t === 'heat_wave') { sun.intensity *= 1.15; sun.color.set(0xffe0b0); }
       storm = t === 'storm';
-      if (open && !b.open && !opts.low && ['rain', 'heavy_rain', 'storm', 'hail'].includes(t)) { const n = t === 'rain' ? 400 : 800, pos = new Float32Array(n * 6), hx = W / 2 + 3, hy = H / 2 + 3, top = 4, len = t === 'hail' ? .08 : .35;
-        for (let k = 0; k < n; k++) { const x = (Math.random() * 2 - 1) * hx, y = (Math.random() * 2 - 1) * hy, z = Math.random() * top; pos.set([x, y, z, x + windK * .12, y, z + len], k * 6); }
+      // wet ground: rain darkens the board a little (the grade's shadows turn cooler and deeper)
+      if (grade && open && ['rain', 'heavy_rain', 'storm'].includes(t)) grade.uniforms.lo.value.multiplyScalar(t === 'rain' ? .94 : .88);
+      if (open && !b.open && !opts.low && ['rain', 'heavy_rain', 'storm', 'hail'].includes(t)) { const wk = storm ? Math.max(windK, 1) : windK, n = t === 'rain' ? 700 : t === 'hail' ? 800 : 1400, pos = new Float32Array(n * 6), hx = W / 2 + 3, hy = H / 2 + 3, top = 4, len = t === 'hail' ? .08 : .45;
+        for (let k = 0; k < n; k++) { const x = (Math.random() * 2 - 1) * hx, y = (Math.random() * 2 - 1) * hy, z = Math.random() * top; pos.set([x, y, z, x + wk * .16, y, z + len], k * 6); }
         const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: t === 'hail' ? 0xffffff : 0xc8d8f0, transparent: true, opacity: t === 'hail' ? .8 : .45, depthWrite: false }));
-        rain.userData = { v: t === 'hail' ? 6 : 9, wind: windK, hx, top }; g.add(rain); }
+        rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: t === 'hail' ? 0xffffff : 0xdce8ff, transparent: true, opacity: t === 'hail' ? .85 : .62, depthWrite: false }));
+        rain.userData = { v: t === 'hail' ? 6 : 10, wind: wk, hx, top }; g.add(rain);
+        // splashes: little rings flashing up where drops land on the squares
+        const sn = t === 'rain' ? 40 : 80, sp = new Float32Array(sn * 3), sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+        splash = new THREE.Points(sg, new THREE.PointsMaterial({ color: t === 'hail' ? 0xffffff : 0xdce8ff, map: halo(), size: .09, transparent: true, opacity: .8, depthWrite: false }));
+        splash.userData = { age: new Float32Array(sn).map(() => Math.random() * .25), hx: W / 2, hy: H / 2, cells: b.cells.filter((c) => !c.solid || c.terrain === 'water') }; g.add(splash); }
       if (open && air && ['snow', 'blizzard', 'sandstorm', 'wind'].includes(t)) { const v = air.userData.v; air.userData.v = [v[0] + windK * (t === 'blizzard' ? 1.4 : .8) + (t === 'sandstorm' ? 1.2 : 0), v[1], t === 'snow' || t === 'blizzard' ? -.5 : v[2]];
         if (t !== 'wind') air.material.color.set(t === 'sandstorm' ? 0xe0c090 : 0xffffff); } }
     if (grade && outside && b.environment === 'swamp' && grade.uniforms.haze.value < .12) { grade.uniforms.haze.value = .12; grade.uniforms.hazeC.value.set(0x9aa890); }
@@ -1019,6 +1026,14 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     let left = Math.min(1, Math.max(0, now - last) / 1000); last = now; for (; left > .05; left -= .05) { clock += .05; fighters?.step(.05); } draw(left); };
   // what the weather of open space does to a deck, as the station towns show it (hd2d/town-scene.js): an ion storm dips the
   // lamps and throws blue light about, a flare or radiation swells an alert colour, debris jolts the view
+  // a storm's bolt: a jagged pixel line from above the board down to its far half (never over the fighters up front)
+  const strike = () => { if (!built || !lastB) return; const W = lastB.width, H = lastB.height;
+    if (!bolt) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(900 * 3), 3));
+      bolt = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf4f8ff, size: 3, sizeAttenuation: false, depthWrite: false, fog: false })); bolt.frustumCulled = false; bolt.renderOrder = 9; built.add(bolt); }
+    const a = bolt.geometry.attributes.position.array; let x = (Math.random() - .5) * W * .8, y = H / 2 - Math.random() * H * .35, z = 7, n = 0;
+    while (z > 0 && n < 900) { const nz = z - (.3 + Math.random() * .6), nx = x + (Math.random() - .5) * .8, k = Math.ceil(Math.hypot(z - nz, nx - x) / .03);
+      for (let i = 0; i < k && n < 900; i++, n++) { const f = i / k; a.set([x + (nx - x) * f, y, z + (nz - z) * f], n * 3); } x = nx; z = nz; }
+    bolt.geometry.setDrawRange(0, n); bolt.geometry.attributes.position.needsUpdate = true; };
   const spaceWeather = (dt) => { const base = (built.hemiBase ??= hemi.intensity), c0 = (built.hemiColor ??= hemi.color.clone()); hemi.color.copy(c0); let k = 1;
     if (space.pulse) { const a = .5 + .5 * Math.sin(clock * 2.6); hemi.color.lerp(SPACE_TINT.setHex(space.pulse), a * .55); k += a * .15; }
     if (space.flicker) { dipIn -= dt; if (dipIn <= 0) { dip = .08 + Math.random() * .14; dipIn = .6 + Math.random() * 3; if (!built.flash && Math.random() < .3) built.flash = .3; }
@@ -1038,8 +1053,12 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const wm = built.water?.material; if (wm && own(wm, wm.emissiveMap ? ['map', 'emissiveMap'] : ['map'])) { wm.map.offset.set(clock * .02, clock * .013); wm.emissiveMap?.offset.copy(wm.map.offset); } if (built.glints) built.glints.material.opacity = .35 + .25 * Math.sin(clock * 1.7);
     if (rain) { const P = rain.geometry.attributes.position, a = rain.userData; for (let k = 0; k < P.count; k += 2) { let z = P.getZ(k) - a.v * dt, x = P.getX(k) + a.wind * a.v * .12 * dt;
         if (z < 0) { z = a.top; x = (Math.random() * 2 - 1) * a.hx; } if (x > a.hx) x = -a.hx; const dz = P.getZ(k + 1) - P.getZ(k), dx = P.getX(k + 1) - P.getX(k); P.setXYZ(k, x, P.getY(k), z); P.setXYZ(k + 1, x + dx, P.getY(k + 1), z + dz); } P.needsUpdate = true; }
+    if (splash) { const P = splash.geometry.attributes.position, a = splash.userData; for (let k = 0; k < P.count; k++) { a.age[k] += dt;
+        if (a.age[k] > .25) { a.age[k] = 0; const c = a.cells[Math.floor(Math.random() * a.cells.length)]; if (c) P.setXYZ(k, c.x - a.hx + Math.random(), a.hy - c.y - Math.random(), (c.terrain === 'water' ? -.15 : c.height * BOARD3D_LIFT) + .02); } }
+      P.needsUpdate = true; splash.material.size = .06 + .06 * ((clock * 4) % 1); }
     if (space) spaceWeather(dt);
-    if (storm) { if (!built.flash && Math.random() < dt * .25) built.flash = .35; if (built.flash) { built.flash = Math.max(0, built.flash - dt); hemi.intensity = (built.hemiBase ??= hemi.intensity) * (1 + built.flash * 6); if (!built.flash) hemi.intensity = built.hemiBase; } }
+    if (storm) { if (!built.flash && Math.random() < dt * .25) { built.flash = .35; strike(); } if (built.flash) { built.flash = Math.max(0, built.flash - dt); hemi.intensity = (built.hemiBase ??= hemi.intensity) * (1 + built.flash * (STILL?.matches ? 2.5 : 6)); if (!built.flash) hemi.intensity = built.hemiBase; }
+      if (bolt) bolt.visible = built.flash > .15 && !STILL?.matches; }   // no bright strobe under reduced motion: the light swells, no bolt
     if (air) { const P = air.geometry.attributes.position, a = air.userData, v = a.v; for (let k = 0; k < P.count; k++) { const ph = a.ph[k];
         let x = P.getX(k) + (v[0] + Math.sin(clock * .7 + ph) * .08) * dt, y = P.getY(k) + (v[1] + Math.cos(clock * .6 + ph) * .08) * dt, z = P.getZ(k) + v[2] * dt;
         if (z > a.top) z = 0; if (z < 0) z = a.top; if (x > a.hx) x = -a.hx; if (x < -a.hx) x = a.hx; P.setXYZ(k, x, y, z); } P.needsUpdate = true; }
