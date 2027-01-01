@@ -394,9 +394,10 @@ export function generate(spec) {
     if (pf.setting === 'scrap' && !blvd && !old) { // a scrap fence goes where there was something to lean it on (scrap panel r4 2027-01-01: the rampart read as a ruled rectangle): edge blocks
       // of two or three cells bulge out round a heap or a shack that was there first, so the line steps in and out
       const sd0 = (spec.seed | 0) >>> 0, hb = (a, b) => ((((a * 73856093) ^ (b * 19349663) ^ (sd0 * 83492791)) >>> 0) % 1000) / 1000;
-      for (const S2 of [3, 2]) { const add = []; for (let by = 1; by < H - 1; by += S2) for (let bx = 1; bx < W - 1; bx += S2) { let a = 0, o = 0; for (let y = by; y < Math.min(H - 1, by + S2); y++) for (let x = bx; x < Math.min(W - 1, bx + S2); x++) In[I(x, y)] ? a++ : o++;
-        if (a && o && hb(bx * 3 + S2, by) < .42) add.push([bx, by]); }
-        for (const [bx, by] of add) for (let y = by; y < Math.min(H - 3, by + S2); y++) for (let x = bx; x < Math.min(W - 3, bx + S2); x++) if (x > 2 && y > 2 && !isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; } }
+      // (scrap panel r5: equal blocks read as a staircase) blocks of uneven size, set off the grid, some only one deep
+      for (const S2 of [4, 3, 2]) { const add = []; for (let by = 1 + (sd0 + S2) % S2; by < H - 1; by += S2) for (let bx = 1 + ((sd0 >> 2) + S2) % S2; bx < W - 1; bx += S2) { let a = 0, o = 0; for (let y = by; y < Math.min(H - 1, by + S2); y++) for (let x = bx; x < Math.min(W - 1, bx + S2); x++) In[I(x, y)] ? a++ : o++;
+        if (a && o && hb(bx * 3 + S2, by * 5 + S2) < (S2 === 4 ? .3 : .38)) { const w2 = 1 + Math.floor(hb(bx, by + 7) * S2), h2 = 1 + Math.floor(hb(bx + 3, by) * S2); add.push([bx, by, Math.max(w2, 2), Math.max(h2, 1)]); } }
+        for (const [bx, by, w2, h2] of add) for (let y = by; y < Math.min(H - 3, by + h2); y++) for (let x = bx; x < Math.min(W - 3, bx + w2); x++) if (x > 2 && y > 2 && !isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; } }
     if (pf.wallMode === 'rect') { // eastern (panel 2026-12-31): a county seat's wall is one rectangle squared to the compass, gates where the
       // avenues meet it, not a line following the ground; water and the beach stay outside
       let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
