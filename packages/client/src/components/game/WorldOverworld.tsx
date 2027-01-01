@@ -62,6 +62,7 @@ import {
   worldTownWork,
   worldCityQuarter,
   worldSeenBits,
+  worldOutThere,
   worldPlaceReach,
   WORLD_GATHER_MINUTES,
   GAME_GATHER_SKILL,
@@ -1118,7 +1119,13 @@ export function WorldOverworld({
   const away =
     !!herePlace &&
     !!roamAt &&
-    Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace);
+    (Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace) ||
+      // (the story took them off a place nobody lives at: in the jump lane the window still offered the way into the
+      // derelict they had left, space opera playtest 2027-01-01)
+      (siteIds.has(herePlace.id) &&
+        !!overworld?.spot &&
+        overworld.spot.toLowerCase() !== herePlace.name.toLowerCase() &&
+        worldOutThere(overworld.spot)));
   const enterSite = (place: string) =>
     enterMutation.mutate(
       { chatId, place },

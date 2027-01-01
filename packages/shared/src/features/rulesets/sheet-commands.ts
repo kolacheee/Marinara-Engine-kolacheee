@@ -121,6 +121,9 @@ export interface SheetCommandContext {
   /** The game's clock as the reply's turn began, in minutes from its start: a rest of a kind taken
    *  with none of it passed since the last is refused. Absent where the game keeps none. */
   clock?: number;
+  /** The minutes of whole days this very reply tells (`days="2"`): a rest at the end of them is no second one on the last
+   *  (Pathfinder playtest N102, 2027-01-01: a day and a half told, and its night refused as already had). */
+  daysTold?: number;
 }
 
 export interface SheetCommandOutcome {
@@ -239,13 +242,15 @@ export function applySheetCommandTags(
   /** Whether a rest of this kind was taken already in this reply or the one before, or with no time
    *  passed on the game's clock since. */
   const restedAlready = (key: string, rest: string): boolean => {
-    if (restedBefore.get(key)?.has(rest)) return true;
+    const told = ctx.daysTold ?? 0;
+    if (!told && restedBefore.get(key)?.has(rest)) return true;
     const last = live[key]?.rested?.[rest];
     if (!last) return false;
     if (last.fresh) return true;
     if (ctx.clock === undefined || last.at === undefined) return false;
     // So many hours of the game's clock from the last one's start, where the ruleset says (1.810).
-    return ctx.clock <= last.at || rulesetRestTooSoon(ctx.definition, live[key], rest, ctx.clock);
+    const now = ctx.clock + told;
+    return now <= last.at || rulesetRestTooSoon(ctx.definition, live[key], rest, now);
   };
   const restNamed = (name: string) => rulesetRestNamed(ctx.definition, name);
   const outcomes: SheetCommandOutcome[] = [];

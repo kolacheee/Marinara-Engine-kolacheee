@@ -84,13 +84,14 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
   };
 }
 
-/** Whether a fight is on: the last director fight says, while it has no outcome; the story's encounter flag (set by
- *  the combat agent and never cleared by a director fight) counts only in a game that has had none (play22 F05,
- *  play23: the company stayed locked after a win). */
+/** Whether a fight is on: the last director fight says, while it has no outcome. The story's encounter flag says nothing
+ *  here: a director fight never clears it (play22 F05, play23: the company stayed locked after a win). */
 export async function gameFightOn(db: DB, chatId: string, meta: Record<string, unknown>): Promise<boolean> {
   if (meta.gameActiveState === "combat") return true;
   const fight = await createGameEngineStateStorage(db).getLatest(chatId, COMBAT_DIRECTOR_NAMESPACE);
-  if (!fight) return meta.encounterActive === true;
+  // (`encounterActive` alone is no fight: a lost one left it on, and the next session with it, Werewolf playtest N102,
+  // 2027-01-01: "Not during a fight." to a rite by the fire)
+  if (!fight) return false;
   try {
     return !(JSON.parse(fight.state) as { outcome?: unknown }).outcome;
   } catch {

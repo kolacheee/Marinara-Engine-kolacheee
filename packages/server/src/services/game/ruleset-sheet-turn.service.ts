@@ -50,6 +50,7 @@ import {
   parseInventoryTagBody,
   type GameInventoryParty,
   gameInventoryStackLabel,
+  worldDaysTold,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -91,6 +92,8 @@ export interface GameRulesetSheetContext {
   /** The game's clock as the turn began, in minutes: a rest of a kind with none of it passed since the
    *  last is refused. Absent where the game keeps none. */
   clock?: number;
+  /** See SheetCommandContext: the minutes of the days the reply tells. */
+  daysTold?: number;
   /** The failed dying saves the Engine has thrown in a fight told in the story, by lookup name. */
   savesFailed?: Record<string, number>;
   /** The counters this reply's own checks brought to an end they stay at (1.880), by lookup name. */
@@ -359,6 +362,7 @@ export async function loadGameRulesetSheetContext(
     ...(away.length ? { away } : {}),
     ...(itemHealsUser ? { itemHealsUser } : {}),
     ...(clock !== undefined ? { clock } : {}),
+    ...((days) => (days > 0 ? { daysTold: days * 1440 } : {}))(reply ? worldDaysTold(reply.content) : 0),
   };
 }
 
