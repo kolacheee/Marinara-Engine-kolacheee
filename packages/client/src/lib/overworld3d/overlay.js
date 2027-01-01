@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
 import { standIn } from '../hd2d/folk3d/stand-in.js';
 import { follower, splitPet } from '../hd2d/folk3d/pet.js';
+import { WORKING } from '../hd2d/folk3d/work.js';
 import { upright } from '../hd2d/party-figures.js';
 import { styleOf } from './styles.js';
 
@@ -105,12 +106,12 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   // The provider supplies an already validated sheet. Keep the standard visible until the texture loads.
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: .5 }));
   sprite.center.set(.5, 0); sprite.scale.set(.8, 1.6, 1); sprite.visible = false; g.add(sprite);
-  let png = null, texture = null, body = null, pet = null, disposed = false, facing = 'down', step = 0, lastTick = null;
+  let png = null, texture = null, body = null, pet = null, lead = null, helper = null, helping = null, disposed = false, facing = 'down', step = 0, lastTick = null;
   const lastParty = g.position.clone();
   const setPartySheet = (next) => {
     if (next === png || disposed) return;
     png = next; texture?.dispose(); texture = null; sprite.material.map = null; sprite.visible = false; standard.visible = true;
-    const [sheet, beast] = splitPet(upright(next)); body?.drop(); body = standIn(sheet, next !== upright(next)); pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95 }) : null; if (pet) scene.add(pet.root);
+    const [sheet, beast] = splitPet(upright(next)); body?.drop(); body = standIn(sheet, next !== upright(next), true); lead = sheet; pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95 }) : null; if (pet) scene.add(pet.root);
     if (body) { body.root.scale.setScalar(.95); body.root.visible = !!marker; standard.visible = !marker; g.add(body.root); return; }
     if (!next) return;
     const t = new THREE.TextureLoader().load(sheet, () => {
@@ -129,7 +130,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   const v = new THREE.Vector3();
   return {
     group: null,
-    dispose() { disposed = true; body?.drop(); pet?.drop(); texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
+    dispose() { disposed = true; helper?.drop(); body?.drop(); pet?.drop(); texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
     setPartySheet,
     /** Moves the party marker to a world point (x, z). */
     setParty(x, z, low = false) { g.position.set(x, space ? (low ? W.heightAt(x, z) + .2 : 4.9) : Math.max(W.heightAt(x, z), 0), z); },
@@ -146,6 +147,10 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
       if (moving) facing = creatureFacingToward(dx, dz, facing);
       body?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), dx / g.scale.x, dz / g.scale.x, t);
       pet?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), g.position.x, g.position.y, g.position.z, !!marker);
+      // somebody other than the leader at work (folk3d/work.js) steps out beside them for as long as it lasts
+      const other = WORKING.now && WORKING.now.sheet !== lead ? WORKING.now.sheet : null;
+      if (other !== helping) { helper?.root.removeFromParent(); helper?.drop(); helping = other; helper = other ? standIn(other, false, true) : null; if (helper) { helper.root.scale.setScalar(.95); helper.root.position.set(-.85, 0, .2); g.add(helper.root); } }
+      if (helper) { helper.root.visible = !!marker; helper.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), 0, 0); }
       step = moving ? step + (lastTick === null ? 0 : Math.min(.25, t - lastTick)) : 0;
       lastParty.copy(g.position); lastTick = t;
       if (sprite.visible && texture) { const frame = moving ? [0, 1, 2, 1][Math.floor(step / .15) % 4] : 1;

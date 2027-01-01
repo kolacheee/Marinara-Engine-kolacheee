@@ -25,7 +25,7 @@ const { createChatsStorage } = await import("../../../packages/server/src/servic
 const { createCharactersStorage } = await import("../../../packages/server/src/services/storage/characters.storage.js");
 const { createGameRulesetsStorage } =
   await import("../../../packages/server/src/services/storage/game-rulesets.storage.js");
-const { applyGameRulesetSheetTurn, loadGameRulesetSheetContext, renderGameRulesetSheetBlocks } =
+const { applyGameRulesetSheetTurn, loadGameRulesetSheetContext, renderGameRulesetSheetBlocks, rulesetRestsWaiting } =
   await import("../../../packages/server/src/services/game/ruleset-sheet-turn.service.js");
 const { createRulesetFight } =
   await import("../../../packages/server/src/services/game/ruleset-combat-director.service.js");
@@ -221,6 +221,13 @@ try {
   );
   assert.match(blocks[0]!, /^Aldric[\s\S]*\nDEAD: healing, rest and potions do nothing for them/);
   assert.doesNotMatch(blocks[1]!, /DEAD/);
+  // A rest it is too soon for is said before the story is written.
+  const spaced = structuredClone(context.definition);
+  spaced.rests.find((rest) => rest.id === "long")!.every = 16;
+  const slept = { aldric: { rested: { long: { at: 600 } } } } as never;
+  const sleeper = [{ name: "Aldric", rulesetSheet: { v: 1, build: context.cards[0]!.build } }];
+  assert.match(rulesetRestsWaiting(spaced, sleeper, slept, 1200)[0]!, /^TOO SOON FOR ANOTHER .*: for 6 more hours/);
+  assert.deepEqual(rulesetRestsWaiting(spaced, sleeper, slept, 1560), []);
   // The player's own character dead: the player plays one still living and not
   // gone from the party, and the Game Master offers a way back; with everyone dead, a checkpoint or
   // the story.
