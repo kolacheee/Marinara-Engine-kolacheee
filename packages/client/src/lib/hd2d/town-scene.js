@@ -1676,7 +1676,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (const [a, b, c, d] of SEG) { const p = key(a, b), q = key(c, d); if (!par.has(p)) par.set(p, p); if (!par.has(q)) par.set(q, q); const rp = fd(p), rq = fd(q); if (rp !== rq) par.set(rp, rq); }
       const n = new Map(), touch = new Map(), nearHouse = (x, y) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => { const k = at(x + dx, y + dy); return k === 'lot' || k === 'bld'; });
       for (const [a, b, c, d] of SEG) { const r0 = fd(key(a, b)); n.set(r0, (n.get(r0) || 0) + 1); if (nearHouse(a, b) || nearHouse(c, d)) touch.set(r0, true); }
-      for (const [a, b, , , fn] of SEG) { const r0 = fd(key(a, b)); if ((n.get(r0) || 0) >= 3 && touch.get(r0)) fn(); } }
+      // a hedge or wall never ends loose on open ground: dangling ends are cut back until every end meets a house, a lane or another run
+      // (1920s rewrite panels 1-4, modern panels 1-2 2027-01-01: hedges and walls that stop in the middle of the grass)
+      const OPEN0 = new Set(['yard', 'out', 'green', 'field', 'grass']), anch = (x, y) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => { const k = at(x + dx, y + dy); return k && !OPEN0.has(k); });
+      const live = SEG.map(() => true), deg = new Map(), dk = (x, y) => x * 1000 + y; for (const [a, b, c, d] of SEG) for (const k of [dk(a, b), dk(c, d)]) deg.set(k, (deg.get(k) || 0) + 1);
+      for (let pass = 0, cut = 1; cut && pass < 60; pass++) { cut = 0; SEG.forEach(([a, b, c, d], i) => { if (!live[i]) return; for (const [x, y] of [[a, b], [c, d]]) if (deg.get(dk(x, y)) === 1 && !anch(x, y)) { live[i] = false; deg.set(dk(a, b), deg.get(dk(a, b)) - 1); deg.set(dk(c, d), deg.get(dk(c, d)) - 1); cut = 1; return; } }); }
+      SEG.forEach(([a, b, , , fn], i) => { const r0 = fd(key(a, b)); if (live[i] && (n.get(r0) || 0) >= 3 && touch.get(r0)) fn(); }); }
     // an eastern court is lived in (eastern panels r8-r9 2026-12-31: the walled yards read as empty pens): at its middle a tree, a pair of glazed water vats,
     // or a well under a small frame, potted plants by the walls
     if (XK?.paper) { const cells = new Map(); for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'yard') { const o = ownL(x, y); if (o < 0) continue; if (!cells.has(o)) cells.set(o, []); cells.get(o).push([x, y]); }
