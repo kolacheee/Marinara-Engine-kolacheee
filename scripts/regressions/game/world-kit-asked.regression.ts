@@ -26,6 +26,10 @@ const asks: Array<[string, string | null, string?]> = [
   ["Twenty years of nuclear winter, survivors in bunkers", "nuclear_winter"],
   ["The seas rose and swallowed the coast; we live on rooftops", "drowned_world"],
   ["A drowned world of boat clans", "drowned_world"],
+  // the haunted kits (sub-settings plan)
+  ["Gothic horror: hunting vampires across a land of fog and graveyards", "gothic_horror"],
+  ["A small-town horror story, kids keep going missing by the lake", "small_town_horror"],
+  ["Vampires in Chicago, 1998", "modern_supernatural"],
   ["A wasteland after the bombs", "post_apocalyptic"],
   ["A quiet jianghu tale", "wuxia_xianxia"],
   ["The realm of Eldoria in the year 1405", null],

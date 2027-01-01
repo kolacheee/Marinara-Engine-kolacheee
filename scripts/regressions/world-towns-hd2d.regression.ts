@@ -101,7 +101,9 @@ for (const kit of fantasy)
       );
       assert.ok(spec.cyear >= 1100 && spec.cyear <= 1600, label);
       if (place.rank! / top < 0.45) assert.ok(spec.rank === 0 && !spec.cpop, `${label}: a small place is a village`);
-      if (place.rank! / top >= 0.7) assert.ok(spec.cpop > 0, `${label}: a big place is a city`);
+      // (a size the kit calls a town or a village stays one, however high it stands: town-hd2d.ts)
+      const townSized = /\b(?:town|village|hamlet)\b/iu.test(game.kit.sizes[place.rank!]?.label ?? "");
+      if (place.rank! / top >= 0.7 && !townSized) assert.ok(spec.cpop > 0, `${label}: a big place is a city`);
       // A lake's shore is never the sea's: a lake town keeps the shore layout and is drawn as a lake.
       if (spec.lake) {
         lakes++;

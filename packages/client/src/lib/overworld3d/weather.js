@@ -10,6 +10,7 @@
 //   - the light at the view's centre: the sun dims under heavy cloud, fog closes in, a storm flashes.
 import * as THREE from 'three';
 import { C, PAD } from './worldmap.js';
+import { vnoise } from './noise.js';
 
 // cloud cover, rain, snow, fog, dust, sun dimming, wind (cloud drift)
 const LOOK = {
@@ -132,17 +133,18 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
   const puffs = new THREE.Points(puffGeo, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
     uniforms: { uTime: time, uColor: { value: new THREE.Color(day ? 0xe4eaee : 0x5a6480) } },
-    vertexShader: `attribute vec2 seed; uniform float uTime; varying float vA;
+    vertexShader: `attribute vec2 seed; uniform float uTime; varying float vA, vS;
       void main(){
         vec3 p = position + vec3(sin(uTime * .07 + seed.x * 6.28) * 1.6, 0., cos(uTime * .05 + seed.x * 9.) * 1.2);
         vA = seed.y;
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = (9. + seed.x * 8.) * (300. / -mv.z);
+        gl_PointSize = (9. + seed.x * 8.) * (300. / -mv.z); vS = gl_PointSize;
       }`,
-    fragmentShader: `uniform vec3 uColor; varying float vA;
+    fragmentShader: `uniform vec3 uColor; varying float vA, vS;
       void main(){
-        vec2 q = floor(gl_PointCoord * 12.) / 12. - .46;          // stepped, so the puffs keep the map's pixels
+        float st = max(12., vS / 4.);   // steps of about four screen pixels (the map's own), not twelve across however near the puff is: near puffs drew a coarse grid
+        vec2 q = floor(gl_PointCoord * st) / st - .5 + .5 / st;          // stepped, so the puffs keep the map's pixels
         float r = dot(q, q) * 4.;
         if (r > 1.) discard;
         gl_FragColor = vec4(uColor, (1. - r) * (1. - r) * vA);
@@ -194,6 +196,9 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
       };
       pass(raw, tmp, 1, 0); pass(tmp, field, 0, 1);
     }
+    // the haunted condition: whatever the weather, thin mist banks lie in patches over the land and a grey sky hangs low
+    if (W.data?.variant === 'haunted') for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const f = (y * GW + x) * N, m = Math.max(0, vnoise(x * .22, y * .22, 771) - .42) * 1.1;
+      field[f] = Math.max(field[f], .45); field[f + 3] = Math.max(field[f + 3], Math.min(.38, m)); field[f + 5] = Math.max(field[f + 5], .15); }
     for (let i = 0; i < cells; i++) {
       const f = i * N, b = (v) => Math.round(Math.max(0, Math.min(1, v)) * 255);
       maskData.set([b(field[f]), b(field[f + 1]), b(field[f + 2]), b(field[f + 3])], i * 4);

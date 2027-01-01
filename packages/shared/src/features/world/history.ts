@@ -817,11 +817,14 @@ function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory
           severe: true,
         });
       }
+      // a woe that struck this year does not brew again at once: its new warning would sort before the strike
+      const struck = new Set<string>();
       for (const [key, since] of [...brewing]) {
         if (!key.startsWith("woe|") || since - year < WORLD_BUILD_UP.catastrophe || random() > 0.5) continue;
         const [, placeId, woe] = key.split("|");
         const place = settlements.find((each) => each.id === placeId)!;
         brewing.delete(key);
+        struck.add(key);
         prosperity.set(place.id, Math.max(0, prosperity.get(place.id)! - 35));
         add({
           yearsAgo: year,
@@ -879,7 +882,7 @@ function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory
             ]!.each;
         }
         const key = `woe|${place.id}|${woe}`;
-        if (!brewing.has(key)) {
+        if (!brewing.has(key) && !struck.has(key)) {
           brewing.set(key, year);
           add({
             yearsAgo: year,
