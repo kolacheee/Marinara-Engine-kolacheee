@@ -400,7 +400,7 @@ import {
   gameDungeonFightOver,
 } from "../game/dungeon-spawns.service.js";
 import { deepRoadMapFrom, holdMapWithRoads, townBelowMapWithFolk } from "../game/game-map.service.js";
-import { withoutGiftsAgain } from "../game/story-gifts.js";
+import { withQuestItemsSourced, withoutGiftsAgain } from "../game/story-gifts.js";
 import { keepStoryDungeons, storyDungeonPlace, worldViewOutOf } from "../game/story-dungeons.service.js";
 import {
   findExistingSceneBackground,
@@ -449,6 +449,7 @@ import {
   worldHistoryAnswerText,
   applyWorldTags,
   applyStoryTags,
+  storyObjectives,
   gameStoryFromMetadata,
   readToldLedger,
   worldHomesPendingFromMetadata,
@@ -13320,8 +13321,17 @@ export function createGenerationRunner(
                   : ((current?.metadata ?? {}) as Record<string, unknown>);
               // What a won fight already dropped is not added again by the reply to its recap.
               const recap = [...allChatMessages].reverse().find((message) => message.role === "user");
+              const questTold = /\[skill_check:/iu.test(fullResponse) ? await turnStory() : null;
               const requested = dropGameLootRepeats(
-                fullResponse,
+                questTold
+                  ? withQuestItemsSourced(
+                      fullResponse,
+                      storyObjectives(questTold.story, questTold.turn.state)
+                        .filter((each) => !each.done && !each.failed)
+                        .map((each) => `${each.title} ${each.summary ?? ""} ${each.text}`)
+                        .join(" "),
+                    )
+                  : fullResponse,
                 typeof recap?.content === "string" ? recap.content : "",
               );
               const rules =
@@ -13687,7 +13697,9 @@ export function createGenerationRunner(
             // The first telling sets a clock nobody has set yet, so the town and the header stand at its hour.
             const opening =
               chatMode === "game" && !input.impersonate && chatMeta.gameWorld && !chatMeta.gameTime
-                ? nightOpening({ ...createInitialTime(), ...storyOpeningClock(fullResponse) }, livesByNight)
+                ? turnWorld?.edits?.begins?.hour !== undefined
+                  ? { ...createInitialTime(), hour: turnWorld.edits.begins.hour, minute: 0 }
+                  : nightOpening({ ...createInitialTime(), ...storyOpeningClock(fullResponse) }, livesByNight)
                 : null;
             if (
               !opening &&

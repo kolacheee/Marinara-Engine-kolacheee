@@ -500,8 +500,17 @@ function layOutTown(
     let building = build("place", { placeId: place.id, name: place.name });
     if (!building) {
       const lived = [...buildings].reverse().filter((each) => each.kind === "home");
-      const empty = lived.find((each) => each.people.length === 0) ?? lived[0];
+      // With no homes to give, it stands in place of a part of town the Engine named, whose people join another's (Sonnet
+      // builder playtest, 2027-01-01: eight named quarters filled a town, and the quest giver's mill was nowhere).
+      const parts = buildings.filter((each) => each.kind === "place" && inside.some(({ id }) => id === each.placeId));
+      const empty = lived.find((each) => each.people.length === 0) ?? lived[0] ?? parts.at(-1);
       if (!empty) break;
+      if (empty.kind === "place") {
+        const other = parts.find((each) => each !== empty) ?? buildings.find((each) => each !== empty);
+        for (const person of empty.people) if (other) workOf[person] = other.id;
+        other?.people.push(...empty.people);
+        empty.people = [];
+      }
       // In a full town the home furthest out moves in with the others.
       if (empty.people.length) {
         const kin = lived.at(-1)!;

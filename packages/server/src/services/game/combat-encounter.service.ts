@@ -70,6 +70,7 @@ import { combatBlueprintCutOff, encounterBlueprintSchema, parseJSON } from "./co
 import {
   buildCharacterContext,
   buildGameStateContext,
+  partyKitContext,
   buildPersonaContext,
   loadSpellbookContext,
   readChatMeta,
@@ -257,13 +258,16 @@ export function createCombatEncounters(db: DB) {
           400,
         );
       }
-      const gameStateCtx = await buildGameStateContext(
+      const trackedCtx = await buildGameStateContext(
         gsStorage,
         chatId,
         personaName,
         chatMeta,
         await loadCharacterTrackerFieldsOff(createAgentsStorage(db)),
       );
+      // (a ruleset's own fights read its sheets)
+      const gameStateCtx =
+        trackedCtx + (resolvedRuleset?.status === "ok" ? "" : partyKitContext(chatMeta, personaName));
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
       const allMessages = await chats.listMessages(chatId);

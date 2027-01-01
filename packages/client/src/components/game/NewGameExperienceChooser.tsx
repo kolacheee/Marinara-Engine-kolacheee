@@ -125,6 +125,8 @@ export function NewGameExperienceChooser({
             </p>
           </div>
         </div>
+        {/* always in sight: a player with a file looked through all six steps for it (Sonnet builder playtest, 2027-01-01) */}
+        {importButton}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
@@ -210,18 +212,16 @@ export function NewGameExperienceChooser({
                 className={SECONDARY_BUTTON}
               >
                 <Gamepad2 size={13} />
-                {localizeUi("ui.agents.agentcatalogview.downloadAgents")}
+                {localizeUi("game.experienceSetup.browse")}
               </button>
-              {importButton}
             </div>
           )}
-          {experiences.length > 0 && <div className="flex justify-end pt-1">{importButton}</div>}
-          {fileNotice && (
-            <p role="status" className="text-xs text-[var(--muted-foreground)]">
-              {fileNotice}
-            </p>
-          )}
         </div>
+      )}
+      {fileNotice && (
+        <p role="status" className="mt-2 text-xs text-[var(--muted-foreground)]">
+          {fileNotice}
+        </p>
       )}
       <ExperienceFileImportModal
         review={pendingFile?.review ?? null}

@@ -4949,6 +4949,23 @@ function GameSetupWizardInner({
   // The setup's six steps. Each is one part of the same form, so any of them can be opened first.
   const renderPageSetting = () => (
     <SetupSection title={localizeUi("game.setupPage.steps.setting")}>
+      {isNewGame && !multiplayerPlayers && (
+        <NewGameExperienceChooser
+          experiences={experiences}
+          activeId={activeExperience?.id ?? null}
+          onSelect={selectExperience}
+          seed={experienceSeed}
+          onSeedChange={setExperienceSeed}
+          onRandomize={() => setExperienceSeed(String(crypto.getRandomValues(new Uint32Array(1))[0]))}
+          seedInvalid={experienceSeedInvalid}
+          launching={isLoading}
+        />
+      )}
+      {experienceImportNotice && (
+        <p role="status" className="ov-setup__sub">
+          {experienceImportNotice}
+        </p>
+      )}
       {isNewGame && (mapPack || mapPackUnreadable) && (
         <MapPackLock
           name={activeExperience?.manifest.name ?? ""}
@@ -5055,23 +5072,6 @@ function GameSetupWizardInner({
             </div>
           )}
         </OvRow>
-      )}
-      {isNewGame && !multiplayerPlayers && (
-        <NewGameExperienceChooser
-          experiences={experiences}
-          activeId={activeExperience?.id ?? null}
-          onSelect={selectExperience}
-          seed={experienceSeed}
-          onSeedChange={setExperienceSeed}
-          onRandomize={() => setExperienceSeed(String(crypto.getRandomValues(new Uint32Array(1))[0]))}
-          seedInvalid={experienceSeedInvalid}
-          launching={isLoading}
-        />
-      )}
-      {experienceImportNotice && (
-        <p role="status" className="ov-setup__sub">
-          {experienceImportNotice}
-        </p>
       )}
     </SetupSection>
   );
