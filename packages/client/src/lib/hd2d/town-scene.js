@@ -1938,6 +1938,18 @@ function* raiseWorld(spec, day, season, arriveAt) {
         solids.push([gx + .08, gz - .08, gx + .42, gz + .05]); } }
     // a 1920s town whose square had no room for the war memorial (a market hall in a street market) raises it on open square or green ground near the market
     // (1920s panel r4 2026-12-31: the town had lost its memorial); only the map holding the market draws it
+    // a temple's paved court is planted and furnished (eastern rewrite panels 1-3 2027-01-01: a wide bare paved ring round every hall): pines in a row along the
+    // compound wall, a pair of stone lanterns and a bronze incense burner on the path before the hall door
+    if (XK?.paper) for (const b of G2B) { if (b.role !== 'worship' && b.type !== 'temple') continue; const d0 = (b.doors || [])[0], inA = (x, y) => inG(x, y) && P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC';
+      const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), pine = (cx, cz, h) => { geo('wood', new THREE.CylinderGeometry(.05, .08, h * .5, 6), M4(cx, h * .25, cz)); for (let t = 0; t < 3; t++) geo('fl_g', new THREE.ConeGeometry(.42 - t * .1, h * .32, 7), M4(cx, h * (.42 + t * .2), cz)); solids.push([cx - .3, cz - .3, cx + .3, cz + .3]); };
+      const rp = rngOf(seed * 131 + b.id * 17);
+      for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (!inA(x, y) || (x + y) % 2) continue; const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !inA(x + dx, y + dy) && at(x + dx, y + dy) !== 'bld' && P.bid?.[I(x + dx, y + dy)] !== b.id);
+        if (!edge || nearDoor(x + .5, y + .5, 1.8) || g2Doors.some((d) => Math.hypot(d.x + .5 - x - .5, d.y + .5 - y - .5) < 2.5) || (d0 && Math.abs(x - d0.x) < 2 && (y - d0.y) * (d0.y - (b.y0 + b.H / 2)) >= 0)) continue;
+        if (solids.some((q) => q[0] < x + .8 && q[2] > x + .2 && q[1] < y + .8 && q[3] > y + .2) || rp() < .2) continue; pine(x + .5, y + .5, 1.9 + rp() * .9); }
+      if (d0 && inG(d0.x, d0.y)) { const sy = d0.y > b.y0 + b.H / 2 ? 1 : -1, fx = d0.x + .5, fz = d0.y + .5 + sy * 1.6;
+        for (const sx of [-1.1, 1.1]) if (inA(Math.floor(fx + sx), Math.floor(fz))) { cube('stone', fx + sx - .22, 0, fz - .22, fx + sx + .22, .12, fz + .22, 32, 32, 'b'); cube('stone', fx + sx - .07, .12, fz - .07, fx + sx + .07, .7, fz + .07, 32, 32, ''); cube('lamp', fx + sx - .15, .7, fz - .15, fx + sx + .15, .98, fz + .15, 16, 16, ''); cube('roof_slate', fx + sx - .24, .98, fz - .24, fx + sx + .24, 1.08, fz + .24, 32, 32, ''); solids.push([fx + sx - .25, fz - .25, fx + sx + .25, fz + .25]); }
+        if (inA(Math.floor(fx), Math.floor(fz + sy * .6))) { const bz = fz + sy * .6; for (const a of [0, 2.1, 4.2]) cube('iron', fx + Math.cos(a) * .2 - .02, 0, bz + Math.sin(a) * .2 - .02, fx + Math.cos(a) * .2 + .02, .35, bz + Math.sin(a) * .2 + .02, 16, 16, ''); geo('iron', new THREE.CylinderGeometry(.3, .22, .34, 12), M4(fx, .5, bz)); geo('iron', new THREE.ConeGeometry(.2, .3, 8), M4(fx, .82, bz)); if (!day) addLight(fx, .9, bz, 1.2, 3, 0xff8040, 1); solids.push([fx - .32, bz - .32, fx + .32, bz + .32]); } }
+    }
     // an eastern village green's mark: a well, an old tree or a stone lantern, small enough to leave the green open (eastern rewrite panel 3 2027-01-01: a pavilion crowded it)
     if (XK?.name === 'eastern' && (P.rank | 0) === 0 && !P.BLDS.some((b) => b.type === 'marketcross') && P.mx > 0 && P.mx < MW && P.ey > 0 && P.ey < MH) { let best = null;
       for (let y = 2; y < MH - 6; y++) for (let x = 2; x < MW - 3; x++) { let ok = true; for (let j = -1; j < 3 && ok; j++) for (let i = -1; i < 3 && ok; i++) { const kk = at(x + i, y + j); if (kk !== 'square' && kk !== 'green' || P.bid?.[I(x + i, y + j)] >= 0) ok = false; }
