@@ -3,6 +3,7 @@
 import { standingMessages } from "./checkpoint.service.js";
 import { takeFightSeed } from "./fight-seeds.js";
 import {
+  characterNamesMatch,
   rulesetBudgetTimes,
   rulesetBudgetStandIns,
   RULESET_PARTY_KEY,
@@ -310,6 +311,13 @@ export interface RoomFightHooks {
 
 /** What a fight route answers: 200 with the body, or the status with `{ error }`. */
 export type CombatDirectorAnswer = { code: 200 | 400 | 404 | 409; body: Record<string, unknown> };
+
+/** Who of the active party is not in the fight: the story has them somewhere else, or they never fight. */
+function partyApart(meta: Record<string, unknown>, party: readonly { name: string }[]): string[] {
+  return (activeGamePartyCards(meta) as Array<Record<string, unknown>>)
+    .map((card) => String(card.name ?? "").trim())
+    .filter((name) => name && !party.some((one) => characterNamesMatch(one.name, name)));
+}
 
 export function createCombatDirectorSessions(
   db: DB,
@@ -1500,7 +1508,9 @@ export function createCombatDirectorSessions(
             enemies:
               marinara?.enemies ??
               (enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[]),
-            ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
+            ...(marinara
+              ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut, partyApart: partyApart(meta, party) }
+              : {}),
             ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
             id: crypto.randomUUID(),
             // Who the scene caught unaware: they act last once, and an opponent among them checks its morale first.

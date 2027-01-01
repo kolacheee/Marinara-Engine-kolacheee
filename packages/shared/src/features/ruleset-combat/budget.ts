@@ -279,7 +279,10 @@ export function rulesetBudgetStandIns<
             : stem(at) !== label && !group.some((other) => other !== at && stem(other) === stem(at))
               ? 1
               : 0;
-        const first = [...group].sort((a, b) => matters(b) - matters(a));
+        // One of each kind told before a second of any: four with spears and two with bows kept three spears and no bow
+        // (live playtest, 2027-01-01).
+        const nth = (at: number) => group.filter((other) => other < at && stem(other) === stem(at)).length;
+        const first = [...group].sort((a, b) => matters(b) - matters(a) || nth(a) - nth(b));
         const stay = new Set(first.slice(0, few));
         for (const at of group) if (stay.has(at)) keepAs(at);
         const out = group.filter((at) => !stay.has(at)).map((at) => enemies[at]!.name);

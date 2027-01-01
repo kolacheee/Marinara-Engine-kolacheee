@@ -260,7 +260,7 @@ const ARMS: ReadonlyArray<readonly [RegExp, string]> = [
     "pipe",
   ],
   [/\b(?:cleaver|rebar blade)\b/, "cleaver"],
-  [/\b(?:rapier|estoc|cutlass|machete|sword(?:s?man|swoman)?|longsword|blade)\b/, "sword"],
+  [/\b(?:rapier|estoc|cutlass|machete|sword(?:s?man|swoman)?|(?:long|broad|short|arming)[ -]?sword|blade)\b/, "sword"],
 ];
 /** What says that the colours after it are of the clothes ("dresses in grey-blue and indigo"). */
 const WEARS = /\b(?:wear(?:s|ing)?|dress(?:ed|es)|clad|clothed|attired|clothes|clothing|garb|outfit|attire)\b/;

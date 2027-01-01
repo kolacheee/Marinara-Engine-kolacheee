@@ -914,6 +914,8 @@ export function createCombatDirector(input: {
   marinaraPlace?: MarinaraItemPlace;
   /** Opponents of the scene the encounter budget keeps out of the fight, by name. */
   stayedOut?: string[];
+  /** Members of the party the story has somewhere else, by name. */
+  partyApart?: string[];
 }): CombatDirectorState {
   const party = structuredClone(input.party),
     enemies = structuredClone(input.enemies);
@@ -999,6 +1001,7 @@ export function createCombatDirector(input: {
       s.stayedOut = input.stayedOut;
       log(s, `Keeping their distance, out of this fight: ${input.stayedOut.join(", ")}.`, "status");
     }
+    if (input.partyApart?.length) log(s, `Of the party, not in this fight: ${input.partyApart.join(", ")}.`, "status");
     // Why somebody quick still waits, or the foes strike first (Sonnet playtest, 2027-01-01: no line said so).
     const unaware = s.marinara.fighters.filter((one) => input.surprised?.includes(one.id)).map((one) => one.name);
     if (unaware.length) log(s, `Caught unaware, so the others act first: ${unaware.join(", ")}.`, "status");

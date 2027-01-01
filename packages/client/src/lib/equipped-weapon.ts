@@ -36,6 +36,13 @@ export function equippedWeapon(
     const chosen = !!progression?.equipment?.weapon;
     const inHand = chosen ? undefined : worn.find(isDrawnWeapon);
     if (inHand) return { name: inHand };
+    // A piece of the shops whose own name says nothing of its kind ("Bog-iron Pike (Fine)").
+    const piece = chosen
+      ? undefined
+      : worn
+          .map((name) => marinaraItemIdByName(name, marinaraItemPlace(kit)))
+          .find((id) => id && marinaraItem(id)?.kind === "weapon");
+    if (piece) return { name: marinaraItemName(piece, marinaraItemPlace(kit)), kind: marinaraItem(piece)?.family };
     // (a looted spear that nobody has equipped is not in their hand: their class's own weapon is)
     const looted = !!progression && !!found && !!marinaraItemIdByName(found.name, marinaraItemPlace(kit));
     if (!chosen && found && !looted) return { name: found.name, spare: true };

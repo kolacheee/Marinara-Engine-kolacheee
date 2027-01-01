@@ -71,7 +71,7 @@ export function buildShell(b, pl, X) {
   // which sides of a rectangle's ground storey stand open (a room with openSides: 1 = all round, or a string of sides 'f','b','l','r')
   const openOf = (q) => { const rs = pl.floors[0].rooms.filter((r) => r.openSides && r.x0 <= q.x1 && r.x1 >= q.x0 && r.y0 <= q.y1 && r.y1 >= q.y0); if (!rs.length) return null; const v = rs[0].openSides; return typeof v === 'string' ? v : true; };
   const openSide = (c) => { const v = pl.floors[0].rooms.find((r) => r.openSides)?.openSides; return v ? (typeof v === 'string' ? v.includes(c) : true) : false; };
-  const rk = snow ? 'roof_snow' : b.role === 'worship' || b.role === 'see' || b.role === 'abbey' || b.role === 'chapel' || b.role === 'bridgechapel' || b.role === 'mint' || b.role === 'stronghold' || b.role === 'mendicant' || b.role === 'care' || b.role === 'seat' || b.role === 'hall' ? 'roof_slate' : b.type === 'barn' || b.role === 'mill' ? 'roof_thatch' : b.role === 'noxious' || b.role === 'dye' || b.role === 'shaft' || b.role === 'smelt' || b.role === 'crane' ? 'roof_brown' : 'roof_terra';
+  const rk = snow ? 'roof_snow' : b.role === 'worship' || b.role === 'see' || b.role === 'abbey' || b.role === 'chapel' || b.role === 'bridgechapel' || b.role === 'mint' || b.role === 'stronghold' || b.role === 'mendicant' || b.role === 'care' || b.role === 'seat' || b.role === 'hall' ? (b.role === 'worship' ? ['roof_slate', 'roof_slate', 'roof_terra', 'roof_slate', 'roof_brown'][(((b.x0 | 0) * 3 + (b.y0 | 0) * 7) % 5 + 5) % 5] : 'roof_slate') :   /* a parish church roofed in slate, clay tile or old brown tile (1920s rewrite panels 1-4, modern panel 2 2027-01-01: one church model everywhere) */ b.type === 'barn' || b.role === 'mill' ? 'roof_thatch' : b.role === 'noxious' || b.role === 'dye' || b.role === 'shaft' || b.role === 'smelt' || b.role === 'crane' ? 'roof_brown' : b.role === 'marketmark' ? ['roof_terra', 'roof_slate', 'roof_brown'][(((b.x0 | 0) * 7 + (b.y0 | 0) * 13) % 3 + 3) % 3] : 'roof_terra';   // each market house its own roof (1920s rewrite panels 2-3 2027-01-01: the same red roof in every town)
   const ridgeK = snow ? 'roof_snow' : rk.replace('roof_', 'ridge_');
   const bands = [], roofs = [], opens = [];   // timber-framed wall bands, roof tops (for chimneys), openings (windows, doors) the studs keep clear of
   let towered = false;
@@ -80,7 +80,7 @@ export function buildShell(b, pl, X) {
   // or three parallel ridges (a hall church), or one aisle only; a lower, narrower chancel; a low porch whose ridge runs across the nave
   const M = pl.mass, CM = M && /worship/.test(b.role || '') && !X.paper && (!X.flat || X.era === 'twenties' || X.kitName === 'modern') && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern'), caps = [];   /* most modern towns kept their old parish church (modern rewrite panel 1 2027-01-01: every church the same flat box) */
   if (CM) { const wb = (x0, y0, x1, y1) => { const [xa, za] = T(x0 * sx, y0 * sy), [xb, zb] = T((x1 + 1) * sx, (y1 + 1) * sy); return [Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]; };
-    const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = 'ashlar', ov = .2, hs = ((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 10;
+    const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = ['ashlar', 'ashlar', 'ashlar_dark', 'brick'][(((b.x0 | 0) * 11 + (b.y0 | 0) * 5) % 4 + 4) % 4], ov = .2, hs = ((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 10;
     const style = !M.ail ? 'single' : pl.lift ? 'basilica' : hs < 4 ? 'basilica' : hs < 7 ? 'hall' : 'aisle1';
     const walls = (B, y1) => { cube(gk, B[0], 0, B[1], B[2], y1, B[3], 64, 64, 'b'); solids.push(B.slice()); caps.push({ B, top: y1 }); };
     const gable = (B, eave, rise, alongX, key = rk) => { const [X0, Z0, X1, Z1] = B, ey = eave - .1;
@@ -112,6 +112,8 @@ export function buildShell(b, pl, X) {
     const chan = wb(M.xC, M.mid[0], Wi - 1, M.mid[1]), Hc = Math.min(Hn - .5, Hg) , halfC = (uX ? chan[3] - chan[1] : chan[2] - chan[0]) / 2;
     walls(chan, Hc); gable(chan, Hc, Math.min(2.2, halfC * 1.0, Hn + Math.min(2.8, halfN * 1.05) - Hc - .5), uX);
     for (const [x, y] of [[Wi - 1, M.mid[0]], [Wi - 1, M.mid[1]]]) { const [px, pz] = T((x + 1) * sx, (y + .5) * sy); cube(gk, px - .2, 0, pz - .2, px + .2, Hc - .5, pz + .2, 32, 32, 'b'); }   // angle buttresses at the east end
+    // some churches grew a north chapel off the nave by the chancel arch, its ridge across the nave's (modern panel 2, 1920s panels 1-4 2027-01-01: one church body everywhere)
+    if (!M.ail && (((b.x0 | 0) * 13 + (b.y0 | 0) * 3) % 3 + 3) % 3 === 0) { const tr = wb(M.xC - 7, Di, M.xC - 2, Di + 3), Ht = Math.max(1.6, Hc - .4), halfT = (uX ? tr[2] - tr[0] : tr[3] - tr[1]) / 2; walls(tr, Ht); gable(tr, Ht, Math.min(1.8, halfT * 1.0), !uX); }
     // the porch: low, its gable facing out
     const por = wb(M.px0, 0, M.px1, sA[0] - 1), Hp = Math.min(2.3, Ha - .1), halfP = (uX ? por[2] - por[0] : por[3] - por[1]) / 2;
     walls(por, Hp); gable(por, Hp, Math.min(1.6, halfP * 1.1), !uX); }
@@ -179,6 +181,14 @@ export function buildShell(b, pl, X) {
           else if (t === 1) geo('lead', new THREE.CylinderGeometry(.35, .35, .7, 10), new THREE.Matrix4().makeTranslation(cx, Hh + .35, cz));
           else if (t === 2) cube(day ? 'glass' : 'glass_lit', cx - .6, Hh + .02, cz - .4, cx + .6, Hh + .12, cz + .4, 16, 16, '');
           else if (t === 3) { cube('iron', cx - .05, Hh, cz - .05, cx + .05, Hh + .6, cz + .05, 16, 16, ''); geo('plaster_white', new THREE.SphereGeometry(.32, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-1), new THREE.Matrix4().makeTranslation(cx, Hh + .65, cz)); } } }
+      // the corporation's hall rises as a branded tower over its low hall (cyber rewrite panels 1-2 2027-01-01: the hall was a plain flat box, never a landmark):
+      // a slab at one end with glass bands, neon edges, a lit logo board on its roof and a lit canopy over the door
+      if (X.kitName === 'cyber' && !snow && /worship|civic|hall/.test(b.role || '') && lx * lz > 9 && !pl._cyTw) { pl._cyTw = 1; const hv = (((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 97 + 97) % 97, along = lx >= lz, tw = Math.min(3.2, (along ? lz : lx) * .8), tl = Math.min(3.2, (along ? lx : lz) * .35), hi = hv % 2, TH = Hh + 5 + (hv % 3) * 1.5, NK = ['neon_cloth_teal', 'neon_cloth_red', 'neon_cloth_ochre'][hv % 3];
+        const a0 = along ? (hi ? X1 - tl : X0) : (X0 + X1) / 2 - tw / 2, a1 = along ? a0 + tl : a0 + tw, c0 = along ? (Z0 + Z1) / 2 - tw / 2 : (hi ? Z1 - tl : Z0), c1 = along ? c0 + tw : c0 + tl;
+        cube('ashlar_dark', a0, Hh, c0, a1, TH, c1, 64, 64, 'b'); for (let y = Hh + .6; y < TH - .3; y += .9) cube(day ? 'glass' : 'glass_lit', a0 - .01, y, c0 - .01, a1 + .01, y + .45, c1 + .01, 32, 32, '');
+        for (const [px, pz] of [[a0, c0], [a1, c0], [a0, c1], [a1, c1]]) cube(NK, px - .04, Hh, pz - .04, px + .04, TH, pz + .04, 16, 16, '');
+        cube('iron', a0 + .2, TH, (c0 + c1) / 2 - .05, a1 - .2, TH + 1.3, (c0 + c1) / 2 + .05, 16, 16, ''); cube(NK, a0 + .25, TH + .2, (c0 + c1) / 2 + .051, a1 - .25, TH + 1.1, (c0 + c1) / 2 + .07, 16, 16, ''); cube(NK, a0 + .25, TH + .2, (c0 + c1) / 2 - .07, a1 - .25, TH + 1.1, (c0 + c1) / 2 - .051, 16, 16, '');
+        X.addLight?.((a0 + a1) / 2, TH + .8, (c0 + c1) / 2, 2.2, 9, 0x60e0ff); }
       // a salvage hall of its own make (scrap rewrite panel 1 2027-01-01: the same long corrugated hall in every seed): a curved hangar roof, containers
       // stacked on the roof with a lookout, or a grounded bus hull bolted along one side
       if (sHallK >= 0 && sHallK < 3) { const hv = (((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 97 + 97) % 97, kind = sHallK, M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2;
@@ -332,6 +342,12 @@ export function buildShell(b, pl, X) {
       const stock = new THREE.BoxGeometry(.1, L, .08).translate(0, L / 2 + .1, 0).applyMatrix4(m); geo('beam', stock, new THREE.Matrix4().makeTranslation(cx, cy, cz));
       const sail = new THREE.BoxGeometry(.62, L * .8, .02).translate(.36, L * .55 + .1, -.05).applyMatrix4(m); geo('cloth_linen', sail, new THREE.Matrix4().makeTranslation(cx, cy, cz)); }
     const [bx, bz] = T(w / 2, d); cube('beam', bx - .06, 0, bz - .06, bx + .06, hOf(1) * .9, bz + .06, 32, 32, ''); }
+  // a market house's roof carries a clock cupola or a bell turret, or nothing (1920s rewrite panels 2-3 2027-01-01: one market-house model in every town)
+  if (b.role === 'marketmark' && !snow && roofs.length) { const mv = (((b.x0 | 0) * 5 + (b.y0 | 0) * 11) % 3 + 3) % 3, R0 = roofs.reduce((a, q) => (q.X1 - q.X0) * (q.Z1 - q.Z0) > (a.X1 - a.X0) * (a.Z1 - a.Z0) ? q : a), cx = (R0.X0 + R0.X1) / 2, cz = (R0.Z0 + R0.Z1) / 2, ty = R0.top(cx, cz) - .1, M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    if (mv === 1) { cube('wood', cx - .32, ty, cz - .32, cx + .32, ty + .75, cz + .32, 32, 32, 'b'); for (const [nx, nz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { geo('plaster_white', new THREE.CylinderGeometry(.18, .18, .02, 14).rotateX(Math.PI / 2).rotateY(nx ? Math.PI / 2 : 0), M4(cx + nx * .33, ty + .45, cz + nz * .33)); }
+      geo(rk, new THREE.ConeGeometry(.5, .6, 4).rotateY(Math.PI / 4), M4(cx, ty + 1.05, cz)); geo('gold', new THREE.CylinderGeometry(.015, .015, .45, 6), M4(cx, ty + 1.55, cz)); towered = true; }
+    else if (mv === 2) { for (const [a2, c2] of [[-.25, -.25], [.25, -.25], [-.25, .25], [.25, .25]]) cube('wood', cx + a2 - .04, ty, cz + c2 - .04, cx + a2 + .04, ty + .7, cz + c2 + .04, 16, 16, ''); geo('iron', new THREE.SphereGeometry(.14, 10, 8), M4(cx, ty + .5, cz));
+      geo(rk, new THREE.CylinderGeometry(0, .45, .5, 8), M4(cx, ty + .95, cz)); geo('gold', new THREE.BoxGeometry(.3, .02, .06), M4(cx, ty + 1.3, cz)); towered = true; } }
   return { entries, h0, top: tall };
 }
 

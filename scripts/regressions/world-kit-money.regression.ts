@@ -281,6 +281,10 @@ try {
     // Money and no shop: the Game Master pays and earns, and has no market to buy from.
     const moneyOnly = worldKitItems({ ...modern, shop: undefined })!;
     assert.equal(moneyOnly.definition.items?.market, undefined);
+    // No settlement known, and the story has somebody sell: a carter on the road asks what a village would.
+    assert.ok(
+      loadGameKitMarket(worldKitItems(modern)!, book, null)!.quote({ item: "sandwich", count: 1, stacks: [] }).ok,
+    );
     assert.equal(loadGameKitMarket(moneyOnly, book, { name: "Elm Street", size: "town" }), undefined);
     assert.match(reminder(moneyOnly), /action="pay"/);
     assert.doesNotMatch(reminder(moneyOnly), /action="buy"/);
