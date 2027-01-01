@@ -93,7 +93,7 @@ import type { Board3dApi, Board3dFighter } from "../../lib/board3d/scene";
 import { rulesetHealthTone } from "./RulesetTurnOrder";
 import { COARSE_POINTER_QUERY, matchesMediaQuery, useMatchMedia } from "../../hooks/use-match-media";
 
-const NOBODY: ReadonlySet<string> = new Set();
+const NOBODY: ReadonlyMap<string, number> = new Map();
 
 /** The tints lasting areas are drawn in, one for each kind (`rulesetZoneTint`), none of them the blue
  *  of water. */
@@ -679,7 +679,7 @@ export function RulesetCombatBoard({
 
   // Everybody on the board for the 3D scene, which draws whoever has a 3D body as a figure.
   const stage3d = useRef<Board3dApi | null>(null);
-  const [figures3d, setFigures3d] = useState<ReadonlySet<string>>(NOBODY);
+  const [figures3d, setFigures3d] = useState<ReadonlyMap<string, number>>(NOBODY);
   let allies3d = 0;
   const fighters3d = !view3d
     ? undefined

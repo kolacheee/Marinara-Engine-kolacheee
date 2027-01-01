@@ -28,6 +28,7 @@ import {
   type CompanyGoodUse,
   companyGoodUse,
 } from "./game-business.js";
+import { companyHerdTend } from "./game-livestock.js";
 import {
   COMPANY_USE_TASTES,
   companyGoodTags,
@@ -88,6 +89,7 @@ export interface CompanyLand {
 export interface CompanyJobPlace {
   /** Its settlement's id and size, where it is one (selling and paid work need one). */
   townId?: string;
+  townName?: string;
   rank?: number;
   /** What the land near it gives, by kind. */
   gather: CompanyLand[];
@@ -128,8 +130,9 @@ export interface CompanyJobWorld {
   uses?: Readonly<Record<string, CompanyGoodUse>>;
   /** The setting's family, for a business's name and whether lamps need fuel. */
   family?: string;
-  /** The season, for what a business's customers want. */
+  /** The season, for what a business's customers want, and on any day (animals' young and wool at its turn). */
   season?: CompanyDiners["season"];
+  seasonOf?: (day: number) => CompanyDiners["season"];
   /** Winter days are short: windows give less light to a day's work. */
   winter?: boolean;
   /** Where people taken in an attack near these places are held: a real place on the map (the nearest site, or
@@ -244,6 +247,8 @@ export function companyJobBlocked(
       : place.gather.length
         ? "needs-tool"
         : "nothing-near";
+  if (job.kind === "tend")
+    return companyBuildingsHere(company, placeId).some((b) => b.herds?.length) ? undefined : "needs-animals";
   if (job.kind === "farm") {
     if (!companyFieldsHere(company, placeId)) return "needs-field";
     if (!place.farm) return "nothing-near";
@@ -486,6 +491,24 @@ export function companyJobDay(args: {
       const label = `${quality ? `${quality} ` : ""}${item}`;
       out.made[label] = (out.made[label] ?? 0) + count;
     }
+  } else if (job.kind === "tend") {
+    // the troughs are filled from the store each day; a keeper collects what the animals gave, about 12 animals'
+    // worth, and a second keeper posted here collects from what the first left
+    const herds = companyBuildingsHere(company, placeId).flatMap((b) => b.herds ?? []);
+    const { goods, difficulty } = companyHerdTend(herds);
+    const level = gameLifeSkillLevel(skills.farming);
+    for (const [good, count] of Object.entries(goods)) {
+      // a skilled keeper's animals give some fine goods
+      const fine = Math.round(count * Math.max(0, Math.min(0.6, (level - 5) * 0.12)));
+      if (fine && addTo(stash, capacity, good, fine, { quality: "fine" }, id))
+        out.made[`fine ${good}`] = (out.made[`fine ${good}`] ?? 0) + fine;
+      if (count - fine && !addTo(stash, capacity, good, count - fine, undefined, id)) {
+        out.stopped = "stash-full";
+        break;
+      }
+      if (count - fine) out.made[good] = (out.made[good] ?? 0) + count - fine;
+    }
+    out.practice = { skill: "farming", minutes: COMPANY_JOB_MINUTES, difficulty };
   } else if (job.kind === "craft") {
     let minutes = minutesToday;
     for (let n = 0; minutes > 0; n++) {
@@ -721,7 +744,7 @@ export function companyJobLine(
   const got = goods.filter(([, n]) => n > 0).map(([item, n]) => `${n} × ${item}`);
   const sold = goods.filter(([, n]) => n < 0).map(([item, n]) => `${-n} × ${item}`);
   const what = [
-    got.length ? `${{ gather: "gathered", farm: "harvested" }[job.kind as string] ?? "made"} ${got.join(", ")}` : "",
+    got.length ? `${{ gather: "gathered", farm: "harvested", tend: "collected" }[job.kind as string] ?? "made"} ${got.join(", ")}` : "",
     sold.length ? `sold ${sold.join(", ")}` : "",
     earned ? `${job.kind === "work" ? "earned" : "took in"} ${earned}` : "",
   ].filter(Boolean);
