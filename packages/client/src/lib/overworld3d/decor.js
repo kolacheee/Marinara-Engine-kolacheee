@@ -176,7 +176,7 @@ function streetMouth(W, s, M, fits) {
 }
 export function outside(W, s, K, o) {
   const { R, tags } = o;
-  const port = (tags.has('port') || tags.has('harbor') || tags.has('river_port')) && s.shore;
+  const port = [...tags].some((t) => /^(port|river_port|docks)$|harbou?r/.test(t)) && s.shore;   // (harbour as the British kits spell it, a longship harbour)
   // keep boats and mills off the walls: a walled town's footprint (its wall stands just inside it) or any footprint
   const ownAt = (x, z) => W.own[Math.floor(z) * W.UW + Math.floor(x)];
   const nearOwn = (x, z, r, walledOnly) => { for (let dx = -r; dx <= r + 1e-6; dx += .25) for (let dz = -r; dz <= r + 1e-6; dz += .25) { if (dx * dx + dz * dz > r * r) continue; const k = ownAt(x + dx, z + dz);

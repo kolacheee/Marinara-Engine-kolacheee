@@ -107,7 +107,7 @@ function planOne(W, s) {
   if (!streets.length) { const ang = R() * 3.14; const r = 1 + rank; streets.push({ pts: [[M[0] - Math.cos(ang) * r, M[1] - Math.sin(ang) * r], M, [M[0] + Math.cos(ang) * r, M[1] + Math.sin(ang) * r]], hw: .2, main: true }); }
   // ---- a harbour street (modern ports): from the centre straight to the waterfront, where the first wharf goes
   let harbourEnd = null;
-  if (ST?.harbour && s.shore && ((s.tags || []).includes('harbor') || (s.tags || []).includes('port'))) {
+  if (ST?.harbour && s.shore && (s.tags || []).some((t) => /^(port|docks)$|harbou?r/.test(t))) {
     const [hx, hz] = s.shore.dir, l = Math.hypot(hx, hz) || 1, ux = hx / l, uz = hz / l; let t = 0;
     while (t < 20 && din(M[0] + ux * (t + .5), M[1] + uz * (t + .5)) > .2) t += .5;
     if (t > 1) { harbourEnd = [M[0] + ux * (t + .3), M[1] + uz * (t + .3)]; streets.push({ pts: [M, harbourEnd], hw: .22, main: true }); } }
