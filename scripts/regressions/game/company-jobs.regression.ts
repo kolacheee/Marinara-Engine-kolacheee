@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   companyJobDay,
   companyBusinessCustomers,
+  companyBusinessDay,
+  companyTradeWords,
+  COMPANY_TRADES,
   companyGoodUses,
   companyTradeReason,
   companyJobBlocked,
@@ -752,4 +755,25 @@ console.info(
     run.lines.some((l) => /has regulars now/.test(l)),
     run.lines.join(" | "),
   );
+}
+// Every trade has a name in every setting, and a house that sells only its work serves every customer with it.
+{
+  for (const trade of COMPANY_TRADES)
+    for (const family of ["fantasy", "wuxia", "jazz_age", "modern", "wasteland", "scifi"])
+      assert.ok(companyTradeWords(trade, family), `${trade} ${family}`);
+  assert.equal(companyTradeWords("bathhouse", "modern"), "Gym and spa");
+  const stable = companyBusinessDay({
+    trade: "stable",
+    items: [],
+    sellable: () => 0,
+    worth: {},
+    dayFood: 10,
+    rank: 1,
+    standing: 50,
+    seats: 30,
+    capacity: 40,
+    roll: 0.5,
+  });
+  assert.ok(stable.customers > 0 && stable.served === stable.customers && stable.services === stable.customers);
+  assert.ok(stable.earned > 0);
 }

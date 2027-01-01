@@ -12,7 +12,19 @@ export const COMPANY_GOOD_USES = ["meal", "drink", "remedy", "gear", "clothes"] 
 export type CompanyGoodUse = (typeof COMPANY_GOOD_USES)[number];
 
 /** The trades a building can be given. The general store is today's shop (the Sell job), so it is no trade here. */
-export const COMPANY_TRADES = ["tavern", "food", "brewery", "smithy", "apothecary"] as const;
+export const COMPANY_TRADES = [
+  "tavern",
+  "food",
+  "brewery",
+  "smithy",
+  "apothecary",
+  "outfitter",
+  "stable",
+  "bathhouse",
+  "gaming",
+  "escort",
+  "enchanter",
+] as const;
 export type CompanyTrade = (typeof COMPANY_TRADES)[number];
 
 type Building = "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
@@ -81,6 +93,60 @@ export const COMPANY_TRADE_SPECS: Readonly<Record<CompanyTrade, CompanyTradeSpec
     each: 1,
     service: { words: "treatment", worth: 0.8, skill: "medicine" },
   },
+  outfitter: {
+    buildings: ["storefront", "workshop", "stall"],
+    stations: ["loom"],
+    serves: ["clothes"],
+    markup: 1.3,
+    customers: 4,
+    each: 1,
+    service: { words: "alterations", worth: 0.4, skill: "tailoring" },
+  },
+  stable: {
+    buildings: ["warehouse", "workshop", "home"],
+    stations: [],
+    serves: [],
+    markup: 1,
+    customers: 6,
+    each: 1,
+    service: { words: "animals or vehicles stabled", worth: 0.35, skill: "farming" },
+  },
+  bathhouse: {
+    buildings: ["storefront", "home", "warehouse"],
+    stations: ["stove"],
+    serves: ["drink"],
+    markup: 1.3,
+    customers: 10,
+    each: 1,
+    service: { words: "baths and rubdowns", worth: 0.3, skill: "medicine" },
+  },
+  gaming: {
+    buildings: ["storefront", "warehouse", "home"],
+    stations: [],
+    serves: ["drink"],
+    markup: 1.5,
+    customers: 9,
+    each: 1,
+    service: { words: "nights at the tables", worth: 0.3, skill: "trading" },
+  },
+  escort: {
+    buildings: ["home", "storefront", "warehouse", "workshop"],
+    stations: [],
+    serves: [],
+    markup: 1,
+    customers: 1,
+    each: 1,
+    service: { words: "escort contracts", worth: 2.5, skill: "trading" },
+  },
+  enchanter: {
+    buildings: ["storefront", "workshop"],
+    stations: ["enchanting"],
+    serves: [],
+    markup: 1,
+    customers: 2,
+    each: 1,
+    service: { words: "enchantments", worth: 2, skill: "enchanting" },
+  },
 });
 
 /** A trade's name in each family of settings; a kit's own shop words are not read for these. */
@@ -124,6 +190,54 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
     modern: "Pharmacy",
     wasteland: "Medic tent",
     scifi: "Med bay",
+  },
+  outfitter: {
+    fantasy: "Tailor and leatherworks",
+    wuxia: "Silk house",
+    jazz_age: "Haberdashery",
+    modern: "Boutique",
+    wasteland: "Outfitter",
+    scifi: "Outfitter",
+  },
+  stable: {
+    fantasy: "Livery stable",
+    wuxia: "Post station",
+    jazz_age: "Garage",
+    modern: "Parking garage",
+    wasteland: "Caravan yard",
+    scifi: "Hangar dock",
+  },
+  bathhouse: {
+    fantasy: "Bathhouse",
+    wuxia: "Bathhouse",
+    jazz_age: "Barbershop and baths",
+    modern: "Gym and spa",
+    wasteland: "Wash house",
+    scifi: "Spa pods",
+  },
+  gaming: {
+    fantasy: "Gaming house",
+    wuxia: "Gambling den",
+    jazz_age: "Jazz club",
+    modern: "Club",
+    wasteland: "Fight pit",
+    scifi: "Holo arcade",
+  },
+  escort: {
+    fantasy: "Sellsword hall",
+    wuxia: "Escort agency",
+    jazz_age: "Detective agency",
+    modern: "Security firm",
+    wasteland: "Mercenary post",
+    scifi: "Security contractors",
+  },
+  enchanter: {
+    fantasy: "Enchanter",
+    wuxia: "Talisman shop",
+    jazz_age: "Enchanter",
+    modern: "Enchanter",
+    wasteland: "Enchanter",
+    scifi: "Enchanter",
   },
 });
 
@@ -332,8 +446,9 @@ export function companyBusinessDay(args: {
       else if (stack.quality === "crude") crude++;
       got = true;
     }
-    if (spec.service && c % 2 === 0) {
-      // every other customer wants the house's work done too, paid by the worker's skill
+    if (spec.service && (!spec.serves.length || c % 2 === 0)) {
+      // a house of services serves everybody with them; where it sells goods too, every other customer wants the work
+      // done as well, paid by the worker's skill
       earned += spec.service.worth * (1 + 0.1 * Math.max(0, (args.serviceLevel ?? 1) - 1)) * args.dayFood;
       out.services++;
       got = true;
