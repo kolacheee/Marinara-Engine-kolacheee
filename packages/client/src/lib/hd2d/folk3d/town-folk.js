@@ -17,7 +17,7 @@ const DRESSED = new Set(['medieval', ...Object.keys(OUTFITS)]);
 export const has3dFolk = (set) => DRESSED.has(set);
 
 /** sets dressed apart from the setting whose peoples they share (hanbok over the eastern kit) */
-const KIN_OF = { korean: 'eastern' };
+const KIN_OF = { korean: 'eastern', japanese: 'eastern' };
 const near = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
 const dice = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

@@ -885,7 +885,7 @@ function buildInterior0(pl, opt = {}) {
       doorLeaves(L.faces, F);
       for (const f of L.faces) if (f.kind === 'window') { if (f.top > 1.5) f.kind = 'other'; else dress.windowIn(f, day); }
       dress.walls(L.faces, pl, hs + F.f * 101, !day);
-      if (pl.byHand) dress.rugs(F.rugs || [], hs, (y) => Di - off - y, g); else dress.floors(F.rooms, pl, (y) => Di - off - y, (x, y) => { const v = topAt.get(x + ',' + y); return v === undefined ? 0 : v < 0 || v >= 9 ? 2 : 1; }, hs + F.f * 57, g);
+      if (opt.look === 'korean' || opt.look === 'japanese') { /* no rugs on ondol paper or tatami (Korean interiors review 2027-01-01: red rugs in a hanok) */ } else if (pl.byHand) dress.rugs(F.rugs || [], hs, (y) => Di - off - y, g); else dress.floors(F.rooms, pl, (y) => Di - off - y, (x, y) => { const v = topAt.get(x + ',' + y); return v === undefined ? 0 : v < 0 || v >= 9 ? 2 : 1; }, hs + F.f * 57, g);
       g.updateMatrixWorld(true); for (const f of L.faces) if (f.g.userData.candle) { const v = new THREE.Vector3(...f.g.userData.candle).applyMatrix4(f.g.matrixWorld); L.lights.push({ x: v.x, z: v.z, y: v.y, candle: true, far: true }); }
       if (day && kind !== 'cellar') for (const p of L.pools) dress.lightPool(g, ...p); }
     // the street outside the front door, to walk back out onto (the cellar's own street steps too)
