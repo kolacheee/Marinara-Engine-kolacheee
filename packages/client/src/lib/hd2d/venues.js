@@ -246,7 +246,9 @@ function gym(o) { const k = o.kit, r = vr(o.seed, 6113), wide = r() < .5, L = la
     cardio(P, 8, 0, false); weights(P, 11, 9); mats(P, 8, 4); cyberKit(P, 14, 3, 14, 5); if (!cy) P('kettlebells', 15, 5, 2, 1, 3); P('planter', 17, 2, 1, 1, 0); P('bin', 8, 13, 1, 1, 0); });
   return tidy('gym', 18, 14, [['reception', 0, 0, 6, 3, 'tiles'], ['sauna', 7, 0, 11, 3, 'boards'], ['changing', 12, 0, 14, 3, 'tiles'], ['changing', 15, 0, 17, 3, 'tiles'], ['hall', 0, 4, 17, 13, 'floor']], ['h,4,4', 'h,9,4', 'h,13,4', 'h,16,4'], [3], [...front(1, 5, 9, 13, 16), ...left(7, 11), ...right(7, 11)], names, (P) => {
     desk(P, 0); P('sweatbench', 7, 0, 5, 1, 2); P('sweatbench', 7, 2, 1, 1, 1); P('bucket', 11, 3, 1, 1, 0); P('stoneheater', 10, 3, 1, 1, 0); change(P, 12, 0, 3, 4); change(P, 15, 0, 3, 4);
-    cardio(P, 1, 5, false); weights(P, 10, 9); mats(P, 0, 10); cyberKit(P, 12, 6); if (!cy) { P('bike', 17, 6, 1, 1, 3); P('bike', 17, 7, 1, 1, 3); } P('planter', 0, 8, 1, 1, 0); P('bin', 8, 13, 1, 1, 0); }); }
+    // r4: a boxing gym, not the same building as plan 1: the ring on the right, the cardio row along the back wall in sight of the door, bags and free weights by the entrance
+    P('boxring', 11, 7, 5, 5, 0, { keep: 1 }); cardio(P, 1, 12, false); mats(P, 0, 5); P('dumbbells', 7, 5, 3, 1, 0); P('weightbench', 7, 7, 1, 2, 0); P('weightbench', 9, 7, 1, 2, 0); P('squatrack', 8, 10, 2, 2, 0); P('punchbag', 17, 5, 1, 1, 3); P('punchbag', 17, 13, 1, 1, 3);
+    if (cy) { P('capsule', 16, 8, 1, 2, 3); P('ripperchair', 16, 10, 1, 2, 3); } P('planter', 10, 13, 1, 1, 0); P('bin', 0, 9, 1, 1, 0); }); }
 /** A livery stable (a post station in the east, a caravan yard in the wastes): a row of stalls, the tack and hay, the ostler's
  *  room, and along the aisle a trough, feed bins and the cart by the wide door. Three plans. */
 function stable(o) { const k = o.kit, r = vr(o.seed, 6131), L = layOf(o.seed), coats = ['bay', 'bay', 'chestnut', 'black', 'grey'], east = k === 'eastern', bin = 'barrel';   /* feed barrels */
