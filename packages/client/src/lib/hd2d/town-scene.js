@@ -59,7 +59,9 @@ const owns = (e) => { if (paused) return false; const on = document.activeElemen
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="gm-skin gm-prompt hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 setKitPeriod(opts.townKit);
-const XK = extKitFor(opts.townKit || opts.kit);
+const DERELICT = opts.mood === 'derelict';
+const VICT = opts.mood === 'victorian';   // the Victorian period over the 1920s streets: no motorcars, carts and horses instead   // the derelict condition (dead stations): always dark, the lamps emergency red, colour drained
+const XK = ((k) => k && DERELICT ? { ...k, lampC: 0xff3a28 } : k)(extKitFor(opts.townKit || opts.kit));
 const HAUNT = opts.mood === 'haunted';   // the haunted condition (gothic, small-town horror): a grey dusk, mist close in, colour drained in the grade   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)
@@ -186,7 +188,13 @@ function Buckets() {
 }
 
 // ---------- materials ----------
-const MATC = {}; function mats(day, season) { const k = day + season + (opts.townKit || opts.kit || ''); return MATC[k] || (MATC[k] = mats0(day, season)); }
+const MATC = {}; function mats(day, season) { const k = day + season + (opts.townKit || opts.kit || ''); return MATC[k] || (MATC[k] = derelictMats(mats0(day, season))); }
+// a derelict station's windows mostly dark, its light strips and lamps the red of emergency power
+function derelictMats(M) { if (!DERELICT) return M;
+  for (const [k, m] of Object.entries(M)) { if (!m?.emissive || !(m.emissiveIntensity > 0)) continue;
+    if (k === 'glass_lit') { m.emissive.set(0x5a1008); m.emissiveIntensity = .5; m.color?.set(0x1a1a1e); }
+    else if (/^(lamp|neon|strip|light)/.test(k)) { m.emissive.set(0xff3020); m.emissiveIntensity *= .7; } }
+  return M; }
 function mats0(day, season) {
   const T = (n, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: o.rough ?? .9, color: o.color ?? 0xffffff, metalness: o.metal ?? 0 });
     if (o.emissive) { m.emissive = new THREE.Color(o.emissive); m.emissiveIntensity = o.ei ?? 1; } return seeThrough(m, false, true, o.extra ?? 0); };
@@ -1341,7 +1349,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const props = [];
   const nearDoor = (x, z, r0) => HOUSES.some((h) => h.door && Math.hypot(h.door[0] - x, h.door[1] - z) < r0);   // nothing solid stands in front of a door
   // a setting's own stand-ins for the medieval props: hydroponic columns for trees (space), dead trees (scrap), canisters and drums for barrels, no carts in the hab or the stacks
-  const kitProp = (name, seed) => { const K = XK?.name; if (!K || K === 'eastern' || (K === 'twenties' && name !== 'vehicle') || (K === 'modern' && name !== 'barrel' && name !== 'crate_sacks' && name !== 'vehicle' && name !== 'cart')) return null; if (name === 'cart') name = 'vehicle'; const g = new THREE.Group(), add = (k, geo2, x2 = 0, y2 = 0, z2 = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(geo2, Mt[k] || Mt.stone); m.position.set(x2, y2, z2); m.rotation.set(0, ry, rz); g.add(m); return m; };
+  const kitProp = (name, seed) => { const K = XK?.name; if (!K || K === 'eastern' || (K === 'twenties' && (name !== 'vehicle' || VICT)) || (K === 'modern' && name !== 'barrel' && name !== 'crate_sacks' && name !== 'vehicle' && name !== 'cart')) return null; if (name === 'cart') name = 'vehicle'; const g = new THREE.Group(), add = (k, geo2, x2 = 0, y2 = 0, z2 = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(geo2, Mt[k] || Mt.stone); m.position.set(x2, y2, z2); m.rotation.set(0, ry, rz); g.add(m); return m; };
     const rr = rngOf((seed | 0) * 31 + 7);
     if (name === 'tree' && K === 'space') { add('plant', new THREE.CylinderGeometry(.42, .48, .5, 12), 0, .25); add('stained', new THREE.CylinderGeometry(.36, .36, 1.6, 12, 1, true), 0, 1.3); add('fl_g', new THREE.SphereGeometry(.3, 8, 6), 0, .85); add('fl_g', new THREE.SphereGeometry(.26, 8, 6), 0, 1.35); add('fl_g', new THREE.SphereGeometry(.2, 8, 6), 0, 1.8);
       add('plant', new THREE.CylinderGeometry(.42, .42, .14, 12), 0, 2.15); add('lamp', new THREE.TorusGeometry(.38, .03, 4, 16).rotateX(Math.PI / 2), 0, 2.1); g.userData.fp = { w: 1, d: 1 }; return g; }
@@ -1746,7 +1754,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // cars drawn up round the edge of the square, and in the 1920s bicycles against the shop fronts (1920s and modern panels r7 2026-12-31: no car or bicycle at either market)
   if (XK && (XK.name === 'twenties' || XK.name === 'modern')) { const rq = rngOf(seed * 29 + 5), edge = [], HARDK = new Set(['lot', 'bld']);
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (at(x, y) !== 'square') continue; const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => HARDK.has(at(x + dx, y + dy))); if (nb) edge.push([x, y, nb, rq()]); }
-    edge.sort((a, b) => a[3] - b[3]); let cars2 = 0, bikes = 0; const spots = [], maxC = XK.name === 'twenties' ? 3 : 0, maxB = XK.name === 'twenties' ? 4 : 0;
+    edge.sort((a, b) => a[3] - b[3]); let cars2 = 0, bikes = 0; const spots = [], maxC = XK.name === 'twenties' && !VICT ? 3 : 0, maxB = XK.name === 'twenties' ? 4 : 0;
     for (const [x, y, [dx, dy]] of edge) { if (cars2 >= maxC && bikes >= maxB) break; const along = dy !== 0, near = (cx, cz, m) => spots.some(([a, b]) => Math.hypot(a - cx, b - cz) < m) || stallSpots.some(([a, b]) => Math.hypot(a - cx, b - cz) < 2.4) || nearDoor(cx, cz, 1.3) || Math.hypot(cx - P.start[0] - .5, cz - P.start[1] - .5) < 2.5 || P.BLDS.some((b) => b.monument && Math.hypot(b.x0 + (b.W || 1) / 2 - cx, b.y0 + (b.H || 1) / 2 - cz) < 2.6);   // never on the memorial's steps (1920s panel r9)
       if (bikes < maxB && rq() < .5) { const cx = x + .5 + dx * .38, cz = y + .5 + dy * .38; if (near(cx, cz, 1.6) || solids.some((q) => cx + .5 > q[0] && cx - .5 < q[2] && cz + .5 > q[1] && cz - .5 < q[3])) continue;
         group(() => { for (const t of [-.32, .32]) geo('dark', new THREE.TorusGeometry(.2, .025, 4, 12).rotateY(along ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(cx + (along ? t : 0), .22, cz + (along ? 0 : t)));
@@ -2673,7 +2681,8 @@ function makeComposer(scene) {
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
       c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5;${HAUNT ? `
-      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .45) * vec3(.94,1.,.98); c = pow(c, vec3(1.1)) * .93 + vec3(.03,.035,.04);` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
+      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .45) * vec3(.94,1.,.98); c = pow(c, vec3(1.1)) * .93 + vec3(.03,.035,.04);` : DERELICT ? `
+      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g) * vec3(1.05,.95,.95), c, .5); c = pow(c, vec3(1.15));` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
 }
 const setBloom = () => { bloom.strength = S.day ? .18 : .4; bloom.threshold = S.day ? .97 : .85; };
 function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; frame(); if (world) makeComposer(IN ? IN.I.scene : MS); }
@@ -3253,7 +3262,7 @@ function tick(dt, force) {
       let hid = false; for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !hid; d += .2) if (W.topW(Math.floor(C.pos.x + ox), Math.floor(C.pos.y + d)) - W.hAt(C.pos.x, C.pos.y) > d * 1.12 - .15) hid = true; C.m.visible = C.sh.visible = !hid && !C.away; C.tex?.userData.breathe?.(clock); }
     const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 10 + C.speed * 7)) * .035 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }
   if (opts.clock !== false) S.hour = (S.hour + dt / 60) % 24;   // one game minute a second
-  if (S.day !== (S.hour >= 6 && S.hour < 20)) turnDay();
+  if (S.day !== (!DERELICT && S.hour >= 6 && S.hour < 20)) turnDay();
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.guests ??= []; if (!IN) tickGuests(W, W, dt);
   trains.tick(W, clock, S.hour);
@@ -3454,7 +3463,7 @@ const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, fla
 setWeather(S.weather || 'clear');
 
 Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, hq: opts.hq ?? S.hq });
-S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
+S.day = !DERELICT && S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 await readPieces();
 if (opts.zoom) S.zoom = opts.zoom;
@@ -3462,7 +3471,7 @@ load(opts.arriveAt || null);
 if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fetched behind the standing town for when a door is opened
 const api = {
   S, __in, __walk, get world() { return world; }, get inside() { return IN; },
-  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
+  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = !DERELICT && h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
   // A feast day begins or ends: the square is decked, or cleared again. A statue to the party goes up in it.
   setFeast(on, statue) { if (!!on !== S.feast || !!statue !== S.statue) { S.feast = !!on; S.statue = !!statue; if (world && !IN) load(world.lead.cell); } },
   setSiege(on) { S.siege = !!on; },

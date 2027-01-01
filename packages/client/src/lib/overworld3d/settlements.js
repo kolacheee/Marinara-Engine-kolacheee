@@ -397,7 +397,7 @@ function buildOne(W, s, K, o) {
     if (!fallen) decor.inside(W, s, K, { y0, fits, mark, placeNear, R, rank, winter, tags, M, style: ST });
     const soot = (key) => { if (key.includes('!')) return null; const [n, h] = key.split('#'); const c = parseInt(h || 'ffffff', 16), f = (v) => Math.round(v * .68).toString(16).padStart(2, '0'); return n + '#' + f(c >> 16) + f((c >> 8) & 255) + f(c & 255); };
     const KW = fallen ? { push: (key, g) => { if (key.startsWith('roof') || R() < .3) return; const k = soot(key); if (k) K.push(k, g); } } : K;
-    if (P.ring) decor.walls(W, s, KW, { y0, rank, winter, style: ST, ring: P.ring, gatesAt: P.gatesAt });
+    if (P.ring && !ST?.noWalls) decor.walls(W, s, KW, { y0, rank, winter, style: ST, ring: P.ring, gatesAt: P.gatesAt });
     if (!fallen) decor.outside(W, s, K, { y0, R, rank, winter, tags, M, style: ST });
     return houses;
   }

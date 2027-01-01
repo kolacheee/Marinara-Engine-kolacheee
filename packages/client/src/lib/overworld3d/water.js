@@ -118,7 +118,11 @@ export function waterMaterial(W, hTex, opts = {}) {
       int waterSlot = tox > .5 ? ${LID.toxic_water} : (vFlow > .5 || bogA > .1) ? ${LID.lake} : ${LID.sea};
       vec4 art = tileSurface(waterSlot, vWP.xz / ${C}. - ${PAD}.);
       col = mix(col, art.rgb, art.a); toxG = mix(toxG, art.rgb * toxR * .22, art.a);` : ''}
-      diffuseColor.rgb = col;${FL ? '\n      diffuseColor.a = depth < .35 ? .62 + depth : 1.;   // the drowned town: its streets show through the shallows' : ''}
+      ${FL ? `if (depth < .35 && !bog && tox < .02) {   // the drowned streets: dark standing water with slow ripple lines and drifting flecks, not a teal floor
+        col = mix(pow(vec3(.13, .25, .28), vec3(2.2)), pow(vec3(.19, .33, .35), vec3(2.2)), vn(tp * 1.1 + uTime * .02));
+        float rl = abs(fract(vn(tp * .8 + vec2(uTime * .04, 0.)) * 7.) - .5); if (rl < .045) col = mix(col, pow(vec3(.6, .72, .72), vec3(2.2)), .4);
+        if (h21(floor(tp * 16.) + 3.1) > .993) col = pow(vec3(.38, .32, .22), vec3(2.2)); }` : ''}
+      diffuseColor.rgb = col;${FL ? '\n      diffuseColor.a = depth < .35 ? .86 + depth * .4 : 1.;   // the drowned town: standing water, only a ghost of the street under it' : ''}
       // a river ends where it meets open water: the sea plane takes over (no lighter ribbon laid over the sea)
       if (vFlow > .5 && texelFetch(tH, clamp(ivec2(tp * ${S}.0), ivec2(0), ivec2(uN) - 1), 0).a < .2) discard;
       if (depth < -.02) discard;
