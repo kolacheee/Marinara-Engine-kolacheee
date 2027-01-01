@@ -450,6 +450,7 @@ import {
   applyWorldTags,
   applyStoryTags,
   storyObjectives,
+  gameDungeonDone,
   gameStoryFromMetadata,
   readToldLedger,
   worldHomesPendingFromMetadata,
@@ -2885,6 +2886,7 @@ export function createGenerationRunner(
                   shade: storyPartyCarriesShade(exposureSheets),
                   player: input.userMessage ?? replies.player,
                   // The cells this turn's walks walked (map events): in town, and on a map made by hand.
+                  done: gameDungeonDone(chatMeta, game.edits?.maps),
                   opened: dungeonWalk?.place
                     ? (dungeonWalk.opened ?? []).map((thing) => ({ place: dungeonWalk.place!, thing }))
                     : [],

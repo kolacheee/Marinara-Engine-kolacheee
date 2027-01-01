@@ -16987,6 +16987,12 @@ function GameSurfaceComponent({
                               people={peopleInTown
                                 .map((name) => ({ name, about: looksOf(name) }))
                                 .filter(({ about }) => !about.none)}
+                              residents={(gameWorld?.edits?.addedPeople ?? []).flatMap(({ id, at, name }) => {
+                                const about = looksOf(name);
+                                return at && !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
+                                  ? [{ id, at, name, about }]
+                                  : [];
+                              })}
                               time={view.time}
                               clockRunning={view.clockRunning}
                               canWalk={view.canWalk}

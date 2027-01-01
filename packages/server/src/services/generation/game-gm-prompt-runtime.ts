@@ -37,7 +37,7 @@ import {
   readCardFields,
   gameDmSettingsFromMetadata,
 } from "@marinara-engine/shared";
-import { formatGameTime, type GameTime } from "../game/time.service.js";
+import { createInitialTime, formatGameTime, type GameTime } from "../game/time.service.js";
 import type { DB } from "../../db/connection.js";
 import { gameWeatherNow } from "../game/world-weather.service.js";
 import { buildGmSystemPrompt, type GmPromptContext } from "../game/gm-prompts.js";
@@ -428,6 +428,10 @@ export async function injectGameGmPromptRuntime(args: {
   // (Sonnet fantasy playtest, 2026-12-24).
   const clock = args.chatMetadata.gameWorld ? (args.chatMetadata.gameTime as GameTime | null | undefined) : null;
   if (clock) gameTime = formatGameTime(clock);
+  // (and before the first reply, the hour its maker had it begin at: the opening was told without one)
+  const begins = (args.chatMetadata.gameWorld as { edits?: { begins?: { hour?: number } } } | undefined)?.edits?.begins
+    ?.hour;
+  if (!clock && begins !== undefined) gameTime = formatGameTime({ ...createInitialTime(), hour: begins, minute: 0 });
   // Before any weather is kept (the opening), the season and climate alone: the story opened in "thin spring sunlight"
   // on a summer's day (Sonnet cyberpunk playtest, 2026-12-24).
   if (args.db && !weatherContext && args.chatMetadata.gameWorld) {

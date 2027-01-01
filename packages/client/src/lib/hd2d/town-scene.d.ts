@@ -93,6 +93,8 @@ export interface Hd2dTownOptions {
   onDoor?: (ev: { act: "opened" | "shut" | "picking" | "picked" | "failed"; room: string; lock?: "easy" | "fair" | "hard"; tries?: number; building?: Hd2dDoor }) => void;
   /** The party's best lock-picking bonus (0 = untrained); each point adds 5% to a try. */
   lockSkill?: () => number;
+  /** A building the story keeps shut, by its door's key: nobody goes in. */
+  sealed?: (door: string) => boolean;
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
     /** Somebody of the story, by name. */

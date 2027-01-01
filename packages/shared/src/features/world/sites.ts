@@ -212,6 +212,10 @@ export function worldSiteLocks(
         : "open");
     if (lock !== "open") locks.set(site.id, lock);
   }
+  // A building or a room inside a settlement is shut only where its maker said so, and to be seen all the same (Sonnet
+  // builder playtest, 2027-01-01: a lab its maker had locked stood open in the station).
+  for (const { place, lock } of game.edits?.sites ?? [])
+    if (lock !== "open" && !locks.has(place) && !worldIsSite(game, place)) locks.set(place, "sealed");
   if (!locks.size) return locks;
   for (const reply of replies)
     for (const tag of readGameDungeonTags(reply)) {

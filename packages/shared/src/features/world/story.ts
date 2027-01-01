@@ -2233,6 +2233,8 @@ export function storyFightBroken(playerMessage: string | null | undefined): stri
     .filter(Boolean);
 }
 
+/** An event a quest's step was made into. */
+const QUEST_STEP_EVENT = /^quest-.+-(?!begins$)[a-z\d-]+$/u;
 const ANIMAL =
   /\b(?:rat|mite|tick|beetle|spider|bat|wolf|hound|dog|boar|bear|snake|viper|adder|serpent|leech|centipede|scorpion|crow|raven|hawk|owl|lynx|ooze|slime|jelly|toad|frog|crab|eel|wasp|fly|worm|ant|gnawer|swarm)e?s?$/iu;
 /** Whether a won fight was only with animals that happened on the party, where its quest waits for a fight with those who
@@ -2292,6 +2294,9 @@ export interface StoryTurnWorld {
   foe?: { place: string; thing: string } | null;
   /** The doors and chests of hand-made maps the party opened since the last turn (1.889). */
   opened?: ReadonlyArray<{ place: string; thing: string }>;
+  /** Every door and chest that stands open there, and every foe that is beaten, whenever that was: what a quest asks for
+   *  is done when it was done before the quest came to it (Sonnet builder playtest, 2027-01-01). */
+  done?: ReadonlyArray<{ place: string; thing: string }>;
   /** The game's ruleset items by id, for the items the story gives by id (1.343). */
   item?: StoryItemLabel;
   /** Rolls a skill check by the game's own rules (1.889). Left out, a check asked for waits. */
@@ -3046,8 +3051,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   // Since which reply a quest has waited for its meetings and deeds. One from before does not count: the keeper met on
   // the first day would take the lamp while the party still stood in the cave with it (live playtest, 2026-12-31).
   const awaited = story.events.filter(
-    (event) =>
-      (event.when.on === "meet" || event.when.on === "deed") && /^quest-.+-(?!begins$)[a-z\d-]+$/u.test(event.id),
+    (event) => (event.when.on === "meet" || event.when.on === "deed") && QUEST_STEP_EVENT.test(event.id),
   );
   const awaitedSince = new Map<string, number>();
   const awaitFrom = (index: number) => {
@@ -3379,6 +3383,31 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
   /** The replies a meeting or a deed may have happened in: for a quest's, those since it has waited for it. */
   const repliesFor = (event: StoryEvent) =>
     awaitedIds.has(event.id) ? world.replies.slice(awaitedSince.get(event.id) ?? Infinity) : world.replies;
+  /** What a quest's step waits for lies behind the party already. */
+  const doneBefore = (event: StoryEvent, { place, thing }: { place: string; thing: string }) =>
+    !fired[event.id] &&
+    /^quest-.+-\d+$/u.test(event.id) &&
+    (world.done ?? []).some((each) => each.place === place && each.thing === thing);
+  /** The check a quest's step waits for was thrown, now or before the quest came to it. */
+  const rolledBefore = (event: StoryEvent, { check }: { check: string }) =>
+    !fired[event.id] &&
+    /^quest-.+-\d+$/u.test(event.id) &&
+    [STORY_PASSED, STORY_FAILED].includes(Number(flags[storyCheckFlag(check)]));
+  /** A step that waits for a check to succeed, after it failed: nothing would ever throw it again, so the quest goes on
+   *  at a cost, unless its maker wrote what a failure leads to (Sonnet builder playtest, 2027-01-01: one failed roll and
+   *  the quest stood still for good). */
+  const atACost = (event: StoryEvent): boolean => {
+    const when = event.when;
+    if (when.on !== "rolled" || when.result !== "pass" || !rolledBefore(event, when)) return false;
+    if (flags[storyCheckFlag(when.check)] !== STORY_FAILED) return false;
+    return !story.events.some(
+      (other) =>
+        other.when.on === "rolled" &&
+        other.when.check === when.check &&
+        other.when.result === "fail" &&
+        (other.id.startsWith("quest-") || other.do.some((act) => !("tell" in act) && !("show" in act))),
+    );
+  };
   const matches = (event: StoryEvent): boolean => {
     const times = fired[event.id] ?? 0;
     const when = event.when;
@@ -3411,11 +3440,12 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         // With a fight named (1.358), only when the fight that ended is that one: the one the latest reply
         // started.
         return (
-          world.fight === when.outcome &&
-          (event.repeat || times === 0) &&
-          (!!when.fight || !!when.foe || when.outcome !== "victory" || !strayFight(story, event, world)) &&
-          (!when.fight || storyFightIn(story, world.latest)?.id === when.fight) &&
-          (!when.foe || (world.foe?.place === when.foe.place && world.foe.thing === when.foe.thing))
+          (when.outcome === "victory" && !!when.foe && doneBefore(event, when.foe)) ||
+          (world.fight === when.outcome &&
+            (event.repeat || times === 0) &&
+            (!!when.fight || !!when.foe || when.outcome !== "victory" || !strayFight(story, event, world)) &&
+            (!when.fight || storyFightIn(story, world.latest)?.id === when.fight) &&
+            (!when.foe || (world.foe?.place === when.foe.place && world.foe.thing === when.foe.thing)))
         );
       case "leave":
         // Left in the latest reply or this turn (a walk, or the story's own move), and not back in since.
@@ -3439,7 +3469,12 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
       case "chosen":
         return (times === 0 || event.repeat === true) && chosen.has(storyOptionFlag(when.choice, when.option));
       case "rolled":
-        return (times === 0 || event.repeat === true) && rolled.get(storyCheckFlag(when.check)) === when.result;
+        return (
+          ((times === 0 || event.repeat === true) && rolled.get(storyCheckFlag(when.check)) === when.result) ||
+          (rolledBefore(event, when) &&
+            (flags[storyCheckFlag(when.check)] !== STORY_FAILED || when.result === "fail")) ||
+          atACost(event)
+        );
       case "rest":
         return (times === 0 || event.repeat === true) && restedLast(when.rest);
       case "travel":
@@ -3465,8 +3500,9 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         );
       case "opened":
         return (
-          (times === 0 || event.repeat === true) &&
-          (world.opened ?? []).some((each) => each.place === when.place && each.thing === when.thing)
+          ((times === 0 || event.repeat === true) &&
+            (world.opened ?? []).some((each) => each.place === when.place && each.thing === when.thing)) ||
+          doneBefore(event, when)
         );
       case "lasts": {
         const since = lasting[event.id];
@@ -3511,6 +3547,10 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
       quietTripped = true;
     }
     if (!next) break;
+    if (atACost(next))
+      tells.push(
+        "The check has failed, and the quest goes on all the same: they get through at a cost you choose (time, noise, an injury, something broken or owed). Tell that cost; don't tell it as a success.",
+      );
     thisTurn.add(next.id);
     tripped.push(next.id);
     fired[next.id] = (fired[next.id] ?? 0) + 1;
