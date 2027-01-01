@@ -10,6 +10,8 @@ import { companionFigure } from './companion.js';
 import { PARTIES, partyFigure } from './party.js';
 import { figureOf, readRecipe } from './recipe.js';
 import { unarmedWorld } from '../../unarmed-world';
+import { plainBeastOf } from '../../plain-beasts';
+import { petSize } from './pet.js';
 import { disarmed } from './unarmed.js';
 import './life.js';
 import { WORK, WORKING, atWork, toolMeshes, workSet } from './work.js';
@@ -42,9 +44,21 @@ export class Cast {
 const IDLE = { free: ['stretch', 'listen', 'tell', 'floor', 'laugh', 'listen'], full: [null, 'laugh', null] };
 /** what one of the old fantasy four holds, put away while they work */
 const KEPT = ['lance', 'book', 'staff', 'tray', 'sword'];
+/** One who is only an animal (lib/plain-beasts.ts), on its own four legs. Its body comes with the bestiary's, which is only fetched when there is one. */
+function beastIn(sheet, down) {
+  const root = new THREE.Group(), I = { root, figure: { root, who: { tall: .5, headK: 1 } }, turn: 0, speed: 0 }; let body = null, gone = false, unit = 1;
+  import('../../board3d/casting.js').then(({ rolesFor, bodyOf }) => { if (gone) return; const role = rolesFor({ png: sheet }); body = role && bodyOf(role, .5); if (!body) return;
+    unit = petSize(body, role.long).k; body.root.scale.setScalar(unit); root.add(body.root); if (down) body.mover.play('die', { after: 'die', speed: 50 }); body.update(.01, 0); }).catch((e) => console.error('[beast]', e));
+  I.step = (dt, dx, dz) => { const d = Math.hypot(dx, dz), walks = d > 1e-6 && d < 1; if (dt <= 0) return;
+    if (walks) { const to = Math.atan2(dx, dz) - I.turn; I.turn += Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 9); }
+    I.speed += ((walks ? d / dt : 0) - I.speed) * Math.min(1, dt * 14); root.rotation.y = I.turn; body?.update(dt, I.speed / unit); };
+  I.drop = () => { gone = true; root.removeFromParent(); body?.dispose(); body = null; };
+  return I;
+}
 /** png: the member's walk sheet. Null when it is their own drawing, or none. down: they lie on the ground until the party walks on.
  *  works: they play the Overworld's work (work.js WORKING) while it is theirs: the places the party stands in pass it, pictures don't. */
 export function standIn(sheet, down = false, works = false) {
+  if (plainBeastOf(sheet)) return beastIn(sheet, down);
   const [png, dye] = splitGear(sheet);
   const made = readRecipe(png), m = made ? [png, '', String(made.parts.length % 4)] : png && STOCK.exec(png); if (!m || !(made || m[1] === 'high_fantasy' || PARTIES[m[1]])) return null;
   const cozy = unarmedWorld(), bare = (who) => (cozy ? disarmed(who) : who);

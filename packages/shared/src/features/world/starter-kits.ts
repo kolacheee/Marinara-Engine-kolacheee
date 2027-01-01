@@ -1307,7 +1307,7 @@ const spaceOpera: WorldKitInput = {
       "cropped hair",
       "hair in zero-g braids",
       "a bald head",
-      "hair dyed in house colours",
+      "hair dyed in the colors of their family",
       "white hair from radiation",
       "no hair at all",
     ],

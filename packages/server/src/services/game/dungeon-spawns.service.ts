@@ -427,7 +427,8 @@ export async function keepFoughtDungeonSite(
   );
 }
 
-/** The level of a placed foe whose maker names none: the middle of what the land there holds. */
+/** The level of a placed foe whose maker names none: the middle of what the land there holds, and no higher than the
+ *  party's own (a first fight at level 1 was against two of level 4: Sonnet builder playtest, 2027-01-01). */
 function placedLevel(input: Parameters<typeof dungeonSiteHere>[0], map: GameDungeonMap): number {
   const { band } =
     gameDungeonSitesFromMetadata(input.meta)[gameDungeonSiteKey(map)] ??
@@ -439,7 +440,8 @@ function placedLevel(input: Parameters<typeof dungeonSiteHere>[0], map: GameDung
       typeof input.setup?.difficulty === "string" ? normalizeGameDifficulty(input.setup.difficulty) : undefined,
       input.replies,
     );
-  return Math.round((band.low + band.high) / 2);
+  const party = gamePartyLevel(input.meta);
+  return Math.max(1, Math.min(Math.round((band.low + band.high) / 2), party === undefined ? Infinity : Math.round(party)));
 }
 
 /** A placed foe as the Engine's own bestiary fights it: the family of that name or id, else one of the setting's own
@@ -466,7 +468,7 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
 export function placedFoesDanger(
   setting: MarinaraBestiarySetting,
   foes: readonly Pick<GameDungeonFoe, "creature" | "count" | "level" | "tier">[],
-): { level: number; exact: boolean; ratings: Array<ReturnType<typeof marinaraEncounterRating>> } | null {
+): { level: number; exact: boolean; least?: Array<{ creature: string; level: number }>; ratings: Array<ReturnType<typeof marinaraEncounterRating>> } | null {
   const given = foes.find((foe) => foe.level)?.level;
   let exact = true;
   const found = foes.flatMap((foe) => {
@@ -491,9 +493,14 @@ export function placedFoesDanger(
     })),
   );
   const threat = marinaraEncounterThreat(group, level);
+  const raised = found.flatMap(({ foe, family }) =>
+    foe.level && foe.level < family.levels[0] ? [{ creature: foe.creature.trim(), level: family.levels[0] }] : [],
+  );
   return {
     level,
     exact,
+    // Kinds that are never as low as they were set: they fight at their own first level.
+    ...(raised.length ? { least: raised } : {}),
     ratings: [1, 2, 3, 4, 5, 6].map((size) => marinaraEncounterRating(threat, { level, size })),
   };
 }

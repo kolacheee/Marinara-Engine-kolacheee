@@ -53,6 +53,7 @@ import {
   marinaraFamilyAttackType,
   marinaraFitEncounter,
   MARINARA_ENCOUNTER_BUDGET,
+  marinaraPartyStrength,
   MARINARA_TIER_RULES,
   type MarinaraBestiarySetting,
   type MarinaraEncounterDifficulty,
@@ -991,11 +992,19 @@ function marinaraBestiaryFoes(input: {
       // The land's own foes keep the levels it gave them: the fight shrinks instead (region spawns).
       ...(input.foes.some((foe) => foe.marinara?.region) ? { fixedLevels: true } : {}),
     });
-    fitted = fit.foes;
+    // A group placed as equals stays one: of two drones one was level 3 and one 4 (Sonnet builder playtest, 2027-01-01).
+    fitted = input.soften
+      ? fit.foes.map((foe) => ({
+          ...foe,
+          level: Math.min(
+            ...fit.foes.filter((each) => each.familyId === foe.familyId && each.tier === foe.tier).map((each) => each.level),
+          ),
+        }))
+      : fit.foes;
     const room =
       1.15 *
       MARINARA_ENCOUNTER_BUDGET[input.encounter ?? "normal"] *
-      Math.max(1, input.partyLevels.length * (MARINARA_GAME_DIFFICULTY_SCALE[input.difficulty] ?? 1));
+      marinaraPartyStrength(input.partyLevels.length * (MARINARA_GAME_DIFFICULTY_SCALE[input.difficulty] ?? 1));
     // Three against one is worse than three times one against one, so more than the square root of what is over.
     if (input.soften && fit.threat > room) softer = Math.max(0.4, (room / fit.threat) ** 0.75);
     notes.push(...fit.changes);

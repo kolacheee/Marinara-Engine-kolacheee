@@ -9,6 +9,7 @@ import {
   worldAnimalTold,
   worldFigurePeoples,
 } from "@marinara-engine/shared";
+import { PLAIN_BEASTS } from "./plain-beasts";
 import { unarmedWorld } from "./unarmed-world";
 
 export interface FigureLook {
@@ -26,6 +27,8 @@ export interface FigureLook {
   race?: string;
   /** Which animal, for one who is an animal in clothes (`race` "animalfolk"). */
   animal?: string;
+  /** An animal and nothing more, on its four legs or its wings (lib/plain-beasts.ts). */
+  beast?: string;
   /** The color of its fur or feathers, where the words tell one ("a red squirrel"). */
   furColor?: string;
   /** What they are by their class or their card, for the clothes nothing else is told of. */
@@ -778,7 +781,11 @@ export const isDrawnWeapon = (name: string) =>
   ARMS.some(([words]) => words.test(name.toLowerCase())) || /\bbow$/iu.test(name);
 
 /** The look with the figure a world's maker chose for somebody ("human", a people or an animal), whatever the words say. */
-export function withFigure(look: FigureLook, figure: string | undefined): FigureLook {
+export function withFigure(look: FigureLook, figure: string | undefined, beast?: string): FigureLook {
+  if (!figure && beast && Object.hasOwn(PLAIN_BEASTS, beast)) {
+    const { race: _race, animal: _animal, arm: _arm, ...rest } = look;
+    return { ...rest, beast };
+  }
   if (!figure) return look;
   const { race: _race, animal: _animal, ...rest } = look;
   if (figure === "human") return rest;
@@ -789,7 +796,7 @@ export function withFigure(look: FigureLook, figure: string | undefined): Figure
 
 /** Somebody of a world of animals nobody called one: an animal of theirs, the same for the same name. */
 export function withAnimal(look: FigureLook, name: string, animals: readonly string[] | undefined): FigureLook {
-  if (!animals?.length || look.race || look.none) return look;
+  if (!animals?.length || look.race || look.beast || look.none) return look;
   let h = 7;
   for (const c of name.trim().toLowerCase()) h = (Math.imul(h, 31) + c.codePointAt(0)!) >>> 0;
   return { ...look, race: "animalfolk", animal: animals[h % animals.length]! };

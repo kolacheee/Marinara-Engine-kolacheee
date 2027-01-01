@@ -183,3 +183,33 @@ export function worldAnimalPeople(game: Pick<GameWorld, "brief" | "edits">): str
   const named = [...new Set([...worldAnimalsNamed(premise), ...theirs])];
   return named.length >= 5 ? named : [...new Set([...named, ...VILLAGERS])];
 }
+
+/** What an added person is, when they are an animal and nothing more: a dog who came along, and not a talking badger in a
+ *  waistcoat. Undefined where a figure was chosen for them, where they are told of like a person, and in a world whose
+ *  people are animals. */
+export function worldPlainAnimal(
+  game: Pick<GameWorld, "brief" | "edits">,
+  person: Pick<NonNullable<NonNullable<GameWorld["edits"]>["addedPeople"]>[number], "species" | "figure"> & {
+    look?: string;
+    role?: string;
+    manner?: string;
+  },
+): string | undefined {
+  if (person.figure || !person.species) return undefined;
+  const animal = worldAnimalFigure(person.species);
+  if (!animal) return undefined;
+  // ("the miller's dog" is no miller)
+  const like = [person.species, person.look, person.role]
+    .filter(Boolean)
+    .join(". ")
+    .replace(/\p{L}+['’]s?\b/gu, " ")
+    .replace(COAT, " ");
+  const said = `${like}. ${person.manner ?? ""}`;
+  if (!FOUR_LEGS.test(said) && (LIKE_A_PERSON.test(like) || SPEAKS.test(said))) return undefined;
+  return worldAnimalPeople(game) ? undefined : animal;
+}
+/** An animal's own coat is no clothing: "a brindle dog with a wiry coat". */
+const COAT =
+  /\b(?:\p{L}+ly |[\p{L}-]+ )?(?:wiry|shaggy|silky|glossy|matted|thick|curly|rough|smooth|brown|black|white|gr[ae]y|brindled?|golden|red|winter|dappled|sleek|scruffy|long|short|spotted|patchy|tangled) coat\b/giu;
+const SPEAKS =
+  /\b(?:talks|talking|speaks|speaking|upright|anthropomorphic|animal ?folk|(?:dog|cat|wolf|fox|rabbit|bird|bear|lion|tiger|rat|mouse|lizard|frog|horse) ?(?:folk|people|person|woman|man|girl|boy|lady|gentleman)|says|tells)\b/iu;

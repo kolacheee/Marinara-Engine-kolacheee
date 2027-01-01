@@ -33,6 +33,7 @@ import {
   worldElementId,
   worldElementSet,
   worldAnimalFigure,
+  worldPlainAnimal,
   worldAnimalPeople,
   worldColorsWorn,
   worldSexSaid,
@@ -10214,7 +10215,10 @@ function GameSurfaceComponent({
       const { sex, years, look = "", species, figure } = written;
       const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${look}`;
       return inColors(
-        { ...withFigure(told(figureLook(words, femOfWords(sex))), figure), folk: true },
+        {
+          ...withFigure(told(figureLook(words, femOfWords(sex))), figure, worldPlainAnimal(gameWorld!, written)),
+          folk: true,
+        },
         name,
         npc?.description,
       )!;
@@ -10245,7 +10249,8 @@ function GameSurfaceComponent({
       const written = gameWorld?.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name);
       const own = member.id === "persona:default" ? gameWorld?.edits?.player : written;
       const chosen = own?.figure ?? worldAnimalFigure(own?.species);
-      const look = withAnimal(withFigure(told[i]!, chosen), member.name, animals);
+      const plain = own && gameWorld && !own.figure ? worldPlainAnimal(gameWorld, own) : undefined;
+      const look = withAnimal(withFigure(told[i]!, plain ? undefined : chosen, plain), member.name, animals);
       return { ...member, look: inCompanyGear(look, meta, member.name) };
     });
   }, [animals, cardMembers, gameWorld, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);

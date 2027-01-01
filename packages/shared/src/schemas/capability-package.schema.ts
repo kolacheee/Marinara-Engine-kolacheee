@@ -2007,7 +2007,8 @@ const capabilityPackageManifestBaseSchema = z
 // 1.957: `raised` on the `invoke` of `cya` (rows that better an invocation, each once a fight).
 // 1.958: `blows` on `combat.attackRoll.aims` (a way to attack only up close, or only with what shoots).
 // 1.959: a settlement nobody lives in any more (`abandoned` on `edits.places` and `edits.added`).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 959 } as const);
+// 1.960: the look "park" of a map made by hand (WORLD_PLACE_LOOKS).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 960 } as const);
 
 const capabilityApiVersionSchema = z
   .object({
