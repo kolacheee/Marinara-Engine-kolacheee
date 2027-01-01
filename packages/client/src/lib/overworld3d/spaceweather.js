@@ -15,7 +15,7 @@ import { C, PAD, LID } from './worldmap.js';
 const KINDS = ['ion_storm', 'nebula_surge', 'debris_shower', 'solar_flare', 'radiation', 'gravity_lensing'];
 const N = KINDS.length;
 
-export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells = [] }) {
+export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = [], wells = [] }) {
   const GW = W.UW / C, GH = W.UH / C, cells = GW * GH;
   const field = new Float32Array(cells * N);
   const maskData = new Uint8Array(cells * 4), mask2Data = new Uint8Array(cells * 4);
@@ -24,6 +24,9 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
   const group = new THREE.Group(); group.name = 'space-weather';
   const floor = (x, z) => (floorH ? floorH(x, z) : 0);
   const time = { value: 0 }, center = { value: new THREE.Vector3() }, flash = { value: 0 }, wxU = { value: new THREE.Vector2(W.UW, W.UH) };
+  // screen pixels per map texel (the floor and nebulae are drawn at 16 texels a unit), so every point below is a whole
+  // number of the map's own pixels at any zoom and screen size, never finer than the ground under it
+  const tx = { value: 1.5 }, TEX = 16;
 
   // ---- clouds (ion storm, nebula surge, radiation haze): flat sheets drawn in the nebulae's pixel grain (16 pixels a
   // unit, drifting noise, ordered dither at every edge), each showing its cloud only where its mask is, so a storm is a
@@ -95,32 +98,52 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
 
   // ---- debris: rocks streaking on one heading in a box round the view, each shown only where the debris mask is: a warm
   // three-pixel head and a stepped tail of fading two-pixel squares behind it
-  const BOX = 110, TOP = 6, DN = 900, TAIL = 12;
+  const BOX = 110, TOP = 6, DN = 800, TAIL = 12;
   const dSeed = new Float32Array(DN * TAIL * 4), dPos = new Float32Array(DN * TAIL * 3);
   for (let i = 0; i < DN; i++) { const r = [Math.random(), Math.random(), Math.random(), Math.random()]; for (let k = 0; k < TAIL; k++) { dSeed.set(r, (i * TAIL + k) * 4); dPos[(i * TAIL + k) * 3] = k / (TAIL - 1); } }
   const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3)); dGeo.setAttribute('seed', new THREE.BufferAttribute(dSeed, 4));
   const debris = new THREE.Points(dGeo, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-    uniforms: { uMask: { value: mask }, uWorld: wxU, uCenter: center, uTime: time },
-    vertexShader: `attribute vec4 seed; uniform sampler2D uMask; uniform vec2 uWorld; uniform vec3 uCenter; uniform float uTime; varying float vA, vHead, vHot;
+    uniforms: { uMask: { value: mask }, uWorld: wxU, uCenter: center, uTime: time, uTx: tx },
+    vertexShader: `attribute vec4 seed; uniform sampler2D uMask; uniform vec2 uWorld; uniform vec3 uCenter; uniform float uTime, uTx; varying float vA, vHead, vHot;
       void main(){
         float B = ${BOX.toFixed(1)}, back = position.x;
         vec3 p = vec3(mod(seed.x * B + uTime * (7. + seed.w * 5.), B), .6 + seed.y * ${TOP.toFixed(1)}, mod(seed.z * B + uTime * (3. + seed.w * 2.), B));
         vec3 w = vec3(uCenter.x - B * .5 + p.x, uCenter.y + p.y, uCenter.z - B * .5 + p.z);
         float m = texture2D(uMask, vec2(w.x / uWorld.x, w.z / uWorld.y)).b;
         float edge = smoothstep(0., 8., p.x) * smoothstep(B, B - 8., p.x) * smoothstep(0., 8., p.z) * smoothstep(B, B - 8., p.z);
-        float vis = step(seed.w * .9 + .05, m) * edge;
-        w -= vec3(.92, -.12, .39) * back * (1.2 + seed.w * 1.2);
-        vA = vis * (1. - back * .85); vHead = step(back, .01); vHot = step(.75, seed.y);
+        float vis = step(seed.w * .7 + .2, m) * edge;
+        w -= vec3(.92, -.12, .39) * back * (.5 + seed.w * seed.w * 2.2);   // mostly short trails, a few long ones
+        vA = vis * (1. - back * .7); vHead = step(back, .01); vHot = step(.75, seed.y);
         vec4 mv = modelViewMatrix * vec4(w, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = vis > 0. ? (vHead > .5 ? 4. : 3.) : 0.;
+        gl_PointSize = vis > 0. ? floor(uTx * (vHead > .5 ? 2.5 : 2.) + .5) : 0.;
         if (vis <= 0.) gl_Position = vec4(2., 2., 2., 1.);
       }`,
     fragmentShader: `varying float vA, vHead, vHot;
-      void main(){ if (vA < .02) discard; vec3 c = vHead > .5 ? mix(vec3(1., .78, .5), vec3(1., .9, .7), vHot) : vec3(.62, .5, .42); gl_FragColor = vec4(c, vA * (vHead > .5 ? 1. : .6)); }`,
+      void main(){ if (vA < .02) discard; vec3 c = vHead > .5 ? mix(vec3(1., .72, .38), vec3(1., .92, .7), vHot) : vec3(.8, .56, .38); gl_FragColor = vec4(c, vA * (vHead > .5 ? .9 : .6)); }`,
   }));
   debris.frustumCulled = false; debris.renderOrder = 7; group.add(debris);
+  // fine grit drifting on the same heading, one map pixel each, so the field reads as a shower even between streaks
+  const GN = 5000, gSeed = new Float32Array(GN * 4); for (let i = 0; i < GN * 4; i++) gSeed[i] = Math.random();
+  const gGeo = new THREE.BufferGeometry(); gGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(GN * 3), 3)); gGeo.setAttribute('seed', new THREE.BufferAttribute(gSeed, 4));
+  const grit = new THREE.Points(gGeo, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    uniforms: { uMask: { value: mask }, uWorld: wxU, uCenter: center, uTime: time, uTx: tx },
+    vertexShader: `attribute vec4 seed; uniform sampler2D uMask; uniform vec2 uWorld; uniform vec3 uCenter; uniform float uTime, uTx; varying float vA;
+      void main(){
+        float B = ${BOX.toFixed(1)};
+        vec3 p = vec3(mod(seed.x * B + uTime * (2.5 + seed.w * 2.), B), .4 + seed.y * ${TOP.toFixed(1)}, mod(seed.z * B + uTime * (1. + seed.w), B));
+        vec3 w = vec3(uCenter.x - B * .5 + p.x, uCenter.y + p.y, uCenter.z - B * .5 + p.z);
+        float m = texture2D(uMask, vec2(w.x / uWorld.x, w.z / uWorld.y)).b;
+        vA = step(seed.w * .6 + .1, m) * (.45 + .4 * step(.5, fract(seed.x * 91. + uTime * .7)));
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(w, 1.);
+        gl_PointSize = vA > 0. ? max(1., floor(uTx + .5)) : 0.;
+        if (vA <= 0.) gl_Position = vec4(2., 2., 2., 1.);
+      }`,
+    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(.78, .62, .5, vA); }`,
+  }));
+  grit.frustumCulled = false; grit.renderOrder = 7; group.add(grit);
 
   // ---- radiation: green motes rising slowly off the floor where the mask is (laid like the clouds, so they follow a
   // well's sunken floor)
@@ -128,18 +151,18 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
   rGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(RN * 3), 3)); rGeo.setAttribute('seed', new THREE.BufferAttribute(new Float32Array(RN * 2), 2)); rGeo.setDrawRange(0, 0);
   const motes = new THREE.Points(rGeo, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: time },
-    vertexShader: `attribute vec2 seed; uniform float uTime; varying float vA;
+    uniforms: { uTime: time, uTx: tx },
+    vertexShader: `attribute vec2 seed; uniform float uTime, uTx; varying float vA;
       void main(){
         float up = mod(seed.x * 4. + uTime * (.2 + seed.y * .25), 4.);
         vec3 p = position + vec3(0., up, 0.);
         vA = smoothstep(0., .8, up) * smoothstep(4., 2.8, up) * (.5 + .5 * sin(uTime * 3. + seed.x * 50.));
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = 3.;
+        gl_PointSize = floor(uTx * 2. + .5);
       }`,
     fragmentShader: `varying float vA;
-      void main(){ vec2 q = gl_PointCoord - .5; if (max(abs(q.x), abs(q.y)) > .4) discard; gl_FragColor = vec4(.6, 1., .25, vA * .7); }`,
+      void main(){ gl_FragColor = vec4(.6, 1., .25, vA * .7); }`,
   }));
   motes.frustumCulled = false; motes.renderOrder = 7; group.add(motes);
   function layMotes() {
@@ -151,16 +174,18 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
     rGeo.setDrawRange(0, n); rGeo.attributes.position.needsUpdate = rGeo.attributes.seed.needsUpdate = true;
   }
 
-  // ---- flare: a pixel glow card facing the camera round the star, swelling and fading in slow pulses
+  // ---- flare: a pixel glow card facing the camera round the star, brightening and fading in slow pulses; its size
+  // stays fixed so its pixels stay the map's own
+  const FLARE = 10;
   const flareTex = (() => {
-    const n = 64, cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d'), img = g.createImageData(n, n);
+    const n = FLARE * TEX, cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d'), img = g.createImageData(n, n);
     const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const dx = (x + .5) / n * 2 - 1, dy = (y + .5) / n * 2 - 1, r = Math.hypot(dx, dy);
       const ray = Math.max(0, 1 - Math.min(Math.abs(dx), Math.abs(dy)) * 18) * Math.max(0, 1 - r) * .3;
       const glow = Math.max(0, 1 - r) ** 2.4 + ray;
       const level = Math.floor(glow * 5) / 5, edge = glow * 5 - Math.floor(glow * 5) > (bayer[(y % 4) * 4 + (x % 4)] + .5) / 16 ? .2 : 0;
-      const a = glow < .12 ? 0 : Math.min(1, level + edge), k = (y * n + x) * 4;
+      const a = glow < .2 ? 0 : Math.min(1, level + edge), k = (y * n + x) * 4;
       const band = 1;
       img.data.set([255, Math.round((225 + 30 * Math.min(1, glow * 1.5)) * band), Math.round((175 + 70 * Math.min(1, glow * 1.5)) * band), Math.round(a * 255)], k);
     }
@@ -175,7 +200,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: `uniform float uTime, uAmount, uPhase, uR; varying vec2 vUv;
       void main(){
-        float px = uR * 8.; vec2 q = (floor((vUv - .5) * px) + .5) / px;      // quarter-unit pixels, as the floor's own
+        float px = uR * ${(2 * TEX).toFixed(1)}; vec2 q = (floor((vUv - .5) * px) + .5) / px;      // the floor's own pixels (16 a unit)
         float r = length(q) * 2.;
         if (r > 1.) discard;
         float a = 0.; vec3 c;
@@ -191,10 +216,10 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
           ? `float ring = step(abs(r - .85) * uR, .26) * step(.2, sin(atan(q.y, q.x) * 24. - uTime * .8));
              a = ring * .16; c = vec3(.4, 1., .5);`
           // lensing: thin faint rings rippling outward from the heart
-          : `float w = fract(r * 4. - uTime * .2 + uPhase), px1 = 1. / uR;
+          : `float w = fract(r * 4. - uTime * .2 + uPhase), px1 = 1. / uR;   // a quarter unit: four map pixels
              float lead = step(1. - px1, w);                           // the wave's bright leading edge, one pixel
              float trail = step(1. - px1 * 6., w) * (1. - lead);       // and a dithered fade behind it
-             vec2 cell = floor((vUv - .5) * uR * 8.); float by = fract(cell.x / 2. + cell.y * cell.y * .75);
+             vec2 cell = floor((vUv - .5) * px); float by = fract(cell.x / 2. + cell.y * cell.y * .75);
              float fade = (w - (1. - px1 * 6.)) / (px1 * 5.);
              a = (lead * .34 + trail * step(by, fade * .8) * .12) * smoothstep(1., .4, r) * smoothstep(.08, .22, r); c = vec3(.4, .88, 1.);`}
         gl_FragColor = vec4(c, a * uAmount);
@@ -289,6 +314,9 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
     const f = Math.max(0, Math.min(15, (t - lastT) * 60)); lastT = t;
     time.value = t;
     if (!tgt || !any) return;
+    if (cam?.isPerspectiveCamera) { const h = renderer ? renderer.domElement.height : innerHeight, d = cam.position.distanceTo(tgt);
+      tx.value = Math.max(1, h / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * d) / TEX);
+      arcMat.size = Math.max(2, Math.round(tx.value * 1.5)); glowMat.size = Math.round(arcMat.size * 2); }
     center.value.set(tgt.x, tgt.y, tgt.z);
     for (let k = 0; k < N; k++) here[k] += (at(tgt.x, tgt.z, k) - here[k]) * (1 - .97 ** f);
     // ion arcs: a crackle now and then while a storm is in view
@@ -296,7 +324,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
     if (!group.userData.hold) bolt *= .93 ** f;   // userData.hold keeps an arc lit for review stills
     arcMat.opacity = bolt * .9; glowMat.opacity = bolt * .18; flash.value = bolt * .6;
     for (const d of discs) d.material.uniforms.uAmount.value = 1;
-    for (const f of flares) { const pulse = .5 + .5 * Math.sin(t * .8 + f.userData.phase); f.scale.setScalar(9 + pulse * 4); f.material.opacity = .35 + pulse * .3; }
+    for (const f of flares) { const pulse = .5 + .5 * Math.sin(t * .8 + f.userData.phase); f.scale.setScalar(FLARE); f.material.opacity = .3 + pulse * .45; }
     // the light where the view is: a flare warms and brightens it, a surge and a storm close the view in
     const flare = here[3];
     sun.intensity = base.sun * (1 + flare * .35) + bolt * .8;

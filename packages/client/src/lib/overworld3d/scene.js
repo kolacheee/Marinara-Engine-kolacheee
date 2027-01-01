@@ -123,7 +123,7 @@ export async function mountOverworld3d(host, opts) {
   if (SPACE) SPACE.light(scene, sun);
   // weather (weather.js): cloud shadows, local rain/snow/dust/fog, the light where the view is; none in space
   const WX = SPACE
-    ? SPACEWX.build(W, { scene, sun, hemi, ambient, floorH: SPACE.floorH, wells: SPACE.wells, stars: data.places.filter((p) => p.layer === 'system').map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { x, z }; }) })
+    ? SPACEWX.build(W, { scene, sun, hemi, ambient, renderer, floorH: SPACE.floorH, wells: SPACE.wells, stars: data.places.filter((p) => p.layer === 'system').map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { x, z }; }) })
     : WEATHER.build(W, { scene, sun, hemi, ambient, day });
   if (WX && opts.weather) WX.set(opts.weather);
 
