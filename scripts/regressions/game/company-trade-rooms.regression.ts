@@ -25,7 +25,7 @@ const KITS: [string | null, string | null][] = [
 const GEAR: Record<string, RegExp> = {
   tavern: /counter|bartop/,
   food: /coffeebar|counter|stove|hearth/,
-  brewery: /mashtun/,
+  brewery: /mashtun|steamer/,
   smithy: /forge/,
   apothecary: /workbench|counter/,
   outfitter: /cuttingtable|counter|clothesrail/,
@@ -33,7 +33,7 @@ const GEAR: Record<string, RegExp> = {
   bathhouse: /pool|treadmill/,
   gaming: /roulette|pooltable|arcade|cardtable/,
   escort: /weaponwall|armsrack/,
-  enchanter: /enchantbench/,
+  enchanter: /workaltar|seance|ripperchair/,
 };
 for (const trade of COMPANY_TRADES) {
   for (const [kit, period] of KITS) {
@@ -58,7 +58,7 @@ assert.equal(venueOf("Livery stable", null)?.kind, "stable");
 assert.equal(venueOf("Sellsword hall", null)?.kind, "guardhall");
 assert.equal(venueOf("Security firm", "modern")?.kind, "guardhall");
 assert.equal(venueOf("Machine shop", "modern")?.kind, "smithy");
-assert.equal(venueOf("Talisman shop", "eastern")?.trade, "enchanter");
+assert.equal(venueOf("Talisman shop", "eastern")?.kind, "enchanter");
 assert.equal(venueOf("gym", null)?.kind, "dojo", "a gym in the old days is a hall of arms");
 // a bathhouse is one great bath shared by all, not a row of tubs (owner 2027-01-01)
 for (const kit of [null, "scrap"]) {
@@ -66,4 +66,44 @@ for (const kit of [null, "scrap"]) {
   const kinds = bath.floors[0].props.map((p: { type: string }) => p.type);
   assert.ok(kinds.includes("pool") && !kinds.includes("bathtub"), kinds.join(" "));
 }
+// each trade draws three floor plans by seed, and its furniture stands inside its rooms without piling up (business panel r1
+// 2027-01-01: seeds 1 and 2 were one building)
+type Prop = { type: string; x: number; y: number; w?: number; h?: number; walk?: number };
+type Room = { x0: number; y0: number; x1: number; y1: number };
+for (const kind of ["gym", "stable", "smithy", "baths", "guardhall", "enchanter", "brewery"])
+  for (const kit of [null, "eastern", "modern", "cyber", "space", "scrap"]) {
+    const shapes = new Set<string>();
+    for (const seed of [1, 2, 3]) {
+      const plan = planVenue({ kind, seed }, kit);
+      const floor = plan.floors[0];
+      shapes.add(
+        floor.rooms
+          .map((q: Room) => [q.x0, q.y0, q.x1, q.y1].join(","))
+          .sort()
+          .join(" "),
+      );
+      const taken = new Map<string, string>();
+      for (const p of floor.props as Prop[]) {
+        const w = p.w || 1,
+          h = p.h || 1,
+          where = `${kind} ${kit ?? "medieval"} seed ${seed}: ${p.type} at ${p.x},${p.y}`;
+        assert.ok(
+          p.x >= 0 && p.y >= 0 && p.x + w <= plan.Wi && p.y + h <= plan.Di,
+          `${where} stands outside the walls`,
+        );
+        const room = floor.rooms.find(
+          (q: Room) => p.x >= q.x0 && p.x + w - 1 <= q.x1 && p.y >= q.y0 && p.y + h - 1 <= q.y1,
+        );
+        assert.ok(room, `${where} straddles a wall`);
+        if (p.walk) continue;
+        for (let x = p.x; x < p.x + w; x++)
+          for (let y = p.y; y < p.y + h; y++) {
+            const had = taken.get(`${x},${y}`);
+            assert.ok(!had, `${where} stands on ${had}`);
+            taken.set(`${x},${y}`, p.type);
+          }
+      }
+    }
+    assert.equal(shapes.size, 3, `${kind} in ${kit ?? "medieval"} draws three floor plans`);
+  }
 console.log("company trade rooms: ok");
