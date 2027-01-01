@@ -12,7 +12,7 @@ const talisman = () => plain(0xe0c040, { rough: .9 }), stone = () => plain(0x9a9
  *  lacquered dark red with a gilt end panel, a yellow talisman pasted across it now and then. */
 export function coffin(g, r) {
   const L = lacquer(), q = new THREE.Group(); g.add(q);
-  box(.86, .14, 1.78, stone(), 0, .07, 0, q);
+  box(.86, .14, 1.78, plain(0x6a3e30, { rough: .95 }), 0, .07, 0, q); box(.9, .02, 1.82, plain(0x4a2c24, { rough: 1 }), 0, .145, 0, q);   // a low brick platform, not a white plinth (eastern panels: banned kit)
   const taper = (geo, k) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getZ(i) / 1.56) + .5; p.setX(i, p.getX(i) * (1 - t * .22)); p.setY(i, p.getY(i) * (1 - t * k)); } geo.computeVertexNormals(); return geo; };
   const body = new THREE.Mesh(taper(new THREE.BoxGeometry(.66, .5, 1.56), .28), L); body.position.y = .14 + .25 - .03; q.add(body);
   const lid = new THREE.Mesh(taper(new THREE.BoxGeometry(.74, .12, 1.64), .3), L); lid.position.y = .7; q.add(lid);

@@ -95,6 +95,7 @@ function lookOf(setId, setting, style, map, site) {
     station_hydro: built({ wall: () => owTex('space/hull_t'), wallTint: 0xc8e0d0, floor: () => owTex('cyber_grate'), floorTint: 0x90a098, liquid: 0x4aa040, liquidGlow: .3, amb: [0xc0e0c8, 0x1a2418, .95], lamp: 0xf0ffe8, fog: 0x060a08, cap: 0x1c2420, strips: 0xe070ff, station: true }),
   };
   const look = settingLook({ ...(L[setId] || L.cave_rock) }, setId, setting);
+  if (setId === 'dungeon_crypt' && /^wuxia/.test(setting || '')) Object.assign(look, { wall: () => tex('brick_a'), wallTint: 0xc09a84, floor: () => tex('m/floor_worn'), floorTint: 0xc4a490, cap: 0x3a2a26 });   // an eastern tomb vault: brick walls and floor, as its words say (eastern round-37 panel)
   if (setId === 'dungeon_sewer') {
     // a storm drain of today is poured concrete, not old brick (round-6 panel: the storm drain still drew a medieval sewer)
     if (setting === 'modern_day' || setting === 'post_apocalyptic') Object.assign(look, { wall: () => owTex('concrete'), wallTint: setting === 'modern_day' ? 0xb8bab4 : 0xa09884,
