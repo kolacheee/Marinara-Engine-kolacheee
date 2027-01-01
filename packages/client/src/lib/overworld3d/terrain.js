@@ -80,7 +80,7 @@ const VARIANT_MAT = { overgrown: { ruins: 'wildslabs', wasteland: 'scrub', city:
 VARIANT_MAT.frozen = VARIANT_MAT.overgrown;   // under the forced winter the same ground lies under snow (the @winter layers)
 VARIANT_MAT.flooded = { ...VARIANT_MAT.overgrown, wasteland: 'marsh', suburb: 'marsh' };   // the drowned town: silt and reeds between the streets
 VARIANT_MAT.arabian = { grass: 'scrub', plains: 'scrub', suburb: 'scrub', hills: 'scrub' };   // the Arabian lands: dry scrub round the oasis towns
-VARIANT_MAT.western = { grass: 'scrub', plains: 'scrub', suburb: 'scrub', city: 'scrub', hills: 'scrub' };   // the frontier: dry range grass and scrub, not a green meadow
+VARIANT_MAT.western = { grass: 'scrub', plains: 'scrub', suburb: 'scrub', city: 'scrub', hills: 'scrub', meadow: 'scrub', farmland: 'scrub' };   // the frontier: dry range grass and scrub, not a green meadow
 const FAM_MAT = { scifi: { city: 'wetasphalt', industry: 'cracked', slums: 'cracked', suburb: 'cracked' }, modern: { city: 'sidewalk', industry: 'cracked', suburb: 'lawn', slums: 'cracked' } };
 // Past the sides where land runs on (W.landSides), the ground, its waters and all go into haze, whole this far out (units).
 const HAZE = 34;
