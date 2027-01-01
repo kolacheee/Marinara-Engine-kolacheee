@@ -22,6 +22,7 @@ import {
   worldTerrainEntries,
   type GameWorld,
   type StoryScript,
+  type StoryScriptInput,
   type WorldEdits,
   type WorldPlace,
 } from "@marinara-engine/shared";
@@ -51,7 +52,13 @@ export type WorldPartWritten =
   | { people: NonNullable<WorldEdits["addedPeople"]>; companions?: string[]; player?: WorldEdits["player"] }
   | { places: NonNullable<WorldEdits["added"]> }
   | { plan: NonNullable<NonNullable<WorldEdits["towns"]>[number]["plan"]> }
-  | { quests: StoryScript["quests"]; endings?: StoryScript["endings"] }
+  | {
+      quests: StoryScript["quests"];
+      endings?: StoryScript["endings"];
+      choices?: StoryScript["choices"];
+      twists?: StoryScript["twists"];
+      intro?: StoryScript["intro"];
+    }
   | { knowledge: StoryScript["knowledge"] }
   | { intro: NonNullable<StoryScript["intro"]> };
 
@@ -244,7 +251,7 @@ export function buildWorldPartPrompt(input: WorldPartInput): { system: string; u
     input.described && input.part === "places"
       ? `- The maker's words describe the whole world. Make every place they name or clearly speak of that someone could go to ("the smugglers' sea cave", "the old mine", "the lighthouse") and that the list does not have yet, at most 8, each out in the land unless the words make it part of a town or village (its pithead, its mill, its chapel). "layer" is "${input.game.kit.layers[settlementDepth(input.game) + 1]?.id}" for all of them: make no settlement. A name for a cave, mine, crypt, ruin or tunnel says so ("Gull Cave"). When they speak of no such place, return {"places": []}.`
       : input.described && input.part === "quests"
-        ? `- The maker's words describe the whole world. Write its main questline: 1 to 3 quests with "main": true, each after the one before, 3 to 6 steps in the first, from the trouble the words speak of to how it is settled. The first begins where the game starts. Use the people and places the words speak of, by their ids. The last of these quests also has "ending": {"title", "epilogue"}: how the story ends once it is done, with "title" at most 80 characters and "epilogue" one or two paragraphs, at most 1200 characters.`
+        ? `- The maker's words describe the whole world. Write its main questline: 1 to 3 quests with "main": true, each after the one before, 3 to 6 steps in the first, from the trouble the words speak of to how it is settled. The first begins where the game starts. Use the people and places the words speak of, by their ids. The last of these quests also has "ending": {"title", "epilogue"}: how the story ends once it is done, with "title" at most 80 characters and "epilogue" one or two paragraphs, at most 1200 characters. Someone the words say joins the player later joins by a {"recruit": person id} in the "reward" of the quest where that happens. Beside "quests", return these only when the words speak of them: "choice", the decision the story comes down to, {"text": what it is about, "options": 2 to 4 of {"text": what the player chooses, at most 120 characters, "tell": what comes of it, "ending": {"title", "epilogue"}}}. The player is asked when the last quest is done, and each option with an "ending" ends the game its own way, so write every ending the words describe here, leave the last quest's own "ending" out, and let no step say which way the player decides. "twists", up to 3 truths the player finds out late, each {"truth": at most 400 characters, "hint": what may be noticed before, at most 150 characters, "hintAfter" and "revealAfter": ids of your quests whose end brings the hint and the truth}. "intro": how the game opens, in one to three sentences for the Game Master.`
         : input.described
           ? `- The maker's words describe the whole world. Make every person they name or clearly speak of ("the bell priest who hates the guild"), at most 24, with all that is said of each: their work, looks, ways, wants and secrets, and where they live. Make nobody else. When they speak of no single person, return {"people": []}.`
           : `- Write as many as the maker asks for, or 3 when they do not say. Be specific: names, trades, wants and things, never moods.`,
@@ -502,7 +509,52 @@ function readTown(input: WorldPartInput, data: unknown): Read {
 
 const blankStory = { storyVersion: 1 as const };
 
-function readQuests(input: WorldPartInput, rows: Row[]): Read {
+/** What a described story has beside its quests: the choice it comes down to with an ending for each way, its twists and
+ *  how it opens (Sonnet builder playtest, 2027-01-01: two endings and a twist were described, and one ending came of
+ *  it). The quests they hang on get the actions that bring them. */
+function storyAround(
+  written: Row,
+  fresh: Row[],
+  renamed: ReadonlyMap<string, string>,
+  last: Row,
+  endings: StoryScript["endings"],
+): Pick<StoryScriptInput, "choices" | "twists" | "intro"> {
+  const brings = (quest: Row, action: Row) =>
+    (quest.reward = [...(Array.isArray(quest.reward) ? quest.reward : []), action]);
+  const options = isRecord(written.choice) && Array.isArray(written.choice.options) ? written.choice.options : [];
+  const ways = options.filter(isRecord).map((option, at) => {
+    const ending = isRecord(option.ending) ? option.ending : {};
+    const ends = typeof ending.title === "string" && typeof ending.epilogue === "string";
+    const id = `ending-${at + 1}`;
+    if (ends) endings.push({ id, title: ending.title as string, epilogue: ending.epilogue as string });
+    // (an option is a button's words, which hold no quotes)
+    const text = String(option.text ?? "")
+      .replace(/["“”|]/gu, "")
+      .trim();
+    return { id: `way${at + 1}`, text, ...only(option, ["tell"]), ...(ends ? { do: [{ ending: id }] } : {}) };
+  });
+  if (ways.length) brings(last, { choose: "the-choice" });
+  const twists = (Array.isArray(written.twists) ? written.twists.filter(isRecord) : []).slice(0, 3).map((twist, at) => {
+    const id = `twist${at + 1}`;
+    const questOf = (told: unknown) => fresh.find((quest) => quest.id === (renamed.get(String(told)) ?? told));
+    const reveals = questOf(twist.revealAfter) ?? last;
+    const hints = questOf(twist.hintAfter);
+    if (twist.hint && hints && hints !== reveals) brings(hints, { hint: id });
+    // (before the choice, which the truth may bear on)
+    reveals.reward = [{ reveal: id }, ...(Array.isArray(reveals.reward) ? reveals.reward : [])];
+    return { id, ...only(twist, ["truth", "hint"]) };
+  });
+  const intro = typeof written.intro === "string" ? written.intro.trim() : "";
+  return {
+    ...(ways.length
+      ? { choices: [{ id: "the-choice", ...only(written.choice as Row, ["text"]), options: ways }] }
+      : {}),
+    ...(twists.length ? { twists } : {}),
+    ...(intro ? { intro: { mode: "guided", text: intro } } : {}),
+  } as Pick<StoryScriptInput, "choices" | "twists" | "intro">;
+}
+
+function readQuests(input: WorldPartInput, rows: Row[], whole: Row = {}): Read {
   const had = input.story?.quests ?? [];
   const taken = new Set(had.map((quest) => quest.id));
   // Every new quest gets a free id of its own, and what comes after it follows the new name.
@@ -558,14 +610,37 @@ function readQuests(input: WorldPartInput, rows: Row[]): Read {
         .at(-1)
     : undefined;
   const last = fresh.at(-1) as Row | undefined;
-  if (told && last && !endings.length && typeof told.title === "string" && typeof told.epilogue === "string") {
+  const more = input.described && last ? storyAround(whole, fresh, renamed, last, endings) : {};
+  if (
+    told &&
+    last &&
+    !more.choices &&
+    !endings.length &&
+    typeof told.title === "string" &&
+    typeof told.epilogue === "string"
+  ) {
     endings.push({ id: "the-end", title: told.title, epilogue: told.epilogue });
     last.reward = [...(Array.isArray(last.reward) ? last.reward : []), { ending: "the-end" }];
   }
-  const checked = checkStoryScript(input.game, { ...blankStory, ...input.story, endings, quests: [...had, ...fresh] });
+  const checked = checkStoryScript(input.game, {
+    ...blankStory,
+    ...input.story,
+    ...more,
+    endings,
+    quests: [...had, ...fresh],
+  });
   if (!checked.ok) return checked;
-  const quests = checked.story.quests.slice(-fresh.length);
-  return { ok: true, value: { quests, ...(told ? { endings: checked.story.endings } : {}) } };
+  const { story } = checked;
+  return {
+    ok: true,
+    value: {
+      quests: story.quests.slice(-fresh.length),
+      ...(endings.length ? { endings: story.endings } : {}),
+      ...(more.choices ? { choices: story.choices } : {}),
+      ...(more.twists ? { twists: story.twists } : {}),
+      ...(more.intro && story.intro ? { intro: story.intro } : {}),
+    },
+  };
 }
 
 function readKnowledge(input: WorldPartInput, rows: Row[]): Read {
@@ -607,7 +682,7 @@ export function readWrittenWorldPart(input: WorldPartInput, data: unknown): Read
   if (input.part === "people")
     return readPeople(input, rows, input.described && isRecord(data) ? data.player : undefined);
   if (input.part === "places") return readPlaces(input, rows);
-  return input.part === "quests" ? readQuests(input, rows) : readKnowledge(input, rows);
+  return input.part === "quests" ? readQuests(input, rows, isRecord(data) ? data : {}) : readKnowledge(input, rows);
 }
 
 /** The world with the maker's changes, saved or not, and their story as it stands: what a part is written into. */

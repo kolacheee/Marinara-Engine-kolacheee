@@ -99,6 +99,7 @@ export function buildWorldBriefPrompt(input: WorldBriefWritingInput): { system: 
     `Rules:`,
     `- "premise": the present day as the game begins, in one or two sentences: name a cause and a person or group, not a mood. At most 600 characters.`,
     `- "places": the major places, each {"name", "layer", "parent", "size", "tags", "note", "start"}. "layer" is a layer id below; "parent" is the name of another place in this list in an outer layer; "size" (settlements only) is a size id; "tags" are tag ids; "note" is one line of at most 240 characters. Mark the one place the party starts in with "start": true. Every place has a proper name: a place the setting only describes ("a river mill town", "the neighbouring town", "the city") is given a name of its own, never the description. A district, quarter or street of a city is no settlement: name it in the city's note, never as a place of its own hours away. The same goes for a wood, a moor, a marsh or a ruin where nobody lives: name it in the note of the settlement it lies beside.`,
+    `- The realm, country or region the setting names is the outer place its settlements lie in, with exactly that name: never another name in its stead.`,
     input.strict
       ? `- Add no places of your own: the world contains only the lore's places.`
       : most

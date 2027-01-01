@@ -1500,6 +1500,21 @@ export function dungeonSetFor(kind: string | undefined, family: string | undefin
   return DUNGEON_SETS.find((set) => set.kind === wanted)!;
 }
 
+/** The set a map drawn by hand is shown in: what its name says it is, else plain concrete in a setting of our own time or
+ *  after it, and a dungeon's stone elsewhere (Sonnet builder playtest, 2027-01-01: a pumping station after the end of the
+ *  world was a crypt with tombs in it). */
+export function dungeonSetForHandMap(
+  place: { name?: string; tags?: readonly string[] },
+  family: string | undefined,
+): DungeonSet {
+  const concrete = ["modern", "jazz_age", "cyberpunk", "wasteland"].includes(family ?? "");
+  return (
+    dungeonSetForPlace(place, family) ??
+    dungeonBuildingSetForName(place.name ?? "", family) ??
+    dungeonSetFor(undefined, family, concrete ? "bunker" : undefined)
+  );
+}
+
 /** Which of the map's areas a cell is in (1-based), or 0 for a passage between them. */
 export function dungeonAreaAt(map: { rooms: readonly DungeonRoom[] }, x: number, y: number): number {
   const index = map.rooms.findIndex((room) => x >= room.x && x < room.x + room.w && y >= room.y && y < room.y + room.h);

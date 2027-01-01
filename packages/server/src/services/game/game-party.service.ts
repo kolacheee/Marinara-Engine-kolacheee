@@ -674,7 +674,7 @@ export function createGameParty(db: DB) {
     let npcRecruit =
       matches.length === 0 ? (companion ? findGameNpcByName(gameNpcs, companion.name) : trackedNpc) : null;
     const companionPerson = companion && !npcRecruit ? storyPerson(companions!.world, companion.person) : undefined;
-    const fallbackTrackedNpc =
+    let fallbackTrackedNpc =
       matches.length === 0 && !npcRecruit
         ? companionPerson
           ? experienceDressedNpc(worldPersonNpc(companions!.world, companionPerson), companions!.people)
@@ -694,7 +694,11 @@ export function createGameParty(db: DB) {
     if (npcRecruit && !companions && (fallbackTrackedNpc || !npcRecruit.description?.trim())) {
       const world = await loadGameWorld(db, input.chatId, meta);
       const person = world && worldAddedPersonNamed(world, npcRecruit.name);
-      if (person) npcRecruit = { ...npcRecruit, ...worldPersonNpc(world, person), id: npcRecruit.id };
+      if (person) {
+        npcRecruit = { ...npcRecruit, ...worldPersonNpc(world, person), id: npcRecruit.id };
+        // (kept so too: the Game Master read the blank stranger's sheet from then on, builder playtest, 2027-01-01)
+        if (fallbackTrackedNpc) fallbackTrackedNpc = npcRecruit;
+      }
     }
 
     const recruit = matches[0] ?? null;

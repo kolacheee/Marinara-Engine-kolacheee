@@ -3,8 +3,7 @@
 import {
   applyGameInventoryOps,
   applyGameInventoryTags,
-  dungeonSetFor,
-  dungeonSetForPlace,
+  dungeonSetForHandMap,
   gameDungeonBeside,
   gameDungeonMapFromMetadata,
   gameDungeonMapFromPlaceMap,
@@ -57,7 +56,7 @@ export function madeDungeonMap(
     gameDungeonMapFromPlaceMap(
       hand,
       name,
-      at?.set ?? dungeonSetForPlace({ name, tags: place?.tags }, family) ?? dungeonSetFor(undefined, family),
+      at?.set ?? dungeonSetForHandMap({ name, tags: place?.tags }, family),
       crypto.randomUUID(),
       key,
       (person) => worldCast(world, person.replace(/-e?\d+$/u, "")).find((each) => each.id === person)?.name,
