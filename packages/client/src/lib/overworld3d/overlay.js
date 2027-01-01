@@ -110,8 +110,10 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   sprite.center.set(.5, 0); sprite.scale.set(.8, 1.6, 1); sprite.visible = false; g.add(sprite);
   let png = null, texture = null, body = null, pet = null, lead = null, helper = null, helping = null, disposed = false, facing = 'down', step = 0, lastTick = null;
   const lastParty = g.position.clone();
+  // Between worlds the party is its ship, never a person adrift among the stars (space playtest, 2027-01-01).
+  const vessel = space && marker ? W.partyShip?.() : null; if (vessel) { vessel.position.y = .55; standard.add(vessel); }
   const setPartySheet = (next) => {
-    if (next === png || disposed) return;
+    if (vessel || next === png || disposed) return;
     png = next; texture?.dispose(); texture = null; sprite.material.map = null; sprite.visible = false; standard.visible = true;
     const [sheet, beast] = splitPet(upright(next)); body?.drop(); body = standIn(sheet, next !== upright(next), true); lead = sheet; pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95 }) : null; if (pet) scene.add(pet.root);
     if (body) { body.root.scale.setScalar(.95); body.root.visible = !!marker; standard.visible = !marker; g.add(body.root); return; }
@@ -146,6 +148,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     setSelected(at) { pickRing.visible = !!at; if (at) { pickRing.position.set(at[0], Math.max(W.heightAt(at[0], at[1]), 0) + .06, at[1]); pickRing.scale.setScalar(at[2]); } },
     tick(t, cam) {
       const dx = g.position.x - lastParty.x, dz = g.position.z - lastParty.z, moving = Math.hypot(dx, dz) > 1e-6;
+      if (vessel) { if (moving) { const turn = Math.atan2(-dz, dx) - vessel.rotation.y; vessel.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (lastTick === null ? 1 : Math.min(1, (t - lastTick) * 6)); } vessel.position.y = .55 + Math.sin(t * 1.4) * .03; }
       if (moving) facing = creatureFacingToward(dx, dz, facing);
       body?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), dx / g.scale.x, dz / g.scale.x, t);
       pet?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), g.position.x, g.position.y, g.position.z, !!marker);
