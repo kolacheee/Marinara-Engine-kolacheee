@@ -29,6 +29,8 @@ export interface RulesetMember {
   level?: number;
   /** The conditions on their sheet, by name. */
   conditions: string[];
+  /** What the sheet says of their state in words: hurts, what they concentrate on, what the wood has made of them. */
+  told?: Array<{ name: string; value: string }>;
   /** No health left: they lie on the ground. */
   down?: true;
 }
@@ -155,6 +157,7 @@ function useRulesetReader(): {
             }),
         ...(level === null ? {} : { level }),
         conditions: live.conditions.filter((one) => one.active).map((one) => text(one.label)),
+        told: live.text.flatMap(({ label, value }) => (value.trim() ? [{ name: text(label), value }] : [])),
         ...((health && health.max > 0 && health.value <= 0) ||
         live.conditions.some((one) => one.active && struck.has(one.id))
           ? { down: true as const }
