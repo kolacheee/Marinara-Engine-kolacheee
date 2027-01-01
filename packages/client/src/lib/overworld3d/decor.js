@@ -146,8 +146,8 @@ function boatHull(len, beam, depth) {
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < depth / 2) { p.setX(i, p.getX(i) * .82); p.setZ(i, p.getZ(i) * .6); }
   g.computeVertexNormals(); return g;
 }
-export function boat(K, x, z, ang, size = 1, sail = true, seed = 0) {
-  const F = new Frame(x, -.03, z, -ang), g = boatHull(.55 * size, .2 * size, .1 * size); K.push('wood', F.apply(g));
+export function boat(K, x, z, ang, size = 1, sail = true, seed = 0, y = -.03) {
+  const F = new Frame(x, y, z, -ang), g = boatHull(.55 * size, .2 * size, .1 * size); K.push('wood', F.apply(g));
   const d = new THREE.BoxGeometry(.4 * size, .01, .13 * size); d.translate(0, .1 * size, 0); K.push('board', F.apply(d));
   if (sail) { const m = new THREE.CylinderGeometry(.008, .01, .5 * size, 4); m.translate(0, .1 * size + .25 * size, 0); K.push('wood', F.apply(m));
     const s = new THREE.BoxGeometry(.012, .3 * size, .22 * size); s.rotateY(.2); s.translate(.03, .12 * size + .26 * size, 0); K.push(seed % 3 === 0 ? 'cloth_red' : 'cloth_linen', F.apply(s)); }

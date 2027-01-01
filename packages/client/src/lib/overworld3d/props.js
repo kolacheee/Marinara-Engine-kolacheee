@@ -239,7 +239,7 @@ export async function build(W, o) {
   // ---- ruins: on the ruins look, and round settlements tagged with an old ruin
   for (const fld of W.ruinFields || []) { const r = fld.r;
     for (const [x, z, a] of fld.shells) { const f = new Frame(x, W.heightAt(x, z) - .04, z, a);
-      if (W.data.variant === 'overgrown') OVG.deadTower(K, f, .5 + r() * .3, .4 + r() * .2, 2 + Math.floor(r() * 3), r); else STY.concreteShell(K, f, r); }
+      if (OVG.ruinedCity(W.data)) OVG.deadTower(K, f, .5 + r() * .3, .4 + r() * .2, 2 + Math.floor(r() * 3), r); else STY.concreteShell(K, f, r); }
     for (const [x, z, a, kind] of fld.junk) { const f = new Frame(x, W.heightAt(x, z) - .02, z, a);
       if (kind === 'wreck') STY.wreck(K, f, r, r() < .15);
       else if (kind === 'stub') { const w = .8 + r() * .4, d = .6 + r() * .2; for (const [x0, z0, L, rot] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]]) if (r() < .75) box(K, f, r() < .5 ? 'concrete' : 'concrete_dark', rot ? .07 : L * (.4 + r() * .6), .1 + r() * .25, rot ? d * (.4 + r() * .6) : .07, x0, 0, z0);
@@ -248,17 +248,24 @@ export async function build(W, o) {
   // the downtown towers and razed suburbs (post-apocalyptic), the dressed wastes between the cities (cyberpunk): wastes.js
   if (fam === 'scrap') WASTES.scrapRuins(W, K, free, winter);
   // the overgrown city: woods come back through the dead streets, saplings and scrub on every open lot
-  if (W.data.variant === 'overgrown') { const RU = 'ruins', tm = treeMats('broadleaf', season), bm = treeMats('bush', season); let n = 0;
+  // (frozen: fewer, and the forced winter leaves them bare under snow; flooded: the water took the lots)
+  if (W.data.variant === 'overgrown' || W.data.variant === 'frozen') { const thin = W.data.variant === 'frozen' ? .45 : 1, RU = 'ruins', tm = treeMats('broadleaf', season), bm = treeMats('bush', season); let n = 0;
     const tGeo = (v) => () => { const parts = [[trunk(.07, .045, .7 + v * .05), 0], [clump(.46 + v * .03, 0, .92 + v * .05, 0, 300 + v), 1], [clump(.3, .24, .72, .1, 310 + v), 1]];
       const gs = parts.map(([g]) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; });
       const m = mergeGeometries(gs, true); m.groups.forEach((gr, i) => (gr.materialIndex = parts[i][1])); return m; };
     for (let gz = 0; gz < W.UH / .7; gz++) for (let gx = 0; gx < W.UW / .7; gx++) {
       const x = (gx + hash2(gx, gz, 191)) * .7, z = (gz + hash2(gx, gz, 192)) * .7; if (W.lookName(x, z) !== RU || !free(x, z, .35)) continue;
       const h = hash2(gx, gz, 193), thick = vnoise(x * .15, z * .15, 194), v = Math.floor(hash2(gx, gz, 195) * 4), y = W.heightAt(x, z) - .03, rot = hash2(gx, gz, 196) * 6.28;
-      if (h < .12 + thick * .3) F.add('ovt' + v, tGeo(v), tm, x, y, z, rot, .5 * (.7 + hash2(gx, gz, 197) * .5), .85 + hash2(gx, gz, 198) * .3);
-      else if (h < .3 + thick * .3) F.add('ovb' + v, () => bush(730 + v), bm, x, y, z, rot, .55 + hash2(gx, gz, 197) * .4, .85);
+      if (h < (.12 + thick * .3) * thin) F.add('ovt' + v, tGeo(v), tm, x, y, z, rot, .5 * (.7 + hash2(gx, gz, 197) * .5), .85 + hash2(gx, gz, 198) * .3);
+      else if (h < (.3 + thick * .3) * thin) F.add('ovb' + v, () => bush(730 + v), bm, x, y, z, rot, .55 + hash2(gx, gz, 197) * .4, .85);
       else continue; n++; }
     console.log('overgrowth', n); }
+  // the drowned world: skiffs tied up along the drowned streets, a few with a sail, floating at the flood's level
+  if (W.data.variant === 'flooded') { const FLOOD = .22; let n = 0;
+    for (let gz = 0; gz < W.UH / .9; gz++) for (let gx = 0; gx < W.UW / .9; gx++) { const x = (gx + hash2(gx, gz, 291)) * .9, z = (gz + hash2(gx, gz, 292)) * .9;
+      if (W.heightAt(x, z) > FLOOD - .05 || hash2(gx, gz, 293) > .035 || !free(x, z, .3)) continue;
+      decor.boat(K, x, z, hash2(gx, gz, 294) * 6.28, .55 + hash2(gx, gz, 295) * .25, hash2(gx, gz, 296) < .25, gx + gz, FLOOD - .05); n++; }
+    }
   if (W.data.kit === 'cyberpunk') WASTES.neonWaste(W, K, free);
   SUBURBIA.build(W, K, free, winter);
   for (let y = 0; y < W.GH; y++) for (let x = 0; x < W.GW; x++) { if (fam === 'scrap' || LOOKS[W.cl(x, y)] !== 'ruins' || hash2(x, y, 121) > .65) continue;
@@ -444,7 +451,7 @@ export function meadow(W, F, season, free) {
 function highwayProps(W, K, free, fam) {
   const clear = (x, z, q) => !W.isWater(x, z) && ownD(W, x, z) > 1.5 && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isTaken(x, z, q) && W.riverDist(x, z) > .5;
   // the old carriageway: broken slabs of dark asphalt, gaps where it has cracked away, a faded centre line
-  const wild = W.data.variant === 'overgrown', CUT = wild ? .48 : .62, TONES = wild ? ['#66666a', '#5e5e62', '#56565a'] : ['#8f887c', '#878074', '#7f786d'];   // the overgrown city: dark asphalt, more of it gone to grass
+  const wild = OVG.ruinedCity(W.data), CUT = wild ? .48 : .62, TONES = wild ? ['#66666a', '#5e5e62', '#56565a'] : ['#8f887c', '#878074', '#7f786d'];   // the overgrown city: dark asphalt, more of it gone to grass
   for (const road of W.roads) { if (!road.broken) continue; const P = road.pts; let acc = 0, next = 0, n = 0;
     for (let k = 1; k < P.length; k++) { const [ax, az] = P[k - 1], [bx, bz] = P[k], L = Math.hypot(bx - ax, bz - az); if (!L) continue; const tx = (bx - ax) / L, tz = (bz - az) / L;
       for (; next < acc + L; next += .5) { const t = next - acc, cx = ax + tx * t, cz = az + tz * t, ang = -Math.atan2(tz, tx); n++;
