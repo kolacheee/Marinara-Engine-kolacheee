@@ -617,7 +617,14 @@ export function generateDungeonMap(setId: string, seed: number, size: DungeonMap
   const carved = carvedLayout(set.id, width, height, random, set.kind === "station" ? variant : undefined);
   if (carved) {
     if (carved.way) carved.props[carved.way.y * width + carved.way.x] = -1;
-    return finishDungeonMap({ set: set.id, seed, width, height, ground: carved.ground, rooms: carved.rooms, random, ...(carved.way ? { exits: [carved.way] } : {}), preset: carved.props });
+    const map = finishDungeonMap({ set: set.id, seed, width, height, ground: carved.ground, rooms: carved.rooms, random, ...(carved.way ? { exits: [carved.way] } : {}), preset: carved.props });
+    // A station's airlock holds only its ladder hatch, so a party coming aboard has room to stand (sci-fi panel round 55:
+    // a robot or holo display on the far wall left no row for four).
+    if (set.kind === "station" && map.entrance) {
+      const e = map.entrance, lock = map.rooms.find((r) => e.x >= r.x && e.x < r.x + r.w && e.y >= r.y && e.y < r.y + r.h);
+      if (lock) for (let y = lock.y; y < lock.y + lock.h; y++) for (let x = lock.x; x < lock.x + lock.w; x++) if (map.props[y * width + x] !== DUNGEON_EXIT_PROP) map.props[y * width + x] = -1;
+    }
+    return map;
   }
   let ground: DungeonGround[];
   let rooms: DungeonRoom[];
