@@ -1592,7 +1592,7 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
 /* The work under way (OverworldWorkBar): above the map and the game menu alike. */
 .gm-work {
   position: fixed;
-  bottom: 5.5rem;
+  top: 3.5rem;
   left: 50%;
   z-index: 70;
   display: flex;
@@ -1600,9 +1600,21 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
   gap: 0.75rem;
   width: min(26rem, calc(100vw - 2rem));
   padding: 0.625rem 0.875rem;
+  color: var(--gm-text);
   transform: translateX(-50%);
 }
 .gm-work > .gm-bar {
   flex: 1;
   min-width: 0;
+}
+.gm-work > .gm-bar > span > span {
+  white-space: nowrap;
+}
+/* With the game menu open, the bar sits under the page list, clear of the menu's header and pages. */
+body:has(.gm-root) .gm-work {
+  top: auto;
+  bottom: 3.75rem;
+  left: 2.1875rem;
+  width: 16.375rem;
+  transform: none;
 }
