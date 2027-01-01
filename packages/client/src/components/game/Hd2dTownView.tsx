@@ -1516,9 +1516,11 @@ export function Hd2dTownView({
     .filter(Boolean)
     .join(" · ");
   useEffect(() => {
-    useGameMenuStore.setState({ spot: spotName ? { name: spotName, detail: spotDetail } : null });
+    useGameMenuStore.setState({
+      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside ? weather : null } : null,
+    });
     return () => useGameMenuStore.setState({ spot: null });
-  }, [spotDetail, spotName]);
+  }, [spotDetail, spotName, weather, inside]);
   const leave = () => {
     removeStoredValue(withinKey(chatId));
     keepSpot();
