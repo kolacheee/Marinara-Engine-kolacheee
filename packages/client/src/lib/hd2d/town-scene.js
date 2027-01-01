@@ -2156,6 +2156,16 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // a salvage yard (scrap rewrite panel 1 2027-01-01: nothing showed salvage work, only tidy barrels and whole parked cars): a heap of stripped car bodies,
   // a tyre mound, a gantry hoist with a body hanging from it, sorted sheet and pipe and a welding bench, on the nearest free 4x4 open ground to the market
   P.SALVW = null;
+  // the hall's yard is crowded by the town (scrap panel r10 2027-01-01: halls alone in bare dirt yards): sheet shacks, stalls under tarps, drum and tyre piles on its open ground, clear of doors and the way in
+  if (XK?.name === 'scrap') for (const b of G2B) { if (b.role !== 'worship') continue; const rh = rngOf(seed * 41 + (b.id | 0) * 7), TP = ['cloth_red', 'cloth_teal', 'cloth_ochre'], SK = ['roof_terra', 'iron', 'wood', 'boat_b'];
+    for (let y = Math.max(0, b.y0 - 6); y < Math.min(MH - 1, b.y0 + b.H + 6); y++) for (let x = Math.max(0, b.x0 - 6); x < Math.min(MW - 1, b.x0 + b.W + 6); x++) { const i = I(x, y); if (at(x, y) !== 'yard' || P.bid?.[i] >= 0 || lotId[i] >= 0) continue; if ((x * 3 + y * 5 + seed) % 2 || rh() < .2) continue;
+      if (nearDoor(x + .5, y + .5, 2.2) || g2Doors.some((d) => Math.abs(d.x - x) + Math.abs(d.y - y) < 3) || solids.some((q) => q[0] < x + 1 && q[2] > x && q[1] < y + 1 && q[3] > y)) continue;
+      const k = Math.floor(rh() * 4), x0 = x + .1, z0 = y + .1;
+      if (k === 0) { cube(SK[Math.floor(rh() * 4)], x0, 0, z0, x0 + .8, .9, z0 + .8, 32, 32, 'b'); cube('roof_terra', x0 - .08, .9, z0 - .08, x0 + .88, .96, z0 + .88, 16, 16, ''); cube('dark', x0 + .3, 0, z0 - .005, x0 + .55, .65, z0, 8, 8, ''); }
+      else if (k === 1) { for (const [a2, c2] of [[0, 0], [.75, 0], [0, .75], [.75, .75]]) cube('iron', x0 + a2, 0, z0 + c2, x0 + a2 + .05, .85, z0 + c2 + .05, 8, 8, ''); cube(TP[Math.floor(rh() * 3)], x0 - .05, .85, z0 - .05, x0 + .85, .9, z0 + .85, 16, 16, ''); cube('wood', x0 + .1, .45, z0 + .2, x0 + .7, .5, z0 + .6, 16, 16, ''); }
+      else if (k === 2) { for (let q = 0; q < 3; q++) geo(q === 1 ? 'boat_r' : 'iron', new THREE.CylinderGeometry(.16, .16, .45, 10), new THREE.Matrix4().makeTranslation(x0 + .2 + q * .25, .225, z0 + .3 + (q % 2) * .25)); }
+      else { for (let q = 0; q < 4; q++) geo('dark', new THREE.TorusGeometry(.18, .07, 6, 10).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(x0 + .4 + (q % 2) * .05, .07 + q * .13, z0 + .4)); }
+      solids.push([x, y, x + 1, y + 1]); } }
   if (XK?.name === 'scrap') { const rs = rngOf(seed * 577 + 31), OK4 = new Set(['out', 'yard', 'lot']), mcx = P.mx > 0 && P.mx < MW ? P.mx : MW / 2, mcy = P.ey > 0 && P.ey < MH ? P.ey : MH / 2; let best = null;
     for (let y = 2; y < MH - 6; y++) for (let x = 2; x < MW - 6; x++) { let ok = true; for (let j = 0; j < 4 && ok; j++) for (let i = 0; i < 4 && ok; i++) if (!OK4.has(at(x + i, y + j))) ok = false; if (!ok) continue;
       if (solids.some((q) => x + .1 < q[2] && x + 3.9 > q[0] && y + .1 < q[3] && y + 3.9 > q[1]) || nearDoor(x + 2, y + 2, 3)) continue; const d = Math.hypot(x + 2 - mcx, y + 2 - mcy) + rs() * 4; if (!best || d < best[2]) best = [x, y, d]; }
