@@ -426,7 +426,7 @@ export function buildCross(b, X) {
     for (const [dx, dz] of [[0, -.35], [0, .35], [-.35, 0], [.35, 0]]) geo('cloth_red', new THREE.TorusGeometry(.11, .04, 5, 10), new THREE.Matrix4().makeTranslation(cx + dx * 1.01, .8, cz + dz * 1.01));
     solids.push([cx - 1.1, cz - 1.1, cx + 1.1, cz + 1.1]); return; }
   // eastern: a stone lantern on its own low grey pedestal, not a white stepped plinth (eastern panel r7 2026-12-31)
-  const ev = k === 'eastern' ? (((b.x0 | 0) * 11 + (b.y0 | 0) * 5 + (b.sd | 0) * 7) % 3 + 3) % 3 : 0;   // eastern rewrite panel 2 2027-01-01: the same lantern post in every square
+  const ev = k === 'eastern' ? (((b.sd | 0) % 3) + 3) % 3 : 0;   /* dealt by the town seed (eastern panel r6 2027-01-01: the old tree in four squares of six, the lantern in none) */   // eastern rewrite panel 2 2027-01-01: the same lantern post in every square
   if (k === 'eastern' && ev === 1) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);   // a well: a square stone kerb, a windlass on two posts under a little tile roof, a bucket on the rim
     cube('stone', cx - .55, 0, cz - .55, cx + .55, .5, cz + .55, 32, 32, 'b'); cube('dark', cx - .38, .49, cz - .38, cx + .38, .51, cz + .38, 16, 16, '');
     for (const dx of [-.5, .5]) cube('beam', cx + dx - .04, .5, cz - .04, cx + dx + .04, 1.7, cz + .04, 16, 16, ''); geo('wood', new THREE.CylinderGeometry(.08, .08, 1, 8).rotateZ(Math.PI / 2), M4(cx, 1.25, cz));
@@ -436,7 +436,11 @@ export function buildCross(b, X) {
     cube('stone', cx - .9, 0, cz - .9, cx + .9, .4, cz + .9, 32, 32, 'b'); geo('wood', new THREE.CylinderGeometry(.18, .28, 1.8, 8), M4(cx, 1.3, cz - .1));
     for (const [dx, dy, dz, r] of [[0, 2.5, -.1, .9], [-.5, 2.2, .2, .6], [.5, 2.3, -.3, .65]]) geo(r > .7 ? 'fl_g' : 'boat_g', new THREE.IcosahedronGeometry(r, 1), M4(cx + dx, dy, cz + dz));
     for (const a of [0, 2.1, 4.2]) cube('iron', cx + Math.cos(a) * .15 - .02, .4, cz + 1.25 + Math.sin(a) * .15 - .02, cx + Math.cos(a) * .15 + .02, .62, cz + 1.25 + Math.sin(a) * .15 + .02, 16, 16, ''); geo('iron', new THREE.CylinderGeometry(.24, .18, .26, 10), M4(cx, .75, cz + 1.25));
-    solids.push([cx - 1, cz - 1, cx + 1, cz + 1.5]); return; }
+    // (eastern panel r6: the burner read as a stool) a bronze ding: a deep round bowl, loop handles up from the rim, a domed lid with a knob, embers glowing, a stone step before it
+    geo('copper', new THREE.CylinderGeometry(.34, .26, .42, 12), M4(cx, .95, cz + 1.25)); for (const sg of [-1, 1]) geo('copper', new THREE.TorusGeometry(.09, .025, 5, 10).rotateY(Math.PI / 2), M4(cx + sg * .28, 1.24, cz + 1.25));
+    geo('copper', new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .5, 1), M4(cx, 1.18, cz + 1.25)); geo('copper', new THREE.SphereGeometry(.06, 8, 6), M4(cx, 1.36, cz + 1.25)); geo('lamp', new THREE.CylinderGeometry(.27, .27, .02, 12), M4(cx, 1.165, cz + 1.25));
+    cube('stone', cx - .45, 0, cz + 1.7, cx + .45, .12, cz + 1.95, 16, 16, ''); X.addLight?.(cx, 1.3, cz + 1.25, X.day ? 0 : 1.6, 4, 0xff9040, 1);
+    solids.push([cx - 1, cz - 1, cx + 1, cz + 1.7]); return; }
   if (k === 'eastern') { cube('stone', cx - .5, 0, cz - .5, cx + .5, .14, cz + .5, 32, 32, 'b'); cube('stone', cx - .3, .14, cz - .3, cx + .3, .54, cz + .3, 32, 32, 'b'); }
   else if (!k) for (let s2 = 0; s2 < 3; s2++) { const r = 1 - s2 * .25; cube('ashlar', cx - r, s2 * .18, cz - r, cx + r, (s2 + 1) * .18, cz + r, 64, 64, 'b'); }
   // a modern square's centre: a fountain, a raised planter with a tree and benches round it, a statue on a plinth, or jets set flush in the paving (modern panels r3-r4 2027-01-01: the same basin in every square)
