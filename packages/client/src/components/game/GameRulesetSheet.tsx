@@ -868,8 +868,8 @@ export function GameRulesetSheet({
     try {
       await onEnvelopeSave(draft.envelope, draft.sheetBase);
       // What a level brings is there to use: one more spell slot, and that much more health.
-      const grown =
-        due && !buildOnly ? rulesetLiveAfterLevel(definition, build, draft.envelope.build, live, items) : null;
+      // (also where the experience for it was set in the same draft: D&D playtest N86, 2027-01-01)
+      const grown = buildOnly ? null : rulesetLiveAfterLevel(definition, build, draft.envelope.build, live, items);
       if (grown) await onLiveChange(grown);
       setDraft(null);
     } catch {
