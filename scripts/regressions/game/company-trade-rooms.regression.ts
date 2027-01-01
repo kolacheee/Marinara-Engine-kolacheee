@@ -33,7 +33,7 @@ const GEAR: Record<string, RegExp> = {
   bathhouse: /pool|treadmill/,
   gaming: /roulette|pooltable|arcade|cardtable/,
   escort: /weaponwall|armsrack/,
-  enchanter: /workaltar|seance|ripperchair/,
+  enchanter: /workaltar|seance|ripperchair|arcane/,
 };
 for (const trade of COMPANY_TRADES) {
   for (const [kit, period] of KITS) {
@@ -70,7 +70,7 @@ for (const kit of [null, "scrap"]) {
 // 2027-01-01: seeds 1 and 2 were one building)
 type Prop = { type: string; x: number; y: number; w?: number; h?: number; walk?: number };
 type Room = { x0: number; y0: number; x1: number; y1: number };
-for (const kind of ["gym", "stable", "smithy", "baths", "guardhall", "enchanter", "brewery"])
+for (const kind of ["gym", "stable", "smithy", "baths", "guardhall", "enchanter", "brewery", "garage"])
   for (const kit of [null, "eastern", "modern", "cyber", "space", "scrap"]) {
     const shapes = new Set<string>();
     for (const seed of [1, 2, 3]) {
@@ -107,3 +107,14 @@ for (const kind of ["gym", "stable", "smithy", "baths", "guardhall", "enchanter"
     assert.equal(shapes.size, 3, `${kind} in ${kit ?? "medieval"} draws three floor plans`);
   }
 console.log("company trade rooms: ok");
+
+// the 1920s agency keeps no CCTV: a wire room with its switchboard (business panel r2 2027-01-01)
+for (const seed of [1, 2, 3]) {
+  const kinds = planVenue({ kind: "guardhall", period: "twenties", seed }, "modern").floors[0].props.map(
+    (p: Prop) => p.type,
+  );
+  assert.ok(
+    kinds.includes("switchboard") && !kinds.includes("monitorwall") && !kinds.includes("serverrack"),
+    kinds.join(" "),
+  );
+}
