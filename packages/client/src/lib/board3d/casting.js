@@ -359,7 +359,7 @@ rug-of-smothering =cloak skin=#a83c44 inner=#c8843c
 flying-sword =blade
 prism-seraph =mask el=radiant
 halo-overseer =eyeball el=radiant
-gnatcam,picket-mote,cutter-drone =drone
+gnatcam,picket-mote,cutter-drone,vane-glider =drone
 hull-popgun,rail-picket,lance-battery,tollgate-turret =turret
 lattice-node =lattice el=lightning
 lobby-bulkbot =bot

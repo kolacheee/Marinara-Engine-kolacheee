@@ -381,7 +381,9 @@ Ash Cultist, Cinder Preacher, Last-Fire Prophet | waster
 Escort Agency Guard | imperial
 Mountain Bandit, Highway Bandit, Black Wind Robber, Greenwood Thief, Chief of the Greenwood | brigand
 Shinobi Thief, Masked Night-Thief | blackninja
-Rōnin, Hired Blade, Musa Swordsman, Hwando Master, Sword Saint of Joseon, Sword Demon, Blood Saber, Saber Tyrant | swordmaster
+Hired Blade, Blood Saber, Saber Tyrant | swordmaster
+Rōnin, Sword Demon | ronin
+Musa Swordsman, Hwando Master, Sword Saint of Joseon | musa
 Ashigaru, Gate Guard, Village Archer | ashigaru
 Samurai Retainer, Castle Guard Captain, Samurai Captain, Daimyō's General | samurai
 Palace Guard, Captain of the Royal Guard, Military Officer, Provincial Commander | imperial

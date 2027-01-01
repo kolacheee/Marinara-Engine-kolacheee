@@ -1864,6 +1864,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if ((XK.name === 'scrap' || XK.name === 'fallen') && got % 2 === 1 && P.g[I(x, y + 1)] === 'yardC' && !solids.some((b) => cx + .4 > b[0] && cx - .4 < b[2] && cz + 1.2 > b[1] && cz + .6 < b[3])) { place('barrel', cx - .4, cz + .95, r() * 6, .8); place('barrel', cx + .1, cz + .95, r() * 6, .8); place('crate_sacks', cx + .6, cz + .9, r() * 6, .8); } } } }
   // wrecks left where they died along the ways of a scrap town (scrap panels r11-r12 2026-12-31: no car, truck or bus hulk in any view): stripped vehicles
   // nosed in at odd angles on the open ground by a street, sunk on one side, a tyre or two beside them
+  if (opts.debug) window.__MARKET = [P.mx, P.ey];   // the market's middle, for preview shots
   // the fallen town too: cars abandoned where the outbreak caught them (builder playtest 2027-01-01: no wrecked cars in a zombie town's streets)
   if (XK?.name === 'scrap' || XK?.name === 'fallen') { const WY = new Set(['street', 'main', 'lane', 'road', 'square']), rw = rngOf(seed * 313 + 9); let n = 0; const NW = XK.name === 'fallen' ? 12 : 7;
     const cand = []; for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { const k = at(x, y); if (k !== 'out' && k !== 'yard') continue; if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WY.has(at(x + dx, y + dy)))) continue; cand.push([x, y, rw()]); }
@@ -2514,6 +2515,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const nearFree = (x0, y0) => { const roomy = (x, y) => { const seen = new Set([I(x, y)]), q = [[x, y]]; for (let i = 0; i < q.length && q.length < 40; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [q[i][0] + dx, q[i][1] + dy], k = I(...n); if (n[0] < 0 || n[1] < 0 || n[0] >= MW || n[1] >= MH || seen.has(k) || !cellFree(...n)) continue; seen.add(k); q.push(n); } return q.length >= 40; };
     for (let r = 0; r < 14; r++) { let best = null, bd = Infinity; for (let y = y0 - r; y <= y0 + r; y++) for (let x = x0 - r; x <= x0 + r; x++) { if (Math.max(Math.abs(x - x0), Math.abs(y - y0)) !== r || x < 0 || y < 0 || x >= MW || y >= MH || !cellFree(x, y)) continue; const d = Math.hypot(x - x0, y - y0) - (y > y0 ? .1 : 0); if (d < bd && roomy(x, y)) { bd = d; best = [x, y]; } } if (best) return best; }
     return [x0, y0]; };
+  // a preview may ask to stand at the market: the walkable cell nearest its middle (setting pictures for the new-game cards)
+  if (arriveAt === 'market') { let best = null, bd = 1e9; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const k = at(x, y); if (!WALKK.has(k) || WATERK.has(k)) continue; const d = Math.hypot(x - P.mx, y - P.ey) - (k === 'square' || k === 'main' ? 3 : 0); if (d < bd) { bd = d; best = [x, y]; } } arriveAt = best; }
   const start = nearFree(...(arriveAt && WALKK.has(at(arriveAt[0], arriveAt[1])) && !WATERK.has(at(arriveAt[0], arriveAt[1])) ? arriveAt : P.start));
   const mkChar = (name) => mkCharT(charTex[name], start);
   const mkCharT = (t, at0, sc = 1.15, size = null) => { const [w, h] = size || [32 / 36 * sc, 48 / 36 * sc], start = at0;
