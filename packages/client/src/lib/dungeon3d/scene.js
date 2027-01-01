@@ -820,11 +820,13 @@ export async function mountDungeon3d(host, opts) {
       // strict rules sent parties out of their room and loose ones let props touch them): hard limits only for what cannot
       // be (a wall, a prop or a gathering node under a foot, the hatch and its column, a bridge), everything else costs
       const flank = [[0, 0], [1, 0], [3, 0], [4, 0]].slice(0, n), box = [[0, 0], [1, 0], [0, -1], [1, -1]].slice(0, n);
-      const shapes = [[row, 0, 'row'], [flank, 2.5, 'flank'], [pair, 4, 'pair'], [box, 7, 'box']];
-      const hard = (x, y) => looseBlocked(x, y) || P(x, y) >= 0 || map.entrance && x === map.entrance.x && y >= map.entrance.y - 1 && y <= map.entrance.y + 2 && !(x === at0.x && y === at0.y && false);
+      const shapes = [[row, 0, 'row'], [flank, 2.5, 'flank'], [pair, 5, 'pair'], [box, 11, 'box']];
+      const hard = (x, y) => looseBlocked(x, y) || P(x, y) >= 0 || G(x, y) === 'liquid' || doorGap(x, y) || across(x, y) !== null || map.entrance && x === map.entrance.x && y >= map.entrance.y - 1 && y <= map.entrance.y + 2 && !(x === at0.x && y === at0.y && false);
       const boxIn = (x0, y0, x1, y1, hmin) => propBox.some(([a, b, c, d, h = 1]) => h >= hmin && c > x0 && a < x1 && d > y0 && b < y1);
       const cellCost = (x, y) => { let c = 0;
         if (boxIn(x + .05, y + .1, x + .95, y + .9, 0)) c += 14;   /* feet inside a drawn piece's bounds */
+        if (boxIn(x - .3, y - .3, x + 1.3, y + 1.3, 1.3)) c += 9;   /* a tall piece at a side or corner: round-63 panels, the core on a shoulder */
+        if (G(x, y - 1) === 'liquid' || G(x, y + 1) === 'liquid') c += 2;
         if (boxIn(x - .3, y + .15, x + 1.3, y + .85, 0)) c += 6;   /* something at a member's side */
         if (boxIn(x + .1, y - 1.7, x + .9, y + .1, 1.3)) c += 12; else if (boxIn(x + .15, y - .6, x + .85, y + .1, .8)) c += 5; else if (boxIn(x + .2, y - .35, x + .8, y + .1, 0)) c += 2.5;   /* behind the head: tall a cell back, waist-high half a cell, anything right behind */
         if (boxIn(x + .15, y + 1, x + .85, y + 3, 1.3)) c += 10; else if (boxIn(x + .15, y + 1, x + .85, y + 2, .6)) c += 7; else if (P(x, y + 1) >= 0 || boxIn(x + .2, y + 1, x + .8, y + 1.5, 0)) c += 4;   /* in front, on the camera side */
@@ -836,8 +838,9 @@ export async function mountDungeon3d(host, opts) {
       const cache = new Map(), cc = (x, y) => { const k = I(x, y); if (!cache.has(k)) cache.set(k, cellCost(x, y)); return cache.get(k); };
       let best = null, bs = 1e9; const R = stay ? Math.max(4, room0 ? Math.max(room0.w, room0.h) : 5) : 10;
       for (const [shape, sp, nm] of shapes) for (let y = at.y - R; y <= at.y + R; y++) for (let x0 = at.x - R - 2; x0 <= at.x + R; x0++) {
-        let ok = true, c = sp, out = 0; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; if (hard(x, yy)) { ok = false; break; } c += cc(x, yy); if (room0 && !inRoom(room0, x, yy)) out++; }
-        if (!ok) continue; if (nm === 'flank' && (!open(x0 + 2, y) || G(x0 + 2, y) === 'liquid' && !onBridge(x0 + 2, y) && false)) continue;   /* the flank's gap is open floor (the hatch, a cushion row) */
+        let ok = true, c = sp, out = 0; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; if (hard(x, yy)) { ok = false; break; } c += cc(x, yy); if (room0 && !inRoom(room0, x, yy)) { out++; if (opts.stay && !tiny) { ok = false; break; } } }   /* (a room shot never leaves a room four can stand in) */
+        if (!ok) continue; if (nm === 'flank') { const gx = x0 + 2; if (!open(gx, y)) continue; if (!(P(gx, y) >= 0 || boxIn(gx + .1, y + .1, gx + .9, y + .9, 0) || map.entrance && gx === map.entrance.x && Math.abs(y - map.entrance.y) <= 2)) c += 7; }   /* a flank stands round something: a hatch, pier, column, cushions (round-63 panels) */
+        if (nm === 'box') { if (room0 && room0.w < 5 || !open(x0 - 1, y - 1) || !open(x0 + 2, y - 1) || G(x0 - 1, y - 1) === 'liquid' || G(x0 + 2, y - 1) === 'liquid' || solid(x0 - 1, y) || solid(x0 + 2, y)) continue; }   /* a 2x2 only where its back pair has floor beside it to stand out onto (round-52/63 panels: members behind walls, feet over water) */   /* the flank's gap is open floor (the hatch, a cushion row) */
         c += out * (opts.stay && !tiny ? 30 : stay ? 12 : 3) + (Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.2) * (stay ? .35 : .5);
         if (!room0 || out === shape.length) { const r = roomOf(x0 + 1, y); if (!r) c += 4; }   /* a corridor is a poor place to stand */
         if (c < bs) { bs = c; best = { x0, y, shape, tier: nm + ' ' + c.toFixed(1) + (out ? ' out' + out : '') }; } }
