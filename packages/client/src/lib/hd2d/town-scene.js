@@ -235,7 +235,8 @@ function mats0(day, season) {
 let ROADPAINT = null; const roadPaint = () => { if (ROADPAINT) return ROADPAINT; const c = document.createElement('canvas'); c.width = 4; c.height = 28; const g = c.getContext('2d'); g.fillStyle = '#d8d4c4'; g.fillRect(0, 0, 4, 28); g.fillStyle = '#b4b0a2'; for (const [x, y, w] of [[0, 3, 1], [2, 8, 2], [1, 15, 1], [3, 20, 1], [0, 24, 2]]) g.fillRect(x, y, w, 1); for (const [x, y, w] of [[0, 0, 1], [3, 12, 1], [0, 18, 1], [2, 27, 2]]) g.clearRect(x, y, w, 1);
   ROADPAINT = new THREE.CanvasTexture(c); ROADPAINT.magFilter = ROADPAINT.minFilter = THREE.NearestFilter; ROADPAINT.generateMipmaps = false; ROADPAINT.colorSpace = THREE.SRGBColorSpace; return ROADPAINT; };
 // ---------- the town ----------
-const FOLK = XK?.folk || XK?.name || 'medieval';   // whose drawings the townsfolk wear
+const FOLK = XK?.folk || XK?.name || 'medieval';
+const PACK_SET = FOLK === 'korean' ? 'eastern' : FOLK;   // a setting's asset packs: hanbok folk, eastern packs   // whose drawings the townsfolk wear
 let world = null;
 /** Raises a map of the town. It pauses (yield) between houses and between steps, so a map beside the party's is raised a
  *  little each frame and never holds the picture; buildWorld() raises one in a single go. */
@@ -564,7 +565,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // a building of the player's asset packs in place of one of ours: ours is still planned (its door, its rooms, its people), only measured instead of
   // drawn, and the pack's stands on its lot, its front to the street, as large as the lot lets it be unless its piece gives a scale
   let swapped = null; const BUILDING_TURN = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 };
-  const swapIn = (names, box) => { for (const n of names) { const own = n && assetModel('building', n, FOLK); if (own) { swapped = { ...own, box, smoke: houseInfo.length }; Bk.measure(true); return true; } } return false; };
+  const swapIn = (names, box) => { for (const n of names) { const own = n && assetModel('building', n, PACK_SET); if (own) { swapped = { ...own, box, smoke: houseInfo.length }; Bk.measure(true); return true; } } return false; };
   const swapDone = () => { if (!swapped) return; const { root: g, piece, box: [x0, z0, w, d, f], smoke } = swapped, ours = Bk.measure(false), y = Bk.lift ?? hAt(x0 + w / 2, z0 + d / 2); swapped = null;
     const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), side = f === 'E' || f === 'W', wide = side ? d : w, deep = side ? w : d, k = piece.scale === undefined ? Math.min(wide / size.x, deep / size.z) : 1;
     g.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(seenThrough) : seenThrough(o.material); });
@@ -1422,7 +1423,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else return false; g.userData.fp = { w: 1.5, d: .75 }; return g; }
     if (name === 'barrel') { const k = K === 'space' ? 'plant' : K === 'cyber' ? 'iron' : 'roof_terra'; add(k, new THREE.CylinderGeometry(.24, .24, .7, 10), 0, .35); add(K === 'space' ? 'cloth_teal' : K === 'cyber' ? 'cloth_red' : 'iron', new THREE.CylinderGeometry(.245, .245, .08, 10), 0, .5); add(K === 'space' ? 'cloth_teal' : 'iron', new THREE.CylinderGeometry(.245, .245, .06, 10), 0, .18); g.userData.fp = { w: .5, d: .5 }; return g; }
     return null; };
-  const place = (name, x, z, rot = 0, s = 1, solid = true, seed) => { if (solid && nearDoor(x, z, 1.05)) return null; const kp = kitProp(name, seed ?? Math.floor(x * 13 + z * 7)); if (kp === false) return null; const g = standIn('prop', name, FOLK, kp || build(name, seed)); if (!g) return null; g.position.set(x, Bk.lift ?? hAt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
+  const place = (name, x, z, rot = 0, s = 1, solid = true, seed) => { if (solid && nearDoor(x, z, 1.05)) return null; const kp = kitProp(name, seed ?? Math.floor(x * 13 + z * 7)); if (kp === false) return null; const g = standIn('prop', name, PACK_SET, kp || build(name, seed)); if (!g) return null; g.position.set(x, Bk.lift ?? hAt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     if (solid) { const fp = g.userData.fp || { w: .6, d: .6 }; const hw = Math.max(fp.w, fp.d) * s / 2 * .8; solids.push([x - hw, z - hw, x + hw, z + hw]); } props.push(g); return g; };
   const [fx, fz] = P.fountain || [-99, -99];
@@ -2413,7 +2414,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     let ki = 0; for (const L of SITES) { let kind = KINDS[ki % KINDS.length]; if (kind === 'ruin') kind = 'tank'; if (kind === 'watertower') kind = 'mast'; if (kind === 'arcology' && (L.y > MH * .45 || (P.rank | 0) === 0)) kind = 'holo'; const n = Math.min(kind === 'ruin' ? 5 : 4, L.w, L.d), bx = L.x + Math.floor((L.w - n) / 2), by = L.y + Math.floor((L.d - n) / 2); if ([...solids, ...reserved].some(([a, b, c, d]) => a < bx + n && c > bx && b < by + n && d > by)) continue; build1(kind, bx, by, n); ki++; }
     { const sk = { cyber: 'holo', space: 'lander', eastern: (P.rank | 0) > 0 ? 'drum' : 'vcross', scrap: 'windpump' }[XK.name];   // one on the square itself, where every visit sees it
       if (sqRuin) build1(kind2, sqRuin[0], sqRuin[1], sqRuin[2]);
-      if (sqFeat && sqFeat[2] === 'vcross') buildCross({ x0: sqFeat[0], y0: sqFeat[1], W: 3, H: 3, f: 's', sd: seed }, { THREE, cube, geo, solids, day, addLight, kitName: 'eastern' }); else if (sqFeat) build1(sqFeat[2], sqFeat[0], sqFeat[1], 3); else if (sk && sk !== 'vcross') { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) { const kq = at(x + i, y + j); if (kq !== 'square' && !(sk === 'vcross' && kq === 'green')) return false; } return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
+      if (sqFeat && sqFeat[2] === 'vcross') buildCross({ x0: sqFeat[0], y0: sqFeat[1], W: 3, H: 3, f: 's', sd: seed }, { THREE, cube, geo, solids, day, addLight, kitName: opts.townKit === 'korean' ? 'korean' : 'eastern' }); else if (sqFeat) build1(sqFeat[2], sqFeat[0], sqFeat[1], 3); else if (sk && sk !== 'vcross') { const n = 3, okSq = (x, y) => { for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) { const kq = at(x + i, y + j); if (kq !== 'square' && !(sk === 'vcross' && kq === 'green')) return false; } return !solids.some(([a, b, c, d]) => a < x + n + .5 && c > x - .5 && b < y + n + .5 && d > y - .5) && !nearDoor(x + n / 2, y + n / 2, 2.2); };
         let best = null, bd = 1e9; for (let y = 1; y < MH - 4; y++) for (let x = 1; x < MW - 4; x++) if (okSq(x, y)) { const d = sk === 'drum' ? (y - P.ey) * 1.5 + Math.abs(x + 1.5 - (P.mx + 1) + (pk([0, 1, 2, 3]) & 1 ? 2.5 : -2.5)) * .35 : Math.abs(Math.hypot(x + 1.5 - (P.mx + 1), y + 1.5 - P.ey) - 4); if (d < bd) { bd = d; best = [x, y]; } }
         if (best) build1(sk, best[0], best[1], n); } }
     const cand = []; for (let y = 2; y < MH - 7; y++) for (let x = 2; x < MW - 5; x++) cand.push([x, y]);
@@ -3499,7 +3500,7 @@ function planOf(name, o) { return PLANNERS[(name === 'parish' && !(XK && XK.name
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
   if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study
   const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
-  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
+  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: XK?.folk === 'korean' ? 'korean' : opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)
@@ -3517,7 +3518,7 @@ function enterHouse(h, o = {}) {
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
   // picked and a door left open stay so while the town is loaded
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set(); DOOR_STATE.set(dk, unlocked);
-  const I = buildInterior(pl, { kit: opts.kit || null, look: XK?.name ?? null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
+  const I = buildInterior(pl, { kit: opts.kit || null, look: opts.townKit === 'korean' ? 'korean' : XK?.name ?? null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }

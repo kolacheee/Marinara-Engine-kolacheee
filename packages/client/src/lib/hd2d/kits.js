@@ -34,6 +34,7 @@ export function interiorKitFor(family, kitId) {
 export function townKitFor(family, kitId, variant) {
   if (variant === 'western' || kitId === 'wild_west') return 'western';
   if (variant === 'japanese' || kitId === 'feudal_japan') return 'japanese';
+  if (variant === 'korean' || kitId === 'joseon_korea') return 'korean';
   if (['norse', 'arabian', 'pirate'].includes(variant)) return variant;   // fantasy interiors, the variant's own streets (extkits.js)
   if (kitId === 'norse_saga') return 'norse'; if (kitId === 'arabian_nights') return 'arabian'; if (kitId === 'pirate_isles') return 'pirate';
   if (family === 'jazz_age') return 'twenties';
@@ -159,7 +160,8 @@ export function makeKit(name, h) {
   for (const t of Object.values(TX)) SZ[t.__name] = 32;
   const reg = (m) => { if (m.map) SZ[m.map.__name] = 32; return m; };
   // the building's own palette (palette.js kitPalette): walls and floors tinted over the kit's textures, its own cloth set
-  const BP = h.pal || null, TINT = { wall: 'wallTint', wallLow: 'wallTint', floor: 'floorTint', boards: 'floorTint', hall: 'floorTint' };
+  // Joseon furniture is oiled elm and persimmon wood, a lacquer chest at most: the eastern red lacquer turns dark brown
+  const BP = h.look === 'korean' ? { ...(h.pal || {}), lacquer: [0x5a3420, 0x4a2c1c, 0x6a4028][((h.pal?.seed ?? 0) % 3 + 3) % 3] } : h.pal || null, TINT = { wall: 'wallTint', wallLow: 'wallTint', floor: 'floorTint', boards: 'floorTint', hall: 'floorTint' };
   const tinted = (k, m) => { const t = BP && TINT[k] && BP[TINT[k]]; if (t && t !== 0xffffff && m.color) m.color.multiply(new THREE.Color(t)); return m; };
   const M = new Proxy({}, { get: (o, k) => (o[k] ??= reg(tinted(k, P[k]()))) });   // each material made once per kit
   const FAB = BP && BP.cloth || P.fabric, fab = (i) => pl(FAB[i % FAB.length], { rough: .95 });
@@ -500,6 +502,42 @@ export function makeKit(name, h) {
     woodpile: null,
   };
   if (name === 'eastern') Object.assign(E, easternFurniture({ box, cyl, plain, flame, wood: wd, dark: dk, lacquer: lac, brass, cloth: (i) => fab(i), glow: glowM, lampAt }));
+  // Joseon Korea over the eastern household: people sit and sleep on the heated ondol floor, so no stools, chairs or raised beds; a soban (a small low
+  // table) with bowls, silk floor cushions (boryo), bedding (yo and ibul) folded on the floor or laid out, a bandaji chest in plain elm with iron
+  // fittings, a low two-tier mungap cabinet, brown timber rather than red lacquer
+  let KO = null;
+  if (name === 'eastern' && h.look === 'korean') {
+    const elm = () => pl(0x8a5a34, { rough: .6 }), iron = () => pl(0x2e2a28, { metal: .4, rough: .5 }), silk = (i) => pl([0x3a5a8a, 0xa83a3a, 0x3a7a5a, 0xd8b040][i % 4], { rough: .9 }), brassK = () => pl(0xb89040, { metal: .6, rough: .4 });
+    const cushion = (i = R(4)) => { const g = new THREE.Group(); box(.5, .07, .5, silk(i), 0, .035, 0, g); box(.2, .005, .2, pl(0xe8dcc0, { rough: 1 }), 0, .073, 0, g); return g; };
+    const soban = (w, d) => { const g = new THREE.Group(), W = Math.min(.8, w * .6), D = Math.min(.6, d * .5), top = elm();
+      box(W, .04, D, top, 0, .32, 0, g); for (const sx of [-1, 1]) box(.04, .3, D * .9, top, sx * (W / 2 - .05), .15, 0, g);   // a low table on two slab legs
+      for (let i = 0; i < 4; i++) cyl(.06, .045, .06, pl([0xd8d4c8, 0xb8c0b0, 0x8a6a4a][i % 3], { rough: .3 }), -W * .28 + (i % 2) * W * .56, .37, -D * .2 + Math.floor(i / 2) * D * .4, g, 10);   // rice and soup bowls
+      cyl(.025, .025, .003, brassK(), W * .05, .345, 0, g); return g; };
+    const bedding = (w, d) => { const g = new THREE.Group(), W = Math.min(1.1, w * .8), L = Math.min(2.0, d * .86);
+      box(W, .06, L, pl(0xe8dcc0, { rough: 1 }), 0, .03, 0, g); box(W * .98, .07, L * .6, silk(R(4)), 0, .095, L * .18, g); cyl(.09, .09, W * .5, pl(0xf0e8d8, { rough: 1 }), 0, .1, -L / 2 + .2, g, 8).rotation.z = Math.PI / 2; return g; };
+    const bandaji = (w, d) => { const g = new THREE.Group(), W = Math.min(1.0, w * .8), z = -d * .15, D = Math.min(.5, d * .5), wood = elm(), ir = iron();
+      box(W, .62, D, wood, 0, .31, z, g); box(W * .96, .03, .01, ir, 0, .48, z + D / 2 + .005, g);   // the drop front's hinge line
+      for (const sx of [-1, 1]) { box(.08, .6, .01, ir, sx * (W / 2 - .05), .31, z + D / 2 + .006, g); box(.1, .1, .012, ir, sx * W * .2, .35, z + D / 2 + .008, g); }
+      cyl(.07, .07, .012, brassK(), 0, .35, z + D / 2 + .012, g, 12).rotation.x = Math.PI / 2;   // the round lock plate
+      for (let i = 0; i < 2; i++) box(.34, .14 + i * .04, .3, pl(0xe8dcc0, { rough: 1 }), (i - .5) * .36, .62 + .07 + i * .02, z, g);   // folded bedding on top
+      return g; };
+    const mungap = (w, d) => { const g = new THREE.Group(), W = Math.min(1.1, w * .82), z = -d * .2, D = Math.min(.36, d * .4), wood = elm();
+      box(W, .9, D, wood, 0, .45, z, g); for (let r = 0; r < 2; r++) for (const sx of [-1, 1]) { box(W * .42, .34, .01, pl(0x9a6a40, { rough: .6 }), sx * W * .23, .25 + r * .42, z + D / 2 + .005, g); box(.04, .04, .015, brassK(), sx * .05, .25 + r * .42, z + D / 2 + .012, g); }
+      cyl(.06, .08, .16, pl(0xe8ecf0, { rough: .2 }), -W * .25, .98, z, g, 10); box(.24, .05, .16, pl(0x2a2a2a, { rough: .5 }), W * .2, .93, z, g); return g; };
+    // the jesa table: plain dark wood with flat ends, the family's spirit tablets in a small wooden gamsil shrine, white candles in brass, a row of bowls
+    const jesa = (w, d, o) => { const g = new THREE.Group(), L = Math.min(1.6, w * .8), D = Math.min(.5, d * .4), z = -d * .25, dw = pl(0x3e2a1c, { rough: .5 }), brassJ = brassK();
+      for (const sx of [-1, 1]) box(.05, .62, D * .9, dw, sx * (L / 2 - .06), .31, z, g); box(L, .05, D, dw, 0, .64, z, g);
+      box(.44, .5, .24, dw, 0, .91, z - D * .22, g); box(.5, .05, .28, dw, 0, 1.18, z - D * .22, g); box(.3, .36, .01, pl(0x1e1612, { rough: .6 }), 0, .9, z - D * .22 + .125, g);
+      for (const x of [-.08, .08]) box(.05, .24, .02, pl(0xe8dcc0, { rough: .9 }), x, .9, z - D * .22 + .13, g);   // the tablets
+      for (const sx of [-1, 1]) { cyl(.03, .05, .14, brassJ, sx * L * .38, .73, z + D * .2, g, 8); cyl(.02, .02, .12, pl(0xf4f0e6, { rough: .8 }), sx * L * .38, .86, z + D * .2, g, 8); if (o && o.night) flame(g, sx * L * .38, .95, z + D * .2, .5); }
+      for (let i = 0; i < 4; i++) cyl(.05, .04, .06, pl([0xe8e4d8, 0xb0a890][i % 2], { rough: .3 }), -L * .2 + i * L * .13, .7, z + D * .25, g, 10);
+      return g; };
+    KO = { ancestral: jesa, table: soban, longtable: soban, desk: soban, chair: () => cushion(), stool: () => cushion(), form: (w) => { const g = new THREE.Group(); for (let i = 0; i < Math.max(1, Math.round(w / .6)); i++) { const c = cushion(i); c.position.x = (i - (Math.max(1, Math.round(w / .6)) - 1) / 2) * .6; g.add(c); } return g; },
+      settle: (w, d) => { const g = new THREE.Group(); box(w * .9, .06, d * .6, pl(0xd8b070, { rough: .9 }), 0, .03, 0, g); const c = cushion(1); c.position.set(-w * .2, .06, 0); g.add(c); const t = soban(w * .5, d); t.position.set(w * .2, 0, 0); g.add(t); return g; },   // a boryo mat with a cushion and a soban
+      bed: bedding, canopy: bedding, kingbed: bedding, greatbed: bedding, pallet: bedding, bunk: bedding,
+      chest: bandaji, coffer: (w, d) => bandaji(w * .8, d * .9), cupboard: mungap, sideboard: mungap, dresser: mungap };
+    Object.assign(E, KO);
+  }
   // the rest of the town's gear (trade tools, church, hall, mill, stable, yard) for this kit: kits-works.js
   const KH = { P, M, box, cyl, pl, tm, TEX, fab, met, wd, dk, white, black, glowM, scr, neon, lampAt, flame, build, fitTo, R, C, E };
   const set = name === 'eastern' ? { ...worksE(KH), ...E } : { ...worksC(name, KH), ...C };
@@ -758,6 +796,7 @@ export function makeKit(name, h) {
   };
   if (name === 'eastern') { matOver.wood = () => (MK.timber ??= pl(0x9a7a58, { rough: .8 })); matOver.dark = () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })); }   // trade tools in plain timber, not the house's lacquer
   matOver.cobble = () => M.street;
+  if (name === 'eastern' && h.look === 'korean') { matOver.floor = () => (MK.jangpan ??= tm(TEX.tile('#d0a860', '#c49c56', '#9a7438', 2))); matOver.boards = matOver.floor; matOver.worn = matOver.floor; matOver.hallF = () => (MK.maru ??= tm(TEX.boards('#a07a50', '#946e46', '#5e4630'))); }   // and the hall's open floor is a maru of boards   // ondol floors under oiled jangpan paper, not boards
   // stairs, the spiral's stone, timber in a trade's tools: the kit's own
   const tex = { stair_tread: () => M.tread, wood: () => M.stairWood, pave: () => M.stone, cobble: () => M.street, wood_v: () => M.fence, board: () => M.boards, floor_hall: () => M.hall, ashlar: () => M.wall, encaustic: () => M.hall,
     // church windows: paper lattice (eastern), neon glass (cyber), a lit panel (station); modern and salvage keep stained glass
@@ -768,5 +807,6 @@ export function makeKit(name, h) {
   else Object.assign(tex, { ladder: () => (MK.ladder ??= pl(name === 'scrap' ? 0x7a7a74 : name === 'space' ? 0xd0d6dc : name === 'cyber' ? 0x6a6e7a : 0x9aa0a8, { metal: .6, rough: .4 })), spiral: () => M.tread, newel: () => M.metal, drum: () => M.wallLow,
     jamb: () => (MK.jamb ??= name === 'cyber' ? pl(0x3a3c46, { emissive: 0xb02a8a, ei: .45, rough: .4 }) : name === 'space' ? pl(0xd8dce2, { emissive: 0x60d0ff, ei: .25, rough: .4 }) : name === 'scrap' ? pl(0x6a6a66, { metal: .5, rough: .7 }) : pl(period ? 0x4a2e20 : 0xf2f0ea, { rough: .4 })) });
   if (period) Object.assign(build2, twentiesPieces({ box, cyl, pl, wood: wd, dark: dk }));
+  if (KO) Object.assign(build2, KO);   // the floor-living pieces stand over the modelled eastern furniture
   return { name, period, pal: P, bpal: BP, mat: matOver, build: build2, posts: P.posts, tex, stair: name === 'eastern' ? 'winder' : null, ladder: name === 'modern' || name === 'cyber' || name === 'space' ? 'spiral' : null };
 }

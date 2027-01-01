@@ -320,6 +320,9 @@ WORDS.western = WORDS.twenties;
 // a Japanese town's wards: the machi of a castle town (the planner's saints become these)
 WARDS.japanese = (n, h) => ['Kaji-machi', 'Kon\'ya-machi', 'Uo-machi', 'Tera-machi', 'Samurai-yashiki', 'Honmachi', 'Shinmachi', 'Kawara-machi', 'Daiku-machi', 'Sakana-machi', 'Kome-machi', 'Hatago-machi'][h % 12];
 WORDS.japanese = WORDS.eastern;
+// a Korean town's wards: the -dong of a Joseon town (the planner's saints become these)
+WARDS.korean = (n, h) => ['Jongno-dong', 'Sajik-dong', 'Cheonggye-dong', 'Namchon', 'Bukchon', 'Jangteo-dong', 'Dongmun-dong', 'Seomun-dong', 'Sinchon', 'Baekja-dong', 'Yakjeon-dong', 'Hyanggyo-dong'][h % 12];
+WORDS.korean = [['Parish church', 'Buddhist temple'], ['parish church', 'Buddhist temple'], ['Great church', 'Great temple'], ['Town hall', 'Magistrate\'s office'], ['town hall', 'magistrate\'s office'], ['Market cross', 'Jangseung posts'], ['Inn', 'Jumak'], ['inn', 'jumak'], ['Grammar school', 'Hyanggyo school'], ['Academy', 'Seowon academy'], ['Money house', 'Money-changer'], ['Citadel', 'Government seat'], ['citadel', 'government seat'], ['Drum tower', 'Bell pavilion'], ['Stone lantern', 'Jangseung posts'], ['Silk merchants', 'silk and ramie merchants'], ...WORDS.eastern];
 // Samurai Japan (kit variant 'japanese'): the eastern town's frames and paper walls, but no town wall (castle towns had
 // none), dark wood doors for the red, paper lanterns warm rather than red, indigo curtains; it builds as the eastern kit
 KITS.japanese = { ...KITS.eastern, as: 'eastern', walls: 'none', stele: false, lampC: 0xffc080, lift: .06, fence: 'bamboo',   // eaves nearly straight, gardens behind bamboo fences, not the walled Chinese court (polish r2 2027-01-01)
@@ -327,6 +330,14 @@ KITS.japanese = { ...KITS.eastern, as: 'eastern', walls: 'none', stele: false, l
     cloth_red: pmat(0x2a3a5e, { rough: .8 }), cloth_teal: pmat(0x3a4a5a, { rough: .8 }), cloth_ochre: pmat(0xb89a5a, { rough: .8 }), bamboo: pmat(0x8a7e5a, { rough: .8 }),
     // grey kawara, not the eastern brown tile
     roof_terra: tmat(G.tile('#5a5e66', '#4a4e56', '#383c44'), { rough: .6 }), roof_slate: tmat(G.tile('#54585e', '#44484e', '#34383e'), { rough: .6 }), roof_brown: tmat(G.tile('#5e6168', '#4c4f56', '#3c3f46'), { rough: .6 }), roof_thatch: tmat(G.tile('#8a7a5a', '#7a6a4e', '#5a4a34'), { rough: .9 }) }) };
+
+// Joseon Korea (kit variant 'korean'): the eastern town's frames and walls (Joseon towns were walled, and hanok stand in walled yards), but
+// unpainted brown timber rather than red lacquer (dancheong paint was for palaces and temples), white hanji windows, grey giwa roofs with a gentle lift
+// at the corners, thatched choga for the poor, warm silk lanterns, indigo and white cloth; it builds as the eastern kit
+KITS.korean = { ...KITS.eastern, as: 'eastern', folk: 'korean', stele: false, lampC: 0xffc888, lift: .1,
+  mats: (day) => ({ ...KITS.eastern.mats(day), door: pmat(0x5a4030, { rough: .7 }), wood: pmat(0x6a4a32, { rough: .7 }), beam: pmat(0x5a3e2a, { rough: .75 }), lamp: pmat(0xfff4e0, { emissive: 0xffc070, ei: day ? .4 : 2.2 }),
+    cloth_red: pmat(0x6a4a32, { rough: .7 }), cloth_teal: pmat(0x2e3e62, { rough: .8 }), cloth_ochre: pmat(0xe8e2d2, { rough: .8 }),   // the eastern red posts and frames in plain brown timber
+    roof_terra: tmat(G.tile('#62666c', '#52565c', '#40444a'), { rough: .6 }), roof_slate: tmat(G.tile('#5a5e64', '#4a4e54', '#383c42'), { rough: .6 }), roof_brown: tmat(G.tile('#666a70', '#54585e', '#42464c'), { rough: .6 }), roof_thatch: tmat(G.tile('#5e6268', '#4e5258', '#3c4046'), { rough: .6 }) }) };   // the eastern gate roofs use this key: grey giwa too
 
 // Viking north (kit variant 'norse'): longhouses of dark upright boards under turf and split-shingle roofs, no chimneys (a smoke hole), no
 // town wall (the ring fort is the overworld's castle), streets of beaten earth with plank walks, the medieval townsfolk (polish r2 2027-01-01)

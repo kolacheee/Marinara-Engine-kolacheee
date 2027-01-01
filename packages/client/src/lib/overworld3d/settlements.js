@@ -170,7 +170,7 @@ function planOne(W, s) {
     if (inside[k] && !(ST?.lot && sd[k] > 1.0)) W.street[gk] = Math.min(W.street[gk], 3);
     if (rank >= 2) W.street[gk] = Math.min(W.street[gk], d); else W.roadF.d[gk] = Math.min(W.roadF.d[gk], sd[k] + .3 - .02);
     // downtown (modern): paved and parking between the blocks, past the sidewalk
-    if (inside[k] && ST?.zoneOf && W.street[gk] >= .3 && ST.zoneOf(Math.hypot(x0 + (i + .5) / S - M[0], z0 + (j + .5) / S - M[1]), rank) < 2) W.street[gk] = 3.85; }
+    if (inside[k] && ST?.zoneOf && W.street[gk] >= .3 && ST.zoneOf(Math.hypot(x0 + (i + .5) / S - M[0], z0 + (j + .5) / S - M[1]), rank) < 2) W.street[gk] = ST.paveCore === false ? Math.min(W.street[gk], 3) : 3.85; }   // the old towns' inner wards are yards and gardens, not the raw ground (a Korean town stood in rice paddies, 2027-01-01)
   s.plan = { harbourEnd, reserved, L, inside, dIn, din, sd, M, streets, walled, margin, plazaR, mainAng, entries, R, li };
 }
 

@@ -448,6 +448,17 @@ export function buildCross(b, X) {
     cube('beam', cx - .7, 1.45, cz - .07, cx + .7, 1.75, cz + .07, 16, 16, ''); for (const dx of [-.3, 0, .3]) cube('dark', cx + dx - .06, 1.55, cz - .075, cx + dx + .06, 1.65, cz + .075, 8, 8, '');
     cube('beam', cx - .65, 2.0, cz - .08, cx + .65, 2.1, cz + .08, 16, 16, ''); cube('beam', cx + .72, .3, cz + .3, cx + .82, 1.5, cz + .4, 16, 16, ''); cube('iron', cx + .7, 1.2, cz + .28, cx + .84, 1.25, cz + .42, 8, 8, '');
     solids.push([cx - 1, cz - .7, cx + 1, cz + .7]); return; }
+  // Joseon Korea: a pair of jangseung, the carved village guardian posts (the grim general in black, his consort in white),
+  // each under a painted hat, a tall sotdae pole with a wooden bird beside them, a heap of offering stones at their feet
+  if (k === 'korean') { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    for (const [dx, face] of [[-.42, 'dark'], [.42, 'plaster_white']]) {
+      geo('wood', new THREE.CylinderGeometry(.17, .2, 2.3, 8), M4(cx + dx, 1.15, cz));
+      cube(face, cx + dx - .16, 1.35, cz + .12, cx + dx + .16, 1.85, cz + .19, 16, 16, '');   // the painted face band
+      cube('cloth_red', cx + dx - .1, 1.5, cz + .19, cx + dx + .1, 1.56, cz + .21, 8, 8, ''); cube('cloth_red', cx + dx - .06, 1.38, cz + .19, cx + dx + .06, 1.43, cz + .21, 8, 8, '');   // eyes and mouth
+      geo('dark', new THREE.CylinderGeometry(.13, .26, .32, 8), M4(cx + dx, 2.44, cz)); }
+    geo('wood', new THREE.CylinderGeometry(.04, .05, 3.6, 6), M4(cx + .05, 1.8, cz - .55)); cube('wood', cx - .12, 3.6, cz - .58, cx + .22, 3.7, cz - .52, 8, 8, ''); cube('wood', cx + .16, 3.66, cz - .57, cx + .24, 3.78, cz - .53, 8, 8, '');   // the sotdae and its bird
+    for (const [dx, dz, r] of [[-.1, .45, .16], [.12, .5, .14], [0, .62, .12], [.02, .5, .1]]) geo('stone', new THREE.DodecahedronGeometry(r, 0), M4(cx + dx, r * .6, cz + dz));
+    solids.push([cx - .7, cz - .7, cx + .7, cz + .7]); return; }
   // eastern: a stone lantern on its own low grey pedestal, not a white stepped plinth (eastern panel r7 2026-12-31)
   const ev = k === 'eastern' ? (((b.sd | 0) % 3) + 3) % 3 : 0;   /* dealt by the town seed (eastern panel r6 2027-01-01: the old tree in four squares of six, the lantern in none) */   // eastern rewrite panel 2 2027-01-01: the same lantern post in every square
   if (k === 'eastern' && ev === 1) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);   // a well: a square stone kerb, a windlass on two posts under a little tile roof, a bucket on the rim

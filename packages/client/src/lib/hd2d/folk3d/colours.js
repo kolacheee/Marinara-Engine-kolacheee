@@ -13,7 +13,7 @@ const ON = {
 };
 /** lacquered plates are a darker shade of it */
 const deeper = (h) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * .62).toString(16).padStart(2, '0')).join('');
-const PLAIN = [['top', 0], ['trim', 1], ['accent', 1]], LONG = /^bottom:(robeskirt|qun|robes|gown|dressy|tassel|midi)$/;
+const PLAIN = [['top', 0], ['trim', 1], ['accent', 1]], LONG = /^bottom:(robeskirt|qun|chima|robes|gown|dressy|tassel|midi)$/;
 
 /** The colours the player gave this one's own gear, over any others. gear: a colour by the slot's name. */
 export function inGear(p, gear) {

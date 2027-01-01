@@ -81,7 +81,7 @@ export type WorldGroundLook = (typeof WORLD_GROUND_LOOKS)[number];
 /** Looks within an art family (a sub-setting): the same family's art and music, its built world shown another way.
  *  `overgrown`: a fallen modern world taken back by nature (a zombie apocalypse): abandoned towns and cities of today,
  *  green ground through the paving, trees in the streets, survivors holed up behind barricades. */
-export const WORLD_KIT_VARIANTS = Object.freeze(["overgrown", "frozen", "flooded", "haunted", "western", "japanese", "derelict", "victorian", "norse", "arabian", "pirate"] as const);
+export const WORLD_KIT_VARIANTS = Object.freeze(["overgrown", "frozen", "flooded", "haunted", "western", "japanese", "derelict", "victorian", "norse", "arabian", "pirate", "korean"] as const);
 export type WorldKitVariant = (typeof WORLD_KIT_VARIANTS)[number];
 
 /** What a stretch of ground is, for travel: open ground anyone can cross, water a boat or a bridge

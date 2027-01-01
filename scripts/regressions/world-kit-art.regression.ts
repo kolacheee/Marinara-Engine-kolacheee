@@ -71,6 +71,7 @@ try {
     small_town_horror: "modern",
     wild_west: "jazz_age",
     feudal_japan: "wuxia",
+    joseon_korea: "wuxia",
     derelict_space: "scifi",
     victorian: "jazz_age",
     norse_saga: "fantasy",

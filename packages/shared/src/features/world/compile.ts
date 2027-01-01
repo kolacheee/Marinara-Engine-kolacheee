@@ -2145,60 +2145,65 @@ function settingPlaceNames(seed: number, kit: WorldKit): (culture: string) => st
     );
   const variant = worldKitVariant(kit);
   const vocab =
-    variant === "japanese"
+    variant === "korean"
       ? [
-          "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
-          "mura machi zawa hara kawa yama saki shima da ta oka hama",
+          "Han Cheong Dong Seo Nam Buk Song Gyeong Jeon Hwa Pyeong Gang An Yang Sin Cheon Geum Baek",
+          "-ri -dong -gol -chon ju won seong san do po gang nae",
         ]
-      : variant === "norse"
+      : variant === "japanese"
         ? [
-            "Arn Bjorn Eld Falk Grim Hrafn Holm Kald Lund Orm Sig Skar Stein Sol Thor Ulf Vind",
-            "gard stad vik fjord nes dal by heim borg",
+            "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
+            "mura machi zawa hara kawa yama saki shima da ta oka hama",
           ]
-        : variant === "arabian"
+        : variant === "norse"
           ? [
-              "Qasr Wadi Bir Ain Tell Jabal Dar Ras Bab",
-              "al-Rih al-Nur al-Qamar al-Safa al-Milh al-Zahra al-Nakhl al-Bahr al-Shams al-Fidda al-Warda al-Saqr al-Yasmin",
+              "Arn Bjorn Eld Falk Grim Hrafn Holm Kald Lund Orm Sig Skar Stein Sol Thor Ulf Vind",
+              "gard stad vik fjord nes dal by heim borg",
             ]
-          : variant === "pirate"
+          : variant === "arabian"
             ? [
-                "Gull Coral Salt Palm Storm Rum Shark Turtle Anchor Gallows Silver Pearl Parrot Cutlass Hangman's Lantern",
-                "Cay Bay Cove Harbor Reef Point Haven Landing",
+                "Qasr Wadi Bir Ain Tell Jabal Dar Ras Bab",
+                "al-Rih al-Nur al-Qamar al-Safa al-Milh al-Zahra al-Nakhl al-Bahr al-Shams al-Fidda al-Warda al-Saqr al-Yasmin",
               ]
-            : variant === "western"
+            : variant === "pirate"
               ? [
-                  "Dry Dusty Silver Copper Red Lone Broken Coyote Eagle Bitter Sage Cotton Buffalo Rattlesnake Mesquite Widow's",
-                  "Creek Gulch Springs Flats Bluff Ridge Rock Crossing Wells",
+                  "Gull Coral Salt Palm Storm Rum Shark Turtle Anchor Gallows Silver Pearl Parrot Cutlass Hangman's Lantern",
+                  "Cay Bay Cove Harbor Reef Point Haven Landing",
                 ]
-              : family === "wuxia"
+              : variant === "western"
                 ? [
-                    "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
-                    "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
+                    "Dry Dusty Silver Copper Red Lone Broken Coyote Eagle Bitter Sage Cotton Buffalo Rattlesnake Mesquite Widow's",
+                    "Creek Gulch Springs Flats Bluff Ridge Rock Crossing Wells",
                   ]
-                : family === "modern" || family === "jazz_age"
+                : family === "wuxia"
                   ? [
-                      "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
-                      "ford ton ham bury wick bridge field haven brook vale",
+                      "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
+                      "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
                     ]
-                  : family === "wasteland"
+                  : family === "modern" || family === "jazz_age"
                     ? [
-                        "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
-                        "well yard ridge shelter camp hollow watch reach pit crossing",
+                        "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
+                        "ford ton ham bury wick bridge field haven brook vale",
                       ]
-                    : cyber
+                    : family === "wasteland"
                       ? [
-                          "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
-                          "Ward Block District Stack Hub Loop Grid Spire",
+                          "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
+                          "well yard ridge shelter camp hollow watch reach pit crossing",
                         ]
-                      : family === "scifi"
+                      : cyber
                         ? [
-                            "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
-                            "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                            "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
+                            "Ward Block District Stack Hub Loop Grid Spire",
                           ]
-                        : [
-                            "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
-                            "ador ath enor eth ilor imar ond oris oth uin yth aren",
-                          ];
+                        : family === "scifi"
+                          ? [
+                              "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
+                              "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                            ]
+                          : [
+                              "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
+                              "ador ath enor eth ilor imar ond oris oth uin yth aren",
+                            ];
   const stems = vocab[0]!.split(" ");
   const ends = vocab[1]!.split(" ");
   const prefixes =

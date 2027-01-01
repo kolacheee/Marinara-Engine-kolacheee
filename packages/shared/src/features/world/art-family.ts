@@ -90,6 +90,7 @@ export function worldKitWordsFamily(kit: { id: string; family?: string; variant?
   if (variant === "western") return "frontier";
   if (variant === "victorian") return "victorian";
   if (variant === "japanese") return "japan";
+  if (variant === "korean") return "korea";
   if (variant === "norse" || variant === "arabian" || variant === "pirate") return variant;
   return worldKitArtFamily(kit);
 }
