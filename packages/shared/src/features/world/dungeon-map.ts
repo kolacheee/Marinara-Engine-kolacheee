@@ -826,6 +826,8 @@ const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWor
     dungeon_temple: { cyberpunk: ruin("Forgotten shrine", "old carved walls under the city"), space: ruin("Precursor ruin", "carved walls of an older people") },
     cave_rock: { cyberpunk: tunnels("Undercity tunnels"), space: tunnels("Rock tunnels") },
     dungeon_crypt: {
+      // an eastern world's carved crypt: a tomb of lacquered coffins and red columns (eastern round-36 panel: a western crypt's words)
+      eastern: { label: "Tomb vault", floor: "worn brick", wall: "brick vault walls", liquid: "seep water", props: ["a lacquered coffin", "a skeleton", "a torch stand", "a chest", "a spike trap", "stairs down", "a cracked stone brazier", "a red column"] },
       twenties: mausoleum,
       modern: mausoleum,
       // (a wasteland's carved crypt is drawn as the old stone one: its own words fit what the party sees)
@@ -849,7 +851,7 @@ const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWor
         { label: "Institution", floor: "linoleum and terrazzo", wall: "painted plaster over glazed brick", liquid: "standing water", props: ["a table", "an iron bed", "steel shelving", "a radiator", "a locker", "a door", "a locked door", "rubble"] },
       ]),
     ),
-    dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 3), "a rat nest", ...sewer.props.slice(4, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } , cyberpunk: duct("Drainage tunnels"), space: duct("Reclamation ducts") },
+    dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 3), "a rat nest", ...sewer.props.slice(4, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } , cyberpunk: duct("Drainage tunnels"), space: duct("Reclamation ducts") , eastern: { label: "Drainage culvert", floor: "stone walkways", wall: "dressed stone culvert walls", liquid: "drain water", props: ["a grate", "a pipe outlet", "junk", "a rat nest", "a crate", "a ladder up", "a glazed water jar", "a glazed jar"] } },
   };
 })();
 
