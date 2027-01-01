@@ -43,6 +43,13 @@ const gameOf = (places: unknown[], earth?: unknown) => {
   const specs = list.map((each) => worldTownHd2dSpec(game, la.id, undefined, each.key)!);
   assert.equal(specs[0]!.city, "los angeles", "the middle district lies round the city's own middle");
   assert.equal(specs[names.indexOf("Santa Monica")]!.city, "los angeles/santa monica");
+  // each stands where its quarter does: Santa Monica on the sea, Hollywood far from the river and the port
+  assert.equal(specs[names.indexOf("Santa Monica")]!.csite, "coast");
+  assert.equal(specs[names.indexOf("Hollywood")]!.csite, "plain");
+  assert.notEqual(specs[names.indexOf("Hollywood")]!.basis, "port");
+  assert.ok(!specs[names.indexOf("Hollywood")]!.cflags.split(",").includes("port"));
+  // one cathedral, downtown where the real one stands, not one in every district
+  assert.deepEqual(specs.filter((each) => each.cflags.split(",").includes("bishop")).map((each) => each.city), ["los angeles"]);
   assert.equal(new Set(specs.map((spec) => spec.seed)).size, list.length, "each district its own streets");
   for (const spec of specs) assert.ok(spec.cpop > 0 && spec.cpop <= WORLD_TOWN_DISTRICT_PEOPLE);
   // the party is where it last went, else where the city is entered

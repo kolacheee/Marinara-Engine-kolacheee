@@ -264,26 +264,32 @@ function townParts(
   const area = (earth?.area ?? "").toLowerCase();
   const region: WorldTownHd2dSpec["region"] =
     /netherland|holland|flanders|belgi|brabant|low countr|antwerp|bruges|ghent/.test(area) ? "lc" : "en";
-  // What its maker says of it goes before what the world does; a harbour still needs water.
-  const flags = [
-    (made.cathedral ??
-    (/cathedral|bishop|see\b|holy city|temple city/.test(tags) ||
-      (cpop >= 20000 && hash(place.drawn?.id ?? place.id) % 3 === 0)))
-      ? "bishop"
-      : "",
-    coast ? "port" : "",
-    (made.university ?? /universit|college|academy|scholar/.test(tags)) ? "university" : "university=0",
-  ].filter(Boolean);
   const draw = place.drawn ?? { seed: game.seed, id: place.id };
   const cityAs = real
     ? [worldEarthFold(place.name), ...(district?.quarter ? [district.quarter] : !district && quarter ? [quarter] : [])].join("/").slice(0, 40)
     : "";
+  // a district stands where its quarter does: Santa Monica on the sea, Hollywood away from the river and the port
+  const here = real && district?.quarter ? (worldCityPlan(cityAs) ?? real) : real;
+  const wet = district?.quarter && here ? here.site === "coast" || here.site === "lake" : coast;
+  // What its maker says of it goes before what the world does; a harbour still needs water.
+  const flags = [
+    // a district has the real city's cathedral where it stands, not one in every district
+    (made.cathedral ??
+    (district && here
+      ? here.marks.some((each) => !each.far && Math.hypot(each.x, each.y) <= 1.5 && /cathedral|minster|duomo|basilica/i.test(each.name))
+      : /cathedral|bishop|see\b|holy city|temple city/.test(tags) ||
+        (cpop >= 20000 && hash(`${place.drawn?.id ?? place.id}${district?.quarter ? `|${district.quarter}` : ""}`) % 3 === 0)))
+      ? "bishop"
+      : "",
+    coast && wet ? "port" : "",
+    (made.university ?? /universit|college|academy|scholar/.test(tags)) ? "university" : "university=0",
+  ].filter(Boolean);
   const spec: WorldTownHd2dSpec = {
     seed: district && district.key !== districts[0]!.key ? (hash(`${draw.seed}|${draw.id}|${district.key}`) % 99991) + 1 : made.draw ?? (hash(`${draw.seed}|${draw.id}`) % 99991) + 1,
     rank,
     cpop,
-    basis: made.basis && (coast || !/port|fishing/.test(made.basis)) ? made.basis : basis,
-    csite: real?.site ?? (coast ? (around.lake ? "lake" : "coast") : river ? "river" : "plain"),
+    basis: made.basis && (coast || !/port|fishing/.test(made.basis)) ? made.basis : wet || !/port|fishing/.test(basis) ? basis : here?.site === "river" ? "bridge" : "market",
+    csite: here?.site ?? (coast ? (around.lake ? "lake" : "coast") : river ? "river" : "plain"),
     ground: made.ground ?? (around.hills >= 0.2 || /hill|mountain|highland|crag/.test(tags) ? "hill" : "flat"),
     planted: made.planted ?? (plan === "grid" || /planted|new town|bastide|founded|colony/.test(tags)),
     cyear: year,
@@ -292,7 +298,7 @@ function townParts(
     trade:
       made.trade ??
       (/cloth|wool|weav|dye|textile/.test(tags) ? "cloth" : /tann|leather|hide/.test(tags) ? "tanning" : ""),
-    ...((real ? real.site === "lake" : coast && around.lake) ? { lake: true } : {}),
+    ...((here ? here.site === "lake" : coast && around.lake) ? { lake: true } : {}),
     ...(plan && cpop ? { plan } : {}),
     ...(real ? { city: cityAs } : {}),
     ...(made.walled === undefined || cpop ? {} : { walled: made.walled }),
