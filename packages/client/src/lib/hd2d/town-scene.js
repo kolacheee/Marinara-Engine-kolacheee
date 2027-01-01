@@ -457,7 +457,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (dx) cube('ashlar', x + 1 - .09, bot, y, x + 1 + .09, top, y + 1, 64, 64, 'b'); else cube('ashlar', x, bot, y + 1 - .09, x + 1, top, y + 1 + .09, 64, 64, 'b'); } }
   Bk.setLift(null);
   // bridges: stone parapets over the river, timber rails over the ditch and streams
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'bridge') continue;
+  // a road laid straight over a canal is a bridge all the same: water both sides of it gets the parapets (modern panels r1-r3 2027-01-01: roads crossing the canal with no bridge)
+  const XROAD = new Set(['main', 'street', 'road', 'lane', 'alley']), crossW = (x, y) => XROAD.has(at(x, y)) && ((WATERK.has(at(x, y - 1)) && WATERK.has(at(x, y + 1))) || (WATERK.has(at(x - 1, y)) && WATERK.has(at(x + 1, y))) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WATERK.has(at(x + dx, y + dy)) && at(x - dx, y - dy) === 'bridge'));
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'bridge' && !crossW(x, y)) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (!WATERK.has(n)) continue; const big = n === 'river';
       const [x0, z0, x1, z1] = dx > 0 ? [x + .86, y, x + 1, y + 1] : dx < 0 ? [x, y, x + .14, y + 1] : dy > 0 ? [x, y + .86, x + 1, y + 1] : [x, y, x + 1, y + .14];
       const along = dy !== 0 ? 'x' : 'z', post = (t, k, w, h, y0 = 0) => { const px = along === 'x' ? x + t : (x0 + x1) / 2, pz = along === 'z' ? y + t : (z0 + z1) / 2; cube(k, px - w, y0, pz - w, px + w, y0 + h, pz + w, 16, 16, ''); };
@@ -568,6 +570,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch)$/.test(key) ? roof : key === 'door' ? door : null; }; }
   const houseTint = (L) => { if (houseTintX) return houseTintX(L); const t = rngOf(seed * 1291 + ((L.plot ?? L.id) + 1) * 613), wash = WASH[Math.floor(t() * WASH.length)], roof = .88 + t() * .2, rw = 1 + (t() - .5) * .06, tim = t() < .3 ? [.62, .6, .6] : t() < .5 ? [1.12, 1.06, 1] : [1, 1, 1], paint = PAINT[Math.floor(t() * PAINT.length)];
     return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch|flat)$/.test(key) ? [roof * rw, roof, roof / rw] : /^shutter_|^door$/.test(key) ? paint : key === 'beam' ? tim : null; };
+  // no house stands in the water: a lot whose ground runs into a canal or stream is left a garden (modern panels r1-r3 2027-01-01: houses standing in the canal)
+  { const WETK = new Set(['stream', 'river', 'sea', 'ditch']); for (const L of lots) { let wet = false; for (let y = Math.floor(L.y); y < Math.ceil(L.y + L.d) && !wet; y++) for (let x = Math.floor(L.x); x < Math.ceil(L.x + L.w); x++) if (WETK.has(at(x, y))) { wet = true; break; } if (wet) { dropLot.add(L.id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && lotId[i] === L.id) P.g[i] = 'yard'; } } }
   for (const L of lots) { swapDone(); yield;
     if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
     Bk.setLift(lotPlat[L.id]);
@@ -1913,7 +1917,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
     { let sxs = 0, szs = 0, n = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.g[I(x, y)] === 'square') { sxs += x + .5; szs += y + .5; n++; } X.focus = n ? [sxs / n, szs / n] : [MW / 2, MH / 2]; }
     for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
       try { if (b.type === 'tenterground') { const cs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.apr[I(x, y)] === b.id && P.g[I(x, y)] === 'yardC') cs.push([x, y]); buildTenter(b, X, cs); }
-        else if (b.monument || !b.planner) buildCross(XK?.name === 'eastern' ? { ...b, sd: seed } : b, X);
+        else if (b.monument || !b.planner) { let bb = b;
+          // a village raises its memorial at the side of its square in two villages of three, against a house front or by the road, not always in the middle (1920s panels r4-r6 2027-01-01: every village put the cross at the centre of its square)
+          if (XK?.name === 'twenties' && (P.rank | 0) === 0 && seed % 3 !== 0) { const sqC = (x, y) => at(x, y) === 'square', side = [[0, -1], [0, 1], [-1, 0], [1, 0]][Math.floor(seed / 3) % 4], cx0 = b.x0 + b.W / 2, cy0 = b.y0 + b.H / 2; let best = null, bd = 1e9;
+            for (let y = 1; y < MH - 2; y++) for (let x = 1; x < MW - 2; x++) { if (!(sqC(x, y) && sqC(x + 1, y) && sqC(x, y + 1) && sqC(x + 1, y + 1))) continue; const ex = side[0] ? x + (side[0] > 0 ? 2 : -1) : x, ey = side[1] ? y + (side[1] > 0 ? 2 : -1) : y; if (sqC(ex, ey) && sqC(ex + (side[1] ? 1 : 0), ey + (side[0] ? 1 : 0))) continue;   /* the 2x2 touches the square's edge on that side */
+              const d = Math.hypot(x + 1 - cx0, y + 1 - cy0); if (d < bd && d < 9) { bd = d; best = [x, y]; } }
+            if (best) bb = { ...b, x0: best[0], y0: best[1], W: 2, H: 2 }; }
+          buildCross(XK?.name === 'eastern' ? { ...bb, sd: seed } : bb, X); }
         else { const pl = planOf(b.planner, { seed, ...(b.opt || {}) }), S3 = buildShell(b, pl, X); if (XK?.patch && b.W * b.H >= 24) { const rp = rngOf(seed * 59 + b.id * 37), X0 = b.x0 + .3, X1 = b.x0 + b.W - .3, Z0 = b.y0 + .3, Z1 = b.y0 + b.H - .3;   // a salvaged hall is lived in (scrap panel r9 2026-12-31: two untouched warehouses): patched sheets, a lean-to shed, drums by it
             for (let k = 0; k < 5; k++) { const side = Math.floor(rp() * 4), t = rp(), y0 = .2 + rp() * 1.6, h = .5 + rp() * .8, w = .6 + rp() * .9, kk = ['roof_terra', 'iron', 'wood', 'boat_b'][Math.floor(rp() * 4)];
               if (side < 2) { const z = side ? Z1 : Z0, x = X0 + t * Math.max(.1, X1 - X0 - w); cube(kk, x, y0, z + (side ? -.02 : -.04), x + w, y0 + h, z + (side ? .04 : .02), 16, 16, ''); } else { const x = side === 3 ? X1 : X0, z = Z0 + t * Math.max(.1, Z1 - Z0 - w); cube(kk, x + (side === 3 ? -.02 : -.04), y0, z, x + (side === 3 ? .04 : .02), y0 + h, z + w, 16, 16, ''); } }
