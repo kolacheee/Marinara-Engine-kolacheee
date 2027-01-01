@@ -165,6 +165,7 @@ export * from "./features/world/journal.js";
 export * from "./features/world/atlas.js";
 export * from "./features/world/overworld.js";
 export * from "./features/world/climate.js";
+export * from "./features/world/planets.js";
 export * from "./features/world/environment.js";
 export * from "./features/world/town.js";
 export * from "./features/world/town-peoples.js";
