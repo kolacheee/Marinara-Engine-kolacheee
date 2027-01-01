@@ -67,6 +67,10 @@ export interface CompanyMenu {
   week?: Record<string, number>;
   /** The day the week's counts began. */
   weekFrom?: number;
+  /** Last week's sales, by item: what the cooks keep in stock for, while this week's counts are still low. */
+  lastWeek?: Record<string, number>;
+  /** Customers who came on the last day served, served or not: what the cooks keep in stock for. */
+  demand?: number;
   /** What the journal was last told ran out, and the dishes it was told could become the signature. */
   soldOutTold?: string[];
   signatureTold?: string[];
@@ -268,6 +272,7 @@ export function companyMenuAfter(
   day: number,
   result: {
     served: number;
+    customers?: number;
     sold: Record<string, number>;
     fineSold?: Record<string, number>;
     missed?: Partial<Record<CompanyTasteTag, number>>;
@@ -280,6 +285,7 @@ export function companyMenuAfter(
   each = 1,
 ): void {
   if (menu.weekFrom === undefined || day - menu.weekFrom >= 7) {
+    if (menu.week && Object.keys(menu.week).length) menu.lastWeek = menu.week;
     menu.weekFrom = day;
     menu.week = {};
     menu.missed = {};
@@ -296,6 +302,7 @@ export function companyMenuAfter(
     if (next >= 1) delete appeal[name];
     else appeal[name] = Math.round(next * 1000) / 1000;
   }
+  menu.demand = result.customers ?? menu.demand;
   const week = (menu.week ??= {});
   for (const [name, n] of Object.entries(sold)) week[name] = (week[name] ?? 0) + n;
   const fine = (menu.fine ??= {});
