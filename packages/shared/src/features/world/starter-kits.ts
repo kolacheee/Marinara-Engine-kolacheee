@@ -2095,7 +2095,7 @@ const smallTownHorror: WorldKitInput = {
       ["motel clerk", ["motel"]],
       ["groundskeeper", ["cemetery"]],
       ["pastor", ["old_church"]],
-      ["deputy", ["sheriffs_office"]],
+      ["deputy", ["sheriff_s_office"]],
       ["teacher", ["school"]],
       ["radio host", ["radio_station"]],
       ["mechanic", ["gas_station"]],
@@ -2203,8 +2203,8 @@ const wildWest: WorldKitInput = {
   people: {
     roles: roles(
       ["bartender", ["saloon"]],
-      ["sheriff", ["sheriffs_office"]],
-      ["deputy", ["sheriffs_office"]],
+      ["sheriff", ["sheriff_s_office"]],
+      ["deputy", ["sheriff_s_office"]],
       ["stableman", ["livery_stable"]],
       ["shopkeeper", ["general_store"]],
       ["station agent", ["rail_depot"]],
@@ -2295,6 +2295,8 @@ const feudalJapan: WorldKitInput = {
     { id: "province", label: "province" },
     { id: "domain", label: "domain" },
     { id: "town", label: "town", settlements: true },
+    // a machi of a town, and the caves and old shrines a few steps out of it (the sites of generator 2)
+    { id: "machi", label: "machi" },
   ],
   sizes: named("farming hamlet", "fishing village", "post station", "temple town", "castle town"),
   groupKinds: named("samurai house", "clan", "temple", "shrine", "merchant house", "ninja clan", "ronin band", "guild", "village headmen", "bandit gang", "pirate fleet", "shogunate office"),

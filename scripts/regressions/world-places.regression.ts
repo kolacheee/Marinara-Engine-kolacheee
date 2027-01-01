@@ -238,10 +238,12 @@ for (const kit of kits) {
             if (terrainAt(each, place.at.x + dx, place.at.y + dy)?.kind === "water") return true;
         return false;
       };
-      for (const [key, each] of [
+      // The sums compare generator 4 with 5 on the original kits. A sub-setting kit (a variant) lives on its hard ground by
+      // design, the desert, the frozen waste, the drowned coast, so it has little better ground to move to.
+      for (const [key, each] of kit.variant ? [] : ([
         ["v4", old],
         ["v5", world],
-      ] as const) {
+      ] as const)) {
         const settlements = each.places.filter((place) => place.rank !== undefined);
         if (key === "v5") count += settlements.length;
         waterside[key] += settlements.filter((place) => besideWater(each, place)).length;
