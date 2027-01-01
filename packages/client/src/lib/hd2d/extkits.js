@@ -331,9 +331,10 @@ WARDS.korean = (n, h) => ['Jongno-dong', 'Sajik-dong', 'Cheonggye-dong', 'Namcho
 WORDS.korean = [...WORDS.eastern, ['Parish church', 'Buddhist temple'], ['parish church', 'Buddhist temple'], ['Great church', 'Great temple'], ['Town hall', 'Magistrate\'s office'], ['town hall', 'magistrate\'s office'], ['Market cross', 'Jangseung posts'], ['Inn', 'Jumak'], ['inn', 'jumak'], ['Grammar school', 'Hyanggyo school'], ['Academy', 'Seowon academy'], ['Money house', 'Money-changer'], ['Citadel', 'Government seat'], ['citadel', 'government seat'], ['Drum tower', 'Bell pavilion'], ['Stone lantern', 'Jangseung posts'], ['Silk merchants', 'silk and ramie merchants']];
 // Samurai Japan (kit variant 'japanese'): the eastern town's frames and paper walls, but no town wall (castle towns had
 // none), dark wood doors for the red, paper lanterns warm rather than red, indigo curtains; it builds as the eastern kit
-KITS.japanese = { ...KITS.eastern, as: 'eastern', folk: 'japanese', walls: 'none', stele: false, lampC: 0xffc080, lift: .06, fence: 'bamboo',   // eaves nearly straight, gardens behind bamboo fences, not the walled Chinese court (polish r2 2027-01-01)
+KITS.japanese = { ...KITS.eastern, as: 'eastern', folk: 'japanese', walls: 'none', stele: false, lampC: 0xffc080, lift: .06, fence: 'bamboo', noren: true,
+  gt: { ...KITS.eastern.gt, main: 'path', street: 'path', square: 'path', alley: 'dirt' },   // Edo streets and market grounds were packed earth, swept and sprinkled, not flagged (Japan walk-in panel 2027-01-01)   // eaves nearly straight, gardens behind bamboo fences, not the walled Chinese court (polish r2 2027-01-01)
   mats: (day) => ({ ...KITS.eastern.mats(day), door: pmat(0x3a2a20, { rough: .6 }), wood: pmat(0x3a2a20, { rough: .6 }), lamp: pmat(0xfff0d8, { emissive: 0xffb060, ei: day ? .4 : 2.2 }),
-    cloth_red: pmat(0x2a3a5e, { rough: .8 }), cloth_teal: pmat(0x3a4a5a, { rough: .8 }), cloth_ochre: pmat(0xb89a5a, { rough: .8 }), bamboo: pmat(0x8a7e5a, { rough: .8 }),
+    cloth_red: pmat(0x30508a, { rough: .8 }), cloth_teal: pmat(0x3a4a5a, { rough: .8 }), cloth_ochre: pmat(0xb89a5a, { rough: .8 }), bamboo: pmat(0x8a7e5a, { rough: .8 }),
     // grey kawara, not the eastern brown tile
     roof_terra: tmat(G.tile('#5a5e66', '#4a4e56', '#383c44'), { rough: .6 }), roof_slate: tmat(G.tile('#54585e', '#44484e', '#34383e'), { rough: .6 }), roof_brown: tmat(G.tile('#5e6168', '#4c4f56', '#3c3f46'), { rough: .6 }), roof_thatch: tmat(G.tile('#8a7a5a', '#7a6a4e', '#5a4a34'), { rough: .9 }) }) };
 
@@ -449,6 +450,23 @@ export function sweptGable(tri, base0, base1, apex, vw0, vw1, rise0) {
 // D = { THREE, geo(key, g, m), cube(key, x0, y0, z0, x1, y1, z1, tw, th, skip), poly(key, pts, away) }, hw/hd = the tower top's half sizes
 export function towerTop(kit, D, H, cx, cz, hw, hd, snow) {
   const { THREE, geo, cube, poly } = D, V = (x, y, z) => new THREE.Vector3(x, y, z), s0 = Math.min(hw, hd), M = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+  // an eastern keep or gatehouse (tenshu, a gate pavilion): white-walled storeys, each under its own grey hipped skirt, no
+  // battlements (Japan walk-in panel 2027-01-01: a crenellated European keep stood in a Japanese town)
+  if (kit === 'tenshu') {
+    const rk = snow ? 'roof_snow' : 'roof_slate', away = (y) => V(cx, y - 9, cz); let y = H, top = 0;
+    cube(rk, cx - hw - .35, H - .05, cz - hd - .35, cx + hw + .35, H + .08, cz + hd + .35, 32, 32, '');   // the skirt over the ground storey
+    for (let k = 0; k < 3; k++) {
+      const w = s0 * (.86 - .2 * k), e = w + .42, i = w * .55, last = k === 2;
+      cube('plaster_white', cx - w, y, cz - w, cx + w, y + .78, cz + w, 32, 32, 'b');
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cube('beam', cx + a * w - .05, y, cz + b * w - .05, cx + a * w + .05, y + .78, cz + b * w + .05, 16, 16, '');
+      cube('beam', cx - w - .02, y + .3, cz - w - .02, cx + w + .02, y + .42, cz + w + .02, 16, 16, '');   // the window band
+      const ey = y + .74, iy = y + (last ? 1.4 : 1.0), E = [V(cx - e, ey, cz - e), V(cx + e, ey, cz - e), V(cx + e, ey, cz + e), V(cx - e, ey, cz + e)];
+      const In = last ? [V(cx - i * .5, iy, cz), V(cx + i * .5, iy, cz), V(cx + i * .5, iy, cz), V(cx - i * .5, iy, cz)] : [V(cx - i, iy, cz - i), V(cx + i, iy, cz - i), V(cx + i, iy, cz + i), V(cx - i, iy, cz + i)];
+      for (let q = 0; q < 4; q++) poly(rk, [E[q], E[(q + 1) % 4], In[(q + 1) % 4], In[q]], away(iy));
+      y = last ? iy : ey + .02; top = iy;
+    }
+    return top + .1 - H;
+  }
   if (kit === 'eastern') {
     const rk = snow ? 'roof_snow' : 'roof_slate', away = (y) => V(cx, y - 9, cz); let y = H, top = 0;
     for (let k = 0; k < 3; k++) {

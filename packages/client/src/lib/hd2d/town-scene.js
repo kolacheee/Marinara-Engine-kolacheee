@@ -845,6 +845,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
         const ay = 1.78, ao = -.85, av = 1.42;
         if (XK && !XK.paper && XK.name !== 'scrap' && XK.name !== 'twenties') group(() => { const top = XK.hab ? 'glass' : XK.neon ? 'iron' : ck, lip = XK.neon && /^cloth_/.test(ck) ? 'neon_' + ck : XK.hab ? 'lamp' : 'iron';   // a flat canopy off the fascia: steel and glass, not cloth
           lbox(top, s0 - .1, -.75, ay - .08, shopEnd + .1, 0, ay, 32, 32, ''); lbox(lip, s0 - .1, -.78, ay - .14, shopEnd + .1, -.75, ay, 16, 16, ''); });
+        else if (XK?.noren) group(() => {   // Japan (walk-in panel 2027-01-01: Chinese cloth awnings): a short tiled eave (hisashi) over the front, the shop's noren hung from the lintel in split panels
+          const ey = ay + .18, eo = -.5, ek = /thatch/.test(roofK) ? 'roof_slate' : roofK; quad(ek, P3(s0 - .15, eo, ey - .26), P3(shopEnd + .15, eo, ey - .26), P3(shopEnd + .15, -.02, ey), P3(s0 - .15, -.02, ey), 32, 32);
+          quad(ek, P3(shopEnd + .15, -.02, ey - .02), P3(shopEnd + .15, eo, ey - .28), P3(s0 - .15, eo, ey - .28), P3(s0 - .15, -.02, ey - .02), 32, 32);
+          lbox('beam', s0 - .05, -.1, ay - .04, shopEnd + .05, -.04, ay + .02, 16, 16, '');   // the curtain rod
+          const nk = L.id % 4 === 3 ? 'cloth_ochre' : 'cloth_red', len = L.id % 2 ? .62 : .42, np = Math.max(2, Math.round((shopEnd - s0) / .34)), pw = (shopEnd - s0) / np;
+          for (let k = 0; k < np; k++) { const a = s0 + k * pw; lbox(nk, a + .015, -.09, ay - len, a + pw - .015, -.07, ay - .02, 16, 16, ''); }
+          lbox('plaster_white', s0 + (shopEnd - s0) / 2 - .12, -.095, ay - len * .62, s0 + (shopEnd - s0) / 2 + .12, -.092, ay - len * .3, 16, 16, ''); });   // the house mark in white across the middle
         else group(() => { quad(ck, P3(s0 - .1, ao, av), P3(shopEnd + .1, ao, av), P3(shopEnd + .1, -.02, ay), P3(s0 - .1, -.02, ay), 32, 32);
         quad(ck, P3(shopEnd + .1, -.02, ay - .02), P3(shopEnd + .1, ao, av - .02), P3(s0 - .1, ao, av - .02), P3(s0 - .1, -.02, ay - .02), 32, 32);
         quad(ck, P3(s0 - .1, ao, av - .14), P3(shopEnd + .1, ao, av - .14), P3(shopEnd + .1, ao, av), P3(s0 - .1, ao, av), 32, 32);
@@ -852,7 +859,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
         HS.shopA = [s0, shopEnd]; if (W >= 3) door(mir ? .55 : W - .55); else door(mir ? .5 : W - .5, .3);
         // hanging sign on an iron bracket
         group(() => { const sa = mir ? (W >= 3 ? .08 : W - .1) : W >= 3 ? W - .08 : .1;
-          if (XK?.paper) { lbox('beam', sa - .02, -.5, 2.25, sa + .02, 0, 2.29, 16, 16, ''); lbox(L.id % 3 ? 'cloth_red' : 'dark', sa - .015, -.44, .95, sa + .015, -.1, 2.25, 32, 32, ''); lbox('gold', sa - .017, -.31, 1.15, sa + .017, -.23, 2.1, 16, 16, '');   // a long shop banner, its name in gold down the cloth
+          if (XK?.noren) { lbox('dark', sa - .09, -.04, 2.08, sa + .09, .02, 2.5, 16, 16, ''); lbox('plaster_white', sa - .07, -.045, 2.12, sa + .07, -.04, 2.46, 16, 16, ''); }   // a wooden kanban board up by the eave, not the Chinese gold-lettered banner
+          else if (XK?.paper) { lbox('beam', sa - .02, -.5, 2.25, sa + .02, 0, 2.29, 16, 16, ''); lbox(L.id % 3 ? 'cloth_red' : 'dark', sa - .015, -.44, .95, sa + .015, -.1, 2.25, 32, 32, ''); lbox('gold', sa - .017, -.31, 1.15, sa + .017, -.23, 2.1, 16, 16, '');   // a long shop banner, its name in gold down the cloth
             for (const la of [s0 + .2, shopEnd - .2]) { lbox('iron', la - .01, -.1, 1.9, la + .01, 0, 1.92, 16, 16, ''); lbox('cloth_red', la - .09, -.21, 1.6, la + .09, -.03, 1.88, 16, 16, ''); lbox('gold', la - .06, -.18, 1.56, la + .06, -.06, 1.6, 16, 16, ''); } }
           else if (XK && !XK.neon && !XK.hab && XK.name !== 'scrap') { lbox('iron', sa - .02, -.55, 2.05, sa + .02, 0, 2.09, 16, 16, ''); lbox('lamp', sa - .05, -.5, 1.62, sa + .05, -.1, 2.02, 16, 16, ''); lbox(ck, sa - .055, -.46, 1.66, sa + .055, -.14, 1.98, 32, 32, ''); }   // a lit box sign
           else if (XK?.hab) { lbox('iron', sa - .02, -.1, 1.5, sa + .02, 0, 2.2, 16, 16, ''); lbox('stained', sa - .01, -.62, 1.55, sa + .01, -.1, 2.1, 16, 16, ''); lbox('lamp', sa - .02, -.64, 1.53, sa + .02, -.08, 1.56, 16, 16, ''); }   // a holo pane on a stalk
@@ -1884,6 +1892,19 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else { geo(paint, new THREE.BoxGeometry(L, .6, Wd), at3(0, .74, 0)); for (let k = 0; k < 5; k++) for (const sz of [-1, 1]) geo('dark', new THREE.BoxGeometry(.38, .26, .02), at3(-L / 2 + .35 + k * .55, .84, sz * (Wd / 2 + .005))); geo(rust, new THREE.BoxGeometry(L * .7, .05, Wd * .8), at3(-.2, 1.06, 0)); }
       solids.push([cx - L / 2 - .1, cz - L / 2 - .1, cx + L / 2 + .1, cz + L / 2 + .1]);
       if (rw() < .6) { const tx = cx + (rw() < .5 ? -1 : 1) * (L / 2 + .3), tz = cz + (rw() - .5) * .6; for (let k = 0; k < 1 + Math.floor(rw() * 2); k++) geo('dark', new THREE.TorusGeometry(.2, .08, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, .08 + k * .16, tz)); } } }
+  // the fallen town's last stand (Pixelforge playtest 2027-01-01: no barricades in a zombie town): sandbag banks thrown across the ways
+  // into the held ground round the market, chest high, one cell left open in each as the way through (a way one cell wide is left clear)
+  if (XK?.name === 'fallen') { const WY = new Set(['street', 'main', 'road', 'lane']), rb = rngOf(seed * 577 + 3), runs = [];
+    const mx0 = Math.round(P.mx > 0 && P.mx < MW ? P.mx : MW / 2), my0 = Math.round(P.ey > 0 && P.ey < MH ? P.ey : MH / 2), R0 = 7;
+    for (const [hz, d] of [[1, my0 - R0], [1, my0 + R0], [0, mx0 - R0], [0, mx0 + R0]]) { let cur = []; if (d < 2 || d > (hz ? MH : MW) - 3) continue;
+      const flush = () => { if (cur.length >= 2) runs.push(cur); cur = []; };
+      for (let t = Math.max(1, (hz ? mx0 : my0) - R0); t <= Math.min((hz ? MW : MH) - 2, (hz ? mx0 : my0) + R0); t++) { const x = hz ? t : d, y = hz ? d : t; if (WY.has(at(x, y))) cur.push([x, y, hz]); else flush(); } flush(); }
+    for (const run of runs.sort(() => rb() - .5).slice(0, 4)) { const gap = Math.floor(run.length / 2 - .5 + rb());
+      run.forEach(([x, y, hz], k) => { if (k === gap || nearDoor(x + .5, y + .5, 1.2)) return;
+        for (let row = 0; row < 4; row++) for (let b = 0; b < 3; b++) { const u = (b + (row % 2) * .5) / 2.6, L = .4 + rb() * .05, px = hz ? x + u + .2 : x + .5 + (rb() - .5) * .05 + (row < 2 ? .14 : -.02) * (row % 2 ? -1 : 1), pz = hz ? y + .5 + (rb() - .5) * .05 + (row < 2 ? .14 : -.02) * (row % 2 ? -1 : 1) : y + u + .2;
+          if (u + .2 > 1 || (row === 3 && rb() < .3)) continue; { const k = rb(), bag = new THREE.CapsuleGeometry(.12, L - .2, 3, 8).rotateZ(Math.PI / 2).scale(1, .8, 1.5); if (!hz) bag.rotateY(Math.PI / 2);   // a filled sack lies fat and rounded
+            geo(k < .5 ? 'cloth_linen' : k < .8 ? 'cloth_ochre' : 'soil', bag, new THREE.Matrix4().makeRotationY((rb() - .5) * .2).setPosition(px, .1 + row * .18, pz)); } }
+        solids.push(hz ? [x, y + .3, x + 1, y + .7] : [x + .3, y, x + .7, y + 1]); }); } }
   { const G = P.gates.find((G) => G.dir === 's'); if (G && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.8))) && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.2)))) place('cart', G.u + 5.2, G.line + 3.8, .3, 1); }   // parked on the verge outside the gate, never across a lane of the road
   yield;
   // ---------- the chronicle outside the walls (fork): a refugee camp by a gate, the burial ground of the latest plague ----------
@@ -2188,6 +2209,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (false) { const pg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (!['street', 'main', 'alley', 'square', 'lane'].includes(k) || r() > (k === 'square' ? .015 : .035)) continue;
       const sz = .6 + r() * .7, g = new THREE.PlaneGeometry(sz, sz * .7); g.rotateX(-Math.PI / 2); g.rotateY(r() * 3); g.translate(x + .5, .006, y + .5); pg.push(g); }
     if (pg.length) { const m = new THREE.Mesh(mergeGeometries(pg), new THREE.MeshStandardMaterial({ map: tex('m/puddle'), alphaTest: .5, roughness: .12, metalness: .15, color: day ? 0xffffff : 0x8090b0 })); m.receiveShadow = true; scene.add(m); } }
+  // the drowned world (kit variant flooded): the sea stands in the streets, a hand deep over the paving, up against every wall
+  // (setting pictures 2027-01-01: a drowned world's walk-in town looked like any other)
+  if (opts.mood === 'flooded') { const hs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) hs.push(hAt(x + .5, y + .5)); hs.sort((a, b) => a - b);
+    const lvl = hs[Math.floor(hs.length * .6)] + .06;   // the low streets stand in water, the rises stay dry (towns roll a hand or two)
+    const g = new THREE.PlaneGeometry(MW + 40, MH + 40); g.rotateX(-Math.PI / 2); g.translate(MW / 2, lvl, MH / 2);
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (MW + 40) / 3, uv.getY(i) * (MH + 40) / 3);   // the ripple picture at the size the canals use
+    const wt = tex('m/water').clone(); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.needsUpdate = true;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: day ? 0x47847e : 0x2a4a5c, emissive: day ? 0x35706e : 0x1c3c50, emissiveMap: wt, transparent: true, opacity: .7, roughness: .1, metalness: .1, depthWrite: false })); m.receiveShadow = true; scene.add(m); }
   // tufts and flowers where grass meets paving
   { const tm = new THREE.MeshStandardMaterial({ map: tex('m/tuft'), alphaTest: .5, side: THREE.DoubleSide, roughness: 1, color: snow ? 0xdde4ee : autumn ? 0xd8b060 : 0xffffff });
     const tg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (!(k === 'yard' || k === 'yardC' || k === 'out')) continue; if (XK?.name === 'space' || (XK?.name === 'cyber' && k !== 'out')) continue;   // no weeds in plated or paved ground (cyber and space panels r3)
