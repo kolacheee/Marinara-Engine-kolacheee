@@ -14350,10 +14350,15 @@ export function createGenerationRunner(
               // One the scene has listed by name alone is told of now.
               let filled = false;
               const told = npcs.map((npc) => {
-                const person =
-                  !npc.worldId && !npc.description?.trim()
-                    ? named.find((each) => each.name.trim().toLowerCase() === npc.name.trim().toLowerCase())
-                    : undefined;
+                // (and somebody the maker wrote is theirs, whatever the setup's model wrote under that name: their
+                // portrait never showed, Sonnet builder playtest, 2027-01-01)
+                const person = !npc.worldId
+                  ? named.find(
+                      (each) =>
+                        (each.byHand || !npc.description?.trim()) &&
+                        each.name.trim().toLowerCase() === npc.name.trim().toLowerCase(),
+                    )
+                  : undefined;
                 if (!person) return npc;
                 filled = true;
                 const {
@@ -14362,7 +14367,15 @@ export function createGenerationRunner(
                   descriptionSource,
                   ...known
                 } = experienceDressedNpc(worldPersonNpc(namedWorld, person), people);
-                return { ...known, ...npc, description, descriptionSource, worldId: person.id, role: known.role };
+                return {
+                  ...known,
+                  ...npc,
+                  description,
+                  descriptionSource,
+                  worldId: person.id,
+                  role: known.role,
+                  ...((npc.avatarUrl ?? known.avatarUrl) ? { avatarUrl: npc.avatarUrl ?? known.avatarUrl } : {}),
+                };
               });
               return added.length > 0 || filled ? { gameNpcs: [...told, ...added] } : {};
             });

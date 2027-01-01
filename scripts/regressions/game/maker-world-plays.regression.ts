@@ -32,6 +32,8 @@ import {
   worldEditsSchema,
   worldKitStarted,
   worldTrip,
+  worldBuildingHasRooms,
+  worldFestivalsOn,
   type GameWorld,
   type StoryTurnWorld,
 } from "../../../packages/shared/src/index.js";
@@ -448,3 +450,52 @@ assert.deepEqual(resolveGameInventoryHolder("Player", { player: "Clem Dawson", m
   ok: true,
   bag: {},
 });
+
+// Round 12: the day a clock has reached starts its event, however the nights were counted.
+const finale12 = checkStoryScript(titled, {
+  storyVersion: 1,
+  endings: [{ id: "finale", title: "Curtain", epilogue: "The curtain falls." }],
+  events: [{ id: "finale", when: { on: "day", day: 22 }, do: [{ ending: "finale" }] }],
+});
+assert.ok(finale12.ok, JSON.stringify(finale12));
+const curtain12 = gameStoryFromMetadata({ gameStory: finale12.story }, titled)!;
+const on = (clock: number) =>
+  storyTurn(curtain12, {
+    game: titled,
+    replies: ["The theater is quiet."],
+    latest: "The theater is quiet.",
+    repliesBefore: 1,
+    told: [],
+    day: 3,
+    clock,
+    party: [],
+    player: "",
+  } as unknown as StoryTurnWorld).state.ended ?? null;
+assert.equal(on(21 * 1440), null);
+assert.equal(on(22 * 1440 + 60), "finale");
+
+// A festival at the harbor of a town is that town's, and a harbor has no rooms.
+const harbor = { ...place("Millbrook"), id: "harbor", name: "Millbrook Harbor", parentId: place("Millbrook").id };
+const festive = {
+  ...titled,
+  brief: {
+    ...titled.brief,
+    festivals: [{ name: "Harbor Night", season: "spring", day: 5, place: "Millbrook Harbor" }],
+  },
+  world: { ...titled.world, places: [...titled.world.places, harbor] },
+} as unknown as GameWorld;
+const night = (at?: string) => worldFestivalsOn(festive, 5, at).find((feast) => feast.name === "Harbor Night");
+assert.equal(night(place("Millbrook").id)?.away, undefined);
+assert.ok(night(place("Millbrook").id));
+assert.equal(night()?.away, "Millbrook Harbor");
+for (const [name, rooms] of [
+  ["Millbrook Harbor", false],
+  ["Harbor Inn", true],
+] as const)
+  assert.equal(
+    worldBuildingHasRooms(festive, { kind: "place", placeId: "harbor", name } as Parameters<
+      typeof worldBuildingHasRooms
+    >[1]),
+    rooms,
+    name,
+  );

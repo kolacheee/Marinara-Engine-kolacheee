@@ -3439,7 +3439,9 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
       case "turn":
         return turnNumber >= when.turn && times === 0;
       case "day":
-        return world.day >= when.day && times === 0;
+        // (the game's clock counts the days: nights slept and days skipped are no days of a walk, and a finale on day 21 never
+        // came, Sonnet builder playtest, 2027-01-01)
+        return Math.max(world.day, Math.floor((world.clock ?? 0) / 1440)) >= when.day && times === 0;
       case "arrive":
         // The party is there now, or went in and out again since the last turn (a vault looked into on the way to the shop
         // had been entered, and its quest step was lost); again only once it has come in since it last happened.

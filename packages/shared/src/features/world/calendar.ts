@@ -25,6 +25,8 @@ export interface WorldFestival {
   what: string;
   /** Only this settlement keeps it. */
   placeId?: string;
+  /** It is kept somewhere else than here: where. */
+  away?: string;
 }
 
 /** Day of the year (0 the first day of spring) of a game day. */
@@ -262,8 +264,13 @@ export function worldFestivalsOn(
   const own = (game.brief.festivals ?? []).flatMap((feast): WorldFestival[] => {
     if (WORLD_SEASONS.indexOf(feast.season) * WORLD_SEASON_DAYS + feast.day - 1 !== at) return [];
     const kept = feast.place === undefined ? undefined : worldPlaceNamed(game.world.places, feast.place);
-    // Kept in one place, or in every town of a land.
-    if (feast.place !== undefined && (!kept || !placeId || !isIn(game.world.places, placeId, kept.id))) return [];
+    // Kept in one place, in the town that place is in (a festival at the harbor is the town's: Sonnet builder playtest,
+    // 2027-01-01), or in every town of a land. Anywhere else it is known of, and where it is kept.
+    if (
+      feast.place !== undefined &&
+      (!kept || !placeId || !(isIn(game.world.places, placeId, kept.id) || isIn(game.world.places, kept.id, placeId)))
+    )
+      return [{ name: feast.name, what: feast.what ?? "people there keep the day", away: kept?.name ?? feast.place }];
     return [
       {
         name: feast.name,
@@ -368,15 +375,16 @@ export function worldCalendarLines(
     .flatMap((each) => {
       const when = `in ${each.day - day} day${each.day - day === 1 ? "" : "s"} (${said(each.day)})`;
       return [
-        ...each.festivals.map((feast) => `${feast.name} ${when}`),
+        ...each.festivals.map((feast) => `${feast.name}${feast.away ? ` in ${feast.away}` : ""} ${when}`),
         ...each.birthdays.map((name) => `${name}'s birthday ${when}`),
       ];
     });
   return [
     `Today is ${said(day)}, day ${day} of the game. The Engine keeps this calendar: say no other date, and make up no other festival day.`,
-    ...(today?.festivals ?? []).map(
-      (feast) =>
-        `Today is ${feast.name}: ${feast.what}. It shows wherever people live, and food is cheaper in the streets.`,
+    ...(today?.festivals ?? []).map((feast) =>
+      feast.away
+        ? `Today is ${feast.name} in ${feast.away}: ${feast.what}. It isn't kept here.`
+        : `Today is ${feast.name}: ${feast.what}. It shows wherever people live, and food is cheaper in the streets.`,
     ),
     ...(today?.birthdays ?? []).map(
       (name) =>
