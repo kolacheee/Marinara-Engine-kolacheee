@@ -1506,6 +1506,31 @@ export function readRulesetLive(
   );
 }
 
+/** The live state after a level taken on the sheet: a pool whose maximum grew holds that much more, as what a level
+ *  brings is there to use. Kept as it was, the third spell slot of a new level arrived spent (Sonnet D&D playtest,
+ *  2027-01-01). Null where nothing stored has to move; a pool that starts empty or elsewhere stays as it is. */
+export function rulesetLiveAfterLevel(
+  definition: RulesetDefinition,
+  before: RulesetSheetBuild,
+  after: RulesetSheetBuild,
+  stored: RulesetLiveState | undefined,
+  items?: ReadonlyArray<RulesetSheetItem>,
+): RulesetLiveState | null {
+  if (!stored?.pools) return null;
+  const was = new Map(readRulesetLive(definition, before, stored, items).pools.map((pool) => [pool.key, pool]));
+  const pools = { ...stored.pools };
+  let moved = false;
+  for (const pool of readRulesetLive(definition, after, stored, items).pools) {
+    const old = was.get(pool.key);
+    const kept = pools[pool.key];
+    if (!old || typeof kept?.value !== "number" || pool.max <= old.max) continue;
+    if (pool.start === "empty" || pool.startAt !== undefined) continue;
+    pools[pool.key] = { ...kept, value: Math.min(pool.max, kept.value + pool.max - old.max) };
+    moved = true;
+  }
+  return moved ? { ...stored, pools } : null;
+}
+
 /** Every number the sheet yields, with its live tracks and pools read as they stand in `stored`:
  *  the snapshot a check, a fight or the Game Master's sheet block works from. With nothing stored
  *  (the sheet editor, an import review) they read at their declared defaults, a pool full or empty

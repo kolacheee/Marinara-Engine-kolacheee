@@ -30,6 +30,7 @@ import {
   evaluateRulesetSheet,
   readRulesetLive,
   rulesetAdvancementDue,
+  rulesetLiveAfterLevel,
   rulesetDefenseNow,
   RULESET_PROGRESS_MAX,
   rulesetKeptCalls,
@@ -857,6 +858,10 @@ export function GameRulesetSheet({
     setIsSaving(true);
     try {
       await onEnvelopeSave(draft.envelope, draft.sheetBase);
+      // What a level brings is there to use: one more spell slot, and that much more health.
+      const grown =
+        due && !buildOnly ? rulesetLiveAfterLevel(definition, build, draft.envelope.build, live, items) : null;
+      if (grown) await onLiveChange(grown);
       setDraft(null);
     } catch {
       // The host reports the failure; the draft stays open so nothing typed is lost.

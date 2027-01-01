@@ -732,6 +732,8 @@ export interface RulesetFightOpponent {
   creature?: string;
   /** The story says it has no weapon. */
   unarmed?: boolean;
+  /** What the story says it is armed with, where its name does not say it. */
+  armed?: string;
   tier?: string;
   /** A stat block the Game Master proposed, in the shared creature form. Clamped onto the scale. */
   proposed?: unknown;
@@ -2299,7 +2301,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     const told =
       foe &&
       rulesetToldArm(
-        opponent.name,
+        opponent.armed ? `${opponent.name} (${opponent.armed})` : opponent.name,
         opponent.attacks?.map((one) => one.name),
       );
     if (foe && opponent.unarmed) rulesetDisarmAsTold(foe);
