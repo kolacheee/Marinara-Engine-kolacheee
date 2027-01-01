@@ -611,6 +611,19 @@ export function generate(spec) {
       for (let y = y0; y < y1 && all; y++) for (let x = x0; x < x1 && all; x++) if (!clear(x, y)) all = false;
       if (all) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) k[I(x, y)] = K.FIELD; } }
 
+  // a lane of our own day runs only where something stands along it (modern panels r5-r7 2027-01-01: lanes looped through empty lawn): lane and track
+  // cells with no house, garden, building or plot within two cells go back to green, unless that would cut a house off from the town's ways
+  if (/^(modern|cyber|space)$/.test(pf.setting || '')) { const built = new Set(P.plots.filter((p) => p.house).map((p) => p.id)), bare = (i) => { const x = i % W, y = (i / W) | 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = x + dx, ny = y + dy; if (!G.in(nx, ny)) continue; const j = I(nx, ny), kk = k[j]; if (kk === K.HOUSE || kk === K.GARDEN || kk === K.BLD || kk === K.COURT || kk === K.APRON || kk === K.GATE || kk === K.SQUARE || (G.pid[j] >= 0 && built.has(G.pid[j]))) return false; } return true; };
+    const cand = []; for (let i = 0; i < G.n; i++) if ((k[i] === K.LANE || k[i] === K.TRACK || k[i] === K.STREET) && bare(i)) cand.push(i);
+    if (cand.length) { const was = cand.map((i) => k[i]); for (const i of cand) k[i] = inTown(i) ? K.GREEN : K.OUT;
+      const walk = (kk) => isWay(kk) && kk !== K.BEACH || kk === K.APRON || kk === K.GATE, seen = new Uint8Array(G.n), q = [];
+      for (let i = 0; i < G.n; i++) if (k[i] === K.MAIN || k[i] === K.ROAD) { seen[i] = 1; q.push(i); }
+      for (let h = 0; h < q.length; h++) { const c0 = q[h], x = c0 % W, y = (c0 / W) | 0; for (const [dx, dy] of N4) { const nx = x + dx, ny = y + dy; if (!G.in(nx, ny)) continue; const j = I(nx, ny); if (seen[j] || !walk(k[j])) continue; seen[j] = 1; q.push(j); } }
+      // every house that had a way at its door still has one joined to the town
+      let cut = false; for (const p of P.plots) { const h = p.house; if (!h || cut) continue; let had = false, has = false;
+        for (let y = h.y - 1; y <= h.y + h.d; y++) for (let x = h.x - 1; x <= h.x + h.w; x++) { if (!G.in(x, y) || (x < h.x || x >= h.x + h.w) === (y < h.y || y >= h.y + h.d)) continue; const j = I(x, y), kk = k[j], ci = cand.indexOf(j); if (ci >= 0 || walk(kk)) had = true; if (walk(kk) && seen[j]) has = true; }
+        if (had && !has) cut = true; }
+      if (cut) cand.forEach((i, n) => { k[i] = was[n]; }); } }
   // a house cut off from every way (its lane could not be joined to the town and went back to green) is not built: its plot stays a garden
   for (const p of P.plots) { const h = p.house; if (!h) continue; let ok = false;
     for (let y = h.y - 1; y <= h.y + h.d && !ok; y++) for (let x = h.x - 1; x <= h.x + h.w && !ok; x++) { if (!G.in(x, y) || (x < h.x || x >= h.x + h.w) === (y < h.y || y >= h.y + h.d)) continue; const kk = k[I(x, y)]; if (isWay(kk) && kk !== K.BEACH || kk === K.APRON || kk === K.GATE) ok = true; }
