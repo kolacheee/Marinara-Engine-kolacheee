@@ -848,14 +848,14 @@ const STATION_ANCHOR: Record<string, { heart: number; rows: number[]; corridor: 
   station_corridor: { heart: 7, rows: [0, 2, 4, 1, 3], corridor: [6] },
   station_lab: { heart: 0, rows: [1, 4, 6, 3], corridor: [2] },
   station_engine: { heart: 0, rows: [1, 4, 7, 3], corridor: [2, 6] },
-  station_hydro: { heart: 2, rows: [0, 3, 1, 4], corridor: [7, 6] },
+  station_hydro: { heart: 3, rows: [0, 2, 1, 4], corridor: [7, 6] },
 };
 /** What lines the anchor module's walls (the reactor hall's generators and pipe junctions). */
-const STATION_HEART_ROWS: Record<string, number[]> = { station_engine: [1, 2], station_lab: [0], station_hydro: [2, 7], station_corridor: [7, 2] };
-const STATION_FIRST: Record<string, number[]> = { station_engine: [3, 7, 4], station_corridor: [0, 1, 3], station_hydro: [3, 4], station_lab: [1, 3, 4, 6] };
+const STATION_HEART_ROWS: Record<string, number[]> = { station_engine: [1, 2], station_lab: [0], station_hydro: [3, 0], station_corridor: [7, 2] };
+const STATION_FIRST: Record<string, number[]> = { station_engine: [3, 7, 4], station_corridor: [0, 1, 3], station_hydro: [4, 2], station_lab: [1, 3, 4, 6] };
 const STATION_MUST: Record<string, { slot: number; n: number; where: "heart" | "module" }> = {
   station_engine: { slot: 1, n: 2, where: "heart" },
-  station_hydro: { slot: 3, n: 4, where: "module" },
+  station_hydro: { slot: 3, n: 4, where: "heart" },
   station_lab: { slot: 1, n: 3, where: "module" },
   station_corridor: { slot: 0, n: 3, where: "module" },
 };
@@ -894,7 +894,7 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     heart = add(box(hx, Math.max(3, mid - range(r, 3, 5)), hw, Math.min(S - 6, range(r, 9, 12))));
     if (midship) {
       modules.push(add(box(L - 10, Math.max(3, mid - 2), 7, Math.min(7, S - 3 - Math.max(3, mid - 2)))));
-      G.rect(...(Object.values(box(L - 11, mid, 1, 2)) as [number, number, number, number]));
+      G.rect(...(Object.values(box(L - 12, mid, 2, 2)) as [number, number, number, number]));
     }
     for (const up of [true, false]) {
       let a = 9;
@@ -915,7 +915,7 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
         if (a + la > (midship ? L - 11 : L - 13)) break;
         const b0 = up ? mid - 1 - lb : mid + 4;
         if (b0 < 3 || b0 + lb > S - 3) break;
-        if (r() < 0.85) {
+        if (r() < 0.85 || modules.length < (STATION_FIRST[set]?.length ?? 0) + 1) {
           const m = add(box(a, b0, la, lb));
           modules.push(m);
           // its door: a 2-wide gap through the wall to the spine
@@ -951,7 +951,7 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     const spots = [Math.floor((7 + ca - hh) / 2), Math.floor((ca - hh + hs + heart.x) / 2)].flatMap((at) => [true, false].map((up) => ({ at, up, go: r() < 0.7 })));
     for (const pass of [0, 1])
       for (const { at, up, go } of spots)
-        if (pass === 0 ? go : !go && modules.length < 3) {
+        if (pass === 0 ? go : !go && modules.length < Math.max(3, (STATION_FIRST[set]?.length ?? 0) + 1)) {
           const lb = range(r, 4, 6),
             la = range(r, 5, 7);
           const b0 = up ? cb - 1 - lb - 1 : cb + 3;
@@ -988,7 +988,7 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
       while (a < ra1 - 8) {
         const la = range(r, 5, 7),
           lb = Math.min(7, up ? rb0 - 4 : S - 3 - (rb1 + 3));
-        if (lb >= 3 && r() < 0.8) {
+        if (lb >= 3 && (r() < 0.8 || modules.length < (STATION_FIRST[set]?.length ?? 0) + 1)) {
           const m = add(box(a, up ? rb0 - 1 - lb : rb1 + 3, la, lb));
           modules.push(m);
           G.rect(...(Object.values(box(a + 1, up ? rb0 - 1 : rb1 + 2, 2, 1)) as [number, number, number, number]));

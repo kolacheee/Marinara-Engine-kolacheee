@@ -895,15 +895,15 @@ const STATION_AREAS: Readonly<Record<string, { heart: string; by: Readonly<Recor
   station_corridor: { heart: "cargo bay", by: { 0: "stores", 1: "ops room", 2: "drum store", 3: "maintenance bay", 4: "coolant room", 7: "cargo hold" }, other: "crew quarters" },
   station_lab: { heart: "containment lab", by: { 1: "wet lab", 2: "briefing room", 3: "med bay", 4: "cold store", 6: "server room", 7: "workshop" }, other: "lab" },
   station_engine: { heart: "reactor hall", by: { 1: "generator room", 2: "pump room", 3: "control room", 4: "fuel store", 6: "power room", 7: "workshop" }, other: "service bay" },
-  station_hydro: { heart: "water plant", by: { 0: "planter bay", 1: "orchard", 3: "grow bay", 4: "seed store", 6: "tool store", 7: "compost room" }, other: "grow bay" },
+  station_hydro: { heart: "grow hall", by: { 0: "planter bay", 1: "orchard", 2: "water plant", 4: "seed store", 6: "tool store", 7: "compost room" }, other: "grow bay" },
 };
 const STATION_ALIAS: Readonly<Record<string, string>> = {
   stores: "storeroom", "ops room": "comms room", "drum store": "tank store", "maintenance bay": "repair bay", "coolant room": "chiller room", "cargo hold": "loading bay", "crew quarters": "bunk room",
   "wet lab": "prep lab", "briefing room": "meeting room", "med bay": "sick bay", "cold store": "sample store", "server room": "data room", workshop: "fab shop", lab: "side lab",
   "generator room": "turbine room", "pump room": "valve room", "control room": "monitor room", "fuel store": "fuel bunker", "power room": "switch room", "service bay": "plant room",
-  "grow bay": "nursery bay", "planter bay": "bed bay", orchard: "fruit bay", "seed store": "seed vault", "tool store": "potting shed", "compost room": "mulch room",
+  "grow bay": "nursery bay", "planter bay": "bed bay", orchard: "fruit bay", "seed store": "seed vault", "tool store": "potting shed", "compost room": "mulch room", "water plant": "pump bay",
 };
-const STATION_HEART_SLOT: Readonly<Record<string, number>> = { station_corridor: 7, station_lab: 0, station_engine: 0, station_hydro: 2 };
+const STATION_HEART_SLOT: Readonly<Record<string, number>> = { station_corridor: 7, station_lab: 0, station_engine: 0, station_hydro: 3 };
 function stationAreaNames(map: DungeonMap): string[] | undefined {
   const kit = STATION_AREAS[map.set];
   if (!kit || map.roomNames || map.rooms.length < 2) return undefined;
