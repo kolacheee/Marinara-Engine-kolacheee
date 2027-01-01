@@ -21,6 +21,8 @@ import {
   type CompanyGrowth,
   COMPANY_ROOMS,
   COMPANY_TRADE_SPECS,
+  COMPANY_SIGNATURE_SOLD,
+  COMPANY_SIGNATURE_DAYS,
   type CompanyTrade,
   type CompanyRoom,
 } from "@marinara-engine/shared";
@@ -253,17 +255,66 @@ function CompanyBusiness({
   );
 }
 type BusinessView = NonNullable<CompanyView["businesses"]>[number];
-/** A business's menu: what it offers today, what regulars are tired of, today's special, the house's signature, and
- *  what customers asked for and went without this week. */
-function CompanyMenu({
-  business,
+type Send = (action: Record<string, unknown>) => void;
+/** Regulars' interest runs from the boredom floor (0.8) to fresh (1): shown as a share of that span. */
+const interestShare = (appeal: number) => Math.max(0, Math.min(1, (appeal - 0.8) / 0.2));
+/** A business's book: its menu, the ingredients it buys and its animals, one tab each. */
+function CompanyBusinessBook({
+  building,
+  view,
   busy,
+  beyond,
   send,
 }: {
-  business: BusinessView;
+  building: CompanyView["company"]["buildings"][number];
+  view: CompanyView;
   busy: boolean;
-  send: (action: Record<string, unknown>) => void;
+  beyond: (price: number) => boolean;
+  send: Send;
 }) {
+  const { t } = useSettingWords();
+  const buildingId = companyBuildingId(building);
+  const business = view.businesses?.find((each) => each.buildingId === buildingId);
+  const here = view.livestock?.buildings.find((b) => b.buildingId === buildingId);
+  const tabs = [
+    business?.menu ? ("menu" as const) : null,
+    business && (business.orders.length || business.sellers.some((s) => s.goods.length)) ? ("supply" as const) : null,
+    here && (here.owned || here.herds.length) ? ("animals" as const) : null,
+  ].filter((tab): tab is "menu" | "supply" | "animals" => !!tab);
+  const [picked, setPicked] = useState<"menu" | "supply" | "animals">("menu");
+  if (!tabs.length) return null;
+  const tab = tabs.includes(picked) ? picked : tabs[0]!;
+  return (
+    <section className="gm-bizbook">
+      <div role="tablist" className="gm-biztabs" aria-label={t("game.company.book.label")}>
+        {tabs.map((each) => (
+          <button
+            key={each}
+            type="button"
+            role="tab"
+            aria-selected={tab === each}
+            className={tab === each ? "is-active" : undefined}
+            onClick={() => setPicked(each)}
+          >
+            {t(`game.company.book.${each}`)}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="gm-bizpanel">
+        {tab === "menu" && business ? <CompanyMenu business={business} busy={busy} send={send} /> : null}
+        {tab === "supply" && business ? (
+          <CompanySuppliers business={business} currency={view.company.currency} busy={busy} send={send} />
+        ) : null}
+        {tab === "animals" ? (
+          <CompanyAnimals buildingId={buildingId} view={view} busy={busy} beyond={beyond} send={send} />
+        ) : null}
+      </div>
+    </section>
+  );
+}
+/** A business's menu: each dish as a card with its stock, sales, tastes and how interested regulars still are;
+ *  beside it, what customers asked for and went without this week, and the house's signature. */
+function CompanyMenu({ business, busy, send }: { business: BusinessView; busy: boolean; send: Send }) {
   const { t } = useSettingWords();
   const menu = business.menu;
   if (!menu) return null;
@@ -278,72 +329,148 @@ function CompanyMenu({
   const missed = Object.entries(menu.missed)
     .filter(([, n]) => (n ?? 0) > 0)
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
-    .slice(0, 3);
+    .slice(0, 4);
   return (
-    <details>
-      <summary>{t("game.company.menu.summary")}</summary>
-      {menu.today.length ? (
-        <div className="gm-proplist">
-          {menu.today.map((item) => {
+    <div className="gm-bizmenu">
+      <div className="gm-dishes">
+        {menu.today.length ? (
+          menu.today.map((item) => {
             const pinned = menu.pinned.includes(item.name);
+            const special = menu.special === item.name;
+            const signature = menu.signature === item.name;
+            const tired = item.appeal < 0.9;
+            const share = Math.round(interestShare(item.appeal) * 100);
             return (
-              <div key={item.name} className="gm-proprow">
-                <span>
-                  <strong className="gm-propname">
-                    {item.name}
-                    {menu.signature === item.name ? ` (${t("game.company.menu.signatureMark")})` : ""}
-                    {menu.special === item.name ? ` (${t("game.company.menu.specialMark")})` : ""}
-                  </strong>
-                  <small>
-                    {t("game.company.menu.itemLine", { stock: item.stock, week: item.week })}
-                    {item.tags.length ? ` ${t("game.company.menu.tags", { tags: item.tags.join(", ") })}` : ""}
-                    {item.appeal < 0.9 ? ` ${t("game.company.menu.tired")}` : ""}
-                  </small>
-                </span>
-                <button
-                  type="button"
-                  className="gm-button is-small"
-                  disabled={busy}
-                  onClick={() =>
-                    save({ pinned: pinned ? menu.pinned.filter((n) => n !== item.name) : [...menu.pinned, item.name] })
-                  }
-                >
-                  {t(pinned ? "game.company.menu.unpin" : "game.company.menu.pin")}
-                </button>{" "}
-                <button
-                  type="button"
-                  className="gm-button is-small"
-                  disabled={busy}
-                  onClick={() => save({ special: menu.special === item.name ? null : item.name })}
-                >
-                  {t(menu.special === item.name ? "game.company.menu.unspecial" : "game.company.menu.special")}
-                </button>{" "}
-                {item.ready && menu.signature !== item.name ? (
+              <article key={item.name} className={special ? "gm-dish is-special" : "gm-dish"}>
+                <header>
+                  <h4 className="gm-propname">{item.name}</h4>
+                  <span className="gm-badges">
+                    {signature ? (
+                      <span className="gm-badge is-gold">{t("game.company.menu.signatureMark")}</span>
+                    ) : null}
+                    {special ? <span className="gm-badge is-pink">{t("game.company.menu.specialMark")}</span> : null}
+                    {pinned ? <span className="gm-badge">{t("game.company.menu.pinnedMark")}</span> : null}
+                  </span>
+                </header>
+                {item.tags.length ? (
+                  <div className="gm-chips" aria-label={t("game.company.menu.tastes")}>
+                    {item.tags.map((tag) => (
+                      <span key={tag} className="gm-chip">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                <dl className="gm-dishstats">
+                  <div>
+                    <dt>{t("game.company.menu.stock")}</dt>
+                    <dd>{item.stock}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("game.company.menu.week")}</dt>
+                    <dd>{item.week}</dd>
+                  </div>
+                </dl>
+                <div className="gm-meter">
+                  <div className="gm-meterhead">
+                    <span>{t("game.company.menu.interest")}</span>
+                    <span className={tired ? "is-warn" : "is-good"}>
+                      {t(tired ? "game.company.menu.tired" : "game.company.menu.fresh")}
+                    </span>
+                  </div>
+                  <div
+                    className={tired ? "gm-meterbar is-warn" : "gm-meterbar"}
+                    role="meter"
+                    aria-label={t("game.company.menu.interest")}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={share}
+                  >
+                    <span style={{ width: `${share}%` }} />
+                  </div>
+                </div>
+                <div className="gm-dishbuttons">
                   <button
                     type="button"
                     className="gm-button is-small"
                     disabled={busy}
-                    onClick={() => save({ signature: item.name })}
+                    onClick={() =>
+                      save({
+                        pinned: pinned ? menu.pinned.filter((n) => n !== item.name) : [...menu.pinned, item.name],
+                      })
+                    }
                   >
-                    {t("game.company.menu.signature")}
+                    {t(pinned ? "game.company.menu.unpin" : "game.company.menu.pin")}
                   </button>
-                ) : null}
-              </div>
+                  <button
+                    type="button"
+                    className="gm-button is-small"
+                    disabled={busy}
+                    onClick={() => save({ special: special ? null : item.name })}
+                  >
+                    {t(special ? "game.company.menu.unspecial" : "game.company.menu.special")}
+                  </button>
+                  {item.ready && !signature ? (
+                    <button
+                      type="button"
+                      className="gm-button is-small"
+                      disabled={busy}
+                      onClick={() => save({ signature: item.name })}
+                    >
+                      {t("game.company.menu.signature")}
+                    </button>
+                  ) : null}
+                </div>
+              </article>
             );
-          })}
+          })
+        ) : (
+          <p className="gm-muted">{t("game.company.menu.empty")}</p>
+        )}
+      </div>
+      <aside className="gm-bizside">
+        <div className="gm-bizbox">
+          <h4>{t("game.company.menu.missedTitle")}</h4>
+          {missed.length ? (
+            <>
+              <p>{t("game.company.menu.missedHint")}</p>
+              <ul className="gm-bizlist">
+                {missed.map(([tag, n]) => (
+                  <li key={tag}>
+                    <span className="gm-propname">{tag}</span>
+                    <strong>{t("game.company.menu.missedCount", { count: n ?? 0 })}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p>{t("game.company.menu.missedNone")}</p>
+          )}
         </div>
-      ) : (
-        <p>{t("game.company.menu.empty")}</p>
-      )}
-      <p className="gm-muted">{t("game.company.menu.hint")}</p>
-      {missed.length ? (
-        <p>
-          {t("game.company.menu.missed", {
-            wants: missed.map(([tag, n]) => t("game.company.menu.missedTag", { tag, count: n })).join(", "),
-          })}
-        </p>
-      ) : null}
-    </details>
+        <div className="gm-bizbox">
+          <h4>{t("game.company.menu.signatureTitle")}</h4>
+          <p>
+            {menu.signature
+              ? t("game.company.menu.signatureIs", { dish: menu.signature })
+              : t("game.company.menu.signatureNone", {
+                  sold: COMPANY_SIGNATURE_SOLD,
+                  days: COMPANY_SIGNATURE_DAYS,
+                })}
+          </p>
+          {menu.signature ? (
+            <button
+              type="button"
+              className="gm-button is-small"
+              disabled={busy}
+              onClick={() => save({ signature: null })}
+            >
+              {t("game.company.menu.clearSignature")}
+            </button>
+          ) : null}
+        </div>
+        <p className="gm-muted">{t("game.company.menu.hint")}</p>
+      </aside>
+    </div>
   );
 }
 /** A business's ingredients bought each morning: how many to keep, the most to pay, and from whom. */
@@ -356,7 +483,7 @@ function CompanySuppliers({
   business: BusinessView;
   currency: CompanyView["company"]["currency"];
   busy: boolean;
-  send: (action: Record<string, unknown>) => void;
+  send: Send;
 }) {
   const { t } = useSettingWords();
   const goods = [...new Set(business.sellers.flatMap((s) => s.goods.map((g) => g.item)))].sort((a, b) =>
@@ -390,93 +517,129 @@ function CompanySuppliers({
     });
   const edit = (i: number, change: Partial<BusinessView["orders"][number]> & { contract?: unknown }) =>
     save(orders.map((o, n) => (n === i ? { ...o, ...change } : o)) as never);
-  if (!goods.length && !orders.length) return null;
+  const unit = worldHomeSaid(1, currency).replace(/^1\s*/, "");
   return (
-    <details>
-      <summary>{t("game.company.supply.summary")}</summary>
-      <p className="gm-muted">{t("game.company.supply.hint")}</p>
-      <div className="gm-proplist">
-        {orders.map((o, i) => {
-          const sellers = offering(o.item);
-          return (
-            <div key={o.item} className="gm-proprow">
-              <strong className="gm-propname" style={{ flexBasis: "100%" }}>
-                {o.item}
-              </strong>
-              <label>
-                {t("game.company.supply.keep")}{" "}
-                <input
-                  type="number"
-                  min={0}
-                  max={999}
-                  defaultValue={o.keep}
-                  disabled={busy}
-                  onBlur={(e) =>
-                    Number(e.target.value) !== o.keep &&
-                    edit(i, { keep: Math.max(0, Math.floor(Number(e.target.value) || 0)) })
-                  }
-                />
-              </label>{" "}
-              <label>
-                {t("game.company.supply.most", { currency: worldHomeSaid(1, currency).replace(/^1\s*/, "") })}{" "}
-                <input
-                  type="number"
-                  min={0}
-                  defaultValue={o.most}
-                  disabled={busy}
-                  onBlur={(e) =>
-                    Number(e.target.value) !== o.most && edit(i, { most: Math.max(0, Number(e.target.value) || 0) })
-                  }
-                />
-              </label>{" "}
-              <label>
-                {t("game.company.supply.seller")}{" "}
-                <select
-                  value={o.sellers[0]}
-                  disabled={busy}
-                  onChange={(e) =>
-                    edit(i, { sellers: [e.target.value, ...o.sellers.filter((s) => s !== e.target.value)].slice(0, 4) })
-                  }
-                >
-                  {sellers.map(({ s, g }) => (
-                    <option key={s.id} value={s.id}>
-                      {t("game.company.supply.sellerLine", {
-                        seller: sellerName(s.id),
-                        price: worldHomeSaid(g.price, currency),
-                      })}
-                    </option>
-                  ))}
-                </select>
-              </label>{" "}
-              <label className="is-check">
-                <input
-                  type="checkbox"
-                  checked={!!o.contract}
-                  disabled={busy || business.sellers.find((s) => s.id === o.sellers[0])?.refused}
-                  onChange={(e) => {
-                    if (!e.target.checked && o.contract && !window.confirm(t("game.company.supply.breakContract")))
-                      return;
-                    edit(i, { contract: e.target.checked ? true : undefined } as never);
-                  }}
-                />{" "}
-                {o.contract
-                  ? t("game.company.supply.contractUntil", { day: o.contract.until })
-                  : t("game.company.supply.contract")}
-              </label>{" "}
-              <button
-                type="button"
-                className="gm-button is-small"
-                disabled={busy}
-                onClick={() => save(orders.filter((_, n) => n !== i))}
-              >
-                {t("game.company.supply.remove")}
-              </button>
-            </div>
-          );
-        })}
+    <div className="gm-bizsupply">
+      <div className="gm-bizbar">
+        <p className="gm-muted">{t("game.company.supply.hint")}</p>
       </div>
+      {orders.length ? (
+        <div className="gm-biztablewrap">
+          <table className="gm-biztable">
+            <thead>
+              <tr>
+                <th scope="col">{t("game.company.supply.item")}</th>
+                <th scope="col">{t("game.company.supply.keep")}</th>
+                <th scope="col">{t("game.company.supply.most", { currency: unit })}</th>
+                <th scope="col">{t("game.company.supply.seller")}</th>
+                <th scope="col">{t("game.company.supply.contractHead")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((o, i) => {
+                const sellers = offering(o.item);
+                const best = sellers.find(({ s }) => s.id === o.sellers[0])?.g.price;
+                return (
+                  <tr key={o.item}>
+                    <th scope="row">
+                      <span className="gm-propname">{o.item}</span>
+                      <button
+                        type="button"
+                        className="gm-bizlink"
+                        disabled={busy}
+                        onClick={() => save(orders.filter((_, n) => n !== i))}
+                      >
+                        {t("game.company.supply.removeShort")}
+                      </button>
+                    </th>
+                    <td>
+                      <input
+                        type="number"
+                        min={0}
+                        max={999}
+                        aria-label={t("game.company.supply.keepFor", { item: o.item })}
+                        defaultValue={o.keep}
+                        disabled={busy}
+                        onBlur={(e) =>
+                          Number(e.target.value) !== o.keep &&
+                          edit(i, { keep: Math.max(0, Math.floor(Number(e.target.value) || 0)) })
+                        }
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min={0}
+                        aria-label={t("game.company.supply.mostFor", { item: o.item })}
+                        defaultValue={o.most}
+                        disabled={busy}
+                        onBlur={(e) =>
+                          Number(e.target.value) !== o.most &&
+                          edit(i, { most: Math.max(0, Number(e.target.value) || 0) })
+                        }
+                      />
+                      {best !== undefined && best > o.most ? (
+                        <small className="is-warn">{t("game.company.supply.overLimit")}</small>
+                      ) : null}
+                    </td>
+                    <td>
+                      <select
+                        value={o.sellers[0]}
+                        aria-label={t("game.company.supply.sellerFor", { item: o.item })}
+                        disabled={busy}
+                        onChange={(e) =>
+                          edit(i, {
+                            sellers: [e.target.value, ...o.sellers.filter((s) => s !== e.target.value)].slice(0, 4),
+                          })
+                        }
+                      >
+                        {sellers.map(({ s, g }) => (
+                          <option key={s.id} value={s.id}>
+                            {t("game.company.supply.sellerLine", {
+                              seller: sellerName(s.id),
+                              price: worldHomeSaid(g.price, currency),
+                            })}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <label className="is-check">
+                        <input
+                          type="checkbox"
+                          checked={!!o.contract}
+                          disabled={busy || business.sellers.find((s) => s.id === o.sellers[0])?.refused}
+                          onChange={(e) => {
+                            if (
+                              !e.target.checked &&
+                              o.contract &&
+                              !window.confirm(t("game.company.supply.breakContract"))
+                            )
+                              return;
+                            edit(i, { contract: e.target.checked ? true : undefined } as never);
+                          }}
+                        />{" "}
+                        {o.contract
+                          ? t("game.company.supply.contractUntil", { day: o.contract.until })
+                          : t("game.company.supply.contract")}
+                      </label>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="gm-muted">{t("game.company.supply.none")}</p>
+      )}
       <div className="gm-proprow">
-        <select value={adding} disabled={busy} onChange={(e) => setAdding(e.target.value)}>
+        <select
+          value={adding}
+          disabled={busy}
+          aria-label={t("game.company.supply.pick")}
+          onChange={(e) => setAdding(e.target.value)}
+        >
           <option value="">{t("game.company.supply.pick")}</option>
           {goods
             .filter((item) => !orders.some((o) => o.item === item))
@@ -485,7 +648,7 @@ function CompanySuppliers({
                 {item}
               </option>
             ))}
-        </select>{" "}
+        </select>
         <button
           type="button"
           className="gm-button is-small"
@@ -508,10 +671,33 @@ function CompanySuppliers({
           {t("game.company.supply.add")}
         </button>
       </div>
-    </details>
+      {business.sellers.length ? (
+        <>
+          <h4 className="gm-bizhead">{t("game.company.supply.sellersTitle")}</h4>
+          <div className="gm-bizgrid">
+            {business.sellers.map((s) => (
+              <div key={s.id} className="gm-bizbox">
+                <h4>{sellerName(s.id)}</h4>
+                {s.refused ? <p className="is-warn">{t("game.company.supply.refused")}</p> : null}
+                <ul className="gm-bizlist">
+                  {s.goods.map((g) => (
+                    <li key={g.item}>
+                      <span>{g.item}</span>
+                      <strong>{worldHomeSaid(g.price, currency)}</strong>
+                      <small>{t("game.company.supply.daily", { count: g.daily })}</small>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : null}
+    </div>
   );
 }
-/** The animals a building keeps: its pens, the herds and what they are waiting to give, and the market's animals. */
+/** The animals a building keeps: one card per kind of pen with how full it is, the herds in it and what they
+ *  wait to give; then the market's animals and new pens. */
 function CompanyAnimals({
   buildingId,
   view,
@@ -523,7 +709,7 @@ function CompanyAnimals({
   view: CompanyView;
   busy: boolean;
   beyond: (price: number) => boolean;
-  send: (action: Record<string, unknown>) => void;
+  send: Send;
 }) {
   const { t } = useSettingWords();
   const stock = view.livestock;
@@ -531,109 +717,161 @@ function CompanyAnimals({
   const [count, setCount] = useState(1);
   if (!stock || !here || (!here.owned && !here.herds.length)) return null;
   const currency = view.company.currency;
-  const room = (pen: string) =>
-    (here.pens[pen] ?? 0) * (stock.pens.find((p) => p.pen === pen)?.holds ?? 0) -
-    here.herds.filter((h) => stock.market.find((m) => m.kind === h.kind)?.pen === pen).reduce((s, h) => s + h.count, 0);
+  const penOf = (kind: string) => stock.market.find((m) => m.kind === kind)?.pen;
+  const holds = (pen: string) => (here.pens[pen] ?? 0) * (stock.pens.find((p) => p.pen === pen)?.holds ?? 0);
+  const used = (pen: string) => here.herds.filter((h) => penOf(h.kind) === pen).reduce((s, h) => s + h.count, 0);
+  const room = (pen: string) => holds(pen) - used(pen);
+  const kept = stock.pens.filter((p) => (here.pens[p.pen] ?? 0) > 0 || here.herds.some((h) => penOf(h.kind) === p.pen));
   return (
-    <details>
-      <summary>{t("game.company.animals.summary")}</summary>
+    <div className="gm-bizanimals">
       <p className="gm-muted">{t("game.company.animals.hint")}</p>
-      {here.herds.length ? (
-        <div className="gm-proplist">
-          {here.herds.map((h) => {
-            const waiting = Object.entries(h.ready ?? {}).filter(([, n]) => n >= 1);
+      {kept.length ? (
+        <div className="gm-bizgrid">
+          {kept.map((p) => {
+            const herds = here.herds.filter((h) => penOf(h.kind) === p.pen);
+            const size = holds(p.pen);
+            const full = used(p.pen);
             return (
-              <div key={h.kind} className="gm-proprow">
-                <span>
-                  <strong className="gm-propname">
-                    {t(`game.company.animals.kind.${h.kind}`, { count: h.count })}
-                  </strong>
-                  <small>
-                    {h.sick
-                      ? t("game.company.animals.sick")
-                      : (h.hungry ?? 0) > 0
-                        ? t("game.company.animals.hungry")
-                        : t("game.company.animals.well")}
-                    {waiting.length
-                      ? ` ${t("game.company.animals.waiting", {
-                          goods: waiting.map(([good, n]) => `${good} (${Math.floor(n)})`).join(", "),
-                        })}`
-                      : ""}
-                  </small>
-                </span>
-                <button
-                  type="button"
-                  className="gm-button is-small"
-                  disabled={busy || h.count < count}
-                  onClick={() => send({ action: "herd", buildingId, op: "sell", kind: h.kind, count })}
-                >
-                  {t("game.company.animals.sell", { count })}
-                </button>{" "}
-                {stock.market.find((m) => m.kind === h.kind)?.butcher ? (
-                  <button
-                    type="button"
-                    className="gm-button is-small"
-                    disabled={busy || h.count < count}
-                    onClick={() => send({ action: "herd", buildingId, op: "butcher", kind: h.kind, count })}
+              <div key={p.pen} className="gm-bizbox gm-pencard">
+                <h4>
+                  {t(`game.company.animals.penName.${p.pen}`)}
+                  {(here.pens[p.pen] ?? 0) > 1 ? ` ×${here.pens[p.pen]}` : ""}
+                </h4>
+                <div className="gm-meter">
+                  <div className="gm-meterhead">
+                    <span>{t("game.company.animals.animalsIn", { count: full })}</span>
+                    <span>{t("game.company.animals.room", { count: size })}</span>
+                  </div>
+                  <div
+                    className="gm-meterbar"
+                    role="meter"
+                    aria-label={t("game.company.animals.roomUsed")}
+                    aria-valuemin={0}
+                    aria-valuemax={Math.max(size, full)}
+                    aria-valuenow={full}
                   >
-                    {t("game.company.animals.butcher", { count })}
-                  </button>
-                ) : null}
+                    <span style={{ width: `${size ? Math.min(100, Math.round((100 * full) / size)) : 100}%` }} />
+                  </div>
+                </div>
+                {herds.map((h) => {
+                  const waiting = Object.entries(h.ready ?? {}).filter(([, n]) => n >= 1);
+                  const trouble = h.sick
+                    ? t("game.company.animals.sick")
+                    : (h.hungry ?? 0) > 0
+                      ? t("game.company.animals.hungry")
+                      : null;
+                  return (
+                    <div key={h.kind} className="gm-herd">
+                      <div className="gm-herdhead">
+                        <strong className="gm-propname">
+                          {t(`game.company.animals.kind.${h.kind}`, { count: h.count })}
+                        </strong>
+                        <span className={trouble ? "is-warn" : "is-good"}>
+                          {trouble ?? t("game.company.animals.well")}
+                        </span>
+                      </div>
+                      {waiting.length ? (
+                        <p className="gm-herdready">
+                          {t("game.company.animals.waiting", {
+                            goods: waiting.map(([good, n]) => `${good} (${Math.floor(n)})`).join(", "),
+                          })}
+                        </p>
+                      ) : null}
+                      <div className="gm-dishbuttons">
+                        <button
+                          type="button"
+                          className="gm-button is-small"
+                          disabled={busy || h.count < count}
+                          onClick={() => send({ action: "herd", buildingId, op: "sell", kind: h.kind, count })}
+                        >
+                          {t("game.company.animals.sell", { count })}
+                        </button>
+                        {stock.market.find((m) => m.kind === h.kind)?.butcher ? (
+                          <button
+                            type="button"
+                            className="gm-button is-small"
+                            disabled={busy || h.count < count}
+                            onClick={() => send({ action: "herd", buildingId, op: "butcher", kind: h.kind, count })}
+                          >
+                            {t("game.company.animals.butcher", { count })}
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             );
           })}
         </div>
       ) : null}
-      <label>
-        {t("game.company.animals.count")}{" "}
-        <input
-          type="number"
-          min={1}
-          max={100}
-          value={count}
-          onChange={(e) => setCount(Math.max(1, Math.min(100, Math.floor(Number(e.target.value) || 1))))}
-        />
-      </label>
-      {here.owned ? (
-        <div className="gm-proprow">
-          {stock.pens.map((p) => (
-            <button
-              key={p.pen}
-              type="button"
-              className="gm-button is-small"
-              disabled={busy || beyond(p.price)}
-              onClick={() => send({ action: "pen", buildingId, pen: p.pen })}
-            >
-              {t("game.company.animals.buildPen", {
-                pen: t(`game.company.animals.pen.${p.pen}`),
-                holds: p.holds,
-                price: worldHomeSaid(p.price, currency),
-              })}
-              {here.pens[p.pen] ? ` · ${t("game.company.animals.built", { count: here.pens[p.pen] })}` : ""}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <div className="gm-bizbar">
+        <label>
+          {t("game.company.animals.count")}{" "}
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={count}
+            onChange={(e) => setCount(Math.max(1, Math.min(100, Math.floor(Number(e.target.value) || 1))))}
+          />
+        </label>
+      </div>
       {stock.market.length ? (
-        <div className="gm-proprow">
-          {stock.market.map((m) => (
-            <button
-              key={m.kind}
-              type="button"
-              className="gm-button is-small"
-              disabled={busy || room(m.pen) < count || beyond(m.price * count)}
-              title={room(m.pen) < count ? t("game.company.reason.needs_pen") : undefined}
-              onClick={() => send({ action: "herd", buildingId, op: "buy", kind: m.kind, count })}
-            >
-              {t("game.company.animals.buy", {
-                animal: t(`game.company.animals.kind.${m.kind}`, { count }),
-                price: worldHomeSaid(m.price * count, currency),
-              })}
-            </button>
-          ))}
-        </div>
+        <>
+          <h4 className="gm-bizhead">{t("game.company.animals.buyTitle")}</h4>
+          <div className="gm-proprow">
+            {stock.market.map((m) => (
+              <button
+                key={m.kind}
+                type="button"
+                className="gm-button is-small"
+                disabled={busy || room(m.pen) < count || beyond(m.price * count)}
+                title={room(m.pen) < count ? t("game.company.reason.needs_pen") : undefined}
+                onClick={() => send({ action: "herd", buildingId, op: "buy", kind: m.kind, count })}
+              >
+                {t("game.company.animals.buy", {
+                  animal: t(`game.company.animals.kind.${m.kind}`, { count }),
+                  price: worldHomeSaid(m.price * count, currency),
+                })}
+              </button>
+            ))}
+          </div>
+        </>
       ) : null}
-    </details>
+      {here.owned ? (
+        <>
+          <h4 className="gm-bizhead">{t("game.company.animals.buildTitle")}</h4>
+          <div className="gm-bizgrid is-small">
+            {stock.pens.map((p) => (
+              <div key={p.pen} className="gm-bizbox">
+                <h4>{t(`game.company.animals.penName.${p.pen}`)}</h4>
+                <p>
+                  {(() => {
+                    const animals = stock.market
+                      .filter((m) => m.pen === p.pen)
+                      .map((m) => t(`game.company.animals.kind.${m.kind}`, { count: 2 }).replace(/^2\s*/, ""))
+                      .join(", ");
+                    return animals
+                      ? t("game.company.animals.penFor", { animals, holds: p.holds })
+                      : t("game.company.animals.penHolds", { holds: p.holds });
+                  })()}
+                  {here.pens[p.pen] ? ` ${t("game.company.animals.built", { count: here.pens[p.pen] })}` : ""}
+                </p>
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={busy || beyond(p.price)}
+                  onClick={() => send({ action: "pen", buildingId, pen: p.pen })}
+                >
+                  {t("game.company.animals.build", { price: worldHomeSaid(p.price, currency) })}
+                </button>
+              </div>
+            ))}
+          </div>
+        </>
+      ) : null}
+    </div>
   );
 }
 const isGrowth = (what: string): what is CompanyGrowth => (COMPANY_GROWTH as readonly string[]).includes(what);
@@ -835,27 +1073,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                   </p>
                   <CompanyBuildingGrowth building={b} view={data} busy={change.isPending} beyond={beyond} send={send} />
                   <CompanyBusiness building={b} view={data} busy={change.isPending} send={send} />
-                  {(() => {
-                    const business = data.businesses?.find((each) => each.buildingId === companyBuildingId(b));
-                    return business ? (
-                      <>
-                        <CompanyMenu business={business} busy={change.isPending} send={send} />
-                        <CompanySuppliers
-                          business={business}
-                          currency={data.company.currency}
-                          busy={change.isPending}
-                          send={send}
-                        />
-                      </>
-                    ) : null;
-                  })()}
-                  <CompanyAnimals
-                    buildingId={companyBuildingId(b)}
-                    view={data}
-                    busy={change.isPending}
-                    beyond={beyond}
-                    send={send}
-                  />
+                  <CompanyBusinessBook building={b} view={data} busy={change.isPending} beyond={beyond} send={send} />
                   {b.upgrades ? (
                     <p>
                       {[
