@@ -30,6 +30,7 @@ import {
   marinaraRandom,
   registerMarinaraEnemySkills,
   startCya,
+  type CombatWeather,
   type CyaAction,
   type CyaCommand,
   type CyaMarinaraItem,
@@ -75,7 +76,14 @@ const profileOf = (fighter: MarinaraFighter, hints?: { mind: string; temperament
 
 function fight(
   seed: number,
-  options: { coin?: number; known?: string[]; players?: string[]; items?: CyaMarinaraItem[]; alone?: boolean } = {},
+  options: {
+    coin?: number;
+    known?: string[];
+    players?: string[];
+    items?: CyaMarinaraItem[];
+    alone?: boolean;
+    weather?: CombatWeather;
+  } = {},
 ): CyaState {
   const party = [
     member("Ada", "blade", "reckless", 500),
@@ -97,6 +105,7 @@ function fight(
     coin: options.coin ?? 0,
     known: options.known ?? [],
     items: options.items ?? [],
+    ...(options.weather ? { weather: options.weather } : {}),
     place: [{ id: "lamp", kind: "fire", label: "The oil lamp", uses: 1 }],
   });
 }
@@ -111,6 +120,15 @@ const fighters = (state: CyaState) => (state.data!.marinara as { fighters: Marin
 const start = fight(3, { players: ["Ada", "Bo", "Cy", "Di"] });
 const all = fighters(start);
 const hound = all.find((one) => one.id === "hound1")!;
+// A flare over a fight out on the hull burns everybody as each round turns, and nobody aboard.
+{
+  const flare = (exposure: CombatWeather["exposure"]) => {
+    const weather: CombatWeather = { version: 1, type: "solar_flare", wind: "calm", visibility: "clear", exposure };
+    return startCya(cyaMarinaraProvider, fight(11, { weather })).log.filter((one) => one.code === "marinara.weather");
+  };
+  assert.ok(flare("exposed").length >= 4);
+  assert.equal(flare("sheltered").length, 0);
+}
 const mine = startCya(cyaMarinaraProvider, fight(3, { players: ["Ada", "Bo", "Cy", "Di"] }));
 
 const mrpgMeta = {

@@ -189,7 +189,11 @@ function toldByComma(list: string): string[] {
       !/^(?:\d|(?:one|two|three|four|five|six|seven|eight|and|another|his|her|their)\b)/iu.test(said) &&
       !toldFoeMany(said);
     // ("Sivrel, a human cutpurse armed with a knife" was fought as two: D&D playtest N86, 2027-01-01)
-    const article = /^(?:an?|the)\s/iu.test(said) && /^\s*\p{Lu}\p{Ll}+\s*$/u.test(before ?? "") && !isKind(before!);
+    // ("Risen Pilgrim, a level 0 zombie" as well: a level is said of the one just named. Pathfinder N91, 2027-01-01)
+    const article =
+      /^(?:an?|the)\s/iu.test(said) &&
+      ((/^\s*\p{Lu}\p{Ll}+\s*$/u.test(before ?? "") && !isKind(before!)) ||
+        (/^an?\s+level\s+-?\d/iu.test(said) && /^\s*\p{Lu}[^\d]*$/u.test(before ?? "")));
     if (before !== undefined && describes && (article || isOwnName(before)))
       out[out.length - 1] = `${before.trim()}, ${said}`;
     else out.push(part);
@@ -265,6 +269,17 @@ const UNARMED = /\b(?:unarmed|weaponless|bare[- ]?(?:hand(?:s|ed)?|fist(?:s|ed)?
 /** What a foe is told with, in the brackets beside its name or after it. */
 const ARMED = /\b(?:armed with|with|carrying|holding|wielding|swinging)\s+([^()]{2,80})/iu;
 
+/** The whole health a story gives a foe beside its name: "Sludge Hulk (Strength 6, Health 12)". What is left of it is `toldFoeLeft`'s. */
+export function toldFoeHealth(name: string): number | undefined {
+  const said = /\(([^()]*)\)/u.exec(name)?.[1] ?? "";
+  const read =
+    /\b(?:health|hit points?|hp|wounds?|vitality)(?: threshold)?\s*[:=]?\s*(\d{1,4})\b(?!\s*(?:of|\/)\s*\d)/iu.exec(
+      said,
+    ) ?? /(?<![\d/]|of )\b(\d{1,4})\s*(?:hit points?|hp)\b(?!\s*left)/iu.exec(said);
+  const health = Number(read?.[1]);
+  return health > 0 ? health : undefined;
+}
+
 /**
  * The enemies a fight was written with, as the story named them: each name as often as it says, nobody added and
  * nobody left out. One the setup wrote under that name is kept as written, one it forgot is made after its like.
@@ -312,11 +327,13 @@ export function toldFoeEnemies(
       if (UNARMED.test(foe.name)) return all.map((one) => ({ ...one, unarmed: true }));
       // ("Tomas Silva (armed with a knife)" fought as a guard with a nightstick, Sonnet Fate playtest, 2027-01-01)
       const armed = ARMED.exec(foe.name)?.[1]?.trim();
+      const toldHealth = toldFoeHealth(foe.name);
       // "Sivrel, a human cutpurse armed with a knife" is called Sivrel in the fight. Where no creature was written for
       // them the words stay, as they say what to build.
       const called = count === 1 ? /^(\p{Lu}[^,()]{1,40}),\s/u.exec(foe.name)?.[1]?.trim() : undefined;
       return all.map((one) => ({
         ...(armed ? { armed } : {}),
+        ...(toldHealth ? { toldHealth } : {}),
         ...one,
         ...(called && one.creature && !isKind(called) ? { name: called } : {}),
       }));

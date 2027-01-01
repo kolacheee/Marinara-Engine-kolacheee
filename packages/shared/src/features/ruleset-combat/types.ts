@@ -2073,6 +2073,8 @@ export interface RulesetCombatContestResult {
   stabilizes?: true;
   /** Winning puts the target to flight, where it can be scared off: only an action a player described has it. */
   routs?: true;
+  /** Winning tells what the target is hard and easy to hurt with: only an action a player described has it. */
+  learns?: true;
   /** Dealt to the target as one plain amount, not a hit (1.862). */
   damage?: { dice?: string; flat?: number; type?: string };
 }
@@ -3786,6 +3788,18 @@ export type RulesetCombatEvent =
   | { type: "letFall"; actorId: string; condition: string; label?: string; labels: string[] }
   /** What a contest won took from its target (1.668), now lying at its winner's feet. */
   | { type: "takenAway"; actorId: string; targetId: string; label: string; labels: string[] }
+  /** What a player's described try found out about its target: how hard it is to hit, and what it fears and shrugs off. */
+  | {
+      type: "studied";
+      actorId: string;
+      targetId: string;
+      defense: number;
+      vulnerable: string[];
+      resist: string[];
+      immune: string[];
+      /** The save it is worst at, where a stat block names several. */
+      weakest?: string;
+    }
   | { type: "pickedUp"; actorId: string; label: string }
   /** The bare roll somebody hard to make out asks before anything aimed at them can land (1.918). */
   | {
@@ -5116,6 +5130,7 @@ export interface RulesetCombatOption {
     push?: number;
     snatches?: string;
     scares?: true;
+    learns?: true;
   };
   /** Rolling the sphere its actor is shut in (1.314): `condition` is the sphere's. */
   rollsSealed?: { condition: string; label: string };

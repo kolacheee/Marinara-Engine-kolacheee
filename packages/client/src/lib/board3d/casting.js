@@ -669,6 +669,8 @@ function shapeOf(name, given) {
   return { ...c, el: CAST[given].el, col: { ...c.col, ...tone } };
 }
 
+/** Kits of today's world after its end: their people dress as today's. */
+const RUIN_KITS = new Set(["zombie_outbreak", "nuclear_winter", "drowned_world"]);
 /** What an outbreak's dead wear (folk3d/foes.js): everyday clothes of the town, dulled and bloodied. */
 const DEAD_KINDS = ["deadtee", "deadhood", "deadoffice", "deadwork", "deadcoat", "deadtee"];
 /** Words for somebody alive, and for what is not. */
@@ -714,11 +716,11 @@ export function rolesFor(who) {
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
   if (who.ally)
     return {
-      party: `/party-sprites/${FOLK[who.kit] ? who.kit : who.kit === "zombie_outbreak" ? "modern_day" : "high_fantasy"}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ""}`,
+      party: `/party-sprites/${FOLK[who.kit] ? who.kit : RUIN_KITS.has(who.kit) ? "modern_day" : "high_fantasy"}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ""}`,
     };
   // (who.creature is foe-...: a person already, so a "Rat Catcher" is no rat.) The same name is the same person in every fight; of several with one name, each is somebody else
   const seed = 1 + (hash(who.name && !who.many ? who.name : `${who.name ?? ""}${who.id}`) % 900),
-    kit = FOLK[who.kit] ? who.kit : who.kit === "zombie_outbreak" ? "modern_day" : "high_fantasy";
+    kit = FOLK[who.kit] ? who.kit : RUIN_KITS.has(who.kit) ? "modern_day" : "high_fantasy";
   // what a name puts in brackets tells one from another ("Hunter (Bat)", with a baseball bat) and names no creature
   const full = who.name,
     bare = (full ?? "").replace(/\s*\([^)]*\)?/g, " ").trim();

@@ -1257,6 +1257,24 @@ export function rulesetCombatEventLine(
         label: event.label,
         items: event.labels.join(", "),
       });
+    case "studied": {
+      const fact = (name: string, types: string[]) =>
+        types.length ? [t(`game.combat.ruleset.studied.${name}`, { types: types.join(", ") })] : [];
+      return key("studied", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        facts: [
+          t("game.combat.ruleset.studied.defense", { defense: defenseText(names, event.defense) }),
+          ...(event.weakest ? [t("game.combat.ruleset.studied.weakest", { save: names.save(event.weakest) })] : []),
+          ...fact("vulnerable", event.vulnerable),
+          ...fact("resist", event.resist),
+          ...fact("immune", event.immune),
+          ...(event.vulnerable.length + event.resist.length + event.immune.length
+            ? []
+            : [t("game.combat.ruleset.studied.plain")]),
+        ].join("; "),
+      });
+    }
     case "massiveDeath":
       return key("massiveDeath", { actor: names.combatant(event.actorId) });
     case "letFall":

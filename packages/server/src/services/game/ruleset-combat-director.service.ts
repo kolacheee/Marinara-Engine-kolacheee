@@ -735,6 +735,8 @@ export interface RulesetFightOpponent {
   unarmed?: boolean;
   /** What the story says it is armed with, where its name does not say it. */
   armed?: string;
+  /** The whole health the story gives it in numbers. */
+  toldHealth?: number;
   tier?: string;
   /** A stat block the Game Master proposed, in the shared creature form. Clamped onto the scale. */
   proposed?: unknown;
@@ -2251,6 +2253,21 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
       one.shape.health.value = Math.max(1, Math.min(one.shape.health.max, shaped.health));
     }
   }
+  // A bestiary's creature standing in for a foe the story gave its health in numbers has that health, within reason: the
+  // difficulty still decides what the party meets (Sonnet Werewolf playtest, 2027-01-01: a hulk of 12 had 26).
+  for (const opponent of input.enemies) {
+    if (!opponent.toldHealth) continue;
+    const one = rulesetCombatant(encounter, opponent.id);
+    if (!one || one.side !== "enemy" || !one.creature || one.sheet || !one.health) continue;
+    const max = Math.max(
+      Math.ceil(one.health.max / 4),
+      Math.min(Math.floor(one.health.max * 1.25), opponent.toldHealth),
+    );
+    if (max === one.health.max) continue;
+    one.health.max = max;
+    one.health.value = max;
+    adjustments.push(`${opponent.name} has ${max} health, as the story gave it.`);
+  }
   // What the story took off an opponent before the fight stays off it: the share of its health the Game Master
   // left it, never under 1. One whose health lives on a sheet keeps it as the sheet has it.
   for (const opponent of input.enemies) {
@@ -2306,7 +2323,18 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
         opponent.attacks?.map((one) => one.name),
       );
     if (foe && opponent.unarmed) rulesetDisarmAsTold(foe);
-    else if (foe && told) rulesetArmAsTold(definition, foe, told);
+    else if (foe && told)
+      rulesetArmAsTold(
+        definition,
+        foe,
+        told,
+        [
+          opponent.name,
+          opponent.armed,
+          ...(opponent.attacks ?? []).map((one) => one.name),
+          ...(opponent.items ?? []),
+        ].join(" "),
+      );
     const invented = encounter.combatants.find((one) => one.id === opponent.id && !one.creature && !one.sheet);
     if (invented) rulesetRangeAsNamed(definition, input.bestiary, invented);
   }
@@ -8253,6 +8281,31 @@ function rulesetTurnsHeld(duration: RulesetCombatApplies["duration"]): number {
   return Math.min(2, Math.max(1, duration.rounds));
 }
 
+/** Whether somebody has a blow left for this turn and an opponent near enough to walk to and strike. */
+function rulesetMayStrikeNow(
+  combat: NonNullable<RulesetDefinition["combat"]>,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+): boolean {
+  const foes = encounter.combatants.filter(
+    (one) => one.side !== actor.side && rulesetCombatStanding(one) && !one.object && !one.routed,
+  );
+  if (!rulesetPositionOf(actor)) return foes.length > 0;
+  const perCell = combat.distance?.perCell ?? 1;
+  const walk = Math.max(0, actor.movementLeft ?? Math.floor(actor.speed / perCell));
+  const reach = Math.max(
+    0,
+    ...actor.actions
+      .filter(
+        (one) => one.damage && one.targets.side === "enemy" && (!one.budget || (actor.budgets[one.budget] ?? 0) >= 1),
+      )
+      .map((one) => Math.max(one.reach ?? 1, one.range?.long ?? one.range?.normal ?? 0)),
+  );
+  return (
+    reach > 0 && foes.some((one) => !!rulesetPositionOf(one) && rulesetGap(actor, one) <= walk + Math.max(1, reach))
+  );
+}
+
 /**
  * What a friend gains in the fight from what this puts on them, read off the
  * conditions' own modifiers and effects: the harm its blows add while it lasts, a bonus or advantage
@@ -8374,6 +8427,15 @@ function rulesetBoostWorth(
     // Ended by their next attack (a Potion of Invisibility), it lasts their one blow and the foes'
     // turns before it, whatever it says (drunk on the first turn).
     const turns = once ? 1 : rulesetTurnsHeld(gained.lasts);
+    // For its own next blow and gone with the round: nothing where no blow can follow this turn.
+    if (
+      once &&
+      target.id === actor.id &&
+      (gained.lasts === "round-end" || gained.lasts === "instant" || gained.lasts === "this-action") &&
+      encounter.order[encounter.turn] === actor.id &&
+      !rulesetMayStrikeNow(combat, encounter, actor)
+    )
+      adds = 0;
     // Kept off only once a foe can get at them: a turn of it goes by first with none in a walk.
     const kept = Math.max(0, turns - (near ? 0 : 1));
     worth += (turns * adds) / Math.max(1, foeMean) + (kept * keeps) / Math.max(1, ownMean);
@@ -10496,8 +10558,10 @@ function rulesetOrdersFor(
   unit: { orders?: CombatOrders },
 ): CombatOrders | undefined {
   if (actor.side !== "party") return rulesetBodyguardOrders(definition, encounter, actor);
-  if (unit.orders) return unit.orders;
-  return { posture: "guard" };
+  if (unit.orders?.posture) return unit.orders;
+  // By ranges nobody sees how far it strays, and a leader who waits would keep it idle: there it fights on its own
+  // unless told to guard (Sonnet Werewolf playtest, 2027-01-01: a companion spent her Willpower and struck nobody).
+  return { ...unit.orders, posture: encounter.board?.unseen ? "free" : "guard" };
 }
 
 /**
@@ -13409,6 +13473,7 @@ function splitForTwoBlows(
   if (!actor || actor.flags.split || !definition.combat?.pool?.split) return;
   const options = rulesetCombatOptions(definition, fight.encounter, actorId);
   if (!options.some((option) => option.id === "standard:split")) return;
+  if (!rulesetMayStrikeNow(definition.combat, fight.encounter, actor)) return;
   const best = Math.max(
     0,
     ...options.map((option) => actor.actions.find((action) => action.id === option.id)?.toHit ?? 0),
