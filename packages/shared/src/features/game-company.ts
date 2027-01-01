@@ -1,5 +1,5 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
-import type { CompanyMenu } from "./game-business-menu.js";
+import { companyMenuNews, type CompanyMenu } from "./game-business-menu.js";
 import { companySellers, companySupplyDay, type CompanySupplyOrder } from "./game-business-supply.js";
 import { companyHerdDay, type CompanyHerd, type CompanyPen } from "./game-livestock.js";
 import {
@@ -80,7 +80,17 @@ import type { WorldMarket } from "./world/market.js";
 /** A field is land just outside the settlement, worked for crops (a growing dome in a space setting). */
 export const COMPANY_BUILDINGS = ["home", "stall", "storefront", "workshop", "warehouse", "field"] as const;
 export type CompanyBuildingKind = (typeof COMPANY_BUILDINGS)[number];
-export const COMPANY_STATIONS = ["forge", "workbench", "still", "loom", "stove", "enchanting", "tannery"] as const;
+export const COMPANY_STATIONS = [
+  "forge",
+  "workbench",
+  "still",
+  "loom",
+  "stove",
+  "enchanting",
+  "tannery",
+  "dairy",
+  "smokehouse",
+] as const;
 export type CompanyStation = (typeof COMPANY_STATIONS)[number];
 export const COMPANY_CAPACITY: Record<CompanyBuildingKind, number> = {
   home: 60,
@@ -679,6 +689,8 @@ export function companyStations(
     stove: "Stove",
     enchanting: "Enchanting table",
     tannery: family === "scifi" ? "Hide processor" : "Tanning rack",
+    dairy: family === "scifi" ? "Culture press" : today ? "Dairy room" : "Dairy",
+    smokehouse: family === "scifi" ? "Curing chamber" : "Smokehouse",
   };
   return COMPANY_STATIONS.filter((kind) => kind !== "enchanting" || magic).map((kind) => ({
     kind,
@@ -1146,6 +1158,21 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         carts: (company.carts ?? []).length > 0,
         wanted: b.orders.map((o) => o.item),
       });
+      // a contract past its day ends: the journal says so, so the player can sign a new one
+      for (const o of b.orders) {
+        if (!o.contract || o.contract.until >= day) continue;
+        const seller = sellers.find((one) => one.id === o.contract!.seller);
+        const who = !seller
+          ? "its seller"
+          : seller.kind === "farm"
+            ? `the farm near ${seller.townName ?? "town"}`
+            : `the ${seller.townName ?? "town"} market`;
+        tell(
+          `The contract for ${o.item} with ${who} has ended for ${b.tradeName || companyThe(b.words)}. Sign a new one under Ingredients to keep the lower price.`,
+          day,
+        );
+        delete o.contract;
+      }
       const food = Math.max(1, place.dayFood);
       const got = companySupplyDay({
         orders: b.orders,
@@ -1398,6 +1425,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
                 day: d,
                 text: `A rival of ${b.house || "the business"} made trouble for it in town; fewer folk think well of it.`,
               });
+            if (house?.menu)
+              for (const text of companyMenuNews(b.house || "the business", house.menu, one.day.business))
+                news.push({ day: d, text });
             b.served += one.day.business.served;
             b.turnedAway += one.day.business.turnedAway;
             b.services += one.day.business.services;
@@ -1462,6 +1492,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
               day: d,
               text: `A rival of ${b.tradeName || companyThe(b.words)} made trouble for it in town; fewer folk think well of it.`,
             });
+          if (b.menu)
+            for (const text of companyMenuNews(b.tradeName || companyThe(b.words), b.menu, one.day.business))
+              news.push({ day: d, text });
         }
       }
       if (today > start)

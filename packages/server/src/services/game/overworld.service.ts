@@ -758,12 +758,15 @@ export function createOverworld(db: DB) {
       return new GameRouteRefusal(409, { error: "There are no rooms to be had here." });
     // A night that would give nobody anything back is not paid for.
     const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime | undefined) ?? createInitialTime());
-    const nowHour = ((meta.gameTime as GameTime | undefined) ?? createInitialTime()).hour;
-    if (lodging?.money && !lodging.home && nowHour >= 6 && nowHour < 16 && !(await gameLivesByNight(meta))) {
-      const hours = await gameNightTooSoon(db, chatId, nowMinutes);
+    const sinceMidnight = nowMinutes % 1440;
+    const byDayNow = sinceMidnight >= 6 * 60 && sinceMidnight < 16 * 60;
+    if (lodging?.money && !lodging.home && !(await gameLivesByNight(meta))) {
+      // From the afternoon on the rooms are kept to the morning, and its last eight hours are the sleep.
+      const wait = sinceMidnight >= 16 * 60 ? Math.max(0, 23 * 60 - sinceMidnight) : 0;
+      const hours = await gameNightTooSoon(db, chatId, nowMinutes + wait);
       if (hours > 0)
         return new GameRouteRefusal(409, {
-          error: `It is too soon to sleep again: rooms taken now would give nothing back. Try again in ${hours === 1 ? "an hour" : `${hours} hours`}, or from 16:00 on for the night.`,
+          error: `It is too soon to sleep again: rooms taken now would give nothing back. Try again in ${hours + Math.ceil(wait / 60) === 1 ? "an hour" : `${hours + Math.ceil(wait / 60)} hours`}${byDayNow ? ", or from 16:00 on for the night" : ""}.`,
         });
     }
     const townName = lodging
@@ -1701,8 +1704,20 @@ export function createOverworld(db: DB) {
       const tags = answeredGamePlaces((await gameRepliesBefore(db, chatId)).scoped).map(({ place }) => place);
       const same = (place: { name?: string }) => place.name?.toLowerCase() === placeName.toLowerCase();
       const first = tags.findIndex(same);
+      // (or it left on the map, which keeps the last place the story had told then: Pathfinder playtest N100, 2027-01-01)
+      const roamed = (meta.gameWorldAt as { place?: unknown } | null)?.place;
+      let run = tags.length;
+      while (run > 0 && same(tags[run - 1]!)) run--;
+      const leftFrom =
+        typeof roamed === "string" && !keptOutSpots(meta).some((spot) => spot.place === roamed)
+          ? tags
+              .slice(0, run)
+              .map(({ name }) => name?.toLowerCase())
+              .lastIndexOf(roamed.toLowerCase())
+          : -1;
+      const byMap = leftFrom >= first && tags.slice(leftFrom + 1, run).some(({ name }) => !!name);
       const left = tags.findIndex((place) => place.out);
-      if (first < 0 || left < first || tags.some((place) => place.out && same(place))) return;
+      if (first < 0 || (left < first && !byMap) || tags.some((place) => place.out && same(place))) return;
     }
     // The screen goes in with the story, as it went out with it (Sonnet OSE playtest N47, 2026-12-31: at a stall in the
     // town, with the fields outside it on the screen).
@@ -2254,10 +2269,16 @@ export function createOverworld(db: DB) {
     const money = await gameHomeMoney(db, chatId);
     const members = await overworldMembers(chatId, meta);
     // Whoever's sheet was made with a kit has their coins with it: a second purse lay on top (Sonnet Old-School playtest,
-    // 2026-12-27).
-    const kitted = activeGamePartyCards(meta).some(
-      (card) => (readRulesetBuilderState((card as { rulesetSheet?: unknown }).rulesetSheet).startingGear ?? []).length,
-    );
+    // 2026-12-27). A ruleset with no money of its own gives none with its kits, unless the bags show some (Genesys
+    // playtest, 2027-01-01: a bounty hunter with a horse to buy and not a cent).
+    const stored = normalizeGameInventoryStacks(meta.gameInventory);
+    const kitted =
+      activeGamePartyCards(meta).some(
+        (card) =>
+          (readRulesetBuilderState((card as { rulesetSheet?: unknown }).rulesetSheet).startingGear ?? []).length,
+      ) &&
+      (!!(await overworldRulesetDefinition(meta))?.items?.currencies?.length ||
+        (!!money && gameHomePayers(stored).some((holder) => gameInventoryCoinWorth(stored, holder, money.family) > 0)));
     const worth =
       money && !kitted
         ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)

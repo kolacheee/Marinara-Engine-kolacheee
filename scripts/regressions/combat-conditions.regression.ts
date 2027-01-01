@@ -64,7 +64,7 @@ const snow: CombatWeather = { ...rain, type: "snow" };
   assert.equal(flare("spaceship"), 0);
   assert.ok(flare("spaceship", "exposed") >= 2, "the hero and the foe both");
   assert.equal(resolveCombatWeather("radiation", "a spacewalk along the hull")?.exposure, "exposed");
-  assert.equal(resolveCombatWeather("radiation", "the bridge")?.exposure, "unknown");
+  assert.equal(resolveCombatWeather("radiation", "the bridge")?.exposure, "sheltered");
   assert.equal(
     resolveCombatWeather("solar_flare", "spaceship", "sheltered", "Meridian Dawn — Outer Hull")?.exposure,
     "exposed",
@@ -124,6 +124,18 @@ assert.equal(resolveCombatWeather(rain, "cave")?.exposure, "sheltered");
 assert.equal(resolveCombatWeather(rain, "ruins")?.exposure, "unknown");
 assert.equal(resolveCombatWeather(rain, "ruins", "sheltered")?.exposure, "sheltered");
 assert.equal(resolveCombatWeather("unrecognized", "forest"), undefined);
+// No planet's sky reaches a ship, and its open hull is no outdoors.
+assert.equal(resolveCombatWeather("overcast", "spaceship"), undefined);
+assert.deepEqual(resolveCombatWeather("overcast", "spaceship", undefined, "Meridian Dawn, Outer Hull"), {
+  version: 1,
+  type: "clear",
+  wind: "calm",
+  visibility: "clear",
+  exposure: "exposed",
+  hull: true,
+});
+assert.equal(resolveCombatWeather("solar_flare", "spaceship", undefined, "Meridian Dawn, Outer Hull")?.hull, true);
+assert.equal(resolveCombatWeather("solar_flare", "spaceship")?.hull, undefined);
 assert.equal(validateTacticalBattlefieldBrief({ exposure: ["exposed"] }).ok, false);
 for (let i = 0; i < 20; i++) {
   const weather = generateWeather("desert", "summer", "blizzard");

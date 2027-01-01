@@ -29,7 +29,7 @@ export function storyShiftMinutes(content: string, asked = ""): number {
 
 const HOUR_WORDS = ["an", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const HOURS_TOLD =
-  /\b(an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})(?:\s+(?:long|slow|full|more|quiet))?\s+hours?\s+(?:later|pass(?:es|ed)?|go(?:es)? by|went by|slips? (?:by|past)|crawls? (?:by|past)|crept (?:by|past)|drag(?:s|ged)? (?:by|on))\b/gi;
+  /\b(an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})(?:\s+(?:long|slow|full|more|quiet|solid|good|whole|unbroken))?\s+hours?\s+(?:later|(?:have |had )?pass(?:es|ed)?|(?:have |had )gone by|go(?:es)? by|went by|slips? (?:by|past)|crawls? (?:by|past)|crept (?:by|past)|drag(?:s|ged)? (?:by|on))\b/gi;
 
 /** Hours told with no number: "You watch for hours", "Hours crawl by" (Sonnet cyberpunk playtest, 2026-12-24: a
  *  stakeout of hours left the clock at 23:10). Taken as three. */
@@ -654,4 +654,11 @@ export function storyDayPartLag(content: string, clock: { hour: number; minute: 
   // after a walk on the map (`back` 0) the clock knows better than the telling
   if (on <= (back ? 12 : 6) * 60) return on;
   return 1440 - on <= back ? on - 1440 : 0;
+}
+
+/** The hours told that a walk on the map did not take, in minutes: a walk's own time is on the clock already, and the
+ *  telling may round it, so only four hours or more beyond it count as hours of their own. */
+export function hoursBesideWalk(told: number, walkDays: number): number {
+  const more = told - walkDays * 24 * 60;
+  return more >= 4 * 60 ? Math.round(more) : 0;
 }

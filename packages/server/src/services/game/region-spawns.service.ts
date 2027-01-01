@@ -14,6 +14,7 @@ import {
   lastGamePlace,
   marinaraBestiaryMenu,
   marinaraGameBestiarySetting,
+  MARINARA_TOLD_BEYOND,
   marinaraEnemyFamily,
   marinaraEnemyName,
   marinaraRandom,
@@ -242,7 +243,10 @@ export function regionFightEnemies(
 ): Array<Record<string, any>> {
   const band = plan.table.band;
   const random = marinaraRandom(`region-fight:${seed}`);
-  const inBand = () => band.low + Math.floor(random() * (band.high - band.low + 1));
+  // What the land itself sends on the road is as strong as the land. What the story puts there is no further above the
+  // party than a creature it may name (two level 23 foes before a crew of level 1, space playtest, 2027-01-01).
+  const most = Math.max(1, partyLevelOf(spawns.partyLevels) + MARINARA_TOLD_BEYOND);
+  const inBand = () => Math.min(most, band.low + Math.floor(random() * (band.high - band.low + 1)));
   // (live playtest, 2027-01-01: a deserters' lookout in the high mountains stood at level 9 before a hero of level 1)
   const nearParty = Math.max(1, ...spawns.partyLevels) + 1;
   if (plan.met && enemies.length) {

@@ -95,6 +95,8 @@ export interface GameRulesetSheetContext {
   savesFailed?: Record<string, number>;
   /** The counters this reply's own checks brought to an end they stay at (1.880), by lookup name. */
   ended?: Record<string, Record<string, number>>;
+  /** The sheets before and after this reply's checks, where it rests before it rolls. */
+  checksAfterRest?: { from: RulesetLiveStates; to: RulesetLiveStates };
   /** The commands the Engine wrote for a round of a told fight, which its own dice settled. */
   engineTags?: string[];
 }
@@ -239,7 +241,7 @@ export function rulesetRestsWaiting(
     const hours = Math.max(...waiting.map((one) => one.hours));
     const who = waiting.length === names.length ? "the party" : waiting.map((one) => one.name).join(", ");
     return [
-      `TOO SOON FOR ANOTHER ${rest.label.toUpperCase()}: for ${hours} more ${hours === 1 ? "hour" : "hours"} of game time it gives ${who} nothing back. If they sleep before then, tell it as a nap: no health, no uses and no spells return, and say why. Write no rest tag for it.`,
+      `TOO SOON FOR ANOTHER ${rest.label.toUpperCase()}: for ${hours} more ${hours === 1 ? "hour" : "hours"} of game time it gives ${who} nothing back. If they sleep before then, tell it as a nap: no health, no uses and no spells return, and say why. Write no rest tag for it, and let nobody pay for rooms without hearing that first.`,
     ];
   });
 }

@@ -52,6 +52,8 @@ import {
   worldOutInTheLand,
   worldPlaceByName,
   worldSettlementOf,
+  COMPANY_ANIMAL_SPECS,
+  type CompanyAnimal,
 } from "@marinara-engine/shared";
 import {
   townHomeAsk,
@@ -119,6 +121,8 @@ interface Hd2dTownViewProps {
   spots: WorldTownHd2dSpot[];
   /** The weather where the party is, as the chat has it (a scene may have set it). */
   partyWeather?: WeatherType | null;
+  /** The party is out in space or in a sealed habitat, where there is no sky. */
+  partyInSpace?: boolean;
   /** Weather drawn in the town (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<OverworldClockHandle | null>;
@@ -185,6 +189,11 @@ const companyScene = (
   /** The giant city's district drawn, as its place in the list (-1: a town of one piece). */
   at = -1,
   count = 99,
+  /** The pens each company building keeps, and its herds, by its words. */
+  farms: ReadonlyMap<
+    string,
+    { pens: Partial<Record<string, number>>; herds: ReadonlyArray<{ kind: string; count: number }> }
+  > = new Map(),
 ): Hd2dCompany => {
   const homes = town?.homes ?? [];
   const byWords = new Map(housed(homes, at, count).map((home) => [home.words, home]));
@@ -208,6 +217,28 @@ const companyScene = (
     pieces: [
       ...Array.from({ length: town?.carts ?? 0 }, () => "cart" as const),
       ...homes.flatMap((home) => (home.kind === "stall" || home.kind === "field" ? [home.kind] : [])),
+      ...[...byWords.keys()].flatMap((words) => {
+        const farm = farms.get(words);
+        if (!farm) return [];
+        // each pen built, at most two of a kind, with the animals of its herds shown in it in turn
+        return Object.entries(farm.pens).flatMap(([pen, built]) => {
+          const kept = farm.herds.filter(
+            (h) => h.count > 0 && COMPANY_ANIMAL_SPECS[h.kind as CompanyAnimal]?.pen === pen,
+          );
+          return Array.from({ length: Math.min(2, built ?? 0) }, (_, i) => {
+            const shown: string[] = [];
+            let left = kept.map((h) => Math.max(0, h.count - i * 5));
+            for (let n = 0; n < 5 && left.some((c) => c > 0); n++)
+              kept.forEach((h, k) => {
+                if (left[k]! > 0 && shown.length < 5) {
+                  shown.push(h.kind);
+                  left = left.map((c, j) => (j === k ? c - 1 : c));
+                }
+              });
+            return shown.length ? `${pen}|${shown.join(",")}` : pen;
+          });
+        });
+      }),
     ],
   };
 };
@@ -346,6 +377,7 @@ export function Hd2dTownView({
   canWalk,
   spots,
   partyWeather = null,
+  partyInSpace = false,
   weatherEffects = true,
   handleRef,
   onLeave,
@@ -890,6 +922,7 @@ export function Hd2dTownView({
             businessRef.current,
             districtAtRef.current,
             districtCountRef.current,
+            farmRef.current,
           ),
           busyText: t("game.town3d.building"),
           promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
@@ -1277,6 +1310,18 @@ export function Hd2dTownView({
     }),
   );
   const businessKey = JSON.stringify([...businessRef.current]);
+  // the animals the company keeps here, by the words of the building that keeps them
+  const farmRef = useRef<
+    Map<string, { pens: Partial<Record<string, number>>; herds: Array<{ kind: string; count: number }> }>
+  >(new Map());
+  farmRef.current = new Map(
+    (companyView?.company.buildings ?? []).flatMap((b) => {
+      const pens = (b as { pens?: Partial<Record<string, number>> }).pens;
+      const herds = (b as { herds?: Array<{ kind: string; count: number }> }).herds ?? [];
+      return pens && Object.values(pens).some((n) => (n ?? 0) > 0) ? [[b.words, { pens, herds }] as const] : [];
+    }),
+  );
+  const farmKey = JSON.stringify([...farmRef.current]);
   const companyKey = JSON.stringify([
     town?.carts ?? 0,
     (town?.homes ?? []).map((home) => [home.words, home.kind ?? "", home.stations ?? []]),
@@ -1290,9 +1335,10 @@ export function Hd2dTownView({
           businessRef.current,
           districtAtRef.current,
           districtCountRef.current,
+          farmRef.current,
         ),
       );
-  }, [companyKey, businessKey, ready]);
+  }, [companyKey, businessKey, farmKey, ready]);
 
   // The narration box lies over the bottom of the view: the town is told how much it covers, so the party is kept in
   // the middle of what is left to see (playtest, 2026-12-23: the party stood half hidden behind the box's top edge).
@@ -1518,16 +1564,18 @@ export function Hd2dTownView({
     besieged
       ? `⚔ ${t(besieged.streets ? "game.overworld.foughtForBy" : "game.overworld.besiegedBy", { side: besieged.by })}`
       : null,
-    weather && !inside ? t(`game.combat.weather.type.${weather}`) : null,
+    weather && !inside
+      ? t(partyInSpace && weather === "clear" ? "game.combat.weather.spaceCalm" : `game.combat.weather.type.${weather}`)
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside ? weather : null } : null,
+      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside && !partyInSpace ? weather : null } : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
-  }, [spotDetail, spotName, weather, inside]);
+  }, [spotDetail, spotName, weather, inside, partyInSpace]);
   const leave = () => {
     removeStoredValue(withinKey(chatId));
     keepSpot();

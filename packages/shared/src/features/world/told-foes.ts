@@ -90,7 +90,7 @@ export function toldFoesLeft(replies: readonly string[]): Array<{ name: string; 
  * trunk, at the doctor's, gone ahead. (Sonnet GURPS and V20 playtests, 2026-12-27: both of them fought.)
  */
 export function toldAbsent(page: string | undefined): (name: string) => boolean {
-  const said = /\[absent:([^\]]{1,300})\]/iu.exec(page ?? "")?.[1] ?? "";
+  const said = [...(page ?? "").matchAll(/\[absent:([^\]]{1,300})\]/giu)].map((tag) => tag[1]).join(";");
   const named = said
     .split(/[;,]/u)
     .map((one) =>

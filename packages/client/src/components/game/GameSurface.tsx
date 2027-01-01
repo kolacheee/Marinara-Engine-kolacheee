@@ -42,6 +42,7 @@ import {
   worldKitArtFamily,
   worldDrawnSeason,
   worldSceneLike,
+  worldSceneTold,
   type WorldElementSet,
   gameInventoryBags,
   gameInventoryBagKey,
@@ -400,7 +401,7 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
+import { toldSpaceWeather, worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -5929,6 +5930,19 @@ function GameSurfaceComponent({
     if (name) toast.info(localizeUi("game.friends.askedToast", { name }), { duration: 12_000 });
   }, [isStreaming, latestAssistantMsg?.content, localizeUi]);
 
+  // The party reached another place on the map or in town: read the weather there now, not at the next reply
+  // (space playtest 2027-01-01: a habitat showed the last world's debris shower until the Game Master spoke).
+  const placeKey = `${(chatMeta.gameWorldWalk as { to?: string } | undefined)?.to ?? ""}|${(chatMeta.gameTownVisit as { settlementId?: string } | undefined)?.settlementId ?? ""}`;
+  const placeKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (hostedRoom || !activeChatId) return;
+    const first = placeKeyRef.current === null;
+    if (placeKeyRef.current === placeKey) return;
+    placeKeyRef.current = placeKey;
+    if (!first) updateWeather.mutate({ chatId: activeChatId, action: "arrive", location: gameSnapshot?.location ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the place changes
+  }, [placeKey, activeChatId, hostedRoom]);
+
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
     if (latestAssistantDirectAddressMode) return;
@@ -5936,7 +5950,14 @@ function GameSurfaceComponent({
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
     weatherMsgRef.current = latestAssistantMsg.id;
-    updateWeather.mutate({ chatId: activeChatId, action, location: gameSnapshot?.location ?? "" });
+    // out in space, a storm the story tells moves the weather even with no scene model to read it
+    const inSpace = (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space";
+    const told = inSpace ? toldSpaceWeather(latestAssistantMsg.content) : null;
+    updateWeather.mutate(
+      told
+        ? { chatId: activeChatId, action: "set", type: told, location: gameSnapshot?.location ?? "" }
+        : { chatId: activeChatId, action, location: gameSnapshot?.location ?? "" },
+    );
   }, [
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,
@@ -10752,7 +10773,9 @@ function GameSurfaceComponent({
   // A fight under a roof in town stands in a room, not in the street before it: a setting's own scenes may have no word
   // for a taproom (Sonnet fantasy playtest, 2026-12-24).
   const fightScene = gameKit?.scenes
-    ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta?.environmentType)
+    ? combatSceneMeta?.environmentType
+      ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta.environmentType)
+      : worldSceneTold(worldBattlefields(gameKit), combatSceneMeta?.environment)
     : undefined;
   const fightSceneLike =
     boardInTown &&
@@ -17007,6 +17030,9 @@ function GameSurfaceComponent({
                         handleRef: overworldClockRef,
                         partyWeather:
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
+                        // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
+                        partyInSpace:
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space",
                         weatherEffects: weatherEffectsEnabled,
                         // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
                         skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
@@ -17042,6 +17068,7 @@ function GameSurfaceComponent({
                               handleRef={view.handleRef}
                               spots={worldTownHd2dSpotsFromMetadata(chatMeta)}
                               partyWeather={view.partyWeather}
+                              partyInSpace={view.partyInSpace}
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}

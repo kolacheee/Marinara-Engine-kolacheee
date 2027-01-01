@@ -18,6 +18,7 @@ import {
   worldBattlefields,
   worldSceneForPlace,
   worldSceneLike,
+  worldSceneTold,
 } from "../../packages/shared/src/index.js";
 
 const engine = WORLD_DEFAULT_BATTLEFIELDS;
@@ -49,6 +50,16 @@ assert.ok(starter.ok);
 const cyber = worldBattlefields(starter.kit);
 assert.equal(worldSceneForPlace(cyber, "Rooftop", "A rooftop above the old cistern."), "Rooftop");
 assert.equal(worldSceneLike(cyber, worldSceneForPlace(cyber, "Sewer", "")), "dungeon");
+
+// Aboard a ship or a station, also where nobody named a scene; a sailing ship's hold is none of it.
+const opera = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.scenes?.some((one) => one.label === "Starship deck")));
+assert.ok(opera.ok);
+const space = worldBattlefields(opera.kit);
+for (const place of ["Cargo bay four", "On the outer hull of Marrow Station", "Practice ring", ""])
+  assert.equal(worldSceneTold(space, place), "spaceship", place);
+assert.equal(worldSceneTold(space, "Asteroid caverns"), "cave");
+assert.equal(worldSceneTold(engine, "The cargo hold"), undefined);
+assert.equal(worldSceneTold(engine, "The airlock"), "spaceship");
 
 const modern = parseWorldKit(
   WORLD_STARTER_KITS.find((kit) => kit.scenes?.some((one) => one.label === "Subway tunnel")),

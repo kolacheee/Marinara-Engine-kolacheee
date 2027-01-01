@@ -601,7 +601,7 @@ export function worldActsDigest(pending: WorldActsPending | null): string {
 /** Where a thing is made: at any campfire, or in a settlement, whose workshops have every other station. A company's
  *  own stations (game-company.ts) are what its people work at while the party is away. */
 export type WorldCraftStation =
-  "camp" | "town" | "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery";
+  "camp" | "town" | "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "dairy" | "smokehouse";
 
 export interface WorldRecipe {
   id: string;

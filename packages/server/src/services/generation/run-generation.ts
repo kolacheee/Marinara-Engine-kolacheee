@@ -175,6 +175,7 @@ import {
   storyNightAfterArrival,
   storyNightMends,
   storyNightWakes,
+  hoursBesideWalk,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -677,6 +678,7 @@ import {
   loadGameKitMarket,
   loadGameMarket,
 } from "../game/game-market.service.js";
+import { SESSION_UNPAID_LINE, sessionAwardOwed } from "../game/session-begins.js";
 import {
   applyGameInventoryChangeHeld,
   commitGameInventoryChange,
@@ -7242,6 +7244,13 @@ export function createGenerationRunner(
                               chat.personaId,
                             ),
                           ),
+                          ...(chatMeta.gameSessionUnpaid === true &&
+                          sessionAwardOwed(
+                            chatMeta,
+                            (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).all,
+                          )
+                            ? [SESSION_UNPAID_LINE]
+                            : []),
                           ...rulesetRestsWaiting(
                             pinnedGameRuleset.definition,
                             turnSheetCards,
@@ -12719,6 +12728,14 @@ export function createGenerationRunner(
                 },
               );
               if (sheetContext) sheetContext.ended = checkEnded;
+              // A night slept first and a roll after it, in the order the Game Master wrote them: a rewrite around the real
+              // dice puts every roll's record last.
+              const restAt = gameDraftWithCommands.search(/\[sheet:[^\]]*\bop="rest"/iu);
+              if (sheetContext && checkSpendLive && restAt >= 0) {
+                const rollAt = gameDraftWithCommands.search(/\[skill_check:/iu);
+                if (rollAt > restAt)
+                  sheetContext.checksAfterRest = { from: (await turnStartRulesetLive()) ?? {}, to: checkSpendLive };
+              }
               turnSheetContext = sheetContext;
               if (sheetContext) {
                 // What the places the party has been in did to it (1.362), applied with the reply's own.
@@ -13734,7 +13751,8 @@ export function createGenerationRunner(
                   ) +
                   storyHoursAfterDays(fullResponse)
               : turnToldWalk && turnToldWalk.days > 0
-                ? 0
+                ? // (a few steps on the map before a night's rest are not the night: Pathfinder playtest N100, 2027-01-01)
+                  hoursBesideWalk(turnHoursTold, turnToldWalk.days)
                 : // a rest taken on the map is already on the clock, and the turn only tells it (Sonnet company
                   // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
                   // (a few minutes told are what came after it: the walk to town, Pathfinder playtest N53)

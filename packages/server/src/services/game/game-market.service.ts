@@ -164,15 +164,17 @@ export async function gameRepliesBefore(db: DB, chatId: string, replacing?: stri
   }
   const own = all.slice(carried?.tags ? 1 : 0);
   const ledger = fold ? [{ from: fold }, ...readWorldLedger(own)] : readWorldLedger(all);
+  // The places the sessions before told, until the story is started anew in this one.
+  const placed = scopedFrom <= (carried?.tags ? 1 : 0) && typeof meta.gamePlacesTold === "string";
   return {
-    scoped: all.slice(scopedFrom),
+    scoped: [...(placed ? [meta.gamePlacesTold as string] : []), ...all.slice(scopedFrom)],
     all,
     story,
     carried,
     player,
     ledger,
-    marketPlaces: places.slice(scopedFrom),
-    replyIds: ids.slice(scopedFrom),
+    marketPlaces: [...(placed ? [null] : []), ...places.slice(scopedFrom)],
+    replyIds: [...(placed ? [null] : []), ...ids.slice(scopedFrom)],
   };
 }
 

@@ -67,7 +67,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
   cloudSheet(2.1, mask, 'g', { colA: 0xff70d8, colB: 0x60f0e0, alpha: .34, scale: .09, speed: .09, th: .46, seed: 23, blend: THREE.AdditiveBlending });
   cloudSheet(2.9, mask, 'g', { colA: 0xffb0f0, colB: 0xa0fff0, alpha: .16, scale: .16, speed: .2, th: .6, seed: 29, blend: THREE.AdditiveBlending });
   // radiation: a thin lime haze over the belt
-  cloudSheet(.9, mask2, 'r', { colA: 0x7ad040, colB: 0xa8f060, alpha: .14, scale: .1, speed: .04, th: .55, seed: 37, blend: THREE.AdditiveBlending });
+  cloudSheet(.9, mask2, 'r', { colA: 0x7ad040, colB: 0xa8f060, alpha: .08, scale: .1, speed: .04, th: .62, seed: 37, blend: THREE.AdditiveBlending });
 
   // ---- ion arcs: a jagged bolt with a branch or two, a white core two pixels wide with a blue fringe, redrawn at each
   // crackle and gone in a blink
@@ -161,10 +161,12 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
         vA = smoothstep(0., .8, up) * smoothstep(4., 2.8, up) * (.5 + .5 * sin(uTime * 3. + seed.x * 50.));
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = floor(uTx * 2. + .5);
+        gl_PointSize = floor(uTx * 3. + .5);
       }`,
     fragmentShader: `varying float vA;
-      void main(){ gl_FragColor = vec4(.6, 1., .25, vA * .7); }`,
+      // a small plus of three map pixels a side, a glint rather than a stray square (space playtest 2027-01-01)
+      void main(){ vec2 c = floor(gl_PointCoord * 3.); if (c.x != 1. && c.y != 1.) discard; float core = c.x == 1. && c.y == 1. ? 1. : .55;
+        gl_FragColor = vec4(mix(vec3(.55, 1., .3), vec3(.9, 1., .75), core - .55), vA * .8 * core); }`,
   }));
   motes.frustumCulled = false; motes.renderOrder = 7; group.add(motes);
   function layMotes() {
@@ -208,25 +210,28 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
         float a = 0.; vec3 c;
         ${kind === 'flare'
           // a flare: hot shock rings bursting out of the star one after another, fading as they spread
-          ? `float an = atan(q.y, q.x), jag = (.18 * sin(an * 41. + uPhase) + .12 * sin(an * 67. - uPhase * 2.)) / uR;   // ragged fronts with gaps, not clean orbit circles
+          ? `float an = atan(q.y, q.x), jag = .03 * sin(an * 9. + uPhase) / uR;   // ragged fronts with gaps, not clean orbit circles
              float rr = r + jag, gap = step(-.2, sin(an * 5. + uPhase * 3.) + .5 * sin(an * 13. - uPhase));
-             float w1 = fract(uTime * .22 + uPhase) * .42, w2 = fract(uTime * .22 + uPhase + .5) * .42,   // each front dies out well inside the star's orbits
+             float w1 = .18 + fract(uTime * .3 + uPhase) * .4, w2 = .18 + fract(uTime * .3 + uPhase + .5) * .4,   // each front dies out well inside the star's orbits
                    px1 = 1. / (uR * 16.);   // one map pixel
-             float s1 = step(abs(rr - w1), px1 * 1.5) * (1. - w1 / .42), s2 = step(abs(rr - w2), px1 * 1.5) * (1. - w2 / .42);
-             float t1 = step(rr, w1) * step(w1 - px1 * 12., rr) * (1. - w1 / .42) * .35, t2 = step(rr, w2) * step(w2 - px1 * 12., rr) * (1. - w2 / .42) * .35;
-             a = (max(s1, s2) * .9 + max(t1, t2) * .5) * gap * smoothstep(.12, .25, r); c = mix(vec3(1., .62, .2), vec3(1., .95, .7), max(s1, s2));`
+             float s1 = step(abs(rr - w1), px1 * 2.5) * (1. - (w1 - .18) / .4), s2 = step(abs(rr - w2), px1 * 2.5) * (1. - (w2 - .18) / .4);
+             float t1 = step(rr, w1) * step(w1 - px1 * 12., rr) * (1. - (w1 - .18) / .4) * .35, t2 = step(rr, w2) * step(w2 - px1 * 12., rr) * (1. - (w2 - .18) / .4) * .35;
+             a = max(s1, s2) * gap * smoothstep(.12, .25, r); c = mix(vec3(1., .5, .15), vec3(1., .9, .55), max(s1, s2));`   // hotter orange than the star's white, from well outside its glow
           : kind === 'radiation'
           // a faint green band at the belt's edge, shimmering
-          ? `float ring = step(abs(r - .85) * uR, .26) * step(.2, sin(atan(q.y, q.x) * 24. - uTime * .8));
-             a = ring * .16; c = vec3(.4, 1., .5);`
+          // (brighter, with a dimmer inner band, as the first one could not be seen: space playtest 2027-01-01)
+          ? `float an = atan(q.y, q.x);
+             float ring = step(abs(r - .85) * uR, .07) * step(-.3, sin(an * 60. - uTime * .8));
+             float inner = step(abs(r - .7) * uR, .04) * step(.2, sin(an * 80. + uTime * .6));
+             a = ring * .45 + inner * .25; c = vec3(.5, 1., .4);`
           // lensing: thin faint rings rippling outward from the heart
           : `float an = atan(q.y, q.x), wob = .06 * sin(an * 3. + uTime * .7 + uPhase) + .03 * sin(an * 5. - uTime * .4);   // the rings warp as they go, never true circles like an orbit
-             float w = fract((r + wob) * 4. - uTime * .2 + uPhase), px1 = 1. / uR;   // a quarter unit: four map pixels
+             float w = fract((r + wob * .5) * 2.5 - uTime * .2 + uPhase), px1 = .6 / uR;   // a quarter unit: four map pixels
              float lead = step(1. - px1, w);                           // the wave's bright leading edge, one pixel
-             float trail = step(1. - px1 * 3., w) * (1. - lead);       // and a short dithered fade behind it (wider read as solid bands, space playtest)
+             float trail = step(1. - px1 * 1.5, w) * (1. - lead);       // and a short dithered fade behind it (wider read as solid bands, space playtest)
              vec2 cell = floor((vUv - .5) * px); float by = fract(cell.x / 2. + cell.y * cell.y * .75);
-             float fade = (w - (1. - px1 * 3.)) / (px1 * 2.);
-             a = (lead * .3 + trail * step(by, fade * .8) * .1) * smoothstep(1., .3, r) * smoothstep(.08, .22, r); c = vec3(.4, .88, 1.);`}
+             float fade = (w - (1. - px1 * 1.5)) / (px1 * .5);
+             a = (lead * .28 + trail * step(by, fade * .8) * .1) * smoothstep(1., .3, r) * smoothstep(.08, .22, r); c = vec3(.95, .85, 1.);   // pale lilac-white, apart from the map's blue grid (space playtest 2027-01-01)`}
         gl_FragColor = vec4(c, a * uAmount);
       }`,
   });
@@ -269,6 +274,13 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
       for (const w of wells) { const d = Math.hypot(w.x - p.x, w.z - p.z); if (d < bd) { bd = d; best = w; } }
       const at = best && bd < p.r + C ? best : p;
       add('lensing', at.x, at.z, Math.max(2 * C, Math.min(p.r, 4 * C)), floor(p.x, p.z) + .4);   // close round the well: wide rings read as orbit lines (space playtest)
+    }
+    // the radiation belt's ring round the well (it was never laid, so the belt had no edge: space playtest 2027-01-01)
+    for (const p of patches(4)) {
+      let best = null, bd = Infinity;
+      for (const w of wells) { const d = Math.hypot(w.x - p.x, w.z - p.z); if (d < bd) { bd = d; best = w; } }
+      const at = best && bd < p.r + C ? best : p;
+      add('radiation', at.x, at.z, Math.max(2.5 * C, Math.min(p.r, 5 * C)), floor(p.x, p.z) + .35);
     }
   }
 

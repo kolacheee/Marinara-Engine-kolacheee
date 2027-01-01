@@ -2954,7 +2954,7 @@ export function marinaraBestiaryMenu(
 }
 
 /** How far above the party the story may still name a kind of creature it is not offered. */
-const TOLD_BEYOND = 6;
+export const MARINARA_TOLD_BEYOND = 6;
 
 /**
  * The setting's other families, for a story that has one the menu leaves out: those that live elsewhere, and those that
@@ -2969,7 +2969,7 @@ export function marinaraBestiaryBeyond(
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(partyLevel)));
   const listed = new Set(menu.map((one) => one.familyId));
   const found: ReturnType<typeof marinaraBestiaryMenu> = [];
-  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + TOLD_BEYOND); at++)
+  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + MARINARA_TOLD_BEYOND); at++)
     for (const one of marinaraBestiaryMenu(setting, at))
       if (!listed.has(one.familyId)) {
         listed.add(one.familyId);

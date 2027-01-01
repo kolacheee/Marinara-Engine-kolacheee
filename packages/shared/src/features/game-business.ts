@@ -40,7 +40,7 @@ export const COMPANY_TRADES = [
 export type CompanyTrade = (typeof COMPANY_TRADES)[number];
 
 type Building = "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
-type Station = "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery";
+type Station = "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "dairy" | "smokehouse";
 
 export interface CompanyTradeSpec {
   /** The buildings it can run in. */
@@ -350,6 +350,8 @@ export function companyGoodUses(recipes: readonly WorldRecipe[]): Record<string,
   const uses: Record<string, CompanyGoodUse> = {};
   for (const recipe of recipes) {
     const item = recipe.output.item;
+    // a kitchen's own ingredients (butter, cream) are cooked with, not served
+    if (/^(?:butter|cream)$/iu.test(item)) continue;
     const use: CompanyGoodUse | undefined = DRINK.test(item)
       ? "drink"
       : recipe.skill === "cooking"
@@ -470,10 +472,19 @@ export interface CompanyBusinessDay {
   matched?: number;
   missed?: Partial<Record<CompanyTasteTag, number>>;
   fineSold?: Record<string, number>;
+  /** With a menu: dishes kept on it (or today's special) that ran out by the day's end. */
+  soldOut?: string[];
+  /** With a menu: today's special. */
+  special?: string;
 }
 
 /** A business's day: customers take what the store has of what the trade serves, the best first; services and let beds
  *  are paid beside. Changes `items` in place (pieces served leave the store). Pure apart from that. */
+/** Standing lost for each dish kept on the menu (or today's special) that runs out by the day's end, and the most a
+ *  day can lose that way. */
+export const COMPANY_SOLD_OUT_HIT = 0.25;
+export const COMPANY_SOLD_OUT_MAX = 0.75;
+
 export function companyBusinessDay(args: {
   trade: CompanyTrade;
   items: GameInventoryStack[];
@@ -502,7 +513,14 @@ export function companyBusinessDay(args: {
   luck?: number;
   /** Today's menu (lower-case names, game-business-menu.ts): customers choose only from it, by what they want. Absent:
    *  every customer takes the dearest of each thing the trade serves, as before menus. */
-  menu?: { items: readonly string[]; special?: string; signature?: string; appeal?: Readonly<Record<string, number>> };
+  menu?: {
+    items: readonly string[];
+    special?: string;
+    signature?: string;
+    appeal?: Readonly<Record<string, number>>;
+    /** Kept on the menu by the player: regulars expect them, and mind when they run out. */
+    pinned?: readonly string[];
+  };
   /** Who eats in the town (with a menu). */
   diners?: CompanyDiners;
   /** The tags of a good (default: read off its name). */
@@ -674,6 +692,19 @@ export function companyBusinessDay(args: {
   if (away > 0.25) move -= 1;
   if (customers && !out.served) move -= 1;
   // with a menu: most customers finding what they wanted raises it, few doing so lowers it
+  // with a menu: a dish kept on it, or today's special, that ran out lets the regulars down
+  if (menu) {
+    if (menu.special) out.special = menu.special;
+    const left = new Set(args.items.filter((st) => st.quantity > 0).map((st) => st.name.toLowerCase()));
+    const expected = [
+      ...new Set([...(menu.pinned ?? []), ...(menu.special ? [menu.special] : [])].map((n) => n.toLowerCase())),
+    ];
+    const out_ = expected.filter((name) => !left.has(name));
+    if (out_.length) {
+      out.soldOut = out_;
+      move -= Math.min(COMPANY_SOLD_OUT_MAX, COMPANY_SOLD_OUT_HIT * out_.length);
+    }
+  }
   if (menu && out.served) {
     const share = (out.matched ?? 0) / out.served;
     if (share >= 0.5) move += 0.5;

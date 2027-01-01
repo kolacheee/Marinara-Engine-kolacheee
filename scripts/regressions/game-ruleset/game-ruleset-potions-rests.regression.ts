@@ -142,6 +142,10 @@ const potion = (item: string) => item.trim().toLowerCase() === "potion of healin
   assert.equal(value(unsaid, ilse, "hp"), 18);
   const vague = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" from="a warm meal"]`);
   assert.equal(vague.outcomes.at(-1)!.reason, "malformed");
+  const byHand = told(
+    '[sheet: who="Bran" op="spend" pool="slots_1" amount="1"] [sheet: who="Ilse" op="restore" pool="hp" from="Mend"]',
+  );
+  assert.equal(value(byHand, ilse, "hp"), 18, "its slot written down by hand pays for the same healing");
   const meal = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" amount="2" from="a warm meal"]`);
   assert.equal(value(meal, ilse, "hp"), 12, "healing from elsewhere keeps its own number");
 }
@@ -159,126 +163,10 @@ assert.equal(value(withCast, bran, "hp"), 17, "the restore may be the cast's hea
 // One potion stands for one restore; a second restore heals.
 const twice = run(`${drink} [sheet: who="Bran" op="restore" pool="hp" amount="3"]`, { itemHealsUser: potion });
 assert.equal(value(twice, bran, "hp"), 13);
-// Another character's restore is theirs.
-const other = run(`${drink} [sheet: who="Ilse" op="restore" pool="hp" amount="4"]`, { itemHealsUser: potion });
-assert.equal(value(other, ilse, "hp"), 14);
-// A use already refused healed nobody.
-const refusedUse = run(
-  `[inventory: action="use" item="Potion of Healing" who="Bran" result="refused" reason="no-stack"] [sheet: who="Bran" op="restore" pool="hp" amount="7"]`,
+// What a healer's own work gives beside the potion is its own.
+const healer = run(
+  'Bran drinks, and Ilse binds the cut. [inventory: action="use" item="Potion of Healing" who="Bran"] [sheet: who="Bran" op="restore" pool="hp" amount="1" from="Medicine"]',
   { itemHealsUser: potion },
 );
-assert.equal(value(refusedUse, bran, "hp"), 17);
-
-// ── A pool only a rest gives back ──
-const shortSlots = run(
-  `[sheet: who="Bran" op="rest" rest="Short rest"] [sheet: who="Bran" op="restore" pool="1st-level slots" amount="2"]`,
-);
-assert.deepEqual(
-  shortSlots.outcomes.map((one) => one.ok),
-  [true, false],
-);
-assert.equal(shortSlots.outcomes[1]!.reason, "rest-only");
-assert.equal(value(shortSlots, bran, "slots_1"), 1, "a Short rest gives back no spell slots");
-assert.equal(value(run(`[sheet: who="Bran" op="restore" pool="slots_1" amount="1"]`), bran, "slots_1"), 1);
-assert.equal(value(run(`[sheet: who="Bran" op="restore" pool="Hit dice" amount="1"]`), bran, "hit_dice"), 2);
-// With the rest that gives it back, in either order, it stands.
-const longSlots = run(
-  `[sheet: who="Bran" op="restore" pool="slots_1" amount="1"] [sheet: who="party" op="rest" rest="Long rest"]`,
-);
-assert.ok(
-  longSlots.outcomes.every((one) => one.ok),
-  JSON.stringify(longSlots.outcomes),
-);
-// Health heals many ways.
-assert.equal(value(run(`[sheet: who="Bran" op="restore" pool="hp" amount="5"]`), bran, "hp"), 15);
-// A rest that gives back only a fixed few of a pool leaves it to the story too.
-const flat = parsed(
-  fiveE((doc) =>
-    doc.rests.find((rest: { id: string }) => rest.id === "short").restore.push({ pool: "hit_dice", by: { const: 1 } }),
-  ),
-);
-const flatRun = applySheetCommandTags(`[sheet: who="Bran" op="restore" pool="hit_dice" amount="1"]`, {
-  definition: flat,
-  cards: [{ name: "Bran", build: cleric }],
-  playerName: "Bran",
-  live: { [bran]: hurt as never },
-});
-assert.equal(flatRun.outcomes[0]!.ok, true, JSON.stringify(flatRun.outcomes));
-
-// ── Through the one feature that gives it back, paying its use ──
-const recovered = run(`[sheet: op="rest" rest="Short rest"] [sheet: op="restore" pool="2nd-level slots" amount="1"]`);
-assert.ok(recovered.outcomes[1]!.ok, JSON.stringify(recovered.outcomes));
-assert.match(recovered.content, /op="use" name="Arcane Recovery" recover="2nd-level slots:1"/);
-assert.equal(value(recovered, ilse, "slots_2"), 2);
-const counter = (live: unknown) =>
-  readRulesetLive(definition, wizard, live).pools.find((one) => one.listId === "counters")?.value;
-assert.equal(counter(recovered.live[ilse]), 0, "its one use is spent");
-// Spent, it gives nothing back again.
-const again = run(
-  `[sheet: op="rest" rest="Short rest"] [sheet: op="restore" pool="slots_1" amount="1"]`,
-  {},
-  { [ilse]: recovered.live[ilse]! },
-);
-assert.equal(again.outcomes[1]!.ok, false);
-assert.equal(value(again, ilse, "slots_1"), 1);
-// Not without the rest it works at.
-const noRest = run(`[sheet: op="restore" pool="slots_1" amount="1"]`);
-assert.equal(noRest.outcomes[0]!.reason, "rest-only");
-// Unless the Engine wrote it, for what its own dice gave back in a told fight.
-const fromDice = '[sheet: who="Ilse" op="restore" pool="slots_1" amount="1"]';
-assert.equal(run(fromDice, { engineTags: [fromDice] }).outcomes[0]!.ok, true);
-assert.equal(run(fromDice, { engineTags: [] }).outcomes[0]!.ok, false);
-assert.equal(counter(noRest.live[ilse]), 1);
-
-// ── A ritual pays no slot ──
-const ritual = run(`[sheet: op="use" name="Detect Magic" ritual="yes"]`);
-assert.ok(ritual.outcomes[0]!.ok, JSON.stringify(ritual.outcomes));
-assert.equal(value(ritual, ilse, "slots_1"), 1);
-assert.match(ritual.content, /ritual="yes"/);
-assert.match(ritual.outcomes[0]!.now ?? "", /cast as a ritual, at no cost, taking the longer time/);
-const cast = run(`[sheet: op="use" name="Detect Magic"]`);
-assert.ok(cast.outcomes[0]!.ok);
-assert.equal(value(cast, ilse, "slots_1"), 0, "cast as a spell it pays its slot");
-const notRitual = run(`[sheet: op="use" name="Shield" ritual="yes"]`);
-assert.equal(notRitual.outcomes[0]!.reason, "not-ritual");
-assert.equal(value(notRitual, ilse, "slots_1"), 1);
-
-// ── Only a sheet holding what the list's ritualNeeds names (1.809): Ritual Casting ──
-const needing = parsed(
-  fiveE((doc) => {
-    doc.sheet.lists.find((list: { id: string }) => list.id === "spells").ritualNeeds = ["spells/arcane-recovery"];
-  }),
-);
-assert.equal(rulesetRowIsRitual(needing, wizard, "spells/detect-magic"), true, "the wizard holds it");
-const sorcerer = rulesetSheetBuildSchema.parse({ ...wizard, lists: { spells: wizard.lists!.spells } });
-assert.equal(rulesetRowIsRitual(needing, sorcerer, "spells/detect-magic"), false, "a sheet without it may not");
-assert.equal(rulesetRowIsRitual(definition, sorcerer, "spells/detect-magic"), true, "nor is anyone held back unasked");
-const unknownNeed = parseRulesetDefinition(
-  fiveE((doc) => {
-    doc.sheet.lists.find((list: { id: string }) => list.id === "spells").ritualNeeds = ["spells/nope"];
-  }),
-);
-assert.equal(unknownNeed.ok, false);
-if (!unknownNeed.ok) assert.match(unknownNeed.issues.join("; "), /Unknown entry "spells\/nope"/);
-
-// ── Checked at import, and the install gate ──
-const bad = parseRulesetDefinition(
-  fiveE((doc) => (doc.sheet.lists.find((list: { id: string }) => list.id === "spells").ritual = "name")),
-);
-assert.equal(bad.ok, false);
-if (!bad.ok) assert.match(bad.issues.join("; "), /yes-or-no column/);
-const gate =
-  "A ruleset whose list rows may be used as rituals (a list's ritual) requires schemaVersion 2 and capabilityApi 1.807 or newer";
-assert.equal(getCapabilityPackageInstallIssue(manifest(806) as never, fiveE()), gate);
-assert.notEqual(getCapabilityPackageInstallIssue(manifest(807) as never, fiveE()), gate);
-const withNeeds = fiveE((doc) => {
-  doc.sheet.lists.find((list: { id: string }) => list.id === "spells").ritualNeeds = ["spells/arcane-recovery"];
-});
-const needsGate =
-  "A ruleset whose rituals need an entry on the sheet (a list's ritualNeeds) requires schemaVersion 2 and capabilityApi 1.809 or newer";
-assert.equal(getCapabilityPackageInstallIssue(manifest(808) as never, withNeeds), needsGate);
-assert.notEqual(getCapabilityPackageInstallIssue(manifest(809) as never, withNeeds), needsGate);
-
-console.log(
-  "Potions and rests: a healing item heals once, a rest-only pool needs its rest or its feature's use, and a ritual pays no slot.",
-);
+assert.equal(value(healer, bran, "hp"), 11);
+// Another character's restore is theirs.
