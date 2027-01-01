@@ -172,7 +172,7 @@ try {
   let second: ReturnType<typeof sessions.start> | undefined;
   meanwhile = async () => {
     second = sessions.start(chat.id, anchor);
-    gone = await sessions.leave(chat.id, anchor);
+    gone = await sessions.leave(chat.id, anchor, "first");
   };
   const leftAlone = await sessions.start(chat.id, anchor);
   meanwhile = undefined;
@@ -183,11 +183,14 @@ try {
   asked = 0;
 
   // Two requests at once are one fight.
+  // (the request that left the first one, sent again, does not reach these)
+  meanwhile = () => sessions.leave(chat.id, anchor, "first");
   const [one, two] = await Promise.all([sessions.start(chat.id, anchor), sessions.start(chat.id, anchor)]);
+  meanwhile = undefined;
   assert.ok(one.ok && two.ok && one.fight && two.fight);
   assert.equal(asked, 1, "the story is read once");
   assert.equal(one.fight.id, two.fight.id);
-  const late = await sessions.leave(chat.id, anchor);
+  const late = await sessions.leave(chat.id, anchor, "late");
   assert.ok(late.ok && late.fight?.id === one.fight.id, "one that has begun is answered, to be played");
   assert.equal(one.fight.revision, two.fight.revision);
   assert.deepEqual(

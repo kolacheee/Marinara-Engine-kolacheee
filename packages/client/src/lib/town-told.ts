@@ -1,4 +1,4 @@
-import { lastGamePlace, readToldFoes, toldFoeOne } from "@marinara-engine/shared";
+import { lastGamePlace, partyHeldBy, readToldFoes, toldFoeOne } from "@marinara-engine/shared";
 import { readStoredText, writeStoredText } from "./stored-settings";
 
 /** Where in a town a turn left the party, by what was written. */
@@ -71,7 +71,10 @@ export function kindTold(name: string, reply: string): string | undefined {
   return told ?? (picture ? kindIn(picture) : undefined);
 }
 
-export function townTold(reply: string, asked: string): TownTold {
+export function townTold(reply: string, said: string): TownTold {
+  // Bound or locked in, nobody gets where they wanted to: "Enter the cave dungeon there" was taken for a house of the
+  // town (Sonnet wuxia playtest, 2027-01-01).
+  const asked = partyHeldBy(reply) ? "" : said;
   const tag = lastGamePlace([reply]);
   // Out of the town by the story's word, whatever its name sounds like: "Heron Bank", a river bank, was gone into as a
   // bank of the town (Pathfinder playtest N56, 2026-12-31).
