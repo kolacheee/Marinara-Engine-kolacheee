@@ -7,7 +7,7 @@ import { LOD, headPt, loft, sheet, tube, ball, wisps, smooth, pulledGeo } from '
 import { torso, legs, boots, arms, band, drape, frill } from './cast.js';
 import { BUILD, MEN } from './body.js';
 import { combed, crest, grown, sculpted, hairdoGeo, HAIRDOS, layered, some, spot, together } from './hairdo.js';
-import { DETAIL, OUTFITS, TAILOR, TILED } from './folk.js';
+import { DETAIL, OUTFITS, TAILOR, TILED, soakedCloth } from './folk.js';
 const { V, S6, lerp, m, detail, H, HM, CAP, SK, FR, hair, cap, mass, fringe, loose, framing, kicks, skirt, shoes, pulled, braid, collar, HAIR, HAT, TOP, BOTTOM, EXTRA } = TAILOR;
 const GLOW = { kind: 3 }, PI = Math.PI;
 
@@ -423,3 +423,5 @@ export { dress };
 // (tight on the leg they were hose, and the tunic a fitted coat with puffed sleeves: Sonnet company game, 2026-12-25)
 BOTTOM.trousers = (p) => { p.both((n) => p.add('leg' + n, loft([[-.72, .046, .046, .052], [-.68, .058, .06, .066], [-.62, .063, .067, .07], [-.5, .062, .066, .067], [-.38, .064, .068, .065], [-.2, .072, .077, .076], [.02, .071, .077, .083]], { cap: 0, sub: 5, fold: (u, v) => 1 + .035 * Math.sin(v * 60 + Math.sin(u * S6) * 2.2) * Math.exp(-(((v - .45) / .16) ** 2)) }), m('bottom')));  torso(p, m('bottom'), { g: .001, end: -.1 }); boots(p, m('shoe'), { top: -.31 }); };
 TOP.tunic = (p) => { const k = straight(); torso(p, m('top', 'tunic'), { g: .02, short: 1, waist: k }); p.add('body', loft([[-.3, .176, .15, .162], [-.12, .16, .13, .14], [-.02, .148, .116, .124], [.05, .124 * k, .1, .106], [.09, .118 * k, .098, .1]], { cap: 0, seg: 32, fold: (u, v) => 1 + Math.sin(u * 40) * .02 * (1 - v) }), m('top', 'hemline')); p.add('body', band(.055, .13 * k, .106, .112, .006, .015), m('leather')); p.add('body', ball(.016, .018, .008), m('metal', 'plain'), { at: [0, .055, .118] }); /* over the tops of the arms */ p.add('body', loft([[.33, .152, .094, .096], [.362, .166, .09, .093], [.39, .158, .084, .088], [.418, .132, .076, .08], [.446, .098, .066, .07], [.47, .064, .053, .056]], { cap: 0, seg: 32, n: 2.2 }), m('top')); collar(p, m('trim')); arms(p, m('top'), m('top'), SK, { b: 1.12 }); p.both((n) => p.add('fore' + n, loft([[-.2, .036, .038], [-.15, .042, .044]], { cap: 0 }), m('trim'))); };
+// the dead's bloodied cloth, once every picture it copies is drawn
+soakedCloth();

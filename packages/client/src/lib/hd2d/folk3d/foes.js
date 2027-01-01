@@ -174,12 +174,12 @@ export const FOES = {
   riotcop: L('top:riot bottom:cargo hat:riothelm extra:baton extra:riotshield', 'fight', { ...GUN, top: '#38404e', trim: '#2c323e', accent: '#a8c8e0', bottom: '#2e3440', leather: '#3a3e48', glow: '#e8ecf0' }, { set: 'modern', hair: ['under'], wide: 1.12 }),
   gunner: L('top:bomber bottom:cargo hat:beanie extra:rifle', 'gun', { ...GUN, top: ['#5a5c44', '#4a4238'], trim: '#3a3a34', accent: '#38383e', bottom: '#4a4a3e' }, { set: 'modern', hair: ['crop'], beard: ['full'] }),
   // a zombie outbreak's dead: the town's own people in what they wore the day it began, dulled and bloodied, empty-handed
-  deadtee: L('top:tee bottom:jeans', 'fight', { ...GUN, top: ['#6a7068', '#7a6a5a', '#4e5a6a', '#8a8478'], accent: '#6a2a24', bottom: ['#3e4656', '#4a4a48'] }, { hair: ['tousled', 'crop', 'long', 'bob'] , held: 'shamble' }),
-  deadhood: L('top:hoodie bottom:jeans', 'fight', { ...GUN, top: ['#5a5c60', '#6a5048', '#46503e'], accent: '#6a2a24', bottom: '#3a4050' }, { hair: ['tousled', 'crop'] , held: 'shamble' }),
-  deadoffice: L('top:blazer bottom:slacks', 'fight', { ...GUN, trim: '#44444a', accent: '#5a2a26', top: ['#3c3e48', '#5a5650'], linen: '#c8c0b0', bottom: '#3a3a40' }, { hair: ['crop', 'bun', 'bob'] , held: 'shamble' }),
-  deadwork: L('top:vest bottom:cargo', 'fight', { ...GUN, top: ['#8a6a3a', '#5a6a4a'], bottom: '#4a4438' }, { hair: ['crop', 'tousled'], beard: ['stubble', 'full'] , held: 'shamble' }),
-  deadcoat: L('top:trench bottom:jeans', 'fight', { ...GUN, trim: '#3e3a36', accent: '#5a2a26', top: ['#4a4440', '#5a4a3c', '#3e4650'], bottom: '#3a4050' }, { hair: ['long', 'tied', 'crop'] , held: 'shamble' }),
-  deadriot: L('top:riot bottom:cargo hat:riothelm', 'fight', { ...GUN, trim: '#3a3c42', accent: '#44464c', top: '#2e3238', bottom: '#2a2c30' }, { held: 'shamble' }),
+  deadtee: L('top:tee~gore bottom:jeans~gore', 'fight', { ...GUN, top: ['#6a7068', '#7a6a5a', '#4e5a6a', '#8a8478'], accent: '#4e1a16', bottom: ['#3e4656', '#4a4a48'] }, { hair: ['tousled', 'crop', 'long', 'bob'] , held: 'shamble', mark: 'gore' }),
+  deadhood: L('top:hoodie~gore bottom:jeans~gore', 'fight', { ...GUN, top: ['#5a5c60', '#6a5048', '#46503e'], accent: '#4e1a16', bottom: '#3a4050' }, { hair: ['tousled', 'crop'] , held: 'shamble', mark: 'gore' }),
+  deadoffice: L('top:blazer~gore bottom:slacks~gore', 'fight', { ...GUN, trim: '#44444a', accent: '#4e1a16', top: ['#3c3e48', '#5a5650'], linen: '#c8c0b0', bottom: '#3a3a40' }, { hair: ['crop', 'bun', 'bob'] , held: 'shamble', mark: 'gore' }),
+  deadwork: L('top:vest~gore bottom:cargo~gore', 'fight', { ...GUN, accent: '#4e1a16', top: ['#8a6a3a', '#5a6a4a'], bottom: '#4a4438' }, { hair: ['crop', 'tousled'], beard: ['stubble', 'full'] , held: 'shamble', mark: 'gore' }),
+  deadcoat: L('top:trench~gore bottom:jeans~gore', 'fight', { ...GUN, trim: '#3e3a36', accent: '#4e1a16', top: ['#4a4440', '#5a4a3c', '#3e4650'], bottom: '#3a4050' }, { hair: ['long', 'tied', 'crop'] , held: 'shamble', mark: 'gore' }),
+  deadriot: L('top:riot bottom:cargo hat:riothelm', 'fight', { ...GUN, trim: '#3a3c42', accent: '#44464c', top: '#2e3238', bottom: '#2a2c30' }, { held: 'shamble', mark: 'gore' }),
   // cyberpunk
   ganger: L('top:meshvest bottom:cargo hat:halfmask extra:pipe', 'fight', { ...GUN, metal: '#8a90a0', top: '#34303e', trim: '#3a3c4c', accent: ['#f050a8', '#42e8c8', '#f0a83c'], bottom: '#2c2c3a', glow: '#42e8c8' }, { set: 'cyber', hair: ['mohawk', 'undercut'] }),
   netblade: L('top:techjacket bottom:tights hat:visor extra:beamblade', 'fight', { ...GUN, top: '#30344a', trim: '#262a38', accent: '#f050a8', bottom: '#2c2e3e', glow: '#ff5ab8' }, { set: 'cyber', hair: ['asym', 'undercut', 'bob'] }),

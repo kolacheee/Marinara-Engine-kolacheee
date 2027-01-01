@@ -57,6 +57,12 @@ const G = {
   // granite setts: small oblong stones in courses across the street, dark joints
   setts: (a, b, c, joint) => ptex('setts' + a, 128, (px, rnd, n) => { px(joint, 0, 0, n, n); for (let Y = 0; Y < n; Y += 6) { let X = -Math.floor(rnd() * 8); while (X < n) { const w = 7 + Math.floor(rnd() * 4), v = rnd(), col = v < .3 ? b : v < .45 ? c : a;
     px(col, X + 1, Y, w - 3, 5); px(col, X, Y + 1, w - 1, 3); X += w; } } speck(px, rnd, n, [b, c], 900); }),   // oblong stones in courses, their corners worn round
+  // upright boards (a longhouse, a stave wall): 4-texel planks, dark joints, a few weathered paler or darker
+  staves: (a, b, c, line) => ptex('staves' + a, 32, (px, rnd, n) => { for (let X = 0; X < n; X += 4) { const v = rnd(); px(v < .2 ? b : v < .32 ? c : a, X, 0, 3, n); px(line, X + 3, 0, 1, n); } speck(px, rnd, n, [b, c], 60); }),
+  // a turf roof: sod in greens and browns, tufts, bare patches
+  turf: (a, b, c, d) => ptex('turf' + a, 32, (px, rnd, n) => { px(a, 0, 0, n, n); speck(px, rnd, n, [b, c], 260); for (let i = 0; i < 8; i++) px(d, Math.floor(rnd() * 28), Math.floor(rnd() * 28), 2 + Math.floor(rnd() * 4), 1 + Math.floor(rnd() * 2)); for (let i = 0; i < 40; i++) px(b, Math.floor(rnd() * n), Math.floor(rnd() * n), 1, 2); }),
+  // palm thatch: long fronds in overlapping courses
+  fronds: (a, b, line) => ptex('fronds' + a, 32, (px, rnd, n) => { px(a, 0, 0, n, n); for (let Y = 0; Y < n; Y += 6) { px(line, 0, Y + 5, n, 1); for (let X = 0; X < n; X += 2) px(rnd() < .5 ? b : a, X, Y, 1, 4 + Math.floor(rnd() * 2)); } }),
   shoji: () => ptex('shoji', 32, (px) => { px('#f2ead8', 0, 0, 32, 32); for (let k = 0; k < 32; k += 8) { px('#4a2e1e', k, 0, 1, 32); px('#4a2e1e', 0, k, 32, 1); } }),
 };
 
@@ -316,12 +322,65 @@ WARDS.japanese = (n, h) => ['Kaji-machi', 'Kon\'ya-machi', 'Uo-machi', 'Tera-mac
 WORDS.japanese = WORDS.eastern;
 // Samurai Japan (kit variant 'japanese'): the eastern town's frames and paper walls, but no town wall (castle towns had
 // none), dark wood doors for the red, paper lanterns warm rather than red, indigo curtains; it builds as the eastern kit
-KITS.japanese = { ...KITS.eastern, as: 'eastern', walls: 'none', stele: false, lampC: 0xffc080,
+KITS.japanese = { ...KITS.eastern, as: 'eastern', walls: 'none', stele: false, lampC: 0xffc080, lift: .06, fence: 'bamboo',   // eaves nearly straight, gardens behind bamboo fences, not the walled Chinese court (polish r2 2027-01-01)
   mats: (day) => ({ ...KITS.eastern.mats(day), door: pmat(0x3a2a20, { rough: .6 }), wood: pmat(0x3a2a20, { rough: .6 }), lamp: pmat(0xfff0d8, { emissive: 0xffb060, ei: day ? .4 : 2.2 }),
-    cloth_red: pmat(0x2a3a5e, { rough: .8 }), cloth_teal: pmat(0x3a4a5a, { rough: .8 }), cloth_ochre: pmat(0xb89a5a, { rough: .8 }),
+    cloth_red: pmat(0x2a3a5e, { rough: .8 }), cloth_teal: pmat(0x3a4a5a, { rough: .8 }), cloth_ochre: pmat(0xb89a5a, { rough: .8 }), bamboo: pmat(0x8a7e5a, { rough: .8 }),
     // grey kawara, not the eastern brown tile
     roof_terra: tmat(G.tile('#5a5e66', '#4a4e56', '#383c44'), { rough: .6 }), roof_slate: tmat(G.tile('#54585e', '#44484e', '#34383e'), { rough: .6 }), roof_brown: tmat(G.tile('#5e6168', '#4c4f56', '#3c3f46'), { rough: .6 }), roof_thatch: tmat(G.tile('#8a7a5a', '#7a6a4e', '#5a4a34'), { rough: .9 }) }) };
 
+// Viking north (kit variant 'norse'): longhouses of dark upright boards under turf and split-shingle roofs, no chimneys (a smoke hole), no
+// town wall (the ring fort is the overworld's castle), streets of beaten earth with plank walks, the medieval townsfolk (polish r2 2027-01-01)
+KITS.norse = { folk: 'medieval', doorLit: true, walls: 'none', roof: 'pitch', timber: false, jetty: false, shutters: false, dormers: false, chimney: 'none', ale: false, flowers: false, balc: false, fascia: false, cellar: false, stele: false, lampC: 0xffa050,
+  tint: { grass: 0x7a9658, field: 0x8a8a52 },
+  gt: { square: 'cobble', lane: 'cobble', main: 'pave', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'pave', pier: 'pave' },
+  ground: () => ({ cobble: tmat(G.dry('#6e5e48', '#64543e', '#4e4232'), { rough: 1 }), setts: tmat(G.dry('#6e5e48', '#64543e', '#4e4232'), { rough: 1 }), pave: tmat(G.staves('#7a6246', '#6c5640', '#8a7050', '#3e3024'), { rough: .95 }), path: tmat(G.dry('#766650', '#6a5a46', '#544838')) }),
+  mats: (day) => { const wall = tmat(G.staves('#5e4634', '#50392a', '#6e5440', '#2e2218')), wallB = tmat(G.staves('#6e5440', '#5e4634', '#7a6048', '#34281e')), turf = tmat(G.turf('#5e6e3e', '#6e7e48', '#4e5a34', '#6a5a3e'), { rough: 1 }), shingle = tmat(G.tile('#5a4a3a', '#4e4032', '#3a3028'), { rough: .95 });
+    return { plaster_cream: wall, plaster_ochre: wallB, plaster_rose: wall, plaster_white: wallB, brick: wall, brick_old: wallB,
+      ashlar: tmat(G.concrete('#7e7a72', '#74706a', '#64605a')), ashlar_dark: tmat(G.concrete('#66625c', '#5c5852', '#4e4a44')), stone: tmat(G.concrete('#7e7a72', '#74706a', '#64605a')),
+      beam: pmat(0x2e2218, { rough: .9 }), wood: pmat(0x5a4230, { rough: .9 }), door: tmat(G.staves('#4a3626', '#3e2e20', '#56402e', '#22180e')),
+      roof_terra: turf, roof_thatch: turf, roof_brown: turf, roof_slate: shingle, ridge_terra: pmat(0x4e5a34, { rough: 1 }), ridge_thatch: pmat(0x4e5a34, { rough: 1 }), ridge_brown: pmat(0x4e5a34, { rough: 1 }), ridge_slate: pmat(0x3a2e24, { rough: .9 }),
+      shutter_g: tmat(G.staves('#4a3626', '#3e2e20', '#56402e', '#22180e')), shutter_b: tmat(G.staves('#4a3626', '#3e2e20', '#56402e', '#22180e')), shutter_r: tmat(G.staves('#6a3a2a', '#5a3022', '#7a4432', '#2a1810')),
+      glass: pmat(0x1e1a16, { rough: .9 }), glass_lit: pmat(0x3a2410, { emissive: 0xff9a40, ei: day ? 0 : 1.3, rough: .6 }),   // shuttered openings, no glass
+      lamp: pmat(0xffd8a0, { emissive: 0xff9a40, ei: day ? .3 : 2 }), iron: pmat(0x3a3430, { rough: .7, metal: .2 }), lead: pmat(0x5a5048, { rough: .8 }),
+      cloth_red: pmat(0x8a3a2a, { rough: .95 }), cloth_teal: pmat(0x3a5060, { rough: .95 }), cloth_green: pmat(0x4a5a3a, { rough: .95 }), cloth_ochre: pmat(0xa88a4a, { rough: .95 }), cloth_linen: pmat(0xccbea0, { rough: .95 }) }; },
+};
+// Arabian Nights (kit variant 'arabian'): whitewash and sun-dried mud brick under flat roofs with parapets, carved wooden screens for
+// shutters, a mud-brick town wall round the medina, sandy lanes and sandstone squares, dry scrub in the gardens (polish r2 2027-01-01)
+KITS.arabian = { folk: 'medieval', doorLit: true, walls: 'ring', roof: 'flat', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'none', ale: false, flowers: false, balc: false, fascia: false, cellar: false, stele: false, lampC: 0xffb050,
+  tint: { grass: 0xa89a62, field: 0x9a8a56 },
+  gt: { square: 'pave', lane: 'cobble', main: 'setts', street: 'cobble', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'pave' },
+  ground: () => ({ setts: tmat(G.slabs('#c8ae84', '#bca278', '#9a8260', 32), { rough: .95 }), cobble: tmat(G.dry('#c4a87c', '#b89c70', '#9a8058'), { rough: 1 }), pave: tmat(G.slabs('#d0b88e', '#c4ac82', '#a08a66', 16), { rough: .95 }),
+    path: tmat(G.dry('#c8ae84', '#bca278', '#a08660')), grass: tmat(G.dry('#b4a070', '#a89464', '#8a784e')) }),
+  mats: (day) => ({ plaster_cream: tmat(G.paint('#ece4d2', '#e2dac8', '#f4ecdc')), plaster_white: tmat(G.paint('#f2ede2', '#e8e2d6', '#faf6ec')), plaster_ochre: tmat(G.paint('#c8a070', '#bc9466', '#d2aa7c')), plaster_rose: tmat(G.paint('#d2a88a', '#c69c7e', '#dcb296')),
+    brick: tmat(G.brick('#b48c62', '#a07a52', '#c49c70', '#a88a66')), brick_old: tmat(G.brick('#a07c58', '#8e6c4a', '#b08a64', '#98805e')),
+    ashlar: tmat(G.paint('#c4a478', '#b8986c', '#cead82')), ashlar_dark: tmat(G.paint('#ae8e64', '#a2825a', '#b8986e')), stone: tmat(G.paint('#c4a478', '#b8986c', '#cead82')),
+    beam: pmat(0x5a3e28, { rough: .8 }), wood: pmat(0x6a4a30, { rough: .8 }), door: pmat(0x3a5a6a, { rough: .6 }),
+    roof_flat: tmat(G.felt('#c0a47c', '#b49870', '#cab088'), { rough: 1 }), parapet: tmat(G.paint('#ece4d2', '#e2dac8', '#f4ecdc')),
+    roof_terra: tmat(G.tile('#c0a47c', '#b49870', '#9a8060'), { rough: 1 }), roof_slate: tmat(G.tile('#c0a47c', '#b49870', '#9a8060'), { rough: 1 }), roof_brown: tmat(G.tile('#b89c74', '#ac9068', '#927a58'), { rough: 1 }), roof_thatch: tmat(G.fronds('#8a7a50', '#7a6a44', '#5a4e32'), { rough: 1 }),
+    ridge_terra: pmat(0x9a8060), ridge_slate: pmat(0x9a8060), ridge_brown: pmat(0x927a58), ridge_thatch: pmat(0x5a4e32),
+    shutter_g: tmat(G.shoji()), shutter_b: tmat(G.shoji()), shutter_r: tmat(G.shoji()),   // latticed screens (the shoji grid, recoloured below)
+    glass: pmat(0x2a2420, { rough: .8 }), glass_lit: pmat(0x3a2a14, { emissive: 0xffb050, ei: day ? 0 : 1.4, rough: .5 }),
+    lamp: pmat(0xffe0a0, { emissive: 0xffa040, ei: day ? .4 : 2.2 }), iron: pmat(0x3a3430, { rough: .6, metal: .3 }), lead: pmat(0x8a6a3a, { rough: .4, metal: .5 }),
+    cloth_red: pmat(0xa0302a, { rough: .9 }), cloth_teal: pmat(0x2a6a7a, { rough: .9 }), cloth_green: pmat(0x3a6a4a, { rough: .9 }), cloth_ochre: pmat(0xc8902a, { rough: .9 }), cloth_linen: pmat(0xe8dcc0, { rough: .9 }) }),
+};
+{ const m0 = KITS.arabian.mats; KITS.arabian.mats = (day) => { const o = m0(day); for (const k of ['shutter_g', 'shutter_b', 'shutter_r']) o[k].color.setHex(k === 'shutter_g' ? 0x7a5a3a : k === 'shutter_b' ? 0x5a7a86 : 0x8a5a3a); return o; }; }
+// Pirate Isles (kit variant 'pirate'): a Caribbean port: plastered houses in faded coral, yellow, turquoise and white, red clay pantiles and
+// palm thatch, bright shutters, no town wall (the star fort is the overworld's castle), sandy lanes and worn cobbles (polish r2 2027-01-01)
+KITS.pirate = { folk: 'medieval', doorLit: true, walls: 'none', roof: 'pitch', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'none', ale: true, flowers: true, balc: true, fascia: false, cellar: false, stele: false, lampC: 0xffb060,
+  tint: { grass: 0x6aa04a, field: 0x7a9a48 },
+  gt: { square: 'setts', lane: 'cobble', main: 'setts', street: 'setts', alley: 'cobble', quay: 'pave', road: 'cobble', bridge: 'pave', pier: 'floor_wood' },
+  ground: () => ({ setts: tmat(G.setts('#9a948a', '#8e887e', '#a8a296', '#6a665e'), { rough: .9 }), cobble: tmat(G.dry('#d2c09a', '#c6b48e', '#a89670'), { rough: 1 }), pave: tmat(G.slabs('#a8a296', '#9c968a', '#7a766c', 32)), path: tmat(G.dry('#dac8a2', '#cebc96', '#b0a07c')) }),
+  mats: (day) => ({ plaster_cream: tmat(G.paint('#e8c86a', '#dcbc60', '#f0d27a')), plaster_ochre: tmat(G.paint('#e08a6a', '#d47e60', '#ea987a')), plaster_rose: tmat(G.paint('#6ab4ae', '#60a8a2', '#7ac0ba')), plaster_white: tmat(G.paint('#f0ebe0', '#e6e0d4', '#f8f4ea')),
+    brick: tmat(G.paint('#c87a8a', '#bc6e7e', '#d2889a')), brick_old: tmat(G.paint('#8ab46a', '#7ea860', '#96c078')),
+    ashlar: tmat(G.concrete('#c8bca4', '#bcb098', '#a89c84', true)), ashlar_dark: tmat(G.concrete('#a89c84', '#9c9078', '#887c66', true)), stone: tmat(G.concrete('#c8bca4', '#bcb098', '#a89c84')),
+    beam: pmat(0x4a3424, { rough: .8 }), wood: pmat(0xf0e8d8, { rough: .6 }), door: pmat(0x2a5a6a, { rough: .6 }),
+    roof_terra: tmat(G.tile('#b0503a', '#9a4430', '#7e3626'), { rough: .85 }), roof_brown: tmat(G.tile('#a05a40', '#8c4e36', '#723e2a'), { rough: .85 }), roof_slate: tmat(G.tile('#b0503a', '#9a4430', '#7e3626'), { rough: .85 }), roof_thatch: tmat(G.fronds('#9a8a58', '#8a7a4c', '#665a38'), { rough: 1 }),
+    ridge_terra: pmat(0x7e3626, { rough: .8 }), ridge_brown: pmat(0x723e2a, { rough: .8 }), ridge_slate: pmat(0x7e3626, { rough: .8 }), ridge_thatch: pmat(0x665a38, { rough: 1 }),
+    shutter_g: tmat(G.siding('#3a8a6a', '#2e7e5e', '#1e5a42')), shutter_b: tmat(G.siding('#2a6a9a', '#1e5e8e', '#144468')), shutter_r: tmat(G.siding('#c04a3a', '#b43e2e', '#86281c')),
+    glass: pmat(0x2a3438, { rough: .4, metal: .1 }), glass_lit: pmat(0x3a2a18, { emissive: 0xffb060, ei: day ? 0 : 1.4, rough: .4 }),
+    lamp: pmat(0xffe0a0, { emissive: 0xffa848, ei: day ? .3 : 2 }), iron: pmat(0x2e2a28, { rough: .6, metal: .3 }), lead: pmat(0x6a6058, { rough: .7, metal: .2 }),
+    cloth_red: pmat(0xb0382a, { rough: .9 }), cloth_teal: pmat(0x2a7a8a, { rough: .9 }), cloth_green: pmat(0x3a7a4a, { rough: .9 }), cloth_ochre: pmat(0xd8a03a, { rough: .9 }), cloth_linen: pmat(0xf0e6d0, { rough: .9 }) }),
+};
 // a frontier town's parts: the depot, the stockyards, the row of saloons
 WARDS.western = (n, h) => ['Depot Side', 'Stockyards', 'Saloon Row', 'Front Street', 'Livery End', 'Church Hill', 'Mission Side', 'Creek Bottom', 'Mine Road', 'Tent Town', 'Cattle Pens', 'Bank Corner'][h % 12];
 for (const [k, words] of Object.entries(WORDS)) { if (!KITS[k]) continue; const ward = WARDS[k];
