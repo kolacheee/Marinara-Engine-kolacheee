@@ -4,7 +4,8 @@
 // taken and not grown back shows bare (stub, rubble) with no sparkle.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { nodeLook } from './node-looks.js';
+import { WORLD_LEGENDARY_FINDS } from '@marinara-engine/shared';
+import { nodeFind, nodeLook } from './node-looks.js';
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? .8, metalness: 0, flatShading: true, ...(o.emissive ? { emissive: new THREE.Color(o.emissive), emissiveIntensity: o.ei ?? 1 } : {}) });
 const box = (g, m, w, h, d, x, y, z, ry = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y + h / 2, z); b.rotation.y = ry; b.castShadow = true; g.add(b); return b; };
@@ -321,12 +322,16 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
     const y = W.heightAt(x, z) - .02;
     seed = (Number(n.id.slice(1)) || 7) % 2147483646 + 1;
     const D = W.data, ground = D?.look?.[Math.max(0, Math.min(D.height - 1, n.at.y)) * D.width + Math.max(0, Math.min(D.width - 1, n.at.x))];
-    const obj = onePiece(model(n.kind, fam, !!n.taken, r, !!n.lit, n.color, n, ground)); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : n.kind === 'army' ? 3 : 2.2); group.add(obj);
+    const look = model(n.kind, fam, !!n.taken, r, !!n.lit, n.color, n, ground);
+    // a rare or legendary find lying there in plain sight (`showing`, nothing sets it yet): its own look beside the common good
+    const legend = n.showing === 'legendary' && (n.legend ?? WORLD_LEGENDARY_FINDS[W.data?.family ?? 'fantasy']?.[n.kind] ?? WORLD_LEGENDARY_FINDS.fantasy[n.kind]);
+    if (!n.taken && (n.showing === 'rare' || legend)) nodeFind(look, n.kind, legend || n.rare, legend ? 'legendary' : 'rare', r);
+    const obj = onePiece(look); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : n.kind === 'army' ? 3 : 2.2); group.add(obj);
     // a fishing spot turns its rod and rings to the water (the sea or lake beside it, or the river through it)
     if (n.kind === 'fish') { let best = null; for (let k = 0; k < 16 && !best; k++) for (const d of [.45, .8]) { const a = k / 16 * 6.283, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (W.isWater?.(px, pz) || (W.riverDist?.(px, pz) ?? 9) < .12) { best = a; break; } }
       if (best !== null) obj.rotation.y = -best; }
     let sp = null;
-    if (!n.taken) { sp = new THREE.Sprite(sparkMat.clone()); sp.material.color.set(FAM[n.kind]?.spark ?? 0xffffff); sp.position.set(x, y + (n.kind === 'waystone' ? 1.35 : .55), z); sp.scale.setScalar(.16); sp.userData.ph = r() * 6.28; spark.add(sp); }
+    if (!n.taken) { sp = new THREE.Sprite(sparkMat.clone()); sp.material.color.set(n.showing === 'legendary' ? 0xd0a0ff : n.showing === 'rare' ? 0xffd860 : FAM[n.kind]?.spark ?? 0xffffff); sp.position.set(x, y + (n.kind === 'waystone' ? 1.35 : .55), z); sp.scale.setScalar(.16); sp.userData.ph = r() * 6.28; spark.add(sp); }
     byId.set(n.id, { n, obj, sp, x, y, z });
   };
   for (const n of nodes) draw(n);
@@ -334,7 +339,7 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   return {
     group,
     set(list) { const keep = new Set(list.map((n) => n.id)); for (const [id, e] of byId) if (!keep.has(id)) { group.remove(e.obj); scrap(e.obj); if (e.sp) spark.remove(e.sp); byId.delete(id); }
-      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || e.n.color !== n.color || e.n.item !== n.item || (n.kind === 'caravan' && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
+      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || e.n.color !== n.color || e.n.item !== n.item || e.n.showing !== n.showing || (n.kind === 'caravan' && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
     // the node the party stands by (within reach, in cells), not taken
     near(cx, cy, reach) { let best = null, bd = reach; for (const e of byId.values()) { if (e.n.taken) continue; const d = Math.hypot(e.n.at.x - cx, e.n.at.y - cy); if (d <= bd) { bd = d; best = e.n; } } return best; },
     list() { return [...byId.values()].map((e) => ({ id: e.n.id, at: e.n.at, taken: !!e.n.taken })); },
