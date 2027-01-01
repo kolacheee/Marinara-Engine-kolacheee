@@ -396,7 +396,7 @@ export function generate(spec) {
       const sd0 = (spec.seed | 0) >>> 0, hb = (a, b) => ((((a * 73856093) ^ (b * 19349663) ^ (sd0 * 83492791)) >>> 0) % 1000) / 1000;
       // (scrap panel r5: equal blocks read as a staircase) blocks of uneven size, set off the grid, some only one deep
       for (const S2 of [4, 3, 2]) { const add = []; for (let by = 1 + (sd0 + S2) % S2; by < H - 1; by += S2) for (let bx = 1 + ((sd0 >> 2) + S2) % S2; bx < W - 1; bx += S2) { let a = 0, o = 0; for (let y = by; y < Math.min(H - 1, by + S2); y++) for (let x = bx; x < Math.min(W - 1, bx + S2); x++) In[I(x, y)] ? a++ : o++;
-        if (a && o && hb(bx * 3 + S2, by * 5 + S2) < (S2 === 4 ? .3 : .38)) { const w2 = 1 + Math.floor(hb(bx, by + 7) * S2), h2 = 1 + Math.floor(hb(bx + 3, by) * S2); add.push([bx, by, Math.max(w2, 2), Math.max(h2, 1)]); } }
+        if (a && o && hb(bx * 3 + S2, by * 5 + S2) < (S2 === 4 ? .45 : .55)) { const w2 = 1 + Math.floor(hb(bx, by + 7) * S2), h2 = 1 + Math.floor(hb(bx + 3, by) * S2); add.push([bx, by, Math.max(w2, 2), Math.max(h2, 1)]); } }
         for (const [bx, by, w2, h2] of add) for (let y = by; y < Math.min(H - 3, by + h2); y++) for (let x = bx; x < Math.min(W - 3, bx + w2); x++) if (x > 2 && y > 2 && !isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; } }
     if (pf.wallMode === 'rect') { // eastern (panel 2026-12-31): a county seat's wall is one rectangle squared to the compass, gates where the
       // avenues meet it, not a line following the ground; water and the beach stay outside
