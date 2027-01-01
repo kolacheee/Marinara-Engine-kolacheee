@@ -345,7 +345,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (XK) Object.assign(GT, XK.gt);
   if ((P.rank | 0) === 0 && XK?.name === 'cyber') Object.assign(GT, { lane: 'dirt', alley: 'dirt', street: 'path', road: 'path', lot: 'dirt', yard: 'dirt', yardC: 'path' });   // fringe lanes are gravel and dirt round bare-earth plots, the through road stays tarmac (cyber rewrite panels 1-2 2027-01-01)
   if (S.stilts) for (const k of ['main', 'road', 'street', 'alley', 'lane', 'lot', 'square', 'bld', 'court']) GT[k] = 'floor_wood';   // walks of planks from house to house
-  const XG = XK ? XK.ground(day) : {};   // a lake's shore is shingle and gravel, not sand
+  // a colony under a sky its people breathe is built in the open: its ground is the planet's and its fields grow in the open air (space playtest 2027-01-01: a planet city drawn as a station)
+  const OA = XK?.name === 'space' && !!opts.openAir;
+  if (OA) Object.assign(GT, { out: 'grass', cliff: 'grass', yard: 'grass' });
+  const XG = XK ? XK.ground(day) : {}; if (OA) delete XG.field;   // a lake's shore is shingle and gravel, not sand
   const TEXF = { sand: 'snow', field: 'dirt', riser: 'ashlar' };   // ground kinds that reuse a texture under a tint
   const byTex = {};
   const planeAt = (x, y, h, span, dip) => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.translate(x + .5, h, y + .5);
@@ -2172,13 +2175,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (pg.length) { const m = new THREE.Mesh(mergeGeometries(pg), new THREE.MeshStandardMaterial({ map: tex('m/puddle'), alphaTest: .5, roughness: .12, metalness: .15, color: day ? 0xffffff : 0x8090b0 })); m.receiveShadow = true; scene.add(m); } }
   // tufts and flowers where grass meets paving
   { const tm = new THREE.MeshStandardMaterial({ map: tex('m/tuft'), alphaTest: .5, side: THREE.DoubleSide, roughness: 1, color: snow ? 0xdde4ee : autumn ? 0xd8b060 : 0xffffff });
-    const tg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (!(k === 'yard' || k === 'yardC' || k === 'out')) continue; if (XK?.name === 'space' || (XK?.name === 'cyber' && k !== 'out')) continue;   // no weeds in plated or paved ground (cyber and space panels r3)
+    const tg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (!(k === 'yard' || k === 'yardC' || k === 'out')) continue; if ((XK?.name === 'space' && !OA) || (XK?.name === 'cyber' && k !== 'out')) continue;   // no weeds in plated or paved ground (cyber and space panels r3)
       const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !['yard', 'yardC', 'out'].includes(at(x + dx, y + dy)));
       for (let n = 0; n < (edge ? 5 : 2); n++) { const px = x + r(), pz = y + r(); for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.32, .24); g.rotateY(a + r()); g.translate(px, .12 + hAt(px, pz), pz); tg.push(g); } } }
     if (tg.length) { const tmM = new THREE.Mesh(mergeGeometries(tg), tm); tmM.receiveShadow = true; scene.add(tmM); } }
   // crops in rows on the fields; each strip runs its own way; stubble in autumn, nothing showing under snow
   if (!snow) { const cm = new THREE.MeshStandardMaterial({ map: tex('m/tuft'), alphaTest: .5, side: THREE.DoubleSide, roughness: 1, color: autumn ? 0xc8a050 : 0xc8e078 }), cg = [], h = autumn ? .14 : .3;
-    for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (at(x, y) !== 'field' || XK?.name === 'space') continue;   /* the fields past the map's edge too (fantasy panels r5-r8 2027-01-01: fields half crop, half bare soil where they ran off the map) */ const ns = ((Math.floor(x / 18) * 7 + Math.floor(y / 16) * 3 + seed) % 2) === 0;   /* one way across a whole furlong (fantasy panels r20-r23 2026-12-31: a chequerboard of small blocks) */   /* a colony's crops are all under its tunnels (space panel r17 2026-12-31: green rows showing in the open) */
+    for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (at(x, y) !== 'field' || (XK?.name === 'space' && !OA)) continue;   /* the fields past the map's edge too (fantasy panels r5-r8 2027-01-01: fields half crop, half bare soil where they ran off the map) */ const ns = ((Math.floor(x / 18) * 7 + Math.floor(y / 16) * 3 + seed) % 2) === 0;   /* one way across a whole furlong (fantasy panels r20-r23 2026-12-31: a chequerboard of small blocks) */   /* a colony's crops are all under its tunnels (space panel r17 2026-12-31: green rows showing in the open) */
       const cut = fieldCut(x, y), inCut = (px, pz) => { if (!cut) return false; const [a, b, c] = cut, sg = (p, q, r2) => (p[0] - r2[0]) * (q[1] - r2[1]) - (q[0] - r2[0]) * (p[1] - r2[1]), pt = [px, pz], d1 = sg(pt, a, b), d2 = sg(pt, b, c), d3 = sg(pt, c, a); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
       for (const o of [.125, .375, .625, .875]) for (let t = .08; t < 1; t += .17) { const px = x + (ns ? o : t), pz = y + (ns ? t : o); if (inCut(px, pz)) continue; for (const a of [0, Math.PI / 2]) { const g = new THREE.PlaneGeometry(.32, h);   /* denser rows (fantasy panel r5 2027-01-01: village fields still half bare brown) */ g.rotateY(a + .4); g.translate(px, hAt(px, pz) + h / 2, pz); cg.push(g); } } }
     if (cg.length) { const m = new THREE.Mesh(mergeGeometries(cg), cm); m.receiveShadow = true; scene.add(m); }
@@ -2235,7 +2238,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         cube(k, along ? x + .05 : ex - .05, 0, along ? ez - .05 : y + .05, along ? x + .95 : ex + .05, hgt, along ? ez + .05 : y + .95, 32, 32, '');
         solids.push([along ? x : ex - .1, along ? ez - .1 : y, along ? x + 1 : ex + .1, along ? ez + .1 : y + 1]); } } }
   // no open water under a thin sky (space panel r6-r7 2026-12-31: an open canal across the colony): the channel runs in a sealed conduit, a low plated housing with lit inspection strips
-  if (XK?.name === 'space') for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { const k = at(x, y); if (k !== 'river' && k !== 'stream' && k !== 'ditch') continue;
+  if (XK?.name === 'space' && !OA) for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { const k = at(x, y); if (k !== 'river' && k !== 'stream' && k !== 'ditch') continue;
     cube('plaster_white', x, 0, y, x + 1, .42, y + 1, 32, 32, ''); cube('iron', x, .42, y, x + 1, .46, y + 1, 32, 32, '');
     if ((x + y) % 3 === 0) cube('lamp', x + .35, .46, y + .35, x + .65, .48, y + .65, 16, 16, ''); }
   // the hall's forecourt: light posts down both sides of the approach and planters at its far corners (space panel r7 2027-01-01: the cleared strips read as empty slabs)
@@ -2246,7 +2249,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (const [cx, cy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) { if (!free(cx, cy)) continue; const g0 = 0;
       cube('plaster_white', cx + .12, g0, cy + .12, cx + .88, g0 + .38, cy + .88, 16, 16, ''); cube('fl_g', cx + .2, g0 + .38, cy + .2, cx + .8, g0 + .62, cy + .8, 16, 16, ''); } }
   // a colony grows nothing in the open air (space panel r4 2026-12-31): every field strip lies under a pressurised glass tunnel running its way, ribbed each cell
-  if (XK?.name === 'space') { const tg = [], rg = [], R0 = .48;
+  if (XK?.name === 'space' && !OA) { const tg = [], rg = [], R0 = .48;
     for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 18)   /* past the map's edge too (space panel r7 2027-01-01: open hydroponic rows round S5 and S7) */ * 7 + Math.floor(y / 16) * 3 + seed) % 2) === 0;   /* one way across a whole furlong (fantasy panels r20-r23 2026-12-31: a chequerboard of small blocks) */
       const g = new THREE.CylinderGeometry(R0, R0, 1, 10, 1, true, 0, Math.PI); g.rotateZ(Math.PI / 2); if (ns) g.rotateY(Math.PI / 2); const gy = hAt(x + .5, y + .5); g.translate(x + .5, gy, y + .5); tg.push(g);   /* on the ground as it lies (space panels r6-r13 2026-12-31: on hill ground the tunnels sat under the terrain and only the crops showed) */
       const rb = new THREE.TorusGeometry(R0 + .01, .025, 4, 10, Math.PI); if (!ns) rb.rotateY(Math.PI / 2); rb.translate(x + (ns ? .5 : 0), gy, y + (ns ? 0 : .5)); rg.push(rb);

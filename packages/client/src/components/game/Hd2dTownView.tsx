@@ -39,6 +39,7 @@ import {
   worldTownPeoples,
   worldTownTones,
   worldClimateAt,
+  worldColonyOpenAir,
   worldPlaceMap,
   worldHomeIsTenancy,
   worldTownBelow,
@@ -829,6 +830,8 @@ export function Hd2dTownView({
           habitat: settlement
             ? worldClimateAt(game, settlement.at.y * game.world.width + settlement.at.x).zone === "space"
             : false,
+          // A colony under a sky its people breathe is built in the open: fields and ground, not glass tunnels and plating.
+          openAir: settlement ? worldColonyOpenAir(game, settlement.at.y * game.world.width + settlement.at.x) : false,
           alone: game.edits?.onlyMade === true,
           tones: settlementId ? (worldTownTones(game, settlementId) ?? null) : null,
           guards: live.current.guards,

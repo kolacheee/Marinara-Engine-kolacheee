@@ -320,6 +320,19 @@ export function worldClimateAt(game: GameWorld, cell: number): WorldClimate {
   const yearStart = game.kit.calendar.start;
   return { ...climateAt(game, cell), ...(yearStart ? { yearStart } : {}) };
 }
+/**
+ * Whether a town in a star-faring world stands out under a sky its people breathe: a colony on a green, ocean or
+ * desert planet, built in the open air with fields, not sealed habs and glass tunnels (space playtest 2027-01-01:
+ * a planet city drawn as a station). False off a planet, on an airless, toxic, frozen or molten one, and in worlds
+ * that aren't star-faring.
+ */
+export function worldColonyOpenAir(game: GameWorld, cell: number): boolean {
+  const { width } = game.world;
+  const [x, y] = [Math.floor(cell) % width, Math.floor(Math.floor(cell) / width)];
+  const world = game.world.places.find((place) => place.layer === "world" && place.at.x === x && place.at.y === y);
+  const planet = world && worldPlanetTypes(game.world.places, game.world.seed).get(world.id);
+  return planet === "terran_a" || planet === "terran_b" || planet === "ocean" || planet === "desert";
+}
 function climateAt(game: GameWorld, cell: number): WorldClimate {
   const { width, height } = game.world;
   const { looks, cells, openSea } = groundOf(game);

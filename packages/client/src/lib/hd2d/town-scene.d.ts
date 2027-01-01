@@ -34,6 +34,8 @@ export interface Hd2dCompany {
 export interface Hd2dTownOptions {
   /** A sealed habitat (a station, a floating town, a dome on an airless rock): lit by its own lamps at every hour, no sun. */
   habitat?: boolean;
+  /** A colony under a sky its people breathe (a green, ocean or desert planet): built in the open, with fields and ground, not glass tunnels and plating. */
+  openAir?: boolean;
   spec: Record<string, unknown>;
   hour?: number;
   /** The game's day number: every seventh is a rest day in town. */
