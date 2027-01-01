@@ -131,7 +131,9 @@ export function generate(spec) {
   /* most cyber villages have no megachurch (cyber panels r19-r23 2026-12-31: the same vented hall in its forecourt in every village) */
   const cyberVil = (list) => pf.setting === 'cyber' && pf.rank === 0 && seedPick(41) < .65 ? list.filter((b) => b.type !== 'parish') : list;
   const eastMark = (list) => pf.setting === 'eastern' || pf.setting === 'modern' ?   /* (modern panel r26 2026-12-31: a doorless block on stilts in the square) */ list.map((b) => b.type === 'markethouse' ? { ...b, type: 'marketcross' } : b) : list;
-  const specs = (spec.buildings || cyberVil(eastMark(withMemorial(capped(gm.counts(pf, r)))))).map((b) => gm.spec(b.type, b.variant));
+  /* a scrap hall is whatever size its builders found (scrap rewrite panel 2 2027-01-01: the same twelve-by-five hall in every seed) */
+  const scrapHall = (list) => pf.setting !== 'scrap' ? list : list.map((b) => b.type === 'parish' ? { ...b, variant: seedPick(44) < .5 ? 'S' : 'M' } : b);
+  const specs = (spec.buildings || scrapHall(cyberVil(eastMark(withMemorial(capped(gm.counts(pf, r))))))).map((b) => gm.spec(b.type, b.variant));
   // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
   // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
   // other; the town gets one if its plan had none. A town's ward of a city keeps its plan (the 3D town still gives
@@ -165,7 +167,9 @@ export function generate(spec) {
   // ---------------- the market place ----------------
   // and a market town one time in three holds its market in a widened main street (the English street market), not a square off the crossing;
   // an eastern town always does (eastern panel r3 2026-12-31: no piazza; stalls under the eaves of a widened market street, the drum tower at the crossing)
-  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && (pf.setting === 'eastern' ? seedPick(3) < .5 : seedPick(3) < .35) ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
+  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && (pf.setting === 'eastern' || pf.setting === 'scrap' ? seedPick(3) < .5 : seedPick(3) < .35) ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
+  // a scrap town's square is whatever ground was cleared (scrap rewrite panels 1-2 2027-01-01: the same fourteen-by-eight square in every small town)
+  if (pf.setting === 'scrap' && M.shape === 'square' && !pf.planted && !B0) { const dm = [[14, 8], [10, 10], [16, 6], [9, 12]][Math.floor(seedPick(30) * 4)]; Object.assign(M, { w: dm[0], d: dm[1] }); if (seedPick(29) < .4) M.gk = 'tri'; }
   if (M.shape === 'green' && !pf.planted) { const gp = seedPick(27); M.gk = gp < .25 ? 'strip' : gp < .45 ? 'big' : gp < .7 ? 'tri' : 'plain'; if (M.gk === 'strip') Object.assign(M, { w: 6, d: 11 }); else if (M.gk === 'big') Object.assign(M, { w: 12, d: 8 }); else if (M.gk === 'tri') Object.assign(M, { w: 11, d: 8 }); }   // a long green down the street, a wide common, a triangle, or the plain one (fantasy rewrite panel 1 2027-01-01: villages 69 and 73 the same plan)
   if (B0) P.market = B0.market; else
   { let x0, y0, x1, y1;
@@ -211,6 +215,8 @@ export function generate(spec) {
     // a Chinese temple faces south down its axis (eastern panels r9-r20 2026-12-31: the village temple's gate hall faced north, away from the square)
     if (pf.setting === 'eastern' && sp0.role === 'worship' && pf.rank === 0 && sp0.apron && !sp0.smallYard) sp0 = { ...sp0, apron: { ...sp0.apron, f: 2, b: 1, l: 1, r: 1 }, smallYard: 1 };   // a village shrine's yard, not a monastery's (eastern panels r20-r30, rewrite panel 1 2027-01-01: the compound twice the square's width)
     if (pf.setting === 'eastern' && sp0.role === 'worship' && !sp0.southTried) { const r0 = placeOne({ ...sp0, orient: [{ f: 's', m: 0 }, { f: 's', m: 1 }], southTried: 1 }, phaseNote); if (r0) return r0; sp0 = { ...sp0, southTried: 1 }; }
+    // a scrap town's hall turns to its own side (scrap rewrite panel 2 2027-01-01: the same east-west hall facing south in every seed)
+    if (pf.setting === 'scrap' && sp0.role === 'worship' && !sp0.sideTried) { const f0 = ['e', 'w', 'n', 's'][Math.floor(seedPick(43) * 4)]; const r0 = placeOne({ ...sp0, orient: [{ f: f0, m: 0 }, { f: f0, m: 1 }], sideTried: 1 }, phaseNote); if (r0) return r0; sp0 = { ...sp0, sideTried: 1 }; }
     const sp = B0 && B0.loose ? { ...sp0, req: sp0.req.filter((q) => LOOSE.has(q.t)) } : sp0;   // inside a precinct: the town's social needs (market, main street, gate) do not apply
     let nCand = 0, nBlk = 0, nApr = 0, nSeam = 0; const rolesNow = new Map(), roleNow = (q) => { if (!rolesNow.has(q)) rolesNow.set(q, roleAt(q)); return rolesNow.get(q); };   // nothing is placed during the search; the commonest rejections are counted without the report's string keys
     const ap = sp.apron, opts = sp.orient || ALLO, cands = [], quayOK = !B0 && onQuayOK(sp), why = {};
