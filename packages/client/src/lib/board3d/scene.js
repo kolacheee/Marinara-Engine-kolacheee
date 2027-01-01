@@ -58,7 +58,7 @@ const LOOKS = {
   range: { ground: G('cracked'), ruin: G('scrub'), rock: O('limestone'), rockTint: 0xc08866, wall: O('limestone'), wallTint: 0xc89a74, water: 0x3a7a80, growth: 'scrub', side: G('cracked'), tint: 0xf0d4aa },
   wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0xb0a088, wall: O('limestone'), wallTint: 0xa89880, water: 0x5a6a30, growth: 'dead', side: G('cracked') },
   // a zombie apocalypse's fields and ruins: the old town's broken paving and asphalt, taken back by grass and young trees
-  overgrown: { ground: G('wildslabs@summer'), ruin: G('wildasphalt@summer'), rock: O('limestone'), rockTint: 0xa8a49c, wall: O('limestone'), wallTint: 0xa8a49a, water: 0x3e5a50, growth: 'tree', side: G('wildasphalt@summer') },
+  overgrown: { ground: G('wildasphalt@summer'), ruin: G('wildslabs@summer'), rock: O('limestone'), rockTint: 0xa8a49c, wall: O('limestone'), wallTint: 0xa8a49a, water: 0x3e5a50, growth: 'tree', side: G('wildasphalt@summer') },
   volcanic: { ground: G('ash'), ruin: G('scorch'), rock: O('limestone'), rockTint: 0x9a8c86, wall: G('rock_dark'), wallTint: 0x8a6250, water: 0xff5a10, lava: true, growth: 'dead', side: G('rock_dark'), sideTint: 0xd0a890 },
   ruins: { ground: G('grass@summer'), ruin: G('rubbleground'), rock: O('limestone'), wall: H('ashlar'), wallTint: 0xd8d0c0, water: 0x2a6a90, growth: 'tree', side: G('rock') },
   city: { ground: G('setts'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('brick_a'), water: 0x2a5a78, growth: 'tree', side: G('setts') },
@@ -586,7 +586,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const SM = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o });
     const box = (o, w, h, d, m, x = 0, y = h / 2, z = 0) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, z); o.add(k); return k; };
     const cyl = (o, rad, h, m, x = 0, y = h / 2, z = 0, seg = 10) => { const k = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, h, seg), m); k.position.set(x, y, z); o.add(k); return k; };
-    const street = (c, r, heavy) => { const S = STREET[(townKit === 'modern' && b.place?.family === 'jazz_age' ? 'twenties' : townKit) || (b.environment === 'spaceship' ? 'space' : town ? 'town' : '')]; if (!S) return false; const list = heavy ? S.heavy : S.light, f = list[(Math.floor(hash(c.x >> 1, c.y >> 1, heavy ? 85 : 89) * list.length) + (c.x & 1) + 2 * (c.y & 1)) % list.length];   // neighbours differ: a row of one thing read as stamped
+    const wreckedCity = !D && !town && b.environment === 'overgrown';
+    const street = (c, r, heavy) => { const S = STREET[(townKit === 'modern' && b.place?.family === 'jazz_age' ? 'twenties' : townKit) || (b.environment === 'spaceship' ? 'space' : town ? 'town' : wreckedCity ? 'scrap' : '')]; if (!S) return false; const list = heavy ? S.heavy : S.light, f = list[(Math.floor(hash(c.x >> 1, c.y >> 1, heavy ? 85 : 89) * list.length) + (c.x & 1) + 2 * (c.y & 1)) % list.length];   // neighbours differ: a row of one thing read as stamped
       const o0 = new THREE.Group(), made = f(o0, r); const o = made && made !== o0 && made.isObject3D ? made : o0; if (!o.children.length) return false;
       o.rotation.y = (r(86) < .5 ? 0 : Math.PI) + (r(87) - .5) * .3; const p = stand(o, c, made && made !== o0 ? .8 : 1); fireLight(p, o); return true; };
     // volcanic ground's own cover: basalt columns for a wall, a crust of cooled lava glowing at its cracks for heavy
@@ -618,7 +619,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const panelRoom = RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName), roomSideM = panelRoom && wallM.clone();
     if (roomSideM) { roomSideM.color = new THREE.Color(wallM.color).multiplyScalar(2.4); roomSideM.emissive = new THREE.Color(0x1a1c22); }
     const bulkM = SM(0x2a2e36, { metalness: .4, roughness: .5 }), stripM = new THREE.MeshStandardMaterial({ color: 0x60c8ff, emissive: 0x40a8ff, emissiveIntensity: .7 });
-    const concreteM = !D && !town && (b.environment === 'wasteland' || b.environment === 'overgrown') && [.75, 1.05, 1.3].map((k) => new THREE.MeshStandardMaterial({ map: extTex('scrap/concrete'), color: new THREE.Color(k, k * .9, k * .74), roughness: 1 })), rebarM = paint(0x7a4228, .3, .8);
+    const concreteM = !D && !town && (b.environment === 'wasteland' || b.environment === 'overgrown') && [.75, 1.05, 1.3].map((k) => new THREE.MeshStandardMaterial({ map: extTex('scrap/concrete'), color: b.environment === 'overgrown' ? new THREE.Color(k * .82, k * .84, k * .86) : new THREE.Color(k, k * .9, k * .74), roughness: 1 })), rebarM = paint(0x7a4228, .3, .8);
     const wasteWall = (c, r) => { const o = new THREE.Group(), W = forge(o), rnd = chance(r, 200), [d, m, l] = concreteM;
       W.box(d, .94, .16, .94);   // three storey-thick slabs stood together, snapped off at different heights, their steel bent out of the break
       for (let i = 0; i < 3; i++) { const h = .6 + r(4 + i) * .26, x = -.315 + i * .315, tone = [m, l, m][i];
@@ -663,6 +664,9 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (SC?.solid === 'pillar' && c.terrain === 'mountain' && c.solid) { pillar(c); continue; }
       if (SC && SC.solid !== 'rock' && c.terrain === 'mountain' && c.solid && (SC.solid ? setProp(c, SC.solid, r, 1) : named(c, ['column'], r, 1))) continue;
       if ((townKit || b.environment === 'spaceship') && (c.terrain === 'forest' || c.terrain === 'ruin') && street(c, r, c.terrain === 'ruin')) continue;
+      // the fallen city (zombie outbreak, drowned world): its cover is what the streets were left with, wrecked cars, tyres and
+      // burnt drums, where a fantasy clearing had bushes and stone; a share of squares stay weeds so it still reads overgrown
+      if (wreckedCity && (c.terrain === 'ruin' || (c.terrain === 'forest' && r(78) < .6)) && street(c, r, c.terrain === 'ruin')) continue;
       if (town && !townKit && (c.terrain === 'forest' ? r(79) < .25 : c.terrain === 'ruin' && r(79) < .5) && street(c, r, c.terrain === 'ruin')) continue;
       if (RM && !wallish && furnish(c, c.terrain === 'forest' ? RM.light : c.terrain === 'ruin' ? RM.heavy : c.terrain === 'mountain' ? RM.solid : null, r)) continue;
       if (RM && c.terrain === 'mountain' && c.solid && furnish(c, RM.solid, r)) continue;
@@ -806,6 +810,16 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       else if (b.environment === 'mountains' || b.environment === 'volcanic') ring((c) => { const h = hash(c.x, c.y, 3); if (h < .6) { const o = new THREE.Group(), rr = (() => { let k = 0; return () => hash(c.x, c.y, ++k); })();
           const far = c.iy === -2 || c.ix === -2 || c.ix === W + 1; lump(far ? .6 : .26, ringRockM, o, 0, far ? .5 : .15, 0, rr, far ? 2.2 + h * 1.6 : .6 + h * .4); stand(o, c); }
         else if (h < .75 && b.environment === 'mountains' && (c.iy === -2 || c.ix === -2 || c.ix === W + 1)) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (t) stand(t, c, .7 + hash(c.x, c.y, 6) * .4); } });
+      else if (wreckedCity && concreteM) ring((c) => {   // the fallen city round the board: broken concrete blocks, wrecked cars, a tree grown up through the street
+        const h = hash(c.x, c.y, 3), edge = c.iy === -1 || c.ix === -1 || c.ix === W, rr = (k) => hash(c.x, c.y, 40 + k);
+        if (edge) { if (h < .45) { const tf = build('tufts', 10, .8, .8, Math.floor(h * 99)); if (tf) stand(tf, c); } return; }
+        if (h < .4) { const hh = .5 + hash(c.x, c.y, 9) * 1.8, o = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(.9, hh, .8), concreteM[Math.floor(hash(c.x, c.y, 10) * 3)]);
+          m.position.y = hh / 2; m.castShadow = m.receiveShadow = true; o.add(m);
+          const winM = SM(0x14161a, { roughness: 1 }); for (let y = .18; y < hh - .1; y += .26) for (let k = 0; k < 4; k++) if (hash(c.x, c.y, 60 + k + y * 40) > .12) { const w = new THREE.Mesh(new THREE.BoxGeometry(.13, .12, .02), winM); w.position.set(-.3 + k * .2, y, .41); o.add(w); }   // rows of dark empty windows, storey by storey
+          stand(o, c); return; }
+        if (h < .6) { const o = new THREE.Group(), made = STREET.scrap.heavy[0](o, rr), p = made && made !== o && made.isObject3D ? made : o; p.rotation.y = hash(c.x, c.y, 11) * Math.PI; stand(p, c, .9); return; }
+        if (h < .75) { const t = build('tree', Math.floor(hash(c.x, c.y, 4) * 9)); if (t) stand(t, c, .6 + hash(c.x, c.y, 6) * .4); return; }
+        const tf = build('tufts', 10, .9, .9, Math.floor(hash(c.x, c.y, 8) * 99)); if (tf) stand(tf, c); });
       else if (look.growth === 'tree' || look.growth === 'pine') { const tint = look.snow ? 0xf2f4fa : b.environment === 'swamp' ? 0x6a7048 : null;
         ring((c, k) => { const h = hash(c.x, c.y, 3), edge = c.iy === -1 || c.ix === -1 || c.ix === W;
           if (b.environment === 'ruins' && h < .3 && !edge) { const hh = .4 + hash(c.x, c.y, 9) * 1.1, m = new THREE.Mesh(new THREE.BoxGeometry(.9, hh, .35), wallM); m.position.y = hh / 2; const o = new THREE.Group(); o.add(m); o.rotation.y = hash(c.x, c.y, 10) < .5 ? 0 : Math.PI / 2; stand(o, c); return; }
