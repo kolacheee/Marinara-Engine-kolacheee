@@ -184,7 +184,9 @@ function storySiteIds(game: GameWorld, story: StoryScript | null | undefined): S
     if (typeof value === "string") {
       if (sites.has(value)) named.add(value);
     } else if (Array.isArray(value)) value.forEach(walk);
-    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+    // (the weather or light a story gives a place sends nobody there: a wood made dark was shut, builder round 14)
+    else if (value && typeof value === "object")
+      Object.entries(value).forEach(([key, each]) => key !== "sky" && walk(each));
   };
   walk(story);
   return named;

@@ -135,7 +135,7 @@ for (const kit of kits) {
 assert.ok(wars > 0, "turbulent worlds do come to blows");
 assert.equal(
   fingerprint.digest("hex"),
-  "d10d5695209c8b73b953429a970b7da706769e1916f8e50a9223758b8c375bf6",
+  "59674461598517c98f59717d8a91a632a3eb8a29cb273eb2034e9a2dde058268",
   "the living world is deterministic; regenerate this only for an intended engine change (and bump the generator version)",
 );
 

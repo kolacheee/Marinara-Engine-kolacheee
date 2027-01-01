@@ -46,6 +46,7 @@ import {
 import { setupCardsWithPlayer } from "../../../packages/server/src/services/game/game-setup.service.js";
 import { withQuestItemsSourced } from "../../../packages/server/src/services/game/story-gifts.js";
 import { resolveGameInventoryHolder } from "../../../packages/shared/src/index.js";
+import { worldSpareNames } from "../../../packages/shared/src/features/world/person-names.js";
 import { partyKitContext } from "../../../packages/server/src/services/game/combat-encounter-context.js";
 import { storyOpeningClock } from "../../../packages/server/src/services/game/story-shift.js";
 
@@ -581,3 +582,32 @@ const other = lonely.world.places.find((each) => each.rank !== undefined && each
 assert.equal(worldTownWork(lonely, other.id, 1), null);
 assert.ok(worldTownWork(lonely, place("Millbrook").id, 1));
 assert.ok(worldTownWork(titled, other.id, 1));
+
+// Round 14: who somebody is by a maker's words, and names in a setting's own sound.
+const people14 = (added: Array<Record<string, string>>) => {
+  const edited = {
+    ...titled,
+    edits: {
+      editsVersion: 1,
+      addedPeople: added.map((each, n) => ({
+        id: `${place("Millbrook").id}-e${n + 1}`,
+        placeId: place("Millbrook").id,
+        ...each,
+      })),
+    },
+  } as unknown as GameWorld;
+  return worldCast(edited, place("Millbrook").id)
+    .slice(-added.length)
+    .map((each) => each.sex);
+};
+assert.deepEqual(
+  people14([
+    { name: "Xo Pruitt", role: "night janitor", manner: "Talks of his wife and never finishes a sentence." },
+    { name: "Xo Hale", role: "keeper", secret: "She drove past the night he vanished. He waved." },
+    { name: "Umm Salma", role: "spice merchant" },
+    { name: "Walt Pruitt", role: "night janitor" },
+  ]),
+  ["man", "woman", "woman", "man"],
+);
+const names14 = (id: string) => worldSpareNames(WORLD_STARTER_KITS.find((each) => each.id === id)!).given;
+assert.ok(names14("arabian_nights").includes("Layla") && names14("norse_saga").includes("Sigrid"));
