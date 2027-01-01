@@ -252,6 +252,376 @@ function CompanyBusiness({
     </div>
   );
 }
+type BusinessView = NonNullable<CompanyView["businesses"]>[number];
+/** A business's menu: what it offers today, what regulars are tired of, today's special, the house's signature, and
+ *  what customers asked for and went without this week. */
+function CompanyMenu({
+  business,
+  busy,
+  send,
+}: {
+  business: BusinessView;
+  busy: boolean;
+  send: (action: Record<string, unknown>) => void;
+}) {
+  const { t } = useSettingWords();
+  const menu = business.menu;
+  if (!menu) return null;
+  const save = (change: { pinned?: string[]; special?: string | null; signature?: string | null }) =>
+    send({
+      action: "menu",
+      buildingId: business.buildingId,
+      pinned: change.pinned ?? menu.pinned,
+      special: change.special === undefined ? menu.special : change.special,
+      signature: change.signature === undefined ? menu.signature : change.signature,
+    });
+  const missed = Object.entries(menu.missed)
+    .filter(([, n]) => (n ?? 0) > 0)
+    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+    .slice(0, 3);
+  return (
+    <details>
+      <summary>{t("game.company.menu.summary")}</summary>
+      {menu.today.length ? (
+        <ul className="gm-proplist">
+          {menu.today.map((item) => {
+            const pinned = menu.pinned.includes(item.name);
+            return (
+              <li key={item.name}>
+                <strong>{item.name}</strong>
+                {menu.signature === item.name ? ` (${t("game.company.menu.signatureMark")})` : ""}
+                {menu.special === item.name ? ` (${t("game.company.menu.specialMark")})` : ""}{" "}
+                {t("game.company.menu.itemLine", { stock: item.stock, week: item.week })}
+                {item.tags.length ? ` ${t("game.company.menu.tags", { tags: item.tags.join(", ") })}` : ""}
+                {item.appeal < 0.9 ? ` ${t("game.company.menu.tired")}` : ""}{" "}
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={busy}
+                  onClick={() =>
+                    save({ pinned: pinned ? menu.pinned.filter((n) => n !== item.name) : [...menu.pinned, item.name] })
+                  }
+                >
+                  {t(pinned ? "game.company.menu.unpin" : "game.company.menu.pin")}
+                </button>{" "}
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={busy}
+                  onClick={() => save({ special: menu.special === item.name ? null : item.name })}
+                >
+                  {t(menu.special === item.name ? "game.company.menu.unspecial" : "game.company.menu.special")}
+                </button>{" "}
+                {item.ready && menu.signature !== item.name ? (
+                  <button
+                    type="button"
+                    className="gm-button is-small"
+                    disabled={busy}
+                    onClick={() => save({ signature: item.name })}
+                  >
+                    {t("game.company.menu.signature")}
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p>{t("game.company.menu.empty")}</p>
+      )}
+      <p className="gm-muted">{t("game.company.menu.hint")}</p>
+      {missed.length ? (
+        <p>
+          {t("game.company.menu.missed", {
+            wants: missed.map(([tag, n]) => t("game.company.menu.missedTag", { tag, count: n })).join(", "),
+          })}
+        </p>
+      ) : null}
+    </details>
+  );
+}
+/** A business's ingredients bought each morning: how many to keep, the most to pay, and from whom. */
+function CompanySuppliers({
+  business,
+  currency,
+  busy,
+  send,
+}: {
+  business: BusinessView;
+  currency: CompanyView["company"]["currency"];
+  busy: boolean;
+  send: (action: Record<string, unknown>) => void;
+}) {
+  const { t } = useSettingWords();
+  const goods = [...new Set(business.sellers.flatMap((s) => s.goods.map((g) => g.item)))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  const [adding, setAdding] = useState("");
+  const sellerName = (id: string) => {
+    const s = business.sellers.find((one) => one.id === id);
+    if (!s) return id;
+    const town = s.townName ?? "";
+    return t(s.kind === "farm" ? "game.company.supply.farm" : "game.company.supply.market", { town });
+  };
+  const offering = (item: string) =>
+    business.sellers
+      .map((s) => ({ s, g: s.goods.find((g) => g.item === item) }))
+      .filter(
+        (x): x is { s: BusinessView["sellers"][number]; g: BusinessView["sellers"][number]["goods"][number] } => !!x.g,
+      );
+  const orders = business.orders;
+  const save = (next: Array<BusinessView["orders"][number] & { contract?: unknown }>) =>
+    send({
+      action: "supply",
+      buildingId: business.buildingId,
+      orders: next.map((o) => ({
+        item: o.item,
+        keep: o.keep,
+        most: o.most,
+        sellers: o.sellers,
+        ...(o.contract ? { contract: true } : {}),
+      })),
+    });
+  const edit = (i: number, change: Partial<BusinessView["orders"][number]> & { contract?: unknown }) =>
+    save(orders.map((o, n) => (n === i ? { ...o, ...change } : o)) as never);
+  if (!goods.length && !orders.length) return null;
+  return (
+    <details>
+      <summary>{t("game.company.supply.summary")}</summary>
+      <p className="gm-muted">{t("game.company.supply.hint")}</p>
+      <ul className="gm-proplist">
+        {orders.map((o, i) => {
+          const sellers = offering(o.item);
+          return (
+            <li key={o.item}>
+              <strong>{o.item}</strong>{" "}
+              <label>
+                {t("game.company.supply.keep")}{" "}
+                <input
+                  type="number"
+                  min={0}
+                  max={999}
+                  defaultValue={o.keep}
+                  disabled={busy}
+                  onBlur={(e) =>
+                    Number(e.target.value) !== o.keep &&
+                    edit(i, { keep: Math.max(0, Math.floor(Number(e.target.value) || 0)) })
+                  }
+                />
+              </label>{" "}
+              <label>
+                {t("game.company.supply.most", { price: worldHomeSaid(o.most, currency) })}{" "}
+                <input
+                  type="number"
+                  min={0}
+                  defaultValue={o.most}
+                  disabled={busy}
+                  onBlur={(e) =>
+                    Number(e.target.value) !== o.most && edit(i, { most: Math.max(0, Number(e.target.value) || 0) })
+                  }
+                />
+              </label>{" "}
+              <label>
+                {t("game.company.supply.seller")}{" "}
+                <select
+                  value={o.sellers[0]}
+                  disabled={busy}
+                  onChange={(e) =>
+                    edit(i, { sellers: [e.target.value, ...o.sellers.filter((s) => s !== e.target.value)].slice(0, 4) })
+                  }
+                >
+                  {sellers.map(({ s, g }) => (
+                    <option key={s.id} value={s.id}>
+                      {t("game.company.supply.sellerLine", {
+                        seller: sellerName(s.id),
+                        price: worldHomeSaid(g.price, currency),
+                      })}
+                    </option>
+                  ))}
+                </select>
+              </label>{" "}
+              <label className="is-check">
+                <input
+                  type="checkbox"
+                  checked={!!o.contract}
+                  disabled={busy || business.sellers.find((s) => s.id === o.sellers[0])?.refused}
+                  onChange={(e) => {
+                    if (!e.target.checked && o.contract && !window.confirm(t("game.company.supply.breakContract")))
+                      return;
+                    edit(i, { contract: e.target.checked ? true : undefined } as never);
+                  }}
+                />{" "}
+                {o.contract
+                  ? t("game.company.supply.contractUntil", { day: o.contract.until })
+                  : t("game.company.supply.contract")}
+              </label>{" "}
+              <button
+                type="button"
+                className="gm-button is-small"
+                disabled={busy}
+                onClick={() => save(orders.filter((_, n) => n !== i))}
+              >
+                {t("game.company.supply.remove")}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="gm-proprow">
+        <select value={adding} disabled={busy} onChange={(e) => setAdding(e.target.value)}>
+          <option value="">{t("game.company.supply.pick")}</option>
+          {goods
+            .filter((item) => !orders.some((o) => o.item === item))
+            .map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+        </select>{" "}
+        <button
+          type="button"
+          className="gm-button is-small"
+          disabled={busy || !adding}
+          onClick={() => {
+            const sellers = offering(adding).sort((a, b) => a.g.price - b.g.price);
+            if (!sellers.length) return;
+            save([
+              ...orders,
+              {
+                item: adding,
+                keep: 10,
+                most: Math.ceil(sellers[0]!.g.price * 1.25),
+                sellers: sellers.map((x) => x.s.id).slice(0, 4),
+              },
+            ]);
+            setAdding("");
+          }}
+        >
+          {t("game.company.supply.add")}
+        </button>
+      </div>
+    </details>
+  );
+}
+/** The animals a building keeps: its pens, the herds and what they are waiting to give, and the market's animals. */
+function CompanyAnimals({
+  buildingId,
+  view,
+  busy,
+  beyond,
+  send,
+}: {
+  buildingId: string;
+  view: CompanyView;
+  busy: boolean;
+  beyond: (price: number) => boolean;
+  send: (action: Record<string, unknown>) => void;
+}) {
+  const { t } = useSettingWords();
+  const stock = view.livestock;
+  const here = stock?.buildings.find((b) => b.buildingId === buildingId);
+  const [count, setCount] = useState(1);
+  if (!stock || !here || (!here.owned && !here.herds.length)) return null;
+  const currency = view.company.currency;
+  const room = (pen: string) =>
+    (here.pens[pen] ?? 0) * (stock.pens.find((p) => p.pen === pen)?.holds ?? 0) -
+    here.herds.filter((h) => stock.market.find((m) => m.kind === h.kind)?.pen === pen).reduce((s, h) => s + h.count, 0);
+  return (
+    <details>
+      <summary>{t("game.company.animals.summary")}</summary>
+      <p className="gm-muted">{t("game.company.animals.hint")}</p>
+      {here.herds.length ? (
+        <ul className="gm-proplist">
+          {here.herds.map((h) => {
+            const waiting = Object.entries(h.ready ?? {}).filter(([, n]) => n >= 1);
+            return (
+              <li key={h.kind}>
+                <strong>{t(`game.company.animals.kind.${h.kind}`, { count: h.count })}</strong>{" "}
+                {h.sick
+                  ? t("game.company.animals.sick")
+                  : (h.hungry ?? 0) > 0
+                    ? t("game.company.animals.hungry")
+                    : t("game.company.animals.well")}
+                {waiting.length
+                  ? ` ${t("game.company.animals.waiting", {
+                      goods: waiting.map(([good, n]) => `${Math.floor(n)} ${good}`).join(", "),
+                    })}`
+                  : ""}{" "}
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={busy || h.count < count}
+                  onClick={() => send({ action: "herd", buildingId, op: "sell", kind: h.kind, count })}
+                >
+                  {t("game.company.animals.sell", { count })}
+                </button>{" "}
+                {stock.market.find((m) => m.kind === h.kind)?.butcher ? (
+                  <button
+                    type="button"
+                    className="gm-button is-small"
+                    disabled={busy || h.count < count}
+                    onClick={() => send({ action: "herd", buildingId, op: "butcher", kind: h.kind, count })}
+                  >
+                    {t("game.company.animals.butcher", { count })}
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      <label>
+        {t("game.company.animals.count")}{" "}
+        <input
+          type="number"
+          min={1}
+          max={100}
+          value={count}
+          onChange={(e) => setCount(Math.max(1, Math.min(100, Math.floor(Number(e.target.value) || 1))))}
+        />
+      </label>
+      {here.owned ? (
+        <div className="gm-proprow">
+          {stock.pens.map((p) => (
+            <button
+              key={p.pen}
+              type="button"
+              className="gm-button is-small"
+              disabled={busy || beyond(p.price)}
+              onClick={() => send({ action: "pen", buildingId, pen: p.pen })}
+            >
+              {t("game.company.animals.buildPen", {
+                pen: t(`game.company.animals.pen.${p.pen}`),
+                holds: p.holds,
+                price: worldHomeSaid(p.price, currency),
+              })}
+              {here.pens[p.pen] ? ` (${here.pens[p.pen]})` : ""}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {stock.market.length ? (
+        <div className="gm-proprow">
+          {stock.market.map((m) => (
+            <button
+              key={m.kind}
+              type="button"
+              className="gm-button is-small"
+              disabled={busy || room(m.pen) < count || beyond(m.price * count)}
+              title={room(m.pen) < count ? t("game.company.reason.needs_pen") : undefined}
+              onClick={() => send({ action: "herd", buildingId, op: "buy", kind: m.kind, count })}
+            >
+              {t("game.company.animals.buy", {
+                animal: t(`game.company.animals.kind.${m.kind}`, { count }),
+                price: worldHomeSaid(m.price * count, currency),
+              })}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </details>
+  );
+}
 const isGrowth = (what: string): what is CompanyGrowth => (COMPANY_GROWTH as readonly string[]).includes(what);
 const keyPart = (value: string | undefined) => (value ?? "unknown").replaceAll("-", "_");
 export function GameCompanyProperty() {
@@ -451,6 +821,27 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                   </p>
                   <CompanyBuildingGrowth building={b} view={data} busy={change.isPending} beyond={beyond} send={send} />
                   <CompanyBusiness building={b} view={data} busy={change.isPending} send={send} />
+                  {(() => {
+                    const business = data.businesses?.find((each) => each.buildingId === companyBuildingId(b));
+                    return business ? (
+                      <>
+                        <CompanyMenu business={business} busy={change.isPending} send={send} />
+                        <CompanySuppliers
+                          business={business}
+                          currency={data.company.currency}
+                          busy={change.isPending}
+                          send={send}
+                        />
+                      </>
+                    ) : null;
+                  })()}
+                  <CompanyAnimals
+                    buildingId={companyBuildingId(b)}
+                    view={data}
+                    busy={change.isPending}
+                    beyond={beyond}
+                    send={send}
+                  />
                   {b.upgrades ? (
                     <p>
                       {[
