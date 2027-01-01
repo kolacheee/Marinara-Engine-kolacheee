@@ -78,7 +78,7 @@ export function buildShell(b, pl, X) {
   // a parish church's massing (fantasy and 1920s panels r15-r20 2026-12-31: one square box roof with the chancel and porch stuck on at
   // the same height read as a stair-stepped block): a tall nave over the middle bays, aisles under lean-to roofs (a clerestory between),
   // or three parallel ridges (a hall church), or one aisle only; a lower, narrower chancel; a low porch whose ridge runs across the nave
-  const M = pl.mass, CM = M && /worship/.test(b.role || '') && !X.paper && (!X.flat || X.era === 'twenties') && (!X.kitName || X.era === 'twenties'), caps = [];
+  const M = pl.mass, CM = M && /worship/.test(b.role || '') && !X.paper && (!X.flat || X.era === 'twenties' || X.kitName === 'modern') && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern'), caps = [];   /* most modern towns kept their old parish church (modern rewrite panel 1 2027-01-01: every church the same flat box) */
   if (CM) { const wb = (x0, y0, x1, y1) => { const [xa, za] = T(x0 * sx, y0 * sy), [xb, zb] = T((x1 + 1) * sx, (y1 + 1) * sy); return [Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]; };
     const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = 'ashlar', ov = .2, hs = ((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 10;
     const style = !M.ail ? 'single' : pl.lift ? 'basilica' : hs < 4 ? 'basilica' : hs < 7 ? 'hall' : 'aisle1';
@@ -169,7 +169,7 @@ export function buildShell(b, pl, X) {
         for (const [ax, az, nx, nz] of [[mx, Z1, 0, 1], [mx, Z0, 0, -1], [X0, mz, -1, 0], [X1, mz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .3, Hh - 1.1, Math.min(az, az + nz * o), ax + .3, Hh - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), Hh - 1.1, az - .3, Math.max(ax, ax + nx * o), Hh - .35, az + .3, 16, 16, ''); } }
       continue; }
     const sHallK = X.kitName === 'scrap' && !snow && /worship|civic|hall/.test(b.role || '') && lx * lz > 18 ? ((((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 97 + 97) % 97) % 4 : -1;   // scrap halls: 0 hangar, 1 stacked containers, 2 bus hull, 3 the old pitched shed
-    if ((X.flat || (sHallK >= 0 && sHallK < 3)) && !(tower && /worship|see|abbey/.test(b.role)) && X.era !== 'twenties') {   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
+    if ((X.flat || (sHallK >= 0 && sHallK < 3)) && !(tower && /worship|see|abbey/.test(b.role)) && X.era !== 'twenties' && !CM) {   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
       cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .03, Z1, 64, 64, '');
       for (const [a0, a1, c0, c1] of [[X0 - .02, X1 + .02, Z0 - .02, Z0 + .1], [X0 - .02, X1 + .02, Z1 - .1, Z1 + .02], [X0 - .02, X0 + .1, Z0, Z1], [X1 - .1, X1 + .02, Z0, Z1]]) if (sHallK !== 0) cube(X.flat ? 'parapet' : 'iron', a0, Hh, c0, a1, Hh + (X.flat ? .32 : .12), c1, 32, 32, '');
       // a big flat roof is busy (cyber panels r13-r14 2026-12-31: a huge low box with a bare walled roof read as an empty walled yard): plant boxes, tanks, skylights and a dish
