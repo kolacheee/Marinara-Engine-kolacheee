@@ -2188,6 +2188,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (false) { const pg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (!['street', 'main', 'alley', 'square', 'lane'].includes(k) || r() > (k === 'square' ? .015 : .035)) continue;
       const sz = .6 + r() * .7, g = new THREE.PlaneGeometry(sz, sz * .7); g.rotateX(-Math.PI / 2); g.rotateY(r() * 3); g.translate(x + .5, .006, y + .5); pg.push(g); }
     if (pg.length) { const m = new THREE.Mesh(mergeGeometries(pg), new THREE.MeshStandardMaterial({ map: tex('m/puddle'), alphaTest: .5, roughness: .12, metalness: .15, color: day ? 0xffffff : 0x8090b0 })); m.receiveShadow = true; scene.add(m); } }
+  // the drowned world (kit variant flooded): the sea stands in the streets, a hand deep over the paving, up against every wall
+  // (setting pictures 2027-01-01: a drowned world's walk-in town looked like any other)
+  if (opts.mood === 'flooded') { const hs = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) hs.push(hAt(x + .5, y + .5)); hs.sort((a, b) => a - b);
+    const lvl = hs[Math.floor(hs.length * .6)] + .06;   // the low streets stand in water, the rises stay dry (towns roll a hand or two)
+    const g = new THREE.PlaneGeometry(MW + 40, MH + 40); g.rotateX(-Math.PI / 2); g.translate(MW / 2, lvl, MH / 2);
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (MW + 40) / 3, uv.getY(i) * (MH + 40) / 3);   // the ripple picture at the size the canals use
+    const wt = tex('m/water').clone(); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.needsUpdate = true;
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: day ? 0x47847e : 0x2a4a5c, emissive: day ? 0x35706e : 0x1c3c50, emissiveMap: wt, transparent: true, opacity: .7, roughness: .1, metalness: .1, depthWrite: false })); m.receiveShadow = true; scene.add(m); }
   // tufts and flowers where grass meets paving
   { const tm = new THREE.MeshStandardMaterial({ map: tex('m/tuft'), alphaTest: .5, side: THREE.DoubleSide, roughness: 1, color: snow ? 0xdde4ee : autumn ? 0xd8b060 : 0xffffff });
     const tg = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (!(k === 'yard' || k === 'yardC' || k === 'out')) continue; if (XK?.name === 'space' || (XK?.name === 'cyber' && k !== 'out')) continue;   // no weeds in plated or paved ground (cyber and space panels r3)
