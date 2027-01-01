@@ -331,10 +331,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const GT = { cliff: 'grass', main: 'setts', road: 'path', street: 'cobble', alley: 'cobble', lane: 'dirt', square: 'pave', yard: 'grass', yardC: 'grass', out: 'grass', lot: 'dirt', church: 'pave', guild: 'pave', wall: 'dirt', bridge: 'floor_wood', ditch: 'water', river: 'water', stream: 'water', sea: 'sea', quay: 'setts', pier: 'floor_wood', beach: 'sand', field: 'field', works: 'dirt', spoil: 'dirt', bld: 'pave', court: 'pave' };
   if (LAKE) GT.beach = 'path';
   // a village is a green with dirt lanes, not a paved little town; a churchyard is grass (town panel 2026-12-31)
-  if (P.rank === 0 && XK?.name === 'cyber') Object.assign(GT, { lane: 'dirt', alley: 'dirt', street: 'path' });   // fringe lanes are gravel and dirt, the through road stays tarmac
   if (P.rank === 0 && P.basis === 'fishing' && XK && XK.name !== 'space' && XK.name !== 'cyber') Object.assign(GT, { square: 'path', main: XK.name === 'twenties' ? 'cobble' : 'path' });   // a fish camp's hard is shingle and cobbles, no paved plaza (Pixelforge playtest 2026-12-31)
   if (!XK && !spec.plan) { GT.church = 'grass'; if (P.rank === 0) Object.assign(GT, { square: 'grass', main: 'path', street: 'dirt', alley: 'dirt' }); }
   if (XK) Object.assign(GT, XK.gt);
+  if ((P.rank | 0) === 0 && XK?.name === 'cyber') Object.assign(GT, { lane: 'dirt', alley: 'dirt', street: 'path', road: 'path', lot: 'dirt', yard: 'dirt', yardC: 'path' });   // fringe lanes are gravel and dirt round bare-earth plots, the through road stays tarmac (cyber rewrite panels 1-2 2027-01-01)
   if (S.stilts) for (const k of ['main', 'road', 'street', 'alley', 'lane', 'lot', 'square', 'bld', 'court']) GT[k] = 'floor_wood';   // walks of planks from house to house
   const XG = XK ? XK.ground(day) : {};   // a lake's shore is shingle and gravel, not sand
   const TEXF = { sand: 'snow', field: 'dirt', riser: 'ashlar' };   // ground kinds that reuse a texture under a tint
