@@ -423,6 +423,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (t === 'snowdust') { const m = new THREE.Mesh(mergeGeometries(geos), new THREE.MeshStandardMaterial({ map: tex('m/snowpatch'), alphaTest: .5, roughness: .9 })); m.receiveShadow = true; scene.add(m); continue; }
     const mat = XG[t] && !snow ? XG[t] : t === 'sea' ? (Mt.openWater && !snow ? Mt.openWater : LAKE ? Mt.lakeWater : Mt.water) : t === 'water' ? (snow ? new THREE.MeshStandardMaterial({ color: 0xc8d8e8, roughness: .3, metalness: .1 }) : Mt.water) : new THREE.MeshStandardMaterial({ map: tex('m/' + (t === 'snowdust' ? 'snow' : TEXF[t] || t)), roughness: t === 'pave' ? .75 : .95, color: groundTint[t] ?? 0xffffff, transparent: over, opacity: t === 'snowdust' ? .55 : 1, alphaTest: t === 'leaves_fall' ? .5 : 0, depthWrite: !over });
     const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); }
+  // past the map's open sides the land goes on: a frame of the outer ground out to the fog, so a camera near an edge (the
+  // party comes in at the gate) never shows the grey void under the town (panel 2027-01-01, every setting)
+  { const ot = snow ? 'snowfull' : GT.out || 'grass', F = 40, geos = [];
+    for (const [x0, z0, x1, z1, sd] of [[-F, -F, MW + F, 0, 'n'], [-F, MH, MW + F, MH + F, 's'], [-F, 0, 0, MH, 'w'], [MW, 0, MW + F, MH, 'e']]) { if (EB?.[sd]?.exists) continue;
+      const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, -.02, (z0 + z1) / 2);
+      const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, -p.getZ(i) / 4); geos.push(g); }
+    if (geos.length) { const mat = ot === 'snowfull' ? new THREE.MeshStandardMaterial({ map: tex('m/snow'), roughness: .9 }) : XG[ot] && !snow ? XG[ot] : new THREE.MeshStandardMaterial({ map: tex('m/' + (TEXF[ot] || ot)), roughness: .95, color: groundTint[ot] ?? 0xffffff });
+      const m = new THREE.Mesh(mergeGeometries(geos), mat); m.receiveShadow = true; scene.add(m); } }
   // a modern street's painted line: one dash after another down its middle, the way the street runs (the owner, 2026-12-26:
   // they were part of the asphalt's picture, so they ran north to south everywhere, wherever that picture fell)
   if (XK?.name === 'modern' && !snow) { const ROADK = new Set(['main', 'street', 'road', 'bridge']), is = (x, y) => ROADK.has(at(x, y)), LANEK = new Set(['lane', 'alley']), beside = (x, y) => LANEK.has(at(x, y)), geos = [], gox = P.ox ?? 0, goy = P.oy ?? 0;
