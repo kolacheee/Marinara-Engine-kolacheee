@@ -125,6 +125,9 @@ assert.match(said, /"The Gull", a brig/);
 assert.match(said, /damaged \(hull 30\/80\)/);
 assert.match(said, /out of action: cannon/);
 assert.match(said, /only by repair/);
+// and, with a ship that can fight, how to start a fight between ships; a crippled ship alone gets no such rule
+assert.match(said, /\[vessels: pirate brig Black Gull; 2 navy cutters\]\) right before \[state: combat\]/);
+assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[vessels:/);
 
 // Repair (the owner 2027-01-01): nothing mends on its own; work under Tinkering mends it, systems first, with materials.
 {

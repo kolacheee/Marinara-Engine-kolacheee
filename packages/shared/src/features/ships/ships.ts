@@ -451,7 +451,7 @@ export function shipyardClasses(line: ShipLine, rank: number, top: number): Ship
 
 /** One line for the Game Master about each ship the company owns. */
 export function shipsContext(ships: readonly GameShip[]): string[] {
-  return ships.map((ship) => {
+  const lines = ships.map((ship) => {
     const hull = shipHullClass(ship.hullClass)!;
     const info = SHIP_LINE_INFO[hull.line];
     const called = ship.name ? `"${ship.name}", a ${hull.label.toLowerCase()}` : `the ${ship.item}`;
@@ -469,6 +469,13 @@ export function shipsContext(ships: readonly GameShip[]): string[] {
       : "";
     return `- The company owns ${called} (${hull.mounts} ${info.gun}, crew of ${hull.crew}, ${hull.beds} berths)${condition}${down}. It mends only by repair, never by rest.`;
   });
+  // Fights between ships (fight.ts): the Engine plays them, so the Game Master names the ships instead of boarders.
+  // Only games with a ship that can fight are told, so no other game's prompt changes.
+  if (ships.some((ship) => shipState(ship) !== "crippled"))
+    lines.push(
+      "- When other ships attack the company's ship, or the company's ship attacks them, the fight is between ships: this comes before the rule that names only who boards. Write [vessels: ...] with each ship, how many of each, its kind and who sails it (such as [vessels: pirate brig Black Gull; 2 navy cutters]) right before [state: combat], and no [foes: ...]. The Engine plays the fight at sea; when it comes to boarding, the Engine writes the turn that starts the fight on deck.",
+    );
+  return lines;
 }
 
 /** A system in its line's own words ("sails", "shields"). */
