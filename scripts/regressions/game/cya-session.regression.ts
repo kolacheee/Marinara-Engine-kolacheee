@@ -146,9 +146,11 @@ try {
       { kind: "dragon", name: "Ash" },
     ],
   };
+  let meanwhile: (() => Promise<unknown>) | undefined;
   const sessions = createCyaSessions(db, {
     ask: async () => {
       asked += 1;
+      await meanwhile?.();
       return { ok: true, answer } as never;
     },
   });
@@ -164,11 +166,22 @@ try {
   asked = 0;
   assert.equal((await sessions.start(chat.id, "no-such")).ok, false);
 
+  // Left to the story while it is being made: nothing of it is kept, and it can still be begun anew.
+  let gone: unknown;
+  meanwhile = async () => (gone = await sessions.leave(chat.id, anchor));
+  const leftAlone = await sessions.start(chat.id, anchor);
+  meanwhile = undefined;
+  assert.deepEqual(gone, { ok: true, fight: null });
+  assert.ok(!leftAlone.ok && leftAlone.code === 409);
+  assert.deepEqual(await sessions.state(chat.id, anchor), { ok: true, fight: null });
+
   // Two requests at once are one fight.
   const [one, two] = await Promise.all([sessions.start(chat.id, anchor), sessions.start(chat.id, anchor)]);
   assert.ok(one.ok && two.ok && one.fight && two.fight);
   assert.equal(asked, 1, "the story is read once");
   assert.equal(one.fight.id, two.fight.id);
+  const late = await sessions.leave(chat.id, anchor);
+  assert.ok(late.ok && late.fight?.id === one.fight.id, "one that has begun is answered, to be played");
   assert.equal(one.fight.revision, two.fight.revision);
   assert.deepEqual(
     one.fight.units.map((unit) => unit.name),
