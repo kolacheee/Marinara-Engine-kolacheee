@@ -1495,8 +1495,8 @@ export function createCombatDirectorSessions(
             ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
             ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
             id: crypto.randomUUID(),
-            // Who the scene caught unaware: an opponent among them checks its morale first.
-            surprised: enemies.flatMap((one) => (one.surprised ? [one.id] : [])),
+            // Who the scene caught unaware: they act last once, and an opponent among them checks its morale first.
+            surprised: [...party, ...enemies].flatMap((one) => (one.surprised ? [one.id] : [])),
             gm: setup.gmBossControl === true,
             // The named and the brilliant opponents too, when the game asks for it.
             gmNamed: setup.gmBossControl === true && setup.gmNamedControl === true,

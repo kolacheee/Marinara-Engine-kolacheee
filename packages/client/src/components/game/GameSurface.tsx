@@ -14460,6 +14460,18 @@ function GameSurfaceComponent({
         // share of a maximum, so the Game Master is never shown one.
         if (fought) recapLines.push(...rulesetCombatRecapLines(fought.definition, fought.ruleset));
         else if (!cya) recapLines.push(`Party: ${partyStatus.join("; ")}`);
+        // (a companion who kept out of it was told as beaten in it: live playtest, 2027-01-01)
+        const fighting = [
+          ...summary.party.map((one) => one.name),
+          ...(fought?.ruleset.party ?? []).map((one) => one.name),
+        ];
+        const apart = partyMembers.filter(
+          (one) => one.name && !fighting.some((name) => characterNamesMatch(name, one.name)),
+        );
+        if (apart.length && fighting.length)
+          recapLines.push(
+            `Of the party, not in this fight: ${apart.map((one) => one.name).join(", ")}. They were not hurt or beaten in it.`,
+          );
         if (sheetRecapLine) recapLines.push(sheetRecapLine);
         if (summary.battlefieldSummary?.trim()) recapLines.push(`Battlefield: ${summary.battlefieldSummary.trim()}`);
         // What dropped is already in the bags, so the Game Master narrates it and never adds it again.
@@ -14552,6 +14564,7 @@ function GameSurfaceComponent({
       clearCombatSnapshot,
       gameRuleset,
       localizeUi,
+      partyMembers,
       patchGameStateField,
       personaInfo?.name,
       queryClient,
