@@ -2635,7 +2635,10 @@ let company = { rooms: new Map(), pieces: [] }, fieldMap = null;   // fieldMap: 
 const readCompany = (c) => { fieldMap = null; company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k]).slice(0, 12) }; };
 readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
-const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; return c && ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
+// a business the company runs there is furnished as that trade's house in this setting (a bar, a bakery, a garage), where a venue plan has one
+// the trade's words where the setting's own name for it has a plan of its own elsewhere (a medieval "Tavern" is an inn's word), else a plain word that has one
+const TRADE_ROOMS = { tavern: 'cook shop', food: 'cafe', apothecary: 'apothecary', outfitter: 'tailor', gaming: 'gaming house' };   // ponytail: stables, baths, smithies and breweries have no venue plan yet (asset step of the business plan)
+const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? (TRADE_ROOMS[c.trade] ? venueOf(TRADE_ROOMS[c.trade], opts.kit || null) : null) : null; return trade ? { ...trade, stations: c.stations || [] } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
 // Those the story has before the party (the ones its last turn had speak): they stand by the leader once the party has
 // come to rest, face it while it is near, and stay there until the story goes on. (Sonnet wuxia playtest, 2026-12-25: the
 // people the player was talking to were nowhere to be seen in the town.)
