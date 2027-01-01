@@ -226,7 +226,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
              a = ring * .45 + inner * .25; c = vec3(.5, 1., .4);`
           // lensing: thin faint rings rippling outward from the heart
           : `float an = atan(q.y, q.x), wob = .06 * sin(an * 3. + uTime * .7 + uPhase) + .03 * sin(an * 5. - uTime * .4);   // the rings warp as they go, never true circles like an orbit
-             float w = fract((r + wob * .5) * 2.5 - uTime * .2 + uPhase), px1 = .6 / uR;   // a quarter unit: four map pixels
+             float w = fract((r + wob * .5) * 2.5 - uTime * .2 + uPhase), px1 = .32 / uR;   // two map pixels wide   // a quarter unit: four map pixels
              float lead = step(1. - px1, w);                           // the wave's bright leading edge, one pixel
              float trail = step(1. - px1 * 1.5, w) * (1. - lead);       // and a short dithered fade behind it (wider read as solid bands, space playtest)
              vec2 cell = floor((vUv - .5) * px); float by = fract(cell.x / 2. + cell.y * cell.y * .75);
