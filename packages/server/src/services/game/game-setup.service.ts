@@ -51,6 +51,8 @@ import {
   worldHomesPendingFromMetadata,
   gameDungeonMapInRoom,
   worldBriefOfKit,
+  worldDistanceSentences,
+  gameWorldFromMetadata,
   worldPremiseAsked,
   type WorldBrief,
   worldWarUnwanted,
@@ -539,12 +541,41 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // The powers the story is about are the world's too, before anything is played.
     const world = await loadGameWorld(db, chatId, meta);
     if (world && isJsonRecord(meta.gameWorld)) {
-      const brief = briefWithStoryPowers(world, {
+      const powered = briefWithStoryPowers(world, {
         factions: (updates.gameBlueprint as GameBlueprint | undefined)?.campaignPlan?.factions,
         war: setupData.war,
         seat: world.world.places.find((place) => place.id === world.world.startId)?.name,
       });
-      if (brief !== world.brief) {
+      // The distances the overview tells between the map's places are laid on the map too (OSE playtest 2027-01-01:
+      // "a day's walk down the east road lies Ardevain", 22 days off on the map).
+      const distances =
+        typeof setupData.worldOverview === "string" ? worldDistanceSentences(setupData.worldOverview) : undefined;
+      let brief = powered;
+      if (distances && distances !== powered.overview && !world.edits && world.world.generatorVersion >= 11) {
+        // the map is made again with them, before anything is played: only if its places keep their names
+        const withOverview = { ...powered, overview: distances };
+        const gameWorld = { ...meta.gameWorld, brief: withOverview };
+        const remade = gameWorldFromMetadata({ ...meta, gameWorld }, "home");
+        const before = (world.compiled ?? world.world).places;
+        // (the towns: a site out in the land is named by the town nearest it)
+        const names = (places: typeof before) =>
+          places
+            .filter((place) => place.rank !== undefined)
+            .map((place) => place.name)
+            .join("|");
+        if (remade && names(remade.world.places) === names(before)) {
+          const moved = remade.world.places.some((place) => {
+            const was = before.find((each) => each.id === place.id);
+            return place.rank !== undefined && (!was || was.at.x !== place.at.x || was.at.y !== place.at.y);
+          });
+          if (moved) {
+            brief = withOverview;
+            updates.gameWorld = gameWorld;
+            await saveGameWorldSnapshot(db, chatId, { ...meta, gameWorld });
+          }
+        }
+      }
+      if (brief === powered && brief !== world.brief) {
         updates.gameWorld = { ...meta.gameWorld, brief };
         await saveGameWorldBrief(db, chatId, brief);
       }
