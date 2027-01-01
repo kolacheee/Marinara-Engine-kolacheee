@@ -885,6 +885,39 @@ function roomPropWord(name: string | undefined, prop: number): string | undefine
   return undefined;
 }
 
+/** A station's areas by what they hold (sci-fi panels 2026-12-31 to 2027-01-01: every room was only "area N"): area 1
+ *  is the airlock the party comes in by, the last is the module round the set's one anchor piece (station() in
+ *  carved-plans.ts orders them so), and each other module is named by the piece it holds most of. */
+const STATION_AREAS: Readonly<Record<string, { heart: string; by: Readonly<Record<number, string>>; other: string }>> = {
+  station_corridor: { heart: "cargo bay", by: { 0: "stores", 1: "ops room", 2: "drum store", 3: "maintenance bay", 4: "coolant room", 7: "cargo hold" }, other: "crew quarters" },
+  station_lab: { heart: "containment lab", by: { 1: "wet lab", 2: "briefing room", 3: "med bay", 4: "cold store", 6: "server room", 7: "workshop" }, other: "lab" },
+  station_engine: { heart: "reactor hall", by: { 1: "generator room", 2: "pump room", 3: "control room", 4: "fuel store", 6: "power room", 7: "workshop" }, other: "service bay" },
+  station_hydro: { heart: "water plant", by: { 0: "grow bay", 1: "orchard", 3: "grow bay", 4: "seed store", 6: "tool store", 7: "compost room" }, other: "grow bay" },
+};
+function stationAreaNames(map: DungeonMap): string[] | undefined {
+  const kit = STATION_AREAS[map.set];
+  if (!kit || map.roomNames || map.rooms.length < 2) return undefined;
+  const seen = new Map<string, number>();
+  return map.rooms.map((room, index) => {
+    let name: string;
+    if (index === 0) name = "airlock";
+    else if (index === map.rooms.length - 1) name = kit.heart;
+    else {
+      const counts = new Map<number, number>();
+      for (let y = room.y; y < room.y + room.h; y++)
+        for (let x = room.x; x < room.x + room.w; x++) {
+          const prop = map.props[at(map, x, y)]!;
+          if (prop >= 0 && prop !== DUNGEON_EXIT_PROP && kit.by[prop]) counts.set(prop, (counts.get(prop) ?? 0) + 1);
+        }
+      const top = [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+      name = top ? kit.by[top[0]]! : kit.other;
+    }
+    const n = (seen.get(name) ?? 0) + 1;
+    seen.set(name, n);
+    return n > 1 ? `${name} ${n}` : name;
+  });
+}
+
 /** The map in words for the Game Master: each room's props, and where the way out is. */
 export function dungeonMapWords(map: DungeonMap): string {
   const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
@@ -913,6 +946,7 @@ export function dungeonMapWords(map: DungeonMap): string {
     const liquid = hasLiquid ? (words.liquid ?? "liquid") : null;
     return `A hand-made map${ground ? ` (${ground})` : ""}${liquid ? `, with ${liquid} in it` : ""}${things.length ? `; in it: ${things.join(", ")}` : ""}. The way out is where the party came in.`;
   }
+  const areaNames = stationAreaNames(map);
   const rooms = map.rooms.map((room, index) => {
     const counts = new Map<number, number>();
     let liquid = false;
@@ -923,7 +957,7 @@ export function dungeonMapWords(map: DungeonMap): string {
         const prop = map.props[i]!;
         if (prop >= 0) counts.set(prop, (counts.get(prop) ?? 0) + 1);
       }
-    const name = map.roomNames?.[index];
+    const name = map.roomNames?.[index] ?? areaNames?.[index];
     const said = (prop: number) => { const own = roomPropWord(name, prop); return own === "a fireplace" && set !== set0 ? "a cold, boarded fireplace" : own ?? set.props[prop]!; };
     const things = [...counts].map(([prop, n]) => (n > 1 ? `${said(prop)} (${n})` : said(prop)));
     if (liquid) things.push(set.liquid);
