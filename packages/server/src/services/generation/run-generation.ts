@@ -12709,6 +12709,14 @@ export function createGenerationRunner(
                 },
               );
               if (sheetContext) sheetContext.ended = checkEnded;
+              // A night slept first and a roll after it, in the order the Game Master wrote them: a rewrite around the real
+              // dice puts every roll's record last.
+              const restAt = gameDraftWithCommands.search(/\[sheet:[^\]]*\bop="rest"/iu);
+              if (sheetContext && checkSpendLive && restAt >= 0) {
+                const rollAt = gameDraftWithCommands.search(/\[skill_check:/iu);
+                if (rollAt > restAt)
+                  sheetContext.checksAfterRest = { from: (await turnStartRulesetLive()) ?? {}, to: checkSpendLive };
+              }
               turnSheetContext = sheetContext;
               if (sheetContext) {
                 // What the places the party has been in did to it (1.362), applied with the reply's own.

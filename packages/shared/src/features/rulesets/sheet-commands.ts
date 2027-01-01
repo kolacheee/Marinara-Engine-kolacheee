@@ -14,6 +14,7 @@ import {
   rowsFromCatalogEntry,
 } from "../../schemas/ruleset.schema.js";
 import { defaultRulesetSheetBuild, type RulesetSheetItem } from "./sheet-math.js";
+import { carryRulesetLive } from "./live-carry.js";
 import { rulesetMaterialFor } from "./material.js";
 import { normalizeCharacterLookupName, uniqueCharacterKeyFor } from "../../utils/character-lookup-name.js";
 import {
@@ -113,6 +114,9 @@ export interface SheetCommandContext {
   /** The counters a roll of this very reply brought to an end that does something (1.880), with the number each reached, by
    *  the character's lookup name. */
   ended?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** The sheets before and after this reply's own checks, by lookup name, where the reply rests first and rolls after: the
+   *  rest is taken before them, or it wiped the madness a roll had just brought (playtest N99, 2027-01-01). */
+  checksAfterRest?: { from: RulesetLiveStates; to: RulesetLiveStates };
   /** The game's clock as the reply's turn began, in minutes from its start: a rest of a kind taken
    *  with none of it passed since the last is refused. Absent where the game keeps none. */
   clock?: number;
@@ -531,6 +535,7 @@ export function applySheetCommandTags(
 
   // A feature the rest offers as it ends (1.789), named on the tag: the rest stands whatever it does,
   // and its words say what the feature gave back or why it gave nothing.
+  const checksLaid = new Set<string>();
   const restEnds = (
     card: SheetCommandCard,
     op: Extract<RulesetSheetOp, { op: "rest" }>,
@@ -628,6 +633,27 @@ export function applySheetCommandTags(
               ...(prepared.build !== card.build ? { build: prepared.build } : {}),
             }
           : prepared;
+      } else if (given.op === "rest" && ctx.checksAfterRest?.to[key] && !checksLaid.has(key)) {
+        const { from, to } = ctx.checksAfterRest;
+        const rested = applyRulesetSheetOp(
+          ctx.definition,
+          card.build,
+          carryRulesetLive(to[key], from[key], live[key]),
+          given,
+          ctx.roll,
+          card.items,
+        );
+        if (rested.ok) {
+          checksLaid.add(key);
+          // (a pool that is full again is not stored: what a check took comes off its most)
+          const full = readRulesetLive(ctx.definition, card.build, rested.live, card.items)
+            .pools.filter((pool) => to[key]?.pools?.[pool.key] && !rested.live.pools?.[pool.key])
+            .map((pool) => [pool.key, { value: pool.value }] as const);
+          const onto = full.length
+            ? { ...rested.live, pools: { ...rested.live.pools, ...Object.fromEntries(full) } }
+            : rested.live;
+          result = { ...rested, live: carryRulesetLive(from[key], to[key], onto) };
+        } else result = rested;
       } else
         result =
           takeShifts(ctx.definition, card, live[key], given) ??

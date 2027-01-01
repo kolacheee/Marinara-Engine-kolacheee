@@ -95,6 +95,8 @@ export interface GameRulesetSheetContext {
   savesFailed?: Record<string, number>;
   /** The counters this reply's own checks brought to an end they stay at (1.880), by lookup name. */
   ended?: Record<string, Record<string, number>>;
+  /** The sheets before and after this reply's checks, where it rests before it rolls. */
+  checksAfterRest?: { from: RulesetLiveStates; to: RulesetLiveStates };
   /** The commands the Engine wrote for a round of a told fight, which its own dice settled. */
   engineTags?: string[];
 }
