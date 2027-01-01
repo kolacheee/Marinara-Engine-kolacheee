@@ -119,6 +119,8 @@ interface Hd2dTownViewProps {
   spots: WorldTownHd2dSpot[];
   /** The weather where the party is, as the chat has it (a scene may have set it). */
   partyWeather?: WeatherType | null;
+  /** The party is out in space or in a sealed habitat, where there is no sky. */
+  partyInSpace?: boolean;
   /** Weather drawn in the town (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<OverworldClockHandle | null>;
@@ -370,6 +372,7 @@ export function Hd2dTownView({
   canWalk,
   spots,
   partyWeather = null,
+  partyInSpace = false,
   weatherEffects = true,
   handleRef,
   onLeave,
@@ -1554,16 +1557,18 @@ export function Hd2dTownView({
     besieged
       ? `⚔ ${t(besieged.streets ? "game.overworld.foughtForBy" : "game.overworld.besiegedBy", { side: besieged.by })}`
       : null,
-    weather && !inside ? t(`game.combat.weather.type.${weather}`) : null,
+    weather && !inside
+      ? t(partyInSpace && weather === "clear" ? "game.combat.weather.spaceCalm" : `game.combat.weather.type.${weather}`)
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside ? weather : null } : null,
+      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside && !partyInSpace ? weather : null } : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
-  }, [spotDetail, spotName, weather, inside]);
+  }, [spotDetail, spotName, weather, inside, partyInSpace]);
   const leave = () => {
     removeStoredValue(withinKey(chatId));
     keepSpot();

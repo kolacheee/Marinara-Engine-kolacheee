@@ -132,6 +132,8 @@ interface WorldOverworldProps {
   onEnterTown?: () => void;
   /** The weather where the party is, as the chat has it (a scene may have set it); drawn over its block. */
   partyWeather?: WeatherType | null;
+  /** The party is out in space or in a sealed habitat, where there is no sky. */
+  partyInSpace?: boolean;
   /** Weather drawn on the map (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<WorldOverworldHandle | null>;
@@ -181,6 +183,7 @@ export function WorldOverworld({
   onEnterTown,
   handleRef,
   partyWeather = null,
+  partyInSpace = false,
   weatherEffects = true,
   onSendTurn,
 }: WorldOverworldProps) {
@@ -1139,16 +1142,18 @@ export function WorldOverworld({
   const spotName = spotTold ?? spotNear ?? herePlace?.name;
   const spotDetail = [
     herePlace && !away ? placeWords(herePlace) : spotTold && spotNear,
-    partyWeather ? t(`game.combat.weather.type.${partyWeather}`) : null,
+    partyWeather
+      ? t(partyInSpace && partyWeather === "clear" ? "game.combat.weather.spaceCalm" : `game.combat.weather.type.${partyWeather}`)
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: partyWeather } : null,
+      spot: spotName ? { name: spotName, detail: spotDetail, weather: partyInSpace ? null : partyWeather } : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
-  }, [spotDetail, spotName, partyWeather]);
+  }, [spotDetail, spotName, partyWeather, partyInSpace]);
 
   return (
     <>

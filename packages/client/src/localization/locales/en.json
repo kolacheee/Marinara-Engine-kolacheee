@@ -6882,6 +6882,7 @@
   "game.combat.weather.sightEffect_one": "Attacks that need sight: accuracy −{{value}} point",
   "game.combat.weather.sightEffect_other": "Attacks that need sight: accuracy −{{value}} points",
   "game.combat.weather.sightRollEffect": "Attacks that need sight: rolls −{{value}}",
+  "game.combat.weather.spaceCalm": "Calm space",
   "game.combat.weather.type.blizzard": "Blizzard",
   "game.combat.weather.type.clear": "Clear",
   "game.combat.weather.type.cloudy": "Cloudy",
