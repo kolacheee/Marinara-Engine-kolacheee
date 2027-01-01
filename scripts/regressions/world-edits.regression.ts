@@ -115,7 +115,7 @@ try {
     assert.equal(worldPlaceByName(game.world, "newhaven")?.id, city.id, "and the new");
     assert.match(
       worldOverviewPromptText(game),
-      new RegExp(`Newhaven \\([^)]*once called ${city.name}`),
+      new RegExp(`Newhaven \\([^)]*older messages may say ${city.name}`),
       "the Game Master is told what it was called",
     );
     // A tag the Game Master writes with the old name is answered with the new one, and folds.

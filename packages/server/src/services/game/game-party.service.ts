@@ -692,11 +692,14 @@ export function createGameParty(db: DB) {
 
     // Somebody the world's maker wrote joins as they were written: a hedgehog friend met in the first scene became a
     // human stranger's card (live check, 2026-12-31).
-    if (npcRecruit && !companions && (fallbackTrackedNpc || !npcRecruit.description?.trim())) {
+    // The maker's words also win over what the setup's model wrote for somebody of that name.
+    if (npcRecruit && !companions && !(npcRecruit.descriptionSource === "user" && npcRecruit.description?.trim())) {
       const world = await loadGameWorld(db, input.chatId, meta);
       const person = world && worldAddedPersonNamed(world, npcRecruit.name);
       if (person) {
-        npcRecruit = { ...npcRecruit, ...worldPersonNpc(world, person), id: npcRecruit.id };
+        const { id, reputation, notes, location } = npcRecruit;
+        npcRecruit = { ...npcRecruit, ...worldPersonNpc(world, person), id, reputation, notes };
+        if (location?.trim() && location !== "Unknown") npcRecruit.location = location;
         // (kept so too: the Game Master read the blank stranger's sheet from then on, builder playtest, 2027-01-01)
         if (fallbackTrackedNpc) fallbackTrackedNpc = npcRecruit;
       }

@@ -83,6 +83,8 @@ export interface GameMenuProps {
   world: GameWorld | null;
   turnKey: string | null;
   quest?: { name: string; next?: string } | null;
+  /** No quest is open, and the next one begins as the story goes on. */
+  questWaits?: boolean;
   /** The card's own page in the library; nothing for members without one. */
   onEditSheet?: (memberId: string) => (() => void) | undefined;
   items: ReactNode;
@@ -388,6 +390,7 @@ function MainPage({
   fighting,
   roster,
   quest,
+  questWaits,
   turnKey,
   editing,
   setEditing,
@@ -507,7 +510,7 @@ function MainPage({
               {quest.next ? <span>{quest.next}</span> : null}
             </button>
           ) : (
-            <p className="gm-muted">{t("game.menu.questNone")}</p>
+            <p className="gm-muted">{t(questWaits ? "game.quests.next" : "game.menu.questNone")}</p>
           )}
           <h3>{t("game.menu.news")}</h3>
           {leaving.map((one) => (

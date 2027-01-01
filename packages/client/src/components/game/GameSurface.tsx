@@ -3724,6 +3724,8 @@ function GameSurfaceComponent({
   const startAfterSetupChatIdRef = useRef<string | null>(null);
   const startSessionGuardRef = useRef(false);
   const processedPartyChangeCommandsRef = useRef<Set<string>>(new Set());
+  /** Everybody in the party and in reserve, by name. */
+  const companyNamesRef = useRef<string[]>([]);
   // One party card choice at a time: opening a second app dialog would close the first unanswered.
   const partyCardChoiceQueueRef = useRef<Promise<unknown>>(Promise.resolve());
   const appliedCombatStatusMessageIdsRef = useRef<Set<string>>(new Set());
@@ -3808,6 +3810,15 @@ function GameSurfaceComponent({
         if (partyChange.change !== "add") {
           // Nobody asks the player whether they themselves leave (Sonnet GURPS playtest, 2026-12-26).
           if (personaInfo?.name && normalizeTextForMatch(personaInfo.name) === normalizeTextForMatch(characterName))
+            continue;
+          // Somebody who isn't in the party cannot be taken out of it (Sonnet builder playtest, 2027-01-01).
+          const leaver = normalizeTextForMatch(characterName);
+          if (
+            !companyNamesRef.current.some((name) => {
+              const member = normalizeTextForMatch(name);
+              return member && (member.includes(leaver) || leaver.includes(member));
+            })
+          )
             continue;
           // The player says whether one leaves for good (the Game Master
           // took the player's fallen heroes out of the party as it told them dead).
@@ -10238,6 +10249,8 @@ function GameSurfaceComponent({
     });
   }, [animals, cardMembers, gameWorld, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
 
+  companyNamesRef.current = [...partyMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name);
+
   // The names a DM move can pick (GameDmTools): the party, and in a room the other players' characters.
   // The DM tools add to the DM's private notes and open the DM screen in the Session window.
   const handleDmNote = useCallback(
@@ -16574,6 +16587,7 @@ function GameSurfaceComponent({
         world={gameWorld}
         turnKey={narrationTurnKey(latestAssistantMsg)}
         quest={menuQuest}
+        questWaits={!menuQuest && !!storyQuests?.waiting}
         onEditSheet={(memberId) =>
           characters.some((character) => character.id === memberId)
             ? () => useUIStore.getState().openCharacterDetail(memberId, { initialTab: "stats" })
@@ -17000,7 +17014,7 @@ function GameSurfaceComponent({
                                 .filter(({ about }) => !about.none)}
                               residents={(gameWorld?.edits?.addedPeople ?? []).flatMap(({ id, at, name }) => {
                                 const about = looksOf(name);
-                                return at && !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
+                                return !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
                                   ? [{ id, at, name, about }]
                                   : [];
                               })}

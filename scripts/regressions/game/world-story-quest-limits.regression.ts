@@ -27,7 +27,7 @@ import {
   type GameWorld,
   type StoryScriptInput,
 } from "../../../packages/shared/src/index.js";
-import { gameStoryClock } from "../../../packages/server/src/services/game/time.service.js";
+import { gameLimitClock, gameStoryClock } from "../../../packages/server/src/services/game/time.service.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);
@@ -118,6 +118,19 @@ const after: Quest = {
   after: [{ quest: "bell", is: "failed" }],
   steps: [{ text: "Find them shelter.", done: { on: "gm" } }],
 };
+
+// ── A quest that begins before the game has a time: all of it is left, counted from the first hour the game has (a story
+// that opens in the evening, Sonnet builder playtest, 2027-01-01) ──
+{
+  assert.equal(gameLimitClock(undefined, {}), undefined);
+  assert.equal(gameLimitClock(undefined, { edits: { begins: { hour: 17 } } }), (24 + 17) * HOUR);
+  const { next, log } = play([bell]);
+  next(undefined);
+  assert.deepEqual(log(500)[0]!.left, { minutes: 48 * HOUR });
+  next(500);
+  assert.deepEqual(log(500 + 8 * HOUR)[0]!.left, { minutes: 40 * HOUR });
+  assert.deepEqual(next(500 + 48 * HOUR).tripped, ["quest-bell-late"]);
+}
 
 // ── The whole quest's time, on the game's clock ──
 {

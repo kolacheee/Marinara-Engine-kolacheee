@@ -58,11 +58,13 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
       const own = [...(W.sites || []).map((s) => ({ id: s.p.id, x: s.x, z: s.z })), ...(W.caves || [])].find((s) => s.id === p.id), [x, z] = own ? [own.x, own.z] : W.cellPos(p.at.x, p.at.y);
       pts.push({ name: p.name, id: p.id, x, y: Math.max(0, W.heightAt?.(x, z) ?? 0) + 2.6, z, rank: 2 });
     }
+    // (a map of a few places names them all from any height: a hamlet its maker added had no name over it)
+    const few = pts.length <= 24;
     for (const p of pts) {
       const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = (game ? p.name : nameOf(p.name, p.id, fam));
       el.style.fontSize = [11, 12, 13, 15, 17][p.rank] + 'px'; if (p.rank >= 3) el.style.fontWeight = '600';
       const t = document.createElement('span'); t.className = 't'; el.appendChild(t); root.appendChild(el);
-      labels.push({ el, id: p.id, rank: p.rank, name: p.name.toLowerCase(), v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: [26, 40, 70, 999, 999][p.rank] });
+      labels.push({ el, id: p.id, rank: p.rank, name: p.name.toLowerCase(), v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: few ? 999 : [26, 40, 70, 999, 999][p.rank] });
     }
     // regions (provinces / sectors): wide names, only from far out
     const depthOf = (l) => W.data.places.filter((p) => p.layer === l)[0]?.depth;

@@ -109,7 +109,7 @@ import {
   nightOpening,
   rulesetNightToldTags,
 } from "../game/game-world-rules.service.js";
-import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
+import { collectGameHomeRent, gameHomePlayerName, gameMarketWithMakersWares } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
@@ -1110,6 +1110,7 @@ import {
   addMinutes,
   createInitialTime,
   formatGameTime,
+  gameLimitClock,
   gameStoryClock,
   toldDaysMinutes,
   type GameTime,
@@ -2882,7 +2883,7 @@ export function createGenerationRunner(
                   // What items' uses spent of story numbers in fights (1.359), recorded this turn.
                   spends: gameStorySpends(chatMeta),
                   // The game's clock, for what being in a place does over time (1.362).
-                  clock: gameStoryClock(chatMeta.gameTime),
+                  clock: gameLimitClock(chatMeta.gameTime, chatMeta.gameWorld),
                   // A shade carried lit (1.365), for the exposures it keeps off.
                   shade: storyPartyCarriesShade(exposureSheets),
                   player: input.userMessage ?? replies.player,
@@ -6995,7 +6996,7 @@ export function createGenerationRunner(
                   await promptPlace(),
                 )
               : undefined;
-          const promptMarket =
+          const promptMarketListed =
             promptMarketBook && promptMarketDay && pinnedGameRuleset?.status === "ok"
               ? rulesetMarketPromptText(
                   pinnedGameRuleset.definition,
@@ -7026,6 +7027,15 @@ export function createGenerationRunner(
                     marketPlaceIn(promptWorld, await promptPlace(), promptKitItems.definition.items?.market?.places),
                   )
                 : undefined;
+          const promptMarket = promptWorld?.world.places.some((each) => each.sells?.length)
+            ? await gameMarketWithMakersWares(
+                db,
+                input.chatId,
+                promptWorld,
+                (await promptPlace())?.name,
+                promptMarketListed,
+              )
+            : promptMarketListed;
           const promptLootAhead =
             !input.impersonate && pinnedGameRuleset?.status === "ok"
               ? gameLootAheadText(pinnedGameRuleset.definition, promptItemBook, turnLootSeed)
@@ -7214,7 +7224,7 @@ export function createGenerationRunner(
                             pinnedGameRuleset.definition,
                             turnSheetCards,
                             parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
-                            gameStoryClock(chatMeta.gameTime),
+                            gameStoryClock(chatMeta.gameTime, chatMeta.gameWorld),
                           ),
                         ],
                       }

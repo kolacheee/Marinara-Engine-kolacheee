@@ -183,7 +183,7 @@ export function environmentHoldNote(hold: Omit<GameEnvironmentHold, "place"> & {
           : "",
   ].filter(Boolean);
   if (!parts.length) return "";
-  return `Held here (${hold.places.join(", ")})${hold.note ? `, by ${hold.note}` : ""}: ${parts.join("; ")}. This holds whatever the climate or the clock until you let it go.`;
+  return `Held here (${hold.places.join(", ")})${hold.note ? `, by ${hold.note.replace(/[.\s]+$/u, "")}` : ""}: ${parts.join("; ")}. This holds whatever the climate or the clock until you let it go.`;
 }
 
 /** What each cell of the world is held at (its nearest place's value, as the held seasons are drawn), row
