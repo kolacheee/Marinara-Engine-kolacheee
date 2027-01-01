@@ -129,6 +129,15 @@ function horseTex(coat) { const key = 'horse-' + coat; if (CT[key]) return CT[ke
   x.fillStyle = OUT; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (!a(X, Y) && (a(X - 1, Y) || a(X + 1, Y) || a(X, Y - 1) || a(X, Y + 1))) x.fillRect(X, Y, 1, 1);
   const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 }); m.userData.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); CT[key] = m; return m; }
+// the bestiary's own horse (folk3d menagerie), in its coat, standing in the stall head to the manger: fetched once the room
+// stands, like a tamed beast (folk3d/pet.js), since its body is a modelled figure (owner 2027-01-01: the flat horses looked
+// out of place)
+const COATS = { bay: { skin: '#684733', fur: '#1b1718' }, chestnut: { skin: '#8a4a28', fur: '#5a2e18' }, black: { skin: '#2a2220', fur: '#141010' }, grey: { skin: '#aaa6a0', fur: '#e2ded6', inner: '#8a7a78' } };
+function horseBody(coat, seed) { const g = new THREE.Group();
+  Promise.all([import('../board3d/casting.js'), import('./folk3d/pet.js'), import('../asset-packs.js').then((m) => m.assetPacksReady())]).then(([{ rolesFor, bodyOf }, { petSize }]) => {
+    const role = rolesFor({ creature: 'riding-horse', name: 'riding horse', kit: 'high_fantasy', seed }); if (!role) return; role.col = { ...(role.col || {}), ...(COATS[coat] || COATS.bay) };
+    const body = bodyOf(role, .35); if (!body) return; body.update(.3 + (seed % 7) * .17, 0); const k = petSize(body, 1.85).k; body.root.scale.setScalar(k); body.root.rotation.y = Math.PI; g.add(body.root); }).catch((e) => console.error('[horse]', e));
+  return g; }
 function horseSprite(coat) { const m = horseTex(coat), p = new THREE.Mesh(new THREE.PlaneGeometry(36 / 36, 64 / 36), m); p.customDepthMaterial = m.userData.depth; p.castShadow = true; p.position.y = 32 / 36; p.rotation.x = -.18; return p; }
 function heap(w, d, cols, H, sz, key) { const g = new THREE.Group(), ms = cols.map((c) => plain(c, { rough: 1, flat: true })); let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const base = new THREE.Mesh(new THREE.SphereGeometry(.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), ms[0]); base.scale.set(w * .86, H, d * .86); base.castShadow = base.receiveShadow = true; g.add(base);
@@ -446,6 +455,12 @@ const BUILD = {
     for (let k = 0; k < 3; k++) cyl(.04, .04, .2, mat.pewter(), -w * .3 + k * w * .3, 1.1, -d * .4, g); box(w * .95, .1, .1, st, 0, 1.25, -d * .44, g); return g; },
   plate: (w, d) => { const g = new THREE.Group(); box(w, .24, .28, mat.beam(), 0, 3.0, 0, g); return g; },   // an arcade plate: the long beam the posts carry, the roof's feet resting on it
   threshfloor: (w, d) => { const g = new THREE.Group(); box(w * .98, .04, d * .98, mat.boards(), 0, .02, 0, g); return g; },   // the threshing floor: oak boards laid between the cart doors
+  // a bathhouse's great bath (owner 2027-01-01: one big shared bath, not a row of tubs): sunk in the floor behind a low stone
+  // kerb, steps down at one end, buckets on the kerb
+  pool: (w, d) => { const g = new THREE.Group(), st = mat.stone(), W = w * .97, D = d * .97, water = plain(0x4a7a7a, { rough: .08, metal: .1, emissive: 0x16302e, ei: .35 });
+    for (const sz of [-1, 1]) box(W, .28, .26, st, 0, .14, sz * (D / 2 - .13), g); for (const sx of [-1, 1]) box(.26, .28, D, st, sx * (W / 2 - .13), .14, 0, g);
+    const wt = box(W - .52, .02, D - .52, water, 0, .2, 0, g); wt.castShadow = false; for (let i = 0; i < 3; i++) box(.5, .06, .22, st, -W / 2 + .5, .06 + i * .06, D / 2 - .4 - i * .22, g);
+    for (const x of [W / 2 - .45, W / 2 - .8]) cyl(.12, .1, .18, mat.wood(), x, .37, -D / 2 + .13, g, 10); return g; },
   sheaves: (w, d) => { const g = new THREE.Group(), st = mat.straw(), dk = plain(0xa88a48, { rough: 1 }); const nx = Math.max(1, Math.round(w * 1.6)), nz = Math.max(1, Math.round(d * 1.6));   // stacked sheaves of corn, ears inward
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) for (let k = 0; k < 3; k++) { const b = cyl(.2, .24, .55, (i + j + k) % 2 ? st : dk, -w / 2 + (i + .5) * w / nx, .2 + k * .42, -d / 2 + (j + .5) * d / nz, g, 7); b.rotation.z = Math.PI / 2; b.rotation.y = (i * 7 + j * 3 + k) % 3 * .4; } return g; },
   flails: (w, d) => { const g = new THREE.Group(), wd = mat.wood(); for (const sx of [-.15, .15]) { const a = box(.05, 1.5, .05, wd, sx, .75, -d / 2 + .15, g); a.rotation.z = sx; const b = box(.06, .7, .06, mat.dark(), sx * 2.2, .35, -d / 2 + .2, g); b.rotation.z = -sx * 2; } return g; },
@@ -503,7 +518,7 @@ const BUILD = {
     box(w * .96, .02, d * .96, hay, 0, .01, 0, g); box(.08, 1.25, d * .9, wd, -w / 2 + .04, .62, 0, g); box(.12, 1.45, .12, dk, -w / 2 + .04, .72, d / 2 - .06, g);
     box(w * .9, .35, .32, dk, 0, .75, -d / 2 + .2, g); box(w * .8, .05, .24, hay, 0, .93, -d / 2 + .2, g); for (let k = 0; k < 5; k++) box(.03, .5, .03, dk, -w * .38 + k * w * .19, 1.45, -d / 2 + .12, g);
     box(w * .86, .04, .04, dk, 0, 1.7, -d / 2 + .16, g); box(w * .8, .3, .16, hay, 0, 1.45, -d / 2 + .08, g);
-    if (o && o.p.horse) { const h = horseSprite(o.p.horse); h.position.z = .15; g.add(h); g.userData.billboard = h; } return g; },
+    if (o && o.p.horse) { const h = horseBody(o.p.horse, (o.p.x * 7 + o.p.y * 13) | 0); h.position.z = .1; g.add(h); } return g; },
   horse: (w, d, o) => { const g = new THREE.Group(), c = plain([0x6a4630, 0x8a6a4a, 0x3a2a22, 0xb0a090][((o.p.x * 7 + o.p.y * 3) % 4 + 4) % 4], { rough: .8 }), m = plain(0x2a201a, { rough: .9 });   // a horse standing in its stall
     box(.42, .5, 1.1, c, 0, 1.0, 0, g); for (const [x, z] of [[-.14, -.4], [.14, -.4], [-.14, .4], [.14, .4]]) box(.1, .75, .1, c, x, .38, z, g);
     const nk = box(.22, .55, .3, c, 0, 1.35, -.6, g); nk.rotation.x = .5; box(.2, .2, .42, c, 0, 1.55, -.82, g); box(.06, .4, .26, m, 0, 1.45, -.55, g); box(.05, .45, .06, m, 0, .9, .58, g); return g; },

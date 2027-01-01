@@ -30,7 +30,7 @@ const GEAR: Record<string, RegExp> = {
   apothecary: /workbench|counter/,
   outfitter: /cuttingtable|counter|clothesrail/,
   stable: /horsestall|carlift|carfloor/,
-  bathhouse: /bathtub|treadmill|saunabench/,
+  bathhouse: /pool|treadmill/,
   gaming: /roulette|pooltable|arcade|cardtable/,
   escort: /weaponwall|armsrack/,
   enchanter: /enchantbench/,
@@ -60,4 +60,10 @@ assert.equal(venueOf("Security firm", "modern")?.kind, "guardhall");
 assert.equal(venueOf("Machine shop", "modern")?.kind, "smithy");
 assert.equal(venueOf("Talisman shop", "eastern")?.trade, "enchanter");
 assert.equal(venueOf("gym", null)?.kind, "dojo", "a gym in the old days is a hall of arms");
+// a bathhouse is one great bath shared by all, not a row of tubs (owner 2027-01-01)
+for (const kit of [null, "scrap"]) {
+  const bath = planVenue({ ...companyTradeRoom("bathhouse", kit), seed: 5 }, kit);
+  const kinds = bath.floors[0].props.map((p: { type: string }) => p.type);
+  assert.ok(kinds.includes("pool") && !kinds.includes("bathtub"), kinds.join(" "));
+}
 console.log("company trade rooms: ok");

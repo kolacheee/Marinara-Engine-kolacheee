@@ -158,7 +158,7 @@ function gaming(o) { const k = o.kit, cas = o.casino || !powered(k);
 // ---------------------------------------------------------------- what a company buys: a workshop, a warehouse, and its stations
 const STATION = { forge: [['forge', 2, 2], ['anvil', 1, 1]], stove: [['stove', 2, 1], ['worktop', 1, 1]], workbench: [['workbench', 2, 1], ['crate', 1, 1]], loom: [['loom', 2, 2], ['sack', 1, 1]], still: [['distillery', 2, 1], ['barrel', 1, 1]], enchanting: [['enchantbench', 2, 1], ['crystals', 1, 1]], tannery: [['rack', 2, 1], ['vat', 1, 1]] };
 // what the older settings have in place of a piece they never made
-const STAND_IN = { medieval: { stove: 'hearth', worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand' }, eastern: { worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand', bookstack: 'press', teatable: 'table' } };   // an eastern library keeps its books in closed presses
+const STAND_IN = { medieval: { saunabench: 'form', stove: 'hearth', worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand' }, eastern: { worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand', bookstack: 'press', teatable: 'table' } };   // an eastern library keeps its books in closed presses
 /** Company workshop: a bay along the back wall for each station it has (those not bought yet stand empty). */
 function workshop(o) { const own = Object.keys(STATION).filter((s) => (o.stations || []).includes(s));
   return one('workshop', 20, 12, [['works', 0, 0, 19, 7, 'floor'], ['store', 0, 8, 6, 11, 'boards'], ['bunks', 7, 8, 13, 11, 'floor'], ['wc', 14, 8, 19, 11, 'tiles']], ['h,5,8', 'h,8,8', 'h,18,8'], [9, 10], [...front(2, 5, 14, 17), ...left(3), ...right(3), ...back(10)],
@@ -211,7 +211,7 @@ function gym(o) { const k = o.kit, r = vr(o.seed, 6113), wide = r() < .5;
       P('gymfloor', 9, 8, 9, 6, 0, { walk: 1 }); P('mirrorwall', 9, 13, 5, 1, 0, { walk: 1 }); P('dumbbells', 10, 12, 3, 1, 0); P('squatrack', 15, 12, 2, 2, 0); if (r() < .6) P('squatrack', 15, 9, 2, 2, 3); else P('weights', 16, 9, 2, 1, 3);
       P('weightbench', 10, 8, 1, 2, 2); P('weightbench', 13, 8, 1, 2, 2); P('crate', 17, 8, 1, 1, 3);
       P('gymfloor', 0, 8, 9, 6, 0, { walk: 1 }); for (const y of [9, 11]) P('punchbag', 0, y, 1, 1, 1); for (const x of [3, 4, 5, 6]) if (x < 6 || r() < .5) P('yogamat', x, 10, 1, 2, 0, { walk: 1 }); P('kettlebells', 3, 13, 3, 1, 0); P('planter', 0, 13, 1, 1, 0); P('bin', 8, 13, 1, 1, 0);
-      for (let y = 9; y <= 12; y += 3) P('bike', 17, y, 1, 1, 3); P('bench', 7, 8, 1, 1, 0); }); }
+      for (let y = 9; y <= 12; y += 3) P('bike', 17, y, 1, 1, 3); }); }
 /** A livery stable (a post station in the east, a caravan yard in the wastes): a row of stalls along the back, the hay and the
  *  tack room at one end, the ostler's room at the street, a water trough and a cart or two in the aisle. */
 function stable(o) { const k = o.kit, r = vr(o.seed, 6131), flip = false,   /* vary() mirrors it by seed */ m = (x, w = 1) => (flip ? 17 - x - w + 1 : x), coats = ['bay', 'bay', 'chestnut', 'black', 'grey'];
@@ -219,10 +219,10 @@ function stable(o) { const k = o.kit, r = vr(o.seed, 6131), flip = false,   /* v
   return one('stable', 18, 9, rooms, [flip ? 'v,13,2' : 'v,5,2', flip ? 'v,13,6' : 'v,5,6'], [flip ? 6 : 11, flip ? 7 : 12], [...front(flip ? 15 : 2), ...left(2), ...right(2), ...back(2, 15)],
     { office: k === 'eastern' ? 'Post office' : "Ostler's room", tack: 'Tack and hay', aisle: k === 'eastern' ? 'Post stables' : k === 'scrap' ? 'Pens' : 'Stables' }, (P) => {
       for (let x = 5; x <= 16; x++) P('horsestall', m(x), 7, 1, 2, 0, r() < .65 ? { horse: coats[Math.floor(r() * coats.length)] } : {});
-      P('bale', m(14), 1, 1, 1, 0); P('bale', m(15), 1, 1, 1, 0); P('bale', m(15), 2, 1, 1, 0); P('tub', m(6), 5, 1, 1, 0); P('mountblock', m(8), 1, 1, 1, 0);
+      P('hay', m(14), 1, 2, 2, 0); P('tub', m(6), 5, 1, 1, 0); P('mountblock', m(8), 1, 1, 1, 0);
       if (r() < .6) P('openwagon', m(11, 2), 2, 2, 3, 0); else P('cart', m(11, 2), 3, 2, 1, 0); P('bucket', m(10), 5, 1, 1, 0);
       P('bed', m(0), 0, 1, 2, flip ? 3 : 1); P('desk', m(3), 3, 1, 1, 0); P('chair', m(3), 2, 1, 1, 2); P('chest', m(1), 3, 1, 1, 0); P('candlestand', m(4), 0, 1, 1, 0);
-      for (const y of [4, 6]) P('rack', m(0), y, 1, 2, flip ? 3 : 1); P('bale', m(4), 8, 1, 1, 0); P('bale', m(3), 8, 1, 1, 0); P('sack', m(2), 8, 1, 1, 0); P('bale', m(4), 7, 1, 1, 0); P('chest', m(3), 4, 1, 1, 2); }); }
+      for (const y of [4, 6]) P('rack', m(0), y, 1, 2, flip ? 3 : 1); P('hay', m(3), 7, 2, 2, 0); P('sack', m(2), 8, 1, 1, 0); P('chest', m(3), 4, 1, 1, 2); }); }
 /** A smithy (a machine shop after the old days): the forge on the back wall with its bellows and anvil, the quench tub, the
  *  grindstone and the iron rack; the counter and the wares at the street; the smith sleeps in the back. After the old days the
  *  same room holds lathes, benches and a tool wall, the forge a gas one (kits-works.js). */
@@ -233,6 +233,17 @@ function smithy(o) { const k = o.kit, machine = powered(k), r = vr(o.seed, 6151)
       P('forge', m(1, 2), 9, 2, 2, 0); if (k !== 'space') P('anvil', m(3), 7, 1, 1, 0); P('tub', m(0), 7, 1, 1, flip ? 3 : 1); P('grindstone', m(7), 10, 1, 1, 0); P('ironrack', m(9, 2), 10, 2, 1, 0); if (!machine) P('charcoal', m(4, 2), 9, 2, 2, 0); else { P('barrel', m(4), 10, 1, 1, 0); P('crate', m(5), 10, 1, 1, 0); }   /* an oil drum and parts where the old forge kept its fuel */ P('bucket', m(2), 7, 1, 1, 0);
       if (machine) { P('lathe', m(5, 2), 5, 2, 1, 0); P('lathe', m(5, 2), 7, 2, 1, 0); P('workbench', m(9, 2), 5, 2, 1, 2); P('workbench', m(9, 2), 7, 2, 1, 0); P('toolwall', m(3, 3), 3, 3, 1, 2); } else { P('bellows', m(0), 9, 1, 1, flip ? 3 : 1); P('workbench', m(8, 2), 5, 2, 1, 2); P('woodpile', m(11), 3, 1, 1, flip ? 1 : 3); P('anvil', m(5), 6, 1, 1, 0); P('choppingblock', m(6), 7, 1, 1, 0); P('toolwall', m(3, 3), 3, 3, 1, 2); }
       P('bed', m(14), 9, 1, 2, 0); P('chest', m(12), 10, 1, 1, 0); P('shelf', m(15), 5, 1, 1, flip ? 1 : 3); P('barrel', m(12), 3, 1, 1, 2); P('crate', m(13), 3, 1, 1, 2); }); }
+/** A bathhouse (a wash house in the wastes, the 1920s' Turkish baths with a barber): the front room with its pegs and the
+ *  keeper's counter, the great bath shared by all in the hall behind (owner 2027-01-01: one big bath, not a row of tubs), a
+ *  sweating room, and the furnace that heats the water. */
+function baths(o) { const k = o.kit, r = vr(o.seed, 6197), tw = k === 'twenties' || o.barber;
+  return one('baths', 16, 13, [['entry', 0, 0, 9, 3, 'floor'], ['furnace', 10, 0, 15, 3, 'earth'], ['bathhall', 0, 4, 11, 12, 'tiles'], ['sweat', 12, 4, 15, 12, 'tiles']], ['h,2,4', 'h,7,4', 'v,12,8', 'v,10,1'], [4, 5], [...front(1, 8), ...left(7, 10), ...back(3, 8)],
+    { entry: tw ? 'Barber and baths' : 'Changing room', furnace: k === 'scrap' ? 'Fire room' : 'Furnace room', bathhall: k === 'scrap' ? 'Wash house' : 'Great bath', sweat: 'Sweating room' }, (P) => {
+      P('counter', 6, 1, 2, 1, 0); P('stool', 7, 2, 1, 1, 2); for (const y of [0, 1, 2]) P(k === 'scrap' ? 'crate' : 'cupboard', 0, y, 1, 1, 1); P('form', 1, 3, 3, 1, 0); P('candlestand', 9, 0, 1, 1, 3);
+      if (tw) { P('barberchair', 3, 1, 1, 1, 2); P('mirrorstation', 3, 0, 2, 1, 2); }
+      const pw = r() < .5 ? 7 : 6, px = Math.floor((12 - pw) / 2); P('pool', px, 7, pw, 4, 0); P('form', px, 5, 3, 1, 0); if (r() < .6) P('form', px + pw - 3, 5, 3, 1, 0); for (const y of [7, 9]) P('bucket', 0, y, 1, 1, 1); P('form', 11, 6, 1, 3, 3); P('washstand', 0, 12, 1, 1, 1); P('candlestand', 11, 12, 1, 1, 3);
+      P('saunabench', 13, 12, 3, 1, 0); P('saunabench', 15, 5, 1, 3, 3); P('brazier', 13, 7, 1, 1, 0); P('bucket', 12, 11, 1, 1, 1);
+      P('copper', 10, 2, 2, 2, 0); P('woodpile', 15, 3, 1, 1, 3); P('woodpile', 12, 3, 1, 1, 0); P('barrel', 15, 0, 1, 1, 3); P('tub', 13, 0, 1, 1, 2); }); }
 /** A hall of hired swords (an escort agency, a detective or security firm): the front room where contracts are taken, the
  *  common hall with its long table and the board of jobs, an armoury, the captain's office and a bunk room. */
 function guardhall(o) { const k = o.kit, desk = powered(k) || k === 'twenties', r = vr(o.seed, 6173);
@@ -246,7 +257,7 @@ function guardhall(o) { const k = o.kit, desk = powered(k) || k === 'twenties', 
       for (const x of [12, 14, 16]) P(desk ? 'bed' : 'bunk', x, 11, 1, 2, 0); P('chest', 13, 12, 1, 1, 0); P('chest', 15, 12, 1, 1, 0); P(desk ? 'lockers' : 'chest', 12, 5, 2, 1, 2); }); }
 
 /** Venue planners by kind; each takes { kit, ...variant } (a venueOf() answer spread in). */
-export const VENUES = { cinema, club, library, cafe, garage, factory, office, station, barber, dojo, magetower, laboratory, glasshouse, shopfloor, tradeshop, gaming, workshop, depot, gym, stable, smithy, guardhall };
+export const VENUES = { cinema, club, library, cafe, garage, factory, office, station, barber, dojo, magetower, laboratory, glasshouse, shopfloor, tradeshop, gaming, workshop, depot, gym, stable, smithy, guardhall, baths };
 
 // A building's words, most particular first; `only` keeps a reading to the settings that have such a place.
 const W = [
@@ -310,7 +321,7 @@ export function companyTradeRoom(trade, kit = null, period = null) { const tw = 
     case 'apothecary': return venueOf('apothecary', kit);
     case 'outfitter': return venueOf('tailor', kit);
     case 'stable': return older ? { kind: 'stable' } : { kind: 'garage' };
-    case 'bathhouse': return (kit === 'modern' || kit === 'cyber') && !tw ? { kind: 'gym' } : tw ? { kind: 'barber', room: 'Barbershop', baths: 1 } : { planner: 'bathhouse', front: 'bathhouse' };
+    case 'bathhouse': return (kit === 'modern' || kit === 'cyber') && !tw ? { kind: 'gym' } : kit === 'eastern' || kit === 'space' ? { planner: kit === 'eastern' ? 'bathe' : 'spa', front: 'bathhouse' } : { kind: 'baths', ...(tw ? { barber: 1 } : {}) };   // the eastern bath hall and the station spa have their own great baths
     case 'gaming': return venueOf('gaming house', kit);
     case 'escort': return { kind: 'guardhall' };
     case 'enchanter': return venueOf('enchanter', kit);
