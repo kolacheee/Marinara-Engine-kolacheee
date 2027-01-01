@@ -179,6 +179,14 @@ export function buildShell(b, pl, X) {
           else if (t === 1) geo('lead', new THREE.CylinderGeometry(.35, .35, .7, 10), new THREE.Matrix4().makeTranslation(cx, Hh + .35, cz));
           else if (t === 2) cube(day ? 'glass' : 'glass_lit', cx - .6, Hh + .02, cz - .4, cx + .6, Hh + .12, cz + .4, 16, 16, '');
           else if (t === 3) { cube('iron', cx - .05, Hh, cz - .05, cx + .05, Hh + .6, cz + .05, 16, 16, ''); geo('plaster_white', new THREE.SphereGeometry(.32, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-1), new THREE.Matrix4().makeTranslation(cx, Hh + .65, cz)); } } }
+      // the corporation's hall rises as a branded tower over its low hall (cyber rewrite panels 1-2 2027-01-01: the hall was a plain flat box, never a landmark):
+      // a slab at one end with glass bands, neon edges, a lit logo board on its roof and a lit canopy over the door
+      if (X.kitName === 'cyber' && !snow && /worship|civic|hall/.test(b.role || '') && lx * lz > 9 && !pl._cyTw) { pl._cyTw = 1; const hv = (((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 97 + 97) % 97, along = lx >= lz, tw = Math.min(3.2, (along ? lz : lx) * .8), tl = Math.min(3.2, (along ? lx : lz) * .35), hi = hv % 2, TH = Hh + 5 + (hv % 3) * 1.5, NK = ['neon_cloth_teal', 'neon_cloth_red', 'neon_cloth_ochre'][hv % 3];
+        const a0 = along ? (hi ? X1 - tl : X0) : (X0 + X1) / 2 - tw / 2, a1 = along ? a0 + tl : a0 + tw, c0 = along ? (Z0 + Z1) / 2 - tw / 2 : (hi ? Z1 - tl : Z0), c1 = along ? c0 + tw : c0 + tl;
+        cube('ashlar_dark', a0, Hh, c0, a1, TH, c1, 64, 64, 'b'); for (let y = Hh + .6; y < TH - .3; y += .9) cube(day ? 'glass' : 'glass_lit', a0 - .01, y, c0 - .01, a1 + .01, y + .45, c1 + .01, 32, 32, '');
+        for (const [px, pz] of [[a0, c0], [a1, c0], [a0, c1], [a1, c1]]) cube(NK, px - .04, Hh, pz - .04, px + .04, TH, pz + .04, 16, 16, '');
+        cube('iron', a0 + .2, TH, (c0 + c1) / 2 - .05, a1 - .2, TH + 1.3, (c0 + c1) / 2 + .05, 16, 16, ''); cube(NK, a0 + .25, TH + .2, (c0 + c1) / 2 + .051, a1 - .25, TH + 1.1, (c0 + c1) / 2 + .07, 16, 16, ''); cube(NK, a0 + .25, TH + .2, (c0 + c1) / 2 - .07, a1 - .25, TH + 1.1, (c0 + c1) / 2 - .051, 16, 16, '');
+        X.addLight?.((a0 + a1) / 2, TH + .8, (c0 + c1) / 2, 2.2, 9, 0x60e0ff); }
       // a salvage hall of its own make (scrap rewrite panel 1 2027-01-01: the same long corrugated hall in every seed): a curved hangar roof, containers
       // stacked on the roof with a lookout, or a grounded bus hull bolted along one side
       if (sHallK >= 0 && sHallK < 3) { const hv = (((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 97 + 97) % 97, kind = sHallK, M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), mx = (X0 + X1) / 2, mz = (Z0 + Z1) / 2;
