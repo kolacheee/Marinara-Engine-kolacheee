@@ -517,7 +517,7 @@ export function generate(spec) {
     for (let a = 0; a < run.length;) {
       let w = ri(pc.w[0], pc.w[1]); if (r() < gm.merge && cls !== 'edge') w += 1;
       /* a village house stands on its own with a side yard beside it (fantasy panels r19-r22 2026-12-31: villages were built of joined town rows) */
-      const detach = !B0 && pf.rank === 0 && (cls !== 'market' || n % 2 === 1);   // round the green at most a pair joined (fantasy rewrite panels 1-3 2027-01-01: long joined rows on the green)
+      const detach = !B0 && pf.rank === 0 && (cls !== 'market' || n % 2 === 1 || !pf.setting || pf.setting === 'fantasy');   /* a fantasy village's houses all stand apart (fantasy panel r9 2027-01-01: rows of three and four still on the green) */   // round the green at most a pair joined (fantasy rewrite panels 1-3 2027-01-01: long joined rows on the green)
       if (detach && (!pf.setting || pf.setting === 'fantasy')) w = Math.max(w, 2) + (w < 3 ? 1 : 0);   // the side yard takes a cell of its own, so the house keeps its width (fantasy panel r7 2027-01-01: rows still joined: this widening sat inside the comment above)
       w = Math.min(w, run.length - a);
       let cols = run.slice(a, a + w).map((c) => c.i);
