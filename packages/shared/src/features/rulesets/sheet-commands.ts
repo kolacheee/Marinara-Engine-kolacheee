@@ -11,6 +11,7 @@ import {
   type RulesetCatalogEntriesById,
   type RulesetDefinition,
   type RulesetSheetBuild,
+  rowsFromCatalogEntry,
 } from "../../schemas/ruleset.schema.js";
 import { defaultRulesetSheetBuild, type RulesetSheetItem } from "./sheet-math.js";
 import { rulesetMaterialFor } from "./material.js";
@@ -366,6 +367,39 @@ export function applySheetCommandTags(
     }
     return { ...on, now };
   };
+  /** The abilities of this reply that healed their own user, by who that is. */
+  const selfHealed = new Map<string, string[]>();
+  /** A counter written on the sheet by hand under the name of an ability that heals its user heals them as it does:
+   *  Second Wind. (Sonnet D&D playtest, 2027-01-01: its use was spent and nothing healed.) */
+  const healsToo = (
+    card: SheetCommandCard,
+    key: string,
+    op: Extract<RulesetSheetOp, { op: "use" }>,
+    paid: Extract<RulesetSheetOpResult, { ok: true }>,
+  ): RulesetSheetOpResult => {
+    const name = plain(op.name);
+    const same = Object.entries(ctx.catalogs ?? {}).flatMap(([catalog, entries]) =>
+      (entries ?? []).filter((entry) => plain(entry.label) === name).map((entry) => ({ catalog, entry })),
+    );
+    const [one] = same;
+    if (!one || same.length > 1 || !one.entry.mechanics?.outsideFight) return paid;
+    const lists = { ...card.build.lists };
+    for (const { list, row } of rowsFromCatalogEntry(one.catalog, one.entry))
+      lists[list] = [...(lists[list] ?? []), row];
+    const healed = rulesetUseHealOutsideFight(
+      ctx.definition,
+      { ...card.build, lists },
+      ctx.catalogs ?? {},
+      op.name,
+      live[key],
+      ctx.roll,
+      card.items,
+    );
+    if (!healed?.ok) return paid;
+    store(key, healed.live);
+    selfHealed.set(key, [...(selfHealed.get(key) ?? []), one.entry.label]);
+    return { ...healed, now: `${paid.now}, ${one.entry.label} ${healed.now}` };
+  };
   const useOn = (card: SheetCommandCard, key: string, op: Extract<RulesetSheetOp, { op: "use" }>) => {
     let plan = planRulesetUse(ctx.definition, card.build, live[key], ctx.catalogs ?? {}, op);
     let named = rulesetEntryNamed(ctx.definition, card.build, ctx.catalogs ?? {}, op.name);
@@ -380,7 +414,7 @@ export function applySheetCommandTags(
     if (!plan.ok) {
       if (plan.reason !== "unknown-entry") return { ok: false, reason: plan.reason } as const;
       const paid = payNamedPool(card, key, op);
-      if (paid) return paid;
+      if (paid) return paid.ok ? healsToo(card, key, op, paid) : paid;
       // Not on the sheet, but one it could prepare (a cleric's ritual swapped in by the story with
       // no command).
       const preparable = rulesetPreparableEntry(ctx.definition, card.build, ctx.catalogs ?? {}, op.name, card.builder);
@@ -432,6 +466,7 @@ export function applySheetCommandTags(
     if (healed?.ok) {
       state = healed.live;
       paid.push(`${plan.label} ${healed.now}`);
+      selfHealed.set(key, [...(selfHealed.get(key) ?? []), plan.label]);
     }
     if (material && plan.material?.consumed) {
       const stacks = material.flatMap(({ index, count }) => {
@@ -1106,7 +1141,21 @@ export function applySheetCommandTags(
       }
       return null;
     })();
-    if (parsed.unsaid && !rolled) {
+    // What the use of an ability healed its user already, told again beside it.
+    const told = plain(parsed.from ?? "");
+    const again = (card: SheetCommandCard): RulesetSheetOpResult | null => {
+      if (op.op !== "restore" || !told || !healsHealth(card, op)) return null;
+      const key = normalizeCharacterLookupName(card.name);
+      const by = selfHealed.get(key)?.find((name) => plain(name) === told);
+      if (!by) return null;
+      const reads = rulesetPoolNowText(ctx.definition, card.build, live[key], op.pool, card.items);
+      return {
+        ok: true,
+        live: (live[key] ?? {}) as RulesetLiveState,
+        now: `${reads ? `${reads}, ` : ""}not applied here, because using ${by} already healed it`,
+      };
+    };
+    if (parsed.unsaid && !rolled && !targets.cards.every((card) => again(card))) {
       parsed.op = null;
       return record(targets.cards[0]?.name ?? named, { ok: false, reason: "malformed" });
     }
@@ -1119,7 +1168,8 @@ export function applySheetCommandTags(
           ? ({ ok: false, reason: "dead" } as const)
           : writesFailuresUp(card, op)
             ? ({ ok: false, reason: "dying-saves-rolled" } as const)
-            : (paidAlready(card) ??
+            : (again(card) ??
+              paidAlready(card) ??
               paidByUse(card) ??
               restored(card) ??
               settleDying(card, written, live[normalizeCharacterLookupName(card.name)], applyTo(card, written))),

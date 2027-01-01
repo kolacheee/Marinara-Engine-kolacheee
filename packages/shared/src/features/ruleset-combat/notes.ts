@@ -37,6 +37,7 @@ export const RULESET_FIGHT_NOTES = {
   budgetWithin: "This fight is worth {{worth}}, within this party's {{step}} budget of {{budget}}.",
   budgetUntiered: "{{name}} had no tier, so it was built at {{tier}}, the tier this party's {{step}} budget allows.",
   beginsHurt: "{{name}} starts the fight hurt, with {{value}} of {{max}} health, as in the story.",
+  healthTold: "{{name}} has {{max}} health, as the story gave it.",
   standIns:
     "{{creature}} is far too strong for this party (worth {{worth}}, against its {{step}} budget of {{budget}}), so weaker creatures of its kind appear instead: {{foes}}. {{name}} stays out of this fight so the story can use it later.",
   // An opponent

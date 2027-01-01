@@ -170,6 +170,25 @@ const builderDoc = () => {
     roll: () => 6,
   });
   assert.equal(hp(told.live.ada), 19, JSON.stringify(told));
+  // Nor is it healed twice by the same told again, with an amount or without one, and a counter somebody wrote on the
+  // sheet by hand under that name heals the same.
+  const byHand = { ...build, lists: { counters: [{ name: "Second Wind", max: 1, recharge: "long", tally: false }] } };
+  for (const sheet of [build, byHand])
+    for (const amount of ["", ` amount="9"`]) {
+      const both = applySheetCommandTags(
+        `[sheet: who="Ada" op="use" name="Second Wind"]\n[sheet: who="Ada" op="restore" pool="Hit points" from="Second Wind"${amount}]`,
+        {
+          definition,
+          cards: [{ name: "Ada", build: sheet }],
+          playerName: "Ada",
+          live: { ada: hurt } as never,
+          catalogs,
+          roll: () => 6,
+        },
+      );
+      assert.equal(hp(both.live.ada), 19, both.content);
+      assert.doesNotMatch(both.content, /refused/);
+    }
   // Without `outsideFight` the use heals nothing, as before.
   const plainDoc = fiveE();
   const plain = { ...secondWind, mechanics: { ...secondWind.mechanics, outsideFight: undefined } };

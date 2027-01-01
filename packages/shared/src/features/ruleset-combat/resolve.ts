@@ -2929,6 +2929,12 @@ function dropToZero(
   if (!target.defeated && !dying && mayMendDown(ctx, target)) target.regrowing = true;
 }
 
+/** The conditions `combat.felledBy` has left somebody in: torpor. */
+function felledConditions(ctx: RulesetCombatContext, actor: RulesetCombatant): string[] {
+  const ways = ctx.combat.felledBy?.flatMap((rule) => rule.condition ?? []) ?? [];
+  return ways.length ? rulesetCombatConditions(ctx.definition, actor).filter((one) => ways.includes(one)) : [];
+}
+
 /** What the harm that took somebody's last level leaves them in (`combat.felledBy`, 1.919): torpor, or Final Death. */
 function felledFor(ctx: RulesetCombatContext, target: RulesetCombatant): void {
   const kind = target.pastLast;
@@ -2951,6 +2957,9 @@ function mendsDown(ctx: RulesetCombatContext, actor: RulesetCombatant, at: "turn
   const { health, mends } = ctx.combat;
   if (!mends || !actor.sheet || !("track" in health)) return [];
   if (rulesetCombatEffects(ctx.definition, ctx.combat, actor, ctx.state).has("cannot-heal")) return [];
+  // Nobody mends themselves out of what the last level's loss left them in: a vampire in torpor spent Blood, stood at
+  // one level still in torpor and fell again, round after round (Sonnet V20 playtest, 2027-01-01).
+  if (felledConditions(ctx, actor).length) return [];
   return mends.filter(
     (rule) =>
       rule.whenDown === at &&
@@ -3572,6 +3581,8 @@ function revive(ctx: RulesetCombatContext, target: RulesetCombatant, sparesWound
     else writeRulesetSheet(ctx.definition, target, { op: "track", track: dying.track, to: 0 });
     if (dying.condition) removeCondition(ctx, target, dying.condition, "revived");
   }
+  // Healed by another, they are awake again.
+  for (const condition of new Set(felledConditions(ctx, target))) removeCondition(ctx, target, condition, "revived");
   ctx.events.push({ type: "revived", actorId: target.id, health: healthOf(ctx, target).value });
 }
 

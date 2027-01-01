@@ -17,6 +17,7 @@ import {
   rulesetSheetBuildSchema,
   type RulesetCombatEvent,
   type RulesetDefinition,
+  rulesetEncounterOutcome,
   type RulesetEncounterState,
 } from "../../../../packages/shared/src/index.js";
 import { of, parsed } from "../../fixtures/ruleset-harness.js";
@@ -203,7 +204,7 @@ for (const kind of ["tear", "knock"]) {
 
 // ── Mending on the way down ──
 {
-  const mends = edited((doc) => {
+  const mending = (doc: Doc) => {
     doc.combat.mends = [
       {
         label: "Mend",
@@ -213,13 +214,25 @@ for (const kind of ["tear", "knock"]) {
         cost: { pool: "resolve", amount: 1 },
       },
     ];
-  });
+  };
+  const mends = edited(mending);
   const start = fight(mends);
   start.turn = 1;
   const down = act(mends, start, "wight", "Claw", ["ada"], 9).state;
   assert.equal(rulesetCombatant(down, "ada")!.defeated, false, "down, and still to mend");
   const after = act(mends, down, "wight", "end-turn", [], 9);
   assert.equal(of(after.events, "mendsDown").length, 1, JSON.stringify(after.events));
+  // What the last blow left them in keeps them down: nobody mends themselves out of it.
+  const sleeps = edited((doc) => {
+    mending(doc);
+    doc.combat.felledBy = [{ kinds: ["tear", "knock"], condition: "marked" }];
+  });
+  const first = fight(sleeps);
+  first.turn = 1;
+  const felled = act(sleeps, first, "wight", "Claw", ["ada"], 9).state;
+  assert.equal(holds(felled, "ada", "marked"), true);
+  assert.equal(rulesetCombatant(felled, "ada")!.down, true);
+  assert.equal(rulesetEncounterOutcome(felled), "defeat", "nobody is left to get up");
 }
 
 console.log("Pool harm: die targets, sure successes, rows that do more, healing thrown and what somebody falls to.");

@@ -6454,6 +6454,7 @@
   "game.combat.ruleset.note.healthInto": "Health {{from}} was adjusted to fit {{tier}}'s range of {{low}} to {{high}} through its {{field}}, and is now {{to}}.",
   "game.combat.ruleset.note.healthIntoReset": "Health {{from}} was adjusted to fit {{tier}}'s range of {{low}} to {{high}} through its {{field}} with its {{reset}} set back to the ruleset's default, and is now {{to}}.",
   "game.combat.ruleset.note.healthPulled": "Health {{from}} was adjusted to fit {{tier}}'s range of {{low}} to {{high}}, and is now {{to}}.",
+  "game.combat.ruleset.note.healthTold": "{{name}} has {{max}} health, as the story gave it.",
   "game.combat.ruleset.note.healthToward": "Health {{from}} was moved toward {{tier}}'s range of {{low}} to {{high}} as far as its {{field}} allows, and is now {{to}}.",
   "game.combat.ruleset.note.heldDropped": "A held item without a tag this ruleset knows was dropped.",
   "game.combat.ruleset.note.immunityDropped": "A condition this ruleset does not have was dropped from the immunities.",
