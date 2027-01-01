@@ -563,6 +563,7 @@ function companyJobWorld(
     uses: companyGoodUses(every),
     family: worldKitWordsFamily(world.kit) ?? "fantasy",
     winter: worldDrawnSeason(world, day + 1) === "winter",
+    season: worldDrawnSeason(world, day + 1),
     hideout: (near) => {
       const at = near.flatMap((id) => world.world.places.find((p) => p.id === id)?.at ?? []);
       if (!at.length) return undefined;

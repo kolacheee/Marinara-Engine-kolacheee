@@ -22,6 +22,13 @@ import {
   MARINARA_PARTY_TEMPERAMENTS,
   readMarinaraCardProgression,
   settleCompany,
+  companyGoodTags,
+  companyMenuAfter,
+  companyMenuToday,
+  companySignatureReady,
+  COMPANY_BORED_FLOOR,
+  COMPANY_TASTE_MATCH,
+  type CompanyMenu,
   type CompanyBuilding,
   type CompanyJobWorld,
   type GameCompany,
@@ -905,4 +912,79 @@ console.info(
   assert.equal(spite.out.rival, COMPANY_RIVAL_HIT);
   assert.ok(spite.out.standing < day("open", 0.5, 80).out.standing);
   assert.equal(day("open", 0.999, 20).out.rival, undefined);
+}
+
+// Menus and customer tastes (design 2027-01-01): customers choose by what they want, regulars tire of a dish most of
+// them had, a signature needs three weeks of fine servings, and without a menu the day is as before
+{
+  assert.deepEqual(companyGoodTags("Fish stew").sort(), ["fish", "hot"]);
+  assert.ok(companyGoodTags("Honey cake").includes("sweet"));
+  assert.ok(companyGoodTags("Whisky").includes("strong"));
+  // a tavern's menu always keeps a drink beside its meals
+  const today = companyMenuToday({
+    menu: undefined,
+    stock: [
+      { name: "Fish stew", quantity: 30, use: "meal" },
+      { name: "Bread", quantity: 20, use: "meal" },
+      { name: "Pie", quantity: 10, use: "meal" },
+      { name: "Ale", quantity: 5, use: "drink" },
+    ],
+    size: 3,
+  });
+  assert.equal(today.length, 3);
+  assert.ok(today.includes("ale"));
+  const uses = { "Fish stew": "meal", "Roast pork": "meal", Ale: "drink" } as const;
+  const worth = { "Fish stew": 1, "Roast pork": 1, Ale: 1 };
+  const day = (menu?: Parameters<typeof companyBusinessDay>[0]["menu"]) =>
+    companyBusinessDay({
+      trade: "food",
+      items: [
+        { id: "f", name: "Fish stew", quantity: 99 },
+        { id: "p", name: "Roast pork", quantity: 99 },
+      ],
+      sellable: () => 99,
+      worth,
+      uses,
+      dayFood: 1,
+      rank: 1,
+      standing: 50,
+      seats: 30,
+      capacity: 40,
+      roll: 0.5,
+      luck: 0.5,
+      ...(menu ? { menu, diners: { staples: ["fish"] }, seed: 7 } : {}),
+    });
+  const plain = day();
+  assert.equal(plain.matched, undefined);
+  // a fishing town's customers mostly want fish, and pay more for it
+  const fish = day({ items: ["fish stew", "roast pork"] });
+  assert.ok(fish.matched! > 0 && (fish.sold["Fish stew"] ?? 0) > (fish.sold["Roast pork"] ?? 0));
+  assert.ok(fish.earned > plain.earned && fish.earned <= plain.earned * COMPANY_TASTE_MATCH + 1);
+  // only what is on the menu is served
+  const porkOnly = day({ items: ["roast pork"] });
+  assert.equal(porkOnly.sold["Fish stew"], undefined);
+  assert.ok(porkOnly.missed!.fish! > 0);
+  // a tired dish sells for less
+  const tired = day({
+    items: ["fish stew", "roast pork"],
+    appeal: { "fish stew": COMPANY_BORED_FLOOR, "roast pork": COMPANY_BORED_FLOOR },
+  });
+  assert.ok(tired.earned < fish.earned);
+  // regulars tire of a dish that most of them had, slower for the signature, and warm to it again when rested
+  const menu: CompanyMenu = {};
+  for (let d = 0; d < 10; d++) companyMenuAfter(menu, d, { served: 10, sold: { "Fish stew": 9 } }, 2, ["fish stew"]);
+  assert.equal(menu.appeal!["fish stew"], COMPANY_BORED_FLOOR);
+  const signed: CompanyMenu = { signature: "fish stew" };
+  companyMenuAfter(signed, 0, { served: 10, sold: { "Fish stew": 9 } }, 2, ["fish stew"]);
+  const plainMenu: CompanyMenu = {};
+  companyMenuAfter(plainMenu, 0, { served: 10, sold: { "Fish stew": 9 } }, 2, ["fish stew"]);
+  assert.ok(signed.appeal!["fish stew"]! > plainMenu.appeal!["fish stew"]!);
+  companyMenuAfter(menu, 11, { served: 10, sold: { "Roast pork": 9 } }, 2, ["fish stew", "roast pork"]);
+  assert.ok(menu.appeal!["fish stew"]! > COMPANY_BORED_FLOOR);
+  // a signature takes fine servings on three weeks of days, not one busy day
+  const busy: CompanyMenu = {};
+  companyMenuAfter(busy, 0, { served: 90, sold: { Pie: 90 }, fineSold: { Pie: 90 } });
+  assert.equal(companySignatureReady(busy, "Pie"), false);
+  for (let d = 1; d < 21; d++) companyMenuAfter(busy, d, { served: 9, sold: { Pie: 3 }, fineSold: { Pie: 3 } });
+  assert.equal(companySignatureReady(busy, "Pie"), true);
 }
