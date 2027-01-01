@@ -67,6 +67,9 @@ export interface CompanyMenu {
   week?: Record<string, number>;
   /** The day the week's counts began. */
   weekFrom?: number;
+  /** What the journal was last told ran out, and the dishes it was told could become the signature. */
+  soldOutTold?: string[];
+  signatureTold?: string[];
 }
 
 /** Who eats in the town: its staple tastes from its land and work, the season, how well off it is, a feast day. */
@@ -311,4 +314,41 @@ export function companyMenuAfter(
 export function companySignatureReady(menu: CompanyMenu | undefined, name: string): boolean {
   const key = name.toLowerCase();
   return (menu?.fine?.[key] ?? 0) >= COMPANY_SIGNATURE_SOLD && (menu?.fineDays?.[key] ?? 0) >= COMPANY_SIGNATURE_DAYS;
+}
+
+/** A special sells "well" in a day from this many servings: the journal says so. */
+export const COMPANY_SPECIAL_NEWS = 8;
+
+/** Journal lines about a business's day with a menu: a dish kept on the menu running out (told again only when what
+ *  ran out changes), a special that sold well, and a dish that has sold well enough to become the house's signature
+ *  (told once). Keeps what it told on the menu. */
+export function companyMenuNews(
+  house: string,
+  menu: CompanyMenu,
+  day: { soldOut?: readonly string[]; special?: string; sold: Readonly<Record<string, number>> },
+): string[] {
+  const lines: string[] = [];
+  const out = [...(day.soldOut ?? [])].sort();
+  const told = menu.soldOutTold ?? [];
+  if (out.length && out.join("|") !== told.join("|"))
+    lines.push(
+      `${out.map((n) => n[0]!.toUpperCase() + n.slice(1)).join(" and ")} ran out at ${house}, and the regulars who came for ${out.length === 1 ? "it" : "them"} were let down.`,
+    );
+  if (out.length) menu.soldOutTold = out;
+  else delete menu.soldOutTold;
+  if (day.special) {
+    const n = Object.entries(day.sold).reduce(
+      (sum, [name, count]) => sum + (name.toLowerCase() === day.special ? count : 0),
+      0,
+    );
+    if (n >= COMPANY_SPECIAL_NEWS) lines.push(`Today's special at ${house}, ${day.special}, sold ${n} servings.`);
+  }
+  for (const name of Object.keys(day.sold).map((n) => n.toLowerCase())) {
+    if (menu.signature === name || menu.signatureTold?.includes(name) || !companySignatureReady(menu, name)) continue;
+    menu.signatureTold = [...(menu.signatureTold ?? []), name];
+    lines.push(
+      `${name[0]!.toUpperCase() + name.slice(1)} has sold well enough to become the house signature at ${house}.`,
+    );
+  }
+  return lines;
 }

@@ -26,6 +26,9 @@ import {
   companyMenuAfter,
   companyMenuToday,
   companySignatureReady,
+  companyMenuNews,
+  companyMenuWants,
+  COMPANY_SOLD_OUT_HIT,
   companySellers,
   companyHerdDay,
   companyHerdTend,
@@ -998,6 +1001,46 @@ console.info(
   assert.equal(companySignatureReady(busy, "Pie"), false);
   for (let d = 1; d < 21; d++) companyMenuAfter(busy, d, { served: 9, sold: { Pie: 3 }, fineSold: { Pie: 3 } });
   assert.equal(companySignatureReady(busy, "Pie"), true);
+  // a dish kept on the menu that runs out lets the regulars down
+  const kept = day({ items: ["fish stew", "roast pork"], pinned: ["eel pie"] });
+  assert.deepEqual(kept.soldOut, ["eel pie"]);
+  assert.ok(Math.abs(fish.standing - COMPANY_SOLD_OUT_HIT - kept.standing) < 1e-9, `${fish.standing} ${kept.standing}`);
+  // the journal: a sell-out told once until what ran out changes, a special that sold well, a dish ready to sign
+  const newsMenu: CompanyMenu = { ...busy };
+  const first = companyMenuNews("the Goose", newsMenu, { soldOut: ["eel pie"], special: "pie", sold: { Pie: 9 } });
+  assert.ok(
+    first.some((l) => l.startsWith("Eel pie ran out at the Goose")),
+    first.join(" | "),
+  );
+  assert.ok(
+    first.some((l) => l.includes("Today's special at the Goose, pie, sold 9")),
+    first.join(" | "),
+  );
+  assert.ok(
+    first.some((l) => l.includes("become the house signature")),
+    first.join(" | "),
+  );
+  const again = companyMenuNews("the Goose", newsMenu, { soldOut: ["eel pie"], sold: { Pie: 2 } });
+  assert.deepEqual(again, []);
+  // crafters make what the menu wants first: the special, what is kept on it, then the best sellers
+  const wants = companyMenuWants(
+    {
+      buildings: [
+        {
+          placeId: "town",
+          trade: "food",
+          menu: { special: "Pie", pinned: ["ale"], week: { stew: 30 }, missed: { fish: 3 } },
+        },
+      ],
+    } as unknown as GameCompany,
+    "town",
+  );
+  assert.deepEqual(
+    wants.items.map((w) => w.name),
+    ["pie", "ale", "stew"],
+  );
+  assert.equal(wants.items[2]!.keep, 9);
+  assert.deepEqual(wants.missed, ["fish"]);
 }
 
 // Suppliers (design 2027-01-01): a business keeps ingredients in stock, bought each morning from the first chosen

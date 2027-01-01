@@ -38,6 +38,7 @@ import {
   companySpecialToday,
   companyStaples,
   type CompanyDiners,
+  type CompanyTasteTag,
 } from "./game-business-menu.js";
 import {
   COMPANY_LAMP_FUEL,
@@ -336,8 +337,62 @@ const companyRecipesFor = (job: Extract<CompanyJob, { kind: "craft" }>, place: C
       (!job.recipe || r.id === job.recipe || same(r.output.item, job.recipe)),
   );
 
-function companyCraftRecipe(job: Extract<CompanyJob, { kind: "craft" }>, place: CompanyJobPlace, stash: CompanyStash) {
-  return companyRecipesFor(job, place).find((r) => r.inputs.every((i) => countIn(stash.items, i.item) >= i.count));
+/** What the businesses at a place want made, best first: today's special, the items kept on the menu, the house's
+ *  signature, then what sold most this week; each with how many the store should hold (two days of its sales, at
+ *  least COMPANY_MENU_KEEP). Also the tastes customers asked for and went without. */
+export const COMPANY_MENU_KEEP = 6;
+export function companyMenuWants(
+  company: GameCompany,
+  placeId: string,
+): { items: Array<{ name: string; keep: number }>; missed: CompanyTasteTag[] } {
+  const items = new Map<string, number>();
+  const missed = new Map<CompanyTasteTag, number>();
+  for (const b of company.buildings) {
+    if (b.placeId !== placeId || !b.trade || !b.menu) continue;
+    const m = b.menu;
+    const keep = (name: string) => Math.max(COMPANY_MENU_KEEP, Math.ceil(((m.week?.[name] ?? 0) / 7) * 2));
+    const add = (name: string | undefined) => {
+      if (name && !items.has(name.toLowerCase())) items.set(name.toLowerCase(), keep(name.toLowerCase()));
+    };
+    add(m.special);
+    for (const name of m.pinned ?? []) add(name);
+    add(m.signature);
+    for (const [name] of Object.entries(m.week ?? {}).sort((a, b) => b[1] - a[1])) add(name);
+    for (const [tag, n] of Object.entries(m.missed ?? {}) as Array<[CompanyTasteTag, number]>)
+      if (n > 0) missed.set(tag, (missed.get(tag) ?? 0) + n);
+  }
+  return {
+    items: [...items].map(([name, keep]) => ({ name, keep })),
+    missed: [...missed].sort((a, b) => b[1] - a[1]).map(([tag]) => tag),
+  };
+}
+
+/** The recipe a crafter makes next. One they were given is kept to; otherwise, where a business here has a menu, what
+ *  the menu is short of comes first (in the menu's order), then a dish with a taste customers went without, then
+ *  anything else they can make. */
+function companyCraftRecipe(
+  job: Extract<CompanyJob, { kind: "craft" }>,
+  place: CompanyJobPlace,
+  stash: CompanyStash,
+  wants?: ReturnType<typeof companyMenuWants>,
+) {
+  const can = companyRecipesFor(job, place).filter((r) =>
+    r.inputs.every((i) => countIn(stash.items, i.item) >= i.count),
+  );
+  if (job.recipe || !wants || (!wants.items.length && !wants.missed.length)) return can[0];
+  const rank = (r: WorldRecipe) => {
+    const name = r.output.item.toLowerCase();
+    const at = wants.items.findIndex((w) => w.name === name);
+    if (at >= 0 && countIn(stash.items, r.output.item) < wants.items[at]!.keep) return at;
+    const tags = companyGoodTags(
+      r.output.item,
+      r.inputs.map((i) => i.item),
+    );
+    const miss = wants.missed.findIndex((tag) => tags.includes(tag));
+    if (miss >= 0 && countIn(stash.items, r.output.item) < COMPANY_MENU_KEEP) return 100 + miss;
+    return 1000 + (at >= 0 ? 0 : 1);
+  };
+  return can.map((r, i) => ({ r, k: rank(r), i })).sort((a, b) => a.k - b.k || a.i - b.i)[0]?.r;
 }
 
 /** The goods the crafters posted at a place need for what they are making. */
@@ -511,8 +566,9 @@ export function companyJobDay(args: {
     out.practice = { skill: "farming", minutes: COMPANY_JOB_MINUTES, difficulty };
   } else if (job.kind === "craft") {
     let minutes = minutesToday;
+    const wants = companyMenuWants(company, placeId);
     for (let n = 0; minutes > 0; n++) {
-      const recipe = companyCraftRecipe(job, place, stash);
+      const recipe = companyCraftRecipe(job, place, stash, wants);
       if (!recipe) {
         if (!n) out.stopped = "needs-inputs";
         break;
@@ -673,6 +729,7 @@ export function companyJobDay(args: {
               ...(special ? { special } : {}),
               ...(menu.signature ? { signature: menu.signature.toLowerCase() } : {}),
               ...(menu.appeal ? { appeal: menu.appeal } : {}),
+              ...(menu.pinned?.length ? { pinned: menu.pinned } : {}),
             },
             diners,
             tagsOf,
@@ -744,7 +801,9 @@ export function companyJobLine(
   const got = goods.filter(([, n]) => n > 0).map(([item, n]) => `${n} × ${item}`);
   const sold = goods.filter(([, n]) => n < 0).map(([item, n]) => `${-n} × ${item}`);
   const what = [
-    got.length ? `${{ gather: "gathered", farm: "harvested", tend: "collected" }[job.kind as string] ?? "made"} ${got.join(", ")}` : "",
+    got.length
+      ? `${{ gather: "gathered", farm: "harvested", tend: "collected" }[job.kind as string] ?? "made"} ${got.join(", ")}`
+      : "",
     sold.length ? `sold ${sold.join(", ")}` : "",
     earned ? `${job.kind === "work" ? "earned" : "took in"} ${earned}` : "",
   ].filter(Boolean);
