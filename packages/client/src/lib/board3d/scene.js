@@ -1090,6 +1090,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     /** The fighters as 3D figures (see fighters.js set). figure(id): whether one stands for somebody. */
     fighters: (list) => { wanted = list; taken = null; if (fighters) fighters.set(list); else return figures(); },
     figure: (id) => !!fighters?.has(id),
+    tall: (id) => fighters?.tall(id) ?? 1,
     act: (b) => fighters?.act(b) ?? { hit: 0, end: 0 },
     perform: (list) => fighters?.perform(list),
     get busy() { return !!fighters?.busy; },
