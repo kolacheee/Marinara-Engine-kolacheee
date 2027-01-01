@@ -373,7 +373,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const OPENK = new Set(['yard', 'out', 'green', 'field']), BENDK = new Set(['lane', 'street', 'road', 'main', 'alley']), bendOK = !XK || XK.name === 'eastern' || XK.name === 'scrap';
   const CORN = [[-1, 0, 0, -1, (x, y) => [[x, y], [x, y + 1], [x + 1, y]]], [1, 0, 0, -1, (x, y) => [[x + 1, y], [x, y], [x + 1, y + 1]]], [-1, 0, 0, 1, (x, y) => [[x, y + 1], [x + 1, y + 1], [x, y]]], [1, 0, 0, 1, (x, y) => [[x + 1, y + 1], [x + 1, y], [x, y + 1]]]];
   const bendCut = (x, y, k) => { if (!bendOK || !inG(x, y)) return null;
-    if (OPENK.has(k) || (!XK && k === 'lot' && !(P.bid?.[I(x, y)] >= 0))) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (BENDK.has(ka) && ka === kb && at(x + ax + bx, y + ay + by) === ka && !BENDK.has(at(x - ax, y - ay)) && !BENDK.has(at(x - bx, y - by))) return [tri3(x, y), GT[ka] || 'dirt']; } }
+    if (OPENK.has(k)) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (BENDK.has(ka) && ka === kb && at(x + ax + bx, y + ay + by) === ka && !BENDK.has(at(x - ax, y - ay)) && !BENDK.has(at(x - bx, y - by))) return [tri3(x, y), GT[ka] || 'dirt']; } }
     else if (BENDK.has(k)) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (OPENK.has(ka) && OPENK.has(kb) && OPENK.has(at(x + ax + bx, y + ay + by)) && at(x - ax, y - ay) === k && at(x - bx, y - by) === k) return [tri3(x, y), GT[ka] || 'grass']; } }
     return null; };
   const seaCorner = (cx, cz) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => at(cx + dx, cz + dy) === 'sea');
