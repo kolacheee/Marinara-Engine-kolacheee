@@ -12,12 +12,14 @@ import {
   gameDungeonUseLine,
   gameDungeonWalkFromMetadata,
   gameInventoryNameStem,
+  gameStoryFromMetadata,
   gameWorldKitFromMetadata,
   madeDungeonPatch,
   madeDungeonState,
   madeDungeonStateWithTag,
   madeDungeonWithTag,
   openGameDungeonThing,
+  placeMapWithResidents,
   readMadeDungeonTags,
   rollDieSecurely,
   worldCast,
@@ -37,7 +39,11 @@ import { parseMeta } from "./game-chat-records.js";
 import { gameHomeGatherCoins, gameHomeMoney } from "./game-homes.service.js";
 import { commitGameInventoryChange, loadGameInventoryItemBook } from "./game-inventory.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { gameCompanionNames } from "./game-loyalty.service.js";
+import { gameRepliesBefore } from "./game-market.service.js";
+import { loadGameWorld } from "./game-world.service.js";
 import { partyHeld } from "./party-held.service.js";
+import { storyAhead } from "./story-ahead.service.js";
 
 /** A place's hand-made map as the party finds it now, or null when it has none the game can keep. */
 export function madeDungeonMap(
@@ -46,8 +52,16 @@ export function madeDungeonMap(
   placeId: string,
   at?: { name?: string; set?: DungeonSet; key?: string },
 ): GameDungeonMap | null {
-  const hand = worldPlaceMap(world, placeId);
-  if (!hand) return null;
+  const drawn = worldPlaceMap(world, placeId);
+  if (!drawn) return null;
+  const travelling = new Set(gameCompanionNames(metadata).map((name) => name.toLowerCase()));
+  const residents = (world.edits?.addedPeople ?? []).filter(
+    (person) => person.at === placeId && !travelling.has(person.name.trim().toLowerCase()),
+  );
+  const hand = placeMapWithResidents(
+    drawn,
+    residents.map((person) => person.id),
+  );
   const place = world.world.places.find((each) => each.id === placeId);
   const name = at?.name ?? place?.name ?? placeId;
   const family = worldKitArtFamily(gameWorldKitFromMetadata(metadata) ?? undefined);
@@ -85,6 +99,18 @@ function coinsWritten(written: string, money: Awaited<ReturnType<typeof gameHome
   return coin ? `${written.trim()} ${coin.name}` : written;
 }
 
+/** What the story gives with its next reply, by name: a finished step's reward is the party's already, so its key opens
+ *  (Sonnet builder playtest, 2027-01-01: the cook's key did nothing until one more message was sent). */
+async function storyGifts(db: DB, chatId: string): Promise<string[]> {
+  const chat = await createChatsStorage(db).getById(chatId);
+  const meta = parseMeta(chat?.metadata);
+  const world = meta.gameStory ? await loadGameWorld(db, chatId, meta) : null;
+  const story = gameStoryFromMetadata(meta, world);
+  if (!world || !story) return [];
+  const ahead = await storyAhead(db, chatId, meta, world, story, await gameRepliesBefore(db, chatId));
+  return [...(ahead?.prepend ?? "").matchAll(/\[inventory: action="add" item="([^"]+)"/gu)].map((gift) => gift[1]!);
+}
+
 /** The party opens a door or a chest of the map it is on. `forced` is the story's or the Game Master's say, whatever the
  *  lock and wherever on the map the party stands. */
 export async function useMadeDungeonThing(
@@ -97,9 +123,10 @@ export async function useMadeDungeonThing(
     const held = await partyHeld(db, chatId);
     if (held) return held;
   }
-  const [book, money] = await Promise.all([
+  const [book, money, gifts] = await Promise.all([
     loadGameInventoryItemBook(db, { chatId }, "game-master"),
     gameHomeMoney(db, chatId),
+    forced ? [] : storyGifts(db, chatId),
   ]);
   let refused: string | null = null;
   let did: GameDungeonUse | null = null;
@@ -120,7 +147,9 @@ export async function useMadeDungeonThing(
     const use = openGameDungeonThing(
       map,
       body.thing,
-      (key) => stacks.some((stack) => stem(stack.name) === stem(key) || (stack.item && stack.item === key)),
+      (key) =>
+        stacks.some((stack) => stem(stack.name) === stem(key) || (stack.item && stack.item === key)) ||
+        gifts.some((gift) => stem(gift) === stem(key)),
       forced,
     );
     did = use;

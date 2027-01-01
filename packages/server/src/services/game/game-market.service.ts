@@ -20,6 +20,8 @@ import {
   type GameInventoryMarket,
   type GameInventoryStack,
   type GamePlace,
+  type GameWorld,
+  worldPlaceForTag,
   type RulesetDefinition,
   type RulesetItemBook,
   type RulesetLiveStates,
@@ -67,6 +69,22 @@ export interface GameRepliesBefore {
   marketPlaces: Array<string | null>;
   /** For each of `scoped`, the reply's message id (null for what earlier sessions carried in). */
   replyIds: Array<string | null>;
+}
+
+const GREEN =
+  /\b(?:orchards?|gardens?|groves?|vineyards?|meadows?|pastures?|paddocks?|clearings?|graveyards?|churchyards?|cemeter(?:y|ies))$/iu;
+/** Where the Game Master is told of a market: the world's start before any place is said, and none among the trees of an
+ *  orchard (Sonnet builder playtest, 2027-01-01: it sold matchbooks and diner meals). */
+export function marketPlaceIn(
+  world: GameWorld | null | undefined,
+  place: GamePlace | null,
+  ladder: Parameters<typeof worldPlaceForTag>[2],
+): GamePlace | null {
+  if (!world) return place;
+  const start = world.world.places.find((each) => each.id === world.world.startId);
+  const here = place ?? (start ? (worldPlaceForTag(world, start.name, ladder) ?? { name: start.name }) : null);
+  const own = here?.name && world.world.places.find((each) => each.name === here.name);
+  return own && own.rank === undefined && !own.sells?.length && GREEN.test(own.name) ? { name: own.name } : here;
 }
 
 /** The reply's extra that says which world-set market place its turn was at (`gameMarketDayFor`). */

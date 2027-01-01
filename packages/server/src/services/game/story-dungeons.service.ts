@@ -271,5 +271,9 @@ export function worldViewOutOf(
 /** The id of the map place a dungeon the Game Master names is, when it is one the story made. */
 export function storyDungeonPlace(world: GameWorld | null, name: string): string | undefined {
   const place = world ? worldPlaceByName(world.world, name) : undefined;
-  return place?.hold || (place?.dungeon && worldIsSite(world!, place.id)) ? place.id : undefined;
+  // (a place the maker put enemies in, no settlement: a `[map:]` tag opened the bandits' mine with rats in it, live
+  // playtest, 2027-01-01)
+  return place?.hold || (place?.foes && place.rank === undefined) || (place?.dungeon && worldIsSite(world!, place.id))
+    ? place.id
+    : undefined;
 }

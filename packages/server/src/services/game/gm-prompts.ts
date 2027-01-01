@@ -38,6 +38,7 @@ import {
   type StoryScript,
   type GameIntro,
   recordOrEmpty,
+  worldCast,
 } from "@marinara-engine/shared";
 import type { CharacterSpriteInfo } from "./sprite.service.js";
 import { TTS_EMOTION_CUE_GUIDANCE } from "../tts-emotion-guidance.js";
@@ -749,7 +750,7 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
     `<game>`,
     `You are driving an RPG/VN game:`,
     `- Genre: ${ctx.genre}.`,
-    `- Setting: ${ctx.setting}.`,
+    `- Setting: ${ctx.setting?.trim().replace(/[.]$/u, "")}.`,
     `- Tone: ${ctx.tone}.`,
     `- Difficulty: ${ctx.difficulty}.`,
   ];
@@ -3110,7 +3111,18 @@ export function setupStoryPromptText(world: GameWorld | null | undefined, writte
   const opening = story.events
     .filter((event) => event.when.on === "start")
     .flatMap((event) => event.do.flatMap((action) => ("tell" in action ? [action.tell] : [])));
-  const people = (world.edits?.addedPeople ?? []).map(
+  // The maker's own people, and whoever of the world offers a quest of the story.
+  const added = world.edits?.addedPeople ?? [];
+  const offer = new Set(quests.flatMap((quest) => (quest.from ? [quest.from] : [])));
+  for (const person of added) offer.delete(person.id);
+  const offering = offer.size
+    ? world.world.places.flatMap((each) =>
+        worldCast(world, each.id)
+          .filter((person) => offer.delete(person.id))
+          .map(({ name, kind, role }) => ({ name, species: kind, role, placeId: each.id })),
+      )
+    : [];
+  const people = [...added, ...offering].map(
     (each) =>
       `${each.name}${each.species ? `, ${each.species}` : ""}${each.role ? `, ${each.role}` : ""}${place(each.placeId) ? ` (${place(each.placeId)})` : ""}`,
   );

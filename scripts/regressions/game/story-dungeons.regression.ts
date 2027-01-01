@@ -134,16 +134,33 @@ try {
     }
     // A spot named out in the land before is gone back to from beside another town, not made again there (Werewolf
     // playtest 2027-01-01: "Gravel Tongue" by one town came up a second time outside another).
-    const upland = ((await meta()).gameOutSpots as { x: number; y: number; near: string; place: string }[] | undefined)?.find(
-      (each) => each.place === "Upland Road",
-    );
+    const upland = (
+      (await meta()).gameOutSpots as { x: number; y: number; near: string; place: string }[] | undefined
+    )?.find((each) => each.place === "Upland Road");
     if (id !== "space_opera") assert.ok(upland, `${id}: the spot out in the land is kept`);
     const other = first.world.places.find((place) => place.rank !== undefined && place.id !== upland?.near);
     if (upland && other) {
-      await chats.patchMetadata(chat.id, { gameWorldView: "overworld", gameWorldAt: { ...other.at, near: other.id, place: other.name } });
-      await createOverworld(db).overworldTripTold(chat.id, "Upland Road", 3 / 24, "Upland Road", ["Upland Road"], false, false, undefined, true);
+      await chats.patchMetadata(chat.id, {
+        gameWorldView: "overworld",
+        gameWorldAt: { ...other.at, near: other.id, place: other.name },
+      });
+      await createOverworld(db).overworldTripTold(
+        chat.id,
+        "Upland Road",
+        3 / 24,
+        "Upland Road",
+        ["Upland Road"],
+        false,
+        false,
+        undefined,
+        true,
+      );
       const back = (await meta()).gameWorldAt as { x: number; y: number; near: string };
-      assert.deepEqual([back.x, back.y, back.near], [upland.x, upland.y, upland.near], `${id}: back at the spot it knew`);
+      assert.deepEqual(
+        [back.x, back.y, back.near],
+        [upland.x, upland.y, upland.near],
+        `${id}: back at the spot it knew`,
+      );
     }
     await chats.removeMessage(gone);
     await keepStoryDungeons(db, { chatId: chat.id, messageId: gone, reply: "Nothing." });
@@ -239,4 +256,24 @@ try {
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });
+}
+
+// A place the maker put enemies in is the one a `[map:]` tag of its name opens, and no market is told of in an orchard.
+{
+  const { storyDungeonPlace } = await import("../../../packages/server/src/services/game/story-dungeons.service.js");
+  const { marketPlaceIn } = await import("../../../packages/server/src/services/game/game-market.service.js");
+  const town = { id: "p1", name: "Pitchwick", layer: "l", rank: 1, at: { x: 1, y: 1 } };
+  const mine = { id: "e2", name: "Old Sallow Mine", layer: "l", parentId: "p1", at: { x: 1, y: 1 } };
+  const orchard = { ...mine, id: "e3", name: "Tansy Orchard" };
+  const held = { ...mine, foes: { who: "The Sallow Men" } };
+  const world = { kit: { sizes: [], layers: [] }, world: { startId: "p1", places: [town, held, orchard] } } as never;
+  assert.equal(storyDungeonPlace(world, "Old Sallow Mine"), "e2");
+  assert.equal(
+    storyDungeonPlace({ world: { startId: "p1", places: [town, mine] } } as never, "Old Sallow Mine"),
+    undefined,
+  );
+  assert.deepEqual(marketPlaceIn(world, { name: "Tansy Orchard", size: "village" } as never, [] as never), {
+    name: "Tansy Orchard",
+  });
+  assert.equal(marketPlaceIn(world, null, [{ id: "village" }] as never)?.name, "Pitchwick");
 }

@@ -116,7 +116,7 @@ function worldWords(input: WorldPartInput): string {
           more?.secret && `Secret: ${more.secret}`,
         ]
           .filter(Boolean)
-          .map((each) => `. ${each}`)
+          .map((each) => `. ${each!.replace(/\.$/u, "")}`)
           .join("")}`,
       );
     }
