@@ -198,6 +198,7 @@ export async function mountDungeon3d(host, opts) {
   // a planned building's piece is what its room is for (room-dress.js): the cellar's shelves are wine racks
   const drawn = new Map(), roomBuilder = (x, y, slot) => { const i = (map.rooms || []).findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h); if (i < 0) return null;
     const k = i * 10 + slot, nth = drawn.get(k) || 0; drawn.set(k, nth + 1); return roomPiece(map.set, slot, map.roomNames?.[i], house.kit, nth, !!house.derelict); };
+  const propBox = [], nearBox = (px, py, m) => propBox.some(([a, b, c, d]) => px > a - m && px < c + m && py > b - m && py < d + m);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const link = linkAt.get(I(x, y)), slot = P(x, y), trap = trapAt.has(I(x, y)); if (!link && !trap && (slot < 0 || !builders[slot])) continue;
     const g = new THREE.Group(), r = rngOf(map.seed * 31 + I(x, y) * 7 + slot);
@@ -210,6 +211,7 @@ export async function mountDungeon3d(host, opts) {
     // a prop stands against its wall: pushed back by the room it leaves in front of it
     const back = slot === EXIT || fp.walk || fp.span || set0 !== null ? 0 : Math.max(0, .5 - fp.d / 2 - .04), fx = -Math.sin(rot) * back, fz = -Math.cos(rot) * back;
     g.position.set(x + .5 + fx, 0, y + .5 + fz); scene.add(g); props.push(g);
+    if (!link && !fp.walk) { g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g); if (!b.isEmpty()) propBox.push([b.min.x, b.min.z, b.max.x, b.max.z]); }   /* (what is drawn, not its cell: coffins, columns and tables reach past their cell, round-53/54 panels) */
     g.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; if (o.geometry.type === 'CircleGeometry' && !o.material.map && !o.material.transparent) { o.material = o.material.clone(); o.material.color.set(look.floorTint).multiplyScalar(.5); } } if (o.userData.spark) sparks.push(o); if (o.userData.smoke !== undefined) smoke.push(o); });
     if (g.userData.cut) cutDoors.push([x - Math.round(Math.sin(rot)), y - Math.round(Math.cos(rot)), g.userData.cut]);
     else if ((link || fp.span) && !look.station) { const bx = x - Math.round(Math.sin(rot)), by = y - Math.round(Math.cos(rot)); if (solid(bx, by)) cutDoors.push([bx, by, g]); else for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (solid(x + dx, y + dy)) cutDoors.push([x + dx, y + dy, g]); }   /* a ladder, a door and its jambs go with the wall they stand against when the camera cuts it (eastern panels, nine rounds: posts and ladders left standing) */
@@ -774,7 +776,7 @@ export async function mountDungeon3d(host, opts) {
   disposers.push(() => folk.forEach(disposeChar)); setPeople(opts.people);
   // whoever is hostile here, where the map's own walk has them
   const foes = foeFigures(scene, { open, kit: opts.setting, low }); disposers.push(() => foes.dispose());
-  let trail = [];
+  let trail = [], camAim = null;
   const hits = (px, py, r = .2) => { for (let y = Math.floor(py - r); y <= Math.floor(py + r); y++) for (let x = Math.floor(px - r); x <= Math.floor(px + r); x++) if (!open(x, y) || G(x, y) === 'liquid') { const qx = Math.max(x, Math.min(px, x + 1)), qy = Math.max(y, Math.min(py, y + 1)); if ((px - qx) ** 2 + (py - qy) ** 2 < r * r) return true; }
     return solids.some((b) => { const qx = Math.max(b[0], Math.min(px, b[2])), qy = Math.max(b[1], Math.min(py, b[3])); return (px - qx) ** 2 + (py - qy) ** 2 < r * r; }); };
   const place = (at0) => {
@@ -786,7 +788,7 @@ export async function mountDungeon3d(host, opts) {
     // where they are seen: never straight behind another member in the camera's view, never just north of a wall that
     // would hide their legs; four abreast first (round-9 panels)
     const gAt = new Set((opts.gather || []).map((g) => I(g.at.x, g.at.y)));   /* (gathering nodes are drawn after the party stands: round-53 panels, a member sunk into an ore boulder) */
-    let strict = true; const blocked = (x, y) => !open(x, y) || gAt.has(I(x, y)) || x === at0.x && y === at0.y || map.entrance && Math.abs(x - map.entrance.x) <= (strict ? 1 : 0) && Math.abs(y - map.entrance.y) <= (strict ? 1 : 0) ||   /* (nobody on the cell the party came in by: round-13 panels, a member on the hatch) */ G(x, y) === 'liquid' || trapAt.has(I(x, y)) || P(x, y) >= 0 || linkAt.has(I(x, y)) || strict && across(x, y) !== null || hits(x + .5, y + .5, .3);   // (no member in a doorway, gate, grate or stair: round-10 panels)
+    let strict = true; const blocked = (x, y) => !open(x, y) || gAt.has(I(x, y)) || nearBox(x + .5, y + .5, .12) || x === at0.x && y === at0.y || map.entrance && Math.abs(x - map.entrance.x) <= (strict ? 1 : 0) && Math.abs(y - map.entrance.y) <= (strict ? 1 : 0) ||   /* (nobody on the cell the party came in by: round-13 panels, a member on the hatch) */ G(x, y) === 'liquid' || trapAt.has(I(x, y)) || P(x, y) >= 0 || linkAt.has(I(x, y)) || strict && across(x, y) !== null || hits(x + .5, y + .5, .3);   // (no member in a doorway, gate, grate or stair: round-10 panels)
     let RX = 3, RY = 2; const gather = () => {
     const reach = new Map([[I(at.x, at.y), 0]]), q = [[at.x, at.y]];
     while (q.length) { const [x, y] = q.shift(), d = reach.get(I(x, y)); if (d >= RX + 1) continue;
@@ -806,20 +808,20 @@ export async function mountDungeon3d(host, opts) {
     // a formation first: four abreast on one clear row, nothing within a cell of anyone, a clear row before them (the camera
     // side), in the leader's room and near where they came in; the old gathering only when no such row is found (round-49/50 panels)
     if (!opts.keepAt && party.length > 1) {
-      const n = party.length, room0 = roomOf(at.x, at.y), near1 = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (P(x + dx, y + dy) >= 0 && !linkAt.has(I(x + dx, y + dy)) || gAt.has(I(x + dx, y + dy))) return true; return hits(x + .5, y + .5, .62); };
+      const n = party.length, room0 = roomOf(at.x, at.y), near1 = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (P(x + dx, y + dy) >= 0 && !linkAt.has(I(x + dx, y + dy)) || gAt.has(I(x + dx, y + dy))) return true; return hits(x + .5, y + .5, .62) || nearBox(x + .5, y + .5, .6); };
       // a ladder of shapes, strictest first (round-50/51 panels: the old gathering came back wherever the strict row failed):
       // four abreast clear all round; four abreast clear on the camera side; two and two; then the same in any room near by
       const row = [...Array(n)].map((_, k2) => [k2, 0]), pair = [[0, 0], [1, 0], [-1, -1], [2, -1]].slice(0, n);   /* (the back pair a full cell out to the sides, seen past the front pair: round-52 panels) */
       const stay = opts.stay || map.entrance && at0.x === map.entrance.x && at0.y === map.entrance.y;   /* (a party coming in, or sent to a room, keeps to it: round-53 panels, zooms lost the hatch and heart shots the heart) */
-      const tiers = [[row, 2, true], [row, 1, true], ...(stay ? [] : [[row, 2, false], [row, 1, false]]), [pair, 2, true], [pair, 1, true], ...(stay ? [] : [[pair, 2, false], [pair, 1, false]])];   /* (every cell of the two-and-two passes the same clearance as a row: round-53 panels) */   /* (four abreast in a room near by beats two and two in a passage) */
+      const tiers = [[row, 2, true], [row, 1, true], ...(stay ? [[row, 0, true]] : [[row, 2, false], [row, 1, false]]),   /* (a small hatch room: four abreast along its far wall, only the camera side kept clear, round-54 panels) */ [pair, 2, true], [pair, 1, true], ...(stay ? [] : [[pair, 2, false], [pair, 1, false]])];   /* (every cell of the two-and-two passes the same clearance as a row: round-53 panels) */   /* (four abreast in a room near by beats two and two in a passage) */
       let best = null;
       for (const [shape, strict, own] of tiers) { let bs = 1e9;
         const ry = own ? (stay && !room0 ? 3 : 4) : 7, rx = own ? (stay && !room0 ? 5 : 7) : 10; for (let y = at.y - ry; y <= at.y + ry; y++) for (let x0 = at.x - rx; x0 <= at.x + rx - 3; x0++) {
-          let ok = true; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; ok = ok && !blocked(x, yy) && (strict > 1 ? !near1(x, yy) : P(x - 1, yy) < 0 && P(x + 1, yy) < 0 && !hits(x + .5, yy + .5, .5)) && (!own || inRoom(room0, x, yy)); }
-          for (const [dx, dy] of shape) if (ok && dy === 0) { const x = x0 + dx; ok = !blocked(x, y + 1) && !solid(x, y + 1) && (strict > 1 ? !near1(x, y + 1) : P(x, y + 1) < 0); }
+          let ok = true; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; ok = ok && !blocked(x, yy) && (strict > 1 ? !near1(x, yy) : strict < 1 || P(x - 1, yy) < 0 && P(x + 1, yy) < 0 && !hits(x + .5, yy + .5, .5) && !nearBox(x + .5, yy + .5, .35)) && (!own || inRoom(room0, x, yy)); }
+          for (const [dx, dy] of shape) if (ok && dy === 0) { const x = x0 + dx; ok = !blocked(x, y + 1) && !solid(x, y + 1) && (strict > 1 ? !near1(x, y + 1) : P(x, y + 1) < 0 && (strict < 1 || !nearBox(x + .5, y + 1.5, .2))); }
           if (!ok) continue; const d = Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.3; if (d < bs) { bs = d; best = { x0, y, shape }; } }
         if (best) break; }
-      if (best) { at = { x: best.x0 + 1, y: best.y }; lead.pos.set(at.x + .5, at.y + .5); let k = 0; party.forEach((C) => { if (C === lead) return; if (k === 1) k++; const [dx, dy] = best.shape[k] || [k, 0]; C.pos.set(best.x0 + dx + .5, best.y + dy + .5); k++; }); party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); return; }
+      if (best) { at = { x: best.x0 + 1, y: best.y }; lead.pos.set(at.x + .5, at.y + .5); if (stay && !opts.stay && map.entrance) { const cx = best.x0 + best.shape.reduce((m, [dx]) => m + dx, 0) / best.shape.length + .5; camAim = { x: (cx * 2 + map.entrance.x + .5) / 3, y: Math.max(best.y + .5, (best.y + .5 + map.entrance.y + .5) / 2) }; }   /* (a party coming in is framed with the hatch it came by: round-54 panels, 9 of 16 zooms cut it) */ let k = 0; party.forEach((C) => { if (C === lead) return; if (k === 1) k++; const [dx, dy] = best.shape[k] || [k, 0]; C.pos.set(best.x0 + dx + .5, best.y + dy + .5); k++; }); party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); return; }
     }
     const taken = [[at.x, at.y]];
     party.slice(1).forEach((C) => { if (!pool.length) { C.pos.set(at.x + .5, at.y + .5); return; }
@@ -851,15 +853,15 @@ export async function mountDungeon3d(host, opts) {
   // lift: the view aims this far south of the party, so the party stands higher on screen (above the Engine's narration)
   // the camera keeps to the part of the map that is built (a building's plan sits in a margin of solid ground)
   const camBox = (() => { let x0 = MW, x1 = 0, y0 = MH, y1 = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (open(x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return x1 < x0 ? { x0: 0, x1: MW, y0: 0, y1: MH } : { x0: x0 - 1, x1: x1 + 2, y0: y0 - 1, y1: y1 + 2 }; })();
-  const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => {
+  const Z = opts.zoom || 1, LIFT = opts.lift || 0, camGoal = () => { const A = camAim || lead.pos;
     // the view slides toward the map so little of the frame is the void past its edge, the party kept well inside it
     // (round-6 to round-9 panels: zoomed shots half black)
     const hw = 6.2 * Z, hh = 3.6 * Z, fit = (v, half, lo, hi) => { const size = hi - lo, want = size > half * 2 ? Math.min(hi - half, Math.max(lo + half, v)) : lo + size / 2; return v + Math.max(-half * .3, Math.min(half * .3, want - v)); };
     // the ground the frame really shows (a tilted view: little past the party toward the camera, much beyond it): the near
     // edge of the frame is kept on the map, where the void past it fills most of the picture (round-12 to 15 panels)
     const pitch = Math.atan2(8.4 * Z - .75, 9.9 * Z + .5), hf = cam.fov * Math.PI / 360, reach = LIFT + 9.9 * Z, near = reach - 8.4 * Z / Math.tan(pitch + hf), far = pitch > hf ? reach - 8.4 * Z / Math.tan(pitch - hf) : -1e9;
-    let fz = lead.pos.y;   /* the party's own room bounds the near edge too: solid rock past its south wall filled the lower fifth (round-37 to 39 panels) */ { const cx = Math.floor(lead.pos.x); let ry = Math.floor(lead.pos.y); let run = 0; for (let yy = ry; yy < MH && yy < ry + 14; yy++) { let o = 0; for (let dx = -2; dx <= 2; dx++) if (open(cx + dx, yy)) o++; if (o) { ry = yy; run = 0; } else if (++run >= 2) break; } const edge = ry + 1.6; if (fz + near > edge) fz = Math.max(edge - near, lead.pos.y - .65 * (near - LIFT)); }   /* (no push away from the far edge: the frame shows far more beyond the party than before it, round-16 panels saw parties shoved to the top) */ if (fz + near > camBox.y1) fz = Math.max(camBox.y1 - near, lead.pos.y - .65 * (near - LIFT));   /* (further, round-37 to 39 panels: void filled the lower fifth) */   /* (only so far that the party stays in the middle band, in focus: round-16 panels; the far edge is left alone, its void small on screen) */
-    return new THREE.Vector3(fit(lead.pos.x, hw, camBox.x0, camBox.x1), 8.4 * Z, fz + LIFT + 9.9 * Z); };
+    let fz = A.y;   /* the party's own room bounds the near edge too: solid rock past its south wall filled the lower fifth (round-37 to 39 panels) */ { const cx = Math.floor(A.x); let ry = Math.floor(A.y); let run = 0; for (let yy = ry; yy < MH && yy < ry + 14; yy++) { let o = 0; for (let dx = -2; dx <= 2; dx++) if (open(cx + dx, yy)) o++; if (o) { ry = yy; run = 0; } else if (++run >= 2) break; } const edge = ry + 1.6; if (fz + near > edge) fz = Math.max(edge - near, A.y - .65 * (near - LIFT)); }   /* (no push away from the far edge: the frame shows far more beyond the party than before it, round-16 panels saw parties shoved to the top) */ if (fz + near > camBox.y1) fz = Math.max(camBox.y1 - near, A.y - .65 * (near - LIFT));   /* (further, round-37 to 39 panels: void filled the lower fifth) */   /* (only so far that the party stays in the middle band, in focus: round-16 panels; the far edge is left alone, its void small on screen) */
+    return new THREE.Vector3(fit(A.x, hw, camBox.x0, camBox.x1), 8.4 * Z, fz + LIFT + 9.9 * Z); };
 
   // ---------- the doors and chests of a map made by hand: swapped as they are opened, the scene left standing ----------
   const things = new Map();
@@ -917,7 +919,7 @@ export async function mountDungeon3d(host, opts) {
 
   // ---------- walking along the Engine's path ----------
   let walkJob = null;
-  const walk = (points, ms) => new Promise((done) => {
+  const walk = (points, ms) => new Promise((done) => { camAim = null;
     const pts = points.map((p) => [p.x + .5, p.y + .5]); if (!pts.length) { done(); return; }
     let length = 0; for (let i = 1; i < pts.length; i++) length += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     walkJob?.done(); walkJob = { pts, length: Math.max(.001, length), ms: Math.max(200, ms), t: 0, done };
