@@ -271,6 +271,8 @@ function buildOne(W, s, K, o) {
     const u = dx * ca + dz * sa, v = -dx * sa + dz * ca;
     const palette = hash2(Math.floor(u / 3.2), Math.floor(v / 3.2), roofSeed), district = Math.floor(palette * 4);
     const detail = hash2(Math.round(x * 80), Math.round(z * 80), roofSeed + 19);
+    // the haunted country (gothic horror): dark slate and blackened thatch, never cheerful red tile (panel 2027-01-01)
+    if (W.data?.variant === 'haunted') return { district, roof: detail < .75 ? 'roof_slate' : detail < .88 ? 'roof_thatch#b0a488' : 'roof_brown#a09a98', turn: (district % 2 === 0) !== (detail < .18), hip: detail > .72, height: [.9, 1, 1.22, 1.1][district] + detail * .16 };
     return { district, roof: made && hash2(Math.round(x * 40), Math.round(z * 40), roofSeed + 7) < .8 ? made : palette < .6 ? 'roof_terra' : palette < .7 ? 'roof_slate' : palette < .875 ? 'roof_thatch' : 'roof_brown#a6a2a0',
       turn: (district % 2 === 0) !== (detail < .18), hip: detail > .72,
       height: [.82, .9, 1.12, 1][district] + detail * .12 };
