@@ -22,6 +22,7 @@ export function CombatAiControls({
   onOrders,
   className,
   bare = false,
+  usual = "guard",
 }: {
   party: Member[];
   defaultController: CombatController;
@@ -33,6 +34,8 @@ export function CombatAiControls({
   className?: string;
   /** In a window of its own, which has the title: nothing to fold. */
   bare?: boolean;
+  /** What a companion without orders does in this fight. */
+  usual?: "guard" | "free";
 }) {
   const { t } = useTranslation();
   const leader = party.find((u) => u.hp > 0)?.id;
@@ -46,7 +49,7 @@ export function CombatAiControls({
       : member.name;
   // A posture, with whom it protects folded in: "protect:<id>".
   const postureOf = (orders?: CombatOrders) =>
-    orders?.posture === "protect" ? `protect:${orders.protectId}` : (orders?.posture ?? "guard");
+    orders?.posture === "protect" ? `protect:${orders.protectId}` : (orders?.posture ?? usual);
   const ordered = (member: Member, change: Partial<CombatOrders> & { pick?: string }) => {
     const { pick, ...flags } = change;
     const current = member.orders ?? {};
@@ -59,7 +62,7 @@ export function CombatAiControls({
       } else next.posture = pick as CombatOrders["posture"];
     }
     for (const key of ["conserve", "heal", "spare"] as const) if (!next[key]) delete next[key];
-    if (next.posture === "guard") delete next.posture;
+    if (next.posture === usual) delete next.posture;
     onOrders?.(member.id, Object.keys(next).length > 0 ? next : null);
   };
   const postureLabel = (orders?: CombatOrders) =>
@@ -67,7 +70,7 @@ export function CombatAiControls({
       ? t("game.combat.ai.posture.protect", {
           name: party.find((other) => other.id === orders.protectId)?.name ?? orders.protectId,
         })
-      : t(`game.combat.ai.posture.${orders?.posture ?? "guard"}`);
+      : t(`game.combat.ai.posture.${orders?.posture ?? usual}`);
   // A whole company may stand beside the party: the closed panel names the first few.
   const orderList = onOrders
     ? party

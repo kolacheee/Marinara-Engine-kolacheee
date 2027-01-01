@@ -51,6 +51,13 @@ assert.deepEqual(
 );
 assert.equal(new Set(enemies.map((one) => one.id).filter(Boolean)).size, 2, "no id twice");
 assert.equal(toldFoeEnemies([], [raider]).length, 1, "nobody named: as written");
+// Its whole health, where the story gives it in numbers; what is left of it is something else.
+const hulk = toldFoeEnemies(readToldFoes("[foes: Sludge Hulk (Strength 6, Brawl 4, Health 12, armor 2)]"), [
+  { name: "Sludge Hulk", creature: "Greater Bane" },
+]);
+assert.equal(hulk[0]!.toldHealth, 12);
+assert.equal(toldFoeEnemies(readToldFoes("[foes: Bandit (3 of 7 health left)]"), [raider])[0]!.toldHealth, undefined);
+assert.equal(toldFoeEnemies(readToldFoes("[foes: Bandit (11 HP, club)]"), [raider])[0]!.toldHealth, 11);
 // Who the page says cannot be in it, by the whole name or the first.
 const absent = toldAbsent("He is still in the trunk. [foes: Vance][absent: Marcus Vale; rosa]\n[state: combat]");
 assert.deepEqual(["Marcus", "Marcus Vale", "Rosa", "Rosalind", "Vance"].map(absent), [true, true, true, false, false]);
@@ -205,5 +212,6 @@ assert.equal(
   "Sivrel",
 );
 assert.equal(readToldFoes("[foes: Wolf, a guard]").length, 2);
+assert.equal(readToldFoes("[foes: Risen Pilgrim, a level 0 zombie]").length, 1);
 assert.equal(readToldFoes("[foes: Brask; 2 robbers; indoors in a dark pumphouse with an iron cover]").length, 2);
 console.log("told foes: ok");
