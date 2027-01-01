@@ -460,7 +460,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   Bk.setLift(null);
   // bridges: stone parapets over the river, timber rails over the ditch and streams
   // a road laid straight over a canal is a bridge all the same: water both sides of it gets the parapets (modern panels r1-r3 2027-01-01: roads crossing the canal with no bridge)
-  const XROAD = new Set(['main', 'street', 'road', 'lane', 'alley']), crossW = (x, y) => XROAD.has(at(x, y)) && ((WATERK.has(at(x, y - 1)) && WATERK.has(at(x, y + 1))) || (WATERK.has(at(x - 1, y)) && WATERK.has(at(x + 1, y))) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WATERK.has(at(x + dx, y + dy)) && at(x - dx, y - dy) === 'bridge'));
+  const XROAD = new Set(['main', 'street', 'road', 'lane', 'alley']), wet2 = (x, y, dx, dy) => WATERK.has(at(x + dx, y + dy)) || (XROAD.has(at(x + dx, y + dy)) && WATERK.has(at(x + 2 * dx, y + 2 * dy))),   /* a road two cells wide over the canal: water beyond the other lane (modern panels r6-r9: no parapet where the road met the canal) */
+    crossW = (x, y) => XROAD.has(at(x, y)) && ((wet2(x, y, 0, -1) && wet2(x, y, 0, 1)) || (wet2(x, y, -1, 0) && wet2(x, y, 1, 0))) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WATERK.has(at(x + dx, y + dy))) || XROAD.has(at(x, y)) && ( [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WATERK.has(at(x + dx, y + dy)) && at(x - dx, y - dy) === 'bridge'));
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'bridge' && !crossW(x, y)) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (!WATERK.has(n)) continue; const big = n === 'river';
       const [x0, z0, x1, z1] = dx > 0 ? [x + .86, y, x + 1, y + 1] : dx < 0 ? [x, y, x + .14, y + 1] : dy > 0 ? [x, y + .86, x + 1, y + 1] : [x, y, x + 1, y + .14];
