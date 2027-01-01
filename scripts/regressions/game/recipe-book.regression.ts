@@ -15,7 +15,7 @@ const yieldsOf = (family: string) => {
   const game = { kit } as Pick<GameWorld, "kit"> as GameWorld;
   return [...worldGatherYields(game), ...worldSeasonCrops(game)];
 };
-const stations = ["camp", "town", "forge", "workbench", "still", "loom", "stove", "enchanting", "tannery", "study"];
+const stations = ["camp", "town", "forge", "workbench", "still", "loom", "stove", "enchanting", "tannery"];
 const types: CombatItemEffect["type"][] = ["heal", "damage", "buff", "debuff", "status", "utility"];
 const targets: CombatItemEffect["target"][] = ["self", "ally", "enemy", "any"];
 const materialIds = new Set([

@@ -398,6 +398,24 @@ body {
 .gm-muted {
   color: var(--gm-muted);
 }
+/* The Skills page's practised skills (MemberPage): two columns of meters under each group's name. */
+.gm-life {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.375rem 1.5rem;
+  margin-top: 0.875rem;
+}
+.gm-life > h4 {
+  grid-column: 1 / -1;
+  color: var(--gm-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gm-life > .is-new {
+  opacity: 0.6;
+}
 .gm-pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));

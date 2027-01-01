@@ -16,7 +16,7 @@ import { cn } from "../../lib/utils";
 export type LifeSkillGroup = "gathering" | "making" | "trade";
 const GATHERING = new Set<GameLifeSkill>(Object.values(GAME_GATHER_SKILL));
 export const lifeSkillGroup = (skill: GameLifeSkill): LifeSkillGroup =>
-  GATHERING.has(skill) ? "gathering" : skill === "trading" ? "trade" : "making";
+  GATHERING.has(skill) ? "gathering" : skill === "trading" || skill === "research" ? "trade" : "making";
 export const LIFE_SKILL_GROUPS: readonly LifeSkillGroup[] = ["gathering", "making", "trade"];
 
 export interface LifeSkillRow {

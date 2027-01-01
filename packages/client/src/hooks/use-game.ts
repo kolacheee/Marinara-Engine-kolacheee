@@ -1506,6 +1506,7 @@ export function useOverworldCraft() {
       chatId: string;
       body:
         | { kind: "craft"; recipe: string; by?: string }
+        | { kind: "research"; recipe: string; by?: string }
         | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }

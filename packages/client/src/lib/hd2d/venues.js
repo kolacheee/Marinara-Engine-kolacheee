@@ -156,7 +156,7 @@ function gaming(o) { const k = o.kit, cas = o.casino || !powered(k);
       P('planter', 0, 0, 1, 1, 0); P('desk', 1, 12, 1, 1, 0); P('chair', 1, 11, 1, 1, 2); P('chest', 4, 12, 1, 1, 0); P('cupboard', 5, 12, 1, 1, 0); for (const x of [6, 7, 10]) P('crate', x, 12, 1, 1, 0); P('barrel', 9, 12, 1, 1, 0); wc(P, 11, 10, 16, 12); }); }
 
 // ---------------------------------------------------------------- what a company buys: a workshop, a warehouse, and its stations
-const STATION = { forge: [['forge', 2, 2], ['anvil', 1, 1]], stove: [['stove', 2, 1], ['worktop', 1, 1]], workbench: [['workbench', 2, 1], ['crate', 1, 1]], loom: [['loom', 2, 2], ['sack', 1, 1]], still: [['distillery', 2, 1], ['barrel', 1, 1]], enchanting: [['enchantbench', 2, 1], ['crystals', 1, 1]], tannery: [['rack', 2, 1], ['vat', 1, 1]], study: [['desk', 1, 1], ['shelf', 1, 1]] };
+const STATION = { forge: [['forge', 2, 2], ['anvil', 1, 1]], stove: [['stove', 2, 1], ['worktop', 1, 1]], workbench: [['workbench', 2, 1], ['crate', 1, 1]], loom: [['loom', 2, 2], ['sack', 1, 1]], still: [['distillery', 2, 1], ['barrel', 1, 1]], enchanting: [['enchantbench', 2, 1], ['crystals', 1, 1]], tannery: [['rack', 2, 1], ['vat', 1, 1]] };
 // what the older settings have in place of a piece they never made
 const STAND_IN = { medieval: { stove: 'hearth', worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand' }, eastern: { worktop: 'cupboard', wardrobe: 'cupboard', till: 'desk', planter: 'candlestand', bookstack: 'press', teatable: 'table' } };   // an eastern library keeps its books in closed presses
 /** Company workshop: a bay along the back wall for each station it has (those not bought yet stand empty). */
