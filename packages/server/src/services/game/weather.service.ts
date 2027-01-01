@@ -245,7 +245,7 @@ export function resolveCombatWeather(
     typeof raw === "string" ? { type: raw } : raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const type = normalizeWeatherType(source.type);
   const aboard = environment?.trim().toLowerCase() === "spaceship";
-  const onHull = toldOutInSpace(place) || toldOutInSpace(environment);
+  const onHull = exposure === "exposed" || toldOutInSpace(place) || toldOutInSpace(environment);
   // No planet's sky reaches a ship: "Overcast" headed a fight in a corridor, and one on the hull stood "Outdoors"
   // (space playtest, 2027-01-01).
   if (aboard && !isSpaceWeather(type))

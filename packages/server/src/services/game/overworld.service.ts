@@ -755,12 +755,15 @@ export function createOverworld(db: DB) {
       return new GameRouteRefusal(409, { error: "There are no rooms to be had here." });
     // A night that would give nobody anything back is not paid for.
     const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime | undefined) ?? createInitialTime());
-    const nowHour = ((meta.gameTime as GameTime | undefined) ?? createInitialTime()).hour;
-    if (lodging?.money && !lodging.home && nowHour >= 6 && nowHour < 16 && !(await gameLivesByNight(meta))) {
-      const hours = await gameNightTooSoon(db, chatId, nowMinutes);
+    const sinceMidnight = nowMinutes % 1440;
+    const byDayNow = sinceMidnight >= 6 * 60 && sinceMidnight < 16 * 60;
+    if (lodging?.money && !lodging.home && !(await gameLivesByNight(meta))) {
+      // From the afternoon on the rooms are kept to the morning, and its last eight hours are the sleep.
+      const wait = sinceMidnight >= 16 * 60 ? Math.max(0, 23 * 60 - sinceMidnight) : 0;
+      const hours = await gameNightTooSoon(db, chatId, nowMinutes + wait);
       if (hours > 0)
         return new GameRouteRefusal(409, {
-          error: `It is too soon to sleep again: rooms taken now would give nothing back. Try again in ${hours === 1 ? "an hour" : `${hours} hours`}, or from 16:00 on for the night.`,
+          error: `It is too soon to sleep again: rooms taken now would give nothing back. Try again in ${hours + Math.ceil(wait / 60) === 1 ? "an hour" : `${hours + Math.ceil(wait / 60)} hours`}${byDayNow ? ", or from 16:00 on for the night" : ""}.`,
         });
     }
     const townName = lodging
@@ -2275,10 +2278,16 @@ export function createOverworld(db: DB) {
     const money = await gameHomeMoney(db, chatId);
     const members = await overworldMembers(chatId, meta);
     // Whoever's sheet was made with a kit has their coins with it: a second purse lay on top (Sonnet Old-School playtest,
-    // 2026-12-27).
-    const kitted = activeGamePartyCards(meta).some(
-      (card) => (readRulesetBuilderState((card as { rulesetSheet?: unknown }).rulesetSheet).startingGear ?? []).length,
-    );
+    // 2026-12-27). A ruleset with no money of its own gives none with its kits, unless the bags show some (Genesys
+    // playtest, 2027-01-01: a bounty hunter with a horse to buy and not a cent).
+    const stored = normalizeGameInventoryStacks(meta.gameInventory);
+    const kitted =
+      activeGamePartyCards(meta).some(
+        (card) =>
+          (readRulesetBuilderState((card as { rulesetSheet?: unknown }).rulesetSheet).startingGear ?? []).length,
+      ) &&
+      (!!(await overworldRulesetDefinition(meta))?.items?.currencies?.length ||
+        (!!money && gameHomePayers(stored).some((holder) => gameInventoryCoinWorth(stored, holder, money.family) > 0)));
     const worth =
       money && !kitted
         ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)
