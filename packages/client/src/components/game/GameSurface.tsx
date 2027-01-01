@@ -400,7 +400,7 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
+import { toldSpaceWeather, worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -5949,7 +5949,14 @@ function GameSurfaceComponent({
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
     weatherMsgRef.current = latestAssistantMsg.id;
-    updateWeather.mutate({ chatId: activeChatId, action, location: gameSnapshot?.location ?? "" });
+    // out in space, a storm the story tells moves the weather even with no scene model to read it
+    const inSpace = (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space";
+    const told = inSpace ? toldSpaceWeather(latestAssistantMsg.content) : null;
+    updateWeather.mutate(
+      told
+        ? { chatId: activeChatId, action: "set", type: told, location: gameSnapshot?.location ?? "" }
+        : { chatId: activeChatId, action, location: gameSnapshot?.location ?? "" },
+    );
   }, [
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,
