@@ -20,16 +20,16 @@ const ARMS: ReadonlyArray<readonly [Arm, RegExp]> = [
   ["bow", /^(?:bow|longbow|shortbow|crossbow|sling)s?$/u],
   [
     "blade",
-    /^(?:kni(?:fe|ves)|(?:dagger|sword|shortsword|longsword|greatsword|machete|blade|razor|cleaver|sabre|saber|katana|scimitar|rapier|shiv|stiletto|bayonet|falchion|cutlass)(?:e?s)?)$/u,
+    /^(?:kni(?:fe|ves)|(?:dagger|sword|shortsword|longsword|greatsword|machete|blade|razor|cleaver|sabre|saber|katana|scimitar|rapier|shiv|stiletto|bayonet|falchion|cutlass|sickle)(?:e?s)?)$/u,
   ],
-  ["axe", /^(?:axes?|hatchets?|handaxes?|greataxes?|battleaxes?)$/u],
+  ["axe", /^(?:picks?|pickaxes?|axes?|hatchets?|handaxes?|greataxes?|battleaxes?)$/u],
   [
     "pole",
-    /^(?:spear|longspear|shortspear|trident|stake|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance)s?$/u,
+    /^(?:spear|longspear|shortspear|trident|stake|halberd|pike|pitchfork|glaive|javelin|harpoon|polearm|lance|scythe)s?$/u,
   ],
   [
     "blunt",
-    /^(?:bat|club|iron|crowbar|pipe|wrench|hammer|warhammer|mace|staff|stick|chain|cudgel|baton|nightstick|truncheon|flail|greatclub|maul|morningstar|quarterstaff|poker|cane|mallet|sledgehammer|bottle)s?$/u,
+    /^(?:bat|club|iron|crowbar|pipe|wrench|hammer|warhammer|mace|staff|stick|chain|cudgel|baton|nightstick|truncheon|flail|greatclub|maul|morningstar|quarterstaff|poker|cane|mallet|sledge|sledgehammer|shovel|spade|bottle)s?$/u,
   ],
 ];
 const MELEE: readonly Arm[] = ["blunt", "blade", "axe", "pole"];
@@ -43,8 +43,11 @@ function armIn(words: string): { arm: Arm; name: string; word: string } | undefi
   for (let at = 0; at < parts.length; at++) {
     const word = parts[at]!.toLowerCase();
     const arm = ARMS.find(([, said]) => said.test(word))?.[0];
+    if (!arm) continue;
+    // "Pick a pocket" is no weapon, nor is a lock pick.
+    if (/^picks?$/u.test(word) && (at < parts.length - 1 || /^lock$/iu.test(parts[at - 1] ?? ""))) continue;
     // "Iron" alone is a metal, as in an iron ring.
-    if (!arm || (word === "iron" && !/^(?:tire|tyre|branding|fire|soldering)$/iu.test(parts[at - 1] ?? ""))) continue;
+    if (word === "iron" && !/^(?:tire|tyre|branding|fire|soldering)$/iu.test(parts[at - 1] ?? "")) continue;
     const said = parts
       .slice(Math.max(0, at - 2), at + 1)
       .filter((one) => !/^(?:an?|the|his|her|their|its|two|three|both|and|or|with|of|in|big|old)$/iu.test(one))
@@ -208,6 +211,8 @@ export function rulesetDisarmAsTold(foe: RulesetCombatant): void {
   if (left.some((action) => action.kind === "attack" && action.damage && !action.reaction)) foe.actions = left;
 }
 
+const SHORT_BLADE = /\b(?:knife|knives|dagger|dirk|stiletto|shiv|switchblade|kukri)\b/iu;
+
 /**
  * Puts the told weapon in a foe's hands: its nearest weapon takes the name, and where the foe's own name says what it
  * carries, its other weapons are left behind. A foe with nothing alike gets the weapon beside what it has.
@@ -235,7 +240,9 @@ export function rulesetArmAsTold(
   const trade =
     told.name.toLowerCase() === told.word &&
     /^(?:knife|gun|pistol|rifle|club|blade|sword|axe|bow|spear|staff)$/u.test(told.word) &&
-    blowArm(near) === told.arm;
+    blowArm(near) === told.arm &&
+    // (a cutpurse told with a knife swung the scimitar of its bestiary entry: live playtest, 2027-01-01)
+    (!/^(?:knife|sword)$/u.test(told.word) || (told.word === "knife") === SHORT_BLADE.test(near.label));
   if (!same && !trade) near.label = told.name;
   if (told.arm === "fire" && blowArm(near) === "fire" && !same && near.damage) {
     const fire = definition.combat?.damageTypes?.find((type) => type.toLowerCase() === "fire");

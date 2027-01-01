@@ -69,6 +69,7 @@ export const MARINARA_KIT_SETTINGS: Readonly<Record<string, MarinaraItemSetting>
   cyberpunk: "scifi",
   space_opera: "scifi",
   post_apocalyptic: "wasteland",
+  zombie_outbreak: "wasteland",
 };
 
 /** Where a game's items come from: its setting family (null: neutral) and its kit, if any. */

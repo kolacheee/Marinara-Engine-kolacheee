@@ -269,6 +269,13 @@ try {
     "The dog snarls.\n[foes: 1 dog]",
   );
   assert.equal(withFightLeftToStory(snarl, "I shout at the dog."), snarl);
+  assert.equal(
+    withFightLeftToStory(
+      'The dog snarls.[combat: enemies="Dog:2:12:3:2:3] It waits. [choices: run]',
+      "[combat_result]\nOUTCOME: NOT PLAYED",
+    ),
+    "The dog snarls. It waits. [choices: run]",
+  );
 
   // Whoever is down already takes no part, and with nobody left to fight nothing starts.
   const down = (who: string, up = 0) =>

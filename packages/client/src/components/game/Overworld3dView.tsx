@@ -362,6 +362,11 @@ export function Overworld3dView({
                             : "game.overworld3d.gatherHold",
                     { item: nearNode.item ?? "" },
                   )}
+              {nearNode.showing === "legendary" && nearNode.legend
+                ? ` ${t("game.overworld3d.gatherSeesLegend", { legend: nearNode.legend })}`
+                : nearNode.showing === "rare" && nearNode.rare
+                  ? ` ${t("game.overworld3d.gatherSeesRare", { rare: nearNode.rare })}`
+                  : ""}
             </span>
             <button type="button" onClick={() => void take(nearNode)}>
               {t(

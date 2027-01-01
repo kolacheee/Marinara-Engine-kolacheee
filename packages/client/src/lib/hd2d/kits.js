@@ -19,6 +19,7 @@ export const kitPeriod = () => PERIOD;
 /** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
 export function interiorKitFor(family, kitId) {
   if (kitId === 'cyberpunk') return 'cyber';
+  if (kitId === 'zombie_outbreak') return 'modern';   // the overgrown town of today: homes of today inside, the 'fallen' exterior kit outside (townKitFor)
   switch (family) {
     case 'modern': case 'jazz_age': return 'modern';   // the 1920s' own pieces and finishes go over it (setKitPeriod, twenties.js)
     case 'scifi': return 'space';
@@ -26,6 +27,14 @@ export function interiorKitFor(family, kitId) {
     case 'wuxia': return 'eastern';
     default: return null;
   }
+}
+
+/** The exterior kit a world's towns wear over their interior kit, where it has its own (null: the interior kit's): the 1920s
+ *  streets over the modern flat, the overgrown town over the modern houses. */
+export function townKitFor(family, kitId, variant) {
+  if (family === 'jazz_age') return 'twenties';
+  if (variant === 'overgrown' || kitId === 'zombie_outbreak') return 'fallen';
+  return null;
 }
 
 // The modelled furniture (glb/*.json) each kit uses. A town loads its kit's once it stands; until then the kit's plain builders do.
@@ -212,7 +221,7 @@ export function makeKit(name, h) {
       const g = new THREE.Group(), rim = name === 'space' ? white : pl(0xe8ecee, { rough: .35 }), W = w * .96, D = d * .96;
       for (const sz of [-1, 1]) box(W, .1, .16, rim, 0, .05, sz * (D / 2 - .08), g); for (const sx of [-1, 1]) box(.16, .1, D, rim, sx * (W / 2 - .08), .05, 0, g);
       const wt = box(W - .3, .02, D - .3, pl(name === 'cyber' ? 0x1a6a8a : period ? 0x4a8a8a : 0x4aa8c8, { rough: .05, metal: .1, emissive: name === 'cyber' ? 0x0a4a6a : 0x0a3a4a, ei: .5 }), 0, .02, 0, g); wt.castShadow = false;
-      if (D > 1.6 && !period) { const ln = box(W - .4, .03, .03, pl(0xc84040, { rough: .5 }), 0, .06, 0, g); ln.castShadow = false; }   // lanes for swimmers; the 1920s' plunge bath has none
+      if (D > 1.6 && !period && name !== 'space') { const ln = box(W - .4, .03, .03, pl(0xc84040, { rough: .5 }), 0, .06, 0, g); ln.castShadow = false; }   // lanes for swimmers; the 1920s' plunge bath has none
       for (const sx of [-1, 1]) { const h = cyl(.02, .02, .7, met(), W / 2 - .3 + sx * .14, .35, -D / 2 + .22, g, 6); h.rotation.x = .2; } return g; },
     // two bicycles in a floor stand (fork, the flats' bike store; QC r4: lockers)
     bikerack: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; box(.5, .04, L * .9, met(), 0, .02, 0, gg);

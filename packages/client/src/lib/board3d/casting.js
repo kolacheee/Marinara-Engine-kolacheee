@@ -115,6 +115,15 @@ vampire-spawn,blood-courtier spy:vampire
 pale-thrall commoner:vampire
 zombie,hearthless-sire commoner:revenant
 ghoul,ghast,ditch-ghoul,crypt-gorger waster:revenant bald=1
+walker,riot-gear-walker,armoured-dead commoner:revenant skin=#9aa08a
+runner,screamer waster:revenant skin=#a8a490
+bloater thug:revenant skin=#8a9a6a wide=1.4
+swollen-infected,hulking-infected,juggernaut-infected thug:revenant skin=#8a9272 wide=1.45 tall=1.15
+spore-host,fungal-shambler commoner:revenant skin=#a89a6a
+infected-hound,starved-pack-dog,feral-dog =wolf skin=#6a5e50 fur=#4a4038
+infected-bear,zoo-escaped-bear,ravaged-grizzly =bear
+feral-pig,corpse-fed-boar,infected-boar,old-tusker =boar
+carrion-crow,corpse-vulture,murder-of-crows =raven
 wight veteran:revenant
 lich cultfanatic:undead glow=#70f0c0
 skeleton,barrow-bones soldier:undead skin=#e8e0cc
@@ -660,6 +669,8 @@ function shapeOf(name, given) {
   return { ...c, el: CAST[given].el, col: { ...c.col, ...tone } };
 }
 
+/** What an outbreak's dead wear (folk3d/foes.js): everyday clothes of the town, dulled and bloodied. */
+const DEAD_KINDS = ["deadtee", "deadhood", "deadoffice", "deadwork", "deadcoat", "deadtee"];
 /** Words for somebody alive, and for what is not. */
 const LIVING = /\b(?:m[ae]n|wom[ae]n|guy|fellow|lad|boy|girl|lady|youth|person)\b/i;
 const CORPSE =
@@ -703,11 +714,11 @@ export function rolesFor(who) {
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
   if (who.ally)
     return {
-      party: `/party-sprites/${FOLK[who.kit] ? who.kit : "high_fantasy"}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ""}`,
+      party: `/party-sprites/${FOLK[who.kit] ? who.kit : who.kit === "zombie_outbreak" ? "modern_day" : "high_fantasy"}/${(who.seat ?? 0) % 4}.png${who.name ? `?who=${encodeURIComponent(who.name)}` : ""}`,
     };
   // (who.creature is foe-...: a person already, so a "Rat Catcher" is no rat.) The same name is the same person in every fight; of several with one name, each is somebody else
   const seed = 1 + (hash(who.name && !who.many ? who.name : `${who.name ?? ""}${who.id}`) % 900),
-    kit = FOLK[who.kit] ? who.kit : "high_fantasy";
+    kit = FOLK[who.kit] ? who.kit : who.kit === "zombie_outbreak" ? "modern_day" : "high_fantasy";
   // what a name puts in brackets tells one from another ("Hunter (Bat)", with a baseball bat) and names no creature
   const full = who.name,
     bare = (full ?? "").replace(/\s*\([^)]*\)?/g, " ").trim();
@@ -718,6 +729,9 @@ export function rolesFor(who) {
     who = { ...who, creature: "foe-person", name: who.name.replace(/\bghouls?\b/gi, "retainer") };
   if (who.creature && !/^foe-/.test(who.creature)) {
     const c = shapeOf(who.name, who.creature) ?? CAST[who.creature];
+    // a zombie outbreak's dead are the town's own people: what they wore the day it began, torn, and empty hands
+    if (c?.race === "revenant" && who.kit === "zombie_outbreak" && !who.look)
+      return { ...c, kind: /riot|armou?red/i.test(who.name ?? "") ? "deadriot" : DEAD_KINDS[seed % DEAD_KINDS.length], seed, size: who.size };
     // somebody the fight or the story describes is as described, in what their kind wears and carries
     const person = c && who.look && !c.beast && (!c.race || c.race === "revenant");
     return c ? { ...c, seed, size: who.size, ...(person ? { look: who.look, kit, col: c.race ? c.col : {} } : {}) } : null;

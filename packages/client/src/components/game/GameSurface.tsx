@@ -340,7 +340,12 @@ import {
   resolveDialogueFullBodyPose,
   resolveFullBodySprite,
 } from "../../lib/game-full-body-pose";
-import { characterNamesMatch, findNamedEntry, hasExactNamedEntry } from "../../lib/game-character-name-match";
+import {
+  characterNamesMatch,
+  findNamedEntry,
+  hasExactNamedEntry,
+  isShortFormOfCharacterName,
+} from "../../lib/game-character-name-match";
 import { normalizeGameSegmentEdit, serializeGameSegmentEdit, type GameSegmentEdit } from "../../lib/game-segment-edits";
 import { findReplayStoryboardKeyframe } from "../../lib/game-storyboard-keyframes";
 import {
@@ -14500,7 +14505,12 @@ function GameSurfaceComponent({
           ...(fought?.ruleset.party ?? []).map((one) => one.name),
         ];
         const apart = partyMembers.filter(
-          (one) => one.name && !fighting.some((name) => characterNamesMatch(name, one.name)),
+          (one) =>
+            one.name &&
+            // (two who share a surname are two people)
+            !fighting.some(
+              (name) => isShortFormOfCharacterName(name, one.name) || isShortFormOfCharacterName(one.name, name),
+            ),
         );
         if (apart.length && fighting.length)
           recapLines.push(

@@ -141,19 +141,45 @@ def dirt(seed, base, ruts=False):
         x, y = r.randint(N), r.randint(N); put(im, x, y, R[5]); put(im, x + 1, y, R[5]); put(im, x, y + 1, R[1]); put(im, x+1, y+1, R[1])
     return im
 
+def voronoi_edges(seed, cell):
+    r = np.random.RandomState(seed); pts = [(r.randint(N), r.randint(N)) for _ in range((N // cell) ** 2)]
+    yy, xx = np.mgrid[0:N, 0:N]; d1 = np.full((N, N), 1e9); d2 = np.full((N, N), 1e9)
+    for px, py in pts:
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                d = np.hypot(xx - px - ox, yy - py - oy); d2 = np.minimum(d2, np.maximum(d1, d)); d1 = np.minimum(d1, d)
+    return (d2 - d1) < 1.0
 def setts(seed, base, s=5):
-    R = hsv_ramp(base, 7, step=.08); im = np.zeros((N, N, 3), np.uint8); im[:] = R[0]
-    r = np.random.RandomState(seed)
-    for row in range(N // s):
-        off = (s // 2) * (row % 2)
-        for col in range(N // s + 1):
-            k = r.choice([2, 3, 3, 4, 4, 5]); x0 = col * s + off - s; y0 = row * s
-            for y in range(s - 1):
-                for x in range(s - 1):
-                    c = R[k]
-                    if y == 0 or x == 0: c = R[min(6, k + 1)]
-                    if y == s - 2: c = R[max(1, k - 1)]
-                    put(im, x0 + x, y0 + y, c)
+    # town paving seen from far above: a mottled stone surface with tiny, broken joints (a stone is a texel or two at
+    # this scale, so no stone grid shows), worn to earth along the middle in patches, a little moss at the edges
+    R = hsv_ramp(base, 7, step=.06); r = np.random.RandomState(seed)
+    v = fbm(seed, Gs=(4, 8, 16, 32)); im = quant(v, R, [(0, 2), (.38, 3), (.62, 4)])
+    sp = r.rand(N, N); im[sp < .16] = R[2]; im[sp > .9] = R[5]
+    j = voronoi_edges(seed + 1, 3) & (fbm(seed + 2, Gs=(16, 32)) > .5) & (r.rand(N, N) < .55); im[j] = R[1]
+    D = hsv_ramp((140, 118, 88), 5, step=.07); wear = fbm(seed + 4, Gs=(4, 8, 16)) > .7
+    im[wear & (r.rand(N, N) < .7)] = D[2]
+    for _ in range(140):
+        x, y = r.randint(N), r.randint(N); put(im, x, y, (104, 118, 76))
+    return im
+
+def concrete(seed, base, joint=5, lines=None):
+    # pavement seen from far above: pale concrete, a faint joint every few texels (one step darker, broken), stains
+    R = hsv_ramp(base, 7, step=.05); r = np.random.RandomState(seed)
+    v = fbm(seed, Gs=(4, 8, 16, 32)); im = quant(v, R, [(0, 3), (.34, 4), (.66, 5)])
+    sp = r.rand(N, N); im[sp < .1] = R[3]; im[sp > .94] = R[6]
+    yy, xx = np.mgrid[0:N, 0:N]; J = ((xx % joint == 0) | (yy % joint == 0)) & (r.rand(N, N) < .6); im[J] = R[2]
+    st = fbm(seed + 3, Gs=(8, 16, 32)) > .7; im[st & (sp < .5)] = R[2]
+    return im
+
+def parking(seed):
+    # a car park: asphalt with bays a car wide (5 texels) and 9 deep, faded lines, oil stains
+    im = tiled(f'{_CX}/modern/asphalt.png').copy(); r = np.random.RandomState(seed)
+    for y in range(N):
+        for x in range(N):
+            by, bx = y % 22, x % 5
+            if bx == 0 and by not in (0, 10, 11, 21) and r.rand() < .7: im[y, x] = (150, 152, 150)
+    for _ in range(60):
+        x, y = r.randint(N), r.randint(N); put(im, x, y, (56, 58, 64)); put(im, x + 1, y, (60, 62, 68))
     return im
 
 def field_rows(seed, base, row=6, kind='crop'):
@@ -284,7 +310,7 @@ layer('rock', strata(21, (152, 144, 134), cell=12, stretch=3.4))
 layer('rock_dark', strata(22, (112, 113, 124), cell=13, stretch=3.4, crack=1))
 layer('scree', pebbles(23, (160, 152, 140), (124, 116, 104)))
 layer('road', dirt(24, (150, 122, 86)))
-layer('setts', setts(25, (132, 124, 112)))
+layer('setts', setts(25, (138, 134, 128)))
 layer('shingle', gravel(26, (176, 166, 148), size=(1, 3), n=1300))
 layer('mud', dirt(27, (92, 76, 56)))
 layer('ash', gravel(28, (96, 88, 82), size=(1, 2), n=500))
@@ -299,14 +325,6 @@ layer('farmyard', dirt(36, (128, 106, 78)))
 layer('riverbed', gravel(37, (110, 104, 88), size=(1, 3), n=700))
 
 # cracked ground: dry earth broken into small polygons (wasteland); old concrete/asphalt slabs with weeds (ruins)
-def voronoi_edges(seed, cell):
-    r = np.random.RandomState(seed); pts = [(r.randint(N), r.randint(N)) for _ in range((N // cell) ** 2)]
-    yy, xx = np.mgrid[0:N, 0:N]; d1 = np.full((N, N), 1e9); d2 = np.full((N, N), 1e9)
-    for px, py in pts:
-        for ox in (-N, 0, N):
-            for oy in (-N, 0, N):
-                d = np.hypot(xx - px - ox, yy - py - oy); d2 = np.minimum(d2, np.maximum(d1, d)); d1 = np.minimum(d1, d)
-    return (d2 - d1) < 1.0
 def cracked(seed, base, cell=7):
     R = hsv_ramp(base, 7, step=.07); r = np.random.RandomState(seed); v = fbm(seed + 3)
     im = quant(v, R, [(0, 2), (.4, 3), (.6, 4)])
@@ -315,24 +333,24 @@ def cracked(seed, base, cell=7):
     for _ in range(220):
         x, y = r.randint(N), r.randint(N); put(im, x, y, R[5])
     return im
-def slabs(seed, base, s=16, weeds=200):
+def slabs(seed, base, s=16, weeds=200, fill=None, gone_at=.52):
     # a ruined city's ground: broken paving of uneven slabs, many lifted or gone to dirt and sand, cracks and weeds
     R = hsv_ramp(base, 7, step=.07); r = np.random.RandomState(seed)
     D = hsv_ramp((138, 114, 84), 5, step=.08); im = np.zeros((N, N, 3), np.uint8)
     dv = fbm(seed + 3); im[:] = D[2]; im[dv > .58] = D[3]; im[dv < .4] = D[1]
-    gone = fbm(seed + 7, Gs=(4, 8, 16)) < .52
+    gone = fbm(seed + 7, Gs=(4, 8, 16)) < gone_at
+    if fill is not None: im[:] = fill
     y = 0
     while y < N:
-        h = r.choice([7, 9, 11, 12]); x = -r.randint(0, 12)
+        h = r.choice([3, 4, 4, 5]); x = -r.randint(0, 6)
         while x < N:
-            w = r.choice([9, 11, 14, 17]); k = r.choice([2, 3, 3, 4, 4, 5])
-            for yy in range(1, h - 1):
-                for xx in range(1, w - 1):
+            w = r.choice([3, 4, 5, 6]); k = r.choice([2, 3, 3, 4, 4, 5])
+            for yy in range(h - 1):
+                for xx in range(w - 1):
                     px, py = (x + xx) % N, (y + yy) % N
                     if gone[py, px] or r.rand() < .02: continue
                     c = R[k]
-                    if yy == 1: c = R[min(6, k + 1)]
-                    elif yy == h - 2 or xx == w - 2: c = R[max(1, k - 1)]
+                    if yy == 0 and r.rand() < .5: c = R[min(6, k + 1)]
                     im[py, px] = c
             x += w
         y += h
@@ -355,12 +373,42 @@ def tiled(path):
 import os
 _CX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'codex')
 layer('asphalt', tiled(f'{_CX}/modern/asphalt.png'))
-layer('sidewalk', (tiled(f'{_CX}/modern/sidewalk.png') * np.array([.8, .82, .85])).astype(np.uint8))
-_lawn = tiled(f'{_CX}/modern/lawn.png')
+layer('sidewalk', concrete(90, (168, 168, 164)))
+def lawn(seed):
+    # a mown lawn from far above: short even grass, faint mowing stripes a few texels wide (not a house wide)
+    im = grassy(seed, (100, 126, 70), tufts=160).astype(float); yy = np.mgrid[0:N, 0:N][0]
+    im[(yy // 3) % 2 == 0] *= 1.05
+    return np.clip(im, 0, 255).astype(np.uint8)
+_lawn = lawn(92)
 layer('lawn@summer', _lawn); layer('lawn@spring', _lawn); layer('lawn@autumn', autumnize(_lawn.copy(), .35)); layer('lawn@winter', winterize(_lawn.copy(), 84))
-layer('parking', tiled(f'{_CX}/modern/parking.png'))
+layer('parking', parking(91))
 layer('wetasphalt', tiled(f'{_CX}/cyber/asphalt_wet.png'))
 layer('grate', tiled(f'{_CX}/cyber/grate.png'))
+
+# the overgrown city (zombie and other fallen-modern worlds): the same broken paving and asphalt, taken back by grass.
+# Where the slabs are gone, grass fills in (not dirt); moss greens the slabs' edges; weeds thick in every crack.
+def wild(base_im, seed, grass, gone_at=.5, crack_cell=14, moss=(84, 112, 58)):
+    im = base_im.copy(); r = np.random.RandomState(seed)
+    gone = fbm(seed + 7, Gs=(4, 8, 16)) < gone_at
+    im[gone] = grass[gone]
+    M = hsv_ramp(moss, 5, step=.08); mv = fbm(seed + 9, Gs=(8, 16, 32))
+    mossy = (mv > .56) & ~gone
+    f = im.astype(float); f[mossy] = f[mossy] * .45 + np.array(M[2], float) * .55; im = f.astype(np.uint8)
+    e = voronoi_edges(seed, crack_cell) & (fbm(seed + 5, Gs=(16, 32)) > .42) & ~gone
+    G = hsv_ramp((92, 128, 58), 7)
+    ys, xs = np.nonzero(e)
+    for y, x in zip(ys, xs):
+        if r.rand() < .55: put(im, x, y, G[r.randint(2, 5)])
+        if r.rand() < .12: put(im, x, y - 1, G[5])
+    # rims: a dark line where grass meets slab, so the lifted paving reads as raised
+    rim = gone & ~np.roll(gone, 1, 0); im[rim & ~np.roll(gone, -1, 1)] = (70, 80, 52)
+    return im
+_ws = None   # old broken paving: slabs() over grass (below)
+_wg = grassy(86, (96, 132, 62), tufts=700, dry=(170, 160, 96))
+_wa = tiled(f'{_CX}/modern/asphalt.png')
+_wsp = grassy(86, (106, 148, 64), FLOW_SPRING, tufts=700)
+seasonal('wildslabs', wild(slabs(89, (128, 126, 120), fill=_wg, gone_at=.44), 87, _wg, gone_at=.22), wild(slabs(89, (128, 126, 120), fill=_wsp, gone_at=.44), 87, _wsp, gone_at=.22), autumnize(wild(slabs(89, (128, 126, 120), fill=_wg, gone_at=.44), 87, _wg, gone_at=.22), .45), seed=87, cover=.8)
+seasonal('wildasphalt', wild(_wa, 88, _wg, gone_at=.38, crack_cell=18), wild(_wa, 88, grassy(86, (106, 148, 64), FLOW_SPRING, tufts=700), gone_at=.38, crack_cell=18), autumnize(wild(_wa, 88, _wg, gone_at=.38, crack_cell=18), .4), seed=88, cover=.75)
 
 names = [n for n, _ in LAYERS]
 atlas = np.concatenate([im for _, im in LAYERS], axis=0)

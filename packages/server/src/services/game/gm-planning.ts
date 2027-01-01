@@ -401,9 +401,13 @@ const RULE_LINE = /^[^\S\r\n]*(?:(?:-[^\S\r\n]*){3,}|(?:\*[^\S\r\n]*){3,}|(?:_[^
 const ASKS_FOR_DICE =
   /^[^\S\r\n]*(?:please\s+)?(?:provide|supply|send|give me|return|share)\s+(?:me\s+)?the\s+(?:game\s+)?(?:engine(?:['’]s)?\b[^.!?\n[\]]*\b(?:results?|rolls?|outcomes?)|[^.!?\n[\]]*\b(?:check|dice|roll) (?:results?|outcomes?))\b[^.!?\n[\]]*[.!?]?[^\S\r\n]*/gimu;
 
+/** "[Damage unresolved: the damage total is needed before ...]", a note to the Engine (live playtest, 2027-01-01). */
+const STILL_OWED =
+  /[^\S\r\n]*\[(?:[\w-]+ )?(?:damage|harm|healing|check|roll|result|outcome)s? (?:unresolved|pending|needed|required|missing)\b[^[\]]*\]/giu;
+
 /** The reply without a sentence asked of the Engine, which the player cannot answer. */
 export function stripAskedDice(text: string): string {
-  const kept = text.replace(ASKS_FOR_DICE, "");
+  const kept = text.replace(ASKS_FOR_DICE, "").replace(STILL_OWED, "");
   return kept === text ? text : kept.replace(/\n{3,}/gu, "\n\n").trim();
 }
 

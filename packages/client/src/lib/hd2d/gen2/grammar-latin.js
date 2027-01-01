@@ -168,7 +168,7 @@ export const LATIN = {
     add('brewhouse', Math.max(rk >= 1 ? 1 : 0, Math.round(hh / 90)));
     if (rk === 0) add('bakehouse');
     if (!en && rk >= 2) add('bathhouse', ri(1, 2));
-    if (rk <= 1 && pf.basis !== 'port' && pf.basis !== 'fishing') add('barn');
+    if (rk <= 1 && pf.basis !== 'port' && pf.basis !== 'fishing' && (pf.setting !== 'modern' || r() < .4)) add('barn');   // few modern villages keep a farm store by the church (modern panels r3-r4 2027-01-01: the same shed south of every churchyard)
     if (pf.basis === 'port') add('cranehouse', ri(1, 2));
     if (pf.basis === 'mining') { add('windinghouse', 2 + rk); add('smelter', rk >= 1 ? 2 : 1); }
     return out;

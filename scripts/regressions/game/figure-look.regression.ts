@@ -108,6 +108,7 @@ assert.equal(foeLook("Rust Jackal", ["An attacker drops from the gantry. He swin
 assert.equal(foeLook("Rust Jackal", ["The stranger lowers her hood and draws a knife."])?.fem, true);
 assert.equal(foeLook("Rust Jackal", ["The stranger nods. Mara grips her spear."])?.fem, undefined);
 assert.equal(figureLookQuery("", { name: "Pipe Wrench" }, "post_apocalyptic"), '{"arm":"pipe"}');
+assert.equal(figureLookQuery("", { name: "Leather armor, Bow" }, "high_fantasy"), '{"arm":"bow"}');
 assert.equal(
   figureLookQuery("", { name: "Scrap Rebar Blade", kind: "longblade" }, "post_apocalyptic"),
   '{"arm":"cleaver"}',

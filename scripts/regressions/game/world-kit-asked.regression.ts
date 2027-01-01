@@ -17,6 +17,11 @@ const asks: Array<[string, string | null, string?]> = [
   ["The planet has two moons, and elves live on it", "high_fantasy"],
   ["Survivors in the wasteland, 2077", "post_apocalyptic"],
   ["The elven kingdom borders a wasteland", "high_fantasy"],
+  // a zombie game is the overgrown city of today, not a Mad Max desert (user question 2027-01-01)
+  ["A zombie apocalypse in the Midwest, five years after the outbreak", "zombie_outbreak"],
+  ["Survivors of the walking dead hole up in a mall", "zombie_outbreak"],
+  ["Vampires and a zombie in New Orleans", "modern_supernatural"],
+  ["A necromancer's zombie plague sweeps the elven kingdom", "high_fantasy"],
   ["A quiet jianghu tale", "wuxia_xianxia"],
   ["The realm of Eldoria in the year 1405", null],
   ["A small village by a lake", null],

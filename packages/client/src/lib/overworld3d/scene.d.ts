@@ -6,6 +6,10 @@ export interface GatherNodeView {
   kind: string;
   at: { x: number; y: number };
   item?: string;
+  /** A rare or legendary find lying there in plain sight, and what it is. */
+  showing?: "rare" | "legendary";
+  rare?: string;
+  legend?: string;
   taken?: boolean;
   /** The colour of an army's flags. */
   color?: string;

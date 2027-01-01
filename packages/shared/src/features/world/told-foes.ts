@@ -223,6 +223,12 @@ export function readToldFoeList(list: string): ToldFoe[] {
     const fallen = toldOut(said);
     const count = fallen ? Math.max(0, (told ?? 1) - fallen) : told;
     const name = read[3]!.replace(/^the\s+/iu, "").trim();
+    // ("3 robbers; indoors in a dark cramped pumphouse" had the pumphouse fight: live playtest, 2027-01-01)
+    if (
+      /^(?:indoors|outdoors|inside|outside|in|on|at|near|under|beneath|along|among|amid)\s/iu.test(name) &&
+      !isKind(name)
+    )
+      continue;
     if (!/\p{L}/u.test(name) || count === 0 || /^(?:none|nobody|no one|no foes)\b/iu.test(name)) continue;
     const many = count === undefined ? undefined : Math.min(count, left);
     out.push({ name, ...(many ? { count: many } : {}) });
@@ -287,7 +293,7 @@ export function toldFoeEnemies(
     each.mine.push(one);
   }
   return named
-    .flatMap(({ foe, mine }) => {
+    .flatMap(({ foe, mine }): Array<Record<string, unknown>> => {
       const count = foe.count ?? Math.max(1, mine.length);
       const single = count > 1 ? toldFoeOne(foe.name) : foe.name;
       const taken = new Set(mine.map((one) => String(one.name ?? "").toLowerCase()));
@@ -306,7 +312,14 @@ export function toldFoeEnemies(
       if (UNARMED.test(foe.name)) return all.map((one) => ({ ...one, unarmed: true }));
       // ("Tomas Silva (armed with a knife)" fought as a guard with a nightstick, Sonnet Fate playtest, 2027-01-01)
       const armed = ARMED.exec(foe.name)?.[1]?.trim();
-      return armed ? all.map((one) => ({ armed, ...one })) : all;
+      // "Sivrel, a human cutpurse armed with a knife" is called Sivrel in the fight. Where no creature was written for
+      // them the words stay, as they say what to build.
+      const called = count === 1 ? /^(\p{Lu}[^,()]{1,40}),\s/u.exec(foe.name)?.[1]?.trim() : undefined;
+      return all.map((one) => ({
+        ...(armed ? { armed } : {}),
+        ...one,
+        ...(called && one.creature && !isKind(called) ? { name: called } : {}),
+      }));
     })
     .slice(0, TOLD_FOES_MAX);
 }

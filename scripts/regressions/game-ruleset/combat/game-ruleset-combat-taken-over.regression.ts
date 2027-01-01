@@ -103,6 +103,8 @@ for (const name of ["Stun baton guard", "Fomor guard (baton)"]) {
 }
 assert.equal(rulesetToldArm("Pistol guard")?.name, "Pistol");
 assert.equal(rulesetToldArm("Iron Guard"), undefined);
+assert.equal(rulesetToldArm("Miner with a rusty pick")?.arm, "axe");
+assert.equal(rulesetToldArm("Thief", ["Pick a pocket", "Lock pick"]), undefined);
 // ── Told as unarmed, it leaves its weapons at home, and keeps them where it has no other blow ──
 {
   const thug = fighter(definition);

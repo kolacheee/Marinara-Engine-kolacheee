@@ -257,3 +257,23 @@ console.log("what a starting character already knows ok");
   assert.equal(gained(7, ["Bo"]), 6, "a master somewhere else teaches nobody");
 }
 console.log("teaching ok");
+
+// A find lying in plain sight (the owner 2027-01-01): a rare one comes with every take; a legendary one only with a
+// master's, and anyone less leaves it where it lies.
+{
+  const land = { seed: 5 } as GameWorld;
+  const seen: WorldGatherNode = { id: "g9", kind: "ore", at: { x: 1, y: 1 }, item: "Ore", rare: "Gem", amount: "some" };
+  const rare = Array.from({ length: 50 }, (_, i) => worldGatherRoll(land, { ...seen, showing: "rare" }, i));
+  assert.ok(
+    rare.every((take) => take.rare && take.found === "Gem"),
+    "a rare find in sight is always taken",
+  );
+  const legendary = { ...seen, showing: "legendary" as const, legend: "Star iron" };
+  assert.equal(worldGatherRoll(land, legendary, 1, undefined, 10).legend, "Star iron", "a master takes it");
+  const novice = worldGatherRoll(land, legendary, 1, undefined, 9);
+  assert.equal(novice.legend, undefined, "below level 10 it stays");
+  assert.match(novice.line, /left the Star iron where it lay/);
+  const plain = Array.from({ length: 400 }, (_, i) => worldGatherRoll(land, seen, i)).filter((take) => take.rare);
+  assert.ok(plain.length > 20 && plain.length < 60, "elsewhere a rare find still turns up now and then");
+}
+console.log("finds in plain sight ok");
