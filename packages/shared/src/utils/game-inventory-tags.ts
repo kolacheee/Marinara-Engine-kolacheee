@@ -212,6 +212,8 @@ export function resolveGameInventoryHolder(
   const members = party.members.filter((member) => normalizeCharacterLookupName(member) === key);
   if (members.length > 1) return { ok: false, reason: "ambiguous-character" };
   if (members.length === 1) return { ok: true, bag: { holder: members[0]! } };
+  // "Player" is the player, whatever their name is (Sonnet builder playtest, 2027-01-01: their pay was refused).
+  if (key === "player") return { ok: true, bag: {} };
   const former = stacks.find((stack) => stack.holder && normalizeCharacterLookupName(stack.holder) === key)?.holder;
   if (former) return { ok: true, bag: { holder: former } };
   // A shorter name only one member answers to, or the name with a nickname written inside it, as a

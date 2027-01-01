@@ -599,6 +599,9 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   // of "a field vest over a hoodie" the vest is what is seen
   const outer = clauses.map((clause) => clause.replace(/\bover (?:an?|the|his|her|their)\b.*$/, "")).join(" , ");
   let top = TOPS.find(([words]) => words.test(outer)) ?? TOPS.find(([words]) => words.test(said));
+  // a man's gown is a clerk's or a scholar's robe (Sonnet builder playtest, 2027-01-01: a palace clerk in a white dress)
+  if (top?.[1] === "longdress" && look.fem === false && /\bgown\b/.test(said))
+    top = TOPS.find(([, part]) => part === "robe") ?? top;
   // a coat with a dress is worn over it, and the dress is what shows below
   const dressed = top && /dress|flapper|gown/.test(top[1]) ? top : undefined;
   // ...and so is a jacket told beside a hoodie

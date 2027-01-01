@@ -358,6 +358,13 @@ export async function injectGameGmPromptRuntime(args: {
     if (npc.location) parts.push(`Last Known Location: ${npc.location}`);
     if (npc.notes?.length) parts.push(`Notes: ${npc.notes.join("; ")}`);
     appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata);
+    // What the world's maker wrote for the Game Master alone is told of a companion too (Sonnet builder playtest,
+    // 2027-01-01: their want and secret were told until they joined the party).
+    const made = args.world?.edits?.addedPeople?.find(
+      (each) => normalizeTextForMatch(each.name) === normalizeTextForMatch(name),
+    );
+    if (made?.wants) parts.push(`Wants: ${made.wants}`);
+    if (made?.secret) parts.push(`Secret the player must find out in play, never told outright: ${made.secret}`);
     partyCards.push({ name, card: parts.join("\n") });
   }
 

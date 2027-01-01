@@ -440,7 +440,7 @@ const CHILD_TOLD =
   /^(?:(?!\b(?:with|has|of|her|his|their|to|for|who)\b).)*\b(?:kid|child|schoolboy|schoolgirl|little (?:girl|boy)|urchin|orphan)\b/iu;
 /** The kit's word for the age those words give, when they give one and the kit has it. */
 function ageTold(text: string, ages: readonly string[]): string | undefined {
-  const told = /\bmiddle[- ]aged\b/iu.test(text)
+  const told = /\b(?:middle[- ]aged|widow|widower|veteran)\b/iu.test(text)
     ? "middle-aged"
     : /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(text)
       ? "old"
@@ -679,6 +679,8 @@ function worldArrived(
 
 /** One line telling a person apart: role, one trait, and how they look. */
 export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
+  // (whom the maker wrote is told of no people the maker never chose: a palace's court was "peoples of the borderlands",
+  // Sonnet builder playtest, 2027-01-01)
   const culture = kit.cultures.find((each) => each.id === person.culture)?.label ?? person.culture;
   return [
     person.role,
@@ -699,7 +701,11 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
             .join(", "),
         ]),
     person.family ?? "",
-    person.origin ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}` : culture,
+    person.origin
+      ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}`
+      : person.byHand
+        ? ""
+        : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
     worldPersonDrive(person),
   ]

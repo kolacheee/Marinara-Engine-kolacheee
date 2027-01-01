@@ -4172,6 +4172,18 @@ export function storyTurnPromptText(
     lines.push(
       `The player has a choice to make${about ? `: ${about}` : ""}. The Engine shows it under your reply, so lead the scene to it, end where they have to choose, and never write a [choices:] tag or choose for them:`,
       ...shownNow.map((option) => `- ${option.text}`),
+      ...(() => {
+        // One that isn't open was asked for and nothing said why not (Sonnet builder playtest, 2027-01-01).
+        const flag = story.flags.find((each) => each.id === shownNow[0]!.choice);
+        const shut = (flag?.choice?.options ?? []).filter(
+          (option) => !shownNow.some((open) => open.event === `${flag!.id}-${option.id}`),
+        );
+        return shut.length
+          ? [
+              `Not open to them, because the party lacks something it takes (proof, an item, an ally): ${shut.map((option) => `"${option.text}"`).join(", ")}. Never name these yourself. If the player tries one, let the people there ask for what is missing, in a general way.`,
+            ]
+          : [];
+      })(),
       `Only when the player's message already does one of these in their own words, mark it with [story: event="<id>"] and tell what they do: ${shownNow.map((option) => `${option.event} (${option.text})`).join(", ")}.`,
     );
   }

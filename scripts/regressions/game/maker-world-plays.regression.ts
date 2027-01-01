@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
+  applyStoryTags,
   checkStoryScript,
   checkWorldBrief,
   compileGameWorld,
@@ -36,6 +37,7 @@ import {
 } from "../../../packages/shared/src/index.js";
 import { setupCardsWithPlayer } from "../../../packages/server/src/services/game/game-setup.service.js";
 import { withQuestItemsSourced } from "../../../packages/server/src/services/game/story-gifts.js";
+import { resolveGameInventoryHolder } from "../../../packages/shared/src/index.js";
 import { partyKitContext } from "../../../packages/server/src/services/game/combat-encounter-context.js";
 import { storyOpeningClock } from "../../../packages/server/src/services/game/story-shift.js";
 
@@ -385,3 +387,64 @@ assert.notEqual(homeOf(1), homeOf(2));
 const hours = worldTownHoursText(streets, 15, 1, ["Nell Ruddock"]);
 assert.match(hours, /Mr\. Pettifer: the home of Mr\. Pettifer/u);
 assert.doesNotMatch(hours, /Nell Ruddock:/u);
+
+// Round 11: a quest that ends in a choice keeps its deadline while the choice stands open, and the deadline's ending comes.
+const audience = checkStoryScript(titled, {
+  storyVersion: 1,
+  quests: [
+    {
+      id: "audience",
+      title: "The audience",
+      summary: "Name the poisoner.",
+      main: true,
+      limit: { turns: 3, do: [{ ending: "late" }] },
+      steps: [{ text: "Tell the court.", done: { on: "gm" } }],
+      reward: [{ choose: "whom" }],
+    },
+  ],
+  choices: [
+    {
+      id: "whom",
+      text: "Whom do you name?",
+      options: [
+        { id: "a", text: "Name Wei", if: [{ item: "Sealed Receipt", is: ">=", count: 1 }], do: [{ ending: "named" }] },
+        { id: "b", text: "Name Lian", do: [{ ending: "named" }] },
+      ],
+    },
+  ],
+  endings: [
+    { id: "late", title: "An Empty Seal", epilogue: "Nobody was named." },
+    { id: "named", title: "Named", epilogue: "Somebody was named." },
+  ],
+});
+assert.ok(audience.ok, JSON.stringify(audience));
+const court = gameStoryFromMetadata({ gameStory: audience.story }, titled)!;
+const said: string[] = [];
+const courtTurn = (reply: string) => {
+  const turn = storyTurn(court, {
+    game: titled,
+    replies: [...said],
+    latest: said.at(-1) ?? null,
+    repliesBefore: said.length,
+    told: [],
+    day: 1,
+    party: [],
+    player: "",
+  } as unknown as StoryTurnWorld);
+  said.push(turn.prepend + applyStoryTags(reply, court, titled, turn.state, turn.tripped));
+  return turn;
+};
+courtTurn("The court waits.");
+courtTurn('[story: event="quest-audience-1"] You step forward.');
+const offered = courtTurn("You bow and say nothing.");
+assert.match(storyTurnPromptText(court, offered), /Not open to them, .*"Name Wei"/u);
+assert.equal(offered.state.ended ?? null, null);
+let last = offered;
+for (let n = 0; n < 4 && !last.state.ended; n++) last = courtTurn("You wait.");
+assert.equal(last.state.ended, "late");
+
+// Pay for "Player" is the player's, whatever they are called.
+assert.deepEqual(resolveGameInventoryHolder("Player", { player: "Clem Dawson", members: ["Ruth"] }), {
+  ok: true,
+  bag: {},
+});
