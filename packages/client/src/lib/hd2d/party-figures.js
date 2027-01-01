@@ -55,7 +55,7 @@ export function setFigureSheet(C, png) {
 export const upright = (png) => (png?.endsWith('#down') ? png.slice(0, -5) : png);
 /** Puts a 3D figure in the plane's place (none: takes it away again), with the beast that goes with them. close: see pet.js. The plane stays as the handle everything else moves and hides. */
 export function embody(C, png, close = 1) {
-  const [sheet, pet] = splitPet(upright(png)); C.body?.drop(); C.body = standIn(sheet, png !== upright(png)); C.pet?.drop(); C.pet = pet ? follower(pet, { close }) : null; C.m.material.visible = !C.body;
+  const [sheet, pet] = splitPet(upright(png)); C.body?.drop(); C.body = standIn(sheet, png !== upright(png), true); C.pet?.drop(); C.pet = pet ? follower(pet, { close }) : null; C.m.material.visible = !C.body;
   if (!C.body) return;
   // the plane leans back and hangs by its middle; the figure stands upright with its feet on the ground
   const back = C.m.quaternion.clone().invert(), g = new THREE.Group(); C.m.scale.set(1, 1, 1);

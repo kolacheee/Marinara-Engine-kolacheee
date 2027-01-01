@@ -10,6 +10,11 @@ import {
   companyCartsHere,
   companyConvoy,
   companyFromMetadata,
+  companyThe,
+  companyBuildingLight,
+  COMPANY_DIM_WORK,
+  COMPANY_LAMP_FUEL,
+  type CompanyLight,
   companyStash,
   gameCraftQuality,
   gameStuffGrade,
@@ -211,6 +216,7 @@ import {
   companyPropertyAsk,
   companySellPieces,
   COMPANY_BEDS,
+  companyBuildingBeds,
   COMPANY_WARNING_TITLE,
   COMPANY_BUILDINGS,
   companyGuardAsk,
@@ -523,6 +529,9 @@ function heldTowns(
   return heard.length ? { held: Object.fromEntries(heard) } : {};
 }
 
+/** A job in a town's public workshop costs a quarter of a day's provisions. */
+const WORLD_WORKSHOP_FEE = 0.25;
+
 export function createOverworld(db: DB) {
   const roamFromMetadata = (meta: Record<string, unknown>) => {
     const at = meta.gameWorldAt as { x?: unknown; y?: unknown; near?: unknown; place?: unknown } | null | undefined;
@@ -704,6 +713,22 @@ export function createOverworld(db: DB) {
     const station = body.kind === "camp" ? "camp" : recipe!.station;
     if (station !== "camp" && !inTown)
       return new GameRouteRefusal(409, { error: "That needs a workshop in a settlement." });
+    const workshop =
+      station !== "camp"
+        ? await overworldWorkshop(chatId, meta, world, station, (meta.gameTime as GameTime) ?? createInitialTime())
+        : null;
+    if (workshop && "own" in workshop && workshop.light === "dark")
+      return new GameRouteRefusal(409, {
+        error:
+          `${companyThe(workshop.own)} is too dark to work in (${workshop.reason ?? "no light"}). Add windows or lamps on the Company page.`.replace(
+            /^./,
+            (c) => c.toUpperCase(),
+          ),
+      });
+    if (workshop && "public" in workshop && !workshop.open)
+      return new GameRouteRefusal(409, {
+        error: `The public workshops are closed until ${workshop.opens}:00. Wait for morning, or work in a workshop of your own with lamps.`,
+      });
     // (on a star map the party rests aboard wherever it is: there is no wild to camp in)
     // In a settlement the party takes rooms for the night instead (loop panel r3: a party in town at night was stuck):
     // paid in the game's coins, no meeting in the night, no tent or light needed.
@@ -777,6 +802,7 @@ export function createOverworld(db: DB) {
     const workers = recipe ? await overworldWorkers(chatId, meta) : [];
     const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const untouched = stacks;
       let next = stacks;
       let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
       let learnt: ReturnType<ReturnType<typeof overworldLabour>["learn"]> | null = null;
@@ -823,8 +849,20 @@ export function createOverworld(db: DB) {
           crew,
           body.kind === "craft" ? body.by : undefined,
         );
-        // a practised hand is quicker, and now and then gets one more out of the same goods
-        minutes = Math.max(1, Math.round(recipe.minutes * labour.perks.time));
+        // a practised hand is quicker, and now and then gets one more out of the same goods; dim light is slower
+        const dim = !!workshop && "own" in workshop && workshop.light === "dim";
+        minutes = Math.max(1, Math.round(recipe.minutes * labour.perks.time * (dim ? COMPANY_DIM_WORK.time : 1)));
+        // the public workshop's fee, paid before the work
+        let paidFee = "";
+        if (workshop && "public" in workshop && workshop.money && workshop.price > 0) {
+          const paid = gameHomePay(stacks, workshop.money, workshop.price);
+          if (!paid.ok) {
+            refused = `The public workshop asks ${workshop.said} for the use of its ${station === "town" ? "tools" : station}, and the party can't pay it.`;
+            return { stacks, journal: [], value: null };
+          }
+          stacks = paid.stacks;
+          paidFee = workshop.said;
+        }
         const extra =
           worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 17) < labour.perks.extra ? 1 : 0;
         const count = recipe.output.count + extra;
@@ -845,7 +883,7 @@ export function createOverworld(db: DB) {
             ? ("masterwork" as const)
             : recipe.graded
               ? gameCraftQuality(
-                  labour.level + stuff * GAME_STUFF_LEVELS,
+                  labour.level + (dim ? COMPANY_DIM_WORK.level : 0) + stuff * GAME_STUFF_LEVELS,
                   gameRecipeWork(recipe).difficulty,
                   worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 19),
                 )
@@ -869,13 +907,13 @@ export function createOverworld(db: DB) {
         );
         if (outcome.results.some((result) => !result.ok)) {
           refused = `Not enough to make ${recipe.output.item}.`;
-          return { stacks, journal: [], value: null };
+          return { stacks: untouched, journal: [], value: null };
         }
         next = outcome.stacks;
         journal = outcome.journal;
         learnt = labour.learn(minutes);
         levelUp = learnt.up;
-        line = `${labour.who} made ${count} × ${quality ? `${quality} ` : ""}${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : inTown ? "at a hearth in town" : "at camp") : "in a workshop"}`;
+        line = `${labour.who} made ${count} × ${quality ? `${quality} ` : ""}${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : inTown ? "at a hearth in town" : "at camp") : workshop && "own" in workshop ? `in ${companyThe(workshop.own)}${dim ? " (in dim light)" : ""}` : `in a public workshop${paidFee ? ` for ${paidFee}` : ""}`}`;
       } else if (!lodging)
         line = ambush
           ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
@@ -2058,11 +2096,22 @@ export function createOverworld(db: DB) {
     const found = await townOf(chatId, meta, world);
     const owned = (found?.present.homes ?? []).filter((each) => each.placeId === found?.town.settlementId);
     const members = await overworldMembers(chatId, meta);
+    // the company's buildings here, with the beds each has grown or bought (a tavern's letting rooms among them)
+    const built = companyBuildingsHere(companyFromMetadata(meta), found?.town.settlementId ?? "");
+    // (a warehouse's own two are the watchman's: only beds bought or grown there count for the party)
+    const beds = (words: string, kind: keyof typeof COMPANY_BEDS) =>
+      Math.max(
+        COMPANY_BEDS[kind],
+        ...built.filter((b) => b.words === words && b.kind === kind).map((b) => companyBuildingBeds(b)),
+      ) - (kind === "warehouse" ? COMPANY_BEDS.warehouse : 0);
     const home =
       owned.find((each) => !each.kind || each.kind === "home") ??
-      // rooms over a shop or workshop do as well, with beds for everyone (Sonnet village company playtest, 2026-12-23)
+      // rooms over a shop or workshop do as well, with beds for everyone (Sonnet village company playtest, 2026-12-23),
+      // and so does a warehouse that has grown bedrooms
       owned.find(
-        (each) => (each.kind === "storefront" || each.kind === "workshop") && COMPANY_BEDS[each.kind] >= members,
+        (each) =>
+          (each.kind === "storefront" || each.kind === "workshop" || each.kind === "warehouse") &&
+          beds(each.words, each.kind) >= members,
       );
     const money = await gameHomeMoney(db, chatId);
     const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
@@ -2070,6 +2119,58 @@ export function createOverworld(db: DB) {
     const food = shop.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
     const price = Math.max(1, Math.round(food * 0.5 * members));
     return { price, said: worldHomeSaid(price, money.family), money, ...(home ? { home: home.words } : {}) };
+  }
+
+  /** Where the party's own bench work is done in a settlement (the owner 2027-01-01): in a workshop of its own there with
+   *  the station, at any hour its windows or lamps light it; else in the town's public workshops, open by daylight only,
+   *  for a small fee each job. */
+  async function overworldWorkshop(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    station: string,
+    now: GameTime,
+  ): Promise<
+    | { own: string; light: CompanyLight; reason?: string }
+    | {
+        public: true;
+        open: boolean;
+        opens: number;
+        closes: number;
+        price: number;
+        said: string;
+        money: GameHomeMoney | null;
+      }
+  > {
+    const found = await townOf(chatId, meta, world);
+    const company = companyFromMetadata(meta);
+    const winter = worldDrawnSeason(world, now.day) === "winter";
+    const family = worldKitArtFamily(world.kit) ?? "fantasy";
+    const placeId = found?.town.settlementId;
+    const stash = placeId ? company.stashes[placeId] : undefined;
+    const fuel = !!stash?.items.some((item) => !item.holder && COMPANY_LAMP_FUEL.test(item.name));
+    const order = { dark: 0, dim: 1, lit: 2 } as const;
+    const own = company.buildings
+      .filter(
+        (b) => b.placeId === placeId && !b.lapsed && !b.seized && (b.stations as readonly string[]).includes(station),
+      )
+      .map((b) => ({ b, ...companyBuildingLight(b, { hour: now.hour, winter }, { family, fuel }) }))
+      .sort((a, b) => order[b.light] - order[a.light])[0];
+    if (own) return { own: own.b.words, light: own.light, ...(own.reason ? { reason: own.reason } : {}) };
+    const [opens, closes] = winter ? [8, 16] : [6, 20];
+    const money = await gameHomeMoney(db, chatId);
+    const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
+    const food = shop?.goods.find((good) => good.supply === "provisions")?.price ?? money?.everyday ?? 0;
+    const price = money ? Math.max(1, Math.round(food * WORLD_WORKSHOP_FEE)) : 0;
+    return {
+      public: true,
+      open: now.hour >= opens && now.hour < closes,
+      opens,
+      closes,
+      price,
+      said: money ? worldHomeSaid(price, money.family) : "",
+      money,
+    };
   }
 
   /** What a war or a bad harvest does to the story's own prices in a settlement, or null when nothing. */
