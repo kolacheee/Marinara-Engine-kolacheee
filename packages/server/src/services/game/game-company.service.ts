@@ -14,6 +14,10 @@ import {
   companyBuildingShape,
   worldCellHabitats,
   COMPANY_STANDING_START,
+  COMPANY_HANDS_MAX,
+  COMPANY_HAND_WAGE,
+  COMPANY_LICENCE_DAYS,
+  companyDrinkLaw,
   COMPANY_TRADES,
   GAME_COMPANY_NAME_MAX,
   companyGoodUses,
@@ -182,6 +186,14 @@ export const companyActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("light"), buildingId: z.string(), what: z.enum(["windows", "lamp"]) }).strict(),
   /** Lets a business buy from the town's market what its store runs out of. */
   z.object({ action: z.literal("buy-in"), buildingId: z.string(), enabled: z.boolean() }).strict(),
+  z
+    .object({
+      action: z.literal("hands"),
+      buildingId: z.string(),
+      count: z.number().int().min(0).max(COMPANY_HANDS_MAX),
+    })
+    .strict(),
+  z.object({ action: z.literal("licence"), buildingId: z.string() }).strict(),
   /** Runs a business from a building (a tavern, a smithy), under a name of the player's; null closes it. */
   z
     .object({
@@ -888,6 +900,17 @@ export function createGameCompany(db: DB) {
               powered: companyLampsPowered(worldKitArtFamily(place.world!.kit)),
             }))
           : [],
+      // what hired hands cost a day each, and the law on drink here (a licence's price where there is one)
+      ...(money
+        ? {
+            hire: {
+              wage: Math.round(COMPANY_HAND_WAGE * money.everyday),
+              max: COMPANY_HANDS_MAX,
+              drink: companyDrinkLaw(place.world ? worldKitArtFamily(place.world.kit) : undefined),
+              licence: Math.round(COMPANY_LICENCE_DAYS * money.everyday),
+            },
+          }
+        : {}),
       // the businesses a building here can run, in the setting's words, and why one can't yet
       trades: companyBuildingsHere(company, place.id).flatMap((b) =>
         COMPANY_TRADES.map((trade) => ({
@@ -1198,6 +1221,24 @@ export function createGameCompany(db: DB) {
               line = action.enabled
                 ? `${building.tradeName || companyThe(building.words)} buys from the market in ${place.name} what its store runs out of.`
                 : `${building.tradeName || companyThe(building.words)} serves only what its store holds.`;
+            } else if (action.action === "hands") {
+              if (!building?.trade) throw refused("needs-business");
+              if (action.count) building.hands = action.count;
+              else delete building.hands;
+              const house = building.tradeName || companyThe(building.words);
+              line = action.count
+                ? `${house} in ${place.name} has ${action.count} hired hand${action.count === 1 ? "" : "s"}, paid ${worldHomeSaid(Math.round(action.count * COMPANY_HAND_WAGE * money.everyday), money.family)} a day.`
+                : `${house} in ${place.name} let its hired hands go.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "licence") {
+              if (!building?.trade) throw refused("needs-business");
+              if (companyDrinkLaw(worldKitArtFamily(place.world.kit)) !== "licence") throw refused("no-licence-here");
+              if (building.licence) throw refused("has-licence");
+              const price = Math.round(COMPANY_LICENCE_DAYS * money.everyday);
+              pay(price);
+              building.licence = true;
+              line = `Bought a drink licence for ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "trade") {
               if (!building) throw refused("needs-building");
               if (action.trade === null) {

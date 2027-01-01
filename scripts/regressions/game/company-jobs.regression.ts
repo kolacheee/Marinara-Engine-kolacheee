@@ -4,6 +4,9 @@ import {
   companyJobDay,
   companyBusinessCustomers,
   companyBusinessDay,
+  companyDrinkLaw,
+  COMPANY_RAID_ODDS,
+  COMPANY_RIVAL_HIT,
   companyTradeWords,
   COMPANY_TRADES,
   companyGoodUses,
@@ -719,6 +722,36 @@ console.info(
     ),
     run.lines.join(" | "),
   );
+  // hired hands serve beside the members and are paid by the day out of the takings
+  const fullHouse = () =>
+    tavern(
+      [
+        { id: "stew", name: "Venison stew", quantity: 400 },
+        { id: "ale", name: "Ale", quantity: 400 },
+      ],
+      95,
+    );
+  const alone = fullHouse();
+  delete alone.members["npc:bea"];
+  const helped = fullHouse();
+  delete helped.members["npc:bea"];
+  helped.buildings[0]!.hands = 3;
+  const serveAlone = (c: GameCompany) =>
+    companyJobDay({
+      company: c,
+      reserve: ada,
+      job: { kind: "serve" },
+      inventory: [],
+      world,
+      day: 3,
+      market: {},
+      reserves: [ada],
+    }).day;
+  const a = serveAlone(alone);
+  const h = serveAlone(helped);
+  assert.ok(h.business!.served > a.business!.served, `${a.business!.served} ${h.business!.served}`);
+  assert.equal(h.wages, Math.round(3 * 0.4 * jobs.places.town!.dayFood));
+  assert.equal(h.earned, h.business!.earned - h.business!.spent - h.wages!);
 }
 // Building work finishes on its day: the new storey is the building's, and the journal says so.
 {
@@ -806,4 +839,52 @@ console.info(
   });
   assert.ok(stable.customers > 0 && stable.served === stable.customers && stable.services === stable.customers);
   assert.ok(stable.earned > 0);
+}
+
+// Hired hands, the drink law and rivals (plan calls, 2027-01-01)
+{
+  assert.equal(companyDrinkLaw("fantasy"), "free");
+  assert.equal(companyDrinkLaw("modern"), "licence");
+  assert.equal(companyDrinkLaw("scifi"), "licence");
+  assert.equal(companyDrinkLaw("jazz_age"), "prohibition");
+  const day = (drink: "open" | "none" | "secret" | undefined, luck = 0.5, standing = 50) => {
+    const items = [
+      { id: "ale", name: "Ale", quantity: 40 },
+      { id: "stew", name: "Venison stew", quantity: 40 },
+    ];
+    const out = companyBusinessDay({
+      trade: "tavern",
+      items,
+      sellable: (name) => items.find((i) => i.name === name)?.quantity ?? 0,
+      worth: { Ale: 1, "Venison stew": 1 },
+      uses: { "venison stew": "meal" },
+      dayFood: 10,
+      rank: 1,
+      standing,
+      seats: 30,
+      capacity: 40,
+      ...(drink ? { drink } : {}),
+      roll: 0.5,
+      luck,
+    });
+    return { out, items };
+  };
+  const open = day("open");
+  assert.ok(open.out.sold.Ale! > 0, "drink sold openly");
+  // no licence: no drink poured, only food
+  const none = day("none");
+  assert.ok(!none.out.sold.Ale && none.out.sold["Venison stew"]! > 0);
+  // a speakeasy sells dearer, and now and then the police pour half of it away and fine the house
+  const secret = day("secret");
+  assert.ok(secret.out.earned > open.out.earned && !secret.out.raid);
+  const raided = day("secret", COMPANY_RAID_ODDS / 2);
+  assert.ok(raided.out.raid && raided.out.raid.fine > 0 && raided.out.raid.seized.Ale! > 0);
+  assert.ok(
+    raided.items.find((i) => i.name === "Ale")!.quantity < secret.items.find((i) => i.name === "Ale")!.quantity,
+  );
+  // rivals trouble a well-liked house now and then, not a little-known one
+  const spite = day("open", 0.999, 80);
+  assert.equal(spite.out.rival, COMPANY_RIVAL_HIT);
+  assert.ok(spite.out.standing < day("open", 0.5, 80).out.standing);
+  assert.equal(day("open", 0.999, 20).out.rival, undefined);
 }
