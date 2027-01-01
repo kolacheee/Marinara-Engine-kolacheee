@@ -139,7 +139,7 @@ export function buildShell(b, pl, X) {
         const L = Math.hypot(qx - px, qz - pz) || 1, nx = (qx - px) / L, nz = (qz - pz) / L, tx = -nz, tz = nx, hw = 1.1, dp = .9, cy = 2.3;
         const ca = [px + tx * hw, pz + tz * hw], cb = [px - tx * hw + nx * dp, pz - tz * hw + nz * dp];
         cube(mSeatW === 2 ? (day ? 'glass' : 'glass_lit') : 'iron', Math.min(ca[0], cb[0]), cy, Math.min(ca[1], cb[1]), Math.max(ca[0], cb[0]), cy + .12, Math.max(ca[1], cb[1]), 16, 16, '');
-        for (const sgn of [1, -1]) { const fx = px + tx * (hw + .45) * sgn + nx * (dp + .3), fz = pz + tz * (hw + .45) * sgn + nz * (dp + .3);
+        for (const sgn of [1, -1]) { const fx = px + tx * (hw + .35) * sgn + nx * .12, fz = pz + tz * (hw + .35) * sgn + nz * .12;   /* on the building line, clear of the stalls (modern panel r10) */
           cube('iron', fx - .04, 0, fz - .04, fx + .04, 4.2, fz + .04, 8, 8, ''); cube(sgn > 0 ? 'fl_r' : 'fl_y', fx + tx * .05, 3.4, fz + tz * .05, fx + tx * .05 + nx * .02 + tx * .6, 4.05, fz + tz * .05 + nz * .02 + tz * .6, 8, 8, ''); } } }
     const gk = mhv >= 0 ? ['brick', 'plaster_cream', 'ashlar'][mhv] : mSeatW === 1 ? 'brick' : mSeatW === 2 ? 'ashlar_dark' : stoneAt(0) ? 'ashlar' : 'plaster_cream', uk = mhv >= 0 ? ['brick', 'plaster_white', 'ashlar'][mhv] : mSeatW === 1 ? 'brick' : mSeatW === 2 ? 'ashlar_dark' : stoneAt(1) ? 'ashlar' : 'plaster_white';
     const os = openOf(q), sideOpen = (c) => os === true || (typeof os === 'string' && os.includes(c));
