@@ -57,6 +57,9 @@ assert.deepEqual(
     "gothic_horror",
     "small_town_horror",
     "wild_west",
+    "norse_saga",
+    "arabian_nights",
+    "pirate_isles",
   ],
 );
 for (const kit of kits) {
