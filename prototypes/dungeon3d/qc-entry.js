@@ -6,6 +6,7 @@
 //  window.__qc = { map (DungeonMap), plan (level list), text (ASCII plan) }
 import * as S from '@marinara-engine/shared';
 import { mountDungeon3d } from '../../packages/client/src/lib/dungeon3d/scene.js';
+globalThis.__d3still = true;
 globalThis.HD2D_ASSETS = '/packages/client/public/hd2d/assets/';
 globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
 const Q = new URLSearchParams(location.search), n = (k, d) => (Q.has(k) ? +Q.get(k) : d);
