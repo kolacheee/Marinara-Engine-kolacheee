@@ -235,7 +235,8 @@ function mats0(day, season) {
 let ROADPAINT = null; const roadPaint = () => { if (ROADPAINT) return ROADPAINT; const c = document.createElement('canvas'); c.width = 4; c.height = 28; const g = c.getContext('2d'); g.fillStyle = '#d8d4c4'; g.fillRect(0, 0, 4, 28); g.fillStyle = '#b4b0a2'; for (const [x, y, w] of [[0, 3, 1], [2, 8, 2], [1, 15, 1], [3, 20, 1], [0, 24, 2]]) g.fillRect(x, y, w, 1); for (const [x, y, w] of [[0, 0, 1], [3, 12, 1], [0, 18, 1], [2, 27, 2]]) g.clearRect(x, y, w, 1);
   ROADPAINT = new THREE.CanvasTexture(c); ROADPAINT.magFilter = ROADPAINT.minFilter = THREE.NearestFilter; ROADPAINT.generateMipmaps = false; ROADPAINT.colorSpace = THREE.SRGBColorSpace; return ROADPAINT; };
 // ---------- the town ----------
-const FOLK = XK?.folk || XK?.name || 'medieval';   // whose drawings the townsfolk wear
+const FOLK = XK?.folk || XK?.name || 'medieval';
+const PACK_SET = FOLK === 'korean' ? 'eastern' : FOLK;   // a setting's asset packs: hanbok folk, eastern packs   // whose drawings the townsfolk wear
 let world = null;
 /** Raises a map of the town. It pauses (yield) between houses and between steps, so a map beside the party's is raised a
  *  little each frame and never holds the picture; buildWorld() raises one in a single go. */
@@ -557,7 +558,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // a building of the player's asset packs in place of one of ours: ours is still planned (its door, its rooms, its people), only measured instead of
   // drawn, and the pack's stands on its lot, its front to the street, as large as the lot lets it be unless its piece gives a scale
   let swapped = null; const BUILDING_TURN = { S: 0, E: Math.PI / 2, N: Math.PI, W: -Math.PI / 2 };
-  const swapIn = (names, box) => { for (const n of names) { const own = n && assetModel('building', n, FOLK); if (own) { swapped = { ...own, box, smoke: houseInfo.length }; Bk.measure(true); return true; } } return false; };
+  const swapIn = (names, box) => { for (const n of names) { const own = n && assetModel('building', n, PACK_SET); if (own) { swapped = { ...own, box, smoke: houseInfo.length }; Bk.measure(true); return true; } } return false; };
   const swapDone = () => { if (!swapped) return; const { root: g, piece, box: [x0, z0, w, d, f], smoke } = swapped, ours = Bk.measure(false), y = Bk.lift ?? hAt(x0 + w / 2, z0 + d / 2); swapped = null;
     const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), side = f === 'E' || f === 'W', wide = side ? d : w, deep = side ? w : d, k = piece.scale === undefined ? Math.min(wide / size.x, deep / size.z) : 1;
     g.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(seenThrough) : seenThrough(o.material); });
@@ -1411,7 +1412,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else return false; g.userData.fp = { w: 1.5, d: .75 }; return g; }
     if (name === 'barrel') { const k = K === 'space' ? 'plant' : K === 'cyber' ? 'iron' : 'roof_terra'; add(k, new THREE.CylinderGeometry(.24, .24, .7, 10), 0, .35); add(K === 'space' ? 'cloth_teal' : K === 'cyber' ? 'cloth_red' : 'iron', new THREE.CylinderGeometry(.245, .245, .08, 10), 0, .5); add(K === 'space' ? 'cloth_teal' : 'iron', new THREE.CylinderGeometry(.245, .245, .06, 10), 0, .18); g.userData.fp = { w: .5, d: .5 }; return g; }
     return null; };
-  const place = (name, x, z, rot = 0, s = 1, solid = true, seed) => { if (solid && nearDoor(x, z, 1.05)) return null; const kp = kitProp(name, seed ?? Math.floor(x * 13 + z * 7)); if (kp === false) return null; const g = standIn('prop', name, FOLK, kp || build(name, seed)); if (!g) return null; g.position.set(x, Bk.lift ?? hAt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
+  const place = (name, x, z, rot = 0, s = 1, solid = true, seed) => { if (solid && nearDoor(x, z, 1.05)) return null; const kp = kitProp(name, seed ?? Math.floor(x * 13 + z * 7)); if (kp === false) return null; const g = standIn('prop', name, PACK_SET, kp || build(name, seed)); if (!g) return null; g.position.set(x, Bk.lift ?? hAt(x, z), z); g.rotation.y = rot; g.scale.setScalar(s); scene.add(g);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     if (solid) { const fp = g.userData.fp || { w: .6, d: .6 }; const hw = Math.max(fp.w, fp.d) * s / 2 * .8; solids.push([x - hw, z - hw, x + hw, z + hw]); } props.push(g); return g; };
   const [fx, fz] = P.fountain || [-99, -99];
@@ -3470,7 +3471,7 @@ function planOf(name, o) { return PLANNERS[(name === 'parish' && !(XK && XK.name
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
   if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study
   const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
-  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
+  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: XK?.folk === 'korean' ? 'korean' : opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)

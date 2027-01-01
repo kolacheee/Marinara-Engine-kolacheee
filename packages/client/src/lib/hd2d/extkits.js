@@ -334,7 +334,7 @@ KITS.japanese = { ...KITS.eastern, as: 'eastern', walls: 'none', stele: false, l
 // Joseon Korea (kit variant 'korean'): the eastern town's frames and walls (Joseon towns were walled, and hanok stand in walled yards), but
 // unpainted brown timber rather than red lacquer (dancheong paint was for palaces and temples), white hanji windows, grey giwa roofs with a gentle lift
 // at the corners, thatched choga for the poor, warm silk lanterns, indigo and white cloth; it builds as the eastern kit
-KITS.korean = { ...KITS.eastern, as: 'eastern', stele: false, lampC: 0xffc888, lift: .1,
+KITS.korean = { ...KITS.eastern, as: 'eastern', folk: 'korean', stele: false, lampC: 0xffc888, lift: .1,
   mats: (day) => ({ ...KITS.eastern.mats(day), door: pmat(0x5a4030, { rough: .7 }), wood: pmat(0x6a4a32, { rough: .7 }), beam: pmat(0x5a3e2a, { rough: .75 }), lamp: pmat(0xfff4e0, { emissive: 0xffc070, ei: day ? .4 : 2.2 }),
     cloth_red: pmat(0x6a4a32, { rough: .7 }), cloth_teal: pmat(0x2e3e62, { rough: .8 }), cloth_ochre: pmat(0xe8e2d2, { rough: .8 }),   // the eastern red posts and frames in plain brown timber
     roof_terra: tmat(G.tile('#62666c', '#52565c', '#40444a'), { rough: .6 }), roof_slate: tmat(G.tile('#5a5e64', '#4a4e54', '#383c42'), { rough: .6 }), roof_brown: tmat(G.tile('#666a70', '#54585e', '#42464c'), { rough: .6 }), roof_thatch: tmat(G.tile('#5e6268', '#4e5258', '#3c4046'), { rough: .6 }) }) };   // the eastern gate roofs use this key: grey giwa too

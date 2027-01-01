@@ -170,7 +170,7 @@ function centre(K, F, winter) {
 
 
 export const KOREAN = {
-  name: 'korean', roofs: () => GIWA, house, lot, zoneOf, hW: [.36, .4, .42, .44, .46], hD: [.36, .4, .46, .5, .54],
+  paveCore: false, name: 'korean', roofs: () => GIWA, house, lot, zoneOf, hW: [.36, .4, .42, .44, .46], hD: [.36, .4, .46, .5, .54],
   castle, church, hall, centre, streetGate: (K, F, winter, hw) => gatePavilion(K, F, winter, Math.max(.6, hw * 2 / .42)), squareWalls: false, windmill: false, stoneKey: 'greybrick', millRoof: GIWA,
   stall, stallSize: [.34, .28], marketFill, marketGate,
 };
