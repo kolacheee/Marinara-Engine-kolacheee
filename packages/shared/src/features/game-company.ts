@@ -1609,7 +1609,13 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
       if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
       if (lost.length)
-        tell(`Thieves broke into ${companyThe(words)} in the night and took ${lost.join(" and ")}.`, day);
+        tell(
+          `Thieves broke into ${companyThe(words)} in the night and took ${lost.join(" and ")}.${
+            // a new owner is told how to stop it (business playtest 2027-01-01: two break-ins, no hint)
+            guards.length ? "" : " Give someone the Guard job here to drive thieves off."
+          }`,
+          day,
+        );
       // a stolen tool stops whoever is left with no tool for anything the land here gives, and the company is told at
       // once (coordinator 2026-12-23)
       if (best && Object.values(COMPANY_GATHER_TOOLS).some((re) => re.test(best.name))) {

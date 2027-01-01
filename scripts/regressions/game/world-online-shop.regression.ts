@@ -234,6 +234,15 @@ try {
     });
     await overworld.overworldTownTold(chatId, "Oxen Row");
     assert.equal((await meta()).gameWorldAt, null);
+    // ... or up out of a dungeon to a room of the town the same reply came to (Pathfinder playtest N102, 2027-01-01)
+    await chats.patchMetadata(chatId, () => ({ gameWorldView: "overworld" }));
+    await overworld.overworldTownTold(chatId, "Blue Heron", undefined, { names: [town.name, "Blue Heron"] });
+    assert.equal((await meta()).gameWorldView, "overworld", "the player's own look at the map stays open");
+    await overworld.overworldTownTold(chatId, "Blue Heron", undefined, {
+      names: [town.name, "Blue Heron"],
+      dungeon: true,
+    });
+    assert.equal((await meta()).gameWorldView, "town");
   }
 } finally {
   await closeDB();

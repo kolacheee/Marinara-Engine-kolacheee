@@ -2,8 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { sheetPngSize, type CreaturePack, type CreaturePackCreature } from "@marinara-engine/shared";
 import { type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { companionLook } from "../../lib/told-look";
-import { useFallenMembers } from "../../hooks/use-ruleset-members";
-import { withBeast } from "../../lib/tamed-beast";
+import { useChangedMembers } from "../../hooks/use-ruleset-members";
+import { inShape, withBeast } from "../../lib/tamed-beast";
 import { withGear } from "../../lib/party-gear";
 import { decodePartySprite } from "../../lib/party-sprite-image";
 import { defaultPartySpriteArt, findPartySpriteMember, partySpriteMemberSheets } from "../../lib/party-sprite-member";
@@ -155,14 +155,16 @@ export function PartySpriteProvider({
     () => (id: string, name: string) => findPartySpriteMember(members, id, name)?.beast,
     [members],
   );
-  const fallen = useFallenMembers(members.map((member) => member.name));
+  const changed = useChangedMembers(members.map((member) => member.name));
   const walkers = useMemo(() => {
-    const down = fallen ? (JSON.parse(fallen) as boolean[]) : [];
+    const now = changed ? (JSON.parse(changed) as Array<boolean | string>) : [];
     return sheets.map((sheet, i) => {
+      const as = now[i];
+      if (typeof as === "string") return inShape(sheet, as);
       const own = withBeast(sheet, members[i]?.beast);
-      return own && down[i] ? `${own}#down` : own;
+      return own && as ? `${own}#down` : own;
     });
-  }, [sheets, members, fallen]);
+  }, [sheets, members, changed]);
   return (
     <PartySpriteKitContext.Provider value={kitId}>
       <PartySpriteContext.Provider value={artFor}>
