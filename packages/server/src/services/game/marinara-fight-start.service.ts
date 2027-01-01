@@ -329,6 +329,7 @@ export function marinaraFightStart(input: {
       },
     };
   });
+  const partyLevel = Math.max(1, ...fighters.map((one) => one.level));
   const foes = marinaraFoeFighters({
     foes: placed ?? written,
     partyLevels: fighters.map((one) => one.level),
@@ -341,8 +342,13 @@ export function marinaraFightStart(input: {
     keepNumber: placed
       ? (input.placeFoes ?? []).filter((foe) => foe.placed).length
       : Math.max(fighters.length + 1, input.placedGroup?.count ?? 0),
-    // At the level the maker gave them they are as hard as they were made.
-    ...((placed ? input.placeFoes!.some((foe) => foe.placed === "foe") : input.placedGroup && !input.placedGroup.level)
+    // Made for a higher level than the party's they are as hard as they were made. At the party's own, two weak ones
+    // beat a hero alone every time (live playtest, 2026-12-31).
+    ...((
+      placed
+        ? input.placeFoes!.some((foe) => foe.placed === "foe" || (foe.placed === "level" && foe.level <= partyLevel))
+        : input.placedGroup && (input.placedGroup.level ?? 0) <= partyLevel
+    )
       ? { soften: true }
       : {}),
     ...(input.setting ? { setting: input.setting } : {}),

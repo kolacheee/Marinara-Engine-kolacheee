@@ -42,6 +42,8 @@ export interface Hd2dTownOptions {
   statue?: boolean;
   /** An army lies before the town: few people are out. */
   siege?: boolean;
+  /** Nobody is out but the people the world names (a world of only what its maker describes or adds). */
+  alone?: boolean;
   /** How many of the town are of each of eight skin tones, palest first (shared demographics.ts); none: an even mix. */
   tones?: readonly number[] | null;
   /** What the town's guards wear: the colours of whoever holds it (none: their setting's own). */

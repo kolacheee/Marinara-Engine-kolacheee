@@ -36,7 +36,7 @@ export function kitWords(kit: WorldKit): string {
   ].join("\n");
 }
 
-const PLACE_NAMES_RULE = `- "placeNames": for each culture id, a list of 40 to 120 names for the places code draws, {"culture": id, "names": [...]}, sounding like that culture, as its naming note describes. Names are new: not names already used in "places", not famous names from well-known fiction, and never the same few names models reach for.`;
+const PLACE_NAMES_RULE = `- "placeNames": for each culture id, a list of 40 to 120 names for the places code draws (towns, but also the countries, states or regions above them, so most names must work for either), {"culture": id, "names": [...]}, sounding like that culture, as its naming note describes. Names are new: not names already used in "places", not famous names from well-known fiction, and never the same few names models reach for.`;
 
 export const TEXT_RULE = `No text may contain line breaks, square brackets or angle brackets.`;
 

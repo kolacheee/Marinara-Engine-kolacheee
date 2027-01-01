@@ -20,7 +20,9 @@ const WARDROBE = {
     the_1920s: "twenties",
     wuxia_xianxia: "eastern",
   },
-  CALLINGS = ["soldier", "scout", "priest", "mage", "veteran", "druid"];
+  CALLINGS = ["soldier", "scout", "priest", "mage", "veteran", "druid"],
+  ROUGH =
+    /\b(?:bandit|brigand|outlaw|robber|raider|reaver|pirate|poacher|smuggler|thug|ruffian|cutthroat|marauder|deserter|bow(?:man|woman)|archer|cutter|cudgel|club|guard|soldier|sentry|watch(?:man)?|mercenary|scout|hunter)s?\b/i;
 /** a number out of a name, the same whatever its capitals or spaces */
 export const seedOf = (name) => {
   let h = 2166136261;
@@ -49,7 +51,9 @@ function someone(kit, name, look) {
     set = WARDROBE[kit];
   if (look?.folk) return person(seed, { set, ...(typeof look.fem === "boolean" ? { fem: look.fem } : {}) });
   if (!set || !PARTIES[kit]) {
-    const p = foe(CALLINGS[(h >>> 8) % CALLINGS.length], seed),
+    // a bandit or a bowman goes in no wizard's hat (live playtest, 2026-12-31)
+    const callings = ROUGH.test(name) ? ["soldier", "scout", "veteran"] : CALLINGS;
+    const p = foe(callings[(h >>> 8) % callings.length], seed),
       own = person(seed + 400, { fem: p.fem });
     p.face = { ...own.face, eye: own.face.eye === "shut" ? "almond" : own.face.eye };
     for (const k of ["accent", ...(p.kind === "priest" ? [] : ["top"])]) p.col[SLOT[k]] = own.col[SLOT[k]];
@@ -145,6 +149,26 @@ const PLAIN = {
       space_opera: ["sundress", "dressy"],
       post_apocalyptic: ["sundress", "dressy"],
       "*": ["gown", "gown"],
+    },
+    // (the cut the other settings have is a spacer's, with metal down its front)
+    longcoat: { the_1920s: ["trench"], modern_day: ["trench"], "*": ["longcoat"] },
+    soberdress: {
+      wuxia_xianxia: ["ruqun", "qun"],
+      the_1920s: ["daydress", "midi"],
+      modern_day: ["daydress", "midi"],
+      cyberpunk: ["daydress", "midi"],
+      space_opera: ["daydress", "midi"],
+      post_apocalyptic: ["daydress", "midi"],
+      "*": ["gown", "gown"],
+    },
+    uniform: {
+      the_1920s: ["servicecoat", "slacks"],
+      modern_day: ["servicecoat", "slacks"],
+      cyberpunk: ["uniform"],
+      space_opera: ["uniform"],
+      post_apocalyptic: ["patchcoat"],
+      wuxia_xianxia: ["shortjacket"],
+      "*": ["coat"],
     },
     longdress: {
       wuxia_xianxia: ["ruqun", "qun"],
@@ -274,9 +298,9 @@ export function dressed(kit, L, make, me) {
     bare = L.hair === "none",
     hair = know("hair", L.hair),
     // nobody of seventy goes about in a flapper's beads
-    sober = L.old && L.top === "dress" && kit !== "wuxia_xianxia" && WARDROBE[kit],
+    sober = L.old && /^(sober)?dress$/.test(L.top) && kit !== "wuxia_xianxia" && WARDROBE[kit],
     cut = sober
-      ? ["sundress", "midi"]
+      ? ["daydress", "midi"]
       : Object.hasOwn(PLAIN, L.top ?? "")
         ? (PLAIN[L.top][kit] ?? PLAIN[L.top]["*"])
         : null,
@@ -377,7 +401,7 @@ export function dressed(kit, L, make, me) {
       ],
     };
   }
-  const hc = hex(L.hairColor) ?? (L.old ? "#a8a4a4" : null);
+  const hc = hex(L.hairColor) ?? (L.old ? "#a8a4a4" : L.mature && !L.hairStreak ? "#6e6664" : null);
   if (hc) {
     col.hair = hc;
     col.tip = lighter(hc, 0.28);
@@ -436,6 +460,7 @@ export function dressed(kit, L, make, me) {
     delete face.iris2;
   }
   if (L.old && !L.kid) face.mark = "elder";
+  else if (L.mature) face.mark = "aged";
   else if (L.old === false)
     for (const k of ["mark", "mark2"]) if (/^(elder|aged|weathered)$/.test(face[k] ?? "")) delete face[k];
   if (FACE_PARTS.mark.includes(L.mark)) face.mark = L.mark;

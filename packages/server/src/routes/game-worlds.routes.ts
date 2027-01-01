@@ -17,6 +17,7 @@ import {
   compileGameWorld,
   parseWorldKit,
   gameWorldFromSnapshot,
+  worldKitStarted,
   worldMadeByThisGenerator,
   worldSnapshot,
   rerollWorld,
@@ -350,6 +351,9 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       kit = written.kit;
     }
     if (body.data.scale) kit = { ...kit, scale: body.data.scale };
+    // The year begins when the description says the story does (Sonnet builder playtest, 2027-01-01: October 1928 began on
+    // March 1).
+    kit = worldKitStarted(kit, body.data.setting ?? "");
     const written = await writeWorldBrief(
       { ...asked, kit, grounding: body.data.grounding ?? (onlyMade ? "strict" : "expand") },
       abort,

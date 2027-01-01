@@ -354,14 +354,15 @@ export function Hd2dTownView({
   const [inside, setInside] = useState(false);
   /** Its name, for the place card. */
   const [indoors, setIndoors] = useState<string | null>(null);
-  const [below, setBelow] = useState<{ at: string; name: string } | null>(null);
+  const [below, setBelow] = useState<{ at: string; name: string; whole?: boolean } | null>(null);
   const enterMutation = useDungeonEnter();
   const belowOf = (at: string) => {
     const building = live.current.town?.buildings.find((each) => each.id === at);
     if (!building) return null;
     const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
     const name = building.name ?? place?.name;
-    if (building.placeId && worldPlaceMap(game, building.placeId)) return { at, name: name ?? "" };
+    // A map drawn for the place by hand is the place itself, so it opens by itself at the door.
+    if (building.placeId && worldPlaceMap(game, building.placeId)) return { at, name: name ?? "", whole: true };
     return name && dungeonSetForPlace({ name, tags: place?.tags }, worldKitArtFamily(game.kit)) ? { at, name } : null;
   };
   const [atHome, setAtHome] = useState<{
@@ -703,7 +704,7 @@ export function Hd2dTownView({
         const settled = new Set(plots.values());
         const keyless = homes.filter((home) => !home.key && !settled.has(home.words));
         if (keyless.length) {
-          earlyIndex = indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
+          earlyIndex = indexLib.townIndex(indexLib.g2specOf(planSpec, townKit ?? plainKit), townKit ?? plainKit);
           for (const found of indexLib.homeLots(earlyIndex, keyless, chron, [...plots.keys()])) {
             plots.set(found.plot, found.words);
           }
@@ -738,6 +739,7 @@ export function Hd2dTownView({
           kit: plainKit,
           townKit,
           people: settlement ? worldTownPeoples(game, settlement) : null,
+          alone: game.edits?.onlyMade === true,
           tones: settlementId ? (worldTownTones(game, settlementId) ?? null) : null,
           guards: live.current.guards,
           partySheets: live.current.partySheets,
@@ -811,24 +813,41 @@ export function Hd2dTownView({
               } satisfies PartyWithin);
             // Before the world's buildings are placed (the first moments of a town), a door is told by its words.
             const worldId = placing?.byKey.get(door.key);
-            setBelow(worldId && live.current.canWalk ? belowOf(worldId) : null);
+            const down = worldId && live.current.canWalk ? belowOf(worldId) : null;
+            setBelow(down);
+            const openWhole = () => {
+              if (!down?.whole) return;
+              enterMutation.mutate(
+                { chatId, at: down.at },
+                {
+                  onSuccess: () => {
+                    // Coming out of the map is coming out into the street.
+                    removeStoredValue(withinKey(chatId));
+                    setBelow(null);
+                  },
+                },
+              );
+            };
             // a door the story already went through: its telling has the minutes, and there is no visit to tell
             const told = followingRef.current;
             followingRef.current = false;
+            if (told && !goingBack) openWhole();
             if (goingBack || told || !live.current.canWalk) return;
             visitMutation.mutate(
               worldId
                 ? { chatId, to: worldId, walked }
                 : { chatId, to: WORLD_TOWN_SPOT, label: doorWords(door), walked },
               {
-                onSuccess: () =>
+                onSuccess: () => {
                   toast.success(
                     t("game.town.walked", {
                       name: worldId
                         ? (live.current.town?.buildings.find((each) => each.id === worldId)?.name ?? door.label)
                         : doorWords(door),
                     }),
-                  ),
+                  );
+                  openWhole();
+                },
                 onError: (error) =>
                   toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
               },
@@ -898,7 +917,8 @@ export function Hd2dTownView({
               if (cancelled) return;
               try {
                 const index =
-                  earlyIndex ?? indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
+                  earlyIndex ??
+                  indexLib.townIndex(indexLib.g2specOf(planSpec, townKit ?? plainKit), townKit ?? plainKit);
                 const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
                 // The inn the party has a room at is the town's inn, under its own name.
                 for (const home of live.current.town?.homes ?? []) {

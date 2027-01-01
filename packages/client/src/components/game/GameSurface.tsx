@@ -929,6 +929,8 @@ type GamePartyMemberInfo = {
   beast?: string;
   nameColor?: string;
   dialogueColor?: string;
+  /** The name shown for them, where it is not the one the game keeps them by. */
+  shownAs?: string;
   canRemove?: boolean;
 };
 
@@ -10102,6 +10104,8 @@ function GameSurfaceComponent({
         baseMembers.unshift({
           id: "persona:default",
           name: "Player",
+          // Shown by the name the world's maker gave them; everything else of the game keeps them as "Player".
+          shownAs: gameWorld?.edits?.player?.name?.trim() || undefined,
           about: worldPlayerLooks(gameWorld?.edits?.player) || undefined,
           avatarUrl: null,
           canRemove: false,
@@ -16459,6 +16463,11 @@ function GameSurfaceComponent({
             hasPlaces={overworldShown}
             onPicture={togglePicture}
             pictureLabel={pictureLabel}
+            onGoOn={
+              storyQuests?.waiting && sessionInteractive && !hostedRoom && !isStreaming && !dmInputMode
+                ? () => void sendMessage(localizeUi("game.hud.goOnMessage"))
+                : undefined
+            }
             story={story}
           />
         ),

@@ -51,6 +51,7 @@ import {
   storyPlaceSeasons,
   storyQuestPlaces,
   storyTownSpots,
+  WORLD_TOWN_PAST_MAX,
   WORLD_TOWN_SPOT_MAX,
   storyState,
   WORLD_CAMP_HOURS,
@@ -2966,6 +2967,10 @@ export function createOverworld(db: DB) {
       ) {
         throw Object.assign(new Error("The party has moved in the meantime. Try again."), { statusCode: 409 });
       }
+      const past = [
+        ...(found.visit?.past ?? []),
+        ...(found.visit && ![WORLD_TOWN_SPOT, "square", to].includes(found.visit.to) ? [found.visit.to] : []),
+      ].slice(-WORLD_TOWN_PAST_MAX);
       visit = {
         id: crypto.randomUUID(),
         settlementId: found.town.settlementId,
@@ -2973,6 +2978,7 @@ export function createOverworld(db: DB) {
         minutes: (found.visit?.minutes ?? 0) + minutes,
         // The story's spots the party came to since the last turn told, for its step events.
         steps: [...(found.visit?.steps ?? []), ...(at ? [at] : [])].slice(-WORLD_WALK_STEPS_MAX),
+        ...(past.length ? { past } : {}),
         ...(spot ? { label } : {}),
         ...(spot && rode ? { rode } : {}),
       };

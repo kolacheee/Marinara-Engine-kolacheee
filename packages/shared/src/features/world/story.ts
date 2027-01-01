@@ -1671,6 +1671,8 @@ export interface StoryObjective {
   progress?: { at: number; goal: number };
   /** Of a quest with steps: that it failed, and whose it is, by person id. */
   failed?: true;
+  /** It failed because its time ran out. */
+  late?: true;
   main?: true;
   companion?: string;
   from?: string;
@@ -1728,6 +1730,15 @@ function storyQuestLeft(
   }
   return left.minutes === undefined && left.turns === undefined ? undefined : left;
 }
+
+/** Whether a failed quest failed because its time ran out. */
+const storyQuestLate = (story: StoryScript, state: StoryState, flag: string, limits: readonly string[] | undefined) =>
+  story.events.some(
+    (event) =>
+      limits?.includes(event.id) &&
+      (state.fired[event.id] ?? 0) > 0 &&
+      event.do.some((action) => "set" in action && action.set === flag),
+  );
 
 /** The time a quest has left, for the Game Master. */
 function storyLeftText({ minutes, turns }: StoryTimeLeft): string {
@@ -1805,6 +1816,7 @@ export function storyObjectives(story: StoryScript, state: StoryState, now?: Sto
           ...(outcome ? { outcome } : {}),
           ...(drop && step >= 1 && step <= steps.length ? { drop } : {}),
           ...(step < 0 ? { failed: true as const } : {}),
+          ...(step < 0 && storyQuestLate(story, state, flag.id, flag.quest.limits) ? { late: true as const } : {}),
           ...(main ? { main } : {}),
           ...(companion ? { companion } : {}),
           ...(from ? { from } : {}),
@@ -3334,9 +3346,10 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
       case "day":
         return world.day >= when.day && times === 0;
       case "arrive":
-        // The party is there now; again only once it has come in since it last happened.
+        // The party is there now, or went in and out again since the last turn (a vault looked into on the way to the shop
+        // had been entered, and its quest step was lost); again only once it has come in since it last happened.
         return (
-          inside(at, when.place) &&
+          (inside(at, when.place) || cameIn.get(when.place) === now) &&
           (times === 0 ||
             (event.repeat === true && (cameIn.get(when.place) ?? -2) > (lastHappened.get(event.id) ?? now)))
         );
@@ -3858,8 +3871,17 @@ export function storyQuestTripsText(
   turn: Pick<StoryTurn, "state" | "now">,
   game: GameWorld,
   hereId: string | undefined,
+  /** Where the party stands when it walked out into the land (map cells). */
+  at?: { x: number; y: number } | null,
 ): string {
   if (!hereId || turn.state.ended) return "";
+  const here = game.world.places.find((each) => each.id === hereId);
+  // Out in the land, the way left is the share of it that is still ahead (live playtest, 2026-12-31: a mine an hour from
+  // the landing was told as the four hours it is from the village).
+  const left = (to: { x: number; y: number }, days: number) => {
+    const whole = here ? Math.hypot(here.at.x - to.x, here.at.y - to.y) : 0;
+    return at && whole > 0 ? (days * Math.hypot(at.x - to.x, at.y - to.y)) / whole : days;
+  };
   const open = storyObjectives(story, turn.state, turn.now).filter((each) => !each.done && !each.failed);
   const ids = new Set(
     story.events.flatMap((event) =>
@@ -3874,7 +3896,7 @@ export function storyQuestTripsText(
   const ways = [...ids].flatMap((id) => {
     const place = game.world.places.find((each) => each.id === id);
     const days = place && worldTrip(game, hereId, id)?.days;
-    return place && days ? [`${place.name} ${worldTripDays(game.kit, days)}`] : [];
+    return place && days ? [`${place.name} ${worldTripDays(game.kit, left(place.at, days))}`] : [];
   });
   return ways.length
     ? `By the map, over land from here: ${ways.join("; ")}. A trip there takes that long on the game's clock, unless the party has something faster.`

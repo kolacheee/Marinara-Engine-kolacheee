@@ -20,6 +20,7 @@ const CHARACTER_PROFILES_WINDOW_ID = "control:character-profiles";
 interface PartyBarMember {
   id: string;
   name: string;
+  shownAs?: string;
   avatarUrl?: string | null;
   avatarCrop?: AvatarCrop | null;
   nameColor?: string;
@@ -92,7 +93,7 @@ function PartyAvatar({ visual, className }: { visual: PartyMemberVisual; classNa
           )}
           style={member.nameColor ? { color: member.nameColor } : undefined}
         >
-          {member.name[0]}
+          {(member.shownAs ?? member.name)[0]}
         </span>
       }
     />
@@ -189,10 +190,12 @@ export function GamePartyBar({
                   openCharacterSheet(member.id);
                 }}
                 className="flex max-w-24 flex-col items-center gap-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--marinara-chat-chrome-focus-ring)]"
-                title={localizeUi("ui.game.gamepartybar.value1ClickToOpenCharacterSheet", { value1: member.name })}
+                title={localizeUi("ui.game.gamepartybar.value1ClickToOpenCharacterSheet", {
+                  value1: member.shownAs ?? member.name,
+                })}
               >
                 <PartyAvatar visual={visual} />
-                <span className="max-w-full truncate text-xs">{member.name}</span>
+                <span className="max-w-full truncate text-xs">{member.shownAs ?? member.name}</span>
               </button>
               {member.canRemove && onRemovePartyMember && (
                 <button

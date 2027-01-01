@@ -885,6 +885,8 @@ export const WORLD_WALK_STEPS_MAX = 2000;
 /** The furthest cell across or down a 3D town, city maps side by side. */
 export const WORLD_TOWN_SPOT_MAX = 4095;
 
+/** The most places a visit remembers on the way. */
+export const WORLD_TOWN_PAST_MAX = 8;
 export const worldTownVisitSchema = z
   .object({
     id: z.string().min(1).max(64),
@@ -908,6 +910,8 @@ export const worldTownVisitSchema = z
       )
       .max(WORLD_WALK_STEPS_MAX)
       .optional(),
+    /** The buildings the party went into before this one since the last turn told, in order. */
+    past: z.array(z.string().min(1).max(16)).max(WORLD_TOWN_PAST_MAX).optional(),
     /** HD-2D towns (fork): a visit to a building the world never named ("spot"), in the client's words. */
     label: z.string().min(1).max(120).optional(),
     /** The last leg went by the city's elevated railway, from that station to the spot (the label). */
@@ -1088,15 +1092,20 @@ export function worldTownVisitText(
     .map((person) => `${person.name} (${person.role})`);
   const to = visit.to === WORLD_TOWN_SPOT && visit.label ? visit.label : spotWords(town, visit.to);
   const went = visit.rode
-    ? `has taken the ${visit.rode.line} from ${visit.rode.from} to ${to} (about ${visit.rode.minutes} minutes waiting and riding; if the line charges a fare, the party pays it)`
-    : `has walked to ${to}`;
-  return `In ${settlement?.name ?? "town"}, the party ${went}.${
+    ? `taken the ${visit.rode.line} from ${visit.rode.from} to ${to} (about ${visit.rode.minutes} minutes waiting and riding; if the line charges a fare, the party pays it)`
+    : `walked to ${to}`;
+  // Gone into and left again without a word from the story: it is told too, or what waited there is lost.
+  const past = (visit.past ?? []).filter((at) => at !== visit.to).map((at) => spotWords(town, at));
+  return `In ${settlement?.name ?? "town"}, the party has ${past.length ? `looked in at ${past.join(", then ")}, then ` : ""}${went}.${
     inside ? ` ${inside}` : ""
   }${there.length ? ` There now: ${there.join(", ")}.` : ""} The Engine has already counted that time. Describe what the party finds there.`;
 }
 
 /** The place tag a visit to a named place carries, so the place in force is that place. */
 export function worldTownVisitTags(town: WorldTown, visit: WorldTownVisit): string {
-  const building = town.buildings.find((each) => each.id === visit.to);
-  return building?.placeId && building.name ? `[place: name="${building.name}"]` : "";
+  const named = [...(visit.past ?? []), visit.to].flatMap((at) => {
+    const building = town.buildings.find((each) => each.id === at);
+    return building?.placeId && building.name ? [building.name] : [];
+  });
+  return named.map((name) => `[place: name="${name}"]`).join("");
 }

@@ -29,6 +29,8 @@ export interface FigureLook {
   unarmed?: boolean;
   kid?: boolean;
   old?: boolean;
+  /** Past their youth and not yet old: lines in the face, and grey in hair of no told colour. */
+  mature?: boolean;
   build?: "huge" | "strong" | "curvy" | "wide" | "slim";
   height?: "tall" | "short" | "small";
   hair?: string;
@@ -88,7 +90,8 @@ const CLOTH: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:burgundy|maroon|wine|dark red|crimson)\b/, "#7a2a36"],
   [/\b(?:red|scarlet)\b/, "#b03a34"],
   [/\b(?:pink|rose)\b/, "#d88aa4"],
-  [/\b(?:purple|violet|lavender|plum)\b/, "#6c4a8a"],
+  [/\b(?:lilac|mauve|(?:pale|light) (?:purple|violet)|lavender)\b/, "#a890c4"],
+  [/\b(?:purple|violet|plum)\b/, "#6c4a8a"],
   [/\b(?:orange|rust)\b/, "#c46a34"],
   [/\b(?:bright|lemon|canary) yellow\b/, "#e6c238"],
   [/\b(?:yellow|mustard|gold|golden)\b/, "#d0a040"],
@@ -186,6 +189,13 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bcardigan\b/, "cardigan"],
   [/\b(?:sweater|jumper|pullover|sweatshirt)\b/, "sweater"],
   [/\bflapper dress\b/, "flapper", "tassel"],
+  // a mourner or a governess shows no bare arms (Sonnet builder playtest, 2026-12-31: "a black mourning dress")
+  [
+    /\b(?:mourning|widow'?s|modest|sober|prim|severe|plain|simple|long-sleeved?|high-(?:necked|collared)|wool(?:en)?|work|house|day|church)\b(?: [\w-]+){0,2} dress\b|\b(?:mourning (?:clothes|black|weeds)|widow'?s weeds)\b/,
+    "soberdress",
+  ],
+  // what police, soldiers and crews wear; a nurse's or a maid's is a dress of another kind
+  [/(?<!\b(?:nurse'?s?|maid'?s?|school|waitress'?s?) )\buniform(?:ed)?\b/, "uniform"],
   [/\b(?:sun ?dress|summer dress)\b/, "sundress", "dressy"],
   [/\b(?:blazer|suit|sports? coat|suit jacket)\b/, "blazer"],
   [/\bdoublet\b/, "doublet"],
@@ -472,14 +482,16 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   else if (he > she * 2) look.fem = false;
   const age = Number(
     said
-      .match(/\b(\d{1,3})(?:[ -]years?[ -]old|\s*(?:yo|y\/o)\b)|\bage\s+(\d{1,3})\b/)
+      .match(
+        /\b(\d{1,3})(?:[ -]years?[ -]old|\s*(?:yo|y\/o)\b)|\bage\s+(\d{1,3})\b|\b(?:man|woman|male|female)\s*,\s*(\d{2})(?=\s*[,.;)]|$)/,
+      )
       ?.slice(1)
       .find(Boolean),
   );
   if (age ? age < 13 : /\b(?:little|young) (?:child|boy|girl)\b|\bchild of\b/.test(said)) look.kid = true;
   if (
-    age && (age < 45 || age >= 60)
-      ? age >= 60
+    age && (age < 45 || age >= 58)
+      ? age >= 58
       : // (between them the words may still say it: "59 years old, aged by illness")
         /\b(?:elderly|old (?:man|woman)|old (?:[\w'-]+ )?(?:master|joiner|smith|miller|teacher|carpenter|mason|ferryman|merchant|trader|weaver|baker|cook|innkeeper|guard|servant|fisherman|hunter|butler)|(?<!middle-)aged|white-haired|grizzled|(?:an|the) old(?:er)? (?:lady|gentleman|scholar|monk|nun|priest|master|soldier|sailor|widow|widower|healer|farmer|fisherman|crone|hermit)|(?:sixties|seventies|eighties|nineties)|(?:sixty|seventy|eighty|ninety)(?:-\w+)?(?! (?:miles|gold|coins?|paces|feet|yards|silver|copper|steps)))\b/.test(
           said,
@@ -488,6 +500,7 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
     look.old = true;
   // told to be younger, nobody has the lined face of an old one of their kind
   else if (age && age < 50) look.old = false;
+  if (age && age >= 45 && !look.old) look.mature = true;
   if (
     /\b(?:huge|enormous|gigantic|giant of a|massive|hulking|mountain of a)\b(?! (?:[\w-]+ )?(?:sword|axe|eyes|hat|smile|tail|ears?|paws?|teeth|beard|mustache|moustache|horns|antlers|hands|nose|scarf|pack|backpack|bag))/.test(
       said,
@@ -504,7 +517,10 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   )
     look.build = "strong";
   else if (
-    /\b(?:heavyset|heavy-set|stocky|squat|short and square|plump|fat|stout|chubby|portly|overweight|round-bellied|broad(?:[ ,]+[\w-]+)? (?:man|woman|person|fellow|figure|widow|widower))\b/.test(
+    /^\s*(?:(?:an? )?(?:man|woman|person|male|female)\s*,\s*)?(?:(?:[^,]*years old|\d{2})\s*,\s*)?(?:very )?heavy\s*(?:,|$|with\b|and\b|in\b)/.test(
+      said,
+    ) ||
+    /\b(?:heavyset|heavy-set|(?:is|a) (?:very )?heavy (?:man|woman|person|fellow)|stocky|squat|short and square|plump|fat|stout|chubby|portly|overweight|round-bellied|broad(?:[ ,]+[\w-]+)? (?:man|woman|person|fellow|figure|widow|widower))\b/.test(
       said,
     )
   )
@@ -603,11 +619,14 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (top) {
     look.top = top[1];
     look.topColor = coloured(clauses, top[0], CLOTH);
-    // "pale azure and white robes": the first color is the cloth's and the second its edges'
+    // "pale azure and white robes": the first color is the cloth's and the second its edges' ("a silver bun and a lilac
+    // dress" has one color)
     const pair = clauses
       .map((clause) => clause.slice(0, clause.search(top![0])).match(/((?:[\w-]+ )?[\w-]+) and ((?:[\w-]+ )?[\w-]+) $/))
       .find(Boolean);
-    const [first, second] = [1, 2].map((i) => CLOTH.find(([words]) => pair && words.test(pair[i]!))?.[1]);
+    const [first, second] = [1, 2].map(
+      (i) => CLOTH.find(([words]) => pair && new RegExp(`(?:${words.source})$`).test(pair[i]!))?.[1],
+    );
     if (first && second) {
       look.topColor = first;
       look.trimColor = second;
@@ -621,6 +640,14 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
         CLOTH,
       );
     if (top[2]) look.bottom = top[2];
+    if (top[1] === "soberdress" && /\b(?:mourning|widow'?s)\b/.test(said)) look.topColor ??= "#2a2a30";
+    // a dress of nobody's told cut: a woman past forty wears one with sleeves
+    if (top[1] === "dress" && age && age >= 40) look.top = "soberdress";
+    if (top[1] === "uniform") {
+      const police = /\b(?:police|constable|sheriff|patrol|naval|navy)\b/.test(said);
+      if (police) look.topColor ??= "#2c3a5e";
+      look.bottomColor = look.topColor;
+    }
     // a suit is one cloth
     if (/\bsuit\b/.test(said) && /^(?:suit|blazer|threepiece|waistcoat)$/.test(top[1]))
       look.bottomColor = look.topColor;
@@ -674,6 +701,11 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (hat) {
     look.hat = hat[1];
     look.hatColor = coloured(clauses, hat[0], CLOTH);
+  }
+  // the cap that goes with it
+  else if (look.top === "uniform" && !/\b(?:bare-?headed|hatless|no (?:hat|cap))\b/.test(text)) {
+    look.hat = "peaked";
+    look.hatColor = look.topColor;
   }
   look.cloakColor = coloured(clauses, CLOAK, CLOTH);
   // a shawl is worn over the other clothes, unless it is all that was told

@@ -171,6 +171,7 @@ export function worldViewForEditor(
       kit,
       people: worldTownPeoples(edited, place),
       tones: worldTownTones(edited, place.id) ?? null,
+      alone: edited.edits?.onlyMade === true,
     },
     // What a maker names the buildings by, and how the town is built as the world has it.
     buildings: drawn.buildings
@@ -231,6 +232,10 @@ export function worldPeopleOf(game: GameWorld, placeId: string) {
  *  its kit has on, and the expressions a speaker can wear (its people come from `worldPeopleOf`). */
 export function storyNamesOf(game: GameWorld) {
   const byId = new Map(game.world.places.map((place) => [place.id, place]));
+  const inSettlement = (place: GameWorld["world"]["places"][number]): boolean => {
+    const parent = byId.get(place.parentId ?? "");
+    return !!parent && (parent.rank !== undefined || inSettlement(parent));
+  };
   return {
     places: game.world.places.map((place) => {
       const parent = byId.get(place.parentId ?? "");
@@ -239,6 +244,10 @@ export function storyNamesOf(game: GameWorld) {
         name: place.name,
         parentId: place.parentId ?? null,
         settlement: place.rank !== undefined,
+        // What a place above the settlements is: "Sector", "Kingdom".
+        ...(place.rank === undefined && !inSettlement(place) && game.kit.layers[place.depth]
+          ? { kind: game.kit.layers[place.depth]!.label }
+          : {}),
         // Out in the land its settlement stands in, not in its streets.
         ...(parent?.rank !== undefined && worldOutInTheLand(place, parent) ? { out: true } : {}),
       };
@@ -263,9 +272,27 @@ export function editsStoryRefusal(
 ): { error: string; issues: string[] } | null {
   if (!story) return null;
   const fits = checkStoryScript({ ...game, edits, world: compileGameWorld({ ...game, edits }) }, story);
-  return fits.ok
-    ? null
-    : { error: `These edits remove something that the game's story uses: ${fits.issues[0]}`, issues: fits.issues };
+  if (fits.ok) return null;
+  // By the names the maker gave them, not by the ids the script keeps.
+  const things = new Map(
+    (game.edits?.maps ?? []).flatMap((map) =>
+      [...(map.doors ?? []), ...(map.chests ?? [])].flatMap((thing) =>
+        thing.name ? [[thing.id, thing.name] as const] : [],
+      ),
+    ),
+  );
+  const titles = new Map((story.quests ?? []).map((quest) => [quest.id, quest.title]));
+  const issues = fits.issues.map((issue) =>
+    issue
+      .replace(/door or chest "([^"]+)"/u, (all, id: string) => (things.has(id) ? `"${things.get(id)}"` : all))
+      .replace(/\bquest "([^"]+)"/iu, (all, id: string) =>
+        titles.get(id) ? `${all.slice(0, all.indexOf('"'))}"${titles.get(id)}"` : all,
+      ),
+  );
+  return {
+    error: `The game's story still uses something that these edits remove: ${issues[0]} Undo the change, or change that part of the story first.`,
+    issues,
+  };
 }
 
 /** A world's setting for a maker: what is written of it, and what it can be written with. */

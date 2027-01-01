@@ -145,6 +145,7 @@ const after: Quest = {
   assert.match(said, /Quests that are over\.[^\n]*\n- "The drowned bell": lost\. .*The river takes the bell\./);
   const [first, second] = log(200 + 48 * HOUR);
   assert.equal(first!.failed, true);
+  assert.equal(first!.late, true);
   assert.equal(first!.left, undefined);
   assert.equal(second!.title, "After the flood");
 }
@@ -287,6 +288,16 @@ const after: Quest = {
   assert.match(storyTurnPromptText(story, first), /Engine itself puts "Old survey" in the party's inventory/);
   assert.ok(storyQuestTripsText(story, first, game, start.id).includes(`${away.name} about`));
   assert.equal(storyQuestTripsText(story, first, game, away.id), "");
+  // From out in the land, only the way still ahead.
+  const near = { x: away.at.x + (start.at.x - away.at.x) / 50, y: away.at.y + (start.at.y - away.at.y) / 50 };
+  assert.notEqual(
+    storyQuestTripsText(story, first, game, start.id, near),
+    storyQuestTripsText(story, first, game, start.id),
+  );
+  assert.equal(
+    storyQuestTripsText(story, first, game, start.id, start.at),
+    storyQuestTripsText(story, first, game, start.id),
+  );
   let turn = first;
   for (let n = 1; n <= 4; n++) turn = reply(100 + n);
   assert.match(storyPaceNotice(story, turn, replies.slice(0, 4))!, /^This reply takes the party no further/);

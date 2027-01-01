@@ -11,7 +11,7 @@ import { WORLD_RESOURCE_KINDS } from "./land.js";
 import { WORLD_CHANGE_KINDS, parseWorldKit, type WorldKit } from "../../schemas/world-kit.schema.js";
 import { worldBriefSchema } from "../../schemas/world-brief.schema.js";
 import { WORLD_GENERATOR_VERSION, WORLD_PROSPERITIES, worldGeneratorReads, type CompiledWorld } from "./compile.js";
-import { WORLD_TOWN_DECO_MAX, WORLD_TOWN_PROPS, worldEditsSchema } from "./edits.js";
+import { WORLD_TOWN_DECO_MAX, WORLD_TOWN_PROPS, placeFoes, placeSells, worldEditsSchema } from "./edits.js";
 import { WORLD_GROUNDINGS, worldPreEdit, type GameWorld } from "./game-world.js";
 import { WORLD_HOLD_KINDS, type WorldHoldKind } from "./hold-kinds.js";
 import { worldHistory, type WorldHistory } from "./history.js";
@@ -122,6 +122,8 @@ const placeSchema = z
     tags: z.array(id).max(32),
     note: text.optional(),
     lore: z.array(text).max(64).optional(),
+    sells: placeSells,
+    foes: placeFoes,
     named: z.boolean(),
     aliases: z.array(word).max(32).optional(),
     byHand: z.literal(true).optional(),
@@ -297,6 +299,10 @@ const townSchema = z
             placeId: id.optional(),
             name: word.optional(),
             role: word.optional(),
+            about: text.optional(),
+            sells: z.literal(true).optional(),
+            near: text.optional(),
+            door3d: word.optional(),
             people: z.array(id).max(10_000),
             use: z.enum(WORLD_INTERIOR_USES).optional(),
           })

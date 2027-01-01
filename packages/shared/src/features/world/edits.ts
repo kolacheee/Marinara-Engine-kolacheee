@@ -106,7 +106,7 @@ export const WORLD_GOOD_COSTS = Object.freeze({ cheap: 0.25, ordinary: 1, costly
 export const WORLD_PLACE_SELLS_MAX = 16;
 /** What a place inside a settlement sells, in the maker's words (Capability API 1.955). Without a cost, the ruleset's own
  *  price for the thing holds, or an ordinary one. */
-const placeSells = z
+export const placeSells = z
   .array(z.object({ name: placeName, cost: z.enum(["cheap", "ordinary", "costly", "precious"]).optional() }).strict())
   .min(1)
   .max(WORLD_PLACE_SELLS_MAX)
@@ -114,7 +114,7 @@ const placeSells = z
 export type WorldPlaceGood = NonNullable<z.infer<typeof placeSells>>[number];
 /** Who holds a mine, a ruin or a camp, in the maker's words, and who leads them (Capability API 1.955): the Engine puts
  *  them in the rooms it draws there. A live test's "bandits in the old mine" got no enemies at all (2026-12-31). */
-const placeFoes = z
+export const placeFoes = z
   .object({ who: foeWords(80), boss: foeWords(60).optional() })
   .strict()
   .optional();

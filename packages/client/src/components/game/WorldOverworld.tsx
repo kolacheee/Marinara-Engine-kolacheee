@@ -1040,7 +1040,9 @@ export function WorldOverworld({
     kit.sizes.find((entry) => entry.id === place.size)?.label ?? place.size ?? "";
   const placeWords = (place: WorldPlace) =>
     siteIds.has(place.id)
-      ? t("game.overworld.siteWords")
+      ? worldSiteIsOpen(game, place.id)
+        ? t("game.overworld.siteOpenWords")
+        : t("game.overworld.siteWords")
       : [
           sizeLabel(place),
           ...(ruined.has(place.id) ? [t("game.overworld.ruined")] : []),
@@ -1721,27 +1723,27 @@ export function WorldOverworld({
           // a roam that ends inside the town it set out from went nowhere: "Traveled to Aldervain" came up while the
           // hero walked away from it (D&D region map test, 2026-12-31)
           !(overworld?.walk?.at && !overworld.walk.by && overworld.walk.from === overworld.walk.to) && (
-          <div className="gm-pill" role="status">
-            {overworld?.walk?.by
-              ? t("game.overworld3d.waystoneTold", { name: walkedTo.name })
-              : overworld?.walk?.at &&
-                  !(
-                    walkedTo.rank !== undefined &&
-                    Math.hypot(walkedTo.at.x - overworld.walk.at.x, walkedTo.at.y - overworld.walk.at.y) <=
-                      worldPlaceReach(walkedTo)
-                  )
-                ? [
-                    overworld.walk.days >= 1 / 24 &&
-                      t("game.overworld3d.roamedFor", { time: tripText(overworld.walk.days) }),
-                    t("game.overworld.roamed", { name: walkedTo.name }),
-                  ]
-                    .filter(Boolean)
-                    .join(" ")
-                : walkedBy
-                  ? t("game.overworld3d.travelledBy", { name: walkedTo.name, ways: walkedBy })
-                  : t("game.overworld.walked", { name: walkedTo.name })}
-          </div>
-        )}
+            <div className="gm-pill" role="status">
+              {overworld?.walk?.by
+                ? t("game.overworld3d.waystoneTold", { name: walkedTo.name })
+                : overworld?.walk?.at &&
+                    !(
+                      walkedTo.rank !== undefined &&
+                      Math.hypot(walkedTo.at.x - overworld.walk.at.x, walkedTo.at.y - overworld.walk.at.y) <=
+                        worldPlaceReach(walkedTo)
+                    )
+                  ? [
+                      overworld.walk.days >= 1 / 24 &&
+                        t("game.overworld3d.roamedFor", { time: tripText(overworld.walk.days) }),
+                      t("game.overworld.roamed", { name: walkedTo.name }),
+                    ]
+                      .filter(Boolean)
+                      .join(" ")
+                  : walkedBy
+                    ? t("game.overworld3d.travelledBy", { name: walkedTo.name, ways: walkedBy })
+                    : t("game.overworld.walked", { name: walkedTo.name })}
+            </div>
+          )}
       </div>
     </>
   );

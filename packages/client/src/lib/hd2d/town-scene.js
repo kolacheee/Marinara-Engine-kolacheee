@@ -2338,7 +2338,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const hiddenAt = (x, y) => { const sx = Math.floor(x * HS), sy = Math.floor(y * HS); return sx < 0 || sy < 0 || sx >= MW * HS || sy >= MH * HS ? 0 : hid[sy * MW * HS + sx]; };
     // households: 2-7 people (mean ~4.75, Laslett); shopkeepers work at home; others at a shop, the inn, a market spot; children, carers and the old run errands
     const P_job = [], P_home = [], P_work = [], P_role = [], P_third = [], P_sc = [], P_spd = [], P_jit = [];
-    const CAP = window.CROWD_CAP || 5000;
+    // (S.alone: nobody is out but those the world names; one hidden soul stays home, so nothing below counts an empty town)
+    const CAP = S.alone ? 1 : window.CROWD_CAP || 5000; if (S.alone) folk.length = 0;
     const HH = []; window.__HH = HH; P.HH = HH;   // households by door, read by the interior planner
     // household size follows the house: its tier (district) and its floor area (bays x storeys), so a one-bay cottage never holds six adults
     // and a patrician house keeps its servants; a big shell let to the poor holds a second family of lodgers
@@ -2370,7 +2371,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const dayOf = (i) => (days[i] ??= roundOf(i + seed * 13, { job: P_job[i], home: P_home[i], work: P_work[i] }, (kind, k) => { const l = nearOf(P_home[i], kind); return l.length ? l[(k * 5 + i * 3 + (i >> 3)) % l.length] : -1; }, { late: LATE, day: dayNo, rest: dayNo > 0 && dayNo % 7 === 0, lit: !!XK?.neon }));
     const sk = new Uint16Array(n), stay = new Float32Array(n), plan = new Array(n).fill(null), indoorsy = (i) => ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) < Math.max(WX.indoors || 0, S.siege ? .75 : 0);   // an army before the walls: most people keep to their houses
     // where someone wants to be at hour h: a place's number
-    const wantStop = (i, B) => { const s = B.stops[sk[i] % B.stops.length], out = PL[s.p]?.kind; return indoorsy(i) && B.doing !== 'beat' && (out === 'square' || out === 'gate') ? { p: P_home[i], stay: s.stay } : s; };
+    const wantStop = (i, B) => { if (S.alone) return { p: P_home[i], stay: [400, 0] }; const s = B.stops[sk[i] % B.stops.length], out = PL[s.p]?.kind; return indoorsy(i) && B.doing !== 'beat' && (out === 'square' || out === 'gate') ? { p: P_home[i], stay: s.stay } : s; };
     const want = (i, h) => wantStop(i, blockAt(dayOf(i), h)).p;
     yield;
     const ST_IN = 0, ST_WALK = 1, ST_STAND = 2;
@@ -2398,10 +2399,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (const [x, y, dx, dy] of take(edge, Math.min(4, Math.ceil(edge.length / 12)))) { const s = { x: x + .5 + dx * .36, z: y + .5 + dy * .36, h: .02, tx: dx, tz: dy }; extras.push({ x: x + .5, y: y + .5, from: 5, to: 20, own: { name: 'fish', seat: s } }); }
       // whoever plays keeps clear of stalls and seats, and nobody else is sent to stand on the same spot
       const stage = squares.map((p) => { const Q = PL[p]; return [p, Math.min(4, ...[...stallSpots, ...seatsAt.map((t) => [t.x, t.z]), ...solids.map((b) => [Math.max(b[0], Math.min(Q.x, b[2])), Math.max(b[1], Math.min(Q.y, b[3]))])].map(([a, b]) => Math.hypot(a - Q.x, b - Q.y)))]; }).filter(([p, d]) => !PL[p].seat && d > .9).sort((a, b) => b[1] - a[1])[0]?.[0]; if (stage !== undefined) { const Q = PL[stage]; for (let k = squares.length - 1; k >= 0; k--) if (Math.hypot(PL[squares[k]].x - Q.x, PL[squares[k]].y - Q.y) < 1.35 && squares.length > 3) squares.splice(k, 1); } if (stage !== undefined) extras.push({ x: PL[stage].x, y: PL[stage].y, from: 16, to: 22.5, music: true, own: { name: 'lute', face: [PL[stage].x + .6, PL[stage].y + 9] } }); }
+    if (S.alone) extras.length = 0;
     yield;
     // the settings with 3D people: residents first, then those who stand at the stalls and gates
     const F3 = has3dFolk(FOLK) ? townFolk([...Array.from({ length: n }, (_, i) => ({ seed: seed * 977 + i, kid: P_role[i] === 2, home: P_home[i], role: P_job[i] === 'watch' ? 'guard' : P_job[i] === 'keeper' || P_job[i] === 'tavern' ? 'keeper' : undefined })), ...folk.map((C, i) => ({ seed: seed * 31 + i * 7 + 5, role: C.guard ? 'guard' : 'keeper', turn: C.guard ? 0 : 1.2 })), ...extras.map((E, i) => ({ seed: seed * 17 + i * 13 + 3, turn: E.turn }))], { set: FOLK, people: opts.people, seed, guards: opts.guards, tones: opts.tones }) : null;
-    const FK = F3 ? null : crowdOf(FOLK, seed, Array.from({ length: n }, (_, i) => ({ kid: P_role[i] === 2, home: P_home[i] })), opts.people), mesh = F3 ? F3.group : FK.mesh, hgt = FK?.height; scene.add(mesh);
+    const FK = F3 ? null : crowdOf(FOLK, seed, Array.from({ length: n }, (_, i) => ({ kid: P_role[i] === 2, home: P_home[i] })), opts.people), mesh = F3 ? F3.group : FK.mesh, hgt = FK?.height; scene.add(mesh); if (S.alone) mesh.visible = false;
     for (let i = 0; i < n; i++) if (P_job[i] === 'carer' && F3?.who(i).old) P_job[i] = 'old';
     yield;
     let clockC = 0, lastHour = S.hour;
@@ -2732,7 +2734,9 @@ function shiftTo(dx, dz) {
 const bidOf = (to) => (typeof to === 'string' ? /^b(\d+)$/.exec(to)?.[1] ?? null : null);
 /** Stands the party before that door (a house's plot, a planned building's key) on the map that is drawn; false when it isn't on it. */
 /** Through the door the party was just stood before, when it was sent inside. */
-function atDoor(to) { if (!goInside) return; goInside = false; const key = typeof to === 'number' ? 'p' + to : to; world.goIn = doorsHere().find((q) => q && q.door && doorKey(q) === key) ?? null; }
+function atDoor(to) { const key = typeof to === 'number' ? 'p' + to : to, h = doorsHere().find((q) => q && q.door && doorKey(q) === key) ?? null;
+  world.brought = h && { h, x: world.lead.pos.x, y: world.lead.pos.y };   // of two doors at one corner this is the one at hand until the party takes a step
+  if (!goInside) return; goInside = false; world.goIn = h; }
 /** The others round the leader the party was just stood with: where they would rest, else one step (dx, dy) further each,
  *  never in a wall. Where they rested before is forgotten: they walked back to it (Sonnet space playtest, 2026-12-25:
  *  only the leader stood at the door after fast travel). */
@@ -3143,7 +3147,10 @@ function talkNear() { const W = world; if (!W || !W.lead) return null; const met
   const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, where: here() };
   return best; }
 const doorsHere = () => [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])];
-function doorNear(maxD = .7, L = world.lead) { let best = null, bd = maxD; for (const h of doorsHere()) { if (!h) continue; if (!h.door) continue; const d = Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
+/** The door within reach. Of two doors at one corner of a street, the one the party stands in front of (Sonnet builders, 2026-12-31). */
+function doorNear(maxD = .7, L = world.lead) { const B = world.brought; if (B && L === world.lead && L.pos.x === B.x && L.pos.y === B.y && Math.hypot(B.h.door[0] - B.x, B.h.door[1] - B.y) < maxD) return B.h;
+  let best = null, bd = Infinity; for (const h of doorsHere()) { if (!h?.door || Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y) >= maxD) continue;
+  const [ix, iy] = inward(h), d = Math.hypot(h.door[0] - ix * .35 - L.pos.x, h.door[1] - iy * .35 - L.pos.y); if (d < bd) { bd = d; best = h; } } return best; }
 // test hook: walk into a hand-made plan (prop sheets)
 // a modern setting's lodging is a hotel block, not the coaching inn round its yard (same lot, its own plan)
 const MODERN_SWAP = { courtinn: 'hotel', mansion: 'villa', townhall: 'townhallm', guildhall: 'townhallm', hospital: 'clinic', school: 'schoolm' };
@@ -3195,7 +3202,7 @@ function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k 
 const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, talkIndoors, fillRoom, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
 setWeather(S.weather || 'clear');
 
-Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, below: opts.below || null, hq: opts.hq ?? S.hq });
+Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, hq: opts.hq ?? S.hq });
 S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 await readPieces();

@@ -42,7 +42,7 @@ import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore, type GameRepliesBefore } from "./game-market.service.js";
 import { gameRosterPlace } from "./game-roster-place.js";
-import { storyAhead } from "./story-ahead.service.js";
+import { storyAhead, storyWaits } from "./story-ahead.service.js";
 import { gameStorySpends, keepStorySpend } from "./story-item-uses.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { storyTakenText } from "./story-shift.js";
@@ -192,13 +192,13 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
   const ended: StoryQuestEnded[] = [];
   const world = meta.gameStory ? await loadGameWorld(db, chatId, meta) : null;
   const story = gameStoryFromMetadata(meta, world);
-  if (!world || !story) return { open, ended };
+  if (!world || !story) return { open, ended, waiting: false };
   // Given up since the story's last turn: every spend it has recorded is in the replies.
   const recorded = new Set(readStoryLedger(replies.all).map((entry) => entry.spend));
   const spends = gameStorySpends(meta).filter((spend) => !recorded.has(spend.id));
   const state = storyState(story, readStoryLedger(replies.all));
   const ahead = await storyAhead(db, chatId, meta, world, story, replies);
-  for (const quest of storyObjectivesAhead(story, state, ahead ?? state, {
+  for (const quest of storyObjectivesAhead(story, state, ahead?.state ?? state, {
     turn: replies.all.length - (replies.carried?.tags ? 1 : 0) + (replies.carried?.replies ?? 0) + 1,
     clock: gameStoryClock(meta.gameTime),
   })) {
@@ -207,6 +207,7 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
       ended.push({
         name: quest.title,
         outcome: quest.failed ? "failed" : "done",
+        ...(quest.late ? { late: true } : {}),
         note: quest.outcome ? `${quest.outcome}. ${quest.summary}` : quest.summary,
       });
       continue;
@@ -230,7 +231,7 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
         : {}),
     });
   }
-  return { open, ended };
+  return { open, ended, waiting: open.some((quest) => quest.reached) || (!!ahead && storyWaits(story, ahead)) };
 }
 
 export function createCompanyTalk(db: DB) {
@@ -272,6 +273,8 @@ export function createCompanyTalk(db: DB) {
         open,
         ended: [...[...plot.ended].reverse().filter(isOther), ...script.ended],
         followed: open.find((quest) => quest.name === followed)?.name ?? open[0]?.name ?? null,
+        // Something of the story is set off and comes with the next reply.
+        ...(script.waiting ? { waiting: true } : {}),
       };
     },
     /** The player gives up a quest that lets them: the story's next turn has it fail. */

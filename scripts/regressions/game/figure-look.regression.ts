@@ -365,5 +365,12 @@ assert.deepEqual(figureLook("a shaved-headed kid in a red Bulls jersey"), {
   topColor: "#b03a34",
 });
 assert.equal(figureLook("a man from New Jersey").top, undefined);
+// A police uniform has its cap and its color, and a mourning dress is a plain dark one (Sonnet builder playtest, 2027-01-01).
+const constable = figureLook("Male, 52, heavy, walrus moustache, navy police uniform with brass buttons");
+assert.deepEqual([constable.top, constable.build, constable.mature], ["uniform", "wide", true]);
+assert.deepEqual(
+  [figureLook("a black mourning dress").top, figureLook("a black mourning dress").topColor],
+  ["soberdress", "#2a2a30"],
+);
 
 console.log("figure-look: ok");

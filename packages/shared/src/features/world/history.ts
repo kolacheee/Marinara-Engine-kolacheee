@@ -109,7 +109,8 @@ function wholeHistory(game: GameWorld): WorldHistory {
       ? // A world of only its maker's own has no leaders they never named (Sonnet builder playtest, 2026-12-31).
         {
           ...run,
-          events: run.events.filter((event) => event.kind !== "leadership"),
+          // (nor a past nobody wrote: only the events of the description)
+          events: run.events.filter((event) => event.fixed),
           leaders: Object.fromEntries(Object.entries(run.leaders).filter(([group]) => made.has(group))),
         }
       : run;
@@ -117,6 +118,10 @@ function wholeHistory(game: GameWorld): WorldHistory {
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
   return history;
 }
+
+/** A group that is one house of business or worship: it has a door in town, and no say over it. */
+const A_BUSINESS =
+  /\b(?:(?:drug|general |department[ _])?store|shop|pharmacy|bakery|inn|tavern|saloon|diner|caf[eé]|hotel|library|school|chapel|clinic|hospital|theat(?:er|re)|newspaper|gazette)$|\b(?:store|shop|newspaper)\b|department_store/iu;
 
 /** The groups the world's maker put somebody at the head of, and whom: they lead them still. */
 const ledByHand = (edits: GameWorld["edits"]) =>
@@ -388,7 +393,8 @@ function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory
 
   // Keepers: each settlement is kept by the group seated nearest it, if any is seated close enough.
   const keepers = new Map<string, string>();
-  const seats = groups.filter((group) => group.seatId);
+  // (a shop, a chapel or a newspaper rules no town, however near: Sonnet builder playtest, 2026-12-31)
+  const seats = groups.filter((group) => group.seatId && !A_BUSINESS.test(`${group.name} ${group.kind}`));
   const reach = Math.max(world.width, world.height) / 4;
   for (const place of settlements) {
     let best: { name: string; distance: number } | undefined;

@@ -432,7 +432,7 @@ function MainPage({
             >
               <MemberPortrait member={member} sheet={sheet} />
               <span className="gm-member__name">
-                <b>{member.name}</b>
+                <b>{member.shownAs ?? member.name}</b>
                 <small>
                   {role.name && role.level
                     ? t("game.menu.classLevel", { name: role.name, level: role.level })

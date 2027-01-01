@@ -55,12 +55,14 @@ export function plan(W) {
       if (W.isWater(px, pz) || W.lookName(px, pz) === 'mountains' || W.riverDist(px, pz) < .4) return false; }
     return W.roadDist(x, z) > r + .2 && ownD(x, z) >= 5 && !W.isTaken(x, z, r) && !W.caves.some((c) => Math.hypot(c.x - x, c.z - z) < r + 2); };
   const gal = W.opts?.gallery;   // [x, y]: every kind in a grid around that cell (debug)
-  let list = W.data.places.filter((q) => q.site && !W.caves.some((c) => c.id === q.id)).map((p) => ({ p, kind: landKind(p) ?? (p.look === 'graveyard' ? 'crypt' : p.look === 'ruins' ? 'ruins' : kindOf((p.words ?? p.name).toLowerCase(), fam)) }));
+  let list = W.data.places.filter((q) => q.site && !W.caves.some((c) => c.id === q.id)).map((p) => ({ p, kind: landKind(p, fam) ?? (p.look === 'graveyard' ? 'crypt' : p.look === 'ruins' ? 'ruins' : kindOf((p.words ?? p.name).toLowerCase(), fam)) }));
   if (gal) { const [gx, gz] = W.cellPos(gal[0], gal[1]); list = KINDS.map((kind, i) => ({ p: { id: 'g' + i, name: kind, at: null }, kind, near: [gx + (i % 5 - 2) * 4.2, gz + (Math.floor(i / 5) - 1) * 4.2] })); }
   for (const { p, kind, near } of list) {
-    const R = RAD[kind] ?? LAND_RAD[kind];
+    const R = RAD[kind] ?? LAND_RAD[kind] ?? LAND_RAD.built;
     let [x, z] = near || W.cellPos(p.at.x, p.at.y), found = !near && ok(x, z, R);
     if (near) { found = true; }   // the gallery stands where it is put
+    // a landing and a lighthouse stand at the shore when one is a short way off
+    if (!near && /landing|lighthouse/.test(kind)) for (let t = 0; t < 900; t++) { const a = t * 2.39996, rr = Math.sqrt(t / 900) * 6, qx = x + Math.cos(a) * rr, qz = z + Math.sin(a) * rr; if (![0, 1, 2, 3, 4, 5, 6, 7].some((i) => W.isWater(qx + Math.cos(i * .785) * (R + .7), qz + Math.sin(i * .785) * (R + .7))) || !ok(qx, qz, R)) continue; x = qx; z = qz; found = true; break; }
     for (let t = 0; t < 2000 && !found; t++) { const a = t * 2.39996, rr = .5 + Math.sqrt(t / 2000) * 14, qx = x + Math.cos(a) * rr, qz = z + Math.sin(a) * rr; if (ok(qx, qz, R)) { x = qx; z = qz; found = true; } }
     if (!found) continue;
     // face the nearest way (the entrance looks at it); the gallery faces the camera
@@ -90,7 +92,7 @@ export function plan(W) {
 
 export function build(W, K, winter, F, season) {
   for (const s of W.sites || []) {
-    if (s.kind in LAND_RAD) { buildLand(s, W, K, F, season); continue; }
+    if (s.kind in LAND_RAD || s.kind.startsWith('built:')) { buildLand(s, W, K, F, season); continue; }
     const f = new Frame(s.x, W.heightAt(s.x, s.z) - .04, s.z, s.rot), r = rng(strSeed(s.p.id)), roof = (k) => (winter ? 'roof_snow' : k), g = f.sub(0, .035, 0);   // g: at the level of the ground
     const old = s.fam === 'medieval' || s.fam === 'eastern', east = s.fam === 'eastern';
     switch (s.kind) {
