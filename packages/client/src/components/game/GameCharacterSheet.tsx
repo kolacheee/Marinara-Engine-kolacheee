@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { showConfirmDialog } from "../../lib/app-dialogs";
 import {
   AlertTriangle,
   Camera,
@@ -374,7 +375,7 @@ function SectionHeader({ icon, title, className }: { icon: React.ReactNode; titl
 export function GameCharacterSheet({
   card,
   sheetBase,
-  onClose,
+  onClose: closeNow,
   onSave,
   onRegenerate,
   onAvatarSelect,
@@ -387,6 +388,17 @@ export function GameCharacterSheet({
   loyalty,
 }: GameCharacterSheetProps) {
   const { t: localizeUi } = useSettingWords();
+  const unsavedRef = useRef(false);
+  const onUnsaved = useCallback((unsaved: boolean) => void (unsavedRef.current = unsaved), []);
+  const onClose = useCallback(() => {
+    if (!unsavedRef.current) return closeNow();
+    void showConfirmDialog({
+      title: localizeUi("game.ruleset.sheet.unsavedTitle"),
+      message: localizeUi("game.ruleset.sheet.unsavedMessage"),
+      confirmLabel: localizeUi("game.ruleset.sheet.unsavedClose"),
+      tone: "destructive",
+    }).then((sure) => sure && closeNow());
+  }, [closeNow, localizeUi]);
   const backdropDismiss = useBackdropDismiss(onClose);
   // With the game's ruleset, the level is the ruleset sheet's (none when it has no `level`); the game
   // card's own level is from before the ruleset and can be stale.
@@ -876,6 +888,7 @@ export function GameCharacterSheet({
                   onRest={ruleset.onRest}
                   onRestOffers={ruleset.onRestOffers}
                   startEditing={ruleset.startEditing}
+                  onUnsaved={onUnsaved}
                 />
               ) : (
                 <p className="text-xs text-[var(--muted-foreground)]">

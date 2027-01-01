@@ -524,6 +524,8 @@ export interface GameRulesetSheetProps {
   buildOnly?: boolean;
   /** A note shown above the editor while a draft is open. */
   draftNotice?: string | null;
+  /** Whether the editor holds changes that are not saved. */
+  onUnsaved?: (unsaved: boolean) => void;
   /** A new draft was opened, so a note about an earlier one no longer applies. */
   onDraftStart?: () => void;
   /** What the character holds, which a value reading their items (`itemStat`) shows. */
@@ -562,6 +564,7 @@ export function GameRulesetSheet({
   onRest,
   onRestOffers,
   startEditing: openEditing = false,
+  onUnsaved,
 }: GameRulesetSheetProps) {
   const [savingLive, setSavingLive] = useState(false);
   const readOnly = locked || buildOnly || savingLive;
@@ -573,6 +576,12 @@ export function GameRulesetSheet({
   const text = useSheetRulesetText(definition);
   const [tab, setTab] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ envelope: RulesetSheetEnvelope; sheetBase?: HostSheetBase } | null>(null);
+  // A level built and not saved yet is asked about before the window closes on it.
+  const unsaved = !!draft && JSON.stringify(draft.envelope.build) !== JSON.stringify(envelope?.build);
+  useEffect(() => {
+    onUnsaved?.(unsaved);
+    return () => onUnsaved?.(false);
+  }, [onUnsaved, unsaved]);
   const [isSaving, setIsSaving] = useState(false);
   const [spending, setSpending] = useState(false);
   const [restNotice, setRestNotice] = useState<string | null>(null);
@@ -969,7 +978,7 @@ export function GameRulesetSheet({
             items={items}
             levelUp={!!due}
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 rounded-lg bg-[var(--card)] py-2">
             <button
               type="button"
               onClick={() => void saveDraft()}

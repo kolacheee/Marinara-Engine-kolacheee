@@ -1538,6 +1538,11 @@ export function WorldOverworld({
                     })}
                   </div>
                 )}
+                {!canWalk && !(siteIds.has(chosen.id) || chosen.hold) && (
+                  <div className="gm-muted">
+                    {t(fighting ? "game.overworld3d.waitFight" : "game.overworld3d.waitNarration")}
+                  </div>
+                )}
                 <button
                   type="button"
                   disabled={!canWalk || walking || walkMutation.isPending || tripBroke}
