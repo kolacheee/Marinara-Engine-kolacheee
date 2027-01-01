@@ -13340,7 +13340,7 @@ export function createGenerationRunner(
               const tradePlace = gameTradePlace(requested, turnPlaceBefore, turnPlace);
               // A fresh market for each reading, as the ruleset's is: a market counts what the reply buys.
               const rooms =
-                turnMarket && turnKitItems && turnWorld && /action\s*=\s*"?buy/iu.test(requested)
+                turnMarket && turnWorld && /action\s*=\s*"?buy/iu.test(requested)
                   ? await createOverworld(db).overworldRoomsAsk(input.chatId, currentMeta, turnWorld, tradePlace?.name)
                   : null;
               const dearth =
@@ -13380,6 +13380,7 @@ export function createGenerationRunner(
                           ...(checkSpendLive ?? {}),
                         },
                         marketDay.day,
+                        rooms,
                       )
                     : undefined;
               // A new item's rolled charges depend on its stack ID. Replay the same sequence
