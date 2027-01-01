@@ -605,6 +605,7 @@ function layOutByHand(
   const where = (x: number, y: number) => `column ${x + 1}, row ${y + 1}`;
   const nameOf = (building: WorldTownBuilding) => building.name ?? building.id;
   const placed = new Set((entry.place ?? []).map((each) => each.building));
+  const moved = new Set<WorldTownBuilding>();
   for (const move of entry.moves ?? []) {
     if (placed.has(move.building)) continue;
     const building = buildings.find((each) => each.id === move.building);
@@ -622,11 +623,24 @@ function layOutByHand(
       issues.push(`the lot at ${where(lot.x, lot.y)} is partly covered by "${nameOf(there)}".`);
       continue;
     }
+    // a building never stands on another's door, nor has its own door under another's roof (lots of different widths overlap)
+    const others = buildings.filter((each) => each !== building && each !== there);
+    const cell = (x: number, y: number) => ({ x, y, w: 1, h: 1 }) as WorldTownLot;
+    if (others.some((each) => overlaps(lot, cell(each.door.x, each.door.y)) || overlaps(each, cell(lot.door.x, lot.door.y)))) {
+      issues.push(`the lot at ${where(lot.x, lot.y)} would block a door.`);
+      continue;
+    }
     const from = { x: building.x, y: building.y, w: building.w, h: building.h, door: { ...building.door } };
     Object.assign(building, { x: lot.x, y: lot.y, w: lot.w, h: lot.h, door: { ...lot.door } });
     if (there) Object.assign(there, from);
-    // A lot a cell back from its street (generator 3) gets its path when a building moves onto it.
-    if (cells[lot.door.y * width + lot.door.x] === ".") cells[lot.door.y * width + lot.door.x] = "p";
+    moved.add(building);
+    if (there) moved.add(there);
+  }
+  // A lot a cell back from its street (generator 3) gets its path when a building moves onto it: laid once every move is
+  // made, so a path never lies where a later move put a roof (one lot's door cell can be inside a wider lot beside it).
+  for (const building of moved) {
+    const at = building.door.y * width + building.door.x;
+    if (cells[at] === ".") cells[at] = "p";
   }
   // Buildings placed anywhere free
   const middle = { x: square.x + Math.floor(square.w / 2), y: square.y + Math.floor(square.h / 2) };
