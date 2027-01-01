@@ -12,6 +12,7 @@ import { MARINARA_CONSUMABLES } from "../marinara-items.js";
 import { worldKitArtFamily, worldKitWords, worldKitWordsFamily } from "./art-family.js";
 import type { GameWorld } from "./game-world.js";
 import { worldMeals, worldRecipeOutputName } from "./gather.js";
+import { SHIP_LINE_INFO, shipLineOf } from "../ships/ships.js";
 
 export type WorldSupplyUse = "day" | "rest" | "dark" | "distance";
 
@@ -84,14 +85,18 @@ const FAMILY: Record<
     food: "Beans and jerky",
     light: "Lamp oil",
     tent: "Canvas tent",
-    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "pony", "mule", "wagon", "buckboard", "stagecoach", "mount"], 6]],
+    upkeep: [
+      ["Fodder", "Fodder sacks", ["horse", "horses", "pony", "mule", "wagon", "buckboard", "stagecoach", "mount"], 6],
+    ],
     starving: "Starving",
   },
   victorian: {
     food: "Tinned provisions",
     light: "Lamp oil",
     tent: "Canvas tent",
-    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "carriage", "cab", "hansom", "cart", "coach", "omnibus"], 6]],
+    upkeep: [
+      ["Fodder", "Fodder sacks", ["horse", "horses", "carriage", "cab", "hansom", "cart", "coach", "omnibus"], 6],
+    ],
     starving: "Starving",
   },
   scifi: {
@@ -231,6 +236,9 @@ const VEHICLE_PRICE: Record<string, number> = {
  * from a village up, fast ones from a town, flying and star-going ones only in the largest places.
  */
 export function worldVehicleShopGoods(kit: {
+  id?: string;
+  family?: string;
+  variant?: string;
   shop?: ReadonlyArray<{ name: string; price: number; from?: number; service?: boolean }>;
   travel?: ReadonlyArray<{ id?: string; label: string; crosses?: string; speed?: number; needs?: readonly string[] }>;
   sizes?: readonly unknown[];
@@ -269,8 +277,34 @@ export function worldVehicleShopGoods(kit: {
   }> = [];
   const opens = (name: string, needs: readonly string[]) =>
     needs.some((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(name));
+  // Ships (the owner 2027-01-01: ships are bought, sold and upgraded): a way over the water, or any of a space setting's
+  // own, that a ship opens is sold as the setting's four hull classes (ships.ts), small ones from a village up and the two
+  // largest only in the largest places, each opening every such way (a shuttle only the short runs).
+  const line = shipLineOf(kit);
+  const means = SHIP_LINE_INFO[line].means;
+  const shipWay = (way: (typeof ways)[number]) =>
+    (way.crosses === "water" || line === "space") &&
+    way.needs!.some((need) => need === means || need === "ship" || need === "starship" || need === "boat");
+  const shipWays = ways.filter(shipWay);
+  if (shipWays.length) {
+    for (const hull of SHIP_LINE_INFO[line].classes) {
+      const opened =
+        line === "space" && hull.size === 1 ? shipWays.filter((way) => way.needs!.includes("shuttle")) : shipWays;
+      const price = base * hull.price;
+      const step = price >= 1000 ? 50 : price >= 100 ? 10 : 1;
+      out.push({
+        name: hull.label,
+        price: Math.max(1, Math.round(price / step) * step),
+        from: hull.size === 1 ? Math.min(1, top) : hull.size === 2 ? Math.min(2, top) : top,
+        vehicle: true,
+        ...(opened[0]?.id ? { way: opened[0].id } : {}),
+        ways: opened.flatMap((each) => (each.id ? [each.id] : [])),
+      });
+    }
+  }
   for (const way of ways) {
     const needs = way.needs!;
+    if (shipWays.includes(way)) continue;
     if (out.some((each) => opens(each.name, needs))) continue;
     const word =
       (way.crosses === "water" && needs.includes("boat") ? "boat" : undefined) ??

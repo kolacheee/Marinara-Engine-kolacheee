@@ -23,7 +23,7 @@ interface GameMenuState {
   /** The party member the Equipment, Skills and Status pages show. */
   memberId: string | null;
   /** The Company page's tab. */
-  companyTab: "overview" | "property" | "hiring";
+  companyTab: "overview" | "property" | "hiring" | "ships";
   setCompanyTab: (tab: GameMenuState["companyTab"]) => void;
   open: (page: GameMenuPage | "main", memberId?: string) => void;
   /** Escape and the Back button: a page opened from the menu goes back to it, anything else to the game. */

@@ -1,0 +1,53 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "../lib/api-client";
+
+/** One ship the company owns, as the server shows it (server game-ships.service.ts). */
+export interface GameShipView {
+  id: string;
+  item: string;
+  name: string;
+  called: string;
+  hullClass: string;
+  size: number;
+  line: string;
+  hull: number;
+  maxHull: number;
+  state: "sound" | "damaged" | "limping" | "crippled";
+  down: string[];
+  mounts: number;
+  gun: string;
+  crew: number;
+  beds: number;
+  rooms: number;
+  cargo: number;
+  slots: number;
+  /** What a dealer here pays for it, when the party is at a port it can sail to. */
+  sell?: number;
+  sellSaid?: string;
+}
+export interface GameShipsView {
+  port: { id: string; name: string } | null;
+  reason?: string;
+  ships: GameShipView[];
+}
+
+export function useGameShips(chatId: string | null | undefined) {
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: ["game-ships", chatId],
+    queryFn: () => api.get<GameShipsView>(`/game/roster/ships?chatId=${encodeURIComponent(chatId!)}`),
+    enabled: !!chatId,
+    refetchInterval: 20_000,
+  });
+  const change = useMutation({
+    mutationFn: (change: Record<string, unknown>) => api.post("/game/roster/ships", { chatId, change }),
+    onSuccess: async () => {
+      await Promise.all(
+        ["game-ships", "game-company", "game-inventory", "chats", "game"].map((key) =>
+          client.invalidateQueries({ queryKey: key === "chats" || key === "game" ? [key] : [key, chatId] }),
+        ),
+      );
+    },
+  });
+  return { ...query, change };
+}

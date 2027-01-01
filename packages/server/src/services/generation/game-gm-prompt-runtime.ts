@@ -1,4 +1,18 @@
-import { companyContext, worldPlayerText } from "@marinara-engine/shared";
+import {
+  companyContext,
+  normalizeGameInventoryStacks,
+  shipLineOf,
+  shipsContext,
+  shipsFromMetadata,
+  shipsSynced,
+  worldPlayerText,
+} from "@marinara-engine/shared";
+
+/** The ships the company owns, for the Game Master (ships.ts): what they are, and what shape they are in. */
+function shipsPromptLines(meta: Record<string, unknown>, kit: Parameters<typeof shipLineOf>[0]): string {
+  const ships = shipsSynced(shipsFromMetadata(meta), normalizeGameInventoryStacks(meta.gameInventory), shipLineOf(kit));
+  return ships.length ? `\n${shipsContext(ships).join("\n")}` : "";
+}
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {
   activeGamePartyIds,
@@ -585,7 +599,8 @@ export async function injectGameGmPromptRuntime(args: {
     buildGmSystemPrompt(gmCtx) +
     reserveLine +
     "\n" +
-    companyContext(args.chatMetadata, (id) => promptWorld?.world.places.find((p) => p.id === id)?.name).join("\n");
+    companyContext(args.chatMetadata, (id) => promptWorld?.world.places.find((p) => p.id === id)?.name).join("\n") +
+    shipsPromptLines(args.chatMetadata, gameWorldKitFromMetadata(args.chatMetadata));
   const customGmPrompt =
     typeof args.chatMetadata.customGmPrompt === "string" ? args.chatMetadata.customGmPrompt.trim() : "";
   let fullGmPrompt = customGmPrompt ? `${builtGmPrompt}\n\n${customGmPrompt}` : builtGmPrompt;

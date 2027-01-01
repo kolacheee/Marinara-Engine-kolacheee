@@ -1,0 +1,105 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useGameShips, type GameShipView } from "../../hooks/use-game-ships";
+
+/** The company's ships: what each is, the hull it has left, naming one, and selling one at a port it sails to. */
+export function GameShips({ chatId }: { chatId: string }) {
+  const { t } = useTranslation();
+  const { data, error, isPending, change } = useGameShips(chatId);
+  if (isPending) return <p role="status">{t("game.ships.loading")}</p>;
+  if (error || !data) return <p role="alert">{t("game.ships.failed")}</p>;
+  if (!data.ships.length) return <p className="gm-muted">{t("game.ships.none")}</p>;
+  return (
+    <section className="gm-prop" aria-label={t("game.ships.title")}>
+      {change.error ? <p role="alert">{change.error.message || t("game.ships.failed")}</p> : null}
+      {data.ships.map((ship) => (
+        <Ship
+          key={ship.id}
+          ship={ship}
+          port={data.port?.name}
+          busy={change.isPending}
+          onRename={(name) => change.mutate({ action: "rename", shipId: ship.id, name })}
+          onSell={() => change.mutate({ action: "sell", shipId: ship.id })}
+        />
+      ))}
+      {!data.port ? <p className="gm-muted">{t("game.ships.sellWhere")}</p> : null}
+    </section>
+  );
+}
+
+function Ship({
+  ship,
+  port,
+  busy,
+  onRename,
+  onSell,
+}: {
+  ship: GameShipView;
+  port?: string;
+  busy: boolean;
+  onRename: (name: string) => void;
+  onSell: () => void;
+}) {
+  const { t } = useTranslation();
+  const [name, setName] = useState(ship.name);
+  const [selling, setSelling] = useState(false);
+  return (
+    <div className="gm-propcard">
+      <h3>{ship.called}</h3>
+      <p>{t("game.ships.classLine", { hullClass: ship.hullClass, item: ship.item })}</p>
+      <p>
+        <label>
+          {t("game.ships.hull")}{" "}
+          <meter min={0} max={ship.maxHull} low={ship.maxHull * 0.5} high={ship.maxHull * 0.75} value={ship.hull} />{" "}
+          {ship.hull}/{ship.maxHull}
+        </label>{" "}
+        <strong>{t(`game.ships.state.${ship.state}`)}</strong>
+      </p>
+      {ship.down.length ? <p>{t("game.ships.down", { systems: ship.down.join(", ") })}</p> : null}
+      <p className="gm-muted">
+        {t("game.ships.stats", {
+          mounts: ship.mounts,
+          gun: ship.gun,
+          crew: ship.crew,
+          beds: ship.beds,
+          rooms: ship.rooms,
+          cargo: ship.cargo,
+          slots: ship.slots,
+        })}
+      </p>
+      <p className="gm-muted">{t("game.ships.noRegen")}</p>
+      <form
+        className="gm-proprow"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onRename(name);
+        }}
+      >
+        <label>
+          {t("game.ships.name")}{" "}
+          <input value={name} maxLength={40} onChange={(event) => setName(event.target.value)} disabled={busy} />
+        </label>
+        <button type="submit" className="gm-button is-small" disabled={busy || name === ship.name}>
+          {t("game.ships.rename")}
+        </button>
+      </form>
+      {port && ship.sellSaid ? (
+        selling ? (
+          <p className="gm-proprow">
+            <span>{t("game.ships.sellAsk", { ship: ship.called, port, money: ship.sellSaid })}</span>
+            <button type="button" className="gm-button is-small" disabled={busy} onClick={onSell}>
+              {t("game.ships.sellConfirm")}
+            </button>
+            <button type="button" className="gm-button is-small" onClick={() => setSelling(false)}>
+              {t("game.ships.keep")}
+            </button>
+          </p>
+        ) : (
+          <button type="button" className="gm-button is-small" disabled={busy} onClick={() => setSelling(true)}>
+            {t("game.ships.sell", { money: ship.sellSaid })}
+          </button>
+        )
+      ) : null}
+    </div>
+  );
+}

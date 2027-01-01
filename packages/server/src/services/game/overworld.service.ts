@@ -233,6 +233,10 @@ import {
   worldTrip,
   worldTripFare,
   worldVehicleShopGoods,
+  shipLineOf,
+  shipMeansNames,
+  shipsFromMetadata,
+  shipsSynced,
   worldToolShopGoods,
   worldLandTax,
   worldLandTaxRate,
@@ -2021,6 +2025,16 @@ export function createOverworld(db: DB) {
   function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
     const stacks = normalizeGameInventoryStacks(meta.gameInventory);
     const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
+    // A ship opens the ways its kind of ship does, by its condition (ships.ts): a brig sails the sea lanes a "ship"
+    // opens, a ship that only limps keeps to the short runs, a crippled one goes nowhere.
+    const ships = shipsSynced(shipsFromMetadata(meta), stacks, shipLineOf(world.kit));
+    const shipItems = new Set(ships.map((ship) => ship.item.toLowerCase()));
+    names.splice(
+      0,
+      names.length,
+      ...names.filter((name) => !shipItems.has(name.toLowerCase())),
+      ...shipMeansNames(ships),
+    );
     // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
     const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
     return worldTravelMeans(
