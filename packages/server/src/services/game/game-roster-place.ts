@@ -1,5 +1,6 @@
 // Where a recruit waits when the travelling camp is full, and where a hiring board is available.
 import {
+  gameShipFightOn,
   lastGamePlace,
   worldPlaceInForce,
   worldLastListedPlace,
@@ -89,6 +90,8 @@ export async function gameRosterPlace(db: DB, chatId: string, meta: Record<strin
  *  play23: the company stayed locked after a win). */
 export async function gameFightOn(db: DB, chatId: string, meta: Record<string, unknown>): Promise<boolean> {
   if (meta.gameActiveState === "combat") return true;
+  // a fight between ships (game-ship-fight.service.ts) keeps rests, trade and travel closed too
+  if (gameShipFightOn(meta)) return true;
   const fight = await createGameEngineStateStorage(db).getLatest(chatId, COMBAT_DIRECTOR_NAMESPACE);
   if (!fight) return meta.encounterActive === true;
   try {

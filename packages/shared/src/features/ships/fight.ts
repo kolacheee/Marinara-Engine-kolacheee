@@ -535,15 +535,20 @@ export function shipsFromVesselsTag(body: string, line: ShipLine): ShipTagEntry[
 /** Foe ships for a [vessels: ...] tag's entries, numbered where there are several of one. */
 export function shipFoesFromTag(entries: readonly ShipTagEntry[]): ShipFighter[] {
   const out: ShipFighter[] = [];
-  for (const entry of entries)
+  for (const entry of entries) {
+    // who sails it, when its words say (a "navy frigate" tows, a "pirate sloop" takes cargo)
+    const roles = SHIP_ROLES[entry.hull.line];
+    const role = Object.values(roles).find((one) => new RegExp(`\\b${one}`, "i").test(entry.label));
     for (let n = 0; n < entry.count; n += 1)
       out.push(
         shipFoeFighter(
           entry.hull,
           `foe-ship-${out.length + 1}`,
           entry.count > 1 ? `${entry.label} ${n + 1}` : entry.label,
+          role,
         ),
       );
+  }
   return out.slice(0, 6);
 }
 
@@ -576,3 +581,29 @@ export function shipFightLogLines(fight: ShipFight): string[] {
   }
   return lines;
 }
+
+// ── kept on the game ──────────────────────────────────────────────────────────────────────────────────────────
+
+/** A ship fight as the game keeps it, on `gameShipFight`. */
+export interface GameShipFight {
+  /** The story message that started it. */
+  anchor: string;
+  shipId: string;
+  level: number;
+  fight: ShipFight;
+  /** The log of every round so far. */
+  log: string[];
+  /** Set when its end has been settled (ship record, prizes, terms, the line to the Game Master). */
+  settled?: boolean;
+}
+
+export function gameShipFightFromMetadata(meta: Record<string, unknown>): GameShipFight | null {
+  const raw = meta.gameShipFight as GameShipFight | undefined;
+  return raw && typeof raw === "object" && raw.fight && Array.isArray(raw.fight.ships) ? raw : null;
+}
+
+/** Whether a ship fight is still being fought: rests, trade and travel wait for it (game-roster-place gameFightOn). */
+export const gameShipFightOn = (meta: Record<string, unknown>): boolean => {
+  const held = gameShipFightFromMetadata(meta);
+  return !!held && !held.fight.outcome;
+};

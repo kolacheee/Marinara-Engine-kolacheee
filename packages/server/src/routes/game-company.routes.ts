@@ -9,6 +9,7 @@ import { createGameWorldRules } from "../services/game/game-world-rules.service.
 import { createCompanyTalk } from "../services/game/company-talk.service.js";
 import { GameRouteRefusal } from "../services/game/game-request-results.js";
 import { createGameShips, shipActionSchema } from "../services/game/game-ships.service.js";
+import { createGameShipFight, shipFightActionSchema } from "../services/game/game-ship-fight.service.js";
 export async function gameCompanyRoutes(app: FastifyInstance) {
   const service = createGameCompany(app.db);
   app.get("/company", async (req, reply) => {
@@ -37,6 +38,23 @@ export async function gameCompanyRoutes(app: FastifyInstance) {
       .strict()
       .parse(req.body);
     const result = await ships.act(body.chatId, body.change);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  // A fight between ships (game-ship-fight.service.ts), the same in every combat mode. No model call.
+  const shipFight = createGameShipFight(app.db);
+  app.get("/ships/fight", async (req, reply) => {
+    const { chatId, messageId } = z
+      .object({ chatId: z.string().min(1), messageId: z.string().min(1).max(120).optional() })
+      .parse(req.query);
+    const result = await shipFight.view(chatId, messageId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  app.post("/ships/fight", async (req, reply) => {
+    const body = z
+      .object({ chatId: z.string().min(1), change: shipFightActionSchema })
+      .strict()
+      .parse(req.body);
+    const result = await shipFight.act(body.chatId, body.change);
     return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
   });
   const worldRules = createGameWorldRules(app.db);
