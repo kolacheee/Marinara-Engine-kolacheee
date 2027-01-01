@@ -122,11 +122,13 @@ export function rulesetEnemiesAt<
   told: readonly T[],
   budget: RulesetEncounterBudget,
   times: number,
+  /** The party comes hurt: nobody is made stronger for it. */
+  hurt = false,
 ): { enemies: T[]; lines: string[] } {
   const at = rulesetBudgetTimes(budget, times);
   const lesser = rulesetBudgetStandIns(definition, bestiary, told, at);
   if (lesser.lines.length) return { enemies: lesser.enemies as T[], lines: lesser.lines };
-  return rulesetBudgetStronger(definition, bestiary, told, at);
+  return hurt ? { enemies: [...told], lines: [] } : rulesetBudgetStronger(definition, bestiary, told, at);
 }
 
 /**

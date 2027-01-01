@@ -212,6 +212,7 @@ assert.equal(
   stripStrayRuleLines("(OOC: rolling Stealth for you.)\n\n---\n\nThe corridor is dark.\n\n***"),
   "(OOC: rolling Stealth for you.)\n\nThe corridor is dark.",
 );
+assert.equal(stripAskedDice("His knife lands.\n\n[Damage unresolved: the total is needed first.]"), "His knife lands.");
 assert.equal(
   stripAskedDice(
     'The hatch groans.\n\nPlease provide the engine\'s Mechanics result so the bounty can be settled.\n\n[skill_check: skill="Mechanics" dc="2"]',

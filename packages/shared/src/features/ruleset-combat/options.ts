@@ -3797,7 +3797,7 @@ export function rulesetUsesKey(action: RulesetCombatAction): string {
 
 /** What an action on its own user may say beside the conditions it puts on. */
 const ONLY_CONDITIONS = new Set(
-  "id,ability,kind,label,budget,targets,use,saveDifficulty,applies,free,catalog,entry,filters,fromRow,components,cost,notes,summary".split(
+  "id,ability,kind,label,budget,targets,use,usableWhen,saveDifficulty,applies,free,catalog,entry,filters,fromRow,components,cost,notes,summary".split(
     ",",
   ),
 );
@@ -3811,11 +3811,20 @@ const addsNothing = (actor: RulesetCombatant, action: RulesetCombatAction) =>
   !!action.applies?.length &&
   Object.keys(action).every((key) => ONLY_CONDITIONS.has(key)) &&
   action.applies.every(
-    ({ condition }) =>
+    ({ condition, duration }) =>
       typeof condition === "string" &&
       actor.tracked.some(
         (one) =>
-          one.condition === condition && one.duplicatesLeft === undefined && (one.rounds ?? Infinity) > STILL_LASTS,
+          one.condition === condition &&
+          one.duplicatesLeft === undefined &&
+          ((one.rounds ?? Infinity) > STILL_LASTS ||
+            // Until the next turn begins, and held: it was put on this very turn (a shield raised twice, live
+            // playtest, 2027-01-01).
+            (one.clock === "turn-start" &&
+              one.rounds === 1 &&
+              typeof duration === "object" &&
+              duration.rounds === 1 &&
+              duration.at === "turn-start")),
       ),
   );
 

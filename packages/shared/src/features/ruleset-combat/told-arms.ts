@@ -208,6 +208,8 @@ export function rulesetDisarmAsTold(foe: RulesetCombatant): void {
   if (left.some((action) => action.kind === "attack" && action.damage && !action.reaction)) foe.actions = left;
 }
 
+const SHORT_BLADE = /\b(?:knife|knives|dagger|dirk|stiletto|shiv|switchblade|kukri)\b/iu;
+
 /**
  * Puts the told weapon in a foe's hands: its nearest weapon takes the name, and where the foe's own name says what it
  * carries, its other weapons are left behind. A foe with nothing alike gets the weapon beside what it has.
@@ -235,7 +237,9 @@ export function rulesetArmAsTold(
   const trade =
     told.name.toLowerCase() === told.word &&
     /^(?:knife|gun|pistol|rifle|club|blade|sword|axe|bow|spear|staff)$/u.test(told.word) &&
-    blowArm(near) === told.arm;
+    blowArm(near) === told.arm &&
+    // (a cutpurse told with a knife swung the scimitar of its bestiary entry: live playtest, 2027-01-01)
+    (!/^(?:knife|sword)$/u.test(told.word) || (told.word === "knife") === SHORT_BLADE.test(near.label));
   if (!same && !trade) near.label = told.name;
   if (told.arm === "fire" && blowArm(near) === "fire" && !same && near.damage) {
     const fire = definition.combat?.damageTypes?.find((type) => type.toLowerCase() === "fire");

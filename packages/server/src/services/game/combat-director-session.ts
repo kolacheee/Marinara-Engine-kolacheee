@@ -91,6 +91,7 @@ import {
   rulesetBudgetLevel,
   rulesetLikeCreatures,
   rulesetSheetDead,
+  rulesetSheetHealth,
   rulesetEncounterBudget,
   type Combatant,
   type DirectedCombatView,
@@ -1269,7 +1270,14 @@ export function createCombatDirectorSessions(
             const invented = rulesetLikeCreatures(definition, bestiary, input.enemies, budget);
             input.enemies = invented.enemies as typeof input.enemies;
             const told = input.enemies;
-            const sized = (times: number) => rulesetEnemiesAt(definition, bestiary, told, budget, times);
+            // A skeleton grew a harder one's numbers for two who stood at half their health (live playtest, 2027-01-01).
+            const healths = fighting.flatMap(
+              ([key, build]) => rulesetSheetHealth(definition, build, living[key]) ?? [],
+            );
+            const hurt =
+              healths.reduce((sum, one) => sum + Math.max(0, one.value), 0) * 3 <
+              healths.reduce((sum, one) => sum + one.max, 0) * 2;
+            const sized = (times: number) => rulesetEnemiesAt(definition, bestiary, told, budget, times, hurt);
             // Whoever holds a place is as strong as the place is, and only what is out of all reach gives way: a CR 6
             // priest stood before a level 1 party (Sonnet D&D playtest, 2027-01-01).
             const ofPlace = !!inSite && !toldInSite;
