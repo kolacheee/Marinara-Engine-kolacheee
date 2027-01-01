@@ -105,6 +105,13 @@ const WALK_LONGEST_MS = 3000;
 const PLAIN = { floor: "#4a443d", wall: "#837767", liquid: "#245a78", prop: "#c9a86a" };
 const centreOf = (cell: Point): Point => ({ x: cell.x * T + T / 2, y: cell.y * T + T / 2 });
 
+/** The words for an unnamed area by its size: a title ("A chamber") or where the party is ("in a chamber"). */
+function roomSizeKey(room: { w: number; h: number } | undefined, form: "title" | "in"): string {
+  const a = room ? room.w * room.h : 0;
+  const size = a >= 48 ? "Large" : a >= 20 ? "Mid" : "Small";
+  return form === "title" ? `game.dungeon.room${size}` : `game.dungeon.inRoom${size}`;
+}
+
 /** The set's own tile pack: the Experience's dungeon look by that id (1.357), else the player's library's
  *  pack by the set's name, else the Engine's own art for the set (the fork's built-ins). */
 function useDungeonPack(set: string | undefined, looks?: readonly TilePack[]): TilePack | null | "loading" {
@@ -925,7 +932,7 @@ export function DungeonMapView({
         const name = prop >= 0 ? set.props[prop] : undefined;
         if (name) things.set(name, (things.get(name) ?? 0) + 1);
       }
-    const name = kept.roomInfo?.[enteredArea - 1]?.name ?? t("game.dungeon.area", { area: enteredArea });
+    const name = kept.roomInfo?.[enteredArea - 1]?.name ?? t(roomSizeKey(room, "title"));
     const size = t(
       room.w * room.h >= 48
         ? "game.dungeon.roomLarge"
@@ -967,7 +974,8 @@ export function DungeonMapView({
         kept.rooms.length > 0 &&
           ((here ? kept.roomInfo?.[here - 1]?.name : undefined) ??
             (here
-              ? t("game.dungeon.area", { area: here })
+              ? // an unnamed area is told by its size, never by a number (a space playtest read "area 1" as a debug label)
+                t(roomSizeKey(kept.rooms[here - 1], "in"))
               : t(kept.roomInfo && !kept.lived ? "game.dungeon.hall" : "game.dungeon.passage"))),
       ]
         .filter(Boolean)
