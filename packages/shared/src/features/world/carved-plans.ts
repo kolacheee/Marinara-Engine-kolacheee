@@ -843,11 +843,13 @@ function mirror(l: CarvedLayout, w: number, h: number, fx: boolean, fy: boolean)
  *  hall, specimen tubes in the lab's containment room, planters in rows in the grow bays), the rest in rows against its
  *  walls; the corridors stay clear. */
 const STATION_ANCHOR: Record<string, { heart: number; rows: number[]; corridor: number[] }> = {
-  station_corridor: { heart: 7, rows: [0, 2, 4], corridor: [6, 1] },
+  station_corridor: { heart: 7, rows: [0, 2, 4, 1, 3], corridor: [6] },
   station_lab: { heart: 0, rows: [1, 4, 6, 3], corridor: [2] },
   station_engine: { heart: 0, rows: [1, 4, 7, 3], corridor: [2, 6] },
   station_hydro: { heart: 2, rows: [0, 3, 1, 4], corridor: [7, 6] },
 };
+/** What lines the anchor module's walls (the reactor hall's generators and pipe junctions). */
+const STATION_HEART_ROWS: Record<string, number[]> = { station_engine: [1, 2], station_lab: [0], station_hydro: [2, 7], station_corridor: [7, 2] };
 const STATION_MUST: Record<string, { slot: number; n: number; where: "heart" | "module" }> = {
   station_engine: { slot: 1, n: 2, where: "heart" },
   station_hydro: { slot: 3, n: 4, where: "module" },
@@ -976,12 +978,16 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
   // anchors and rows
   const hc = { x: heart.x + Math.floor(heart.w / 2), y: heart.y + Math.floor(heart.h / 2) };
   if (G.floor(hc.x, hc.y)) G.props[hc.y * w + hc.x] = kit.heart;
-  for (const m of modules) {
-    const slot = pick(r, kit.rows);
+  // each module one role, the roles dealt out in turn so none repeats before all are used, and its pieces of that
+  // role only (round-38 panel: a reactor hall full of tool carts, a containment lab of beds, names by slot not room)
+  const roles = kit.rows.slice();
+  for (let i = roles.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [roles[i], roles[j]] = [roles[j]!, roles[i]!]; }
+  modules.forEach((m, i) => {
+    const slot = roles[i % roles.length]!;
     place(G, r, slot, Math.max(2, Math.floor((m.w + m.h) / 3)), m, "wall");
-    if (r() < 0.5) place(G, r, pick(r, kit.rows), 1, m, "corner");
-  }
-  place(G, r, pick(r, kit.rows), Math.max(2, Math.floor((heart.w + heart.h) / 3)), heart, "wall");
+    if (r() < 0.5) place(G, r, slot, 1, m, "corner");
+  });
+  for (const slot of STATION_HEART_ROWS[set] ?? []) place(G, r, slot, Math.max(2, Math.floor((heart.w + heart.h) / 4)), heart, "wall");
   // each kind's own working pieces, always there (round-37 panel: engines with no generator, hydroponics with no grow rack)
   const must = STATION_MUST[set];
   if (must) place(G, r, must.slot, must.n, must.where === "heart" || !modules.length ? heart : modules[0]!, "wall");
