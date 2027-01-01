@@ -490,7 +490,7 @@ export function generate(spec) {
     for (let a = 0; a < run.length;) {
       let w = ri(pc.w[0], pc.w[1]); if (r() < gm.merge && cls !== 'edge') w += 1;
       /* a village house stands on its own with a side yard beside it (fantasy panels r19-r22 2026-12-31: villages were built of joined town rows) */
-      const detach = !B0 && pf.rank === 0 && cls !== 'market'; if (detach) w = Math.max(w, 2) + (r() < .6 ? 1 : 0);
+      const detach = !B0 && pf.rank === 0 && (cls !== 'market' || n % 2 === 1);   // round the green at most a pair joined (fantasy rewrite panels 1-3 2027-01-01: long joined rows on the green) if (detach) w = Math.max(w, 2) + (r() < .6 ? 1 : 0);
       w = Math.min(w, run.length - a);
       let cols = run.slice(a, a + w).map((c) => c.i);
       if (!cols.every(land)) { a++; continue; }
