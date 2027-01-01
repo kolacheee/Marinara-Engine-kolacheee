@@ -4538,9 +4538,9 @@ export type RulesetCombatEvent =
   | { type: "flew"; actorId: string; from: number; to: number; cost: number; left: number }
   /** A flier taking off or landing where it stands (1.354). */
   | { type: "lift"; actorId: string; up: boolean }
-  /** A strike at somebody leaving this combatant's reach. The attack and the damage that follow are
-   *  their own events, exactly as they are on a turn. */
-  | { type: "opportunity"; actorId: string; targetId: string; label: string; budget: string }
+  /** A strike at somebody leaving this combatant's reach, or with `answer` at whoever did what an ability of its own
+   *  strikes back at. The attack and the damage that follow are their own events, exactly as they are on a turn. */
+  | { type: "opportunity"; actorId: string; targetId: string; label: string; budget: string; answer?: true }
   /** A roll that failed, thrown again for what its maker spent (1.918): what it came to the first time. */
   | { type: "rolledAgain"; actorId: string; targetId: string; label: string; total: number; defense: number }
   /** The fight was held open, and for whom. Everything those combatants then take is its own event,
