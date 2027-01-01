@@ -583,9 +583,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // no house stands in the water: a lot whose ground runs into a canal or stream is left a garden (modern panels r1-r3 2027-01-01: houses standing in the canal)
   { const WETK = new Set(['stream', 'river', 'sea', 'ditch']); for (const L of lots) { let wet = false; for (let y = Math.floor(L.y); y < Math.ceil(L.y + L.d) && !wet; y++) for (let x = Math.floor(L.x); x < Math.ceil(L.x + L.w); x++) if (WETK.has(at(x, y))) { wet = true; break; } if (wet) { dropLot.add(L.id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && lotId[i] === L.id) P.g[i] = 'yard'; } } }
   // a colony hall's forecourt is kept clear: no hab on the ground before its door (space panel r5 2027-01-01: a hab in front of S71's hall)
-  if (XK?.name === 'space' && P.gen2) { const hd = G2B.filter((b) => b.role === 'worship').flatMap((b) => (b.doors || []).filter((d) => !d.water).map((d) => { const s2 = d.y >= b.y0 + b.H ? [0, 1] : d.y < b.y0 ? [0, -1] : d.x >= b.x0 + b.W ? [1, 0] : [-1, 0], hw = Math.ceil((s2[0] ? b.H : b.W) / 2) + 1, fx0 = d.x + s2[0] * 7, fy0 = d.y + s2[1] * 7;   /* the whole strip before the door, as wide as the hall and six deep (space panel r6 2027-01-01: S56 and S58 hall doors faced a block's back wall) */
+  let spStrips = [];
+  if (XK?.name === 'space' && P.gen2) { const hd = spStrips = G2B.filter((b) => b.role === 'worship').flatMap((b) => (b.doors || []).filter((d) => !d.water).map((d) => { const s2 = d.y >= b.y0 + b.H ? [0, 1] : d.y < b.y0 ? [0, -1] : d.x >= b.x0 + b.W ? [1, 0] : [-1, 0], hw = Math.ceil((s2[0] ? b.H : b.W) / 2) + 1, fx0 = d.x + s2[0] * 7, fy0 = d.y + s2[1] * 7;   /* the whole strip before the door, as wide as the hall and six deep (space panel r6 2027-01-01: S56 and S58 hall doors faced a block's back wall) */
       return s2[0] ? [Math.min(d.x, fx0), d.y - hw, Math.max(d.x, fx0), d.y + hw] : [d.x - hw, Math.min(d.y, fy0), d.x + hw, Math.max(d.y, fy0)]; }));
-    for (const L of lots) { if (dropLot.has(L.id)) continue; if (hd.some(([x0, y0, x1, y1]) => L.x <= x1 && L.x + L.w - 1 >= x0 && L.y <= y1 && L.y + L.d - 1 >= y0)) { dropLot.add(L.id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && lotId[i] === L.id) P.g[i] = 'yard'; } } }
+    for (const L of lots) { if (dropLot.has(L.id)) continue; if (hd.some(([x0, y0, x1, y1]) => L.x <= x1 && L.x + L.w - 1 >= x0 && L.y <= y1 && L.y + L.d - 1 >= y0)) { dropLot.add(L.id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && lotId[i] === L.id) P.g[i] = 'yard'; } }
+    /* the cleared approach is paved as a forecourt, not left as yard (space panel r7 2027-01-01: each cleared strip read as a bare leftover slab) */
+    for (const [x0, y0, x1, y1] of hd) for (let y = Math.max(0, y0); y <= Math.min(MH - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(MW - 1, x1); x++) if (P.g[y * MW + x] === 'yard' || P.g[y * MW + x] === 'out') P.g[y * MW + x] = 'yardC'; }
   for (const L of lots) { swapDone(); yield;
     if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
     Bk.setLift(lotPlat[L.id]);
@@ -2232,12 +2235,19 @@ function* raiseWorld(spec, day, season, arriveAt) {
         cube(k, along ? x + .05 : ex - .05, 0, along ? ez - .05 : y + .05, along ? x + .95 : ex + .05, hgt, along ? ez + .05 : y + .95, 32, 32, '');
         solids.push([along ? x : ex - .1, along ? ez - .1 : y, along ? x + 1 : ex + .1, along ? ez + .1 : y + 1]); } } }
   // no open water under a thin sky (space panel r6-r7 2026-12-31: an open canal across the colony): the channel runs in a sealed conduit, a low plated housing with lit inspection strips
-  if (XK?.name === 'space') for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y); if (k !== 'river' && k !== 'stream' && k !== 'ditch') continue;
+  if (XK?.name === 'space') for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { const k = at(x, y); if (k !== 'river' && k !== 'stream' && k !== 'ditch') continue;
     cube('plaster_white', x, 0, y, x + 1, .42, y + 1, 32, 32, ''); cube('iron', x, .42, y, x + 1, .46, y + 1, 32, 32, '');
     if ((x + y) % 3 === 0) cube('lamp', x + .35, .46, y + .35, x + .65, .48, y + .65, 16, 16, ''); }
+  // the hall's forecourt: light posts down both sides of the approach and planters at its far corners (space panel r7 2027-01-01: the cleared strips read as empty slabs)
+  for (const [x0, y0, x1, y1] of spStrips) { const ew = x1 - x0 > y1 - y0, free = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && at(x, y) === 'yardC';
+    const side = ew ? [[x0, y0], [x0, y1]] : [[x0, y0], [x1, y0]];
+    for (const [sx, sy] of side) for (let t = 1; t < (ew ? x1 - x0 : y1 - y0); t += 3) { const x = ew ? x0 + t : sx, y = ew ? sy : y0 + t; if (!free(x, y)) continue; const g0 = 0;   /* cube lifts to the ground itself */
+      cube('iron', x + .44, g0, y + .44, x + .56, g0 + 1.5, y + .56, 8, 8, ''); cube('lamp', x + .36, g0 + 1.5, y + .36, x + .64, g0 + 1.62, y + .64, 8, 8, ''); }
+    for (const [cx, cy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) { if (!free(cx, cy)) continue; const g0 = 0;
+      cube('plaster_white', cx + .12, g0, cy + .12, cx + .88, g0 + .38, cy + .88, 16, 16, ''); cube('fl_g', cx + .2, g0 + .38, cy + .2, cx + .8, g0 + .62, cy + .8, 16, 16, ''); } }
   // a colony grows nothing in the open air (space panel r4 2026-12-31): every field strip lies under a pressurised glass tunnel running its way, ribbed each cell
   if (XK?.name === 'space') { const tg = [], rg = [], R0 = .48;
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 18) * 7 + Math.floor(y / 16) * 3 + seed) % 2) === 0;   /* one way across a whole furlong (fantasy panels r20-r23 2026-12-31: a chequerboard of small blocks) */
+    for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (at(x, y) !== 'field') continue; const ns = ((Math.floor(x / 18)   /* past the map's edge too (space panel r7 2027-01-01: open hydroponic rows round S5 and S7) */ * 7 + Math.floor(y / 16) * 3 + seed) % 2) === 0;   /* one way across a whole furlong (fantasy panels r20-r23 2026-12-31: a chequerboard of small blocks) */
       const g = new THREE.CylinderGeometry(R0, R0, 1, 10, 1, true, 0, Math.PI); g.rotateZ(Math.PI / 2); if (ns) g.rotateY(Math.PI / 2); const gy = hAt(x + .5, y + .5); g.translate(x + .5, gy, y + .5); tg.push(g);   /* on the ground as it lies (space panels r6-r13 2026-12-31: on hill ground the tunnels sat under the terrain and only the crops showed) */
       const rb = new THREE.TorusGeometry(R0 + .01, .025, 4, 10, Math.PI); if (!ns) rb.rotateY(Math.PI / 2); rb.translate(x + (ns ? .5 : 0), gy, y + (ns ? 0 : .5)); rg.push(rb);
       // a service spine along the crown and a sealed end wherever the tunnel stops (space panels r6-r12 2026-12-31: seen from above the rows read as open crops with glass bits at the ends)
