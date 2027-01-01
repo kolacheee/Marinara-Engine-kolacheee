@@ -57,7 +57,8 @@ export function generate(spec) {
     for (let y = seaY - 2; y < seaY; y++) for (let x = 0; x < W; x++) G.set(x, y, K.BEACH); P.flow = [0, 1];
     if (pf.water && pf.basis === 'port') { streamX = r() < .5 ? ri(5, 9) : W - 10 + ri(0, 4); let o = 0; for (let y = 0; y < seaY; y++) { if (y % 8 === 0) o = cl(o + wob(), -1, 1); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); } } }
   else if (pf.water) { // a stream: across the bottom third (flowing east) or down one side (flowing south)
-    if (pf.basis === 'mining' || r() < .45) { streamX = pf.basis === 'mining' ? W - 10 + ri(0, 3) : pick([ri(5, 8), W - 9 + ri(0, 3)]); let o = 0; for (let y = 0; y < H; y++) { const o0 = o; if (y % 8 === 0) o = cl(o + wob(), -1, 1); if (o !== o0 && y > 0) for (const yy of [y - 1, y]) for (let x = Math.min(o, o0); x <= Math.max(o, o0) + 1; x++) G.set(streamX + x, yy, K.STREAM); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); if (!canal && (y + streamX) % 13 < 4) G.set(streamX + o + ((((y + streamX) / 13) | 0) % 2 ? 2 : -1), y, K.STREAM); } P.flow = [0, 1]; }   // the bends eased over two rows and the width varying a little (fantasy panels r27-r30 2026-12-31: a straight canal with a square step)
+    if (pf.basis === 'mining' || r() < .45) { streamX = pf.basis === 'mining' ? W - 10 + ri(0, 3) : pick([ri(5, 8), W - 9 + ri(0, 3)]); let o = 0; const mA = canal || pf.planted ? 0 : 1.3 + r() * 1.2, mP = 5 + r() * 4, mPh = r() * 6.28;   /* a brook winds, a slow curve of a cell or two either side (fantasy panels r5-r7 2027-01-01: the town stream still a straight canal) */
+      for (let y = 0; y < H; y++) { const o0 = o; if (mA) o = Math.round(mA * Math.sin(y / mP + mPh)); else if (y % 8 === 0) o = cl(o + wob(), -1, 1); if (o !== o0 && y > 0) for (const yy of [y - 1, y]) for (let x = Math.min(o, o0); x <= Math.max(o, o0) + 1; x++) G.set(streamX + x, yy, K.STREAM); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); if (!canal && (y + streamX) % 13 < 4) G.set(streamX + o + ((((y + streamX) / 13) | 0) % 2 ? 2 : -1), y, K.STREAM); } P.flow = [0, 1]; }   // the bends eased over two rows and the width varying a little (fantasy panels r27-r30 2026-12-31: a straight canal with a square step)
     else { riverY = H - 13 + ri(0, 4); let o = 0; for (let x = 0; x < W; x++) { if (x % 8 === 0) { const w2 = wob(); const oP = o; if (Math.abs(x - W / 2) > 9) o = cl(o + w2, -1, 1); if (o !== oP && x > 0) for (const xx of [x - 1, x]) for (let yy = Math.min(o, oP); yy <= Math.max(o, oP) + 1; yy++) G.set(xx, riverY + yy, K.STREAM); }   /* no jog where the north road crosses (modern panel r29 2026-12-31: the canal halves either side of the bridge did not line up) */ G.set(x, riverY + o, K.STREAM); G.set(x, riverY + o + 1, K.STREAM); } P.flow = [1, 0]; } }
   P.water = { riverY, streamX, seaY };
 
@@ -289,6 +290,7 @@ export function generate(spec) {
         if ((sp.storeys || 1) >= 2 || sp.apron) s += o.f === 's' ? .3 : o.f === 'n' ? 0 : .1;   // tall fronts stand north of the space they face
         s += r() * .25;
         if ((pf.setting === 'eastern' || pf.rank === 0) && sp.role === 'worship' && !B0) { const sd = seedPick(41); s += (sd < .4 ? -1 : sd < .8 ? 1 : 0) * Math.max(-3, Math.min(3, (ccx - mk.cx) / 4)) + (seedPick(42) < .5 ? 0 : -Math.max(0, Math.min(1.2, (mk.cy - ccy) / 8))); }   // the temple east, west or north of the square by seed, near or off it (eastern rewrite panel 1 2027-01-01: always north-west)
+        if (sp.type === 'barn' && (!pf.setting || pf.setting === 'fantasy')) { const ch = roleNow('worship')[0]; if (ch) { const a = seedPick(45) * Math.PI * 2, dd = Math.hypot(ccx - ch.cx, ccy - ch.cy) || 1; s += 1.4 * ((ccx - ch.cx) * Math.cos(a) + (ccy - ch.cy) * Math.sin(a)) / dd; } }   // the tithe barn on its own side of the church by seed (fantasy panel r7 2027-01-01: the barn north of every churchyard)
         // only the best 40 are ever tried: kept in order as they come (a stable sort's first 40, ties in arrival order)
         if (cands.length < 40 || s > cands[cands.length - 1].s) { let lo = 0, hi = cands.length; while (lo < hi) { const md = (lo + hi) >> 1; if (cands[md].s >= s) lo = md + 1; else hi = md; }
           cands.splice(lo, 0, { s, o, x0, y0, bx, by, bw, bh, F0, doors, aw, lw }); if (cands.length > 40) cands.pop(); } nCand++;
@@ -511,7 +513,8 @@ export function generate(spec) {
     for (let a = 0; a < run.length;) {
       let w = ri(pc.w[0], pc.w[1]); if (r() < gm.merge && cls !== 'edge') w += 1;
       /* a village house stands on its own with a side yard beside it (fantasy panels r19-r22 2026-12-31: villages were built of joined town rows) */
-      const detach = !B0 && pf.rank === 0 && (cls !== 'market' || n % 2 === 1);   // round the green at most a pair joined (fantasy rewrite panels 1-3 2027-01-01: long joined rows on the green) if (detach) w = Math.max(w, 2) + (r() < .6 ? 1 : 0);
+      const detach = !B0 && pf.rank === 0 && (cls !== 'market' || n % 2 === 1);   // round the green at most a pair joined (fantasy rewrite panels 1-3 2027-01-01: long joined rows on the green)
+      if (detach && (!pf.setting || pf.setting === 'fantasy')) w = Math.max(w, 2) + (w < 3 ? 1 : 0);   // the side yard takes a cell of its own, so the house keeps its width (fantasy panel r7 2027-01-01: rows still joined: this widening sat inside the comment above)
       w = Math.min(w, run.length - a);
       let cols = run.slice(a, a + w).map((c) => c.i);
       if (!cols.every(land)) { a++; continue; }
