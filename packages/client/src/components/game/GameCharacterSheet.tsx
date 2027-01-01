@@ -90,6 +90,8 @@ export interface CharacterSheetCard {
   avatarCrop?: AvatarCrop | null;
   /** `min` and `label` come from a persona card's status bar. */
   stats?: Array<{ name: string; value: number; max?: number; color?: string; min?: number; label?: string }>;
+  /** What weighs on them in an MRPG game, in words: injuries, hunger. */
+  conditions?: string[];
   inventory?: Array<{ name: string; quantity?: number; location?: string }>;
   customFields?: Record<string, string>;
   gameCard?: GameCharacterSheetGameCard;
@@ -908,6 +910,11 @@ export function GameCharacterSheet({
                 name={card.title}
                 stored={marinara.stored}
                 hurts={marinara.hurts}
+                now={{
+                  hp: card.stats?.find((stat) => stat.name === "HP"),
+                  mp: card.stats?.find((stat) => stat.name === "MP"),
+                }}
+                states={card.conditions}
               />
             </div>
           )}

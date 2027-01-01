@@ -999,6 +999,9 @@ export function createCombatDirector(input: {
       s.stayedOut = input.stayedOut;
       log(s, `Keeping their distance, out of this fight: ${input.stayedOut.join(", ")}.`, "status");
     }
+    // Why somebody quick still waits, or the foes strike first (Sonnet playtest, 2027-01-01: no line said so).
+    const unaware = s.marinara.fighters.filter((one) => input.surprised?.includes(one.id)).map((one) => one.name);
+    if (unaware.length) log(s, `Caught unaware, so the others act first: ${unaware.join(", ")}.`, "status");
     // Each party member's passives are named as the fight starts: the always-on ones (Fleet, Tailwind,
     // Deep Well) have no moment of their own in the log.
     for (const fighter of s.marinara.fighters.filter((one) => one.side === "party")) {

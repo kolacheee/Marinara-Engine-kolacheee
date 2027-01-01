@@ -10,6 +10,11 @@ import {
   gameWorldBattlefields,
   MARINARA_CLASSES,
   marinaraClass,
+  marinaraGameItemPlace,
+  marinaraGameUsesMrpgGear,
+  marinaraItemName,
+  marinaraTierForLevel,
+  marinaraWornEquipment,
   normalizeAgentPromptTemplateOptions,
   readMarinaraCardProgression,
   normalizeTextForMatch,
@@ -178,7 +183,11 @@ export function gameGmPromptDecisionTexts(chatMetadata: Record<string, unknown>,
   ];
 }
 
-function appendGameCardDetails(parts: string[], card: Record<string, unknown> | undefined): void {
+function appendGameCardDetails(
+  parts: string[],
+  card: Record<string, unknown> | undefined,
+  chatMetadata: Record<string, unknown>,
+): void {
   if (!card) return;
   // MRPG classes: the class they fight as, which the fights and the sheet go by. A
   // class text the story gave them that says something else is kept as their role in the story.
@@ -193,6 +202,20 @@ function appendGameCardDetails(parts: string[], card: Record<string, unknown> | 
     // An MRPG class name there (the upgrade wrote the one they started in) is no role of its own.
     if (story && !MARINARA_CLASSES.some((def) => def.label.toLowerCase() === story.toLowerCase()))
       parts.push(`Role in the story: ${story}`);
+    // A class's own kit lies in no bag, so the story took the sword at her side for lost (Sonnet wuxia playtest, 2027-01-01).
+    const on = marinaraWornEquipment(
+      mrpg.archetype ?? progression.primary,
+      marinaraTierForLevel(progression.level),
+      progression.equipment,
+    );
+    const place = marinaraGameItemPlace(chatMetadata);
+    // (nobody walks about armed there: only what they chose)
+    const peaceful = place.setting === "modern" || place.setting === "jazz_age";
+    const worn = [peaceful ? progression.equipment?.weapon : on.weapon, on.armor, ...(on.accessories ?? [])].flatMap(
+      (id) => (id ? [marinaraItemName(id, place)] : []),
+    );
+    if (worn.length && marinaraGameUsesMrpgGear(chatMetadata))
+      parts.push(`Wears and wields: ${worn.join(", ")} (theirs, also where no bag lists it, unless the story took it)`);
   } else if (card.class) parts.push(`Class: ${card.class}`);
   // Beasts they tamed in Classic fights (Tracker): the active one follows them; the rest are kept.
   const tamed = card.marinara as
@@ -315,7 +338,7 @@ export async function injectGameGmPromptRuntime(args: {
         const { name, parts } = buildLibraryCardParts(pcData);
         partyNames.push(name);
         partyIdNamePairs.push({ id: pcId, name });
-        appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)));
+        appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata);
         partyCards.push({ name, card: parts.join("\n") });
       }
     } catch {
@@ -334,7 +357,7 @@ export async function injectGameGmPromptRuntime(args: {
     if (npc.description) parts.push(`Description: ${npc.description}`);
     if (npc.location) parts.push(`Last Known Location: ${npc.location}`);
     if (npc.notes?.length) parts.push(`Notes: ${npc.notes.join("; ")}`);
-    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)));
+    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata);
     partyCards.push({ name, card: parts.join("\n") });
   }
 
@@ -359,7 +382,7 @@ export async function injectGameGmPromptRuntime(args: {
         if (appearance) parts.push(`Appearance: ${appearance}`);
         const example = cardPromptText(persona.mesExample);
         if (example) parts.push(`Example dialogue: ${example}`);
-        appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(persona.name)));
+        appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(persona.name)), args.chatMetadata);
         playerCard = parts.join("\n");
       }
     } catch {
@@ -379,7 +402,7 @@ export async function injectGameGmPromptRuntime(args: {
       "Human-controlled persona: only this participant may choose their actions or dialogue.",
       participant.persona.description,
     ];
-    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)));
+    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata);
     // Never among the ones the Game Master "also plays" (told so, it
     // gave a seated guest's Guest Hero lines of their own).
     partyIdNamePairs.push({ id: participant.id, name });

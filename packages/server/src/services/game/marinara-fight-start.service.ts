@@ -349,7 +349,8 @@ export function marinaraFightStart(input: {
     ...(input.setting ? { setting: input.setting } : {}),
     ...(input.encounter ? { encounter: input.encounter } : {}),
   });
-  const stayedOut = placed ? [] : input.enemies.filter((foe) => foes.left.includes(foe.id)).map((foe) => foe.name);
+  // (two bandits stood in the cave's hall and one fought, with no word of the other: Sonnet playtest, 2027-01-01)
+  const stayedOut = (placed ?? input.enemies).filter((foe) => foes.left.includes(foe.id)).map((foe) => foe.name);
   // A rare treasure foe: about 1 chance encounter in 32, or when the story found one.
   // Never in a story's own fight.
   if (input.setting && !input.storyFight && (input.chance || input.treasure)) {

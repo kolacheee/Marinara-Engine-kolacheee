@@ -56,12 +56,17 @@ import { Tabs } from "../ui/Tabs";
 
 const blockKey = (block: string) => block.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
+type Pool = { value: number; max?: number };
 type Props = {
   chatId: string;
   name: string;
   stored: unknown;
   /** Injuries not yet healed: each lowers the number it is to. */
   hurts?: readonly GameHurt[];
+  /** Health and magic as they stand; full where nothing says so. */
+  now?: { hp?: Pool; mp?: Pool };
+  /** What weighs on them, in words: injuries, hunger. */
+  states?: readonly string[];
   /** Only these tabs, without the pools on top: the game menu's Status, Skills and Equipment pages. */
   only?: readonly Tab[];
 };
@@ -99,7 +104,7 @@ function Meter({ label, value, max, color }: { label: string; value: number; max
   );
 }
 
-export function MarinaraClassSheet({ chatId, name, stored, hurts, only }: Props) {
+export function MarinaraClassSheet({ chatId, name, stored, hurts, now, states, only }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const debugMode = useUIStore((state) => state.debugMode);
@@ -188,14 +193,14 @@ export function MarinaraClassSheet({ chatId, name, stored, hurts, only }: Props)
           <div className="space-y-2">
             <Meter
               label={t("game.combat.marinara.stat.hp")}
-              value={fighter.maxHp}
-              max={fighter.maxHp}
+              value={now?.hp?.value ?? fighter.maxHp}
+              max={now?.hp?.max ?? fighter.maxHp}
               color="#e0566f"
             />
             <Meter
               label={t("game.combat.marinara.sheet.resource.mp")}
-              value={fighter.maxMp}
-              max={fighter.maxMp}
+              value={now?.mp?.value ?? fighter.maxMp}
+              max={now?.mp?.max ?? fighter.maxMp}
               color="#4fb8c9"
             />
             <Meter
@@ -205,6 +210,14 @@ export function MarinaraClassSheet({ chatId, name, stored, hurts, only }: Props)
               color="#d9a441"
             />
           </div>
+
+          {states?.length ? (
+            <ul className="space-y-0.5 text-[var(--destructive)]">
+              {states.map((state) => (
+                <li key={state}>{state}</li>
+              ))}
+            </ul>
+          ) : null}
         </>
       )}
       {only?.length === 1 ? null : (

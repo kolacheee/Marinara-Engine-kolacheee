@@ -52,6 +52,8 @@ const asked = (words: string) => {
 // A shop the reply gives a name and a spot is where the player was going (Sonnet modern playtest, 2026-12-25).
 const cobbler = '[world: fact="stands" name="Pell\'s Heel & Key" in="Calderport" near="the bakery" result="ok"]';
 assert.deepEqual(townTold(cobbler, "We go to a cobbler near the market.").stands, ["Pell's Heel & Key"]);
+const tied = townTold('The knots hold.\n[held: "Du Fang\'s bandits"]', "I slip out and go to the market.");
+assert.deepEqual([tied.toward, tied.leaving], [[], false], "a held party gets nowhere by its own words");
 assert.equal(townTold(cobbler, "I ask Obi who mends shoes round here.").stands, undefined);
 // The Game Master tags a shop as the place (Sonnet 1920s playtest, 2026-12-25).
 for (const name of [

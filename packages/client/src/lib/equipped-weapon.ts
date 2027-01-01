@@ -2,6 +2,7 @@ import {
   guessMarinaraArchetype,
   marinaraClass,
   marinaraItem,
+  marinaraItemIdByName,
   marinaraItemName,
   marinaraItemPlace,
   marinaraTierForLevel,
@@ -35,7 +36,9 @@ export function equippedWeapon(
     const chosen = !!progression?.equipment?.weapon;
     const inHand = chosen ? undefined : worn.find(isDrawnWeapon);
     if (inHand) return { name: inHand };
-    if (!chosen && found) return { name: found.name, spare: true };
+    // (a looted spear that nobody has equipped is not in their hand: their class's own weapon is)
+    const looted = !!progression && !!found && !!marinaraItemIdByName(found.name, marinaraItemPlace(kit));
+    if (!chosen && found && !looted) return { name: found.name, spare: true };
     if (!chosen && !fighting && PEACEFUL.has(kit ?? "")) return undefined;
     const tier = marinaraTierForLevel(progression?.level ?? 1);
     const archetype = progression
