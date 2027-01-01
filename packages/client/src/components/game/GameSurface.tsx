@@ -11248,9 +11248,17 @@ function GameSurfaceComponent({
             .filter(
               (bag) => rulesetStartingGearTakenBy(startingGearTaken, gameInventoryBagKey(bag.holder)).length === 0,
             )
+            // (a retainer the story handed gear was named too: Old-School playtest N87, 2027-01-01)
+            .filter(
+              (bag) =>
+                !bag.holder ||
+                !inventoryShown.some(
+                  (stack) => stack.holder && gameInventoryBagKey(stack.holder) === gameInventoryBagKey(bag.holder!),
+                ),
+            )
             .map((bag) => bag.name)
         : [],
-    [inventoryBags, startingGearHolders, startingGearOffered, startingGearTaken],
+    [inventoryBags, inventoryShown, startingGearHolders, startingGearOffered, startingGearTaken],
   );
   useEffect(() => {
     if (!startingGearOffered || startingGearNudged.current === chat.id) return;
@@ -17083,7 +17091,10 @@ function GameSurfaceComponent({
                       gameRuleset.definition.clocks &&
                       Boolean(gameSnapshot?.rulesetClocks?.length) && (
                         <div className="order-last w-full md:order-none md:w-48">
-                          <GameProgressClocks clocks={gameSnapshot?.rulesetClocks ?? []} />
+                          <GameProgressClocks
+                            clocks={gameSnapshot?.rulesetClocks ?? []}
+                            folded={overworldShown && !townShown}
+                          />
                         </div>
                       )}
 
@@ -18076,7 +18087,9 @@ function GameSurfaceComponent({
                 ),
               )}
               lifeSkills={
-                gameWorld ? gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title) : undefined
+                gameWorld
+                  ? gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)
+                  : undefined
               }
               magic={worldHasMagic(gameWorldKitFromMetadata(chatMeta))}
               loyalty={
