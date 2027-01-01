@@ -136,6 +136,25 @@ const KITS = {
       lamp: pmat(0xffe0a0, { emissive: 0xffb060, ei: day ? .4 : 2.2 }), iron: pmat(0x4a4038, { rough: .7, metal: .2 }), lead: pmat(0x6a6058, { rough: .7, metal: .2 }),
       cloth_red: pmat(0x7a4a3a, { rough: .95 }), cloth_teal: pmat(0x4a6a6a, { rough: .95 }), cloth_green: pmat(0x5a6a42, { rough: .95 }), cloth_ochre: pmat(0x9a7a4a, { rough: .95 }), cloth_linen: pmat(0x9a9080, { rough: .95 }) }),
   },
+  // the overgrown town of today (kit variant 'overgrown', a zombie apocalypse): the modern town held by survivors; walls dulled
+  // and streaked, glass grimed, windows boarded, the asphalt broken and gone to weeds, the lawns long. No ring wall yet: the
+  // town's stone walls drew a castle; a barricade of sheet, containers and wrecks is on the sub-settings plan.
+  fallen: {
+    folk: 'modern', walls: 'none', stele: false, roof: 'flat', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, balc: true, mixed: true, bay: true, fascia: true, cellar: true, junk: true, lampC: 0xffb060, tint: { grass: 0x7a9a52, field: 0x6a8446 },
+    gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'dirt', quay: 'pave', lot: 'grass', road: 'cobble', bridge: 'setts', pier: 'pave' },
+    ground: () => ({ setts: tmat(G.broken('#4e504c', '#464844', '#56704a'), { rough: .95 }), cobble: tmat(G.broken('#585a54', '#50524c', '#5e7a4e'), { rough: .95 }),
+      pave: tmat(G.broken('#8e8c84', '#84827a', '#6a8052'), { rough: .95 }), path: tmat(G.slabs('#8e8a80', '#848076', '#5e7048', 32)) }),
+    mats: (day) => ({
+      plaster_cream: tmat(G.paint('#b8b2a2', '#aea898', '#c2bcac')), plaster_ochre: tmat(G.siding('#b8ac86', '#aca07a', '#8e8464')), plaster_rose: tmat(G.siding('#9aa4aa', '#8e989e', '#727c82')), plaster_white: tmat(G.paint('#c4c2ba', '#bab8b0', '#cecac2')),
+      brick: tmat(G.concrete('#8a6a5a', '#7e5e4e', '#6a4e40', true)), brick_old: tmat(G.concrete('#7a6a5a', '#6e5e4e', '#5a4a3e', true)),
+      ashlar: tmat(G.concrete('#9e9a90', '#948f86', '#84807a', true)), ashlar_dark: tmat(G.concrete('#76726a', '#6c6860', '#5e5a54', true)), stone: tmat(G.concrete('#96928a', '#8c8880', '#7c7870')),
+      beam: pmat(0x3a3c3e, { rough: .8 }), wood: pmat(0x8a7a62, { rough: .9 }), door: tmat(G.corr('#6a6a5e', '#5e5e52', '#7a5a3e')),
+      roof_flat: tmat(G.felt('#4e524a', '#585c52', '#42463e'), { rough: .95 }), parapet: tmat(G.concrete('#8e8a82', '#84807a', '#74706a')),
+      shutter_g: tmat(G.corr('#7a6a52', '#6e5e48', '#5a4a38')), shutter_b: tmat(G.corr('#6a6a5e', '#5e5e52', '#4e4e44')), shutter_r: tmat(G.corr('#8a6a4a', '#7e5e40', '#5a4230')),   // boards and sheet over the windows
+      glass: pmat(0x2a302e, { rough: .5, metal: .05 }), glass_lit: pmat(0x3a2a18, { emissive: 0xffa850, ei: day ? 0 : 1.2, rough: .4 }),
+      lamp: pmat(0x8a8478, { emissive: 0xffb060, ei: day ? 0 : .6 }), iron: pmat(0x4a4038, { rough: .7, metal: .2 }), lead: pmat(0x6a6058, { rough: .7, metal: .2 }),
+      plant: pmat(0x7a7a70, { rough: .7, metal: .1 }), plantD: pmat(0x4a4a44, { rough: .7 }) }),
+  },
   // the 1920s: brick terraces and shopfronts with stone cornices, slate roofs on the houses, granite setts, gas lamps
   twenties: {
     walls: 'none', roof: 'flat', mixed: true, timber: false, jetty: false, shutters: false, dormers: true, ale: false, flowers: true, balc: false, bay: true, fascia: true, cellar: true, gaslamp: true, lampC: 0xffd8a0,
@@ -174,6 +193,7 @@ export function extKitFor(kit) { const K = kit && KITS[kit]; if (!K) return null
 const PITCH = {
   twenties: () => [tmat(G.tile('#4e5258', '#3e4248', '#30343a'), { rough: .8 }), pmat(0x2e3034, { rough: .7 })],
   modern: () => [tmat(G.tile('#5e6168', '#4c4f56', '#3c3f46'), { rough: .8 }), pmat(0x3a3c42, { rough: .7 })],
+  fallen: () => [tmat(G.tile('#56584e', '#464840', '#383a32'), { rough: .9 }), pmat(0x34362e, { rough: .8 })],
   cyber: () => [tmat(G.panel('#34363e', '#3e4048', '#24262c'), { rough: .5, metal: .2 }), pmat(0x22242a, { rough: .5 })],
   space: () => [tmat(G.panel('#b0b8c2', '#c0c8d0', '#808a94'), { rough: .5 }), pmat(0x8a929c, { rough: .5 })],
 };

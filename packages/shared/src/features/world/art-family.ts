@@ -80,6 +80,14 @@ export function worldKitArtFamily(kit: { id: string; family?: string } | null | 
   return kit ? (kit.family ?? STARTER_FAMILY.get(kit.id)) : undefined;
 }
 
+const STARTER_VARIANT = new Map(WORLD_STARTER_KITS.map((kit) => [kit.id, kit.variant]));
+
+/** A kit's look within its family (a sub-setting such as the overgrown city of a zombie game): its own, or its starter
+ *  kit's by id. Undefined: the family's own look. */
+export function worldKitVariant(kit: { id: string; variant?: string } | null | undefined): string | undefined {
+  return kit ? (kit.variant ?? STARTER_VARIANT.get(kit.id)) : undefined;
+}
+
 /** Whether magic exists in a kit's setting: as the kit says, else yes for fantasy and wuxia. */
 export function worldHasMagic(kit: { id: string; family?: string; magic?: boolean } | null | undefined): boolean {
   return kit?.magic ?? ["fantasy", "wuxia"].includes(worldKitArtFamily(kit) ?? "");
@@ -95,7 +103,7 @@ const GENRE_FAMILY_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
   ["modern", /\b(?:modern|contemporary|present[\s-]day|urban|slice of life|office|high school|noir)\b/iu],
   ["wuxia", /\b(?:wuxia|xianxia|cultivation|martial arts?|jianghu)\b/iu],
   ["jazz_age", /\b(?:jazz age|1920s|roaring twenties|prohibition|art deco)\b/iu],
-  ["wasteland", /\b(?:post[\s-]?apocalyptic|post[\s-]?apocalypse|wasteland|fallout|after the bombs)\b/iu],
+  ["wasteland", /\b(?:post[\s-]?apocalyptic|post[\s-]?apocalypse|wasteland|fallout|after the bombs|zombie (?:apocalypse|outbreak|plague)s?|walking dead)\b/iu],
 ];
 
 /**

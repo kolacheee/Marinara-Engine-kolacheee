@@ -10,6 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mat } from './mats.js';
 import * as decor from './decor.js';
 import * as STY from './styles.js';
+import * as OVG from './overgrown.js';
 import * as SITES from './sites.js';
 import * as WASTES from './wastes.js';
 import * as SUBURBIA from './suburbia.js';
@@ -237,14 +238,27 @@ export async function build(W, o) {
     F.add('reed', reedGeo, reedMats, x, W.heightAt(x, z) - .02, z, hash2(gx, gz, 114) * 6, .8 + hash2(gx, gz, 115) * .5, .85 + hash2(gx, gz, 116) * .3); }
   // ---- ruins: on the ruins look, and round settlements tagged with an old ruin
   for (const fld of W.ruinFields || []) { const r = fld.r;
-    for (const [x, z, a] of fld.shells) STY.concreteShell(K, new Frame(x, W.heightAt(x, z) - .04, z, a), r);
+    for (const [x, z, a] of fld.shells) { const f = new Frame(x, W.heightAt(x, z) - .04, z, a);
+      if (W.data.variant === 'overgrown') OVG.deadTower(K, f, .5 + r() * .3, .4 + r() * .2, 2 + Math.floor(r() * 3), r); else STY.concreteShell(K, f, r); }
     for (const [x, z, a, kind] of fld.junk) { const f = new Frame(x, W.heightAt(x, z) - .02, z, a);
       if (kind === 'wreck') STY.wreck(K, f, r, r() < .15);
       else if (kind === 'stub') { const w = .8 + r() * .4, d = .6 + r() * .2; for (const [x0, z0, L, rot] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]]) if (r() < .75) box(K, f, r() < .5 ? 'concrete' : 'concrete_dark', rot ? .07 : L * (.4 + r() * .6), .1 + r() * .25, rot ? d * (.4 + r() * .6) : .07, x0, 0, z0);
         for (let i = 0; i < 4; i++) box(K, f, 'rubble', .1 + r() * .12, .05 + r() * .06, .08 + r() * .1, (r() - .5) * w, 0, (r() - .5) * d, r() * 3); }
       else for (let i = 0; i < 5; i++) box(K, f, r() < .5 ? 'concrete' : 'rubble', .1 + r() * .14, .05 + r() * .08, .08 + r() * .12, (r() - .5) * .5, 0, (r() - .5) * .4, r() * 3); } }
   // the downtown towers and razed suburbs (post-apocalyptic), the dressed wastes between the cities (cyberpunk): wastes.js
-  if (fam === 'scrap') WASTES.scrapRuins(W, K, free);
+  if (fam === 'scrap') WASTES.scrapRuins(W, K, free, winter);
+  // the overgrown city: woods come back through the dead streets, saplings and scrub on every open lot
+  if (W.data.variant === 'overgrown') { const RU = 'ruins', tm = treeMats('broadleaf', season), bm = treeMats('bush', season); let n = 0;
+    const tGeo = (v) => () => { const parts = [[trunk(.07, .045, .7 + v * .05), 0], [clump(.46 + v * .03, 0, .92 + v * .05, 0, 300 + v), 1], [clump(.3, .24, .72, .1, 310 + v), 1]];
+      const gs = parts.map(([g]) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; });
+      const m = mergeGeometries(gs, true); m.groups.forEach((gr, i) => (gr.materialIndex = parts[i][1])); return m; };
+    for (let gz = 0; gz < W.UH / .7; gz++) for (let gx = 0; gx < W.UW / .7; gx++) {
+      const x = (gx + hash2(gx, gz, 191)) * .7, z = (gz + hash2(gx, gz, 192)) * .7; if (W.lookName(x, z) !== RU || !free(x, z, .35)) continue;
+      const h = hash2(gx, gz, 193), thick = vnoise(x * .15, z * .15, 194), v = Math.floor(hash2(gx, gz, 195) * 4), y = W.heightAt(x, z) - .03, rot = hash2(gx, gz, 196) * 6.28;
+      if (h < .12 + thick * .3) F.add('ovt' + v, tGeo(v), tm, x, y, z, rot, .5 * (.7 + hash2(gx, gz, 197) * .5), .85 + hash2(gx, gz, 198) * .3);
+      else if (h < .3 + thick * .3) F.add('ovb' + v, () => bush(730 + v), bm, x, y, z, rot, .55 + hash2(gx, gz, 197) * .4, .85);
+      else continue; n++; }
+    console.log('overgrowth', n); }
   if (W.data.kit === 'cyberpunk') WASTES.neonWaste(W, K, free);
   SUBURBIA.build(W, K, free, winter);
   for (let y = 0; y < W.GH; y++) for (let x = 0; x < W.GW; x++) { if (fam === 'scrap' || LOOKS[W.cl(x, y)] !== 'ruins' || hash2(x, y, 121) > .65) continue;
@@ -430,12 +444,13 @@ export function meadow(W, F, season, free) {
 function highwayProps(W, K, free, fam) {
   const clear = (x, z, q) => !W.isWater(x, z) && ownD(W, x, z) > 1.5 && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isTaken(x, z, q) && W.riverDist(x, z) > .5;
   // the old carriageway: broken slabs of dark asphalt, gaps where it has cracked away, a faded centre line
+  const wild = W.data.variant === 'overgrown', CUT = wild ? .48 : .62, TONES = wild ? ['#66666a', '#5e5e62', '#56565a'] : ['#8f887c', '#878074', '#7f786d'];   // the overgrown city: dark asphalt, more of it gone to grass
   for (const road of W.roads) { if (!road.broken) continue; const P = road.pts; let acc = 0, next = 0, n = 0;
     for (let k = 1; k < P.length; k++) { const [ax, az] = P[k - 1], [bx, bz] = P[k], L = Math.hypot(bx - ax, bz - az); if (!L) continue; const tx = (bx - ax) / L, tz = (bz - az) / L;
       for (; next < acc + L; next += .5) { const t = next - acc, cx = ax + tx * t, cz = az + tz * t, ang = -Math.atan2(tz, tx); n++;
         for (const o of [-.24, .24]) { const x = cx - tz * o, z = cz + tx * o, hsh = hash2(n, Math.round(o * 100), 171), gone = vnoise(x * .9, z * .9, 172);
-          if (W.roadDist(x, z) > .3 || W.riverDist(x, z) < .4 || W.isWater(x, z) || gone > .62 || hsh < .06 || W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0) continue;
-          const f = new Frame(x, W.heightAt(x, z) - .02, z, ang + (hsh - .5) * .16), h2 = hash2(n, Math.round(o * 100), 173), col = hsh > .7 ? '#8f887c' : hsh > .35 ? '#878074' : '#7f786d';
+          if (W.roadDist(x, z) > .3 || W.riverDist(x, z) < .4 || W.isWater(x, z) || gone > CUT || hsh < .06 || W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0) continue;
+          const f = new Frame(x, W.heightAt(x, z) - .02, z, ang + (hsh - .5) * .16), h2 = hash2(n, Math.round(o * 100), 173), col = TONES[hsh > .7 ? 0 : hsh > .35 ? 1 : 2];
           if (h2 < .45) { box(K, f, col, .2 + hsh * .06, .03, .44 - (gone > .5 ? .14 : 0), -.12, 0, (h2 - .2) * .06); box(K, f, col, .18, .025, .36 - h2 * .2, .11, 0, .04); }   // cracked across
           else box(K, f, col, .36 + hsh * .1, .03, .44 - (gone > .5 ? .14 : 0) - (h2 > .85 ? .12 : 0), (h2 - .6) * .06, 0, h2 > .85 ? .06 : 0);
           if (o > 0 && n % 2 === 0 && hsh > .35) box(K, f, '#d0c49c', .22, .004, .03, 0, .035, -.22); } }

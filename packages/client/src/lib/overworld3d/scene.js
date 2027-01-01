@@ -69,7 +69,7 @@ export async function mountOverworld3d(host, opts) {
     const G = await loadGround(ASSETS.base);
     G.pack = packGround = await loadPackGround(opts.tilePack, P.season);
     const seasons = seasonMap(W, opts.seasonCells, P.season);   // a story's places held at seasons of their own
-    const terrain = buildTerrain(W, G, { season: P.season, seasons, family: W.data.family, night: P.night }); scene.add(terrain.group); log('terrain');
+    const terrain = buildTerrain(W, G, { season: P.season, seasons, family: W.data.family, variant: W.data.variant, night: P.night }); scene.add(terrain.group); log('terrain');
     const hTex = heightTexture(W);
     water = buildWater(W, hTex, { ice: false, winter: P.season === 3, seasons, night: P.night, pack: G.pack }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
     // models (settlements, streets, trees, props); one that fails leaves the rest standing
