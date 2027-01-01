@@ -76,6 +76,7 @@ export const MARINARA_KIT_SETTINGS: Readonly<Record<string, MarinaraItemSetting>
   small_town_horror: "modern",
   wild_west: "jazz_age",
   feudal_japan: "wuxia",
+  joseon_korea: "wuxia",
   derelict_space: "scifi",
   victorian: "jazz_age",
   norse_saga: "fantasy",
@@ -1837,6 +1838,17 @@ const KIT_ITEM_WORDS: Readonly<Record<string, { grades: readonly string[]; renam
       "Thunder Talisman": "Thunder Ofuda", "Yang Talisman": "Sun Ofuda", "Yin Talisman": "Moon Ofuda", "Fate-Severing Talisman": "Fate-Severing Ofuda", "Golden Bell Talisman": "Temple-Bell Ofuda",
       "Steamed Buns": "Onigiri", "Marrow-Washing Pill": "Mountain Ascetic's Pill", "Qi-Gathering Pill": "Ki-Gathering Pill", "Meridian-Opening Pill": "Pressure-Point Pill", "Nine-Turn Golden Pill": "Golden Elixir",
       "Jian": "Katana", "Dao": "Tachi", "Ji": "Naginata", "Moon-Drinking Dao": "Moon-Drinking Tachi", "Clan-Banner Spear": "Clan-Banner Yari", "Three-Furnace Whisk": "Three-Furnace Shakujō", "Starless Night Whisk": "Starless Night Shakujō",
+    },
+  },
+  joseon_korea: {
+    grades: ["Village-forged", "Magistrate-issued", "Folded-steel", "Spirit-tempered", "Royal Smith's", "Legendary"],
+    rename: {
+      "Zhanmadao": "Ssangsudo", "Butterfly Swords": "Paired Knives", "Red-Tassel Spear": "Changchang Spear", "Iron Rod": "Cudgel", "Meteor Hammer": "Pyeongon Flail",
+      "Fly-whisk": "Shaman's Rattle", "Talisman Brush": "Bujeok Brush", "Recurve Bow": "Gakgung", "Repeating Crossbow": "Seungja Handgun", "Pellet Bow": "Pyeonjeon Bow", "Lamellar Armour": "Dujeong Armour",
+      "Scale Coat": "Scale Armour", "Wrapped Silk Garb": "Night Garb", "Daoist Robes": "Shaman Robes", "Jade Pendant": "Norigae Pendant", "Rattan Shield": "Wicker Shield", "Fortune Coin": "Lucky Pouch",
+      "Thunder Talisman": "Thunder Bujeok", "Yang Talisman": "Sun Bujeok", "Yin Talisman": "Moon Bujeok", "Fate-Severing Talisman": "Fate-Severing Bujeok", "Golden Bell Talisman": "Temple-Bell Bujeok",
+      "Steamed Buns": "Rice Cakes", "Marrow-Washing Pill": "Mountain Sage's Pill", "Qi-Gathering Pill": "Gi-Gathering Pill", "Nine-Turn Golden Pill": "Gongjindan Elixir",
+      "Jian": "Geom", "Dao": "Hwando", "Ji": "Woldo", "Moon-Drinking Dao": "Moon-Drinking Hwando", "Three-Furnace Whisk": "Three-Furnace Rattle", "Starless Night Whisk": "Starless Night Rattle",
     },
   },
   victorian: {

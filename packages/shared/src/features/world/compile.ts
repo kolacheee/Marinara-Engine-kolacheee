@@ -2067,7 +2067,12 @@ function settingPlaceNames(seed: number, kit: WorldKit): (culture: string) => st
       `${kit.id} ${kit.label} ${kit.summary} ${kit.layers.map((layer) => layer.id).join(" ")}`,
     );
   const vocab =
-    kit.variant === "japanese"
+    kit.variant === "korean"
+      ? [
+          "Han Cheong Dong Seo Nam Buk Song Gyeong Jeon Hwa Pyeong Gang An Yang Sin Cheon Geum Baek",
+          "-ri -dong -gol -chon ju won seong san do po gang nae",
+        ]
+      : kit.variant === "japanese"
       ? [
           "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
           "mura machi zawa hara kawa yama saki shima da ta oka hama",

@@ -66,6 +66,8 @@ const STOREYS: Readonly<Record<string, readonly [number, number, number]>> = {
   frontier: [2, 2, 3],
   victorian: [2, 4, 6],
   japan: [2, 2, 3],
+  // a hanok is one storey round its courtyard
+  korea: [1, 1, 2],
 };
 const BASEMENTS: Readonly<Record<string, number>> = { jazz_age: 2, modern: 2, scifi: 2, victorian: 2, norse: 0 };
 export const companyStoreyLimit = (family: string | undefined, rank: number) =>

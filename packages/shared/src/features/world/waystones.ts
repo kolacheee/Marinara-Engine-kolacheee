@@ -135,6 +135,7 @@ const TAXI: Record<string, string> = {
   frontier: "buckboard",
   victorian: "hansom cab",
   japan: "kago",
+  korea: "gama palanquin",
 };
 
 const lineCache = new WeakMap<GameWorld["world"], WorldTransportLine[]>();
