@@ -123,7 +123,7 @@ export function buildShell(b, pl, X) {
     if (u1 - u0 < .2 || v1 - v0 < .2) continue;
     // walls: the ground storey in stone or plaster, upper storeys in plaster over timber where the plan is timber-framed
     // a market house of the last century is built in brick on brick piers, on cast-iron columns, or in stone (1920s panels r5-r6 2027-01-01: the same cream market house on green posts in every town)
-    const mhv = b.role === 'marketmark' && X.kitName ? (((b.x0 | 0) * 7 + (b.y0 | 0) * 3 + (b.id | 0)) % 3 + 3) % 3 : -1, PK = mhv === 0 ? 'brick' : mhv === 1 ? 'iron' : mhv === 2 ? 'ashlar' : 'beam', PW = mhv === 0 ? .17 : mhv === 1 ? .055 : mhv === 2 ? .14 : .09;
+    const mhv = b.role === 'marketmark' && X.kitName ? ((((X.sd | 0) + (b.x0 | 0)) % 3) + 3) % 3 : -1,   /* by the town's seed too: three towns in a row drew the same cream stone hall (1920s panel r7) */ PK = mhv === 0 ? 'brick' : mhv === 1 ? 'iron' : mhv === 2 ? 'ashlar' : 'beam', PW = mhv === 0 ? .17 : mhv === 1 ? .055 : mhv === 2 ? .14 : .09;
     const gk = mhv >= 0 ? ['brick', 'plaster_cream', 'ashlar'][mhv] : stoneAt(0) ? 'ashlar' : 'plaster_cream', uk = mhv >= 0 ? ['brick', 'plaster_white', 'ashlar'][mhv] : stoneAt(1) ? 'ashlar' : 'plaster_white';
     const os = openOf(q), sideOpen = (c) => os === true || (typeof os === 'string' && os.includes(c));
     if (os) {   // open on posts (a shambles, a market house): posts round the edge, a thin wall only on the closed sides, a boarded ceiling under the roof
