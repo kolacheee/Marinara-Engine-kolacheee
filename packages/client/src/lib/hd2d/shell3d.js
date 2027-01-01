@@ -133,6 +133,14 @@ export function buildShell(b, pl, X) {
     // a modern town's hall shows its kind from the street too (modern panel r7: the same cream front behind every square): the old hall in brick, the
     // planted-roof hall in dark stone, the flat block as it was
     const mSeatW = X.kitName === 'modern' && b.role === 'seat' && !snow ? (((X.sd | 0) % 3) + 3) % 3 : -1;
+    // and it has a civic door: a canopy over the street door with a flagpole either side (modern panels r6-r9 2027-01-01: the hall did not read as civic from the street)
+    if (mSeatW >= 0 && !pl._mwD) { pl._mwD = 1; const dr = (pl.floors[0].doors || []).find((q) => q.street), [o, a1, b1] = dr ? String(dr.e).split(',').map((v, i) => i ? +v : v) : [];
+      if (dr && (o === 'h' || o === 'v')) { const [px, pz] = o === 'h' ? T((a1 + .5) * sx, b1 * sy) : T(a1 * sx, (b1 + .5) * sy), [qx, qz] = o === 'h' ? T((a1 + .5) * sx, (b1 === 0 ? -1 : b1 + 1) * sy) : T((a1 === 0 ? -1 : a1 + 1) * sx, (b1 + .5) * sy);
+        const L = Math.hypot(qx - px, qz - pz) || 1, nx = (qx - px) / L, nz = (qz - pz) / L, tx = -nz, tz = nx, hw = 1.1, dp = .9, cy = 2.3;
+        const ca = [px + tx * hw, pz + tz * hw], cb = [px - tx * hw + nx * dp, pz - tz * hw + nz * dp];
+        cube(mSeatW === 2 ? (day ? 'glass' : 'glass_lit') : 'iron', Math.min(ca[0], cb[0]), cy, Math.min(ca[1], cb[1]), Math.max(ca[0], cb[0]), cy + .12, Math.max(ca[1], cb[1]), 16, 16, '');
+        for (const sgn of [1, -1]) { const fx = px + tx * (hw + .45) * sgn + nx * (dp + .3), fz = pz + tz * (hw + .45) * sgn + nz * (dp + .3);
+          cube('iron', fx - .04, 0, fz - .04, fx + .04, 4.2, fz + .04, 8, 8, ''); cube(sgn > 0 ? 'fl_r' : 'fl_y', fx + tx * .05, 3.4, fz + tz * .05, fx + tx * .05 + nx * .02 + tx * .6, 4.05, fz + tz * .05 + nz * .02 + tz * .6, 8, 8, ''); } } }
     const gk = mhv >= 0 ? ['brick', 'plaster_cream', 'ashlar'][mhv] : mSeatW === 1 ? 'brick' : mSeatW === 2 ? 'ashlar_dark' : stoneAt(0) ? 'ashlar' : 'plaster_cream', uk = mhv >= 0 ? ['brick', 'plaster_white', 'ashlar'][mhv] : mSeatW === 1 ? 'brick' : mSeatW === 2 ? 'ashlar_dark' : stoneAt(1) ? 'ashlar' : 'plaster_white';
     const os = openOf(q), sideOpen = (c) => os === true || (typeof os === 'string' && os.includes(c));
     if (os) {   // open on posts (a shambles, a market house): posts round the edge, a thin wall only on the closed sides, a boarded ceiling under the roof
