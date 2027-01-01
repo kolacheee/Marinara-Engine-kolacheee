@@ -757,7 +757,8 @@ const ARM_OF_KIND: Readonly<Record<string, string>> = {
 const NO_POLES = new Set(["modern_day", "the_1920s"]);
 
 /** Whether a thing by this name is a weapon a figure can hold. */
-export const isDrawnWeapon = (name: string) => ARMS.some(([words]) => words.test(name.toLowerCase()));
+export const isDrawnWeapon = (name: string) =>
+  ARMS.some(([words]) => words.test(name.toLowerCase())) || /\bbow$/iu.test(name);
 
 /** The look with the figure a world's maker chose for somebody ("human", a people or an animal), whatever the words say. */
 export function withFigure(look: FigureLook, figure: string | undefined): FigureLook {
@@ -781,7 +782,10 @@ export function withAnimal(look: FigureLook, name: string, animals: readonly str
 function armOf(weapon: EquippedWeapon | undefined, kit: string | null | undefined): string | undefined {
   if (!weapon) return undefined;
   const name = weapon.name.toLowerCase();
-  const arm = ARMS.find(([words]) => words.test(name))?.[1] ?? ARM_OF_KIND[weapon.kind ?? ""];
+  // (a list's plain "Bow"; in a description that word is as often a greeting)
+  const arm =
+    ARMS.find(([words]) => words.test(name))?.[1] ??
+    (/\bbow\b(?! tie)/u.test(name) ? "bow" : ARM_OF_KIND[weapon.kind ?? ""]);
   return (arm === "staff" || arm === "spear") && NO_POLES.has(kit ?? "") ? undefined : arm;
 }
 

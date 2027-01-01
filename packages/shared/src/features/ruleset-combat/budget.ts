@@ -270,7 +270,7 @@ export function rulesetBudgetStandIns<
         // named leader home and kept a nameless rider (Sonnet D&D playtest, 2026-12-27).
         const stem = (at: number) =>
           enemies[at]!.name.toLowerCase()
-            .replace(/[\s#]+(?:\d+|\p{L})$/u, "")
+            .replace(/\s*\([^()]*\)$|[\s#]+(?:\d+|\p{L})$/u, "")
             .trim();
         const label = own.entry.label.toLowerCase();
         const matters = (at: number) =>
@@ -281,8 +281,13 @@ export function rulesetBudgetStandIns<
               : 0;
         // One of each kind told before a second of any: four with spears and two with bows kept three spears and no bow
         // (live playtest, 2027-01-01).
-        const nth = (at: number) => group.filter((other) => other < at && stem(other) === stem(at)).length;
-        const first = [...group].sort((a, b) => matters(b) - matters(a) || nth(a) - nth(b));
+        const first: number[] = [];
+        for (const rest = new Set(group); rest.size;) {
+          const taken = (at: number) => first.filter((other) => stem(other) === stem(at)).length;
+          const next = [...rest].sort((a, b) => matters(b) - matters(a) || taken(a) - taken(b) || a - b)[0]!;
+          first.push(next);
+          rest.delete(next);
+        }
         const stay = new Set(first.slice(0, few));
         for (const at of group) if (stay.has(at)) keepAs(at);
         const out = group.filter((at) => !stay.has(at)).map((at) => enemies[at]!.name);
@@ -450,7 +455,8 @@ export function rulesetBudgetStronger<T extends { id: string; name: string; crea
     );
   }
   if (share === undefined || out.length < 2) return { enemies: out, lines };
-  const numbered = (name: string) => name.replace(/[\s#]+(?:\d+|\p{L})$/u, "").trim();
+  // (five of a kind are told apart by a number, or by a name of the setup's own: "Robber (Torn Cap)")
+  const numbered = (name: string) => name.replace(/\s*\([^()]*\)$|[\s#]+(?:\d+|\p{L})$/u, "").trim();
   const kinds = new Map<string, number[]>();
   out.forEach((enemy, at) => {
     if (enemy.boss || worthOf(tiers[at]) <= 0) return;

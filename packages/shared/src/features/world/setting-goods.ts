@@ -44,6 +44,8 @@ const SETTING_MARKET = Symbol.for("marinara.settingMarket");
 
 /** Whether a market is the setting's, put into a ruleset that wrote none: its list says nothing of inns and bakers. */
 export const isSettingMarket = (market: object | undefined): boolean => !!market && SETTING_MARKET in market;
+const asSettingMarket = <T extends object>(market: T): T =>
+  Object.defineProperty({ ...market }, SETTING_MARKET, { value: true });
 
 /** A ruleset with coins and prices and no market of its own: its goods are sold in the setting's places at their list
  *  price, the rarer the bigger the place. Without one there was no shop at all, and a thing a use spends that was paid
@@ -100,8 +102,7 @@ function withSettingMarket(definition: RulesetDefinition, kit: WorldKit): Rulese
     ...(sold.length ? { sold } : {}),
     ...(never.length ? { unsold: never.map((one) => ({ rarity: one.id })) } : {}),
   };
-  Object.defineProperty(market, SETTING_MARKET, { value: true });
-  return { ...definition, ...(catalogs ? { catalogs } : {}), items: { ...items, market } };
+  return { ...definition, ...(catalogs ? { catalogs } : {}), items: { ...items, market: asSettingMarket(market) } };
 }
 
 /** The ruleset with the setting's money and goods in it, or the ruleset as it is. */
@@ -125,7 +126,7 @@ export function rulesetWithSettingGoods(
       ...(items ?? theirs),
       categories: [...(items?.categories ?? []), ...theirs.categories.filter((one) => !had.has(one.id))],
       currencies: theirs.currencies,
-      ...(theirs.market ? { market: theirs.market } : {}),
+      ...(theirs.market ? { market: asSettingMarket(theirs.market) } : {}),
       plainDay: { amount: Math.max(1, Math.round(worldMealPrice(kit) / smallest.value)), unit: smallest.id },
       ...(WORLD_STARTER_KITS.some((one) => one.id === kit.id) ? { setting: kit.id } : {}),
     },

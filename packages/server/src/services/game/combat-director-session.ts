@@ -3,7 +3,7 @@
 import { standingMessages } from "./checkpoint.service.js";
 import { takeFightSeed } from "./fight-seeds.js";
 import {
-  characterNamesMatch,
+  isShortFormOfCharacterName,
   rulesetBudgetTimes,
   rulesetBudgetStandIns,
   RULESET_PARTY_KEY,
@@ -317,7 +317,11 @@ export type CombatDirectorAnswer = { code: 200 | 400 | 404 | 409; body: Record<s
 function partyApart(meta: Record<string, unknown>, party: readonly { name: string }[]): string[] {
   return (activeGamePartyCards(meta) as Array<Record<string, unknown>>)
     .map((card) => String(card.name ?? "").trim())
-    .filter((name) => name && !party.some((one) => characterNamesMatch(one.name, name)));
+    .filter(
+      (name) =>
+        name &&
+        !party.some((one) => isShortFormOfCharacterName(one.name, name) || isShortFormOfCharacterName(name, one.name)),
+    );
 }
 
 export function createCombatDirectorSessions(
