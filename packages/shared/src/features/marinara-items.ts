@@ -1815,17 +1815,49 @@ export function marinaraItemInPlace(id: string, place: MarinaraItemPlace): boole
   return true;
 }
 
+/** Kits that share the 1920s' items but not their decade (worldKitWordsFamily): their own grade words and the names of the
+ *  things 1878 or 1888 never had (Pixelforge Wild West test, 2027-01-01: "Pawnshop" guns, a drum-fed carbine). */
+const KIT_ITEM_WORDS: Readonly<Record<string, { grades: readonly string[]; rename: Readonly<Record<string, string>> }>> = {
+  wild_west: {
+    grades: ["Rusty", "Trade", "Gunsmith's", "Engraved", "Silver-Mounted", "Legendary"],
+    rename: {
+      "Highland Claymore": "Cavalry Saber", "Dueling Foil": "Officer's Sword", "Ice Pick": "Railroad Spike", "Bargepole Hook": "Hay Hook", "Billy Club": "Hickory Club",
+      "Drum-fed Carbine": "Repeating Rifle", "Steel Vest": "Boiler-Plate Vest", "Padded Greatcoat": "Buffalo Coat", "Tailored Suit": "Sunday Suit", "Manhole Cover": "Stove-Lid Shield",
+      "Icebox Salts": "Cooling Salts", "Battery Clamps": "Galvanic Coil", "Tracer Rounds": "Phosphor Rounds", "Icebox Rounds": "Frost Rounds", "Live-Wire Rounds": "Lightning Rounds",
+      "Bootleg Moonshine": "Rotgut Whiskey", "Correspondence Course": "Farmer's Almanac", "Cup of Joe": "Cowboy Coffee", "Ham Sandwich": "Biscuits and Gravy", "Doctor on Call": "Sawbones on Call",
+      "Pep Pills": "Kola Tonic", "Rooftop Carbine": "Rooftop Rifle", "Icebox": "Frost", "Absinthe": "Tequila", "Spa Water": "Spring Water",
+    },
+  },
+  victorian: {
+    grades: ["Secondhand", "Ironmonger's", "Sheffield", "Engraved", "Bespoke", "Heirloom"],
+    rename: {
+      "Drum-fed Carbine": "Service Carbine", "Tracer Rounds": "Phosphor Rounds", "Live-Wire Rounds": "Galvanic Rounds", "Battery Clamps": "Galvanic Clamps", "Bootleg Moonshine": "Mother's Ruin Gin",
+      "Correspondence Course": "Self-Help Primer", "Cup of Joe": "Cup of Tea", "Ham Sandwich": "Pork Pie", "Pep Pills": "Kola Lozenges", "Rooftop Carbine": "Rooftop Rifle", "Icebox Salts": "Cooling Salts",
+    },
+  },
+};
+const kitWordsRe = new Map<string, RegExp>();
+function kitItemWords(name: string, kit: string | null | undefined): string {
+  const w = kit ? KIT_ITEM_WORDS[kit] : undefined;
+  if (!w) return name;
+  let re = kitWordsRe.get(kit!);
+  if (!re) kitWordsRe.set(kit!, (re = new RegExp(Object.keys(w.rename).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g")));
+  return name.replace(re, (m) => w.rename[m] ?? m);
+}
+
 /** An item's name in this place, before the game renames anything. */
 export function marinaraItemName(id: string, place: MarinaraItemPlace): string {
   const item = marinaraItem(id);
   if (!item) return id;
   const key = place.setting ?? "neutral";
-  if (item.unique) return item.unique.names[key] ?? Object.values(item.unique.names)[0] ?? id;
-  if (item.accessory) return item.accessory.names[key];
-  if (item.consumable) return item.consumable.names[key];
+  const kit = place.kit ?? null;
+  if (item.unique) return kitItemWords(item.unique.names[key] ?? Object.values(item.unique.names)[0] ?? id, kit);
+  if (item.accessory) return kitItemWords(item.accessory.names[key], kit);
+  if (item.consumable) return kitItemWords(item.consumable.names[key], kit);
   const family =
     item.kind === "weapon" ? marinaraWeaponFamily(item.family!)!.names : marinaraArmourFamily(item.family!)!.names;
-  return `${MARINARA_GRADES[key][item.tier - 1]} ${family[key]}`;
+  const grades = (key === "jazz_age" && kit && KIT_ITEM_WORDS[kit]?.grades) || MARINARA_GRADES[key];
+  return kitItemWords(`${grades[item.tier - 1]} ${family[key]}`, kit);
 }
 
 // Equipping

@@ -53,6 +53,7 @@ export const MARINARA_BESTIARY_SETTINGS = [
   "space_opera",
   "post_apocalyptic",
   "zombie_outbreak",
+  "wild_west",
 ] as const;
 export type MarinaraBestiarySetting = (typeof MARINARA_BESTIARY_SETTINGS)[number];
 
@@ -67,6 +68,7 @@ export const MARINARA_BESTIARY_SETTING_FAMILY: Record<MarinaraBestiarySetting, s
   space_opera: "scifi",
   post_apocalyptic: "wasteland",
   zombie_outbreak: "wasteland",
+  wild_west: "jazz_age",
 };
 
 /** The setup wizard's genres and the setting each names, most specific first (as world/loot.ts). */
@@ -75,6 +77,7 @@ const GENRE_SETTINGS: Array<[RegExp, MarinaraBestiarySetting]> = [
   [/\bzombie apocalypse\b|\bzombie outbreak\b|\bwalking dead\b/i, "zombie_outbreak"],
   [/\bpost-?apocalyptic\b|\bwasteland\b/i, "post_apocalyptic"],
   [/\bwuxia\b|\bxianxia\b|\bcultivation\b|\bmartial arts\b/i, "wuxia_xianxia"],
+  [/\bwild west\b|\bcowboys?\b|\bgunslingers?\b/i, "wild_west"],
   [/\b1920s\b|\bnoir\b|\bjazz age\b|\bprohibition\b/i, "the_1920s"],
   [/\bfantasy\b/i, "high_fantasy"],
   [/\bsci-?fi\b|\bscience fiction\b|\bspace\b/i, "space_opera"],
@@ -93,8 +96,6 @@ export function marinaraBestiarySetting(
   if (kitId === "nuclear_winter" || kitId === "drowned_world") return "post_apocalyptic";
   // the haunted kits meet the hidden world's restless dead, hauntings, packs and covens
   if (kitId === "gothic_horror" || kitId === "small_town_horror") return "modern_supernatural";
-  // the Wild West borrows the 1920s' gangs, lawmen and beasts until it has names of its own (sub-settings plan)
-  if (kitId === "wild_west") return "the_1920s";
   // samurai Japan meets the wuxia jianghu's bandits, beasts and spirits until it has its own yokai (sub-settings plan)
   if (kitId === "feudal_japan") return "wuxia_xianxia";
   // a derelict station meets the space opera's creatures and rogue machines (sub-settings plan)
@@ -982,6 +983,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 24],
     tiers: ["minion", "standard"],
     names: {
+      wild_west: n("Packrat", "Prairie Rat Swarm@9"),
       high_fantasy: n("Burrow Rat", "Tunnel Gnawer@9", "Ossuary Gnawer@17"),
       wuxia_xianxia: n("Granary Rat", "Tomb Gnawer@9", "Thousand-Tooth Rat@17"),
       modern_day: n("Alley Rat", "@9"),
@@ -1010,6 +1012,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Coyote", "Lobo@8", "Old Lobo of the Canyon@17"),
       high_fantasy: n("Ditch Cur", "Moor Hound@9", "Ashmane Hound@17", "Hearthless Sire@25"),
       wuxia_xianxia: n("Hill Jackal", "Grave-Mound Wolf@9", "Moon-Howling Wolf@17", "Heavenly Dog@25"),
       modern_day: n("Stray Dog", "Guard Dog@6", "Fighting Dog@12", "Police K-9@20"),
@@ -1042,6 +1045,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Javelina", "Razorback Javelina@9", "Old Tusker of the Brush@17"),
       high_fantasy: n("Bristleback", "Thornhide Boar@9", "Ironbristle@17", "Oldtusk the Unfelled@25"),
       wuxia_xianxia: n("Mountain Boar", "Stone-Tusk Boar@9", "Hundred-Year Boar@17", "Mountain-Splitting Boar@25"),
       modern_day: n("Wild Boar", "@11"),
@@ -1068,6 +1072,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [3, 30],
     tiers: BIG_TIERS,
     names: {
+      wild_west: n("Black Bear", "Grizzly@11", "Old Silvertip@21"),
       high_fantasy: n("Barrow Bear", "Cragback@11", "Stonepelt Elder@21"),
       wuxia_xianxia: n("Black Ridge Bear", "Iron-Palm Ape@11", "White Ape of the Peaks@21"),
       modern_day: n("Black Bear", "@14"),
@@ -1094,6 +1099,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Turkey Buzzard", "Red-Tail Hawk@11", "Golden Eagle of the Peaks@21"),
       high_fantasy: n("Crag Kite", "Stormwing@11", "Thundercrest@21"),
       wuxia_xianxia: n("Red Kite", "Bladefeather Crane@11", "Sunfall Crane@21"),
       modern_day: n("Angry Goose", "Territorial Swan@4", "@9"),
@@ -1120,6 +1126,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 28],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Bark Scorpion", "Tarantula Hawk@9", "Giant Desert Scorpion@17"),
       high_fantasy: n("Mire Tick", "Bloodwasp@9", "Queen-Guard Wasp@17"),
       wuxia_xianxia: n("Jade Centipede", "Hundred-Leg@9", "Golden Centipede@17"),
       modern_day: n("Hornet Swarm", "@9"),
@@ -1145,6 +1152,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Sidewinder", "Diamondback@11", "Old Rattler of the Mesa@21"),
       high_fantasy: n("Fen Adder", "Mire Python@11", "Old Coil of the Marsh@21"),
       wuxia_xianxia: n("Bamboo Viper", "White Silk Snake@11", "Thousand-Year Python@21"),
       space_opera: n("Sump Eel", "Lash Coil@11", "Deep Coil@21"),
@@ -1634,6 +1642,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Card Sharp", "Road Agent@11", "Night Rider@21"),
       high_fantasy: n("Footpad", "Roadknife@11", "Shadow of the Pass@21"),
       wuxia_xianxia: n("Mountain Bandit", "Black Wind Robber@11", "Masked Night-Thief@21"),
       modern_day: n("Pickpocket", "Mugger@5", "Cat Burglar@12", "Master Thief@20"),
@@ -1660,6 +1669,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Hired Gun", "Regulator@11", "Range-War Boss@21"),
       high_fantasy: n("Hired Blade", "Red-Debt Mercenary@11", "Warband Chief@21"),
       wuxia_xianxia: n("Wandering Swordsman", "Blood Saber@11", "Saber Tyrant@21"),
       modern_day: n("Brawler", "Street Fighter@6", "Underground Champion@14", "Cage Legend@22"),
@@ -1687,6 +1697,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Deputy", "Town Marshal@9", "U.S. Marshal@17"),
       high_fantasy: n("Town Watch", "Shieldsworn@11", "Gate Captain@21"),
       wuxia_xianxia: n("Escort Agency Guard", "Iron Shirt Monk@11", "Golden Bell Abbot@21"),
       modern_day: n("Security Guard", "Riot Officer@8", "Tactical Officer@16", "Response Team Lead@24"),
@@ -1713,6 +1724,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Bushwhacker", "Buffalo Hunter@9", "Sharpshooter@17"),
       high_fantasy: n("Poacher", "Longbowman@11", "Crow's-Eye Archer@21"),
       wuxia_xianxia: n("Crossbow Bandit", "Flying Dagger Thrower@11", "Hundred-Step Archer@21"),
       modern_supernatural: n("Hunter Initiate", "Silver Shooter@11", "Order Marksman@21"),
@@ -1785,6 +1797,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: LOW_TIERS,
     names: {
+      wild_west: n("Sawbones", "Army Surgeon@9"),
       high_fantasy: n("Camp Healer", "War Priest@11", "Mercy Abbess@21"),
       wuxia_xianxia: n("Herbalist Disciple", "Sect Physician@11", "Divine Physician@21"),
       modern_supernatural: n("Hedge Healer", "Order Chaplain@11"),
@@ -1811,6 +1824,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [4, 30],
     tiers: BIG_TIERS,
     names: {
+      wild_west: n("Gang Lieutenant", "Outlaw Chief@9", "Cattle Baron@17"),
       high_fantasy: n("Banner Bearer", "War Drummer@11", "Field Marshal of the March@21"),
       wuxia_xianxia: n("Sect Herald", "Gong Master@11", "Alliance Leader@21"),
       modern_day: n("Crew Boss", "Syndicate Lieutenant@12", "Syndicate Head@22"),
@@ -1836,6 +1850,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      wild_west: n("Saloon Brawler", "Bare-Knuckle Champion@9"),
       wuxia_xianxia: n("Outer Disciple", "Inner Disciple@11", "Sect Elder@21"),
       modern_day: n("Dojo Rival", "Tournament Champion@8", "Grandmaster@18", "Living Legend@26"),
       the_1920s: n("Prize Fighter", "Ring Champion@9"),
@@ -1938,6 +1953,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     windfall: { xp: 12, gold: 1, fleeAfterRounds: 3 },
     damageScale: 0.25,
     names: {
+      wild_west: n("Tip-Off Kid", "Telegraph Runner@11", "Pony Express Rider@21"),
       high_fantasy: n("Quicksilver Bead", "Quicksilver Puddle@11", "Quicksilver Pool@21"),
       wuxia_xianxia: n("Qi-Pearl Hopper", "Qi-Pearl Leaper@11", "Thousand-Year Qi Pearl@21"),
       modern_day: n("Sterling Squirrel", "Sterling Hare@11", "Sterling Stag@21"),
@@ -1967,6 +1983,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     windfall: { xp: 2, gold: 15, fleeAfterRounds: 3 },
     damageScale: 0.25,
     names: {
+      wild_west: n("Bagman", "Strongbox Courier@11", "Stage Payroll Guard@21"),
       high_fantasy: n("Gilt Gloop", "Gilded Ooze@11", "Crown-Gold Ooze@21"),
       wuxia_xianxia: n("Copper-Cash Toad", "Silver-Ingot Toad@11", "Golden Toad of Fortune@21"),
       modern_day: n("Coin-Hoarding Magpie", "Jackpot Magpie@11", "Kingpin's Magpie@21"),

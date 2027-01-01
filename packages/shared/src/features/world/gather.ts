@@ -9,12 +9,12 @@
 import type { CombatItemEffect } from "../../types/combat-encounter.js";
 import type { GameWorld } from "./game-world.js";
 import type { GameLifeSkill } from "../game-life-skills.js";
-import { WORLD_RECIPE_BOOK } from "./recipe-book.js";
+import { WORLD_KIT_RECIPE_BOOKS, WORLD_RECIPE_BOOK } from "./recipe-book.js";
 import { worldRegionBand } from "./spawns.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook, type WorldSeason } from "./overworld.js";
 import { worldDrawnSeason } from "./climate.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
-import { worldHasMagic, worldKitArtFamily } from "./art-family.js";
+import { worldHasMagic, worldKitArtFamily, worldKitWordsFamily } from "./art-family.js";
 import { WORLD_RICH_SPOTS, worldRichesAt, type WorldRichAmount, type WorldRiches } from "./riches.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { rulesetGatherTable } from "../rulesets/gathering.js";
@@ -630,7 +630,7 @@ export function worldRecipes(game: Pick<GameWorld, "kit">): WorldRecipe[] {
   return everyRecipe(game).filter((recipe) => magic || recipe.skill !== "enchanting");
 }
 const everyRecipe = (game: Pick<GameWorld, "kit">): readonly WorldRecipe[] =>
-  WORLD_RECIPE_BOOK[worldKitArtFamily(game.kit) ?? "fantasy"] ?? WORLD_RECIPE_BOOK.fantasy!;
+  WORLD_KIT_RECIPE_BOOKS[worldKitWordsFamily(game.kit) ?? ""] ?? WORLD_RECIPE_BOOK[worldKitArtFamily(game.kit) ?? "fantasy"] ?? WORLD_RECIPE_BOOK.fantasy!;
 
 /** Hours a camp rests the party. */
 export const WORLD_CAMP_HOURS = 8;
