@@ -111,7 +111,13 @@ export function buildShell(b, pl, X) {
     // the chancel: lower and narrower than the nave, its ridge below the nave's
     const chan = wb(M.xC, M.mid[0], Wi - 1, M.mid[1]), Hc = Math.min(Hn - .5, Hg) , halfC = (uX ? chan[3] - chan[1] : chan[2] - chan[0]) / 2;
     walls(chan, Hc); gable(chan, Hc, Math.min(2.2, halfC * 1.0, Hn + Math.min(2.8, halfN * 1.05) - Hc - .5), uX);
-    for (const [x, y] of [[Wi - 1, M.mid[0]], [Wi - 1, M.mid[1]]]) { const [px, pz] = T((x + 1) * sx, (y + .5) * sy); cube(gk, px - .2, 0, pz - .2, px + .2, Hc - .5, pz + .2, 32, 32, 'b'); }   // angle buttresses at the east end
+    // a small church ends east in a square chancel or a rounded apse (modern panels r6-r9 2027-01-01: one pitched church body in every village)
+    const apse = !M.ail && X.kitName && ((((X.sd | 0) + (b.x0 | 0) + (b.y0 | 0) * 3) % 2) + 2) % 2 === 1;
+    if (apse) { const [ex, ez] = T(Wi * sx, ((M.mid[0] + M.mid[1] + 1) / 2) * sy), cx0 = (chan[0] + chan[2]) / 2, cz0 = (chan[1] + chan[3]) / 2, dx = ex - cx0, dz = ez - cz0, a0 = Math.atan2(dx, dz) - Math.PI / 2, ra = halfC * .95;
+      geo(gk, new THREE.CylinderGeometry(ra, ra, Hc, 8, 1, false, a0, Math.PI), new THREE.Matrix4().makeTranslation(ex, Hc / 2, ez));
+      geo(rk, new THREE.ConeGeometry(ra + .15, Math.min(1.6, ra * 1.1), 8, 1, false, a0, Math.PI), new THREE.Matrix4().makeTranslation(ex, Hc + Math.min(1.6, ra * 1.1) / 2 - .05, ez));
+      solids.push([ex - ra, ez - ra, ex + ra, ez + ra]); }
+    else     for (const [x, y] of [[Wi - 1, M.mid[0]], [Wi - 1, M.mid[1]]]) { const [px, pz] = T((x + 1) * sx, (y + .5) * sy); cube(gk, px - .2, 0, pz - .2, px + .2, Hc - .5, pz + .2, 32, 32, 'b'); }   // angle buttresses at the east end
     // some churches grew a north chapel off the nave by the chancel arch, its ridge across the nave's (modern panel 2, 1920s panels 1-4 2027-01-01: one church body everywhere)
     if (!M.ail && (((b.x0 | 0) * 13 + (b.y0 | 0) * 3 + (X.sd | 0) * 5) % 3 + 3) % 3 === 0) { const tr = wb(M.xC - 7, Di, M.xC - 2, Di + 3), Ht = Math.max(1.6, Hc - .4), halfT = (uX ? tr[2] - tr[0] : tr[3] - tr[1]) / 2; walls(tr, Ht); gable(tr, Ht, Math.min(1.8, halfT * 1.0), !uX); }
     // the porch: low, its gable facing out
