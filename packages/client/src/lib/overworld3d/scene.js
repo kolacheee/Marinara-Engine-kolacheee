@@ -22,6 +22,7 @@ import * as CONTACT from './contact.js';
 import * as OV from './overlay.js';
 import * as WEATHER from './weather.js';
 import { seasonMap, keepSeason } from './seasons.js';
+import { setRuinLook } from './overgrown.js';
 import { buildNodes } from './nodes.js';
 import { buildUnseen } from './unseen.js';
 import { buildDanger } from './danger.js';
@@ -39,6 +40,9 @@ export async function mountOverworld3d(host, opts) {
   const P = { season: opts.season ?? 1, night: opts.night ?? data.kit === 'cyberpunk', hq: opts.hq !== false && !low, d: opts.distance ?? 34, pitch: opts.pitch ?? 52, low };
   // a story that holds the whole map at one season: the map in that one
   if (opts.seasonCells?.length && opts.seasonCells[0] != null && opts.seasonCells.every((s) => s === opts.seasonCells[0])) P.season = opts.seasonCells[0];
+  // nuclear winter: the whole map under snow, whatever the calendar says
+  if (data.variant === 'frozen') { P.season = 3; opts = { ...opts, seasonCells: null }; }
+  setRuinLook(data.variant);
   const T0 = performance.now();
   const log = (...a) => { if (opts.debug) console.log(`[ow3d ${((performance.now() - T0) / 1000).toFixed(2)}s]`, ...a); };
   ASSETS.base = opts.assetBase ?? '/overworld3d/';
@@ -72,6 +76,7 @@ export async function mountOverworld3d(host, opts) {
     const terrain = buildTerrain(W, G, { season: P.season, seasons, family: W.data.family, variant: W.data.variant, night: P.night }); scene.add(terrain.group); log('terrain');
     const hTex = heightTexture(W);
     water = buildWater(W, hTex, { ice: false, winter: P.season === 3, seasons, night: P.night, pack: G.pack }); scene.add(water.group); if (opts.water === false) water.group.visible = false;
+    if (W.data.variant === 'flooded') water.group.position.y = +(new URLSearchParams(globalThis.location?.search || '').get('flood') || .22);   // the drowned world: the sea stands over the low town
     // models (settlements, streets, trees, props); one that fails leaves the rest standing
     for (const [name, M] of [['settlements', SET], ['urban', URB], ['trees', TREES], ['props', PROPS]]) {
       const { taken, urbBlocks } = W, line = W.snowLine;

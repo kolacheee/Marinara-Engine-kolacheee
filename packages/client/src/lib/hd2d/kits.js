@@ -19,7 +19,7 @@ export const kitPeriod = () => PERIOD;
 /** Which kit a world furnishes its houses with, by its art family and its kit's id (null: the medieval interior). */
 export function interiorKitFor(family, kitId) {
   if (kitId === 'cyberpunk') return 'cyber';
-  if (kitId === 'zombie_outbreak') return 'modern';   // the overgrown town of today: homes of today inside, the 'fallen' exterior kit outside (townKitFor)
+  if (kitId === 'zombie_outbreak' || kitId === 'nuclear_winter' || kitId === 'drowned_world') return 'modern';   // the overgrown town of today: homes of today inside, the 'fallen' exterior kit outside (townKitFor)
   switch (family) {
     case 'modern': case 'jazz_age': return 'modern';   // the 1920s' own pieces and finishes go over it (setKitPeriod, twenties.js)
     case 'scifi': return 'space';
@@ -33,7 +33,7 @@ export function interiorKitFor(family, kitId) {
  *  streets over the modern flat, the overgrown town over the modern houses. */
 export function townKitFor(family, kitId, variant) {
   if (family === 'jazz_age') return 'twenties';
-  if (variant === 'overgrown' || kitId === 'zombie_outbreak') return 'fallen';
+  if (['overgrown', 'frozen', 'flooded'].includes(variant) || ['zombie_outbreak', 'nuclear_winter', 'drowned_world'].includes(kitId)) return 'fallen';
   return null;
 }
 

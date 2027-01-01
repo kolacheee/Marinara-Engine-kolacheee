@@ -456,7 +456,8 @@ export function Hd2dTownView({
   const hour = clockMinutes === null ? 11 : (clockMinutes / 60) % 24;
   const day = clockMinutes === null ? 0 : Math.floor(clockMinutes / 1440);
   const held = overworld?.seasons;
-  const season = sceneSeason(
+  // A frozen world (nuclear winter) stays in winter whatever the calendar says.
+  const season = worldKitVariant(game.kit) === "frozen" ? "winter" : sceneSeason(
     (settlementId && held?.[settlementId]) || held?.["*"] || (time ? worldDrawnSeason(game, time.day) : undefined),
   );
   // A feast day decks the square (world/calendar.ts).

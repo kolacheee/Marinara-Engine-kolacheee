@@ -89,6 +89,8 @@ export function marinaraBestiarySetting(
 ): MarinaraBestiarySetting | null {
   if (kitId && (MARINARA_BESTIARY_SETTINGS as readonly string[]).includes(kitId))
     return kitId as MarinaraBestiarySetting;
+  // nuclear winter and the drowned world share the wasteland's foes for now (sub-settings plan)
+  if (kitId === "nuclear_winter" || kitId === "drowned_world") return "post_apocalyptic";
   if (!genre) return null;
   return GENRE_SETTINGS.find(([pattern]) => pattern.test(genre))?.[1] ?? null;
 }
