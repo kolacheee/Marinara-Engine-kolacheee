@@ -806,11 +806,18 @@ export async function mountDungeon3d(host, opts) {
     // side), in the leader's room and near where they came in; the old gathering only when no such row is found (round-49/50 panels)
     if (!opts.keepAt && party.length > 1) {
       const n = party.length, room0 = roomOf(at.x, at.y), near1 = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (P(x + dx, y + dy) >= 0 && !linkAt.has(I(x + dx, y + dy))) return true; return hits(x + .5, y + .5, .62); };
-      let best = null, bs = 1e9;
-      for (let y = at.y - 4; y <= at.y + 4; y++) for (let x0 = at.x - 7; x0 <= at.x + 4; x0++) {
-        let ok = true; for (let k = 0; k < n && ok; k++) { const x = x0 + k; ok = !blocked(x, y) && !near1(x, y) && !blocked(x, y + 1) && !near1(x, y + 1) && !solid(x, y + 1) && inRoom(room0, x, y); }   /* (the row before them clear a cell round too: a reactor in front hid two members, round-50 panel) */
-        if (!ok) continue; const d = Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.3; if (d < bs) { bs = d; best = { x0, y }; } }
-      if (best) { at = { x: best.x0 + 1, y: best.y }; lead.pos.set(at.x + .5, at.y + .5); let k = 0; party.forEach((C) => { if (C === lead) return; if (k === 1) k++; C.pos.set(best.x0 + k + .5, best.y + .5); k++; }); party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); return; }
+      // a ladder of shapes, strictest first (round-50/51 panels: the old gathering came back wherever the strict row failed):
+      // four abreast clear all round; four abreast clear on the camera side; two and two; then the same in any room near by
+      const row = [...Array(n)].map((_, k2) => [k2, 0]), pair = [[0, 0], [1, 0], [0, -1], [1, -1]].slice(0, n);
+      const tiers = [[row, 2, true], [row, 1, true], [pair, 2, true], [pair, 1, true], [row, 1, false], [pair, 1, false]];
+      let best = null;
+      for (const [shape, strict, own] of tiers) { let bs = 1e9;
+        for (let y = at.y - (own ? 4 : 7); y <= at.y + (own ? 4 : 7); y++) for (let x0 = at.x - (own ? 7 : 10); x0 <= at.x + (own ? 4 : 8); x0++) {
+          let ok = true; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; ok = ok && !blocked(x, yy) && (strict > 1 ? !near1(x, yy) : P(x - 1, yy) < 0 && P(x + 1, yy) < 0 && !hits(x + .5, yy + .5, .5)) && (!own || inRoom(room0, x, yy)); }
+          for (const [dx, dy] of shape) if (ok && dy === 0) { const x = x0 + dx; ok = !blocked(x, y + 1) && !solid(x, y + 1) && (strict > 1 ? !near1(x, y + 1) : P(x, y + 1) < 0); }
+          if (!ok) continue; const d = Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.3; if (d < bs) { bs = d; best = { x0, y, shape }; } }
+        if (best) break; }
+      if (best) { at = { x: best.x0 + 1, y: best.y }; lead.pos.set(at.x + .5, at.y + .5); let k = 0; party.forEach((C) => { if (C === lead) return; if (k === 1) k++; const [dx, dy] = best.shape[k] || [k, 0]; C.pos.set(best.x0 + dx + .5 + (dy < 0 ? (dx ? .38 : -.38) : 0), best.y + dy + .5);   /* (the back pair set wide so the front pair does not hide them) */ k++; }); party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); return; }
     }
     const taken = [[at.x, at.y]];
     party.slice(1).forEach((C) => { if (!pool.length) { C.pos.set(at.x + .5, at.y + .5); return; }
