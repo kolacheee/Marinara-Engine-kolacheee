@@ -70,7 +70,7 @@ export const MARINARA_BESTIARY_SETTING_FAMILY: Record<MarinaraBestiarySetting, s
 /** The setup wizard's genres and the setting each names, most specific first (as world/loot.ts). */
 const GENRE_SETTINGS: Array<[RegExp, MarinaraBestiarySetting]> = [
   [/\bcyberpunk\b/i, "cyberpunk"],
-  [/\bpost-?apocalyptic\b|\bwasteland\b/i, "post_apocalyptic"],
+  [/\bpost-?apocalyptic\b|\bwasteland\b|\bzombie apocalypse\b/i, "post_apocalyptic"],
   [/\bwuxia\b|\bxianxia\b|\bcultivation\b|\bmartial arts\b/i, "wuxia_xianxia"],
   [/\b1920s\b|\bnoir\b|\bjazz age\b|\bprohibition\b/i, "the_1920s"],
   [/\bfantasy\b/i, "high_fantasy"],
@@ -86,6 +86,8 @@ export function marinaraBestiarySetting(
 ): MarinaraBestiarySetting | null {
   if (kitId && (MARINARA_BESTIARY_SETTINGS as readonly string[]).includes(kitId))
     return kitId as MarinaraBestiarySetting;
+  // The zombie apocalypse starter kit shares the wasteland's foes until it has its own dead (sub-settings plan).
+  if (kitId === "zombie_outbreak") return "post_apocalyptic";
   if (!genre) return null;
   return GENRE_SETTINGS.find(([pattern]) => pattern.test(genre))?.[1] ?? null;
 }

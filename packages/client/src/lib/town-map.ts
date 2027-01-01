@@ -18,7 +18,7 @@ const SEASONS = ["summer", "summer", "autumn", "winter"] as const;
 
 export async function openTownMap(host: HTMLElement, options: CapabilityTownMapOptions): Promise<CapabilityTownMap> {
   (globalThis as { HD2D_ASSETS?: string }).HD2D_ASSETS = "/hd2d/assets/";
-  const [{ mountHd2dTown }, indexLib, { interiorKitFor }, assets] = await Promise.all([
+  const [{ mountHd2dTown }, indexLib, { interiorKitFor, townKitFor }, assets] = await Promise.all([
     import("./hd2d/town-scene.js"),
     import("./hd2d/town-index.js"),
     import("./hd2d/kits.js"),
@@ -41,7 +41,7 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
     const season = SEASONS[look.season ?? options.season ?? 1];
     const night = look.night ?? options.night;
     const plainKit = interiorKitFor(kit.family ?? undefined, kit.id);
-    const townKit = kit.family === "jazz_age" ? "twenties" : null;
+    const townKit = townKitFor(kit.family ?? undefined, kit.id, (kit as { variant?: string }).variant);
     const wish = indexLib.townWishes(town);
     const planSpec = wish.length ? { ...spec, wish } : spec;
     /** Which door each of the world's buildings stands at, and their names over them. */

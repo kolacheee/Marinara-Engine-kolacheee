@@ -224,7 +224,7 @@ function mats0(day, season) {
 let ROADPAINT = null; const roadPaint = () => { if (ROADPAINT) return ROADPAINT; const c = document.createElement('canvas'); c.width = 4; c.height = 28; const g = c.getContext('2d'); g.fillStyle = '#d8d4c4'; g.fillRect(0, 0, 4, 28); g.fillStyle = '#b4b0a2'; for (const [x, y, w] of [[0, 3, 1], [2, 8, 2], [1, 15, 1], [3, 20, 1], [0, 24, 2]]) g.fillRect(x, y, w, 1); for (const [x, y, w] of [[0, 0, 1], [3, 12, 1], [0, 18, 1], [2, 27, 2]]) g.clearRect(x, y, w, 1);
   ROADPAINT = new THREE.CanvasTexture(c); ROADPAINT.magFilter = ROADPAINT.minFilter = THREE.NearestFilter; ROADPAINT.generateMipmaps = false; ROADPAINT.colorSpace = THREE.SRGBColorSpace; return ROADPAINT; };
 // ---------- the town ----------
-const FOLK = XK?.name || 'medieval';   // whose drawings the townsfolk wear
+const FOLK = XK?.folk || XK?.name || 'medieval';   // whose drawings the townsfolk wear
 let world = null;
 /** Raises a map of the town. It pauses (yield) between houses and between steps, so a map beside the party's is raised a
  *  little each frame and never holds the picture; buildWorld() raises one in a single go. */

@@ -315,12 +315,13 @@ def cracked(seed, base, cell=7):
     for _ in range(220):
         x, y = r.randint(N), r.randint(N); put(im, x, y, R[5])
     return im
-def slabs(seed, base, s=16, weeds=200):
+def slabs(seed, base, s=16, weeds=200, fill=None, gone_at=.52):
     # a ruined city's ground: broken paving of uneven slabs, many lifted or gone to dirt and sand, cracks and weeds
     R = hsv_ramp(base, 7, step=.07); r = np.random.RandomState(seed)
     D = hsv_ramp((138, 114, 84), 5, step=.08); im = np.zeros((N, N, 3), np.uint8)
     dv = fbm(seed + 3); im[:] = D[2]; im[dv > .58] = D[3]; im[dv < .4] = D[1]
-    gone = fbm(seed + 7, Gs=(4, 8, 16)) < .52
+    gone = fbm(seed + 7, Gs=(4, 8, 16)) < gone_at
+    if fill is not None: im[:] = fill
     y = 0
     while y < N:
         h = r.choice([7, 9, 11, 12]); x = -r.randint(0, 12)
@@ -361,6 +362,31 @@ layer('lawn@summer', _lawn); layer('lawn@spring', _lawn); layer('lawn@autumn', a
 layer('parking', tiled(f'{_CX}/modern/parking.png'))
 layer('wetasphalt', tiled(f'{_CX}/cyber/asphalt_wet.png'))
 layer('grate', tiled(f'{_CX}/cyber/grate.png'))
+
+# the overgrown city (zombie and other fallen-modern worlds): the same broken paving and asphalt, taken back by grass.
+# Where the slabs are gone, grass fills in (not dirt); moss greens the slabs' edges; weeds thick in every crack.
+def wild(base_im, seed, grass, gone_at=.5, crack_cell=14, moss=(84, 112, 58)):
+    im = base_im.copy(); r = np.random.RandomState(seed)
+    gone = fbm(seed + 7, Gs=(4, 8, 16)) < gone_at
+    im[gone] = grass[gone]
+    M = hsv_ramp(moss, 5, step=.08); mv = fbm(seed + 9, Gs=(8, 16, 32))
+    mossy = (mv > .56) & ~gone
+    f = im.astype(float); f[mossy] = f[mossy] * .45 + np.array(M[2], float) * .55; im = f.astype(np.uint8)
+    e = voronoi_edges(seed, crack_cell) & (fbm(seed + 5, Gs=(16, 32)) > .42) & ~gone
+    G = hsv_ramp((92, 128, 58), 7)
+    ys, xs = np.nonzero(e)
+    for y, x in zip(ys, xs):
+        if r.rand() < .55: put(im, x, y, G[r.randint(2, 5)])
+        if r.rand() < .12: put(im, x, y - 1, G[5])
+    # rims: a dark line where grass meets slab, so the lifted paving reads as raised
+    rim = gone & ~np.roll(gone, 1, 0); im[rim & ~np.roll(gone, -1, 1)] = (70, 80, 52)
+    return im
+_ws = None   # old broken paving: slabs() over grass (below)
+_wg = grassy(86, (96, 132, 62), tufts=700, dry=(170, 160, 96))
+_wa = tiled(f'{_CX}/modern/asphalt.png')
+_wsp = grassy(86, (106, 148, 64), FLOW_SPRING, tufts=700)
+seasonal('wildslabs', wild(slabs(89, (128, 126, 120), fill=_wg, gone_at=.44), 87, _wg, gone_at=.22), wild(slabs(89, (128, 126, 120), fill=_wsp, gone_at=.44), 87, _wsp, gone_at=.22), autumnize(wild(slabs(89, (128, 126, 120), fill=_wg, gone_at=.44), 87, _wg, gone_at=.22), .45), seed=87, cover=.8)
+seasonal('wildasphalt', wild(_wa, 88, _wg, gone_at=.38, crack_cell=18), wild(_wa, 88, grassy(86, (106, 148, 64), FLOW_SPRING, tufts=700), gone_at=.38, crack_cell=18), autumnize(wild(_wa, 88, _wg, gone_at=.38, crack_cell=18), .4), seed=88, cover=.75)
 
 names = [n for n, _ in LAYERS]
 atlas = np.concatenate([im for _, im in LAYERS], axis=0)
