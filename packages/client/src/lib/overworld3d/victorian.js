@@ -55,4 +55,7 @@ function centre(K, F, winter) {
   box(K, c, '#5a3e2c', .035, .05, .1, 0, .03, .12); box(K, c, '#5a3e2c', .03, .04, .04, 0, .07, .17);
 }
 
-export const VICTORIAN = { ...TWENTIES, name: 'victorian', castle: mill, hall: townHall, centre };
+// terraced rows: in the town and the inner streets the houses stand wall to wall along the street (panel 2027-01-01: detached
+// brick cubes one by one read as a suburb, not a Victorian town)
+const lot = (dist, rank, R) => { const L = TWENTIES.lot(dist, rank, R); if (L.zone < 2) { L.gap = .002; L.w = Math.max(.3, L.w * .85); } return L; };
+export const VICTORIAN = { ...TWENTIES, name: 'victorian', lot, castle: mill, hall: townHall, centre };
