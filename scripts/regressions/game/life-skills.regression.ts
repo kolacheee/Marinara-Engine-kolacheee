@@ -218,6 +218,35 @@ console.log("made goods in a fight ok");
 }
 console.log("what a recruit already knows ok");
 
+// A character who starts in the party brings what their card tells of them (the owner, 2027-01-01), kept once they work.
+{
+  const cards = [
+    { name: "Brenna", shortDescription: "A gruff blacksmith who hunts", class: "Warrior", strengths: ["Tanning"] },
+    { name: "Sol", shortDescription: "A quiet scholar", class: "Mage", abilities: ["Fireball"] },
+    { name: "Kit", shortDescription: "A drifter", class: "Rogue" },
+    { name: "Ivo", shortDescription: "A travelling tailor", class: "Bard" },
+  ];
+  const book = gameLifeSkillBook({ gameCharacterCards: cards, gameLifeSkills: { sol: { cooking: 30 } } });
+  assert.deepEqual(
+    Object.keys(gameLifeSkillsOf(book, "Brenna")).sort(),
+    ["hunting", "smithing"],
+    "the first two trades told",
+  );
+  for (const value of Object.values(gameLifeSkillsOf(book, "Brenna")))
+    assert.ok(gameLifeSkillLevel(value) >= 3 && gameLifeSkillLevel(value) <= 5);
+  assert.deepEqual(gameLifeSkillsOf(book, "Sol"), { cooking: 30 }, "what the game kept wins over the card");
+  assert.deepEqual(gameLifeSkillsOf(book, "Kit"), {}, "no trade told, nothing guessed");
+  assert.ok(gameLifeSkillsOf(book, "Ivo").tailoring);
+  const worked = gameLifeSkillPractise(book, "Ivo", { skill: "cooking", minutes: 60, difficulty: 1 }).book;
+  assert.ok(gameLifeSkillsOf(worked, "Ivo").tailoring && gameLifeSkillsOf(worked, "Ivo").cooking, "kept on first work");
+  const low = gameLifeSkillBook({
+    gameCharacterCards: [{ name: "Oz", shortDescription: "A wizard" }],
+    gameWorldKit: { id: "modern_day" },
+  });
+  assert.equal(gameLifeSkillsOf(low, "Oz").enchanting, undefined, "no magic in a setting without it");
+}
+console.log("what a starting character already knows ok");
+
 // A master beside a beginner teaches: half again as much from three levels ahead, twice from six.
 {
   const work = { skill: "smithing", minutes: 60, difficulty: 3 } as const;

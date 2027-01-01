@@ -169,6 +169,64 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2" | "hide", [string, 
   },
 };
 
+/** The legendary find of each kind of spot, per art family (the owner 2027-01-01: level-10 gathers and recipes for
+ *  every skill): only a master (level 10) finds one, at the hardest spots (WORLD_LEGEND_DIFFICULTY), now and then.
+ *  A family leaves out the kinds of spot its maps don't have. The legendary recipes (recipe-book.ts) are made from them. */
+export const WORLD_LEGENDARY_FINDS: Readonly<Record<string, Partial<Record<WorldGatherKind, string>>>> = Object.freeze({
+  fantasy: {
+    herb: "Moonpetal",
+    ore: "Star iron",
+    timber: "Elder heartwood",
+    fish: "Sunscale pike",
+    crop: "Sunwheat",
+    game: "White stag pelt",
+  },
+  wuxia: {
+    herb: "Thousand-year ginseng",
+    ore: "Heaven-fall iron",
+    timber: "Immortal peach wood",
+    fish: "Dragon carp scale",
+    crop: "Celestial rice",
+    game: "Qilin horn",
+  },
+  modern: {
+    herb: "Ghost orchid",
+    ore: "Gold nugget",
+    timber: "Ancient redwood burl",
+    fish: "Record sturgeon",
+    game: "Albino deer hide",
+  },
+  jazz_age: {
+    herb: "Ghost orchid",
+    ore: "Gold nugget",
+    timber: "Old-growth walnut",
+    fish: "Prize sturgeon",
+    crop: "Heirloom tobacco",
+    game: "Silver fox pelt",
+  },
+  wasteland: {
+    herb: "Pure-water lotus",
+    ore: "Pre-war titanium",
+    timber: "Petrified ironwood",
+    salvage: "Intact fusion cell",
+    fish: "Clean-water king salmon",
+    crop: "Untainted heirloom seeds",
+    game: "Alpha mutant hide",
+  },
+  scifi: {
+    herb: "Starbloom spores",
+    ore: "Neutronium shard",
+    salvage: "Precursor core",
+    fish: "Leviathan roe",
+    crop: "Genesis seed pod",
+    game: "Void-beast carapace",
+  },
+});
+/** The least difficulty a spot needs to hold a legendary find. */
+export const WORLD_LEGEND_DIFFICULTY = 9;
+/** How often a master's take at such a spot turns one up. */
+export const WORLD_LEGEND_ODDS = 0.1;
+
 /** What the fields give in spring and in winter ([common, rare]); in summer and autumn it is the setting's own crop
  *  above. Fields under a dome or lamps have no season. */
 const SEASON_CROPS: Record<string, Partial<Record<WorldSeason, [string, string]>>> = {
@@ -410,6 +468,8 @@ export interface WorldGatherTake {
   found?: string;
   /** What came with it (a hunt's hides), and how many. */
   also?: { item: string; count: number };
+  /** The legendary find a master turned up at one of the hardest spots. */
+  legend?: string;
   minutes: number;
   /** One line for the GM's digest. */
   line: string;
@@ -419,8 +479,16 @@ export interface WorldGatherTake {
  *  far from home. */
 export function worldGatherDifficulty(game: GameWorld, node: WorldGatherNode): number {
   const at = { x: Math.round(node.at.x), y: Math.round(node.at.y) };
-  return Math.min(10, Math.max(1, worldRegionBand(game, at).low));
+  // Far from any settlement the work is harder too, even where the land is safe (2027-01-01: a modern map's regions
+  // top out around 7, which left every gathering skill short of level 10): a level for each WORLD_REMOTE_CELLS.
+  const towns = game.world.places.filter((place) => place.rank !== undefined);
+  const far = towns.length
+    ? Math.min(...towns.map((place) => Math.hypot(place.at.x - node.at.x, place.at.y - node.at.y)))
+    : 0;
+  return Math.min(10, Math.max(1, worldRegionBand(game, at).low, Math.floor(far / WORLD_REMOTE_CELLS)));
 }
+/** Cells from the nearest settlement for each level a node's work is harder by its remoteness alone. */
+export const WORLD_REMOTE_CELLS = 1.6;
 
 /** What a take gives: seeded by the game seed and the action counter, so a take is the same if asked again.
  *  `perks` are the worker's (gameLifeSkillPerks): quicker, and more often a rare find or a piece extra. */
@@ -429,6 +497,8 @@ export function worldGatherRoll(
   node: WorldGatherNode,
   counter: number,
   perks: { time: number; rare: number; extra: number } = { time: 1, rare: 0, extra: 0 },
+  /** The worker's level at the work: a master (10) may turn up the legendary find at the hardest spots. */
+  level = 1,
 ): WorldGatherTake {
   const roll = worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 7);
   const rare = roll > 0.9 - perks.rare;
@@ -447,6 +517,14 @@ export function worldGatherRoll(
   const quality = node.quality;
   // one hide for each beast or two brought down
   const also = node.also ? { item: node.also, count: Math.max(1, Math.ceil(count / 2)) } : undefined;
+  const legendary = WORLD_LEGENDARY_FINDS[worldKitArtFamily(game.kit) ?? "fantasy"]?.[node.kind];
+  const legend =
+    legendary &&
+    level >= 10 &&
+    worldGatherDifficulty(game, node) >= WORLD_LEGEND_DIFFICULTY &&
+    worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 23) < WORLD_LEGEND_ODDS
+      ? legendary
+      : undefined;
   return {
     item,
     ...(quality ? { quality } : {}),
@@ -454,8 +532,9 @@ export function worldGatherRoll(
     rare,
     ...(rare ? { found: node.rare } : {}),
     ...(also ? { also } : {}),
+    ...(legend ? { legend } : {}),
     minutes: Math.round(WORLD_GATHER_MINUTES[node.kind] * perks.time),
-    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${also ? ` and ${also.count} × ${also.item}` : ""}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}`,
+    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${also ? ` and ${also.count} × ${also.item}` : ""}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}${legend ? ` and found 1 × ${legend} (a legendary find)` : ""}`,
   };
 }
 
@@ -505,6 +584,8 @@ export interface WorldRecipe {
   source?: "town" | "ruin";
   /** How well it is made matters (crude to masterwork); materials such as planks and ingots are all alike. */
   graded?: true;
+  /** A legendary recipe (level 10, from the legendary finds): a master's piece always comes out masterwork. */
+  legendary?: true;
   /** What one piece does when it is used in a fight; `power` is the share of the target's health it heals or harms.
    *  Without it the item is as useful there as the Game Master says. */
   fight?: Pick<CombatItemEffect, "type" | "target" | "element"> & { power: number };

@@ -1424,6 +1424,7 @@ export function useOverworldAct() {
         count: number;
         rare: boolean;
         found?: string;
+        legend?: string;
         line: string;
         formatted: string;
         by?: string;

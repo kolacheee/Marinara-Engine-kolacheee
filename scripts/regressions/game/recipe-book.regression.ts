@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { WORLD_RECIPE_BOOK } from "../../../packages/shared/src/features/world/recipe-book.js";
 import { WORLD_STARTER_KITS } from "../../../packages/shared/src/features/world/starter-kits.js";
 import { worldSupplies } from "../../../packages/shared/src/features/world/supplies.js";
-import { worldGatherYields, worldSeasonCrops, worldMeals } from "../../../packages/shared/src/features/world/gather.js";
+import {
+  WORLD_LEGENDARY_FINDS,
+  worldGatherYields,
+  worldSeasonCrops,
+  worldMeals,
+} from "../../../packages/shared/src/features/world/gather.js";
 import { worldKitArtFamily } from "../../../packages/shared/src/features/world/art-family.js";
 import type { GameWorld } from "../../../packages/shared/src/features/world/game-world.js";
 import { GAME_LIFE_SKILLS } from "../../../packages/shared/src/features/game-life-skills.ts";
@@ -42,8 +47,10 @@ const count = (v: unknown) => Number.isSafeInteger(v) && Number(v) > 0;
 const familyIds = new Map<string, Set<string>>();
 for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "scifi"]) {
   const recipes = WORLD_RECIPE_BOOK[family]!;
-  assert(recipes.length >= 41 && recipes.length <= 53);
-  const available = new Set(yieldsOf(family).flatMap((each) => [each.item, each.rare]));
+  assert(recipes.length >= 48 && recipes.length <= 62);
+  // the legendary finds only a master gatherer turns up (2027-01-01)
+  const legends = new Set(Object.values(WORLD_LEGENDARY_FINDS[family] ?? {}));
+  const available = new Set([...yieldsOf(family).flatMap((each) => [each.item, each.rare]), ...legends]);
   const rare = new Set(yieldsOf(family).map((each) => each.rare));
   const made = new Set<string>(),
     ids = new Set<string>(),
@@ -95,7 +102,7 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
     assert(!available.has(r.output.item), `${label}: duplicate output`);
     if (r.skill === "enchanting" || r.station === "enchanting") {
       assert(["fantasy", "wuxia"].includes(family) && r.skill === "enchanting" && r.station === "enchanting", label);
-      assert(r.inputs.some((i) => rare.has(i.item)) && r.inputs.some((i) => made.has(i.item)), label);
+      assert(r.legendary || (r.inputs.some((i) => rare.has(i.item)) && r.inputs.some((i) => made.has(i.item))), label);
       enchanted++;
     }
     if (r.fight) {
@@ -129,11 +136,26 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
   for (const skill of ["cooking", "medicine", "smithing", "woodworking", "tinkering", "leatherworking", "tailoring"])
     assert(skills.has(skill), `${family}: no ${skill} recipe`);
   for (let level = 1; level <= 10; level++) assert(levels.has(level), `${family}: missing difficulty ${level}`);
+  // every crafting skill has a legendary level-10 recipe from the legendary finds, and work hard enough (8) to be
+  // learned from on the way to it
+  for (const skill of ["cooking", "medicine", "smithing", "woodworking", "tinkering", "leatherworking", "tailoring"]) {
+    const legend = recipes.filter((r) => r.skill === skill && r.legendary);
+    assert.equal(legend.length, 1, `${family}: one legendary ${skill} recipe`);
+    assert(legend[0]!.difficulty === 10 && legend[0]!.source === "ruin", `${family}: legendary ${skill}`);
+    assert(
+      legend[0]!.inputs.some((i) => legends.has(i.item)),
+      `${family}: legendary ${skill} needs a legendary find`,
+    );
+    assert(
+      recipes.some((r) => r.skill === skill && !r.legendary && r.difficulty! >= 8),
+      `${family}: ${skill} has no level-8 work before the legendary one`,
+    );
+  }
   assert(easy > recipes.length / 2);
-  assert(enchanted === (["fantasy", "wuxia"].includes(family) ? 5 : 0));
-  assert(newFight >= 3 && newFight <= 6, `${family}: expected a few new combat consumables`);
+  assert(enchanted === (["fantasy", "wuxia"].includes(family) ? 6 : 0));
+  assert(newFight >= 3 && newFight <= 7, `${family}: expected a few new combat consumables`);
   assert(
-    Math.abs(sources.known - 20) <= 2 && Math.abs(sources.town - 17) <= 2 && Math.abs(sources.ruin - 11) <= 2,
+    Math.abs(sources.known - 20) <= 2 && Math.abs(sources.town - 17) <= 2 && Math.abs(sources.ruin - 19) <= 2,
     `${family}: source balance`,
   );
   familyIds.set(family, ids);
