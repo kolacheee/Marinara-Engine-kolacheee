@@ -839,13 +839,16 @@ export function createOverworld(db: DB) {
           applyGameInventoryOps(stacks, used, undefined, rules, rollDieSecurely).stacks,
           recipe.inputs.map((input) => input.item),
         );
-        const quality = recipe.graded
-          ? gameCraftQuality(
-              labour.level + stuff * GAME_STUFF_LEVELS,
-              gameRecipeWork(recipe).difficulty,
-              worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 19),
-            )
-          : gameStuffQuality(stuff);
+        const quality =
+          recipe.legendary && labour.level >= 10
+            ? ("masterwork" as const)
+            : recipe.graded
+              ? gameCraftQuality(
+                  labour.level + stuff * GAME_STUFF_LEVELS,
+                  gameRecipeWork(recipe).difficulty,
+                  worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 19),
+                )
+              : gameStuffQuality(stuff);
         const outcome = applyGameInventoryOps(
           stacks,
           [
@@ -2665,11 +2668,14 @@ export function createOverworld(db: DB) {
       const outcome = applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely);
       if (outcome.results.some((result) => !result.ok)) return no(`The ${label} could not be sold.`);
       line = `sold ${body.count} × ${label} in ${town.name} for ${worldHomeSaid(earned, money.family)}`;
-      // whoever trades best does the talking and learns by it, a little for each piece
+      // whoever trades best does the talking and learns by it, a little for each piece; a bigger town is harder
+      // dealing, and so is selling fine or masterwork goods (2027-01-01: a modern map's towns alone left trading
+      // short of level 10)
+      const fineness = offer.quality === "masterwork" ? 4 : offer.quality === "fine" ? 2 : 0;
       const labour = overworldLabour(
         current,
         names,
-        { skill: "trading", difficulty: Math.min(10, 1 + 2 * (town.rank ?? 0)) },
+        { skill: "trading", difficulty: Math.min(10, 1 + 2 * (town.rank ?? 0) + fineness) },
         crew,
       );
       const learnt = labour.learn(body.count * 3);
@@ -4001,7 +4007,7 @@ export function createOverworld(db: DB) {
         crew,
         body.by,
       );
-      let roll = worldGatherRoll(world, node, counter, labour.perks);
+      let roll = worldGatherRoll(world, node, counter, labour.perks, labour.level);
       let ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
         {
           op: "add",
@@ -4011,6 +4017,7 @@ export function createOverworld(db: DB) {
           ...(roll.quality ? { quality: roll.quality } : {}),
         },
         ...(roll.found ? [{ op: "add" as const, name: roll.found, count: 1, log: true }] : []),
+        ...(roll.legend ? [{ op: "add" as const, name: roll.legend, count: 1, log: true }] : []),
         ...(roll.also ? [{ op: "add" as const, name: roll.also.item, count: roll.also.count, log: true }] : []),
       ];
       const drops =
@@ -4032,6 +4039,7 @@ export function createOverworld(db: DB) {
           rare: false,
           found: undefined,
           also: undefined,
+          legend: undefined,
           line: `gathered ${said}`,
         };
         ops = drops.map((drop) => ({
@@ -4065,6 +4073,9 @@ export function createOverworld(db: DB) {
           gameCollected: {
             ...collected,
             [roll.item]: { kind: node.kind, count: (collected[roll.item]?.count ?? 0) + roll.count },
+            ...(roll.legend
+              ? { [roll.legend]: { kind: node.kind, count: (collected[roll.legend]?.count ?? 0) + 1, rare: true } }
+              : {}),
             ...(roll.found
               ? { [roll.found]: { kind: node.kind, count: (collected[roll.found]?.count ?? 0) + 1, rare: true } }
               : {}),
@@ -4080,7 +4091,7 @@ export function createOverworld(db: DB) {
           gameTime: clock,
           gameActsPending: {
             lines: [...pending.lines, line, ...learnt.lines].slice(-60),
-            notable: !!pending.notable || roll.rare,
+            notable: !!pending.notable || roll.rare || !!roll.legend,
           },
           ...learnt.metadata,
         },
@@ -4100,6 +4111,7 @@ export function createOverworld(db: DB) {
       count: roll.count,
       rare: roll.rare,
       ...(roll.found ? { found: roll.found } : {}),
+      ...(roll.legend ? { legend: roll.legend } : {}),
       ...(roll.also ? { also: roll.also } : {}),
       line: roll.line,
       by: roll.by,

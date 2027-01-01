@@ -13,7 +13,9 @@ import { GAME_LIFE_SKILL_MAX, GAME_QUALITY_WORTH } from "../game-life-skills.js"
 import type { GameWorld } from "./game-world.js";
 import { worldDrawnSeason } from "./climate.js";
 import { worldRichesAt } from "./riches.js";
+import { worldKitArtFamily } from "./art-family.js";
 import {
+  WORLD_LEGENDARY_FINDS,
   worldGatherHash,
   worldGatherNodes,
   worldGatherYields,
@@ -36,6 +38,8 @@ const RAW_WORTH: Record<WorldGatherKind, number> = {
 };
 /** A rare find beside a common one. */
 const RARE_WORTH = 4;
+/** A legendary find (gather.ts), times a common piece. */
+const LEGEND_WORTH = 25;
 /** An hour of plain making, and how much more each level of difficulty adds. */
 const HOUR_WORTH = 0.35;
 const HARDER_WORTH = 0.25;
@@ -43,7 +47,13 @@ const HARDER_WORTH = 0.25;
 /** What each good the setting's land and workshops give is worth, in days of food, whether or not this world has the
  *  land for it: a trader's stock or a find still has its price. */
 export const worldGoodsWorth = (game: GameWorld, recipes: readonly WorldRecipe[] = worldRecipes(game)) =>
-  pricedGoods([...worldGatherYields(game), ...worldSeasonCrops(game)], recipes);
+  pricedGoods([...worldGatherYields(game), ...worldSeasonCrops(game)], recipes, legendsOf(game));
+
+/** The setting's legendary finds, by the kind of spot that gives them. */
+const legendsOf = (game: GameWorld, kinds?: ReadonlySet<WorldGatherKind>) =>
+  Object.entries(WORLD_LEGENDARY_FINDS[worldKitArtFamily(game.kit) ?? "fantasy"] ?? {}).flatMap(([kind, item]) =>
+    item && (!kinds || kinds.has(kind as WorldGatherKind)) ? [{ kind: kind as WorldGatherKind, item }] : [],
+  );
 
 /** What a stall asks over a good's worth: above what any town pays for one it is short of, so nothing bought is sold on
  *  over the same counter for more. */
@@ -98,18 +108,23 @@ export function worldShopWorth(
 
 /** The same prices for only what this world's own land can give, and what can be made of it: what a settlement asks
  *  for, and which recipes its shops sell. */
-const goodsToBeHad = (game: GameWorld, recipes: readonly WorldRecipe[]) => pricedGoods(worldGatherNodes(game), recipes);
+const goodsToBeHad = (game: GameWorld, recipes: readonly WorldRecipe[]) => {
+  const nodes = worldGatherNodes(game);
+  return pricedGoods(nodes, recipes, legendsOf(game, new Set(nodes.map((node) => node.kind))));
+};
 
 /** A recipe may be made from other recipes' goods; one whose inputs no one can name a price for is left out. */
 function pricedGoods(
   land: ReadonlyArray<{ kind: WorldGatherKind; item: string; rare: string }>,
   recipes: readonly WorldRecipe[],
+  legends: ReadonlyArray<{ kind: WorldGatherKind; item: string }> = [],
 ): Map<string, number> {
   const worth = new Map<string, number>();
   for (const { kind, item, rare } of land) {
     worth.set(item, RAW_WORTH[kind]);
     worth.set(rare, RAW_WORTH[kind] * RARE_WORTH);
   }
+  for (const { kind, item } of legends) if (!worth.has(item)) worth.set(item, RAW_WORTH[kind] * LEGEND_WORTH);
   let waiting = recipes.filter((recipe) => !worth.has(recipe.output.item));
   while (waiting.length) {
     const left = waiting.filter((recipe) => {

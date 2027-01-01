@@ -6,6 +6,7 @@ import {
   gameLifeSkillKey,
   gameLifeSkillLevel,
   gameLifeSkillTeacher,
+  gameLifeSkillPerks,
   gameRecipeWork,
   normalizeGameInventoryStacks,
   worldGoodsEffects,
@@ -25,6 +26,7 @@ import { useSettingWords } from "../../../hooks/use-setting-words";
 import { cn } from "../../../lib/utils";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
 import { useGameStateStore } from "../../../stores/game-state.store";
+import { useOverworldWorkStore } from "../../../stores/overworld-work.store";
 import { Select } from "../../ui/Select";
 
 /** Rest and crafting, wherever the party stands: the recipes on the left, the picked one's goods and maker on the right. */
@@ -53,6 +55,7 @@ export function CampPage({
   const [pickedId, setPickedId] = useState<string | null>(null);
   /** What the last rest did, said where it was taken. */
   const [rested, setRested] = useState<string | null>(null);
+  const working = useOverworldWorkStore((state) => !!state.job);
   const asked = useGameMenuStore((state) => state.worker);
   const setAsked = useGameMenuStore((state) => state.setWorker);
   const workers = overworld?.workers ?? [];
@@ -125,6 +128,22 @@ export function CampPage({
       | { kind: "camp"; rooms?: boolean },
   ): Promise<void> => {
     try {
+      // crafting and research play out in real time before they are done (Kenshi-style, the owner 2027-01-01)
+      if (body.kind !== "camp") {
+        const recipe = [...recipes, ...plans].find((each) => each.id === body.recipe);
+        const skill = body.kind === "research" ? ("research" as const) : recipe ? gameRecipeWork(recipe).skill : null;
+        const by = skill ? makerOf(skill) : undefined;
+        const minutes =
+          body.kind === "research"
+            ? recipe && by
+              ? worldResearchWork(recipe, by.level).minutes
+              : 60
+            : (recipe?.minutes ?? 30) * gameLifeSkillPerks(by?.level ?? 1).time;
+        const label = t(body.kind === "research" ? "game.work.research" : "game.work.craft", {
+          item: recipe?.output.item ?? "",
+        });
+        if (!(await useOverworldWorkStore.getState().run({ label, who: by?.name, minutes }))) return;
+      }
       const spot = await useGameMenuStore.getState().partySpot?.();
       const done = await craftMutation.mutateAsync({ chatId, body, ...(spot ? { at: spot } : {}) });
       const snapshot = useGameStateStore.getState().current;
@@ -184,7 +203,7 @@ export function CampPage({
   const maker = work ? makerOf(work.skill) : undefined;
   const study = plan && maker ? worldResearchWork(plan, maker.level) : null;
   const ready = !!picked?.inputs.every((input) => has(input.item) >= input.count);
-  const locked = !canAct || craftMutation.isPending;
+  const locked = !canAct || craftMutation.isPending || working;
   return (
     <div className="gm-camp">
       <section className="gm-window gm-rest">
