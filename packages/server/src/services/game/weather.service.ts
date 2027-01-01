@@ -1,4 +1,10 @@
-import { normalizeWeatherType, type WeatherType, type CombatWeather } from "@marinara-engine/shared";
+import {
+  isSpaceWeather,
+  normalizeWeatherType,
+  toldOutInSpace,
+  type WeatherType,
+  type CombatWeather,
+} from "@marinara-engine/shared";
 // Game: Weather Progression Service
 //
 // Deterministic weather generation from weighted
@@ -244,6 +250,14 @@ export function resolveCombatWeather(
     type,
     wind,
     visibility,
-    exposure: exposure ?? (indoors.includes(env) ? "sheltered" : outdoors.includes(env) ? "exposed" : "unknown"),
+    exposure:
+      exposure ??
+      (isSpaceWeather(type) && toldOutInSpace(environment)
+        ? "exposed"
+        : indoors.includes(env)
+          ? "sheltered"
+          : outdoors.includes(env)
+            ? "exposed"
+            : "unknown"),
   };
 }

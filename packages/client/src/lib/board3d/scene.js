@@ -118,6 +118,8 @@ const MOOD = {
 const AIR = { dust: { n: 120, c: 0xfff0d0, s: .05, v: [0, 0, .04], o: .5 }, spores: { n: 140, c: 0xd8ff90, s: .05, v: [0, 0, .06], o: .7 }, snow: { n: 260, c: 0xffffff, s: .07, v: [.12, 0, -.5], o: .85 },
   embers: { n: 160, c: 0xff8a30, s: .06, v: [0, 0, .45], o: .9 }, motes: { n: 100, c: 0xa8e0ff, s: .04, v: [0, 0, .03], o: .6 } };
 // the town exteriors' own pixel textures per setting (public/hd2d/ext/<kit>/<name>.png)
+// space weather as a deck shows it (spaceWeather below)
+const SPACE_WEATHER = { ion_storm: { flicker: 1 }, solar_flare: { pulse: 0xff9040 }, radiation: { pulse: 0x50ff88 }, debris_shower: { shake: 1 } }, SPACE_TINT = new THREE.Color(), STILL = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 const extCache = {}, extLoader = new THREE.TextureLoader();
 function extTex(name) {
   if (extCache[name]) return extCache[name];
@@ -180,7 +182,7 @@ export async function mountBoard3d(host, opts = {}) {
   root.add(sun); root.add(sun.target);
   // a cool fill from the far side against the warm key: the HD-2D two-tone light, so no board is lit in one hue
   const fill = new THREE.DirectionalLight(0x7890e0, .8); root.add(fill); root.add(fill.target);
-  let built = null, lastB = null, L = null, disposed = false, lifts = false, air = null, rain = null, storm = false;
+  let built = null, lastB = null, L = null, disposed = false, lifts = false, air = null, rain = null, storm = false, space = null, jolt = 0, joltIn = 3, dip = 0, dipIn = 2;
   // Decoded sheets belong to this mounted view, keyed by the pack object (ids/versions can be reused).
   const packImages = new WeakMap();
   const packImage = (pack, sheet) => { if (!packImages.has(pack)) packImages.set(pack, new Map()); const images = packImages.get(pack);
@@ -938,7 +940,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       lamps.forEach((l) => { l.intensity *= 1.7; l.userData.base = l.intensity; }); if (grade) { grade.uniforms.lo.value.set(.88, .95, 1.12); grade.uniforms.hi.value.set(1, 1, 1.03); } }
     else if (HOUR === 'dusk' || HOUR === 'dawn') { sun.color.set(HOUR === 'dusk' ? 0xffc294 : 0xffd4b4); sun.intensity *= .9; hemi.color.set(HOUR === 'dusk' ? 0xb8b0e0 : 0xc8c8ec); hemi.intensity *= .95; if (grade) grade.uniforms.hi.value.set(1.09, .99, .9); }
     // ---------- the fight's weather, out of doors: a duller sun, rain or snow falling, haze, a storm's flashes
-    rain = null; storm = false; if (grade) { grade.uniforms.haze.value = 0; }
+    rain = null; storm = false; space = SPACE_WEATHER[b.weather?.type] ?? null; jolt = dip = 0; if (grade) { grade.uniforms.haze.value = 0; }
     const WX = b.weather, outside = !D && !look.indoor;
     // (b.open: a picture drawn once behind a fight. What falls there is FightWeather's, or it would hang still in the air.)
     if (WX && outside) { const t = WX.type, open = WX.exposure !== 'sheltered', windK = { calm: 0, breezy: .3, windy: .8, gale: 1.6 }[WX.wind] || 0;
@@ -1002,6 +1004,15 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
   const frame = (now) => { raf = requestAnimationFrame(frame); if (pace && !pace.due(now)) return;
     // the fight's clock keeps its pace on slow frames: a blow takes as long as it takes, in fewer pictures
     let left = Math.min(1, Math.max(0, now - last) / 1000); last = now; for (; left > .05; left -= .05) { clock += .05; fighters?.step(.05); } draw(left); };
+  // what the weather of open space does to a deck, as the station towns show it (hd2d/town-scene.js): an ion storm dips the
+  // lamps and throws blue light about, a flare or radiation swells an alert colour, debris jolts the view
+  const spaceWeather = (dt) => { const base = (built.hemiBase ??= hemi.intensity), c0 = (built.hemiColor ??= hemi.color.clone()); hemi.color.copy(c0); let k = 1;
+    if (space.pulse) { const a = .5 + .5 * Math.sin(clock * 2.6); hemi.color.lerp(SPACE_TINT.setHex(space.pulse), a * .55); k += a * .15; }
+    if (space.flicker) { dipIn -= dt; if (dipIn <= 0) { dip = .08 + Math.random() * .14; dipIn = .6 + Math.random() * 3; if (!built.flash && Math.random() < .3) built.flash = .3; }
+      if (dip > 0) { dip -= dt; k *= .8; built.lamps?.forEach((l) => { l.intensity *= .35; }); }
+      if (built.flash) { built.flash = Math.max(0, built.flash - dt); k += built.flash * 3; hemi.color.lerp(SPACE_TINT.setHex(0x6c8cff), Math.min(1, built.flash * 3)); } }
+    if (space.shake && !STILL?.matches) { joltIn -= dt; if (joltIn <= 0) { jolt = .22; joltIn = 2.5 + Math.random() * 6; } else if (jolt) jolt = Math.max(0, jolt - dt * .45); }
+    hemi.intensity = base * k; };
   const draw = (dt) => { clock += dt;
     if (!L || !built) return; if (built.userData.covers) { const at = inCover(); for (const [p, cell] of built.userData.covers) { const to = at?.has(cell) ? .42 : 1; if (p.scale.y !== to) p.scale.y = Math.abs(p.scale.y - to) < .01 ? to : p.scale.y + (to - p.scale.y) * Math.min(1, dt * 7); } }
     if (built.userData.hides) { const at = inCover(); if (at) for (const [p, c] of built.userData.hides) { const near = !at.has(c.x + ',' + c.y) && hidesOne(at, c); if (!near && p.scale.y === 1) continue;
@@ -1014,11 +1025,12 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const wm = built.water?.material; if (wm && own(wm, wm.emissiveMap ? ['map', 'emissiveMap'] : ['map'])) { wm.map.offset.set(clock * .02, clock * .013); wm.emissiveMap?.offset.copy(wm.map.offset); } if (built.glints) built.glints.material.opacity = .35 + .25 * Math.sin(clock * 1.7);
     if (rain) { const P = rain.geometry.attributes.position, a = rain.userData; for (let k = 0; k < P.count; k += 2) { let z = P.getZ(k) - a.v * dt, x = P.getX(k) + a.wind * a.v * .12 * dt;
         if (z < 0) { z = a.top; x = (Math.random() * 2 - 1) * a.hx; } if (x > a.hx) x = -a.hx; const dz = P.getZ(k + 1) - P.getZ(k), dx = P.getX(k + 1) - P.getX(k); P.setXYZ(k, x, P.getY(k), z); P.setXYZ(k + 1, x + dx, P.getY(k + 1), z + dz); } P.needsUpdate = true; }
+    if (space) spaceWeather(dt);
     if (storm) { if (!built.flash && Math.random() < dt * .25) built.flash = .35; if (built.flash) { built.flash = Math.max(0, built.flash - dt); hemi.intensity = (built.hemiBase ??= hemi.intensity) * (1 + built.flash * 6); if (!built.flash) hemi.intensity = built.hemiBase; } }
     if (air) { const P = air.geometry.attributes.position, a = air.userData, v = a.v; for (let k = 0; k < P.count; k++) { const ph = a.ph[k];
         let x = P.getX(k) + (v[0] + Math.sin(clock * .7 + ph) * .08) * dt, y = P.getY(k) + (v[1] + Math.cos(clock * .6 + ph) * .08) * dt, z = P.getZ(k) + v[2] * dt;
         if (z > a.top) z = 0; if (z < 0) z = a.top; if (x > a.hx) x = -a.hx; if (x < -a.hx) x = a.hx; P.setXYZ(k, x, y, z); } P.needsUpdate = true; }
-    if (fighters) { fighters.step(dt); const l = fighters.fx.light, k = L.size || 1; l.intensity = (l.userData.base || 0) * k * k ** .6; l.distance = 5 * k; const q = fighters.shake; root.position.x = L.cx - L.roomW / 2 + Math.sin(clock * 71) * q * k * .3; root.position.y = L.roomH / 2 - L.cy + Math.sin(clock * 83) * q * k * .3; }
+    if (fighters) { fighters.step(dt); const l = fighters.fx.light, k = L.size || 1; l.intensity = (l.userData.base || 0) * k * k ** .6; l.distance = 5 * k; const q = fighters.shake + jolt; root.position.x = L.cx - L.roomW / 2 + Math.sin(clock * 71) * q * k * .3; root.position.y = L.roomH / 2 - L.cy + Math.sin(clock * 83) * q * k * .3; }
     if (composer) composer.render(dt); else renderer.render(scene, cam); };
   raf = requestAnimationFrame(frame);
   return {

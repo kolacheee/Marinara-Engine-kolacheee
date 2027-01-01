@@ -117,6 +117,15 @@ export function combatWeatherEffects(weather?: CombatWeather) {
 }
 /** How hard each space weather bites an exposed fighter each round, in percent of max HP (my numbers, 2027-01-01). */
 const SPACE_HARM: Partial<Record<WeatherType, number>> = { solar_flare: 10, radiation: 6, debris_shower: 4 };
+/** Words that put a fight outside the hull: in space only these leave anybody in its weather. */
+const OUT_IN_SPACE =
+  /\b(?:space[ -]?walk(?:s|ing)?|EVA|on the (?:outer )?hull|outer hull|hull (?:plating|exterior)|outside the (?:ship|station|hull|airlock)|open vacuum|(?:vac|void|pressure|space)[ -]?suits?|untethered|mag(?:netic|-)? ?boots)\b/iu;
+export const toldOutInSpace = (text: string | undefined): boolean => !!text && OUT_IN_SPACE.test(text);
+/** What an exposed fighter with this much health loses to the weather as a round turns; 0 for none. */
+export function weatherHarm(weather: CombatWeather | undefined, maxHp: number): number {
+  const { harmPercent } = combatWeatherEffects(weather);
+  return harmPercent && maxHp > 0 ? Math.max(1, Math.round((maxHp * harmPercent) / 100)) : 0;
+}
 /** Percentage points, bounded so weather never makes a legal attack impossible. */
 export function weatherHitPenalty(weather: CombatWeather | undefined, traits: CombatAttackTraits): number {
   const effects = combatWeatherEffects(weather);
