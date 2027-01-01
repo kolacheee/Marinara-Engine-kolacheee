@@ -30,6 +30,9 @@ const asks: Array<[string, string | null, string?]> = [
   ["Gothic horror: hunting vampires across a land of fog and graveyards", "gothic_horror"],
   ["A small-town horror story, kids keep going missing by the lake", "small_town_horror"],
   ["Vampires in Chicago, 1998", "modern_supernatural"],
+  // the Wild West (sub-settings plan)
+  ["A Wild West game: outlaws, a sheriff and a dusty frontier town", "wild_west"],
+  ["Cowboys driving cattle to Abilene", "wild_west"],
   ["A wasteland after the bombs", "post_apocalyptic"],
   ["A quiet jianghu tale", "wuxia_xianxia"],
   ["The realm of Eldoria in the year 1405", null],

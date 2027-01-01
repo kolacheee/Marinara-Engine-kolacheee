@@ -54,6 +54,8 @@ const LOOKS = {
   desert: { ground: G('sand'), ruin: G('cracked'), rock: O('limestone'), rockTint: 0xd0a878, wall: H('ashlar'), wallTint: 0xf0d4a8, water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true, sideTint: 0xb8b0a8, tint: 0xf4f6ff },
   water: { ground: G('sand'), ruin: G('shingle'), rock: O('limestone'), rockTint: 0xb8ac98, wall: H('ashlar'), wallTint: 0xe8dcc8, water: 0x2a7aa0, growth: 'tree', side: G('sand') },
+  // the open range of a western: dry scrub and bare earth, red sandstone for rock, scrub not trees
+  range: { ground: G('cracked'), ruin: G('scrub'), rock: O('limestone'), rockTint: 0xc08866, wall: O('limestone'), wallTint: 0xc89a74, water: 0x3a7a80, growth: 'scrub', side: G('cracked'), tint: 0xf0d4aa },
   wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0xb0a088, wall: O('limestone'), wallTint: 0xa89880, water: 0x5a6a30, growth: 'dead', side: G('cracked') },
   // a zombie apocalypse's fields and ruins: the old town's broken paving and asphalt, taken back by grass and young trees
   overgrown: { ground: G('wildslabs@summer'), ruin: G('wildasphalt@summer'), rock: O('limestone'), rockTint: 0xa8a49c, wall: O('limestone'), wallTint: 0xa8a49a, water: 0x3e5a50, growth: 'tree', side: G('wildasphalt@summer') },
@@ -129,7 +131,7 @@ function extTex(name) {
 }
 /** A town board's ground by setting: the street, the heavy-cover squares, the sides of raised ground. */
 const TOWN_GROUND = { modern: ['modern/slabs', 'modern/asphalt_light', 'modern/concrete'], cyber: ['cyber/asphalt', 'cyber/asphalt_wet', 'cyber/concrete'], space: ['space/deck', 'space/slabs', 'space/panel_steel'],
-  scrap: ['scrap/dry', 'scrap/broken', 'scrap/concrete'], eastern: ['eastern/slabs_big', 'eastern/slabs', 'eastern/brick_grey'] };
+  scrap: ['scrap/dry', 'scrap/broken', 'scrap/concrete'], western: ['scrap/dry', 'scrap/dry', 'scrap/broken'], eastern: ['eastern/slabs_big', 'eastern/slabs', 'eastern/brick_grey'] };
 // the interior kits' helpers (as in hd2d/interior3d.js), small enough to keep here rather than load the whole interior scene
 const KSZ = {}, kBox = (w, h, d, m, x = 0, y = 0, z = 0, parent) => { const g = new THREE.BoxGeometry(w, h, d), n = KSZ[m.map?.__name];
   if (n) { const uv = g.attributes.uv; [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]].forEach((sp, f) => { for (let k = f * 4; k < f * 4 + 4; k++) uv.setXY(k, uv.getX(k) * sp[0] * 32 / n, uv.getY(k) * sp[1] * 32 / n); }); }
@@ -222,6 +224,8 @@ export async function mountBoard3d(host, opts = {}) {
     const frozen = b.place?.kitId === 'nuclear_winter' || b.place?.variant === 'frozen';   // nuclear winter: every field and ruin out of doors lies under snow   // a zombie apocalypse: the ruined town gone green, not the dust
     if (wild && !b.place?.dungeonSet && !b.place?.town && (WASTE_AS[b.environment] || b.environment === 'wasteland' || b.environment === 'city')) b = { ...b, environment: 'overgrown' };
     else if (b.place?.family === 'wasteland' && !b.place?.dungeonSet && !b.place?.town && WASTE_AS[b.environment]) b = { ...b, environment: WASTE_AS[b.environment] };
+    // the frontier's open ground is dry range, not a green meadow
+    if ((b.place?.variant === 'western' || b.place?.kitId === 'wild_west') && !b.place?.dungeonSet && !b.place?.town && ['plains', 'ruins', 'default', 'wasteland'].includes(b.environment)) b = { ...b, environment: 'range' };
     // Woods and fields in winter lie under snow, though none need be falling.
     const wintry = !b.place?.dungeonSet && ((!!b.place?.winter && WINTRY.has(b.environment)) || (frozen && !b.place?.town && (WINTRY.has(b.environment) || WASTE_AS[b.environment] || b.environment === 'wasteland' || b.environment === 'overgrown'))); if (wintry) b = { ...b, environment: 'snow' };
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
@@ -230,11 +234,12 @@ export async function mountBoard3d(host, opts = {}) {
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId, b.place.dungeonStyle ? { id: b.place.dungeonStyle } : undefined) : null, UG = D && belowOf(D, b.place.dungeonSet);
     const town = !D && (b.environment === 'city' || (b.place?.town && (b.environment !== 'water' || b.open) && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship', 'forest', 'swamp', 'mountains', 'volcanic'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street; one in the woods beside the last town is in the woods)
     setKitPeriod(b.place?.family === 'jazz_age' ? 'twenties' : null);
+    const west = b.place?.variant === 'western' || b.place?.kitId === 'wild_west';   // the frontier: dirt streets, dry range grass
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
-    const TG = townKit && TOWN_GROUND[townKit];
+    const TG = townKit && TOWN_GROUND[west ? 'western' : townKit];
     const base = TG ? { ...LOOKS.city, tint: townKit === 'space' ? 0xc4c8d2 : 0xffffff, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;
     // a street of big stones is laid to the board's own squares
-    const paving = TG && pavingTex(townKit); if (paving) { base.ground = () => paving; base.span = 8; }
+    const paving = TG && !west && pavingTex(townKit); if (paving) { base.ground = () => paving; base.span = 8; }
     // fought inside a building of a setting that is not medieval: that setting's own room
     const RM = !D && !town && ROOMS[b.environment]?.[kitName] || null, RK = RM && roomKitOf(kitName), rm = (k) => () => RK.mat[k]().map, hex = (k) => RK.mat[k]().color.getHex();
     // Fought inside a dungeon: the board is that dungeon's own walls, floor, liquid and light (lib/dungeon3d).
@@ -371,7 +376,7 @@ export async function mountBoard3d(host, opts = {}) {
         if (white) strokes(rim, .045, 0, 0x1e3a66, .4); else if (sandy) strokes(rim, .04, 0, 0x5a3414, .38); else strokes(rim, .03, 0, 0xfff2dc, look.dark || D?.dark ? .24 : .32); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
-    if (cliffRock.length) { const face = D?.cave || b.environment === 'cave' ? 'cave' : look.snow ? 'snow' : ({ desert: 'sandstone', water: 'sandstone', volcanic: 'basalt', plains: 'earth', forest: 'earth', swamp: 'earth', wasteland: 'wasteland' }[b.environment] || 'strata');
+    if (cliffRock.length) { const face = D?.cave || b.environment === 'cave' ? 'cave' : look.snow ? 'snow' : ({ desert: 'sandstone', water: 'sandstone', volcanic: 'basalt', plains: 'earth', range: 'sandstone', forest: 'earth', swamp: 'earth', wasteland: 'wasteland' }[b.environment] || 'strata');
       const m = new THREE.Mesh(mergeGeometries(cliffRock), mat(owTex('cliff_' + face), { vertexColors: true, flatShading: true })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
     const wets = (c) => !!c && !c.outside && (c.terrain === 'water' || spans(c)), wet = b.cells.filter(wets), isWet = (x, y) => wets(C(x, y)) || wades(C(x, y)), ford = b.cells.filter(wades);
@@ -815,7 +820,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     }
     // ---------- a landmark or two just past the board's sides (a well, a cart, a campfire), so an open field is a place
     { const LANDMARK = { default: ['well', 'cart', 'hay', 'woodpile'], plains: ['well', 'cart', 'hay', 'woodpile'], forest: ['woodpile', 'cart'], mountains: ['woodpile', 'cart'], swamp: ['cart', 'barrel'],
-        desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
+        desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], range: ['cart', 'bones', 'woodpile'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
       if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.min(H - 1, Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1), name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
     // (the shields kept under the bloom's threshold, or a heavy one glowed like a lamp)

@@ -14,6 +14,10 @@ const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
     /\b(?:drowned (?:world|city|cities|earth)|(?:the )?seas? (?:rose|have risen)|flooded (?:world|earth|apocalypse)|waterworld)\b/iu,
   ],
   [
+    "wild_west",
+    /\b(?:wild west|old west|western (?:frontier|town|setting|game)|(?:the )?frontier (?:town|days|west)|cowboys?|gunslingers?|outlaws? (?:and|&) (?:sheriffs?|lawmen)|sheriffs? (?:and|&) outlaws?|spaghetti western|deadwood|tombstone|wagon trains?|(?:18[6-9]\d)s? (?:frontier|west))\b/iu,
+  ],
+  [
     "gothic_horror",
     /\b(?:gothic (?:horror|fantasy)|dark gothic|grimdark gothic|gothic (?:vampire|monster) hunt\w*|cursed (?:domain|realm|land)s? of (?:dread|mist|fog)|monster hunters? in (?:a |the )?(?:cursed|haunted) (?:land|countryside|realm))\b/iu,
   ],

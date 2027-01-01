@@ -610,7 +610,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a village of the old world builds low (fantasy panel r8 2026-12-31: three-storey town houses on the green), and the eastern house is one or two storeys under its roof (eastern panels r6-r8)
     if ((!XK && (P.rank | 0) === 0) || XK?.paper) st = Math.min(st, 2);
     if (!XK && (P.rank | 0) === 0 && !isInn) st = Math.min(st, L.street === 'square' ? (L.id % 2 ? 2 : 1) : (L.id % 4 === 0 ? 2 : 1));   // a village of cottages, the odd two-storey house on the green (fantasy panels r24-r30 2026-12-31: tall two-storey boxes)
-    if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
+    if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;
+    if (XK?.name === 'western') st = Math.min(st, (P.rank | 0) >= 2 ? 3 : 2);   // a frontier town: one and two storeys of frame, a three-storey hotel at most   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
     if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
     if (XK?.paper && !isInn) st = Math.min(st, (P.rank | 0) === 0 ? 1 : L.street === 'main' || L.street === 'square' ? 2 : (L.id % 3 === 0 ? 2 : 1));   /* eastern houses are one storey, shophouses on the main street two (eastern panels r20-r30 2026-12-31: houses too tall) */
     // cyber (panels 2026-12-31): height follows the centre: towers by the market, mid-rises past it, low sprawl at the edge
@@ -1017,6 +1018,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
       lbox('beam', mid - .05, front - .5, ry - .45, mid + .05, front, ry - .35, 32, 32, '');
       if ((r() < .7 || L.dist === 'rich' || L.dist === 'ware') && !XK) { const cd = D * .65; lbox('stone', W - .45, cd - .16, eave + rise * .45, W - .05, cd + .16, ry + .5, 32, 32, 'b'); lbox('stone', W - .5, cd - .21, ry + .5, W, cd + .21, ry + .58, 32, 32, ''); HS.chim = [W - .25, cd]; houseInfo.push({ smoke: P3(W - .25, cd, ry + .65) }); }
       houseInfo.push({ id: L.id, top: ry });
+    }
+    // a frontier store's false front: a tall flat board over the street face that hides the roof, with a cornice along its top
+    if (XK?.name === 'western' && (isShop || L.street === 'main' || L.street === 'square')) {
+      const top = eave + (gableFront ? Math.min(1.7, W * .62) : Math.min(1.5, (D + topJ) * .5)) + .3 + (L.id % 3) * .15, fz = -topJ;
+      lbox(wallK, -.02, fz - .07, eave - .05, W + .02, fz - .01, top, 32, 32, '');
+      lbox('beam', -.12, fz - .2, top, W + .12, fz - .01, top + .12, 32, 32, ''); lbox('beam', -.12, fz - .14, eave - .12, W + .12, fz - .01, eave - .04, 32, 32, '');
+      if (L.id % 2) lbox('beam', W * .3, fz - .12, top + .12, W * .7, fz - .02, top + .4, 32, 32, '');   // a raised crest over the middle
     }
     // snow on sills and roofs is the roof material swap; autumn adds nothing to houses
   }
@@ -1591,8 +1599,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     else if (P.green && P.green(x, y)) { if (x % 3 === 1 && y % 3 === 1 && r() < .85 && !g2NoTree(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => P.green(x + dx, y + dy))) treeCells.push([x, y, 1]); }
     // open garden ground behind the houses, out of reach of any of them, is an orchard in rows (1920s panel r9 2026-12-31: empty walled lawns at the map edges)
     else if (k === 'yard' && (!XK || XK.name === 'twenties' || XK.name === 'modern') && x % 3 === 1 && y % 3 === 1 && nb && !g2NoTree(x, y) && (() => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i2 = I(x + dx, y + dy); if (x + dx >= 0 && y + dy >= 0 && x + dx < MW && y + dy < MH && lotId[i2] >= 0 && !dropLot.has(lotId[i2])) return false; } return true; })()) treeCells.push([x, y, 1]);
-    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
-    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? 0 : .07)) treeCells.push([x, y]); }
+    else if ((k === 'yard' || k === 'yardC') && nb && r() < (k === 'yardC' ? .14 : .22) * (XK?.name === 'space' ? .2 : XK?.neon ? .08 : XK?.name === 'western' ? .25 : 1) && !g2NoTree(x, y)) treeCells.push([x, y]);
+    if (k === 'out' && XK?.name !== 'space' && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].every(([dx, dy]) => at(x + dx, y + dy) === 'out' || at(x + dx, y + dy) === 'field') && r() < (XK?.name === 'cyber' ? 0 : XK?.name === 'western' ? .015 : .07)) treeCells.push([x, y]); }
   for (const [x, y, orch] of treeCells) { if (XK?.name === 'space') break;   // (space panel r7 2026-12-31: a lone hydroponic column on bare plating reads as a stray tank)
     if (treeCells.some(([a, b]) => (a !== x || b !== y) && Math.abs(a - x) + Math.abs(b - y) < 2 && a * 100 + b < x * 100 + y)) continue;
     const t = place('tree', x + .5, y + .5, r() * 6, orch ? .58 + r() * .14 : .85 + r() * .3, true, x * 7 + y); if (t) treeObjs.push([x, y, t]); }

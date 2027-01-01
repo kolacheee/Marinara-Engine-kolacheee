@@ -69,6 +69,7 @@ try {
     drowned_world: "wasteland",
     gothic_horror: "fantasy",
     small_town_horror: "modern",
+    wild_west: "jazz_age",
   });
   for (const kit of kits) assert.ok(WORLD_ART_FAMILIES.includes(kit.family), kit.id);
   // A kit saved before families still loads: a starter's takes the starter's family, another uses
