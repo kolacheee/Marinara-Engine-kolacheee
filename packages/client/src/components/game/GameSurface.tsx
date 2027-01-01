@@ -5929,6 +5929,19 @@ function GameSurfaceComponent({
     if (name) toast.info(localizeUi("game.friends.askedToast", { name }), { duration: 12_000 });
   }, [isStreaming, latestAssistantMsg?.content, localizeUi]);
 
+  // The party reached another place on the map or in town: read the weather there now, not at the next reply
+  // (space playtest 2027-01-01: a habitat showed the last world's debris shower until the Game Master spoke).
+  const placeKey = `${(chatMeta.gameWorldWalk as { to?: string } | undefined)?.to ?? ""}|${(chatMeta.gameTownVisit as { settlementId?: string } | undefined)?.settlementId ?? ""}`;
+  const placeKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (hostedRoom || !activeChatId) return;
+    const first = placeKeyRef.current === null;
+    if (placeKeyRef.current === placeKey) return;
+    placeKeyRef.current = placeKey;
+    if (!first) updateWeather.mutate({ chatId: activeChatId, action: "arrive", location: gameSnapshot?.location ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the place changes
+  }, [placeKey, activeChatId, hostedRoom]);
+
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
     if (latestAssistantDirectAddressMode) return;

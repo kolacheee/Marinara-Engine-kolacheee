@@ -382,7 +382,7 @@ export function buildSceneAnalyzerUserPrompt(
     ``,
     `{`,
     `  "background": "<one BACKGROUND OPTIONS value | null>",`,
-    `  "weather": "<clear | cloudy | foggy | rainy | stormy | snowy | windy | frost | null>",`,
+    `  "weather": "<clear | cloudy | foggy | rainy | stormy | snowy | windy | frost | ion storm | solar flare | nebula surge | debris shower | radiation | gravity lensing | null>",`,
     `  "timeOfDay": "<dawn | morning | afternoon | evening | night | midnight | null>",`,
     `  "locationKind": "<${locationKindOptions}>",`,
     ...(useSpotifyMusic
