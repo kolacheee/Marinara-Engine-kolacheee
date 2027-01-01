@@ -226,8 +226,10 @@ export function generate(spec) {
     let nCand = 0, nBlk = 0, nApr = 0, nSeam = 0; const rolesNow = new Map(), roleNow = (q) => { if (!rolesNow.has(q)) rolesNow.set(q, roleAt(q)); return rolesNow.get(q); };   // nothing is placed during the search; the commonest rejections are counted without the report's string keys
     const ap = sp.apron, opts = sp.orient || ALLO, cands = [], quayOK = !B0 && onQuayOK(sp), why = {};
     const no = (w) => { why[w] = (why[w] || 0) + 1; };
+    // a building of our own day stands off the canal bank, a towpath's width from the water (modern panels r5-r7 2027-01-01: a flat block on the canal line)
+    const bankOff = !sp.water && /^(modern|cyber|space)$/.test(pf.setting || '');
     const freeMask = new Uint8Array(G.n), sqMask = new Uint8Array(G.n), outR = new Uint8Array(G.n);
-    for (let i = 0; i < G.n; i++) { const x = i % W, y = (i / W) | 0, edge = x < 2 || y < 2 || x >= W - 2 || y >= H - 2; freeMask[i] = (isFree(k[i]) || (quayOK && k[i] === K.QUAY && y >= P.water.seaY - 2)) && !edge ? 0 : 1; sqMask[i] = k[i] === K.SQUARE ? 0 : 1; outR[i] = R[i] ? 0 : 1; }
+    for (let i = 0; i < G.n; i++) { const x = i % W, y = (i / W) | 0, edge = x < 2 || y < 2 || x >= W - 2 || y >= H - 2; freeMask[i] = (isFree(k[i]) || (quayOK && k[i] === K.QUAY && y >= P.water.seaY - 2)) && !edge ? 0 : 1; if (!freeMask[i] && bankOff && N4.some(([dx, dy]) => G.in(x + dx, y + dy) && k[I(x + dx, y + dy)] === K.STREAM)) freeMask[i] = 1; sqMask[i] = k[i] === K.SQUARE ? 0 : 1; outR[i] = R[i] ? 0 : 1; }
     const blk = sat(G, freeMask), blkSq = sat(G, sqMask), outS = sat(G, outR);
     const hardIn = sp.req.some((q) => q.t === 'inside' && q.hard), hardOut = sp.req.some((q) => q.t === 'outside' && q.hard);
     const mk = P.market;
