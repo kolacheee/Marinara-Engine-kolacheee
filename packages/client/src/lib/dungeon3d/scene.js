@@ -211,6 +211,7 @@ export async function mountDungeon3d(host, opts) {
     g.position.set(x + .5 + fx, 0, y + .5 + fz); scene.add(g); props.push(g);
     g.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; if (o.geometry.type === 'CircleGeometry' && !o.material.map && !o.material.transparent) { o.material = o.material.clone(); o.material.color.set(look.floorTint).multiplyScalar(.5); } } if (o.userData.spark) sparks.push(o); if (o.userData.smoke !== undefined) smoke.push(o); });
     if (g.userData.cut) cutDoors.push([x - Math.round(Math.sin(rot)), y - Math.round(Math.cos(rot)), g.userData.cut]);
+    else if ((link || fp.span) && !look.station) { const bx = x - Math.round(Math.sin(rot)), by = y - Math.round(Math.cos(rot)); if (solid(bx, by)) cutDoors.push([bx, by, g]); else for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (solid(x + dx, y + dy)) cutDoors.push([x + dx, y + dy, g]); }   /* a ladder, a door and its jambs go with the wall they stand against when the camera cuts it (eastern panels, nine rounds: posts and ladders left standing) */
     { const skip = new Set(); g.userData.cut?.traverse((o) => skip.add(o)); g.traverse((o) => { if (o.userData.spark || o.userData.smoke !== undefined) skip.add(o); }); mergeStill(g, g, skip); }   // a prop's still parts draw together
     // a pillar underground is cut down before the party like the walls are
     if (!look.cave && !fp.walk && slot !== EXIT && !link) { const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()); if (s.y > 1.05) { const tall = s.y > 1.3; const st = new THREE.Mesh(new THREE.BoxGeometry(Math.min(s.x, .8), .42, Math.min(s.z, .8)), plain(0x7a7468, { rough: 1 })); st.position.set(g.position.x, .21, g.position.z); st.visible = false; st.receiveShadow = true; scene.add(st); high.push({ g, x, y, st, tall }); } }
@@ -481,7 +482,7 @@ export async function mountDungeon3d(host, opts) {
         if (h === WH) fillCut = (cut, at) => { put((x, y) => at && y >= cut && Math.abs(x - at.x) <= 8 && y - (at.s ?? cut) <= 7); im.instanceMatrix.needsUpdate = true; }; }   /* (solid blocks, not lids: a block dropped by the cut beside one left standing shows its side, never a black notch: round-14 panels) */   /* (a solid block opened by the cut drops to stub height with its walls, never a lid floating over a void) */
       slab(-F, -F, MW + F, 0, WH); slab(-F, 0, 0, MH, WH); slab(MW, 0, MW + F, MH, WH); slab(-F, MH, MW + F, MH + F, STUB); }
     // what hangs on the walls: sconces (old stone), light strips and pipes (stations); hidden with their wall when cut down
-    const deco = new Map(), onWall = (x, y, o) => { const k = I(x, y); if (!deco.has(k)) deco.set(k, []); deco.get(k).push(o); };
+    const deco = new Map(), onWall = (x, y, o) => { const k = I(x, y); if (!deco.has(k)) deco.set(k, []); deco.get(k).push(o); return o; };
     for (const [x, y, o] of cutDoors) onWall(x, y, o);
     const trim = look.station ? plain(0x30343c, { metal: .5, rough: .5 }) : look.trimMat;
     { const lipM = lipMat;   /* (a lit front edge on the top: round-29 panels) */   /* (unlit, the wall's hue, never brighter than the lit floor: round-22 panels, a pale outline) */ const wallI = new Map(walls.map(([x, y], i) => [I(x, y), i]));
@@ -581,7 +582,7 @@ export async function mountDungeon3d(host, opts) {
           if (span >= 2 && span <= 4 && solid(x - dx, y - dy) && solid(sx + end * dx, sy + end * dy)) {
             const portal = doorAt(x + dx * (span - 1) / 2, y + dy * (span - 1) / 2, ns);
             portal.scale.x = span;
-            onWall(x - dx, y - dy, portal);
+            onWall(x - dx, y - dy, portal); onWall(sx + end * dx, sy + end * dy, portal);   /* (hidden when either jamb's wall is cut: red jambs left standing, eastern panels) */
           }
           start = Math.max(start + 1, end);
         }
@@ -589,8 +590,8 @@ export async function mountDungeon3d(host, opts) {
       const doors = [];
       for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (G(x, y) !== 'floor' || P(x, y) >= 0 || linkAt.has(I(x, y)) || inRoom(x, y) || doors.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 2)) continue;
         if (solid(x - 1, y) && solid(x + 1, y) && open(x, y - 1) && open(x, y + 1) && (inRoom(x, y - 1) || inRoom(x, y + 1)) || solid(x, y - 1) && solid(x, y + 1) && open(x - 1, y) && open(x + 1, y) && (inRoom(x - 1, y) || inRoom(x + 1, y))) doors.push([x, y]); else continue;
-        if (solid(x - 1, y) && solid(x + 1, y) && open(x, y - 1) && open(x, y + 1) && (inRoom(x, y - 1) || inRoom(x, y + 1))) onWall(x - 1, y, doorAt(x, y, true));
-        else if (solid(x, y - 1) && solid(x, y + 1) && open(x - 1, y) && open(x + 1, y) && (inRoom(x - 1, y) || inRoom(x + 1, y))) onWall(x, y + 1, doorAt(x, y, false)); } }
+        if (solid(x - 1, y) && solid(x + 1, y) && open(x, y - 1) && open(x, y + 1) && (inRoom(x, y - 1) || inRoom(x, y + 1))) onWall(x + 1, y, onWall(x - 1, y, doorAt(x, y, true)));
+        else if (solid(x, y - 1) && solid(x, y + 1) && open(x - 1, y) && open(x + 1, y) && (inRoom(x - 1, y) || inRoom(x + 1, y))) onWall(x, y - 1, onWall(x, y + 1, doorAt(x, y, false))); } }
     // a sewer room's gutter: a narrow channel of slow water down its long axis, kerbed, with a plank across it now and then
     if (look.gutter) { const wt = rep(tex('m/water'), 2, .4);
       const wm = new THREE.MeshStandardMaterial({ map: wt, color: 0x6a7a50, roughness: .08, metalness: .3, emissive: new THREE.Color(0x182410), emissiveIntensity: .6 }), kerb = look.trimMat, plank = M('wood', { color: 0x8a6a48 });
@@ -665,8 +666,9 @@ export async function mountDungeon3d(host, opts) {
       const sh = new THREE.Mesh(new THREE.CylinderGeometry(.27, .31, WH - .62, 12), wm(WH)); sh.position.y = .32 + (WH - .62) / 2; sh.castShadow = sh.receiveShadow = true; g.add(sh);
       box(.7, .1, .7, sm, 0, WH - .25, 0, g); box(.86, .2, .86, sm, 0, WH - .1, 0, g); }
     applyCut = (cut, at) => {
+      for (const list of deco.values()) for (const o of list) o.visible = true;   /* (then hidden by any cut wall it is hung on) */
       walls.forEach(([x, y], i) => { const front = frontOf(x, y, cut) && (!pier.has(I(x, y)) || y - (at?.s ?? cut) <= 2) && (!at || Math.abs(x - at.x) <= 7 && y - (at.s ?? cut) <= 6),   /* only the walls before the party (round-11 panels: whole floors of stubs) */ col = column.has(I(x, y)), south = at?.s ?? cut;   /* (a pier right in front of the party is cut too: round-6 panel, members hidden) */ dummy.position.set(x + .5, WH / 2, y + .5); dummy.scale.setScalar(front || col ? 0 : 1); dummy.updateMatrix(); setW(tall, tallD, i, dummy.matrix);
-        const kerb = front, kh = kerb ? .16 : STUB; dummy.position.y = kh / 2; dummy.scale.setScalar(front || col && colCut(y, cut, south) ? 1 : 0); if (kerb) dummy.scale.y = kh / STUB; dummy.updateMatrix();   /* (right before the party a cut wall is a low kerb, not a knee-high block: round-29 to 34 panels, the leader on a block; every cut wall, so no run has two heights: round-35 panels) */ setW(stub, stubD, i, dummy.matrix); for (const o of deco.get(I(x, y)) || []) o.visible = !front; });
+        const kerb = front, kh = kerb ? .16 : STUB; dummy.position.y = kh / 2; dummy.scale.setScalar(front || col && colCut(y, cut, south) ? 1 : 0); if (kerb) dummy.scale.y = kh / STUB; dummy.updateMatrix();   /* (right before the party a cut wall is a low kerb, not a knee-high block: round-29 to 34 panels, the leader on a block; every cut wall, so no run has two heights: round-35 panels) */ setW(stub, stubD, i, dummy.matrix); for (const o of deco.get(I(x, y)) || []) if (front) o.visible = false; });
       dummy.scale.setScalar(1); tall.instanceMatrix.needsUpdate = stub.instanceMatrix.needsUpdate = tallD.instanceMatrix.needsUpdate = stubD.instanceMatrix.needsUpdate = true; fillCut?.(cut, at);
       for (const [y, g] of colGroups) g.visible = !colCut(y, cut, at?.s ?? cut);
       lights.forEach((L) => { if (L.wall !== undefined) L.off = frontOf(L.wall[0], L.wall[1], cut) && (!at || Math.abs(L.wall[0] - at.x) <= 7 && L.wall[1] - (at.s ?? cut) <= 5); });
