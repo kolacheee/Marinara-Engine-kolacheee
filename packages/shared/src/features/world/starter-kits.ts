@@ -2402,6 +2402,37 @@ const feudalJapan: WorldKitInput = {
   ],
 };
 
+// The derelict condition over space opera (sub-settings plan): the same sector gone dark, for survival horror.
+const derelictSpace: WorldKitInput = {
+  ...spaceOpera,
+  id: "derelict_space",
+  label: "Derelict space horror",
+  variant: "derelict",
+  summary:
+    "A dead sector: stations gone dark with their crews missing, wrecks drifting on the lanes, emergency lights still blinking, salvagers picking through corridors where something else is still alive.",
+  sizes: named("wreck", "dark outpost", "salvage camp", "derelict habitat", "dead station"),
+  loot: {
+    common: ["Ration Pack", "Medkit", "Power Cell", "Oxygen Canister", "Flare", "Scrap Plating"],
+    uncommon: ["Plasma Cutter", "Motion Tracker", "Stim Injector", "Keycard", "Pressure Suit Patch", "Pulse Pistol"],
+    rare: ["Pulse Rifle", "Armoured Vacuum Suit", "Captain's Log", "Flamethrower"],
+    epic: ["Prototype Weapon", "Override Codes", "Specimen Container"],
+    legendary: ["The Black Box", "The Signal's Source", "A Working Escape Pod"],
+  },
+  change: {
+    kinds: {
+      everyday: { label: "salvage runs, repairs and rationing", on: true },
+      lives: { label: "crews joining, splitting up and vanishing", on: true },
+      fortunes: { label: "finds, claims and stations bought for scrap", on: true },
+      rivalry: { label: "salvage crews and corporations fighting over wrecks", on: true },
+      leadership: { label: "a new captain, a mutiny, a company man in charge", on: true },
+      crime: { label: "claim jumping, sabotage and cover-ups", on: true },
+      conflict: { label: "crews turning on each other and the thing in the dark", on: true },
+      catastrophe: { label: "hull breaches, reactor failures and outbreaks", on: true },
+    },
+    pace: "quick",
+  },
+};
+
 /** The starter kits, in the order the picker shows them. */
 export const WORLD_STARTER_KITS: readonly WorldKitInput[] = Object.freeze([
   highFantasy,
@@ -2412,6 +2443,7 @@ export const WORLD_STARTER_KITS: readonly WorldKitInput[] = Object.freeze([
   twenties,
   cyberpunk,
   spaceOpera,
+  derelictSpace,
   postApocalyptic,
   zombieOutbreak,
   nuclearWinter,

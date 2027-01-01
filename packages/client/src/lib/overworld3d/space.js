@@ -44,7 +44,17 @@ function smat(key) {
   if (fl.includes('e')) { if (name) { o.emissive = 0xffffff; o.ei = 1.15; o.emap = name + '_e'; } else { o.emissive = o.color; o.ei = 1.9; } }
   return mat(name || null, o);
 }
-const done = (K, shadow = true) => { const g = K.mesh(smat); g.traverse((m) => { if (m.isMesh) { m.castShadow = shadow; m.receiveShadow = shadow; } }); return g; };
+// the derelict condition (kit variant 'derelict'): stations gone dark, hulls grimed, one light in seven left burning emergency red
+let DERELICT = false;
+function derelictKit(K) {
+  const b = new Map(), add = (k, g) => { let a = b.get(k); if (!a) b.set(k, (a = [])); a.push(g); };
+  for (const [key, list] of K.b) list.forEach((g, i) => {
+    if (key.includes('!e')) add(((i * 7 + key.length * 3) % 7) === 0 ? '#d83020!e' : '#1a1c20!d', g);
+    else add(/^[a-z]/.test(key) && !key.includes('#') ? key.replace(/(!\w+)?$/, '#9a968e$1') : key, g);
+  });
+  K.b = b; return K;
+}
+const done = (K, shadow = true) => { if (DERELICT) derelictKit(K); const g = K.mesh(smat); g.traverse((m) => { if (m.isMesh) { m.castShadow = shadow; m.receiveShadow = shadow; } }); return g; };
 function torus(K, F, key, R, r, arc = Math.PI * 2, tubeSegs = 6, a0 = 0) {
   const g = new THREE.TorusGeometry(R, r, tubeSegs, Math.max(6, Math.round(28 * arc / 6.283)), arc); const uv = g.attributes.uv;
   const U = Math.max(1, Math.round(arc * R * TD / 32)), V = Math.max(1, Math.round(6.283 * r * TD / 32));
@@ -176,6 +186,7 @@ function planet(type, r, R, anim, o = {}) {
 function moon(r, R, anim) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10), mat('space/moon_' + 'abc'[Math.floor(R() * 3)], { rough: 1 })); m.castShadow = m.receiveShadow = true; const s = .1 + R() * .1; anim.push((t) => { m.rotation.y = t * s; }); return m; }
 
 export async function build(W, opt) {
+  DERELICT = W.data?.variant === 'derelict';
   const { GW, GH, UW, UH, seed } = W, root = new THREE.Group(), anim = [], U = { uT: { value: 0 } };
   // ---- cell indicators (padded grid) and their smooth samplers
   const ind = (name) => { const f = new Float32Array(GW * GH); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) f[y * GW + x] = W.cl(x, y) === LID[name] ? 1 : 0; return f; };
@@ -502,6 +513,7 @@ export async function build(W, opt) {
     tick(t, cam) { U.uT.value = t; for (const f of anim) f(t, cam); for (const b of bills) b.quaternion.copy(cam.quaternion); },
     // the scene's look: black sky, a cool key light with little fill, so bodies keep a dark side
     light(scene, sun) { scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 80, 200); sun.color.set(0xfff2e0); sun.intensity = 2.7;
-      scene.traverse((o) => { if (o.isHemisphereLight) { o.color.set(0x7888d8); o.groundColor.set(0x382850); o.intensity = 1.0; } if (o.isAmbientLight) { o.color.set(0x404878); o.intensity = .45; } }); },
+      scene.traverse((o) => { if (o.isHemisphereLight) { o.color.set(0x7888d8); o.groundColor.set(0x382850); o.intensity = 1.0; } if (o.isAmbientLight) { o.color.set(0x404878); o.intensity = .45; } });
+      if (DERELICT) { scene.background = new THREE.Color(0x020308); scene.fog.color.set(0x020308); sun.color.set(0xc8d0e0); sun.intensity = 1.1; scene.traverse((o) => { if (o.isHemisphereLight) o.intensity = .3; if (o.isAmbientLight) o.intensity = .18; }); } },   // the dead sector: a far, weak sun
     bloom: [.36, .45, .9] };
 }

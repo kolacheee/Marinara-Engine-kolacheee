@@ -252,6 +252,8 @@ export async function mountBoard3d(host, opts = {}) {
       ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: RM.span || 1 } : base;
     // the haunted condition (gothic, small-town horror): out of doors the ground goes grey-green under a grey dusk
     const haunt = !D && !RM && !look.indoor && (b.place?.variant === 'haunted' || b.place?.kitId === 'gothic_horror' || b.place?.kitId === 'small_town_horror');
+    // the derelict condition (dead stations): a dark board under emergency red
+    const derelict = b.place?.variant === 'derelict' || b.place?.kitId === 'derelict_space';
     if (haunt) look = { ...look, tint: new THREE.Color(look.tint ?? 0xffffff).multiply(new THREE.Color(0xd0d4cc)).getHex() };
     // the hour's light, out of doors (a neon street is always night)
     const HOUR = !D && !look.indoor && townKit !== 'cyber' ? b.place?.light : null;
@@ -928,6 +930,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     if (townKit === 'cyber') hemi.intensity *= 1.35;
     if (!D && !RM && b.environment === 'dungeon') { sun.color.set(0xe8dccc); hemi.color.set(0xd8d8e0); hemi.intensity *= 1.12; }   // its stone is warm grey: a cold key and fill together turned it lavender
     if (look.snow) { hemi.intensity = 1.15; sun.intensity = 2.0; }
+    if (derelict) { sun.intensity *= .45; sun.color.set(0xff6a50); hemi.intensity *= .5; hemi.color.set(0xc89a94); }   // the power gone: emergency lighting only
     if (haunt) { sun.intensity *= .82; sun.color.set(0xd4d6cc); hemi.color.set(0xb8c2c4); }   // a grey dusk   // snow is white enough: full light blows it out under the bloom
     if (bloom) bloom.threshold = pale ? 1.1 : look.snow || D?.station ? .95 : .86;   // a pale set's floor never blooms
     if (D) { hemi.color.set(D.amb[0]); hemi.groundColor.set(D.amb[1]); hemi.intensity = Math.max(2.6, D.amb[2] * 2.9); sun.color.set(new THREE.Color(D.lamp).lerp(new THREE.Color(0xffd8a8), .55)); sun.intensity = 3;
@@ -977,7 +980,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         if (t !== 'wind') air.material.color.set(t === 'sandstorm' ? 0xe0c090 : 0xffffff); } }
     if (grade && outside && b.environment === 'swamp' && grade.uniforms.haze.value < .12) { grade.uniforms.haze.value = .12; grade.uniforms.hazeC.value.set(0x9aa890); }
     // the haunted condition: colour drained and a grey-green mist over the board
-    if (grade) { grade.uniforms.sat.value = haunt ? .45 : 1; if (haunt && grade.uniforms.haze.value < .14) { grade.uniforms.haze.value = .14; grade.uniforms.hazeC.value.set(0x8e9a96); } }
+    if (grade) { grade.uniforms.sat.value = haunt ? .45 : derelict ? .6 : 1; if (haunt && grade.uniforms.haze.value < .14) { grade.uniforms.haze.value = .14; grade.uniforms.hazeC.value.set(0x8e9a96); } }
     // the light stays with the world when the view is turned: its direction is turned with the board's cells
     const spin = (x, y) => { for (let k = 0; k < ((((b.src?.turn | 0) % 4) + 4) % 4); k++) [x, y] = [y, -x]; return [x, y]; };
     fill.position.set(...spin(W * .7, -H * .2), Math.max(W, H) * .6); fill.color.set(townKit === 'cyber' ? 0xc060ff : 0x7890e0);

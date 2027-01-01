@@ -97,6 +97,8 @@ export function marinaraBestiarySetting(
   if (kitId === "wild_west") return "the_1920s";
   // samurai Japan meets the wuxia jianghu's bandits, beasts and spirits until it has its own yokai (sub-settings plan)
   if (kitId === "feudal_japan") return "wuxia_xianxia";
+  // a derelict station meets the space opera's creatures and rogue machines (sub-settings plan)
+  if (kitId === "derelict_space") return "space_opera";
   if (!genre) return null;
   return GENRE_SETTINGS.find(([pattern]) => pattern.test(genre))?.[1] ?? null;
 }

@@ -59,7 +59,8 @@ const owns = (e) => { if (paused) return false; const on = document.activeElemen
 host.insertAdjacentHTML('beforeend', `<div data-h2="where" class="hd2d-where"></div><canvas data-h2="sky" class="hd2d-sky" width="760" height="78" hidden></canvas><div data-h2="fade" class="hd2d-fade"></div><div data-h2="prompt" class="gm-skin gm-prompt hd2d-prompt" hidden></div><div data-h2="tap" class="hd2d-tap off"></div><div data-h2="busy" class="hd2d-busy">${opts.busyText || 'Building town…'}</div>`);
 const $ = (id) => host.querySelector('[data-h2="' + id + '"]');
 setKitPeriod(opts.townKit);
-const XK = extKitFor(opts.townKit || opts.kit);
+const DERELICT = opts.mood === 'derelict';   // the derelict condition (dead stations): always dark, the lamps emergency red, colour drained
+const XK = ((k) => k && DERELICT ? { ...k, lampC: 0xff3a28 } : k)(extKitFor(opts.townKit || opts.kit));
 const HAUNT = opts.mood === 'haunted';   // the haunted condition (gothic, small-town horror): a grey dusk, mist close in, colour drained in the grade   // a setting's town exterior kit (null = the medieval town); townKit: a period's own streets over a shared interior kit (the 1920s over the modern flat)
 const NM = (s) => (XK?.rename ? XK.rename(s) : s);   // a name as the setting says it
 const LC = XK?.lampC ?? 0xffb060;   // the setting's lamp light (warm in the old world, cyan in the stacks, cold white in the hab)
@@ -186,7 +187,13 @@ function Buckets() {
 }
 
 // ---------- materials ----------
-const MATC = {}; function mats(day, season) { const k = day + season + (opts.townKit || opts.kit || ''); return MATC[k] || (MATC[k] = mats0(day, season)); }
+const MATC = {}; function mats(day, season) { const k = day + season + (opts.townKit || opts.kit || ''); return MATC[k] || (MATC[k] = derelictMats(mats0(day, season))); }
+// a derelict station's windows mostly dark, its light strips and lamps the red of emergency power
+function derelictMats(M) { if (!DERELICT) return M;
+  for (const [k, m] of Object.entries(M)) { if (!m?.emissive || !(m.emissiveIntensity > 0)) continue;
+    if (k === 'glass_lit') { m.emissive.set(0x5a1008); m.emissiveIntensity = .5; m.color?.set(0x1a1a1e); }
+    else if (/^(lamp|neon|strip|light)/.test(k)) { m.emissive.set(0xff3020); m.emissiveIntensity *= .7; } }
+  return M; }
 function mats0(day, season) {
   const T = (n, o = {}) => { const m = new THREE.MeshStandardMaterial({ map: tex('m/' + n), roughness: o.rough ?? .9, color: o.color ?? 0xffffff, metalness: o.metal ?? 0 });
     if (o.emissive) { m.emissive = new THREE.Color(o.emissive); m.emissiveIntensity = o.ei ?? 1; } return seeThrough(m, false, true, o.extra ?? 0); };
@@ -2673,7 +2680,8 @@ function makeComposer(scene) {
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs,
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
       c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5;${HAUNT ? `
-      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .45) * vec3(.94,1.,.98); c = pow(c, vec3(1.1)) * .93 + vec3(.03,.035,.04);` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
+      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .45) * vec3(.94,1.,.98); c = pow(c, vec3(1.1)) * .93 + vec3(.03,.035,.04);` : DERELICT ? `
+      float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g) * vec3(1.05,.95,.95), c, .5); c = pow(c, vec3(1.15));` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
 }
 const setBloom = () => { bloom.strength = S.day ? .18 : .4; bloom.threshold = S.day ? .97 : .85; };
 function resize() { renderer.setSize(hostW(), hostH()); cam.aspect = hostW() / hostH(); cam.fov = hostW() < hostH() ? 44 : 30; frame(); if (world) makeComposer(IN ? IN.I.scene : MS); }
@@ -3253,7 +3261,7 @@ function tick(dt, force) {
       let hid = false; for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !hid; d += .2) if (W.topW(Math.floor(C.pos.x + ox), Math.floor(C.pos.y + d)) - W.hAt(C.pos.x, C.pos.y) > d * 1.12 - .15) hid = true; C.m.visible = C.sh.visible = !hid && !C.away; C.tex?.userData.breathe?.(clock); }
     const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + (C.moving ? Math.abs(Math.sin(clock * 10 + C.speed * 7)) * .035 : 0), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }
   if (opts.clock !== false) S.hour = (S.hour + dt / 60) % 24;   // one game minute a second
-  if (S.day !== (S.hour >= 6 && S.hour < 20)) turnDay();
+  if (S.day !== (!DERELICT && S.hour >= 6 && S.hour < 20)) turnDay();
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.guests ??= []; if (!IN) tickGuests(W, W, dt);
   trains.tick(W, clock, S.hour);
@@ -3454,7 +3462,7 @@ const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, fla
 setWeather(S.weather || 'clear');
 
 Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, hq: opts.hq ?? S.hq });
-S.day = S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
+S.day = !DERELICT && S.hour >= 6 && S.hour < 20; S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
 setWeather(opts.weather || 'clear');
 await readPieces();
 if (opts.zoom) S.zoom = opts.zoom;
@@ -3462,7 +3470,7 @@ load(opts.arriveAt || null);
 if (opts.kit) preloadGLB(kitModels(opts.kit));   // the setting's furniture, fetched behind the standing town for when a door is opened
 const api = {
   S, __in, __walk, get world() { return world; }, get inside() { return IN; },
-  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
+  setHour(h, day) { if (day != null) S.dayNo = day; if (!world || IN) { S.hour = h; return; } const d = !DERELICT && h >= 6 && h < 20; S.hour = h; if (d !== S.day) turnDay(); },
   // A feast day begins or ends: the square is decked, or cleared again. A statue to the party goes up in it.
   setFeast(on, statue) { if (!!on !== S.feast || !!statue !== S.statue) { S.feast = !!on; S.statue = !!statue; if (world && !IN) load(world.lead.cell); } },
   setSiege(on) { S.siege = !!on; },

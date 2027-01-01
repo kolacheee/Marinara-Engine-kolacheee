@@ -48,6 +48,7 @@ assert.deepEqual(
     "the_1920s",
     "cyberpunk",
     "space_opera",
+    "derelict_space",
     "post_apocalyptic",
     "zombie_outbreak",
     "nuclear_winter",

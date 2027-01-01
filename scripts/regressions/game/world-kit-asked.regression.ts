@@ -34,6 +34,8 @@ const asks: Array<[string, string | null, string?]> = [
   ["A Wild West game: outlaws, a sheriff and a dusty frontier town", "wild_west"],
   ["Cowboys driving cattle to Abilene", "wild_west"],
   ["A samurai game: a ronin wanders the Sengoku wars", "feudal_japan"],
+  ["Space horror aboard a derelict station where the crew went missing", "derelict_space"],
+  ["A salvage crew boards a derelict freighter", "derelict_space"],
   ["Ninja and the shogun's castle in Edo-period Japan", "feudal_japan"],
   ["A wasteland after the bombs", "post_apocalyptic"],
   ["A quiet jianghu tale", "wuxia_xianxia"],

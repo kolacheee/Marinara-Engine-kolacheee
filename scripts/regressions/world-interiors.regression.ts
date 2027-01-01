@@ -256,7 +256,7 @@ try {
         assert.deepEqual(layOutInterior(game, town, building), interior, `${label}: the same rooms each time`);
         checkRooms(town, interior, label);
         // (the pin covers the kits it was taken on; a kit added since is checked, not pinned)
-        if (version === 2 && !["zombie_outbreak", "nuclear_winter", "drowned_world", "gothic_horror", "small_town_horror", "wild_west", "feudal_japan"].includes(kit.id)) pinned.update(JSON.stringify(interior));
+        if (version === 2 && !["zombie_outbreak", "nuclear_winter", "drowned_world", "gothic_horror", "small_town_horror", "wild_west", "feudal_japan", "derelict_space"].includes(kit.id)) pinned.update(JSON.stringify(interior));
         // Seen three-quarters on: each room's back wall two cells deep; decorations on a face (a wall with
         // floor below it, or the wall above that), never behind a tall piece standing against it.
         for (const room of interior.rooms)

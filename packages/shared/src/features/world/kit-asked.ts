@@ -8,6 +8,7 @@ import { worldCityNames, worldEarthFold } from "./real-cities.js";
 const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
   ["feudal_japan", /\b(?:samurai|shogun(?:ate|s)?|ronin|feudal japan\w*|sengoku|edo[- ](?:period|era|japan)|daimyos?|bushido|tokugawa)\b/iu],
   ["wuxia_xianxia", /\b(?:wuxia|xianxia|jianghu|murim|cultivators?|martial sects?|qi cultivation)\b/iu],
+  ["derelict_space", /\b(?:derelict (?:space ?)?(?:station|ship|spaceship|freighter|hulk)s?|space horror|(?:abandoned|dead|dark) (?:space )?station|(?:survival|cosmic) horror (?:in|on|aboard) (?:a |the )?(?:space ?)?(?:station|ship)|alien (?:loose|aboard) (?:on|aboard) (?:a |the )?ship|dead space)\b/iu],
   ["cyberpunk", /\b(?:cyberpunk|cyberware|megacorps?|megacorporations?|netrunners?|neon[- ]lit future)\b/iu],
   ["nuclear_winter", /\b(?:nuclear winter|frozen (?:wasteland|apocalypse|ruins)|eternal winter after the (?:bombs|war))\b/iu],
   [
