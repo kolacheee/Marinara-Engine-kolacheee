@@ -1096,7 +1096,9 @@ function spotWords(town: WorldTown, at: string): string {
   const residents = building.people
     .map((id) => town.people.find((person) => person.id === id))
     .filter((person): person is WorldPerson => Boolean(person?.named));
-  return residents.length ? `the home of ${residents.map((person) => person.name).join(" and ")}` : "a home";
+  const names = residents.map((person) => person.name);
+  const last = names.pop();
+  return last ? `the home of ${names.length ? `${names.join(", ")} and ${last}` : last}` : "a home";
 }
 
 /** What the Game Master is told of the visit its turn tells, with what is inside (in words, from
