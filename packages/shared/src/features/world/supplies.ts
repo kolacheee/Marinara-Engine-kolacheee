@@ -84,14 +84,18 @@ const FAMILY: Record<
     food: "Beans and jerky",
     light: "Lamp oil",
     tent: "Canvas tent",
-    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "pony", "mule", "wagon", "buckboard", "stagecoach", "mount"], 6]],
+    upkeep: [
+      ["Fodder", "Fodder sacks", ["horse", "horses", "pony", "mule", "wagon", "buckboard", "stagecoach", "mount"], 6],
+    ],
     starving: "Starving",
   },
   victorian: {
     food: "Tinned provisions",
     light: "Lamp oil",
     tent: "Canvas tent",
-    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "carriage", "cab", "hansom", "cart", "coach", "omnibus"], 6]],
+    upkeep: [
+      ["Fodder", "Fodder sacks", ["horse", "horses", "carriage", "cab", "hansom", "cart", "coach", "omnibus"], 6],
+    ],
     starving: "Starving",
   },
   scifi: {
@@ -242,6 +246,10 @@ export function worldVehicleShopGoods(kit: {
   vehicle: true;
   way?: string;
   ways: string[];
+  /** Its price in days of plain food, for a market with prices of its own. */
+  days: number;
+  /** The words that name one in an order: a horse, a pony. */
+  words: string[];
 }> {
   const goods = (kit.shop ?? []).filter((thing) => !thing.service);
   if (!goods.length) return [];
@@ -266,6 +274,8 @@ export function worldVehicleShopGoods(kit: {
     vehicle: true;
     way?: string;
     ways: string[];
+    days: number;
+    words: string[];
   }> = [];
   const opens = (name: string, needs: readonly string[]) =>
     needs.some((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(name));
@@ -298,6 +308,8 @@ export function worldVehicleShopGoods(kit: {
       vehicle: true,
       ...(way.id ? { way: way.id } : {}),
       ways,
+      days: times,
+      words: needs.filter((each) => !/\b(?:passage|berth|ticket)$/i.test(each)),
     });
   }
   return out;

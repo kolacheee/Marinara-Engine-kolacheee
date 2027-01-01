@@ -432,6 +432,7 @@ import {
   createPlaceTagRegex,
   gamePlaceTagBeginsDay,
   worldKitSize,
+  worldVehicleShopGoods,
   worldRoadTold,
   parseGmTags,
   worldLeftByRoad,
@@ -13481,6 +13482,7 @@ export function createGenerationRunner(
                         },
                         marketDay.day,
                         rooms,
+                        turnWorld ? worldVehicleShopGoods(turnWorld.kit) : undefined,
                       )
                     : undefined;
               // A new item's rolled charges depend on its stack ID. Replay the same sequence
