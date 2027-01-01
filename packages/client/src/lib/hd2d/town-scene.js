@@ -372,7 +372,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     return null; };
   /* a bend in a grown town's way is worn round, not a square step (fantasy, eastern and scrap panels r9-r18 2026-12-31: streets like staircases of square cells):
      where a lane, street or road turns, the open ground inside the bend takes the way's surface on the slant and the way's outer corner goes back to the ground */
-  const OPENK = new Set(['yard', 'out', 'green', 'field']), BENDK = new Set(['lane', 'street', 'road', 'main', 'alley']), bendOK = !XK || XK.name === 'eastern' || XK.name === 'scrap';
+  const OPENK = new Set(['yard', 'out', 'green', 'field']), BENDK = new Set(['lane', 'street', 'road', 'main', 'alley']), bendOK = !XK || XK.name === 'eastern' || XK.name === 'scrap' || XK.name === 'twenties';   // (1920s rewrite panels 1-4 2027-01-01: the meandering road drawn as square dog-leg steps)
   const CORN = [[-1, 0, 0, -1, (x, y) => [[x, y], [x, y + 1], [x + 1, y]]], [1, 0, 0, -1, (x, y) => [[x + 1, y], [x, y], [x + 1, y + 1]]], [-1, 0, 0, 1, (x, y) => [[x, y + 1], [x + 1, y + 1], [x, y]]], [1, 0, 0, 1, (x, y) => [[x + 1, y + 1], [x + 1, y], [x, y + 1]]]];
   const bendCut = (x, y, k) => { if (!bendOK || !inG(x, y)) return null;
     if (OPENK.has(k)) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (BENDK.has(ka) && ka === kb && at(x + ax + bx, y + ay + by) === ka && !BENDK.has(at(x - ax, y - ay)) && !BENDK.has(at(x - bx, y - by))) return [tri3(x, y), GT[ka] || 'dirt']; } }
