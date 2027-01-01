@@ -235,6 +235,8 @@ export function resolveCombatWeather(
   raw: unknown,
   environment?: string,
   exposure?: CombatWeather["exposure"],
+  /** Where the story has the party, in its own words: outside a ship's hull, space weather reaches them. */
+  place?: string,
 ): CombatWeather | undefined {
   const source =
     typeof raw === "string" ? { type: raw } : raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
@@ -251,13 +253,15 @@ export function resolveCombatWeather(
     wind,
     visibility,
     exposure:
-      exposure ??
-      (isSpaceWeather(type) && toldOutInSpace(environment)
+      isSpaceWeather(type) && toldOutInSpace(place)
         ? "exposed"
-        : indoors.includes(env)
-          ? "sheltered"
-          : outdoors.includes(env)
+        : (exposure ??
+          (isSpaceWeather(type) && toldOutInSpace(environment)
             ? "exposed"
-            : "unknown"),
+            : indoors.includes(env)
+              ? "sheltered"
+              : outdoors.includes(env)
+                ? "exposed"
+                : "unknown")),
   };
 }

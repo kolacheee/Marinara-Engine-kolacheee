@@ -63,7 +63,6 @@ import { logger } from "../../lib/logger.js";
 import type { ChatMessage } from "../llm/base-provider.js";
 import { roomAwayCharacters } from "../multiplayer/fight-players.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
-import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { cyaLandOpenings } from "./cya-cast.service.js";
 import { cyaCastKept, CyaRefused, cyaStillThere, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
 import {
@@ -87,6 +86,7 @@ import { marinaraFightEnd, marinaraFightStart } from "./marinara-fight-start.ser
 import { regionFightMenu, regionFightPlan, regionSpawnGame } from "./region-spawns.service.js";
 import { latestStoryFight, storyFightPromptText } from "./story-fight.service.js";
 import { resolveCombatWeather } from "./weather.service.js";
+import { gameFightWeather } from "./world-weather.service.js";
 import { buildPartyNpcId } from "../generation/game-party-utils.js";
 
 // The AI reasons log stays on for every fight (playtesting rule): each pick the Engine makes for a fighter, written out.
@@ -609,10 +609,12 @@ export const cyaMarinaraRules: CyaRules = {
       ...(settled.walkId ? { walkId: settled.walkId } : {}),
       ...(started.stayedOut.length ? { stayedOut: started.stayedOut } : {}),
     };
+    const sky = await gameFightWeather(db, chatId, meta);
     const weather = resolveCombatWeather(
-      meta.gameWeather ?? (await createGameStateStorage(db).getLatestCommitted(chatId))?.weather,
+      sky.weather,
       undefined,
       toldOutInSpace(cast.scene) ? "exposed" : "sheltered",
+      sky.place,
     );
     const state = createCyaMarinaraFight({
       id: `${chatId}:${game.anchor}`,

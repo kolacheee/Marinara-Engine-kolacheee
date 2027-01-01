@@ -4780,6 +4780,24 @@ function rulesetCandidates(
           own.splice(index, 1);
       }
   }
+  // What only serves its holder's own next blow and goes with the round (a sure success) is wasted where no
+  // blow comes next: nobody within a walk of it, or wounds to close that matter more.
+  if (actor) {
+    const all = [...here, ...moved];
+    const struck = Math.max(
+      0,
+      ...all
+        .filter((one) => one.targetId && rulesetCombatant(encounter, one.targetId)?.side !== actor.side)
+        .map((one) => (one.damage ? worth(one) : 0)),
+    );
+    const mended = Math.max(0, ...all.map((one) => (one.healing ? worth(one) : 0)));
+    if (struck <= 0 || mended > struck)
+      for (let index = own.length - 1; index >= 0; index--) {
+        const option = own[index]!.action.option;
+        if (option.targets.side === "self" && rulesetForNextBlow(actor.actions.find((one) => one.id === option.id)))
+          own.splice(index, 1);
+      }
+  }
   // Nor is it entered again while it holds: the use is spent for nothing.
   if (actor) {
     const idle = new Set(
@@ -8279,6 +8297,20 @@ function rulesetTurnsHeld(duration: RulesetCombatApplies["duration"]): number {
   if (duration === "round-end") return 1;
   if (duration === "until-dispelled" || duration.untilDispelled) return 2;
   return Math.min(2, Math.max(1, duration.rounds));
+}
+
+/** Whether all an action does is put something on its user that their own next blow uses up this round. */
+function rulesetForNextBlow(action: RulesetCombatAction | undefined): boolean {
+  return (
+    !!action?.applies?.length &&
+    !action.damage &&
+    !action.heal &&
+    action.applies.every(
+      (one) =>
+        (!!one.endsWhenHolder?.attacks || one.endsAfter === "own-attack") &&
+        (one.duration === "round-end" || one.duration === "instant" || one.duration === "this-action"),
+    )
+  );
 }
 
 /** Whether somebody has a blow left for this turn and an opponent near enough to walk to and strike. */

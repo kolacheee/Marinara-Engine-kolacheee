@@ -204,6 +204,10 @@ assert.ok(southYear.winter!.wet > southYear.summer!.wet * 3, "and its rains come
     ["clear", "winter", "day"],
     "the nearest hold decides",
   );
+  // A spot the map has no place for is held by the name of where the party is told to be.
+  const hull = readEnvironmentHolds(['[environment: place="Meridian Dawn — Outer Hull" weather="solar flare"]']);
+  assert.equal(environmentHoldAt(hull, game, town.id, "Meridian Dawn, Outer Hull").weather, "solar_flare");
+  assert.equal(environmentHoldAt(hull, game, town.id, "The bridge").weather, undefined, "and nowhere else");
   const atOther = environmentHoldAt(onWorld, game, other.id);
   assert.deepEqual([atOther.weather, atOther.season, atOther.light], [undefined, undefined, "dusk"]);
   assert.equal(environmentHeldPlaces(onWorld, game, "season")[town.id], "winter", "the town is inside the held region");
@@ -244,12 +248,9 @@ assert.ok(southYear.winter!.wet > southYear.summer!.wet * 3, "and its rains come
   assert.ok(checked.repairs.some((line) => line.includes("Nowhere")));
   assert.ok(checked.repairs.some((line) => line.includes("a rain of frogs")));
 
-  const merged = withWorldCanon(
-    { briefVersion: 1, environments: [{ place: "Rimehold", light: "day" }] },
-    [],
-    [],
-    { environments: [{ place: "Rimehold", season: "winter" }] },
-  ) as { environments: unknown[] };
+  const merged = withWorldCanon({ briefVersion: 1, environments: [{ place: "Rimehold", light: "day" }] }, [], [], {
+    environments: [{ place: "Rimehold", season: "winter" }],
+  }) as { environments: unknown[] };
   assert.deepEqual(
     merged.environments,
     [{ place: "Rimehold", season: "winter" }],
