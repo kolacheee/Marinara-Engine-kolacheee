@@ -17000,6 +17000,8 @@ function GameSurfaceComponent({
                         partyWeather:
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
                         weatherEffects: weatherEffectsEnabled,
+                        // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
+                        skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
                       };
                       return (
                         <Suspense

@@ -111,6 +111,8 @@ interface Hd2dTownViewProps {
    *  were placed in. */
   residents?: ReadonlyArray<{ id: string; at?: string; name: string; about?: FigureLook }>;
   time: { day: number; hour: number; minute: number } | null;
+  /** The hour the sky shows where the light is held, whatever the clock says (always night). */
+  skyHour?: number | null;
   clockRunning: boolean;
   canWalk: boolean;
   /** Where the party stood in each settlement's 3D town, as the game keeps it. */
@@ -337,6 +339,7 @@ export function Hd2dTownView({
   told = null,
   held: heldBy = null,
   time,
+  skyHour,
   clockRunning,
   canWalk,
   spots,
@@ -524,6 +527,7 @@ export function Hd2dTownView({
   const fighting = useGameModeStore((state) => state.gameState === "combat");
   const live = useRef({
     hour,
+    skyHour,
     day,
     season,
     feast,
@@ -541,6 +545,7 @@ export function Hd2dTownView({
   });
   live.current = {
     hour,
+    skyHour,
     day,
     season,
     feast,
@@ -854,7 +859,7 @@ export function Hd2dTownView({
             earlyIndex,
           ),
           spec: { ...planSpec, chron: sceneChron },
-          hour: live.current.hour,
+          hour: live.current.skyHour ?? live.current.hour,
           day: live.current.day,
           season: live.current.season,
           mood: ["haunted", "derelict", "victorian"].includes(worldKitVariant(game.kit) ?? "")
@@ -1215,8 +1220,8 @@ export function Hd2dTownView({
 
   // The hour and season follow the game's clock.
   useEffect(() => {
-    apiRef.current?.setHour(hour, day);
-  }, [Math.floor(hour * 4), day]); // eslint-disable-line react-hooks/exhaustive-deps
+    apiRef.current?.setHour(skyHour ?? hour, day);
+  }, [Math.floor(hour * 4), day, skyHour]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     apiRef.current?.setSeason(season);
   }, [season]);

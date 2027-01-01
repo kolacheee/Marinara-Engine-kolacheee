@@ -121,6 +121,8 @@ interface WorldOverworldProps {
   choosing?: boolean;
   /** The game's clock, as the chat has it. */
   time: { day: number; hour: number; minute: number } | null;
+  /** The hour the sky shows where the light is held, whatever the clock says (always night). */
+  skyHour?: number | null;
   /** The clock runs: the overworld is in front and the game waits on the player. */
   clockRunning: boolean;
   canWalk: boolean;
@@ -174,6 +176,7 @@ export function WorldOverworld({
   turnKey,
   choosing,
   time,
+  skyHour,
   clockRunning,
   canWalk,
   told = null,
@@ -1161,7 +1164,7 @@ export function WorldOverworld({
         <Overworld3dView
           game={game}
           tilePack={tilePack}
-          time={time}
+          time={time && skyHour != null ? { ...time, hour: Math.floor(skyHour), minute: (skyHour % 1) * 60 } : time}
           seasons={overworld?.seasons}
           party={roamAt ?? (homeAt ? homeAt.at : null)}
           onApi={setScene3d}
