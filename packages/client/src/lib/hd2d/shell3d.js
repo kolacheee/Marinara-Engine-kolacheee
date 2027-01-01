@@ -122,13 +122,15 @@ export function buildShell(b, pl, X) {
     if (CM && q.t < 3) continue;
     if (u1 - u0 < .2 || v1 - v0 < .2) continue;
     // walls: the ground storey in stone or plaster, upper storeys in plaster over timber where the plan is timber-framed
-    const gk = stoneAt(0) ? 'ashlar' : 'plaster_cream', uk = stoneAt(1) ? 'ashlar' : 'plaster_white';
+    // a market house of the last century is built in brick on brick piers, on cast-iron columns, or in stone (1920s panels r5-r6 2027-01-01: the same cream market house on green posts in every town)
+    const mhv = b.role === 'marketmark' && X.kitName ? (((b.x0 | 0) * 7 + (b.y0 | 0) * 3 + (b.id | 0)) % 3 + 3) % 3 : -1, PK = mhv === 0 ? 'brick' : mhv === 1 ? 'iron' : mhv === 2 ? 'ashlar' : 'beam', PW = mhv === 0 ? .17 : mhv === 1 ? .055 : mhv === 2 ? .14 : .09;
+    const gk = mhv >= 0 ? ['brick', 'plaster_cream', 'ashlar'][mhv] : stoneAt(0) ? 'ashlar' : 'plaster_cream', uk = mhv >= 0 ? ['brick', 'plaster_white', 'ashlar'][mhv] : stoneAt(1) ? 'ashlar' : 'plaster_white';
     const os = openOf(q), sideOpen = (c) => os === true || (typeof os === 'string' && os.includes(c));
     if (os) {   // open on posts (a shambles, a market house): posts round the edge, a thin wall only on the closed sides, a boarded ceiling under the roof
       const gy = Math.min(Hh, h0), L = [['f', u0, v0, u1, v0], ['b', u0, v1, u1, v1], ['l', u0, v0, u0, v1], ['r', u1, v0, u1, v1]];
       for (const [c, ua, va, ub, vb] of L) { const len = Math.hypot(ub - ua, vb - va), n = Math.max(1, Math.round(len / 1.3));
-        if (sideOpen(c)) { for (let k = 0; k <= n; k++) { const uu = ua + (ub - ua) * k / n, vv = va + (vb - va) * k / n, [px, pz] = T(uu, vv); cube('beam', px - .09, 0, pz - .09, px + .09, gy, pz + .09, 32, 32, ''); }
-          const [xa2, za2] = T(ua, va), [xb2, zb2] = T(ub, vb); cube('beam', Math.min(xa2, xb2) - .08, gy - .26, Math.min(za2, zb2) - .08, Math.max(xa2, xb2) + .08, gy, Math.max(za2, zb2) + .08, 32, 32, ''); }
+        if (sideOpen(c)) { for (let k = 0; k <= n; k++) { const uu = ua + (ub - ua) * k / n, vv = va + (vb - va) * k / n, [px, pz] = T(uu, vv); cube(PK, px - PW, 0, pz - PW, px + PW, gy, pz + PW, 32, 32, ''); }
+          const [xa2, za2] = T(ua, va), [xb2, zb2] = T(ub, vb); cube(mhv === 1 ? 'iron' : mhv >= 0 ? gk : 'beam', Math.min(xa2, xb2) - .08, gy - .26, Math.min(za2, zb2) - .08, Math.max(xa2, xb2) + .08, gy, Math.max(za2, zb2) + .08, 32, 32, ''); }
         else { const t = .12, du = c === 'l' ? t : c === 'r' ? -t : 0, dv = c === 'f' ? t : c === 'b' ? -t : 0; box(gk, Math.min(ua, ua + du), Math.min(va, va + dv), 0, Math.max(ub, ub + du), Math.max(vb, vb + dv), gy, 'b'); } }
       box('beam', u0, v0, gy - .04, u1, v1, gy, '');
       for (const it of pl.floors[0].props || []) { const cu = (it.x + (it.w || 1) / 2) / Wi * w, cv = (it.y + (it.h || 1) / 2) / Di * d; if (cu < u0 || cu > u1 || cv < v0 || cv > v1) continue;
