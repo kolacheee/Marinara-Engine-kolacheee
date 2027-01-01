@@ -54,7 +54,7 @@ export function tablets(g, r, y = .6) {
 export function redColumn(g, r) {
   const s = plain(0x3a3430, { rough: .8 }); box(.7, .2, .7, s, 0, .1, 0, g);   // (a dark stone base, not a white plinth: eastern round-59 panel)
   const c = new THREE.Mesh(new THREE.CylinderGeometry(.22, .24, 2.1, 12), plain(0x8c2a22, { rough: .5 })); c.position.y = 1.25; c.castShadow = c.receiveShadow = true; g.add(c);
-  box(.56, .12, .56, plain(0x2e4a3a, { rough: .6 }), 0, 2.32, 0, g);
+  const cap = box(.36, .1, .36, plain(0x2e4a3a, { rough: .6 }), 0, 2.32, 0, g); if (cap) c.add(cap), cap.position.set(0, 1.07, 0);   // a bracket cap riding on the shaft: smaller, and cut down with it (eastern round-60 panel)
   return { w: .7, d: .7 };
 }
 
@@ -81,10 +81,11 @@ export function courtPiece(g, r, kind, east) {
 
 /** Grave goods set out before a coffin niche: a lidded glazed jar, a bowl of offerings and a small spirit tablet. */
 export function graveGoods(g, r) {
-  const j = new THREE.Group(); jar(j, r); j.scale.setScalar(.7); j.position.set(-.14, 0, -.05); g.add(j);
-  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.13, .08, .08, 12), plain(0xc8c0a8, { rough: .4 })); bowl.position.set(.18, .04, .12); g.add(bowl);
-  for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), plain([0xc04a2a, 0xd89a3a, 0x8a3a2a][i], { rough: .6 })); f.position.set(.14 + (i - 1) * .05, .1, .12 + (i % 2) * .03); g.add(f); }
-  box(.12, .24, .04, plain(0x3a2418, { rough: .6 }), .2, .12, -.14, g);
+  box(.62, .22, .4, plain(0x5a1c16, { rough: .45 }), 0, .11, -.02, g);   // a low red offering table
+  const j = new THREE.Group(); jar(j, r); j.scale.setScalar(.42); j.position.set(-.18, .22, -.05); g.add(j);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.13, .08, .08, 12), plain(0xc8c0a8, { rough: .4 })); bowl.position.set(.1, .26, .06); g.add(bowl);
+  for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), plain([0xc04a2a, 0xd89a3a, 0x8a3a2a][i], { rough: .6 })); f.position.set(.1 + (i - 1) * .05, .32, .06 + (i % 2) * .03); g.add(f); }
+  box(.16, .34, .05, plain(0x1e1410, { rough: .5 }), .14, .39, -.14, g); box(.06, .26, .01, plain(0xd8b048, { metal: .6, rough: .35 }), .14, .39, -.11, g); box(.22, .05, .08, plain(0x5a1c16, { rough: .5 }), .14, .245, -.14, g);   // an upright spirit tablet, black with a gilt inscription band
   g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   return { w: .6, d: .6, walk: true };
 }
