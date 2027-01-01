@@ -26,6 +26,10 @@ import {
   companyMenuAfter,
   companyMenuToday,
   companySignatureReady,
+  companySellers,
+  companySupplyDay,
+  companyContractsBroken,
+  COMPANY_CONTRACT_OFF,
   COMPANY_BORED_FLOOR,
   COMPANY_TASTE_MATCH,
   type CompanyMenu,
@@ -987,4 +991,115 @@ console.info(
   assert.equal(companySignatureReady(busy, "Pie"), false);
   for (let d = 1; d < 21; d++) companyMenuAfter(busy, d, { served: 9, sold: { Pie: 3 }, fineSold: { Pie: 3 } });
   assert.equal(companySignatureReady(busy, "Pie"), true);
+}
+
+// Suppliers (design 2027-01-01): a business keeps ingredients in stock, bought each morning from the first chosen
+// seller with the goods at or under its price, paid from the place's money; a contract is cheaper and breaking it counts
+{
+  const coast: CompanyJobWorld = {
+    ...jobs,
+    places: {
+      town: {
+        ...jobs.places.town!,
+        townName: "Port Ash",
+        gather: [
+          { kind: "fish", item: "Herring", rare: "Eel", difficulty: 1 },
+          { kind: "crop", item: "Barley", rare: "Rye", difficulty: 1 },
+        ],
+        worth: { ...jobs.places.town!.worth, Herring: 0.5, Eel: 1.5, Barley: 0.3, Rye: 0.6, Salt: 0.4 },
+      },
+      inland: {
+        ...jobs.places.town!,
+        townId: "inland",
+        gather: [{ kind: "crop", item: "Oats", rare: "Rye", difficulty: 1 }],
+        worth: { Oats: 0.2, Rye: 0.6 },
+      },
+    },
+  };
+  const sellers = companySellers({ places: coast.places, at: "town", carts: false, wanted: ["Salt"] });
+  assert.deepEqual(
+    sellers.map((x) => x.id),
+    ["market:town", "farm:town"],
+  );
+  assert.ok(
+    sellers[0]!.goods.Herring && sellers[0]!.goods.Salt,
+    "a market of some size sells goods from elsewhere too",
+  );
+  assert.ok(!sellers[1]!.goods.Herring && sellers[1]!.goods.Barley!.price < sellers[0]!.goods.Barley!.price);
+  // another of the company's towns sells to it only with a cart to fetch the goods, and dearer
+  const carted = companySellers({ places: coast.places, at: "town", carts: true });
+  const inland = carted.find((x) => x.id === "market:inland")!;
+  assert.ok(inland.haul && inland.goods.Oats);
+  assert.equal(
+    companySellers({ places: coast.places, at: "town", carts: false }).find((x) => x.id === "market:inland"),
+    undefined,
+  );
+  // topped up to the level, first seller at or under the price; held goods count
+  const items = [{ id: "h", name: "Herring", quantity: 4 }];
+  const bought = companySupplyDay({
+    orders: [
+      { item: "Herring", keep: 10, most: 5, sellers: ["market:town"] },
+      { item: "Barley", keep: 5, most: 0.01, sellers: ["farm:town"] },
+    ],
+    sellers,
+    items,
+    money: 100,
+    day: 3,
+    idFor: (item) => `buy-${item}`,
+  });
+  assert.equal(items[0]!.quantity, 10);
+  assert.deepEqual(bought.short, [{ item: "Barley", why: "price" }]);
+  assert.ok(bought.spent > 0);
+  // a contract's seller is used first, at its discount
+  const price = sellers[0]!.goods.Herring!.price;
+  const deal = companySupplyDay({
+    orders: [
+      { item: "Herring", keep: 1, most: 5, sellers: ["market:town"], contract: { seller: "market:town", until: 9 } },
+    ],
+    sellers,
+    items: [],
+    money: 100,
+    day: 3,
+    idFor: () => "x",
+  });
+  assert.equal(deal.spent, Math.round(price * (1 - COMPANY_CONTRACT_OFF) * 100) / 100);
+  // not enough money: as much as it buys, and the rest is short for money
+  const poorDay = companySupplyDay({
+    orders: [{ item: "Herring", keep: 20, most: 5, sellers: ["market:town"] }],
+    sellers,
+    items: [],
+    money: price * 2.5,
+    day: 3,
+    idFor: () => "y",
+  });
+  assert.equal(poorDay.bought[0]!.count, 2);
+  assert.equal(poorDay.short[0]!.why, "money");
+  // dropping a contract before its day breaks it
+  const signed = [
+    { item: "Herring", keep: 1, most: 5, sellers: ["market:town"], contract: { seller: "market:town", until: 9 } },
+  ];
+  assert.deepEqual(companyContractsBroken(signed, [], 3), ["market:town"]);
+  assert.deepEqual(companyContractsBroken(signed, [], 10), []);
+  // through settleCompany: the business's store is filled each morning from the place's money, once a day
+  const inn: CompanyBuilding = {
+    ...building,
+    trade: "tavern",
+    orders: [{ item: "Herring", keep: 6, most: 5, sellers: ["market:town"] }],
+  };
+  const run = settleCompany(
+    {
+      gameCompany: { ...fresh([], 500), buildings: [inn] },
+      gameReserves: [],
+      gameInventory: [],
+    },
+    3 * 1440 + 60,
+    { ...coast, say: (n) => `${n} copper` },
+  );
+  const herring = run.company.stashes.town!.items.find((x) => x.name === "Herring");
+  assert.equal(herring?.quantity, 6);
+  assert.ok(run.company.stashes.town!.money < 500);
+  assert.ok(
+    run.lines.some((l) => l.startsWith("Bought 6 Herring")),
+    run.lines.join(" | "),
+  );
 }

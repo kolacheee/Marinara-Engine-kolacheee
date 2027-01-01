@@ -88,6 +88,7 @@ export interface CompanyLand {
 export interface CompanyJobPlace {
   /** Its settlement's id and size, where it is one (selling and paid work need one). */
   townId?: string;
+  townName?: string;
   rank?: number;
   /** What the land near it gives, by kind. */
   gather: CompanyLand[];
