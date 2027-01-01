@@ -8182,6 +8182,7 @@
   "game.menu.savePoints": "Save points",
   "game.menu.shortcuts": "Keyboard shortcuts",
   "game.menu.skillsNone": "No skills on this character's sheet yet.",
+  "game.menu.skillsStarting": "Skills at their starting value",
   "game.menu.supplies": "Supplies",
   "game.menu.swapFor": "Pick who takes {{name}}'s place.",
   "game.menu.swapIn": "Swap in",

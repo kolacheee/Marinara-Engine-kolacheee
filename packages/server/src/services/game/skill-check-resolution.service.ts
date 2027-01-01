@@ -1956,19 +1956,31 @@ function resolveRulesetSkillCheck(
     // Against the sheet's number (1.139): the sheet's number, with wounds, adjustments and what the
     // character's conditions and items add, is the target. A named step may divide it, and `dc` moves
     // it after that; `bonus=` is tens dice where the ruleset has them.
-    const divide = step && "divide" in step ? step.divide : undefined;
+    const number = Math.round(asBefore ?? modifier + penalty + adjust + boost);
+    // (a pushed roll stands against the number it stood against before, which names its step)
+    const named =
+      step ??
+      (request.target !== undefined && request.target !== number
+        ? resolution.difficultyLadder.find(
+            (one) => "divide" in one && one.divide && !one.dc && Math.floor(number / one.divide) === request.target,
+          )
+        : undefined);
+    const divide = (named && "divide" in named && (named.divide as number | null)) || undefined;
+    const sameStep = divide !== undefined && request.target === Math.floor(number / divide);
     const rolled = rollAgainstCheck(
       definition,
       {
-        modifier: asBefore ?? modifier + penalty + adjust + boost,
+        modifier: number,
         dc:
           request.target !== undefined
-            ? request.target - Math.round(asBefore ?? modifier + penalty + adjust + boost)
+            ? sameStep
+              ? 0
+              : request.target - number
             : // (somebody with no number of their own is rolled against the one written)
               rulesetNumberStands(definition) && !opposition && (asBefore ?? modifier) > 0
               ? 0
               : Math.max(-1000, Math.min(1000, Math.round(askedDc))),
-        ...(divide && request.target === undefined ? { divide } : {}),
+        ...(divide && (sameStep || request.target === undefined) ? { divide } : {}),
         isSave,
         tens: request.bonusDice,
       },
@@ -1987,7 +1999,9 @@ function resolveRulesetSkillCheck(
             )
             .reverse()
             .join(", ")
-        : "";
+        : divide && named && (sameStep || request.target === undefined)
+          ? `${named.label}: ${number} / ${divide}`
+          : "";
     return {
       skill: request.skill,
       // The record's difficulty is the number the roll was read against, which is what a reader needs.

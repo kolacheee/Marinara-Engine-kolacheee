@@ -160,6 +160,9 @@ function toldApart(part: string): string[] {
     : [`${read[1]} ${read[2]}`];
 }
 
+/** Whether a name says what its bearer is: a wolf, a guard. */
+const isKind = (part: string): boolean => toldFoeWords(part).some((word) => LIKE.some(([told]) => told.test(word)));
+
 /** Somebody's own name, and nothing that says what they are: "Old Teeth", "Vance the Red". */
 function isOwnName(part: string): boolean {
   const words = part.trim().split(/\s+/u);
@@ -168,7 +171,7 @@ function isOwnName(part: string): boolean {
     words.every(
       (word, at) => /^\p{Lu}[\p{L}'’.-]*$/u.test(word) || (at > 0 && /^(?:the|of|von|van|de)$/u.test(word)),
     ) &&
-    !toldFoeWords(part).some((word) => LIKE.some(([told]) => told.test(word)))
+    !isKind(part)
   );
 }
 
@@ -185,7 +188,10 @@ function toldByComma(list: string): string[] {
       /(?:^|\s)(?!(?:the|of|von|van|de)\s)\p{Ll}/u.test(said) &&
       !/^(?:\d|(?:one|two|three|four|five|six|seven|eight|and|another|his|her|their)\b)/iu.test(said) &&
       !toldFoeMany(said);
-    if (before !== undefined && describes && isOwnName(before)) out[out.length - 1] = `${before.trim()}, ${said}`;
+    // ("Sivrel, a human cutpurse armed with a knife" was fought as two: D&D playtest N86, 2027-01-01)
+    const article = /^(?:an?|the)\s/iu.test(said) && /^\s*\p{Lu}\p{Ll}+\s*$/u.test(before ?? "") && !isKind(before!);
+    if (before !== undefined && describes && (article || isOwnName(before)))
+      out[out.length - 1] = `${before.trim()}, ${said}`;
     else out.push(part);
   }
   return out;

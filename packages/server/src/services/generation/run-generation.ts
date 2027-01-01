@@ -60,6 +60,7 @@ import {
   gameDmSettingsFromMetadata,
   hasGameDmTag,
 } from "@marinara-engine/shared";
+import { withFightLeftToStory } from "../game/cya-rules.js";
 import { GAME_STARTING_GEAR_TAKEN_KEY, readGameStartingGearTaken } from "../game/game-starting-gear.service.js";
 import {
   currentRoomGeneration,
@@ -644,6 +645,7 @@ import {
   loadGameRulesetSheetContext,
   loadTurnRulesetCatalogs,
   renderGameRulesetSheetBlocks,
+  rulesetRestsWaiting,
   gameRulesetCardsAway,
   sheetCommandCards,
   type GameRulesetSheetContext,
@@ -7167,34 +7169,42 @@ export function createGenerationRunner(
                         rulesetClocks: pinnedGameRuleset.definition.clocks
                           ? parseStoredRulesetClocks((await turnStartRulesetSnapshot())?.rulesetClocks)
                           : undefined,
-                        rulesetSheetBlocks: renderGameRulesetSheetBlocks(
-                          pinnedGameRuleset.definition,
-                          turnSheetCards,
-                          parseStoredRulesetLive(
-                            (
-                              await (pinnedGameRuleset.definition.party
-                                ? turnStartRulesetSnapshot()
-                                : selectedGameStateSnapshotPromise)
-                            )?.rulesetLive,
-                          ),
-                          promptRulesetCatalogs,
-                          promptItemBook
-                            ? {
-                                book: promptItemBook,
-                                stacks: promptInventoryStacks,
-                                playerName: personaName || null,
-                              }
-                            : undefined,
-                          turnSheetMetadata.gamePartySheet,
-                          personaName || null,
-                          await gameRulesetCardsAway(
-                            db,
-                            input.chatId,
+                        rulesetSheetBlocks: [
+                          ...renderGameRulesetSheetBlocks(
                             pinnedGameRuleset.definition,
-                            turnSheetMetadata as Record<string, unknown>,
-                            chat.personaId,
+                            turnSheetCards,
+                            parseStoredRulesetLive(
+                              (
+                                await (pinnedGameRuleset.definition.party
+                                  ? turnStartRulesetSnapshot()
+                                  : selectedGameStateSnapshotPromise)
+                              )?.rulesetLive,
+                            ),
+                            promptRulesetCatalogs,
+                            promptItemBook
+                              ? {
+                                  book: promptItemBook,
+                                  stacks: promptInventoryStacks,
+                                  playerName: personaName || null,
+                                }
+                              : undefined,
+                            turnSheetMetadata.gamePartySheet,
+                            personaName || null,
+                            await gameRulesetCardsAway(
+                              db,
+                              input.chatId,
+                              pinnedGameRuleset.definition,
+                              turnSheetMetadata as Record<string, unknown>,
+                              chat.personaId,
+                            ),
                           ),
-                        ),
+                          ...rulesetRestsWaiting(
+                            pinnedGameRuleset.definition,
+                            turnSheetCards,
+                            parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
+                            gameStoryClock(chatMeta.gameTime),
+                          ),
+                        ],
                       }
                     : {}),
                 }
@@ -11754,6 +11764,16 @@ export function createGenerationRunner(
             const unruled = stripAskedDice(stripStrayRuleLines(fullResponse));
             if (unruled !== fullResponse) {
               fullResponse = unruled;
+              contentReplaced = true;
+            }
+          }
+
+          // A fight left to the story does not open its screen again with the reply that goes on telling it.
+          if (chatMode === "game" && !input.impersonate && /\[state:\s*combat\s*\]/iu.test(fullResponse)) {
+            const { player } = await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null);
+            const told = withFightLeftToStory(fullResponse, player);
+            if (told !== fullResponse) {
+              fullResponse = told;
               contentReplaced = true;
             }
           }
