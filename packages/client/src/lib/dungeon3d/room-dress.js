@@ -86,7 +86,7 @@ export function levelBelow(map, site) {
   return names.filter((n) => BELOW.test(n)).length * 2 > names.length;
 }
 
-const pickOf = (seed, k, n) => { let a = (seed * 2654435761 + k * 40503) >>> 0; a ^= a >>> 15; a = Math.imul(a, 2246822519) >>> 0; a ^= a >>> 13; return a % n; };
+const pickOf = (seed, k, n) => { let a = (seed * 2654435761 + k * 40503) >>> 0; a ^= a >>> 15; a = Math.imul(a, 2246822519) >>> 0; a ^= a >>> 13; return (a >>> 0) % n; };
 /** Tints (they multiply the drawn wall and floor) by building kind: limewash, stone and timber families. */
 const HOUSE_TINTS = {
   manor: [[0xffffff, 0xffffff], [0xffe2b4, 0xf0d8c0], [0xffd4c8, 0xe8d0c0], [0xe4ecd4, 0xe0d8c8], [0xf4ece4, 0xc8b8a8], [0xffeab0, 0xd8c0a0]],

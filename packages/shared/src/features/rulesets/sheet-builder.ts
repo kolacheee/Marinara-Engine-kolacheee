@@ -344,7 +344,25 @@ export function rulesetBuilderStepVisible(
   if (profiles?.some((profile) => profile.steps?.includes(step.id))) {
     if (!rulesetBuilderActiveProfile(definition, build)?.steps?.includes(step.id)) return false;
   }
-  return !step.when || (!!build && resolveRulesetValueRef(definition, build, step.when) > 0);
+  if (step.when && !(!!build && resolveRulesetValueRef(definition, build, step.when) > 0)) return false;
+  return !build || !startsWhatIsEarned(definition, step, build);
+}
+
+/** Whether a starting-values step sets nothing but what the next level is earned with, and the sheet holds that much
+ *  already: a character who earned a level was offered its least experience in place of their own (Sonnet D&D playtest,
+ *  2027-01-01). */
+function startsWhatIsEarned(
+  definition: RulesetDefinition,
+  step: RulesetBuilderStep,
+  build: RulesetSheetBuild,
+): boolean {
+  const have = definition.sheet.advancement?.due?.have.field;
+  if (step.kind !== "initialize" || !have) return false;
+  return step.writes.every((write) => {
+    if (write.field !== have || write.value === null || typeof write.value !== "object") return false;
+    const now = build.fields[have];
+    return typeof now === "number" && now > 0 && now >= resolveRulesetValueRef(definition, build, write.value);
+  });
 }
 
 /** Sheets as the steps before one step make them, per sheet and state, so many reads build each once. */
@@ -3793,6 +3811,10 @@ export function rulesetBuilderInitializePreview(
     if (typeof next === "number" && field?.type === "number") {
       if (!Number.isFinite(next)) next = null;
       else {
+        // What was earned in play is never cut to a level's least.
+        const earned = build.fields[write.field];
+        if (write.field === definition.sheet.advancement?.due?.have.field && typeof earned === "number")
+          next = Math.max(next, earned);
         const held = Math.min(field.max, Math.max(field.min, next));
         next = field.integer ? Math.floor(held) : held;
       }

@@ -8316,9 +8316,12 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
             total: sumOf(initiativeRoll) + block.initiativeModifier,
           };
       // Dice health is thrown once, here, so the same seed always builds the same opponent.
-      const health = block.healthDice
-        ? sumOf(rollRulesetDice(roll, block.healthDice.count, block.healthDice.sides)) + block.healthDice.flat
-        : block.health;
+      // One on the party's side has the same health in every fight: a companion had 2, then 3, then 8 (Sonnet D&D
+      // playtest, 2027-01-01).
+      const health =
+        block.healthDice && entry.side !== "party"
+          ? sumOf(rollRulesetDice(roll, block.healthDice.count, block.healthDice.sides)) + block.healthDice.flat
+          : block.health;
       const max = Math.max(1, health);
       const actions = [
         ...blockActions(definition, block, perCell),

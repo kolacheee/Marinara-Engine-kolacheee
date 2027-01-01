@@ -250,6 +250,9 @@ export function toldFoesAre(foes: readonly ToldFoe[], held: string): boolean {
 /** Words that leave a foe no weapon. */
 const UNARMED = /\b(?:unarmed|weaponless|bare[- ]?(?:hand(?:s|ed)?|fist(?:s|ed)?|knuckles?|knuckled))\b/iu;
 
+/** What a foe is told with, in the brackets beside its name or after it. */
+const ARMED = /\b(?:armed with|with|carrying|holding|wielding|swinging)\s+([^()]{2,80})/iu;
+
 /**
  * The enemies a fight was written with, as the story named them: each name as often as it says, nobody added and
  * nobody left out. One the setup wrote under that name is kept as written, one it forgot is made after its like.
@@ -294,7 +297,10 @@ export function toldFoeEnemies(
         all.push({ ...rest, name });
       }
       // ("Davy Crann (unarmed vampire, bare fists and kicks)" fought with a fire axe, Sonnet V20 playtest, 2026-12-31)
-      return UNARMED.test(foe.name) ? all.map((one) => ({ ...one, unarmed: true })) : all;
+      if (UNARMED.test(foe.name)) return all.map((one) => ({ ...one, unarmed: true }));
+      // ("Tomas Silva (armed with a knife)" fought as a guard with a nightstick, Sonnet Fate playtest, 2027-01-01)
+      const armed = ARMED.exec(foe.name)?.[1]?.trim();
+      return armed ? all.map((one) => ({ armed, ...one })) : all;
     })
     .slice(0, TOLD_FOES_MAX);
 }

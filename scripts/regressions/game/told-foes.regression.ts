@@ -185,4 +185,10 @@ assert.deepEqual(
   bare.map((one) => one.unarmed),
   [true, undefined],
 );
+assert.deepEqual(
+  toldFoeEnemies(readToldFoes("[foes: Davy (armed with a knife)]"), [{ id: "e1", name: "Davy" }]).map(
+    (one) => one.armed,
+  ),
+  ["a knife"],
+);
 console.log("told foes: ok");
