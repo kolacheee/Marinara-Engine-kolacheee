@@ -58,7 +58,9 @@ export function placeQuarters(S, place) {
   S.marks = place.marks.map((m) => { const q = pull(m); let x = mid[0] + q.x * k, y = mid[1] + q.y * k;
     // drawn in to the town's own ground: the nearest cell a ward holds
     let best = null; for (const { w } of wards) { const cx = Math.max(w.x0, Math.min(w.x1, x)), cy = Math.max(w.y0, Math.min(w.y1, y)), d = Math.hypot(cx - x, cy - y); if (!best || d < best[0]) best = [d, cx, cy]; }
-    [x, y] = [best[1], best[2]]; return { name: m.name, kind: m.kind, x, y }; });
+    // one standing well outside the town (a district's view of the whole city: the cathedral downtown, seen from Santa Monica)
+    // is still known by its way, but no church here takes its name
+    const away = m.far || best[0] > 8; [x, y] = [best[1], best[2]]; return { name: m.name, kind: m.kind, x, y, ...(away ? { far: true } : {}) }; });
   if (S.markets[0]) S.markets[0].name = place.square;
   return (spot) => { const q = pull(spot); return { x: mid[0] + q.x * k, y: mid[1] + q.y * k }; };   // where a place's kilometers lie on the drawn city
 }

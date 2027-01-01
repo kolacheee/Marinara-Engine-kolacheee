@@ -1929,7 +1929,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   yield;
   // ---------- gen2: every planned building raised from its own interior plan, turned and mirrored as the town placed it ----------
   P.BENTRY = [];
-  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, rank: P.rank | 0, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, era: XK?.name || null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
+  if (P.BLDS) { const outK = new Set(['bld', 'lot', 'wall', 'court']), X = { THREE, cube, quad, tri, geo, V, group, solids, day, snow, addLight, rank: P.rank | 0, sd: seed | 0, flat: XK?.roof === 'flat', plainWalls: !!XK && !XK.timber, kitName: XK ? opts.kit : null, era: XK?.name || null, chimney: XK?.chimney, paper: !!XK?.paper, out: (x, z) => !outK.has(at(Math.floor(x), Math.floor(z))) };
     // where the square is: a church tower stands at the end of the nave that faces it (1920s panel r7 2026-12-31: the tower stood at the far end, out of sight of the market)
     { let sxs = 0, szs = 0, n = 0; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (P.g[I(x, y)] === 'square') { sxs += x + .5; szs += y + .5; n++; } X.focus = n ? [sxs / n, szs / n] : [MW / 2, MH / 2]; }
     for (const b of P.BLDS) { yield; Bk.setLift(bPlat.get(b.id) ?? 0); swapIn([ownNames.get('b' + b.id), b.type], [b.x0, b.y0, b.W, b.H, (b.f || 's').toUpperCase()]);
@@ -3091,6 +3091,7 @@ const doorInfo = (h) => ({ key: doorKey(h), label: names.get(doorKey(h)) || NM(h
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
+// near: how far in front of the party a haze already starts (fog, blizzard, sandstorm), so it is hazy up close too;
 // p/n: what falls and how much of it; fall: its speed; wind: how hard it drives across; indoors: the share of people who stay in
 const WXT = {
   clear: { dim: 1, sun: 1, fogN: 1, fogF: 1, indoors: 0 },
@@ -3098,22 +3099,22 @@ const WXT = {
   overcast: { dim: .86, sun: .25, fogN: .82, fogF: .82, tint: 0x99a1ab, tm: .55, indoors: .1 },
   rain: { dim: .8, sun: .18, fogN: .7, fogF: .72, tint: 0x8a929c, tm: .6, p: 'rain', n: 2200, fall: 13, wind: .6, indoors: .55 },
   heavy_rain: { dim: .72, sun: .12, fogN: .5, fogF: .58, tint: 0x78808a, tm: .7, p: 'rain', n: 3800, fall: 15, wind: 1.2, indoors: .8 },
-  storm: { dim: .62, sun: .08, fogN: .45, fogF: .52, tint: 0x5c6472, tm: .75, p: 'rain', n: 4200, fall: 16, wind: 3, flash: true, indoors: .9 },
+  storm: { dim: .5, sun: .05, fogN: .42, fogF: .5, tint: 0x464e5e, tm: .82, p: 'rain', n: 4600, fall: 17, wind: 7, flash: true, indoors: .9 },
   snow: { dim: .95, sun: .35, fogN: .7, fogF: .72, tint: 0xd6dbe2, tm: .55, p: 'snow', n: 2400, fall: 1.1, wind: .4, indoors: .4 },
-  blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
-  fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, tint: 0xc6cace, tm: .8, indoors: .2 },
+  blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, near: 5, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
+  fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, near: 7, tint: 0xc6cace, tm: .8, indoors: .2 },
   wind: { dim: 1, sun: 1, fogN: 1, fogF: 1, p: 'leaf', n: 140, fall: .7, wind: 3.5, indoors: .15 },
   hail: { dim: .75, sun: .15, fogN: .62, fogF: .66, tint: 0x8a929c, tm: .6, p: 'hail', n: 2200, fall: 11, wind: .8, indoors: .85 },
-  sandstorm: { dim: .8, sun: .3, fogN: .22, fogF: .38, tint: 0xc4a274, tm: .85, p: 'dust', n: 3400, fall: .4, wind: 7, indoors: .85 },
+  sandstorm: { dim: .74, sun: .12, fogN: .04, fogF: .22, near: 7, tint: 0xb89464, tm: .9, p: 'dust', n: 6500, fall: .4, wind: 9, indoors: .85 },
   heat_wave: { dim: 1.06, sun: 1.1, fogN: .9, fogF: 1, tint: 0xf2e2c2, tm: .25, indoors: .35 },
   // space weather (owner, 2027-01-01) reaches a station or a sealed dome only through its hull: flickering lights and arcs in
   // an ion storm, an amber alert pulsing through a flare, a green one under radiation, the deck shaking as debris strikes
   // flicker: lamps dip now and then; pulse: an alert colour the light swells toward and back; shake: how hard the view jolts
   ion_storm: { space: true, dim: .95, sun: .85, fogN: 1, fogF: 1, tint: 0x8a9cff, tm: .08, flash: true, flicker: 1, indoors: .4 },
-  solar_flare: { space: true, dim: 1.03, sun: 1.05, fogN: 1, fogF: 1, tint: 0xffc890, tm: .08, pulse: 0xffb020, indoors: .6 },
+  solar_flare: { space: true, dim: 1.03, sun: 1.05, fogN: 1, fogF: 1, tint: 0xffc890, tm: .1, pulse: 0xff9a10, lampK: 3.5, indoors: .6 },
   debris_shower: { space: true, dim: .97, sun: .9, fogN: 1, fogF: 1, shake: .07, p: 'grit', n: 700, fall: 1.2, wind: .2, indoors: .35 },
   radiation: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, pulse: 0x40ff70, indoors: .7 },
-  nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xb070ff, tm: .35, indoors: .15 },
+  nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xc048d8, tm: .35, band: [200, 80, 220], indoors: .15 },
   gravity_lensing: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, tint: 0xc0b8ff, tm: .08, indoors: .05 },
 };
 let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3, wxLamp = 1, wxAlert = 0, wxSpike = false, wxDip = 0, wxDipNext = 1, wxShake = 0, wxShakeNext = 4;
@@ -3125,7 +3126,7 @@ function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', bas
   for (let i = 0; i < n * 3; i += 3) { base[i] = Math.random() * box[0]; base[i + 1] = Math.random() * box[1]; base[i + 2] = Math.random() * box[2]; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
-    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xbf9a68, leaf: 0x7a8a3a, grit: 0x9aa0a8 }[kind], size: { snow: .15, hail: .07, dust: .07, leaf: .14, grit: .05 }[kind], transparent: true, opacity: kind === 'dust' ? .45 : kind === 'grit' ? .7 : .92, depthWrite: false }));
+    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0x7a8a3a, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .07, dust: .1, leaf: .14, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' ? .85 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
 // alert beacons: a small hard-edged light on each nearby lamp post that pulses the alert colour (amber in a flare, green
 // under radiation) and blinks cyan-white with an ion storm's spikes; hidden in any other weather
@@ -3133,14 +3134,20 @@ let beaconTex = null;
 const beacons = [];
 function wxBeacons(W) {
   // the edge of the view washes with the alert colour as it pulses, and flicks cyan-white with an ion storm's spikes
-  { const c = wxSpike ? [191, 232, 255] : WX.pulse ? [wxPulse.r, wxPulse.g, wxPulse.b].map((v) => Math.round(v * 255)) : null;
-    const o = wxSpike ? .4 : WX.pulse ? .45 + wxAlert * .55 : 0;
-    if (c) alertGlow.style.background = `radial-gradient(ellipse at center, rgba(${c},0) 45%, rgba(${c},.6) 100%)`;
+  // drawn in hard bands, like the pixel art under it, never a soft airbrushed falloff
+  { const c = wxSpike ? [191, 232, 255] : WX.pulse ? [wxPulse.r, wxPulse.g, wxPulse.b].map((v) => Math.round(v * 255)) : WX.band || null;
+    const o = wxSpike ? .4 : WX.pulse ? .45 + wxAlert * .55 : WX.band ? .8 + .2 * Math.sin(clock * .7) : 0;
+    const bg = !c ? '' : !wxSpike && !WX.pulse
+      // a nebula surge: the gas banked over the deck in stepped layers from the top of the view
+      ? `linear-gradient(to bottom, rgba(${c},.34) 0 10%, rgba(${c},.22) 10% 20%, rgba(${c},.12) 20% 31%, rgba(${c},.05) 31% 42%, rgba(${c},0) 42%)`
+      // an alert: a stepped frame round the edge of the view, two hard bands deep
+      : ['top', 'bottom', 'left', 'right'].map((d) => `linear-gradient(to ${d}, rgba(${c},.5) 0 1.6vmin, rgba(${c},.22) 1.6vmin 3.6vmin, rgba(${c},0) 3.6vmin)`).join(',');
+    if (bg && alertGlow.dataset.bg !== bg) { alertGlow.style.background = bg; alertGlow.dataset.bg = bg; }
     alertGlow.style.opacity = o.toFixed(2); }
   const on = wxAlert > 0 || wxSpike || (WX.pulse && wxKind);
   if (!on && !beacons.some((b) => b.visible)) return;
   if (!beaconTex) { const n = 16, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2); if (r > 1) continue; g.fillStyle = `rgba(255,255,255,${r < .35 ? 1 : r < .7 ? .55 : .2})`; g.fillRect(x, y, 1, 1); }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2); if (r > 1) continue; const a = r < .3 ? 1 : r < .5 ? .6 : r > .72 && r < .9 ? .35 : 0; if (!a) continue; g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 1, 1); }
     beaconTex = new THREE.CanvasTexture(c); beaconTex.magFilter = THREE.NearestFilter; beaconTex.colorSpace = THREE.SRGBColorSpace; }
   const L = W.lead.pos, near = (W.lamps || []).filter((o) => o.power > 0 && Math.abs(o.x - L.x) < 16 && Math.abs(o.z - L.y) < 14).slice(0, 40);
   for (let i = 0; i < Math.max(near.length, beacons.length); i++) {
@@ -3162,7 +3169,7 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   const alert = WX.pulse ? .5 + .5 * Math.sin(clock * 2.6) : 0;
   if (WX.pulse) { wxPulse.setHex(WX.pulse); wxSky.lerp(wxPulse, alert * .06); fog.color.lerp(wxPulse, alert * .06); }
   MS.background = wxSky;
-  { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN; fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party, never in front of it
+  { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN - (WX.near || 0); fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party; only a thick haze (near) starts in front of it
   if (W.sun.userData.i0 === undefined) W.sun.userData.i0 = W.sun.intensity; W.sun.intensity = W.sun.userData.i0 * (day ? WX.sun : 1);
   let ex = day ? WX.dim : 1 - (1 - WX.dim) * .5;
   if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
@@ -3183,7 +3190,7 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   for (let i = 0, j = 0; i < n * 3; i += 3) { const ph = base[i] * 1.7 + base[i + 2];
     const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
     const X = ox + x, Y = oy + (leaf ? y * .35 : y), Z = oz + z;
-    a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .04; a[j++] = Y - .6; a[j++] = Z; } }
+    a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .6 / fall; a[j++] = Y + .6; a[j++] = Z; } }   // the streak trails up-wind, so a storm's rain slants
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 function tick(dt, force) {
   if (world && !IN && !ED) promptOutdoors();
@@ -3242,7 +3249,7 @@ function tick(dt, force) {
     pl.intensity = pl.userData.base * wxLamp * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
     // space weather: the station's lamps turn into alert lights (amber in a flare, green under radiation) or spike cyan-white in an ion storm
     pl.color.setHex(pl.userData.lamp?.color ?? 0xffffff);
-    if (wxAlert > 0) { pl.color.lerp(wxPulse, .85); pl.intensity = Math.max(pl.intensity, pl.userData.base) * (1 + wxAlert * 2.5); }
+    if (wxAlert > 0) { pl.color.lerp(wxPulse, WX.lampK ? 1 : .85); pl.intensity = Math.max(pl.intensity, pl.userData.base) * (1 + wxAlert * (WX.lampK || 2.5)); }
     if (wxSpike) { pl.color.setHex(0xbfe8ff); pl.intensity = pl.userData.base * 3; }
   }
   for (const s of W.puffs) { const t = (clock * .18 + s.userData.ph) % 1; s.position.set(s.userData.base.x + t * .5, s.userData.base.y + t * 1.6, s.userData.base.z - t * .2); s.scale.setScalar(.25 + t * .45); s.material.opacity = .26 * Math.sin(t * Math.PI); }
