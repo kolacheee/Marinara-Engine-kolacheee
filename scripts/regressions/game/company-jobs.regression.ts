@@ -687,3 +687,16 @@ console.info(
     run.lines.join(" | "),
   );
 }
+// Building work finishes on its day: the new storey is the building's, and the journal says so.
+{
+  const built = fresh([]);
+  built.buildings = [{ ...building, works: { work: "floor", room: "beds", until: 2 } }];
+  const done = settleCompany({ gameCompany: built, gameReserves: [], gameInventory: [] }, 3 * 1440, jobs);
+  const b = done.company.buildings[0]!;
+  assert.equal(b.works, undefined);
+  assert.equal(b.shape?.storeys, 2);
+  assert.ok(
+    done.lines.some((l) => /new storey of the Workshop is finished/.test(l)),
+    done.lines.join(" | "),
+  );
+}

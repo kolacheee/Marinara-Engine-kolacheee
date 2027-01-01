@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
 import {
+  companyBuildingShape,
+  companyGrowthAsk,
+  companyGrowthReason,
+  companyGrown,
+  companyRoomsGive,
+  companyStationRoom,
+  type CompanyBuildingShape,
   companyCanInstall,
   companyContext,
   applyWorldTags,
@@ -292,3 +299,49 @@ assert.deepEqual(
   ["a cooper's workshop", "the old mill", "warehouse on the market street", "our stall"].map(companyThe),
   ["the cooper's workshop", "the old mill", "the warehouse on the market street", "our stall"],
 );
+
+// Bigger buildings (2027-01-01): out to the plot, then up to the setting's storeys and down where the ground allows.
+{
+  const shop = { kind: "storefront" as const, how: "bought" };
+  const town = { family: "fantasy", rank: 0 };
+  // a storefront (2 by 2 on a 3 by 4 plot) grows a row wide, then one deep, then fills its plot
+  let b: { kind: "storefront"; how: string; shape?: CompanyBuildingShape } = { ...shop };
+  for (let i = 0; i < 2; i++) {
+    assert.equal(companyGrowthReason(b, "extend", "seats", town), undefined);
+    b = { ...b, shape: companyGrown(b, "extend", "seats") };
+  }
+  assert.equal(companyGrowthReason(b, "extend", "seats", town), "plot-full");
+  assert.deepEqual(companyBuildingShape(b).size, { w: 3, d: 3 });
+  assert.equal(companyRoomsGive(companyBuildingShape(b)).seats, 3 * 4, "two rows of two bays, three seats a bay");
+  // the plot next door lets it spread again, twice at most
+  b = { ...b, shape: companyGrown(b, "plot") };
+  assert.equal(companyGrowthReason(b, "extend", "seats", town), undefined);
+  b = { ...b, shape: companyGrown(b, "plot") };
+  assert.equal(companyGrowthReason(b, "plot", undefined, town), "plots-full");
+  // a village allows two storeys; a modern city twelve
+  b = { ...b, shape: companyGrown(b, "floor", "beds") };
+  assert.equal(companyGrowthReason(b, "floor", "beds", town), "storeys-full");
+  assert.equal(companyGrowthReason(b, "floor", "beds", { family: "modern", rank: 2 }), undefined);
+  assert.equal(companyRoomsGive(companyBuildingShape(b)).beds, 3 * 3 - 1, "a storey's bays less the stairs");
+  // basements: not on wet ground, a cellar only below, one deep in a fantasy town
+  assert.equal(companyGrowthReason(b, "basement", "cellar", { ...town, wet: true }), "ground-wet");
+  assert.equal(companyGrowthReason(b, "extend", "cellar", town), "cellar-below");
+  b = { ...b, shape: companyGrown(b, "basement", "cellar") };
+  assert.equal(companyGrowthReason(b, "basement", "cellar", town), "basements-full");
+  // rented buildings take no building work; a storey costs more than the one below, building stuff pays some
+  assert.equal(companyGrowthReason({ ...shop, how: "rented" }, "floor", "beds", town), "needs-owned");
+  const low = companyGrowthAsk({ kind: "storefront" }, "floor", 10);
+  const high = companyGrowthAsk(b, "floor", 10);
+  assert.ok(high.price > low.price);
+  const helped = companyGrowthAsk({ kind: "storefront" }, "floor", 10, 1000);
+  assert.ok(helped.price < low.price && helped.materials > 0);
+  // stations need room: a storefront holds two, workshop bays make room for more
+  assert.equal(companyStationRoom({ kind: "storefront" }), 2);
+  assert.equal(
+    companyStationRoom({
+      kind: "storefront",
+      shape: { ...companyBuildingShape({ kind: "storefront" }), rooms: { workshop: 4 } },
+    }),
+    4,
+  );
+}

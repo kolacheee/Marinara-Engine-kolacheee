@@ -6,6 +6,15 @@ import {
   companyTradeWords,
   type CompanyTrade,
 } from "./game-business.js";
+import {
+  companyBuildingShape,
+  companyGrown,
+  companyShapeWords,
+  companyRoomsGive,
+  companyStationRoom,
+  type CompanyBuildingShape,
+  type CompanyBuildingWork,
+} from "./game-building-growth.js";
 import { gameCompanyColors, gameGearKey, gameMemberGear, type GameGearPart } from "./game-gear-colors.js";
 import { recordOrEmpty } from "../utils/json-record.js";
 import { worldColorWord } from "./world/group-colors.js";
@@ -120,6 +129,10 @@ export interface CompanyBuilding extends WorldHome {
   trade?: CompanyTrade;
   tradeName?: string;
   standing?: number;
+  /** Its plot, footprint, storeys, basements and added rooms (game-building-growth.ts); absent, as it came. */
+  shape?: CompanyBuildingShape;
+  /** Building work under way on it. */
+  works?: CompanyBuildingWork;
 }
 /** "the" before a building's words, unless they already start with an article or a possessive ("the a cooper's
  *  workshop" read in the journal: Sonnet company playtest, 2026-12-23). */
@@ -513,7 +526,10 @@ export function companyFieldsHere(company: GameCompany, placeId: string) {
 export function companyCapacity(company: GameCompany, placeId: string) {
   return (
     companyBuildingsHere(company, placeId).reduce(
-      (sum, b) => sum + Math.round(COMPANY_CAPACITY[b.kind] * (1 + 0.5 * (b.upgrades?.store ?? 0))),
+      (sum, b) =>
+        sum +
+        Math.round(COMPANY_CAPACITY[b.kind] * (1 + 0.5 * (b.upgrades?.store ?? 0))) +
+        companyRoomsGive(companyBuildingShape(b)).store,
       0,
     ) +
     companyCartsHere(company, placeId).length * COMPANY_CART_CAPACITY
@@ -522,7 +538,8 @@ export function companyCapacity(company: GameCompany, placeId: string) {
 export function companyBeds(company: GameCompany, placeId: string): number {
   return (
     companyBuildingsHere(company, placeId).reduce(
-      (sum, b) => sum + COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0),
+      (sum, b) =>
+        sum + COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0) + companyRoomsGive(companyBuildingShape(b)).beds,
       0,
     ) +
     companyCartsHere(company, placeId).length * COMPANY_CART_BEDS
@@ -635,6 +652,8 @@ export function companyCanInstall(
   if (building.kind === "field") return "station-field";
   if (!available.includes(station)) return "station-unavailable";
   if (building.stations.includes(station)) return "station-installed";
+  // a station takes floor room: more of them need a bigger building or workshop bays (plan, 2027-01-01)
+  if (building.stations.length >= companyStationRoom(building)) return "station-room";
   return undefined;
 }
 export function companyJobReason(
@@ -814,6 +833,14 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     news.push({ day, text: line });
   };
   const news: NonNullable<GameCompany["news"]> = [];
+  // Building work that is done by now: the new bays are the building's.
+  for (const b of company.buildings) {
+    if (!b.works || b.works.until > today || b.lapsed) continue;
+    b.shape = companyGrown(b, b.works.work, b.works.room);
+    const what = { extend: "extension", floor: "new storey", basement: "new basement", plot: "new plot" }[b.works.work];
+    delete b.works;
+    tell(`The ${what} of ${companyThe(b.words)} is finished.`, today);
+  }
   /** News the player is shown as a notice as well. */
   const warnings: string[] = [];
   const warn = (line: string, day: number) => {
@@ -1603,7 +1630,7 @@ function companyPlaceContext(
   );
   const carts = companyCartsHere(company, place).filter((c) => !c.trip).length;
   const permit = company.permits?.[place];
-  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}${b.trade ? `; runs as a ${companyTradeWords(b.trade).toLowerCase()} business${b.tradeName ? ` called "${b.tradeName}"` : ""}, standing ${Math.round(b.standing ?? 30)} of 100 with the town` : ""}; stations: ${b.stations.join(", ") || "none"}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${b.how === "provided" ? `; it belongs to ${b.by ?? "a group"}, who provides it` : ""}${companyRented(b) ? `; rent ${worldHomeSaid(b.rentPerMonth, company.currency)} a month, which the Engine takes itself, next on day ${b.nextRentDay}: paid until then, so nobody collects or counts out rent in the story, a landlord asked says it is settled, and you name no other day` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.${working ? " What those with a job earn and make goes into the stash here as the days pass, and the player takes it out there: when the story speaks of it, give it no earn or add tag." : ""}`;
+  return `Company at ${nameOf(place) ?? place}: ${[...buildings.map((b) => `${b.words} (${b.kind}, ${b.how}, ${companyShapeWords(b)}${b.works ? `, building work until day ${b.works.until}` : ""}${b.trade ? `; runs as a ${companyTradeWords(b.trade).toLowerCase()} business${b.tradeName ? ` called "${b.tradeName}"` : ""}, standing ${Math.round(b.standing ?? 30)} of 100 with the town` : ""}; stations: ${b.stations.join(", ") || "none"}${b.upgrades?.defence ? `; ${["locks and shutters", "a watch post", "walls and a gate"][b.upgrades.defence - 1]}` : ""}${b.how === "provided" ? `; it belongs to ${b.by ?? "a group"}, who provides it` : ""}${companyRented(b) ? `; rent ${worldHomeSaid(b.rentPerMonth, company.currency)} a month, which the Engine takes itself, next on day ${b.nextRentDay}: paid until then, so nobody collects or counts out rent in the story, a landlord asked says it is settled, and you name no other day` : ""}${companyTaxed(b) ? `; land tax ${worldHomeSaid(b.tax.perMonth, company.currency)} a month to ${b.tax.townName}, next on day ${b.tax.nextDay}${b.tax.owed ? `, ${worldHomeSaid(b.tax.owed, company.currency)} unpaid: ${b.tax.townName} takes it if the next goes unpaid too` : ""}` : ""})`), ...(carts ? [`${carts} cart${carts === 1 ? "" : "s"}${permit ? `, trading permit through day ${permit.until}` : ", no trading permit"}`] : [])].join("; ")}; shop: ${companyHasShop(company, place) ? "yes" : "no"}; waiting: ${waiting.join(", ") || "nobody"}${waiting.length ? " (they fight beside the party if a fight breaks out here)" : ""}.${working ? " What those with a job earn and make goes into the stash here as the days pass, and the player takes it out there: when the story speaks of it, give it no earn or add tag." : ""}`;
 }
 
 /** Reserves who join a fight breaking out at this place: everyone posted here with a card of their own who isn't

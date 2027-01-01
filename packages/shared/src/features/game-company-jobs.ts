@@ -24,6 +24,7 @@ import {
   type CompanyBusinessDay,
   type CompanyGoodUse,
 } from "./game-business.js";
+import { companyBuildingShape, companyRoomsGive } from "./game-building-growth.js";
 import type { GameReserve } from "./game-companion-roster.js";
 import {
   GAME_GATHER_SKILL,
@@ -562,7 +563,14 @@ export function companyJobDay(args: {
       dayFood: place.dayFood,
       rank: place.rank ?? 0,
       standing: business.standing ?? COMPANY_STANDING_START,
-      seats: companyBusinessSeats(business.kind, business.upgrades?.comfort ?? 0),
+      // builders in the house take half the room
+      seats: Math.round(
+        (companyBusinessSeats(business.kind, business.upgrades?.comfort ?? 0) +
+          companyRoomsGive(companyBuildingShape(business)).seats) *
+          (business.works ? 0.5 : 1),
+      ),
+      // drink kept in a cellar ages into something better
+      markup: 1 + Math.min(0.3, 0.05 * companyRoomsGive(companyBuildingShape(business)).cellar),
       capacity: (levels.length ? levels : [gameLifeSkillLevel(skills.trading)]).reduce(
         (sum, level) => sum + companyServeCapacity(level),
         0,

@@ -245,6 +245,8 @@ export function companyBusinessDay(args: {
   serviceLevel?: number;
   bedsFree?: number;
   want?: number;
+  /** Over the trade's own markup (a cellar's aged drink). */
+  markup?: number;
   roll: number;
 }): CompanyBusinessDay {
   const spec = COMPANY_TRADE_SPECS[args.trade];
@@ -261,8 +263,12 @@ export function companyBusinessDay(args: {
   };
   const seen = Math.min(customers, args.capacity);
   out.turnedAway = customers - seen;
-  const price = (worth: number, quality?: GameInventoryQuality) =>
-    worth * spec.markup * (quality ? GAME_QUALITY_WORTH[quality].sells : 1) * args.dayFood;
+  const price = (worth: number, quality?: GameInventoryQuality, use?: CompanyGoodUse) =>
+    worth *
+    spec.markup *
+    (use === "drink" ? (args.markup ?? 1) : 1) *
+    (quality ? GAME_QUALITY_WORTH[quality].sells : 1) *
+    args.dayFood;
   let earned = 0;
   let fine = 0;
   let crude = 0;
@@ -290,7 +296,7 @@ export function companyBusinessDay(args: {
       stack.quantity -= count;
       taken[stack.name.toLowerCase()] = (taken[stack.name.toLowerCase()] ?? 0) + count;
       out.sold[stack.name] = (out.sold[stack.name] ?? 0) + count;
-      earned += count * price(args.worth[stack.name]!, stack.quality);
+      earned += count * price(args.worth[stack.name]!, stack.quality, use);
       if (stack.quality === "fine" || stack.quality === "masterwork") fine++;
       else if (stack.quality === "crude") crude++;
       got = true;
