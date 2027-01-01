@@ -3124,7 +3124,7 @@ const beacons = [];
 function wxBeacons(W) {
   // the edge of the view washes with the alert colour as it pulses, and flicks cyan-white with an ion storm's spikes
   { const c = wxSpike ? [191, 232, 255] : WX.pulse ? [wxPulse.r, wxPulse.g, wxPulse.b].map((v) => Math.round(v * 255)) : null;
-    const o = wxSpike ? .4 : WX.pulse ? .35 + wxAlert * .6 : 0;
+    const o = wxSpike ? .4 : WX.pulse ? .45 + wxAlert * .55 : 0;
     if (c) alertGlow.style.background = `radial-gradient(ellipse at center, rgba(${c},0) 45%, rgba(${c},.6) 100%)`;
     alertGlow.style.opacity = o.toFixed(2); }
   const on = wxAlert > 0 || wxSpike || (WX.pulse && wxKind);

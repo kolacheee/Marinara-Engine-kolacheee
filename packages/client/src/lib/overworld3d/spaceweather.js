@@ -25,7 +25,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
   const floor = (x, z) => (floorH ? floorH(x, z) : 0);
   const time = { value: 0 }, center = { value: new THREE.Vector3() }, flash = { value: 0 }, wxU = { value: new THREE.Vector2(W.UW, W.UH) };
 
-  // ---- clouds (ion storm, nebula surge, radiation haze): flat sheets drawn in the star map's pixel grain (8 pixels a
+  // ---- clouds (ion storm, nebula surge, radiation haze): flat sheets drawn in the nebulae's pixel grain (16 pixels a
   // unit, drifting noise, ordered dither at every edge), each showing its cloud only where its mask is, so a storm is a
   // few uneven masses over its patch rather than stamped blobs
   const CLOUD_GLSL = `
@@ -41,7 +41,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
       vertexShader: 'varying vec3 vWP; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vWP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
       fragmentShader: `varying vec3 vWP; uniform sampler2D uMask; uniform vec2 uWorld; uniform float uTime, uFlash; uniform vec3 uA, uB; ${CLOUD_GLSL}
         void main(){
-          vec2 tc = floor(vWP.xz * 8.), tp = (tc + .5) / 8.; float by = bayer4(tc);
+          vec2 tc = floor(vWP.xz * 16.), tp = (tc + .5) / 16.; float by = bayer4(tc);
           float m = texture2D(uMask, tp / uWorld).${channel};
           if (m < .02) discard;
           vec2 q = tp * ${scale.toFixed(3)} + vec2(uTime * ${speed.toFixed(3)}, uTime * ${(speed * .4).toFixed(3)}) + ${seed.toFixed(1)};
@@ -57,12 +57,12 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
     return m;
   }
   // ion storm: muted indigo masses in two layers, lit from inside when an arc strikes
-  cloudSheet(1.9, mask, 'r', { colA: 0x2c2a78, colB: 0x4a44a8, alpha: .3, scale: .07, speed: .08, th: .56, seed: 3, flashy: 2.5 });
-  cloudSheet(2.6, mask, 'r', { colA: 0x3a3890, colB: 0x6a64c8, alpha: .22, scale: .11, speed: .12, th: .62, seed: 11, flashy: 3 });
+  cloudSheet(1.9, mask, 'r', { colA: 0x3b3796, colB: 0x7a70d8, alpha: .2, scale: .07, speed: .08, th: .56, seed: 3, flashy: 2.5 });
+  cloudSheet(2.6, mask, 'r', { colA: 0x4a46a8, colB: 0x8a80e0, alpha: .14, scale: .11, speed: .12, th: .62, seed: 11, flashy: 3 });
   // nebula surge: the nebula's own pink and teal, brighter and thicker, a little past its edge
   cloudSheet(2.1, mask, 'g', { colA: 0xc060b0, colB: 0x48b0a8, alpha: .3, scale: .09, speed: .05, th: .5, seed: 23, blend: THREE.AdditiveBlending });
   // radiation: a thin lime haze over the belt
-  cloudSheet(.9, mask2, 'r', { colA: 0x3a9a28, colB: 0x7ad040, alpha: .16, scale: .1, speed: .04, th: .55, seed: 37, blend: THREE.AdditiveBlending });
+  cloudSheet(.9, mask2, 'r', { colA: 0x7ad040, colB: 0xa8f060, alpha: .14, scale: .1, speed: .04, th: .55, seed: 37, blend: THREE.AdditiveBlending });
 
   // ---- ion arcs: a jagged bolt with a branch or two, a white core two pixels wide with a blue fringe, redrawn at each
   // crackle and gone in a blink
@@ -85,7 +85,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
       }
     };
     for (let b = 0, tries = 0; b < 2 && tries < 40; tries++) {
-      const x0 = tgt.x + (Math.random() - .5) * 56, z0 = tgt.z + (Math.random() - .5) * 30;   // round the view, where they can be seen
+      const x0 = tgt.x + (Math.random() - .5) * 40, z0 = tgt.z + (Math.random() - .5) * 20;   // round the view, where they can be seen
       if (at(x0, z0, 0) < .4) continue;
       b++; run(x0, floor(x0, z0) + 2 + Math.random() * .8, z0, Math.random() * 6.3, 14 + (Math.random() * 8 | 0), true);
     }
@@ -162,7 +162,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
       const level = Math.floor(glow * 5) / 5, edge = glow * 5 - Math.floor(glow * 5) > (bayer[(y % 4) * 4 + (x % 4)] + .5) / 16 ? .2 : 0;
       const a = glow < .12 ? 0 : Math.min(1, level + edge), k = (y * n + x) * 4;
       const band = 1;
-      img.data.set([255, Math.round((190 + 65 * Math.min(1, glow * 1.5)) * band), Math.round((120 + 120 * Math.min(1, glow * 1.5)) * band), Math.round(a * 255)], k);
+      img.data.set([255, Math.round((225 + 30 * Math.min(1, glow * 1.5)) * band), Math.round((175 + 70 * Math.min(1, glow * 1.5)) * band), Math.round(a * 255)], k);
     }
     g.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
@@ -196,7 +196,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
              float trail = step(1. - px1 * 6., w) * (1. - lead);       // and a dithered fade behind it
              vec2 cell = floor((vUv - .5) * uR * 8.); float by = fract(cell.x / 2. + cell.y * cell.y * .75);
              float fade = (w - (1. - px1 * 6.)) / (px1 * 5.);
-             a = (lead * .2 + trail * step(by, fade * .8) * .08) * smoothstep(1., .4, r) * smoothstep(.08, .22, r); c = vec3(.62, .92, 1.);`}
+             a = (lead * .34 + trail * step(by, fade * .8) * .12) * smoothstep(1., .4, r) * smoothstep(.08, .22, r); c = vec3(.4, .88, 1.);`}
         gl_FragColor = vec4(c, a * uAmount);
       }`,
   });
@@ -232,7 +232,6 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: flareTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: .55 }));
       sp.position.set(at.x, floor(at.x, at.z) + 2.5, at.z); sp.renderOrder = 9; sp.userData.phase = Math.random() * 6; group.add(sp); flares.push(sp);
     }
-    for (const p of patches(4)) add('radiation', p.x, p.z, Math.max(2 * C, p.r), floor(p.x, p.z) + .3);
     // lensing rings centre on the well's heart (its black hole), else the patch's middle
     for (const p of patches(5)) {
       let best = null, bd = Infinity;
@@ -267,7 +266,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, stars = [], wells 
       // each weather stays on its own ground (a cell of it or next to it): a surge on the nebula, debris in the field,
       // radiation in the well, though the block it came in spills past them
       for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
-        const near = (look) => { let v = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (W.cl(x + dx, y + dy) === look) v = Math.max(v, dx || dy ? .6 : 1); return v; };
+        const near = (look) => { let v = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (W.cl(x + dx, y + dy) === look) v = Math.max(v, dx || dy ? .3 : 1); return v; };
         const f = (y * GW + x) * N;
         field[f + 1] *= near(LID.nebula); field[f + 2] *= near(LID.asteroids); field[f + 4] *= near(LID.gravity_well);
       }
