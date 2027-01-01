@@ -7022,6 +7022,7 @@
   "game.company.failed": "The company could not be updated.",
   "game.company.fed": "Fed",
   "game.company.fineStation": "better {{station}}",
+  "game.company.followMenu": "Follow the menu (make what it runs short of)",
   "game.company.gatherAny": "What is most needed",
   "game.company.gatherWhat": "What to gather",
   "game.company.growth.room": "New space is for",

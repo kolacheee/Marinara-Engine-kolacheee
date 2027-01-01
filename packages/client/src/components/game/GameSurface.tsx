@@ -400,7 +400,7 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
+import { toldSpaceWeather, worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -5938,7 +5938,8 @@ function GameSurfaceComponent({
     const first = placeKeyRef.current === null;
     if (placeKeyRef.current === placeKey) return;
     placeKeyRef.current = placeKey;
-    if (!first) updateWeather.mutate({ chatId: activeChatId, action: "arrive", location: gameSnapshot?.location ?? "" });
+    if (!first)
+      updateWeather.mutate({ chatId: activeChatId, action: "arrive", location: gameSnapshot?.location ?? "" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the place changes
   }, [placeKey, activeChatId, hostedRoom]);
 
@@ -5949,7 +5950,14 @@ function GameSurfaceComponent({
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
     weatherMsgRef.current = latestAssistantMsg.id;
-    updateWeather.mutate({ chatId: activeChatId, action, location: gameSnapshot?.location ?? "" });
+    // out in space, a storm the story tells moves the weather even with no scene model to read it
+    const inSpace = (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space";
+    const told = inSpace ? toldSpaceWeather(latestAssistantMsg.content) : null;
+    updateWeather.mutate(
+      told
+        ? { chatId: activeChatId, action: "set", type: told, location: gameSnapshot?.location ?? "" }
+        : { chatId: activeChatId, action, location: gameSnapshot?.location ?? "" },
+    );
   }, [
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,
@@ -16788,7 +16796,12 @@ function GameSurfaceComponent({
       >
         {/* QC Nov 22 AX1: screen readers hear "Writing a reply…" on a long turn, then "… replied" from the announcer. */}
         <ReplyWritingStatus streaming={isStreaming} name={null} />
-        <GameTransitionManager gameState={gameState} location={gameSnapshot?.location ?? null}>
+        {/* (on the world map the party is seen travelling: a black card over it hid the whole flight, space playtest,
+            2027-01-01) */}
+        <GameTransitionManager
+          gameState={gameState}
+          location={overworldShown && !townShown ? null : (gameSnapshot?.location ?? null)}
+        >
           <DirectionEngine
             directions={activeDirections}
             backgroundUrl={displayedBackground ?? undefined}
@@ -17020,7 +17033,8 @@ function GameSurfaceComponent({
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
                         // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
                         partyInSpace:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "space",
                         weatherEffects: weatherEffectsEnabled,
                       };
                       return (

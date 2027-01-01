@@ -138,6 +138,8 @@ export function companySupplyDay(args: {
   day: number;
   /** An id for new stacks. */
   idFor: (item: string, seller: string) => string;
+  /** The smallest coins in a day of food, to compare prices as the panel shows them. */
+  coin?: number;
 }): CompanySupplyDay {
   const out: CompanySupplyDay = { bought: [], spent: 0, short: [] };
   let purse = args.money;
@@ -157,7 +159,10 @@ export function companySupplyDay(args: {
       const goods = seller?.goods[order.item];
       if (!seller || !goods) continue;
       const price = goods.price * (id === contract ? 1 - COMPANY_CONTRACT_OFF : 1);
-      if (price > order.most) {
+      // the panel shows prices rounded to the coin, so a highest price set to the shown price buys (business playtest
+      // 2027-01-01: strawberries shown at 3 copper cost 3.2 and were never bought)
+      const coin = args.coin ?? 0;
+      if (coin > 0 ? Math.round(price * coin) > Math.round(order.most * coin) : price > order.most) {
         why = "price";
         continue;
       }

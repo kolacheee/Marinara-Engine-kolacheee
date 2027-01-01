@@ -714,3 +714,21 @@ export function companyBusinessLine(
   ];
   return `${name} ${parts.join(", ")}, took in ${earned}${day.turnedAway ? `; ${day.turnedAway} went away unserved` : ""}.`;
 }
+
+/**
+ * The station a cook can work "from the menu" at, with no fixed recipe: one that a business here uses for its trade.
+ * The cook then makes what the menu is short of (companyMenuWants).
+ */
+export function companyMenuStation(
+  buildings: ReadonlyArray<{ placeId: string; trade?: CompanyTrade; stations: readonly string[]; lapsed?: boolean }>,
+  placeId: string | undefined,
+  station?: string,
+): string | undefined {
+  for (const b of buildings) {
+    if (b.placeId !== placeId || b.lapsed || !b.trade) continue;
+    const uses = COMPANY_TRADE_SPECS[b.trade].stations as readonly string[];
+    const hit = b.stations.find((s) => uses.includes(s) && (!station || s === station));
+    if (hit) return hit;
+  }
+  return undefined;
+}

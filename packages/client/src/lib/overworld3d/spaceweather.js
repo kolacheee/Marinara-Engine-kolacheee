@@ -210,12 +210,12 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
         float a = 0.; vec3 c;
         ${kind === 'flare'
           // a flare: hot shock rings bursting out of the star one after another, fading as they spread
-          ? `float an = atan(q.y, q.x), jag = (.09 * sin(an * 41. + uPhase) + .06 * sin(an * 67. - uPhase * 2.)) / uR;   // ragged fronts with gaps, not clean orbit circles
+          ? `float an = atan(q.y, q.x), jag = .03 * sin(an * 9. + uPhase) / uR;   // ragged fronts with gaps, not clean orbit circles
              float rr = r + jag, gap = step(-.2, sin(an * 5. + uPhase * 3.) + .5 * sin(an * 13. - uPhase));
-             float w1 = .3 + fract(uTime * .22 + uPhase) * .5, w2 = .3 + fract(uTime * .22 + uPhase + .5) * .5,   // each front dies out well inside the star's orbits
+             float w1 = .18 + fract(uTime * .3 + uPhase) * .4, w2 = .18 + fract(uTime * .3 + uPhase + .5) * .4,   // each front dies out well inside the star's orbits
                    px1 = 1. / (uR * 16.);   // one map pixel
-             float s1 = step(abs(rr - w1), px1 * 1.5) * (1. - (w1 - .3) / .5), s2 = step(abs(rr - w2), px1 * 1.5) * (1. - (w2 - .3) / .5);
-             float t1 = step(rr, w1) * step(w1 - px1 * 12., rr) * (1. - (w1 - .3) / .5) * .35, t2 = step(rr, w2) * step(w2 - px1 * 12., rr) * (1. - (w2 - .3) / .5) * .35;
+             float s1 = step(abs(rr - w1), px1 * 2.5) * (1. - (w1 - .18) / .4), s2 = step(abs(rr - w2), px1 * 2.5) * (1. - (w2 - .18) / .4);
+             float t1 = step(rr, w1) * step(w1 - px1 * 12., rr) * (1. - (w1 - .18) / .4) * .35, t2 = step(rr, w2) * step(w2 - px1 * 12., rr) * (1. - (w2 - .18) / .4) * .35;
              a = max(s1, s2) * gap * smoothstep(.12, .25, r); c = mix(vec3(1., .5, .15), vec3(1., .9, .55), max(s1, s2));`   // hotter orange than the star's white, from well outside its glow
           : kind === 'radiation'
           // a faint green band at the belt's edge, shimmering
@@ -226,12 +226,12 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
              a = ring * .45 + inner * .25; c = vec3(.5, 1., .4);`
           // lensing: thin faint rings rippling outward from the heart
           : `float an = atan(q.y, q.x), wob = .06 * sin(an * 3. + uTime * .7 + uPhase) + .03 * sin(an * 5. - uTime * .4);   // the rings warp as they go, never true circles like an orbit
-             float w = fract((r + wob) * 4. - uTime * .2 + uPhase), px1 = 1. / uR;   // a quarter unit: four map pixels
+             float w = fract((r + wob * .5) * 2.5 - uTime * .2 + uPhase), px1 = .32 / uR;   // two map pixels wide   // a quarter unit: four map pixels
              float lead = step(1. - px1, w);                           // the wave's bright leading edge, one pixel
-             float trail = step(1. - px1 * 3., w) * (1. - lead);       // and a short dithered fade behind it (wider read as solid bands, space playtest)
+             float trail = step(1. - px1 * 1.5, w) * (1. - lead);       // and a short dithered fade behind it (wider read as solid bands, space playtest)
              vec2 cell = floor((vUv - .5) * px); float by = fract(cell.x / 2. + cell.y * cell.y * .75);
-             float fade = (w - (1. - px1 * 3.)) / (px1 * 2.);
-             a = (lead * .45 + trail * step(by, fade * .8) * .1) * smoothstep(1., .3, r) * smoothstep(.08, .22, r); c = vec3(.95, .85, 1.);   // pale lilac-white, apart from the map's blue grid (space playtest 2027-01-01)`}
+             float fade = (w - (1. - px1 * 1.5)) / (px1 * .5);
+             a = (lead * .28 + trail * step(by, fade * .8) * .1) * smoothstep(1., .3, r) * smoothstep(.08, .22, r); c = vec3(.95, .85, 1.);   // pale lilac-white, apart from the map's blue grid (space playtest 2027-01-01)`}
         gl_FragColor = vec4(c, a * uAmount);
       }`,
   });

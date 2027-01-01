@@ -708,6 +708,61 @@ console.info(
   assert.ok(served.day.earned > (b.sold["Venison stew"]! * 1 + b.sold.Ale! * 0.5) * 10, String(served.day.earned));
   assert.equal(stocked.stashes.town!.items.find((s) => s.name === "Ale")!.quantity, 40 - b.sold.Ale!);
   assert.ok(stocked.buildings[0]!.standing! > 30, "served customers lift standing");
+  {
+    // a kitchen's own meals that are also the workers' food are served, keeping back one day's share for each worker
+    // (business playtest 2027-01-01: the workers held back 14 days each, so a new tavern sold nothing for weeks)
+    const meals = tavern([{ id: "stew", name: "Venison stew", quantity: 6 }]);
+    const sold = companyJobDay({
+      company: meals,
+      reserve: ada,
+      job: { kind: "serve" },
+      inventory: [],
+      world: { ...world, supplies: ["Venison stew"] },
+      day: 3,
+      market: {},
+      reserves: [ada, bea],
+    }).day.business!;
+    assert.ok((sold.sold["Venison stew"] ?? 0) > 0, JSON.stringify(sold));
+  }
+  {
+    // a business kitchen cooks for a crowd: four servings a pot, from twice the ingredients
+    const stew: WorldRecipe = {
+      ...ingot,
+      id: "stew",
+      skill: "cooking",
+      inputs: [{ item: "Game meat", count: 1 }],
+      output: { item: "Venison stew", count: 1 },
+    };
+    const cookWorld: CompanyJobWorld = {
+      ...world,
+      places: {
+        town: { ...world.places.town!, recipes: [stew], worth: { ...world.places.town!.worth, "Game meat": 0.25 } },
+      },
+    };
+    const cook = (company: GameCompany) => {
+      companyJobDay({
+        company,
+        reserve: ada,
+        job: { kind: "craft", station: "stove" },
+        inventory: [],
+        world: cookWorld,
+        day: 3,
+        market: {},
+        reserves: [ada],
+      });
+      const left = company.stashes.town!.items;
+      const used = 40 - (left.find((s) => s.name === "Game meat")?.quantity ?? 0);
+      const made = left.filter((s) => s.name === "Venison stew").reduce((n, s) => n + s.quantity, 0);
+      return { used, made };
+    };
+    const kitchen = cook(tavern([{ id: "meat", name: "Game meat", quantity: 40 }]));
+    assert.ok(kitchen.used > 0 && kitchen.made >= 2 * kitchen.used, JSON.stringify(kitchen));
+    const plain = cook({
+      ...fresh([{ id: "meat", name: "Game meat", quantity: 40 }]),
+      buildings: [{ ...building, stations: ["stove"] }],
+    });
+    assert.ok(plain.used > 0 && plain.made < 2 * plain.used, JSON.stringify(plain));
+  }
   // the second server learns beside the first, who keeps the day's book
   const second = serve(stocked, bea);
   assert.equal(second.day.earned, 0);

@@ -1257,6 +1257,7 @@ function Reserve({
         <label>
           {t("game.company.recipe")}{" "}
           <select aria-label={t("game.company.recipe")} value={recipe} onChange={(e) => setRecipe(e.target.value)}>
+            {craft.menu ? <option value="">{t("game.company.followMenu")}</option> : null}
             {craft.recipes.map((one) => (
               <option key={one.id} value={one.id}>
                 {one.name}
@@ -1332,11 +1333,15 @@ function Reserve({
           type="button"
           className="gm-button is-small"
           disabled={
-            busy || !selected || !!companyJobReason(view.company, placeId, { kind: "craft", station: selected.station })
+            busy ||
+            (selected
+              ? !!companyJobReason(view.company, placeId, { kind: "craft", station: selected.station })
+              : !(recipe === "" && craft.menu))
           }
           onClick={() =>
-            selected &&
-            send({ action: "job", memberId: r.id, job: { kind: "craft", recipe, station: selected.station } })
+            selected
+              ? send({ action: "job", memberId: r.id, job: { kind: "craft", recipe, station: selected.station } })
+              : craft.menu && send({ action: "job", memberId: r.id, job: { kind: "craft", station: craft.menu } })
           }
         >
           {t("game.company.saveCraft")}

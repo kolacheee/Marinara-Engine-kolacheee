@@ -29,6 +29,7 @@ import {
   type CompanyBusinessDay,
   type CompanyGoodUse,
   companyGoodUse,
+  companyMenuStation,
 } from "./game-business.js";
 import { companyHerdTend } from "./game-livestock.js";
 import {
@@ -155,6 +156,14 @@ export const COMPANY_FIELD_HANDS = 3;
 
 /** Days of food a seller leaves in the store for each of the people posted there. */
 export const COMPANY_FOOD_DAYS = 14;
+/**
+ * A business kitchen (or bar, or brewhouse) cooks for a crowd: a dish or drink it serves comes out as this many
+ * servings from twice the ingredients (business playtest 2027-01-01: one cook made four plates a day for twenty
+ * customers, and the house lost standing every day).
+ */
+export const COMPANY_KITCHEN_BATCH = { servings: 4, inputs: 2 } as const;
+/** What a business keeps back of its own meals for the people posted there: one day each. */
+export const COMPANY_SERVE_FOOD_DAYS = 1;
 
 /** A good day's take of one thing: with a pile like that in store, a gatherer turns to something else. */
 const GATHER_PILE = 30;
@@ -220,14 +229,21 @@ function takeFrom(stash: CompanyStash, name: string, count: number) {
 /** How many of a good the stash may sell: an order to protect keeps all, one to keep (or sell over) a count keeps
  *  that many; unless an order says otherwise, what crafters there work with is kept, and food and drink for two weeks of
  *  the people posted there; the rest may go. */
-function sellable(stash: CompanyStash, name: string, kept: readonly string[], food: readonly string[], people: number) {
+function sellable(
+  stash: CompanyStash,
+  name: string,
+  kept: readonly string[],
+  food: readonly string[],
+  people: number,
+  days = COMPANY_FOOD_DAYS,
+) {
   const held = countIn(stash.items, name);
   const orders = stash.orders.filter((o) => same(o.item, name));
   if (orders.some((o) => o.kind === "protect")) return 0;
   const keep = orders.filter((o) => o.kind !== "protect").map((o) => o.count);
   if (keep.length) return Math.max(0, held - Math.max(...keep));
   if (kept.some((s) => same(s, name))) return 0;
-  return food.some((s) => same(s, name)) ? Math.max(0, held - COMPANY_FOOD_DAYS * people) : held;
+  return food.some((s) => same(s, name)) ? Math.max(0, held - days * people) : held;
 }
 
 /** Why a job does nothing today (shown in the Party pane), or undefined when it can run. */
@@ -579,6 +595,18 @@ export function companyJobDay(args: {
         break;
       }
       const work = gameRecipeWork(recipe);
+      const use = companyGoodUse(recipe.output.item, world.uses);
+      const batch =
+        (use === "meal" || use === "drink") &&
+        companyBuildingsHere(company, placeId).some(
+          (b) =>
+            b.trade &&
+            companyMenuStation([b], placeId, job.station) &&
+            (COMPANY_TRADE_SPECS[b.trade].serves as readonly string[]).includes(use),
+        );
+      const times = batch ? COMPANY_KITCHEN_BATCH.inputs : 1;
+      // not enough for a full pot: the usual small amount instead
+      const scale = batch && recipe.inputs.every((i) => countIn(stash.items, i.item) >= i.count * times) ? times : 1;
       const fine = companyBuildingsHere(company, placeId).some((b) => b.upgrades?.fine?.includes(job.station));
       const dim = companyBenchLight(company, placeId, job.station, stash, world) === "dim";
       const level =
@@ -594,9 +622,11 @@ export function companyJobDay(args: {
       );
       if (spent > minutes && n) break;
       minutes -= spent;
-      const count = recipe.output.count + (roll(n, 17) < perks.extra ? 1 : 0);
+      const count =
+        (scale > 1 ? recipe.output.count * COMPANY_KITCHEN_BATCH.servings : recipe.output.count) +
+        (roll(n, 17) < perks.extra ? 1 : 0);
       const before = structuredClone(stash.items);
-      for (const input of recipe.inputs) takeFrom(stash, input.item, input.count);
+      for (const input of recipe.inputs) takeFrom(stash, input.item, input.count * scale);
       const stuff = gameStuffGrade(
         before,
         stash.items,
@@ -743,7 +773,8 @@ export function companyJobDay(args: {
         : {}),
       trade: business.trade!,
       items: stash.items,
-      sellable: (name) => sellable(stash, name, kept, world.supplies, people),
+      // a kitchen's meals are for its customers: the workers keep back only today's share (Sellers still keep 14 days)
+      sellable: (name) => sellable(stash, name, kept, world.supplies, people, COMPANY_SERVE_FOOD_DAYS),
       worth: place.worth,
       uses: world.uses,
       dayFood: place.dayFood,
