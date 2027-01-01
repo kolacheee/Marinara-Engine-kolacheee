@@ -282,6 +282,43 @@ try {
     );
     await chats.patchMetadata(chat.id, { gameHomesPending: pending });
   }
+  {
+    // The party's own tavern (plan step 7, 2027-01-01): rooms there at cost, and a shift worked there fills its till
+    const { createOverworld } = await import("../../../packages/server/src/services/game/overworld.service.js");
+    const overworld = createOverworld(db);
+    const lodgingOf = async () =>
+      ((await overworld.readOverworld(chat.id)) as { overworld: { lodging?: { price: number; inn?: string } } })
+        .overworld.lodging;
+    const inn = await lodgingOf();
+    const had = (await meta()).gameCompany as GameCompany;
+    const stag = {
+      ...had.buildings[0]!,
+      words: "the stag",
+      kind: "storefront" as const,
+      stations: ["stove" as const],
+      placeId: town.id,
+      trade: "tavern" as const,
+      tradeName: "The Stag",
+      standing: 30,
+    };
+    await chats.patchMetadata(chat.id, { gameCompany: { ...had, buildings: [...had.buildings, stag] } });
+    const own = await lodgingOf();
+    assert.equal(own?.inn, "The Stag");
+    assert.ok(inn && own && own.price < inn.price, `${inn?.price} ${own?.price}`);
+    const clock = (await meta()).gameTime as Record<string, unknown>;
+    await chats.patchMetadata(chat.id, { gameTime: { ...clock, hour: 9, minute: 0 } });
+    const purse = JSON.stringify((await meta()).gameInventory);
+    const till = ((await meta()).gameCompany as GameCompany).stashes[town.id]?.money ?? 0;
+    const worked = (await overworld.actOverworld(chat.id, { kind: "work" })) as { line?: string };
+    assert.match(worked.line ?? JSON.stringify(worked), /at their own The Stag/);
+    const after = (await meta()).gameCompany as GameCompany;
+    assert.ok((after.stashes[town.id]?.money ?? 0) > till, "the takings go into the till");
+    assert.equal(JSON.stringify((await meta()).gameInventory), purse, "not into the party's purse");
+    await chats.patchMetadata(chat.id, {
+      gameCompany: had,
+      gameTime: clock,
+    });
+  }
   result = await act({ action: "post", memberId: "npc:ada", placeId: town.id });
   assert.equal(result.statusCode, 200, result.body);
   const move = { action: "convoy", placeId: town.id, stackId: "tool", count: 1, from: {}, to: { stash: true } };
