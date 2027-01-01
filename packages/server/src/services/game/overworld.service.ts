@@ -10,6 +10,8 @@ import {
   companyCartsHere,
   companyConvoy,
   companyFromMetadata,
+  companyBusinessHere,
+  COMPANY_TRADE_SPECS,
   companyThe,
   companyBuildingLight,
   COMPANY_DIM_WORK,
@@ -838,8 +840,8 @@ export function createOverworld(db: DB) {
           line = byNight
             ? `took a room without windows in ${townName ?? "town"} for ${lodging.said} and slept through the day, ${slept} h (a long rest), up after sunset`
             : byDay
-              ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
-              : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
+              ? `took rooms ${lodging.inn ? `at their own ${lodging.inn}, at cost,` : ""} in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
+              : `took rooms for the night ${lodging.inn ? `at their own ${lodging.inn}, at cost,` : ""} in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
         }
       } else if (recipe) {
         const labour = overworldLabour(
@@ -2117,8 +2119,17 @@ export function createOverworld(db: DB) {
     const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
     if (!money || !shop) return home ? { price: 0, said: "", money: null, home: home.words } : null;
     const food = shop.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
-    const price = Math.max(1, Math.round(food * 0.5 * members));
-    return { price, said: worldHomeSaid(price, money.family), money, ...(home ? { home: home.words } : {}) };
+    // a house of the company's own that lets rooms: the party sleeps there at cost (plan step 7, 2027-01-01)
+    const own = companyBusinessHere(companyFromMetadata(meta), found?.town.settlementId ?? "");
+    const inn = own?.trade && COMPANY_TRADE_SPECS[own.trade].rooms ? own.tradeName || companyThe(own.words) : undefined;
+    const price = Math.max(1, Math.round(food * (inn ? 0.2 : 0.5) * members));
+    return {
+      price,
+      said: worldHomeSaid(price, money.family),
+      money,
+      ...(home ? { home: home.words } : {}),
+      ...(inn ? { inn } : {}),
+    };
   }
 
   /** Where the party's own bench work is done in a settlement (the owner 2027-01-01): in a workshop of its own there with
@@ -2394,7 +2405,14 @@ export function createOverworld(db: DB) {
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     const minutes = shift.hours * 60;
-    const line = `worked ${shift.hours} hours in ${town.name} (${shift.label.toLowerCase()})${said ? ` for ${said}` : ""}`;
+    // a business of the company's own here: the party works the shift there (plan step 7, 2027-01-01): the takings go into
+    // its till, the town thinks a little better of it, and whoever works it learns the trade
+    const ownHouse = companyBusinessHere(companyFromMetadata(meta), shift.town);
+    const ownName = ownHouse ? ownHouse.tradeName || companyThe(ownHouse.words) : "";
+    const workers = ownHouse ? await overworldWorkers(chatId, meta) : [];
+    const line = ownHouse
+      ? `worked ${shift.hours} hours at their own ${ownName} in ${town.name}${said ? `; the takings, ${said}, went into its till` : ""}`
+      : `worked ${shift.hours} hours in ${town.name} (${shift.label.toLowerCase()})${said ? ` for ${said}` : ""}`;
     let refused: string | null = null;
     let time: GameTime | null = null;
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
@@ -2404,7 +2422,25 @@ export function createOverworld(db: DB) {
         return { stacks, journal: [], value: null };
       }
       const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [];
-      if (money && earned > 0) {
+      let ownMeta: Record<string, unknown> = {};
+      if (ownHouse) {
+        const company = companyFromMetadata(current);
+        const house = companyBusinessHere(company, shift.town);
+        if (house) {
+          if (earned > 0) companyStash(company, shift.town).money += earned;
+          house.standing = Math.min(100, (house.standing ?? 30) + 1);
+          let skills = gameLifeSkillBook(current);
+          for (const name of workers)
+            skills = gameLifeSkillPractise(skills, name, {
+              skill: "trading",
+              minutes,
+              difficulty: Math.min(10, 1 + 2 * (town.rank ?? 0)),
+              beside: workers,
+            }).book;
+          ownMeta = { gameCompany: company, gameLifeSkills: skills };
+        }
+      }
+      if (money && earned > 0 && !ownHouse) {
         let rest = earned;
         for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
           const count = Math.floor(rest / coin.value);
@@ -2423,6 +2459,7 @@ export function createOverworld(db: DB) {
         value: null,
         metadata: {
           gameTime: time,
+          ...ownMeta,
           gameJobsDone: [...done, shift.id].slice(-200),
           gameActCount: Number(current.gameActCount ?? 0) + 1,
           gameActsPending: {
@@ -3618,7 +3655,14 @@ export function createOverworld(db: DB) {
             // a night's rooms where the party stands (a town has no wild to camp in)
             ...(await overworldLodging(chatId, meta, world).then((room) =>
               room
-                ? { lodging: { price: room.price, said: room.said, ...(room.home ? { home: room.home } : {}) } }
+                ? {
+                    lodging: {
+                      price: room.price,
+                      said: room.said,
+                      ...(room.home ? { home: room.home } : {}),
+                      ...(room.inn ? { inn: room.inn } : {}),
+                    },
+                  }
                 : {},
             )),
           };
