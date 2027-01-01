@@ -3488,7 +3488,7 @@ function enterHouse(h, o = {}) {
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
   // picked and a door left open stay so while the town is loaded
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set(); DOOR_STATE.set(dk, unlocked);
-  const I = buildInterior(pl, { kit: opts.kit || null, look: XK?.name ?? null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
+  const I = buildInterior(pl, { kit: opts.kit || null, look: opts.townKit === 'korean' ? 'korean' : XK?.name ?? null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }

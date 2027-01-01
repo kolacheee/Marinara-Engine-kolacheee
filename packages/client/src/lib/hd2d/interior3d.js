@@ -612,7 +612,7 @@ export function buildInterior(pl, opt = {}) {
   if (opt.kit === 'scrap') pl = inScrap(pl);
   if (opt.kit === 'modern' && kitPeriod() === 'twenties') pl = inTwenties(pl);
   if (opt.kit === 'space') pl = inSpace(pl);
-  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
+  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, look: opt.look, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
   if (!K) { if (opt.palette === false) return buildInterior0(pl, opt);
     // the fantasy variants' houses inside as their streets are outside (Pixelforge round 14: timber-framed rooms in an Arabian town): whitewashed
     // mud brick with no posts in Arabia and the Caribbean, dark upright planks in a Viking hall

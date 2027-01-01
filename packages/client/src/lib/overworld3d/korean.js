@@ -32,10 +32,14 @@ function choga(K, F, w, d, c) {
   box(K, F, '#c8b48e', w, SH * .9, d, 0, 0, 0);
   for (const sx of [-1, 0, 1]) box(K, F, WOOD, .016, SH * .9, .016, sx * (w / 2 - .008), 0, d / 2 + .002);
   box(K, F, HANJI, w * .24, SH * .45, .006, -w * .2, .03, d / 2 + .004); box(K, F, WOOD_D, w * .14, SH * .65, .008, w * .2, 0, d / 2 + .004);
-  const k = SNOW(c.winter, THATCH);
-  frustum(K, F, k, w + .1, d + .1, w * .7, d * .5, SH * .9 - .01, SH * .9 + .07);
-  frustum(K, F, k, w * .7, d * .5, w * .3, d * .12, SH * .9 + .07, SH * .9 + .11);
-  if (!c.winter) for (let i = 0; i < 3; i++) box(K, F, '#8a7448', .006, .09, d * .9, -w * .25 + i * w * .25, SH * .9 + .03, 0);   // the ropes
+  // the roof: a low, rounded mound of rice straw (a dome of five soft steps, not a pitched hip), eaves hanging past the walls
+  // plain straw colours, no plank-like texture; each step a shade lighter towards the sun-bleached crown
+  const SHADE = ['#7e6a44', '#8c774c', '#9a8454', '#a6905c', '#b09a64', '#b8a26c'], y0 = SH * .9 - .015, W = w + .1, D = d + .1, H = .15, N = 6;
+  for (let i = 0; i < N; i++) {
+    const a0 = i / N * Math.PI / 2, a1 = (i + 1) / N * Math.PI / 2, s0 = Math.cos(a0), s1 = Math.max(.06, Math.cos(a1)), k = c.winter ? 'roof_snow' : SHADE[i];
+    frustum(K, F, k, W * (.45 + .55 * s0), D * (.12 + .88 * s0), W * (.45 + .55 * s1), D * (.12 + .88 * s1), y0 + H * Math.sin(a0), y0 + H * Math.sin(a1));
+  }
+  if (!c.winter) for (let i = 0; i < 4; i++) { const x = -w * .33 + i * w * .22; box(K, F, '#5e4a2e', .006, .01, D * .75, x, y0 + H * .8, 0); }   // the straw ropes over the crown
   if (c.R() < .5) for (let i = 0; i < 3; i++) box(K, F, '#8a5a2a', .04, .05, .04, w / 2 + .06 + i * .05, -.04, d / 2 - .04);   // onggi jars on the jangdokdae
 }
 
@@ -49,12 +53,17 @@ function dam(K, F, w, d, winter, gate = .1) {
 /** Hanok on the street (a shop wing along it), L-shaped houses behind yard walls, choga at the edge. Front +z. */
 function house(K, F, w, d, storeys, c) {
   const R = c.R, zone = c.zone ?? 1;
-  if (zone === 2 && R() < .7) return choga(K, F, w * .8, d * .7, c);
+  if (zone === 2) {   // farmhouses: one choga, or a main house and a byre at right angles, no tiled wings
+    if (R() < .55) return choga(K, F, w * .8, d * .7, c);
+    choga(K, F.sub(0, 0, -d * .18), w * .78, d * .42, c);
+    choga(K, F.sub((c.seed % 2 ? 1 : -1) * w * .3, 0, d * .22, Math.PI / 2), d * .36, w * .3, c);
+    return;
+  }
   if (zone === 0) return wing(K, F, w, d * .8, c);
   // an L (giyeok) house: the main hall across the back, a wing down one side, a walled yard in front
   const mw = w * .86, md = d * .4, side = c.seed % 2 ? 1 : -1;
-  wing(K, F.sub(0, 0, -d / 2 + md / 2 + .02), mw, md, c, zone === 2 ? THATCH : GIWA);
-  wing(K, F.sub(side * (mw / 2 - md * .45), 0, md * .3, Math.PI / 2), d * .45, md * .9, c, zone === 2 ? THATCH : GIWA);
+  wing(K, F.sub(0, 0, -d / 2 + md / 2 + .02), mw, md, c);
+  wing(K, F.sub(side * (mw / 2 - md * .45), 0, md * .3, Math.PI / 2), d * .45, md * .9, c);
   dam(K, F, w, d, c.winter);
 }
 
@@ -63,6 +72,29 @@ function lot(dist, rank, R) {
   const zone = zoneOf(dist, rank);
   return { zone, w: zone === 0 ? .34 + R() * .08 : .44 + R() * .1, d: zone === 0 ? .34 + R() * .06 : .46 + R() * .1, storeys: 1,
     gap: zone === 0 ? .02 : zone === 1 ? .06 : .18, back: .03 };
+}
+
+/** A five-day market (jangteo) stall: a white cotton awning on four poles over straw mats of goods, onggi jars, baskets. */
+function stall(K, F, i, R, winter) {
+  box(K, F, 'roof_thatch#c8b08a', .3, .008, .24, 0, -.045, 0);   // the straw mat
+  if (i % 3 === 0) { for (let k = 0; k < 4; k++) cyl(K, F, 'wood#6a3a22', .03, .036, .07 + (k % 2) * .03, -.1 + k * .065, -.04, -.04 + (k % 2) * .06, 8); }   // onggi jars
+  else for (let k = 0; k < 3; k++) { cyl(K, F, 'wood#b89a60', .04, .032, .03, -.08 + k * .08, -.04, .02, 8); box(K, F, ['#b86a30', '#6a8a3a', '#e8e2d2', '#8a3a2a', '#c8b040'][Math.floor(R() * 5)], .05, .02, .05, -.08 + k * .08, -.01, .02); }   // baskets of goods
+  if (i % 3 === 2) return;   // many peddlers sat in the open by their mats
+  // a woven straw-mat awning (ttajip) on two poles at the back and two shorter at the front, small enough to show the goods
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(K, F, 'wood#5a4030', .01, sz < 0 ? .22 : .17, .01, sx * .12, -.04, sz * .09);
+  const cl = SNOW(winter, i % 2 ? '#a8935e' : '#b8a472');
+  box(K, F, cl, .28, .01, .1, 0, .17, -.045); box(K, F, cl, .28, .01, .1, 0, .145, .045);   // the mat, stepped down to the front
+}
+function marketFill(K, F, i, R) {
+  if (i % 2 === 0) { for (let k = 0; k < 3; k++) cyl(K, F, 'wood#6a3a22', .035, .04, .08 + k * .01, (k - 1) * .07, -.04, (k % 2) * .05, 8); }   // onggi jars for sale
+  else { box(K, F, 'wood#7a5a3a', .12, .05, .07, 0, -.04, 0); box(K, F, '#8a7448', .14, .012, .02, 0, .01, .05); cyl(K, F, 'wood#b89a60', .03, .025, .04, .09, -.04, -.03, 7); }   // a jige A-frame load and a basket
+}
+/** The market's way in: two plain posts and a signboard under a small giwa roof, no painted paifang. */
+function marketGate(K, F, winter, hw = .34) {
+  const px = Math.max(.16, Math.min(.3, hw - .05));
+  for (const sx of [-1, 1]) { cyl(K, F, WOOD, .018, .02, .4, sx * px, -.04, 0, 8); box(K, F, STONE, .06, .04, .06, sx * px, -.05, 0); }
+  box(K, F, WOOD_D, px * 2 + .06, .025, .03, 0, .32, 0); box(K, F, '#d8ccb0', Math.min(.18, px * .8), .06, .012, 0, .24, .012);
+  jRoof(K, F, SNOW(winter, GIWA), px * 2 + .12, .08, .345, winter, .04);
 }
 
 /** A gate pavilion: a stone arch in the wall with a two-storey timber pavilion on top, painted eaves. */
@@ -140,4 +172,5 @@ function centre(K, F, winter) {
 export const KOREAN = {
   name: 'korean', roofs: () => GIWA, house, lot, zoneOf, hW: [.36, .4, .42, .44, .46], hD: [.36, .4, .46, .5, .54],
   castle, church, hall, centre, streetGate: (K, F, winter, hw) => gatePavilion(K, F, winter, Math.max(.6, hw * 2 / .42)), squareWalls: false, windmill: false, stoneKey: 'greybrick', millRoof: GIWA,
+  stall, stallSize: [.34, .28], marketFill, marketGate,
 };
