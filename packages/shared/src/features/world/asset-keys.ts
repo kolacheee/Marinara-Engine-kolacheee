@@ -10,60 +10,61 @@ aboleth acolyte adult-black-dragon adult-blue-dragon adult-brass-dragon adult-br
 adult-gold-dragon adult-green-dragon adult-red-dragon adult-silver-dragon adult-white-dragon air-elemental
 ancient-black-dragon ancient-blue-dragon ancient-brass-dragon ancient-bronze-dragon ancient-copper-dragon
 ancient-gold-dragon ancient-green-dragon ancient-red-dragon ancient-silver-dragon ancient-white-dragon androsphinx
-angry-goose animated-armor ankheg anvil-colossus ape archmage armoured-dead ash-imp ash-vulture ashback ashmane-hound
-assassin awakened-shrub awakened-tree axe-beak azer baboon back-alley-doc badger bagman balor bandit bandit-captain
-banner-bearer barbed-devil bargain-fiend barrow-bear barrow-bones barrow-kings-champion basilisk bat bearded-devil
-beat-cop bedrock-spirit behir bell-tolled-wraith berserker bile-gel black-bear black-dragon-wyrmling black-eyed-stray
-black-pudding bladefeather-crane blaster-trooper blaze-spirit blink-dog bloater blood-courtier blood-hawk bloodwasp
-blue-dragon-wyrmling boar bone-devil bonfire-heart boulder-thrower bramble-ox brambleling brass-dragon-wyrmling
-brawler breeze-mote briarheart-spirit brimstone-fiend bristleback bronze-dragon-wyrmling bronze-idol bronze-warder
-brood-apex brown-bear bruiser bugbear bulette bulkhead-swarm bulwark-sergeant burrow-rat camel camp-healer
-carrion-crawler carrion-crow cat centaur chain-devil child-woods chimera choir-hierarch chromejaw chuul cinder-moth
-clay-golem clay-warder cloaker cloud-giant cloud-ram cockatrice cold-spot commoner constrictor-snake copper-cash-toad
-copper-dragon-wyrmling corp-security corpse-fed-boar corpse-vulture couatl count-of-the-long-night coven-initiate crab
-crag-drake crag-kite cragback crater-wyrm crocodile crossbow-bandit crown-gold-ooze crows-eye-archer crypt-gorger
-cult-fanatic cult-initiate cultist cutter-drone daemon-weaver dark-young darkmantle death-dog deep-gnome-svirfneblin
-deep-one deer derelict-choir deva dew-mote dire-wolf ditch-cur ditch-ghoul djinni dojo-rival doppelganger draft-horse
-dragon-turtle dretch drider drow druid drum-gun-man dry-agent dryad duergar dune-swallower dust-mephit eagle
-earth-elemental efreeti elderbough-colossus elephant elk ember-mote enforcer erinyes ettercap ettin faceless-flyer
-faultline-core fen-adder feral-dog feral-pig field-marshal-of-the-march filing-mote fire-elemental fire-giant
-first-aider fish-folk flesh-golem flood-jiao flying-snake flying-sword footpad frost-giant full-moon-brute
+angry-goose animated-armor animated-chain animated-tree ankheg anvil-colossus ape archmage armoured-dead ash-imp
+ash-vulture ashback ashmane-hound assassin awakened-shrub awakened-tree axe-beak azer baboon back-alley-doc badger
+bagman balor bandit bandit-captain banner-bearer barbed-devil bargain-fiend barrow-bear barrow-bones
+barrow-kings-champion basilisk bat bearded-devil beat-cop bedrock-spirit behir bell-tolled-wraith berserker bile-gel
+black-bear black-dragon-wyrmling black-eyed-stray black-pudding bladefeather-crane blaster-trooper blaze-spirit
+blink-dog bloater blood-courtier blood-hawk bloodwasp blue-dragon-wyrmling boar bone-devil bonfire-heart
+boulder-thrower bramble-ox brambleling brass-dragon-wyrmling brawler breeze-mote briarheart-spirit brimstone-fiend
+bristleback bronze-dragon-wyrmling bronze-idol bronze-warder brood-apex brown-bear bruiser bugbear bulette
+bulkhead-swarm bulwark-sergeant burrow-rat camel camp-healer carrion-crawler carrion-crow cat centaur chain-devil
+child-woods chimera choir-hierarch chromejaw chuul cinder-moth clay-golem clay-warder cloaker cloud-giant cloud-ram
+cockatrice cold-spot commoner constrictor-snake copper-cash-toad copper-dragon-wyrmling corp-security corpse-fed-boar
+corpse-vulture couatl count-of-the-long-night coven-initiate crab crag-drake crag-kite cragback crater-wyrm crocodile
+crossbow-bandit crown-gold-ooze crows-eye-archer crypt-gorger cult-fanatic cult-initiate cultist cutter-drone
+daemon-weaver dark-young darkmantle death-dog deep-gnome-svirfneblin deep-one deer derelict-choir deva dew-mote
+dire-wolf ditch-cur ditch-ghoul djinni dojo-rival donkey doppelganger draft-horse dragon-turtle dretch drider drow
+druid drum-gun-man dry-agent dryad duergar dune-swallower dust-mephit eagle earth-elemental efreeti
+elderbough-colossus elephant elk ember-mote enforcer erinyes ettercap ettin faceless-flyer faultline-core
+feather-token-bird fen-adder feral-dog feral-pig field-marshal-of-the-march filing-mote fire-elemental fire-giant
+first-aider fish-folk flesh-golem flood-jiao flying-snake flying-sword footpad fox frog frost-giant full-moon-brute
 fungal-shambler fungus-outer galeborn-spirit gallows-vine gang-shooter gargoyle gate-captain gelatinous-cube ghast
 ghost ghost-sniper ghoul giant-ape giant-badger giant-bat giant-boar giant-centipede giant-constrictor-snake
-giant-crab giant-crocodile giant-eagle giant-elk giant-fire-beetle giant-frog giant-goat giant-hyena giant-lizard
-giant-octopus giant-owl giant-poisonous-snake giant-rat giant-rat-diseased giant-scorpion giant-sea-horse giant-shark
-giant-spider giant-toad giant-vulture giant-wasp giant-weasel giant-wolf-spider gibbering-mouther gilded-ooze
-gilt-gloop ginseng-sprite glabrezu glacier-colossus gladiator glass-roach glitch-swarm glow-hopper gnatcam gnoll goat
-goblin gold-dragon-wyrmling gorgon grave-legionary grave-sentinel gray-ooze green-dragon-wyrmling green-hag
+giant-crab giant-crocodile giant-eagle giant-elk giant-fire-beetle giant-fly giant-frog giant-goat giant-hyena
+giant-lizard giant-octopus giant-owl giant-poisonous-snake giant-rat giant-rat-diseased giant-scorpion giant-sea-horse
+giant-shark giant-spider giant-toad giant-vulture giant-wasp giant-weasel giant-wolf-spider gibbering-mouther
+gilded-ooze gilt-gloop ginseng-sprite glabrezu glacier-colossus gladiator glass-roach glitch-swarm glow-hopper gnatcam
+gnoll goat goblin gold-dragon-wyrmling gorgon grave-legionary grave-sentinel gray-ooze green-dragon-wyrmling green-hag
 green-slime grick griffon grimlock guard guardian-naga gunsel gynosphinx half-red-dragon-veteran halo-overseer harpy
 hatchling-drake hawk hearthless-sire hedge-mage hedgewarden hell-hound herbalist-disciple hezrou highwayman hill-giant
 hill-lout hippogriff hired-blade hive-lancer hoarfrost-spirit hobgoblin hold-guard homunculus hooded-acolyte
 horned-devil hornet-kite hulking-infected hull-mite hull-popgun hunter-initiate hunter-shark hydra hyena ice-devil
 ice-mephit imp infected-bear infected-boar infected-hound invisible-stalker iron-golem ironbristle jackal
 jade-guardian-lion jade-phoenix juggernaut-infected junk-shooter killer-whale knight kobold kraken lamia lance-battery
-lattice-node leashless-hunter lemure lich line-marine lion live-wire lizard lizardfolk lobby-bulkbot longbowman
-lore-moth made-man mage magma-mephit magmin mammoth manticore marilith marsh-light mastiff medusa mercy-abbess merfolk
-merrow mimic minotaur minotaur-skeleton mire-gel mire-python mire-tick mob-lieutenant moonsick-stray moonsick-woodsman
-moor-hound mound-glutton mountain-yaksha mountains-heart mule mummy mummy-lord murder-of-crows nalfeshnee
-nanite-sludge night-gaunt night-hag nightmare ninefold-fox noble oathbroken-squire ochre-jelly octopus ogre
-ogre-zombie old-coil-of-the-marsh old-thornwood old-tusker oldtusk-the-unfelled oni optic-wired-gunner orc ore-tick
-ossuary-gnawer ossuary-knight otyugh outer-disciple owl owlbear pack-sire-of-the-long-night paddy-leech pale-thrall
-panther patrol-trooper peak-colossus pebble-mote pegasus phase-spider picket-mote pickpocket pit-fiend planetar
-plesiosaurus poacher poisonous-snake polar-bear pony priest prism-seraph pseudodragon purple-worm pyre-colossus
-qi-pearl-hopper quasit queen-guard-wasp quickglass-gel quicksilver-bead quicksilver-gel quicksilver-pool
-quicksilver-puddle quipper rail-gunner rail-picket rakshasa rat ravaged-grizzly raven reclaimer-bloom
-red-debt-mercenary red-dragon-wyrmling red-kite reef-shark remembering-light remorhaz rhinoceros ridge-hulk
-riding-horse rime-mote riot-gear-walker riot-trooper risen-dead ritual-tentacle roadknife roc rooftop-gale
-rooftop-ghost roper rot-preacher rubble-giant rug-of-smothering runeforged-colossus runner rust-monster
-saber-toothed-tiger sahuagin salamander sapling-mote satyr scavenger scorchfang scorpion scout scrap-boar scrap-golem
-scrap-hulk screamer script-kid sea-hag security-guard serpent-folk serpent-priest service-frame shadow
+lattice-node leashless-hunter lemure leopard lich line-marine lion live-wire lizard lizardfolk lobby-bulkbot
+longbowman lore-moth made-man mage magma-mephit magmin mammoth manticore marilith marsh-light mastiff medusa
+mercy-abbess merfolk merrow mimic minotaur minotaur-skeleton mire-gel mire-python mire-tick mist mob-lieutenant
+moonsick-stray moonsick-woodsman moor-hound mound-glutton mountain-yaksha mountains-heart mule mummy mummy-lord
+murder-of-crows nalfeshnee nanite-sludge night-gaunt night-hag nightmare ninefold-fox noble oathbroken-squire
+ochre-jelly octopus ogre ogre-zombie old-coil-of-the-marsh old-thornwood old-tusker oldtusk-the-unfelled oni
+optic-wired-gunner orc ore-tick ossuary-gnawer ossuary-knight otyugh outer-disciple owl owlbear
+pack-sire-of-the-long-night paddy-leech pale-thrall panther patrol-trooper peak-colossus pebble-mote pegasus
+phantom-steed phase-spider picket-mote pickpocket pit-fiend planetar plesiosaurus poacher poisonous-snake polar-bear
+pony priest prism-seraph pseudodragon purple-worm pyre-colossus qi-pearl-hopper quasit queen-guard-wasp quickglass-gel
+quicksilver-bead quicksilver-gel quicksilver-pool quicksilver-puddle quipper rail-gunner rail-picket rakshasa rat
+ravaged-grizzly raven reclaimer-bloom red-debt-mercenary red-dragon-wyrmling red-kite reef-shark remembering-light
+remorhaz rhinoceros ridge-hulk riding-horse rime-mote riot-gear-walker riot-trooper risen-dead ritual-tentacle
+roadknife roc rooftop-gale rooftop-ghost roper rot-preacher rubble-giant rug-of-smothering runeforged-colossus runner
+rust-monster saber-toothed-tiger sahuagin salamander sapling-mote satyr scavenger scorchfang scorpion scout scrap-boar
+scrap-golem scrap-hulk screamer script-kid sea-hag security-guard serpent-folk serpent-priest service-frame shadow
 shadow-of-the-pass shambling-mound shield-guardian shieldsworn shoggoth siege-walker silver-dragon-wyrmling skeleton
 sky-tyrant-drake skyrend-colossus snake-folk snap-pod solar spark-mote spark-tinker sparring-dummy specter spider
 spirit-naga spore-host spore-shambler sprite spy starved-pack-dog static-ghost steam-mephit sterling-hare
 sterling-squirrel sterling-stag stick-up-man stirge stone-giant stone-golem stonepelt-elder storm-adept storm-giant
 stormwing succubusincubus sulfur-duke swarm-of-bats swarm-of-beetles swarm-of-centipedes swarm-of-insects
 swarm-of-poisonous-snakes swarm-of-quippers swarm-of-rats swarm-of-ravens swarm-of-spiders swarm-of-wasps
-swollen-infected swordsong-spirit talisman-adept tarrasque tempest-colossus territorial-swan thorn-beast
+swollen-infected swordsong-spirit talisman-adept tarrasque tempest-colossus tengu territorial-swan thorn-beast
 thornhide-boar thug thunder-spirit thundercrest tidewrack-colossus tiger tip-off-kid tollgate-turret
 tower-guard-captain tower-magister town-watch toxic-bloom treant tribal-warrior triceratops troll tunnel-brood
 tunnel-gnawer tunnel-lurker tyrannosaurus-rex undertow-spirit unicorn vampire vampire-spawn vane-glider veiled-haunt
