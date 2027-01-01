@@ -24,6 +24,8 @@ export function CombatWeatherSummary({ weather, tactical }: { weather?: CombatWe
       ? t(tactical ? "game.combat.weather.accuracyCap" : "game.combat.weather.rollCap")
       : null,
     tactical && effects.walkingCost ? t("game.combat.weather.walkingEffect", { value: effects.walkingCost }) : null,
+    effects.lightningMultiplier !== 1 && effects.fireMultiplier === 1 ? t("game.combat.weather.chargedEffect") : null,
+    effects.harmPercent ? t("game.combat.weather.harmEffect", { value: effects.harmPercent }) : null,
   ].filter(Boolean);
   return (
     <p data-game-section="combat-weather" aria-label={t("game.combat.weather.label")} className="gm-muted">

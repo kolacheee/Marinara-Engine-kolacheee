@@ -38,8 +38,28 @@ export const WEATHER_TYPES = [
   "hail",
   "sandstorm",
   "heat_wave",
+  // space (owner, 2027-01-01): weather of the star map, felt only by a party out in it (on a hull, in a suit)
+  "ion_storm",
+  "solar_flare",
+  "nebula_surge",
+  "debris_shower",
+  "radiation",
+  "gravity_lensing",
 ] as const;
 export type WeatherType = (typeof WEATHER_TYPES)[number];
+/** The weathers of open space: a planet never has them, and space has none of the others. */
+export const SPACE_WEATHER_TYPES = Object.freeze([
+  "ion_storm",
+  "solar_flare",
+  "nebula_surge",
+  "debris_shower",
+  "radiation",
+  "gravity_lensing",
+] as const satisfies readonly WeatherType[]);
+export type SpaceWeatherType = (typeof SPACE_WEATHER_TYPES)[number];
+export function isSpaceWeather(type: unknown): type is SpaceWeatherType {
+  return SPACE_WEATHER_TYPES.includes(type as SpaceWeatherType);
+}
 export function normalizeWeatherType(value: unknown): WeatherType | undefined {
   if (typeof value !== "string") return undefined;
   const key = value.trim().toLowerCase().replace(/[ -]+/g, "_");
@@ -50,6 +70,16 @@ export function normalizeWeatherType(value: unknown): WeatherType | undefined {
     stormy: "storm",
     foggy: "fog",
     sunny: "clear",
+    ion: "ion_storm",
+    flare: "solar_flare",
+    solar_storm: "solar_flare",
+    meteor_shower: "debris_shower",
+    meteors: "debris_shower",
+    debris: "debris_shower",
+    radiation_belt: "radiation",
+    radiation_storm: "radiation",
+    lensing: "gravity_lensing",
+    gravity_well: "gravity_lensing",
   };
   return WEATHER_TYPES.includes(key as WeatherType)
     ? (key as WeatherType)
@@ -73,14 +103,20 @@ export interface CombatAttackTraits {
 export function combatWeatherEffects(weather?: CombatWeather) {
   const exposed = weather?.exposure === "exposed";
   const wet = exposed && ["rain", "heavy_rain", "storm"].includes(weather.type);
+  // an ion storm charges the air as a thunderstorm does, without the rain that damps fire
+  const charged = wet || (exposed && weather.type === "ion_storm");
   return {
     fireMultiplier: wet ? 0.85 : 1,
-    lightningMultiplier: wet ? 1.15 : 1,
+    lightningMultiplier: charged ? 1.15 : 1,
     projectilePenalty: exposed ? (weather.wind === "gale" ? 15 : weather.wind === "windy" ? 10 : 0) : 0,
     sightPenalty: exposed ? (weather.visibility === "poor" ? 15 : weather.visibility === "reduced" ? 5 : 0) : 0,
-    walkingCost: exposed && ["snow", "blizzard"].includes(weather.type) ? 1 : 0,
+    walkingCost: exposed && ["snow", "blizzard", "gravity_lensing"].includes(weather.type) ? 1 : 0,
+    /** Space weather that hurts a party out in it (owner, 2027-01-01): percent of each fighter's max HP a round. */
+    harmPercent: exposed ? (SPACE_HARM[weather.type] ?? 0) : 0,
   };
 }
+/** How hard each space weather bites an exposed fighter each round, in percent of max HP (my numbers, 2027-01-01). */
+const SPACE_HARM: Partial<Record<WeatherType, number>> = { solar_flare: 10, radiation: 6, debris_shower: 4 };
 /** Percentage points, bounded so weather never makes a legal attack impossible. */
 export function weatherHitPenalty(weather: CombatWeather | undefined, traits: CombatAttackTraits): number {
   const effects = combatWeatherEffects(weather);

@@ -17,7 +17,10 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 import {
+  WORLD_PLANET_CLIMATE,
   WORLD_STARTER_KITS,
+  isSpaceWeather,
+  worldPlanetTypes,
   compileGameWorld,
   parseWorldKit,
   sampleWorldEarth,
@@ -357,6 +360,58 @@ assert.equal(worldDrawnSeason(places.mumbai, 300), "summer", "the tropics are ne
   ])
     assert.equal(overworldCellWeather(scene as never, x!, y!), "wind", `cell ${x},${y} next to the party`);
   assert.equal(overworldCellWeather(scene as never, 12, 12), "rain", "far off, the block's own weather");
+}
+
+{
+  // Space weather (owner, 2027-01-01): nebulae, asteroid fields, gravity wells and the space near stars get their
+  // own weathers; colony towns take their planet's climate; a habitat or gas giant town is sealed in.
+  const sp = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "space_opera")!);
+  assert.ok(sp.ok);
+  const drawn = { kit: sp.kit, seed: 11, grounding: "expand" as const, brief: emptyBrief };
+  const game: GameWorld = { ...drawn, world: compileGameWorld(drawn) };
+  const types = worldPlanetTypes(game.world.places, game.world.seed);
+  const colonies = game.world.places.filter((place) => place.layer === "world" && place.size !== "habitat");
+  assert.ok(colonies.length && colonies.every((place) => types.has(place.id)), "every planet has a type");
+  let planetSky = 0;
+  for (const place of colonies) {
+    const climate = worldClimateAt(game, place.at.y * game.world.width + place.at.x);
+    const sky = WORLD_PLANET_CLIMATE[types.get(place.id)!];
+    if (sky) {
+      planetSky++;
+      assert.equal(climate.zone, sky.zone, `${place.name} has its planet's climate`);
+    } else assert.equal(climate.zone, "space", `${place.name} is sealed in`);
+  }
+  assert.ok(planetSky > 0, "some colonies stand under an open sky");
+  const { width, height } = game.world;
+  const seen = new Map<string, Set<string>>();
+  for (let y = 0; y < height; y += 2)
+    for (let x = 0; x < width; x += 2) {
+      const climate = worldClimateAt(game, y * width + x);
+      if (climate.zone !== "space") continue;
+      for (let day = 1; day <= 120; day += 3) {
+        const w = worldWeatherAt({ seed: 11, climate, day, hour: 12 });
+        assert.ok(w.type === "clear" || isSpaceWeather(w.type), `space has only space weather (${w.type})`);
+        assert.equal(w.wind, "calm");
+        const set = seen.get(climate.space!) ?? new Set();
+        set.add(w.type);
+        seen.set(climate.space!, set);
+      }
+    }
+  for (const [spot, kinds] of seen) assert.ok(kinds.has("clear"), `${spot} is often clear`);
+  const anySpace = [...seen.values()].some((kinds) => [...kinds].some((type) => type !== "clear"));
+  assert.ok(anySpace, `space weather happens (${[...seen].map(([k, v]) => `${k}: ${[...v]}`).join("; ")})`);
+  // asked for rain in open space, the Game Master gets the nearest space weather or clear
+  const open = [...Array(width * height).keys()]
+    .map((i) => worldClimateAt(game, i))
+    .find((climate) => climate.zone === "space" && climate.space === "nebula");
+  if (open) {
+    const fit = worldWeatherFit({ seed: 11, climate: open, day: 5, hour: 12 }, "storm");
+    assert.ok(
+      fit.type === "ion_storm" || fit.type === "clear" || isSpaceWeather(fit.type),
+      `storm in a nebula: ${fit.type}`,
+    );
+    assert.match(worldWeatherNote(fit), /Only space weather happens here/);
+  }
 }
 
 console.log("world-weather regression passed");

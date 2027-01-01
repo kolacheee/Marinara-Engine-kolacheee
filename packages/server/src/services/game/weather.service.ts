@@ -62,6 +62,30 @@ const DESCRIPTIONS: Record<WeatherType, string[]> = {
   hail: ["Pellets of ice clatter from the sky.", "Hailstones bounce off every surface."],
   sandstorm: ["Sand swirls in blinding clouds.", "A choking sandstorm obscures everything."],
   heat_wave: ["The air shimmers with oppressive heat.", "A relentless heat wave bakes the land."],
+  ion_storm: [
+    "An ion storm crackles across space, and sensors fill with static.",
+    "Charged plasma flickers blue around the hull.",
+  ],
+  solar_flare: [
+    "The nearby star flares, and a wave of hard light washes past.",
+    "A solar flare bathes everything in harsh white light.",
+  ],
+  nebula_surge: [
+    "The nebula's gas thickens and glows, hiding what lies ahead.",
+    "Clouds of glowing gas roll past and cut sight to a few hundred metres.",
+  ],
+  debris_shower: [
+    "Rocks and debris streak past in a steady shower.",
+    "Small fragments ping off anything left out in the open.",
+  ],
+  radiation: [
+    "Radiation levels are high here, and every counter clicks.",
+    "The area is flooded with radiation that is invisible but dangerous.",
+  ],
+  gravity_lensing: [
+    "Gravity bends the light, and the stars around smear into arcs.",
+    "Distances look wrong as the gravity well warps the light.",
+  ],
 };
 
 const WEATHER_WIND: Record<WeatherType, Array<"calm" | "breezy" | "windy" | "gale">> = {
@@ -78,6 +102,12 @@ const WEATHER_WIND: Record<WeatherType, Array<"calm" | "breezy" | "windy" | "gal
   hail: ["windy", "gale"],
   sandstorm: ["gale"],
   heat_wave: ["calm", "breezy"],
+  ion_storm: ["calm"],
+  solar_flare: ["calm"],
+  nebula_surge: ["calm"],
+  debris_shower: ["calm"],
+  radiation: ["calm"],
+  gravity_lensing: ["calm"],
 };
 
 const WEATHER_VIS: Record<WeatherType, Array<"clear" | "reduced" | "poor">> = {
@@ -94,6 +124,12 @@ const WEATHER_VIS: Record<WeatherType, Array<"clear" | "reduced" | "poor">> = {
   hail: ["reduced"],
   sandstorm: ["poor"],
   heat_wave: ["clear", "reduced"],
+  ion_storm: ["poor"],
+  solar_flare: ["reduced"],
+  nebula_surge: ["reduced", "poor"],
+  debris_shower: ["reduced"],
+  radiation: ["clear"],
+  gravity_lensing: ["reduced"],
 };
 
 // Core Functions
