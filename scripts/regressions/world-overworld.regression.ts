@@ -353,6 +353,10 @@ try {
   assert.equal(new Set(on.ways).size, on.ways.length, "each way once");
   assert.match(worldWalkText(game, on), new RegExp(`from ${start.name} to `, "u"));
   assert.match(worldWalkText(game, on), /Do not record those days again/);
+  // A night camp set upon where the party already was is no journey: no place and no days of its own.
+  const camp = { ...on, id: "camp-3-5-8", from: on.to, days: 0, ways: [], at: { x: 0, y: 0 } };
+  assert.match(worldWalkText(game, camp, true), /made camp .* travelled nowhere/u);
+  assert.equal(worldWalkTags(game, camp) + worldWalkTags(game, { ...camp, at: undefined }), "");
   // A walk that meets foes on the way has them on the last stretch, with no roadside [place] of their own.
   assert.doesNotMatch(worldWalkText(game, on), /last stretch/);
   assert.match(worldWalkText(game, on, true), /last stretch of the road.*no \[place\] tag/);
