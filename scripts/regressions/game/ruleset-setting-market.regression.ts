@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  isSettingMarket,
   parseRulesetDefinition,
   rulesetItemBook,
   rulesetMarketPlace,
@@ -67,6 +68,14 @@ const at = (size: string, name: string) => {
   for (const held of ["Potion of healing", "Bed linen chest key", "Crown of the moon"]) assert.ok(!ask(held).ok, held);
   const own = marketWithPlainWares(plain, parsed.definition).quote({ item: "Leek pie", count: 1, stacks: [] });
   assert.ok(!own.ok, "a ruleset's own market sells what it says");
+}
+// A ruleset with no money of its own takes the setting's, and its market is the setting's as well: who sells on the road
+// asks the smallest place's prices (arrows from a carter were refused, live playtest, 2027-01-01).
+{
+  const poor = structuredClone(bare);
+  delete poor.items!.currencies;
+  assert.ok(isSettingMarket(rulesetWithSettingGoods(poor, kit).items!.market) && isSettingMarket(market));
+  assert.ok(!isSettingMarket(parsed.definition.items!.market), "a ruleset's own market keeps to its places");
 }
 const [least, most] = [market.places[0]!.id, market.places.at(-1)!.id];
 assert.equal(at(least, cheap.label), "sold");

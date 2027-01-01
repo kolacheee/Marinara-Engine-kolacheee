@@ -335,11 +335,9 @@ export async function loadGameMarket(
     const evaluated = evaluateRulesetSheetLive(definition, build, live?.[normalizeCharacterLookupName(name)], held);
     return resolveRulesetValueRef(definition, build, only.value, evaluated) >= only.atLeast;
   };
-  const at = place?.size
-    ? (rulesetMarketPlace(market, place.size) ?? null)
-    : isSettingMarket(market)
-      ? peddlersPlace(market)
-      : null;
+  const at =
+    (place?.size ? rulesetMarketPlace(market, place.size) : undefined) ??
+    (isSettingMarket(market) ? peddlersPlace(market) : null);
   const layerOptions = gameRulesetLayerOptions(resolved);
   // Who may spot a fake (1.802): every card, the player's first, each with their own bag and live state.
   const spotter = (card: (typeof cards)[number]): RulesetSpotter => ({
@@ -527,7 +525,7 @@ export function loadGameKitMarket(
 ): GameInventoryMarket | undefined {
   const market = kitItems.definition.items?.market;
   if (!market) return undefined;
-  const at = place?.size ? (rulesetMarketPlace(market, place.size) ?? null) : peddlersPlace(market);
+  const at = (place?.size ? rulesetMarketPlace(market, place.size) : undefined) ?? peddlersPlace(market);
   const quoter = marketWithEverydayWares(
     rulesetMarketQuoter(kitItems.definition, book, at, () => true),
     kitItems,

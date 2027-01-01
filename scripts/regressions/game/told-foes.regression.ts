@@ -205,4 +205,5 @@ assert.equal(
   "Sivrel",
 );
 assert.equal(readToldFoes("[foes: Wolf, a guard]").length, 2);
+assert.equal(readToldFoes("[foes: Brask; 2 robbers; indoors in a dark pumphouse with an iron cover]").length, 2);
 console.log("told foes: ok");
