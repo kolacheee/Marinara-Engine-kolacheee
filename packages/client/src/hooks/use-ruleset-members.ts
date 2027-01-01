@@ -2,6 +2,9 @@ import {
   defaultRulesetSheetBuild,
   evaluateRulesetSheet,
   normalizeCharacterLookupName,
+  normalizeGameInventoryStacks,
+  rulesetCardItems,
+  rulesetReadsItems,
   readRulesetLive,
   readRulesetSheetEnvelope,
   rulesetTrackHealth,
@@ -10,8 +13,10 @@ import { useCallback, useMemo } from "react";
 import { rulesetSheetLevel } from "../lib/ruleset-sheet-view";
 import { useChatStore } from "../stores/chat.store";
 import { useGameStateStore } from "../stores/game-state.store";
+import { usePersonas } from "./use-characters";
 import { useChat } from "./use-chats";
 import { useGameRuleset } from "./use-game-ruleset";
+import { useRulesetItemBook } from "./use-ruleset-item-book";
 import { useRulesetDefinitionText } from "./use-ruleset-text";
 
 /** What the game menu and the bars on the map say of a member whose numbers a ruleset's sheet keeps. */
@@ -50,20 +55,43 @@ function useRulesetReader(): {
   const lives = useGameStateStore((state) =>
     state.current?.chatId === chatId ? state.current?.rulesetLive : undefined,
   );
+  // What they wear counts here as it does on the full sheet: a klaive takes its point of Gnosis (Sonnet Werewolf playtest,
+  // 2027-01-01).
+  const wears = !!definition && rulesetReadsItems(definition);
+  const book = useRulesetItemBook(ruleset, undefined, metadata.gameInventedItems);
+  const { data: personas } = usePersonas(wears);
+  const player = (personas as Array<{ id: string; name?: string }> | undefined)?.find(
+    (one) => one.id === chat?.personaId,
+  )?.name;
+  const worn = useMemo(
+    () =>
+      wears && book
+        ? rulesetCardItems(
+            book,
+            normalizeGameInventoryStacks(metadata.gameInventory),
+            (Array.isArray(metadata.gameCharacterCards) ? metadata.gameCharacterCards : []).flatMap(
+              (one: { name?: unknown }) => (typeof one?.name === "string" && one.name.trim() ? [one.name.trim()] : []),
+            ),
+            player,
+          )
+        : undefined,
+    [book, metadata, player, wears],
+  );
   const read = useCallback(
     (stored: Record<string, unknown> | undefined): RulesetMember => {
       if (!definition) return { bars: [], attributes: [], conditions: [] };
       const envelope = readRulesetSheetEnvelope(definition, stored?.rulesetSheet) ?? undefined;
       const build = envelope?.build ?? defaultRulesetSheetBuild(definition);
       const kept = lives?.[normalizeCharacterLookupName(typeof stored?.name === "string" ? stored.name : "")];
-      const live = readRulesetLive(definition, build, kept);
-      const evaluated = evaluateRulesetSheet(definition, build, live);
+      const items = typeof stored?.name === "string" ? worn?.(stored.name.trim()) : undefined;
+      const live = readRulesetLive(definition, build, kept, items);
+      const evaluated = evaluateRulesetSheet(definition, build, items ? { ...live, items } : live);
       const cya = definition.cya?.health;
       const from =
         definition.combat?.health ??
         definition.battle?.health ??
         (cya?.how === "pool" ? { pool: cya.pool } : undefined);
-      const level = rulesetSheetLevel(definition, envelope, kept, undefined);
+      const level = rulesetSheetLevel(definition, envelope, kept, items);
       const health = !from
         ? undefined
         : "pool" in from
@@ -133,7 +161,7 @@ function useRulesetReader(): {
           : {}),
       };
     },
-    [definition, lives, text],
+    [definition, lives, text, worn],
   );
   return { metadata, read: metadata.gameRuleset == null ? undefined : read };
 }

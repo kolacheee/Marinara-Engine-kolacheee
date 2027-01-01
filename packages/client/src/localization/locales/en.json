@@ -7513,7 +7513,7 @@
   "game.dm.screen.queuedToast": "Added to your next message",
   "game.dm.screen.queueEmpty": "Nothing yet. Pick a move below.",
   "game.dm.screen.quick": "Quick moves",
-  "game.dm.screen.secretRoll": "Roll d20 in secret",
+  "game.dm.screen.secretRollDice": "Roll {{dice}} in secret",
   "game.dm.screen.secretRollResult": "Secret roll: {{value}}",
   "game.dm.screen.setNow": "Mark this step as where the story is now",
   "game.dm.screen.settings": "Story settings",

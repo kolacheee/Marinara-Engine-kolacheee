@@ -19916,12 +19916,12 @@ input.ov-edhead__title:not(#ov-x) {
   color: var(--ov-dim);
 }
 /* Two or three choices (story style, violence, GM intro): a compact segmented row, not wide cards. */
-.ov-gsp [role="radiogroup"] {
+.ov-gsp [role="radiogroup"]:not([data-cards]) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem !important;
 }
-.ov-gsp [role="radiogroup"] > button {
+.ov-gsp [role="radiogroup"]:not([data-cards]) > button {
   flex: none !important;
   padding: 0.3125rem 0.75rem !important;
   border-radius: 0.4375rem !important;

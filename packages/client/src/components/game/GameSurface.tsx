@@ -350,7 +350,7 @@ import {
   seedRulesetBattleParty,
   type RulesetCombatSeeds,
 } from "../../lib/ruleset-combat-bridge";
-import { rulesetLadderRows } from "../../lib/ruleset-resolution";
+import { rulesetCheckDice, rulesetLadderRows } from "../../lib/ruleset-resolution";
 import { useSceneAnalysis } from "../../hooks/use-scene-analysis";
 import { useSidecarStore } from "../../stores/sidecar.store";
 import { parsePartyDialogue } from "../../lib/party-dialogue-parser";
@@ -12981,7 +12981,12 @@ function GameSurfaceComponent({
       place: gameSnapshot?.location || storyJournalQuery.data?.where?.[0] || null,
       time: gameSnapshot?.time ?? null,
       weather: gameSnapshot?.weather ?? null,
-      ...(gameRuleset.status === "ok" ? { difficulties: rulesetLadderRows(gameRuleset.definition) } : {}),
+      ...(gameRuleset.status === "ok"
+        ? {
+            difficulties: rulesetLadderRows(gameRuleset.definition),
+            dice: rulesetCheckDice(gameRuleset.definition)[0] ?? null,
+          }
+        : {}),
       story: gameDm.story,
       objectives: storyJournalQuery.data?.objectives ?? [],
       moduleFights: dmModuleFights,
