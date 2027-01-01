@@ -373,7 +373,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const OPENK = new Set(['yard', 'out', 'green', 'field']), BENDK = new Set(['lane', 'street', 'road', 'main', 'alley']), bendOK = !XK || XK.name === 'eastern' || XK.name === 'scrap';
   const CORN = [[-1, 0, 0, -1, (x, y) => [[x, y], [x, y + 1], [x + 1, y]]], [1, 0, 0, -1, (x, y) => [[x + 1, y], [x, y], [x + 1, y + 1]]], [-1, 0, 0, 1, (x, y) => [[x, y + 1], [x + 1, y + 1], [x, y]]], [1, 0, 0, 1, (x, y) => [[x + 1, y + 1], [x + 1, y], [x, y + 1]]]];
   const bendCut = (x, y, k) => { if (!bendOK || !inG(x, y)) return null;
-    if (OPENK.has(k)) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (BENDK.has(ka) && ka === kb && at(x + ax + bx, y + ay + by) === ka && !BENDK.has(at(x - ax, y - ay)) && !BENDK.has(at(x - bx, y - by))) return [tri3(x, y), GT[ka] || 'dirt']; } }
+    if (OPENK.has(k) || (!XK && k === 'lot' && !(P.bid?.[I(x, y)] >= 0))) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (BENDK.has(ka) && ka === kb && at(x + ax + bx, y + ay + by) === ka && !BENDK.has(at(x - ax, y - ay)) && !BENDK.has(at(x - bx, y - by))) return [tri3(x, y), GT[ka] || 'dirt']; } }
     else if (BENDK.has(k)) { for (const [ax, ay, bx, by, tri3] of CORN) { const ka = at(x + ax, y + ay), kb = at(x + bx, y + by); if (OPENK.has(ka) && OPENK.has(kb) && OPENK.has(at(x + ax + bx, y + ay + by)) && at(x - ax, y - ay) === k && at(x - bx, y - by) === k) return [tri3(x, y), GT[ka] || 'grass']; } }
     return null; };
   const seaCorner = (cx, cz) => [[0, 0], [-1, 0], [0, -1], [-1, -1]].some(([dx, dy]) => at(cx + dx, cz + dy) === 'sea');
@@ -586,12 +586,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
     let st = ri(sty.st[0], sty.st[1]);
     // never more than a storey's step from a neighbour already standing: no cliffs of blank party wall
     { const ns = new Set(); for (let y = L.y - 1; y <= L.y + L.d; y++) for (let x = L.x - 1; x <= L.x + L.w; x++) { if (x >= L.x && x < L.x + L.w && y >= L.y && y < L.y + L.d) continue; const o = x >= 0 && y >= 0 && x < MW && y < MH ? lotId[I(x, y)] : -1; if (o >= 0 && lotSt.has(o)) ns.add(lotSt.get(o)); }
-      if (ns.size) st = Math.max(Math.min(st, Math.min(...ns) + 1), Math.max(...ns) - 1, 1); }
+      if (ns.size) st = Math.max(Math.min(st, Math.min(...ns) + 1), Math.max(...ns) - 1, 1);
+      if (!XK && ns.size && (L.id * 7 + L.x) % 10 < 6) st = Math.min(...ns); }   // most of a row keeps its neighbour's height, so eaves and ridges run through (fantasy rewrite panel 1 2027-01-01: neighbouring roofs ran into each other)
     if (L.street === 'square' && P.rank >= 1 && (L.dist === 'rich' || L.dist === 'common' || L.dist === 'craft')) st = Math.max(st, 3);
     if (L.street === 'quay' && L.dist === 'ware') st = Math.max(st, 3);
     if (isInn) st = 3;
     // a village of the old world builds low (fantasy panel r8 2026-12-31: three-storey town houses on the green), and the eastern house is one or two storeys under its roof (eastern panels r6-r8)
     if ((!XK && (P.rank | 0) === 0) || XK?.paper) st = Math.min(st, 2);
+    if (!XK && (P.rank | 0) === 0 && !isInn) st = Math.min(st, L.street === 'square' ? (L.id % 2 ? 2 : 1) : (L.id % 4 === 0 ? 2 : 1));   // a village of cottages, the odd two-storey house on the green (fantasy panels r24-r30 2026-12-31: tall two-storey boxes)
     if (XK?.paper && (P.rank | 0) === 0 && L.id % 3 && !isInn) st = 1;   // an eastern village is mostly single-storey houses round their courts (eastern panel r9 2026-12-31: houses too tall)
     if (XK?.stack && L.f !== 'N') st = L.f === 'S' && L.y + L.d < P.ey + 2 ? Math.min(9, st + 2 + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 3 : 1) + (L.id % 3)) : Math.min(5, st + (L.dist === 'rich' || L.street === 'square' || L.street === 'main' ? 2 : 1));   // towers on the rows facing south north of the market (behind their street from the camera, a skyline over the square), mid-rises elsewhere   // cyber stacks: a storey or two over the town's own height
     if (XK?.paper && !isInn) st = Math.min(st, (P.rank | 0) === 0 ? 1 : L.street === 'main' || L.street === 'square' ? 2 : (L.id % 3 === 0 ? 2 : 1));   /* eastern houses are one storey, shophouses on the main street two (eastern panels r20-r30 2026-12-31: houses too tall) */
