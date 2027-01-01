@@ -155,6 +155,7 @@ Kodama Elder, Old Pine Spirit, Thousand-Root Spirit | =woodhulk
 Lure Bloom, Jungle Maw, Bloom Mother | =bloom skin=#a83c6c accent=#f0b0a0 fur=#4a6a3c size=medium
 Rot Cap | =mushroom
 Walking Corpse | hanbokcorpse:revenant
+Wandering Shibito | kimonocorpse:revenant
 Stiff Corpse | jiangshi:revenant skin=#9aa8a4
 Iron Corpse | imperial:revenant skin=#7a8288 metal=#6a7078 off=spear
 Bronze Armour Corpse | imperial:revenant skin=#8a9a7c metal=#a8783c

@@ -231,6 +231,8 @@ export const FOES = {
   sumo: L('top:barechest bottom:wrapped', 'fight', { ...M, bottom: ['#2c3a6a', '#6a2c3a', '#2e2a34'], trim: '#d8b050', linen: '#ece4d4', accent: '#d8b050' }, { set: 'eastern', male: 1, hair: ['topknot'], wide: 1.6, tall: 1.06 }),
   // the walking dead of older times: village clothes, soaked, and empty hands
   corpse: L('top:tunic~gore bottom:trousers~gore', 'fight', { ...OLD, top: ['#9a8a6c', '#7e866c', '#8a7460'], linen: '#a89a7c', bottom: ['#5a4e40', '#4e4a44'], accent: '#6a1712' }, { hair: ['tousled', 'crop', 'long'], held: 'shamble', mark: 'gore' }),
+  // the Edo dead in a torn kosode and hakama, the topknot come loose (models thread 2027-01-01: Japan shared the Joseon corpse)
+  kimonocorpse: L('top:kosode~gore bottom:hakama~gore', 'fight', { ...M, top: ['#6a6a62', '#5a5448', '#4a5058'], trim: '#3a3a36', linen: '#c8c0ac', bottom: ['#4a4a44', '#58524a'], accent: '#6a1712', shoe: '#c8c0ac' }, { hair: ['chonmage', 'long', 'tousled'], held: 'lurch', mark: 'gore' }),
   hanbokcorpse: L('top:jeogori~gore bottom:baji~gore', 'fight', { ...M, top: ['#cfc8b4', '#b8b4a4'], trim: '#a89e88', linen: '#d8d0bc', bottom: ['#bdb6a2', '#a8a494'], accent: '#6a1712' }, { hair: ['topknot', 'long', 'tousled'], held: 'lurch', mark: 'gore' }),
   // a jiangshi: buried in an official's robe and hat, stiff, its arms straight out
   jiangshi: L('top:cheollik bottom:baji hat:wushamao extra:talisman', 'fight', { ...M, top: ['#2e3c5c', '#3a3448', '#2c4448'], trim: '#b08a3c', accent: '#7a2c28', linen: '#c8c0a8', wood: '#1c1a20', glow: '#e8cc5a' }, { male: 1, hair: ['under'], held: 'stiff' }),

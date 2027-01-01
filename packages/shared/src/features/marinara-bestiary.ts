@@ -1314,7 +1314,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       norse_saga: n("Draugr", "Barrow Draugr@11", "Draugr Lord@21"),
       arabian_nights: n("Desert Mummy", "Tomb Guardian@11", "Sultan's Mummy@21"),
       pirate_isles: n("Drowned Sailor", "Skeleton Crewman@11", "Ghost Ship Captain@21"),
-      feudal_japan: n("Walking Corpse", "Gashadokuro Bones@11", "Gashadokuro@21"),
+      feudal_japan: n("Wandering Shibito", "Gashadokuro Bones@11", "Gashadokuro@21"),
       high_fantasy: n("Barrow Bones", "Grave Legionary@11", "Ossuary Knight@21"),
       wuxia_xianxia: n("Stiff Corpse", "Iron Corpse@11", "Bronze Armour Corpse@21"),
       modern_supernatural: n("Gravewalker", "Charnel Walker@11", "Mausoleum Knight@21"),
