@@ -105,6 +105,8 @@ interface Hd2dTownViewProps {
   held?: string | null;
   /** Those the last turn had speak, and what is known of their looks. */
   people?: ReadonlyArray<{ name: string; about?: FigureLook }>;
+  /** Those the world's maker placed in a building, by their id there, without whoever travels with the party. */
+  residents?: ReadonlyArray<{ id: string; at: string; name: string; about?: FigureLook }>;
   time: { day: number; hour: number; minute: number } | null;
   clockRunning: boolean;
   canWalk: boolean;
@@ -211,6 +213,8 @@ function townPrompt(t: ReturnType<typeof useSettingWords>["t"], id: string, name
       return t("game.town3d.near.doorShut", { name });
     case "doorLocked":
       return t("game.town3d.near.doorLocked", { name });
+    case "doorSealed":
+      return t("game.town3d.near.doorSealed", { name });
     case "doorPicking":
       return t("game.town3d.near.doorPicking");
     case "cellar":
@@ -311,6 +315,7 @@ export function Hd2dTownView({
   game,
   turnKey,
   people,
+  residents,
   told = null,
   held: heldBy = null,
   time,
@@ -372,6 +377,10 @@ export function Hd2dTownView({
   // say so), offered while the party stands in its door, as the 2D town offered it on the building's card.
   /** Whether the party is inside a building of the town. */
   const [inside, setInside] = useState(false);
+  /** Which of the town's buildings that is, and the turn it was gone into at. */
+  const [within, setWithin] = useState<{ id: string; turnKey: string | null } | null>(null);
+  const turnKeyRef = useRef(turnKey);
+  turnKeyRef.current = turnKey;
   /** Its name, for the place card. */
   const [indoors, setIndoors] = useState<string | null>(null);
   const [below, setBelow] = useState<{ at: string; name: string; whole?: boolean } | null>(null);
@@ -488,8 +497,23 @@ export function Hd2dTownView({
     spots,
     sceneWeather,
     partySheets,
+    locked: overworld?.locked,
   });
-  live.current = { hour, day, season, feast, statue, siege, guards, canWalk, town, spots, sceneWeather, partySheets };
+  live.current = {
+    hour,
+    day,
+    season,
+    feast,
+    statue,
+    siege,
+    guards,
+    canWalk,
+    town,
+    spots,
+    sceneWeather,
+    partySheets,
+    locked: overworld?.locked,
+  };
 
   // A loaded checkpoint took this walk back: where it had come to is not kept over the save's own spot, and the game
   // surface draws the town anew from that.
@@ -791,6 +815,11 @@ export function Hd2dTownView({
           canTalk: () => live.current.canWalk,
           debug: true,
           pieces: live.current.town?.pieces,
+          sealed: (door) => {
+            const building = placingRef.current?.byKey.get(door);
+            const place = live.current.town?.buildings.find((each) => each.id === building)?.placeId;
+            return !!place && live.current.locked?.[place] === "sealed";
+          },
           roomsByHand: (door) => {
             const building = placingRef.current?.byKey.get(door);
             const town = live.current.town;
@@ -800,6 +829,7 @@ export function Hd2dTownView({
           onExit: () => {
             removeStoredValue(withinKey(chatId));
             setInside(false);
+            setWithin(null);
             setCounter(null);
             setTavern(null);
             setPlaying(false);
@@ -809,6 +839,11 @@ export function Hd2dTownView({
           },
           onEnter: (door) => {
             setInside(true);
+            const building = placingRef.current?.byKey.get(door.key);
+            // (where the story itself went in, those it told of are there too)
+            setWithin(
+              building ? { id: building, turnKey: followingRef.current || goingBack ? "" : turnKeyRef.current } : null,
+            );
             const toldAs = readToldDoors(chatId, settlementId).find(([key]) => key === door.key);
             setIndoors(
               live.current.town?.buildings.find((each) => each.id === placingRef.current?.byKey.get(door.key))?.name ??
@@ -1097,17 +1132,25 @@ export function Hd2dTownView({
   }, [partySheets, ready]);
   // Those the last turn had speak stand by the party, unless it has walked away from them over the map since.
   const sheetOf = usePersonSheets();
+  // In a building its maker gave somebody, they are there before any turn names them (Sonnet builder playtest, 2027-01-01:
+  // "Visit Quartermaster Korr", and an empty store). Those of the last turn stay where it was told.
+  const placedHere = within && town?.buildings.find((each) => each.id === within.id);
+  const living = placedHere
+    ? (residents ?? []).filter((each) => each.at === placedHere.placeId && placedHere.people.includes(each.id))
+    : [];
+  const toldHere = peopleLeft.get(chatId) === turnKey || (living.length && within?.turnKey === turnKey) ? [] : people;
   const guests = JSON.stringify(
-    peopleLeft.get(chatId) === turnKey
-      ? []
-      : (people ?? []).flatMap(({ name, about }) => {
-          const sheet = sheetOf(name, about);
-          return sheet ? [{ name, sheet }] : [];
-        }),
+    [...(toldHere ?? []), ...living.filter((each) => !toldHere?.some(({ name }) => name === each.name))].flatMap(
+      ({ name, about }) => {
+        const sheet = sheetOf(name, about);
+        return sheet ? [{ name, sheet }] : [];
+      },
+    ),
   );
+  const guestsKey = `${turnKey ?? ""}${living.length ? `|${within!.id}` : ""}`;
   useEffect(() => {
-    if (placed) apiRef.current?.setGuests(JSON.parse(guests), turnKey ?? "");
-  }, [guests, turnKey, placed]);
+    if (placed) apiRef.current?.setGuests(JSON.parse(guests), guestsKey);
+  }, [guests, guestsKey, placed]);
   // The company's carts, stalls, fields and stations: drawn again when one is bought, moved or lost.
   // the businesses the company runs here, so their rooms are furnished for the trade
   const businessRef = useRef<Map<string, { words: string; trade: string }>>(new Map());

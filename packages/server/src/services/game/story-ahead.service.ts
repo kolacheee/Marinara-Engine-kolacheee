@@ -1,6 +1,7 @@
 // Game: the story as the next turn will find it, read after the party walks, opens something or fights, so the quest log
 // follows at once. Nothing is written: the turn itself (generation/run-generation.ts) still trips the events.
 import {
+  gameDungeonDone,
   gameDungeonWalkFromMetadata,
   readToldLedger,
   storyFightBroken,
@@ -85,6 +86,7 @@ export async function storyAhead(
       spends: gameStorySpends(meta),
       clock: gameStoryClock(meta.gameTime),
       player: replies.player,
+      done: gameDungeonDone(meta, game.edits?.maps),
       opened: place ? (dungeonWalk.opened ?? []).map((thing) => ({ place, thing })) : [],
       steps: [
         ...(visit?.steps ?? []).map((step) => ({ place: visit!.settlementId, ...step })),

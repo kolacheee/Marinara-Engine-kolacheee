@@ -11,7 +11,11 @@ import {
   compileGameWorld,
   gameStoryFromMetadata,
   marinaraEnemyFamilyByName,
+  gameDungeonDone,
   parseWorldKit,
+  readStoryLedger,
+  worldPlaceMap,
+  worldSiteLocks,
   storyObjectives,
   storyTurn,
   worldCalendarStartDescribed,
@@ -139,3 +143,84 @@ assert.match(kitTold, /Ila: Ranger\. Abilities: Long Shot/u);
 assert.equal(marinaraEnemyFamilyByName("Night watchman 2", "the_1920s")?.id, "shieldbearer");
 assert.equal(marinaraEnemyFamilyByName("Old-World Sentry", "the_1920s"), undefined);
 assert.equal(marinaraEnemyFamilyByName("Guard dog", "the_1920s"), undefined);
+
+// What a quest asks for is done when it was done before the quest came to it, and a check its step waits for to succeed
+// goes on at a cost when it fails: neither can ever happen again.
+const rows = Array.from({ length: 10 }, (_, y) => (y === 0 || y === 9 ? "#".repeat(12) : `#${".".repeat(10)}#`)).join(
+  "",
+);
+const mapped: GameWorld = {
+  ...game,
+  edits: {
+    editsVersion: 3,
+    onlyMade: true,
+    sites: [{ place: house.id, lock: "sealed" }],
+    maps: [
+      {
+        id: "m1",
+        place: house.id,
+        width: 12,
+        height: 10,
+        ground: rows,
+        entry: { x: 2, y: 8 },
+        chests: [{ id: "c1", x: 5, y: 5, name: "Coffer", holds: [] }],
+      },
+    ],
+  } as never,
+};
+assert.ok(worldPlaceMap(mapped, house.id));
+const early = checkStoryScript(mapped, {
+  storyVersion: 1,
+  checks: [{ id: "wire", skill: "Engineering", difficulty: "hard", fail: { tell: "Sparks fly." } }],
+  quests: [
+    {
+      id: "coffer",
+      title: "The coffer",
+      summary: "Get into it.",
+      main: true,
+      begins: { on: "start" },
+      onBegin: [{ check: "wire" }],
+      steps: [
+        { text: "Cut the wire.", done: { on: "rolled", check: "wire", result: "pass" } },
+        { text: "Open the coffer.", done: { on: "opened", place: house.id, thing: "c1" } },
+      ],
+    },
+  ],
+});
+assert.ok(early.ok, JSON.stringify(early));
+const wired = gameStoryFromMetadata({ gameStory: early.story }, mapped)!;
+const done = gameDungeonDone(
+  { gameMadeDungeons: { [house.id]: { open: [], empty: ["c1"], found: [], gone: [] } } },
+  mapped.edits!.maps,
+);
+assert.deepEqual(done, [{ place: house.id, thing: "c1" }]);
+const played: string[] = [];
+const goOn = (behind: typeof done) => {
+  const now = storyTurn(wired, {
+    game: mapped,
+    replies: played,
+    latest: played.at(-1) ?? null,
+    repliesBefore: played.length,
+    told: [],
+    day: 1,
+    party: [],
+    done: behind,
+    roll: () => ({ passed: false, said: "3 against 16" }),
+  } as unknown as StoryTurnWorld);
+  played.push(`${now.prepend}They go on.`);
+  return now;
+};
+const first = goOn([]);
+const costs = first.tells.some((tell) => /at a cost/u.test(tell)) ? first : goOn([]);
+assert.ok(
+  costs.tells.some((tell) => /at a cost/u.test(tell)),
+  JSON.stringify(costs.tells),
+);
+assert.equal(storyObjectives(wired, costs.state)[0]!.text, "Open the coffer.");
+assert.equal(storyObjectives(wired, goOn([]).state)[0]!.done, false);
+assert.equal(storyObjectives(wired, goOn(done).state)[0]!.done, true);
+assert.ok(readStoryLedger(played).length);
+
+// A building its maker locked is shut inside its town too, until the Game Master opens it.
+assert.equal(worldSiteLocks(mapped, null, []).get(house.id), "sealed");
+assert.equal(worldSiteLocks(mapped, null, ['[map: reveal name="Cheese House"]']).has(house.id), false);

@@ -2891,6 +2891,10 @@ function standAt(to) {
   // a door in a compound's front wall or on a narrow lane: step out until the party stands on open ground, never inside
   // the wall's own top (playtest, 2026-12-23: "go to" a house on Wall lane left the party on the wall's ridge)
   for (let k = 1; k <= 4 && world.hits(L.pos.x, L.pos.y); k++) L.pos.set(h.door[0] - ix * (.35 + k * .4), h.door[1] - iy * (.35 + k * .4));
+  // rather within reach of the door than free but behind its wall, where there is no door to go in by (Sonnet wuxia builder playtest, 2027-01-01)
+  if (Math.hypot(h.door[0] - L.pos.x, h.door[1] - L.pos.y) > .95 || world.hits(L.pos.x, L.pos.y)) { let to = null;
+    for (let d = .25; d < .95 && !to; d += .1) for (const a of [0, .2, -.2, .4, -.4, .6, -.6]) { const s = Math.sin(a * Math.PI / 1.2) * d, c = Math.cos(a * Math.PI / 1.2) * d, X = h.door[0] - ix * c - iy * s, Y = h.door[1] - iy * c + ix * s; if (!world.hits(X, Y)) { to = [X, Y]; break; } }
+    if (to) L.pos.set(...to); }
   if (world.hits(L.pos.x, L.pos.y)) { const c = world.nearFree(Math.floor(L.pos.x), Math.floor(L.pos.y)); L.pos.set(c[0] + .5, c[1] + .5); }
   setBeside(-ix * .3, -iy * .3);
   return true; }
@@ -3274,7 +3278,7 @@ const talkTurn = () => talkTicks++ % 8 === 0;   // who is near changes slowly: n
 function promptTalk(who) { const goods = who && (who.kind === 'stall' || who.kind === 'company');
   showPrompt(who && (goods || opts.canTalk?.() !== false) ? [[who.kind === 'stall' && who.shut ? 'stallShut' : who.kind === 'company' ? `own_${who.what || 'stall'}` : who.kind === 'stall' || who.kind === 'guard' || who.kind === 'guest' ? who.kind : 'person', who.name ?? null, who.kind === 'stall' && who.shut ? null : 'KeyE']] : null); }
 function promptOutdoors() { const c = flapNear(.55); if (c) return showPrompt([['cellar', null, 'KeyE']]);
-  const h = doorNear(1.0); if (h) return showPrompt([['door', doorInfo(h).label, 'KeyE']]);   // a door in a side wall is easy to miss: which one is at hand, and how to go in
+  const h = doorNear(1.0); if (h) return showPrompt([opts.sealed?.(doorKey(h)) ? ['doorSealed', doorInfo(h).label, null] : ['door', doorInfo(h).label, 'KeyE']]);   // a door in a side wall is easy to miss: which one is at hand, and how to go in
   if (wayDownNear()) return showPrompt([['below', null, 'KeyE']]);
   if (talkTurn()) promptTalk(talkNear()); }
 function talkNear() { const W = world; if (!W || !W.lead) return null; const met = guestNear(W, W); const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
@@ -3311,6 +3315,7 @@ function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNam
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); $('sky').hidden = true; IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
+  if (opts.sealed?.(doorKey(h))) { world.leftDoor = h; return null; }   // its maker keeps it shut until the story opens it
   if (h.shop && !sellsAt(h)) h.shop = false;
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });

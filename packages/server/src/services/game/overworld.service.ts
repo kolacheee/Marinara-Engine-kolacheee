@@ -3204,6 +3204,11 @@ export function createOverworld(db: DB) {
     if (spot && !label) return new GameRouteRefusal(400, { error: "A spot needs its words." });
     if (!spot && !worldTownDoor(found.town, to))
       return new GameRouteRefusal(400, { error: "No such place in this town." });
+    const door = spot ? undefined : found.town.buildings.find((each) => each.id === to)?.placeId;
+    if (world && door && world.edits?.sites?.some((site) => site.place === door && site.lock !== "open")) {
+      const { locks } = await overworldPlace(chatId, meta, world);
+      if (locks.has(door)) return new GameRouteRefusal(400, { error: "The party cannot enter that place yet." });
+    }
     if (to === found.at && walked === undefined)
       return new GameRouteRefusal(400, { error: "The party is already there." });
     const path = walked === undefined ? (worldTownPath(found.town, found.at, to) ?? []) : [];
