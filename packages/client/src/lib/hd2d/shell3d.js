@@ -227,6 +227,13 @@ export function buildShell(b, pl, X) {
     geo('gold', new THREE.BoxGeometry(.04, .4, .04), new THREE.Matrix4().makeTranslation(cx, y0 + 2.6, cz)); }
   // an open court laid to grass (a cloister garth, a garden) shows turf, not the building's paving
   for (const q of pl.floors[0].rooms) if (q.open && (/grass|garden/.test(q.floor || '') || /worship|chapel/.test(b.role))) { box('turf', q.x0 * sx, q.y0 * sy, .004, (q.x1 + 1) * sx, (q.y1 + 1) * sy, .02, 'b');
+    // a temple court (eastern rewrite panels 3-5 2027-01-01: every court plain grass): a paved walk on the axis, a stone lantern each side of it and a bronze
+    // burner on it before the main hall, and a pair of trimmed pines in the far corners when the court is deep enough
+    if (X.kitName === 'eastern' && /worship/.test(b.role) && q.x1 - q.x0 >= 2 && q.y1 - q.y0 >= 1) { const mid = (q.x0 + q.x1 + 1) / 2, yb = q.y0 + .8, ya = q.y1 + .2;
+      box('path', (mid - .5) * sx, q.y0 * sy, .02, (mid + .5) * sx, (q.y1 + 1) * sy, .04, 'b');
+      for (const dx of [-1.3, 1.3]) { const u = (mid + dx) * sx, v = ((q.y0 + q.y1 + 1) / 2) * sy; box('stone', u - .2, v - .2, 0, u + .2, v + .2, .12, 'b'); box('stone', u - .07, v - .07, .12, u + .07, v + .07, .7, 'b'); box('lamp', u - .15, v - .15, .7, u + .15, v + .15, .98, 'b'); box('roof_slate', u - .24, v - .24, .98, u + .24, v + .24, 1.08, 'b'); }
+      { const u = mid * sx, v = ((q.y0 + q.y1 + 1) / 2) * sy; box('iron', u - .26, v - .26, .3, u + .26, v + .26, .62, 'b'); for (const [ex, ez] of [[-.18, -.18], [.14, -.18], [-.02, .14]]) box('iron', u + ex, v + ez, 0, u + ex + .05, v + ez + .05, .3, 'b'); box('iron', u - .1, v - .1, .62, u + .1, v + .1, .85, 'b'); }
+      if (q.y1 - q.y0 >= 2 && q.x1 - q.x0 >= 4) for (const cx2 of [q.x0 + .6, q.x1 + .4]) { const u = cx2 * sx, v = (q.y0 + .6) * sy; box('wood', u - .05, v - .05, 0, u + .05, v + .05, 1.1, 'b'); for (let t = 0; t < 3; t++) box(t % 2 ? 'fl_g' : 'elsteel', u - .32 + t * .08, v - .32 + t * .08, .9 + t * .55, u + .32 - t * .08, v + .32 - t * .08, 1.35 + t * .55, 'b'); } }
     // a church's open ground is its churchyard (fantasy panel r5 2026-12-31: paved platforms, no graves): headstones in rows, a path left clear down the middle
     if (/worship|chapel/.test(b.role) && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern')) { const mid = (q.x0 + q.x1) / 2;
       for (let y = q.y0; y <= q.y1; y += 2) for (let x = q.x0; x <= q.x1; x++) { if (Math.abs(x - mid) < 1 || (x * 7 + y * 3) % 5 === 0) continue; const u = (x + .3) * sx, v = (y + .4) * sy; box('ashlar_dark', u, v, 0, u + .4 * sx, v + .1 * sy, .55); } } }
