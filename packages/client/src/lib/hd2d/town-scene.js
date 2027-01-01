@@ -457,7 +457,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (dx) cube('ashlar', x + 1 - .09, bot, y, x + 1 + .09, top, y + 1, 64, 64, 'b'); else cube('ashlar', x, bot, y + 1 - .09, x + 1, top, y + 1 + .09, 64, 64, 'b'); } }
   Bk.setLift(null);
   // bridges: stone parapets over the river, timber rails over the ditch and streams
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'bridge') continue;
+  // a road laid straight over a canal is a bridge all the same: water both sides of it gets the parapets (modern panels r1-r3 2027-01-01: roads crossing the canal with no bridge)
+  const XROAD = new Set(['main', 'street', 'road', 'lane', 'alley']), crossW = (x, y) => XROAD.has(at(x, y)) && ((WATERK.has(at(x, y - 1)) && WATERK.has(at(x, y + 1))) || (WATERK.has(at(x - 1, y)) && WATERK.has(at(x + 1, y))) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WATERK.has(at(x + dx, y + dy)) && at(x - dx, y - dy) === 'bridge'));
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (at(x, y) !== 'bridge' && !crossW(x, y)) continue;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (!WATERK.has(n)) continue; const big = n === 'river';
       const [x0, z0, x1, z1] = dx > 0 ? [x + .86, y, x + 1, y + 1] : dx < 0 ? [x, y, x + .14, y + 1] : dy > 0 ? [x, y + .86, x + 1, y + 1] : [x, y, x + 1, y + .14];
       const along = dy !== 0 ? 'x' : 'z', post = (t, k, w, h, y0 = 0) => { const px = along === 'x' ? x + t : (x0 + x1) / 2, pz = along === 'z' ? y + t : (z0 + z1) / 2; cube(k, px - w, y0, pz - w, px + w, y0 + h, pz + w, 16, 16, ''); };
@@ -568,6 +570,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch)$/.test(key) ? roof : key === 'door' ? door : null; }; }
   const houseTint = (L) => { if (houseTintX) return houseTintX(L); const t = rngOf(seed * 1291 + ((L.plot ?? L.id) + 1) * 613), wash = WASH[Math.floor(t() * WASH.length)], roof = .88 + t() * .2, rw = 1 + (t() - .5) * .06, tim = t() < .3 ? [.62, .6, .6] : t() < .5 ? [1.12, 1.06, 1] : [1, 1, 1], paint = PAINT[Math.floor(t() * PAINT.length)];
     return (key) => /^plaster_/.test(key) ? wash : /^roof_(terra|brown|slate|thatch|flat)$/.test(key) ? [roof * rw, roof, roof / rw] : /^shutter_|^door$/.test(key) ? paint : key === 'beam' ? tim : null; };
+  // no house stands in the water: a lot whose ground runs into a canal or stream is left a garden (modern panels r1-r3 2027-01-01: houses standing in the canal)
+  { const WETK = new Set(['stream', 'river', 'sea', 'ditch']); for (const L of lots) { let wet = false; for (let y = Math.floor(L.y); y < Math.ceil(L.y + L.d) && !wet; y++) for (let x = Math.floor(L.x); x < Math.ceil(L.x + L.w); x++) if (WETK.has(at(x, y))) { wet = true; break; } if (wet) { dropLot.add(L.id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && lotId[i] === L.id) P.g[i] = 'yard'; } } }
   for (const L of lots) { swapDone(); yield;
     if (dropLot.has(L.id) || siteIds.has(L.id)) continue;
     Bk.setLift(lotPlat[L.id]);
