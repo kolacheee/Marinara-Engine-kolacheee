@@ -283,17 +283,23 @@ function CompanyMenu({
     <details>
       <summary>{t("game.company.menu.summary")}</summary>
       {menu.today.length ? (
-        <ul className="gm-proplist">
+        <div className="gm-proplist">
           {menu.today.map((item) => {
             const pinned = menu.pinned.includes(item.name);
             return (
-              <li key={item.name}>
-                <strong>{item.name}</strong>
-                {menu.signature === item.name ? ` (${t("game.company.menu.signatureMark")})` : ""}
-                {menu.special === item.name ? ` (${t("game.company.menu.specialMark")})` : ""}{" "}
-                {t("game.company.menu.itemLine", { stock: item.stock, week: item.week })}
-                {item.tags.length ? ` ${t("game.company.menu.tags", { tags: item.tags.join(", ") })}` : ""}
-                {item.appeal < 0.9 ? ` ${t("game.company.menu.tired")}` : ""}{" "}
+              <div key={item.name} className="gm-proprow">
+                <span>
+                  <strong className="gm-propname">
+                    {item.name}
+                    {menu.signature === item.name ? ` (${t("game.company.menu.signatureMark")})` : ""}
+                    {menu.special === item.name ? ` (${t("game.company.menu.specialMark")})` : ""}
+                  </strong>
+                  <small>
+                    {t("game.company.menu.itemLine", { stock: item.stock, week: item.week })}
+                    {item.tags.length ? ` ${t("game.company.menu.tags", { tags: item.tags.join(", ") })}` : ""}
+                    {item.appeal < 0.9 ? ` ${t("game.company.menu.tired")}` : ""}
+                  </small>
+                </span>
                 <button
                   type="button"
                   className="gm-button is-small"
@@ -322,10 +328,10 @@ function CompanyMenu({
                     {t("game.company.menu.signature")}
                   </button>
                 ) : null}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       ) : (
         <p>{t("game.company.menu.empty")}</p>
       )}
@@ -389,12 +395,14 @@ function CompanySuppliers({
     <details>
       <summary>{t("game.company.supply.summary")}</summary>
       <p className="gm-muted">{t("game.company.supply.hint")}</p>
-      <ul className="gm-proplist">
+      <div className="gm-proplist">
         {orders.map((o, i) => {
           const sellers = offering(o.item);
           return (
-            <li key={o.item}>
-              <strong>{o.item}</strong>{" "}
+            <div key={o.item} className="gm-proprow">
+              <strong className="gm-propname" style={{ flexBasis: "100%" }}>
+                {o.item}
+              </strong>
               <label>
                 {t("game.company.supply.keep")}{" "}
                 <input
@@ -410,7 +418,7 @@ function CompanySuppliers({
                 />
               </label>{" "}
               <label>
-                {t("game.company.supply.most", { price: worldHomeSaid(o.most, currency) })}{" "}
+                {t("game.company.supply.most", { currency: worldHomeSaid(1, currency).replace(/^1\s*/, "") })}{" "}
                 <input
                   type="number"
                   min={0}
@@ -463,10 +471,10 @@ function CompanySuppliers({
               >
                 {t("game.company.supply.remove")}
               </button>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
       <div className="gm-proprow">
         <select value={adding} disabled={busy} onChange={(e) => setAdding(e.target.value)}>
           <option value="">{t("game.company.supply.pick")}</option>
@@ -531,22 +539,28 @@ function CompanyAnimals({
       <summary>{t("game.company.animals.summary")}</summary>
       <p className="gm-muted">{t("game.company.animals.hint")}</p>
       {here.herds.length ? (
-        <ul className="gm-proplist">
+        <div className="gm-proplist">
           {here.herds.map((h) => {
             const waiting = Object.entries(h.ready ?? {}).filter(([, n]) => n >= 1);
             return (
-              <li key={h.kind}>
-                <strong>{t(`game.company.animals.kind.${h.kind}`, { count: h.count })}</strong>{" "}
-                {h.sick
-                  ? t("game.company.animals.sick")
-                  : (h.hungry ?? 0) > 0
-                    ? t("game.company.animals.hungry")
-                    : t("game.company.animals.well")}
-                {waiting.length
-                  ? ` ${t("game.company.animals.waiting", {
-                      goods: waiting.map(([good, n]) => `${Math.floor(n)} ${good}`).join(", "),
-                    })}`
-                  : ""}{" "}
+              <div key={h.kind} className="gm-proprow">
+                <span>
+                  <strong className="gm-propname">
+                    {t(`game.company.animals.kind.${h.kind}`, { count: h.count })}
+                  </strong>
+                  <small>
+                    {h.sick
+                      ? t("game.company.animals.sick")
+                      : (h.hungry ?? 0) > 0
+                        ? t("game.company.animals.hungry")
+                        : t("game.company.animals.well")}
+                    {waiting.length
+                      ? ` ${t("game.company.animals.waiting", {
+                          goods: waiting.map(([good, n]) => `${good} (${Math.floor(n)})`).join(", "),
+                        })}`
+                      : ""}
+                  </small>
+                </span>
                 <button
                   type="button"
                   className="gm-button is-small"
@@ -565,10 +579,10 @@ function CompanyAnimals({
                     {t("game.company.animals.butcher", { count })}
                   </button>
                 ) : null}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       ) : null}
       <label>
         {t("game.company.animals.count")}{" "}
@@ -595,7 +609,7 @@ function CompanyAnimals({
                 holds: p.holds,
                 price: worldHomeSaid(p.price, currency),
               })}
-              {here.pens[p.pen] ? ` (${here.pens[p.pen]})` : ""}
+              {here.pens[p.pen] ? ` · ${t("game.company.animals.built", { count: here.pens[p.pen] })}` : ""}
             </button>
           ))}
         </div>
