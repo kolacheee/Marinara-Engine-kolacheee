@@ -31,6 +31,8 @@ export const seedOf = (name) => {
 /** kit: a folder of party-sprites. name: who they are. As person() gives them. */
 export function companion(kit, name, look) {
   if (look) {
+    // a child, or somebody of a cozy world, goes in a townsperson's clothes and not in a fighter's
+    if ((look.kid === true || look.unarmed) && !look.folk) look = { ...look, folk: true };
     if (typeof look.as === "string" && look.as) name = look.as; // known by another name before
     const own = described(kit, name, look);
     if (own) return own; // of the people they are said to be (dressed)
@@ -99,6 +101,8 @@ const SHAPED = {
   slim: ["rectangle", "slim"],
 };
 const ARMOURED = new Set(["mail", "plate", "cuirass", "lamellar"]);
+/** what a fighter's legs go with */
+const ARMED_IN = new Set([...ARMOURED, "leatherarmor", "jerkin", "tunic", "scraparmor", "marine", "riot", "surcoat"]);
 /** nothing told but that they are one of the townsfolk */
 const FOLK = Object.freeze({ folk: true });
 const HEX = /^#[0-9a-f]{6}$/,
@@ -326,7 +330,11 @@ export function dressed(kit, L, make, me) {
     };
     const now = R.parts.find((x) => x.startsWith("bottom:"))?.slice(7),
       dress = SKIRTED.has(now) || /^(robeskirt|qun|robes|techskirt|starskirt|ragskirt|wrapped)$/.test(now);
-    if (!bottom && dress) R = wear(R, "bottom", BELOW[kit] ?? "trousers");
+    // ...and nobody told in a waistcoat has a knight's legs and shield below it
+    const plated = !ARMED_IN.has(top) && /^(plates|mail|greaves|armor|leatherarmor)$/.test(now);
+    if (!bottom && (dress || plated)) R = wear(R, "bottom", BELOW[kit] ?? "trousers");
+    if (!ARMED_IN.has(top) && !L.arm)
+      R = { ...R, parts: R.parts.filter((x) => !/^extra:(shield|buckler|kiteshield|roundshield)$/.test(x)) };
   }
   // a blouse goes into the skirt; a tunic's own skirt would stand through it
   const blouse = R.fem && top === "tunic" && (bottom === "skirt" || bottom === "hem");
@@ -396,8 +404,14 @@ export function dressed(kit, L, make, me) {
   if (hex(L.trimColor)) col.trim = L.trimColor;
   if (WAIST.includes(L.belt)) {
     R = { ...R, parts: [...R.parts.filter((x) => !WAIST.includes(x.slice(6))), "extra:" + L.belt] };
-    if (hex(L.beltColor)) col.sash = L.beltColor;
+    if (hex(L.beltColor)) {
+      col.sash = L.beltColor;
+      // (the sash that comes with eastern robes)
+      if (kit === "wuxia_xianxia" && !hex(L.cloakColor)) col.accent = L.beltColor;
+    }
   }
+  // robes told in two colors have the second in the sash too, not one of the setting's own
+  else if (hex(L.trimColor) && kit === "wuxia_xianxia") col.sash = col.accent = L.trimColor;
   if (hex(L.cloakColor)) col.accent = L.cloakColor;
   if (blouse && hex(L.topColor)) col.linen = L.topColor;
   if (hex(L.underColor)) col.linen = L.underColor;
@@ -422,6 +436,8 @@ export function dressed(kit, L, make, me) {
     delete face.iris2;
   }
   if (L.old && !L.kid) face.mark = "elder";
+  else if (L.old === false)
+    for (const k of ["mark", "mark2"]) if (/^(elder|aged|weathered)$/.test(face[k] ?? "")) delete face[k];
   if (FACE_PARTS.mark.includes(L.mark)) face.mark = L.mark;
   const kid = L.kid === true;
   if (kid || L.unarmed)
@@ -465,6 +481,7 @@ export function dressed(kit, L, make, me) {
       kid,
       old: L.old,
       variant: L.animal,
+      fur: hex(L.furColor),
     });
   // in the colours of whom they serve, over clothes of no colour of their own
   if (L.colours) F = inColours(F, L.colours, !!hex(L.topColor));

@@ -14,13 +14,18 @@ import {
   worldAddedPersonNamed,
   worldAnimalFigure,
   worldAnimalTold,
+  worldCalendarDays,
   worldCast,
   worldEditsSchema,
   worldEditsVersioned,
+  worldHistory,
   worldHomeSaid,
+  worldMarketBook,
   worldOutInTheLand,
   worldPeopleNamed,
   worldPlaceIs,
+  worldPlayerLooks,
+  worldPlayerText,
   worldTown,
   worldWhereYouAreText,
   type GameWorld,
@@ -205,6 +210,43 @@ assert.deepEqual(dungeonSiteHere(visit)!.state.called, { holder: "bandit", lord:
 const marks = await dungeonFoeMarks(visit);
 assert.ok(marks.some((mark) => mark.members.some((member) => member.name === "bandit" && member.person)));
 assert.equal(marks.flatMap((mark) => mark.members).filter((member) => member.name === "Kelda Rafter").length, 1);
+
+// ── A burrow with foes lies out in the land even when it was written as in the village, and the player's character is
+// the player's alone (Sonnet builder playtest, 2026-12-31) ──
+const den = readWrittenWorldPart({ ...described, part: "places" } as never, {
+  places: [{ name: "Badger's Burrow", layer: inner, near: dell.id, far: "in", foes: { who: "badgers" } }],
+});
+assert.ok(den.ok && "places" in den.value);
+assert.notDeepEqual(den.value.places[0]!.at, dell.at);
+const cast = readWrittenWorldPart({ ...described, part: "people" } as never, {
+  player: { name: "Pip", role: "The village's new messenger", species: "squirrel", years: 10, look: "a green scarf" },
+  people: [
+    { place: dell.id, name: "Pip", role: "Messenger" },
+    { place: dell.id, name: "Juniper", role: "A friend" },
+  ],
+});
+assert.ok(cast.ok && "people" in cast.value);
+assert.deepEqual(
+  cast.value.people.map((person) => person.name),
+  ["Juniper"],
+);
+const { player } = make({ ...village.edits, player: (cast.value as { player?: unknown }).player }).edits!;
+assert.equal(figureLook(worldPlayerLooks(player)).animal, "squirrel");
+assert.match(worldPlayerText(player), /Pip[\s\S]*squirrel[\s\S]*new messenger/u);
+assert.doesNotMatch(worldPlayerText(player, true), /squirrel/u, "who they are is the persona's");
+
+// ── And nobody leads, celebrates or sells what its maker never made ──
+assert.deepEqual(worldHistory(small).leaders, {});
+assert.ok(!worldHistory(small).events.some((event) => event.kind === "leadership"));
+const year = { from: 0, to: 365 };
+const feasts = (game: GameWorld) =>
+  worldCalendarDays(game, year, { names: [], placeId: dell.id }).flatMap((day) => day.festivals);
+assert.ok(feasts(plain).length > 0);
+assert.deepEqual(feasts(small), []);
+const book = { entries: ["Brass lantern", "Longsword", "Rope"].map((name) => ({ name })) };
+const goods = (game: GameWorld, place: string) => worldMarketBook(book, game, place).entries.map((each) => each.name);
+assert.deepEqual(goods(small, "The Lantern Shop"), ["Brass lantern"]);
+assert.deepEqual(goods(small, "Hazel Crumb"), ["Brass lantern", "Longsword", "Rope"]);
 
 // ── How hard placed enemies are ──
 const skeleton = marinaraBestiaryNames("high_fantasy").find((each) => /walking skeleton/iu.test(each.about))!;

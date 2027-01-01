@@ -21835,6 +21835,7 @@
   "ui.game.gamesessionreplay.watchAgain": "Watch again",
   "ui.game.gamesetupshare.chooseJson": "Choose a reusable Game mode setup JSON file, not the readable text summary.",
   "ui.game.gamesetupshare.connectionUnavailable": "{{name}} is unavailable; select a model before starting.",
+  "ui.game.gamesetupshare.experienceFile": "This is an experience file, not a game setup file. To use it, open Experiences in the first step and choose “Import an experience file”.",
   "ui.game.gamesetupshare.gameNameField": "game name",
   "ui.game.gamesetupshare.gmUnavailable": "{{name}} is unavailable; using a standalone narrator.",
   "ui.game.gamesetupshare.groundingUnavailable": "The lorebooks chosen for the world map are unavailable; using Game setup instead.",

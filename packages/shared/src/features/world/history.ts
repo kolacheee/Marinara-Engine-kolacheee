@@ -92,6 +92,7 @@ function wholeHistory(game: GameWorld): WorldHistory {
     game.brief,
     game.world.generatorVersion,
     [...ledByHand(game.edits)],
+    game.edits?.onlyMade === true,
   ]);
   const hit = cache.get(key);
   if (hit) return hit;
@@ -101,7 +102,17 @@ function wholeHistory(game: GameWorld): WorldHistory {
   // An Earth world's past is the real one: no invented events, rulers or lost towns, only what the setting itself
   // says and what really befell its cities; who keeps each place and how the groups get on stay, as the start of
   // play's own story.
-  const history = game.brief.earth ? { ...run, events: earthEvents(game, run), leaders: {}, lost: [] } : run;
+  const made = ledByHand(game.edits);
+  const history = game.brief.earth
+    ? { ...run, events: earthEvents(game, run), leaders: {}, lost: [] }
+    : game.edits?.onlyMade
+      ? // A world of only its maker's own has no leaders they never named (Sonnet builder playtest, 2026-12-31).
+        {
+          ...run,
+          events: run.events.filter((event) => event.kind !== "leadership"),
+          leaders: Object.fromEntries(Object.entries(run.leaders).filter(([group]) => made.has(group))),
+        }
+      : run;
   cache.set(key, history);
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
   return history;

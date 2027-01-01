@@ -962,7 +962,7 @@ const IN_STREETS =
   /\b(?:\w*shop|store|market|bazaar|bakery|bakehouse|butchery?|grocer(?:y|'?s)?|inn|tavern|pub|bar|cafe|caf\u00e9|teahouse|tea ?house|restaurant|diner|saloon|hotel|hostel|boarding ?house|post ?office|(?:town|guild|village|city) ?hall|guildhall|office|bank|school|library|theat(?:er|re)|cinema|smithy|forge|clinic|hospital|pit ?head|wash ?house|harbou?r|docks?|wharf|quay|mill|chapel|church|pharmacy|apothecary|barber|tailor|bath ?house|police station|courthouse|museum|gallery|gym|arcade|night ?club|casino)s?\b/iu;
 const OUT_OF_TOWN =
   /\b(?:outside|beyond|miles?|leagues?|hours?|days?|abandoned|ruin(?:s|ed)?|caves?|cliffs?|islands?|in the (?:woods|forest|hills|mountains|desert|wilds?|marsh|swamp)|on the road|roadside|wayside|out in)\b/iu;
-function worldStandsInStreets(place: { name: string; note?: string }): boolean {
+export function worldStandsInStreets(place: { name: string; note?: string }): boolean {
   const is = place.note?.split(/[.;:!?,]\s|\s(?:that|where|which|who|run|kept|owned|with|known|famous)\s/iu)[0] ?? "";
   return IN_STREETS.test(`${place.name} ${is}`) && !OUT_OF_TOWN.test(`${place.name} ${place.note ?? ""}`);
 }

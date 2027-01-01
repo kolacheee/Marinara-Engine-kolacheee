@@ -8,7 +8,7 @@ import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
 import { worldAnimalFigure, worldAnimalPeople } from "./animal-figures.js";
 import { worldStream, type WorldPlace } from "./compile.js";
-import { worldPlaceNamed } from "./edits.js";
+import { worldPlaceNamed, type WorldEdits } from "./edits.js";
 import { WORLD_HOLD_KINDS, WORLD_HOLD_NAMES } from "./hold-kinds.js";
 import { worldSpareNames } from "./person-names.js";
 import {
@@ -42,6 +42,32 @@ export const worldAgeSaid = (age: string) => (age === "in their prime" ? "in the
 /** "a girl" of nine, never "a woman, 9". */
 export const worldSexSaid = (sex: WorldSex, years?: number) =>
   years !== undefined && years < 16 ? (sex === "woman" ? "girl" : "boy") : sex;
+
+/** The looks a world's maker gave the player's character, in words a figure can be made from; "" where they told none. */
+export function worldPlayerLooks(player: WorldEdits["player"]): string {
+  if (!player || !(player.sex || player.species || player.years || player.look)) return "";
+  const { sex, years, species, look } = player;
+  return [
+    `a ${sex ? worldSexSaid(sex, years) : years !== undefined && years < 13 ? "child" : "person"}`,
+    ...[species, years ? `${years} years old` : "", look].filter(Boolean),
+  ].join(", ");
+}
+
+/** Who the player's character is, for the Game Master. With a persona (`persona`) only their part in the story: who they
+ *  are is the persona's. */
+export function worldPlayerText(player: WorldEdits["player"], persona = false): string {
+  if (!player) return "";
+  const looks = worldPlayerLooks(player);
+  return [
+    ...(persona
+      ? []
+      : [
+          ...(player.name ? [`Called in the story: ${player.name}`] : []),
+          ...(looks ? [`Who they are: ${looks}`] : []),
+        ]),
+    ...(player.role ? [`Their part in this world, as its maker wrote it: ${player.role}`] : []),
+  ].join("\n");
+}
 
 /** The words a kit's people are drawn in when the kit leaves them out. Plain, setting-neutral words. */
 export const WORLD_PEOPLE_DEFAULTS = Object.freeze({

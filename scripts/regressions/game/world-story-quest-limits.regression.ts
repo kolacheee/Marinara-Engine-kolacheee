@@ -25,6 +25,7 @@ import {
   type GameWorld,
   type StoryScriptInput,
 } from "../../../packages/shared/src/index.js";
+import { gameStoryClock } from "../../../packages/server/src/services/game/time.service.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);
@@ -58,6 +59,8 @@ const away = game.world.places.find((place) => ["Ashford", "Millbrook"].includes
 
 type Quest = NonNullable<StoryScriptInput["quests"]>[number];
 const HOUR = 60;
+// A game that has saved no time yet still has a clock: its first limit was begun without one and never ran out.
+assert.equal(typeof gameStoryClock(undefined), "number");
 
 /** A game played reply by reply: each turn's clock, and what the Game Master wrote after the Engine's own part. */
 function play(quests: Quest[]) {
@@ -135,6 +138,9 @@ const after: Quest = {
   assert.equal(lost.state.flags.lost, 11, "the limit's own and the quest's");
   assert.ok(lost.tells.some((tell) => tell.startsWith("Time is up") && tell.includes("The river takes the bell.")));
   assert.equal(lost.state.lasting, undefined, "nothing is counted any more");
+  // Lost for good: the Game Master is reminded of it on the turns after (Sonnet builder playtest, 2026-12-31).
+  const said = storyTurnPromptText(play([bell]).story, next(200 + 48 * HOUR));
+  assert.match(said, /Quests that are over\.[^\n]*\n- "The drowned bell": lost\. .*The river takes the bell\./);
   const [first, second] = log(200 + 48 * HOUR);
   assert.equal(first!.failed, true);
   assert.equal(first!.left, undefined);

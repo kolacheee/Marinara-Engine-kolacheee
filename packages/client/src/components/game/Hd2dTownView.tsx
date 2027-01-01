@@ -943,25 +943,37 @@ export function Hd2dTownView({
                   toldDoor: (words, taken) => indexLib.toldDoor(index, words, taken, sceneChron),
                 };
                 // For the Places window: what the story knows by name, then the town's own great buildings near its middle.
-                const story = [...byKey].flatMap(([key, id]) => {
-                  const name = live.current.town?.buildings.find((each) => each.id === id)?.name;
-                  return name && !homeWordsRef.current.has(key) ? [[key, name] as const] : [];
-                });
+                // The places of the world itself first: a quest's teahouse and shrine fell off the end of a long list
+                // (Sonnet builder playtest, 2026-12-31).
+                const buildingOf = (id: string) => live.current.town?.buildings.find((each) => each.id === id);
+                const story = [...byKey]
+                  .flatMap(([key, id]) => {
+                    const name = buildingOf(id)?.name;
+                    return name && !homeWordsRef.current.has(key)
+                      ? [[key, name, buildingOf(id)?.placeId !== undefined] as const]
+                      : [];
+                  })
+                  .sort((a, b) => Number(b[2]) - Number(a[2]));
+                const ofWorld = story.filter(([, , own]) => own).length;
                 const seen = new Set<string>();
-                const greats = index.greats.flatMap(({ key }) => {
+                // (none in a world of only its maker's own: nobody made them)
+                const made = game.edits?.onlyMade === true;
+                const greats = (made ? [] : index.greats).flatMap(({ key }) => {
                   if (story.some(([known]) => known === key)) return [];
                   const words = indexLib.spotWords(index, key).replace(/^the /, "");
                   if (seen.has(words)) return [];
                   seen.add(words);
                   return [[key, words.charAt(0).toUpperCase() + words.slice(1)] as const];
                 });
-                setNamed([...story, ...greats].slice(0, 12));
+                setNamed(
+                  [...story.map(([key, name]) => [key, name] as const), ...greats].slice(0, Math.max(12, ofWorld)),
+                );
                 // For the end-to-end check: where the world's buildings stand.
                 (window as unknown as { __hd2dPlacing?: unknown }).__hd2dPlacing = { byKey: [...byKey] };
                 const streets = under ? (api?.streets() ?? null) : null;
                 saveMutation.mutate({
                   chatId,
-                  brief: { settlementId, text: indexLib.townBrief(index, realCity?.pop) },
+                  brief: { settlementId, text: indexLib.townBrief(index, realCity?.pop, made) },
                   // The town's plan kept as first seen, so its streets never move.
                   ...(live.current.town?.hd2d && !live.current.town.hd2d.kept ? { kept: { settlementId, spec } } : {}),
                   ...(streets ? { below: { settlementId, streets } } : {}),

@@ -161,7 +161,12 @@ export async function gameHomePlayerName(db: DB, chatId: string): Promise<string
     personaCharacterId: chat.personaCharacterId,
     mode: chat.mode,
   });
-  return identity?.name ?? null;
+  if (identity?.name) return identity.name;
+  // Without a persona the game screen calls them "Player", and so does their card: nobody else of the party.
+  const cards = readMetadata(chat.metadata).gameCharacterCards;
+  return Array.isArray(cards) && cards.some((card: { name?: unknown } | null) => card?.name === "Player")
+    ? "Player"
+    : null;
 }
 
 export function gameHomeStacks(metadata: unknown): GameInventoryStack[] {

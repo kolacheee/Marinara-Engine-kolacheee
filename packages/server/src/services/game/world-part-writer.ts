@@ -15,6 +15,8 @@ import {
   worldEditIssues,
   worldEditsSchema,
   worldOutInTheLand,
+  worldPlayerText,
+  worldStandsInStreets,
   worldPlaceReach,
   worldShoreNear,
   worldTerrainEntries,
@@ -46,7 +48,7 @@ export interface WorldPartInput {
 /** What a part's proposals are, by part: each list or object goes into the edit layer or the story as it stands. */
 export type WorldPartWritten =
   /** `companions`: who of them travels with the player from the start, by id (a whole world's description only). */
-  | { people: NonNullable<WorldEdits["addedPeople"]>; companions?: string[] }
+  | { people: NonNullable<WorldEdits["addedPeople"]>; companions?: string[]; player?: WorldEdits["player"] }
   | { places: NonNullable<WorldEdits["added"]> }
   | { plan: NonNullable<NonNullable<WorldEdits["towns"]>[number]["plan"]> }
   | { quests: StoryScript["quests"]; endings?: StoryScript["endings"] }
@@ -117,6 +119,7 @@ function worldWords(input: WorldPartInput): string {
   return [
     kitWords(game.kit),
     ...(brief.premise ? [`Premise: ${brief.premise}`] : []),
+    ...(game.edits?.player ? [`The player's character:`, worldPlayerText(game.edits.player)] : []),
     ...(brief.groups.length
       ? [`Groups: ${brief.groups.map((group) => `${group.name}${group.note ? ` (${group.note})` : ""}`).join("; ")}`]
       : []),
@@ -171,10 +174,11 @@ function worldWords(input: WorldPartInput): string {
 
 const SHAPES: Record<WorldPart, (input: WorldPartInput) => string[]> = {
   people: (input) => [
-    `Return {"people": [{"place", "name", "role", "sex", "species", "noFigure", "years", "look", "manner", "wants", "secret", "leads"${input.described ? `, "companion"` : ""}}]}.`,
+    `Return {"people": [{"place", "name", "role", "sex", "species", "noFigure", "years", "look", "manner", "wants", "secret", "leads"${input.described ? `, "companion"` : ""}}]${input.described ? `, "player": {"name", "role", "sex", "species", "years", "look"}` : ""}}.`,
     ...(input.described
       ? [
           `- "companion" is true only for someone the maker says travels with the player from the start ("my friend Rowan comes with me"). Their "place" is where the game starts. Leave it out for everyone else.`,
+          `- "player" is the character the player plays, only when the maker says who that is ("you are a young squirrel messenger", "the player is a retired detective"): "name" if they have one, "role" one or two lines on their part in the story, and the rest as for people. They are never in "people" too. Leave out what the maker does not say, and leave "player" out when they say nothing of them.`,
         ]
       : []),
     `- "place" is the id of the settlement they live in, or of a place inside one. "role" is their work or standing in a few words (at most 40 characters).`,
@@ -297,6 +301,9 @@ function checkedEdits(
   return issues.length ? { ok: false, issues } : { ok: true, edits: parsed.data };
 }
 
+/** What lies out in the land by its name, whatever is said of it. */
+const WILD =
+  /\b(?:burrow|cave|cavern|grotto|mine|den|lair|nest|ruins?|tunnels?|crypt|barrow|tomb|quarry|woods?|forest|grove|swamp|marsh|peak|falls)s?\b/iu;
 const DIRECTIONS: Record<string, [number, number]> = {
   north: [0, -1],
   northeast: [0.7, -0.7],
@@ -347,7 +354,13 @@ function cellFor(
 
 type Read = { ok: true; value: WorldPartWritten } | { ok: false; issues: string[] };
 
-function readPeople(input: WorldPartInput, rows: Row[]): Read {
+function readPeople(input: WorldPartInput, listed: Row[], told?: unknown): Read {
+  const player = isRecord(told) ? only(told, ["name", "role", "sex", "species", "years", "look"]) : {};
+  const playerSaid = Object.keys(player).length > 0;
+  // The player's character is nobody the player could meet.
+  const rows = listed.filter(
+    (row) => !player.name || String(row.name).trim().toLowerCase() !== String(player.name).trim().toLowerCase(),
+  );
   const next = new Map<string, number>();
   for (const { id, placeId } of input.game.edits?.addedPeople ?? [])
     next.set(placeId, Math.max(next.get(placeId) ?? 0, Number(id.slice(id.lastIndexOf("-e") + 2)) || 0));
@@ -381,14 +394,18 @@ function readPeople(input: WorldPartInput, rows: Row[]): Read {
     };
   });
   const checked = checkedEdits(input.game, {
-    addedPeople: [...(input.game.edits?.addedPeople ?? []), ...fresh] as WorldEdits["addedPeople"],
+    ...(rows.length
+      ? { addedPeople: [...(input.game.edits?.addedPeople ?? []), ...fresh] as WorldEdits["addedPeople"] }
+      : {}),
+    ...(playerSaid ? { player: player as WorldEdits["player"] } : {}),
   });
   if (!checked.ok) return checked;
   const companions = input.described ? fresh.filter((_, at) => rows[at]!.companion === true).map(({ id }) => id) : [];
   return {
     ok: true,
     value: {
-      people: checked.edits.addedPeople!.slice(-fresh.length),
+      people: fresh.length ? checked.edits.addedPeople!.slice(-fresh.length) : [],
+      ...(playerSaid ? { player: checked.edits.player } : {}),
       ...(companions.length ? { companions: companions.slice(0, STORY_PARTY_MAX) } : {}),
     },
   };
@@ -413,11 +430,14 @@ function readPlaces(input: WorldPartInput, rows: Row[]): Read {
     else if (!near || near.depth !== depth) issues.push(`"${name}": "near" must be the id of a settlement.`);
     else {
       const settlement = at === depth;
-      // What the settlement's own description names is part of it, however far out it was written (live playtest,
-      // 2026-12-31: a village's pithead lay three hours from its washhouse).
-      const part =
-        row.far !== "day" && row.far !== "distant" && spokenOf(near.note ?? "", name.replace(/^the\s+/iu, ""));
-      const inside = !settlement && (row.far === "in" || row.far === undefined || part);
+      // A village's own pithead or teahouse stands in it, even written as a walk away (live playtest, 2026-12-31: it lay
+      // three hours from its washhouse). A burrow, a cave or a den with foes is out in the land, even written as in it
+      // (Sonnet builder playtest, 2026-12-31: a badger's burrow was a house on the street).
+      const streets = worldStandsInStreets({ name, note: typeof row.note === "string" ? row.note : undefined });
+      const wild = isRecord(row.foes) || WILD.test(name);
+      const inside =
+        !settlement &&
+        (row.far === "in" || row.far === undefined ? streets || !wild : row.far === "close" && streets && !wild);
       const cell = inside
         ? near.at
         : cellFor(
@@ -578,13 +598,14 @@ export function readWrittenWorldPart(input: WorldPartInput, data: unknown): Read
   if (input.part === "opening") return readOpening(input, data);
   if (input.described && isRecord(data)) {
     if (input.part === "people" && Array.isArray(data.people) && !data.people.length)
-      return { ok: true, value: { people: [] } };
+      return readPeople(input, [], data.player);
     if (input.part === "places" && Array.isArray(data.places) && !data.places.length)
       return { ok: true, value: { places: [] } };
   }
   const rows = listOf(data, input.part);
   if (!rows) return { ok: false, issues: [`Return {"${input.part}": [...]} with at least one entry.`] };
-  if (input.part === "people") return readPeople(input, rows);
+  if (input.part === "people")
+    return readPeople(input, rows, input.described && isRecord(data) ? data.player : undefined);
   if (input.part === "places") return readPlaces(input, rows);
   return input.part === "quests" ? readQuests(input, rows) : readKnowledge(input, rows);
 }

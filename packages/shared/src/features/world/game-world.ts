@@ -589,7 +589,7 @@ export function worldWhereYouAreText(
       );
     }
     const guards = worldTownColors(game, present ?? null, home.id);
-    if (guards)
+    if (guards && !game.edits?.onlyMade)
       lines.push(`- Its guards wear ${guards.words}${guards.of === keeper ? "" : `, the colors of ${guards.of}`}.`);
     // Generator 9: the peoples who live nearby, the nearest in full.
     // The ones the story brought in are among them, with their own past.
@@ -602,7 +602,8 @@ export function worldWhereYouAreText(
         (present?.peoples ?? []).map((people) => ({ ...people, allies: [], rivals: [] })),
       ),
     ];
-    worldPeoplesNear(peoples, home)
+    // (whom the maker never wrote stays out: the generated ones have a spokesman of their own)
+    (game.edits?.onlyMade ? [] : worldPeoplesNear(peoples, home))
       .slice(0, 2)
       .forEach((people, index) => lines.push(...worldPeopleLines(people, index === 0, peoples)));
     const past = worldPlacePast(history, home, 4);
