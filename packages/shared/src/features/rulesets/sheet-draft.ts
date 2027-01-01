@@ -1,7 +1,13 @@
 // A companion who joins a running game on a ruleset, with nothing on their sheet: what the model is asked for, and what
 // of its answer goes on the sheet. It works from any ruleset's own fields, skills and lists, and takes somebody already
 // in the party as the measure of how strong the newcomer may be.
-import type { RulesetCatalogEntry, RulesetDefinition, RulesetSheetBuild } from "../../schemas/ruleset.schema.js";
+import {
+  rowsFromCatalogEntry,
+  type RulesetCatalogEntry,
+  type RulesetDefinition,
+  type RulesetSheetBuild,
+} from "../../schemas/ruleset.schema.js";
+import { RULESET_CATALOG_ROW_KEY } from "../../schemas/ruleset-entry-issues.js";
 import { recordOrEmpty } from "../../utils/json-record.js";
 import { defaultRulesetSheetBuild } from "./sheet-math.js";
 import { rulesetSheetBuildIsBlank } from "./sheet-builder.js";
@@ -217,17 +223,38 @@ export function readRulesetSheetDraft(
       const value = held(column, row[column.id]) ?? column.default;
       if (value !== undefined) made[column.id] = value as Scalar;
     }
+    // Where it came from stays with it: its uses are priced and healed by that, and a rest gives them back.
+    const ref = row[RULESET_CATALOG_ROW_KEY];
+    if (typeof ref === "string") made[RULESET_CATALOG_ROW_KEY] = ref;
     const first = list.columns.find((column) => column.type === "text");
     const called = first ? plain(String(made[first.id] ?? "")) : "";
     if (first && (!called || rowsOf(listId).some((other) => plain(String(other[first.id] ?? "")) === called))) return;
     rowsOf(listId).push(made);
   };
-  const entries = Object.values(input.entries ?? {}).flat();
+  const entries = Object.entries(input.entries ?? {}).flatMap(([catalog, all]) =>
+    all.map((entry) => ({ catalog, entry })),
+  );
+  const take = ({ catalog, entry }: (typeof entries)[number]) => {
+    for (const { list, row } of rowsFromCatalogEntry(catalog, entry)) add(list, row);
+  };
+  /** The one entry a written row is, by its name in a list that entry writes to. */
+  const entryOf = (listId: string, row: Record<string, unknown>) => {
+    const first = sheet.lists.find((one) => one.id === listId)?.columns.find((column) => column.type === "text");
+    const name = first ? plain(String(row[first.id] ?? "")) : "";
+    if (!first || !name) return undefined;
+    const same = entries.filter(
+      ({ entry }) =>
+        plain(entry.label) === name &&
+        entry.rows?.some((one) => one.list === listId && plain(String(one.values[first.id] ?? "")) === name),
+    );
+    return same.length === 1 ? same[0] : undefined;
+  };
   for (const pick of Array.isArray(said.picks) ? said.picks.slice(0, 24) : []) {
     const wanted = plain(String(pick));
-    const entry = entries.find((one) => plain(one.label) === wanted || one.id === pick);
-    if (!entry) continue;
-    for (const row of entry.rows ?? []) add(row.list, row.values);
+    const found = entries.find((one) => plain(one.entry.label) === wanted || one.entry.id === pick);
+    if (!found) continue;
+    const { entry } = found;
+    take(found);
     for (const [id, value] of Object.entries(entry.grants?.sets ?? {})) {
       const field = sheet.fields.find((one) => one.id === id);
       const kept = field && held(field, value);
@@ -235,7 +262,14 @@ export function readRulesetSheetDraft(
     }
   }
   for (const [id, rows] of Object.entries(recordOrEmpty(said.lists)))
-    if (Array.isArray(rows)) for (const row of rows.slice(0, 16)) add(id, recordOrEmpty(row));
+    if (Array.isArray(rows))
+      for (const row of rows.slice(0, 16)) {
+        // (a fighter's Second Wind written by hand healed nothing and waited for a night: D&D playtest, 2027-01-01)
+        const written = recordOrEmpty(row);
+        const known = entryOf(id, written);
+        if (known) take(known);
+        else add(id, written);
+      }
   for (const [id, rows] of Object.entries(build.lists)) if (!rows.length) delete build.lists[id];
 
   return rulesetSheetBuildIsBlank(definition, build) ? null : build;

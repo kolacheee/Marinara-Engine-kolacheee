@@ -130,6 +130,7 @@ import {
   worldSiteLocks,
   worldSites,
   worldKitArtFamily,
+  worldKitWords,
   worldSupplies,
   worldSupplyFeeds,
   worldSecondMeals,
@@ -2236,6 +2237,8 @@ export function createOverworld(db: DB) {
   const EVERYDAY_BELONGINGS: Record<string, readonly string[]> = {
     modern: ["Phone", "House keys", "Wallet"],
     jazz_age: ["House keys", "Wallet"],
+    frontier: ["Pocketknife", "Tobacco pouch"],
+    victorian: ["Latchkey", "Purse", "Pocket handkerchief"],
   };
 
   async function overworldStartingPurse(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
@@ -2251,7 +2254,7 @@ export function createOverworld(db: DB) {
         ? Math.round((await overworldDayFood(chatId, meta, world, money.everyday)) * STARTING_PURSE_DAYS * members)
         : 0;
     // What anybody has in their pockets (Sonnet vampire playtest, 2026-12-25: tins and batteries, and no phone).
-    const belongings = EVERYDAY_BELONGINGS[worldKitArtFamily(world.kit) ?? ""] ?? [];
+    const belongings = worldKitWords(EVERYDAY_BELONGINGS, world.kit, "") ?? [];
     const [carriers, player] = [await overworldWorkers(chatId, meta), await gameHomePlayerName(db, chatId)];
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {

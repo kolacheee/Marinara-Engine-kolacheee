@@ -1,5 +1,8 @@
 // Game: ending a session (#10605): the summary the model writes, campaign progression, morale and HUD widgets, and
 // fitting the transcript into the prompt.
+import { parseStoredRulesetLive } from "../storage/game-state.storage.js";
+import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
+import { renderGameRulesetSheetBlocks } from "./ruleset-sheet-turn.service.js";
 import {
   type SessionSummary,
   type HudWidget,
@@ -389,6 +392,8 @@ export function buildSessionConclusionMessages(args: {
   transcriptMessageCount: number;
   transcriptTruncated: boolean;
   latestState: unknown;
+  /** The party's ruleset sheets as the session ends, which the cards leave out. */
+  partySheets?: string[];
   currentStoryArc: string | null;
   currentPlotTwists: string[];
   currentPartyArcs: PartyArc[];
@@ -412,6 +417,15 @@ export function buildSessionConclusionMessages(args: {
 
   if (args.latestState) {
     userLines.push("", "Current game state:", JSON.stringify(args.latestState, null, 2));
+  }
+
+  // (a summary gave level 1 and 7 HP for a wizard at level 2 with 12: Sonnet D&D playtest, 2027-01-01)
+  if (args.partySheets?.length) {
+    userLines.push(
+      "",
+      "The party's character sheets as the session ends. Levels, health, resources and conditions in the summary and its statsSnapshot are these, not what the transcript said earlier:",
+      ...args.partySheets,
+    );
   }
 
   const nextSessionRequest = args.nextSessionRequest?.trim();
@@ -485,6 +499,8 @@ export function fitSessionConclusionMessages(args: {
   transcriptText: string;
   transcriptMessageCount: number;
   latestState: unknown;
+  /** The party's ruleset sheets as the session ends, which the cards leave out. */
+  partySheets?: string[];
   currentStoryArc: string | null;
   currentPlotTwists: string[];
   currentPartyArcs: PartyArc[];
@@ -508,6 +524,7 @@ export function fitSessionConclusionMessages(args: {
     transcriptMessageCount: args.transcriptMessageCount,
     transcriptTruncated,
     latestState: args.latestState,
+    partySheets: args.partySheets,
     currentStoryArc: args.currentStoryArc,
     currentPlotTwists: args.currentPlotTwists,
     currentPartyArcs: args.currentPartyArcs,
@@ -548,6 +565,7 @@ export function fitSessionConclusionMessages(args: {
       transcriptMessageCount: args.transcriptMessageCount,
       transcriptTruncated,
       latestState: args.latestState,
+      partySheets: args.partySheets,
       currentStoryArc: args.currentStoryArc,
       currentPlotTwists: args.currentPlotTwists,
       currentPartyArcs: args.currentPartyArcs,
@@ -568,4 +586,19 @@ export function fitSessionConclusionMessages(args: {
     messages: fit.trimmed ? fit.messages : conclusionMessages,
     transcriptTruncated,
   };
+}
+
+/** The party's sheets as they stand in the game, for the session's summary; none in a game without a ruleset. */
+export async function sessionEndSheets(
+  meta: Record<string, unknown>,
+  state: { rulesetLive?: unknown } | null | undefined,
+): Promise<string[]> {
+  if (meta.gameRuleset == null) return [];
+  const resolved = resolveGameRuleset(meta, await loadRulesetRegistry());
+  if (resolved.status !== "ok") return [];
+  return renderGameRulesetSheetBlocks(
+    resolved.definition,
+    meta.gameCharacterCards,
+    parseStoredRulesetLive(state?.rulesetLive),
+  );
 }

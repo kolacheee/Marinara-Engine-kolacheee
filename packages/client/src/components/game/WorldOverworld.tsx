@@ -359,6 +359,9 @@ export function WorldOverworld({
   useEffect(() => {
     if (turnSeen.current === turnKey || !turnKey) return;
     if (!goesIn || !inSettlement) return;
+    // Under the ground only where the story goes there: a told town 2 hours from a watchtower opened the gate of the dwarf
+    // hold nearest to it on the map. (Sonnet D&D playtest, 2027-01-01)
+    if (homeAt?.hold && !opening && !district && toldPlace?.id !== homeAt.id) return;
     turnSeen.current = turnKey;
     followedTurns.set(chatId, "map");
     if (homeAt?.hold) enterMutation.mutate({ chatId, place: homeAt.id });

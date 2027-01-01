@@ -451,6 +451,12 @@ const FOLK = {
   ],
   the_1920s: [
     ["hood", /./],
+    // the Wild West shares the 1920s' figures (figureKit): its own foes by their names first
+    ["cattlebaron", /cattle baron|rancher|range-war boss|outlaw chief/i],
+    ["lawman", /deputy|marshal|sheriff|ranger|lawman|posse/i],
+    ["rifleman", /sharpshooter|buffalo hunter|bushwhacker|rifleman|sniper/i],
+    ["gunslinger", /gunslinger|hired gun|regulator|gunfighter|drifter|bounty/i],
+    ["outlaw", /outlaw|rustler|bandit|road agent|night rider|desperado|card sharp|train robber|gang/i],
     ["gangster", /gangster|tommy|drum|soldier|heavy|lieutenant/i],
     ["gunman", /gunman|gunsel|shooter|hitman|detective|agent|killer|stick/i],
     ["mobboss", /boss|don\b|captain|kingpin|chief|ringleader/i],
@@ -493,7 +499,9 @@ const ROUGH =
   /raider|bandit|brigand|pirate|robber|outlaw|marauder|reaver|looter|smuggler|poacher|highway|thug|goon|ruffian|cutthroat|mugger|hooligan|gang|\btoughs?\b|\bbravos?\b|\bbull(?:y|ies)\b/i;
 /** not somebody's calling unless their name says so */
 const LAWFUL =
-  "guard knight priest noble commoner executioner beatcop riotcop corpsec trooper heavytrooper imperial".split(" ");
+  "guard knight priest noble commoner executioner beatcop riotcop corpsec trooper heavytrooper imperial lawman".split(" ");
+// the Wild West's figures sit in the 1920s' list but are only ever drawn by name, never as a 1920s fight's unnamed rough
+const NAMED_ONLY = new Set(["cattlebaron", "rifleman", "gunslinger", "outlaw"]);
 const dice = (s) => {
   let x = (Math.abs(s) * 48271 + 11) % 2147483647 || 7;
   return () => (x = (x * 16807) % 2147483647) / 2147483647;
@@ -776,7 +784,7 @@ export function rolesFor(who) {
   // nobody's calling is known. By name, half are somebody of their own (folk3d/companion.js), the rest the setting's rougher sort
   const own = `/party-sprites/${kit}/0.png?who=${encodeURIComponent(full ?? who.id)}${who.look ? `&look=${encodeURIComponent(JSON.stringify(who.look))}` : ""}`;
   if (who.name && seed % 2) return { party: own };
-  const rough = FOLK[kit].map(([k]) => k).filter((k) => !LAWFUL.includes(k));
+  const rough = FOLK[kit].map(([k]) => k).filter((k) => !LAWFUL.includes(k) && !NAMED_ONLY.has(k));
   return { kind: rough[(seed >> 1) % rough.length], seed, col: {}, ...look };
 }
 /** The figure itself: { root, update(dt, speed), mover, who, dispose, beast } */

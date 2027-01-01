@@ -69,6 +69,7 @@ import {
   buildMoraleMetadataUpdates,
   type CampaignProgressionState,
   applyCampaignProgressionPayload,
+  sessionEndSheets,
 } from "./session-conclusion.js";
 import { loadGameInventoryItemBook } from "./game-inventory.service.js";
 import { withoutSessionAdvancedMemory } from "../advanced-memory.js";
@@ -616,6 +617,7 @@ export function createGameSessions(
       transcriptText,
       transcriptMessageCount: relevantMessages.length,
       latestState,
+      partySheets: await sessionEndSheets(meta, latestState),
       currentStoryArc,
       currentPlotTwists,
       currentPartyArcs,
@@ -1135,6 +1137,7 @@ export function createGameSessions(
       transcriptText,
       transcriptMessageCount: relevantMessages.length,
       latestState,
+      partySheets: await sessionEndSheets(meta, latestState),
       currentStoryArc,
       currentPlotTwists,
       currentPartyArcs,
