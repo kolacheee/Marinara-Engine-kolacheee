@@ -245,7 +245,7 @@ function place(G: Grid, r: Rnd, slot: number, n: number, box: DungeonRoom | null
     const i = c.y * G.w + c.x;
     if (G.props[i]! >= 0) continue;
     // never in front of a doorway (round-40 panel: a freezer in a lab's door): a cell beside open floor outside its room
-    if (box && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const x = c.x + dx!, y = c.y + dy!; return (x < box.x || x >= box.x + box.w || y < box.y || y >= box.y + box.h) && G.floor(x, y); })) continue;
+    if (box && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([dx, dy]) => { const x = c.x + dx!, y = c.y + dy!; return (x < box.x || x >= box.x + box.w || y < box.y || y >= box.y + box.h) && G.floor(x, y); })) continue;
     G.props[i] = slot;
     if (!walkOver && !G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) {
       G.props[i] = -1;
@@ -1001,6 +1001,8 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     way = P(4, Math.floor((rb0 + rb1) / 2));
   }
   G.keepLargest();
+  // the turn drawn before any prop pass, so a change to how props are set leaves the plan as it was (round-46 panel)
+  const flipX = r() < 0.5, flipY = r() < 0.5;
   // anchors and rows
   // a midship hall has the spine through its middle: its core stands to one side, off the walkway (round-41 panel)
   const hc = coreUp ? (across ? { x: heart.x + Math.floor(heart.w / 2), y: heart.y + 2 } : { x: heart.x + 2, y: heart.y + Math.floor(heart.h / 2) }) : { x: heart.x + Math.floor(heart.w / 2), y: heart.y + Math.floor(heart.h / 2) };
@@ -1077,6 +1079,8 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     for (let y = heart.y; y < heart.y + heart.h; y++) for (let x = heart.x; x < heart.x + heart.w; x++) if (G.open(x, y)) { area++; if (G.props[y * w + x]! >= 0) have++; }
     const want = Math.floor(area * 0.22) - have;
     if (want > 0) { const got = place(G, r, rowSlot, want, heart, "wall"); if (got < want) place(G, r, rowSlot, want - got, heart, "open"); }
+    // a clear ring round the core (round-46 panel: a party member drawn inside the reactor)
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && G.props[(hc.y + dy) * w + hc.x + dx] === rowSlot) G.props[(hc.y + dy) * w + hc.x + dx] = -1;
   }
 
   // each kind's own working pieces, always there (round-37 panel: engines with no generator, hydroponics with no grow rack)
@@ -1087,7 +1091,7 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
   // area 1 is the airlock the party comes in by (round-4 panel: the words put the way out in another room)
   const ordered = [airlock ?? rooms[0]!, ...modules, heart];
   // turned about by seed, so the way in is not always on the same side (round-3 panel 2026-12-31: one skeleton)
-  return mirrored({ ground: G.ground, rooms: ordered, props: G.props, way }, w, h, r() < 0.5, r() < 0.5);
+  return mirrored({ ground: G.ground, rooms: ordered, props: G.props, way }, w, h, flipX, flipY);
 }
 
 /** A layout flipped left to right and/or top to bottom. */
