@@ -27,6 +27,7 @@ import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
+  companyBuildingId,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   dungeonSetForPlace,
   worldCityQuarter,
@@ -66,6 +67,7 @@ import {
 } from "../../hooks/use-game";
 import { ApiError } from "../../lib/api-client";
 import { useEndHome } from "../../hooks/use-end-home";
+import { useGameCompany } from "../../hooks/use-game-company";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartyWalkers } from "./PartySpriteArt";
 import type { FigureLook } from "../../lib/figure-look";
@@ -155,13 +157,30 @@ const housed = (homes: readonly WorldHome[] | undefined) =>
   (homes ?? []).filter((home) => home.kind !== "stall" && home.kind !== "field" && !lodgingOf(home));
 
 /** What the party's company has here, for the scene: its buildings by their doors, and what it keeps out of doors. */
-const companyScene = (town: TownState | null | undefined, homeWords: ReadonlyMap<string, string>): Hd2dCompany => {
+const companyScene = (
+  town: TownState | null | undefined,
+  homeWords: ReadonlyMap<string, string>,
+  /** The business each company building runs, by its words, in the setting's words ("Bar and grill"). */
+  business: ReadonlyMap<string, { words: string; trade: string }> = new Map(),
+): Hd2dCompany => {
   const homes = town?.homes ?? [];
   const byWords = new Map(housed(homes).map((home) => [home.words, home]));
   return {
     rooms: [...homeWords].flatMap(([key, words]) => {
       const home = byWords.get(words);
-      return home ? [[key, { kind: home.kind ?? "home", stations: home.stations ?? [] }] as const] : [];
+      const trade = business.get(words);
+      return home
+        ? [
+            [
+              key,
+              {
+                kind: home.kind ?? "home",
+                stations: home.stations ?? [],
+                ...(trade ? { business: trade.words, trade: trade.trade } : {}),
+              },
+            ] as const,
+          ]
+        : [];
     }),
     pieces: [
       ...Array.from({ length: town?.carts ?? 0 }, () => "cart" as const),
@@ -745,7 +764,7 @@ export function Hd2dTownView({
           partySheets: live.current.partySheets,
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
-          company: companyScene(live.current.town, homeWordsRef.current),
+          company: companyScene(live.current.town, homeWordsRef.current, businessRef.current),
           busyText: t("game.town3d.building"),
           promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
           canTalk: () => live.current.canWalk,
@@ -1069,13 +1088,25 @@ export function Hd2dTownView({
     if (placed) apiRef.current?.setGuests(JSON.parse(guests), turnKey ?? "");
   }, [guests, turnKey, placed]);
   // The company's carts, stalls, fields and stations: drawn again when one is bought, moved or lost.
+  // the businesses the company runs here, so their rooms are furnished for the trade
+  const { data: companyView } = useGameCompany(chatId);
+  const businessRef = useRef<Map<string, { words: string; trade: string }>>(new Map());
+  businessRef.current = new Map(
+    (companyView?.company.buildings ?? []).flatMap((b) => {
+      const words = b.trade
+        ? companyView?.trades?.find((each) => each.buildingId === companyBuildingId(b) && each.trade === b.trade)?.words
+        : undefined;
+      return words && b.trade ? [[b.words, { words, trade: b.trade }] as const] : [];
+    }),
+  );
+  const businessKey = JSON.stringify([...businessRef.current]);
   const companyKey = JSON.stringify([
     town?.carts ?? 0,
     (town?.homes ?? []).map((home) => [home.words, home.kind ?? "", home.stations ?? []]),
   ]);
   useEffect(() => {
-    if (ready) apiRef.current?.setCompany(companyScene(live.current.town, homeWordsRef.current));
-  }, [companyKey, ready]);
+    if (ready) apiRef.current?.setCompany(companyScene(live.current.town, homeWordsRef.current, businessRef.current));
+  }, [companyKey, businessKey, ready]);
 
   // The narration box lies over the bottom of the view: the town is told how much it covers, so the party is kept in
   // the middle of what is left to see (playtest, 2026-12-23: the party stood half hidden behind the box's top edge).

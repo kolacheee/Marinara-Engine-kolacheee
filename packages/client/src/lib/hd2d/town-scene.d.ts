@@ -27,7 +27,7 @@ export interface Hd2dWhere {
 /** What the party's company has in a town. */
 export interface Hd2dCompany {
   /** Buildings it owns: door key -> what it is and the crafting stations in it. */
-  rooms: Iterable<readonly [string, { kind: string; stations: readonly string[] }]>;
+  rooms: Iterable<readonly [string, { kind: string; stations: readonly string[]; business?: string; trade?: string }]>;
   /** What it keeps out of doors, one entry each: its carts and stalls on the square, its fields. */
   pieces: ReadonlyArray<"cart" | "stall" | "field">;
 }
