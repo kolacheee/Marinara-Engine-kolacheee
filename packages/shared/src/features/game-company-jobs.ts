@@ -3,6 +3,8 @@
 // station the company owns there, selling the stash's goods from its shop, or a paid shift in the settlement.
 // Reserves earn no XP, but like everybody they learn life skills from the work they do, at a slower pace (the owner,
 // 2026-12-22: no XP for people who are never in fights, unless there is a life skill system).
+import { shipCalled, shipMaxHull, type GameShip } from "./ships/ships.js";
+import { shipMendsItem, shipRepairStint, shipRepairWork } from "./ships/repair.js";
 import type { GameInventoryQuality, GameInventoryStack } from "../utils/game-inventory-stacks.js";
 import type { GameCompany, CompanyJob, CompanyStash } from "./game-company.js";
 import {
@@ -136,6 +138,8 @@ export interface CompanyJobWorld {
   seasonOf?: (day: number) => CompanyDiners["season"];
   /** Winter days are short: windows give less light to a day's work. */
   winter?: boolean;
+  /** The company's ships, for repair work: changed in place by a day of it (ships/repair.ts). */
+  ships?: GameShip[];
   /** Where people taken in an attack near these places are held: a real place on the map (the nearest site, or
    *  else the nearest other settlement). None: nobody is taken. */
   hideout?: (near: readonly string[]) => { id: string; name: string } | undefined;
@@ -473,6 +477,7 @@ export function companyJobDay(args: {
   const { company, reserve, job, world, day } = args;
   let market = args.market;
   const out: CompanyJobDay = { made: {}, earned: 0 };
+  if (job?.kind === "repair") return { day: companyShipRepairDay(args), market };
   if (!job || job.kind === "rest" || job.kind === "guard" || reserve.post.kind !== "place") return { day: out, market };
   const placeId = reserve.post.placeId;
   const place = world.places[placeId];
@@ -811,4 +816,44 @@ export function companyJobLine(
   if (what.length)
     return `${name} ${what.join("; ")} ${over}${stopped ? ` (then stopped: ${stopped.replace(/-/g, " ")})` : ""}.`;
   return `${name} could not ${job.kind}: ${(stopped ?? "nothing to do").replace(/-/g, " ")}.`;
+}
+
+/** A reserve's day of repair on the company's ships (the owner 2027-01-01: someone in the company repairs them, as a job
+ *  anyone can be given). They work aboard with the party (in the camp) or where the party is; the first damaged ship
+ *  gets the day, with the materials in the stash there or, aboard, in the party's bags. */
+function companyShipRepairDay(args: Parameters<typeof companyJobDay>[0]): CompanyJobDay {
+  const { reserve, world, company } = args;
+  const out: CompanyJobDay = { made: {}, earned: 0 };
+  const ships = world.ships ?? [];
+  const ship = ships.find((each) => each.hull < shipMaxHull(each) || each.down?.length);
+  if (!ships.length) return { ...out, stopped: "needs-ship" };
+  if (!ship) return { ...out, stopped: "ship-whole" };
+  const aboard =
+    reserve.post.kind === "camp" || (reserve.post.kind === "place" && reserve.post.placeId === world.partyAt);
+  if (!aboard) return { ...out, stopped: "ship-away" };
+  const mends = shipMendsItem(ship);
+  const pile =
+    reserve.post.kind === "place"
+      ? (company.stashes[reserve.post.placeId] ??= { items: [], money: 0, orders: [] }).items
+      : (args.inventory as GameInventoryStack[]);
+  const held = pile.filter((stack) => same(stack.name, mends)).reduce((sum, stack) => sum + stack.quantity, 0);
+  const level = gameLifeSkillLevel(gameLifeSkillsOf(world.skills, reserve.name).tinkering);
+  const minutes =
+    COMPANY_JOB_MINUTES * GAME_LOYALTY_PACE[gameLoyaltyBand(gameLoyaltyOf(world.loyalty, reserve.name).value)];
+  const stint = shipRepairStint(ship, { level, minutes, materials: held });
+  if (!stint.mended && !stint.fixed.length)
+    return { ...out, stopped: stint.stopped === "whole" ? "ship-whole" : "needs-mends" };
+  let left = stint.used;
+  for (const stack of pile) {
+    if (!left || !same(stack.name, mends)) continue;
+    const take = Math.min(left, stack.quantity);
+    stack.quantity -= take;
+    left -= take;
+  }
+  for (let index = pile.length - 1; index >= 0; index--) if (pile[index]!.quantity <= 0) pile.splice(index, 1);
+  Object.assign(ship, stint.ship);
+  if (!stint.ship.down) delete ship.down;
+  out.made[`hull mended on the ${shipCalled(ship)}`] = stint.mended;
+  out.practice = { ...shipRepairWork(ship), minutes };
+  return stint.stopped === "materials" ? { ...out, stopped: "needs-mends" } : out;
 }

@@ -5,7 +5,7 @@
 // Nothing else of a ruleset comes with it: no sheets, no dice, no checks.
 import type { RulesetCatalogEntry, RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { worldSupplyShopGoods, worldVehicleShopGoods } from "./supplies.js";
+import { worldShipMendsGoods, worldSupplyShopGoods, worldVehicleShopGoods } from "./supplies.js";
 import { WORLD_SHOP_PAYS } from "./market.js";
 import { worldToolShopGoods } from "./tools.js";
 
@@ -62,6 +62,10 @@ export function worldKitItems(kit: WorldKit | null | undefined): WorldKitItems |
     ...worldToolShopGoods(kit).map(({ tool: _tool, ...thing }) => ({ ...thing, service: undefined })),
     ...worldVehicleShopGoods(kit).filter(
       (car) => !(kit.shop ?? []).some((thing) => thing.name.toLowerCase() === car.name.toLowerCase()),
+    ),
+    // and what the setting's ships are repaired with (ships/repair.ts)
+    ...worldShipMendsGoods(kit).filter(
+      (good) => !(kit.shop ?? []).some((thing) => thing.name.toLowerCase() === good.name.toLowerCase()),
     ),
   ].map((thing, index) => ({
     id: slug(thing.name, "-", `thing-${index + 1}`, entryIds),

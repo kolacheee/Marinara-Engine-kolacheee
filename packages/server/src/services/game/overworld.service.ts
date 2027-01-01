@@ -233,6 +233,7 @@ import {
   worldTrip,
   worldTripFare,
   worldVehicleShopGoods,
+  worldShipMendsGoods,
   shipLineOf,
   shipMeansNames,
   shipsFromMetadata,
@@ -453,7 +454,7 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
 
 /** One piece of work by one of the party (life skills, phase 9): who does it, what their skill is worth, and what
  *  they learn from it. A level reached is told to the Game Master and the player. */
-function overworldLabour(
+export function overworldLabour(
   current: Record<string, unknown>,
   names: readonly string[],
   work: { skill: GameLifeSkill; difficulty: number },
@@ -1348,6 +1349,7 @@ export function createOverworld(db: DB) {
       ...worldSupplyShopGoods(world.kit),
       ...worldToolShopGoods(world.kit),
       ...worldVehicleShopGoods(world.kit),
+      ...worldShipMendsGoods(world.kit),
     ].filter((thing) => !thing.service);
     const second = worldSecondMeals(kitGoods.map((thing) => thing.name));
     const kitEveryday = worldHomeEverydayPrice(
@@ -1467,6 +1469,18 @@ export function createOverworld(db: DB) {
     // Tools (tools.ts): one for each kind of gathering and for farming, so the company's people can be set to the work.
     for (const tool of worldToolShopGoods(world.kit)) {
       const found = priced(tool.name);
+      if (!found || found.rank > rank) continue;
+      if (goods.some((each) => each.name === found.name)) continue;
+      goods.push({
+        supply: "tool",
+        name: found.name,
+        price: found.price,
+        said: worldHomeSaid(found.price, money.family),
+      });
+    }
+    // What the setting's ships are repaired with (ships/repair.ts), from a village up.
+    for (const mends of online ? [] : worldShipMendsGoods(world.kit)) {
+      const found = priced(mends.name);
       if (!found || found.rank > rank) continue;
       if (goods.some((each) => each.name === found.name)) continue;
       goods.push({
@@ -4378,6 +4392,7 @@ export function createOverworld(db: DB) {
     overworldEatToldTime,
     overworldProvisionsPrice,
     overworldStoryDearth,
+    overworldWorkers,
   };
 }
 

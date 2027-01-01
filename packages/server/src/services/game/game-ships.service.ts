@@ -3,6 +3,13 @@
 // record is made from the bag item it is bought as. No model call.
 import {
   applyGameInventoryOps,
+  gameInventoryNameKey,
+  SHIP_REPAIR_MINUTES,
+  shipMendsItem,
+  shipRepairStint,
+  shipRepairWork,
+  shipYardRepairDays,
+  worldHasMagic,
   normalizeGameInventoryStacks,
   rollDieSecurely,
   SHIP_LINE_INFO,
@@ -25,17 +32,29 @@ import { z } from "zod";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { parseMeta } from "./game-chat-records.js";
-import { gameHomeGatherCoins, gameHomeMoney } from "./game-homes.service.js";
-import { commitGameInventoryChange, loadGameInventoryItemBook } from "./game-inventory.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { loadGameWorld } from "./game-world.service.js";
-import { createOverworld } from "./overworld.service.js";
-import { createInitialTime, type GameTime } from "./time.service.js";
+import { createOverworld, overworldLabour } from "./overworld.service.js";
+import { gameHomeGatherCoins, gameHomeMoney, gameHomePay, gameHomePlayerName } from "./game-homes.service.js";
+import {
+  commitGameInventoryChange,
+  loadGameInventoryItemBook,
+  passGameInventoryTime,
+} from "./game-inventory.service.js";
+import { createGameStateStorage } from "../storage/game-state.storage.js";
+import { updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
+import { addMinutes, createInitialTime, formatGameTime, type GameTime } from "./time.service.js";
 
 export const shipActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("rename"), shipId: z.string().min(1).max(120), name: z.string().max(200) }).strict(),
   z.object({ action: z.literal("sell"), shipId: z.string().min(1).max(120) }).strict(),
+  // half a day's repair work by a party member (Tinkering), with the materials in the bags
+  z
+    .object({ action: z.literal("repair"), shipId: z.string().min(1).max(120), by: z.string().max(200).optional() })
+    .strict(),
+  // a shipyard makes it whole at once, for money, at a port it can sail to
+  z.object({ action: z.literal("yard"), shipId: z.string().min(1).max(120) }).strict(),
 ]);
 export type ShipAction = z.infer<typeof shipActionSchema>;
 
@@ -87,6 +106,7 @@ export function createGameShips(db: DB) {
     const meta = parseMeta(chat.metadata);
     const world = await loadGameWorld(db, chatId, meta);
     const ships = await synced(chatId, meta, world);
+    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
     const { port, reason } = await where(chatId, meta, world);
     const money = await gameHomeMoney(db, chatId);
     const dayFood =
@@ -99,6 +119,9 @@ export function createGameShips(db: DB) {
       ships: ships.map((ship) => {
         const hull = shipHullClass(ship.hullClass)!;
         const sell = dayFood && money ? Math.max(1, Math.round(shipSellDays(ship) * dayFood)) : null;
+        const yardDays = shipYardRepairDays(ship);
+        const yard = dayFood && money && yardDays > 0 ? Math.max(1, Math.round(yardDays * dayFood)) : null;
+        const mends = shipMendsItem(ship);
         return {
           id: ship.id,
           item: ship.item,
@@ -119,6 +142,11 @@ export function createGameShips(db: DB) {
           cargo: hull.cargo,
           slots: hull.slots,
           ...(sell !== null && money ? { sell, sellSaid: worldHomeSaid(sell, money.family) } : {}),
+          ...(yard !== null && money ? { yard, yardSaid: worldHomeSaid(yard, money.family) } : {}),
+          mends,
+          mendsHeld: stacks
+            .filter((stack) => gameInventoryNameKey(stack.name) === gameInventoryNameKey(mends))
+            .reduce((sum, stack) => sum + stack.quantity, 0),
         };
       }),
     };
@@ -139,7 +167,9 @@ export function createGameShips(db: DB) {
       }));
       return { saved: true, name };
     }
+    if (action.action === "repair") return repair(chatId, meta, world, ship, action.by);
     const { port, reason } = await where(chatId, meta, world);
+    if (action.action === "yard") return yard(chatId, meta, world, ship, port, reason);
     if (!port || !world)
       return new GameRouteRefusal(409, {
         error: reason === "combat" ? "Finish the fight first." : "Sell a ship at a port it can sail to.",
@@ -175,6 +205,135 @@ export function createGameShips(db: DB) {
         metadata: {
           gameShips: left,
           gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60), notable: true },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    return { line, inventory: committed.stacks };
+  }
+
+  /** Half a day of repair work on a ship by the party's best hand at Tinkering (or the one asked), with the materials
+   *  the bags hold: systems first, then hull. Time passes; the worker learns by it. */
+  async function repair(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ship: GameShip,
+    by?: string,
+  ) {
+    if (await gameFightOn(db, chatId, meta)) return new GameRouteRefusal(409, { error: "Finish the fight first." });
+    const mends = shipMendsItem(ship);
+    const workers = world ? await createOverworld(db).overworldWorkers(chatId, meta) : [];
+    if (!workers.length) return new GameRouteRefusal(409, { error: "Nobody in the party can do the work." });
+    const crew = { player: await gameHomePlayerName(db, chatId), magic: world ? worldHasMagic(world.kit) : false };
+    let refused: string | null = null;
+    let line = "";
+    let clock: GameTime | null = null;
+    let levelUp: { name: string; skill: string; level: number } | null = null;
+    const book = await loadGameInventoryItemBook(db, { chatId }, "player");
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const now = shipsFromMetadata(current).find((each) => each.id === ship.id) ?? ship;
+      const held = stacks
+        .filter((stack) => gameInventoryNameKey(stack.name) === gameInventoryNameKey(mends))
+        .reduce((sum, stack) => sum + stack.quantity, 0);
+      const labour = overworldLabour(current, workers, shipRepairWork(now), crew, by);
+      const minutes = Math.round(SHIP_REPAIR_MINUTES * labour.perks.time);
+      const stint = shipRepairStint(now, { level: labour.level, minutes, materials: held });
+      if (!stint.mended && !stint.fixed.length) {
+        refused =
+          stint.stopped === "whole"
+            ? `The ${shipCalled(now)} needs no repair.`
+            : `Repair needs ${mends}. Buy some in a port first.`;
+        return { stacks, journal: [], value: null };
+      }
+      const outcome = stint.used
+        ? applyGameInventoryOps(
+            stacks,
+            [{ op: "take", name: mends, count: stint.used, as: "used" }],
+            undefined,
+            book ?? undefined,
+            rollDieSecurely,
+          )
+        : { stacks, journal: [], results: [] };
+      if (outcome.results.some((result) => !result.ok)) {
+        refused = `Repair needs ${mends}. Buy some in a port first.`;
+        return { stacks, journal: [], value: null };
+      }
+      const hull = shipHullClass(now.hullClass)!;
+      const learnt = labour.learn(minutes);
+      levelUp = learnt.up;
+      line = `${labour.who} worked ${Math.round(minutes / 60)} h on the ${shipCalled(now)}${
+        stint.fixed.length
+          ? `, got ${stint.fixed.map((each) => shipSystemWords(each, hull.line)).join(" and ")} working again`
+          : ""
+      }${stint.mended ? `, mended ${stint.mended} hull (now ${stint.ship.hull}/${shipMaxHull(stint.ship)})` : ""}, using ${stint.used} × ${mends}`;
+      const time = (current.gameTime as GameTime | undefined) ?? createInitialTime();
+      clock = addMinutes(time, minutes);
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks: outcome.stacks,
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          ...learnt.metadata,
+          gameShips: shipsFromMetadata(current).map((each) => (each.id === now.id ? stint.ship : each)),
+          gameTime: clock,
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameActsPending: { ...pending, lines: [...pending.lines, line, ...learnt.lines].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    const time = clock as GameTime | null;
+    if (time) {
+      await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+      await passGameInventoryTime(db, chatId, SHIP_REPAIR_MINUTES);
+    }
+    return { line, ...(levelUp ? { levelUp } : {}), inventory: committed.stacks };
+  }
+
+  /** A shipyard makes the ship whole at once, for money. */
+  async function yard(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ship: GameShip,
+    port: { id: string; name: string } | null,
+    reason?: string,
+  ) {
+    if (!port || !world)
+      return new GameRouteRefusal(409, {
+        error: reason === "combat" ? "Finish the fight first." : "Shipyards are in the ports a ship can sail to.",
+      });
+    const money = await gameHomeMoney(db, chatId);
+    if (!money) return new GameRouteRefusal(409, { error: "This game has no money to pay a shipyard with." });
+    const days = shipYardRepairDays(ship);
+    if (days <= 0) return new GameRouteRefusal(409, { error: `The ${shipCalled(ship)} needs no repair.` });
+    const dayFood = (await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday;
+    const price = Math.max(1, Math.round(days * dayFood));
+    let refused: string | null = null;
+    const line = `had the ${shipCalled(ship)} repaired at the shipyard in ${port.name} for ${worldHomeSaid(price, money.family)}`;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const paid = gameHomePay(stacks, money, price);
+      if (!paid.ok) {
+        refused = `The shipyard asks ${worldHomeSaid(price, money.family)}, and the party can't pay it.`;
+        return { stacks, journal: [], value: null };
+      }
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks: paid.stacks,
+        journal: paid.paid.map((each) => ({ item: each.name, action: "used" as const, quantity: each.count })),
+        value: null,
+        metadata: {
+          gameShips: shipsFromMetadata(current).map((each) => {
+            if (each.id !== ship.id) return each;
+            const whole: GameShip = { ...each, hull: shipMaxHull(each) };
+            delete whole.down;
+            return whole;
+          }),
+          gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60) },
         },
       };
     });

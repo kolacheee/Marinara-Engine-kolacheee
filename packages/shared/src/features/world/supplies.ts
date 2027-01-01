@@ -248,6 +248,7 @@ export function worldVehicleShopGoods(kit: {
   from: number;
   service?: undefined;
   vehicle: true;
+  ship?: true;
   way?: string;
   ways: string[];
 }> {
@@ -272,6 +273,7 @@ export function worldVehicleShopGoods(kit: {
     from: number;
     service?: undefined;
     vehicle: true;
+    ship?: true;
     way?: string;
     ways: string[];
   }> = [];
@@ -297,6 +299,7 @@ export function worldVehicleShopGoods(kit: {
         price: Math.max(1, Math.round(price / step) * step),
         from: hull.size === 1 ? Math.min(1, top) : hull.size === 2 ? Math.min(2, top) : top,
         vehicle: true,
+        ship: true,
         ...(opened[0]?.id ? { way: opened[0].id } : {}),
         ways: opened.flatMap((each) => (each.id ? [each.id] : [])),
       });
@@ -335,6 +338,28 @@ export function worldVehicleShopGoods(kit: {
     });
   }
   return out;
+}
+
+/** The repair materials for the setting's ships (ships/repair.ts), sold from a village up where a ship can sail: two
+ *  days of one member's food a piece. None where no way needs a ship. */
+export function worldShipMendsGoods(kit: Parameters<typeof worldVehicleShopGoods>[0]): Array<{
+  name: string;
+  price: number;
+  from: number;
+  service?: undefined;
+}> {
+  const ships = worldVehicleShopGoods(kit).filter((good) => good.ship);
+  if (!ships.length) return [];
+  const goods = (kit.shop ?? []).filter((thing) => !thing.service);
+  const cheapest = Math.max(
+    1,
+    Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) ||
+      goods[0]!.price,
+  );
+  const base =
+    goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? Math.max(1, Math.round(cheapest * 1.5));
+  const top = Math.max(1, (kit.sizes?.length ?? 4) - 1);
+  return [{ name: SHIP_LINE_INFO[shipLineOf(kit)].mends, price: Math.max(1, base * 2), from: Math.min(1, top) }];
 }
 
 /** The supplies in force: a ruleset's own where it declares any, else the setting's. */

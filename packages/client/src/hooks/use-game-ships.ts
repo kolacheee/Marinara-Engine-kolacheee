@@ -24,6 +24,12 @@ export interface GameShipView {
   /** What a dealer here pays for it, when the party is at a port it can sail to. */
   sell?: number;
   sellSaid?: string;
+  /** What a shipyard here asks to make it whole, when it is at a port and damaged. */
+  yard?: number;
+  yardSaid?: string;
+  /** The material repair takes, and how much of it the bags hold. */
+  mends: string;
+  mendsHeld: number;
 }
 export interface GameShipsView {
   port: { id: string; name: string } | null;

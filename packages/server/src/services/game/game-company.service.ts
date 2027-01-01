@@ -148,6 +148,7 @@ import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameFightOn, gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
+import { shipsFromMetadata } from "@marinara-engine/shared";
 import { gameServiceView } from "./game-service.service.js";
 import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
 import { createOverworld } from "./overworld.service.js";
@@ -729,6 +730,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
           !learnt &&
           !felt &&
           !reserves &&
+          !result.ships &&
           JSON.stringify(result.company) === JSON.stringify(meta.gameCompany) &&
           JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
         )
@@ -763,6 +765,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
             ...(learnt ? { gameLifeSkills: result.skills } : {}),
             ...(felt ? { gameLoyalty: result.loyalty } : {}),
             ...(reserves ? { gameReserves: reserves } : {}),
+            ...(result.ships ? { gameShips: result.ships } : {}),
             ...(colors !== undefined ? { gameCompanyColors: colors } : {}),
           },
           value: result.company,
@@ -872,6 +875,8 @@ export function createGameCompany(db: DB) {
     return {
       company,
       service: await gameServiceView(db, chatId, meta, lived?.world ?? null, lived?.present ?? null, threads),
+      // how many ships the company owns, for the repair job (ships.ts)
+      ships: shipsFromMetadata(meta).length,
       reason,
       gather,
       placeId: place.id,

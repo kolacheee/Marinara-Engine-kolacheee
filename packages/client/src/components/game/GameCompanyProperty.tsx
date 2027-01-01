@@ -1308,21 +1308,23 @@ function Reserve({
             })
           }
         >
-          {(["gather", "farm", "tend", "craft", "sell", "serve", "work", "rest", "guard"] as const).map((kind) => {
-            const reason =
-              (kind === "craft" ? craft.reason : companyJobReason(view.company, placeId, { kind })) ??
-              (kind === "gather" ? view.gather?.[r.id]?.reason : undefined);
-            return (
-              <option key={kind} value={kind} disabled={!!reason}>
-                {reason
-                  ? t("game.company.jobReason", {
-                      job: t(`game.company.job.${kind}`),
-                      reason: companyReasonWords(t, view, reason, view.gather?.[r.id]?.tools),
-                    })
-                  : t(`game.company.job.${kind}`)}
-              </option>
-            );
-          })}
+          {(["gather", "farm", "tend", "craft", "sell", "serve", "work", "rest", "guard", "repair"] as const)
+            .filter((kind) => kind !== "repair" || !!view.ships)
+            .map((kind) => {
+              const reason =
+                (kind === "craft" ? craft.reason : companyJobReason(view.company, placeId, { kind })) ??
+                (kind === "gather" ? view.gather?.[r.id]?.reason : undefined);
+              return (
+                <option key={kind} value={kind} disabled={!!reason}>
+                  {reason
+                    ? t("game.company.jobReason", {
+                        job: t(`game.company.job.${kind}`),
+                        reason: companyReasonWords(t, view, reason, view.gather?.[r.id]?.tools),
+                      })
+                    : t(`game.company.job.${kind}`)}
+                </option>
+              );
+            })}
         </select>
       </label>
       {savedJob?.kind === "craft" ? (

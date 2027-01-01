@@ -1,4 +1,5 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
+import { shipsFromMetadata } from "./ships/ships.js";
 import { companyMenuNews, type CompanyMenu } from "./game-business-menu.js";
 import { companySellers, companySupplyDay, type CompanySupplyOrder } from "./game-business-supply.js";
 import { companyHerdDay, type CompanyHerd, type CompanyPen } from "./game-livestock.js";
@@ -238,7 +239,8 @@ export const companyJobSchema = z.discriminatedUnion("kind", [
     .strict(),
   // what to gather, among what the land there gives; without one, what is most wanted
   z.object({ kind: z.literal("gather"), item: z.string().min(1).max(120).optional() }).strict(),
-  ...(["farm", "tend", "sell", "serve", "work", "rest", "guard"] as const).map((kind) =>
+  // "repair": work on the company's ships (ships/repair.ts), aboard with the party or where the party has it docked
+  ...(["farm", "tend", "sell", "serve", "work", "rest", "guard", "repair"] as const).map((kind) =>
     z.object({ kind: z.literal(kind) }).strict(),
   ),
 ]);
@@ -863,6 +865,10 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       warnings: [],
     };
   const reserves = gameReservesFromMetadata(meta);
+  // the ships repair jobs work on (ships/repair.ts), changed in place by the days' work
+  const shipsBefore = JSON.stringify(shipsFromMetadata(meta));
+  const ships = shipsFromMetadata(meta);
+  if (jobs) jobs = { ...jobs, ships };
   const payers = [
     undefined,
     ...activeGamePartyCards(meta).flatMap((c) => (typeof c.name === "string" ? [c.name] : [])),
@@ -1732,6 +1738,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     warnings,
     ...(reservesMoved ? { reserves } : {}),
     ...(unitDuty ? { unitDuty } : {}),
+    ...(JSON.stringify(ships) !== shipsBefore ? { ships } : {}),
   };
 }
 

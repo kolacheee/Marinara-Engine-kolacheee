@@ -20,6 +20,9 @@ export function GameShips({ chatId }: { chatId: string }) {
           busy={change.isPending}
           onRename={(name) => change.mutate({ action: "rename", shipId: ship.id, name })}
           onSell={() => change.mutate({ action: "sell", shipId: ship.id })}
+          onRepair={() => change.mutate({ action: "repair", shipId: ship.id })}
+          onYard={() => change.mutate({ action: "yard", shipId: ship.id })}
+          fighting={data.reason === "combat"}
         />
       ))}
       {!data.port ? <p className="gm-muted">{t("game.ships.sellWhere")}</p> : null}
@@ -33,12 +36,18 @@ function Ship({
   busy,
   onRename,
   onSell,
+  onRepair,
+  onYard,
+  fighting,
 }: {
   ship: GameShipView;
   port?: string;
   busy: boolean;
   onRename: (name: string) => void;
   onSell: () => void;
+  onRepair: () => void;
+  onYard: () => void;
+  fighting: boolean;
 }) {
   const { t } = useTranslation();
   const [name, setName] = useState(ship.name);
@@ -68,6 +77,25 @@ function Ship({
         })}
       </p>
       <p className="gm-muted">{t("game.ships.noRegen")}</p>
+      {ship.hull < ship.maxHull || ship.down.length ? (
+        <div className="gm-proprow">
+          <span>{t("game.ships.mendsHeld", { item: ship.mends, count: ship.mendsHeld })}</span>
+          <button
+            type="button"
+            className="gm-button is-small"
+            disabled={busy || fighting || ship.mendsHeld < 1}
+            title={t("game.ships.repairHint")}
+            onClick={onRepair}
+          >
+            {t("game.ships.repair")}
+          </button>
+          {port && ship.yardSaid ? (
+            <button type="button" className="gm-button is-small" disabled={busy} onClick={onYard}>
+              {t("game.ships.yard", { money: ship.yardSaid })}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <form
         className="gm-proprow"
         onSubmit={(event) => {

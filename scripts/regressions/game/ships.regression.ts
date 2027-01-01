@@ -4,6 +4,15 @@
 import assert from "node:assert/strict";
 import {
   WORLD_STARTER_KITS,
+  companyJobDay,
+  settleCompany,
+  shipMendsItem,
+  shipRepairStint,
+  shipYardRepairDays,
+  worldShipMendsGoods,
+  type CompanyJobWorld,
+  type GameCompany,
+  type GameReserve,
   parseWorldKit,
   shipCanCross,
   shipHullFromName,
@@ -105,5 +114,84 @@ assert.match(said, /"The Gull", a brig/);
 assert.match(said, /damaged \(hull 30\/80\)/);
 assert.match(said, /out of action: cannon/);
 assert.match(said, /only by repair/);
+
+// Repair (the owner 2027-01-01): nothing mends on its own; work under Tinkering mends it, systems first, with materials.
+{
+  const brig = { ...first[0]!, hull: 20, down: ["weapons" as const] };
+  assert.equal(shipMendsItem(brig), "Timber and pitch");
+  const none = shipRepairStint(brig, { level: 2, minutes: 240, materials: 0 });
+  assert.equal(none.mended, 0);
+  assert.equal(none.stopped, "materials");
+  const stint = shipRepairStint(brig, { level: 2, minutes: 240, materials: 5 });
+  assert.deepEqual(stint.fixed, ["weapons"], "a knocked-out system comes first");
+  assert.equal(stint.ship.down, undefined);
+  assert.equal(stint.mended, 6, "two hours left at 3 an hour");
+  assert.equal(stint.used, 2);
+  const better = shipRepairStint({ ...brig, down: undefined }, { level: 10, minutes: 240, materials: 5 });
+  assert.ok(better.mended > stint.mended, "a better hand mends more");
+  const together = shipRepairStint({ ...brig, down: undefined }, { level: 2, minutes: 240, materials: 5, hands: 3 });
+  assert.equal(together.mended, 24, "two more hands, twice the pace");
+  assert.equal(shipRepairStint(first[0]!, { level: 2, minutes: 240, materials: 5 }).stopped, "whole");
+  assert.equal(shipYardRepairDays(first[0]!), 0);
+  assert.ok(shipYardRepairDays(brig) > shipYardRepairDays({ ...brig, down: undefined }));
+  // materials are sold where ships sail, and nowhere else
+  assert.deepEqual(
+    worldShipMendsGoods(pirate).map((good) => good.name),
+    ["Timber and pitch"],
+  );
+  assert.deepEqual(worldShipMendsGoods(kitOf("modern_day")), []);
+
+  // A reserve aboard (in the camp) given the repair job works on the ship each day, with the bags' materials.
+  const bosun: GameReserve = { id: "npc:bosun", name: "Bosun", card: null, post: { kind: "camp" } };
+  const company: GameCompany = {
+    buildings: [],
+    stashes: {},
+    members: { "npc:bosun": { since: 1440, wagePerDay: 0, morale: 50, job: { kind: "repair" } } },
+    supplies: [],
+    currency: [],
+  };
+  const jobs: CompanyJobWorld = {
+    seed: 3,
+    places: {},
+    skills: { bosun: { tinkering: 0 } },
+    loyalty: {},
+    magic: false,
+    market: {},
+    supplies: [],
+  };
+  const hurtBrig = { ...first[0]!, hull: 20 };
+  const meta = {
+    gameCompany: company,
+    gameReserves: [bosun],
+    gameInventory: [{ id: "tp", name: "Timber and pitch", quantity: 3 }],
+    gameShips: [hurtBrig],
+  };
+  const settled = settleCompany(meta, 3 * 1440 + 60, jobs);
+  assert.ok(settled.ships, "the ships changed");
+  assert.ok(settled.ships![0]!.hull > 20, JSON.stringify(settled.ships));
+  assert.ok(settled.ships![0]!.hull <= 50, "three pieces mend at most 30");
+  const left = settled.inventory.find((stack) => stack.name === "Timber and pitch")?.quantity ?? 0;
+  assert.ok(left < 3, "materials were used from the bags");
+  // A reserve posted in a town the party isn't at can't reach the ship.
+  const ashore: GameReserve = { ...bosun, post: { kind: "place", placeId: "far" } };
+  assert.equal(
+    companyJobDay({
+      company,
+      reserve: ashore,
+      job: { kind: "repair" },
+      inventory: [],
+      world: { ...jobs, ships: [hurtBrig], partyAt: "here" },
+      day: 2,
+      market: {},
+    }).day.stopped,
+    "ship-away",
+  );
+  // No ship: nothing to do.
+  assert.equal(
+    companyJobDay({ company, reserve: bosun, job: { kind: "repair" }, inventory: [], world: jobs, day: 2, market: {} })
+      .day.stopped,
+    "needs-ship",
+  );
+}
 
 console.log("ships regression passed");

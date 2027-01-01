@@ -46,6 +46,8 @@ export interface CompanyService {
 export interface CompanyView {
   company: GameCompany;
   service?: CompanyService[];
+  /** How many ships the company owns: the repair job is offered only then. */
+  ships?: number;
   reason?: string;
   placeId: string;
   placeName: string;
