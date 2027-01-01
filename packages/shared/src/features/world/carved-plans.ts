@@ -880,6 +880,7 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
   let airlock: DungeonRoom | undefined;
   let heart: DungeonRoom;
   const modules: DungeonRoom[] = [];
+  let coreUp = false;
   if (family < 0.45 || S < 22) {
     // the spine: airlock, a corridor down the long axis, modules either side, the anchor module at the far end
     const mid = Math.floor(S / 2) - 1 + (S >= 24 ? range(r, -3, 3) : 0);   // the spine off the middle now and then
@@ -888,6 +889,7 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     // a midship spine now and then: the anchor module straddles the spine halfway, modules and a tail room past it
     // (round-40 panel: every space-opera ship the same spine with its hall at the far end)
     const midship = L >= 40 && r() < 0.45;
+    coreUp = midship;
     const hx = midship ? Math.floor(L / 2) - 3 + range(r, -1, 1) : L - 12, hw = midship ? 7 : 9;
     add(box(8, mid, L - 8 - 12, 3));
     G.rect(...(Object.values(box(7, mid, 1, 2)) as [number, number, number, number]));
@@ -1000,7 +1002,8 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
   }
   G.keepLargest();
   // anchors and rows
-  const hc = { x: heart.x + Math.floor(heart.w / 2), y: heart.y + Math.floor(heart.h / 2) };
+  // a midship hall has the spine through its middle: its core stands to one side, off the walkway (round-41 panel)
+  const hc = coreUp ? (across ? { x: heart.x + Math.floor(heart.w / 2), y: heart.y + 2 } : { x: heart.x + 2, y: heart.y + Math.floor(heart.h / 2) }) : { x: heart.x + Math.floor(heart.w / 2), y: heart.y + Math.floor(heart.h / 2) };
   if (G.floor(hc.x, hc.y)) G.props[hc.y * w + hc.x] = kit.heart;
   // each module one role, the roles dealt out in turn so none repeats before all are used, and its pieces of that
   // role only (round-38 panel: a reactor hall full of tool carts, a containment lab of beds, names by slot not room)
@@ -1017,6 +1020,23 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     if (r() < 0.5) place(G, r, slot, 1, m, "corner");
   });
   for (const slot of STATION_HEART_ROWS[set] ?? []) place(G, r, slot, Math.max(2, Math.floor((heart.w + heart.h) / 4)), heart, "wall");
+  // a hall 8 or more across gets free-standing rows of its first piece, an aisle from the wall rows, a gap every fourth
+  // cell (round-42 panel: halls 15% full, pieces only along the walls)
+  const rowSlot = (STATION_HEART_ROWS[set] ?? [])[0];
+  if (rowSlot !== undefined && !coreUp && Math.min(heart.w, heart.h) >= 8) {
+    const alongX = heart.w >= heart.h;
+    const lines = alongX ? [heart.y + 2, heart.y + heart.h - 3] : [heart.x + 2, heart.x + heart.w - 3];
+    for (const line of lines)
+      for (let t = 2; t < (alongX ? heart.w : heart.h) - 2; t++) {
+        if (t % 4 === 1) continue;
+        const x = alongX ? heart.x + t : line, y = alongX ? line : heart.y + t;
+        if (Math.abs(x - hc.x) <= 1 && Math.abs(y - hc.y) <= 1) continue;
+        const i = y * w + x;
+        if (!G.floor(x, y) || G.props[i]! >= 0) continue;
+        G.props[i] = rowSlot;
+        if (!G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) G.props[i] = -1;
+      }
+  }
   // each kind's own working pieces, always there (round-37 panel: engines with no generator, hydroponics with no grow rack)
   const must = STATION_MUST[set];
   if (must) place(G, r, must.slot, must.n, must.where === "heart" || !modules.length ? heart : modules[0]!, "wall");
