@@ -533,7 +533,7 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
 
 /** What an action the player described rolls and does, so its odds are not all they are shown. */
 export function rulesetTriesText(tries: NonNullable<DirectedRulesetOption["tries"]>, t: TFunction): string {
-  const { rolls, against, damage, conditions = [], push, snatches, scares } = tries;
+  const { rolls, against, damage, conditions = [], push, snatches, scares, learns } = tries;
   const does = [
     ...(damage
       ? [t("game.combat.ruleset.idea.damage", { amount: damage.amount, type: damage.type ?? "" }).replace(/\s+/gu, " ")]
@@ -544,6 +544,7 @@ export function rulesetTriesText(tries: NonNullable<DirectedRulesetOption["tries
     ...(push ? [t("game.combat.ruleset.idea.push", { count: push })] : []),
     ...(snatches ? [t("game.combat.ruleset.idea.snatch", { thing: snatches })] : []),
     ...(scares ? [t("game.combat.ruleset.idea.scare")] : []),
+    ...(learns ? [t("game.combat.ruleset.idea.learn")] : []),
   ];
   return [
     !rolls

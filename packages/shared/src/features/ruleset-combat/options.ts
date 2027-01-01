@@ -7428,6 +7428,7 @@ function rulesetTries(
     ...(contest?.push && positioned(state) ? { push: contest.push } : {}),
     ...(action.snatches ? { snatches: action.snatches } : {}),
     ...(contest?.routs ? { scares: true as const } : {}),
+    ...(contest?.learns ? { learns: true as const } : {}),
   };
 }
 

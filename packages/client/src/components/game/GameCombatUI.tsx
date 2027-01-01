@@ -2087,6 +2087,7 @@ export function GameCombatUI({
           onCombatantsChange?.(updated, enemies);
         }}
         onOrders={directed?.onOrders}
+        usual={rulesetFight?.view.ranges ? "free" : "guard"}
       />
     </>
   );

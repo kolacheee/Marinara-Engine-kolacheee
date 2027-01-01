@@ -6,6 +6,7 @@ import {
   CYA_PLACE_OPENINGS,
   activeGamePartyCards,
   assignCombatTactics,
+  combatWeatherEffects,
   companySplitFightCards,
   MARINARA_CONSUMABLES,
   MARINARA_DAMAGE_TYPES,
@@ -52,6 +53,7 @@ import {
   marinaraOwnedAmmo,
   marinaraOwnsWoundingAmmo,
   toldAbsent,
+  toldOutInSpace,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
@@ -59,6 +61,7 @@ import { logger } from "../../lib/logger.js";
 import type { ChatMessage } from "../llm/base-provider.js";
 import { roomAwayCharacters } from "../multiplayer/fight-players.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
+import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { cyaLandOpenings } from "./cya-cast.service.js";
 import { cyaCastKept, CyaRefused, cyaStillThere, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
 import {
@@ -81,6 +84,7 @@ import { marinaraPickReasons } from "./marinara-director.service.js";
 import { marinaraFightEnd, marinaraFightStart } from "./marinara-fight-start.service.js";
 import { regionFightMenu, regionFightPlan, regionSpawnGame } from "./region-spawns.service.js";
 import { latestStoryFight, storyFightPromptText } from "./story-fight.service.js";
+import { resolveCombatWeather } from "./weather.service.js";
 import { buildPartyNpcId } from "../generation/game-party-utils.js";
 
 // The AI reasons log stays on for every fight (playtesting rule): each pick the Engine makes for a fighter, written out.
@@ -575,6 +579,11 @@ export const cyaMarinaraRules: CyaRules = {
       dungeonFight: settled.dungeonFight,
       ...(settled.walkId ? { walkId: settled.walkId } : {}),
     };
+    const weather = resolveCombatWeather(
+      meta.gameWeather ?? (await createGameStateStorage(db).getLatestCommitted(chatId))?.weather,
+      undefined,
+      toldOutInSpace(cast.scene) ? "exposed" : "sheltered",
+    );
     const state = createCyaMarinaraFight({
       id: `${chatId}:${game.anchor}`,
       seed: tacticsSeed,
@@ -583,6 +592,7 @@ export const cyaMarinaraRules: CyaRules = {
       playerRuns: playerRuns.length ? playerRuns : [started.party[0]!.id],
       profiles,
       difficulty: normalizeGameDifficulty(setup.difficulty),
+      ...(weather && combatWeatherEffects(weather).harmPercent ? { weather } : {}),
       place: cast.openings,
       coin: purse.marks,
       rations,

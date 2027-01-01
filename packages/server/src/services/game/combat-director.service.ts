@@ -21,6 +21,7 @@ import {
   validateTacticalUnitAction,
   performTacticalUnitAction,
   tickTacticalRound,
+  weatherHarm,
   summarizeTacticalBattlefield,
   decideTacticalAction,
   decideProfileAction,
@@ -2337,6 +2338,21 @@ function effect(s: CombatDirectorState, p: Pending) {
   delete s.pending[p.id];
   sync(s);
 }
+/** Space weather bites everybody out in it as a round turns (owner, 2027-01-01): a flare on the hull, and the radiation. */
+function weatherBites(s: CombatDirectorState) {
+  if (s.outcome) return;
+  const effect = s.weather?.type.replace(/_/gu, " ") ?? "";
+  for (const one of s.marinara ? s.marinara.fighters.filter((each) => each.hp > 0 && !each.tamedBy) : living(s)) {
+    const amount = Math.min(one.hp, weatherHarm(s.weather, one.maxHp));
+    if (!amount) continue;
+    one.hp -= amount;
+    log(s, `${one.name} takes ${amount} from the ${effect}.`, "damage", one.id, undefined, {
+      key: "game.combat.event.statusDamage",
+      params: { target: one.name, amount, effect },
+    });
+  }
+  sync(s);
+}
 export function advanceCombatDirector(s: CombatDirectorState) {
   // A ruleset fight has no task queue of its own: one command resolves one step through the shared
   // resolver, and the whole of it lives in `ruleset-combat-director.service.ts`.
@@ -2380,6 +2396,7 @@ export function advanceCombatDirector(s: CombatDirectorState) {
         s.skipParty = false;
         s.gmCalls = 0;
         treasureFlees(s);
+        weatherBites(s);
         // Classic Marinara on a board stops at the same round limit as Classic.
         if (s.marinara && s.round > MARINARA_ROUND_LIMIT && !s.outcome) {
           s.stalled = true;
@@ -2395,6 +2412,7 @@ export function advanceCombatDirector(s: CombatDirectorState) {
         if (turn.round > s.round) {
           s.round = turn.round;
           s.gmCalls = 0;
+          if (turn.round > 1) weatherBites(s);
         }
         // A treasure foe still standing after its rounds runs off on its turn, windfall and all.
         const runner = turn.actor?.windfall && turn.actor.side !== "party" ? get(s, turn.actor.id) : undefined;
@@ -2478,6 +2496,7 @@ export function advanceCombatDirector(s: CombatDirectorState) {
         s.round++;
         s.defending = [];
         s.gmCalls = 0;
+        weatherBites(s);
         s.order = rollInitiative(living(s) as Combatant[]).map((e) => e.id);
         if (!living(s).some(canAct)) {
           s.stage = "select";

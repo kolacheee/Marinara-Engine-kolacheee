@@ -4,7 +4,7 @@
 // Everything lives in the CYA state as JSON: the fighters in `state.data.marinara`, each unit's notes in `unit.data`.
 
 import type { CombatAiHints, CombatTactics } from "../combat-ai.js";
-import type { GameDifficulty } from "../combat-conditions.js";
+import { weatherHarm, type CombatWeather, type GameDifficulty } from "../combat-conditions.js";
 import { chooseMarinaraAction } from "../marinara-ai.js";
 import { marinaraEnemyFamily } from "../marinara-bestiary.js";
 import type { MarinaraDamageType, MarinaraStat } from "../marinara-classes.js";
@@ -160,6 +160,7 @@ interface MarinaraNotes {
   spare?: "asked" | "spared" | "finished";
   /** The burning ground of a fire opening. */
   burning?: { side: "party" | "enemy"; until: number };
+  weather?: CombatWeather;
   /** The end of the stretch of Classic's timeline the round covers. */
   roundEnd: number;
   /** Place openings a foe has used, by foe. */
@@ -176,6 +177,8 @@ export interface CyaMarinaraFightInput {
   /** The AI profile of each fighter the Engine may play: every foe, and companions that can be handed to it. */
   profiles: Record<string, CyaMarinaraProfile>;
   difficulty?: GameDifficulty;
+  /** The weather they fight in, where it does anything to them. */
+  weather?: CombatWeather;
   /** Openings of the place (`CYA_PLACE_OPENINGS` kinds), made from the map. */
   place?: CyaOpening[];
   coin?: number;
@@ -259,6 +262,7 @@ export function createCyaMarinaraFight(input: CyaMarinaraFightInput): CyaState {
         temp: [],
         roundEnd: 0,
         foeUsed: [],
+        ...(input.weather ? { weather: input.weather } : {}),
       } satisfies MarinaraNotes,
     },
   });
@@ -815,6 +819,18 @@ function round(ctx: CyaContext): void {
       ctx.log({ code: "marinara.spreads", text: "The fire spreads to the other side." });
     }
   } else delete notesOf.burning;
+  // A flare or the radiation, for a fight out on the hull.
+  for (const fighter of living(notesOf.fighters)) {
+    const amount = Math.min(fighter.hp, weatherHarm(notesOf.weather, fighter.maxHp));
+    if (!amount) continue;
+    fighter.hp -= amount;
+    ctx.log({
+      target: fighter.id,
+      code: "marinara.weather",
+      values: { target: fighter.name, amount },
+      text: `${fighter.name} takes ${amount} from the ${notesOf.weather!.type.replace(/_/gu, " ")}.`,
+    });
+  }
   // A treasure foe bolts with everything once its rounds are up.
   for (const fighter of living(notesOf.fighters)) {
     const unit = ctx.unit(fighter.id);

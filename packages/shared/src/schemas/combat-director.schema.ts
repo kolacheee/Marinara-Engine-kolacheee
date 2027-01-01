@@ -65,6 +65,8 @@ export const combatDirectorDirectedCombatantFieldsSchema = z.object({
   unarmed: z.boolean().optional(),
   /** What the story says it is armed with, where its name does not. */
   armed: z.string().min(1).max(80).optional(),
+  /** The whole health the story gives it in numbers; a ruleset fight reads it. */
+  toldHealth: z.number().int().min(1).max(9999).optional(),
   /** Where the Game Master starts it on the board: read by a ruleset fight only. */
   start: z.enum(COMBAT_START_PLACES).optional().catch(undefined),
   /** What it set up before the fight, standing as it begins (1.462): read by a ruleset fight only. */
