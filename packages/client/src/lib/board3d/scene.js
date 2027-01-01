@@ -54,6 +54,8 @@ const LOOKS = {
   desert: { ground: G('sand'), ruin: G('cracked'), rock: O('limestone'), rockTint: 0xd0a878, wall: H('ashlar'), wallTint: 0xf0d4a8, water: 0x2a8090, growth: 'scrub', side: G('sand'), tint: 0xf0e0c0 },
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true, sideTint: 0xb8b0a8, tint: 0xf4f6ff },
   water: { ground: G('sand'), ruin: G('shingle'), rock: O('limestone'), rockTint: 0xb8ac98, wall: H('ashlar'), wallTint: 0xe8dcc8, water: 0x2a7aa0, growth: 'tree', side: G('sand') },
+  // the open range of a western: dry scrub and bare earth, red sandstone for rock, scrub not trees
+  range: { ground: G('cracked'), ruin: G('scrub'), rock: O('limestone'), rockTint: 0xc08866, wall: O('limestone'), wallTint: 0xc89a74, water: 0x3a7a80, growth: 'scrub', side: G('cracked'), tint: 0xf0d4aa },
   wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0xb0a088, wall: O('limestone'), wallTint: 0xa89880, water: 0x5a6a30, growth: 'dead', side: G('cracked') },
   // a zombie apocalypse's fields and ruins: the old town's broken paving and asphalt, taken back by grass and young trees
   overgrown: { ground: G('wildslabs@summer'), ruin: G('wildasphalt@summer'), rock: O('limestone'), rockTint: 0xa8a49c, wall: O('limestone'), wallTint: 0xa8a49a, water: 0x3e5a50, growth: 'tree', side: G('wildasphalt@summer') },
@@ -108,6 +110,7 @@ const MOOD = {
   desert: { bg: 0x1a140c, lo: [.96, .92, 1.0], hi: [1.08, 1.0, .86], air: 'dust' },
   wasteland: { bg: 0x16130e, lo: [.94, .92, .96], hi: [1.06, .98, .86], air: 'dust' },
   overgrown: { bg: 0x12140f, lo: [.92, .96, .94], hi: [1.02, 1.04, .96], air: 'spores' },
+  haunted: { bg: 0x0e1212, lo: [.9, .96, .98], hi: [.98, 1.0, .97], air: 'mist' },
   volcanic: { bg: 0x160a06, lo: [.96, .86, .9], hi: [1.1, .96, .84], air: 'embers' },
   cave: { bg: 0x06080a, lo: [.86, .92, 1.1], hi: [1.06, 1.0, .9], air: 'dust' },
   dungeon: { bg: 0x08070a, lo: [.92, .92, 1.0], hi: [1.08, .98, .86], air: 'dust' },
@@ -115,7 +118,7 @@ const MOOD = {
   cyber: { bg: 0x0a0812, lo: [.86, .9, 1.14], hi: [1.06, .96, 1.08], air: 'motes' },
   city: { bg: 0x12100e, lo: [.9, .94, 1.06], hi: [1.06, 1.0, .9], air: 'dust' },
 };
-const AIR = { dust: { n: 120, c: 0xfff0d0, s: .05, v: [0, 0, .04], o: .5 }, spores: { n: 140, c: 0xd8ff90, s: .05, v: [0, 0, .06], o: .7 }, snow: { n: 260, c: 0xffffff, s: .07, v: [.12, 0, -.5], o: .85 },
+const AIR = { dust: { n: 120, c: 0xfff0d0, s: .05, v: [0, 0, .04], o: .5 }, mist: { n: 70, c: 0xdce4e2, s: .2, v: [.03, 0, .005], o: .22 }, spores: { n: 140, c: 0xd8ff90, s: .05, v: [0, 0, .06], o: .7 }, snow: { n: 260, c: 0xffffff, s: .07, v: [.12, 0, -.5], o: .85 },
   embers: { n: 160, c: 0xff8a30, s: .06, v: [0, 0, .45], o: .9 }, motes: { n: 100, c: 0xa8e0ff, s: .04, v: [0, 0, .03], o: .6 } };
 // the town exteriors' own pixel textures per setting (public/hd2d/ext/<kit>/<name>.png)
 // space weather as a deck shows it (spaceWeather below)
@@ -128,7 +131,7 @@ function extTex(name) {
 }
 /** A town board's ground by setting: the street, the heavy-cover squares, the sides of raised ground. */
 const TOWN_GROUND = { modern: ['modern/slabs', 'modern/asphalt_light', 'modern/concrete'], cyber: ['cyber/asphalt', 'cyber/asphalt_wet', 'cyber/concrete'], space: ['space/deck', 'space/slabs', 'space/panel_steel'],
-  scrap: ['scrap/dry', 'scrap/broken', 'scrap/concrete'], eastern: ['eastern/slabs_big', 'eastern/slabs', 'eastern/brick_grey'] };
+  scrap: ['scrap/dry', 'scrap/broken', 'scrap/concrete'], western: ['scrap/dry', 'scrap/dry', 'scrap/broken'], eastern: ['eastern/slabs_big', 'eastern/slabs', 'eastern/brick_grey'] };
 // the interior kits' helpers (as in hd2d/interior3d.js), small enough to keep here rather than load the whole interior scene
 const KSZ = {}, kBox = (w, h, d, m, x = 0, y = 0, z = 0, parent) => { const g = new THREE.BoxGeometry(w, h, d), n = KSZ[m.map?.__name];
   if (n) { const uv = g.attributes.uv; [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]].forEach((sp, f) => { for (let k = f * 4; k < f * 4 + 4; k++) uv.setXY(k, uv.getX(k) * sp[0] * 32 / n, uv.getY(k) * sp[1] * 32 / n); }); }
@@ -202,8 +205,8 @@ export async function mountBoard3d(host, opts = {}) {
         vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` });
     tilts = [tilt(new THREE.Vector2(1, 0)), tilt(new THREE.Vector2(0, 1))]; tilts.forEach((p) => composer.addPass(p));
     composer.addPass(new OutputPass());
-    grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, lo: { value: new THREE.Vector3(.9, .95, 1.08) }, hi: { value: new THREE.Vector3(1.05, 1, .92) }, haze: { value: 0 }, hazeC: { value: new THREE.Color(.6, .62, .66) } }, vertexShader: vs,
-      fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 lo, hi, hazeC; uniform float haze; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
+    grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, lo: { value: new THREE.Vector3(.9, .95, 1.08) }, hi: { value: new THREE.Vector3(1.05, 1, .92) }, haze: { value: 0 }, hazeC: { value: new THREE.Color(.6, .62, .66) }, sat: { value: 1 } }, vertexShader: vs,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 lo, hi, hazeC; uniform float haze, sat; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
         c = mix(c, c * lo, 1. - smoothstep(.0, .45, l)); c = mix(c, c * hi, smoothstep(.5, 1., l)); c = (c - .5) * 1.07 + .5;
         c = mix(c, hazeC, haze * (.55 + .45 * vUv.y)); vec2 p = vUv - .5; float v = smoothstep(.85, .3, length(p * vec2(1.0, 1.2))); gl_FragColor = vec4(clamp(c * mix(.62, 1., v), 0., 1.), 1.); }` });
     composer.addPass(grade);
@@ -217,31 +220,38 @@ export async function mountBoard3d(host, opts = {}) {
   const build3d = (b) => {
     // Outdoors in a wasteland setting, a green battlefield is the setting's own wasteland (playtest 20: a salt-desert
     // scrap yard, laid out like ruins, drew as summer grass with trees, classical statues and columns).
-    const wild = b.place?.kitId === 'zombie_outbreak' || b.place?.variant === 'overgrown';   // a zombie apocalypse: the ruined town gone green, not the dust
+    const wild = b.place?.kitId === 'zombie_outbreak' || b.place?.kitId === 'drowned_world' || b.place?.variant === 'overgrown' || b.place?.variant === 'flooded';
+    const frozen = b.place?.kitId === 'nuclear_winter' || b.place?.variant === 'frozen';   // nuclear winter: every field and ruin out of doors lies under snow   // a zombie apocalypse: the ruined town gone green, not the dust
     if (wild && !b.place?.dungeonSet && !b.place?.town && (WASTE_AS[b.environment] || b.environment === 'wasteland' || b.environment === 'city')) b = { ...b, environment: 'overgrown' };
     else if (b.place?.family === 'wasteland' && !b.place?.dungeonSet && !b.place?.town && WASTE_AS[b.environment]) b = { ...b, environment: WASTE_AS[b.environment] };
+    // the frontier's open ground is dry range, not a green meadow
+    if ((b.place?.variant === 'western' || b.place?.kitId === 'wild_west') && !b.place?.dungeonSet && !b.place?.town && ['plains', 'ruins', 'default', 'wasteland'].includes(b.environment)) b = { ...b, environment: 'range' };
     // Woods and fields in winter lie under snow, though none need be falling.
-    const wintry = !!b.place?.winter && !b.place?.dungeonSet && WINTRY.has(b.environment); if (wintry) b = { ...b, environment: 'snow' };
+    const wintry = !b.place?.dungeonSet && ((!!b.place?.winter && WINTRY.has(b.environment)) || (frozen && !b.place?.town && (WINTRY.has(b.environment) || WASTE_AS[b.environment] || b.environment === 'wasteland' || b.environment === 'overgrown'))); if (wintry) b = { ...b, environment: 'snow' };
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
     // those would recompile their programs on every update)
     if (built) { root.remove(built); built.traverse((o) => o.geometry?.dispose?.()); built.userData.ownTex?.forEach((t) => t.dispose()); built.userData.packMats?.forEach((m) => m.dispose()); }
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId, b.place.dungeonStyle ? { id: b.place.dungeonStyle } : undefined) : null, UG = D && belowOf(D, b.place.dungeonSet);
     const town = !D && (b.environment === 'city' || (b.place?.town && (b.environment !== 'water' || b.open) && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship', 'forest', 'swamp', 'mountains', 'volcanic'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street; one in the woods beside the last town is in the woods)
     setKitPeriod(b.place?.family === 'jazz_age' ? 'twenties' : null);
+    const west = b.place?.variant === 'western' || b.place?.kitId === 'wild_west';   // the frontier: dirt streets, dry range grass
     const kitName = b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId), townKit = town && TOWN_GROUND[kitName] ? kitName : null;
-    const TG = townKit && TOWN_GROUND[townKit];
+    const TG = townKit && TOWN_GROUND[west ? 'western' : townKit];
     const base = TG ? { ...LOOKS.city, tint: townKit === 'space' ? 0xc4c8d2 : 0xffffff, ground: () => extTex(TG[0]), ruin: () => extTex(TG[1]), side: () => extTex(TG[2]) } : LOOKS[town ? 'city' : b.environment] || LOOKS.default;
     // a street of big stones is laid to the board's own squares
-    const paving = TG && pavingTex(townKit); if (paving) { base.ground = () => paving; base.span = 8; }
+    const paving = TG && !west && pavingTex(townKit); if (paving) { base.ground = () => paving; base.span = 8; }
     // fought inside a building of a setting that is not medieval: that setting's own room
     const RM = !D && !town && ROOMS[b.environment]?.[kitName] || null, RK = RM && roomKitOf(kitName), rm = (k) => () => RK.mat[k]().map, hex = (k) => RK.mat[k]().color.getHex();
     // Fought inside a dungeon: the board is that dungeon's own walls, floor, liquid and light (lib/dungeon3d).
     // a station's own floor is dark vent grating, which on the board read as a pit: it walks on riveted deck plate
     const deck = () => extTex('space/deck'), deckHi = () => extTex('space/panel_steel');   // raised blocks in plain big panels: in deck plate they read as stacked boxes
-    const look = D ? { ...base, ground: D.station ? deck : D.floor, tint: D.station ? 0xc8ccd4 : new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.station ? deckHi : D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
+    let look = D ? { ...base, ground: D.station ? deck : D.floor, tint: D.station ? 0xc8ccd4 : new THREE.Color(D.floorTint).lerp(new THREE.Color(0xffffff), .2).getHex(), ruin: D.station ? deckHi : D.floor, side: () => D.wallT, wall: () => D.wallT, wallTint: D.wallTint,
       water: b.place.dungeonSet === 'dungeon_sewer' && !UG ? 0x56622e : D.liquid, glow: b.place.dungeonSet === 'dungeon_sewer' && !UG ? .14 : Math.min(.4, D.liquidGlow || .35),   // (bright green sludge read as a move-range highlight)
       lava: !!D.lava, indoor: true, dark: true, cave: D.cave, growth: null, amb: D.amb, lamp: D.lamp } : RM
       ? { ...base, dark: false, tint: new THREE.Color(hex(RM.floor)).multiplyScalar(RM.dim || 1).getHex(), ground: rm(RM.floor), ruin: rm(RM.floor), side: rm('stone'), wall: rm(RM.bare ? 'stone' : 'plaster'), wallTint: new THREE.Color(hex(RM.bare ? 'stone' : 'plaster')).multiplyScalar((RM.bare && RM.dim) || .78).getHex(), growth: null, span: RM.span || 1 } : base;
+    // the haunted condition (gothic, small-town horror): out of doors the ground goes grey-green under a grey dusk
+    const haunt = !D && !RM && !look.indoor && (b.place?.variant === 'haunted' || b.place?.kitId === 'gothic_horror' || b.place?.kitId === 'small_town_horror');
+    if (haunt) look = { ...look, tint: new THREE.Color(look.tint ?? 0xffffff).multiply(new THREE.Color(0xd0d4cc)).getHex() };
     // the hour's light, out of doors (a neon street is always night)
     const HOUR = !D && !look.indoor && townKit !== 'cyber' ? b.place?.light : null;
     const cover = D || RM ? null : COVER[town ? 'town' : b.environment] || null;
@@ -366,7 +376,7 @@ export async function mountBoard3d(host, opts = {}) {
         if (white) strokes(rim, .045, 0, 0x1e3a66, .4); else if (sandy) strokes(rim, .04, 0, 0x5a3414, .38); else strokes(rim, .03, 0, 0xfff2dc, look.dark || D?.dark ? .24 : .32); } }   // (on snow, ice and white deck a lit lip is lost: there the edge is a dark blue line)
     if (sides.length) { const m = new THREE.Mesh(mergeGeometries(sides), mat(look.side(), { color: new THREE.Color(look.sideTint || 0xece0d4).multiplyScalar(look.indoor || D ? (look.dark || D?.dark ? .7 : .88) : .74), vertexColors: true,   // faces darker than tops, so a step reads as height
  emissive: 0x2a2620 })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
-    if (cliffRock.length) { const face = D?.cave || b.environment === 'cave' ? 'cave' : look.snow ? 'snow' : ({ desert: 'sandstone', water: 'sandstone', volcanic: 'basalt', plains: 'earth', forest: 'earth', swamp: 'earth', wasteland: 'wasteland' }[b.environment] || 'strata');
+    if (cliffRock.length) { const face = D?.cave || b.environment === 'cave' ? 'cave' : look.snow ? 'snow' : ({ desert: 'sandstone', water: 'sandstone', volcanic: 'basalt', plains: 'earth', range: 'sandstone', forest: 'earth', swamp: 'earth', wasteland: 'wasteland' }[b.environment] || 'strata');
       const m = new THREE.Mesh(mergeGeometries(cliffRock), mat(owTex('cliff_' + face), { vertexColors: true, flatShading: true })); m.receiveShadow = true; m.castShadow = true; g.add(m); }
     // water: one sheet over the wet cells, a little under the ground; lava glows
     const wets = (c) => !!c && !c.outside && (c.terrain === 'water' || spans(c)), wet = b.cells.filter(wets), isWet = (x, y) => wets(C(x, y)) || wades(C(x, y)), ford = b.cells.filter(wades);
@@ -810,7 +820,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     }
     // ---------- a landmark or two just past the board's sides (a well, a cart, a campfire), so an open field is a place
     { const LANDMARK = { default: ['well', 'cart', 'hay', 'woodpile'], plains: ['well', 'cart', 'hay', 'woodpile'], forest: ['woodpile', 'cart'], mountains: ['woodpile', 'cart'], swamp: ['cart', 'barrel'],
-        desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
+        desert: ['column', 'bones', 'cart'], snow: ['woodpile', 'brazier'], water: ['cart', 'barrel', 'crate_sacks'], wasteland: ['cart', 'rubble', 'barrel'], range: ['cart', 'bones', 'woodpile'], ruins: ['statue', 'column'] }[town || D ? '' : b.environment];
       if (LANDMARK) for (const [x, k] of [[-.75, 1], [W - .25, 2]]) { const y = Math.min(H - 1, Math.floor(hash(k, W, 77) * Math.max(1, H - 2)) + 1), name = LANDMARK[Math.floor(hash(k, H, 78) * LANDMARK.length)];
         const o = build(name, Math.floor(hash(x, y, 79) * 9)); if (!o) continue; dress(o); o.rotation.y = hash(x, y, 80) * 6.28; const p = stand(o, { x, y, height: 0, terrain: 'plains' }, .85); fireLight(p, o); } }
     // (the shields kept under the bloom's threshold, or a heavy one glowed like a lamp)
@@ -902,10 +912,10 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     // the mood: what the board fades into, the grade, what drifts in the air over it
     const moodKey = town ? 'city' : D ? (D.cave ? 'cave' : D.station ? 'spaceship' : 'dungeon') : b.environment;
     tilts.forEach((t) => { t.uniforms.amount.value = b.open ? 0 : 1.5; });   // (scenery is sharp to its edges: figures and cards stand all over it)
-    const mood = MOOD[townKit === 'cyber' ? 'cyber' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
+    const mood = MOOD[townKit === 'cyber' ? 'cyber' : haunt ? 'haunted' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
     if (grade) { grade.uniforms.lo.value.set(...mood.lo); grade.uniforms.hi.value.set(...mood.hi); }
     { const wt = !D && !look.indoor && b.weather?.exposure !== 'sheltered' ? b.weather?.type : null;
-      const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : wintry ? MOOD.default.air : mood.air, A2 = AIR[kind], n = opts.low || (b.open && ['snow', 'blizzard', 'sandstorm'].includes(wt)) ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : wt === 'snow' ? 2 : 1)), flakes = wt === 'snow' || wt === 'blizzard';
+      const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : wintry ? (frozen ? 'snow' : MOOD.default.air) : mood.air, A2 = AIR[kind], n = opts.low || (b.open && ['snow', 'blizzard', 'sandstorm'].includes(wt)) ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : wt === 'snow' ? 2 : 1)), flakes = wt === 'snow' || wt === 'blizzard';
       if (n) { const pos = new Float32Array(n * 3), ph = new Float32Array(n), hx = W / 2 + 3, hy = H / 2 + 3, topZ = 3.5;
         for (let k = 0; k < n; k++) { pos[k * 3] = (Math.random() * 2 - 1) * hx; pos[k * 3 + 1] = (Math.random() * 2 - 1) * hy; pos[k * 3 + 2] = Math.random() * topZ; ph[k] = Math.random() * 6.3; }
         const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -916,7 +926,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     hemi.color.set(0xd0dcff); hemi.groundColor.set(0x4a3a2c);
     if (townKit === 'cyber') hemi.intensity *= 1.35;
     if (!D && !RM && b.environment === 'dungeon') { sun.color.set(0xe8dccc); hemi.color.set(0xd8d8e0); hemi.intensity *= 1.12; }   // its stone is warm grey: a cold key and fill together turned it lavender
-    if (look.snow) { hemi.intensity = 1.15; sun.intensity = 2.0; }   // snow is white enough: full light blows it out under the bloom
+    if (look.snow) { hemi.intensity = 1.15; sun.intensity = 2.0; }
+    if (haunt) { sun.intensity *= .82; sun.color.set(0xd4d6cc); hemi.color.set(0xb8c2c4); }   // a grey dusk   // snow is white enough: full light blows it out under the bloom
     if (bloom) bloom.threshold = pale ? 1.1 : look.snow || D?.station ? .95 : .86;   // a pale set's floor never blooms
     if (D) { hemi.color.set(D.amb[0]); hemi.groundColor.set(D.amb[1]); hemi.intensity = Math.max(2.6, D.amb[2] * 2.9); sun.color.set(new THREE.Color(D.lamp).lerp(new THREE.Color(0xffd8a8), .55)); sun.intensity = 3;
       hemi.color.lerp(new THREE.Color(0xb8bcc8), .35);   // a set's ambient leans to its hue, but not all the way: the key and fill carry the colour
@@ -958,6 +969,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
       if (open && air && ['snow', 'blizzard', 'sandstorm', 'wind'].includes(t)) { const v = air.userData.v; air.userData.v = [v[0] + windK * (t === 'blizzard' ? 1.4 : .8) + (t === 'sandstorm' ? 1.2 : 0), v[1], t === 'snow' || t === 'blizzard' ? -.5 : v[2]];
         if (t !== 'wind') air.material.color.set(t === 'sandstorm' ? 0xe0c090 : 0xffffff); } }
     if (grade && outside && b.environment === 'swamp' && grade.uniforms.haze.value < .12) { grade.uniforms.haze.value = .12; grade.uniforms.hazeC.value.set(0x9aa890); }
+    // the haunted condition: colour drained and a grey-green mist over the board
+    if (grade) { grade.uniforms.sat.value = haunt ? .45 : 1; if (haunt && grade.uniforms.haze.value < .14) { grade.uniforms.haze.value = .14; grade.uniforms.hazeC.value.set(0x8e9a96); } }
     // the light stays with the world when the view is turned: its direction is turned with the board's cells
     const spin = (x, y) => { for (let k = 0; k < ((((b.src?.turn | 0) % 4) + 4) % 4); k++) [x, y] = [y, -x]; return [x, y]; };
     fill.position.set(...spin(W * .7, -H * .2), Math.max(W, H) * .6); fill.color.set(townKit === 'cyber' ? 0xc060ff : 0x7890e0);

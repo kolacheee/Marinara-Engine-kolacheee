@@ -91,6 +91,10 @@ export function marinaraBestiarySetting(
     return kitId as MarinaraBestiarySetting;
   // nuclear winter and the drowned world share the wasteland's foes for now (sub-settings plan)
   if (kitId === "nuclear_winter" || kitId === "drowned_world") return "post_apocalyptic";
+  // the haunted kits meet the hidden world's restless dead, hauntings, packs and covens
+  if (kitId === "gothic_horror" || kitId === "small_town_horror") return "modern_supernatural";
+  // the Wild West borrows the 1920s' gangs, lawmen and beasts until it has names of its own (sub-settings plan)
+  if (kitId === "wild_west") return "the_1920s";
   if (!genre) return null;
   return GENRE_SETTINGS.find(([pattern]) => pattern.test(genre))?.[1] ?? null;
 }

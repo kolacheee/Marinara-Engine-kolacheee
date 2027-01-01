@@ -10,6 +10,8 @@
 //   - the light at the view's centre: the sun dims under heavy cloud, fog closes in, a storm flashes.
 import * as THREE from 'three';
 import { C, PAD } from './worldmap.js';
+import { vnoise } from './noise.js';
+import { GROUND_WX } from './terrain.js';
 
 // cloud cover, rain, snow, fog, dust, sun dimming, wind (cloud drift)
 const LOOK = {
@@ -66,8 +68,8 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
       ` + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         vec2 g = floor((vCloudXZ - uShift) * 4.) / 4.;          // the ground this bit of sheet shades, in quarter-unit pixels (the ground textures' own)
         // read the cover a little off where it is (warped by noise), so a bank's rim wanders instead of tracing cells
-        vec2 warp = vec2(cn(g / 6.3), cn(g / 6.3 + 33.)) - .5;
-        float cover = maskAt(uMask, (g + warp * 7.) / uWorld, uWorld / ${C.toFixed(1)}).r;
+        vec2 warp = (vec2(cn(g / 6.3), cn(g / 6.3 + 33.)) - .5) * 9. + (vec2(cn(g / 2.2 + 71.), cn(g / 2.2 + 5.)) - .5) * 3.5;
+        float cover = maskAt(uMask, (g + warp) / uWorld, uWorld / ${C.toFixed(1)}).r;
         vec2 q = g - uDrift;
         float n = cn(q / 22.) * .5 + cn(q / 10. + 17.) * .28 + cn(q / 4.3 + 41.) * .14 + cn(q / 1.7 + 9.) * .08;
         // the cover's middle, not its faint blurred fringe, sets the edge: the fringe follows the cell grid
@@ -82,6 +84,7 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
   // ---- precipitation: particles in a box round the view, each shown only where its mask is
   const BOX = 110, TOP = 14; // low over the land, so a shower reads as standing where it is, not across the view
   const center = { value: new THREE.Vector3() };
+  const drive = { value: 0 };   // how hard the wind drives the snow sideways where the view is (a blizzard)
   const time = { value: 0 };
   const flash = { value: 0 };
   function particles(count, { kind, color, size, fall, sway, streak }) {
@@ -92,17 +95,18 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
     geo.setAttribute('seed', new THREE.BufferAttribute(seeds, 4));
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, fog: false,
-      uniforms: { uMask: { value: kind === 3 ? dust : mask }, uWorld: wxU, uCenter: center, uTime: time, uColor: { value: new THREE.Color(color) }, uSize: { value: size }, uFlash: flash },
-      vertexShader: `attribute vec4 seed; uniform sampler2D uMask; uniform vec2 uWorld; uniform vec3 uCenter; uniform float uTime, uSize;
+      uniforms: { uMask: { value: kind === 3 ? dust : mask }, uWorld: wxU, uCenter: center, uTime: time, uColor: { value: new THREE.Color(color) }, uSize: { value: size }, uFlash: flash, uDrive: drive },
+      vertexShader: `attribute vec4 seed; uniform sampler2D uMask; uniform vec2 uWorld; uniform vec3 uCenter; uniform float uTime, uSize, uDrive;
         varying float vA;
         void main(){
           float B = ${BOX.toFixed(1)}, H = ${TOP.toFixed(1)};
           vec3 p = vec3(seed.x * B, seed.y * H, seed.z * B);
           p.y = mod(p.y - uTime * ${fall.toFixed(2)} * (.8 + seed.w * .4), H);
-          p.x = mod(p.x + uTime * ${sway.toFixed(2)} + sin(uTime * 1.3 + seed.w * 40.) * ${(sway * .08 + (kind === 2 ? .6 : 0)).toFixed(2)}, B);
+          p.x = mod(p.x + uTime * ${sway.toFixed(2)} + ${kind === 2 ? 'uDrive * (uTime * 9. + seed.w * 3.) + ' : ''}sin(uTime * 1.3 + seed.w * 40.) * ${(sway * .08 + (kind === 2 ? .6 : 0)).toFixed(2)}, B);
           vec3 w = vec3(uCenter.x - B * .5 + p.x, uCenter.y + p.y - 4., uCenter.z - B * .5 + p.z);
           vec4 m = texture2D(uMask, vec2(w.x / uWorld.x, w.z / uWorld.y));
-          float amount = ${kind === 1 ? 'm.g' : kind === 2 ? 'm.b' : 'm.r'};
+          // the same edge as the cloud shadows (their middle, not the blurred fringe), so a shower stops where its shade does
+          float amount = smoothstep(.2, .75, ${kind === 1 ? 'm.g' : kind === 2 ? 'm.b' : 'm.r'});
           vA = step(seed.w, amount) * smoothstep(0., 3., p.y) * smoothstep(H, H - 4., p.y);
           vec4 mv = modelViewMatrix * vec4(w, 1.);
           gl_Position = projectionMatrix * mv;
@@ -118,7 +122,7 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
     return pts;
   }
   const rain = particles(22000, { kind: 1, color: day ? 0xaec4dc : 0x6c7c98, size: 2.4, fall: 30, sway: 2, streak: true });
-  const snow = particles(6000, { kind: 2, color: 0xf4f8ff, size: .55, fall: 3.2, sway: 1.2 });
+  const snow = particles(10000, { kind: 2, color: 0xf4f8ff, size: .55, fall: 3.2, sway: 1.2 });
   const sand = particles(7000, { kind: 3, color: 0xd8b07a, size: .5, fall: 1.5, sway: 26 });
   group.add(rain, snow, sand);
 
@@ -131,18 +135,19 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
   puffGeo.setAttribute('seed', new THREE.BufferAttribute(puffSeed, 2));
   const puffs = new THREE.Points(puffGeo, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
-    uniforms: { uTime: time, uColor: { value: new THREE.Color(day ? 0xe4eaee : 0x5a6480) } },
-    vertexShader: `attribute vec2 seed; uniform float uTime; varying float vA;
+    uniforms: { uTime: time, uColor: { value: new THREE.Color(day ? 0xdde3ec : 0x5a6480) } },
+    vertexShader: `attribute vec2 seed; uniform float uTime; varying float vA, vS;
       void main(){
         vec3 p = position + vec3(sin(uTime * .07 + seed.x * 6.28) * 1.6, 0., cos(uTime * .05 + seed.x * 9.) * 1.2);
         vA = seed.y;
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = (9. + seed.x * 8.) * (300. / -mv.z);
+        gl_PointSize = (9. + seed.x * 8.) * (300. / -mv.z); vS = gl_PointSize;
       }`,
-    fragmentShader: `uniform vec3 uColor; varying float vA;
+    fragmentShader: `uniform vec3 uColor; varying float vA, vS;
       void main(){
-        vec2 q = floor(gl_PointCoord * 12.) / 12. - .46;          // stepped, so the puffs keep the map's pixels
+        float st = max(12., vS / 4.);   // steps of about four screen pixels (the map's own), not twelve across however near the puff is: near puffs drew a coarse grid
+        vec2 q = floor(gl_PointCoord * st) / st - .5 + .5 / st;          // stepped, so the puffs keep the map's pixels
         float r = dot(q, q) * 4.;
         if (r > 1.) discard;
         gl_FragColor = vec4(uColor, (1. - r) * (1. - r) * vA);
@@ -155,6 +160,8 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
     for (let y = 0; y < GH && n < PUFFS; y++) for (let x = 0; x < GW && n < PUFFS; x++) {
       const fog = field[(y * GW + x) * N + 3];
       if (fog < .12) continue;
+      // a storm's or a shower's thin mist lies only over open water, never as pale smudges on fields
+      if (fog < .3 && W.heightAt((x + .5) * C, (y + .5) * C) > .02) continue;
       for (let k = Math.round(fog * 26); k > 0 && n < PUFFS; k--, n++) {
         const wx = (x + Math.random()) * C, wz = (y + Math.random()) * C;
         puffAt.set([wx, Math.max(0, W.heightAt(wx, wz)) + .5 + Math.random() * 1.6, wz], n * 3);
@@ -167,7 +174,7 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
 
   scene.add(group);
   const base = { sun: sun.intensity, hemi: hemi?.intensity ?? 0, amb: ambient?.intensity ?? 0, fogNear: scene.fog?.near ?? 60, fogFar: scene.fog?.far ?? 140, fogColor: scene.fog?.color.clone() };
-  const grey = new THREE.Color(day ? 0x9aa3ad : 0x1c2230);
+  const grey = new THREE.Color(day ? 0x9aa3ad : 0x1c2230), white = new THREE.Color(0xe6ebf0);
   const here = new Float32Array(N);
   let lightning = 0, nextBolt = 0;
 
@@ -194,6 +201,9 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
       };
       pass(raw, tmp, 1, 0); pass(tmp, field, 0, 1);
     }
+    // the haunted condition: whatever the weather, thin mist banks lie in patches over the land and a grey sky hangs low
+    if (W.data?.variant === 'haunted') for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const f = (y * GW + x) * N, m = Math.max(0, vnoise(x * .22, y * .22, 771) - .42) * 1.1;
+      field[f] = Math.max(field[f], .45); field[f + 3] = Math.max(field[f + 3], Math.min(.38, m)); field[f + 5] = Math.max(field[f + 5], .15); }
     for (let i = 0; i < cells; i++) {
       const f = i * N, b = (v) => Math.round(Math.max(0, Math.min(1, v)) * 255);
       maskData.set([b(field[f]), b(field[f + 1]), b(field[f + 2]), b(field[f + 3])], i * 4);
@@ -201,6 +211,7 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
       if (field[f] > .1 || field[f + 1] > .05 || field[f + 2] > .05 || field[f + 3] > .05 || field[f + 4] > .05) any = true;
     }
     mask.needsUpdate = dust.needsUpdate = true;
+    GROUND_WX.uWxMask.value = mask; GROUND_WX.uWxWorld.value.set(W.UW, W.UH); GROUND_WX.uWxOn.value = any ? 1 : 0;
     sheet.visible = any;
     layFog();
     group.visible = any;
@@ -227,13 +238,15 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
     const storm = Math.max(0, here[1] - .8) * 5 * Math.max(0, here[6] - 2);
     if (storm > .2 && t > nextBolt) { lightning = 1; nextBolt = t + 3 + Math.random() * 7 / storm; }
     lightning *= .86 ** f; flash.value = lightning;
+    drive.value = Math.max(0, here[2] - .6) * Math.max(0, here[6] - 1.2) * 1.2;   // only a blizzard (deep snow and strong wind)
     const dim = Math.max(-.15, here[5]);
     sun.intensity = base.sun * (1 - dim) + lightning * 2;
     if (hemi) hemi.intensity = base.hemi * (1 - dim * .35) + lightning * 1.5;
     if (ambient) ambient.intensity = base.amb * (1 + dim * .2);
     if (scene.fog && base.fogColor) {
-      const thick = Math.min(1, here[3] + here[4] * .8);
+      const thick = Math.min(1, here[3] + here[4] * .8 + drive.value * .5);
       scene.fog.color.copy(base.fogColor).lerp(grey, Math.min(1, dim * .8 + thick * .6));
+      if (day) scene.fog.color.lerp(white, Math.min(.85, drive.value * 1.4));   // a blizzard whites out the distance
       scene.fog.near = base.fogNear * (1 - thick * .6); scene.fog.far = base.fogFar * (1 - thick * .45);
       if (scene.background?.isColor) scene.background.copy(scene.fog.color);
     }

@@ -64,7 +64,7 @@ function broken(K, F, w, h, z, R, share = .35) {
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (R() < share) box(K, F, '#101014', w / cols * .7, .08, .006, -w / 2 + (c + .5) * w / cols, r * SH + .07, z);
 }
 // boards nailed over a shopfront or a window: a few planks, some askew
-function boards(K, F, w, h, x, y, z, R, rot = 0) {
+export function boards(K, F, w, h, x, y, z, R, rot = 0) {
   const n = Math.max(2, Math.round(h / .035));
   for (let i = 0; i < n; i++) if (R() < .85) { const g = new THREE.BoxGeometry(w * (.9 + R() * .2), .022, .008); g.rotateZ((R() - .5) * .25); if (rot) g.rotateY(rot); g.translate(x, y + (i + .5) * h / n, z); K.push('board', F.apply(g)); }
 }

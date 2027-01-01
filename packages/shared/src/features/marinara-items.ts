@@ -72,6 +72,9 @@ export const MARINARA_KIT_SETTINGS: Readonly<Record<string, MarinaraItemSetting>
   zombie_outbreak: "wasteland",
   nuclear_winter: "wasteland",
   drowned_world: "wasteland",
+  gothic_horror: "fantasy",
+  small_town_horror: "modern",
+  wild_west: "jazz_age",
 };
 
 /** Where a game's items come from: its setting family (null: neutral) and its kit, if any. */

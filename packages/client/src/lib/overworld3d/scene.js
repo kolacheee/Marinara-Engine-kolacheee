@@ -93,9 +93,10 @@ export async function mountOverworld3d(host, opts) {
   const overlay = OV.build(W, { scene, P, host, labels: opts.labels !== false, party: opts.party ?? null, partySheet: opts.partySheet ?? null, game: !!opts.onPick, space: !!SPACE }); extras.push(overlay); log('overlay');
 
   // ---- light: a warm low sun from the south-east (shadows fall north-west, toward the back of the view), cool sky fill
-  const day = !P.night, neonNight = !day && data.kit === 'cyberpunk';
-  const sky = day ? 0x9fc3e0 : neonNight ? 0x1a1030 : 0x0c1226;
-  const sun = new THREE.DirectionalLight(day ? 0xffe2b8 : 0xa3b9df, day ? 3.1 : 1.15);
+  const day = !P.night, neonNight = !day && data.kit === 'cyberpunk', HA = data.variant === 'haunted';
+  // the haunted condition: an overcast grey-green dusk by day, a colder night, fog closer in
+  const sky = day ? (HA ? 0x8c9896 : 0x9fc3e0) : neonNight ? 0x1a1030 : HA ? 0x0a1014 : 0x0c1226;
+  const sun = new THREE.DirectionalLight(day ? (HA ? 0xd8d4c8 : 0xffe2b8) : 0xa3b9df, day ? (HA ? 1.9 : 3.1) : HA ? .8 : 1.15);
   scene.background = new THREE.Color(sky); scene.fog = new THREE.Fog(sky, 60, 140);
   let fitD = 0, fitA = 0;
   // the sun draws only the ground the camera sees (a sun's shadow falls straight along its light, so a thing outside
@@ -113,19 +114,19 @@ export async function mountOverworld3d(host, opts) {
     }
     return { left: Math.max(-max, F.left - 1), right: Math.min(max, F.right + 1), top: Math.min(max, F.top + 1), bottom: Math.max(-max, F.bottom - 1) };
   };
-  const fogFit = () => { if (fitD === P.d && fitA === cam.aspect) return; fitD = P.d; fitA = cam.aspect; Object.assign(sun.shadow.camera, shadowFrame(), { far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(60, P.d * 1.6); scene.fog.far = Math.max(140, P.d * 3.2); WX?.refit(); };
+  const fogFit = () => { if (fitD === P.d && fitA === cam.aspect) return; fitD = P.d; fitA = cam.aspect; Object.assign(sun.shadow.camera, shadowFrame(), { far: Math.max(160, P.d * 3) }); sun.shadow.camera.updateProjectionMatrix(); if (!scene.fog) return; scene.fog.near = Math.max(HA ? 18 : 60, P.d * (HA ? .9 : 1.6)); scene.fog.far = Math.max(HA ? 70 : 140, P.d * (HA ? 2.4 : 3.2)); WX?.refit(); };
   sun.castShadow = true; sun.shadow.mapSize.setScalar(low ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 160 });
   scene.add(sun, sun.target);
-  const hemi = new THREE.HemisphereLight(day ? 0xcfe0f8 : neonNight ? 0x7a68b8 : 0x5c6890, day ? 0x5a4a38 : neonNight ? 0x184048 : 0x1c2238, day ? 1.15 : neonNight ? 1.5 : 1.0);
-  const ambient = new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .5 : .55);
+  const hemi = new THREE.HemisphereLight(day ? (HA ? 0xb8c4c4 : 0xcfe0f8) : neonNight ? 0x7a68b8 : 0x5c6890, day ? (HA ? 0x3e3a34 : 0x5a4a38) : neonNight ? 0x184048 : 0x1c2238, day ? (HA ? 1.2 : 1.15) : neonNight ? 1.5 : 1.0);
+  const ambient = new THREE.AmbientLight(day ? (HA ? 0x7a807c : 0x8a8478) : 0x4a5068, day ? .5 : .55);
   scene.add(hemi, ambient);
   if (SPACE) SPACE.light(scene, sun);
   // weather (weather.js): cloud shadows, local rain/snow/dust/fog, the light where the view is; none in space
   const WX = SPACE
-    ? SPACEWX.build(W, { scene, sun, hemi, ambient, floorH: SPACE.floorH, wells: SPACE.wells, stars: data.places.filter((p) => p.layer === 'system').map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { x, z }; }) })
+    ? SPACEWX.build(W, { scene, sun, hemi, ambient, renderer, floorH: SPACE.floorH, wells: SPACE.wells, stars: data.places.filter((p) => p.layer === 'system').map((p) => { const [x, z] = W.cellPos(p.at.x, p.at.y); return { x, z }; }) })
     : WEATHER.build(W, { scene, sun, hemi, ambient, day });
-  if (WX && opts.weather) WX.set(opts.weather);
+  if (WX && (opts.weather || data.variant === 'haunted')) WX.set(opts.weather || null);   // haunted: its standing mist even in clear weather (weather.js)
 
   // ---- camera: looks north, tilted; target is a map cell (default: the start settlement)
   const start = data.places.find((p) => p.id === data.startId) || data.places.find((p) => p.rank !== undefined);
@@ -159,7 +160,9 @@ export async function mountOverworld3d(host, opts) {
     composer.addPass(new OutputPass());
     composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs,
       fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
-        c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5; gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
+        c = mix(c, c * vec3(.88,.92,1.1) + vec3(.01,.01,.025), 1. - smoothstep(.0, .45, l)); c = mix(c, c * vec3(1.05,1.0,.93), smoothstep(.5, 1., l)); c = (c - .5) * 1.08 + .5;${data.variant === 'haunted' ? `
+        // the haunted condition: colour drained toward a cold grey-green, the shadows deepened, a faint mist lifting the darks
+        float g = dot(c, vec3(.299,.587,.114)); c = mix(vec3(g), c, .42) * vec3(.94,1.,.98); c = pow(c, vec3(1.12)) * .92 + vec3(.035,.04,.045);` : ''} gl_FragColor = vec4(clamp(c, 0., 1.), 1.); }` }));
   }
   makeComposer();
   // ---- at rest the map draws less: after REST ms with no input, no walking and a settled camera only the water, the
@@ -407,7 +410,10 @@ function lightPool(size, opacity, color) {
 }
 
 function lampPools(W) {
-  const pts = W.lampPts; if (!pts?.length) return null;
+  let pts = W.lampPts; if (!pts?.length) return null;
+  // the haunted condition: most streetlights are dead, and the ones that work burn cold
+  if (W.data?.variant === 'haunted') pts = pts.filter(([x, z]) => Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 < .3).map(([x, z]) => [x, z, 0x9ab8e0]);
+  if (!pts.length) return null;
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.3, 'rgba(255,255,255,.3)'); gr.addColorStop(.6, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(cv), g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);

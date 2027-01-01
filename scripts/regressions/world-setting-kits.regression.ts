@@ -51,6 +51,9 @@ assert.deepEqual(
     "zombie_outbreak",
     "nuclear_winter",
     "drowned_world",
+    "gothic_horror",
+    "small_town_horror",
+    "wild_west",
   ],
 );
 for (const kit of kits) {

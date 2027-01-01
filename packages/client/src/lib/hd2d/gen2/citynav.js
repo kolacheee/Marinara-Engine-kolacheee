@@ -17,7 +17,7 @@ export function landmarks(S, L, cg) { const N = cg.nav, out = [];
   // precincts not yet filled still show from afar (their outline is in the skeleton): the cathedral, the castle
   for (const p of S.precincts) { const t = N.precinct[p.type]; if (!t || out.some((o) => Math.hypot(o.x - p.cx, o.y - p.cy) < Math.max(p.w, p.h) / 2 && o.h >= t.h * .7)) continue; out.push({ x: p.cx, y: p.cy, kind: t.kind, h: t.h, name: t.name, ward: p.ward }); }
   // a real city's own: the church, hall or castle standing nearest where the real one does goes by its name
-  for (const m of S.marks || []) { if (m.kind === 'place') continue; let best = null; for (const o of out) { if (o.real || (o.kind === 'belfry' ? 'hall' : o.kind) !== m.kind) continue; const d = Math.hypot(o.x - m.x, o.y - m.y) / o.h; if (!best || d < best[0]) best = [d, o]; } if (best) { best[1].name = m.name; best[1].real = true; } }
+  for (const m of S.marks || []) { if (m.kind === 'place' || m.far) continue; let best = null; for (const o of out) { if (o.real || (o.kind === 'belfry' ? 'hall' : o.kind) !== m.kind) continue; const d = Math.hypot(o.x - m.x, o.y - m.y) / o.h; if (!best || d < best[0]) best = [d, o]; } if (best) { best[1].name = m.name; best[1].real = true; } }
   return out; }
 
 export function waymarks(S, L, cg) { const N = cg.nav, out = [];

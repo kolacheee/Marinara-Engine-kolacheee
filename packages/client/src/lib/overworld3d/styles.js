@@ -12,6 +12,8 @@ import { pagoda } from './grand-settings.js';
 import { eRoof, waterTower, warehouse, wreck, billboard } from './refined.js';
 import { paifang, sideHall, stoneLantern as lantern, eShrine, ePavilion, pylon } from './refined-new.js';
 import { overgrownStyle, ruinedCity } from './overgrown.js';
+import * as HNT from './haunted.js';
+import { WESTERN } from './western.js';
 
 export function styleOf(family) {
   if (family === 'wuxia') return 'eastern';
@@ -24,7 +26,7 @@ export function styleOf(family) {
 /** The settlement style of a world's data: its family's, or its kit's look within the family ('overgrown': the town of
  *  today held by survivors, overgrown.js). The family's own style (styleOf) still rules everything else on the map. */
 export function townStyleOf(data) {
-  return ruinedCity(data) ? 'overgrown' : styleOf(data?.family);
+  return ruinedCity(data) ? 'overgrown' : data?.variant === 'haunted' && data?.family === 'modern' ? 'hauntedmodern' : data?.variant === 'western' ? 'western' : styleOf(data?.family);
 }
 const SNOW = (winter, k) => (winter ? 'roof_snow' : k);
 
@@ -431,6 +433,8 @@ export const STYLES = {
   },
 };
 STYLES.overgrown = overgrownStyle(STYLES.scrap);
+STYLES.hauntedmodern = HNT.shutTownStyle(MODERN);
+STYLES.western = WESTERN;
 export { leanto, scaffoldTower, eHouse, sHouse, pagoda, paifang, waterTower, wreck, billboard, eRoof, lantern, eShrine, ePavilion, pylon };
 
 // ---- wasteland props: a gutted concrete block (broken top storeys, black window holes, rebar, rubble heaps)
