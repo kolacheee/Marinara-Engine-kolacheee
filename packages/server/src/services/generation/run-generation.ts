@@ -3191,6 +3191,14 @@ export function createGenerationRunner(
           .map((message: any) => message.id),
       );
       const initialLatestUserMessageId = [...chatMessages].reverse().find((message) => message.role === "user")?.id;
+      // A fight left to the story does not open its screen again with the reply that goes on telling it, whatever writes
+      // that reply's last words. What the player sent is read before the reply is saved.
+      const sentBeforeReply =
+        requestChatMode === "game" && !input.impersonate
+          ? (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? input.continueMessageId ?? null))
+              .player
+          : null;
+      const leftToStory = (text: string) => withFightLeftToStory(text, sentBeforeReply);
       // Names in a sent clip's prompt ("Alice: …") stay in its history note; read once, on the first note.
       let chatSpeakerNamesPromise: Promise<string[]> | null = null;
       const getChatSpeakerNames = () => (chatSpeakerNamesPromise ??= resolveChatSpeakerNames(chars, chat));
@@ -11771,14 +11779,7 @@ export function createGenerationRunner(
             }
           }
 
-          // A fight left to the story does not open its screen again with the reply that goes on telling it.
-          const leftToStory = async (text: string): Promise<string> => {
-            if (chatMode !== "game" || input.impersonate || !/\[(?:state:\s*combat\s*\]|combat:)/iu.test(text))
-              return text;
-            const replacing = input.regenerateMessageId ?? input.continueMessageId ?? null;
-            return withFightLeftToStory(text, (await gameRepliesBefore(db, input.chatId, replacing)).player);
-          };
-          const keptInStory = await leftToStory(fullResponse);
+          const keptInStory = leftToStory(fullResponse);
           if (keptInStory !== fullResponse) {
             fullResponse = keptInStory;
             contentReplaced = true;
@@ -11985,7 +11986,7 @@ export function createGenerationRunner(
                 targetCharId,
                 conn.model,
               );
-              fullResponse = promotableThinking;
+              fullResponse = leftToStory(promotableThinking);
               fullThinking = "";
               providerThinking = "";
               replyThinking = "";
@@ -12604,7 +12605,7 @@ export function createGenerationRunner(
                 persona ? personaName : null,
                 chatMeta.gameRuleset != null,
               ).trim();
-              narration = await leftToStory(narration);
+              narration = leftToStory(narration);
               fullResponse = [narration, ...records].join("\n");
               if (hierarchicalMapsEnabledForChat) {
                 const spatial = extractAssistantSpatialDirective(fullResponse);
@@ -19141,6 +19142,7 @@ export function createGenerationRunner(
                         );
                       }
                     }
+                    sanitizedEditedText = leftToStory(sanitizedEditedText);
                     const changes = Array.isArray(edData.changes)
                       ? (edData.changes as Array<{ description: string }>)
                       : [{ description: "Rewrote the assistant response." }];
