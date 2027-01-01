@@ -19,6 +19,8 @@ import {
   COMPANY_CART_CAPACITY,
   COMPANY_GROWTH,
   type CompanyGrowth,
+  COMPANY_ROOMS,
+  type CompanyRoom,
 } from "@marinara-engine/shared";
 import { useEndHome } from "../../hooks/use-end-home";
 import { useSettingWords } from "../../hooks/use-setting-words";
@@ -30,6 +32,153 @@ import { usePersona } from "../../hooks/use-characters";
 import { ApiError } from "../../lib/api-client";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
 
+/** A building's size, and the work that makes it bigger: a row of bays, a storey, a basement, the next plot. */
+function CompanyBuildingGrowth({
+  building,
+  view,
+  busy,
+  beyond,
+  send,
+}: {
+  building: CompanyView["company"]["buildings"][number];
+  view: CompanyView;
+  busy: boolean;
+  beyond: (price: number) => boolean;
+  send: (action: Record<string, unknown>) => void;
+}) {
+  const { t } = useSettingWords();
+  const id = companyBuildingId(building);
+  const growth = view.growth?.find((each) => each.buildingId === id);
+  const [room, setRoom] = useState<CompanyRoom>("store");
+  if (!growth || building.kind === "field") return null;
+  const { shape } = growth;
+  return (
+    <details>
+      <summary>{t("game.company.growth.summary", { building: building.words })}</summary>
+      <p>
+        {t("game.company.growth.size", {
+          w: shape.size.w,
+          d: shape.size.d,
+          storeys: shape.storeys,
+          basements: shape.basements,
+          plotW: shape.plot.w,
+          plotD: shape.plot.d,
+        })}
+      </p>
+      {growth.works ? (
+        <p role="status">{t(`game.company.growth.working.${growth.works.work}`, { day: growth.works.until })}</p>
+      ) : (
+        <>
+          <label>
+            {t("game.company.growth.room")}{" "}
+            <select value={room} onChange={(e) => setRoom(e.target.value as CompanyRoom)}>
+              {COMPANY_ROOMS.map((each) => (
+                <option key={each} value={each}>
+                  {t(`game.company.growth.rooms.${each}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="gm-proprow">
+            {growth.options.map((option) => {
+              // the room picked decides whether a cellar can be dug here
+              const reason =
+                option.reason ??
+                (room === "cellar" && option.work !== "basement" && option.work !== "plot"
+                  ? "cellar-below"
+                  : undefined);
+              return (
+                <button
+                  type="button"
+                  key={option.work}
+                  className="gm-button is-small"
+                  disabled={busy || !!reason || beyond(option.price)}
+                  title={reason ? companyReasonWords(t, view, reason) : undefined}
+                  onClick={() =>
+                    send({
+                      action: "grow",
+                      buildingId: id,
+                      work: option.work,
+                      ...(option.work === "plot" ? {} : { room }),
+                    })
+                  }
+                >
+                  {t(`game.company.growth.work.${option.work}`, {
+                    price: worldHomeSaid(option.price, view.company.currency),
+                    days: option.days,
+                  })}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </details>
+  );
+}
+/** The business a building runs: pick a trade (or none) and name it; its standing with the town. */
+function CompanyBusiness({
+  building,
+  view,
+  busy,
+  send,
+}: {
+  building: CompanyView["company"]["buildings"][number];
+  view: CompanyView;
+  busy: boolean;
+  send: (action: Record<string, unknown>) => void;
+}) {
+  const { t } = useSettingWords();
+  const id = companyBuildingId(building);
+  const trades = (view.trades ?? []).filter((each) => each.buildingId === id);
+  const [name, setName] = useState(building.tradeName ?? "");
+  if (building.kind === "field" || !trades.length) return null;
+  const pick = (trade: string) =>
+    send({
+      action: "trade",
+      buildingId: id,
+      trade: trade || null,
+      ...(trade && name.trim() ? { name: name.trim() } : {}),
+    });
+  return (
+    <div className="gm-proprow">
+      <label>
+        {t("game.company.business.label")}{" "}
+        <select value={building.trade ?? ""} disabled={busy} onChange={(e) => pick(e.target.value)}>
+          <option value="">{t("game.company.business.none")}</option>
+          {trades.map((each) => (
+            <option key={each.trade} value={each.trade} disabled={!!each.reason}>
+              {each.reason
+                ? t("game.company.jobReason", {
+                    job: each.words,
+                    reason: companyReasonWords(t, view, each.reason),
+                  })
+                : each.words}
+            </option>
+          ))}
+        </select>
+      </label>
+      {building.trade ? (
+        <>
+          <label>
+            {t("game.company.business.name")}{" "}
+            <input
+              type="text"
+              value={name}
+              maxLength={48}
+              placeholder={trades.find((each) => each.trade === building.trade)?.words}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => {
+                if (name.trim() !== (building.tradeName ?? "")) pick(building.trade!);
+              }}
+            />
+          </label>
+          <p>{t("game.company.business.standing", { standing: Math.round(building.standing ?? 30) })}</p>
+        </>
+      ) : null}
+    </div>
+  );
+}
 const isGrowth = (what: string): what is CompanyGrowth => (COMPANY_GROWTH as readonly string[]).includes(what);
 const keyPart = (value: string | undefined) => (value ?? "unknown").replaceAll("-", "_");
 export function GameCompanyProperty() {
@@ -227,6 +376,8 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                       stations: b.stations.map((s) => stationWords(t, data, s)).join(", ") || t("game.company.none"),
                     })}
                   </p>
+                  <CompanyBuildingGrowth building={b} view={data} busy={change.isPending} beyond={beyond} send={send} />
+                  <CompanyBusiness building={b} view={data} busy={change.isPending} send={send} />
                   {b.upgrades ? (
                     <p>
                       {[
@@ -461,7 +612,7 @@ function Reserve({
             })
           }
         >
-          {(["gather", "farm", "craft", "sell", "work", "rest", "guard"] as const).map((kind) => {
+          {(["gather", "farm", "craft", "sell", "serve", "work", "rest", "guard"] as const).map((kind) => {
             const reason =
               (kind === "craft" ? craft.reason : companyJobReason(view.company, placeId, { kind })) ??
               (kind === "gather" ? view.gather?.[r.id]?.reason : undefined);

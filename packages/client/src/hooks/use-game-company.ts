@@ -16,6 +16,10 @@ import type {
   GameReserve,
   CompanyBuildingKind,
   CompanyStation,
+  CompanyTrade,
+  CompanyBuildingShape,
+  CompanyBuildingWork,
+  CompanyGrowthWork,
   CompanyUpgrade,
   GameInventoryStack,
 } from "@marinara-engine/shared";
@@ -51,6 +55,15 @@ export interface CompanyView {
   inventory: GameInventoryStack[];
   offers: Array<{ kind: CompanyBuildingKind; words?: string; price: number; rent: number; tax?: number }>;
   stations: Array<{ kind: CompanyStation; words: string; price: number }>;
+  /** What each building here can run as, in the setting's words, with why not yet. */
+  trades?: Array<{ buildingId: string; trade: CompanyTrade; words: string; reason?: string }>;
+  /** Building work each building here could take. */
+  growth?: Array<{
+    buildingId: string;
+    shape: CompanyBuildingShape;
+    works?: CompanyBuildingWork;
+    options: Array<{ work: CompanyGrowthWork; price: number; materials: number; days: number; reason?: string }>;
+  }>;
   /** A cart's price here, or null where none is sold. */
   cart?: number | null;
   permits?: Array<{ length: "day" | "week" | "season"; price: number }>;

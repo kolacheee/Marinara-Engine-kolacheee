@@ -1,5 +1,20 @@
 import { z } from "zod";
 import {
+  COMPANY_GROWTH_WORKS,
+  companyGrown,
+  gameLifeSkillLevel,
+  gameLifeSkillsOf,
+  COMPANY_ROOMS,
+  companyGrowthAsk,
+  companyGrowthReason,
+  companyBuildingShape,
+  worldCellHabitats,
+  COMPANY_STANDING_START,
+  COMPANY_TRADES,
+  GAME_COMPANY_NAME_MAX,
+  companyGoodUses,
+  companyTradeReason,
+  companyTradeWords,
   COMPANY_BUILDINGS,
   COMPANY_GROWTH,
   COMPANY_WARNING_TITLE,
@@ -150,6 +165,24 @@ export const companyActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("install"), buildingId: z.string(), station: z.enum(COMPANY_STATIONS) }).strict(),
   z.object({ action: z.literal("upgrade"), buildingId: z.string(), what: companyUpgradeSchema }).strict(),
   z.object({ action: z.literal("shop"), buildingId: z.string(), enabled: z.boolean() }).strict(),
+  /** Building work on an owned building: a row of bays, a storey, a basement, or the empty plot next door. */
+  z
+    .object({
+      action: z.literal("grow"),
+      buildingId: z.string(),
+      work: z.enum(COMPANY_GROWTH_WORKS),
+      room: z.enum(COMPANY_ROOMS).optional(),
+    })
+    .strict(),
+  /** Runs a business from a building (a tavern, a smithy), under a name of the player's; null closes it. */
+  z
+    .object({
+      action: z.literal("trade"),
+      buildingId: z.string(),
+      trade: z.enum(COMPANY_TRADES).nullable(),
+      name: z.string().max(GAME_COMPANY_NAME_MAX).optional(),
+    })
+    .strict(),
   z
     .object({
       action: z.literal("convoy"),
@@ -342,6 +375,42 @@ function upgradePrice(
   });
 }
 
+/** What building work on a building here would cost and take, with why it can't be done. */
+function growthAt(
+  world: GameWorld,
+  placeId: string,
+  everyday: number,
+  building: CompanyBuilding,
+  stash: { items: Array<{ name: string; quantity: number; holder?: string | null }> } | undefined,
+  woodworking: number,
+) {
+  const town = world.world.places.find((p) => p.id === placeId);
+  const rank = town?.rank ?? 0;
+  const habitats = town ? worldCellHabitats(world, town.at) : [];
+  const place = {
+    family: worldKitArtFamily(world.kit) ?? "fantasy",
+    rank,
+    wet: habitats.includes("coast") || habitats.includes("swamp"),
+  };
+  const shape = companyBuildingShape(building);
+  const area = Math.max(1, shape.size.w * shape.size.d);
+  // a bay at the building's own price, less the land it stands on
+  const bay = (companyPropertyAsk(building.kind, rank, everyday).price / area) * 0.6;
+  // timber, stone, planks, bricks and scrap in the store pay for some of it, at their worth
+  const worth = Object.fromEntries(worldGoodsWorth(world));
+  const stuff = /\b(?:timber|logs?|lumber|planks?|boards?|beams?|stone|bricks?|slate|scrap|steel|concrete|wood)\b/iu;
+  const materials = (stash?.items ?? [])
+    .filter((s) => !s.holder && stuff.test(s.name))
+    .reduce((sum, s) => sum + (worth[s.name] ?? 0) * s.quantity * everyday, 0);
+  return COMPANY_GROWTH_WORKS.map((work) => ({
+    work,
+    ...companyGrowthAsk(building, work, bay, materials, woodworking),
+    ...(companyGrowthReason(building, work, work === "plot" ? undefined : "store", place)
+      ? { reason: companyGrowthReason(building, work, work === "plot" ? undefined : "store", place) }
+      : {}),
+  }));
+}
+
 /** Who would raid the company's place at a settlement: somebody with a grudge, soldiers of a war there, or the
  *  setting's own raiders. */
 function companyRaidersNear(
@@ -438,6 +507,8 @@ function companyJobWorld(
     market: worldMarketFromMetadata(meta),
     supplies: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
     say: (amount) => worldHomeSaid(amount, money.family),
+    uses: companyGoodUses(every),
+    family: worldKitArtFamily(world.kit) ?? "fantasy",
     hideout: (near) => {
       const at = near.flatMap((id) => world.world.places.find((p) => p.id === id)?.at ?? []);
       if (!at.length) return undefined;
@@ -764,6 +835,25 @@ export function createGameCompany(db: DB) {
                 })),
             )
           : [],
+      // building work each building here could take, with its price and days
+      growth:
+        place.world && money
+          ? companyBuildingsHere(company, place.id).map((b) => ({
+              buildingId: companyBuildingId(b),
+              shape: companyBuildingShape(b),
+              ...(b.works ? { works: b.works } : {}),
+              options: growthAt(place.world!, place.id, money.everyday, b, company.stashes[place.id], 1),
+            }))
+          : [],
+      // the businesses a building here can run, in the setting's words, and why one can't yet
+      trades: companyBuildingsHere(company, place.id).flatMap((b) =>
+        COMPANY_TRADES.map((trade) => ({
+          buildingId: companyBuildingId(b),
+          trade,
+          words: companyTradeWords(trade, place.world ? worldKitArtFamily(place.world.kit) : undefined),
+          ...(companyTradeReason(b, trade) ? { reason: companyTradeReason(b, trade) } : {}),
+        })),
+      ),
       guard: money ? companyGuardAsk(money.everyday, 1) : null,
       recipes: place.world
         ? knownRecipes(place.world, worldRecipesResearched(meta)).map((r) => ({
@@ -982,6 +1072,87 @@ export function createGameCompany(db: DB) {
               building.shop = action.enabled;
               pending = pendingWith(meta, tagFor(building, place.name));
               line = `The shop in the ${building.words} ${action.enabled ? "opened" : "closed"}.`;
+            } else if (action.action === "grow") {
+              if (!building) throw refused("needs-building");
+              const wood = Math.max(
+                1,
+                ...gameReservesFromMetadata(meta)
+                  .filter((r) => r.post.kind === "place" && r.post.placeId === place.id)
+                  .map((r) => gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(meta), r.name).woodworking)),
+              );
+              const option = growthAt(
+                place.world,
+                place.id,
+                money.everyday,
+                building,
+                company.stashes[place.id],
+                wood,
+              ).find((each) => each.work === action.work)!;
+              const town = place.world.world.places.find((p) => p.id === place.id);
+              const habitats = town ? worldCellHabitats(place.world, town.at) : [];
+              const why = companyGrowthReason(building, action.work, action.room, {
+                family: worldKitArtFamily(place.world.kit) ?? "fantasy",
+                rank: town?.rank ?? 0,
+                wet: habitats.includes("coast") || habitats.includes("swamp"),
+              });
+              if (why) throw refused(why);
+              pay(option.price);
+              // the building stuff used comes out of the store, the dearest pieces last
+              let owed = option.materials;
+              const stash = company.stashes[place.id];
+              if (stash && owed > 0) {
+                const worth = Object.fromEntries(worldGoodsWorth(place.world));
+                const stuff =
+                  /\b(?:timber|logs?|lumber|planks?|boards?|beams?|stone|bricks?|slate|scrap|steel|concrete|wood)\b/iu;
+                for (const item of stash.items) {
+                  if (owed <= 0 || item.holder || !stuff.test(item.name)) continue;
+                  const each = (worth[item.name] ?? 0) * money.everyday;
+                  if (each <= 0) continue;
+                  const used = Math.min(item.quantity, Math.ceil(owed / each));
+                  item.quantity -= used;
+                  owed -= used * each;
+                }
+                stash.items = stash.items.filter((item) => item.quantity > 0);
+              }
+              const today = Math.floor(now / 1440);
+              if (option.days)
+                building.works = {
+                  work: action.work,
+                  ...(action.room ? { room: action.room } : {}),
+                  until: today + option.days,
+                };
+              else building.shape = companyGrown(building, action.work, action.room);
+              const what = {
+                extend: "an extension",
+                floor: "a new storey",
+                basement: "a basement",
+                plot: "the empty plot next door",
+              }[action.work];
+              line = option.days
+                ? `Builders started on ${what} for ${companyThe(building.words)} in ${place.name}, for ${worldHomeSaid(option.price, money.family)}${option.materials ? ` and building stuff from the store` : ""}; it is done on day ${today + option.days}.`
+                : `Bought ${what} to ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(option.price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "trade") {
+              if (!building) throw refused("needs-building");
+              if (action.trade === null) {
+                const was = building.tradeName || (building.trade ? companyTradeWords(building.trade) : "");
+                delete building.trade;
+                delete building.tradeName;
+                line = `${was || "The business"} in ${companyThe(building.words)} closed.`;
+              } else {
+                const why = companyTradeReason(building, action.trade);
+                if (why) throw refused(why);
+                const changed = building.trade !== action.trade;
+                building.trade = action.trade;
+                const name = gameCompanyNameClean(action.name ?? "");
+                if (name) building.tradeName = name;
+                else delete building.tradeName;
+                // a new trade starts over in the town's eyes
+                if (changed || building.standing === undefined) building.standing = COMPANY_STANDING_START;
+                const words = companyTradeWords(action.trade, worldKitArtFamily(place.world.kit));
+                line = `${companyThe(building.words).replace(/^the/, "The")} in ${place.name} now runs as a ${words.toLowerCase()}${name ? ` called "${name}"` : ""}.`;
+              }
+              pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "convoy") {
               const moved = companyConvoy(company, inventory, action, holdersAt(meta, place.id));
               if (!moved.ok) throw refused(moved.reason);
