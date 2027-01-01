@@ -83,7 +83,7 @@ export function withMakersPlayer<T extends { personaName: string; personaCtx: st
       `Name: ${identity.personaName}`,
       name &&
         `${identity.personaName} is ${name}: write "${identity.personaName}" wherever the fight's data names them, and "${name}" in anything told to the player.`,
-      looks && `They are ${looks}.`,
+      looks && `They are ${looks.replace(/[.\s]+$/u, "")}.`,
     ]
       .filter(Boolean)
       .join("\n"),
