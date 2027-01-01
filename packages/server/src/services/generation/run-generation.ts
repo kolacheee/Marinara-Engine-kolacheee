@@ -469,6 +469,7 @@ import {
   gameCombatStyleInPlay,
   storyScenesAhead,
   storyTurn,
+  storyChoiceQuestion,
   storyChoiceShown,
   stripChoicesTags,
   storyTurnParty,
@@ -13134,13 +13135,16 @@ export function createGenerationRunner(
               // A choice the story puts to the player (1.889) is shown as the game's own are, in place of any the Game
               // Master wrote: until it is taken, and only with what is open to them.
               if (storyTurnTold && fullResponse.trim()) {
-                const options = storyChoiceShown(
+                const choosing = [
                   storyTurnTold.story,
                   storyState(storyTurnTold.story, readStoryLedger([...replies.all, fullResponse])),
                   storyTurnParty(storyTurnTold.turn),
-                );
+                ] as const;
+                const options = storyChoiceShown(...choosing);
                 if (options.length) {
-                  fullResponse = `${stripChoicesTags(fullResponse).trimEnd()}\n\n[choices: ${options.map((option) => `"${option}"`).join("|")}]`;
+                  const question = storyChoiceQuestion(...choosing);
+                  const asked = question && !fullResponse.includes(question) ? `\n\n${question}` : "";
+                  fullResponse = `${stripChoicesTags(fullResponse).trimEnd()}${asked}\n\n[choices: ${options.map((option) => `"${option}"`).join("|")}]`;
                   contentReplaced = true;
                 }
               }

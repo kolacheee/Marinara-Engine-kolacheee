@@ -32,6 +32,12 @@ import {
   worldEditsSchema,
   worldKitStarted,
   worldTrip,
+  worldTownWork,
+  worldLinkBy,
+  storyChoiceQuestion,
+  storyChoiceShown,
+  storyState,
+  readStoryLedger as ledgerOf,
   worldBuildingHasRooms,
   worldFestivalsOn,
   type GameWorld,
@@ -491,6 +497,7 @@ assert.equal(night()?.away, "Millbrook Harbor");
 for (const [name, rooms] of [
   ["Millbrook Harbor", false],
   ["Harbor Inn", true],
+  ["Lantern Stairs", false],
 ] as const)
   assert.equal(
     worldBuildingHasRooms(festive, { kind: "place", placeId: "harbor", name } as Parameters<
@@ -499,3 +506,78 @@ for (const [name, rooms] of [
     rooms,
     name,
   );
+
+// Round 13: a link that takes a ship is no river to walk along, a river is, and one with a ship sails.
+const nordic = WORLD_STARTER_KITS.find((each) => each.travel.some((way) => way.id === "longship"))!;
+const crossing = { from: "a", to: "b", way: "longship", days: 1 };
+const by = (ways: string[]) => worldLinkBy(crossing, { ways: new Set(ways), kit: nordic.travel })?.way ?? null;
+assert.equal(by(["river"]), null);
+assert.equal(by(["river", "longship"]), "longship");
+assert.equal(
+  worldLinkBy({ ...crossing, way: "river" }, { ways: new Set(["river"]), kit: nordic.travel })?.way,
+  "river",
+);
+
+// What a search finds is told with the step it belongs to, and a choice waits for the check that comes with it.
+const fog = checkStoryScript(titled, {
+  storyVersion: 1,
+  quests: [
+    {
+      id: "fog",
+      title: "The fog",
+      summary: "Find who did it.",
+      main: true,
+      steps: [
+        { text: "Search the stairs.", done: { on: "gm" }, tell: "A cold wick and a ferrule lie there." },
+        { text: "Face them.", done: { on: "gm" }, do: [{ check: "read" }] },
+      ],
+      reward: [{ choose: "who" }],
+    },
+  ],
+  checks: [{ id: "read", skill: "Insight", difficulty: 15, pass: { do: [] }, fail: { do: [] } }],
+  choices: [
+    {
+      id: "who",
+      text: "Whom do you name?",
+      options: [
+        { id: "a", text: "The doctor", do: [] },
+        { id: "b", text: "The landlady", do: [] },
+      ],
+    },
+  ],
+});
+assert.ok(fog.ok, JSON.stringify(fog));
+const fogStory = gameStoryFromMetadata({ gameStory: fog.story }, titled)!;
+const fogSaid: string[] = [];
+const fogTurn = (reply: string, mark?: string) => {
+  const turn = storyTurn(fogStory, {
+    game: titled,
+    replies: [...fogSaid],
+    latest: fogSaid.at(-1) ?? null,
+    repliesBefore: fogSaid.length,
+    told: [],
+    day: 1,
+    party: [],
+    player: "",
+    roll: () => ({ passed: true, said: "15" }),
+  } as unknown as StoryTurnWorld);
+  const tag = mark ? `[story: event="${mark}"] ` : "";
+  fogSaid.push(turn.prepend + applyStoryTags(tag + reply, fogStory, titled, turn.state, turn.tripped));
+  return { text: storyTurnPromptText(fogStory, turn), after: storyState(fogStory, ledgerOf(fogSaid)) };
+};
+fogTurn("Fog.");
+assert.match(fogTurn("You search.", "quest-fog-1").text, /not to give away before: A cold wick/u);
+const faced = fogTurn("You face them.", "quest-fog-2");
+assert.doesNotMatch(faced.text, /A cold wick and a ferrule lie there\..*not to give away/u);
+assert.deepEqual(storyChoiceShown(fogStory, faced.after), []);
+const told13 = fogTurn("They flinch.");
+assert.match(told13.text, /rolled the Insight check/u);
+assert.deepEqual(storyChoiceShown(fogStory, told13.after), ["The doctor", "The landlady"]);
+assert.equal(storyChoiceQuestion(fogStory, told13.after), "Whom do you name?");
+
+// A settlement its maker left empty has no work or orders; one with somebody in it does.
+const lonely = { ...titled, edits: { ...titled.edits, onlyMade: true as const } } as GameWorld;
+const other = lonely.world.places.find((each) => each.rank !== undefined && each.name !== "Millbrook")!;
+assert.equal(worldTownWork(lonely, other.id, 1), null);
+assert.ok(worldTownWork(lonely, place("Millbrook").id, 1));
+assert.ok(worldTownWork(titled, other.id, 1));

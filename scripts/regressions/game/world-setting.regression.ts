@@ -91,7 +91,9 @@ assert.deepEqual(
 assert.equal(worldEnvironmentHolds(made)[0]?.light, "dark");
 const feasts = (day: number, place?: string) => {
   const start = kit.calendar.start ?? 0;
-  return worldFestivalsOn(made, ((day - 1 - start + 360) % 360) + 1, place).map((feast) => feast.name);
+  return worldFestivalsOn(made, ((day - 1 - start + 360) % 360) + 1, place)
+    .filter((feast) => !feast.away)
+    .map((feast) => feast.name);
 };
 assert.ok(feasts(3).includes("Lantern Night"));
 assert.ok(feasts(4, town.id).includes("Net Day"));

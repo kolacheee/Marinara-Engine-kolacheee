@@ -80,7 +80,8 @@ export interface WorldTransportLine {
 const HIRED: Array<[RegExp, string, number, boolean]> = [
   // (fares in everyday prices a day: a passage costs a few meals and beds' worth, never less than the walk's own food;
   // at one everyday price a day a hire cost a copper and always beat walking)
-  [/sea|ship|steam|ferry|barge/, "shipping line", 4, true],
+  [/sea|ship|steam|ferry|barge|sloop|dhow|junk/, "shipping line", 4, true],
+  [/(^|_)(?:motor)?boat$/, "boat hire", 3, true],
   [/air|plane/, "air service", 12, false],
   [/aerodyne/, "AV cab company", 5, false],
   [/(^|_)car$|motorcar/, "car hire", 4, false],

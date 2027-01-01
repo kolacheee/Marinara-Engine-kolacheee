@@ -440,12 +440,15 @@ const CHILD_TOLD =
   /^(?:(?!\b(?:with|has|of|her|his|their|to|for|who)\b).)*\b(?:kid|child|schoolboy|schoolgirl|little (?:girl|boy)|urchin|orphan)\b/iu;
 /** The kit's word for the age those words give, when they give one and the kit has it. */
 function ageTold(text: string, ages: readonly string[]): string | undefined {
-  const told = /\b(?:middle[- ]aged|widow|widower|veteran)\b/iu.test(text)
-    ? "middle-aged"
-    : /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(text)
-      ? "old"
-      : CHILD_TOLD.test(text) || /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
-        ? "young"
+  const told = /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(
+    text.replace(/\bmiddle[- ]aged\b/giu, ""),
+  )
+    ? "old"
+    : CHILD_TOLD.test(text) || /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
+      ? "young"
+      : // (a widow or a veteran nobody calls old or young)
+        /\b(?:middle[- ]aged|widow|widower|veteran)\b/iu.test(text)
+        ? "middle-aged"
         : undefined;
   return told && ages.includes(told) ? told : undefined;
 }

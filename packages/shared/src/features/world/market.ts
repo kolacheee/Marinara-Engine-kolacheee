@@ -24,6 +24,7 @@ import {
   worldRecipes,
   type WorldGatherKind,
   type WorldRecipe,
+  worldNobodyLives,
 } from "./gather.js";
 
 /** A common piece straight from the land, in days of food. */
@@ -362,7 +363,7 @@ export function worldSpecialOrder(
   recipes: readonly WorldRecipe[] = worldRecipes(game),
 ): WorldSpecialOrder | null {
   const town = game.world.places.find((place) => place.id === townId);
-  if (!town?.rank) return null;
+  if (!town?.rank || worldNobodyLives(game, townId)) return null;
   const { rank } = town;
   // only what this world's own land can make
   const worths = goodsToBeHad(game, recipes);

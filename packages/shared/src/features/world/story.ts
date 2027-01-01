@@ -2356,9 +2356,20 @@ export function storyOptionsOpen(
 
 /** The options the player is shown after a reply (1.889): the first open choice's, one choice at a time. */
 export function storyChoiceShown(story: StoryScript, state: StoryState, party?: StoryParty): string[] {
-  if (state.ended) return [];
+  // A skill check asked for with it is rolled and told first (Sonnet builder playtest, 2027-01-01: the accusation had to
+  // be made before the check of who lied was known).
+  if (state.ended || story.flags.some((flag) => flag.check && state.flags[flag.id] === STORY_ASKED)) return [];
   const open = storyOptionsOpen(story, state.flags, party);
   return open.filter((option) => option.choice === open[0]!.choice).map((option) => option.text);
+}
+
+/** The question the shown choice asks, where its maker wrote one: the player only saw its answers (Sonnet builder playtest,
+ *  2027-01-01). */
+export function storyChoiceQuestion(story: StoryScript, state: StoryState, party?: StoryParty): string | undefined {
+  if (!storyChoiceShown(story, state, party).length) return undefined;
+  const first = storyOptionsOpen(story, state.flags, party)[0]!.choice;
+  const text = story.flags.find((flag) => flag.id === first)?.choice?.text?.trim();
+  return text?.endsWith("?") ? text : undefined;
 }
 
 export interface StoryTurn {
@@ -3925,7 +3936,7 @@ export function storyScriptPromptText(story: StoryScript): string {
           ]
         : flag?.check
           ? [
-              `  The Engine then rolls a ${flag.check.skill} check${flag.check.what ? ` (${flag.check.what})` : ""}: end your reply as it is tried, before anyone knows how it goes.`,
+              `  The Engine then rolls ${/^[aeiou]/iu.test(flag.check.skill) ? "an" : "a"} ${flag.check.skill} check${flag.check.what ? ` (${flag.check.what})` : ""}: end your reply as it is tried, before anyone knows how it goes.`,
             ]
           : [];
     });
@@ -4057,6 +4068,21 @@ function storyGiftsAhead(story: StoryScript, state: StoryState, flag: string): s
     : "";
 }
 
+/** What the quest's open steps bring to light once they are done. Told only after it, the Game Master had already made up
+ *  what a search found (Sonnet builder playtest, 2027-01-01). */
+function storyStepsAhead(story: StoryScript, turn: StoryTurn, flag: string, party: StoryParty): string {
+  const ahead = story.events.flatMap((event) => {
+    const step = new RegExp(`^${flag}-\\d+$`, "u").test(event.id);
+    if (!step || turn.state.fired[event.id] || !storyConditionsHold(event.if, turn.state.flags, party)) return [];
+    const first = event.do.find((action) => "tell" in action);
+    // (the first of a step with no message of its maker's is the Engine's own)
+    return first && "tell" in first && !first.tell.startsWith('In the quest "') ? [first.tell.trim()] : [];
+  });
+  return ahead.length
+    ? ` What comes of this step once they have done it, for you to tell then and not to give away before: ${ahead.join(" / ")}`
+    : "";
+}
+
 /** What the story says to the Game Master this turn: its values (hidden from the player), the standing
  *  directions in force, what it asks now, the scene just shown, any scene to narrate now, and which of
  *  its own moments are not open now. */
@@ -4107,7 +4133,7 @@ export function storyTurnPromptText(
       "Quests of the story the party is on. The Engine keeps them in the quest log and says when a step is done, so never open a plot thread for them and never tell one as finished before that; keep the way to each step open:",
       ...quests.map(
         (quest) =>
-          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}).${quest.from && nameOf(quest.from) ? ` ${nameOf(quest.from)} gives the party this quest.` : ""} Now: ${storyGoalsText(quest)}${storyGiftsAhead(story, turn.state, quest.flag)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
+          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}).${quest.from && nameOf(quest.from) ? ` ${nameOf(quest.from)} gives the party this quest.` : ""} Now: ${storyGoalsText(quest)}${storyStepsAhead(story, turn, quest.flag, party)}${storyGiftsAhead(story, turn.state, quest.flag)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
       ),
     );
   // What is over stays over: a companion who walked out for good was offered to the party again the next turn (Sonnet

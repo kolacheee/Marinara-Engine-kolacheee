@@ -78,6 +78,7 @@ import {
   worldToldInTown,
   worldWildSpot,
   answeredGamePlaces,
+  worldNobodyLives,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
@@ -354,7 +355,10 @@ export const saveTownHd2dSchema = z
     /** The town's streets, for the tunnels under it. */
     below: worldTownBelowKeptSchema.optional(),
     /** The party goes to another district of a giant city. */
-    district: z.object({ settlementId: z.string().min(1).max(16), key: z.string().min(1).max(40) }).strict().optional(),
+    district: z
+      .object({ settlementId: z.string().min(1).max(16), key: z.string().min(1).max(40) })
+      .strict()
+      .optional(),
   })
   .strict();
 export const roamOverworldSchema = z.object({
@@ -746,7 +750,21 @@ export function createOverworld(db: DB) {
     // (gathering test, 2026-12-23). There it is made at a hearth in town.
     const lodging = body.kind === "camp" && inTown && !aboard ? await overworldLodging(chatId, meta, world) : null;
     // (a mine or cellar at a settlement with no rooms to let is camped in like any other: MRPG playtest N85, 2027-01-01)
-    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging && !gameDungeonMapFromMetadata(meta))
+    // (nor is anybody in the way at a place where nobody lives)
+    const deserted = world.world.places.some(
+      (each) =>
+        each.rank !== undefined &&
+        Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= worldPlaceReach(each) &&
+        worldNobodyLives(world, each.id),
+    );
+    if (
+      body.kind === "camp" &&
+      inTown &&
+      world.kit.scale !== "sector" &&
+      !lodging &&
+      !deserted &&
+      !gameDungeonMapFromMetadata(meta)
+    )
       return new GameRouteRefusal(409, { error: "There are no rooms to be had here. Make camp out in the wild." });
     const townName = lodging
       ? world.world.places
@@ -1384,7 +1402,7 @@ export function createOverworld(db: DB) {
     const { here, walk, at: stoodAt, present } = await overworldPlace(chatId, meta, world);
     const town = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? town?.at;
-    if (!town || town.rank === undefined || !stood) return null;
+    if (!town || town.rank === undefined || !stood || worldNobodyLives(world, town.id)) return null;
     if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town)) return null;
     const pricer = await overworldPricer(chatId, meta, world);
     if (!pricer) return null;
@@ -2875,7 +2893,9 @@ export function createOverworld(db: DB) {
     const kept = worldTownHd2dKeptFromMetadata(meta).find(
       (each) => each.settlementId === id && (each.district ?? "") === districtKey,
     );
-    const spec = worldTownHd2d(world) ? (kept?.spec ?? worldTownHd2dSpec(world, id, undefined, districtKey || undefined)) : null;
+    const spec = worldTownHd2d(world)
+      ? (kept?.spec ?? worldTownHd2dSpec(world, id, undefined, districtKey || undefined))
+      : null;
     const settlement = world.world.places.find((place) => place.id === id);
     const prosperity = found.present.prosperity[id] ?? settlement?.prosperity ?? "modest";
     const hd2d = spec
@@ -3334,7 +3354,12 @@ export function createOverworld(db: DB) {
         : {}),
       ...(body.below ? { gameTownBelow: worldTownStreetsKeptWith(worldTownStreetsKept(fresh), body.below) } : {}),
       ...(body.district
-        ? { gameTownDistricts: { ...worldTownDistrictsFromMetadata(fresh), [body.district.settlementId]: body.district.key } }
+        ? {
+            gameTownDistricts: {
+              ...worldTownDistrictsFromMetadata(fresh),
+              [body.district.settlementId]: body.district.key,
+            },
+          }
         : {}),
     }));
     if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
