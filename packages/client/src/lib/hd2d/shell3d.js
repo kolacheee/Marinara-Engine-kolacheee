@@ -385,6 +385,18 @@ export function buildCross(b, X) {
     solids.push([cx - 1, cz - 1, cx + 1, cz + 1.5]); return; }
   if (k === 'eastern') { cube('stone', cx - .5, 0, cz - .5, cx + .5, .14, cz + .5, 32, 32, 'b'); cube('stone', cx - .3, .14, cz - .3, cx + .3, .54, cz + .3, 32, 32, 'b'); }
   else if (!k) for (let s2 = 0; s2 < 3; s2++) { const r = 1 - s2 * .25; cube('ashlar', cx - r, s2 * .18, cz - r, cx + r, (s2 + 1) * .18, cz + r, 64, 64, 'b'); }
+  // a modern square's centre: a fountain, a raised planter with a tree and benches round it, a statue on a plinth, or jets set flush in the paving (modern panels r3-r4 2027-01-01: the same basin in every square)
+  else if (k === 'modern' && ((((b.x0 | 0) * 7 + (b.y0 | 0) * 13) % 4 + 4) % 4) === 1) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    cube('parapet', cx - 1.2, 0, cz - 1.2, cx + 1.2, .45, cz + 1.2, 32, 32, 'b'); cube('soil', cx - 1.08, .45, cz - 1.08, cx + 1.08, .5, cz + 1.08, 32, 32, '');
+    geo('beam', new THREE.CylinderGeometry(.1, .14, 1.6, 8), M4(cx, 1.3, cz)); geo('fl_g', new THREE.SphereGeometry(.95, 10, 8), M4(cx, 2.4, cz)); geo('fl_g', new THREE.SphereGeometry(.6, 8, 6), M4(cx + .4, 2.9, cz - .2));
+    for (const [dx, dz, al] of [[0, -1.55, 1], [0, 1.55, 1], [-1.55, 0, 0], [1.55, 0, 0]]) { const w = al ? .6 : .18, d = al ? .18 : .6; cube('wood', cx + dx - w, .32, cz + dz - d, cx + dx + w, .4, cz + dz + d, 16, 16, ''); cube('iron', cx + dx - w, 0, cz + dz - d, cx + dx + w, .32, cz + dz + d, 16, 16, ''); }
+    solids?.push([cx - 1.3, cz - 1.3, cx + 1.3, cz + 1.3]); return; }
+  else if (k === 'modern' && ((((b.x0 | 0) * 7 + (b.y0 | 0) * 13) % 4 + 4) % 4) === 2) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    cube('ashlar', cx - .55, 0, cz - .55, cx + .55, 1.1, cz + .55, 64, 64, 'b'); cube('ashlar', cx - .62, 1.1, cz - .62, cx + .62, 1.2, cz + .62, 32, 32, '');
+    geo('copper', new THREE.CylinderGeometry(.16, .22, .9, 8), M4(cx, 1.65, cz)); geo('copper', new THREE.SphereGeometry(.13, 8, 6), M4(cx, 2.25, cz)); geo('copper', new THREE.BoxGeometry(.5, .12, .12), M4(cx, 1.95, cz));
+    solids?.push([cx - .65, cz - .65, cx + .65, cz + .65]); return; }
+  else if (k === 'modern' && ((((b.x0 | 0) * 7 + (b.y0 | 0) * 13) % 4 + 4) % 4) === 3) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    cube('parapet', cx - 1.5, 0, cz - 1.5, cx + 1.5, .03, cz + 1.5, 32, 32, ''); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = cx - 1.1 + i * .73, z = cz - 1.1 + j * .73; geo('iron', new THREE.CylinderGeometry(.08, .08, .04, 8), M4(x, .04, z)); if ((i + j) % 2 === 0) geo('ice', new THREE.CylinderGeometry(.03, .06, .6 + ((i * 3 + j) % 3) * .25, 6), M4(x, .4, z)); } return; }
   else if (k === 'modern') { const M4 = (y) => new THREE.Matrix4().makeTranslation(cx, y, cz);   // a fountain: a round basin, a stem, a bowl and its jet
     geo('stone', new THREE.CylinderGeometry(1.35, 1.4, .42, 24), M4(.21)); geo('parapet', new THREE.TorusGeometry(1.32, .08, 6, 24).rotateX(Math.PI / 2), M4(.43)); geo('glass', new THREE.CylinderGeometry(1.22, 1.22, .04, 24), M4(.36));
     geo('stone', new THREE.CylinderGeometry(.14, .2, 1.1, 10), M4(.9)); geo('stone', new THREE.CylinderGeometry(.55, .18, .2, 16), M4(1.5)); geo('glass', new THREE.CylinderGeometry(.5, .5, .03, 16), M4(1.58));
