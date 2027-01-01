@@ -3083,6 +3083,7 @@ const doorInfo = (h) => ({ key: doorKey(h), label: names.get(doorKey(h)) || NM(h
 // ---------- the weather (fork): the world's weather where the party stands, drawn over the town: the sky, light and fog it
 // brings, rain, snow, hail or dust falling round the party, lightning in a storm, and fewer people out in it ----------
 // dim: light (tone exposure); sun: how much of the sun (and its shadows) gets through; fogN/fogF: how near the fog closes in; tint/tm: the sky and fog colour it turns to, and how far;
+// near: how far in front of the party a haze already starts (fog, blizzard, sandstorm), so it is hazy up close too;
 // p/n: what falls and how much of it; fall: its speed; wind: how hard it drives across; indoors: the share of people who stay in
 const WXT = {
   clear: { dim: 1, sun: 1, fogN: 1, fogF: 1, indoors: 0 },
@@ -3090,13 +3091,13 @@ const WXT = {
   overcast: { dim: .86, sun: .25, fogN: .82, fogF: .82, tint: 0x99a1ab, tm: .55, indoors: .1 },
   rain: { dim: .8, sun: .18, fogN: .7, fogF: .72, tint: 0x8a929c, tm: .6, p: 'rain', n: 2200, fall: 13, wind: .6, indoors: .55 },
   heavy_rain: { dim: .72, sun: .12, fogN: .5, fogF: .58, tint: 0x78808a, tm: .7, p: 'rain', n: 3800, fall: 15, wind: 1.2, indoors: .8 },
-  storm: { dim: .62, sun: .08, fogN: .45, fogF: .52, tint: 0x5c6472, tm: .75, p: 'rain', n: 4200, fall: 16, wind: 3, flash: true, indoors: .9 },
+  storm: { dim: .5, sun: .05, fogN: .42, fogF: .5, tint: 0x464e5e, tm: .82, p: 'rain', n: 4600, fall: 17, wind: 7, flash: true, indoors: .9 },
   snow: { dim: .95, sun: .35, fogN: .7, fogF: .72, tint: 0xd6dbe2, tm: .55, p: 'snow', n: 2400, fall: 1.1, wind: .4, indoors: .4 },
-  blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
-  fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, tint: 0xc6cace, tm: .8, indoors: .2 },
+  blizzard: { dim: .88, sun: .15, fogN: .25, fogF: .36, near: 5, tint: 0xe2e6ec, tm: .85, p: 'snow', n: 5000, fall: 2.4, wind: 5, indoors: .85 },
+  fog: { dim: .9, sun: .3, fogN: .02, fogF: .17, near: 7, tint: 0xc6cace, tm: .8, indoors: .2 },
   wind: { dim: 1, sun: 1, fogN: 1, fogF: 1, p: 'leaf', n: 140, fall: .7, wind: 3.5, indoors: .15 },
   hail: { dim: .75, sun: .15, fogN: .62, fogF: .66, tint: 0x8a929c, tm: .6, p: 'hail', n: 2200, fall: 11, wind: .8, indoors: .85 },
-  sandstorm: { dim: .8, sun: .3, fogN: .22, fogF: .38, tint: 0xc4a274, tm: .85, p: 'dust', n: 3400, fall: .4, wind: 7, indoors: .85 },
+  sandstorm: { dim: .74, sun: .12, fogN: .04, fogF: .22, near: 7, tint: 0xb89464, tm: .9, p: 'dust', n: 6500, fall: .4, wind: 9, indoors: .85 },
   heat_wave: { dim: 1.06, sun: 1.1, fogN: .9, fogF: 1, tint: 0xf2e2c2, tm: .25, indoors: .35 },
   // space weather (owner, 2027-01-01) reaches a station or a sealed dome only through its hull: flickering lights and arcs in
   // an ion storm, an amber alert pulsing through a flare, a green one under radiation, the deck shaking as debris strikes
@@ -3117,7 +3118,7 @@ function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', bas
   for (let i = 0; i < n * 3; i += 3) { base[i] = Math.random() * box[0]; base[i + 1] = Math.random() * box[1]; base[i + 2] = Math.random() * box[2]; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
-    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xbf9a68, leaf: 0x7a8a3a, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .07, dust: .07, leaf: .14, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .45 : kind === 'grit' ? .85 : .92, depthWrite: false }));
+    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0x7a8a3a, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .07, dust: .1, leaf: .14, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' ? .85 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
 // alert beacons: a small hard-edged light on each nearby lamp post that pulses the alert colour (amber in a flare, green
 // under radiation) and blinks cyan-white with an ion storm's spikes; hidden in any other weather
@@ -3160,7 +3161,7 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   const alert = WX.pulse ? .5 + .5 * Math.sin(clock * 2.6) : 0;
   if (WX.pulse) { wxPulse.setHex(WX.pulse); wxSky.lerp(wxPulse, alert * .06); fog.color.lerp(wxPulse, alert * .06); }
   MS.background = wxSky;
-  { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN; fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party, never in front of it
+  { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN - (WX.near || 0); fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party; only a thick haze (near) starts in front of it
   if (W.sun.userData.i0 === undefined) W.sun.userData.i0 = W.sun.intensity; W.sun.intensity = W.sun.userData.i0 * (day ? WX.sun : 1);
   let ex = day ? WX.dim : 1 - (1 - WX.dim) * .5;
   if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
@@ -3181,7 +3182,7 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   for (let i = 0, j = 0; i < n * 3; i += 3) { const ph = base[i] * 1.7 + base[i + 2];
     const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
     const X = ox + x, Y = oy + (leaf ? y * .35 : y), Z = oz + z;
-    a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .04; a[j++] = Y - .6; a[j++] = Z; } }
+    a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .6 / fall; a[j++] = Y + .6; a[j++] = Z; } }   // the streak trails up-wind, so a storm's rain slants
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 function tick(dt, force) {
   if (world && !IN && !ED) promptOutdoors();
