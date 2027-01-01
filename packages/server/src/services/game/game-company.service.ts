@@ -15,6 +15,18 @@ import {
   worldCellHabitats,
   COMPANY_STANDING_START,
   COMPANY_HANDS_MAX,
+  COMPANY_TRADE_SPECS,
+  companyGoodUse,
+  COMPANY_MENU_MAX,
+  COMPANY_USE_TASTES,
+  COMPANY_CONTRACT_DAYS,
+  companyContractsBroken,
+  companyGoodTags,
+  companyMenuSize,
+  companyMenuToday,
+  companySellers,
+  companySignatureReady,
+  type CompanySupplyOrder,
   COMPANY_HAND_WAGE,
   COMPANY_LICENCE_DAYS,
   companyDrinkLaw,
@@ -195,6 +207,37 @@ export const companyActionSchema = z.discriminatedUnion("action", [
     })
     .strict(),
   z.object({ action: z.literal("licence"), buildingId: z.string() }).strict(),
+  /** A business's menu: items kept on it, today's special and the house's signature (lower-case good names). */
+  z
+    .object({
+      action: z.literal("menu"),
+      buildingId: z.string(),
+      pinned: z.array(z.string().max(80)).max(COMPANY_MENU_MAX),
+      special: z.string().max(80).nullable(),
+      signature: z.string().max(80).nullable(),
+    })
+    .strict(),
+  /** A business's standing orders: each ingredient kept in stock, the most paid for one in coin, and its sellers in
+   *  order; `contract` signs one with the first seller for two weeks. */
+  z
+    .object({
+      action: z.literal("supply"),
+      buildingId: z.string(),
+      orders: z
+        .array(
+          z
+            .object({
+              item: z.string().min(1).max(80),
+              keep: z.number().int().min(0).max(999),
+              most: z.number().min(0).max(1e9),
+              sellers: z.array(z.string().max(120)).min(1).max(4),
+              contract: z.boolean().optional(),
+            })
+            .strict(),
+        )
+        .max(24),
+    })
+    .strict(),
   /** Runs a business from a building (a tavern, a smithy), under a name of the player's; null closes it. */
   z
     .object({
@@ -523,7 +566,7 @@ function companyJobWorld(
     const riches = worldRichesAt(world, at.at);
     const soil = [...riches.values()].find((each) => each.kind === "crop");
     places[at.id] = {
-      ...(town ? { townId: at.id, rank: at.rank } : {}),
+      ...(town ? { townId: at.id, townName: at.name, rank: at.rank } : {}),
       gather: [
         ...new Map(
           near.map((n) => [
@@ -924,6 +967,78 @@ export function createGameCompany(db: DB) {
           ...(companyTradeReason(b, trade) ? { reason: companyTradeReason(b, trade) } : {}),
         })),
       ),
+      // each business's menu today and the week behind it, and who sells it ingredients (prices in coin)
+      businesses:
+        jobs && money
+          ? companyBuildingsHere(company, place.id)
+              .filter((b) => b.trade)
+              .map((b) => {
+                const spec = COMPANY_TRADE_SPECS[b.trade!];
+                const stash = company.stashes[place.id] ?? { items: [], money: 0, orders: [] };
+                const servable = stash.items.filter(
+                  (s) => !s.holder && spec.serves.some((use) => companyGoodUse(s.name, jobs.uses) === use),
+                );
+                const menued = spec.serves.some((use) => COMPANY_USE_TASTES[use]);
+                const menu = b.menu ?? {};
+                const at = jobs.places[place.id];
+                const food = Math.max(1, at?.dayFood ?? money.everyday);
+                const sellers = companySellers({
+                  places: jobs.places,
+                  at: place.id,
+                  carts: (company.carts ?? []).length > 0,
+                  wanted: (b.orders ?? []).map((o) => o.item),
+                });
+                const today = companyMenuToday({
+                  menu,
+                  stock: servable.map((s) => ({
+                    name: s.name,
+                    quantity: s.quantity,
+                    use: companyGoodUse(s.name, jobs.uses),
+                  })),
+                  size: companyMenuSize(b.kind, at?.rank ?? 0, b.trade),
+                });
+                const day = Math.floor(companyNow(meta) / 1440);
+                return {
+                  buildingId: companyBuildingId(b),
+                  menued,
+                  menu: menued
+                    ? {
+                        today: today.map((name) => ({
+                          name,
+                          stock: servable
+                            .filter((s) => s.name.toLowerCase() === name)
+                            .reduce((sum, s) => sum + s.quantity, 0),
+                          tags: companyGoodTags(name),
+                          appeal: menu.appeal?.[name] ?? 1,
+                          week: menu.week?.[name] ?? 0,
+                          ready: companySignatureReady(menu, name),
+                        })),
+                        pinned: menu.pinned ?? [],
+                        special: menu.special ?? null,
+                        signature: menu.signature ?? null,
+                        missed: menu.missed ?? {},
+                      }
+                    : null,
+                  orders: (b.orders ?? []).map((o) => ({
+                    ...o,
+                    most: Math.round(o.most * food),
+                    ...(o.contract && o.contract.until < day ? { contract: undefined } : {}),
+                  })),
+                  sellers: sellers.map((one) => ({
+                    id: one.id,
+                    kind: one.kind,
+                    townName: one.townName ?? null,
+                    haul: one.haul,
+                    refused: (b.refused?.[one.id] ?? -1) >= day,
+                    goods: Object.entries(one.goods).map(([item, g]) => ({
+                      item,
+                      price: Math.max(1, Math.round(g.price * food)),
+                      daily: g.daily,
+                    })),
+                  })),
+                };
+              })
+          : [],
       guard: money ? companyGuardAsk(money.everyday, 1) : null,
       recipes: place.world
         ? knownRecipes(place.world, worldRecipesResearched(meta)).map((r) => ({
@@ -1225,6 +1340,57 @@ export function createGameCompany(db: DB) {
               line = action.enabled
                 ? `${building.tradeName || companyThe(building.words)} buys from the market in ${place.name} what its store runs out of.`
                 : `${building.tradeName || companyThe(building.words)} serves only what its store holds.`;
+            } else if (action.action === "menu") {
+              if (!building?.trade) throw refused("needs-business");
+              const clean = (name: string | null) => name?.trim().toLowerCase() || undefined;
+              const menu = (building.menu ??= {});
+              const pinned = [...new Set(action.pinned.map(clean).filter((n): n is string => !!n))];
+              if (pinned.length) menu.pinned = pinned;
+              else delete menu.pinned;
+              const special = clean(action.special);
+              if (special) menu.special = special;
+              else delete menu.special;
+              const signature = clean(action.signature);
+              if (signature && signature !== menu.signature && !companySignatureReady(menu, signature))
+                throw refused("signature-not-ready");
+              if (signature) menu.signature = signature;
+              else delete menu.signature;
+              const house = building.tradeName || companyThe(building.words);
+              line = signature
+                ? `${house} in ${place.name} is known for its ${signature}.`
+                : `Changed the menu of ${house} in ${place.name}.`;
+              if (signature) pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "supply") {
+              if (!building?.trade) throw refused("needs-business");
+              const today = Math.floor(now / 1440);
+              const food = Math.max(1, money.everyday);
+              const before = building.orders ?? [];
+              const after: CompanySupplyOrder[] = action.orders.map((o) => {
+                const had = before.find((b) => b.item === o.item);
+                const seller = o.sellers[0]!;
+                const kept = had?.contract && had.contract.seller === seller && had.contract.until >= today;
+                if (o.contract && !kept && (building.refused?.[seller] ?? -1) >= today)
+                  throw refused("contract-refused");
+                return {
+                  item: o.item,
+                  keep: o.keep,
+                  most: o.most / food,
+                  sellers: o.sellers,
+                  ...(o.contract
+                    ? { contract: kept ? had!.contract! : { seller, until: today + COMPANY_CONTRACT_DAYS } }
+                    : {}),
+                };
+              });
+              const broken = companyContractsBroken(before, after, today);
+              for (const seller of broken) (building.refused ??= {})[seller] = today + 30;
+              if (after.length) building.orders = after;
+              else delete building.orders;
+              const house = building.tradeName || companyThe(building.words);
+              line = after.length
+                ? `${house} in ${place.name} keeps ${after.map((o) => `${o.keep} ${o.item}`).join(", ")} in stock, bought each morning.`
+                : `${house} in ${place.name} no longer buys ingredients.`;
+              if (broken.length)
+                line += ` Breaking ${broken.length === 1 ? "a contract" : "contracts"} early means ${broken.length === 1 ? "that seller refuses" : "those sellers refuse"} new contracts for 30 days.`;
             } else if (action.action === "hands") {
               if (!building?.trade) throw refused("needs-business");
               if (action.count) building.hands = action.count;

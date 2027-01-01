@@ -1,5 +1,6 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import type { CompanyMenu } from "./game-business-menu.js";
+import { companySellers, companySupplyDay, type CompanySupplyOrder } from "./game-business-supply.js";
 import {
   COMPANY_STANDING_START,
   COMPANY_TRADE_SPECS,
@@ -151,6 +152,11 @@ export interface CompanyBuilding extends WorldHome {
   handsDay?: number;
   /** Its menu, specials, signature and what its regulars have tired of (game-business-menu.ts). */
   menu?: CompanyMenu;
+  /** Ingredients it keeps in stock by buying them each morning (game-business-supply.ts), and the last day bought. */
+  orders?: CompanySupplyOrder[];
+  suppliedDay?: number;
+  /** Sellers that refuse it a new contract until a day, after it broke one. */
+  refused?: Record<string, number>;
 }
 /** Steps of a business's standing the story hears of, going up and going down. */
 const COMPANY_STANDING_MARKS: ReadonlyArray<readonly [number, string, string]> = [
@@ -1118,6 +1124,46 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           day,
         );
       }
+    }
+    // A business's standing orders: each morning the store is topped up from the chosen sellers, paid from the place's
+    // money (design 2027-01-01). A day already bought for is not bought again.
+    for (const b of company.buildings) {
+      if (b.lapsed || !b.trade || !b.orders?.length || (b.suppliedDay ?? -1) >= day) continue;
+      const place = jobs?.places[b.placeId];
+      if (!place?.townId) continue;
+      b.suppliedDay = day;
+      const stash = companyStash(company, b.placeId);
+      const sellers = companySellers({
+        places: jobs!.places,
+        at: b.placeId,
+        carts: (company.carts ?? []).length > 0,
+        wanted: b.orders.map((o) => o.item),
+      });
+      const food = Math.max(1, place.dayFood);
+      const got = companySupplyDay({
+        orders: b.orders,
+        sellers,
+        items: stash.items,
+        money: stash.money / food,
+        day,
+        idFor: (item, seller) => {
+          let id = `company-order-${b.placeId}-${day}-${item}-${seller}`;
+          for (let n = 2; ids.has(id); n++) id = `company-order-${b.placeId}-${day}-${item}-${seller}-${n}`;
+          ids.add(id);
+          return id;
+        },
+      });
+      if (got.spent) {
+        const cost = Math.ceil(got.spent * food);
+        stash.money = Math.max(0, stash.money - cost);
+        lines.push(
+          `Bought ${got.bought.map((g) => `${g.count} ${g.item}`).join(", ")} for ${companyThe(b.words)} (${coin(cost)}).`,
+        );
+      }
+      for (const miss of got.short.filter((m) => m.why === "money"))
+        lines.push(
+          `Couldn't buy ${miss.item} for ${companyThe(b.words)}: there isn't enough money in the place's stash.`,
+        );
     }
     // Raw food a store may hold: the crops and fish of the land around any of the company's places.
     const rawFood = new Set(
