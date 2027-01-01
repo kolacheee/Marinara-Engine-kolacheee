@@ -1045,8 +1045,8 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     runs(heart.h, (k) => doorAt(heart.x - 1, heart.y + k), doorsY, heart.y);
     runs(heart.h, (k) => doorAt(heart.x + heart.w, heart.y + k), doorsY, heart.y);
     // lines run along the hall, off the rows a side door leads in by, three apart, at most two
-    { const lo = alongX ? heart.y + 2 : heart.x + 2, hi = alongX ? heart.y + heart.h - 5 : heart.x + heart.w - 3, taken = alongX ? doorsY : doorsX;
-      for (let v = lo; v <= Math.max(lo, hi) && lines.length < 2; v++) if (!taken.has(v) && (!lines.length || v - lines[lines.length - 1]! >= 3)) lines.push(v); }
+    { const lo = alongX ? heart.y + 2 : heart.x + 2, hi = alongX ? heart.y + heart.h - 4 : heart.x + heart.w - 3, taken = alongX ? doorsY : doorsX;
+      for (let v = lo; v <= Math.max(lo, hi) && lines.length < 3; v++) if (!taken.has(v) && (!lines.length || v - lines[lines.length - 1]! >= 3)) lines.push(v); }
     for (const line of lines)
       for (let t = 2; t < (alongX ? heart.w : heart.h) - 2; t++) {
         if (t % 4 === 1) continue;
@@ -1057,6 +1057,12 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
         if (!G.floor(x, y) || G.props[i]! >= 0) continue;
         G.props[i] = rowSlot;
         if (!G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) G.props[i] = -1;
+      }
+    // whole rows only: a piece left alone on a line (its neighbours dropped for a door or the walk check) is lifted (round-44 panel)
+    for (const line of lines)
+      for (let t = 2; t < (alongX ? heart.w : heart.h) - 2; t++) {
+        const at = (k: number) => (alongX ? line * w + heart.x + k : (heart.y + k) * w + line);
+        if (G.props[at(t)] === rowSlot && G.props[at(t - 1)] !== rowSlot && G.props[at(t + 1)] !== rowSlot) G.props[at(t)] = -1;
       }
     // a grow hall waters its racks: a channel down the aisle between the wall row and the first free row (round-42/43 panels)
     if (set === "station_hydro" && alongX) {
