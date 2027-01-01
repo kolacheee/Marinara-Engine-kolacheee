@@ -136,10 +136,10 @@ function manualChunks(id: string) {
     return "ruleset-items";
   // The Experience file reader is its own chunk too, rather than weight on the game world's chunk.
   if (/\/shared\/(?:dist|src)\/features\/world\/experience-file\.(?:js|ts)$/u.test(id)) return "experience-file";
-  // The starter settings, the recipe book, the underground looks, the names an art pack answers to and the plans
-  // of real cities are plain data that imports nothing but each other: a chunk beside the game world's.
+  // The starter settings, the recipe book, the underground looks, the figures, the Earth's lands, the map's
+  // edges, the names an art pack answers to and the plans of real cities are plain data that imports nothing but each other: a chunk beside the game world's.
   if (
-    /\/shared\/(?:dist|src)\/features\/world\/(?:starter-kits|recipe-book|underground-looks|asset-keys|real-cities|real-city-rails|real-city-plans|earth-money)\.(?:js|ts)$/u.test(
+    /\/shared\/(?:dist|src)\/features\/world\/(?:starter-kits|recipe-book|underground-looks|figures|earth|edges|animal-figures|asset-keys|real-cities|real-city-rails|real-city-plans|earth-money)\.(?:js|ts)$/u.test(
       id,
     )
   )
