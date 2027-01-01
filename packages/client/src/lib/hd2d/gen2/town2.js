@@ -17,7 +17,7 @@ export function profileOf(spec) {
   const water = basis === "fishing" ? false : spec.water ?? (basis === "bridge" || basis === "port" || basis === "mining" || r() < .6);
   return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? (spec.wallMode === 'ring' && rank >= 1) || spec.wallMode === 'ring0' || (spec.wallMode === 'rect' && basis !== 'road' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 53 + 11)() < .4))) : rank >= 3 || (rank >= 2 && rngOf((spec.seed | 0) * 53 + 11)() < .75)) && basis !== 'fishing'), wallMode: spec.wallMode || null,
     // the setting (town panels 2026-12-31): a modern town's wall is long gone, its line a ring road (rank 2, or half the rank-1 towns)
-    setting: spec.setting || null, blvd: spec.setting === 'modern' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 59 + 3)() < .5)),
+    setting: spec.setting || null, blvd: spec.setting === 'modern' && rank >= 2,   // a market town's ring road ran through empty lawn on the old wall line (modern panels r5-r8 2027-01-01): cities only
     lord: spec.lord ?? (rank >= 2 && r() < .35), region: spec.region || 'en', spec: spec.specs || [], water, maps: spec.maps || (spec.multi ? mapsFor(pop, rank) : [1, 1]) };
 }
 
