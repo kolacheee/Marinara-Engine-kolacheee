@@ -85,6 +85,34 @@ const beasts = (tier: "standard" | "elite" = "standard") =>
   assert.deepEqual([kept.fighters.map((foe) => foe.id), kept.left], [["hound", "drone"], []]);
 }
 
+// More than fit: the one who leads them comes, whatever its place in the list, and a helper keeps out.
+for (const setting of ["high_fantasy", null] as const)
+  for (const [leads, helps] of [
+    ["sellsword", "cutpurse"],
+    ["sellsword", "sellsword"],
+  ])
+    for (const at of [0, 2]) {
+      const foe = (id: string, familyId: string, hp: number) =>
+        ({ id, name: id, hp, maxHp: hp, marinara: { family: { familyId } } }) as never;
+      const foes = [foe("helper a", helps!, 12), foe("helper b", helps!, 12)];
+      foes.splice(at, 0, foe("captain", leads!, 24));
+      const fight = marinaraFoeFighters({
+        foes,
+        partyLevels: [1],
+        partyAverageHp: 30,
+        difficulty: "normal",
+        keepNumber: 2,
+        setting,
+      });
+      const who = `${leads} and ${helps}, ${setting}, ${at}`;
+      assert.equal(fight.fighters.length, 2, who);
+      assert.ok(
+        fight.fighters.some((one) => one.name === "captain"),
+        who,
+      );
+      assert.equal(fight.left.length, 1, who);
+    }
+
 // Who can be tamed: a hound below 30% HP, not above it; an elite at 20 points lower odds.
 {
   const [dog] = beasts();

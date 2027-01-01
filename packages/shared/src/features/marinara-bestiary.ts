@@ -2402,6 +2402,8 @@ export interface MarinaraEncounterFoe {
   /** Placed by the world's maker: it is always in the fight, weaker when the party could not take it. With "level"
    *  the maker chose its level too, and that stays. */
   placed?: "foe" | "level";
+  /** It leads the others: those around it are sent away first. */
+  lead?: boolean;
 }
 
 /** The difficulty a total threat makes for this party: the highest band it reaches, or "beyond" over Deadly. */
@@ -2860,7 +2862,7 @@ export function marinaraFitEncounter(input: {
       continue;
     }
     perTier[tier] = (perTier[tier] ?? 0) + 1;
-    foes.push({ familyId: family.id, tier, level: foeLevel });
+    foes.push({ familyId: family.id, tier, level: foeLevel, ...(asked.lead ? { lead: true } : {}) });
   }
   const worth = (foe: MarinaraEncounterFoe) => marinaraFoeThreat(foe.familyId, foe.tier, foe.level, level);
   const total = () => marinaraEncounterThreat(foes, level);
@@ -2880,7 +2882,7 @@ export function marinaraFitEncounter(input: {
     // A place's own foes keep their levels and tiers: the fight shrinks instead, the costliest of the
     // boss's escort first, and the last foe (or a boss) stays however strong it is.
     if (input.fixedLevels) {
-      const escort = foes.filter((foe) => foe.tier !== "boss");
+      const escort = foes.filter((foe) => foe.tier !== "boss" && !foe.lead);
       if (foes.length <= Math.max(1, input.keep ?? 0) || !escort.length) break;
       const top = escort.sort((a, b) => worth(b) - worth(a))[0]!;
       foes.splice(foes.indexOf(top), 1);
@@ -2891,7 +2893,8 @@ export function marinaraFitEncounter(input: {
     // was the costliest foe, so it was the one cut, and only 5 of 16 boss fights had one).
     const escort = foes.filter((foe) => foe.tier !== "boss");
     const top = [...(escort.length ? escort : foes)]
-      .filter((foe) => foes.length > (input.keep ?? 0) || canLower(foe))
+      // (a captain lowered to her two thugs' tier was worth the most of the three and sent away: 2027-01-01)
+      .filter((foe) => canLower(foe) || (foes.length > (input.keep ?? 0) && (!foe.lead || foes.length === 1)))
       .sort((a, b) => worth(b) - worth(a))[0];
     if (!top) break;
     const index = foes.indexOf(top);
