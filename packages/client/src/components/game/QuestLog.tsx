@@ -161,6 +161,7 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
         <Icon size={14} aria-label={t(`game.quests.${quest.outcome}`)} className="mt-0.5 shrink-0" />
         <span>
           <b className="text-white/70">{quest.name}</b>
+          {quest.late ? <span className="block text-white/70">{t("game.quests.late")}</span> : null}
           {quest.note ? <span className="block text-white/50">{quest.note}</span> : null}
         </span>
       </li>

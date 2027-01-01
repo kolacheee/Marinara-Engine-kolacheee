@@ -135,7 +135,9 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
         ? { words: WORLD_HOLD_KINDS[place.hold.kind].model }
         : place.dungeon
           ? { words: `${place.name} ${place.dungeon.kind ?? "dungeon"}` }
-          : {}),
+          : siteLook(place.id) === "open" && place.note
+            ? { words: `${place.name}. ${place.note}` }
+            : {}),
       culture: place.culture,
       ...(hd2d && place.rank !== undefined && !place.hold && !sites.has(place.id)
         ? { town: worldTownHd2dSpec(game, place.id) ?? undefined }

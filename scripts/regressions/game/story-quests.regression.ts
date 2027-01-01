@@ -12,6 +12,7 @@ import {
   gameStoryFromMetadata,
   gameStoryWritten,
   parseWorldKit,
+  readToldLedger,
   storyCapabilityMinor,
   storyObjectives,
   storyTurn,
@@ -197,3 +198,24 @@ assert.deepEqual(issuesOf([{ ...plain, id: "one", steps: [{ text: "Wait.", done:
   assert.equal(met(`[${friend.name}] [main] [neutral]: "You're late."`), true);
 }
 console.log("Story quest regressions passed.");
+
+// A place gone into and left again before the next reply has been entered (Sonnet builder playtest, 2027-01-01).
+{
+  const passing = checkStoryScript(game, {
+    storyVersion: 1,
+    events: [{ id: "bell", when: { on: "arrive", place: millbrook }, do: [{ tell: "The bell is silent." }] }],
+  });
+  assert.ok(passing.ok);
+  const told = (tags: string) =>
+    storyTurn(passing.story, {
+      game,
+      replies: ["The road."],
+      latest: "The road.",
+      repliesBefore: 1,
+      told: readToldLedger(tags),
+      day: 1,
+      party: [],
+    } as unknown as StoryTurnWorld).tells.length;
+  assert.equal(told('[place: name="Millbrook"][place: name="Ashford"]'), 1);
+  assert.equal(told('[place: name="Ashford"]'), 0);
+}

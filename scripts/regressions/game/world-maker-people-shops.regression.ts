@@ -11,6 +11,7 @@ import {
   generateDungeonMap,
   marinaraBestiaryNames,
   parseWorldKit,
+  readWorldSnapshot,
   worldAddedPersonNamed,
   worldAnimalFigure,
   worldAnimalTold,
@@ -26,6 +27,7 @@ import {
   worldPlaceIs,
   worldPlayerLooks,
   worldPlayerText,
+  worldSnapshot,
   worldTown,
   worldWhereYouAreText,
   type GameWorld,
@@ -101,6 +103,19 @@ assert.deepEqual(
   worldCast(small, dell.id).map((person) => person.name),
   ["Barnaby"],
   "nobody the maker did not ask for",
+);
+
+// ── Its snapshot reads back, with what its places sell (it was made again on every read, 2027-01-01) ──
+{
+  const back = readWorldSnapshot(JSON.parse(JSON.stringify(worldSnapshot(small))));
+  assert.ok(back.ok, back.ok ? "" : back.issues.join(" "));
+}
+
+// ── A past nobody wrote is none of it ──
+assert.ok(worldHistory(plain).events.length > 0);
+assert.deepEqual(
+  worldHistory(small).events.filter((event) => !event.fixed),
+  [],
 );
 
 // ── Shops ──

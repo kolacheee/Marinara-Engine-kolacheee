@@ -3,6 +3,8 @@ import type { AvatarCrop } from "@marinara-engine/shared";
 export interface GameMenuMember {
   id: string;
   name: string;
+  /** The name shown for them, where it is not the one the game keeps them by. */
+  shownAs?: string;
   avatarUrl?: string | null;
   avatarCrop?: AvatarCrop | null;
 }

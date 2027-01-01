@@ -112,7 +112,7 @@ export function MemberPage({
       <div className="gm-column">
         <section className="gm-window gm-who">
           <div className="gm-who__name">
-            <b>{member.name}</b>
+            <b>{member.shownAs ?? member.name}</b>
             <small>
               {role.name && role.level
                 ? t("game.menu.classLevel", { name: role.name, level: role.level })

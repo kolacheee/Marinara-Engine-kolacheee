@@ -470,7 +470,7 @@ import {
   storyTurnParty,
   storyPaceNotice,
   storyQuestTripsText,
-  worldOverworldHere,
+  worldOverworldSpot,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -6901,7 +6901,8 @@ export function createGenerationRunner(
                       tripsFrom.story,
                       tripsFrom.turn,
                       promptWorld,
-                      worldOverworldHere(promptWorld, present, before?.name)?.id,
+                      worldOverworldSpot(promptWorld, present, before?.name)?.id,
+                      chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
                     )
                   : "";
                 const walked =

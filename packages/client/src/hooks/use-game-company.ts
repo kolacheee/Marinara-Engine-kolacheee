@@ -141,7 +141,7 @@ export function useStoryQuests(chatId: string, turnKey: string | null, enabled =
     queryKey: ["game-company", chatId, "quests", turnKey],
     enabled: enabled && !!chatId,
     queryFn: () =>
-      api.get<{ open: StoryQuest[]; ended: StoryQuestEnded[]; followed: string | null }>(
+      api.get<{ open: StoryQuest[]; ended: StoryQuestEnded[]; followed: string | null; waiting?: true }>(
         `/game/roster/company/quests?chatId=${encodeURIComponent(chatId)}`,
       ),
     placeholderData: (before) => before,

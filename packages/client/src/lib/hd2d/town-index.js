@@ -43,6 +43,8 @@ const lc = (label) => label.replace(/^[A-Z][a-z]/, (m) => m.toLowerCase());
 /** The plural of a label's head word: inns, tanneries, parish churches, hospitals of St John, shambles. */
 const pluralWord = (w) => (/s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(ch|sh|x)$/.test(w) ? w + 'es' : w + 's');
 const plural = (label) => (/ of /.test(label) ? label.replace(/^(.*?)([a-z]+)( of .*)$/, (m, a, w, b) => a + pluralWord(w) + b) : label.replace(/([a-z]+)$/, pluralWord));
+/** A place boats come to: it stands by the water. */
+const BOATS = /\b(ferry|landing|pier|jetty|wharf|quay|dock(?:s|yard)?|boat ?(?:house|shed|yard)|marina|harbou?r ?master)\b/;
 const wordsOf = (b) => `${b.name || ''} ${b.role || ''} ${b.use || ''} ${b.kind === 'landmark' ? 'hall' : ''}`.toLowerCase();
 
 /** The town generator's spec as the scene builds it (the same object shape, so one cached town serves both). */
@@ -83,9 +85,14 @@ export function townIndex(spec, kit = null) {
   };
   gather();
   const marks = S ? landmarks(S, T.L, Q.city.cg) : [];
+  let shore;
   return {
     spec, kit, say: extKitFor(kit)?.rename ?? ((words) => words), city, maps: T.maps, market: mk, greats, lots, quarterOf: qOf,
     quarters: S ? (S.marks ? S.wards.slice().sort((a, b) => wardFar(a, mk) - wardFar(b, mk)) : S.wards).filter((w) => w.cells > 0).map((w) => { const q = qOf(w.id); return q && S.marks ? { ...q, way: wayTo(w, mk) } : q; }).filter(Boolean) : [],
+    /** The spot of open water nearest the market that a boat can lie at, or null in a dry town. */
+    shore: () => { if (shore !== undefined) return shore; shore = null; const G = Q.G; let bd = Infinity;
+      for (let y = 1; y < G.H - 1; y++) for (let x = 1; x < G.W - 1; x++) { const k = G.k[G.I(x, y)]; if (k < 2 || k > 3) continue; const d = Math.hypot(x - mk.x, y - mk.y); if (d < bd) { bd = d; shore = { x, y }; } }
+      return shore; },
     square: S?.markets[0]?.name ?? null, marks: S?.marks ? S.marks.map((m) => ({ name: m.name, way: wayTo({ x0: m.x, x1: m.x, y0: m.y, y1: m.y }, mk) })) : [],
     lines: S?.rails ? [...new Set(S.rails.map((l) => l.name))].map((name) => ({ name, stops: [...new Set(S.rails.filter((l) => l.name === name).flatMap((l) => l.stops.map((s) => s.name)))] })) : [],
     landmarks: marks, gates: S ? S.gates.length : Q.gates.filter((g) => !g.water).length,
@@ -131,7 +138,8 @@ export function placeWorldTown(index, worldTown, chron = null) {
     const words = wordsOf(wb);
     const want = wb.kind !== 'home' ? WANTS.find(([w]) => w.test(words)) : null;
     let pick = null;
-    const near = (wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null) ?? (index.spotOf && wb.kind !== 'home' && wb.name ? index.spotOf(wb.name) : null);
+    const near = (wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null) ?? (index.spotOf && wb.kind !== 'home' && wb.name ? index.spotOf(wb.name) : null)
+      ?? (!index.city && wb.kind === 'place' && BOATS.test(words) ? index.shore?.() : null);
     if (near) {
       // The free house nearest what it stands beside; a planned building of its own kind there if one is about as near.
       const d = (p) => Math.hypot(p.x - near.x, p.y - near.y);
@@ -139,6 +147,9 @@ export function placeWorldTown(index, worldTown, chron = null) {
       const great = want ? index.greats.filter((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type)).sort((a, b) => d(a) - d(b))[0] : null;
       pick = great && (!lot || d(great) <= d(lot) * 1.5 + 6) ? great : lot;
     }
+    // the very kind of building first: a chapel stands in the town's chapel, not in its parish church
+    const kind = wb.kind !== 'home' ? WISH.find(([re]) => re.test(words))?.[1] : null;
+    if (!pick && want && kind) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && g.type === kind);
     if (!pick && want) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type));
     if (!pick) {
       const lots = free();
@@ -326,6 +337,6 @@ export function buildingShop(b, kit = null) {
 export function ownBuildings({ spec, plainKit, kit }, town, chron = null, index = null) {
   if (!town || !assetNewPieces('building').length) return [];
   const own = town.buildings.flatMap(({ id, name }) => { const piece = name && assetNamed('building', name); return piece ? [[id, piece]] : []; }); if (!own.length) return [];
-  const { byWorld } = placeWorldTown(index ?? townIndex(g2specOf(spec, plainKit), kit), town, chron);
+  const { byWorld } = placeWorldTown(index ?? townIndex(g2specOf(spec, kit ?? plainKit), kit), town, chron);
   return own.flatMap(([id, piece]) => (byWorld.has(id) ? [[byWorld.get(id), piece]] : []));
 }

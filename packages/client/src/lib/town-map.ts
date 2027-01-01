@@ -10,6 +10,8 @@ interface TownView {
   kit: { id: string; family: string | null };
   people: { share?: number; races: string[] } | null;
   tones: number[] | null;
+  /** Nobody is out but the people the world names. */
+  alone?: boolean;
 }
 
 const SEASONS = ["summer", "summer", "autumn", "winter"] as const;
@@ -35,7 +37,7 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
 
   const show: CapabilityTownMap["show"] = async (data, look = {}) => {
     const mine = ++turn;
-    const { town, spec, kit, people, tones } = data as TownView;
+    const { town, spec, kit, people, tones, alone } = data as TownView;
     const season = SEASONS[look.season ?? options.season ?? 1];
     const night = look.night ?? options.night;
     const plainKit = interiorKitFor(kit.family ?? undefined, kit.id);
@@ -44,7 +46,7 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
     const planSpec = wish.length ? { ...spec, wish } : spec;
     /** Which door each of the world's buildings stands at, and their names over them. */
     const settle = (api: Hd2dTownApi) => {
-      const index = indexLib.townIndex(indexLib.g2specOf(planSpec, plainKit), townKit ?? plainKit);
+      const index = indexLib.townIndex(indexLib.g2specOf(planSpec, townKit ?? plainKit), townKit ?? plainKit);
       doors = indexLib.placeWorldTown(index, town).byWorld;
       names = town.buildings.flatMap(({ id, kind, name }) =>
         name && kind !== "home" && doors.has(id) ? [{ key: doors.get(id)!, name }] : [],
@@ -79,6 +81,7 @@ export async function openTownMap(host: HTMLElement, options: CapabilityTownMapO
         townKit,
         people,
         tones,
+        alone,
         pieces: town.pieces,
         zoom: view?.zoom ?? 2.2,
         // (closed over: a click may come before `show` is done)
