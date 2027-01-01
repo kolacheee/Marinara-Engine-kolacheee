@@ -845,6 +845,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
         const ay = 1.78, ao = -.85, av = 1.42;
         if (XK && !XK.paper && XK.name !== 'scrap' && XK.name !== 'twenties') group(() => { const top = XK.hab ? 'glass' : XK.neon ? 'iron' : ck, lip = XK.neon && /^cloth_/.test(ck) ? 'neon_' + ck : XK.hab ? 'lamp' : 'iron';   // a flat canopy off the fascia: steel and glass, not cloth
           lbox(top, s0 - .1, -.75, ay - .08, shopEnd + .1, 0, ay, 32, 32, ''); lbox(lip, s0 - .1, -.78, ay - .14, shopEnd + .1, -.75, ay, 16, 16, ''); });
+        else if (XK?.noren) group(() => {   // Japan (walk-in panel 2027-01-01: Chinese cloth awnings): a short tiled eave (hisashi) over the front, the shop's noren hung from the lintel in split panels
+          const ey = ay + .18, eo = -.5, ek = /thatch/.test(roofK) ? 'roof_slate' : roofK; quad(ek, P3(s0 - .15, eo, ey - .26), P3(shopEnd + .15, eo, ey - .26), P3(shopEnd + .15, -.02, ey), P3(s0 - .15, -.02, ey), 32, 32);
+          quad(ek, P3(shopEnd + .15, -.02, ey - .02), P3(shopEnd + .15, eo, ey - .28), P3(s0 - .15, eo, ey - .28), P3(s0 - .15, -.02, ey - .02), 32, 32);
+          lbox('beam', s0 - .05, -.1, ay - .04, shopEnd + .05, -.04, ay + .02, 16, 16, '');   // the curtain rod
+          const nk = L.id % 4 === 3 ? 'cloth_ochre' : 'cloth_red', len = L.id % 2 ? .62 : .42, np = Math.max(2, Math.round((shopEnd - s0) / .34)), pw = (shopEnd - s0) / np;
+          for (let k = 0; k < np; k++) { const a = s0 + k * pw; lbox(nk, a + .015, -.09, ay - len, a + pw - .015, -.07, ay - .02, 16, 16, ''); }
+          lbox('plaster_white', s0 + (shopEnd - s0) / 2 - .12, -.095, ay - len * .62, s0 + (shopEnd - s0) / 2 + .12, -.092, ay - len * .3, 16, 16, ''); });   // the house mark in white across the middle
         else group(() => { quad(ck, P3(s0 - .1, ao, av), P3(shopEnd + .1, ao, av), P3(shopEnd + .1, -.02, ay), P3(s0 - .1, -.02, ay), 32, 32);
         quad(ck, P3(shopEnd + .1, -.02, ay - .02), P3(shopEnd + .1, ao, av - .02), P3(s0 - .1, ao, av - .02), P3(s0 - .1, -.02, ay - .02), 32, 32);
         quad(ck, P3(s0 - .1, ao, av - .14), P3(shopEnd + .1, ao, av - .14), P3(shopEnd + .1, ao, av), P3(s0 - .1, ao, av), 32, 32);
@@ -852,7 +859,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
         HS.shopA = [s0, shopEnd]; if (W >= 3) door(mir ? .55 : W - .55); else door(mir ? .5 : W - .5, .3);
         // hanging sign on an iron bracket
         group(() => { const sa = mir ? (W >= 3 ? .08 : W - .1) : W >= 3 ? W - .08 : .1;
-          if (XK?.paper) { lbox('beam', sa - .02, -.5, 2.25, sa + .02, 0, 2.29, 16, 16, ''); lbox(L.id % 3 ? 'cloth_red' : 'dark', sa - .015, -.44, .95, sa + .015, -.1, 2.25, 32, 32, ''); lbox('gold', sa - .017, -.31, 1.15, sa + .017, -.23, 2.1, 16, 16, '');   // a long shop banner, its name in gold down the cloth
+          if (XK?.noren) { lbox('dark', sa - .09, -.04, 2.08, sa + .09, .02, 2.5, 16, 16, ''); lbox('plaster_white', sa - .07, -.045, 2.12, sa + .07, -.04, 2.46, 16, 16, ''); }   // a wooden kanban board up by the eave, not the Chinese gold-lettered banner
+          else if (XK?.paper) { lbox('beam', sa - .02, -.5, 2.25, sa + .02, 0, 2.29, 16, 16, ''); lbox(L.id % 3 ? 'cloth_red' : 'dark', sa - .015, -.44, .95, sa + .015, -.1, 2.25, 32, 32, ''); lbox('gold', sa - .017, -.31, 1.15, sa + .017, -.23, 2.1, 16, 16, '');   // a long shop banner, its name in gold down the cloth
             for (const la of [s0 + .2, shopEnd - .2]) { lbox('iron', la - .01, -.1, 1.9, la + .01, 0, 1.92, 16, 16, ''); lbox('cloth_red', la - .09, -.21, 1.6, la + .09, -.03, 1.88, 16, 16, ''); lbox('gold', la - .06, -.18, 1.56, la + .06, -.06, 1.6, 16, 16, ''); } }
           else if (XK && !XK.neon && !XK.hab && XK.name !== 'scrap') { lbox('iron', sa - .02, -.55, 2.05, sa + .02, 0, 2.09, 16, 16, ''); lbox('lamp', sa - .05, -.5, 1.62, sa + .05, -.1, 2.02, 16, 16, ''); lbox(ck, sa - .055, -.46, 1.66, sa + .055, -.14, 1.98, 32, 32, ''); }   // a lit box sign
           else if (XK?.hab) { lbox('iron', sa - .02, -.1, 1.5, sa + .02, 0, 2.2, 16, 16, ''); lbox('stained', sa - .01, -.62, 1.55, sa + .01, -.1, 2.1, 16, 16, ''); lbox('lamp', sa - .02, -.64, 1.53, sa + .02, -.08, 1.56, 16, 16, ''); }   // a holo pane on a stalk
