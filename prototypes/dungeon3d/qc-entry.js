@@ -54,7 +54,7 @@ if (/^cave_/.test(map.set)) for (let y = 1; y < map.height - 1 && gather.length 
   if (gather.some((g) => Math.hypot(g.at.x - x, g.at.y - y) < 3)) continue;
   const k = gather.length; gather.push({ id: `d${100 + k}`, kind: k === 1 ? 'herb' : 'ore', at: { x, y }, item: ['copper ore', 'cave herb', 'silver ore', 'copper ore'][k], rare: k === 2 ? 'silver ore' : 'gem', ...(k === 3 ? { taken: true } : {}), ...(k === 0 ? { quality: 'fine' } : {}) });
 }
-const api = await mountDungeon3d(document.getElementById('host'), { map, at, stay: atQ === 'heart' || /^room\d+$/.test(atQ), setting: Q.get('setting') || undefined, site, gather, hoard: Q.get('hoard') === '1', low: Q.get('low') === '1', full: true,
+const api = await mountDungeon3d(document.getElementById('host'), { map, at, stay: atQ === 'heart' || /^room\d+$/.test(atQ), stayRoom: atQ === 'heart' ? map.rooms[Math.max(0, names.findIndex((r) => r.heart))] : /^room\d+$/.test(atQ) ? map.rooms[+atQ.slice(4) - 1] : undefined, setting: Q.get('setting') || undefined, site, gather, hoard: Q.get('hoard') === '1', low: Q.get('low') === '1', full: true,
   partySheets: [0, 1, 2, 3].map((i) => `/packages/client/public/party-sprites/high_fantasy/${i}.png`), zoom: Q.has('zoom') ? 1.69 / Math.max(.5, n('zoom', 1.3)) : 1.3 /* zoom= is a magnification (2.4 = close-up); the scene's zoom is a camera distance: round-19 to 26 panels, zoom shots were wide */, lift: n('lift', 1.6), onPick: (x, y) => api.walk([{ x, y }], 600) });
 window.__qc = { map, kept, text, rooms: map.rooms.length, at, api };
 setTimeout(() => (document.body.dataset.ready = '1'), 300);
