@@ -498,7 +498,7 @@ export async function build(W, opt) {
     console.log('[space] rocks', items.map((l) => l.length).join('/'), 'wells', wells.length);
   }
 
-  return { group: root, floorH,
+  return { group: root, floorH, wells: wells.map(({ x, z }) => ({ x, z })),
     tick(t, cam) { U.uT.value = t; for (const f of anim) f(t, cam); for (const b of bills) b.quaternion.copy(cam.quaternion); },
     // the scene's look: black sky, a cool key light with little fill, so bodies keep a dark side
     light(scene, sun) { scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 80, 200); sun.color.set(0xfff2e0); sun.intensity = 2.7;

@@ -1112,6 +1112,25 @@ export function worldDrawnSeason(game: GameWorld, day: number): WorldSeason {
 export const WORLD_WEATHER_BLOCK = 4;
 const blockClimates = new WeakMap<GameWorld, WorldClimate[]>();
 
+/** In space a block takes the kind of space most of its cells are (a nebula, a field, a well, a star's reach), not
+ *  only its middle cell's, so a small nebula still gets its own weather on the map. */
+function spaceBlockClimate(game: GameWorld, col: number, row: number, middle: WorldClimate): WorldClimate {
+  const { width, height } = game.world;
+  const count = new Map<WorldSpaceGround, number>();
+  for (let dy = 0; dy < WORLD_WEATHER_BLOCK; dy++)
+    for (let dx = 0; dx < WORLD_WEATHER_BLOCK; dx++) {
+      const x = col * WORLD_WEATHER_BLOCK + dx;
+      const y = row * WORLD_WEATHER_BLOCK + dy;
+      if (x >= width || y >= height) continue;
+      const here = worldClimateAt(game, y * width + x);
+      if (here.zone === "space" && here.space && here.space !== "open")
+        count.set(here.space, (count.get(here.space) ?? 0) + 1);
+    }
+  let best: WorldSpaceGround | undefined;
+  for (const [kind, n] of count) if (n >= 3 && (!best || n > count.get(best)!)) best = kind;
+  return best && best !== middle.space ? { ...middle, space: best } : middle;
+}
+
 /**
  * The weather over every block of the map at a time, for the overworld to draw where each weather is. Each
  * block reads the climate at its middle cell; `seasons` (a cell's held season, as the overworld draws them)
@@ -1133,7 +1152,8 @@ export function worldWeatherBlocks(
       for (let col = 0; col < cols; col++) {
         const x = Math.min(width - 1, col * WORLD_WEATHER_BLOCK + (WORLD_WEATHER_BLOCK >> 1));
         const y = Math.min(height - 1, row * WORLD_WEATHER_BLOCK + (WORLD_WEATHER_BLOCK >> 1));
-        climates.push(worldClimateAt(game, y * width + x));
+        const middle = worldClimateAt(game, y * width + x);
+        climates.push(middle.zone === "space" ? spaceBlockClimate(game, col, row, middle) : middle);
       }
     blockClimates.set(game, climates);
   }
