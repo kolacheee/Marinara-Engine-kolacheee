@@ -236,6 +236,21 @@ class Grid {
 type Where = "any" | "wall" | "corner" | "lip" | "open" | "end";
 
 /** Puts up to n of a prop on cells of a kind, each kept only if every floor cell stays reachable. */
+/** A cell in a door opening: a gap of one to three cells in a wall line, the wall ends either side standing between open
+ *  floor on both faces of the line (round-48 panel: 2-wide doors plugged, the 1-wide rule caught none). */
+function inOpening(G: Grid, x: number, y: number): boolean {
+  for (const [ax, ay, nx, ny] of [[1, 0, 0, 1], [0, 1, 1, 0]] as const) {
+    let a = 0, b = 0;
+    while (a < 4 && G.open(x - ax * (a + 1), y - ay * (a + 1))) a++;
+    while (b < 4 && G.open(x + ax * (b + 1), y + ay * (b + 1))) b++;
+    if (a + b + 1 > 3) continue;
+    const e0 = { x: x - ax * (a + 1), y: y - ay * (a + 1) }, e1 = { x: x + ax * (b + 1), y: y + ay * (b + 1) };
+    const faces = (e: { x: number; y: number }) => G.open(e.x + nx, e.y + ny) && G.open(e.x - nx, e.y - ny);
+    if (faces(e0) && faces(e1)) return true;
+  }
+  return false;
+}
+
 function place(G: Grid, r: Rnd, slot: number, n: number, box: DungeonRoom | null, where: Where, walkOver = false): number {
   let put = 0;
   const pool = G.cells(box, where);
@@ -247,8 +262,7 @@ function place(G: Grid, r: Rnd, slot: number, n: number, box: DungeonRoom | null
     // never in front of a doorway (round-40 panel: a freezer in a lab's door): a cell beside open floor outside its room
     if (box && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([dx, dy]) => { const x = c.x + dx!, y = c.y + dy!; return (x < box.x || x >= box.x + box.w || y < box.y || y >= box.y + box.h) && G.floor(x, y); })) continue;
     // nor in a door opening itself: a cell walled on two opposite sides and open on the other two (round-47 panel)
-    if (!G.walkOver(slot) && !G.floor(c.x - 1, c.y) && !G.floor(c.x + 1, c.y) && G.open(c.x, c.y - 1) && G.open(c.x, c.y + 1)) continue;
-    if (!G.walkOver(slot) && !G.floor(c.x, c.y - 1) && !G.floor(c.x, c.y + 1) && G.open(c.x - 1, c.y) && G.open(c.x + 1, c.y)) continue;
+    if (!G.walkOver(slot) && [c, { x: c.x + 1, y: c.y }, { x: c.x - 1, y: c.y }, { x: c.x, y: c.y + 1 }, { x: c.x, y: c.y - 1 }].some((q) => G.floor(q.x, q.y) && inOpening(G, q.x, q.y))) continue;
     G.props[i] = slot;
     if (!walkOver && !G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) {
       G.props[i] = -1;
