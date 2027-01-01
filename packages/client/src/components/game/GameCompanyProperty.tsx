@@ -20,6 +20,8 @@ import {
   COMPANY_GROWTH,
   type CompanyGrowth,
   COMPANY_ROOMS,
+  COMPANY_TRADE_SPECS,
+  type CompanyTrade,
   type CompanyRoom,
 } from "@marinara-engine/shared";
 import { useEndHome } from "../../hooks/use-end-home";
@@ -223,7 +225,7 @@ function CompanyBusiness({
               </select>
             </label>
           ) : null}
-          {view.hire?.drink === "licence" ? (
+          {!COMPANY_TRADE_SPECS[building.trade as CompanyTrade]?.serves.includes("drink") ? null : view.hire?.drink === "licence" ? (
             building.licence ? (
               <p>{t("game.company.business.licenced")}</p>
             ) : (
