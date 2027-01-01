@@ -241,6 +241,9 @@ export interface GmPromptContext {
 
 const MAX_PROMPT_MAP_LOCATIONS = 10;
 const MAX_PROMPT_NPCS = 12;
+/** Ends the lines on fields an `advance` may write (a pack name its players had typed was written over). */
+const FIELD_FILLED =
+  "a text field that is already filled in holds the player's own words: change it only when the story changes what it names";
 
 function normalizePromptText(value: unknown, fallback = ""): string {
   if (typeof value === "string") {
@@ -1957,7 +1960,7 @@ function renderRulesetSheetSection(
       : []),
     ...(ruleset.sheet.advancement
       ? [
-          `Permanent advancement: [sheet: op="advance" field="Field" by="250"] adds to a number; to="1200" sets it. Text fields use to="text". Negative by lowers a value. Bounds are enforced; a refused change did not happen.`,
+          `Permanent advancement: [sheet: op="advance" field="Field" by="250"] adds to a number; to="1200" sets it. Text fields use to="text"; ${FIELD_FILLED}. Negative by lowers a value. Bounds are enforced; a refused change did not happen.`,
           `Allowed advancement fields: ${names(ruleset.sheet.fields.filter((field) => ruleset.sheet.advancement!.fields?.includes(field.id))) || "none"}.`,
           ...(ruleset.sheet.advancement.abilities
             ? [
@@ -1988,7 +1991,7 @@ function renderRulesetSheetSection(
           `- [sheet: sheet="party" op="spend" pool="Pool" amount="2"] or op="restore" changes a shared pool.`,
           ...(ruleset.party.advancement?.fields?.length
             ? [
-                `- [sheet: sheet="party" op="advance" field="Field" by="2"] or to="value" changes a permanent party field. Allowed fields: ${names(ruleset.party.fields.filter((field) => ruleset.party!.advancement!.fields!.includes(field.id)))}. Number bounds and text limits are enforced.`,
+                `- [sheet: sheet="party" op="advance" field="Field" by="2"] or to="value" changes a permanent party field. Allowed fields: ${names(ruleset.party.fields.filter((field) => ruleset.party!.advancement!.fields!.includes(field.id)))}. Number bounds and text limits are enforced; ${FIELD_FILLED}.`,
               ]
             : []),
           ...(ruleset.party.advancement?.text ? [ruleset.party.advancement.text] : []),

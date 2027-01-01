@@ -11,3 +11,6 @@ export function tamedBeast(stored: unknown): string | undefined {
 /** A walk sheet that brings its wearer's beast along (hd2d/folk3d/pet.js splitPet). */
 export const withBeast = (sheet: string | null, beast?: string) =>
   sheet && beast ? `${sheet}#pet=${encodeURIComponent(beast)}` : sheet;
+
+/** A walk sheet whose wearer goes about in another shape: the creature of that name, in the person's own place. */
+export const inShape = (sheet: string | null, creature: string) => withBeast(sheet, `=${creature}`);
