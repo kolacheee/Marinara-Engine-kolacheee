@@ -921,7 +921,8 @@ export const worldTownVisitSchema = z
       .optional(),
     /** The buildings the party went into before this one since the last turn told, in order. */
     past: z.array(z.string().min(1).max(16)).max(WORLD_TOWN_PAST_MAX).optional(),
-    /** HD-2D towns (fork): a visit to a building the world never named ("spot"), in the client's words. */
+    /** HD-2D towns (fork): a visit to a building the world never named ("spot"), in the client's words; in a named
+     *  building, whom the party went up to there. */
     label: z.string().min(1).max(120).optional(),
     /** The last leg went by the city's elevated railway, from that station to the spot (the label). */
     rode: z.lazy(() => worldTownRideSchema).optional(),
@@ -1102,7 +1103,7 @@ export function worldTownVisitText(
   const to = visit.to === WORLD_TOWN_SPOT && visit.label ? visit.label : spotWords(town, visit.to);
   const went = visit.rode
     ? `taken the ${visit.rode.line} from ${visit.rode.from} to ${to} (about ${visit.rode.minutes} minutes waiting and riding; if the line charges a fare, the party pays it)`
-    : `walked to ${to}`;
+    : `walked to ${to}${visit.to !== WORLD_TOWN_SPOT && visit.label ? `, and up to ${visit.label}` : ""}`;
   // Gone into and left again without a word from the story: it is told too, or what waited there is lost.
   const past = (visit.past ?? []).filter((at) => at !== visit.to).map((at) => spotWords(town, at));
   return `In ${settlement?.name ?? "town"}, the party has ${past.length ? `looked in at ${past.join(", then ")}, then ` : ""}${went}.${

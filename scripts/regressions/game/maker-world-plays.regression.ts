@@ -18,6 +18,7 @@ import {
   worldSiteLocks,
   storyObjectives,
   storyTurn,
+  worldCast,
   worldCalendarStartDescribed,
   worldEditsCapabilityMinor,
   worldEditsEmpty,
@@ -236,3 +237,62 @@ assert.ok(readStoryLedger(played).length);
 // A building its maker locked is shut inside its town too, until the Game Master opens it.
 assert.equal(worldSiteLocks(mapped, null, []).get(house.id), "sealed");
 assert.equal(worldSiteLocks(mapped, null, ['[map: reveal name="Cheese House"]']).has(house.id), false);
+
+// The maker's people are who their names and work say, and nobody drawn has a first name of theirs (round 9).
+const made: GameWorld = (() => {
+  const inputs = {
+    kit,
+    ...stored,
+    edits: worldEditsSchema.parse({
+      editsVersion: 1,
+      places: [{ id: place("Ashford").id, name: "Dry Fork" }],
+      player: { name: "Tobin Reyes" },
+      addedPeople: [
+        { id: `${place("Ashford").id}-e1`, placeId: place("Ashford").id, name: "Josie", role: "kid with a lost dog" },
+        { id: `${place("Ashford").id}-e2`, placeId: place("Ashford").id, name: "Rhonda Ames", role: "mechanic" },
+        { id: `${place("Ashford").id}-e3`, placeId: place("Ashford").id, name: "Pete", role: "mother of a child" },
+      ],
+    }),
+  };
+  return { ...inputs, world: compileGameWorld(inputs) };
+})();
+const cast = worldCast(made, place("Ashford").id);
+const josie = cast.find((each) => each.name === "Josie")!;
+assert.equal(josie.sex, "woman");
+assert.ok(josie.years! >= 7 && josie.years! <= 12, `a kid of ${josie.years}`);
+const rhonda = cast.find((each) => each.name === "Rhonda Ames")!;
+assert.equal(rhonda.sex, "woman");
+assert.ok(rhonda.years! >= 18 && rhonda.years! < 60, `a mechanic of ${rhonda.years}`);
+assert.ok(cast.find((each) => each.name === "Pete")!.years! >= 18);
+assert.ok(!cast.some((each) => /^tobin\b/iu.test(each.name)));
+
+// Somebody who never joined the party is not sent out of it; one who travels along is.
+const leaving = checkStoryScript(made, {
+  storyVersion: 1,
+  flags: [{ id: "told", kind: "bool", initial: false }],
+  events: [
+    {
+      id: "parting",
+      when: { on: "start" },
+      do: [{ dismiss: `${place("Ashford").id}-e2` }, { set: "told", value: true }],
+    },
+  ],
+});
+assert.ok(leaving.ok, JSON.stringify(leaving));
+const parting = gameStoryFromMetadata({ gameStory: leaving.story }, made)!;
+const left = (names: string[]) => {
+  const turn = storyTurn(parting, {
+    game: made,
+    replies: [],
+    latest: null,
+    repliesBefore: 0,
+    told: [],
+    day: 1,
+    party: names,
+    player: "",
+  } as unknown as StoryTurnWorld);
+  return JSON.stringify(turn).includes('change=\\"remove\\"');
+};
+assert.equal(left([]), false);
+assert.equal(left(["Tobin Reyes"]), false);
+assert.equal(left(["Tobin Reyes", "Rhonda Ames"]), true);

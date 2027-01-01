@@ -136,6 +136,14 @@ const visit = worldTownVisitSchema.parse({
 });
 assert.match(worldTownVisitText(game, town, visit, 12), /walked to a goldsmith's shop in St Giles\./u);
 assert.equal(worldTownVisitSchema.safeParse({ ...visit, label: "x".repeat(121) }).success, false);
+// somebody gone up to inside a building the world knows is told as being there
+const roomed = town.buildings.find((each) => each.name);
+if (roomed)
+  assert.ok(
+    worldTownVisitText(game, town, worldTownVisitSchema.parse({ ...visit, to: roomed.id, label: "Mira" }), 12).includes(
+      `walked to ${roomed.name}, and up to Mira.`,
+    ),
+  );
 // a ride on the elevated railway is told as one, with its minutes and the fare left to the story
 assert.match(
   worldTownVisitText(

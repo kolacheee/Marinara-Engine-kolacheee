@@ -3276,7 +3276,7 @@ export function createOverworld(db: DB) {
         // The story's spots the party came to since the last turn told, for its step events.
         steps: [...(found.visit?.steps ?? []), ...(at ? [at] : [])].slice(-WORLD_WALK_STEPS_MAX),
         ...(past.length ? { past } : {}),
-        ...(spot ? { label } : {}),
+        ...(label ? { label } : {}),
         ...(spot && rode ? { rode } : {}),
       };
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), minutes);

@@ -106,8 +106,9 @@ interface Hd2dTownViewProps {
   held?: string | null;
   /** Those the last turn had speak, and what is known of their looks. */
   people?: ReadonlyArray<{ name: string; about?: FigureLook }>;
-  /** Those the world's maker placed in a building, by their id there, without whoever travels with the party. */
-  residents?: ReadonlyArray<{ id: string; at: string; name: string; about?: FigureLook }>;
+  /** Those the world's maker wrote, by their id there, without whoever travels with the party; `at` the building they
+   *  were placed in. */
+  residents?: ReadonlyArray<{ id: string; at?: string; name: string; about?: FigureLook }>;
   time: { day: number; hour: number; minute: number } | null;
   clockRunning: boolean;
   canWalk: boolean;
@@ -500,6 +501,7 @@ export function Hd2dTownView({
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
+    within: within?.id ?? null,
   });
   live.current = {
     hour,
@@ -516,6 +518,7 @@ export function Hd2dTownView({
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
+    within: within?.id ?? null,
   };
 
   // A loaded checkpoint took this walk back: where it had come to is not kept over the save's own spot, and the game
@@ -959,11 +962,20 @@ export function Hd2dTownView({
                         : "a passer-by") +
               (who.building ? ` in ${who.building}` : "") +
               (who.where && who.where.toLowerCase() !== who.building?.toLowerCase() ? ` (${who.where})` : "");
+            // In a building the world knows, the party is still there: told as a spot of the streets, the Game Master took
+            // it for the square (Sonnet builder playtest, 2027-01-01).
+            const room = live.current.within;
+            const inRoom = room && !!live.current.town?.buildings.some((each) => each.id === room);
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
             keepSpot();
             visitMutation.mutate(
-              { chatId, to: WORLD_TOWN_SPOT, label: label.slice(0, 120), walked },
+              {
+                chatId,
+                to: inRoom ? room : WORLD_TOWN_SPOT,
+                label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 120),
+                walked,
+              },
               {
                 // Somebody the story knows answers at once, as on a place's map: a talk that only showed a notice read as
                 // a key that does nothing (Sonnet builder playtest, 2027-01-01).
@@ -1143,9 +1155,14 @@ export function Hd2dTownView({
   // In a building its maker gave somebody, they are there before any turn names them (Sonnet builder playtest, 2027-01-01:
   // "Visit Quartermaster Korr", and an empty store). Those of the last turn stay where it was told.
   const placedHere = within && town?.buildings.find((each) => each.id === within.id);
-  const living = placedHere
-    ? (residents ?? []).filter((each) => each.at === placedHere.placeId && placedHere.people.includes(each.id))
-    : [];
+  // Those placed in none are at the first building of theirs with a door here: a quest's pump keeper was nowhere to be
+  // found (Sonnet builder playtest, 2027-01-01).
+  const roomOf = ({ id, at }: { id: string; at?: string }) => {
+    const doors = new Set(placingRef.current?.byKey.values());
+    const theirs = (town?.buildings ?? []).filter((each) => each.people.includes(id) && doors.has(each.id));
+    return at ? theirs.find((each) => each.placeId === at) : theirs[0];
+  };
+  const living = placedHere ? (residents ?? []).filter((each) => roomOf(each)?.id === placedHere.id) : [];
   const toldHere = peopleLeft.get(chatId) === turnKey || (living.length && within?.turnKey === turnKey) ? [] : people;
   const guests = JSON.stringify(
     [...(toldHere ?? []), ...living.filter((each) => !toldHere?.some(({ name }) => name === each.name))].flatMap(
@@ -1280,8 +1297,20 @@ export function Hd2dTownView({
     // (Sonnet army playtest, 2026-12-26: five minutes about a city, and no grate found)
     ...(under ? [["below", t("game.town3d.wayDown", { name: under.name })] as const] : []),
     ...named,
+    ...(residents ?? []).flatMap((each) => {
+      const room = roomOf(each);
+      const key = room && [...(placingRef.current?.byKey ?? [])].find(([, id]) => id === room.id)?.[0];
+      if (!key) return [];
+      return [
+        [
+          `who:${each.id}:${key}`,
+          room.name ? t("game.town3d.personAt", { name: each.name, place: room.name }) : each.name,
+        ] as const,
+      ];
+    }),
   ];
-  const goHome = (key: string) => {
+  const goHome = (picked: string) => {
+    const key = picked.replace(/^who:[^:]*:/u, "");
     if (apiRef.current?.goTo(/^p\d+$/.test(key) ? Number(key.slice(1)) : key)) apiRef.current.focus();
     else toast.error(t("game.town.walkFailed"));
   };
@@ -1301,7 +1330,7 @@ export function Hd2dTownView({
         return name ? [[key, name] as const] : [];
       }),
       ...readToldDoors(chatId, settlementId ?? "").map(([key, name]) => [key, name] as const),
-      ...places,
+      ...places.filter(([key]) => !key.startsWith("who:")),
     ];
     // A place tag may name the building itself, not the town: its words get a door like the player's own.
     // The tag stands where the turn ended, so a building it names is one the party is in.

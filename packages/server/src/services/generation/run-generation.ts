@@ -109,7 +109,7 @@ import {
   nightOpening,
   rulesetNightToldTags,
 } from "../game/game-world-rules.service.js";
-import { collectGameHomeRent, gameHomePlayerName } from "../game/game-homes.service.js";
+import { collectGameHomeRent, gameHomePlayerName, gameMarketWithMakersWares } from "../game/game-homes.service.js";
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
@@ -6996,7 +6996,7 @@ export function createGenerationRunner(
                   await promptPlace(),
                 )
               : undefined;
-          const promptMarket =
+          const promptMarketListed =
             promptMarketBook && promptMarketDay && pinnedGameRuleset?.status === "ok"
               ? rulesetMarketPromptText(
                   pinnedGameRuleset.definition,
@@ -7027,6 +7027,15 @@ export function createGenerationRunner(
                     marketPlaceIn(promptWorld, await promptPlace(), promptKitItems.definition.items?.market?.places),
                   )
                 : undefined;
+          const promptMarket = promptWorld?.world.places.some((each) => each.sells?.length)
+            ? await gameMarketWithMakersWares(
+                db,
+                input.chatId,
+                promptWorld,
+                (await promptPlace())?.name,
+                promptMarketListed,
+              )
+            : promptMarketListed;
           const promptLootAhead =
             !input.impersonate && pinnedGameRuleset?.status === "ok"
               ? gameLootAheadText(pinnedGameRuleset.definition, promptItemBook, turnLootSeed)

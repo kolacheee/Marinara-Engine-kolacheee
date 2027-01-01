@@ -2142,7 +2142,12 @@ export function storyConditionsHold(
 }
 
 /** Who travels with the party, by person id (1.349), and how many it is when known (1.360). */
-export type StoryParty = ReadonlySet<string> & { readonly partySize?: number; readonly facts?: StoryFacts };
+export type StoryParty = ReadonlySet<string> & {
+  readonly partySize?: number;
+  readonly facts?: StoryFacts;
+  /** Who travels along is known, so somebody a story sends away who isn't here cannot leave. */
+  readonly known?: boolean;
+};
 
 /** What the world is like for a story's conditions (1.888); what is left out is not known, and holds for nothing. */
 export interface StoryFacts {
@@ -2172,14 +2177,16 @@ export function storyPartyOf(
   facts?: StoryFacts,
 ): StoryParty {
   const wanted = new Set((names ?? []).map((name) => name.trim().toLowerCase()).filter(Boolean));
-  const ids: Set<string> & { partySize?: number; facts?: StoryFacts } = new Set<string>();
+  const ids: Set<string> & { partySize?: number; facts?: StoryFacts; known?: boolean } = new Set<string>();
   if (facts) ids.facts = facts;
   if (partySize !== undefined) ids.partySize = partySize;
+  if (names) ids.known = true;
   if (!wanted.size) return ids;
   const named = new Set<string>();
   for (const list of storyConditionLists(story))
     for (const condition of storyConditionsFlat(list)) if ("party" in condition) named.add(condition.party);
   for (const known of story.knowledge) if (known.person) named.add(known.person);
+  for (const event of story.events) for (const action of event.do) if ("dismiss" in action) named.add(action.dismiss);
   for (const personId of named) {
     const person = storyPerson(game, personId);
     if (person?.named && wanted.has(person.name.trim().toLowerCase())) ids.add(personId);
@@ -2609,10 +2616,18 @@ function applyActions(story: StoryScript, event: StoryEvent, flags: StoryState["
   let ending: string | undefined;
   let music: string | null | undefined;
   const seasons: Array<[string, WorldSeason | null]> = [];
-  const branches = event.do.some((action) => action.if !== undefined);
+  let branches = event.do.some((action) => action.if !== undefined);
+  const joined = new Set<string>();
   const acts: number[] = [];
   for (const [index, action] of event.do.entries()) {
     if (action.if && !storyConditionsHold(action.if, flags, party)) continue;
+    // Somebody who never joined cannot leave: the player was asked to remove a stranger from the party (Sonnet builder
+    // playtest, 2027-01-01).
+    if ("dismiss" in action && party?.known && !party.has(action.dismiss) && !joined.has(action.dismiss)) {
+      branches = true;
+      continue;
+    }
+    if ("recruit" in action) joined.add(action.recruit);
     acts.push(index);
     if ("music" in action) music = action.music;
     if ("season" in action)

@@ -23,7 +23,9 @@ import {
   worldKitItems,
   worldHomesPendingFromMetadata,
   worldHomesRentDue,
+  WORLD_GOOD_COSTS,
   WORLD_HOMES_PENDING_MAX,
+  type GameWorld,
   type WorldHome,
   type GameInventoryCoin,
   type GameInventoryStack,
@@ -43,6 +45,44 @@ export interface GameHomeMoney {
   usual?: readonly string[];
   /** An everyday price, in the family's smallest coin. */
   everyday: number;
+}
+
+/** The Game Master's market with what the maker of the world says its shops sell and no list of the game's has: a shop
+ *  whose own page sold three goods was told as selling nothing (Sonnet builder playtest, 2027-01-01). Their prices are
+ *  the shop page's. */
+export async function gameMarketWithMakersWares(
+  db: DB,
+  chatId: string,
+  world: GameWorld | null | undefined,
+  at: string | undefined,
+  told: string | undefined,
+): Promise<string | undefined> {
+  const key = (name: string) => name.trim().toLowerCase();
+  const start = world?.world.places.find((each) => each.id === world.world.startId);
+  const here = at ? world?.world.places.find((each) => key(each.name) === key(at)) : start;
+  const shops = world?.world.places.filter(
+    (each) => each.sells?.length && (each === here || (here?.rank !== undefined && each.parentId === here.id)),
+  );
+  if (!here || !shops?.length) return told;
+  const money = await gameHomeMoney(db, chatId);
+  if (!money) return told;
+  const book = await loadGameInventoryItemBook(db, { chatId }, "player");
+  const known = new Set((book?.entries ?? []).flatMap((each) => (each.entry.item?.cost ? [key(each.name)] : [])));
+  const lines = shops.flatMap((shop) => {
+    const wares = shop.sells!.filter((good) => !known.has(key(good.name)));
+    if (!wares.length) return [];
+    const said = wares.map(({ name, cost }) => {
+      const price = Math.max(1, Math.round(money.everyday * WORLD_GOOD_COSTS[cost ?? "ordinary"]));
+      return `${name.trim()} ${worldHomeSaid(price, money.family)}`;
+    });
+    return [`- ${shop.name} sells its own goods: ${said.join(", ")}`];
+  });
+  if (!lines.length) return told;
+  lines.push(
+    "When a character buys one of a shop's own goods, take that price with the inventory pay tag and add the item with the inventory add tag.",
+  );
+  const [head, ...rest] = (told ?? `MARKET: ${here.name}.`).split("\n");
+  return [head, ...lines, ...rest.filter((line) => line !== "- Sold here: nothing")].join("\n");
 }
 
 /** The names of the goods a game with no ruleset sells whoever is in the party, or null for a game with one. */

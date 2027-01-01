@@ -100,6 +100,8 @@ const T = OVERWORLD_TILE;
 type Point = { x: number; y: number };
 const WALK_MS_PER_CELL = 70;
 const WALK_LONGEST_MS = 3000;
+/** How long the notice of a sprung trap stays. */
+const TRAP_TOLD_MS = 12_000;
 /** Without the set's art: the ground in plain colours. */
 const PLAIN = { floor: "#4a443d", wall: "#837767", liquid: "#245a78", prop: "#c9a86a" };
 const centreOf = (cell: Point): Point => ({ x: cell.x * T + T / 2, y: cell.y * T + T / 2 });
@@ -743,13 +745,15 @@ export function DungeonMapView({
       if (result.step?.unlocked.length)
         toast.success(t("game.dungeon.unlocked", { rooms: result.step.unlocked.join(", ") }));
       if (result.step?.found) toast.success(t("game.dungeon.doorFound", { name: result.step.found }));
-      if (result.step?.trap)
-        toast.warning(
-          result.step.trap.what
-            ? t("game.dungeon.trapSprungWhat", { what: result.step.trap.what })
-            : t("game.dungeon.trapSprung"),
-          { description: result.step.trap.said },
-        );
+      // (told once the party stands in it, and long enough to read: three builders never saw it)
+      const tellTrap = () => {
+        const trap = result.step?.trap;
+        if (trap)
+          toast.warning(
+            trap.what ? t("game.dungeon.trapSprungWhat", { what: trap.what }) : t("game.dungeon.trapSprung"),
+            { description: trap.said, duration: TRAP_TOLD_MS },
+          );
+      };
       const points = [centreOf(kept.at), ...result.path.map(centreOf)];
       const duration = Math.min(WALK_LONGEST_MS, Math.max(300, result.path.length * WALK_MS_PER_CELL));
       setWalking(true);
@@ -763,6 +767,7 @@ export function DungeonMapView({
         partyRef.current = centreOf(result.map.at);
         if (!mountedRef.current) return;
         setWalking(false);
+        tellTrap();
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
@@ -781,6 +786,7 @@ export function DungeonMapView({
         walkingRef.current = false;
         partyRef.current = centreOf(result.map.at);
         setWalking(false);
+        tellTrap();
         const snapshot = useGameStateStore.getState().current;
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: result.formatted });
@@ -884,7 +890,10 @@ export function DungeonMapView({
       return;
     }
     if (result.trap)
-      toast.warning(t("game.dungeon.trapSprungWhat", { what: result.trap.what }), { description: result.trap.said });
+      toast.warning(t("game.dungeon.trapSprungWhat", { what: result.trap.what }), {
+        description: result.trap.said,
+        duration: TRAP_TOLD_MS,
+      });
     const found = [
       ...(result.holds ?? []).map((each) => (each.count > 1 ? `${each.count} × ${each.item}` : each.item)),
       ...(result.money ? [result.money] : []),

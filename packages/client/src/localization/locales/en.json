@@ -9428,6 +9428,7 @@
   "game.town3d.near.stallShut": "Closed for the night",
   "game.town3d.near.talk": "Talk",
   "game.town3d.near.up": "Go up",
+  "game.town3d.personAt": "{{name}} ({{place}})",
   "game.town3d.rideTo": "Ride the {{line}}, about {{minutes}} min",
   "game.town3d.rode": "Rode the train to {{name}} ({{minutes}} min). The Game Master hears about it on your next turn.",
   "game.town3d.spotTurn": "I stop here and look around.",

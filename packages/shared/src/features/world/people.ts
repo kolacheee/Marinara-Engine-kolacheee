@@ -274,6 +274,14 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   if (place !== settlement)
     for (const each of worldCast(game, settlement.id))
       if (each.named) called.add(givenOf(each.name, worldNamesOf(game, each.culture).order));
+  // Nobody drawn shares a first name with somebody the world's maker wrote, or with the player's character.
+  const makers = new Set(
+    [...(edits?.addedPeople ?? []).map((each) => each.name), edits?.player?.name].flatMap((name) =>
+      name?.trim() ? [givenOf(name.trim(), "given-family")] : [],
+    ),
+  );
+  // (nor somebody who took up another's work)
+  for (const given of makers) used.add(given);
   const people: WorldPerson[] = [];
   const from = worldStream(draw.seed, "from", draw.id);
   const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
@@ -294,6 +302,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     for (let attempt = 0; attempt < 12; attempt++) {
       const full = worldFullName(names, random);
       if (used.has(full.toLowerCase())) continue;
+      if (makers.has(givenOf(full, names.order)) && (name || attempt < 11)) continue;
       name ||= full;
       if (called.has(givenOf(full, names.order))) continue;
       name = full;
@@ -388,7 +397,8 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       temperament: pick(words.temperaments, drawn),
       value: pick(words.values, drawn),
       speech: pick(words.speech, drawn),
-      age: ageTold(said, words.ages) ?? age,
+      // Nothing said: of working age, whatever their work (a mechanic told as 81, Sonnet builder playtest, 2027-01-01).
+      age: ageTold(said, words.ages) ?? (age === "old" && words.ages.includes("middle-aged") ? "middle-aged" : age),
       build: pick(words.builds, drawn),
       hair: pick(words.hair, drawn),
       mark: pick(words.marks, drawn),
@@ -402,6 +412,8 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     if (!person) continue;
     if (at) person.at = at;
     if (years) person.years = years;
+    else if (!person.kind && CHILD_TOLD.test([person.name, person.role, look, manner].filter(Boolean).join(" ")))
+      person.years = 7 + Math.floor(worldStream(seed, "cast-child", id)() * 6);
     if (look) person.look = look.trim();
     if (manner) person.manner = manner.trim();
     if (wants) person.wants = wants.trim();
@@ -423,13 +435,16 @@ function sexTold(text: string): WorldSex | undefined {
   return woman === man ? undefined : woman ? "woman" : "man";
 }
 
+/** A maker's own words for a child ("a kid with a lost dog"), and none that only name one ("has a child"). */
+const CHILD_TOLD =
+  /^(?:(?!\b(?:with|has|of|her|his|their|to|for|who)\b).)*\b(?:kid|child|schoolboy|schoolgirl|little (?:girl|boy)|urchin|orphan)\b/iu;
 /** The kit's word for the age those words give, when they give one and the kit has it. */
 function ageTold(text: string, ages: readonly string[]): string | undefined {
   const told = /\bmiddle[- ]aged\b/iu.test(text)
     ? "middle-aged"
     : /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(text)
       ? "old"
-      : /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
+      : CHILD_TOLD.test(text) || /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
         ? "young"
         : undefined;
   return told && ages.includes(told) ? told : undefined;

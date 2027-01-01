@@ -85,7 +85,8 @@ const FOOD =
 
 /** The setting's tool for each work, by name. */
 export function worldTools(kit: { id: string; family?: string }): Record<WorldToolWork, string> {
-  return TOOLS[worldKitArtFamily(kit) ?? "fantasy"] ?? TOOLS.fantasy!;
+  // (a cyberpunk city has the hardware store of our own days, no gill nets or mining drills)
+  return (/cyber/iu.test(kit.id) ? TOOLS.modern : TOOLS[worldKitArtFamily(kit) ?? "fantasy"]) ?? TOOLS.fantasy!;
 }
 
 /** The tools a settlement's shop sells, in every place, for a kit that has a shop: one for each work, unless the kit's
