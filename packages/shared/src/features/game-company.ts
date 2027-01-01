@@ -1,5 +1,7 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import type { CompanyMenu } from "./game-business-menu.js";
+import { companySellers, companySupplyDay, type CompanySupplyOrder } from "./game-business-supply.js";
+import { companyHerdDay, type CompanyHerd, type CompanyPen } from "./game-livestock.js";
 import {
   COMPANY_STANDING_START,
   COMPANY_TRADE_SPECS,
@@ -151,6 +153,15 @@ export interface CompanyBuilding extends WorldHome {
   handsDay?: number;
   /** Its menu, specials, signature and what its regulars have tired of (game-business-menu.ts). */
   menu?: CompanyMenu;
+  /** Ingredients it keeps in stock by buying them each morning (game-business-supply.ts), and the last day bought. */
+  orders?: CompanySupplyOrder[];
+  suppliedDay?: number;
+  /** Sellers that refuse it a new contract until a day, after it broke one. */
+  refused?: Record<string, number>;
+  /** Its pens, coops and hives by kind, and the animals kept in them (game-livestock.ts), and the last day settled. */
+  pens?: Partial<Record<CompanyPen, number>>;
+  herds?: CompanyHerd[];
+  herdDay?: number;
 }
 /** Steps of a business's standing the story hears of, going up and going down. */
 const COMPANY_STANDING_MARKS: ReadonlyArray<readonly [number, string, string]> = [
@@ -217,7 +228,7 @@ export const companyJobSchema = z.discriminatedUnion("kind", [
     .strict(),
   // what to gather, among what the land there gives; without one, what is most wanted
   z.object({ kind: z.literal("gather"), item: z.string().min(1).max(120).optional() }).strict(),
-  ...(["farm", "sell", "serve", "work", "rest", "guard"] as const).map((kind) =>
+  ...(["farm", "tend", "sell", "serve", "work", "rest", "guard"] as const).map((kind) =>
     z.object({ kind: z.literal(kind) }).strict(),
   ),
 ]);
@@ -707,6 +718,8 @@ export function companyJobReason(
   }
   if (job.kind === "serve") return placeId && companyBusinessHere(company, placeId) ? undefined : "needs-business";
   if (job.kind === "farm") return placeId && companyFieldsHere(company, placeId) ? undefined : "needs-field";
+  if (job.kind === "tend")
+    return placeId && companyBuildingsHere(company, placeId).some((b) => b.herds?.length) ? undefined : "needs-animals";
   // gathering is done from a post at a place, never from the camp (Sonnet company playtest, 2026-12-23: Gather was
   // offered in the camp and refused with needs-place)
   if ((job.kind === "work" || job.kind === "guard" || job.kind === "gather") && !placeId) return "needs-place";
@@ -1118,6 +1131,73 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           day,
         );
       }
+    }
+    // A business's standing orders: each morning the store is topped up from the chosen sellers, paid from the place's
+    // money (design 2027-01-01). A day already bought for is not bought again.
+    for (const b of company.buildings) {
+      if (b.lapsed || !b.trade || !b.orders?.length || (b.suppliedDay ?? -1) >= day) continue;
+      const place = jobs?.places[b.placeId];
+      if (!place?.townId) continue;
+      b.suppliedDay = day;
+      const stash = companyStash(company, b.placeId);
+      const sellers = companySellers({
+        places: jobs!.places,
+        at: b.placeId,
+        carts: (company.carts ?? []).length > 0,
+        wanted: b.orders.map((o) => o.item),
+      });
+      const food = Math.max(1, place.dayFood);
+      const got = companySupplyDay({
+        orders: b.orders,
+        sellers,
+        items: stash.items,
+        money: stash.money / food,
+        day,
+        idFor: (item, seller) => {
+          let id = `company-order-${b.placeId}-${day}-${item}-${seller}`;
+          for (let n = 2; ids.has(id); n++) id = `company-order-${b.placeId}-${day}-${item}-${seller}-${n}`;
+          ids.add(id);
+          return id;
+        },
+      });
+      if (got.spent) {
+        const cost = Math.ceil(got.spent * food);
+        stash.money = Math.max(0, stash.money - cost);
+        lines.push(
+          `Bought ${got.bought.map((g) => `${g.count} ${g.item}`).join(", ")} for ${companyThe(b.words)} (${coin(cost)}).`,
+        );
+      }
+      for (const miss of got.short.filter((m) => m.why === "money"))
+        lines.push(
+          `Couldn't buy ${miss.item} for ${companyThe(b.words)}: there isn't enough money in the place's stash.`,
+        );
+    }
+    // The animals: fed from the store each day, goods waiting for a keeper, young and wool at a season's turn.
+    for (const b of company.buildings) {
+      if (b.lapsed || !b.herds?.length || (b.herdDay ?? -1) >= day) continue;
+      b.herdDay = day;
+      const place = jobs?.places[b.placeId];
+      const stash = companyStash(company, b.placeId);
+      const season = jobs?.seasonOf?.(day) ?? jobs?.season ?? "spring";
+      const herd = companyHerdDay({
+        herds: b.herds,
+        pens: b.pens,
+        items: stash.items,
+        crops: new Set(
+          [...(place?.gather ?? []), ...(place?.farm ? [place.farm] : [])]
+            .filter((l) => l.kind === "crop")
+            .flatMap((l) => [l.item.toLowerCase(), l.rare.toLowerCase()]),
+        ),
+        season,
+        turned: !!jobs?.seasonOf && jobs.seasonOf(day - 1) !== season,
+        roll: worldGatherHash(jobs?.seed ?? 0, day, b.placeId.length, 41),
+        where: companyThe(b.words),
+      });
+      for (const line of herd.lines) {
+        if (/died|sick|starving/.test(line)) tell(line, day);
+        else lines.push(line);
+      }
+      if (!b.herds.length) delete b.herds;
     }
     // Raw food a store may hold: the crops and fish of the land around any of the company's places.
     const rawFood = new Set(

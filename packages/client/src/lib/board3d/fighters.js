@@ -3,7 +3,7 @@
 // out what the fight says happened (a blow, a spell, a breath, a fall), with its effects. The board keeps its own
 // tokens for clicks, bars and marks; this only draws.
 import * as THREE from "three";
-import { bodyOf, rolesFor } from "./casting.js";
+import { bodyOf, rolesFor, sizeOf } from "./casting.js";
 import { bearing, lookOf, markOf, suits } from "./abilities.js";
 import { mountEffects } from "./effects.js";
 import { petSize } from "../hd2d/folk3d/pet.js";
@@ -20,17 +20,24 @@ const TAILED = {
   wyvern: 1.4,
   hydra: 1.25,
   behir: 1.25,
-  rex: 1.3,
+  rex: 1.7,
   basilisk: 1.2,
   lizard: 1.2,
   plesiosaur: 1.2,
   phoenix: 1.25,
   griffon: 1.15,
   manticore: 1.2,
+  tarrasque: 1.4,
+  octopus: 0.85,
 };
 /** a grown person's height, and how long a creature of each size is, in squares */
 const PERSON = 1.36,
-  LONG = { tiny: 0.62, small: 0.95, medium: 1.3, large: 2.1, huge: 2.9, gargantuan: 3.9 };
+  LONG = { tiny: 0.62, small: 0.95, medium: 1.3, large: 2.4, huge: 3.8, gargantuan: 5.2 },
+  // where everybody stands on one square whatever their size, big ones reach over its edges and loom over the party
+  ROOM = { large: 1.8, huge: 2.35, gargantuan: 2.9 },
+  /** what the rules call somebody who covers so many squares a side */
+  SPANS = ["", "", "large", "huge", "gargantuan"],
+  GIANT = { large: 1.3, huge: 1.6, gargantuan: 1.9 };
 const UP = new THREE.Vector3(0, 1, 0),
   RIGHT = new THREE.Vector3(1, 0, 0),
   RIFLE = ["gun", "aim"];
@@ -131,7 +138,6 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     stand.add(lean);
     lean.add(turn);
     turn.add(body.root);
-    lean.rotation.x = PI / 2 - LEAN;
     let k,
       broad = 0.9;
     if (role.long) {
@@ -142,13 +148,32 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
       const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position),
         s = box.getSize(V()),
         tall = body.who.tall,
-        long = LONG[role.size ?? f.who.size ?? "medium"] ?? 1.3;
-      k = (min(long, (f.span ?? 1) * 1.3) / max(s.z, s.y * 0.95, s.x * 0.6) / tall) * (TAILED[role.kind] ?? 1);
+        size =
+          f.span > 1
+            ? SPANS[min(f.span, 4)]
+            : f.span
+              ? (role.size ?? f.who.size ?? "medium")
+              : sizeOf({ size: f.who.size, ...role }, f.who.name),
+        long = LONG[size] ?? 1.3;
+      k =
+        (min(long, f.span ? f.span * 1.3 : (ROOM[size] ?? 1.3)) / max(s.z, s.y * 0.95, s.x * 0.6) / tall) *
+        (TAILED[role.kind] ?? 1);
       broad = max(s.z * 0.9, s.x) * tall * k;
-    } else k = (PERSON * (f.span > 1 ? f.span * 0.86 : 1)) / 1.78;
+    } else
+      k =
+        (PERSON *
+          (f.span > 1
+            ? f.span * 0.5 + 0.45
+            : f.span
+              ? 1
+              : max(1, (GIANT[role.size ?? f.who.size] ?? 1) / (body.who.tall ?? 1)))) /
+        1.78;
     const height = beast
       ? new THREE.Box3().setFromBufferAttribute(body.g.attributes.position).max.y * body.who.tall * k
       : 1.78 * k * (body.who.tall ?? 1);
+    // a long body leaning back would sink its hind end into the ground
+    const tip = beast && !charge ? LEAN * min(1, (1.3 / broad) ** 0.6) : LEAN;
+    lean.rotation.x = PI / 2 - tip;
     const ring = new THREE.Mesh(
         RING,
         new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.8 }),
@@ -169,6 +194,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
       beast,
       stand,
       lean,
+      tip,
       turn,
       ring,
       shade,
@@ -233,7 +259,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   /** the middle of somebody's chest, their mouth or hand, in the board's space */
   const chest = (o, up = 0.55) => {
     const h = o.height * up;
-    return V(o.pos.x + o.push.x, o.pos.y + o.push.y + h * sin(LEAN), o.pos.z + o.push.z + h * cos(LEAN));
+    return V(o.pos.x + o.push.x, o.pos.y + o.push.y + h * sin(o.tip), o.pos.z + o.push.z + h * cos(o.tip));
   };
   const reachOut = (o, up, ahead) => {
     const p = chest(o, up);
@@ -733,6 +759,8 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     },
     /** whether somebody stands there as a figure */
     has: (id) => all.has(id),
+    /** how tall somebody stands, in grown people */
+    tall: (id) => (all.get(id)?.height ?? PERSON) / PERSON,
     act: (b) => {
       if (b.do === "attack" || b.do === "guard" || b.do === "help" || b.do === "cast") {
         const A = all.get(b.by);
@@ -824,7 +852,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
         o.stand.position.set(o.pos.x + o.push.x, o.pos.y + o.push.y, o.pos.z + 0.01);
         o.turn.rotation.y = o.yaw;
         o.turn.position.y = fly;
-        const lean = o.down ? 0.1 : LEAN;
+        const lean = o.down ? 0.1 : o.tip;
         o.lean.rotation.x += (PI / 2 - lean - o.lean.rotation.x) * min(1, dt * 4);
         const s = o.gone ? min(1, max(0.001, o.fade)) : 1;
         o.lean.scale.setScalar(o.gone && !o.down ? s : 1);

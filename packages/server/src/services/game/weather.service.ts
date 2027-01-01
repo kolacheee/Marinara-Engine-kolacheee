@@ -145,8 +145,14 @@ function pick<T>(arr: T[]): T {
 }
 
 /** A description of a weather, the same one for the same pick (the world's weather is deterministic). */
-export function weatherDescription(type: WeatherType, pickIndex: number): string {
-  const lines = DESCRIPTIONS[type] ?? DESCRIPTIONS.clear!;
+/** Calm space: no sky, so no blue one (space playtest 2027-01-01: "A beautiful clear day" on a star map). */
+const SPACE_CLEAR = [
+  "Space is calm here, with no storms, flares or debris.",
+  "No space weather here right now.",
+];
+
+export function weatherDescription(type: WeatherType, pickIndex: number, inSpace = false): string {
+  const lines = inSpace && type === "clear" ? SPACE_CLEAR : (DESCRIPTIONS[type] ?? DESCRIPTIONS.clear!);
   return lines[Math.abs(Math.floor(pickIndex)) % lines.length]!;
 }
 
