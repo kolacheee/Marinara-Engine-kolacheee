@@ -6,6 +6,7 @@ import { worldCityNames, worldEarthFold } from "./real-cities.js";
 
 /** Kits told by their own words, the most particular first. */
 const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
+  ["feudal_japan", /\b(?:samurai|shogun(?:ate|s)?|ronin|feudal japan\w*|sengoku|edo[- ](?:period|era|japan)|daimyos?|bushido|tokugawa)\b/iu],
   ["wuxia_xianxia", /\b(?:wuxia|xianxia|jianghu|murim|cultivators?|martial sects?|qi cultivation)\b/iu],
   ["cyberpunk", /\b(?:cyberpunk|cyberware|megacorps?|megacorporations?|netrunners?|neon[- ]lit future)\b/iu],
   ["nuclear_winter", /\b(?:nuclear winter|frozen (?:wasteland|apocalypse|ruins)|eternal winter after the (?:bombs|war))\b/iu],

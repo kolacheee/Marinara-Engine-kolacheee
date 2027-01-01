@@ -33,6 +33,8 @@ const asks: Array<[string, string | null, string?]> = [
   // the Wild West (sub-settings plan)
   ["A Wild West game: outlaws, a sheriff and a dusty frontier town", "wild_west"],
   ["Cowboys driving cattle to Abilene", "wild_west"],
+  ["A samurai game: a ronin wanders the Sengoku wars", "feudal_japan"],
+  ["Ninja and the shogun's castle in Edo-period Japan", "feudal_japan"],
   ["A wasteland after the bombs", "post_apocalyptic"],
   ["A quiet jianghu tale", "wuxia_xianxia"],
   ["The realm of Eldoria in the year 1405", null],

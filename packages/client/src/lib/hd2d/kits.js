@@ -33,6 +33,7 @@ export function interiorKitFor(family, kitId) {
  *  streets over the modern flat, the overgrown town over the modern houses. */
 export function townKitFor(family, kitId, variant) {
   if (variant === 'western' || kitId === 'wild_west') return 'western';
+  if (variant === 'japanese' || kitId === 'feudal_japan') return 'japanese';
   if (family === 'jazz_age') return 'twenties';
   if (['overgrown', 'frozen', 'flooded'].includes(variant) || ['zombie_outbreak', 'nuclear_winter', 'drowned_world'].includes(kitId)) return 'fallen';
   return null;

@@ -209,7 +209,7 @@ const KITS = {
 };
 
 /** The exterior kit for an interior kit name (kits.js interiorKitFor), or null for the medieval town. */
-export function extKitFor(kit) { const K = kit && KITS[kit]; if (!K) return null; K.name = kit; return K; }
+export function extKitFor(kit) { const K = kit && KITS[kit]; if (!K) return null; K.name = K.as || kit; return K; }
 
 // pitched roofs that remain in flat-roofed kits (church, hall, gatehouses, planned buildings): the kit's own cover
 const PITCH = {
@@ -311,6 +311,17 @@ LATER.twenties = [['Windmill', 'Old mill'], ['Market cross', 'Fountain square'],
 for (const [k, more] of Object.entries(LATER)) { const has = new Set(WORDS[k].map(([a]) => a)); for (const w of more) if (!has.has(w[0])) { has.add(w[0]); WORDS[k].push(w); } }
 const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 WORDS.western = WORDS.twenties;
+// a Japanese town's wards: the machi of a castle town (the planner's saints become these)
+WARDS.japanese = (n, h) => ['Kaji-machi', 'Kon\'ya-machi', 'Uo-machi', 'Tera-machi', 'Samurai-yashiki', 'Honmachi', 'Shinmachi', 'Kawara-machi', 'Daiku-machi', 'Sakana-machi', 'Kome-machi', 'Hatago-machi'][h % 12];
+WORDS.japanese = WORDS.eastern;
+// Samurai Japan (kit variant 'japanese'): the eastern town's frames and paper walls, but no town wall (castle towns had
+// none), dark wood doors for the red, paper lanterns warm rather than red, indigo curtains; it builds as the eastern kit
+KITS.japanese = { ...KITS.eastern, as: 'eastern', walls: 'none', stele: false, lampC: 0xffc080,
+  mats: (day) => ({ ...KITS.eastern.mats(day), door: pmat(0x3a2a20, { rough: .6 }), wood: pmat(0x3a2a20, { rough: .6 }), lamp: pmat(0xfff0d8, { emissive: 0xffb060, ei: day ? .4 : 2.2 }),
+    cloth_red: pmat(0x2a3a5e, { rough: .8 }), cloth_teal: pmat(0x3a4a5a, { rough: .8 }), cloth_ochre: pmat(0xb89a5a, { rough: .8 }),
+    // grey kawara, not the eastern brown tile
+    roof_terra: tmat(G.tile('#5a5e66', '#4a4e56', '#383c44'), { rough: .6 }), roof_slate: tmat(G.tile('#54585e', '#44484e', '#34383e'), { rough: .6 }), roof_brown: tmat(G.tile('#5e6168', '#4c4f56', '#3c3f46'), { rough: .6 }), roof_thatch: tmat(G.tile('#8a7a5a', '#7a6a4e', '#5a4a34'), { rough: .9 }) }) };
+
 // a frontier town's parts: the depot, the stockyards, the row of saloons
 WARDS.western = (n, h) => ['Depot Side', 'Stockyards', 'Saloon Row', 'Front Street', 'Livery End', 'Church Hill', 'Mission Side', 'Creek Bottom', 'Mine Road', 'Tent Town', 'Cattle Pens', 'Bank Corner'][h % 12];
 for (const [k, words] of Object.entries(WORDS)) { if (!KITS[k]) continue; const ward = WARDS[k];

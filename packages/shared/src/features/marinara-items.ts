@@ -75,6 +75,7 @@ export const MARINARA_KIT_SETTINGS: Readonly<Record<string, MarinaraItemSetting>
   gothic_horror: "fantasy",
   small_town_horror: "modern",
   wild_west: "jazz_age",
+  feudal_japan: "wuxia",
 };
 
 /** Where a game's items come from: its setting family (null: neutral) and its kit, if any. */
