@@ -1418,7 +1418,8 @@ export function Hd2dTownView({
     if (!placed || !turnKey || !view) return;
     const followed = followedTurns.get(chatId);
     followedTurns.set(chatId, turnKey);
-    if (!followed || followed === turnKey || !told) return;
+    // (a new session's first look is followed too: it goes on where the last one left the party)
+    if (followed === turnKey || !told || (!followed && !told.begins)) return;
     const here = !told.place || told.place.toLowerCase() === settlement?.name.toLowerCase();
     const doors = [
       ...[...(placingRef.current?.byKey ?? [])].flatMap(([key, id]) => {
@@ -1520,9 +1521,11 @@ export function Hd2dTownView({
     .filter(Boolean)
     .join(" · ");
   useEffect(() => {
-    useGameMenuStore.setState({ spot: spotName ? { name: spotName, detail: spotDetail } : null });
+    useGameMenuStore.setState({
+      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside ? weather : null } : null,
+    });
     return () => useGameMenuStore.setState({ spot: null });
-  }, [spotDetail, spotName]);
+  }, [spotDetail, spotName, weather, inside]);
   const leave = () => {
     removeStoredValue(withinKey(chatId));
     keepSpot();

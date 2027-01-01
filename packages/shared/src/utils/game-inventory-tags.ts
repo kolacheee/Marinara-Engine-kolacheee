@@ -239,13 +239,18 @@ export interface GameInventoryTagsOutcome {
   tags: number;
 }
 
-/** What a payment handed over and got back, for the Game Master: "Paid with Crown ×1; Shilling ×2 back." */
+/** What a payment handed over and got back, for the Game Master: "Paid with Crown ×1; Shilling ×2 back." Where
+ *  others of the party had to help out, it says whose coin that was: a pole was paid for from Ysolde's purse while the
+ *  story had just kept it out of it (playtest N98, 2027-01-01). */
 function paymentNote(paid: GameInventoryPayment): string {
   const listed = (coins: GameInventoryPayment["paid"]) => {
     const each = coins.map((coin) => `${coin.name} ×${coin.count}`);
     return each.length > 1 ? `${each.slice(0, -1).join(", ")} and ${each.at(-1)}` : each.join("");
   };
-  return `Paid with ${listed(paid.paid)}${paid.change.length ? `; ${listed(paid.change)} back` : ""}.`;
+  const helped = (paid.helped ?? []).map(
+    (each) => `${listed(each.paid)} of it from ${each.holder ? `${each.holder}'s` : "the player's"} purse`,
+  );
+  return `Paid with ${listed(paid.paid)}${helped.length ? `, ${helped.join(", ")}` : ""}${paid.change.length ? `; ${listed(paid.change)} back` : ""}.`;
 }
 
 function outcomeOf(result: GameInventoryOpResult | undefined): InventoryTagOutcome {

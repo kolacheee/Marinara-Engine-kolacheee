@@ -34,7 +34,7 @@ interface GameMenuState {
   acting: boolean;
   setActing: (acting: boolean) => void;
   /** Where the 3D view on screen has the party: the town and its quarter, or the nearest place. */
-  spot: { name: string; detail?: string } | null;
+  spot: { name: string; detail?: string; weather?: string | null } | null;
   /** A place picked on the Map page: the region map glides to it and shows its card once it is on screen; an
    *  empty name asks for the whole region around the party. */
   showPlace: string | null;

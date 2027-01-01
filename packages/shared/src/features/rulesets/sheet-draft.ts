@@ -85,6 +85,8 @@ export function rulesetSheetDraftPrompt(
     /** Somebody in the party to measure them by. */
     measure?: { name: string; build: RulesetSheetBuild } | null;
     entries?: Entries;
+    /** The weapons and armor they may bring along, by name. */
+    gear?: readonly string[];
   },
 ): string {
   const { sheet, resolution } = definition;
@@ -112,6 +114,11 @@ export function rulesetSheetDraftPrompt(
         ]
       : []),
     ...(catalogs.length ? [`Entries to pick from, by their exact name:\n${catalogs.join("\n")}`] : []),
+    ...(input.gear?.length
+      ? [
+          `Add "gear": ["name"], the weapons, armor and shield they bring along, by their exact name and at most five: what the story says they carry, or else what somebody like them has, and nothing for one who bears no arms. Write no weapon of theirs in a list. To choose from: ${input.gear.join("; ")}.`,
+        ]
+      : []),
     measured
       ? `They are as strong as ${measured.name}, never stronger, and good at other things where the story says so. ${measured.name}'s sheet, for the form and the measure: ${measureOf(definition, measured.build)}`
       : "They are a capable beginner by these rules.",

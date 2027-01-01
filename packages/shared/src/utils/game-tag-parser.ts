@@ -345,6 +345,9 @@ function parseCombatStatusTagBody(body: string): CombatStatusTag | null {
  * content (the part after the colon, trimmed).  Also returns the text with
  * all matched tags removed.  Handles nested `[]` inside the tag body.
  */
+/** A choice that only hands the Game Master a roll's result. */
+const ASKS_RESULT =
+  /^\W*(?:provide|give|report|supply|share|state|enter|tell)\b.{0,80}\b(?:results?|outcome|roll(?:ed)?)\b/iu;
 /**
  * Every `[choices: …]` tag, found the same way for reading and for stripping so the two always agree (QC7 p11-04:
  * a tag the reader took apart once stayed in the narration as raw text). Brackets inside double quotes (straight or
@@ -727,7 +730,10 @@ export function parseGmTags(content: string, options: { lastState?: boolean } = 
         .split("|")
         .map((c) => c.trim().replace(/^["'\u201c\u2018]|["'\u201d\u2019]$/g, ""))
         // a stray quote or bracket is no choice (Sonnet Fate playtest, 2026-12-26)
-        .filter((c) => /[\p{L}\p{N}]/u.test(c));
+        .filter((c) => /[\p{L}\p{N}]/u.test(c))
+        // the Engine rolled it: there is no result for the player to give (playtest N98, 2027-01-01: "Provide Oswin's Find
+        // Secret Doors result")
+        .filter((c) => !/\[skill_check:/iu.test(content) || !ASKS_RESULT.test(c));
       if (choices.length > 0) result.choices = choices;
     }
     text = remaining;

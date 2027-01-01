@@ -244,6 +244,7 @@ export {
   rulesetAttackNamed,
   rulesetTargetDamageKind,
   rulesetEncounterOutcome,
+  rulesetAimModes,
 } from "./encounter.js";
 export {
   rulesetAreaCells,

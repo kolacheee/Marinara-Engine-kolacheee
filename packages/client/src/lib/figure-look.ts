@@ -2,7 +2,13 @@
 // card has no sprite was a stranger in the setting's clothes: a medic in a grey hoodie walked about in a black suit
 // (Sonnet modern playtest, 2026-12-23). Only what the words say plainly is read; the rest stays made from the name.
 
-import { WORLD_ANIMAL_FIGURES, worldAnimalFigure, worldAnimalTold, worldFigurePeoples } from "@marinara-engine/shared";
+import {
+  WORLD_ANIMAL_FIGURES,
+  worldAnimalDoing,
+  worldAnimalFigure,
+  worldAnimalTold,
+  worldFigurePeoples,
+} from "@marinara-engine/shared";
 import { unarmedWorld } from "./unarmed-world";
 
 export interface FigureLook {
@@ -22,6 +28,8 @@ export interface FigureLook {
   animal?: string;
   /** The color of its fur or feathers, where the words tell one ("a red squirrel"). */
   furColor?: string;
+  /** What they are by their class or their card, for the clothes nothing else is told of. */
+  calling?: "fighter" | "scout" | "priest" | "mage" | "druid";
   /** Works at a forge. */
   smith?: boolean;
   fem?: boolean;
@@ -273,7 +281,7 @@ const BOTTOMS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bpleated skirt\b/, "pleats"],
   [/\bpencil skirt\b/, "pencil"],
   // cut to the setting like trousers
-  [/\bskirt\b/, "skirt"],
+  [/\bskirt\b(?! of (?:\w+ )?(?:cloak|coat|robe|tent|tunic)\b)/, "skirt"],
   [/\bbreeches\b/, "breeches"],
   [/\b(?:slacks|dress pants)\b/, "slacks"],
   // cut to the setting (folk3d/companion.js); somebody out of breath pants too
@@ -449,7 +457,11 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   const animal = race
     ? undefined
     : (clauses
-        .map((clause) => (/^\s*(?:[\w'-]+\s+){0,2}[\w-]+\s*$/.test(clause) ? worldAnimalFigure(clause) : undefined))
+        .map((clause) =>
+          /^\s*(?:[\w'-]+\s+){0,2}[\w-]+\s*$/.test(clause) && !worldAnimalDoing(clause)
+            ? worldAnimalFigure(clause)
+            : undefined,
+        )
         .find(Boolean) ?? worldAnimalTold(text));
   const said = clauses.join(" , ");
   const furColor =

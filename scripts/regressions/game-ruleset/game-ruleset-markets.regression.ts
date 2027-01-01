@@ -364,6 +364,7 @@ const buy = (tag: string, stacks: GameInventoryStack[], market = quoter()) =>
     coins([["shillings", "shilling", 5]]),
   );
   assert.match(broke.content, /who="Bram"[^\]]*result="ok" now="3"/, broke.content);
+  assert.match(broke.content, /note="Paid with [^"]* of it from the player's purse/, "whose coin it was");
   assert.deepEqual(held(broke.stacks), [
     ["shillings", 4, ""],
     ["Warming tonic", 3, "Bram"],

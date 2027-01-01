@@ -209,6 +209,13 @@ assert.deepEqual([wenna?.fem, wenna?.hairColor, wenna?.top], [true, "#a5522c", "
 assert.equal(cardLook("Short dark hair.", { extra: { key: "female, Bram's sister" } }).fem, true);
 assert.equal(femByName("Sir Aldous"), false);
 assert.match(companionLook("Mae", "A broad woman in pearls."), /"fem":true/);
+// What somebody does makes no animal of them, and their class or trade says what they go dressed as (N98, 2027-01-01).
+for (const said of ["Ysolde actually does.", "Ysolde ducks.", "She has to duck.", "Ysolde swallows."])
+  assert.equal(figureLook(said).race, undefined, said);
+assert.equal(figureLook("An old badger in a green waistcoat.").animal, "badger");
+assert.equal(cardLook("A broad-shouldered ex-soldier, careful and dry.").calling, "fighter");
+assert.equal(cardLook("A former soldier.", { class: "Magic-User" }).calling, "mage");
+assert.equal(cardLook("A quiet baker.").calling, undefined);
 // Nobody walks a modern street with a sword from their class.
 assert.equal(equippedWeapon(undefined, [], "the_1920s", { card: { class: "Blade" } }), undefined);
 

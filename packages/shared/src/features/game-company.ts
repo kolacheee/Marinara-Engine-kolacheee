@@ -1,4 +1,5 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
+import type { CompanyMenu } from "./game-business-menu.js";
 import {
   COMPANY_STANDING_START,
   COMPANY_TRADE_SPECS,
@@ -148,6 +149,8 @@ export interface CompanyBuilding extends WorldHome {
   licence?: boolean;
   /** The last day the hired hands' days were settled. */
   handsDay?: number;
+  /** Its menu, specials, signature and what its regulars have tired of (game-business-menu.ts). */
+  menu?: CompanyMenu;
 }
 /** Steps of a business's standing the story hears of, going up and going down. */
 const COMPANY_STANDING_MARKS: ReadonlyArray<readonly [number, string, string]> = [

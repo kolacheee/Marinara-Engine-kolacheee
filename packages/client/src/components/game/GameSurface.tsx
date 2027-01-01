@@ -10822,6 +10822,7 @@ function GameSurfaceComponent({
   // Bound or locked in, by the newest reply: no shop to buy from and no door to leave by.
   const partyHeld = partyHeldBy(latestAssistantMsg?.content)?.replace(/^by /iu, "") ?? null;
   const beginsInside = typeof chatMeta.gameBeginsInside === "string" ? chatMeta.gameBeginsInside : "";
+  const beginsAt = typeof chatMeta.gameBeginsAt === "string" ? chatMeta.gameBeginsAt : "";
   const toldInTown = useMemo(() => {
     if (!latestAssistantMsg) return null;
     const until = messages.findIndex((message) => message.id === latestAssistantMsg.id);
@@ -10832,6 +10833,8 @@ function GameSurfaceComponent({
     // A test that begins in a building stands in it from the first reply (Sonnet builder playtest, 2027-01-01).
     if (beginsInside && !before.some((message) => message.role === "user"))
       return { ...told, place: beginsInside, inside: true };
+    if (beginsAt && !before.some((message) => message.role === "user"))
+      return { ...townTold(beginsAt, ""), begins: true as const };
     const missed = placeMissed(
       before.flatMap((message) => {
         const key = message.role === "user" ? null : narrationTurnKey(message);
@@ -10840,7 +10843,7 @@ function GameSurfaceComponent({
       activeChatId ? followedTurns.get(activeChatId) : undefined,
     );
     return missed ? townTold(missed, "") : told;
-  }, [activeChatId, beginsInside, latestAssistantMsg, messages]);
+  }, [activeChatId, beginsAt, beginsInside, latestAssistantMsg, messages]);
   const partyNames = JSON.stringify([
     ...partyMembers.map((member) => member.name),
     ...(personaInfo?.name ? [personaInfo.name] : []),

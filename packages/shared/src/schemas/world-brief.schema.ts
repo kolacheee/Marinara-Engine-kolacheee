@@ -379,6 +379,8 @@ export const worldBriefSchema = z
           WORLD_BRIEF_LIMITS.allPeopleNames,
         { message: `At most ${WORLD_BRIEF_LIMITS.allPeopleNames} people's names in total` },
       ),
+    /** The world overview the game's setup wrote about this map: the distances it tells between its places are laid on the map. */
+    overview: promptSafeText(3000).optional(),
   })
   .strict();
 

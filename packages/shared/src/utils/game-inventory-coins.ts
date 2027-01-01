@@ -19,6 +19,8 @@ import {
 export interface GameInventoryPayment {
   paid: Array<{ name: string; count: number }>;
   change: Array<{ name: string; count: number }>;
+  /** What came out of somebody else's purse than the first payer's, by their bag's name (the player's own is null). */
+  helped?: Array<{ holder: string | null; paid: Array<{ name: string; count: number }> }>;
 }
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
@@ -222,6 +224,7 @@ export function payGameInventoryCoinsTogether(
   let left = owed;
   const paid = new Map<string, number>();
   const change = new Map<string, number>();
+  const helped: NonNullable<GameInventoryPayment["helped"]> = [];
   for (const holder of holders) {
     if (left <= 0) break;
     const share = Math.min(left, gameInventoryCoinWorth(current, holder, family));
@@ -230,11 +233,18 @@ export function payGameInventoryCoinsTogether(
     if (!part.ok) return part;
     current = part.stacks;
     left -= share;
+    if (holder !== first) helped.push({ holder: holder ?? null, paid: part.paid });
     for (const each of part.paid) paid.set(each.name, (paid.get(each.name) ?? 0) + each.count);
     for (const each of part.change) change.set(each.name, (change.get(each.name) ?? 0) + each.count);
   }
   const listed = (counts: Map<string, number>) => [...counts].map(([name, count]) => ({ name, count }));
-  return { ok: true, stacks: current, paid: listed(paid), change: listed(change) };
+  return {
+    ok: true,
+    stacks: current,
+    paid: listed(paid),
+    change: listed(change),
+    ...(helped.length ? { helped } : {}),
+  };
 }
 
 /**

@@ -92,8 +92,15 @@ export function worldBriefDistances(premise: string, places: readonly WorldBrief
           /^\s*(?:away\s+)?(?:from|of|to|out of|beyond|past|north|south|east|west|up|down|along|across|by)\b/iu;
         if (!lead.test(after)) continue;
         const before = mentions(sentence.slice(start, span.index));
-        const target = mentions(after)[0]?.place;
-        const subject = before.filter((each) => each.place !== target).at(-1)?.place ?? own;
+        const ahead = mentions(after);
+        const target = ahead[0]?.place;
+        // "Two days north of Keld lies Ardevain": the place named after the other; "a day's walk down the east road
+        // lies Ardevain", naming one place only: it is that far from where the party starts, which the words are told from
+        const subject =
+          before.filter((each) => each.place !== target).at(-1)?.place ??
+          own ??
+          ahead.find((each) => each.place !== target)?.place ??
+          places.find((place) => place.start && place !== target);
         if (!target || !subject || subject === target) continue;
         if (out.some((each) => each.place === subject.name)) continue;
         out.push({ place: subject.name, from: target.name, days });
@@ -103,4 +110,22 @@ export function worldBriefDistances(premise: string, places: readonly WorldBrief
   read(premise);
   for (const place of places) if (place.note) read(place.note, place);
   return out;
+}
+
+/** The sentences of a text that tell a distance ("A day's walk down the east road lies Ardevain"), on one line and
+ *  without brackets or braces, at most `max` characters: what of a world overview is kept with the brief. */
+export function worldDistanceSentences(text: string, max = 3000): string | undefined {
+  const kept: string[] = [];
+  let length = 0;
+  for (const sentence of text
+    .replace(/[\r\n\u0085\u2028\u2029\u0000-\u001F\u007F]+/gu, " ")
+    .replace(/[[\]{}]/gu, "")
+    .split(/(?<=[.!?;])\s+/u)) {
+    const line = sentence.trim();
+    SPAN.lastIndex = 0;
+    if (!line || !SPAN.test(line) || length + line.length + 1 > max) continue;
+    kept.push(line);
+    length += line.length + 1;
+  }
+  return kept.length ? kept.join(" ") : undefined;
 }

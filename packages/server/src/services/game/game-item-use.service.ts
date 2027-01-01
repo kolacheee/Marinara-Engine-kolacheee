@@ -431,7 +431,15 @@ export async function restGameRulesetCharacter(
     await withChatMetadataPatchQueue(chatId, () =>
       db.transaction(async () => {
         const states = createGameStateStorage(db);
-        const visibleAnchor = resolveVisibleGameStateAnchor(await createChatsStorage(db).listMessages(chatId));
+        const messages = await createChatsStorage(db).listMessages(chatId);
+        const visibleAnchor = resolveVisibleGameStateAnchor(messages);
+        // A new session opens with its recap alone, and that is when the rest between two cases is taken: what grows then
+        // is kept with the recap. (Sonnet Call of Cthulhu playtest, 2027-01-01: the ticks stayed and no skill grew.)
+        const recap = visibleAnchor
+          ? undefined
+          : [...messages].reverse().find((message) => message.role === "narrator");
+        const grownAt =
+          visibleAnchor ?? (recap ? { messageId: recap.id, swipeIndex: recap.activeSwipeIndex ?? 0 } : null);
         const row = await states.getForGeneration(chatId, { preferLatestVisible: true, visibleAnchor });
         // A game that has no state yet rests from a fresh sheet, and the row is made as it is written.
         const stored: RulesetLiveStates = parseStoredRulesetLive(row?.rulesetLive) ?? {};
@@ -466,7 +474,7 @@ export async function restGameRulesetCharacter(
           found.card.build,
           stored[key],
           // Skills that grow at it (1.882) are kept with the message the player sees, as the Game Master's advances are.
-          { op: "rest", rest, ...(diceFrom ? { diceFrom } : {}), ...(visibleAnchor ? {} : { keepTicks: true }) },
+          { op: "rest", rest, ...(diceFrom ? { diceFrom } : {}), ...(grownAt ? {} : { keepTicks: true }) },
           roll,
           held,
         );
@@ -521,12 +529,12 @@ export async function restGameRulesetCharacter(
         else delete next[key];
         const written = await writeGameRulesetLive(db, chatId, visibleAnchor, next);
         if (!written) throw new ItemUseRefused("no-state");
-        if (grown && visibleAnchor)
+        if (grown && grownAt)
           await saveGameRulesetAdvancement(
             db,
             chatId,
-            visibleAnchor.messageId,
-            visibleAnchor.swipeIndex,
+            grownAt.messageId,
+            grownAt.swipeIndex,
             context.definition,
             { builds: { [key]: grown }, baseBuilds: { [key]: found.card.build } },
             { newMessageInTransaction: true },

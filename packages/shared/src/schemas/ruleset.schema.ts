@@ -17974,6 +17974,8 @@ const combatAimSchema = z
     armor: z.number().int().min(0).max(100).optional(),
     wounds: z.record(z.string(), z.number().min(0.25).max(10)).optional(),
     kinds: z.array(z.string().trim().min(1).max(80)).min(1).max(12).optional(),
+    /** Only with a weapon that strikes up close, or only with one that shoots (Capability API 1.958). */
+    blows: z.enum(["melee", "ranged"]).optional(),
     limb: z
       .object({ over: z.number().gt(0).max(1), condition: sheetId })
       .strict()

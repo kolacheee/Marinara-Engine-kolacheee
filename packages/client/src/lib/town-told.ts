@@ -17,6 +17,8 @@ export interface TownTold {
   inside: boolean;
   /** The player said they go out of where they stood. */
   leaving: boolean;
+  /** Where the session before left the party, and no reply of this one told a place yet. */
+  begins?: true;
 }
 
 const LEAVING =
