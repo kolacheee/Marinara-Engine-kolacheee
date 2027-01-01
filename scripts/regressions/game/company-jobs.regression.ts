@@ -27,6 +27,13 @@ import {
   companyMenuToday,
   companySignatureReady,
   companySellers,
+  companyHerdDay,
+  companyHerdTend,
+  companyButcher,
+  companyAnimalRoom,
+  companyAnimalsOf,
+  COMPANY_HUNGRY_DIE,
+  type CompanyHerd,
   companySupplyDay,
   companyContractsBroken,
   COMPANY_CONTRACT_OFF,
@@ -1102,4 +1109,74 @@ console.info(
     run.lines.some((l) => l.startsWith("Bought 6 Herring")),
     run.lines.join(" | "),
   );
+}
+
+// Livestock (design 2027-01-01): animals eat the store's feed, give goods a keeper collects, have young and wool at a
+// season's turn where the pens have room, and go hungry, sick and die without feed, each step warned the day before
+{
+  assert.ok(companyAnimalsOf("wuxia").includes("buffalo") && !companyAnimalsOf("wuxia").includes("cattle"));
+  assert.deepEqual(companyAnimalsOf("scifi"), ["vat", "insects", "algae"]);
+  const herds: CompanyHerd[] = [{ kind: "hen", count: 10 }];
+  const items = [{ id: "b", name: "Barley", quantity: 5 }];
+  const base = {
+    pens: { coop: 1 },
+    crops: new Set(["barley"]),
+    season: "summer",
+    turned: false,
+    roll: 0.5,
+    where: "the farm",
+  };
+  companyHerdDay({ ...base, herds, items });
+  assert.equal(items[0]!.quantity, 4, "ten hens eat one piece of feed a day");
+  assert.ok(herds[0]!.ready!.Egg! > 0);
+  const tended = companyHerdTend(herds);
+  assert.equal(tended.goods.Egg, 7);
+  assert.equal(tended.difficulty, 2);
+  // a season's turn: young where the coop has room (12 hens to a coop)
+  const born = companyHerdDay({ ...base, herds, items, turned: true });
+  assert.equal(herds[0]!.count, 12);
+  assert.equal(born.born, 2);
+  assert.equal(companyAnimalRoom({ coop: 1 }, herds, "hen"), 0);
+  // sheep give wool at spring's turn, not winter's
+  const flock: CompanyHerd[] = [{ kind: "sheep", count: 2 }];
+  const hay = [{ id: "h", name: "Hay", quantity: 50 }];
+  companyHerdDay({ ...base, pens: { pen: 1 }, herds: flock, items: hay, season: "winter", turned: true });
+  assert.equal(flock[0]!.ready?.Wool, undefined);
+  companyHerdDay({ ...base, pens: { pen: 1 }, herds: flock, items: hay, season: "spring", turned: true });
+  assert.equal(flock[0]!.ready!.Wool, 6, "two sheep and the lamb born that turn");
+  // no feed: warned, fewer goods, sick, then one dies a day
+  const starving: CompanyHerd[] = [{ kind: "goat", count: 3 }];
+  const told: string[] = [];
+  for (let d = 0; d < COMPANY_HUNGRY_DIE; d++)
+    told.push(...companyHerdDay({ ...base, pens: { pen: 1 }, herds: starving, items: [] }).lines);
+  assert.ok(
+    told.some((l) => l.includes("will fall sick tomorrow")),
+    told.join(" | "),
+  );
+  assert.ok(
+    told.some((l) => l.includes("will start to die tomorrow")),
+    told.join(" | "),
+  );
+  assert.equal(starving[0]!.count, 2);
+  assert.deepEqual(companyButcher("pig", 2), { Pork: 12, Lard: 4, Hide: 2 });
+  // the keeper's job, then settleCompany feeding the animals from the store each day
+  const farm: CompanyBuilding = { ...building, pens: { coop: 1 }, herds: [{ kind: "hen", count: 12 }] };
+  const keeperCo = { ...fresh([{ id: "b", name: "Barley", quantity: 40 }]), buildings: [farm] };
+  keeperCo.members["npc:ada"] = { since: 1440, wagePerDay: 0, morale: 50, job: { kind: "tend" } };
+  assert.equal(companyJobBlocked(keeperCo, ada, { kind: "tend" }, jobs.places.town, []), undefined);
+  assert.equal(companyJobBlocked(fresh([]), ada, { kind: "tend" }, jobs.places.town, []), "needs-animals");
+  const fields: CompanyJobWorld = {
+    ...jobs,
+    places: { town: { ...jobs.places.town!, gather: [{ kind: "crop", item: "Barley", rare: "Rye", difficulty: 1 }] } },
+    seasonOf: () => "summer",
+  };
+  const run = settleCompany(
+    { gameCompany: keeperCo, gameReserves: [ada], gameInventory: [], gameLifeSkills: {} },
+    4 * 1440 + 60,
+    fields,
+  );
+  const store = run.company.stashes.town!.items;
+  assert.ok(store.find((x) => x.name === "Egg")!.quantity >= 8, JSON.stringify(store));
+  assert.ok(store.find((x) => x.name === "Barley")!.quantity < 40, "the hens ate from the store");
+  assert.ok((run.skills.ada?.farming ?? 0) > 0, "tending trains farming");
 }

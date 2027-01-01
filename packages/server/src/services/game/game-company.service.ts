@@ -15,6 +15,15 @@ import {
   worldCellHabitats,
   COMPANY_STANDING_START,
   COMPANY_HANDS_MAX,
+  COMPANY_PENS,
+  COMPANY_ANIMALS,
+  COMPANY_ANIMAL_SPECS,
+  COMPANY_PEN_SPECS,
+  companyAnimalsOf,
+  companyAnimalPrice,
+  companyAnimalRoom,
+  companyAnimalPlural,
+  companyButcher,
   COMPANY_TRADE_SPECS,
   companyGoodUse,
   COMPANY_MENU_MAX,
@@ -215,6 +224,18 @@ export const companyActionSchema = z.discriminatedUnion("action", [
       pinned: z.array(z.string().max(80)).max(COMPANY_MENU_MAX),
       special: z.string().max(80).nullable(),
       signature: z.string().max(80).nullable(),
+    })
+    .strict(),
+  /** Builds a pen, coop, byre, hive stand, silk house or culture tank at a building the company owns. */
+  z.object({ action: z.literal("pen"), buildingId: z.string(), pen: z.enum(COMPANY_PENS) }).strict(),
+  /** Buys animals at the town's market, sells them there, or butchers them for meat, hides and lard. */
+  z
+    .object({
+      action: z.literal("herd"),
+      buildingId: z.string(),
+      op: z.enum(["buy", "sell", "butcher"]),
+      kind: z.enum(COMPANY_ANIMALS),
+      count: z.number().int().min(1).max(100),
     })
     .strict(),
   /** A business's standing orders: each ingredient kept in stock, the most paid for one in coin, and its sellers in
@@ -607,6 +628,7 @@ function companyJobWorld(
     family: worldKitWordsFamily(world.kit) ?? "fantasy",
     winter: worldDrawnSeason(world, day + 1) === "winter",
     season: worldDrawnSeason(world, day + 1),
+    seasonOf: (d) => worldDrawnSeason(world, d),
     hideout: (near) => {
       const at = near.flatMap((id) => world.world.places.find((p) => p.id === id)?.at ?? []);
       if (!at.length) return undefined;
@@ -1039,6 +1061,42 @@ export function createGameCompany(db: DB) {
                 };
               })
           : [],
+      // the animals each building here keeps, the pens it could build, and what the market sells (prices in coin)
+      livestock:
+        place.world && money
+          ? (() => {
+              const family = worldKitArtFamily(place.world!.kit);
+              const at = jobs?.places[place.id];
+              const pasture =
+                !!at &&
+                [...at.gather, ...(at.farm ? [at.farm] : [])].some((l) => l.kind === "crop" || l.kind === "game");
+              const kinds = companyAnimalsOf(family);
+              return {
+                market: town
+                  ? kinds.map((kind) => ({
+                      kind,
+                      pen: COMPANY_ANIMAL_SPECS[kind].pen,
+                      price: Math.max(1, Math.round(companyAnimalPrice(kind, pasture) * money.everyday)),
+                      butcher: COMPANY_ANIMAL_SPECS[kind].butcher ?? null,
+                    }))
+                  : [],
+                pens: [...new Set(kinds.map((k) => COMPANY_ANIMAL_SPECS[k].pen))].map((pen) => ({
+                  pen,
+                  holds: COMPANY_PEN_SPECS[pen].holds,
+                  price: Math.round(COMPANY_PEN_SPECS[pen].price * money.everyday),
+                })),
+                buildings: companyBuildingsHere(company, place.id).map((b) => ({
+                  buildingId: companyBuildingId(b),
+                  owned: !worldHomeIsTenancy(b),
+                  pens: b.pens ?? {},
+                  herds: (b.herds ?? []).map((h) => ({
+                    ...h,
+                    room: companyAnimalRoom(b.pens, b.herds, h.kind),
+                  })),
+                })),
+              };
+            })()
+          : null,
       guard: money ? companyGuardAsk(money.everyday, 1) : null,
       recipes: place.world
         ? knownRecipes(place.world, worldRecipesResearched(meta)).map((r) => ({
@@ -1340,6 +1398,68 @@ export function createGameCompany(db: DB) {
               line = action.enabled
                 ? `${building.tradeName || companyThe(building.words)} buys from the market in ${place.name} what its store runs out of.`
                 : `${building.tradeName || companyThe(building.words)} serves only what its store holds.`;
+            } else if (action.action === "pen") {
+              if (!building) throw refused("needs-building");
+              if (worldHomeIsTenancy(building)) throw refused("needs-owned");
+              if (
+                !companyAnimalsOf(worldKitArtFamily(place.world.kit)).some(
+                  (k) => COMPANY_ANIMAL_SPECS[k].pen === action.pen,
+                )
+              )
+                throw refused("no-such-pen");
+              const price = Math.round(COMPANY_PEN_SPECS[action.pen].price * money.everyday);
+              pay(price);
+              building.pens = { ...building.pens, [action.pen]: (building.pens?.[action.pen] ?? 0) + 1 };
+              line = `Built a ${action.pen} at ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(price, money.family)}; it holds ${COMPANY_PEN_SPECS[action.pen].holds}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "herd") {
+              if (!building) throw refused("needs-building");
+              const kind = action.kind;
+              if (!companyAnimalsOf(worldKitArtFamily(place.world.kit)).includes(kind)) throw refused("no-such-animal");
+              const town = place.world.world.places.find((p) => p.id === place.id);
+              const pasture = (companyJobWorld(meta, place.world, company, money)?.places[place.id]?.gather ?? []).some(
+                (l) => l.kind === "crop" || l.kind === "game",
+              );
+              const each = Math.max(1, Math.round(companyAnimalPrice(kind, pasture) * money.everyday));
+              const herds = (building.herds ??= []);
+              const herd = herds.find((h) => h.kind === kind);
+              const many = action.count === 1 ? kind : companyAnimalPlural(kind);
+              if (action.op === "buy") {
+                if (town?.rank === undefined) throw refused("needs-town");
+                if (companyAnimalRoom(building.pens, herds, kind) < action.count) throw refused("needs-pen");
+                pay(each * action.count);
+                if (herd) herd.count += action.count;
+                else herds.push({ kind, count: action.count });
+                line = `Bought ${action.count} ${many} for ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(each * action.count, money.family)}.`;
+              } else {
+                if (!herd || herd.count < action.count) throw refused("not-enough-animals");
+                herd.count -= action.count;
+                if (!herd.count) herds.splice(herds.indexOf(herd), 1);
+                const stash = companyStash(company, place.id);
+                if (action.op === "sell") {
+                  if (town?.rank === undefined) throw refused("needs-town");
+                  const got = Math.floor(each * action.count * 0.6);
+                  stash.money += got;
+                  line = `Sold ${action.count} ${many} at the market in ${place.name} for ${worldHomeSaid(got, money.family)}.`;
+                } else {
+                  const goods = companyButcher(kind, action.count);
+                  if (!Object.keys(goods).length) throw refused("cannot-butcher");
+                  for (const [good, n] of Object.entries(goods)) {
+                    const there = stash.items.find((s) => s.name === good && !s.quality && !s.holder);
+                    if (there) there.quantity += n;
+                    else
+                      stash.items.push({
+                        id: `butcher-${place.id}-${good}-${Date.now().toString(36)}`,
+                        name: good,
+                        quantity: n,
+                      });
+                  }
+                  line = `Butchered ${action.count} ${many} at ${companyThe(building.words)}: ${Object.entries(goods)
+                    .map(([good, n]) => `${n} ${good}`)
+                    .join(", ")} went into the store.`;
+                }
+              }
+              if (!herds.length) delete building.herds;
             } else if (action.action === "menu") {
               if (!building?.trade) throw refused("needs-business");
               const clean = (name: string | null) => name?.trim().toLowerCase() || undefined;

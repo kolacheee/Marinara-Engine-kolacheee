@@ -225,7 +225,8 @@ function CompanyBusiness({
               </select>
             </label>
           ) : null}
-          {!COMPANY_TRADE_SPECS[building.trade as CompanyTrade]?.serves.includes("drink") ? null : view.hire?.drink === "licence" ? (
+          {!COMPANY_TRADE_SPECS[building.trade as CompanyTrade]?.serves.includes("drink") ? null : view.hire?.drink ===
+            "licence" ? (
             building.licence ? (
               <p>{t("game.company.business.licenced")}</p>
             ) : (
@@ -684,7 +685,7 @@ function Reserve({
             })
           }
         >
-          {(["gather", "farm", "craft", "sell", "serve", "work", "rest", "guard"] as const).map((kind) => {
+          {(["gather", "farm", "tend", "craft", "sell", "serve", "work", "rest", "guard"] as const).map((kind) => {
             const reason =
               (kind === "craft" ? craft.reason : companyJobReason(view.company, placeId, { kind })) ??
               (kind === "gather" ? view.gather?.[r.id]?.reason : undefined);
