@@ -46,7 +46,9 @@ export interface GameWeatherState extends WeatherState {
   note?: string;
   /** A weather the Game Master or scene asked for, held until `until` (game minutes); `asked` when it was
    *  changed to fit the place. */
-  forced?: { type: WeatherType; asked: WeatherType; until: number };
+  /** `where`: the place it was asked for; it holds only there (space playtest 2027-01-01: a debris shower followed the
+   *  party to the next habitat). */
+  forced?: { type: WeatherType; asked: WeatherType; until: number; where?: string };
   /** Always night, dusk or day where the party is, by a hold (environment.ts). */
   light?: GameLightHold;
   /** The holds over where the party is, part by part, and the places holding them. */
@@ -77,7 +79,13 @@ async function climateHere(
   meta: Record<string, unknown>,
   location: string,
   day: number,
-): Promise<{ climate: WorldClimate; seed: number; held: WorldSeason | null; hold: GameEnvironmentHoldHere }> {
+): Promise<{
+  climate: WorldClimate;
+  seed: number;
+  held: WorldSeason | null;
+  hold: GameEnvironmentHoldHere;
+  where: string;
+}> {
   const indoorsByName = inferBiome(location) === "underground";
   const replies = await gameRepliesBefore(db, chatId).catch(() => null);
   let holds = readEnvironmentHolds(replies?.all ?? []);
@@ -89,7 +97,15 @@ async function climateHere(
       const placeId = await gamePartyPlace(world, chatId, meta, replies);
       const place = world.world.places.find((each) => each.id === placeId);
       const start = world.world.places.find((each) => each.id === world.world.startId);
-      const at = place?.at ?? start?.at ?? { x: 0, y: 0 };
+      // On a star map a district or building of a colony stands on its planet: read the planet's own cell, where its
+      // sky is (space playtest 2027-01-01: a colony got "open space" weather at 20 °C from a district's cell).
+      let planet = place;
+      if (world.kit.scale === "sector")
+        for (let i = 0; planet && planet.layer !== "world" && planet.parentId && i < 8; i++) {
+          const up: string = planet.parentId;
+          planet = world.world.places.find((each) => each.id === up);
+        }
+      const at = (planet?.layer === "world" ? planet.at : place?.at) ?? start?.at ?? { x: 0, y: 0 };
       const climate = worldClimateAt(world, at.y * world.world.width + at.x);
       const story = gameStoryFromMetadata(meta, world);
       const season = story
@@ -100,6 +116,7 @@ async function climateHere(
         seed: world.seed,
         held: season?.held ? season.season : null,
         hold: environmentHoldAt(holds, world, placeId, location),
+        where: placeId ?? location,
       };
     }
   } catch (err) {
@@ -110,6 +127,7 @@ async function climateHere(
     seed: chatSeed(chatId),
     held: null,
     hold: environmentHoldAt(holds, null, null, location),
+    where: location,
   };
 }
 
@@ -157,7 +175,7 @@ export async function gameWeatherNow(
 ): Promise<GameWeatherState> {
   const time = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
   const minutes = minutesOf(time);
-  const { climate, seed, held, hold } = await climateHere(db, chatId, meta, options.location ?? "", time.day);
+  const { climate, seed, held, hold, where } = await climateHere(db, chatId, meta, options.location ?? "", time.day);
   const input = {
     seed,
     climate,
@@ -168,7 +186,11 @@ export async function gameWeatherNow(
   if (hold.weather) return stateOf(worldWeatherFit(input, hold.weather, true), seed, minutes, hold);
   const previous = meta.gameWeather as GameWeatherState | undefined;
   const standing =
-    !options.wanted && previous?.forced && previous.forced.until > minutes && previous.forced.until - minutes <= 24 * 60
+    !options.wanted &&
+    previous?.forced &&
+    (previous.forced.where === undefined || previous.forced.where === where) &&
+    previous.forced.until > minutes &&
+    previous.forced.until - minutes <= 24 * 60
       ? previous.forced
       : null;
   const wanted = options.wanted ?? standing?.asked ?? null;
@@ -180,6 +202,7 @@ export async function gameWeatherNow(
       type: fitted.type,
       asked: wanted,
       until: standing?.until ?? minutes + GAME_WEATHER_FORCED_MINUTES,
+      where,
     },
   };
 }

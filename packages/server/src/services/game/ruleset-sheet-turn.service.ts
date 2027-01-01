@@ -241,7 +241,7 @@ export function rulesetRestsWaiting(
     const hours = Math.max(...waiting.map((one) => one.hours));
     const who = waiting.length === names.length ? "the party" : waiting.map((one) => one.name).join(", ");
     return [
-      `TOO SOON FOR ANOTHER ${rest.label.toUpperCase()}: for ${hours} more ${hours === 1 ? "hour" : "hours"} of game time it gives ${who} nothing back. If they sleep before then, tell it as a nap: no health, no uses and no spells return, and say why. Write no rest tag for it.`,
+      `TOO SOON FOR ANOTHER ${rest.label.toUpperCase()}: for ${hours} more ${hours === 1 ? "hour" : "hours"} of game time it gives ${who} nothing back. If they sleep before then, tell it as a nap: no health, no uses and no spells return, and say why. Write no rest tag for it, and let nobody pay for rooms without hearing that first.`,
     ];
   });
 }

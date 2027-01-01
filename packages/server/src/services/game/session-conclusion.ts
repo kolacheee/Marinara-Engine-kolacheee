@@ -588,17 +588,18 @@ export function fitSessionConclusionMessages(args: {
   };
 }
 
+/** The ruleset a game is pinned to, where it is installed. */
+export async function pinnedRuleset(meta: Record<string, unknown>) {
+  const resolved = meta.gameRuleset == null ? null : resolveGameRuleset(meta, await loadRulesetRegistry());
+  return resolved?.status === "ok" ? resolved.definition : null;
+}
+
 /** The party's sheets as they stand in the game, for the session's summary; none in a game without a ruleset. */
 export async function sessionEndSheets(
   meta: Record<string, unknown>,
   state: { rulesetLive?: unknown } | null | undefined,
 ): Promise<string[]> {
-  if (meta.gameRuleset == null) return [];
-  const resolved = resolveGameRuleset(meta, await loadRulesetRegistry());
-  if (resolved.status !== "ok") return [];
-  return renderGameRulesetSheetBlocks(
-    resolved.definition,
-    meta.gameCharacterCards,
-    parseStoredRulesetLive(state?.rulesetLive),
-  );
+  const definition = await pinnedRuleset(meta);
+  if (!definition) return [];
+  return renderGameRulesetSheetBlocks(definition, meta.gameCharacterCards, parseStoredRulesetLive(state?.rulesetLive));
 }

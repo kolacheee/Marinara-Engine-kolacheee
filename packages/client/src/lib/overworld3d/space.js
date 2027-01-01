@@ -457,6 +457,7 @@ export async function build(W, opt) {
   // ---- hyperspace lanes: a dashed light strip between the places' rings, ships along some of them
   const lanePts = [];
   // A party between two stations stands on the lane as it is drawn (it bends, and starts at a place's ring), low over it; at a place it stays above it.
+  W.partyShip = () => ship(0);   // what the party flies between worlds
   W.onLane = (x, z) => {
     for (const p of P.values()) if (Math.hypot(p.x - x, p.z - z) < Math.min(p.r * .4, 3)) return null;
     let best = null, far = 12;

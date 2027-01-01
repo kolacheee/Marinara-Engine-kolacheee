@@ -317,7 +317,8 @@ const LATER = {
 LATER.twenties = [['Windmill', 'Old mill'], ['Market cross', 'Fountain square'], ['fishmongers', 'fish shops'], ['weavers', 'haberdashers'], ['chandlers', 'radio shops'], ['smiths', 'motor garages'], ...LATER.modern];
 for (const [k, more] of Object.entries(LATER)) { const has = new Set(WORDS[k].map(([a]) => a)); for (const w of more) if (!has.has(w[0])) { has.add(w[0]); WORDS[k].push(w); } }
 const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-WORDS.western = WORDS.twenties;
+// The frontier has no radios or motors yet (Genesys playtest, 2027-01-01: the general store read "Radio shop").
+{ const own = { chandlers: 'general stores', smiths: 'blacksmiths', weavers: 'dry goods stores', coopers: 'cooperages', tanners: 'saddlers', fishmongers: 'butchers' }; WORDS.western = WORDS.twenties.map(([a, b]) => [a, own[a] ?? b]); }
 // a Japanese town's wards: the machi of a castle town (the planner's saints become these)
 WARDS.japanese = (n, h) => ['Kaji-machi', 'Kon\'ya-machi', 'Uo-machi', 'Tera-machi', 'Samurai-yashiki', 'Honmachi', 'Shinmachi', 'Kawara-machi', 'Daiku-machi', 'Sakana-machi', 'Kome-machi', 'Hatago-machi'][h % 12];
 WORDS.japanese = WORDS.eastern;

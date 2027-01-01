@@ -50,6 +50,7 @@ for (const [told, hours] of [
   ['[world: hours="3" result="ok"] The street empties. Two hours later a van pulls up.', 3],
   ['"Two hours later he was dead," she says.', 0],
   ['Ten hours later, dawn. [world: days="1"]', 0],
+  ["Grey light finds the shutters. Eight solid hours have passed.", 8],
   ["She has worked here for six hours.", 0],
   ["You watch for hours. Nothing moves.", 3],
   ["The rain thins. Hours crawl by.", 3],

@@ -93,6 +93,8 @@ export const combatWeatherSchema = z.object({
   wind: z.enum(["calm", "breezy", "windy", "gale"]),
   visibility: z.enum(["clear", "reduced", "poor"]),
   exposure: z.enum(["exposed", "sheltered", "unknown"]),
+  /** Out on a ship's hull, whatever weather space has. */
+  hull: z.literal(true).optional(),
 });
 export type CombatWeather = z.infer<typeof combatWeatherSchema>;
 export interface CombatAttackTraits {

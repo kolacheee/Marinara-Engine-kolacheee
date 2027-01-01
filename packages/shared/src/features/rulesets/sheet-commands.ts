@@ -1109,8 +1109,12 @@ export function applySheetCommandTags(
       const key = normalizeCharacterLookupName(card.name);
       // Health an item used in this reply heals: the item's use heals it, once.
       const items = itemHeals.get(key);
-      if (items?.length && healsHealth(card, op)) {
-        const item = items.shift()!;
+      // (what a healer's own work gives beside it is its own: a Medicine roll beside the painkillers, Genesys playtest,
+      // 2027-01-01)
+      const from = plain(parsed.from ?? "");
+      const its = (items ?? []).findIndex((item) => !from || from.includes(plain(item)) || plain(item).includes(from));
+      if (items && its >= 0 && healsHealth(card, op)) {
+        const item = items.splice(its, 1)[0]!;
         const reads = rulesetPoolNowText(ctx.definition, card.build, live[key], op.pool, card.items);
         return {
           ok: true,
