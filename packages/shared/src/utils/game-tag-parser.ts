@@ -15,6 +15,7 @@ import {
   stripDanglingTagClosers,
   stripEngineResultBlocks,
   renderOocNotes,
+  stripGmTagsKeepReadables,
 } from "./game-narration-text.js";
 import { stripClockCommandTags } from "./clock-command-tag.js";
 import { stripSheetCommandTags } from "./sheet-command-tag.js";
@@ -1083,6 +1084,32 @@ export function resolveMessageWeatherAction(state: string, content: string): "tr
   const tags = parseGmTags(content);
   if (state === "combat" || tags.stateChange === "combat" || tags.combatEncounter) return null;
   return state === "travel_rest" ? "travel" : state === "exploration" ? "explore" : "turn";
+}
+
+/**
+ * The space weather a reply tells the party is in, the last one named, or null. Read only out in space, where the
+ * story's own words are the one way a Game Master without a scene model moves the weather (space playtest
+ * 2027-01-01: an ion storm told three times never reached the map). A line that says the storm is gone, past or
+ * behind the party does not count.
+ */
+export function toldSpaceWeather(content: string): "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing" | null {
+  const text = stripGmTagsKeepReadables(content).toLowerCase();
+  const kinds: Array<[RegExp, "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing"]> = [
+    [/\bion(?:ic)? (?:storm|squall|tempest|front)s?\b/g, "ion_storm"],
+    [/\b(?:solar|stellar) (?:flare|storm)s?\b|\bcoronal mass ejection\b/g, "solar_flare"],
+    [/\bnebula(?:r)? (?:surge|storm|squall)s?\b/g, "nebula_surge"],
+    [/\bdebris (?:shower|storm|rain|swarm)s?\b|\bmeteor (?:shower|storm)s?\b|\bmicrometeor(?:ite|oid)s?\b/g, "debris_shower"],
+    [/\bradiation (?:belt|storm|surge|wash|spike)s?\b/g, "radiation"],
+    [/\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b/g, "gravity_lensing"],
+  ];
+  let best: { at: number; kind: (typeof kinds)[number][1] } | null = null;
+  for (const [pattern, kind] of kinds)
+    for (const hit of text.matchAll(pattern)) {
+      const around = text.slice(Math.max(0, hit.index - 60), hit.index + hit[0].length + 60);
+      if (/\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the)\b/.test(around)) continue;
+      if (!best || hit.index > best.at) best = { at: hit.index, kind };
+    }
+  return best?.kind ?? null;
 }
 
 // Unbounded in length, as the tag always was, so a long action is still read and stripped rather than
