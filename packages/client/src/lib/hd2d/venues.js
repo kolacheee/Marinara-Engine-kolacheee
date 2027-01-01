@@ -211,7 +211,7 @@ function gym(o) { const k = o.kit, r = vr(o.seed, 6113), wide = r() < .5;
       P('gymfloor', 9, 8, 9, 6, 0, { walk: 1 }); P('mirrorwall', 9, 13, 5, 1, 0, { walk: 1 }); P('dumbbells', 10, 12, 3, 1, 0); P('squatrack', 15, 12, 2, 2, 0); if (r() < .6) P('squatrack', 15, 9, 2, 2, 3); else P('weights', 16, 9, 2, 1, 3);
       P('weightbench', 10, 8, 1, 2, 2); P('weightbench', 13, 8, 1, 2, 2); P('crate', 17, 8, 1, 1, 3);
       P('gymfloor', 0, 8, 9, 6, 0, { walk: 1 }); for (const y of [9, 11]) P('punchbag', 0, y, 1, 1, 1); for (const x of [3, 4, 5, 6]) if (x < 6 || r() < .5) P('yogamat', x, 10, 1, 2, 0, { walk: 1 }); P('kettlebells', 3, 13, 3, 1, 0); P('planter', 0, 13, 1, 1, 0); P('bin', 8, 13, 1, 1, 0);
-      for (let y = 9; y <= 12; y += 3) P('bike', 17, y, 1, 1, 3); P('bench', 7, 8, 1, 1, 0); }); }
+      for (let y = 9; y <= 12; y += 3) P('bike', 17, y, 1, 1, 3); }); }
 /** A livery stable (a post station in the east, a caravan yard in the wastes): a row of stalls along the back, the hay and the
  *  tack room at one end, the ostler's room at the street, a water trough and a cart or two in the aisle. */
 function stable(o) { const k = o.kit, r = vr(o.seed, 6131), flip = false,   /* vary() mirrors it by seed */ m = (x, w = 1) => (flip ? 17 - x - w + 1 : x), coats = ['bay', 'bay', 'chestnut', 'black', 'grey'];
