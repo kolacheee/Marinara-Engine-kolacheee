@@ -599,6 +599,12 @@ export const rulesetCyaSchema = z
           .default([]),
         /** Fields of the sheet that hold one aspect each. */
         fields: ids.optional(),
+        /** Rows that better an invocation (Capability API 1.957), each once a fight: invoking the aspect its `field`
+         *  column names, on a roll of its `skill`, gives `by` more. */
+        raised: z
+          .object({ list: cyaId, name: cyaId, field: cyaId, skill: cyaId.optional(), by: whole(1, 9) })
+          .strict()
+          .optional(),
       })
       .strict()
       .optional(),
@@ -958,6 +964,10 @@ export function rulesetCyaIssues(
   all(known.fields, cya.invoke?.fields, "field", ["invoke", "fields"]);
   need(known.rests, cya.after, "rest", ["after"]);
   for (const one of cya.invoke?.lists ?? []) column(one.list, [one.name], ["invoke", "lists"]);
+  if (cya.invoke?.raised) {
+    const { list, name, field, skill } = cya.invoke.raised;
+    column(list, [name, field, skill], ["invoke", "raised"]);
+  }
   cya.ends.forEach((one, at) => {
     need(known.tracks, one.track, "track", ["ends", at]);
     ended(one, ["ends", at]);

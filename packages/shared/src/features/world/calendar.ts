@@ -78,8 +78,9 @@ export function worldCalendarStartTold(kit: Kit, told: string): number | undefin
   months.forEach((name, index) => {
     const word = name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
     // "May" and "March" are also other words: a month counts beside a number, or after a word that sets a time
+    // ("It is a grey January" too: Sonnet builder playtest, 2027-01-01, it began in March)
     const said = new RegExp(
-      `(?:\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(?:day\\s+)?of(?:\\s+the)?)?\\s+${word}\\b)|(?:\\b${word}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d))|(?:\\b${word},?\\s+\\d{4}\\b)|(?:\\b(?:in|during|of|early|mid|late|it is|it's)[\\s-]+(?:the\\s+)?${word}\\b)`,
+      `(?:\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+(?:day\\s+)?of(?:\\s+the)?)?\\s+${word}\\b)|(?:\\b${word}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\d))|(?:\\b${word},?\\s+\\d{4}\\b)|(?:\\b(?:in|during|of|early|mid|late|it is|it's)[\\s-]+(?:the\\s+)?${word}\\b)|(?:\\b(?:an?|one|this|the)\\s+[a-z]+\\s+${word}\\b)|(?:\\b(?:one|this)\\s+${word}\\b)`,
       "u",
     ).exec(told);
     if (!said || (found && found.at <= said.index)) return;

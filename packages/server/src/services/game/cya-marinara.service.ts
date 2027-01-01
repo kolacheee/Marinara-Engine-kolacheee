@@ -811,7 +811,7 @@ async function finishMarinaraCya(tx: DB, chatId: string, state: CyaState): Promi
 
   if (kept.stayedOut?.length)
     lines.push(
-      `Kept their distance and were never in the fight: ${kept.stayedOut.join(", ")}. They are unhurt; say what became of them.`,
+      `Kept their distance and were never in the fight: ${kept.stayedOut.join(", ")}. They are unhurt and still about.`,
     );
   const { spent, items } = result;
   if (spent.coin) lines.push(`Paid out in bribes: ${spent.coin} marks' worth of coin.`);

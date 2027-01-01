@@ -22478,6 +22478,7 @@
   "ui.game.gamesurfacecomponent.itemUseNoSlots": "{{item}} can't be drawn: there's no room for it.",
   "ui.game.gamesurfacecomponent.itemUseNotWorn": "{{item}} has to be worn to be used.",
   "ui.game.gamesurfacecomponent.itemUseSlotsFull": "{{item}} can't be drawn while {{held}} is in the way.",
+  "ui.game.gamesurfacecomponent.itemUseUnhurt": "There's nothing to heal, so {{item}} wasn't used.",
   "ui.game.gamesurfacecomponent.journal": "Journal",
   "ui.game.gamesurfacecomponent.leaveEmptyToLetTheGmSteerNaturally": "Leave empty to let the GM steer naturally.",
   "ui.game.gamesurfacecomponent.leftBehindValue1": "Nobody could carry {{value1}}, so it was left behind.",

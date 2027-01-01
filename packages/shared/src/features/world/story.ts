@@ -3340,7 +3340,8 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         texts.map((text) =>
           text
             .replace(/"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|「[^」\n]*」/gu, " ")
-            .split(/(?<=[.!?…])\s+|\n+/u)
+            // (a title is no end of a sentence: nobody ever met "Mr. Pettifer", Sonnet builder playtest, 2027-01-01)
+            .split(/(?<=[.!?…])(?<!\b(?:mrs?|ms|mx|dr|st|sgt|lt|capt|col|gen|prof|rev|hon|sr|jr|\p{L})\.)\s+|\n+/iu)
             .filter((sentence) => !SPOKEN_OF_ONLY.test(sentence))
             .map((sentence) => sentence.replace(ONLY_NAMED, " "))
             .join("\n")
@@ -3353,7 +3354,11 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     const parts = (storyPerson(game, personId)?.name ?? "").toLowerCase().split(/\s+/u);
     return texts.some((text) =>
       [...text.matchAll(/^\s*\[([^\]:=]+)\]\s*\[/gmu)].some(([, speaker]) =>
-        parts.includes(speaker!.trim().toLowerCase()),
+        speaker!
+          .trim()
+          .toLowerCase()
+          .split(/\s+/u)
+          .every((word) => parts.includes(word)),
       ),
     );
   };
@@ -3594,7 +3599,9 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     const untimed = before && before.clock === undefined && moment.clock !== undefined;
     if (holds && before && !untimed && !(event.when.on === "lasts" && thisTurn.has(event.id))) continue;
     if (!holds && !before) continue;
-    const since = untimed ? { ...before, clock: moment.clock } : moment;
+    // (the first time told may come after a long rest: counted from it, the days slept cost nothing, Sonnet builder
+    // playtest, 2027-01-01; the game itself begins on the first morning)
+    const since = untimed ? { ...before, clock: moment.clock! >= 2 * 1440 ? 1440 + 8 * 60 : moment.clock } : moment;
     if (holds) lasting[event.id] = since;
     else delete lasting[event.id];
     prepend.push(storyRecord({ lasts: { id: event.id, ...(holds ? { since } : {}) }, set: [], show: [] }, "engine"));
@@ -3988,22 +3995,33 @@ export function storyQuestTripsText(
   };
   const open = storyObjectives(story, turn.state, turn.now).filter((each) => !each.done && !each.failed);
   const ids = new Set(
-    story.events.flatMap((event) =>
-      event.when.on === "arrive" &&
-      "place" in event.when &&
-      !(turn.state.fired[event.id]! > 0) &&
-      open.some((quest) => event.id.startsWith(`${quest.flag}-`))
-        ? [event.when.place]
-        : [],
-    ),
+    story.events.flatMap((event) => {
+      if (turn.state.fired[event.id]! > 0 || !open.some((quest) => event.id.startsWith(`${quest.flag}-`))) return [];
+      if (event.when.on === "arrive" && "place" in event.when) return [event.when.place];
+      // Somebody to meet is where they live (live playtest, 2027-01-01: no time was told for a captain two towns on).
+      const met = event.when.on === "meet" ? storyPerson(game, event.when.person) : undefined;
+      return met ? [met.at ?? met.placeId] : [];
+    }),
   );
+  const crosses = new Map(game.kit.travel.map((way) => [way.id, way]));
   const ways = [...ids].flatMap((id) => {
     const place = game.world.places.find((each) => each.id === id);
-    const days = place && worldTrip(game, hereId, id)?.days;
-    return place && days ? [`${place.name} ${worldTripDays(game.kit, left(place.at, days))}`] : [];
+    const trip = place && worldTrip(game, hereId, id);
+    if (!place || !trip?.days) return [];
+    const town = place.rank === undefined && game.world.places.find((each) => each.id === place.parentId);
+    // By boat to another island: "over land" was told of it (Sonnet builder playtest, 2027-01-01).
+    const boats = new Set(
+      trip.legs.flatMap((leg) => {
+        const way = crosses.get(leg.way);
+        return way?.crosses === "water" ? [way.label] : [];
+      }),
+    );
+    return [
+      `${place.name}${town ? ` (in ${town.name})` : ""} ${worldTripDays(game.kit, left(place.at, trip.days))}${boats.size ? ` (partly by ${[...boats].join(" and ")})` : ""}`,
+    ];
   });
   return ways.length
-    ? `By the map, over land from here: ${ways.join("; ")}. A trip there takes that long on the game's clock, unless the party has something faster.`
+    ? `By the map, from here: ${ways.join("; ")}. A trip there takes that long on the game's clock, unless the party has something faster.`
     : "";
 }
 
@@ -4040,7 +4058,12 @@ function storyGiftsAhead(story: StoryScript, state: StoryState, flag: string): s
 /** What the story says to the Game Master this turn: its values (hidden from the player), the standing
  *  directions in force, what it asks now, the scene just shown, any scene to narrate now, and which of
  *  its own moments are not open now. */
-export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string {
+export function storyTurnPromptText(
+  story: StoryScript,
+  turn: StoryTurn,
+  /** What a person of the world is called, by id: who gives each quest is told with it. */
+  nameOf: (personId: string) => string | undefined = () => undefined,
+): string {
   const lines: string[] = [];
   // What the quests keep of their own is told with them.
   const kept = story.flags.filter((flag) => flag.quest?.steps);
@@ -4082,7 +4105,7 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
       "Quests of the story the party is on. The Engine keeps them in the quest log and says when a step is done, so never open a plot thread for them and never tell one as finished before that; keep the way to each step open:",
       ...quests.map(
         (quest) =>
-          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${storyGoalsText(quest)}${storyGiftsAhead(story, turn.state, quest.flag)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
+          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}).${quest.from && nameOf(quest.from) ? ` ${nameOf(quest.from)} gives the party this quest.` : ""} Now: ${storyGoalsText(quest)}${storyGiftsAhead(story, turn.state, quest.flag)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
       ),
     );
   // What is over stays over: a companion who walked out for good was offered to the party again the next turn (Sonnet

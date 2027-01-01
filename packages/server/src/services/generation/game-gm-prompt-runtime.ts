@@ -514,7 +514,12 @@ export async function injectGameGmPromptRuntime(args: {
     playerName: args.personaName,
     playerCard,
     // With a human DM there is no player character, whatever persona is set: checks name the party member.
-    playerIsParty: !playerCard && (args.hasPlayerIdentity === false || dm.mode === "player") && partyNames.length > 0,
+    // A game with a card for "Player" has one without a persona too (Sonnet builder playtest, 2027-01-01: with a
+    // companion along, the Game Master was told that the player had no character of their own).
+    playerIsParty:
+      !playerCard &&
+      (dm.mode === "player" || (args.hasPlayerIdentity === false && !gameCardByName.has("player"))) &&
+      partyNames.length > 0,
     gmCharacterCard,
     difficulty: (setupConfig?.difficulty as string) || "normal",
     combatStyle: resolvedCombatStyle,

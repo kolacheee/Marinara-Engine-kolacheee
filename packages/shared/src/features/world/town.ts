@@ -480,13 +480,23 @@ function layOutTown(
   }
   // Homes, a few to each, until the lots run out; then the rest share the homes there are.
   const homes: WorldTownBuilding[] = [];
-  for (let start = 0; start < people.length; start += PER_HOME) {
+  // Whoever the world's maker made lives alone or with others of their family name: strangers were told as one household
+  // (Sonnet builder playtest, 2027-01-01).
+  const households = new Map<string, number>();
+  const drawn = people.filter((person) => !person.byHand).length;
+  const householdOf = people.map((person, index) => {
+    const family = /\s(\S+)$/u.exec(person.name)?.[1] ?? person.id;
+    const key = person.byHand ? `made:${family.toLowerCase()}` : `${Math.floor(Math.min(index, drawn) / PER_HOME)}`;
+    if (!households.has(key)) households.set(key, households.size);
+    return households.get(key)!;
+  });
+  for (let start = 0; start < households.size; start++) {
     const home = build("home", {});
     if (!home) break;
     homes.push(home);
   }
   people.forEach((person, index) => {
-    const home = homes[homes.length ? Math.floor(index / PER_HOME) % homes.length : 0];
+    const home = homes[homes.length ? householdOf[index]! % homes.length : 0];
     if (!home) return;
     home.people.push(person.id);
     homeOf[person.id] = home.id;
@@ -626,7 +636,11 @@ function layOutByHand(
     // a building never stands on another's door, nor has its own door under another's roof (lots of different widths overlap)
     const others = buildings.filter((each) => each !== building && each !== there);
     const cell = (x: number, y: number) => ({ x, y, w: 1, h: 1 }) as WorldTownLot;
-    if (others.some((each) => overlaps(lot, cell(each.door.x, each.door.y)) || overlaps(each, cell(lot.door.x, lot.door.y)))) {
+    if (
+      others.some(
+        (each) => overlaps(lot, cell(each.door.x, each.door.y)) || overlaps(each, cell(lot.door.x, lot.door.y)),
+      )
+    ) {
       issues.push(`the lot at ${where(lot.x, lot.y)} would block a door.`);
       continue;
     }
@@ -856,6 +870,9 @@ export function worldTownWhere(town: WorldTown, personId: string, hour: number, 
   const workId = town.workOf[personId];
   const home = town.homeOf[personId];
   if (workId && taverns.has(workId)) return hour >= 11 ? workId : (home ?? "square");
+  // Whoever the world's maker made stands where the town shows them, at any hour: in the place they were given, else at
+  // home (Sonnet builder playtest, 2027-01-01: told in the square, they were found in their rooms).
+  if (town.people.find((person) => person.id === personId)?.byHand) return workId ?? home ?? "square";
   const third = habit(personId) % 3;
   if (hour >= 7 && hour < 18) {
     const eating = hour >= 12 && hour < 13;
@@ -874,7 +891,14 @@ export function worldTownWhere(town: WorldTown, personId: string, hour: number, 
 
 /** What the Game Master is told of a town's day at this hour: what its people are at, and where the
  *  ones it has names for are, so nobody is found at the forge at midnight. */
-export function worldTownHoursText(town: WorldTown, hour: number, day?: number): string {
+export function worldTownHoursText(
+  town: WorldTown,
+  hour: number,
+  day?: number,
+  /** Who travels with the party: they are where the party is. */
+  party: readonly string[] = [],
+): string {
+  const along = new Set(party.map((name) => name.trim().toLowerCase()));
   const h = ((hour % 24) + 24) % 24;
   const doing =
     h < 6
@@ -891,7 +915,7 @@ export function worldTownHoursText(town: WorldTown, hour: number, day?: number):
               ? "work is over; people are out for the evening, at a tavern or home with their families"
               : "most have gone home; the taverns keep open until midnight";
   const named = town.people
-    .filter((person) => person.named)
+    .filter((person) => person.named && !along.has(person.name.trim().toLowerCase()))
     .slice(0, 12)
     .map((person) => `${person.name}: ${spotWords(town, worldTownWhere(town, person.id, h, day))}`);
   return `At this hour ${doing}.${named.length ? ` Where people are now, unless the story has them elsewhere: ${named.join("; ")}.` : ""}`;
@@ -1096,7 +1120,9 @@ function spotWords(town: WorldTown, at: string): string {
   const residents = building.people
     .map((id) => town.people.find((person) => person.id === id))
     .filter((person): person is WorldPerson => Boolean(person?.named));
-  return residents.length ? `the home of ${residents.map((person) => person.name).join(" and ")}` : "a home";
+  const names = residents.map((person) => person.name);
+  const last = names.pop();
+  return last ? `the home of ${names.length ? `${names.join(", ")} and ${last}` : last}` : "a home";
 }
 
 /** What the Game Master is told of the visit its turn tells, with what is inside (in words, from

@@ -474,6 +474,7 @@ import {
   storyTurnParty,
   storyPaceNotice,
   storyQuestTripsText,
+  storyPerson,
   worldOverworldSpot,
   storyTurnPromptText,
   gameIntroFor,
@@ -6678,7 +6679,11 @@ export function createGenerationRunner(
           const promptStoryNow = [
             // A guided intro (1.339), on the reply that opens the game.
             gameIntroGuidanceText(await gameIntroNow()),
-            promptTurnStory ? storyTurnPromptText(promptTurnStory.story, promptTurnStory.turn) : "",
+            promptTurnStory
+              ? storyTurnPromptText(promptTurnStory.story, promptTurnStory.turn, (id) =>
+                  promptWorld ? storyPerson(promptWorld, id)?.name : undefined,
+                )
+              : "",
             promptPeople && promptWorld
               ? experienceCompanionsPromptText(promptWorld, promptPeople, canonicalGamePartyNames)
               : "",
@@ -6822,7 +6827,14 @@ export function createGenerationRunner(
                         `- ${regionDangerLine(spawns, place.at)}\n</where_you_are>`,
                       )
                     : where;
-                const visitInside = visit && visitTown ? worldInterior(promptWorld, visitTown, visit.to) : null;
+                const visitInside =
+                  visit &&
+                  visitTown &&
+                  // (what its maker drew is told by that map: a cave was told as a house with a kitchen as well, Sonnet
+                  // builder playtest, 2027-01-01)
+                  !promptWorld.edits?.maps?.some((map) => map.place === visit.to)
+                    ? worldInterior(promptWorld, visitTown, visit.to)
+                    : null;
                 const visitLine =
                   visit && visitTown
                     ? `${worldTownVisitText(promptWorld, visitTown, visit, turnHour, visitInside ? worldInteriorWords(visitInside, worldKitArtFamily(promptWorld.kit)) : undefined, turnDay)}\n`
@@ -6838,7 +6850,7 @@ export function createGenerationRunner(
                 const hd2dTown = hd2dPlace ? worldTown(promptWorld, hd2dPlace.id, present) : null;
                 const layoutLine =
                   hd2dBrief && hd2dPlace
-                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay) : undefined)}\n`
+                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay, canonicalGamePartyNames) : undefined)}\n`
                     : "";
                 // Homes bought or rented at a door since the last turn (fork): the Game Master narrates them.
                 const homesTold = (await turnHomesPromise).length

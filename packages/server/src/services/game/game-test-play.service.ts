@@ -149,7 +149,7 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
         ...(within && worldIsSite(source.game, within.id)
           ? { gameWorldAt: { ...within.at, near: within.id, place: within.name } }
           : within
-            ? { gameWorldView: "town" }
+            ? { gameWorldView: "town", gameBeginsInside: within.name }
             : {}),
         ...(map ? { gameDungeonMap: map, gameDungeonWalk: null, gameDungeonView: "map" } : {}),
         ...(input.day || input.hour !== undefined

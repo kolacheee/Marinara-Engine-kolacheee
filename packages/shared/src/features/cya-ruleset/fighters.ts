@@ -87,6 +87,8 @@ export interface CyaFighterData {
   grasp?: string;
   /** The round it last sat out a turn it had lost. */
   satOut?: number;
+  /** The rows that bettered an invocation already, each once a fight. */
+  raised?: number[];
   /** Times they gave up a turn for a better answer. */
   dives?: number;
   /** Times each action or move was done. */
