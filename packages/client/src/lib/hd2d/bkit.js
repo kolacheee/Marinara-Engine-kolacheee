@@ -32,7 +32,7 @@ export function plan(o) {
   const { kind, Wi, Di, floors, names, site, zone = () => null } = o, st = floors.length;
   for (const F of floors) tidy(F);
   return { H: { id: kind, W: (Wi - 1) / 3, D: (Di - 1) / 3, st, gable: false }, kind, tier: o.tier || 'civic', Wi, Di, st, P: [], floors, yard: null, core: o.core || null, doorX: o.doorX,
-    trade: null, wallH0: o.wallH0 || null, lift: o.lift || null, mass: o.mass || null, stone: o.stone ?? false, posts: o.posts ?? true, zone, roomNames: names, site, checks: { ok: true, fails: [] } };
+    trade: null, wallH0: o.wallH0 || null, lift: o.lift || null, mass: o.mass || null, bellcote: !!o.bellcote, stone: o.stone ?? false, posts: o.posts ?? true, zone, roomNames: names, site, checks: { ok: true, fails: [] } };
 }
 
 // reachability as the walk sees it: a step between cells is free inside a room, through a door, or between two open courts; props block unless walk:1

@@ -146,6 +146,7 @@ const KITS = {
       brick: tmat(G.brick('#8e4434', '#743426', '#a2584a', '#a0908a')), brick_old: tmat(G.brick('#6e4a3e', '#5a3c32', '#80584a', '#8a8070')),
       ashlar: tmat(G.concrete('#cbc3b2', '#c0b8a6', '#aca492', true)), ashlar_dark: tmat(G.concrete('#9e978a', '#928b7e', '#827b6e', true)), stone: tmat(G.concrete('#c4bcaa', '#b8b09e', '#a49c8a')),
       beam: pmat(0x2e4a3c, { rough: .55 }), wood: pmat(0xe8e0cc, { rough: .5 }), door: pmat(0x2a3e34, { rough: .45 }),
+      roof_terra: tmat(G.tile('#9a4e3a', '#86422f', '#703626'), { rough: .85 }), ridge_terra: pmat(0x6a3226, { rough: .7 }), roof_brown: tmat(G.tile('#7e5c46', '#6c4e3a', '#5a4230'), { rough: .85 }), ridge_brown: pmat(0x503c2e, { rough: .7 }),   // clay tile beside the slate (1920s rewrite panel 1 2027-01-01: every roof dark slate, village cottages too)
       roof_flat: tmat(G.felt('#4a4a4c', '#545456', '#3e3e40'), { rough: .95 }), parapet: tmat(G.concrete('#cbc3b2', '#c0b8a6', '#aca492')),
       glass: pmat(0x3a4a58, { rough: .15, metal: .2 }), glass_lit: pmat(0x3a2c18, { emissive: 0xffc878, ei: day ? 0 : 1.5, rough: .3 }),
       lamp: pmat(0xfff0d0, { emissive: 0xffd8a0, ei: day ? .3 : 2.2 }), iron: pmat(0x2a2c2a, { rough: .5, metal: .3 }), lead: pmat(0x6a6e72, { rough: .45, metal: .3 }) }),
