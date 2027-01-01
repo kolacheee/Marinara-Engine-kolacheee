@@ -9,7 +9,7 @@
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import type { RulesetSupplyOut } from "../rulesets/supplies.js";
 import { MARINARA_CONSUMABLES } from "../marinara-items.js";
-import { worldKitArtFamily } from "./art-family.js";
+import { worldKitArtFamily, worldKitWords, worldKitWordsFamily } from "./art-family.js";
 import type { GameWorld } from "./game-world.js";
 import { worldMeals, worldRecipeOutputName } from "./gather.js";
 
@@ -79,6 +79,21 @@ const FAMILY: Record<
     upkeep: [["Fuel", "Fuel cans", ["car", "truck", "bike", "motorbike", "buggy", "rig", "jeep"], 6]],
     starving: "Starving",
   },
+  // the Wild West and the Victorian city read these, not the 1920s' (worldKitWordsFamily): no gas cans or flashlights in 1878
+  frontier: {
+    food: "Beans and jerky",
+    light: "Lamp oil",
+    tent: "Canvas tent",
+    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "pony", "mule", "wagon", "buckboard", "stagecoach", "mount"], 6]],
+    starving: "Starving",
+  },
+  victorian: {
+    food: "Tinned provisions",
+    light: "Lamp oil",
+    tent: "Canvas tent",
+    upkeep: [["Fodder", "Fodder sacks", ["horse", "horses", "carriage", "cab", "hansom", "cart", "coach", "omnibus"], 6]],
+    starving: "Starving",
+  },
   scifi: {
     food: "Ration packs",
     light: "Power cells",
@@ -146,7 +161,7 @@ export function worldMealPrice(kit: PricedShop): number {
 export function worldSupplyShopGoods(
   kit: PricedShop & { id: string; family?: string },
 ): Array<{ name: string; price: number; from: number; service?: boolean }> {
-  const f = FAMILY[worldKitArtFamily(kit) ?? "fantasy"] ?? FAMILY.fantasy!;
+  const f = worldKitWords(FAMILY, kit) ?? FAMILY.fantasy!;
   const goods = (kit.shop ?? []).filter((thing) => !thing.service);
   if (!goods.length) return [];
   const base = cheapestGood(kit);
@@ -320,10 +335,10 @@ export function worldSupplies(
     }));
   }
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
-  const f = FAMILY[family] ?? FAMILY.fantasy!;
+  const f = worldKitWords(FAMILY, game.kit) ?? FAMILY.fantasy!;
   // a city's people set out with no tent on their back: they sleep in rooms, and a shop sells one to who wants it
   // (Sonnet 1920s and modern playtests, 2026-12-23: an ambulance medic began with a tent and eighteen batteries)
-  const town = family === "modern" || family === "jazz_age";
+  const town = (family === "modern" || family === "jazz_age") && worldKitWordsFamily(game.kit) !== "frontier";
   // plain cooking is eaten first, then the rations, and a fine meal only when nothing else is left
   const meals = worldMeals(game);
   const torch = worldRecipeOutputName(game, "torch");

@@ -27,6 +27,7 @@ import {
   COMPANY_GROWTH,
   COMPANY_WARNING_TITLE,
   worldKitArtFamily,
+  worldKitWordsFamily,
   worldWarFelt,
   type WorldPresent,
   COMPANY_STATIONS,
@@ -408,7 +409,7 @@ function growthAt(
   const rank = town?.rank ?? 0;
   const habitats = town ? worldCellHabitats(world, town.at) : [];
   const place = {
-    family: worldKitArtFamily(world.kit) ?? "fantasy",
+    family: worldKitWordsFamily(world.kit) ?? "fantasy",
     rank,
     wet: habitats.includes("coast") || habitats.includes("swamp"),
   };
@@ -478,10 +479,12 @@ function companyRaidersNear(
       {
         modern: "armed robbers",
         jazz_age: "men from a rival mob",
+        frontier: "outlaws from the hills",
+        victorian: "a gang of roughs",
         wasteland: "raiders",
         scifi: "pirates",
         wuxia: "bandits",
-      }[family] ?? "bandits",
+      }[worldKitWordsFamily(world.kit) ?? family] ?? "bandits",
     peril: 1,
   };
 }
@@ -558,7 +561,7 @@ function companyJobWorld(
     supplies: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
     say: (amount) => worldHomeSaid(amount, money.family),
     uses: companyGoodUses(every),
-    family: worldKitArtFamily(world.kit) ?? "fantasy",
+    family: worldKitWordsFamily(world.kit) ?? "fantasy",
     winter: worldDrawnSeason(world, day + 1) === "winter",
     hideout: (near) => {
       const at = near.flatMap((id) => world.world.places.find((p) => p.id === id)?.at ?? []);
@@ -906,7 +909,7 @@ export function createGameCompany(db: DB) {
             hire: {
               wage: Math.round(COMPANY_HAND_WAGE * money.everyday),
               max: COMPANY_HANDS_MAX,
-              drink: companyDrinkLaw(place.world ? worldKitArtFamily(place.world.kit) : undefined),
+              drink: companyDrinkLaw(place.world ? worldKitWordsFamily(place.world.kit) : undefined),
               licence: Math.round(COMPANY_LICENCE_DAYS * money.everyday),
             },
           }
@@ -916,7 +919,7 @@ export function createGameCompany(db: DB) {
         COMPANY_TRADES.map((trade) => ({
           buildingId: companyBuildingId(b),
           trade,
-          words: companyTradeWords(trade, place.world ? worldKitArtFamily(place.world.kit) : undefined),
+          words: companyTradeWords(trade, place.world ? worldKitWordsFamily(place.world.kit) : undefined),
           ...(companyTradeReason(b, trade) ? { reason: companyTradeReason(b, trade) } : {}),
         })),
       ),
@@ -1157,7 +1160,7 @@ export function createGameCompany(db: DB) {
               const town = place.world.world.places.find((p) => p.id === place.id);
               const habitats = town ? worldCellHabitats(place.world, town.at) : [];
               const why = companyGrowthReason(building, action.work, action.room, {
-                family: worldKitArtFamily(place.world.kit) ?? "fantasy",
+                family: worldKitWordsFamily(place.world.kit) ?? "fantasy",
                 rank: town?.rank ?? 0,
                 wet: habitats.includes("coast") || habitats.includes("swamp"),
               });
@@ -1232,7 +1235,7 @@ export function createGameCompany(db: DB) {
               pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "licence") {
               if (!building?.trade) throw refused("needs-business");
-              if (companyDrinkLaw(worldKitArtFamily(place.world.kit)) !== "licence") throw refused("no-licence-here");
+              if (companyDrinkLaw(worldKitWordsFamily(place.world.kit)) !== "licence") throw refused("no-licence-here");
               if (building.licence) throw refused("has-licence");
               const price = Math.round(COMPANY_LICENCE_DAYS * money.everyday);
               pay(price);
@@ -1256,7 +1259,7 @@ export function createGameCompany(db: DB) {
                 else delete building.tradeName;
                 // a new trade starts over in the town's eyes
                 if (changed || building.standing === undefined) building.standing = COMPANY_STANDING_START;
-                const words = companyTradeWords(action.trade, worldKitArtFamily(place.world.kit));
+                const words = companyTradeWords(action.trade, worldKitWordsFamily(place.world.kit));
                 line = `${companyThe(building.words).replace(/^the/, "The")} in ${place.name} now runs as a ${words.toLowerCase()}${name ? ` called "${name}"` : ""}.`;
               }
               pending = pendingWith(meta, tagFor(building, place.name));

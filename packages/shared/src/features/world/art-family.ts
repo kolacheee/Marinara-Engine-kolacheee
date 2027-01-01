@@ -81,6 +81,27 @@ export function worldKitArtFamily(kit: { id: string; family?: string } | null | 
 }
 
 const STARTER_VARIANT = new Map(WORLD_STARTER_KITS.map((kit) => [kit.id, kit.variant]));
+/** The words a kit's everyday content is read in (supplies, pockets, gear grades, recipes, trades, raiders): the Wild West
+ *  ("frontier") and the Victorian city ("victorian") have their own, where their art family's (the 1920s) would put gas
+ *  cans, flashlights and pawnshop guns in 1878 (Pixelforge Wild West test, 2027-01-01); every other kit reads its art
+ *  family's. A table without an entry for these words falls back to the art family (worldKitWords). */
+export function worldKitWordsFamily(kit: { id: string; family?: string; variant?: string } | null | undefined): string | undefined {
+  const variant = worldKitVariant(kit);
+  if (variant === "western") return "frontier";
+  if (variant === "victorian") return "victorian";
+  if (variant === "japanese") return "japan";
+  return worldKitArtFamily(kit);
+}
+
+/** A table keyed by family, read for a kit: its own words first (worldKitWordsFamily), then its art family, then the fallback. */
+export function worldKitWords<T>(
+  table: Readonly<Record<string, T>>,
+  kit: { id: string; family?: string; variant?: string } | null | undefined,
+  fallback = "fantasy",
+): T | undefined {
+  return table[worldKitWordsFamily(kit) ?? ""] ?? table[worldKitArtFamily(kit) ?? ""] ?? table[fallback];
+}
+
 
 /** A kit's look within its family (a sub-setting such as the overgrown city of a zombie game): its own, or its starter
  *  kit's by id. Undefined: the family's own look. */

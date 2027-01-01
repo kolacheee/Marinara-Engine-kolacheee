@@ -210,7 +210,8 @@ function appendGameCardDetails(
     );
     const place = marinaraGameItemPlace(chatMetadata);
     // (nobody walks about armed there: only what they chose)
-    const peaceful = place.setting === "modern" || place.setting === "jazz_age";
+    // (the frontier wears its guns: Pixelforge Wild West test, 2027-01-01)
+    const peaceful = (place.setting === "modern" || place.setting === "jazz_age") && place.kit !== "wild_west";
     const worn = [peaceful ? progression.equipment?.weapon : on.weapon, on.armor, ...(on.accessories ?? [])].flatMap(
       (id) => (id ? [marinaraItemName(id, place)] : []),
     );
