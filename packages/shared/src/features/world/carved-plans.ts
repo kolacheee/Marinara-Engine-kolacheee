@@ -244,6 +244,8 @@ function place(G: Grid, r: Rnd, slot: number, n: number, box: DungeonRoom | null
     const c = pool.splice(k, 1)[0]!;
     const i = c.y * G.w + c.x;
     if (G.props[i]! >= 0) continue;
+    // never in front of a doorway (round-40 panel: a freezer in a lab's door): a cell beside open floor outside its room
+    if (box && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const x = c.x + dx!, y = c.y + dy!; return (x < box.x || x >= box.x + box.w || y < box.y || y >= box.y + box.h) && G.floor(x, y); })) continue;
     G.props[i] = slot;
     if (!walkOver && !G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) {
       G.props[i] = -1;
@@ -850,6 +852,7 @@ const STATION_ANCHOR: Record<string, { heart: number; rows: number[]; corridor: 
 };
 /** What lines the anchor module's walls (the reactor hall's generators and pipe junctions). */
 const STATION_HEART_ROWS: Record<string, number[]> = { station_engine: [1, 2], station_lab: [0], station_hydro: [2, 7], station_corridor: [7, 2] };
+const STATION_FIRST: Record<string, number[]> = { station_engine: [3, 7, 4], station_corridor: [0, 1, 3], station_hydro: [3, 4], station_lab: [1, 3, 4, 6] };
 const STATION_MUST: Record<string, { slot: number; n: number; where: "heart" | "module" }> = {
   station_engine: { slot: 1, n: 2, where: "heart" },
   station_hydro: { slot: 3, n: 4, where: "module" },
@@ -882,15 +885,34 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     const mid = Math.floor(S / 2) - 1 + (S >= 24 ? range(r, -3, 3) : 0);   // the spine off the middle now and then
     airlock = add(box(3, mid - 1, 4, 5));
     // a walled airlock: one 2-wide door into the spine (round-5 panel: it was an open bay)
+    // a midship spine now and then: the anchor module straddles the spine halfway, modules and a tail room past it
+    // (round-40 panel: every space-opera ship the same spine with its hall at the far end)
+    const midship = L >= 40 && r() < 0.45;
+    const hx = midship ? Math.floor(L / 2) - 3 + range(r, -1, 1) : L - 12, hw = midship ? 7 : 9;
     add(box(8, mid, L - 8 - 12, 3));
     G.rect(...(Object.values(box(7, mid, 1, 2)) as [number, number, number, number]));
-    heart = add(box(L - 12, Math.max(3, mid - range(r, 3, 5)), 9, Math.min(S - 6, range(r, 9, 12))));
+    heart = add(box(hx, Math.max(3, mid - range(r, 3, 5)), hw, Math.min(S - 6, range(r, 9, 12))));
+    if (midship) {
+      modules.push(add(box(L - 10, Math.max(3, mid - 2), 7, Math.min(7, S - 3 - Math.max(3, mid - 2)))));
+      G.rect(...(Object.values(box(L - 11, mid, 1, 2)) as [number, number, number, number]));
+    }
     for (const up of [true, false]) {
       let a = 9;
       while (a < L - 14) {
         const la = range(r, 5, 8),
           lb = range(r, 4, Math.max(4, Math.min(8, mid - 5)));
-        if (a + la > L - 13) break;
+        if (midship) {
+          // two bays a side: one before the anchor module and one between it and the tail room, each filling its span
+          for (const [a0, a1] of [[9, hx - 1], [hx + hw + 1, L - 11]] as const) {
+            if (a1 - a0 < 4) continue;
+            const b0 = up ? mid - 1 - lb : mid + 4;
+            if (b0 < 3 || b0 + lb > S - 3) continue;
+            modules.push(add(box(a0, b0, a1 - a0, lb)));
+            G.rect(...(Object.values(box(a0 + range(r, 0, a1 - a0 - 2), up ? mid - 1 : mid + 3, 2, 1)) as [number, number, number, number]));
+          }
+          break;
+        }
+        if (a + la > (midship ? L - 11 : L - 13)) break;
         const b0 = up ? mid - 1 - lb : mid + 4;
         if (b0 < 3 || b0 + lb > S - 3) break;
         if (r() < 0.85) {
@@ -982,8 +1004,10 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
   if (G.floor(hc.x, hc.y)) G.props[hc.y * w + hc.x] = kit.heart;
   // each module one role, the roles dealt out in turn so none repeats before all are used, and its pieces of that
   // role only (round-38 panel: a reactor hall full of tool carts, a containment lab of beds, names by slot not room)
-  const roles = kit.rows.slice();
-  for (let i = roles.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [roles[i], roles[j]] = [roles[j]!, roles[i]!]; }
+  // the kind's must-have rooms dealt before the rest (round-40 panel: an engine deck with no control room)
+  const shuffle = (list: number[]) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [list[i], list[j]] = [list[j]!, list[i]!]; } return list; };
+  const firsts = STATION_FIRST[set] ?? [];
+  const roles = [...shuffle(kit.rows.filter((slot) => firsts.includes(slot))), ...shuffle(kit.rows.filter((slot) => !firsts.includes(slot)))];
   // the kind's must-have role is dealt first, so its extra pieces go to a room of that role (round-39 panel: seed storage in a grow bay)
   const mustFirst = STATION_MUST[set];
   if (mustFirst?.where === "module" && roles.includes(mustFirst.slot)) roles.unshift(...roles.splice(roles.indexOf(mustFirst.slot), 1));
