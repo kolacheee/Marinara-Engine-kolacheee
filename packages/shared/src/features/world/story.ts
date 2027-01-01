@@ -2233,6 +2233,27 @@ export function storyFightBroken(playerMessage: string | null | undefined): stri
     .filter(Boolean);
 }
 
+const ANIMAL =
+  /\b(?:rat|mite|tick|beetle|spider|bat|wolf|hound|dog|boar|bear|snake|viper|adder|serpent|leech|centipede|scorpion|crow|raven|hawk|owl|lynx|ooze|slime|jelly|toad|frog|crab|eel|wasp|fly|worm|ant|gnawer|swarm)e?s?$/iu;
+/** Whether a won fight was only with animals that happened on the party, where its quest waits for a fight with those who
+ *  hold its place: three ticks in the nave were not the raiders' guard (Sonnet builder playtest, 2027-01-01). */
+function strayFight(story: StoryScript, event: StoryEvent, world: Pick<StoryTurnWorld, "game" | "player">): boolean {
+  const flag = story.flags.find((each) => each.quest?.place && event.id.startsWith(`${each.id}-`));
+  const foes = flag && world.game.world.places.find((each) => each.id === flag.quest!.place)?.foes;
+  const beaten = foes && /^Defeated:\s*(.+)$/imu.exec(world.player ?? "")?.[1];
+  if (!beaten) return false;
+  const quest = flag.quest!;
+  const meant = [foes.who, foes.boss, quest.title, quest.text, ...(quest.steps ?? [])].join(" ").toLowerCase();
+  return beaten.split(/,\s*/u).every((each) => {
+    const name = each
+      .replace(/\s*\([^)]*\)/gu, "")
+      .replace(/\s+\d+$/u, "")
+      .trim();
+    const last = ANIMAL.exec(name)?.[0]?.toLowerCase();
+    return !!last && !new RegExp(`\\b${last.replace(/s$/u, "")}`, "u").test(meant);
+  });
+}
+
 /** The world as a story turn reads it. */
 export interface StoryTurnWorld {
   game: GameWorld;
@@ -3392,6 +3413,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         return (
           world.fight === when.outcome &&
           (event.repeat || times === 0) &&
+          (!!when.fight || !!when.foe || when.outcome !== "victory" || !strayFight(story, event, world)) &&
           (!when.fight || storyFightIn(story, world.latest)?.id === when.fight) &&
           (!when.foe || (world.foe?.place === when.foe.place && world.foe.thing === when.foe.thing))
         );
@@ -4064,7 +4086,7 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
   const options = turn.state.ended ? [] : storyOptionsOpen(story, turn.state.flags, party);
   const shownNow = options.filter((option) => option.choice === options[0]!.choice);
   if (shownNow.length) {
-    const about = story.flags.find((flag) => flag.id === shownNow[0]!.choice)?.choice?.text;
+    const about = story.flags.find((flag) => flag.id === shownNow[0]!.choice)?.choice?.text?.replace(/[\s.]+$/u, "");
     lines.push(
       `The player has a choice to make${about ? `: ${about}` : ""}. The Engine shows it under your reply, so lead the scene to it, end where they have to choose, and never write a [choices:] tag or choose for them:`,
       ...shownNow.map((option) => `- ${option.text}`),

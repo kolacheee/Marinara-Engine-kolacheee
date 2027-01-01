@@ -2003,7 +2003,8 @@ const capabilityPackageManifestBaseSchema = z
 //        A place says what it `sells` and which `foes` hold it ({who, boss?}), a compiled place can be given a `note`, and a world can hold `onlyMade` (none of the
 //        settlements, places and residents the Engine would add; `POST /api/game-worlds` and `/write` take it).
 //        A world says who the player's character is (`edits.player`: name, role, sex, species, years, look, figure).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 955 } as const);
+// 1.956: a world says when its games begin (`edits.begins`: the day of the year and the hour).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 956 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

@@ -156,6 +156,12 @@ export const worldEditsSchema = z
     removed: z.array(placeId).max(WORLD_EDITS_MAX_PEOPLE).optional(),
     /** The settlement a game starts at, in place of the one the compile picked. */
     start: placeId.optional(),
+    /** When a new game begins: the day of the year (0 the first day of spring, 90 of summer, 180 of autumn, 270 of winter)
+     *  and the hour, each left to the story's own words where it is not said (Capability API 1.956). */
+    begins: z
+      .object({ day: z.number().int().min(0).max(359).optional(), hour: z.number().int().min(0).max(23).optional() })
+      .strict()
+      .optional(),
     /** A cozy world: no foes on the road or underground, no weapons shown, no war, and the Game Master starts no fight
      *  (Capability API 1.951). Foes a maker drew on a map by hand stay. */
     cozy: z.literal(true).optional(),
@@ -501,9 +507,10 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.956 for when a game begins, 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
+  if (edits?.begins) return 956;
   if (
     edits?.onlyMade ||
     edits?.player ||
@@ -564,6 +571,7 @@ export function worldEditsEmpty(edits: WorldEdits | null | undefined): boolean {
       !edits.places?.length &&
       !edits.removed?.length &&
       !edits.start &&
+      !edits.begins &&
       !edits.cozy &&
       !edits.onlyMade &&
       !edits.player &&

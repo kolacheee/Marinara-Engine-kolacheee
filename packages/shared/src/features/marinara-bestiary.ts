@@ -1981,10 +1981,21 @@ export function marinaraEnemyFamilyByName(
       .toLowerCase();
   const wanted = plain(name);
   if (!wanted) return undefined;
-  return [...FAMILY_BY_ID.values()].find((family) =>
+  const named = [...FAMILY_BY_ID.values()].find((family) =>
     family.names[setting]?.some((band) => band.name.toLowerCase() === wanted),
   );
+  // "Night watchman" in a 1920s heist stood and fought as a Pickpocket (Sonnet builder playtest, 2027-01-01).
+  if (named || !GUARD_NAME.test(wanted)) return named;
+  // (an "Old-World Sentry" is a machine of another setting, not somebody on watch)
+  const elsewhere = [...FAMILY_BY_ID.values()].find((family) =>
+    Object.values(family.names).some((bands) => bands?.some((band) => band.name.toLowerCase() === wanted)),
+  );
+  const guard = FAMILY_BY_ID.get("shieldbearer");
+  return !elsewhere || elsewhere === guard ? guard : undefined;
 }
+/** Somebody whose work is standing guard, whatever the setting calls its own. */
+const GUARD_NAME =
+  /(?:^|\s)(?:guards?|guards?(?:man|men|woman|women)|watch(?:man|men|woman|women)|night ?watch|bodyguards?|sentry|sentries|constables?|police ?(?:man|men|woman|women|officers?)|patrol ?(?:man|men|woman|women))$/u;
 
 /** What a foe with a name of its own is drawn as: "Bell Wardens" that are Barrow Bones are skeletons (Sonnet builder
  *  playtest, 2026-12-31: they were dogs on the map and guards in the fight). A person is drawn from their name. */

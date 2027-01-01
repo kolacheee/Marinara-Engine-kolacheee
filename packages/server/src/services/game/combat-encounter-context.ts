@@ -3,7 +3,11 @@
 import {
   activeGamePartyCards,
   gameDmSettingsFromMetadata,
+  gameInventoryStackWorn,
+  marinaraGameItemPlace,
+  marinaraItemName,
   normalizeCharacterLookupName,
+  normalizeGameInventoryStacks,
   normalizeRpgStatPools,
   omitCharacterTrackerFields,
   parseTrackerHiddenFields,
@@ -306,4 +310,42 @@ export async function loadSpellbookContext(
     ctx += `<spell name="${e.name}">\n${e.content}\n</spell>\n`;
   }
   return ctx;
+}
+
+/** Who is in the party and what each has equipped, for the fight of a game without a ruleset's own sheets: the setup was
+ *  asked to use "their cards" and was never shown one (live playtest, 2027-01-01: fists for the bearer of a broadsword). */
+export function partyKitContext(chatMeta: Record<string, unknown> | null | undefined, personaName: string): string {
+  const cards = activeGamePartyCards(chatMeta ?? {});
+  if (!cards.length) return "";
+  const stacks = normalizeGameInventoryStacks(chatMeta?.gameInventory);
+  const place = marinaraGameItemPlace(chatMeta ?? {});
+  const textsOf = (value: unknown) =>
+    (Array.isArray(value) ? value : []).filter((each): each is string => typeof each === "string" && !!each.trim());
+  const nameKey = (name: unknown) => (typeof name === "string" ? name.trim().toLowerCase() : "");
+  let armed = false;
+  const lines = cards.slice(0, 8).flatMap((card: Record<string, unknown>, at: number) => {
+    const name = typeof card.name === "string" && card.name.trim() ? card.name.trim() : at === 0 ? personaName : "";
+    if (!name) return [];
+    const own = stacks.filter(
+      (stack) =>
+        nameKey(stack.holder) === nameKey(name) ||
+        (at === 0 && (!stack.holder || nameKey(stack.holder) === nameKey(personaName))),
+    );
+    const gear = (card.marinara as { equipment?: { weapon?: string; armor?: string } } | undefined)?.equipment;
+    const worn = [
+      ...own.filter(gameInventoryStackWorn).map((stack) => stack.name),
+      ...[gear?.weapon, gear?.armor].flatMap((id) => (id ? [marinaraItemName(id, place)] : [])),
+    ].filter((item, index, all) => item && all.indexOf(item) === index);
+    if (worn.length) armed = true;
+    const said = [
+      typeof card.class === "string" && card.class.trim(),
+      typeof card.shortDescription === "string" && card.shortDescription.trim().slice(0, 200),
+      textsOf(card.abilities).length && `Abilities: ${textsOf(card.abilities).slice(0, 8).join(", ")}`,
+      worn.length && `Equipped: ${worn.slice(0, 8).join(", ")}`,
+    ].filter(Boolean);
+    return said.length ? [`  - ${name}: ${said.join(". ")}`] : [];
+  });
+  return lines.length
+    ? `\nThe party, as their cards have them:\n${lines.join("\n")}\nBase each party member's attacks on these abilities and on what they have equipped.${armed ? " Somebody with a weapon equipped fights with that weapon, even if the history calls it something else or speaks of another one." : ""}\n`
+    : "";
 }

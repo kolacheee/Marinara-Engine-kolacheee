@@ -723,6 +723,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         parsedCreateGameInput.setupConfig.worldKit,
         setupCalendarText(parsedCreateGameInput.setupConfig, preferences),
         gameWorld.brief.environments.find((each) => each.place === "world" && each.season)?.season,
+        gameWorld.edits?.begins?.day,
       );
     // A cozy world asks for light violence, unless the player chose otherwise (the rating's own text asks for danger).
     if (gameWorld?.edits?.cozy) parsedCreateGameInput.setupConfig.violence ??= "mild";
