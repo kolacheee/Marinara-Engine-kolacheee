@@ -287,6 +287,12 @@ export async function gameMarketDayFor(
   };
 }
 
+/** Who sells where no settlement is known (a miller, a carter on the road): the setting's smallest market. The story had told
+ *  of arrows paid for and the purchase was refused (live playtest, 2027-01-01). A ruleset's own market keeps to its places. */
+function peddlersPlace(market: NonNullable<NonNullable<RulesetDefinition["items"]>["market"]>) {
+  return market.places[0] ? (rulesetMarketPlace(market, market.places[0].id) ?? null) : null;
+}
+
 /**
  * A maker of the market a Game Master's buys and sales are answered at, for a game whose ruleset
  * declares one (a fresh market for each reading of a reply, since a market counts what the reply buys
@@ -329,7 +335,11 @@ export async function loadGameMarket(
     const evaluated = evaluateRulesetSheetLive(definition, build, live?.[normalizeCharacterLookupName(name)], held);
     return resolveRulesetValueRef(definition, build, only.value, evaluated) >= only.atLeast;
   };
-  const at = place?.size ? (rulesetMarketPlace(market, place.size) ?? null) : null;
+  const at = place?.size
+    ? (rulesetMarketPlace(market, place.size) ?? null)
+    : isSettingMarket(market)
+      ? peddlersPlace(market)
+      : null;
   const layerOptions = gameRulesetLayerOptions(resolved);
   // Who may spot a fake (1.802): every card, the player's first, each with their own bag and live state.
   const spotter = (card: (typeof cards)[number]): RulesetSpotter => ({
@@ -517,7 +527,7 @@ export function loadGameKitMarket(
 ): GameInventoryMarket | undefined {
   const market = kitItems.definition.items?.market;
   if (!market) return undefined;
-  const at = place?.size ? (rulesetMarketPlace(market, place.size) ?? null) : null;
+  const at = place?.size ? (rulesetMarketPlace(market, place.size) ?? null) : peddlersPlace(market);
   const quoter = marketWithEverydayWares(
     rulesetMarketQuoter(kitItems.definition, book, at, () => true),
     kitItems,

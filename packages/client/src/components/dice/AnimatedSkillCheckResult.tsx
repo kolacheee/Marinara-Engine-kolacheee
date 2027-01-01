@@ -57,6 +57,7 @@ export function AnimatedSkillCheckResult({
       ? ` · ${localizeUi("ui.dice.animatedskillcheckresult.eachDie", { face: result.threshold })}`
       : "";
   const resolvedAccent = accentColor ?? TONE_ACCENT[tone];
+  const made = result.against === "at-most" ? result.total <= result.dc : result.total >= result.dc;
   const style = resolvedAccent ? ({ "--dice-accent": resolvedAccent } as CSSProperties) : undefined;
 
   return (
@@ -391,14 +392,15 @@ export function AnimatedSkillCheckResult({
       {/* A roll read against the sheet's number (1.139): how far it stayed under it, or went over. */}
       {result.against && (
         <div className="skill-check-roll-meta">
-          <span>
-            {localizeUi(
-              (result.against === "at-most" ? result.total <= result.dc : result.total >= result.dc)
-                ? "ui.dice.animatedskillcheckresult.madeBy"
-                : "ui.dice.animatedskillcheckresult.missedBy",
-              { by: Math.abs(result.dc - result.total) },
-            )}
-          </span>
+          {/* (a lowest roll always succeeds, whatever the number: "Critical success" and "Missed by 2" stood together) */}
+          {!(made ? result.criticalFailure : result.criticalSuccess) && (
+            <span>
+              {localizeUi(
+                made ? "ui.dice.animatedskillcheckresult.madeBy" : "ui.dice.animatedskillcheckresult.missedBy",
+                { by: Math.abs(result.dc - result.total) },
+              )}
+            </span>
+          )}
           {result.better && <span>{result.better}</span>}
         </div>
       )}

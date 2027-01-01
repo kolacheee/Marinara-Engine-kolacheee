@@ -155,6 +155,16 @@ assert.equal(
   "bow",
 );
 assert.equal(equippedWeapon(undefined, [], "high_fantasy"), undefined);
+// A broadsword in hand is a sword, not the first weapon of the class.
+{
+  const held = equippedWeapon(
+    undefined,
+    [{ name: "Bog-iron Broadsword (Standard)", quantity: 1, equipped: true } as never],
+    "high_fantasy",
+    { card: { class: "Smith-Warden" } },
+  );
+  assert.equal(JSON.parse(figureLookQuery("A tall woman.", held, "high_fantasy")).arm, "sword");
+}
 // A hoodie's hood hangs down its back, and a raincoat is a coat of its own (Sonnet modern playtest, 2026-12-25).
 const boxer = figureLook(
   "A man, very tall. Hair: short curly black hair. Clothes: a red hooded sweatshirt and khaki cargo trousers.",
