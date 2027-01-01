@@ -12,7 +12,28 @@ import {
   companyFieldsHere,
   companyRecipeStation,
   companySellReason,
+  companyBusinessHere,
+  companyBeds,
 } from "./game-company.js";
+import {
+  COMPANY_STANDING_START,
+  COMPANY_TRADE_SPECS,
+  companyBusinessDay,
+  companyBusinessSeats,
+  companyServeCapacity,
+  companyDrinkLaw,
+  COMPANY_HAND_WAGE,
+  COMPANY_HANDS_MAX,
+  type CompanyBusinessDay,
+  type CompanyGoodUse,
+} from "./game-business.js";
+import {
+  COMPANY_LAMP_FUEL,
+  companyBuildingLight,
+  companyBuildingShape,
+  companyRoomsGive,
+  type CompanyLight,
+} from "./game-building-growth.js";
 import type { GameReserve } from "./game-companion-roster.js";
 import {
   GAME_GATHER_SKILL,
@@ -90,6 +111,12 @@ export interface CompanyJobWorld {
   supplies: readonly string[];
   /** An amount of money in the setting's words. */
   say?: (amount: number) => string;
+  /** What each made good is to a business (a dish, a drink, a remedy), from the setting's recipes. */
+  uses?: Readonly<Record<string, CompanyGoodUse>>;
+  /** The setting's family, for a business's name and whether lamps need fuel. */
+  family?: string;
+  /** Winter days are short: windows give less light to a day's work. */
+  winter?: boolean;
   /** Where people taken in an attack near these places are held: a real place on the map (the nearest site, or
    *  else the nearest other settlement). None: nobody is taken. */
   hideout?: (near: readonly string[]) => { id: string; name: string } | undefined;
@@ -124,6 +151,7 @@ export const COMPANY_GATHER_TOOLS: Readonly<Record<WorldGatherKind, RegExp>> = O
   fish: /\b(net|rod|pole|line|hook|spear|trap)\b/i,
   salvage: /\b(crowbar|pry ?bar|wrench|toolkit|tool kit|tools|cutter)\b/i,
   crop: /\b(sickle|scythe|hoe|spade|shovel|rake|trowel)\b/i,
+  game: /\b(bow|crossbow|rifle|shotgun|musket|snares?|traps?|spear|sling)\b/i,
 });
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -188,6 +216,8 @@ export function companyJobBlocked(
   inventory: readonly GameInventoryStack[],
   /** The day it is for; without one, any permit held counts. */
   day?: number,
+  /** The setting's family and season, for how the benches are lit. */
+  light: { family?: string; winter?: boolean } = {},
 ): string | undefined {
   if (!job || job.kind === "rest" || job.kind === "guard") return undefined;
   if (reserve.post.kind !== "place" || !place) return "needs-place";
@@ -209,12 +239,34 @@ export function companyJobBlocked(
   if (job.kind === "craft") {
     if (!companyBuildingsHere(company, placeId).some((b) => b.stations.includes(job.station)))
       return `needs-${job.station}`;
+    if (companyBenchLight(company, placeId, job.station, stash, light) === "dark") return "needs-light";
     return companyCraftRecipe(job, place, stash) ? undefined : "needs-inputs";
   }
   if (job.kind === "sell") return place.townId ? companySellReason(company, placeId, day) : "needs-shop";
+  if (job.kind === "serve") return place.townId && companyBusinessHere(company, placeId) ? undefined : "needs-business";
   if (job.kind === "work") return place.townId && place.workRate ? undefined : "needs-settlement";
   return undefined;
 }
+
+/** How well the benches a crafter works at are lit through a day's work (the owner 2027-01-01: light is a requirement
+ *  for crafting at a bench): the best-lit building here with the station. The work is done by day, so windows count;
+ *  a windowless room works by its lamps, which burn the store's fuel unless the setting has power. */
+export function companyBenchLight(
+  company: GameCompany,
+  placeId: string,
+  station: string,
+  stash: CompanyStash | undefined,
+  world: { family?: string; winter?: boolean } = {},
+): CompanyLight {
+  const fuel = !!stash?.items.some((item) => !item.holder && COMPANY_LAMP_FUEL.test(item.name));
+  const order = { dark: 0, dim: 1, lit: 2 } as const;
+  return companyBuildingsHere(company, placeId)
+    .filter((b) => (b.stations as readonly string[]).includes(station))
+    .map((b) => companyBuildingLight(b, { hour: 12, winter: world.winter }, { family: world.family, fuel }).light)
+    .reduce<CompanyLight>((best, each) => (order[each] > order[best] ? each : best), "dark");
+}
+/** Work in dim light takes a quarter longer and goes as if the maker were a level worse. */
+export const COMPANY_DIM_WORK = { time: 1.25, level: -1 } as const;
 
 /** What somebody has to work with: what they carry, and what lies in the store. */
 const companyTools = (reserve: GameReserve, stash: CompanyStash, inventory: readonly GameInventoryStack[]) =>
@@ -325,6 +377,10 @@ export interface CompanyJobDay {
   stopped?: string;
   /** What the day's work teaches. */
   practice?: Pick<GameLifeSkillPractice, "skill" | "minutes" | "difficulty">;
+  /** A business's day, for the one who keeps its book. */
+  business?: CompanyBusinessDay;
+  /** Paid to hired hands that day. */
+  wages?: number;
 }
 
 /** One reserve's working day at their post. Changes `company` (the stash) and returns the market after any sale. */
@@ -345,7 +401,7 @@ export function companyJobDay(args: {
   if (!job || job.kind === "rest" || job.kind === "guard" || reserve.post.kind !== "place") return { day: out, market };
   const placeId = reserve.post.placeId;
   const place = world.places[placeId];
-  const blocked = companyJobBlocked(company, reserve, job, place, args.inventory, day);
+  const blocked = companyJobBlocked(company, reserve, job, place, args.inventory, day, world);
   if (blocked || !place) return { day: { ...out, stopped: blocked ?? "needs-place" }, market };
   const stash = (company.stashes[placeId] ??= { items: [], money: 0, orders: [] });
   const capacity = companyCapacity(company, placeId);
@@ -425,9 +481,18 @@ export function companyJobDay(args: {
       }
       const work = gameRecipeWork(recipe);
       const fine = companyBuildingsHere(company, placeId).some((b) => b.upgrades?.fine?.includes(job.station));
-      const level = gameLifeSkillLevel(skills[work.skill]) + (fine ? COMPANY_FINE_STATION.level : 0);
+      const dim = companyBenchLight(company, placeId, job.station, stash, world) === "dim";
+      const level =
+        gameLifeSkillLevel(skills[work.skill]) +
+        (fine ? COMPANY_FINE_STATION.level : 0) +
+        (dim ? COMPANY_DIM_WORK.level : 0);
       const perks = gameLifeSkillPerks(level);
-      const spent = Math.max(1, Math.round(recipe.minutes * perks.time * (fine ? COMPANY_FINE_STATION.time : 1)));
+      const spent = Math.max(
+        1,
+        Math.round(
+          recipe.minutes * perks.time * (fine ? COMPANY_FINE_STATION.time : 1) * (dim ? COMPANY_DIM_WORK.time : 1),
+        ),
+      );
       if (spent > minutes && n) break;
       minutes -= spent;
       const count = recipe.output.count + (roll(n, 17) < perks.extra ? 1 : 0);
@@ -510,6 +575,76 @@ export function companyJobDay(args: {
         minutes: COMPANY_JOB_MINUTES,
         difficulty: Math.min(10, 1 + 2 * (place.rank ?? 0)),
       };
+  } else if (job.kind === "serve") {
+    const business = companyBusinessHere(company, placeId)!;
+    const spec = COMPANY_TRADE_SPECS[business.trade!];
+    const servers = (args.reserves ?? [reserve]).filter(
+      (r) => r.post.kind === "place" && r.post.placeId === placeId && company.members[r.id]?.job?.kind === "serve",
+    );
+    const practice = {
+      skill: "trading" as const,
+      minutes: COMPANY_JOB_MINUTES,
+      difficulty: Math.min(10, 1 + 2 * (place.rank ?? 0)),
+    };
+    // the first server posted keeps the day's book for everyone serving here; the others learn the trade beside them
+    if (servers.length && servers[0]!.id !== reserve.id) return { day: { ...out, practice }, market };
+    const levels = servers.map((r) => gameLifeSkillLevel(gameLifeSkillsOf(world.skills, r.name).trading));
+    const service = spec.service
+      ? Math.max(
+          1,
+          ...servers.map((r) => gameLifeSkillLevel(gameLifeSkillsOf(world.skills, r.name)[spec.service!.skill])),
+        )
+      : undefined;
+    const kept = companyCraftInputs(company, args.reserves ?? [], placeId, place);
+    const people = (args.reserves ?? [reserve]).filter(
+      (r) => r.post.kind === "place" && r.post.placeId === placeId,
+    ).length;
+    const hands = Math.max(0, Math.min(COMPANY_HANDS_MAX, business.hands ?? 0));
+    const law = companyDrinkLaw(world.family);
+    const result = companyBusinessDay({
+      trade: business.trade!,
+      items: stash.items,
+      sellable: (name) => sellable(stash, name, kept, world.supplies, people),
+      worth: place.worth,
+      uses: world.uses,
+      dayFood: place.dayFood,
+      rank: place.rank ?? 0,
+      standing: business.standing ?? COMPANY_STANDING_START,
+      // builders in the house take half the room
+      seats: Math.round(
+        (companyBusinessSeats(business.kind, business.upgrades?.comfort ?? 0) +
+          companyRoomsGive(companyBuildingShape(business)).seats) *
+          (business.works ? 0.5 : 1),
+      ),
+      // drink kept in a cellar ages into something better
+      markup: 1 + Math.min(0.3, 0.05 * companyRoomsGive(companyBuildingShape(business)).cellar),
+      // hired hands serve like beginners beside the members
+      // hired hands alone (no member serving): only the hands
+      capacity:
+        (reserve.id.startsWith("hands:") ? [] : levels.length ? levels : [gameLifeSkillLevel(skills.trading)]).reduce(
+          (sum, level) => sum + companyServeCapacity(level),
+          0,
+        ) +
+        hands * companyServeCapacity(1),
+      drink: law === "free" || (law === "licence" && business.licence) ? "open" : law === "licence" ? "none" : "secret",
+      ...(service !== undefined ? { serviceLevel: service } : {}),
+      bedsFree: Math.max(0, companyBeds(company, placeId) - people),
+      ...(business.buyIn ? { buyIn: { money: stash.money } } : {}),
+      roll: roll(1, 31),
+      luck: roll(1, 37),
+    });
+    business.standing = result.standing;
+    // the hands are paid for the day whatever it brought, and a raid's fine is paid from the till
+    const wages = Math.round(hands * COMPANY_HAND_WAGE * place.dayFood);
+    const fine = result.raid?.fine ?? 0;
+    const net = result.earned - result.spent - wages - fine;
+    stash.money = Math.max(0, stash.money + net);
+    out.earned += net;
+    if (wages) out.wages = wages;
+    for (const [item, n] of Object.entries(result.sold)) out.made[item] = (out.made[item] ?? 0) - n;
+    out.business = result;
+    if (!result.served) out.stopped = result.customers ? "nothing-to-serve" : "no-customers";
+    else out.practice = practice;
   } else if (job.kind === "work") {
     const money = Math.max(1, Math.round(place.dayFood * place.workRate!));
     stash.money += money;

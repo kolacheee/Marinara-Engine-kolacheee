@@ -6,11 +6,16 @@ import {
   gameLifeSkillKey,
   gameLifeSkillLevel,
   gameLifeSkillTeacher,
+  gameLifeSkillPerks,
   gameRecipeWork,
   normalizeGameInventoryStacks,
   worldGoodsEffects,
+  worldRecipePlans,
   worldRecipes,
+  worldRecipesResearched,
   worldRecipesUnknown,
+  worldResearchWork,
+  WORLD_RESEARCH_AHEAD,
   type GameLifeSkill,
   type GameWorld,
 } from "@marinara-engine/shared";
@@ -21,6 +26,7 @@ import { useSettingWords } from "../../../hooks/use-setting-words";
 import { cn } from "../../../lib/utils";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
 import { useGameStateStore } from "../../../stores/game-state.store";
+import { useOverworldWorkStore } from "../../../stores/overworld-work.store";
 import { Select } from "../../ui/Select";
 
 /** Rest and crafting, wherever the party stands: the recipes on the left, the picked one's goods and maker on the right. */
@@ -49,6 +55,7 @@ export function CampPage({
   const [pickedId, setPickedId] = useState<string | null>(null);
   /** What the last rest did, said where it was taken. */
   const [rested, setRested] = useState<string | null>(null);
+  const working = useOverworldWorkStore((state) => !!state.job);
   const asked = useGameMenuStore((state) => state.worker);
   const setAsked = useGameMenuStore((state) => state.setWorker);
   const workers = overworld?.workers ?? [];
@@ -80,20 +87,25 @@ export function CampPage({
   const has = (item: string) => held.get(item.toLowerCase()) ?? 0;
   // A ruleset's own recipes (1.870) where it declares any, else the setting's; the ones the party can't make yet are
   // found, bought or taught (market.ts).
-  const { recipes, toFind } = useMemo(() => {
+  // Found notes are researched before they make anything (market.ts): those the party holds are listed apart.
+  const { recipes, plans, toFind } = useMemo(() => {
     const all = overworld?.recipes ?? worldRecipes(game);
-    const unknown = worldRecipesUnknown(
+    const researched = worldRecipesResearched(chat?.metadata as Record<string, unknown> | undefined);
+    const unknown = worldRecipesUnknown(all, researched);
+    const plans = worldRecipePlans(
       all,
       stacks.map((stack) => stack.name),
+      researched,
     );
     const missing = (recipe: (typeof all)[number]) =>
       recipe.inputs.every((input) => (held.get(input.item.toLowerCase()) ?? 0) >= input.count) ? 0 : 1;
     // what the party has the goods for comes first, so a long list still opens on what it can make
     return {
       recipes: all.filter((recipe) => !unknown.includes(recipe)).sort((a, b) => missing(a) - missing(b)),
-      toFind: unknown.length,
+      plans,
+      toFind: unknown.length - plans.length,
     };
-  }, [game, held, overworld?.recipes, stacks]);
+  }, [chat?.metadata, game, held, overworld?.recipes, stacks]);
   const effects = useMemo(() => worldGoodsEffects(game), [game]);
   const canRoam = game.kit.scale !== "sector";
   const metadata = chat?.metadata as
@@ -110,9 +122,29 @@ export function CampPage({
     overworld.supplyPurse.value < overworld.lodging.price;
 
   const act = async (
-    body: { kind: "craft"; recipe: string; by?: string } | { kind: "camp"; rooms?: boolean },
+    body:
+      | { kind: "craft"; recipe: string; by?: string }
+      | { kind: "research"; recipe: string; by?: string }
+      | { kind: "camp"; rooms?: boolean },
   ): Promise<void> => {
     try {
+      // crafting and research play out in real time before they are done (Kenshi-style, the owner 2027-01-01)
+      if (body.kind !== "camp") {
+        const recipe = [...recipes, ...plans].find((each) => each.id === body.recipe);
+        const skill = body.kind === "research" ? ("research" as const) : recipe ? gameRecipeWork(recipe).skill : null;
+        const by = skill ? makerOf(skill) : undefined;
+        const minutes =
+          body.kind === "research"
+            ? recipe && by
+              ? worldResearchWork(recipe, by.level).minutes
+              : 60
+            : (recipe?.minutes ?? 30) * gameLifeSkillPerks(by?.level ?? 1).time;
+        const label = t(body.kind === "research" ? "game.work.research" : "game.work.craft", {
+          item: recipe?.output.item ?? "",
+        });
+        if (!(await useOverworldWorkStore.getState().run({ label, who: by?.name, skill: skill ?? undefined, minutes })))
+          return;
+      }
       const spot = await useGameMenuStore.getState().partySpot?.();
       const done = await craftMutation.mutateAsync({ chatId, body, ...(spot ? { at: spot } : {}) });
       const snapshot = useGameStateStore.getState().current;
@@ -162,11 +194,17 @@ export function CampPage({
     }
   };
 
-  const picked = recipes.find((recipe) => recipe.id === pickedId) ?? recipes[0];
-  const work = picked ? gameRecipeWork(picked) : null;
+  const plan = plans.find((recipe) => recipe.id === pickedId);
+  const picked = plan ?? recipes.find((recipe) => recipe.id === pickedId) ?? recipes[0];
+  const work = picked
+    ? plan
+      ? { skill: "research" as const, difficulty: plan.difficulty ?? 3 }
+      : gameRecipeWork(picked)
+    : null;
   const maker = work ? makerOf(work.skill) : undefined;
+  const study = plan && maker ? worldResearchWork(plan, maker.level) : null;
   const ready = !!picked?.inputs.every((input) => has(input.item) >= input.count);
-  const locked = !canAct || craftMutation.isPending;
+  const locked = !canAct || craftMutation.isPending || working;
   return (
     <div className="gm-camp">
       <section className="gm-window gm-rest">
@@ -248,9 +286,72 @@ export function CampPage({
         ) : (
           <p className="gm-muted">{t("game.menu.recipesNone")}</p>
         )}
+        {plans.length ? (
+          <>
+            <h3>{t("game.menu.plans")}</h3>
+            <ul className="gm-picks" data-component="CampPage.Plans">
+              {plans.map((recipe) => (
+                <li key={recipe.id}>
+                  <button
+                    type="button"
+                    aria-pressed={recipe === picked}
+                    className={cn(recipe === picked && "is-on")}
+                    onClick={() => setPickedId(recipe.id)}
+                  >
+                    <span>{recipe.output.item}</span>
+                    <small>{t("game.menu.planLevel", { level: recipe.difficulty ?? 3 })}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         {toFind > 0 ? <p className="gm-muted">{t("game.overworld3d.recipesToFind", { count: toFind })}</p> : null}
       </section>
-      {picked && work ? (
+      {plan && work ? (
+        <section className="gm-window gm-recipe" data-component="CampPage.Research">
+          <h3>{plan.output.item}</h3>
+          <p>{t("game.menu.researchHelp")}</p>
+          <p className="gm-muted">{t("game.menu.researchWhere")}</p>
+          <h3>{t("game.menu.researcher")}</h3>
+          {workers.length > 1 ? (
+            <Select
+              label={t("game.overworld3d.worker")}
+              value={worker}
+              className="gm-select"
+              onChange={(next) => setAsked(next ?? "")}
+              options={[
+                { value: "", label: t("game.overworld3d.workerBest") },
+                ...workers.map((each) => ({ value: each.name, label: each.name })),
+              ]}
+            />
+          ) : null}
+          {maker && study ? (
+            <p className={study.tooHard ? "is-bad" : undefined}>
+              {study.tooHard
+                ? t("game.menu.researchTooHard", {
+                    name: maker.name,
+                    level: maker.level,
+                    need: study.difficulty - WORLD_RESEARCH_AHEAD,
+                  })
+                : t("game.menu.researchTime", {
+                    name: maker.name,
+                    level: maker.level,
+                    hours: Math.round((study.minutes / 60) * 10) / 10,
+                  })}
+              {maker.teacher ? <> {t("game.lifeSkills.taught", { name: maker.teacher })}</> : null}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            className="gm-button is-primary"
+            disabled={locked || !!study?.tooHard}
+            onClick={() => void act({ kind: "research", recipe: plan.id, ...(worker ? { by: worker } : {}) })}
+          >
+            {t("game.menu.research")}
+          </button>
+        </section>
+      ) : picked && work ? (
         <section className="gm-window gm-recipe">
           <h3>{picked.output.item}</h3>
           {effects[picked.output.item] ? <p>{effects[picked.output.item]}</p> : null}

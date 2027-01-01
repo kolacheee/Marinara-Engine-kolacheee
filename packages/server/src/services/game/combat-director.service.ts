@@ -21,6 +21,7 @@ import {
   validateTacticalUnitAction,
   performTacticalUnitAction,
   tickTacticalRound,
+  weatherHarm,
   summarizeTacticalBattlefield,
   decideTacticalAction,
   decideProfileAction,
@@ -914,6 +915,8 @@ export function createCombatDirector(input: {
   marinaraPlace?: MarinaraItemPlace;
   /** Opponents of the scene the encounter budget keeps out of the fight, by name. */
   stayedOut?: string[];
+  /** Members of the party the story has somewhere else, by name. */
+  partyApart?: string[];
 }): CombatDirectorState {
   const party = structuredClone(input.party),
     enemies = structuredClone(input.enemies);
@@ -986,7 +989,7 @@ export function createCombatDirector(input: {
       ...(input.marinara?.length ? { narrow: MARINARA_BOARD_NARROWING } : {}),
     });
   if (input.marinara?.length && s.style !== "ruleset") {
-    s.marinara = createMarinaraDirectorState(input.marinara, s.seed);
+    s.marinara = createMarinaraDirectorState(input.marinara, s.seed, input.surprised);
     if (input.marinaraPlace) {
       s.marinara.place = input.marinaraPlace;
       // The seed the fight's loot rolls with (combat-director-session.ts), so a steal named now is what it pays.
@@ -999,6 +1002,10 @@ export function createCombatDirector(input: {
       s.stayedOut = input.stayedOut;
       log(s, `Keeping their distance, out of this fight: ${input.stayedOut.join(", ")}.`, "status");
     }
+    if (input.partyApart?.length) log(s, `Of the party, not in this fight: ${input.partyApart.join(", ")}.`, "status");
+    // Why somebody quick still waits, or the foes strike first (Sonnet playtest, 2027-01-01: no line said so).
+    const unaware = s.marinara.fighters.filter((one) => input.surprised?.includes(one.id)).map((one) => one.name);
+    if (unaware.length) log(s, `Caught unaware, so the others act first: ${unaware.join(", ")}.`, "status");
     // Each party member's passives are named as the fight starts: the always-on ones (Fleet, Tailwind,
     // Deep Well) have no moment of their own in the log.
     for (const fighter of s.marinara.fighters.filter((one) => one.side === "party")) {
@@ -2331,6 +2338,21 @@ function effect(s: CombatDirectorState, p: Pending) {
   delete s.pending[p.id];
   sync(s);
 }
+/** Space weather bites everybody out in it as a round turns (owner, 2027-01-01): a flare on the hull, and the radiation. */
+function weatherBites(s: CombatDirectorState) {
+  if (s.outcome) return;
+  const effect = s.weather?.type.replace(/_/gu, " ") ?? "";
+  for (const one of s.marinara ? s.marinara.fighters.filter((each) => each.hp > 0 && !each.tamedBy) : living(s)) {
+    const amount = Math.min(one.hp, weatherHarm(s.weather, one.maxHp));
+    if (!amount) continue;
+    one.hp -= amount;
+    log(s, `${one.name} takes ${amount} from the ${effect}.`, "damage", one.id, undefined, {
+      key: "game.combat.event.statusDamage",
+      params: { target: one.name, amount, effect },
+    });
+  }
+  sync(s);
+}
 export function advanceCombatDirector(s: CombatDirectorState) {
   // A ruleset fight has no task queue of its own: one command resolves one step through the shared
   // resolver, and the whole of it lives in `ruleset-combat-director.service.ts`.
@@ -2374,6 +2396,7 @@ export function advanceCombatDirector(s: CombatDirectorState) {
         s.skipParty = false;
         s.gmCalls = 0;
         treasureFlees(s);
+        weatherBites(s);
         // Classic Marinara on a board stops at the same round limit as Classic.
         if (s.marinara && s.round > MARINARA_ROUND_LIMIT && !s.outcome) {
           s.stalled = true;
@@ -2389,6 +2412,7 @@ export function advanceCombatDirector(s: CombatDirectorState) {
         if (turn.round > s.round) {
           s.round = turn.round;
           s.gmCalls = 0;
+          if (turn.round > 1) weatherBites(s);
         }
         // A treasure foe still standing after its rounds runs off on its turn, windfall and all.
         const runner = turn.actor?.windfall && turn.actor.side !== "party" ? get(s, turn.actor.id) : undefined;
@@ -2472,6 +2496,7 @@ export function advanceCombatDirector(s: CombatDirectorState) {
         s.round++;
         s.defending = [];
         s.gmCalls = 0;
+        weatherBites(s);
         s.order = rollInitiative(living(s) as Combatant[]).map((e) => e.id);
         if (!living(s).some(canAct)) {
           s.stage = "select";

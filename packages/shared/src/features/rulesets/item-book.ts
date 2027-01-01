@@ -1426,6 +1426,14 @@ export function rulesetItemBook(
     const usual = family.filter((coin) => priced!.has(coin.item)).map((coin) => coin.item);
     return usual.length > 0 && usual.length < family.length ? { usual } : {};
   };
+  /** The one coin that has a word of the name: "silver" and "silver coin" are the silver bit (live playtest, 2026-12-31: a
+   *  quest's pay of 30 silver was refused in a world of silver bits). Two coins with it are neither. */
+  const coinOfMetal = (wanted: string) => {
+    const [metal, ...rest] = wanted.split(/\s+/u);
+    if (!metal || rest.some((word) => !/^(?:coin|piece|bit)$/u.test(word))) return undefined;
+    const fits = coins.filter((coin) => gameInventoryNameKey(coin.name).split(/\s+/u).includes(metal));
+    return fits.length === 1 && !/^(?:coin|piece|bit|a|the|of)$/u.test(metal) ? fits[0] : undefined;
+  };
   /** The coin a name is: its id or label, one of it or many ("penny", "pennies"), any case. */
   const coinNamed = (name: string) => {
     const one = (text: string) => gameInventoryNameKey(text).replace(/ies$/, "y").replace(/s$/, "");
@@ -1433,7 +1441,8 @@ export function rulesetItemBook(
     // Its ref ("coin:penny") names exactly one coin, whatever another family's coins are called.
     const found =
       coins.find((coin) => coin.item === name.trim()) ??
-      coins.find((coin) => one(coin.entry.id) === wanted || one(coin.name) === wanted);
+      coins.find((coin) => one(coin.entry.id) === wanted || one(coin.name) === wanted) ??
+      coinOfMetal(wanted);
     return found
       ? {
           coin: { item: found.item, name: found.name, value: found.coin!.value },

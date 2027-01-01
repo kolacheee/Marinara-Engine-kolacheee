@@ -1,6 +1,7 @@
 // Game: the story as the next turn will find it, read after the party walks, opens something or fights, so the quest log
 // follows at once. Nothing is written: the turn itself (generation/run-generation.ts) still trips the events.
 import {
+  gameDungeonDone,
   gameDungeonWalkFromMetadata,
   readToldLedger,
   storyFightBroken,
@@ -15,7 +16,7 @@ import {
   worldWalkTags,
   type GameWorld,
   type StoryScript,
-  type StoryState,
+  type StoryTurn,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -24,9 +25,26 @@ import { gameNoncombatants, gamePartySize, storyPartyNames, storyWorldFacts } fr
 import type { GameRepliesBefore } from "./game-market.service.js";
 import { gameTellsFights } from "./ruleset-registry.service.js";
 import { gameStorySpends } from "./story-item-uses.service.js";
-import { gameClockMinutes } from "./time.service.js";
+import { gameStoryClock } from "./time.service.js";
 
-/** The story's state once what the last reply told (a meeting) and what the party did since count, or null when the story
+/** What the player's own acts and the passing of time set off, as against a day, a count of turns or the story's start. */
+const ACTED = new Set<StoryScript["events"][number]["when"]["on"]>([
+  "arrive",
+  "leave",
+  "step",
+  "opened",
+  "broke",
+  "fight",
+  "lasts",
+]);
+/** Whether something of the maker's is set off already and comes with the next reply, so the player can go on to it. */
+export const storyWaits = (story: StoryScript, turn: StoryTurn): boolean =>
+  turn.tripped.some((id) => {
+    const event = story.events.find((each) => each.id === id);
+    return !!event && ACTED.has(event.when.on);
+  });
+
+/** The story's turn as it stands now: its state once what the last reply told (a meeting) and what the party did since count, or null when the story
  *  could not be read ahead. Skill checks and saves wait for the turn, which rolls them. */
 export async function storyAhead(
   db: DB,
@@ -35,7 +53,7 @@ export async function storyAhead(
   game: GameWorld,
   story: StoryScript,
   replies: GameRepliesBefore,
-): Promise<StoryState | null> {
+): Promise<StoryTurn | null> {
   try {
     const walk = worldWalkFromMetadata(meta);
     const visit = worldTownVisitFromMetadata(meta);
@@ -66,14 +84,15 @@ export async function storyAhead(
       partySize: gamePartySize(meta, await gameNoncombatants(db, chatId, meta)),
       facts: storyWorldFacts(meta, present),
       spends: gameStorySpends(meta),
-      clock: gameClockMinutes(meta.gameTime),
+      clock: gameStoryClock(meta.gameTime),
       player: replies.player,
+      done: gameDungeonDone(meta, game.edits?.maps),
       opened: place ? (dungeonWalk.opened ?? []).map((thing) => ({ place, thing })) : [],
       steps: [
         ...(visit?.steps ?? []).map((step) => ({ place: visit!.settlementId, ...step })),
         ...(place ? (dungeonWalk.steps ?? []).map((step) => ({ place, ...step })) : []),
       ],
-    }).state;
+    });
   } catch (error) {
     logger.warn(error, "[game/story] Chat %s's quests could not be read ahead of the next turn", chatId);
     return null;

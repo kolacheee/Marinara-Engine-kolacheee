@@ -11,6 +11,7 @@ import {
   buildWorldBriefPrompt,
   readWrittenWorldBrief,
 } from "../../../packages/server/src/services/game/world-brief-writer.js";
+import { readWrittenWorldKit } from "../../../packages/server/src/services/game/world-kit-writer.js";
 
 const parsed = parseWorldKit({ ...WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!, scale: "town" });
 assert.ok(parsed.ok);
@@ -35,6 +36,21 @@ const settled = (canon: Parameters<typeof readWrittenWorldBrief>[2] = []) => {
   return world.places.filter((place) => place.rank !== undefined).map((place) => place.name);
 };
 assert.deepEqual(new Set(settled()), new Set(["Tallowick", "Ashford", "Millbrook", "Harrowgate"]));
+// What a model writes for "none" costs no second round, and a fight's places have no ids (live playtest, 2026-12-31).
+const blank = readWrittenWorldBrief(kit, {
+  ...written,
+  war: null,
+  places: written.places.map((place) => ({
+    start: false,
+    parent: null,
+    ...place,
+    tags: kit.placeTags.slice(0, 5).map((tag) => tag.id),
+  })),
+});
+assert.ok(blank.ok, JSON.stringify(blank));
+const scened = readWrittenWorldKit({ ...kit, scenes: [{ id: "shrine", label: "ruined shrine", like: "ruins" }] });
+assert.ok(scened.ok, JSON.stringify(scened));
+assert.deepEqual(scened.kit.scenes, [{ label: "ruined shrine", like: "ruins" }]);
 const lore = names.slice(0, 5).map((name) => ({ name, layer, tags: [] }));
 assert.equal(lore.filter(({ name }) => settled(lore).includes(name)).length, 5, "the player's own lore is all kept");
 const asked = { kit, genre: "", setting: "A valley.", tone: "" };

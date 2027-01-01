@@ -122,7 +122,7 @@ try {
       edits: { editsVersion: 1, places: [{ id: town.id, name: "Newhaven" }] },
     });
     assert.equal(away.statusCode, 400);
-    assert.match(away.json().error, /edits remove something that the game's story uses/);
+    assert.match(away.json().error, /story still uses something that these edits remove/);
     assert.equal(
       (
         await call("PUT", `/${id}/story`, {

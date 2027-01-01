@@ -8,7 +8,7 @@
  *     scenes are shown as written there, its world deeds answered with the reply's, and the Game Master
  *     is told what it asks and the scene to narrate, that very turn.
  *   - The Game Master's own story tags are answered in place: only what the script made its own; what
- *     it trips arrives at the start of the next reply. A regeneration tells the same turn again, once.
+ *     it trips is asked at the next reply. A scene a reply led to closes that reply. A regeneration tells the same turn again, once.
  *   - The player sees the objectives the story shows; a rewrite never changes what the Engine wrote.
  */
 import assert from "node:assert/strict";
@@ -698,7 +698,8 @@ try {
     assert.equal((regenerated.content.match(/event="opening"/g) ?? []).length, 1);
     assert.match(regenerated.content, /Mist on the river\.$/);
 
-    // The Game Master sets a value and trips its own event; the next reply opens on its scene.
+    // The Game Master sets a value and trips its own event: this very reply closes on its scene, and the next one does
+    // the rest of it.
     await turn(`The mayor smiles. [story: flag="trust" value="2"] [story: event="betrayal"]`);
     const reply2 = (await gmReplies()).at(-1)!;
     assert.match(reply2.content, /\[story: flag="trust" set="trust=2" result="ok"\]/);
@@ -706,6 +707,7 @@ try {
       reply2.content,
       /\[story: event="betrayal" result="ok"\]\[world: deed="hinder" group="The Red Hand" result="ok"/,
     );
+    assert.match(reply2.content, /The mayor's smile slips\.\s*$/, "the scene last, as written");
     // A reply with nothing in it in between never swallows what the Game Master tripped.
     await chats.createMessage({ chatId, role: "assistant", characterId: null, content: "" });
     await turn("Swords out.");
@@ -715,7 +717,7 @@ try {
       "after the Game Master's reply, no player message waits for an answer (an old fight never counts again)",
     );
     const reply3 = (await gmReplies()).at(-1)!;
-    assert.match(reply3.content, /^The mayor's smile slips\./, "the scene first, as written");
+    assert.ok(!reply3.content.includes("The mayor's smile slips."), "not shown a second time");
     assert.match(prompts.join("\n"), /The guards close in\./);
     assert.match(prompts.join("\n"), /The town greets the party warmly\./, "a direction now in force");
 
@@ -749,6 +751,42 @@ try {
     assert.ok(arrived.content.indexOf("The gates creak open.") < arrived.content.indexOf("Hooves on cobbles."));
     assert.match(prompts.join("\n"), /shown this scene as written/);
     assert.deepEqual(JSON.parse(arrived.extra as string).worldShownScenes.length, 1, "kept for any rewrite later");
+
+    // Brought there by the Game Master's own reply instead: the scene closes that reply, before its choices, once; the
+    // next turn does the rest of the event and does not show it again (builder playtest, 2026-12-31).
+    const second = (await chats.create({
+      name: "Told",
+      mode: "game",
+      characterIds: [],
+      connectionId: connection!.id,
+    }))!;
+    await chats.patchMetadata(second.id, {
+      gameId: `story-${second.id}`,
+      gameSessionStatus: "active",
+      gameIntroPresented: true,
+      gameWorldKit: kit,
+      gameWorld: stored,
+      gameStory: story,
+      gameTime: { day: 1, hour: 10, minute: 0 },
+    });
+    const told = (await chats.listMessages(second.id)).length;
+    await turn("Mist.", { chatId: second.id });
+    await turn(`The road ends at the gates. [place: name="${away.name}"]\n\n[choices: "Go in"|"Wait"]`, {
+      chatId: second.id,
+    });
+    const last = async () => (await chats.listMessages(second.id)).filter((each) => each.role === "assistant").at(-1)!;
+    assert.equal(told, 0);
+    const came = (await last()).content;
+    assert.match(
+      came,
+      /The road ends at the gates\.[\s\S]*The gates creak open\.[\s\S]*\[choices: "Go in"\|"Wait"\]\s*$/,
+    );
+    assert.equal(JSON.parse((await last()).extra as string).worldShownScenes.length, 1);
+    await turn("They step in.", { chatId: second.id });
+    const after = (await last()).content;
+    assert.match(after, /event="gates" set="arrived=true"/, "the event itself is recorded now");
+    assert.ok(!after.includes("The gates creak open."), "its scene is not shown twice");
+    assert.match(prompts.join("\n"), /scene at the end of your last reply has been shown/);
 
     // With the story taken away, whatever story tag the Game Master writes is refused: none can count later.
     assert.equal((await app.inject({ method: "DELETE", url: `/api/game/${chatId}/story` })).statusCode, 200);

@@ -136,6 +136,8 @@ export function rerollWorld(
     ...(/[^.]/.test(ground) ? { ground } : {}),
     ...(removed.length ? { removed } : {}),
     ...(edits?.cozy ? { cozy: true as const } : {}),
+    ...(edits?.onlyMade ? { onlyMade: true as const } : {}),
+    ...(edits?.player ? { player: edits.player } : {}),
     ...(edits?.start && ids[edits.start] ? { start: ids[edits.start] } : {}),
     ...(added.length ? { added } : {}),
     ...(people.length ? { people: people.slice(0, 500) } : {}),

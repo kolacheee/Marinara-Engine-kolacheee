@@ -2,6 +2,15 @@
 import assert from "node:assert/strict";
 import {
   companyJobDay,
+  companyBusinessCustomers,
+  companyBusinessDay,
+  companyDrinkLaw,
+  COMPANY_RAID_ODDS,
+  COMPANY_RIVAL_HIT,
+  companyTradeWords,
+  COMPANY_TRADES,
+  companyGoodUses,
+  companyTradeReason,
   companyJobBlocked,
   companyCapacity,
   companyJobReason,
@@ -151,6 +160,35 @@ const knives = company.stashes.town!.items.filter((s) => s.name === "Iron knife"
 assert.equal(knives.reduce((n, s) => n + s.quantity, 0) >= 2, true, JSON.stringify(crafted));
 assert.ok(!company.stashes.town!.items.some((s) => s.name === "Iron ingot"), "both ingots used");
 assert.ok(knives.every((s) => !s.quality || s.quality === "crude" || s.maker === "Ada"));
+// Light at the bench (the owner, 2027-01-01): a windowless room with no lit lamps is too dark to work in; one window or a
+// single lamp is dim (slower work, a level worse); two windows or two lamps are fully lit. Lamps burn fuel from the store.
+{
+  const lit = (lighting: { windows: number; lamps: number }, fuel: boolean, family = "fantasy") => {
+    const held = fresh([
+      { id: "ing", name: "Iron ingot", quantity: 8 },
+      ...(fuel ? [{ id: "oil", name: "Lamp oil", quantity: 5 }] : []),
+    ]);
+    held.buildings = [{ ...building, lighting } as never];
+    return companyJobDay({
+      company: held,
+      reserve: ada,
+      job: { kind: "craft", station: "forge", recipe: "knife" },
+      inventory: [],
+      world: { ...jobs, family },
+      day: 3,
+      market: {},
+    }).day;
+  };
+  const knivesMade = (made: Record<string, number>) =>
+    Object.entries(made).reduce((n, [name, count]) => n + (name.endsWith("Iron knife") ? count : 0), 0);
+  assert.equal(lit({ windows: 0, lamps: 0 }, false).stopped, "needs-light");
+  assert.equal(lit({ windows: 0, lamps: 2 }, false).stopped, "needs-light", "lamps with nothing to burn");
+  assert.equal(lit({ windows: 0, lamps: 2 }, false, "modern").stopped, undefined, "electric lamps need no fuel");
+  const full = knivesMade(lit({ windows: 2, lamps: 0 }, false).made);
+  const dim = knivesMade(lit({ windows: 1, lamps: 0 }, false).made);
+  assert.ok(full > dim && dim > 0, `dim light is slower work (${full} against ${dim})`);
+  assert.equal(knivesMade(lit({ windows: 0, lamps: 2 }, true).made), full, "two fuelled lamps light it fully");
+}
 // No station of that kind here: refused with the reason.
 company = fresh([{ id: "ing", name: "Iron ingot", quantity: 2 }]);
 assert.equal(day(company, { kind: "craft", station: "loom" }).day.stopped, "needs-loom");
@@ -227,7 +265,8 @@ const smith = settleCompany(
   2 * 1440 + 60,
   { ...jobs, skills: {} },
 );
-assert.deepEqual(smith.skills, { ada: { smithing: 9.6 } });
+// (a storefront has one window, so its forge is dim: three knives in the day, not four)
+assert.deepEqual(smith.skills, { ada: { smithing: 9 } });
 // Without the jobs context (an old caller), jobs don't run.
 assert.equal(settleCompany(meta, 4 * 1440 + 60).company.stashes.town!.money, 0);
 // With nothing in the store, the people waiting in a town eat from the place's money, and the journal says it once.
@@ -604,3 +643,266 @@ assert.ok(!quiet.company.news?.some((n) => n.day < breakInDay + 3), "old news is
 console.info(
   "company jobs: gather, craft, sell, work, settle, learning, loyalty, carts, permits, cart trips, theft, news",
 );
+
+// A business (2027-01-01): a building with a trade serves customers from its store, above market worth.
+{
+  const tavern = (items: GameCompany["stashes"][string]["items"], standing = 30): GameCompany => ({
+    ...fresh(items),
+    buildings: [{ ...building, stations: ["stove"], trade: "tavern", standing }],
+    members: {
+      "npc:ada": { since: 0, wagePerDay: 0, morale: 50, job: { kind: "serve" } },
+      "npc:bea": { since: 0, wagePerDay: 0, morale: 50, job: { kind: "serve" } },
+    },
+  });
+  const bea: GameReserve = { ...ada, id: "npc:bea", name: "Bea" };
+  const world: CompanyJobWorld = {
+    ...jobs,
+    places: { town: { ...jobs.places.town!, worth: { ...jobs.places.town!.worth, "Venison stew": 1, Ale: 0.5 } } },
+    uses: companyGoodUses([{ ...ingot, id: "stew", skill: "cooking", output: { item: "Venison stew", count: 1 } }]),
+  };
+  const serve = (company: GameCompany, who = ada) =>
+    companyJobDay({
+      company,
+      reserve: who,
+      job: { kind: "serve" },
+      inventory: [],
+      world,
+      day: 3,
+      market: {},
+      reserves: [ada, bea],
+    });
+  // a trade needs its stations and a building of the right size; serving needs a business
+  assert.equal(companyTradeReason({ kind: "storefront", stations: [] }, "tavern"), "needs-stove");
+  assert.equal(companyTradeReason({ kind: "stall", stations: ["stove"] }, "tavern"), "wrong-building");
+  assert.equal(companyJobReason(fresh([]), "town", { kind: "serve" }), "needs-business");
+  const stocked = tavern([
+    { id: "stew", name: "Venison stew", quantity: 40 },
+    { id: "ale", name: "Ale", quantity: 40 },
+  ]);
+  assert.equal(companyJobReason(stocked, "town", { kind: "serve" }), undefined);
+  const served = serve(stocked);
+  const b = served.day.business!;
+  assert.ok(b.served > 0 && b.sold["Venison stew"]! > 0 && b.sold.Ale! > 0, JSON.stringify(b));
+  // each customer pays more than the stew and ale are worth: the house's markup
+  assert.ok(served.day.earned > (b.sold["Venison stew"]! * 1 + b.sold.Ale! * 0.5) * 10, String(served.day.earned));
+  assert.equal(stocked.stashes.town!.items.find((s) => s.name === "Ale")!.quantity, 40 - b.sold.Ale!);
+  assert.ok(stocked.buildings[0]!.standing! > 30, "served customers lift standing");
+  // the second server learns beside the first, who keeps the day's book
+  const second = serve(stocked, bea);
+  assert.equal(second.day.earned, 0);
+  assert.equal(second.day.practice?.skill, "trading");
+  // an empty tavern turns its customers away and loses standing
+  const empty = tavern([]);
+  assert.equal(serve(empty).day.stopped, "nothing-to-serve");
+  assert.ok(empty.buildings[0]!.standing! < 30);
+  // a better-liked house in a bigger town draws more
+  const few = companyBusinessCustomers({ trade: "tavern", rank: 0, standing: 10, seats: 50, roll: 0.5 });
+  const many = companyBusinessCustomers({ trade: "tavern", rank: 3, standing: 90, seats: 50, roll: 0.5 });
+  assert.ok(many > 2 * few, `${few} ${many}`);
+  assert.ok(
+    companyBusinessCustomers({ trade: "tavern", rank: 3, standing: 90, seats: 5, roll: 0.5 }) <= 10,
+    "seats cap it",
+  );
+  // settled over days, the journal names the house and what it served
+  const book = tavern([
+    { id: "stew", name: "Venison stew", quantity: 60 },
+    { id: "ale", name: "Ale", quantity: 60 },
+  ]);
+  book.buildings[0]!.tradeName = "The Stag";
+  book.members["npc:ada"]!.since = 1440;
+  delete book.members["npc:bea"];
+  const run = settleCompany(
+    { gameCompany: book, gameReserves: [ada], gameInventory: [], gameLifeSkills: {} },
+    4 * 1440 + 60,
+    { ...world, say: (n) => `${n} copper` },
+  );
+  assert.ok(
+    run.lines.some((l) =>
+      /^At The Stag, Ada served \d+ customers \(.*Venison stew.*\).*took in \d+ copper over 3 days/.test(l),
+    ),
+    run.lines.join(" | "),
+  );
+  // hired hands serve beside the members and are paid by the day out of the takings
+  const fullHouse = () =>
+    tavern(
+      [
+        { id: "stew", name: "Venison stew", quantity: 400 },
+        { id: "ale", name: "Ale", quantity: 400 },
+      ],
+      95,
+    );
+  const alone = fullHouse();
+  delete alone.members["npc:bea"];
+  const helped = fullHouse();
+  delete helped.members["npc:bea"];
+  helped.buildings[0]!.hands = 3;
+  const serveAlone = (c: GameCompany) =>
+    companyJobDay({
+      company: c,
+      reserve: ada,
+      job: { kind: "serve" },
+      inventory: [],
+      world,
+      day: 3,
+      market: {},
+      reserves: [ada],
+    }).day;
+  const a = serveAlone(alone);
+  const h = serveAlone(helped);
+  assert.ok(h.business!.served > a.business!.served, `${a.business!.served} ${h.business!.served}`);
+  assert.equal(h.wages, Math.round(3 * 0.4 * jobs.places.town!.dayFood));
+  assert.equal(h.earned, h.business!.earned - h.business!.spent - h.wages!);
+  // hired hands keep the house open on days no member serves
+  const handsOnly = fullHouse();
+  delete handsOnly.members["npc:bea"];
+  handsOnly.members["npc:ada"]!.job = { kind: "rest" };
+  handsOnly.buildings[0]!.hands = 2;
+  handsOnly.buildings[0]!.tradeName = "The Stag";
+  const meta = { gameCompany: handsOnly, gameReserves: [ada], gameInventory: [], gameLifeSkills: {} };
+  const first = settleCompany(meta, 1 * 1440 + 60, { ...world, say: (n) => `${n} copper` });
+  const later = settleCompany({ ...meta, gameCompany: first.company }, 4 * 1440 + 60, {
+    ...world,
+    say: (n) => `${n} copper`,
+  });
+  assert.ok(
+    later.lines.some((l) =>
+      /^At The Stag, the hired hands served \d+ customers and took in \d+ copper over 3 days/.test(l),
+    ),
+    later.lines.join(" | "),
+  );
+}
+// Building work finishes on its day: the new storey is the building's, and the journal says so.
+{
+  const built = fresh([]);
+  built.buildings = [{ ...building, works: { work: "floor", room: "beds", until: 2 } }];
+  const done = settleCompany({ gameCompany: built, gameReserves: [], gameInventory: [] }, 3 * 1440, jobs);
+  const b = done.company.buildings[0]!;
+  assert.equal(b.works, undefined);
+  assert.equal(b.shape?.storeys, 2);
+  assert.ok(
+    done.lines.some((l) => /new storey of the Workshop is finished/.test(l)),
+    done.lines.join(" | "),
+  );
+}
+// Lamps where somebody crafts burn a piece of fuel each a day; electric ones (a modern setting) burn nothing.
+{
+  const lit = (family?: string) => {
+    const c = fresh([{ id: "oil", name: "Lamp oil", quantity: 10 }]);
+    c.buildings = [{ ...building, lighting: { windows: 1, lamps: 2 } }];
+    c.watchedDay = 0;
+    c.members["npc:ada"] = { since: 3 * 1440, wagePerDay: 0, morale: 50, job: { kind: "craft", station: "forge" } };
+    const out = settleCompany({ gameCompany: c, gameReserves: [ada], gameInventory: [] }, 3 * 1440, {
+      ...jobs,
+      ...(family ? { family } : {}),
+    });
+    return out.company.stashes.town!.items.find((s) => s.name === "Lamp oil")?.quantity;
+  };
+  assert.equal(lit(), 10 - 2 * 2);
+  assert.equal(lit("modern"), 10);
+}
+// Buying in: an empty tavern with money and the switch on buys what it serves from the market and keeps its customers,
+// for little or no profit; its standing crossing a step is news.
+{
+  const c = fresh([], 1000);
+  c.buildings = [{ ...building, stations: ["stove"], trade: "tavern", standing: 49.8, buyIn: true }];
+  c.members["npc:ada"] = { since: 0, wagePerDay: 0, morale: 50, job: { kind: "serve" } };
+  const world: CompanyJobWorld = {
+    ...jobs,
+    places: { town: { ...jobs.places.town!, worth: { ...jobs.places.town!.worth, "Venison stew": 1, Ale: 0.5 } } },
+  };
+  const one = companyJobDay({
+    company: c,
+    reserve: ada,
+    job: { kind: "serve" },
+    inventory: [],
+    world,
+    day: 3,
+    market: {},
+    reserves: [ada],
+  });
+  const b = one.day.business!;
+  assert.ok(b.served > 0 && b.spent > 0 && b.bought.Ale! > 0 && b.bought.Rations! > 0, JSON.stringify(b));
+  assert.equal(c.stashes.town!.money, 1000 + b.earned - b.spent);
+  assert.ok(b.earned - b.spent < b.spent, "bought-in goods earn little");
+  c.buildings[0]!.standing = 49.8;
+  c.members["npc:ada"]!.since = 1440;
+  // a practised server sees everybody, so the day lifts the house over the step
+  const run = settleCompany({ gameCompany: c, gameReserves: [ada], gameInventory: [] }, 2 * 1440 + 60, {
+    ...world,
+    skills: { ada: { trading: 900 } },
+    say: (n) => `${n} copper`,
+  });
+  assert.ok(
+    run.lines.some((l) => /has regulars now/.test(l)),
+    run.lines.join(" | "),
+  );
+}
+// Every trade has a name in every setting, and a house that sells only its work serves every customer with it.
+{
+  for (const trade of COMPANY_TRADES)
+    for (const family of ["fantasy", "wuxia", "jazz_age", "modern", "wasteland", "scifi"])
+      assert.ok(companyTradeWords(trade, family), `${trade} ${family}`);
+  assert.equal(companyTradeWords("bathhouse", "modern"), "Gym and spa");
+  const stable = companyBusinessDay({
+    trade: "stable",
+    items: [],
+    sellable: () => 0,
+    worth: {},
+    dayFood: 10,
+    rank: 1,
+    standing: 50,
+    seats: 30,
+    capacity: 40,
+    roll: 0.5,
+  });
+  assert.ok(stable.customers > 0 && stable.served === stable.customers && stable.services === stable.customers);
+  assert.ok(stable.earned > 0);
+}
+
+// Hired hands, the drink law and rivals (plan calls, 2027-01-01)
+{
+  assert.equal(companyDrinkLaw("fantasy"), "free");
+  assert.equal(companyDrinkLaw("modern"), "licence");
+  assert.equal(companyDrinkLaw("scifi"), "licence");
+  assert.equal(companyDrinkLaw("jazz_age"), "prohibition");
+  const day = (drink: "open" | "none" | "secret" | undefined, luck = 0.5, standing = 50) => {
+    const items = [
+      { id: "ale", name: "Ale", quantity: 40 },
+      { id: "stew", name: "Venison stew", quantity: 40 },
+    ];
+    const out = companyBusinessDay({
+      trade: "tavern",
+      items,
+      sellable: (name) => items.find((i) => i.name === name)?.quantity ?? 0,
+      worth: { Ale: 1, "Venison stew": 1 },
+      uses: { "venison stew": "meal" },
+      dayFood: 10,
+      rank: 1,
+      standing,
+      seats: 30,
+      capacity: 40,
+      ...(drink ? { drink } : {}),
+      roll: 0.5,
+      luck,
+    });
+    return { out, items };
+  };
+  const open = day("open");
+  assert.ok(open.out.sold.Ale! > 0, "drink sold openly");
+  // no licence: no drink poured, only food
+  const none = day("none");
+  assert.ok(!none.out.sold.Ale && none.out.sold["Venison stew"]! > 0);
+  // a speakeasy sells dearer, and now and then the police pour half of it away and fine the house
+  const secret = day("secret");
+  assert.ok(secret.out.earned > open.out.earned && !secret.out.raid);
+  const raided = day("secret", COMPANY_RAID_ODDS / 2);
+  assert.ok(raided.out.raid && raided.out.raid.fine > 0 && raided.out.raid.seized.Ale! > 0);
+  assert.ok(
+    raided.items.find((i) => i.name === "Ale")!.quantity < secret.items.find((i) => i.name === "Ale")!.quantity,
+  );
+  // rivals trouble a well-liked house now and then, not a little-known one
+  const spite = day("open", 0.999, 80);
+  assert.equal(spite.out.rival, COMPANY_RIVAL_HIT);
+  assert.ok(spite.out.standing < day("open", 0.5, 80).out.standing);
+  assert.equal(day("open", 0.999, 20).out.rival, undefined);
+}

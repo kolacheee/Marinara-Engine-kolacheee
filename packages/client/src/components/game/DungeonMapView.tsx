@@ -961,7 +961,7 @@ export function DungeonMapView({
               floors: kept.floors,
             })
           : // one floor and no stairs down: said, so nobody searches every room for them (Codex playtest 17)
-            !kept.site && !kept.lived && !kept.road && !kept.look && t("game.dungeon.singleFloor"),
+            !kept.hand && !kept.site && !kept.lived && !kept.road && !kept.look && t("game.dungeon.singleFloor"),
         kept.site?.levels[kept.site.level]?.name,
         // A map made by hand has no areas: its name alone. A planned building names its rooms.
         kept.rooms.length > 0 &&

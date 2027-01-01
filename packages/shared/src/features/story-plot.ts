@@ -35,6 +35,8 @@ export interface StoryThread {
 export interface StoryQuestEnded {
   name: string;
   outcome: "done" | "failed";
+  /** It failed because its time ran out. */
+  late?: true;
   note?: string;
 }
 export interface StoryPlot {

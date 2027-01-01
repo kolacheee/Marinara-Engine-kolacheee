@@ -1,10 +1,11 @@
 import { FoeTellingContext, PartySpriteProvider, type FoeTelling } from "./PartySpriteArt";
 import { defaultPartySpriteArt, figureKit } from "../../lib/party-sprite-member";
 import { equippedWeapon } from "../../lib/equipped-weapon";
-import { figureLook, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
+import { figureLook, withAnimal, withFigure, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
+import { withLateChoices } from "../../lib/game-choice-utils";
 import { setUnarmedWorld } from "../../lib/unarmed-world";
 import { useTellings, useToldNames } from "../../hooks/use-tellings";
 import { personSheet } from "../../lib/person-sheet";
@@ -30,8 +31,11 @@ import {
   worldBattlefields,
   worldElementId,
   worldElementSet,
+  worldAnimalFigure,
+  worldAnimalPeople,
   worldColorsWorn,
   worldSexSaid,
+  worldPlayerLooks,
   toldFoesLeft,
   worldKitArtFamily,
   worldDrawnSeason,
@@ -336,7 +340,12 @@ import {
   resolveDialogueFullBodyPose,
   resolveFullBodySprite,
 } from "../../lib/game-full-body-pose";
-import { characterNamesMatch, findNamedEntry, hasExactNamedEntry } from "../../lib/game-character-name-match";
+import {
+  characterNamesMatch,
+  findNamedEntry,
+  hasExactNamedEntry,
+  isShortFormOfCharacterName,
+} from "../../lib/game-character-name-match";
 import { normalizeGameSegmentEdit, serializeGameSegmentEdit, type GameSegmentEdit } from "../../lib/game-segment-edits";
 import { findReplayStoryboardKeyframe } from "../../lib/game-storyboard-keyframes";
 import {
@@ -347,6 +356,7 @@ import {
   seedRulesetBattleParty,
   type RulesetCombatSeeds,
 } from "../../lib/ruleset-combat-bridge";
+import { rulesetCheckDice, rulesetLadderRows } from "../../lib/ruleset-resolution";
 import { useSceneAnalysis } from "../../hooks/use-scene-analysis";
 import { useSidecarStore } from "../../stores/sidecar.store";
 import { parsePartyDialogue } from "../../lib/party-dialogue-parser";
@@ -926,6 +936,8 @@ type GamePartyMemberInfo = {
   beast?: string;
   nameColor?: string;
   dialogueColor?: string;
+  /** The name shown for them, where it is not the one the game keeps them by. */
+  shownAs?: string;
   canRemove?: boolean;
 };
 
@@ -1453,6 +1465,8 @@ export function generatedEnemyToCombatant(enemy: CombatEnemy, index: number, fal
     ...(enemy.surprised === true ? { surprised: true } : {}),
     ...(enemy.inLair === true ? { inLair: true } : {}),
     ...(enemy.unarmed === true ? { unarmed: true } : {}),
+    ...(typeof enemy.armed === "string" ? { armed: enemy.armed } : {}),
+    ...(typeof enemy.toldHealth === "number" ? { toldHealth: enemy.toldHealth } : {}),
     ...(enemy.start ? { start: enemy.start } : {}),
     ...(Array.isArray(enemy.carrying) ? { carrying: enemy.carrying } : {}),
     ...(Array.isArray(enemy.standing) && enemy.standing.length ? { standing: enemy.standing } : {}),
@@ -2631,6 +2645,10 @@ const OUT_OF_TOWN = new Set([
   "ruins",
   "dungeon",
 ]);
+
+/** Ground no street runs through, whatever kind of scene the model called it (live playtest, 2026-12-31: a fight at a
+ *  mine's mouth on a paved street). */
+const UNDERGROUND = /\b(?:mine|adit|mine ?shaft|gallery of the mine|cave|cavern|crypt|catacombs?|barrow)s?\b/iu;
 
 /** A finished fight whose result the story has not heard yet. */
 interface FightToTell {
@@ -10095,6 +10113,9 @@ function GameSurfaceComponent({
         baseMembers.unshift({
           id: "persona:default",
           name: "Player",
+          // Shown by the name the world's maker gave them; everything else of the game keeps them as "Player".
+          shownAs: gameWorld?.edits?.player?.name?.trim() || undefined,
+          about: worldPlayerLooks(gameWorld?.edits?.player) || undefined,
           avatarUrl: null,
           canRemove: false,
         });
@@ -10127,7 +10148,18 @@ function GameSurfaceComponent({
       const known = cardLook(member.about, card as Parameters<typeof cardLook>[1]);
       return { ...member, known, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
-  }, [chatCharacterIds, chatMeta, characters, characterMap, gameState, npcs, peopleKit, personaInfo, roomHumans]);
+  }, [
+    chatCharacterIds,
+    chatMeta,
+    characters,
+    characterMap,
+    gameState,
+    gameWorld?.edits?.player,
+    npcs,
+    peopleKit,
+    personaInfo,
+    roomHumans,
+  ]);
 
   /** What was told, by the Game Master and by the player, as far as they are written: a reply still coming in is left out, so nobody changes their
    *  clothes with every word of it. */
@@ -10149,8 +10181,11 @@ function GameSurfaceComponent({
     const { main, second, wear } = worn;
     return { ...look, colours: { main, second, ...(wear === "mark" ? { mark: true } : {}) } };
   };
+  /** The animals the people of this world are, when it is a world of animals. */
+  const animals = useMemo(() => (gameWorld ? worldAnimalPeople(gameWorld) : undefined), [gameWorld]);
   /** What is known of somebody's looks, for their figure. */
-  const looksOf = (name: string): FigureLook => {
+  const looksOf = (name: string): FigureLook => withAnimal(looksKnown(name), name, animals);
+  const looksKnown = (name: string): FigureLook => {
     // whoever was "Merriweather's minder" until he said "Name's Duro" is one man under both names
     const names = namesOf(name);
     const called = names.map((each) => each.trim().toLowerCase());
@@ -10159,13 +10194,18 @@ function GameSurfaceComponent({
     // what the game keeps of them, then what the story told, then what their name says
     // somebody the world's maker described looks as written, whatever the story's cast list says
     const written = gameWorld?.edits?.addedPeople?.find(
-      (each) => (each.look || each.noFigure || each.species) && called.includes(each.name.trim().toLowerCase()),
+      (each) =>
+        (each.look || each.noFigure || each.species || each.figure) && called.includes(each.name.trim().toLowerCase()),
     );
     if (written?.noFigure) return { none: true };
     if (written) {
-      const { sex, years, look = "", species } = written;
+      const { sex, years, look = "", species, figure } = written;
       const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${look}`;
-      return inColors({ ...told(figureLook(words, femOfWords(sex))), folk: true }, name, npc?.description)!;
+      return inColors(
+        { ...withFigure(told(figureLook(words, femOfWords(sex))), figure), folk: true },
+        name,
+        npc?.description,
+      )!;
     }
     const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
     const as = names[0] === name ? {} : { as: names[0] };
@@ -10187,8 +10227,16 @@ function GameSurfaceComponent({
   const partyMembers = useMemo(() => {
     const told = JSON.parse(membersTold) as FigureLook[];
     const meta = { gameCompanyColors: chatMeta.gameCompanyColors, gameMemberGear: chatMeta.gameMemberGear };
-    return cardMembers.map((member, i) => ({ ...member, look: inCompanyGear(told[i]!, meta, member.name) }));
-  }, [cardMembers, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
+    return cardMembers.map((member, i) => {
+      // somebody the world's maker wrote is what they made them, in the party too
+      const name = member.name.trim().toLowerCase();
+      const written = gameWorld?.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name);
+      const own = member.id === "persona:default" ? gameWorld?.edits?.player : written;
+      const chosen = own?.figure ?? worldAnimalFigure(own?.species);
+      const look = withAnimal(withFigure(told[i]!, chosen), member.name, animals);
+      return { ...member, look: inCompanyGear(look, meta, member.name) };
+    });
+  }, [animals, cardMembers, gameWorld, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
 
   // The names a DM move can pick (GameDmTools): the party, and in a room the other players' characters.
   // The DM tools add to the DM's private notes and open the DM screen in the Session window.
@@ -10268,16 +10316,25 @@ function GameSurfaceComponent({
         target?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']")
       )
         return;
-      if (event.key === "Escape" && dmScreenOpen) {
+      if (event.shiftKey && (event.key === "d" || event.key === "D") && !dmScreenOpen) {
         event.preventDefault();
-        setDmScreenOpen(false);
-      } else if (event.shiftKey && (event.key === "d" || event.key === "D") && !dmScreenOpen) {
-        event.preventDefault();
+        event.stopImmediatePropagation();
         setDmScreenOpen(true);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Shift+D is taken before the town and the map, which walk east on D whatever is held with it.
+    const onShiftD = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") onKey(event);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onKey(event);
+    };
+    window.addEventListener("keydown", onShiftD, true);
+    window.addEventListener("keydown", onEscape);
+    return () => {
+      window.removeEventListener("keydown", onShiftD, true);
+      window.removeEventListener("keydown", onEscape);
+    };
   }, [dmScreenOpen, gameDm.mode]);
   // Another game never opens with this one's DM screen over it.
   useEffect(() => setDmScreenOpen(false), [activeChatId]);
@@ -10498,7 +10555,10 @@ function GameSurfaceComponent({
   // The practice bout (fork): over the game while it is open, on a copy of the party. Not in a shared room, whose
   // players have one fight between them.
   const practiceStyle =
-    combatSetupConfig?.combatDirector === true && !sheetBase?.roomId && isBattleStyle(effectiveCombatStyle)
+    combatSetupConfig?.combatDirector === true &&
+    !gameWorld?.edits?.cozy &&
+    !sheetBase?.roomId &&
+    isBattleStyle(effectiveCombatStyle)
       ? effectiveCombatStyle
       : null;
   const practiceOpen = usePracticeStore((state) => state.open) && practiceStyle !== null;
@@ -10655,7 +10715,9 @@ function GameSurfaceComponent({
   // The town view stays open while the story goes out of the gates: a fight told in the woods is fought in the woods
   // (Sonnet screens playtest, 2026-12-24: a forest at night was a paved city block). Open plains say too little to tell.
   const boardInTown =
-    chatMeta.gameWorldView === "town" && !OUT_OF_TOWN.has(combatSceneMeta?.environmentType?.toLowerCase() ?? "");
+    chatMeta.gameWorldView === "town" &&
+    !OUT_OF_TOWN.has(combatSceneMeta?.environmentType?.toLowerCase() ?? "") &&
+    !UNDERGROUND.test(combatSceneMeta?.environment ?? "");
   const boardHour = gameTimeMeta?.hour == null ? null : normalizeGameHour(gameTimeMeta.hour);
   const boardLight =
     boardHour === null
@@ -11192,9 +11254,17 @@ function GameSurfaceComponent({
             .filter(
               (bag) => rulesetStartingGearTakenBy(startingGearTaken, gameInventoryBagKey(bag.holder)).length === 0,
             )
+            // (a retainer the story handed gear was named too: Old-School playtest N87, 2027-01-01)
+            .filter(
+              (bag) =>
+                !bag.holder ||
+                !inventoryShown.some(
+                  (stack) => stack.holder && gameInventoryBagKey(stack.holder) === gameInventoryBagKey(bag.holder!),
+                ),
+            )
             .map((bag) => bag.name)
         : [],
-    [inventoryBags, startingGearHolders, startingGearOffered, startingGearTaken],
+    [inventoryBags, inventoryShown, startingGearHolders, startingGearOffered, startingGearTaken],
   );
   useEffect(() => {
     if (!startingGearOffered || startingGearNudged.current === chat.id) return;
@@ -12937,6 +13007,12 @@ function GameSurfaceComponent({
       place: gameSnapshot?.location || storyJournalQuery.data?.where?.[0] || null,
       time: gameSnapshot?.time ?? null,
       weather: gameSnapshot?.weather ?? null,
+      ...(gameRuleset.status === "ok"
+        ? {
+            difficulties: rulesetLadderRows(gameRuleset.definition),
+            dice: rulesetCheckDice(gameRuleset.definition)[0] ?? null,
+          }
+        : {}),
       story: gameDm.story,
       objectives: storyJournalQuery.data?.objectives ?? [],
       moduleFights: dmModuleFights,
@@ -13984,6 +14060,30 @@ function GameSurfaceComponent({
     setConfirmEndSessionOpen(true);
   }, [concludeSession.isPending]);
 
+  // The story says that the session is over: the player is told and ends it, or plays on (a case closed without a word,
+  // Sonnet Call of Cthulhu playtest, 2027-01-01).
+  const storyEndsSession =
+    !isStreaming &&
+    sessionInteractive &&
+    (!storyEndingKey || storyEndingClosed === storyEndingKey || storyEndingClosedBefore) &&
+    !!latestAssistantMsg &&
+    /\[session_end\b/iu.test(latestAssistantMsg.content)
+      ? latestAssistantMsg.id
+      : null;
+  useEffect(() => {
+    if (!storyEndsSession) return;
+    const id = `session-end:${storyEndsSession}`;
+    toast(localizeUi("game.sessionEnd.story"), {
+      id,
+      // (until it is answered: after half a minute of reading it was gone, Call of Cthulhu playtest N86, 2027-01-01)
+      duration: Infinity,
+      closeButton: true,
+      action: { label: localizeUi("game.sessionEnd.endNow"), onClick: handleRequestEndSession },
+    });
+    return () => void toast.dismiss(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each such reply
+  }, [storyEndsSession]);
+
   const handleConfirmEndSession = useCallback(() => {
     if (concludeSession.isPending) return;
     handleConcludeSession();
@@ -14400,6 +14500,23 @@ function GameSurfaceComponent({
         // share of a maximum, so the Game Master is never shown one.
         if (fought) recapLines.push(...rulesetCombatRecapLines(fought.definition, fought.ruleset));
         else if (!cya) recapLines.push(`Party: ${partyStatus.join("; ")}`);
+        // (a companion who kept out of it was told as beaten in it: live playtest, 2027-01-01)
+        const fighting = [
+          ...summary.party.map((one) => one.name),
+          ...(fought?.ruleset.party ?? []).map((one) => one.name),
+        ];
+        const apart = partyMembers.filter(
+          (one) =>
+            one.name &&
+            // (two who share a surname are two people)
+            !fighting.some(
+              (name) => isShortFormOfCharacterName(name, one.name) || isShortFormOfCharacterName(one.name, name),
+            ),
+        );
+        if (apart.length && fighting.length)
+          recapLines.push(
+            `Of the party, not in this fight: ${apart.map((one) => one.name).join(", ")}. They were not hurt or beaten in it.`,
+          );
         if (sheetRecapLine) recapLines.push(sheetRecapLine);
         if (summary.battlefieldSummary?.trim()) recapLines.push(`Battlefield: ${summary.battlefieldSummary.trim()}`);
         // What dropped is already in the bags, so the Game Master narrates it and never adds it again.
@@ -14445,7 +14562,9 @@ function GameSurfaceComponent({
         // The whole party fallen: both ways on offer, a checkpoint or the story, and
         // the story told only once the player has picked it (the Game Master
         // was already writing on while the checkpoints were open).
-        if (outcome === "defeat" && !summary.yielded && !onTerms && activeChatId) {
+        // (not when everybody is on their feet: the question stood there after a won fight, live playtest, 2027-01-01)
+        const standing = !fought && !cya && summary.party.length > 0 && summary.party.every((one) => one.hp > 0);
+        if (outcome === "defeat" && !standing && !summary.yielded && !onTerms && activeChatId) {
           untoldDefeats.set(activeChatId, told);
           setDefeatsAsked((count) => count + 1);
         } else void tellFightRef.current(told);
@@ -14492,6 +14611,7 @@ function GameSurfaceComponent({
       clearCombatSnapshot,
       gameRuleset,
       localizeUi,
+      partyMembers,
       patchGameStateField,
       personaInfo?.name,
       queryClient,
@@ -15283,7 +15403,13 @@ function GameSurfaceComponent({
             setupFailed={setupFailure?.chatId === activeChatId && !setupFailure.running}
             setupFailureMessage={setupAsPage ? setupFailureText : null}
             onDismissSetupFailure={() => setSetupFailure(null)}
-            onStopGeneration={gameSetup.isPending ? gameSetup.cancel : undefined}
+            onStopGeneration={
+              gameSetup.isPending
+                ? gameSetup.cancel
+                : createGame.isPending
+                  ? () => createGame.cancel(activeChatId)
+                  : undefined
+            }
             isLoading={
               createGame.isPending ||
               gameSetup.isPending ||
@@ -15510,7 +15636,7 @@ function GameSurfaceComponent({
                     value={chat.connectionId || null}
                     disabled={isStreaming || startGame.isPending || updateChat.isPending}
                     onChange={(id) => handleStartScreenConnectionChange(id ?? "")}
-                    defaultLabel={localizeUi("ui.game.gamesurfacecomponent.none")}
+                    defaultLabel={localizeUi("connections.select.default")}
                     inherits="main"
                     extraOptions={[{ value: "random", label: localizeUi("connections.switcher.shuffle") }]}
                   />
@@ -16419,6 +16545,11 @@ function GameSurfaceComponent({
             hasPlaces={overworldShown}
             onPicture={togglePicture}
             pictureLabel={pictureLabel}
+            onGoOn={
+              storyQuests?.waiting && sessionInteractive && !hostedRoom && !isStreaming && !dmInputMode
+                ? () => void sendMessage(localizeUi("game.hud.goOnMessage"))
+                : undefined
+            }
             story={story}
           />
         ),
@@ -16830,6 +16961,8 @@ function GameSurfaceComponent({
                           // hour (Sonnet Werewolf playtest, 2026-12-29)
                           gameState !== "combat" &&
                           !combatGenerationPending &&
+                          // nor while a fight that could not be set up waits to be tried again (live playtest, 2026-12-31)
+                          !combatGenerationError &&
                           !combatUiActive &&
                           !parseMessageExtraRecord(latestAssistantMsg?.extra).gameBrokenTurn,
                         // not while a fight is being prepared: the party stands where it was met
@@ -16865,6 +16998,12 @@ function GameSurfaceComponent({
                               people={peopleInTown
                                 .map((name) => ({ name, about: looksOf(name) }))
                                 .filter(({ about }) => !about.none)}
+                              residents={(gameWorld?.edits?.addedPeople ?? []).flatMap(({ id, at, name }) => {
+                                const about = looksOf(name);
+                                return at && !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
+                                  ? [{ id, at, name, about }]
+                                  : [];
+                              })}
                               time={view.time}
                               clockRunning={view.clockRunning}
                               canWalk={view.canWalk}
@@ -16973,7 +17112,10 @@ function GameSurfaceComponent({
                       gameRuleset.definition.clocks &&
                       Boolean(gameSnapshot?.rulesetClocks?.length) && (
                         <div className="order-last w-full md:order-none md:w-48">
-                          <GameProgressClocks clocks={gameSnapshot?.rulesetClocks ?? []} />
+                          <GameProgressClocks
+                            clocks={gameSnapshot?.rulesetClocks ?? []}
+                            folded={overworldShown && !townShown}
+                          />
                         </div>
                       )}
 
@@ -17192,11 +17334,7 @@ function GameSurfaceComponent({
                             className="flex min-h-0 min-w-0 flex-1 overflow-hidden"
                           >
                             <GameChoiceCards
-                              choices={
-                                visibleChoices === lateBuyChoices
-                                  ? visibleChoices
-                                  : [...visibleChoices, ...lateBuyChoices]
-                              }
+                              choices={withLateChoices(visibleChoices, lateBuyChoices)}
                               onSelect={handleChoiceSelect}
                               onDismiss={handleDismissChoices}
                               onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -17219,11 +17357,7 @@ function GameSurfaceComponent({
                           )}
                         >
                           <GameChoiceCards
-                            choices={
-                              visibleChoices === lateBuyChoices
-                                ? visibleChoices
-                                : [...visibleChoices, ...lateBuyChoices]
-                            }
+                            choices={withLateChoices(visibleChoices, lateBuyChoices)}
                             onSelect={handleChoiceSelect}
                             onDismiss={handleDismissChoices}
                             onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -17973,7 +18107,12 @@ function GameSurfaceComponent({
                   (owner) => owner.toLowerCase() === partyCards[characterSheetCharId]!.title.trim().toLowerCase(),
                 ),
               )}
-              lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)}
+              lifeSkills={
+                gameWorld
+                  ? gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)
+                  : undefined
+              }
+              magic={worldHasMagic(gameWorldKitFromMetadata(chatMeta))}
               loyalty={
                 partyMembers.some((member) => member.id === characterSheetCharId && member.canRemove)
                   ? {
@@ -18010,6 +18149,12 @@ function GameSurfaceComponent({
                       stored: findStoredGameCard(partyCards[characterSheetCharId].title).cards[
                         findStoredGameCard(partyCards[characterSheetCharId].title).index
                       ]?.marinara,
+                      hurts: gameHurts(
+                        findStoredGameCard(partyCards[characterSheetCharId].title).cards[
+                          findStoredGameCard(partyCards[characterSheetCharId].title).index
+                        ],
+                        gameTimeMeta?.day ?? 1,
+                      ).hurts,
                     },
                   }
                 : {})}
@@ -18030,6 +18175,7 @@ function GameSurfaceComponent({
                 ...(sheetReserve.card ? { gameCard: sheetGameCard(sheetReserve.card) } : {}),
               }}
               lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), sheetReserve.name)}
+              magic={worldHasMagic(gameWorldKitFromMetadata(chatMeta))}
               loyalty={{
                 value: gameLoyaltyOf(gameLoyaltyBook(chatMeta), sheetReserve.name).value,
                 magic: worldHasMagic(gameWorldKitFromMetadata(chatMeta)),

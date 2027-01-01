@@ -8,6 +8,7 @@
 // place has is refused with the reason), and again when its world is read: one that does not fit (written
 // around the editor's route) is not applied at all, so a stored layer never makes a world unreadable or
 // breaks what the check keeps (one name per place).
+import { WORLD_ANIMAL_FIGURES, WORLD_PEOPLE_FIGURES } from "./animal-figures.js";
 import { worldMapFoesSchema } from "./dungeon-foe-schema.js";
 import { worldMapHasThings, worldMapThingShapes } from "./made-dungeon.js";
 import { z } from "zod";
@@ -97,6 +98,31 @@ const placeName = promptSafeText(60).refine((value) => value.trim().length > 0, 
 const personName = promptSafeText(40).refine((value) => value.trim().length > 0, "A name cannot be blank");
 const cell = z.object({ x: z.number().int().min(0).max(255), y: z.number().int().min(0).max(255) }).strict();
 
+const foeWords = (max: number) =>
+  promptSafeText(max).refine((value) => !value.includes('"'), "Text cannot contain double quotes");
+
+/** What a maker's shop asks for a thing, against the price of an everyday good: money differs from ruleset to ruleset. */
+export const WORLD_GOOD_COSTS = Object.freeze({ cheap: 0.25, ordinary: 1, costly: 8, precious: 40 } as const);
+export const WORLD_PLACE_SELLS_MAX = 16;
+/** What a place inside a settlement sells, in the maker's words (Capability API 1.955). Without a cost, the ruleset's own
+ *  price for the thing holds, or an ordinary one. */
+export const placeSells = z
+  .array(z.object({ name: placeName, cost: z.enum(["cheap", "ordinary", "costly", "precious"]).optional() }).strict())
+  .min(1)
+  .max(WORLD_PLACE_SELLS_MAX)
+  .optional();
+export type WorldPlaceGood = NonNullable<z.infer<typeof placeSells>>[number];
+/** Who holds a mine, a ruin or a camp, in the maker's words, and who leads them (Capability API 1.955): the Engine puts
+ *  them in the rooms it draws there. A live test's "bandits in the old mine" got no enemies at all (2026-12-31). */
+export const placeFoes = z
+  .object({ who: foeWords(80), boss: foeWords(60).optional() })
+  .strict()
+  .optional();
+export type WorldPlaceFoes = NonNullable<z.infer<typeof placeFoes>>;
+
+/** The 3D figures a maker can choose for somebody. */
+export const WORLD_FIGURES = ["human", ...WORLD_PEOPLE_FIGURES, ...WORLD_ANIMAL_FIGURES] as [string, ...string[]];
+
 export const worldEditsSchema = z
   .object({
     /** 3 when the layer lays towns out freely, holds maps of places or sites'
@@ -110,18 +136,38 @@ export const worldEditsSchema = z
       .max(MAX_CELLS)
       .regex(/^[.0-9a-z]*$/, "The painted ground must use one of . 0-9 a-z for each cell")
       .optional(),
-    /** Compiled places renamed or moved. */
+    /** Compiled places renamed, moved, described or given goods to sell (the last two: Capability API 1.955). */
     places: z
-      .array(z.object({ id: placeId, name: placeName.optional(), at: cell.optional() }).strict())
+      .array(
+        z
+          .object({
+            id: placeId,
+            name: placeName.optional(),
+            at: cell.optional(),
+            note: promptSafeText(240).optional(),
+            sells: placeSells,
+            foes: placeFoes,
+          })
+          .strict(),
+      )
       .max(WORLD_EDITS_MAX_PEOPLE)
       .optional(),
     /** Compiled settlements and places in them taken off the map, with what is inside them. */
     removed: z.array(placeId).max(WORLD_EDITS_MAX_PEOPLE).optional(),
     /** The settlement a game starts at, in place of the one the compile picked. */
     start: placeId.optional(),
+    /** When a new game begins: the day of the year (0 the first day of spring, 90 of summer, 180 of autumn, 270 of winter)
+     *  and the hour, each left to the story's own words where it is not said (Capability API 1.956). */
+    begins: z
+      .object({ day: z.number().int().min(0).max(359).optional(), hour: z.number().int().min(0).max(23).optional() })
+      .strict()
+      .optional(),
     /** A cozy world: no foes on the road or underground, no weapons shown, no war, and the Game Master starts no fight
      *  (Capability API 1.951). Foes a maker drew on a map by hand stay. */
     cozy: z.literal(true).optional(),
+    /** Only what the maker named or made: the settlements, places and residents the Engine would add are left out
+     *  (Capability API 1.955). */
+    onlyMade: z.literal(true).optional(),
     /** Places added by hand: `e<n>` ids, in the order they were added (a place's parent before it). */
     added: z
       .array(
@@ -135,6 +181,8 @@ export const worldEditsSchema = z
             size: ref.optional(),
             tags: z.array(ref).max(4).optional(),
             note: promptSafeText(240).optional(),
+            sells: placeSells,
+            foes: placeFoes,
             culture: ref.optional(),
             prosperity: z.enum(WORLD_PROSPERITIES).optional(),
             /** A place kept when the world was grown again (reroll.ts): the seed and id it was first drawn from. */
@@ -184,10 +232,29 @@ export const worldEditsSchema = z
             secret: promptSafeText(400).optional(),
             /** No human figure is drawn for them: a dragon, or a voice in a machine. */
             noFigure: z.literal(true).optional(),
+            /** Which 3D figure stands for them, in place of what their species and looks say: "human", a people
+             *  (`WORLD_PEOPLE_FIGURES`) or an animal in clothes (`WORLD_ANIMAL_FIGURES`; Capability API 1.955). */
+            figure: z.enum(WORLD_FIGURES).optional(),
           })
           .strict(),
       )
       .max(WORLD_EDITS_MAX_PEOPLE)
+      .optional(),
+    /** Who the player's character is in this world, for a game without a persona (Capability API 1.955). With a persona,
+     *  only their part in the story is told. */
+    player: z
+      .object({
+        /** What the story calls them. */
+        name: personName.optional(),
+        /** Their part in the story: "the messenger of Mulberry Hollow, on their first delivery". */
+        role: promptSafeText(400).optional(),
+        sex: z.enum(["woman", "man"]).optional(),
+        species: promptSafeText(40).optional(),
+        years: z.number().int().min(1).max(2000).optional(),
+        look: promptSafeText(400).optional(),
+        figure: z.enum(WORLD_FIGURES).optional(),
+      })
+      .strict()
       .optional(),
     /** Tactical boards painted for places: `b<n>` ids. */
     battlefields: z.array(worldBattlefieldMapSchema).max(WORLD_BATTLEFIELDS_MAX).optional(),
@@ -440,9 +507,18 @@ export const worldEditsSchema = z
 export type WorldEdits = z.infer<typeof worldEditsSchema>;
 
 /** The Capability API minor a shipped world's edits need: an older Engine refuses keys it does not know, and the world with
- *  them. 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
+ *  them. 1.956 for when a game begins, 1.955 for the player's character, a figure chosen by hand, what a place sells and for who holds it, 1.951 for a cozy world and for what added people want, hide and where they are found, 1.890 for its foes, 1.889 for a map's doors, traps and chests, 1.884 for a town's size, houses, fair and stilts and for how somebody looks, 1.883 for the rest of a 3D town. */
 export function worldEditsCapabilityMinor(edits: WorldEdits | null | undefined): number {
   const towns = edits?.towns ?? [];
+  if (edits?.begins) return 956;
+  if (
+    edits?.onlyMade ||
+    edits?.player ||
+    edits?.addedPeople?.some((person) => person.figure) ||
+    edits?.added?.some((place) => place.sells || place.foes) ||
+    edits?.places?.some((place) => place.sells || place.note || place.foes)
+  )
+    return 955;
   if (edits?.cozy || edits?.addedPeople?.some((person) => person.wants || person.secret || person.at)) return 951;
   if (edits?.maps?.some((map) => map.foes?.length) || edits?.addedPeople?.some((person) => person.species)) return 890;
   if (edits?.maps?.some(worldMapHasThings)) return 889;
@@ -495,7 +571,10 @@ export function worldEditsEmpty(edits: WorldEdits | null | undefined): boolean {
       !edits.places?.length &&
       !edits.removed?.length &&
       !edits.start &&
+      !edits.begins &&
       !edits.cozy &&
+      !edits.onlyMade &&
+      !edits.player &&
       !edits.added?.length &&
       !edits.people?.length &&
       !edits.addedPeople?.length &&
@@ -514,6 +593,32 @@ export function worldPlacesGone(places: readonly WorldPlace[], removed: readonly
   // (a place is listed after the one it is in)
   if (gone.size) for (const place of places) if (place.parentId && gone.has(place.parentId)) gone.add(place.id);
   return gone;
+}
+
+/** The settlements and places the Engine drew that a world of only its maker's own (`edits.onlyMade`) leaves out: those
+ *  the description never named and no edit speaks of. The start stays when nothing else would be left to start at. */
+export function worldPlacesUndrawn(world: CompiledWorld, kit: WorldKit, edits: WorldEdits): string[] {
+  if (!edits.onlyMade) return [];
+  const settlements = kit.layers.findIndex((layer) => layer.settlements);
+  const byId = new Map(world.places.map((place) => [place.id, place]));
+  const kept = new Set<string>();
+  const keep = (id: string | null | undefined) => {
+    for (let at = id; at && !kept.has(at); at = byId.get(at)?.parentId) kept.add(at);
+  };
+  for (const place of world.places) if (place.named) keep(place.id);
+  keep(edits.start);
+  for (const each of edits.places ?? []) keep(each.id);
+  for (const each of edits.added ?? []) keep(each.parentId);
+  for (const each of edits.addedPeople ?? []) for (const id of [each.placeId, each.at]) keep(id);
+  for (const each of [...(edits.towns ?? []), ...(edits.interiors ?? [])]) keep(each.settlement);
+  for (const list of [edits.battlefields, edits.maps, edits.sites, edits.bands])
+    for (const each of list ?? []) keep(each.place);
+  if (
+    !world.places.some((place) => place.depth === settlements && kept.has(place.id)) &&
+    !edits.added?.some((each) => kit.layers[settlements]?.id === each.layer)
+  )
+    keep(world.startId);
+  return world.places.filter((place) => place.depth >= settlements && !kept.has(place.id)).map((place) => place.id);
 }
 
 const nameKey = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
@@ -555,7 +660,7 @@ export function checkWorldEdits(
     else if (place.depth < settlementsDepth)
       issues.push(`"${place.name}" holds settlements, so it cannot be taken away.`);
   }
-  const gone = worldPlacesGone(world.places, edits.removed);
+  const gone = worldPlacesGone(world.places, [...(edits.removed ?? []), ...worldPlacesUndrawn(world, kit, edits)]);
   for (const id of gone) {
     byId.delete(id);
     names.delete(id);
@@ -662,7 +767,7 @@ export function applyWorldEdits(
   }
   let relink = ground !== world.ground;
 
-  const gone = worldPlacesGone(world.places, edits!.removed);
+  const gone = worldPlacesGone(world.places, [...(edits!.removed ?? []), ...worldPlacesUndrawn(world, kit, edits!)]);
   const places = world.places.filter((place) => !gone.has(place.id)).map((place) => ({ ...place }));
   if (gone.size) relink = true;
   const byId = new Map(places.map((place) => [place.id, place]));
@@ -678,6 +783,9 @@ export function applyWorldEdits(
       place.at = { x: edit.at.x, y: edit.at.y };
       relink = true;
     }
+    if (edit.note) place.note = edit.note;
+    if (edit.sells) place.sells = edit.sells;
+    if (edit.foes) place.foes = edit.foes;
   }
   const settlementsDepth = kit.layers.findIndex((layer) => layer.settlements);
   for (const add of edits!.added ?? []) {
@@ -701,6 +809,8 @@ export function applyWorldEdits(
       ...(settlement ? { size: kit.sizes[rank]!.id, rank, prosperity: add.prosperity ?? ("modest" as const) } : {}),
       tags: [...(add.tags ?? [])],
       ...(add.note ? { note: add.note } : {}),
+      ...(add.sells ? { sells: add.sells } : {}),
+      ...(add.foes ? { foes: add.foes } : {}),
       named: true,
       byHand: true,
       ...(add.drawn ? { drawn: add.drawn } : {}),

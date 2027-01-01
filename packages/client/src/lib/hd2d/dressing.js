@@ -4,6 +4,7 @@
 // blocks no cell, keeps clear of doors, stairs and tall furniture, and drops out of sight with the wall it hangs on.
 import * as THREE from 'three';
 import { soft, turned, drape } from './furnish.js';
+import { unarmedWorld } from '../unarmed-world';
 
 // ---------------------------------------------------------------- pixel pictures, 32 texels to the unit like every other surface
 const ART = {};
@@ -158,7 +159,8 @@ export function makeDressing(h, kit) {
     space: { live: ['readout', 'garden', 'locker', 'pictureL', 'handrail'], bed: ['locker', 'pictureL', 'readout', 'garden'], cook: ['cabinets', 'garden', 'vent', 'readout'], work: ['readout', 'locker', 'tools', 'conduits'], other: ['readout', 'handrail', 'vent', 'locker'] },
     scrap: { live: ['tarp', 'plates', 'pinmap', 'lights', 'hubcaps', 'wallshelf'], bed: ['tarp', 'hooks', 'lights', 'plates'], cook: ['pans', 'wallshelf', 'hubcaps', 'plates'], work: ['tools', 'hubcaps', 'plates', 'pinmap'], other: ['plates', 'hooks', 'hubcaps'] },
     eastern: { live: ['scrolls', 'vases', 'lattice', 'scroll', 'booksh', 'scrolls', 'fan'], bed: ['scroll', 'lattice', 'vases', 'scroll'], cook: ['pans', 'herbs', 'vases'], work: ['tools', 'scroll', 'vases', 'tools'], other: ['scroll', 'lattice', 'vases'] } };   // fans and paper lanterns are rare indoors (QC eastern panel: one set on every wall)
-  const S = SETS[name] || SETS.medieval;
+  // no weapons, trophies or hanging meat in a cozy world, whose people may be animals
+  const S = unarmedWorld() ? Object.fromEntries(Object.entries(SETS[name] || SETS.medieval).map(([room, list]) => [room, list.filter((x) => !/^(arms|antlers|hams)$/.test(x))])) : SETS[name] || SETS.medieval;
 
   // ---------------------------------------------------------------- the wall behind it: panelling, studs, wall lights
   const panelled = (pl, q) => !kit && (pl.tier === 'patrician' || pl.tier === 'merchant' || pl.tier === 'civic') && ['live', 'bed'].includes(kindOf(q.t));
@@ -205,7 +207,7 @@ export function makeDressing(h, kit) {
       used.set(ru, n); } }
 
   // ---------------------------------------------------------------- a rug (or rushes, or mats) in the middle of a room
-  function floors(rooms, pl, zOf, clear, seed, g, tall) { if (['dojo', 'cinema', 'station', 'club', 'gaming', 'shopfloor'].includes(pl.venue)) return;   /* mats, seats and dance floors of their own */ let nRug = 0; for (const [i, q] of rooms.entries()) { const w = q.x1 - q.x0 + 1, d = q.y1 - q.y0 + 1, k = kindOf(q.t); if (q.open || q.floor === 'tiles' || q.t === 'ward' || q.t === 'cell' || w < 3 || d < 3 || pl.tier === 'church' || pl.tier === 'works' || pl.kind === 'church') continue;
+  function floors(rooms, pl, zOf, clear, seed, g, tall) { if (['dojo', 'cinema', 'station', 'club', 'gaming', 'shopfloor', 'gym', 'smithy', 'stable', 'guardhall', 'baths', 'brewery', 'enchanter'].includes(pl.venue)) return;   /* mats, seats and dance floors of their own */ let nRug = 0; for (const [i, q] of rooms.entries()) { const w = q.x1 - q.x0 + 1, d = q.y1 - q.y0 + 1, k = kindOf(q.t); if (q.open || q.floor === 'tiles' || q.t === 'ward' || q.t === 'cell' || w < 3 || d < 3 || pl.tier === 'church' || pl.tier === 'works' || pl.kind === 'church') continue;
       if (pl.H && (pl.H.inn || pl.H.ale) && q.t === 'hall') continue;   /* no carpet under the drinkers: a taproom's floor is scrubbed flags or boards */ if (!kit && pl.tier === 'artisan' && hash(seed, i, 4) % 2 === 0) continue; if ((name === 'cyber' || name === 'space' || name === 'scrap') && (!/merchant|patrician/.test(pl.tier || '') || k !== 'live' || nRug++)) continue;   /* one rug in a rich flat, none elsewhere (QC cyber panel: a rug mid-floor in every room) */ if (name === 'eastern' && !(k === 'live' && /merchant|patrician|civic/.test(pl.tier || '') && hash(seed, i, 6) % 3)) continue;   /* an eastern house: bare tile and boards, a carpet only in a rich man's hall, no tatami in Chinese rooms */ const poor = !kit && (pl.tier === 'poor' || pl.tier === 'artisan'); if (!(k === 'live' || k === 'bed' || (poor && k !== 'work')) || (!kit && pl.tier === 'artisan' && k === 'live' && hash(seed, i) % 3 === 0)) continue;   // a carpet on the floor was a rich man's thing: artisans strew rushes or leave the boards bare
       const W = Math.min(w - 1.2, k === 'bed' ? 2.6 : 3.6), D = Math.min(d - 1.2, W > 3 ? 2.2 : 1.8); let best = null, bs = -1e9; const nw = Math.ceil(W), nd = Math.ceil(D);
       for (let x = q.x0; x + nw - 1 <= q.x1; x++) for (let y = q.y0; y + nd - 1 <= q.y1; y++) { let s = 0; for (let a = 0; a < nw; a++) for (let b = 0; b < nd; b++) { const c = clear(x + a, y + b); s += c === 0 ? 1 : c === 1 ? -.6 : -30; } s -= .25 * Math.hypot(x + nw / 2 - (q.x0 + q.x1 + 1) / 2, y + nd / 2 - (q.y0 + q.y1 + 1) / 2); if (s > bs) { bs = s; best = [x + nw / 2, y + nd / 2]; } }

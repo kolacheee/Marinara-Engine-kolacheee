@@ -451,7 +451,7 @@ try {
     assert.equal(withOdda.statusCode, 200, withOdda.body);
     const takeAway = await putEdits({ places: [{ id: ashford.id, name: "Newhaven" }] });
     assert.equal(takeAway.statusCode, 400);
-    assert.match(takeAway.json().error, /edits remove something that the game's story uses/);
+    assert.match(takeAway.json().error, /story still uses something that these edits remove/);
     assert.equal(
       (await putEdits({ addedPeople: [odda], places: [{ id: ashford.id, name: "Newhaven" }] })).statusCode,
       200,

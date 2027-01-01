@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { setKitPeriod } from '../hd2d/kits.js';
 
 /** The interior kit a world kit's rooms are furnished with (null: the medieval one). */
-export const HOUSE_KIT = { modern_day: 'modern', modern_supernatural: 'modern', the_1920s: 'modern', cyberpunk: 'cyber', space_opera: 'space', post_apocalyptic: 'scrap', wuxia_xianxia: 'eastern', wuxia: 'eastern' };
+export const HOUSE_KIT = { modern_day: 'modern', modern_supernatural: 'modern', the_1920s: 'modern', cyberpunk: 'cyber', space_opera: 'space', post_apocalyptic: 'scrap', zombie_outbreak: 'modern', nuclear_winter: 'modern', drowned_world: 'modern', wuxia_xianxia: 'eastern', wuxia: 'eastern' };
 export const houseKit = (setting) => (Object.hasOwn(HOUSE_KIT, setting || '') ? HOUSE_KIT[setting] : null);
 
 const cache = new Map();

@@ -54,6 +54,7 @@ import {
   worldPremiseAsked,
   type WorldBrief,
   worldWarUnwanted,
+  worldPlayerText,
 } from "@marinara-engine/shared";
 import { type StoredChatRecord, parseMeta, parseJSON, parseChatCharacterIds } from "./game-chat-records.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
@@ -722,6 +723,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         parsedCreateGameInput.setupConfig.worldKit,
         setupCalendarText(parsedCreateGameInput.setupConfig, preferences),
         gameWorld.brief.environments.find((each) => each.place === "world" && each.season)?.season,
+        gameWorld.edits?.begins?.day,
       );
     // A cozy world asks for light violence, unless the player chose otherwise (the rating's own text asks for danger).
     if (gameWorld?.edits?.cozy) parsedCreateGameInput.setupConfig.violence ??= "mild";
@@ -872,6 +874,13 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // Fill names on the game's resolved connection before its first compile and snapshot.
     if (gameWorld && setupConfig.worldKit && !sentSnapshot) {
       const namingAbort = createResponseAbortTracker(null, getChatGenerationTimeoutMs(), "World place names");
+      // It can take minutes, so the wizard's Stop reaches it as the chat's generation, as it does world setup. Nothing
+      // of the game is saved yet: the wizard stays open on the player's choices.
+      const stop = new AbortController();
+      const generations = getActiveGenerations();
+      const naming: ActiveAgentRun = { abortController: stop, backendUrl: null, messageId: null, swipeIndex: null };
+      const stoppable = generations && !generations.has(sessionChat.id);
+      if (stoppable) generations.set(sessionChat.id, naming);
       try {
         const brief = await createWorldWriting(db).ensureWorldPlaceNames(
           setupConfig,
@@ -884,14 +893,19 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
           },
           () => {
             namingAbort.touch();
-            return namingAbort.signal;
+            return AbortSignal.any([namingAbort.signal, stop.signal]);
           },
         );
+        stop.signal.throwIfAborted();
         // What the player's own words settled above is not in the setup's copy of the brief.
         const { war, startSize } = gameWorld.brief;
         if (brief) gameWorld.brief = { ...(war && { war }), ...(startSize && { startSize }), ...settled(brief) };
+      } catch (error) {
+        if (!stop.signal.aborted) throw error;
+        return rejectGenerationOutput(reply, 499, { error: "World setup stopped." });
       } finally {
         namingAbort.cleanup();
+        if (stoppable && generations.get(sessionChat.id) === naming) generations.delete(sessionChat.id);
       }
     }
     // The world is made once, here, and kept as the chat's snapshot before any reader can see it.
@@ -1345,6 +1359,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // else what the setup chose, else the Experience's or its story's own. Without it the story arc could
     // start somewhere the first scene then contradicts (#9084).
     const setupStory = setupWorld ? gameStoryFromMetadata(meta, setupWorld) : null;
+    // Who the world's maker made the player, as every turn tells it (game-gm-prompt-runtime.ts).
+    const madePlayer = worldPlayerText(setupWorld?.edits?.player, personaCard !== null);
+    if (madePlayer) personaCard = [personaCard ?? "Name: Player", madePlayer].join("\n");
     const setupIntro = gameIntroFor(
       readGameIntro(meta.gameExperienceIntro) ?? setupStory?.intro,
       readGameIntroChoice(meta.gameIntro),

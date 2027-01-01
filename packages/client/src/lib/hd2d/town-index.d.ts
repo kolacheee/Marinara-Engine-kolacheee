@@ -1,5 +1,6 @@
 // Types for the HD-2D town index (town-index.js).
-import type { WorldTown } from "@marinara-engine/shared";
+import type { WorldTown, WorldTownBuilding } from "@marinara-engine/shared";
+import type { Hd2dVenueDoor } from "./town-scene.js";
 export interface Hd2dTownIndex {
   city: boolean;
   maps: [number, number];
@@ -20,7 +21,10 @@ export function placeWorldTown(
 export function venueDoors(
   town: WorldTown | null | undefined,
   byKey: ReadonlyMap<string, string>,
-): Array<readonly [string, string]>;
+  kit?: string | null,
+): Hd2dVenueDoor[];
+/** What a building sells over a counter, or null; `room` names a shop furnished for one trade. */
+export function buildingShop(building: WorldTownBuilding, kit?: string | null): { room?: string } | null;
 /** The door for a building the story goes to and the town didn't name: a planned one of its kind, else a free house. */
 export function toldDoor(
   index: Hd2dTownIndex,
@@ -28,7 +32,7 @@ export function toldDoor(
   taken: ReadonlySet<string>,
   chron?: { empty?: number; ruined?: number; owned?: number[] } | null,
 ): string | null;
-export function townBrief(index: Hd2dTownIndex, people?: number): string;
+export function townBrief(index: Hd2dTownIndex, people?: number, made?: boolean): string;
 /** What the story's placings ask of the town generator: building type, the role it stands by. */
 export function townWishes(town: WorldTown | null | undefined): Array<{ type: string; role: string; anchor?: string }>;
 export function spotWords(

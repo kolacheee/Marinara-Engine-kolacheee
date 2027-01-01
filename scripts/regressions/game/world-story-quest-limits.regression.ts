@@ -19,12 +19,15 @@ import {
   storyAsPlayed,
   storyCapabilityMinor,
   storyObjectives,
+  storyPaceNotice,
+  storyQuestTripsText,
   storyState,
   storyTurn,
   storyTurnPromptText,
   type GameWorld,
   type StoryScriptInput,
 } from "../../../packages/shared/src/index.js";
+import { gameStoryClock } from "../../../packages/server/src/services/game/time.service.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
 assert.ok(parsed.ok);
@@ -58,6 +61,8 @@ const away = game.world.places.find((place) => ["Ashford", "Millbrook"].includes
 
 type Quest = NonNullable<StoryScriptInput["quests"]>[number];
 const HOUR = 60;
+// A game that has saved no time yet still has a clock: its first limit was begun without one and never ran out.
+assert.equal(typeof gameStoryClock(undefined), "number");
 
 /** A game played reply by reply: each turn's clock, and what the Game Master wrote after the Engine's own part. */
 function play(quests: Quest[]) {
@@ -135,8 +140,12 @@ const after: Quest = {
   assert.equal(lost.state.flags.lost, 11, "the limit's own and the quest's");
   assert.ok(lost.tells.some((tell) => tell.startsWith("Time is up") && tell.includes("The river takes the bell.")));
   assert.equal(lost.state.lasting, undefined, "nothing is counted any more");
+  // Lost for good: the Game Master is reminded of it on the turns after (Sonnet builder playtest, 2026-12-31).
+  const said = storyTurnPromptText(play([bell]).story, next(200 + 48 * HOUR));
+  assert.match(said, /Quests that are over\.[^\n]*\n- "The drowned bell": lost\. .*The river takes the bell\./);
   const [first, second] = log(200 + 48 * HOUR);
   assert.equal(first!.failed, true);
+  assert.equal(first!.late, true);
   assert.equal(first!.left, undefined);
   assert.equal(second!.title, "After the flood");
 }
@@ -252,6 +261,48 @@ const after: Quest = {
   );
   assert.match(refused([{ ...after, after: [{ quest: "after", is: "failed" }] }]), /waits for itself/);
   refused([{ ...bell, limit: { hours: 1, turns: 1 } }]);
+}
+
+// ── What the Game Master is told so a quest moves on: how far it is, what the Engine itself gives, and that nothing new
+// stands in the way of a party that got nowhere for several replies (live playtest, 2026-12-31) ──
+{
+  const { story, next } = play([
+    {
+      id: "book",
+      title: "The survey",
+      summary: "Bring the survey back.",
+      steps: [
+        { text: "Look around.", done: { on: "gm" } },
+        { text: "Reach the town.", done: { on: "arrive", place: away.id } },
+      ],
+      reward: [{ give: { item: "Old survey" } }],
+    },
+  ]);
+  const replies: string[] = [];
+  const reply = (clock: number, said?: string) => {
+    const turn = next(clock, said);
+    replies.push(`${turn.prepend}${said ?? ""}`);
+    return turn;
+  };
+  const first = reply(100);
+  assert.match(storyTurnPromptText(story, first), /Engine itself puts "Old survey" in the party's inventory/);
+  assert.ok(storyQuestTripsText(story, first, game, start.id).includes(`${away.name} about`));
+  assert.equal(storyQuestTripsText(story, first, game, away.id), "");
+  // From out in the land, only the way still ahead.
+  const near = { x: away.at.x + (start.at.x - away.at.x) / 50, y: away.at.y + (start.at.y - away.at.y) / 50 };
+  assert.notEqual(
+    storyQuestTripsText(story, first, game, start.id, near),
+    storyQuestTripsText(story, first, game, start.id),
+  );
+  assert.equal(
+    storyQuestTripsText(story, first, game, start.id, start.at),
+    storyQuestTripsText(story, first, game, start.id),
+  );
+  let turn = first;
+  for (let n = 1; n <= 4; n++) turn = reply(100 + n);
+  assert.match(storyPaceNotice(story, turn, replies.slice(0, 4))!, /^This reply takes the party no further/);
+  for (let n = 5; n <= 7; n++) turn = reply(100 + n);
+  assert.match(storyPaceNotice(story, turn, replies)!, /^The party has been at "The survey" for 7 replies/);
 }
 
 console.log("world-story-quest-limits: ok");

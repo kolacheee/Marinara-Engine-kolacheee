@@ -135,10 +135,17 @@ export function worldTrip(
   toId: string,
   means?: WorldTravelMeans | null,
 ): WorldRoute | null {
-  if (fromId === toId) return null;
   const place = (id: string) => game.world.places.find((each) => each.id === id);
-  const [from, to] = [place(fromId), place(toId)];
-  if (!from || !to) return null;
+  // A place inside a settlement is as far as the settlement (live playtest, 2027-01-01: no time was told for a cheese
+  // house in the next town).
+  const onMap = (id: string) => {
+    let at = place(id);
+    while (at && at.rank === undefined && !worldIsSite(game, at.id) && at.parentId) at = place(at.parentId);
+    return at?.rank !== undefined ? at : place(id);
+  };
+  const [from, to] = [onMap(fromId), onMap(toId)];
+  if (!from || !to || from === to) return null;
+  [fromId, toId] = [from.id, to.id];
   const added = [
     ...(worldIsSite(game, fromId) ? siteLinks(game, from, to, false) : []),
     ...(worldIsSite(game, toId) ? siteLinks(game, to, from, true) : []),
@@ -205,6 +212,10 @@ export function worldSiteLocks(
         : "open");
     if (lock !== "open") locks.set(site.id, lock);
   }
+  // A building or a room inside a settlement is shut only where its maker said so, and to be seen all the same (Sonnet
+  // builder playtest, 2027-01-01: a lab its maker had locked stood open in the station).
+  for (const { place, lock } of game.edits?.sites ?? [])
+    if (lock !== "open" && !locks.has(place) && !worldIsSite(game, place)) locks.set(place, "sealed");
   if (!locks.size) return locks;
   for (const reply of replies)
     for (const tag of readGameDungeonTags(reply)) {

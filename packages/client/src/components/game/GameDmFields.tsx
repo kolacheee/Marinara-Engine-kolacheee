@@ -62,11 +62,11 @@ export function GameDmFields({ value, onChange, multiplayer, hideStory, storyOnl
   return (
     <div className="flex flex-col gap-3">
       {!storyOnly && (
-        <div>
+        <div className="@container">
           <label id={labelId} className="mb-1.5 block text-xs font-medium text-[var(--foreground)]">
             {t("game.dm.fields.whoRuns")}
           </label>
-          <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-labelledby={labelId}>
+          <div className="grid gap-2 @lg:grid-cols-3" role="radiogroup" data-cards="" aria-labelledby={labelId}>
             {MODES.map(({ mode, icon: Icon }) => (
               <button
                 key={mode}
@@ -75,7 +75,7 @@ export function GameDmFields({ value, onChange, multiplayer, hideStory, storyOnl
                 aria-checked={value.dmMode === mode}
                 onClick={() => onChange({ dmMode: mode })}
                 className={cn(
-                  "flex flex-col justify-start rounded-lg p-3 text-left text-xs ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/60",
+                  "flex min-w-0 flex-col justify-start break-words rounded-lg p-3 text-left text-xs ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/60",
                   value.dmMode === mode
                     ? "bg-[var(--primary)]/10 ring-[var(--primary)]/40"
                     : "bg-[var(--secondary)] ring-[var(--border)] hover:ring-[var(--primary)]/20",

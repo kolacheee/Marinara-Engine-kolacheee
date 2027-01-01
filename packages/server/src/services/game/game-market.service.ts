@@ -11,12 +11,18 @@ import {
   rulesetMarketInspectKey,
   normalizeCharacterLookupName,
   resolveRulesetValueRef,
+  isSettingMarket,
+  rulesetMarketLevel,
   rulesetMarketPlace,
+  rulesetMarketPrice,
   rulesetMarketQuoter,
   rulesetSheetItems,
   type GameInventoryMarket,
   type GameInventoryStack,
   type GamePlace,
+  type GameWorld,
+  worldPlaceForTag,
+  type RulesetDefinition,
   type RulesetItemBook,
   type RulesetLiveStates,
   type RulesetMarketDay,
@@ -63,6 +69,22 @@ export interface GameRepliesBefore {
   marketPlaces: Array<string | null>;
   /** For each of `scoped`, the reply's message id (null for what earlier sessions carried in). */
   replyIds: Array<string | null>;
+}
+
+const GREEN =
+  /\b(?:orchards?|gardens?|groves?|vineyards?|meadows?|pastures?|paddocks?|clearings?|graveyards?|churchyards?|cemeter(?:y|ies))$/iu;
+/** Where the Game Master is told of a market: the world's start before any place is said, and none among the trees of an
+ *  orchard (Sonnet builder playtest, 2027-01-01: it sold matchbooks and diner meals). */
+export function marketPlaceIn(
+  world: GameWorld | null | undefined,
+  place: GamePlace | null,
+  ladder: Parameters<typeof worldPlaceForTag>[2],
+): GamePlace | null {
+  if (!world) return place;
+  const start = world.world.places.find((each) => each.id === world.world.startId);
+  const here = place ?? (start ? (worldPlaceForTag(world, start.name, ladder) ?? { name: start.name }) : null);
+  const own = here?.name && world.world.places.find((each) => each.name === here.name);
+  return own && own.rank === undefined && !own.sells?.length && GREEN.test(own.name) ? { name: own.name } : here;
 }
 
 /** The reply's extra that says which world-set market place its turn was at (`gameMarketDayFor`). */
@@ -265,6 +287,12 @@ export async function gameMarketDayFor(
   };
 }
 
+/** Who sells where no settlement is known (a miller, a carter on the road): the setting's smallest market. The story had told
+ *  of arrows paid for and the purchase was refused (live playtest, 2027-01-01). A ruleset's own market keeps to its places. */
+function peddlersPlace(market: NonNullable<NonNullable<RulesetDefinition["items"]>["market"]>) {
+  return market.places[0] ? (rulesetMarketPlace(market, market.places[0].id) ?? null) : null;
+}
+
 /**
  * A maker of the market a Game Master's buys and sales are answered at, for a game whose ruleset
  * declares one (a fresh market for each reading of a reply, since a market counts what the reply buys
@@ -282,6 +310,8 @@ export async function loadGameMarket(
   place: GamePlace | null,
   live: RulesetLiveStates | null | undefined,
   day?: RulesetMarketDay,
+  /** What the map's town card asks for the party's rooms here. */
+  rooms?: GameRoomsAsk | null,
 ): Promise<(() => GameInventoryMarket) | undefined> {
   if (resolved?.status !== "ok" || !resolved.definition.items?.market) return undefined;
   const { definition } = resolved;
@@ -305,7 +335,9 @@ export async function loadGameMarket(
     const evaluated = evaluateRulesetSheetLive(definition, build, live?.[normalizeCharacterLookupName(name)], held);
     return resolveRulesetValueRef(definition, build, only.value, evaluated) >= only.atLeast;
   };
-  const at = place?.size ? (rulesetMarketPlace(market, place.size) ?? null) : null;
+  const at =
+    (place?.size ? rulesetMarketPlace(market, place.size) : undefined) ??
+    (isSettingMarket(market) ? peddlersPlace(market) : null);
   const layerOptions = gameRulesetLayerOptions(resolved);
   // Who may spot a fake (1.802): every card, the player's first, each with their own bag and live state.
   const spotter = (card: (typeof cards)[number]): RulesetSpotter => ({
@@ -324,11 +356,83 @@ export async function loadGameMarket(
     },
     seed: chatId,
   };
-  return () => rulesetMarketQuoter(definition, book, at, meets, layerOptions, day, spotting);
+  return () =>
+    marketWithPlainWares(
+      rulesetMarketQuoter(definition, book, at, meets, layerOptions, day, spotting),
+      definition,
+      rooms,
+      layerOptions,
+    );
 }
 
 /** What an everyday ware the setting's shop doesn't list costs, in days of food. */
 const EVERYDAY_WARES: Partial<Record<WorldWareTrade, number>> = { meal: 1, paper: 2, remedy: 4, dress: 8 };
+
+/** What every general store has beside its food, and a healer's or smith's work (Sonnet wuxia playtest, 2027-01-01: a torch,
+ *  a rope and the physician were told as paid for and refused). In days of food as well. */
+const STORE_WARES =
+  /\b(?:torch(?:es)?|ropes?|cords?|twine|lanterns?|candles?|lamps?|(?:lamp )?oil|tinder ?box(?:es)?|flint|matches|sacks?|satchels?|blankets?|bedrolls?|waterskins?|canteens?|flasks?|chalk|shovels?|spades?|hooks?|nails|pitons?|needles?|thread|soap|buckets?|pots?|pans?)\b/iu;
+const TREATMENT = /\b(?:physicians?|healers?|doctors?|surgeons?|medics?)\b|\b(?:treatment|wound care|stitches)\b/iu;
+
+/** What a ruleset prices in its own list or not at all: never sold as a plain salve. */
+const LISTED_KIND =
+  /\b(?:potions?|elixirs?|philt(?:er|re)s?|antidotes?|antitoxins?|serums?|stims?|stimpa\w*|medkits?|scrolls?|magic\w*|enchanted)\b/iu;
+const LODGING =
+  /\b(?:rooms?|lodgings?|beds?|cots?|bunks?)\b|\bnight(?:['’]s \p{L}+)? (?:at|in) (?:the|an?) (?:inn|tavern|hostel|hotel)\b/iu;
+const FURNITURE = /\b(?:bedrolls?|bed ?(?:frames?|sheets?|linens?)|keys?)\b/iu;
+/** In days of plain food. */
+const PLAIN_WARES: Partial<Record<WorldWareTrade, number>> = { meal: 1 / 3, paper: 1, remedy: 2, dress: 5 };
+
+/**
+ * A pie, clean bandages or a room for the night in a ruleset game whose market is the setting's: the ruleset lists armor
+ * and rope and nothing of the kind, so the story's inn sold nothing (Sonnet Pathfinder playtest, 2027-01-01).
+ */
+export function marketWithPlainWares(
+  quoter: GameInventoryMarket,
+  definition: RulesetDefinition,
+  rooms?: GameRoomsAsk | null,
+  layerOptions?: Parameters<typeof rulesetMarketPrice>[4],
+): GameInventoryMarket {
+  const { items } = definition;
+  if (!isSettingMarket(items?.market)) return quoter;
+  const coins = (items?.currencies ?? []).flatMap((family) => family.units.map((unit) => ({ unit, family })));
+  const costed = [
+    items?.plainDay,
+    ...(definition.catalogs ?? [])
+      .flatMap((catalog) => catalog.entries ?? [])
+      .filter((entry) => entry.item?.cost && worldWareTrade(entry.label) === "meal")
+      .map((entry) => entry.item!.cost),
+  ].find((cost) => cost && coins.some(({ unit }) => unit.id === cost.unit));
+  const coin = coins.find(({ unit }) => unit.id === costed?.unit);
+  const least = coin?.family.units.find((unit) => unit.value === 1);
+  if (!costed || !coin || !least) return quoter;
+  const day = costed.amount * coin.unit.value;
+  return {
+    ...quoter,
+    quote: (request) => {
+      const quote = quoter.quote(request);
+      if (quote.ok || quote.reason !== "unknown-item" || LISTED_KIND.test(request.item)) return quote;
+      const lodging = LODGING.test(request.item) && !FURNITURE.test(request.item);
+      const days = lodging ? 1 : PLAIN_WARES[worldWareTrade(request.item)];
+      const level = rulesetMarketLevel(items!.market!, request.level);
+      if (!days || !level) return quote;
+      const cost = { amount: Math.max(1, Math.round(day * days)), unit: least.id };
+      const price = rulesetMarketPrice(definition, cost, level.times, request.count, layerOptions);
+      if (!price) return quote;
+      const nights = lodging && rooms ? Math.max(1, Math.ceil(request.count / Math.max(1, rooms.members))) : 0;
+      return {
+        ok: true,
+        item: "",
+        name: request.item,
+        service: lodging,
+        family: price.family,
+        owed: nights ? rooms!.price * nights : price.owed,
+        price: nights === 1 ? rooms!.said : price.said,
+        level: level.label,
+      };
+    },
+  };
+}
 
 /** A jar of wine, a pie, a salve or a hat is sold wherever there is a market, though the setting's own list doesn't
  *  name it: refused, the story still told the coins going over the counter (Sonnet modern and wuxia playtests,
@@ -351,10 +455,14 @@ export function marketWithEverydayWares(
       if (quote.ok || quote.reason !== "unknown-item") return quote;
       const gear = place ? marinaraStoryGearFor(request.item, 1, place) : undefined;
       if (gear) return quoter.quote({ ...request, item: gear.name });
-      const days = EVERYDAY_WARES[worldWareTrade(request.item)];
+      const treatment = TREATMENT.test(request.item) && !/\b(?:kits?|bags?|books?|robes?)\b/iu.test(request.item);
+      const days = treatment
+        ? 6
+        : (EVERYDAY_WARES[worldWareTrade(request.item)] ??
+          (STORE_WARES.test(request.item) && !LISTED_KIND.test(request.item) ? 2 : undefined));
       if (!days) return quote;
       const like = quoter.quote({ ...request, item: food, count: request.count * days });
-      return like.ok ? { ...like, item: "", name: request.item } : quote;
+      return like.ok ? { ...like, item: "", name: request.item, ...(treatment ? { service: true } : {}) } : quote;
     },
   };
 }
@@ -417,7 +525,7 @@ export function loadGameKitMarket(
 ): GameInventoryMarket | undefined {
   const market = kitItems.definition.items?.market;
   if (!market) return undefined;
-  const at = place?.size ? (rulesetMarketPlace(market, place.size) ?? null) : null;
+  const at = (place?.size ? rulesetMarketPlace(market, place.size) : undefined) ?? peddlersPlace(market);
   const quoter = marketWithEverydayWares(
     rulesetMarketQuoter(kitItems.definition, book, at, () => true),
     kitItems,

@@ -613,7 +613,17 @@ export function generateDungeonMap(setId: string, seed: number, size: DungeonMap
   const carved = carvedLayout(set.id, width, height, random);
   if (carved) {
     if (carved.way) carved.props[carved.way.y * width + carved.way.x] = -1;
-    return finishDungeonMap({ set: set.id, seed, width, height, ground: carved.ground, rooms: carved.rooms, random, ...(carved.way ? { exits: [carved.way] } : {}), preset: carved.props });
+    return finishDungeonMap({
+      set: set.id,
+      seed,
+      width,
+      height,
+      ground: carved.ground,
+      rooms: carved.rooms,
+      random,
+      ...(carved.way ? { exits: [carved.way] } : {}),
+      preset: carved.props,
+    });
   }
   let ground: DungeonGround[];
   let rooms: DungeonRoom[];
@@ -662,22 +672,23 @@ export function finishDungeonMap(input: {
 }): DungeonMap {
   const { width, height, ground, rooms, random, exits, preset } = input;
   // Liquid: a pool inside some rooms, never on their edge, so a room stays walkable round it.
-  if (!preset) for (const room of rooms) {
-    if (room.w < 5 || room.h < 5 || random() > 0.35) continue;
-    const pw = 1 + Math.floor(random() * (room.w - 4));
-    const ph = 1 + Math.floor(random() * (room.h - 4));
-    const px = room.x + 2 + Math.floor(random() * (room.w - pw - 3));
-    const py = room.y + 2 + Math.floor(random() * (room.h - ph - 3));
-    const poured: number[] = [];
-    for (let y = py; y < py + ph; y++)
-      for (let x = px; x < px + pw; x++)
-        if (ground[y * width + x] === "floor") {
-          ground[y * width + x] = "liquid";
-          poured.push(y * width + x);
-        }
-    // A pool that would cut the floor in two is not poured.
-    if (!floorConnected(ground, width)) for (const i of poured) ground[i] = "floor";
-  }
+  if (!preset)
+    for (const room of rooms) {
+      if (room.w < 5 || room.h < 5 || random() > 0.35) continue;
+      const pw = 1 + Math.floor(random() * (room.w - 4));
+      const ph = 1 + Math.floor(random() * (room.h - 4));
+      const px = room.x + 2 + Math.floor(random() * (room.w - pw - 3));
+      const py = room.y + 2 + Math.floor(random() * (room.h - ph - 3));
+      const poured: number[] = [];
+      for (let y = py; y < py + ph; y++)
+        for (let x = px; x < px + pw; x++)
+          if (ground[y * width + x] === "floor") {
+            ground[y * width + x] = "liquid";
+            poured.push(y * width + x);
+          }
+      // A pool that would cut the floor in two is not poured.
+      if (!floorConnected(ground, width)) for (const i of poured) ground[i] = "floor";
+    }
   // Walls: rock that borders an open cell (eight ways).
   const isOpen = (x: number, y: number) =>
     x >= 0 && y >= 0 && x < width && y < height && ground[y * width + x] !== "rock" && ground[y * width + x] !== "wall";
@@ -743,22 +754,23 @@ export function finishDungeonMap(input: {
       if (ground[i] === "floor" && (map.props[i] === -1 || map.props[i] === DUNGEON_EXIT_PROP)) open++;
     return n === open;
   };
-  if (!preset) for (const room of rooms) {
-    const want = 1 + Math.floor(random() * Math.max(1, Math.floor((room.w * room.h) / 12)));
-    for (let k = 0, tries = 0; k < want && tries < 20; tries++) {
-      const x = room.x + Math.floor(random() * room.w);
-      const y = room.y + Math.floor(random() * room.h);
-      const i = at(map, x, y);
-      if (ground[i] !== "floor" || map.props[i] !== -1) continue;
-      const slots = [0, 1, 2, 3, 4, 6, 7];
-      map.props[i] = slots[Math.floor(random() * slots.length)]!;
-      if (!reachable()) {
-        map.props[i] = -1;
-        continue;
+  if (!preset)
+    for (const room of rooms) {
+      const want = 1 + Math.floor(random() * Math.max(1, Math.floor((room.w * room.h) / 12)));
+      for (let k = 0, tries = 0; k < want && tries < 20; tries++) {
+        const x = room.x + Math.floor(random() * room.w);
+        const y = room.y + Math.floor(random() * room.h);
+        const i = at(map, x, y);
+        if (ground[i] !== "floor" || map.props[i] !== -1) continue;
+        const slots = [0, 1, 2, 3, 4, 6, 7];
+        map.props[i] = slots[Math.floor(random() * slots.length)]!;
+        if (!reachable()) {
+          map.props[i] = -1;
+          continue;
+        }
+        k++;
       }
-      k++;
     }
-  }
   return map;
 }
 
@@ -1433,7 +1445,7 @@ const BUILDING_LOOKS: ReadonlyArray<[RegExp, string]> = [
     "building_keep",
   ],
   [
-    /\b(manors?|mansions?|estate|villa|hall|house|lodge|palace|chateau|(?:way|coaching |relay |post )-?(?:stations?|inns?|house)|inns?|taverns?|farm(?:house|stead)s?|(?:wind|water)?mills?|granary|barns?|tollhouse)\b/u,
+    /\b(manors?|mansions?|estate|villa|hall|house|lodge|palace|chateau|(?:way|coaching |relay |post )-?(?:stations?|inns?|house)|inns?|taverns?|farm(?:house|stead)?s?|ranch(?:es)?|homesteads?|cottages?|(?:wind|water)?mills?|granary|barns?|tollhouse)\b/u,
     "building_manor",
   ],
 ];
@@ -1486,6 +1498,21 @@ export function dungeonSetFor(kind: string | undefined, family: string | undefin
   const wanted: DungeonKind =
     kind === "cave" || kind === "dungeon" || kind === "station" ? kind : family === "scifi" ? "station" : "dungeon";
   return DUNGEON_SETS.find((set) => set.kind === wanted)!;
+}
+
+/** The set a map drawn by hand is shown in: what its name says it is, else plain concrete in a setting of our own time or
+ *  after it, and a dungeon's stone elsewhere (Sonnet builder playtest, 2027-01-01: a pumping station after the end of the
+ *  world was a crypt with tombs in it). */
+export function dungeonSetForHandMap(
+  place: { name?: string; tags?: readonly string[] },
+  family: string | undefined,
+): DungeonSet {
+  const concrete = ["modern", "jazz_age", "cyberpunk", "wasteland"].includes(family ?? "");
+  return (
+    dungeonSetForPlace(place, family) ??
+    dungeonBuildingSetForName(place.name ?? "", family) ??
+    dungeonSetFor(undefined, family, concrete ? "bunker" : undefined)
+  );
 }
 
 /** Which of the map's areas a cell is in (1-based), or 0 for a passage between them. */

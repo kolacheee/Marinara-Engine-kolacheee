@@ -48,6 +48,11 @@ assert.deepEqual(
     "cyberpunk",
     "space_opera",
     "post_apocalyptic",
+    "zombie_outbreak",
+    "nuclear_winter",
+    "drowned_world",
+    "gothic_horror",
+    "small_town_horror",
   ],
 );
 for (const kit of kits) {

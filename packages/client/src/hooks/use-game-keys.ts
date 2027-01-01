@@ -122,8 +122,10 @@ export function useGameKeys({
       const onChoice = [...choices].includes(document.activeElement as HTMLButtonElement);
       if (choices.length && key === "Enter" && event.timeStamp - pagedAt < PAGING_MS)
         return take(() => (pagedAt = event.timeStamp));
-      if (choices.length && (key === "ArrowDown" || key === "ArrowUp" || (key === "Enter" && !onChoice)))
-        return take(() => stepFocus(choices, key));
+      if (choices.length && (key === "ArrowDown" || key === "ArrowUp")) return take(() => stepFocus(choices, key));
+      // Enter only picks the choice the player has moved to: it also turns the pages, and one press too many named the
+      // wrong murderer and ended the game (Sonnet builder playtest, 2027-01-01).
+      if (choices.length && key === "Enter" && !onChoice) return take(() => undefined);
       if (key === "Enter") {
         // a focused button keeps Enter for itself
         if (event.target instanceof Element && event.target.closest("button, a, summary, [role='button']")) return;

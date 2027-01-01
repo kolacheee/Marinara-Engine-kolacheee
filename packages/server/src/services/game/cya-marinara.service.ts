@@ -6,6 +6,7 @@ import {
   CYA_PLACE_OPENINGS,
   activeGamePartyCards,
   assignCombatTactics,
+  combatWeatherEffects,
   companySplitFightCards,
   MARINARA_CONSUMABLES,
   MARINARA_DAMAGE_TYPES,
@@ -41,6 +42,7 @@ import {
   type CyaState,
   type MarinaraBestiarySetting,
   type MarinaraEncounterFoe,
+  type MarinaraLevelUp,
   type MarinaraFighter,
   type MarinaraFoeBrief,
   type GameInventoryCoin,
@@ -51,6 +53,7 @@ import {
   marinaraOwnedAmmo,
   marinaraOwnsWoundingAmmo,
   toldAbsent,
+  toldOutInSpace,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
@@ -58,6 +61,7 @@ import { logger } from "../../lib/logger.js";
 import type { ChatMessage } from "../llm/base-provider.js";
 import { roomAwayCharacters } from "../multiplayer/fight-players.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
+import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { cyaLandOpenings } from "./cya-cast.service.js";
 import { cyaCastKept, CyaRefused, cyaStillThere, cyaStoryBefore, type CyaGame, type CyaRules } from "./cya-rules.js";
 import {
@@ -80,6 +84,7 @@ import { marinaraPickReasons } from "./marinara-director.service.js";
 import { marinaraFightEnd, marinaraFightStart } from "./marinara-fight-start.service.js";
 import { regionFightMenu, regionFightPlan, regionSpawnGame } from "./region-spawns.service.js";
 import { latestStoryFight, storyFightPromptText } from "./story-fight.service.js";
+import { resolveCombatWeather } from "./weather.service.js";
 import { buildPartyNpcId } from "../generation/game-party-utils.js";
 
 // The AI reasons log stays on for every fight (playtesting rule): each pick the Engine makes for a fighter, written out.
@@ -443,6 +448,22 @@ async function partyOf(game: CyaGame) {
   return { members, player };
 }
 
+/** ", now level 2 (HP +2, Skill +1)": what the level brought, as the other styles' spoils say it. */
+function levelTold(ups: readonly MarinaraLevelUp[], level: number): string {
+  if (!ups.length) return "";
+  const grew = new Map<string, number>();
+  const add = (name: string, by: number | undefined) => by && grew.set(name, (grew.get(name) ?? 0) + by);
+  for (const up of ups) {
+    add("HP", up.pools?.hp);
+    add("MP", up.pools?.mp);
+    for (const [stat, by] of Object.entries(up.gains))
+      if (stat !== "hp" || !up.pools?.hp) add(stat === "hp" ? "HP" : `${stat[0]!.toUpperCase()}${stat.slice(1)}`, by);
+  }
+  const said = [...grew].map(([name, by]) => `${name} +${by}`).join(", ");
+  const grown = ups.every((up) => up.classOnly) ? ", and their class grew" : `, now level ${level}`;
+  return `${grown}${said ? ` (${said})` : ""}`;
+}
+
 export const cyaMarinaraRules: CyaRules = {
   id: CYA_MARINARA_PROVIDER,
   plays: (game) => !game.definition && marinaraPlaysCya(game.meta),
@@ -558,6 +579,11 @@ export const cyaMarinaraRules: CyaRules = {
       dungeonFight: settled.dungeonFight,
       ...(settled.walkId ? { walkId: settled.walkId } : {}),
     };
+    const weather = resolveCombatWeather(
+      meta.gameWeather ?? (await createGameStateStorage(db).getLatestCommitted(chatId))?.weather,
+      undefined,
+      toldOutInSpace(cast.scene) ? "exposed" : "sheltered",
+    );
     const state = createCyaMarinaraFight({
       id: `${chatId}:${game.anchor}`,
       seed: tacticsSeed,
@@ -566,6 +592,7 @@ export const cyaMarinaraRules: CyaRules = {
       playerRuns: playerRuns.length ? playerRuns : [started.party[0]!.id],
       profiles,
       difficulty: normalizeGameDifficulty(setup.difficulty),
+      ...(weather && combatWeatherEffects(weather).harmPercent ? { weather } : {}),
       place: cast.openings,
       coin: purse.marks,
       rations,
@@ -718,7 +745,7 @@ async function finishMarinaraCya(tx: DB, chatId: string, state: CyaState): Promi
         },
       });
       for (const grown of end.growth) {
-        const ups = grown.levelUps.length ? `, now level ${grown.level}` : "";
+        const ups = levelTold(grown.levelUps, grown.level);
         if (grown.xp) lines.push(`${grown.name} gains ${Math.round(grown.xp)} XP${ups}.`);
         if (grown.tamed) lines.push(`${grown.name} tamed ${grown.tamed}.`);
         if (grown.fallen) lines.push(`${grown.name} has fallen.`);

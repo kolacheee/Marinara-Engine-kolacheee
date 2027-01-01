@@ -1,4 +1,4 @@
-import { PARTY_HELD_PROMPT, STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
+import { PARTY_HELD_PROMPT, rulesetNumberStands, STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
 import type {
   RulesetClocks,
   GameActiveState,
@@ -38,6 +38,7 @@ import {
   type StoryScript,
   type GameIntro,
   recordOrEmpty,
+  worldCast,
 } from "@marinara-engine/shared";
 import type { CharacterSpriteInfo } from "./sprite.service.js";
 import { TTS_EMOTION_CUE_GUIDANCE } from "../tts-emotion-guidance.js";
@@ -749,7 +750,7 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
     `<game>`,
     `You are driving an RPG/VN game:`,
     `- Genre: ${ctx.genre}.`,
-    `- Setting: ${ctx.setting}.`,
+    `- Setting: ${ctx.setting?.trim().replace(/[.]$/u, "")}.`,
     `- Tone: ${ctx.tone}.`,
     `- Difficulty: ${ctx.difficulty}.`,
   ];
@@ -1168,10 +1169,15 @@ function renderRulesetKindCheckLine(
         `When there are two possible outcomes, add branch="label" to this tag and write the branch block described under DICE.`,
       ]
     : [];
+  // Dice or a chance that come only from a sheet: a person of the story throws the player's best ones (strangerSkill).
+  const outsiders =
+    resolution.kind === "dice-sum"
+      ? "anyone outside the party rolls a plain die."
+      : "somebody outside the party (a doctor, a guide) can roll too, named in who: the engine gives them fitting dice, so ask for that check rather than telling how they did.";
   // With no character of their own, a check without a roller would be rolled off a blank sheet.
   const whoSays = playerIsParty
-    ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. Name the member who performs the action, meaning the one whose player wrote that action. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
-    : `Add who="Character Name" to roll for a party member; without who, the check is rolled for the player. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
+    ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. Name the member who performs the action, meaning the one whose player wrote that action. If a who value could match more than one party member, the check is not rolled; ${outsiders} For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
+    : `Add who="Character Name" to roll for a party member; without who, the check is rolled for the player. If a who value could match more than one party member, the check is not rolled; ${outsiders} For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
   const whoClause = `${whoSays} An option in [choices:] that you will ask a check for ends with that check in parentheses, by its name on the sheet.`;
   // Every ruleset has a ladder, so every ruleset can be asked for a step by name.
   // Somebody who rolls against it, where this kind of dice can have two sides (1.885).
@@ -1566,7 +1572,9 @@ function renderRulesetKindCheckLine(
     return [
       `- [skill_check: skill="Name" difficulty="Step"] - ${ruleset.gm.checkGuidance}`,
       `The engine rolls ${dice.count}d${dice.sides}, and the check succeeds when the roll is ${way} the character's number from the sheet. Steps: ${steps}.`,
-      `Name the step with difficulty=; dc="N" changes the number by N (for a hard or easy situation), and dc="0" leaves it unchanged. In the record, dc is the number the roll was compared with.`,
+      rulesetNumberStands(ruleset)
+        ? `Name the step with difficulty= and write no dc: the number itself never changes. In the record, dc is the number the roll was compared with.`
+        : `Name the step with difficulty=; dc="N" changes the number by N (for a hard or easy situation), and dc="0" leaves it unchanged. In the record, dc is the number the roll was compared with.`,
       opposedClause,
       whoClause,
       ...(criticalSuccess ? [`Critical success: ${criticalWords(criticalSuccess)}.`] : []),
@@ -3103,7 +3111,18 @@ export function setupStoryPromptText(world: GameWorld | null | undefined, writte
   const opening = story.events
     .filter((event) => event.when.on === "start")
     .flatMap((event) => event.do.flatMap((action) => ("tell" in action ? [action.tell] : [])));
-  const people = (world.edits?.addedPeople ?? []).map(
+  // The maker's own people, and whoever of the world offers a quest of the story.
+  const added = world.edits?.addedPeople ?? [];
+  const offer = new Set(quests.flatMap((quest) => (quest.from ? [quest.from] : [])));
+  for (const person of added) offer.delete(person.id);
+  const offering = offer.size
+    ? world.world.places.flatMap((each) =>
+        worldCast(world, each.id)
+          .filter((person) => offer.delete(person.id))
+          .map(({ name, kind, role }) => ({ name, species: kind, role, placeId: each.id })),
+      )
+    : [];
+  const people = [...added, ...offering].map(
     (each) =>
       `${each.name}${each.species ? `, ${each.species}` : ""}${each.role ? `, ${each.role}` : ""}${place(each.placeId) ? ` (${place(each.placeId)})` : ""}`,
   );

@@ -158,3 +158,15 @@ export function rulesetRulesSummary(definition: RulesetDefinition, t: TFunction)
   if (resolution.pool.abilityPlusAbility) lines.push(t("game.ruleset.rules.abilityPlusAbility"));
   return lines;
 }
+
+/** A ruleset's difficulty steps as a table shows them: what the roll must reach, how many successes it needs, or
+ *  what the step does to the number rolled against. */
+export function rulesetLadderRows(definition: RulesetDefinition): Array<{ label: string; value: string }> {
+  return definition.resolution.difficultyLadder.map((step) => {
+    if ("successes" in step) return { label: step.label, value: String(step.successes) };
+    if (definition.resolution.kind !== "roll-against") return { label: step.label, value: String(step.dc) };
+    const divided = "divide" in step && step.divide ? `÷${step.divide}` : "";
+    const moved = step.dc || !divided ? `${step.dc < 0 ? "" : "+"}${step.dc}` : "";
+    return { label: step.label, value: [divided, moved].filter(Boolean).join(" ") };
+  });
+}

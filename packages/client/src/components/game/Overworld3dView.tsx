@@ -357,9 +357,16 @@ export function Overworld3dView({
                         ? "game.overworld3d.caravanHold"
                         : nearNode.kind === "fish"
                           ? "game.overworld3d.gatherHoldFish"
-                          : "game.overworld3d.gatherHold",
+                          : nearNode.kind === "game"
+                            ? "game.overworld3d.gatherHoldHunt"
+                            : "game.overworld3d.gatherHold",
                     { item: nearNode.item ?? "" },
                   )}
+              {nearNode.showing === "legendary" && nearNode.legend
+                ? ` ${t("game.overworld3d.gatherSeesLegend", { legend: nearNode.legend })}`
+                : nearNode.showing === "rare" && nearNode.rare
+                  ? ` ${t("game.overworld3d.gatherSeesRare", { rare: nearNode.rare })}`
+                  : ""}
             </span>
             <button type="button" onClick={() => void take(nearNode)}>
               {t(
@@ -369,7 +376,9 @@ export function Overworld3dView({
                     ? "game.overworld3d.caravanButton"
                     : nearNode.kind === "fish"
                       ? "game.overworld3d.fishButton"
-                      : "game.overworld3d.gatherButton",
+                      : nearNode.kind === "game"
+                        ? "game.overworld3d.huntButton"
+                        : "game.overworld3d.gatherButton",
               )}
             </button>
           </div>

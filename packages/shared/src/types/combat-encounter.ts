@@ -185,6 +185,10 @@ export interface RulesetEncounterBlueprint {
   inLair?: boolean;
   /** The story says it has no weapon: it fights with what its body has. */
   unarmed?: boolean;
+  /** What the story says it is armed with. */
+  armed?: string;
+  /** The whole health the story gives it in numbers; a ruleset fight reads it. */
+  toldHealth?: number;
   /** Where the Game Master starts it on the board; a ruleset fight reads it. */
   start?: CombatStartPlace;
   /** What the Game Master gave it to have on it (1.795), the ruleset's items by name, one a line; a

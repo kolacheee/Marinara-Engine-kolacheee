@@ -52,6 +52,7 @@ export const MARINARA_BESTIARY_SETTINGS = [
   "cyberpunk",
   "space_opera",
   "post_apocalyptic",
+  "zombie_outbreak",
 ] as const;
 export type MarinaraBestiarySetting = (typeof MARINARA_BESTIARY_SETTINGS)[number];
 
@@ -65,11 +66,13 @@ export const MARINARA_BESTIARY_SETTING_FAMILY: Record<MarinaraBestiarySetting, s
   cyberpunk: "scifi",
   space_opera: "scifi",
   post_apocalyptic: "wasteland",
+  zombie_outbreak: "wasteland",
 };
 
 /** The setup wizard's genres and the setting each names, most specific first (as world/loot.ts). */
 const GENRE_SETTINGS: Array<[RegExp, MarinaraBestiarySetting]> = [
   [/\bcyberpunk\b/i, "cyberpunk"],
+  [/\bzombie apocalypse\b|\bzombie outbreak\b|\bwalking dead\b/i, "zombie_outbreak"],
   [/\bpost-?apocalyptic\b|\bwasteland\b/i, "post_apocalyptic"],
   [/\bwuxia\b|\bxianxia\b|\bcultivation\b|\bmartial arts\b/i, "wuxia_xianxia"],
   [/\b1920s\b|\bnoir\b|\bjazz age\b|\bprohibition\b/i, "the_1920s"],
@@ -86,6 +89,10 @@ export function marinaraBestiarySetting(
 ): MarinaraBestiarySetting | null {
   if (kitId && (MARINARA_BESTIARY_SETTINGS as readonly string[]).includes(kitId))
     return kitId as MarinaraBestiarySetting;
+  // nuclear winter and the drowned world share the wasteland's foes for now (sub-settings plan)
+  if (kitId === "nuclear_winter" || kitId === "drowned_world") return "post_apocalyptic";
+  // the haunted kits meet the hidden world's restless dead, hauntings, packs and covens
+  if (kitId === "gothic_horror" || kitId === "small_town_horror") return "modern_supernatural";
   if (!genre) return null;
   return GENRE_SETTINGS.find(([pattern]) => pattern.test(genre))?.[1] ?? null;
 }
@@ -973,6 +980,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Vent Rat", "Wire Gnawer@9", "Glitch Swarm@17"),
       space_opera: n("Hull Mite", "Cargo Gnawer@9", "Bulkhead Swarm@17"),
       post_apocalyptic: n("Ruin Rat", "Ash Gnawer@9", "Tunnel Brood@17"),
+      zombie_outbreak: n("Plague Rat", "Corpse Rat@9", "Sewer Brood@17"),
     },
   },
   {
@@ -1005,6 +1013,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Gutter Mutt", "Chromejaw@9", "Leashless Hunter@17"),
       space_opera: n("Scrub Lurcher", "Dune Lurcher@9", "Void Lurcher@17", "Lurcher Alpha@25"),
       post_apocalyptic: n("Feral Dog", "Ashland Hound@9", "Scorchfang@17", "Pack-Mother@25"),
+      zombie_outbreak: n("Feral Dog", "Starved Pack Dog@9", "Infected Hound@17", "Pack-Mother@25"),
     },
   },
   {
@@ -1029,6 +1038,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       modern_supernatural: n("Barrow Boar", "Corpse-Fed Boar@9", "Moonhide Boar@17"),
       space_opera: n("Dust Grazer", "Ridge Tusker@9", "Hullbreaker Tusker@17", "Herd Sovereign@25"),
       post_apocalyptic: n("Scrap Boar", "Gutter Tusk@9", "Furnace Hog@17", "Iron-Hide Patriarch@25"),
+      zombie_outbreak: n("Feral Pig", "Corpse-Fed Boar@9", "Infected Boar@17", "Old Tusker@25"),
     },
   },
   {
@@ -1053,6 +1063,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       modern_day: n("Black Bear", "@14"),
       space_opera: n("Bramble Ox", "Ridge Hulk@11", "Mountain-Back@21"),
       post_apocalyptic: n("Rubble Bear", "Ashback@11", "Cinder Hulk@21"),
+      zombie_outbreak: n("Zoo-Escaped Bear", "Infected Bear@11", "Ravaged Grizzly@21"),
     },
   },
   {
@@ -1079,6 +1090,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       modern_supernatural: n("Omen Crow", "Pallbearer Crow@11", "Storm-Rook@21"),
       space_opera: n("Skimmer", "Vane Glider@11", "Stormskimmer@21"),
       post_apocalyptic: n("Carrion Buzzard", "Ash Vulture@11", "Firestorm Vulture@21"),
+      zombie_outbreak: n("Carrion Crow", "Corpse Vulture@11", "Murder of Crows@21"),
     },
   },
   {
@@ -1209,6 +1221,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       modern_supernatural: n("Gallows Vine", "Graveyard Briar@11", "Hanging Tree@21"),
       space_opera: n("Snap Pod", "Lure Bloom@11", "Jungle Maw@21"),
       post_apocalyptic: n("Rot Cap", "Spore Shambler@11", "Bloom Mother@21"),
+      zombie_outbreak: n("Spore Host", "Fungal Shambler@11", "Bloom Mother@21"),
     },
   },
   // The dead and the bodiless
@@ -1232,6 +1245,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       high_fantasy: n("Barrow Bones", "Grave Legionary@11", "Ossuary Knight@21"),
       wuxia_xianxia: n("Stiff Corpse", "Iron Corpse@11", "Bronze Armour Corpse@21"),
       modern_supernatural: n("Gravewalker", "Charnel Walker@11", "Mausoleum Knight@21"),
+      zombie_outbreak: n("Walker", "Riot-Gear Walker@11", "Armoured Dead@21"),
     },
   },
   {
@@ -1254,6 +1268,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       high_fantasy: n("Ditch Ghoul", "Crypt Gorger@11", "Mound Glutton@21"),
       wuxia_xianxia: n("Corpse-Eating Ghoul", "Flesh-Hungry Ghost@11", "Bone-Gnawing Fiend@21"),
       modern_supernatural: n("Carrion Thing", "Morgue Eater@11", "Vault Gorger@21"),
+      zombie_outbreak: n("Runner", "Bloater@11", "Screamer@21"),
     },
   },
   {
@@ -1570,6 +1585,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       modern_supernatural: n("Under-Bridge Lout", "Tunnel Brute@11", "Hill Sleeper@21"),
       space_opera: n("Heavyworlder", "Gravity Brute@11", "Titan-Born@21"),
       post_apocalyptic: n("Lumbering Mutant", "Ruin Brute@11", "Ruin Colossus@21"),
+      zombie_outbreak: n("Swollen Infected", "Hulking Infected@11", "Juggernaut Infected@21"),
     },
   },
   {
@@ -1616,6 +1632,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Ripcord Kid", "Chopshop Cutter@11", "Ghost Fixer@21"),
       space_opera: n("Dock Thief", "Corsair Cutter@11", "Void Corsair@21"),
       post_apocalyptic: n("Scavenger", "Highway Raider@11", "Dust Marauder@21"),
+      zombie_outbreak: n("Looter", "Road Bandit@11", "Raider Chief@21"),
     },
   },
   {
@@ -1641,6 +1658,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Chrome Brawler", "Razor Enforcer@11", "Corporate Executioner@21"),
       space_opera: n("Hired Gun", "Boarding Cutter@11", "Warlord's Champion@21"),
       post_apocalyptic: n("Pit Fighter", "Arena Butcher@11", "Warlord@21"),
+      zombie_outbreak: n("Scav Enforcer", "Camp Bruiser@11", "Warlord@21"),
     },
   },
   {
@@ -1667,6 +1685,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Corp Security", "Riot Trooper@11", "Tower Guard Captain@21"),
       space_opera: n("Patrol Trooper", "Line Marine@11", "Bulwark Sergeant@21"),
       post_apocalyptic: n("Hold Guard", "Wall Keeper@11", "Gate Captain of the Hold@21"),
+      zombie_outbreak: n("Safe-Zone Guard", "Barricade Keeper@11", "Safe-Zone Marshal@21"),
     },
   },
   {
@@ -1691,6 +1710,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Gang Shooter", "Optic-Wired Gunner@11", "Rooftop Ghost@21"),
       space_opera: n("Blaster Trooper", "Rail Gunner@11", "Ghost Sniper@21"),
       post_apocalyptic: n("Junk Shooter", "Watchtower Rifle@11", "Longshot Hermit@21"),
+      zombie_outbreak: n("Rooftop Shooter", "Camp Sniper@11", "Bell-Tower Rifle@21"),
     },
   },
   {
@@ -1737,6 +1757,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Chrome Cultist", "Firmware Preacher@11", "Uplink Prophet@21"),
       space_opera: n("Void Cultist", "Null Preacher@11", "Starless Hierarch@21"),
       post_apocalyptic: n("Ash Cultist", "Cinder Preacher@11", "Last-Fire Prophet@21"),
+      zombie_outbreak: n("Pilgrim of the Dead", "Rot Preacher@11", "Prophet of the Turning@21"),
     },
   },
   {
@@ -1762,6 +1783,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Street Medic", "Chop Clinic Surgeon@11", "Black-Clinic Chief@21"),
       space_opera: n("Corpsman", "Combat Medic@11", "Fleet Surgeon@21"),
       post_apocalyptic: n("Patch-Up", "Hold Doctor@11", "Old Mother of the Hold@21"),
+      zombie_outbreak: n("Camp Medic", "Safe-Zone Doctor@11", "Cure-Seeker@21"),
     },
   },
   {
@@ -1786,6 +1808,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Gang Lieutenant", "Crew Boss@11", "Kingpin@21"),
       space_opera: n("Squad Leader", "Deck Officer@11", "Fleet Captain@21"),
       post_apocalyptic: n("Raider Herald", "Road Boss@11", "Warlord's Voice@21"),
+      zombie_outbreak: n("Crew Boss", "Camp Boss@11", "Safe-Zone Governor@21"),
     },
   },
   {
@@ -1857,6 +1880,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       space_opera: n("Picket Mote", "Cutter Drone@11", "Lattice Node@21"),
       post_apocalyptic: n("Junk Rotor", "Old-War Drone@11", "Sky-Warden Relic@21"),
       modern_day: n("Backyard Buzzer", "Watchlist Drone@8", "@17"),
+      zombie_outbreak: n("Stray Police Drone", "Quarantine Drone@11", "Cordon Warden@21"),
     },
   },
   {
@@ -1912,6 +1936,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Data Mite", "Cache Leech@11", "Zero-Day Ghost@21"),
       space_opera: n("Prism Mite", "Prism Skitter@11", "Prism Seraph@21"),
       post_apocalyptic: n("Glow Grub", "Glow Hopper@11", "Glow Matriarch@21"),
+      zombie_outbreak: n("Lucky Stray Cat", "Silver Fox@11", "White Stag of the Ruins@21"),
     },
   },
   {
@@ -1940,6 +1965,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Cred-Chip Courier", "Black-Card Courier@11", "Vault Key Courier@21"),
       space_opera: n("Ore Tick", "Platinum Tick@11", "Iridium Tick@21"),
       post_apocalyptic: n("Scrap-Gold Beetle", "Brass Beetle@11", "Reactor-Gold Beetle@21"),
+      zombie_outbreak: n("Shiny-Thief Magpie", "Jackpot Magpie@11", "Vault Magpie@21"),
     },
   },
 ];
@@ -1981,10 +2007,21 @@ export function marinaraEnemyFamilyByName(
       .toLowerCase();
   const wanted = plain(name);
   if (!wanted) return undefined;
-  return [...FAMILY_BY_ID.values()].find((family) =>
+  const named = [...FAMILY_BY_ID.values()].find((family) =>
     family.names[setting]?.some((band) => band.name.toLowerCase() === wanted),
   );
+  // "Night watchman" in a 1920s heist stood and fought as a Pickpocket (Sonnet builder playtest, 2027-01-01).
+  if (named || !GUARD_NAME.test(wanted)) return named;
+  // (an "Old-World Sentry" is a machine of another setting, not somebody on watch)
+  const elsewhere = [...FAMILY_BY_ID.values()].find((family) =>
+    Object.values(family.names).some((bands) => bands?.some((band) => band.name.toLowerCase() === wanted)),
+  );
+  const guard = FAMILY_BY_ID.get("shieldbearer");
+  return !elsewhere || elsewhere === guard ? guard : undefined;
 }
+/** Somebody whose work is standing guard, whatever the setting calls its own. */
+const GUARD_NAME =
+  /(?:^|\s)(?:guards?|guards?(?:man|men|woman|women)|watch(?:man|men|woman|women)|night ?watch|bodyguards?|sentry|sentries|constables?|police ?(?:man|men|woman|women|officers?)|patrol ?(?:man|men|woman|women))$/u;
 
 /** What a foe with a name of its own is drawn as: "Bell Wardens" that are Barrow Bones are skeletons (Sonnet builder
  *  playtest, 2026-12-31: they were dogs on the map and guards in the fight). A person is drawn from their name. */

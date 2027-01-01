@@ -8,6 +8,7 @@ import { TOOLS } from './pastimes.js';
 import { CYCLE } from './motion.js';
 import { inColours } from './colours.js';
 import { makeKin, NEIGHBOURS, PEOPLES } from './peoples.js';
+import './animal-folk.js';
 import { unarmedWorld } from '../../unarmed-world';
 import { disarmed } from './unarmed.js';
 
@@ -19,11 +20,11 @@ const near = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 
 const dice = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** Someone of a setting; race: one of PEOPLES, or none for a human */
-export function resident(p, set, race) { const r = dice(p.seed * 7 + 3), who = person(p.seed, { ...p, set }); return race && PEOPLES[race] ? makeKin(who, race, r, who) : who; }
+export function resident(p, set, race) { const r = dice(p.seed * 7 + 3), who = person(p.seed, { ...p, set }); const [people, animal] = (race ?? '').split(':'); return PEOPLES[people] ? makeKin(who, people, r, animal ? { ...who, variant: animal } : who) : who; }
 /** n different ones of a list */
 const some = (list, n, r) => { const left = [...list], out = []; while (left.length && new Set(out).size < n) out.push(...left.splice(Math.floor(r() * left.length), 1)); return out; };
 /** Who shares a roof is of one people. people: { share: 0..1, races: names } for this town, else six to nine peoples the setting is used to, others in the next town */
-function peopling(list, set, people, seed) { const N = NEIGHBOURS[set] ?? NEIGHBOURS.medieval, all = (people?.races ?? N.races).filter((x) => PEOPLES[x]), r = dice(seed * 131 + 17), races = people?.races ? all : some(all, 6 + Math.floor(r() * 4), r), share = races.length ? people?.share ?? N.share : 0, homes = new Map(); return list.map((p) => { const key = p.home ?? 'own' + p.seed; if (!homes.has(key)) homes.set(key, r() < share ? races[Math.floor(r() * races.length)] : null); return p.role === 'guard' ? null : homes.get(key); }); }
+function peopling(list, set, people, seed) { const N = NEIGHBOURS[set] ?? NEIGHBOURS.medieval, all = (people?.races ?? N.races).filter((x) => PEOPLES[x.split(':')[0]]), r = dice(seed * 131 + 17), races = people?.races ? all : some(all, 6 + Math.floor(r() * 4), r), share = races.length ? people?.share ?? N.share : 0, homes = new Map(); return list.map((p) => { const key = p.home ?? 'own' + p.seed; if (!homes.has(key)) homes.set(key, r() < share ? races[Math.floor(r() * races.length)] : null); return p.role === 'guard' && share < 1 ? null : homes.get(key); }); }
 
 /** Who shares a roof is much of a colour, and the town as mixed as it is told to be. */
 const SKINS = TAILOR.SKIN;

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { showConfirmDialog } from "../../lib/app-dialogs";
 import {
   AlertTriangle,
   Camera,
+  Hammer,
   Heart,
   Info,
   Pencil,
@@ -17,10 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import {
-  GAME_LIFE_SKILLS,
-  GAME_LIFE_SKILL_MAX,
-  gameLifeSkillLevel,
-  gameLifeSkillPointsAt,
+  type GameHurt,
   type GameLifeSkillPoints,
   type GameLoyaltyWork,
   gameLoyaltyBand,
@@ -43,6 +42,7 @@ import { useBackdropDismiss } from "../../hooks/use-backdrop-dismiss";
 import { GameRulesetSheet } from "./GameRulesetSheet";
 import type { HostSheetBase } from "../../features/multiplayer/host-game-turn";
 import { MarinaraClassSheet } from "./MarinaraClassSheet";
+import { LifeSkillsPanel } from "./LifeSkillsPanel";
 import { readMarinaraCardProgression } from "@marinara-engine/shared";
 import { memberClass } from "./menu/member-bars";
 import { rulesetSheetLevel } from "../../lib/ruleset-sheet-view";
@@ -88,6 +88,8 @@ export interface CharacterSheetCard {
   avatarCrop?: AvatarCrop | null;
   /** `min` and `label` come from a persona card's status bar. */
   stats?: Array<{ name: string; value: number; max?: number; color?: string; min?: number; label?: string }>;
+  /** What weighs on them in an MRPG game, in words: injuries, hunger. */
+  conditions?: string[];
   inventory?: Array<{ name: string; quantity?: number; location?: string }>;
   customFields?: Record<string, string>;
   gameCard?: GameCharacterSheetGameCard;
@@ -142,11 +144,14 @@ interface GameCharacterSheetProps {
    *  level, which is from before the ruleset. */
   rulesetPinned?: boolean;
   /** Classic Marinara classes: the class kept on this party member's card. */
-  marinara?: { chatId: string; stored: unknown };
+  marinara?: { chatId: string; stored: unknown; hurts?: readonly GameHurt[] };
   /** Homes (fork): the homes this character owns or rents, alone or with others. */
   homes?: ReadonlyArray<{ words: string; place: string; how: string; owners: string[]; priceWords?: string }>;
   /** What this character has practised at gathering, crafting and trade (hookup plan, phase 9). */
+  /** The practised Overworld skills; left out in a game with no world, where nobody practises them. */
   lifeSkills?: GameLifeSkillPoints;
+  /** Whether the setting has magic, for the player's own character (a companion's loyalty says it too). */
+  magic?: boolean;
   /** How a companion feels about the company, and what work they like. */
   loyalty?: { value: number; magic: boolean };
 }
@@ -373,7 +378,7 @@ function SectionHeader({ icon, title, className }: { icon: React.ReactNode; titl
 export function GameCharacterSheet({
   card,
   sheetBase,
-  onClose,
+  onClose: closeNow,
   onSave,
   onRegenerate,
   onAvatarSelect,
@@ -383,9 +388,21 @@ export function GameCharacterSheet({
   marinara,
   homes,
   lifeSkills,
+  magic = true,
   loyalty,
 }: GameCharacterSheetProps) {
   const { t: localizeUi } = useSettingWords();
+  const unsavedRef = useRef(false);
+  const onUnsaved = useCallback((unsaved: boolean) => void (unsavedRef.current = unsaved), []);
+  const onClose = useCallback(() => {
+    if (!unsavedRef.current) return closeNow();
+    void showConfirmDialog({
+      title: localizeUi("game.ruleset.sheet.unsavedTitle"),
+      message: localizeUi("game.ruleset.sheet.unsavedMessage"),
+      confirmLabel: localizeUi("game.ruleset.sheet.unsavedClose"),
+      tone: "destructive",
+    }).then((sure) => sure && closeNow());
+  }, [closeNow, localizeUi]);
   const backdropDismiss = useBackdropDismiss(onClose);
   // With the game's ruleset, the level is the ruleset sheet's (none when it has no `level`); the game
   // card's own level is from before the ruleset and can be stale.
@@ -588,15 +605,6 @@ export function GameCharacterSheet({
   const tastes = loyalty ? gameWorkTastes(card.title, loyalty.magic) : null;
   const workName = (work: GameLoyaltyWork) =>
     localizeUi(work === "guarding" ? "game.loyalty.guarding" : `game.lifeSkills.${work}`);
-  const practised = GAME_LIFE_SKILLS.flatMap((skill) => {
-    const points = lifeSkills?.[skill];
-    if (!points) return [];
-    const level = gameLifeSkillLevel(points);
-    const from = gameLifeSkillPointsAt(level);
-    const span = gameLifeSkillPointsAt(level + 1) - from;
-    const progress = level >= GAME_LIFE_SKILL_MAX ? 100 : Math.round(((points - from) / span) * 100);
-    return [{ skill, level, progress }];
-  });
 
   return (
     <div
@@ -825,32 +833,6 @@ export function GameCharacterSheet({
               </div>
             </div>
           )}
-          {practised.length > 0 && (
-            <div className="mt-2 text-[0.6875rem]" data-component="GameCharacterSheet.LifeSkills">
-              <span className="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                {localizeUi("game.lifeSkills.title")}
-              </span>
-              <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
-                {practised.map(({ skill, level, progress }) => (
-                  <li key={skill} className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1">
-                      {localizeUi("game.lifeSkills.line", { skill: localizeUi(`game.lifeSkills.${skill}`), level })}
-                    </span>
-                    <span
-                      role="progressbar"
-                      aria-label={localizeUi("game.lifeSkills.progress", {
-                        skill: localizeUi(`game.lifeSkills.${skill}`),
-                      })}
-                      aria-valuenow={progress}
-                      className="h-1 w-14 overflow-hidden rounded-full bg-[var(--marinara-chat-chrome-panel-border)]"
-                    >
-                      <span className="block h-full bg-[var(--primary)]" style={{ width: `${progress}%` }} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
 
         <div className="flex-1 overflow-y-auto">
@@ -875,6 +857,7 @@ export function GameCharacterSheet({
                   onRest={ruleset.onRest}
                   onRestOffers={ruleset.onRestOffers}
                   startEditing={ruleset.startEditing}
+                  onUnsaved={onUnsaved}
                 />
               ) : (
                 <p className="text-xs text-[var(--muted-foreground)]">
@@ -889,7 +872,33 @@ export function GameCharacterSheet({
           )}
           {!isEditing && marinara && (
             <div className="border-b border-[var(--marinara-chat-chrome-panel-border)] px-5 py-4">
-              <MarinaraClassSheet chatId={marinara.chatId} name={card.title} stored={marinara.stored} />
+              <MarinaraClassSheet
+                chatId={marinara.chatId}
+                name={card.title}
+                stored={marinara.stored}
+                hurts={marinara.hurts}
+                now={{
+                  hp: card.stats?.find((stat) => stat.name === "HP"),
+                  mp: card.stats?.find((stat) => stat.name === "MP"),
+                }}
+                states={card.conditions}
+                lifeSkills={lifeSkills}
+                magic={loyalty?.magic ?? magic}
+              />
+            </div>
+          )}
+          {/* Outside MRPG the practised skills get their own section: the class sheet's tab holds them there. */}
+          {!isEditing && !marinara && lifeSkills && (
+            <div
+              className="border-b border-[var(--marinara-chat-chrome-panel-border)] px-5 py-4"
+              data-component="GameCharacterSheet.LifeSkills"
+            >
+              <SectionHeader
+                icon={<Hammer size={12} />}
+                title={localizeUi("game.lifeSkills.title")}
+                className="text-[var(--muted-foreground)]"
+              />
+              <LifeSkillsPanel points={lifeSkills} magic={loyalty?.magic ?? magic} />
             </div>
           )}
           {isEditing && (

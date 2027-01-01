@@ -23,6 +23,8 @@ export interface RulesetIdeaParts {
 
 /** Furthest an idea reaches that is no weapon's shot, in cells: a shout, something thrown. */
 const FAR = 6;
+/** How far off a foe can be looked at and placed. */
+const SIGHT = 30;
 
 /** Whether a condition is something a trick may do: it hampers, and does not take somebody out of the fight. */
 const hampers = (entry: { effects?: readonly string[]; modifiers?: ReadonlyArray<{ flat?: number }> }) =>
@@ -102,6 +104,8 @@ export interface RulesetIdeaAnswer {
   scare?: unknown;
   /** One thing it takes from the target or breaks, in plain words. */
   take?: unknown;
+  /** True where it only finds out what the target is and how it is best fought. */
+  learn?: unknown;
   /** For a friend instead of against an enemy: "steady", or the condition it frees them of. */
   help?: unknown;
 }
@@ -168,6 +172,21 @@ export function rulesetIdeaAction(
     };
   }
   const [attacker, defender] = [checks(answer.attacker), checks(answer.defender)];
+  // Finding out about a foe does nothing else to it, and is done from where they stand.
+  if (answer.learn === true) {
+    const against = defender.length ? defender : parts.checks.slice(0, 1).map((one) => one.id);
+    if (!attacker.length || !against.length) return null;
+    return {
+      id,
+      kind: "contest",
+      label,
+      budget: main,
+      targets: { side: "enemy", count: 1 },
+      reach: SIGHT,
+      contest: { id, attacker, defender: against, ties: "defender", learns: true },
+      uses,
+    };
+  }
   // Done with a weapon of theirs (a braced shot, a low cut), it is that weapon's blow, with its own reach and odds.
   const swung = own.some((one) => one.id === answer.attack) && !push && !answer.scare && !take;
   if (attacker.length && defender.length && !swung) {

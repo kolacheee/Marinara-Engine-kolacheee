@@ -12,9 +12,8 @@ import {
   marinaraDrawnAs,
   marinaraEnemyName,
   marinaraFoeAiHints,
-  GAME_HURT_STAT,
+  applyGameHurts,
   gameHurts,
-  gameHurtShare,
   rollGameHurt,
   withGameHurt,
   type GameHurt,
@@ -269,11 +268,7 @@ export function marinaraFightStart(input: {
     }
     const fighter = marinaraPartyFighter(member.id, member.name, progression);
     // An injury that has not healed lowers what it is to (game-hurts.ts).
-    const { hurts } = gameHurts(card, input.day ?? 1);
-    for (const hurt of hurts) {
-      const stat = GAME_HURT_STAT[hurt.part];
-      fighter.stats[stat] = Math.round(fighter.stats[stat] * gameHurtShare([hurt], stat));
-    }
+    applyGameHurts(fighter.stats, gameHurts(card, input.day ?? 1).hurts);
     if (input.ammo?.length && fighter.archetype === "marksman") fighter.ammoOwned = [...input.ammo];
     if (input.woundingAmmo && fighter.archetype === "marksman") fighter.ammoWounds = true;
     fighters.push(fighter);
@@ -329,6 +324,7 @@ export function marinaraFightStart(input: {
       },
     };
   });
+  const partyLevel = Math.max(1, ...fighters.map((one) => one.level));
   const foes = marinaraFoeFighters({
     foes: placed ?? written,
     partyLevels: fighters.map((one) => one.level),
@@ -341,14 +337,20 @@ export function marinaraFightStart(input: {
     keepNumber: placed
       ? (input.placeFoes ?? []).filter((foe) => foe.placed).length
       : Math.max(fighters.length + 1, input.placedGroup?.count ?? 0),
-    // At the level the maker gave them they are as hard as they were made.
-    ...((placed ? input.placeFoes!.some((foe) => foe.placed === "foe") : input.placedGroup && !input.placedGroup.level)
+    // Made for a higher level than the party's they are as hard as they were made. At the party's own, two weak ones
+    // beat a hero alone every time (live playtest, 2026-12-31).
+    ...((
+      placed
+        ? input.placeFoes!.some((foe) => foe.placed === "foe" || (foe.placed === "level" && foe.level <= partyLevel))
+        : input.placedGroup && (input.placedGroup.level ?? 0) <= partyLevel
+    )
       ? { soften: true }
       : {}),
     ...(input.setting ? { setting: input.setting } : {}),
     ...(input.encounter ? { encounter: input.encounter } : {}),
   });
-  const stayedOut = placed ? [] : input.enemies.filter((foe) => foes.left.includes(foe.id)).map((foe) => foe.name);
+  // (two bandits stood in the cave's hall and one fought, with no word of the other: Sonnet playtest, 2027-01-01)
+  const stayedOut = (placed ?? input.enemies).filter((foe) => foes.left.includes(foe.id)).map((foe) => foe.name);
   // A rare treasure foe: about 1 chance encounter in 32, or when the story found one.
   // Never in a story's own fight.
   if (input.setting && !input.storyFight && (input.chance || input.treasure)) {

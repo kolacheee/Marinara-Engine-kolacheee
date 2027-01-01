@@ -261,6 +261,7 @@ function OpenMenu({ page, ...props }: GameMenuProps & { page: GameMenuPage | "ma
                 fighting={props.fighting}
                 onSendTurn={props.onSendTurn}
                 onEditSheet={props.onEditSheet?.(member.id)}
+                world={camp !== null}
               />
             ) : null
           ) : page === "company" ? (
@@ -432,7 +433,7 @@ function MainPage({
             >
               <MemberPortrait member={member} sheet={sheet} />
               <span className="gm-member__name">
-                <b>{member.name}</b>
+                <b>{member.shownAs ?? member.name}</b>
                 <small>
                   {role.name && role.level
                     ? t("game.menu.classLevel", { name: role.name, level: role.level })

@@ -344,7 +344,25 @@ export function rulesetBuilderStepVisible(
   if (profiles?.some((profile) => profile.steps?.includes(step.id))) {
     if (!rulesetBuilderActiveProfile(definition, build)?.steps?.includes(step.id)) return false;
   }
-  return !step.when || (!!build && resolveRulesetValueRef(definition, build, step.when) > 0);
+  if (step.when && !(!!build && resolveRulesetValueRef(definition, build, step.when) > 0)) return false;
+  return !build || !startsWhatIsEarned(definition, step, build);
+}
+
+/** Whether a starting-values step sets nothing but what the next level is earned with, and the sheet holds that much
+ *  already: a character who earned a level was offered its least experience in place of their own (Sonnet D&D playtest,
+ *  2027-01-01). */
+function startsWhatIsEarned(
+  definition: RulesetDefinition,
+  step: RulesetBuilderStep,
+  build: RulesetSheetBuild,
+): boolean {
+  const have = definition.sheet.advancement?.due?.have.field;
+  if (step.kind !== "initialize" || !have) return false;
+  return step.writes.every((write) => {
+    if (write.field !== have || write.value === null || typeof write.value !== "object") return false;
+    const now = build.fields[have];
+    return typeof now === "number" && now > 0 && now >= resolveRulesetValueRef(definition, build, write.value);
+  });
 }
 
 /** Sheets as the steps before one step make them, per sheet and state, so many reads build each once. */
@@ -3707,6 +3725,47 @@ export function rulesetBuilderSpendAction(
   return { ...state, spending };
 }
 
+/**
+ * The state with what was bought priced again after an earlier choice changed what it costs or starts from: ranks bought
+ * before the career was picked stayed saved but inactive, and their points were gone from the sheet without a word (Sonnet
+ * Genesys playtest, 2026-12-31). A rank that no longer fits under its top is given back. A pool that still can't pay, or
+ * holds something this character may not take, is left for the player to repair.
+ */
+export function rulesetBuilderSettleSpending(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  state: RulesetBuilderState,
+  catalogs: RulesetCatalogEntriesById,
+): RulesetBuilderState {
+  let settled = state;
+  for (const { id, rows, invalid } of rulesetBuilderSpending(definition, build, state, catalogs)) {
+    if (!invalid || rows.some((row) => row.unavailable && row.purchases.length)) continue;
+    let tried = settled;
+    for (let left = rows.reduce((sum, row) => sum + row.purchases.length, 0); left >= 0; left--) {
+      const pool = rulesetBuilderSpending(definition, build, tried, catalogs).find((one) => one.id === id);
+      if (!pool) break;
+      if (!pool.invalid || pool.canReprice) {
+        const spending = { ...tried.spending };
+        if (pool.invalid)
+          for (const row of pool.rows)
+            if (row.purchases.length) spending[row.stepId] = { ...spending[row.stepId], [row.offer.id]: row.repriced! };
+        settled = { ...tried, spending };
+        break;
+      }
+      const over = pool.rows.find((row) => row.purchases.length && row.repriced === null);
+      if (!over) break;
+      tried = {
+        ...tried,
+        spending: {
+          ...tried.spending,
+          [over.stepId]: { ...tried.spending?.[over.stepId], [over.offer.id]: over.purchases.slice(0, -1) },
+        },
+      };
+    }
+  }
+  return settled;
+}
+
 /** One starting value an initialize step writes (Capability API 1.158). */
 export interface RulesetBuilderInitializeRow {
   field: string;
@@ -3752,6 +3811,10 @@ export function rulesetBuilderInitializePreview(
     if (typeof next === "number" && field?.type === "number") {
       if (!Number.isFinite(next)) next = null;
       else {
+        // What was earned in play is never cut to a level's least.
+        const earned = build.fields[write.field];
+        if (write.field === definition.sheet.advancement?.due?.have.field && typeof earned === "number")
+          next = Math.max(next, earned);
         const held = Math.min(field.max, Math.max(field.min, next));
         next = field.integer ? Math.floor(held) : held;
       }
@@ -3795,6 +3858,40 @@ export function rulesetBuilderInitialize(
     build: { ...build, fields },
     state: { ...state, initialized: { ...state.initialized, [stepId]: written } },
   };
+}
+
+/** What an initialize step wrote as a pool's `remaining` follows the pool while the character is still being built:
+ *  points spent after the starting values were set come off the sheet too, and points given back return. A field that
+ *  no longer holds what the step wrote (experience earned or spent since, a number typed in) is left alone. */
+export function rulesetBuilderFollowRemaining(
+  definition: RulesetDefinition,
+  build: RulesetSheetBuild,
+  state: RulesetBuilderState,
+  catalogs: RulesetCatalogEntriesById,
+): { build: RulesetSheetBuild; state: RulesetBuilderState } {
+  if (state.describing || !state.initialized) return { build, state };
+  let next = { build, state };
+  for (const step of definition.sheet.builder?.steps ?? []) {
+    if (step.kind !== "initialize" || !state.initialized[step.id]) continue;
+    const following = step.writes.filter((write) => write.remaining !== undefined).map((write) => write.field);
+    if (!following.length) continue;
+    const preview = rulesetBuilderInitializePreview(definition, next.build, next.state, catalogs, step.id);
+    for (const row of preview?.rows ?? []) {
+      if (!following.includes(row.field) || row.next === null || row.written === undefined) continue;
+      if (row.now !== row.written || row.next === row.written) continue;
+      next = {
+        build: { ...next.build, fields: { ...next.build.fields, [row.field]: row.next } },
+        state: {
+          ...next.state,
+          initialized: {
+            ...next.state.initialized,
+            [step.id]: { ...next.state.initialized![step.id], [row.field]: row.next },
+          },
+        },
+      };
+    }
+  }
+  return next;
 }
 
 /** What one set of creation dice comes to (1.162): the highest `keep` faces, plus `add`, times

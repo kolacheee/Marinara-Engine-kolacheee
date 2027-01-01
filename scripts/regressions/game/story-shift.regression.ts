@@ -193,9 +193,22 @@ assert.equal(storyClockLag(watch, { hour: 21, minute: 0 }), 90);
 assert.equal(storyClockStands(watch, { hour: 22, minute: 30 }), true);
 assert.equal(storyClockStands(watch, { hour: 10, minute: 30 }), false);
 assert.equal(storyDayPartLag(watch, { hour: 22, minute: 30 }), 0);
+// "By midday" the telling has come to midday: the first light before it is over.
+assert.equal(
+  storyDayPartLag(
+    "At first light you pass the sawyers. You climb all day.\n\nBy midday on the fourth day of spring, the winding houses come into view.",
+    { hour: 13, minute: 0 },
+  ),
+  0,
+);
 const bell = "The town bell strikes twice. Day 2. Two in the morning.";
 assert.equal(storyDayPartLag(bell, { hour: 1, minute: 54 }), 6, "two at night is no morning (playtest N57)");
 assert.equal(storyDayPartLag("You stop at nine in the evening.", { hour: 15, minute: 0 }), 360);
+// An hour with no half of the day, read out after the last word for the time of day (live playtest, 2026-12-31).
+const late = "You reach the ridge at dusk. Hours later the lamps of Tallow End show. It's half past eleven.";
+assert.equal(storyDayPartLag(late, { hour: 23, minute: 28 }), 0);
+assert.equal(storyDayPartLag(late, { hour: 22, minute: 40 }), 50);
+assert.equal(storyDayPartLag("The sign says nine o'clock. Dusk falls.", { hour: 19, minute: 0 }), 0);
 assert.equal(storyNewDayLag(crawled, { day: 1, hour: 10, minute: 44 }, { day: 2, hour: 2, minute: 0 }), 0);
 const tended = '[world: minutes="10"] You sleeplessly tend the wound. [place: name="Yellow Clay Bend" day="new"]';
 assert.equal(storyNightMends(tended.replace("sleeplessly", "asleep")), undefined, "ten minutes past midnight");
@@ -229,6 +242,11 @@ assert.equal(storyNewDayLag(slept, { day: 34, hour: 15, minute: 32 }, { day: 34,
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 0, minute: 1 }), 7 * 60 - 1);
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 7, minute: 46 }), 0);
 assert.equal(storyNewDayLag(slept, { day: 35, hour: 7, minute: 0 }, { day: 35, hour: 7, minute: 0 }, true), 0);
+// Arrived late at night with nobody asleep: only just the new day, not its morning.
+const lateIn =
+  '[place: name="Stormhallow" day="new"] It is late at night and the gate is barred. A lantern moves behind it.';
+assert.equal(storyNewDayLag(lateIn, { day: 34, hour: 19, minute: 0 }, { day: 34, hour: 23, minute: 0 }), 70);
+assert.equal(storyNewDayLag(lateIn, { day: 34, hour: 22, minute: 0 }, { day: 35, hour: 0, minute: 30 }), 0);
 assert.equal(storyNewDayLag("Grey light.", { day: 34, hour: 22, minute: 0 }, { day: 34, hour: 23, minute: 0 }), 0);
 
 // The trip the player set out on is as long as they said.

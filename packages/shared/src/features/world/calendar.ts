@@ -108,8 +108,37 @@ export function worldCalendarStartTold(kit: Kit, told: string): number | undefin
   );
 }
 
-/** A kit whose year stands where the setup says play begins. A kit that says so itself keeps its own. */
-export function worldKitStarted<T extends Kit>(kit: T, told: string, held?: WorldSeason): T {
+/** The day of the year a world's own description begins on, where the only season it speaks of is the one it is set in:
+ *  "Autumn is ending early and the first snow is days away" (Sonnet builder playtest, 2027-01-01: it began in spring). */
+export function worldCalendarStartDescribed(kit: Kit, told: string): number | undefined {
+  const start = worldCalendarStartTold(kit, told);
+  if (start !== undefined) return start;
+  const season = (name: string) => WORLD_SEASONS.indexOf(name as WorldSeason) * WORLD_SEASON_DAYS;
+  if (
+    /\b(?:before|until|till) (?:the )?(?:first )?(?:snows?|winter)\b|\bfirst snows?\b[^.!?]{0,40}\b(?:days?|weeks?) away\b/iu.test(
+      told,
+    )
+  )
+    return season("winter") - WORLD_SEASON_DAYS / 9;
+  const ending =
+    /\b(spring|summer|autumn|winter) (?:is |has )?(?:end(?:s|ing|ed)|nearly over|almost over|dying)\b|\b(?:end|last days|last weeks) of (?:the )?(spring|summer|autumn|winter)\b/iu.exec(
+      told,
+    );
+  const ended = (ending?.[1] ?? ending?.[2])?.toLowerCase();
+  if (ended) return season(ended) + WORLD_SEASON_DAYS - WORLD_SEASON_DAYS / 9;
+  // (one that is still to come, or comes each year, is not the one the story is in)
+  const named = [
+    ...told.matchAll(
+      /(?<!\b(?:before|until|till|by|next|last|every|each|coming|all|always|eternal|endless)\s(?:the\s)?)\b(spring|summer|autumn|winter)\b/giu,
+    ),
+  ].map((each) => each[1]!.toLowerCase());
+  return new Set(named).size === 1 && named[0] !== "spring" ? season(named[0]!) + WORLD_SEASON_DAYS / 3 : undefined;
+}
+
+/** A kit whose year stands where the setup says play begins. A kit that says so itself keeps its own; what the world's
+ *  maker chose (`edits.begins`) comes before both. */
+export function worldKitStarted<T extends Kit>(kit: T, told: string, held?: WorldSeason, chosen?: number): T {
+  if (chosen !== undefined) return { ...kit, calendar: { ...kit.calendar, start: chosen } };
   if (kit.calendar.start !== undefined) return kit;
   // A world it is always autumn in begins in autumn, whatever date the setup tells.
   const start = held ? WORLD_SEASONS.indexOf(held) * WORLD_SEASON_DAYS : worldCalendarStartTold(kit, told);
@@ -214,14 +243,21 @@ export const worldSettingFestivals = (kit: Kit) =>
 /** The festivals on a game day: the setting's, its faiths' high days, and the fair of each settlement (`placeId`: only
  *  that one's, beside the common ones). */
 export function worldFestivalsOn(
-  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world" | "edits">,
   day: number,
   placeId?: string | null,
 ): WorldFestival[] {
   const at = yearDay(game.kit, day);
-  const setting = game.brief.ownFestivals
-    ? []
-    : FEASTS[familyOf(game.kit)]!.filter(([on]) => on === at).map(([, name, what]) => ({ name, what }));
+  // A world of only its maker's own keeps no day they never made, and a cozy one none for the dead (Sonnet builder
+  // playtest, 2026-12-31).
+  const setting =
+    game.brief.ownFestivals || game.edits?.onlyMade
+      ? []
+      : FEASTS[familyOf(game.kit)]!.filter(
+          ([on, name, what]) =>
+            on === at &&
+            !(game.edits?.cozy && /\b(?:dead|graves?|ghosts?|tomb|armistice|the lost)\b/iu.test(`${name} ${what}`)),
+        ).map(([, name, what]) => ({ name, what }));
   const own = (game.brief.festivals ?? []).flatMap((feast): WorldFestival[] => {
     if (WORLD_SEASONS.indexOf(feast.season) * WORLD_SEASON_DAYS + feast.day - 1 !== at) return [];
     const kept = feast.place === undefined ? undefined : worldPlaceNamed(game.world.places, feast.place);
@@ -240,7 +276,7 @@ export function worldFestivalsOn(
     .map((faith) => ({ name: `High day of ${faith.name}`, what: `those who keep ${faith.name} gather and give alms` }));
   const town = game.world.places.find((place) => place.id === placeId && place.rank !== undefined);
   const fair =
-    town && dayFor(game, town.id, 223) === at
+    town && !game.edits?.onlyMade && dayFor(game, town.id, 223) === at
       ? [
           {
             name: `${town.name} Fair`,
@@ -301,7 +337,7 @@ export interface GameWorldCalendarMonth extends WorldDate {
 }
 /** Every day from one to another with something on it. */
 export function worldCalendarDays(
-  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world" | "edits">,
   span: { from: number; to: number },
   who: { names: readonly string[]; placeId?: string | null; written?: PeopleWritten },
 ): WorldCalendarDay[] {
@@ -316,7 +352,7 @@ export function worldCalendarDays(
 
 /** The Game Master's lines on the date, and what the next days bring. */
 export function worldCalendarLines(
-  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world">,
+  game: Pick<GameWorld, "kit" | "seed" | "brief" | "world" | "edits">,
   day: number,
   who: { names: readonly string[]; placeId?: string | null; written?: PeopleWritten },
 ): string {

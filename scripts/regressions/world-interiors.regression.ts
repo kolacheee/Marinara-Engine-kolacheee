@@ -255,7 +255,8 @@ try {
         const interior = layOutInterior(game, town, building);
         assert.deepEqual(layOutInterior(game, town, building), interior, `${label}: the same rooms each time`);
         checkRooms(town, interior, label);
-        if (version === 2) pinned.update(JSON.stringify(interior));
+        // (the pin covers the kits it was taken on; a kit added since is checked, not pinned)
+        if (version === 2 && !["zombie_outbreak", "nuclear_winter", "drowned_world", "gothic_horror", "small_town_horror"].includes(kit.id)) pinned.update(JSON.stringify(interior));
         // Seen three-quarters on: each room's back wall two cells deep; decorations on a face (a wall with
         // floor below it, or the wall above that), never behind a tall piece standing against it.
         for (const room of interior.rooms)
@@ -546,6 +547,7 @@ try {
   assert.equal(named("Pump House Yard"), false, "a yard has no rooms");
   assert.equal(named("Courtyard of the Old Temple"), false, "nor a temple's courtyard");
   assert.equal(named("Garden behind the inn, Old Town"), false, "nor a garden behind an inn");
+  assert.equal(named("Tansy Orchard"), false, "nor an orchard");
   assert.equal(named("The Garden Shed"), true, "a shed in a garden has");
   assert.equal(named("Yard Office"), true, "and an office in a yard");
   // A house for machines is a workroom, not a hall.

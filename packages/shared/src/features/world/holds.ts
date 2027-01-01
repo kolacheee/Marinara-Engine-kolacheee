@@ -71,6 +71,8 @@ function wanted(game: GameWorld, has: ReadonlySet<WorldHoldKind>, random: () => 
     out.push({ kind: brief.startBelow, state: "lived", home: true });
     named = new Set([...named, brief.startBelow]);
   }
+  // A world of only its maker's own places gets none of the Engine's (Sonnet builder playtest, 2027-01-01).
+  if (game.edits?.onlyMade) return out;
   const start = world.places.find((place) => place.id === world.startId);
   if (family === "fantasy" && kit.scale !== "town" && start) {
     // Null: the setting's usual mix of peoples, which in high fantasy has dwarves in it.

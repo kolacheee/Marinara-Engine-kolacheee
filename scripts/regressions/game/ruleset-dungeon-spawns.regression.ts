@@ -179,3 +179,21 @@ for (const [setId, band] of [
 
 assert.deepEqual(readGameDungeonSiteTags("Quiet now. [site: cleared]"), { displaced: false, cleared: true });
 console.log("ruleset dungeon spawns: ok");
+
+// Nobody the story put at the head of a place has somebody far stronger under them.
+{
+  const scale = definition.combat!.threat!.tiers.map((tier) => tier.id);
+  const at = (one: { tier?: string }) => scale.indexOf(one.tier ?? "");
+  const weakest = [...creatures].filter((one) => at(one) >= 0).sort((a, b) => at(a) - at(b))[0]!;
+  for (let seed = 1; seed <= 8; seed++) {
+    const site = dungeonSiteFor({
+      setId: "crypt",
+      name: "Old Crypt",
+      setting: "high_fantasy",
+      band: { low: 10, high: 20 },
+      seed,
+    })!;
+    const cast = rulesetDungeonCast({ definition, creatures, partySize: 2 }, site, seed, { lord: weakest.ref })!;
+    assert.ok(at(cast.holder) <= at(weakest), `${cast.holder.label} under ${weakest.label}`);
+  }
+}

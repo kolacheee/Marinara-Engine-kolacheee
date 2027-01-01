@@ -21,6 +21,7 @@ import {
   madeDungeonWalk,
   madeDungeonWithTag,
   openGameDungeonThing,
+  placeMapWithResidents,
   readMadeDungeonTags,
   worldEditsCapabilityMinor,
   worldEditsSchema,
@@ -161,3 +162,12 @@ const walk = gameDungeonWalkSchema.parse({
 assert.match(gameDungeonToldText(null, walk, "The Old Crypt"), /opened the iron door.*has left The Old Crypt/);
 assert.match(gameDungeonToldText(map, walk, null), /^The party is in The Old Crypt\. They opened/);
 console.log("made-dungeon ok");
+
+// Whoever lives at a place stands on its map though its maker drew no spot for them, and nobody twice.
+{
+  const drawn = { id: "m9", place: "p1", width: 9, height: 5, ground: rows.join(""), entry: { x: 1, y: 2 } } as never;
+  const first = placeMapWithResidents(drawn, ["own-ann"]);
+  assert.match(JSON.stringify(first), /own-ann/);
+  assert.equal(JSON.stringify(placeMapWithResidents(first, ["own-ann"])).split("own-ann").length, 2);
+  assert.deepEqual(placeMapWithResidents(drawn, []), drawn);
+}

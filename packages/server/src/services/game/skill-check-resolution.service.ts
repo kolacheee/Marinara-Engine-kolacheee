@@ -59,6 +59,7 @@ import {
   rulesetUntrainedRule,
   rulesetDifficultyStepDc,
   rulesetLadderTargetFor,
+  rulesetNumberStands,
   rulesetPoolSize,
   rulesetPoolMaxSuccesses,
   rollDiceSumCheck,
@@ -1157,12 +1158,32 @@ export function rulesetCheckModifierFor(
   const attack = !target || target.type === "ability" ? rulesetAttackBonusFor(ruleset, skill, who) : undefined;
   if (attack !== undefined) return attack;
   if (who) {
-    // A name that matches nobody (or two cards at once) is a stranger: no modifier at all.
+    // A name that matches nobody (or two cards at once) is a stranger: no modifier at all where one is added.
     const named = ruleset.sheets.get(rulesetNamedKey(ruleset, who));
-    return named ? rulesetCheckModifier(named, target) : 0;
+    return named ? rulesetCheckModifier(named, target) : (strangerSkill(ruleset, who)?.value ?? 0);
   }
   const player = ruleset.playerKey ? ruleset.sheets.get(ruleset.playerKey) : undefined;
   return rulesetCheckModifier(player ?? ruleset.blank, target);
+}
+
+/**
+ * What somebody without a sheet (a doctor of the story) is as good as, where dice or a chance come only from a sheet: the
+ * player's own best skill. With none, a clinic doctor threw difficulty dice alone and could never succeed (Sonnet Genesys
+ * playtest, 2026-12-31). A roll that adds a number (`dice-sum`) stays neutral at 0, and a name two cards share is nobody's.
+ */
+function strangerSkill(
+  ruleset: SkillCheckRulesetContext,
+  who?: string,
+): { sheet: EvaluatedRulesetSheet; target: RulesetCheckTarget; value: number } | undefined {
+  if (!who || ruleset.definition.resolution.kind === "dice-sum") return undefined;
+  const key = rulesetNamedKey(ruleset, who);
+  if (ruleset.sheets.has(key) || ruleset.ambiguous?.has(key)) return undefined;
+  const sheet = (ruleset.playerKey ? ruleset.sheets.get(ruleset.playerKey) : undefined) ?? ruleset.blank;
+  const rated = ruleset.definition.sheet.skills.map(({ id, label }) => {
+    const target: RulesetCheckTarget = { type: "skill", id, label };
+    return { sheet, target, value: rulesetCheckModifier(sheet, target) };
+  });
+  return rated.length ? rated.reduce((best, one) => (one.value > best.value ? one : best)) : undefined;
 }
 
 /** What the sheet's own `resolution.adjust` adds to or takes off `who`'s check (or the player's), on
@@ -1618,9 +1639,10 @@ function resolveRulesetSkillCheck(
   }
   const rollerSheet =
     (rollerKey ? ruleset.sheets.get(rollerKey) : undefined) ?? (request.who ? undefined : ruleset.blank);
+  const stranger = strangerSkill(ruleset, request.who);
   const symbolRatings =
-    resolution.kind === "symbol-pool" && rollerSheet
-      ? rulesetSymbolPoolRatings(definition, rollerSheet, target)
+    resolution.kind === "symbol-pool" && (rollerSheet ?? stranger)
+      ? rulesetSymbolPoolRatings(definition, rollerSheet ?? stranger!.sheet, stranger?.target ?? target)
       : { ability: 0, rank: 0, bonusDice: 0 };
   const purchaseBase =
     resolution.kind === "symbol-pool"
@@ -1934,16 +1956,31 @@ function resolveRulesetSkillCheck(
     // Against the sheet's number (1.139): the sheet's number, with wounds, adjustments and what the
     // character's conditions and items add, is the target. A named step may divide it, and `dc` moves
     // it after that; `bonus=` is tens dice where the ruleset has them.
-    const divide = step && "divide" in step ? step.divide : undefined;
+    const number = Math.round(asBefore ?? modifier + penalty + adjust + boost);
+    // (a pushed roll stands against the number it stood against before, which names its step)
+    const named =
+      step ??
+      (request.target !== undefined && request.target !== number
+        ? resolution.difficultyLadder.find(
+            (one) => "divide" in one && one.divide && !one.dc && Math.floor(number / one.divide) === request.target,
+          )
+        : undefined);
+    const divide = (named && "divide" in named && (named.divide as number | null)) || undefined;
+    const sameStep = divide !== undefined && request.target === Math.floor(number / divide);
     const rolled = rollAgainstCheck(
       definition,
       {
-        modifier: asBefore ?? modifier + penalty + adjust + boost,
+        modifier: number,
         dc:
           request.target !== undefined
-            ? request.target - Math.round(asBefore ?? modifier + penalty + adjust + boost)
-            : Math.max(-1000, Math.min(1000, Math.round(askedDc))),
-        ...(divide && request.target === undefined ? { divide } : {}),
+            ? sameStep
+              ? 0
+              : request.target - number
+            : // (somebody with no number of their own is rolled against the one written)
+              rulesetNumberStands(definition) && !opposition && (asBefore ?? modifier) > 0
+              ? 0
+              : Math.max(-1000, Math.min(1000, Math.round(askedDc))),
+        ...(divide && (sameStep || request.target === undefined) ? { divide } : {}),
         isSave,
         tens: request.bonusDice,
       },
@@ -1962,7 +1999,9 @@ function resolveRulesetSkillCheck(
             )
             .reverse()
             .join(", ")
-        : "";
+        : divide && named && (sameStep || request.target === undefined)
+          ? `${named.label}: ${number} / ${divide}`
+          : "";
     return {
       skill: request.skill,
       // The record's difficulty is the number the roll was read against, which is what a reader needs.

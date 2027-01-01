@@ -724,10 +724,10 @@ try {
 
     const surviving = await getState(chat.id);
     assert.equal(surviving.statusCode, 200, surviving.body);
-    assert.equal(
-      surviving.json().writeOrdinal,
-      await readCounter(chat.id),
-      "the surviving experience row carries the chat's highest ordinal, so the boot comparison prefers it",
+    // The load writes settings of the game too, which take numbers of their own; only the package's own copy is compared.
+    assert.ok(
+      surviving.json().writeOrdinal > ((await readMirror(chat.id))[PACKAGE_KEY] ?? 0),
+      "the surviving experience row carries a higher ordinal than the metadata copy, so the boot comparison prefers it",
     );
   }
 

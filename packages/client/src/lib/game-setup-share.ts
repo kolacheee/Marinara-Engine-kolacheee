@@ -586,6 +586,8 @@ export function parseGameSetupShareFileJson(text: string): GameSetupShareFile {
   } catch {
     throw new Error(translate("ui.game.gamesetupshare.chooseJson"));
   }
+  if (isJsonRecord(value) && value.format === "marinara-experience")
+    throw new Error(translate("ui.game.gamesetupshare.experienceFile"));
   if (!isJsonRecord(value) || value.format !== GAME_SETUP_SHARE_FORMAT) {
     throw new Error(translate("ui.game.gamesetupshare.notSetupFile"));
   }

@@ -35,7 +35,7 @@ export function buildWorldKitWritingPrompt(input: WorldKitWritingInput): { syste
     `- "money" is what this setting pays in: its coins, each "value" how many of the smallest it is worth (the smallest is 1). "shop" lists everyday things this setting sells, each "price" in the smallest coin and "from" the smallest size that sells it (0 is the smallest on "sizes"); lodging or passage has "service": true.`,
     `- "elements" are what an elemental attack can be in this setting (five phases in wuxia, damage types in science fiction), each with the elements it "beats" and, for fire-like or lightning-like ones, "weather": "hot" (rain weakens it) or "charged" (rain strengthens it); an empty list means this setting has none (an ordinary modern town). "reactions" say what happens when one element hits a target that is still affected by another ("on" is the element already on the target, "with" is the new one): the reaction's name and how much harder the hit is ("times", 1 to 3). Leave both out to keep the six classic fantasy elements.`,
     `- "family" names the set of art and music the setting uses: one of ${WORLD_ART_FAMILIES.join(", ")} when one fits (a world of starships is scifi, the present day modern), or a new lowercase id of its own (letters, digits and underscores) when none does.`,
-    `- "scenes" are the kinds of place a fight happens in, in this setting's words, each with "like" naming the battlefield layout its board uses: one of ${TACTICAL_ENVIRONMENTS.join(", ")}. "tiles" are this setting's words for the six kinds of tile on a tactical board (plains, forest, mountain, ruin, water, wall): rubble and cover in a city, reeds and shallows in a marsh. Leave both out to keep the engine's own battlefields and tile names.`,
+    `- "scenes" are the kinds of place a fight happens in, in this setting's words, each {"label": "ruined shrine", "like": "ruins"} with "like" naming the battlefield layout its board uses: one of ${TACTICAL_ENVIRONMENTS.join(", ")}. "tiles" is one object with this setting's words for the six kinds of tile on a tactical board, {"plains": "gravel", "wall": "stone wall"} (plains, forest, mountain, ruin, water, wall): rubble and cover in a city, reeds and shallows in a marsh. Leave both out to keep the engine's own battlefields and tile names.`,
     `- "cultures" describe how people are named. Never list the names themselves. Write real cultures with respect, never as caricature. An invented setting invents its own naming customs; never fall back on English or European names for a culture that is neither.`,
     `- No text may contain line breaks, square brackets or angle brackets. "summary" is at most 400 characters, each naming note at most 600.`,
     ...(language && language.toLowerCase() !== "english"
@@ -63,7 +63,23 @@ export const WRITTEN_WORLD_KIT_ID = "written";
 export function readWrittenWorldKit(data: unknown): { ok: true; kit: WorldKit } | { ok: false; issues: string[] } {
   if (!data || typeof data !== "object" || Array.isArray(data))
     return { ok: false, issues: ["kit: Not a JSON object"] };
-  return parseWorldKit({ ...(data as Record<string, unknown>), schemaVersion: 1, id: WRITTEN_WORLD_KIT_ID });
+  const { scenes, ...kit } = data as Record<string, unknown>;
+  return parseWorldKit({
+    ...kit,
+    // Models give every list ids, which a fight's places have none of: a whole round was lost to it each time (live
+    // playtest, 2026-12-31).
+    ...(scenes === undefined || scenes === null
+      ? {}
+      : {
+          scenes: Array.isArray(scenes)
+            ? scenes.map((scene) =>
+                scene && typeof scene === "object" ? { label: scene.label ?? scene.name, like: scene.like } : scene,
+              )
+            : scenes,
+        }),
+    schemaVersion: 1,
+    id: WRITTEN_WORLD_KIT_ID,
+  });
 }
 
 /** The second turn after a refusal: the reasons, so the model can correct them. */

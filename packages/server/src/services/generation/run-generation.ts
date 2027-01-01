@@ -60,6 +60,7 @@ import {
   gameDmSettingsFromMetadata,
   hasGameDmTag,
 } from "@marinara-engine/shared";
+import { withFightLeftToStory } from "../game/cya-rules.js";
 import { GAME_STARTING_GEAR_TAKEN_KEY, readGameStartingGearTaken } from "../game/game-starting-gear.service.js";
 import {
   currentRoomGeneration,
@@ -399,6 +400,7 @@ import {
   gameDungeonFightOver,
 } from "../game/dungeon-spawns.service.js";
 import { deepRoadMapFrom, holdMapWithRoads, townBelowMapWithFolk } from "../game/game-map.service.js";
+import { withQuestItemsSourced, withoutGiftsAgain } from "../game/story-gifts.js";
 import { keepStoryDungeons, storyDungeonPlace, worldViewOutOf } from "../game/story-dungeons.service.js";
 import {
   findExistingSceneBackground,
@@ -447,6 +449,8 @@ import {
   worldHistoryAnswerText,
   applyWorldTags,
   applyStoryTags,
+  storyObjectives,
+  gameDungeonDone,
   gameStoryFromMetadata,
   readToldLedger,
   worldHomesPendingFromMetadata,
@@ -463,11 +467,14 @@ import {
   storyQuestPlaces,
   storyState,
   gameCombatStyleInPlay,
+  storyScenesAhead,
   storyTurn,
   storyChoiceShown,
   stripChoicesTags,
   storyTurnParty,
   storyPaceNotice,
+  storyQuestTripsText,
+  worldOverworldSpot,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -478,6 +485,7 @@ import {
   type StoryTurn,
   readWorldLedger,
   worldDaysTold,
+  worldMarketBook,
   worldKitItems,
   gameWorldKitFromMetadata,
   worldHomePaysRent,
@@ -495,10 +503,12 @@ import {
   gameLoyaltyLine,
   gameMayJoinLine,
   worldHasMagic,
-  worldRecipesUnknown,
+  worldRecipesUnfound,
+  worldRecipesResearched,
   type WorldActsPending,
   worldWalkSchema,
   worldWalkTags,
+  worldWalkIsCamp,
   worldWalkText,
   type WorldWalk,
   worldTown,
@@ -638,6 +648,7 @@ import {
   loadGameRulesetSheetContext,
   loadTurnRulesetCatalogs,
   renderGameRulesetSheetBlocks,
+  rulesetRestsWaiting,
   gameRulesetCardsAway,
   sheetCommandCards,
   type GameRulesetSheetContext,
@@ -651,6 +662,7 @@ import {
 import { gameLootAheadText, gameLootTagRoller } from "../game/game-loot.service.js";
 import {
   gameMarketDayFor,
+  marketPlaceIn,
   gameMarketWorldPlace,
   gameRepliesBefore,
   loadGameKitMarket,
@@ -1098,7 +1110,7 @@ import {
   addMinutes,
   createInitialTime,
   formatGameTime,
-  gameClockMinutes,
+  gameStoryClock,
   toldDaysMinutes,
   type GameTime,
 } from "../game/time.service.js";
@@ -1283,7 +1295,13 @@ import {
   resolveGameRuleset,
   type ResolvedGameRuleset,
 } from "../game/ruleset-registry.service.js";
-import { withAskedBuy, withAskedPoint, withAskedUse, withPaidCheckOnce } from "../game/asked-buys.js";
+import {
+  withAskedBuy,
+  withAskedPoint,
+  withAskedUse,
+  withPaidCheckOnce,
+  withSharedEarnings,
+} from "../game/asked-buys.js";
 import { liveWithShapesTold } from "../game/shapes-told.js";
 import { withTightGmTags } from "../game/gm-tag-spacing.js";
 import { createGameChanceStreamFilter } from "../game/chance-stream-filter.js";
@@ -2864,11 +2882,12 @@ export function createGenerationRunner(
                   // What items' uses spent of story numbers in fights (1.359), recorded this turn.
                   spends: gameStorySpends(chatMeta),
                   // The game's clock, for what being in a place does over time (1.362).
-                  clock: gameClockMinutes(chatMeta.gameTime),
+                  clock: gameStoryClock(chatMeta.gameTime),
                   // A shade carried lit (1.365), for the exposures it keeps off.
                   shade: storyPartyCarriesShade(exposureSheets),
                   player: input.userMessage ?? replies.player,
                   // The cells this turn's walks walked (map events): in town, and on a map made by hand.
+                  done: gameDungeonDone(chatMeta, game.edits?.maps),
                   opened: dungeonWalk?.place
                     ? (dungeonWalk.opened ?? []).map((thing) => ({ place: dungeonWalk.place!, thing }))
                     : [],
@@ -3173,6 +3192,14 @@ export function createGenerationRunner(
           .map((message: any) => message.id),
       );
       const initialLatestUserMessageId = [...chatMessages].reverse().find((message) => message.role === "user")?.id;
+      // A fight left to the story does not open its screen again with the reply that goes on telling it, whatever writes
+      // that reply's last words. What the player sent is read before the reply is saved.
+      const sentBeforeReply =
+        requestChatMode === "game" && !input.impersonate
+          ? (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? input.continueMessageId ?? null))
+              .player
+          : null;
+      const leftToStory = (text: string) => withFightLeftToStory(text, sentBeforeReply);
       // Names in a sent clip's prompt ("Alice: …") stay in its history note; read once, on the first note.
       let chatSpeakerNamesPromise: Promise<string[]> | null = null;
       const getChatSpeakerNames = () => (chatSpeakerNamesPromise ??= resolveChatSpeakerNames(chars, chat));
@@ -6785,7 +6812,7 @@ export function createGenerationRunner(
                       ? rulesetWalkEncounterText(rulesetSpawns, walk)
                       : "";
                 const walkLine = walk
-                  ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met} This reply is that meeting and nothing else, out on the land where it finds the party, not indoors and not in a town. The player set out on foot instead of answering the last reply, so whatever it offered or asked stays unanswered: nobody takes it up, no companion settles it for them, and nobody is sent off, bound, hired, paid or given a ride. Decide nothing for the party, and stop where the player must act. Where it can be true, let the meeting belong to the story: people carry a sign of an open thread or of a group already at work here (a mark, an order, a name), beasts show what has changed in the land (driven out, starved, feeding on something). Never a twist revealed, and nothing forced.` : ""}\n`
+                  ? `${worldWalkText(promptWorld, walk, !!met)}${met ? ` ${met} This reply is that meeting and nothing else, out on the land where it finds the party, not indoors and not in a town. The player ${worldWalkIsCamp(walk) ? "made camp" : "set out on foot"} instead of answering the last reply, so whatever it offered or asked stays unanswered: nobody takes it up, no companion settles it for them, and nobody is sent off, bound, hired, paid or given a ride. Decide nothing for the party, and stop where the player must act. Where it can be true, let the meeting belong to the story: people carry a sign of an open thread or of a group already at work here (a mark, an order, a name), beasts show what has changed in the land (driven out, starved, feeding on something). Never a twist revealed, and nothing forced.` : ""}\n`
                   : "";
                 const danger = (place: { at: { x: number; y: number } } | undefined) => (where: string) =>
                   spawns && place
@@ -6860,13 +6887,16 @@ export function createGenerationRunner(
                   worldGoodsEffectsLine(promptWorld, carried),
                   // recipes to find (market.ts); a ruleset's own recipes are open to all
                   chatMeta.gameRuleset == null
-                    ? worldRecipesLine(worldRecipesUnknown(worldRecipes(promptWorld), carried))
+                    ? worldRecipesLine(
+                        worldRecipesUnfound(worldRecipes(promptWorld), carried, worldRecipesResearched(chatMeta)),
+                      )
                     : "",
                   // how each companion feels about the company (game-loyalty.ts)
                   gameLoyaltyLine(
                     gameLoyaltyBook(chatMeta),
                     gameCompanionNames(chatMeta, await gameHomePlayerName(db, input.chatId)),
                     worldHasMagic(promptWorld.kit),
+                    new Set(promptWorld.edits?.addedPeople?.map((person) => person.name.trim().toLowerCase())),
                   ),
                   // people who might ask to join (game-companion-roster.ts)
                   gameMayJoinLine(chatMeta, await gameHomePlayerName(db, input.chatId)),
@@ -6885,8 +6915,19 @@ export function createGenerationRunner(
                     logger.warn(error, "[game/overworld] Could not read the road for the Game Master");
                     return "";
                   });
+                const tripsFrom = await turnStory();
+                const tripsLine = tripsFrom
+                  ? storyQuestTripsText(
+                      tripsFrom.story,
+                      tripsFrom.turn,
+                      promptWorld,
+                      worldOverworldSpot(promptWorld, present, before?.name)?.id,
+                      chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
+                    )
+                  : "";
                 const walked =
                   layoutLine +
+                  (tripsLine ? `${tripsLine}\n` : "") +
                   (roadLine ? `${roadLine}\n` : "") +
                   (pricesLine ? `${pricesLine}\n` : "") +
                   (actsLine ? `${actsLine}\n` : "") +
@@ -6958,21 +6999,31 @@ export function createGenerationRunner(
             promptMarketBook && promptMarketDay && pinnedGameRuleset?.status === "ok"
               ? rulesetMarketPromptText(
                   pinnedGameRuleset.definition,
-                  promptMarketBook,
-                  promptMarketDay.place,
+                  worldMarketBook(
+                    promptMarketBook,
+                    promptWorld,
+                    promptMarketDay.place?.name,
+                    marinaraShopPlace(chatMeta),
+                  ),
+                  marketPlaceIn(promptWorld, promptMarketDay.place, pinnedGameRuleset.definition.items?.market?.places),
                   gameRulesetLayerOptions(pinnedGameRuleset),
                   promptMarketDay.day,
                 )
               : promptKitItems?.definition.items?.market
                 ? rulesetMarketPromptText(
                     promptKitItems.definition,
-                    promptItemBook ??
-                      (await loadGameInventoryItemBook(
-                        db,
-                        { metadata: chatMeta, playerName: personaName || null },
-                        "game-master",
-                      )) ?? { entries: [], coins: [] },
-                    await promptPlace(),
+                    worldMarketBook(
+                      promptItemBook ??
+                        (await loadGameInventoryItemBook(
+                          db,
+                          { metadata: chatMeta, playerName: personaName || null },
+                          "game-master",
+                        )) ?? { entries: [], coins: [] },
+                      promptWorld,
+                      (await promptPlace())?.name,
+                      marinaraShopPlace(chatMeta),
+                    ),
+                    marketPlaceIn(promptWorld, await promptPlace(), promptKitItems.definition.items?.market?.places),
                   )
                 : undefined;
           const promptLootAhead =
@@ -7130,34 +7181,42 @@ export function createGenerationRunner(
                         rulesetClocks: pinnedGameRuleset.definition.clocks
                           ? parseStoredRulesetClocks((await turnStartRulesetSnapshot())?.rulesetClocks)
                           : undefined,
-                        rulesetSheetBlocks: renderGameRulesetSheetBlocks(
-                          pinnedGameRuleset.definition,
-                          turnSheetCards,
-                          parseStoredRulesetLive(
-                            (
-                              await (pinnedGameRuleset.definition.party
-                                ? turnStartRulesetSnapshot()
-                                : selectedGameStateSnapshotPromise)
-                            )?.rulesetLive,
-                          ),
-                          promptRulesetCatalogs,
-                          promptItemBook
-                            ? {
-                                book: promptItemBook,
-                                stacks: promptInventoryStacks,
-                                playerName: personaName || null,
-                              }
-                            : undefined,
-                          turnSheetMetadata.gamePartySheet,
-                          personaName || null,
-                          await gameRulesetCardsAway(
-                            db,
-                            input.chatId,
+                        rulesetSheetBlocks: [
+                          ...renderGameRulesetSheetBlocks(
                             pinnedGameRuleset.definition,
-                            turnSheetMetadata as Record<string, unknown>,
-                            chat.personaId,
+                            turnSheetCards,
+                            parseStoredRulesetLive(
+                              (
+                                await (pinnedGameRuleset.definition.party
+                                  ? turnStartRulesetSnapshot()
+                                  : selectedGameStateSnapshotPromise)
+                              )?.rulesetLive,
+                            ),
+                            promptRulesetCatalogs,
+                            promptItemBook
+                              ? {
+                                  book: promptItemBook,
+                                  stacks: promptInventoryStacks,
+                                  playerName: personaName || null,
+                                }
+                              : undefined,
+                            turnSheetMetadata.gamePartySheet,
+                            personaName || null,
+                            await gameRulesetCardsAway(
+                              db,
+                              input.chatId,
+                              pinnedGameRuleset.definition,
+                              turnSheetMetadata as Record<string, unknown>,
+                              chat.personaId,
+                            ),
                           ),
-                        ),
+                          ...rulesetRestsWaiting(
+                            pinnedGameRuleset.definition,
+                            turnSheetCards,
+                            parseStoredRulesetLive((await turnStartRulesetSnapshot())?.rulesetLive),
+                            gameStoryClock(chatMeta.gameTime),
+                          ),
+                        ],
                       }
                     : {}),
                 }
@@ -7245,7 +7304,9 @@ export function createGenerationRunner(
           // An item the player names that no bag holds is said as a fact of this turn: a small model
           // reads past the pack's general rule and hands it over anyway.
           const paceStory = await turnStory();
-          const pace = paceStory ? storyPaceNotice(paceStory.story, paceStory.turn) : null;
+          const pace = paceStory
+            ? storyPaceNotice(paceStory.story, paceStory.turn, (await promptRepliesAll()).all)
+            : null;
           const turnNotices = gmTurnNotices({
             playerMessage:
               input.userMessage ??
@@ -11719,6 +11780,12 @@ export function createGenerationRunner(
             }
           }
 
+          const keptInStory = leftToStory(fullResponse);
+          if (keptInStory !== fullResponse) {
+            fullResponse = keptInStory;
+            contentReplaced = true;
+          }
+
           // ── LOG_LEVEL=debug or Settings -> Advanced -> Debug mode: log full response + usage to server console ──
           if (isDebug || requestDebug) {
             debugLog("[debug] LLM response (%d chars, %dms):\n%s", fullResponse.length, durationMs, fullResponse);
@@ -11920,7 +11987,7 @@ export function createGenerationRunner(
                 targetCharId,
                 conn.model,
               );
-              fullResponse = promotableThinking;
+              fullResponse = leftToStory(promotableThinking);
               fullThinking = "";
               providerThinking = "";
               replyThinking = "";
@@ -12539,6 +12606,7 @@ export function createGenerationRunner(
                 persona ? personaName : null,
                 chatMeta.gameRuleset != null,
               ).trim();
+              narration = leftToStory(narration);
               fullResponse = [narration, ...records].join("\n");
               if (hierarchicalMapsEnabledForChat) {
                 const spatial = extractAssistantSpatialDirective(fullResponse);
@@ -12683,7 +12751,12 @@ export function createGenerationRunner(
                     own && said
                       ? withAskedPoint(
                           withAskedUse(
-                            fullResponse,
+                            withSharedEarnings(
+                              fullResponse,
+                              sheetContext.definition,
+                              said,
+                              sheetContext.cards.map((card) => card.name),
+                            ),
                             sheetContext.definition,
                             own.build,
                             turnRulesetCatalogs,
@@ -13030,6 +13103,7 @@ export function createGenerationRunner(
                 }
               }
               const storyPrefix = storyTurnTold && fullResponse.trim() ? storyTurnTold.turn.prepend : "";
+              if (storyPrefix) fullResponse = withoutGiftsAgain(fullResponse, storyPrefix);
               if (told || storyPrefix) {
                 fullResponse = `${told}${storyPrefix}${fullResponse}`;
                 contentReplaced = true;
@@ -13148,6 +13222,34 @@ export function createGenerationRunner(
               }
             }
           }
+          // A scene of the story this reply has led to (the party came to its place) is shown at the reply's end, before
+          // the choices it closes with.
+          const storyScenesTold = turnWorld && fullResponse.trim() ? await turnStory() : null;
+          if (turnWorld && storyScenesTold) {
+            const before = await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null);
+            const scenes = storyScenesAhead(
+              storyScenesTold.story,
+              {
+                game: turnWorld,
+                replies: before.all,
+                repliesBefore: (before.carried?.replies ?? 0) + before.all.length - (before.carried?.tags ? 1 : 0),
+                added: turnPresent?.places,
+                day: turnPresent?.day ?? 0,
+                playerName: personaName,
+                party: storyPartyNames(chatMeta),
+                partySize: storyScenesTold.turn.partySize,
+                ...(turnPresent ? { facts: storyWorldFacts(chatMeta, turnPresent) } : {}),
+              },
+              fullResponse,
+            );
+            if (scenes.length) {
+              const choices = /\s*\[choices:[^\]]*\]\s*$/iu.exec(fullResponse);
+              const told = choices ? fullResponse.slice(0, choices.index) : fullResponse.trimEnd();
+              fullResponse = `${told}\n\n${scenes.join("\n\n")}${choices ? `\n\n${choices[0].trim()}` : ""}`;
+              turnShownScenes = [...turnShownScenes, ...scenes];
+              contentReplaced = true;
+            }
+          }
           // The past the reply asks for: answered in place, carried on the next turn.
           if (turnWorld && /\[history:/i.test(fullResponse)) {
             const asked = applyWorldHistoryTags(fullResponse, turnWorld);
@@ -13227,8 +13329,17 @@ export function createGenerationRunner(
                   : ((current?.metadata ?? {}) as Record<string, unknown>);
               // What a won fight already dropped is not added again by the reply to its recap.
               const recap = [...allChatMessages].reverse().find((message) => message.role === "user");
+              const questTold = /\[skill_check:/iu.test(fullResponse) ? await turnStory() : null;
               const requested = dropGameLootRepeats(
-                fullResponse,
+                questTold
+                  ? withQuestItemsSourced(
+                      fullResponse,
+                      storyObjectives(questTold.story, questTold.turn.state)
+                        .filter((each) => !each.done && !each.failed)
+                        .map((each) => `${each.title} ${each.summary ?? ""} ${each.text}`)
+                        .join(" "),
+                    )
+                  : fullResponse,
                 typeof recap?.content === "string" ? recap.content : "",
               );
               const rules =
@@ -13289,7 +13400,7 @@ export function createGenerationRunner(
               const tradePlace = gameTradePlace(requested, turnPlaceBefore, turnPlace);
               // A fresh market for each reading, as the ruleset's is: a market counts what the reply buys.
               const rooms =
-                turnMarket && turnKitItems && turnWorld && /action\s*=\s*"?buy/iu.test(requested)
+                turnMarket && turnWorld && /action\s*=\s*"?buy/iu.test(requested)
                   ? await createOverworld(db).overworldRoomsAsk(input.chatId, currentMeta, turnWorld, tradePlace?.name)
                   : null;
               const dearth =
@@ -13329,6 +13440,7 @@ export function createGenerationRunner(
                           ...(checkSpendLive ?? {}),
                         },
                         marketDay.day,
+                        rooms,
                       )
                     : undefined;
               // A new item's rolled charges depend on its stack ID. Replay the same sequence
@@ -13593,7 +13705,9 @@ export function createGenerationRunner(
             // The first telling sets a clock nobody has set yet, so the town and the header stand at its hour.
             const opening =
               chatMode === "game" && !input.impersonate && chatMeta.gameWorld && !chatMeta.gameTime
-                ? nightOpening({ ...createInitialTime(), ...storyOpeningClock(fullResponse) }, livesByNight)
+                ? turnWorld?.edits?.begins?.hour !== undefined
+                  ? { ...createInitialTime(), hour: turnWorld.edits.begins.hour, minute: 0 }
+                  : nightOpening({ ...createInitialTime(), ...storyOpeningClock(fullResponse) }, livesByNight)
                 : null;
             if (
               !opening &&
@@ -14211,7 +14325,24 @@ export function createGenerationRunner(
               const added = named
                 .filter((person) => !known.has(person.id) && !listed.has(person.name.trim().toLowerCase()))
                 .map((person) => experienceDressedNpc(worldPersonNpc(namedWorld, person), people));
-              return added.length > 0 ? { gameNpcs: [...npcs, ...added] } : {};
+              // One the scene has listed by name alone is told of now.
+              let filled = false;
+              const told = npcs.map((npc) => {
+                const person =
+                  !npc.worldId && !npc.description?.trim()
+                    ? named.find((each) => each.name.trim().toLowerCase() === npc.name.trim().toLowerCase())
+                    : undefined;
+                if (!person) return npc;
+                filled = true;
+                const {
+                  id: _id,
+                  description,
+                  descriptionSource,
+                  ...known
+                } = experienceDressedNpc(worldPersonNpc(namedWorld, person), people);
+                return { ...known, ...npc, description, descriptionSource, worldId: person.id, role: known.role };
+              });
+              return added.length > 0 || filled ? { gameNpcs: [...told, ...added] } : {};
             });
           }
           // Whoever the reply made up and let speak under their own name goes into the journal (story-cast.ts).
@@ -14259,7 +14390,21 @@ export function createGenerationRunner(
               const tags = readGameDungeonTags(fullResponse).filter(
                 (tag): tag is Exclude<GameDungeonTag, { reveal: true }> => tag.leave === true || !tag.reveal,
               );
-              const last = tags.at(-1);
+              // The party went into a place whose inside is a map made by hand: it opens, whichever tag told it (Sonnet
+              // builder playtest, 2027-01-01: `[place:]` showed a house where the maker had drawn a pumping station).
+              const wentInto: Exclude<GameDungeonTag, { reveal: true }> | undefined =
+                !tags.length &&
+                !told.walk &&
+                !told.left &&
+                turnWorld &&
+                turnPlaceTold &&
+                turnPlace?.name === turnPlaceTold &&
+                turnPlaceBefore?.name !== turnPlaceTold &&
+                !gameDungeonMapFromMetadata(chatMeta) &&
+                madeDungeonNamed(turnWorld, chatMeta, turnPlaceTold)
+                  ? { name: turnPlaceTold, kind: "dungeon" }
+                  : undefined;
+              const last = tags.at(-1) ?? wentInto;
               // A dungeon the story made up gets its spot on the map before its own map is laid out.
               const dungeonWorld = await keepStoryDungeons(db, {
                 chatId: input.chatId,
@@ -18998,6 +19143,7 @@ export function createGenerationRunner(
                         );
                       }
                     }
+                    sanitizedEditedText = leftToStory(sanitizedEditedText);
                     const changes = Array.isArray(edData.changes)
                       ? (edData.changes as Array<{ description: string }>)
                       : [{ description: "Rewrote the assistant response." }];

@@ -45,6 +45,16 @@ const GOOD_GROUND: Partial<Record<WorldGatherKind, Partial<Record<WorldGroundLoo
   ore: { mountains: 1, hills: 0.8, craters: 0.8, asteroids: 1, desert: 0.3, snow: 0.3 },
   crop: { farmland: 1, paddies: 1, plains: 0.7, grass: 0.6, marsh: 0.3, scrub: 0.2, jungle: 0.2, forest: 0.2 },
   timber: { forest: 1, conifer_forest: 1, autumn_forest: 1, bamboo: 1, jungle: 0.8, dead_forest: 0.4 },
+  game: {
+    forest: 0.9,
+    conifer_forest: 1,
+    autumn_forest: 0.9,
+    plains: 0.8,
+    grass: 0.7,
+    hills: 0.6,
+    jungle: 0.7,
+    scrub: 0.5,
+  },
 };
 /** The world's own marks (land.ts) that speak for a material. */
 const GOOD_MARK: Partial<Record<WorldResourceKind, WorldGatherKind>> = {

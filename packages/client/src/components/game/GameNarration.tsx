@@ -4594,6 +4594,9 @@ export function GameNarration({
                   <span className="mt-1 block break-words opacity-80">{combatGenerationReason?.trim()}</span>
                 </details>
               </>
+            ) : combatGenerationReason === localizeUi("game.combat.setupStopped") ? (
+              // The player's own Cancel is no failure.
+              combatGenerationReason
             ) : combatGenerationReason?.trim() ? (
               localizeUi("ui.game.gamenarration.combatGenerationFailedWithReason", {
                 value1: combatGenerationReason.trim(),

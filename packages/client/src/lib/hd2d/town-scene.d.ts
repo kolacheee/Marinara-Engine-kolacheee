@@ -1,5 +1,8 @@
 // Types for the HD-2D town scene (town-scene.js, plain JavaScript ported from the prototype).
 import type { WorldInterior, WorldTown, WorldTownStreets } from "@marinara-engine/shared";
+/** A door the world or the story names: its key, the words for what it is, and what else the world knows of it: a longer
+ *  description, its name, and whether anything is sold there. */
+export type Hd2dVenueDoor = readonly [string, string, { about?: string; name?: string; sells?: boolean }?];
 export interface Hd2dDoor {
   /** Town-wide key: "b<id>" a planned building, "p<plot>" a house, "gate", "other". */
   key: string;
@@ -24,7 +27,7 @@ export interface Hd2dWhere {
 /** What the party's company has in a town. */
 export interface Hd2dCompany {
   /** Buildings it owns: door key -> what it is and the crafting stations in it. */
-  rooms: Iterable<readonly [string, { kind: string; stations: readonly string[] }]>;
+  rooms: Iterable<readonly [string, { kind: string; stations: readonly string[]; business?: string; trade?: string }]>;
   /** What it keeps out of doors, one entry each: its carts and stalls on the square, its fields. */
   pieces: ReadonlyArray<"cart" | "stall" | "field">;
 }
@@ -39,6 +42,8 @@ export interface Hd2dTownOptions {
   statue?: boolean;
   /** An army lies before the town: few people are out. */
   siege?: boolean;
+  /** Nobody is out but the people the world names (a world of only what its maker describes or adds). */
+  alone?: boolean;
   /** How many of the town are of each of eight skin tones, palest first (shared demographics.ts); none: an even mix. */
   tones?: readonly number[] | null;
   /** What the town's guards wear: the colours of whoever holds it (none: their setting's own). */
@@ -80,7 +85,7 @@ export interface Hd2dTownOptions {
   editor?: { onPick?: (at: Hd2dPicked) => void } | null;
   zoom?: number;
   /** Doors into venues known before the first frame (setVenues gives them later). */
-  venues?: Iterable<readonly [string, string]> | null;
+  venues?: Iterable<Hd2dVenueDoor> | null;
   company?: Hd2dCompany | null;
   onEnter?: (door: Hd2dDoor) => void;
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
@@ -88,6 +93,8 @@ export interface Hd2dTownOptions {
   onDoor?: (ev: { act: "opened" | "shut" | "picking" | "picked" | "failed"; room: string; lock?: "easy" | "fair" | "hard"; tries?: number; building?: Hd2dDoor }) => void;
   /** The party's best lock-picking bonus (0 = untrained); each point adds 5% to a try. */
   lockSkill?: () => number;
+  /** A building the story keeps shut, by its door's key: nobody goes in. */
+  sealed?: (door: string) => boolean;
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
     /** Somebody of the story, by name. */
@@ -134,7 +141,7 @@ export interface Hd2dTownApi {
   /** Those the story has before the party just now, stood beside it; `turn`: the turn that told of them. */
   setGuests(guests: ReadonlyArray<{ name: string; sheet: string }>, turn: string): void;
   /** Doors into venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words. */
-  setVenues(venues: Iterable<readonly [string, string]> | null): void;
+  setVenues(venues: Iterable<Hd2dVenueDoor> | null): void;
   setCompany(company: Hd2dCompany | null): void;
   focus(): void;
   setPieces(pieces: WorldTown["pieces"] | null): void;

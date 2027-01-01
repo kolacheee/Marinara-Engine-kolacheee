@@ -131,6 +131,17 @@ export function rulesetLateBuys(
   });
 }
 
+/** Whether an easy or hard situation is a step or a bonus die here, and never so many points on the number: every step
+ *  divides, and the ruleset has tens dice. A Spot Hidden of 75 was rolled against 89 (Sonnet Call of Cthulhu playtest,
+ *  2027-01-01). */
+export function rulesetNumberStands({ resolution }: Pick<RulesetDefinition, "resolution">): boolean {
+  return (
+    resolution.kind === "roll-against" &&
+    !!resolution.tens &&
+    resolution.difficultyLadder.every((step) => step.dc === 0)
+  );
+}
+
 /** Whether the player may push a failed roll that has been told: a skill or an ability, once, and no fumble. */
 export function rulesetMayPush({ resolution, sheet }: RulesetDefinition, result: SkillCheckResult): boolean {
   if (resolution.kind !== "roll-against" || !resolution.push) return false;

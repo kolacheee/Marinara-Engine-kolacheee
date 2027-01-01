@@ -16,6 +16,10 @@ import type {
   GameReserve,
   CompanyBuildingKind,
   CompanyStation,
+  CompanyTrade,
+  CompanyBuildingShape,
+  CompanyBuildingWork,
+  CompanyGrowthWork,
   CompanyUpgrade,
   GameInventoryStack,
 } from "@marinara-engine/shared";
@@ -51,6 +55,21 @@ export interface CompanyView {
   inventory: GameInventoryStack[];
   offers: Array<{ kind: CompanyBuildingKind; words?: string; price: number; rent: number; tax?: number }>;
   stations: Array<{ kind: CompanyStation; words: string; price: number }>;
+  /** What each building here can run as, in the setting's words, with why not yet. */
+  trades?: Array<{ buildingId: string; trade: CompanyTrade; words: string; reason?: string }>;
+  /** Building work each building here could take. */
+  growth?: Array<{
+    buildingId: string;
+    shape: CompanyBuildingShape;
+    works?: CompanyBuildingWork;
+    options: Array<{ work: CompanyGrowthWork; price: number; materials: number; days: number; reason?: string }>;
+    lighting?: { windows: number; lamps: number };
+    lights?: Array<{ what: "windows" | "lamp"; price: number; reason?: string }>;
+    /** Lamps here are electric and burn nothing. */
+    powered?: boolean;
+  }>;
+  /** Hired hands' daily wage each and how many a business may take; the law on drink here and a licence's price. */
+  hire?: { wage: number; max: number; drink: "free" | "licence" | "prohibition"; licence: number };
   /** A cart's price here, or null where none is sold. */
   cart?: number | null;
   permits?: Array<{ length: "day" | "week" | "season"; price: number }>;
@@ -141,7 +160,7 @@ export function useStoryQuests(chatId: string, turnKey: string | null, enabled =
     queryKey: ["game-company", chatId, "quests", turnKey],
     enabled: enabled && !!chatId,
     queryFn: () =>
-      api.get<{ open: StoryQuest[]; ended: StoryQuestEnded[]; followed: string | null }>(
+      api.get<{ open: StoryQuest[]; ended: StoryQuestEnded[]; followed: string | null; waiting?: true }>(
         `/game/roster/company/quests?chatId=${encodeURIComponent(chatId)}`,
       ),
     placeholderData: (before) => before,

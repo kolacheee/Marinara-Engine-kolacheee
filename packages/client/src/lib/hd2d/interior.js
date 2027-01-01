@@ -180,6 +180,21 @@ export function kitDress(kit, pl) {
     const t = K[pl.kind]?.[r.t]?.[p.type] || K['*']?.[r.t]?.[p.type] || K['*']?.['*']?.[p.type]; if (t) p.type = t; }
   pl.dressed = kit; return pl;
 }
+/** A fallen (zombie) town's rooms: picked over. About a fifth of the loose furniture is gone, small pieces left are
+ *  often supply crates, and a share of the beds are bare mattresses. Seeded, so a house looks the same each visit. */
+const LOOT_KEEP = new Set(['stair', 'stairs', 'ladder', 'door', 'stack', 'hearth', 'fireplace', 'oven', 'stove', 'counter', 'bathtub', 'toilet', 'sink']);
+export function lootPlan(pl, seed = 1) {
+  if (!pl || pl.looted) return pl; let x = ((seed | 0) * 7919 + 17) % 2147483647 || 1; const r = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+  for (const F of pl.floors || []) { const out = [];
+    for (const p of F.props || []) { if (p.fixed || LOOT_KEEP.has(p.type)) { out.push(p); continue; } const v = r();
+      if (p.type === 'bed' && v < .4) { out.push({ ...p, type: 'bunk' }); continue; }
+      if (p.type === 'bed') { out.push(p); continue; }
+      if (v < .2) continue;   // taken
+      if (v < .34 && p.w * p.h === 1 && !/chair|stool|seat/.test(p.type)) { out.push({ ...p, type: 'crate' }); continue; }
+      out.push(p); }
+    F.props = out; }
+  pl.looted = true; return pl;
+}
 /** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
 export function kitRoomNames(kit, pl) {
   if (kit === 'eastern' && pl) return ['temple', 'yamen', 'siheyuan', 'medhall', 'academy', 'bathe'].includes(pl.kind) || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };

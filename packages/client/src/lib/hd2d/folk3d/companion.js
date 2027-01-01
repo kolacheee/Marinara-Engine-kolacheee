@@ -7,6 +7,7 @@ import { foe } from "./foes.js";
 import { inColours, inGear } from "./colours.js";
 import { PARTIES } from "./party.js";
 import { PEOPLES, makeKin } from "./peoples.js";
+import "./animal-folk.js";
 import { CLOTHES, FACE_PARTS, GEAR, cleanRecipe, dice, figureOf, recipeOf, toggle, wear } from "./recipe.js";
 
 const { SLOT } = TAILOR;
@@ -15,11 +16,14 @@ const WARDROBE = {
     cyberpunk: "cyber",
     modern_day: "modern",
     post_apocalyptic: "scrap",
+    zombie_outbreak: "modern",
     space_opera: "space",
     the_1920s: "twenties",
     wuxia_xianxia: "eastern",
   },
-  CALLINGS = ["soldier", "scout", "priest", "mage", "veteran", "druid"];
+  CALLINGS = ["soldier", "scout", "priest", "mage", "veteran", "druid"],
+  ROUGH =
+    /\b(?:bandit|brigand|outlaw|robber|raider|reaver|pirate|poacher|smuggler|thug|ruffian|cutthroat|marauder|deserter|bow(?:man|woman)|archer|cutter|cudgel|club|guard|soldier|sentry|watch(?:man)?|mercenary|scout|hunter)s?\b/i;
 /** a number out of a name, the same whatever its capitals or spaces */
 export const seedOf = (name) => {
   let h = 2166136261;
@@ -30,6 +34,8 @@ export const seedOf = (name) => {
 /** kit: a folder of party-sprites. name: who they are. As person() gives them. */
 export function companion(kit, name, look) {
   if (look) {
+    // a child, or somebody of a cozy world, goes in a townsperson's clothes and not in a fighter's
+    if ((look.kid === true || look.unarmed) && !look.folk) look = { ...look, folk: true };
     if (typeof look.as === "string" && look.as) name = look.as; // known by another name before
     const own = described(kit, name, look);
     if (own) return own; // of the people they are said to be (dressed)
@@ -37,7 +43,7 @@ export function companion(kit, name, look) {
   const who = someone(kit, name, look);
   // somebody said to be a dwarf is one
   return typeof look?.race === "string" && Object.hasOwn(PEOPLES, look.race)
-    ? makeKin(who, look.race, dice(seedOf(name)), { fem: look.fem })
+    ? makeKin(who, look.race, dice(seedOf(name)), { fem: look.fem, variant: look.animal })
     : who;
 }
 function someone(kit, name, look) {
@@ -46,7 +52,9 @@ function someone(kit, name, look) {
     set = WARDROBE[kit];
   if (look?.folk) return person(seed, { set, ...(typeof look.fem === "boolean" ? { fem: look.fem } : {}) });
   if (!set || !PARTIES[kit]) {
-    const p = foe(CALLINGS[(h >>> 8) % CALLINGS.length], seed),
+    // a bandit or a bowman goes in no wizard's hat (live playtest, 2026-12-31)
+    const callings = ROUGH.test(name) ? ["soldier", "scout", "veteran"] : CALLINGS;
+    const p = foe(callings[(h >>> 8) % callings.length], seed),
       own = person(seed + 400, { fem: p.fem });
     p.face = { ...own.face, eye: own.face.eye === "shut" ? "almond" : own.face.eye };
     for (const k of ["accent", ...(p.kind === "priest" ? [] : ["top"])]) p.col[SLOT[k]] = own.col[SLOT[k]];
@@ -98,6 +106,8 @@ const SHAPED = {
   slim: ["rectangle", "slim"],
 };
 const ARMOURED = new Set(["mail", "plate", "cuirass", "lamellar"]);
+/** what a fighter's legs go with */
+const ARMED_IN = new Set([...ARMOURED, "leatherarmor", "jerkin", "tunic", "scraparmor", "marine", "riot", "surcoat"]);
 /** nothing told but that they are one of the townsfolk */
 const FOLK = Object.freeze({ folk: true });
 const HEX = /^#[0-9a-f]{6}$/,
@@ -115,6 +125,7 @@ const BELOW = {
     cyberpunk: "cargo",
     modern_day: "jeans",
     post_apocalyptic: "ripped",
+    zombie_outbreak: "jeans",
     space_opera: "spacepants",
     the_1920s: "oxfords",
     wuxia_xianxia: "loose",
@@ -124,6 +135,7 @@ const BELOW = {
     cyberpunk: "dressy",
     modern_day: "dressy",
     post_apocalyptic: "dressy",
+    zombie_outbreak: "dressy",
     space_opera: "dressy",
     the_1920s: "midi",
     wuxia_xianxia: "qun",
@@ -140,6 +152,26 @@ const PLAIN = {
       space_opera: ["sundress", "dressy"],
       post_apocalyptic: ["sundress", "dressy"],
       "*": ["gown", "gown"],
+    },
+    // (the cut the other settings have is a spacer's, with metal down its front)
+    longcoat: { the_1920s: ["trench"], modern_day: ["trench"], "*": ["longcoat"] },
+    soberdress: {
+      wuxia_xianxia: ["ruqun", "qun"],
+      the_1920s: ["daydress", "midi"],
+      modern_day: ["daydress", "midi"],
+      cyberpunk: ["daydress", "midi"],
+      space_opera: ["daydress", "midi"],
+      post_apocalyptic: ["daydress", "midi"],
+      "*": ["gown", "gown"],
+    },
+    uniform: {
+      the_1920s: ["servicecoat", "slacks"],
+      modern_day: ["servicecoat", "slacks"],
+      cyberpunk: ["uniform"],
+      space_opera: ["uniform"],
+      post_apocalyptic: ["patchcoat"],
+      wuxia_xianxia: ["shortjacket"],
+      "*": ["coat"],
     },
     longdress: {
       wuxia_xianxia: ["ruqun", "qun"],
@@ -269,9 +301,9 @@ export function dressed(kit, L, make, me) {
     bare = L.hair === "none",
     hair = know("hair", L.hair),
     // nobody of seventy goes about in a flapper's beads
-    sober = L.old && L.top === "dress" && kit !== "wuxia_xianxia" && WARDROBE[kit],
+    sober = L.old && /^(sober)?dress$/.test(L.top) && kit !== "wuxia_xianxia" && WARDROBE[kit],
     cut = sober
-      ? ["sundress", "midi"]
+      ? ["daydress", "midi"]
       : Object.hasOwn(PLAIN, L.top ?? "")
         ? (PLAIN[L.top][kit] ?? PLAIN[L.top]["*"])
         : null,
@@ -325,7 +357,11 @@ export function dressed(kit, L, make, me) {
     };
     const now = R.parts.find((x) => x.startsWith("bottom:"))?.slice(7),
       dress = SKIRTED.has(now) || /^(robeskirt|qun|robes|techskirt|starskirt|ragskirt|wrapped)$/.test(now);
-    if (!bottom && dress) R = wear(R, "bottom", BELOW[kit] ?? "trousers");
+    // ...and nobody told in a waistcoat has a knight's legs and shield below it
+    const plated = !ARMED_IN.has(top) && /^(plates|mail|greaves|armor|leatherarmor)$/.test(now);
+    if (!bottom && (dress || plated)) R = wear(R, "bottom", BELOW[kit] ?? "trousers");
+    if (!ARMED_IN.has(top) && !L.arm)
+      R = { ...R, parts: R.parts.filter((x) => !/^extra:(shield|buckler|kiteshield|roundshield)$/.test(x)) };
   }
   // a blouse goes into the skirt; a tunic's own skirt would stand through it
   const blouse = R.fem && top === "tunic" && (bottom === "skirt" || bottom === "hem");
@@ -368,7 +404,7 @@ export function dressed(kit, L, make, me) {
       ],
     };
   }
-  const hc = hex(L.hairColor) ?? (L.old ? "#a8a4a4" : null);
+  const hc = hex(L.hairColor) ?? (L.old ? "#a8a4a4" : L.mature && !L.hairStreak ? "#6e6664" : null);
   if (hc) {
     col.hair = hc;
     col.tip = lighter(hc, 0.28);
@@ -395,8 +431,14 @@ export function dressed(kit, L, make, me) {
   if (hex(L.trimColor)) col.trim = L.trimColor;
   if (WAIST.includes(L.belt)) {
     R = { ...R, parts: [...R.parts.filter((x) => !WAIST.includes(x.slice(6))), "extra:" + L.belt] };
-    if (hex(L.beltColor)) col.sash = L.beltColor;
+    if (hex(L.beltColor)) {
+      col.sash = L.beltColor;
+      // (the sash that comes with eastern robes)
+      if (kit === "wuxia_xianxia" && !hex(L.cloakColor)) col.accent = L.beltColor;
+    }
   }
+  // robes told in two colors have the second in the sash too, not one of the setting's own
+  else if (hex(L.trimColor) && kit === "wuxia_xianxia") col.sash = col.accent = L.trimColor;
   if (hex(L.cloakColor)) col.accent = L.cloakColor;
   if (blouse && hex(L.topColor)) col.linen = L.topColor;
   if (hex(L.underColor)) col.linen = L.underColor;
@@ -421,6 +463,9 @@ export function dressed(kit, L, make, me) {
     delete face.iris2;
   }
   if (L.old && !L.kid) face.mark = "elder";
+  else if (L.mature) face.mark = "aged";
+  else if (L.old === false)
+    for (const k of ["mark", "mark2"]) if (/^(elder|aged|weathered)$/.test(face[k] ?? "")) delete face[k];
   if (FACE_PARTS.mark.includes(L.mark)) face.mark = L.mark;
   const kid = L.kid === true;
   if (kid || L.unarmed)
@@ -459,7 +504,13 @@ export function dressed(kit, L, make, me) {
   let F = figureOf(cleanRecipe({ ...R, shape, kid, col, face, wide, tall, headK: kid ? 1.42 : R.headK }));
   // one of another people: the same clothes and bearing on them
   if (typeof L.race === "string" && Object.hasOwn(PEOPLES, L.race) && !R.race)
-    F = makeKin(F, L.race, dice(seedOf(col.skin + col.hair + R.face.eye)), { fem: R.fem, kid, old: L.old });
+    F = makeKin(F, L.race, dice(seedOf(col.skin + col.hair + R.face.eye)), {
+      fem: R.fem,
+      kid,
+      old: L.old,
+      variant: L.animal,
+      fur: hex(L.furColor),
+    });
   // in the colours of whom they serve, over clothes of no colour of their own
   if (L.colours) F = inColours(F, L.colours, !!hex(L.topColor));
   if (L.gear) F = inGear(F, L.gear);

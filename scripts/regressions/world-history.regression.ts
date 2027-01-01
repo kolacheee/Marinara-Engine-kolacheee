@@ -234,7 +234,7 @@ const fantasy = kits.find((kit) => kit.id === "high_fantasy")!;
   const fingerprint = createHash("sha256").update(JSON.stringify(history)).digest("hex");
   assert.equal(
     fingerprint,
-    "405d43d764495e813ec066ce6b4b27dcf0d04b299299f3a9476a872e9727be60",
+    "8e517667abb1f3f2c5150e90a98a8561d902d89d265a981a06d03ef927bae484",
     "the committed history",
   );
 

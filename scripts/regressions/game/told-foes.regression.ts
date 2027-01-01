@@ -51,6 +51,13 @@ assert.deepEqual(
 );
 assert.equal(new Set(enemies.map((one) => one.id).filter(Boolean)).size, 2, "no id twice");
 assert.equal(toldFoeEnemies([], [raider]).length, 1, "nobody named: as written");
+// Its whole health, where the story gives it in numbers; what is left of it is something else.
+const hulk = toldFoeEnemies(readToldFoes("[foes: Sludge Hulk (Strength 6, Brawl 4, Health 12, armor 2)]"), [
+  { name: "Sludge Hulk", creature: "Greater Bane" },
+]);
+assert.equal(hulk[0]!.toldHealth, 12);
+assert.equal(toldFoeEnemies(readToldFoes("[foes: Bandit (3 of 7 health left)]"), [raider])[0]!.toldHealth, undefined);
+assert.equal(toldFoeEnemies(readToldFoes("[foes: Bandit (11 HP, club)]"), [raider])[0]!.toldHealth, 11);
 // Who the page says cannot be in it, by the whole name or the first.
 const absent = toldAbsent("He is still in the trunk. [foes: Vance][absent: Marcus Vale; rosa]\n[state: combat]");
 assert.deepEqual(["Marcus", "Marcus Vale", "Rosa", "Rosalind", "Vance"].map(absent), [true, true, true, false, false]);
@@ -176,4 +183,35 @@ assert.deepEqual(byComma("Dire Wolf, goblin archer"), ["Dire Wolf", "goblin arch
 const lupines = [{ label: "Young Lupine" }, { label: "Lupine" }];
 assert.equal(toldFoeCreature("Lupine in war form", lupines)?.label, "Lupine");
 assert.equal(toldFoeCreature("a young Lupine", lupines)?.label, "Young Lupine");
+// Told with bare hands, it brings no weapon of its kind.
+const bare = toldFoeEnemies(readToldFoes("[foes: Davy (unarmed, bare fists and kicks); Vance the Red]"), [
+  { id: "e1", name: "Davy" },
+  { id: "e2", name: "Vance the Red" },
+]);
+assert.deepEqual(
+  bare.map((one) => one.unarmed),
+  [true, undefined],
+);
+assert.deepEqual(
+  toldFoeEnemies(readToldFoes("[foes: Davy (armed with a knife)]"), [{ id: "e1", name: "Davy" }]).map(
+    (one) => one.armed,
+  ),
+  ["a knife"],
+);
+assert.equal(readToldFoes("[foes: Sivrel, a human cutpurse armed with a knife]").length, 1, "a name and what they are");
+assert.equal(
+  toldFoeEnemies(readToldFoes("[foes: Sivrel, a human cutpurse armed with a knife]"), [
+    { id: "e1", name: "Sivrel" },
+  ])[0]!.armed,
+  "a knife",
+);
+assert.equal(
+  toldFoeEnemies(readToldFoes("[foes: Sivrel, a human cutpurse armed with a knife]"), [
+    { id: "e1", name: "Sivrel, human cutpurse", creature: "bestiary/bandit" },
+  ])[0]!.name,
+  "Sivrel",
+);
+assert.equal(readToldFoes("[foes: Wolf, a guard]").length, 2);
+assert.equal(readToldFoes("[foes: Risen Pilgrim, a level 0 zombie]").length, 1);
+assert.equal(readToldFoes("[foes: Brask; 2 robbers; indoors in a dark pumphouse with an iron cover]").length, 2);
 console.log("told foes: ok");

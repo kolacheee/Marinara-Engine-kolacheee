@@ -108,6 +108,7 @@ assert.equal(foeLook("Rust Jackal", ["An attacker drops from the gantry. He swin
 assert.equal(foeLook("Rust Jackal", ["The stranger lowers her hood and draws a knife."])?.fem, true);
 assert.equal(foeLook("Rust Jackal", ["The stranger nods. Mara grips her spear."])?.fem, undefined);
 assert.equal(figureLookQuery("", { name: "Pipe Wrench" }, "post_apocalyptic"), '{"arm":"pipe"}');
+assert.equal(figureLookQuery("", { name: "Leather armor, Bow" }, "high_fantasy"), '{"arm":"bow"}');
 assert.equal(
   figureLookQuery("", { name: "Scrap Rebar Blade", kind: "longblade" }, "post_apocalyptic"),
   '{"arm":"cleaver"}',
@@ -155,6 +156,16 @@ assert.equal(
   "bow",
 );
 assert.equal(equippedWeapon(undefined, [], "high_fantasy"), undefined);
+// A broadsword in hand is a sword, not the first weapon of the class.
+{
+  const held = equippedWeapon(
+    undefined,
+    [{ name: "Bog-iron Broadsword (Standard)", quantity: 1, equipped: true } as never],
+    "high_fantasy",
+    { card: { class: "Smith-Warden" } },
+  );
+  assert.equal(JSON.parse(figureLookQuery("A tall woman.", held, "high_fantasy")).arm, "sword");
+}
 // A hoodie's hood hangs down its back, and a raincoat is a coat of its own (Sonnet modern playtest, 2026-12-25).
 const boxer = figureLook(
   "A man, very tall. Hair: short curly black hair. Clothes: a red hooded sweatshirt and khaki cargo trousers.",
@@ -365,5 +376,12 @@ assert.deepEqual(figureLook("a shaved-headed kid in a red Bulls jersey"), {
   topColor: "#b03a34",
 });
 assert.equal(figureLook("a man from New Jersey").top, undefined);
+// A police uniform has its cap and its color, and a mourning dress is a plain dark one (Sonnet builder playtest, 2027-01-01).
+const constable = figureLook("Male, 52, heavy, walrus moustache, navy police uniform with brass buttons");
+assert.deepEqual([constable.top, constable.build, constable.mature], ["uniform", "wide", true]);
+assert.deepEqual(
+  [figureLook("a black mourning dress").top, figureLook("a black mourning dress").topColor],
+  ["soberdress", "#2a2a30"],
+);
 
 console.log("figure-look: ok");

@@ -10,6 +10,13 @@ import {
   companyCartsHere,
   companyConvoy,
   companyFromMetadata,
+  companyBusinessHere,
+  COMPANY_TRADE_SPECS,
+  companyThe,
+  companyBuildingLight,
+  COMPANY_DIM_WORK,
+  COMPANY_LAMP_FUEL,
+  type CompanyLight,
   companyStash,
   gameCraftQuality,
   gameStuffGrade,
@@ -51,6 +58,7 @@ import {
   storyPlaceSeasons,
   storyQuestPlaces,
   storyTownSpots,
+  WORLD_TOWN_PAST_MAX,
   WORLD_TOWN_SPOT_MAX,
   storyState,
   WORLD_CAMP_HOURS,
@@ -86,7 +94,7 @@ import {
   worldGatherDifficulty,
   worldGatherHash,
   worldGatherNode,
-  worldNodeInSeason,
+  worldGatherNodeOn,
   worldDrawnSeason,
   worldGatherRoll,
   worldHomeAsk,
@@ -164,7 +172,11 @@ import {
   type WorldPresent,
   worldTownRecipes,
   worldRecipeNotes,
+  worldRecipePlans,
+  worldRecipesResearched,
   worldRecipesUnknown,
+  worldResearchWork,
+  WORLD_RESEARCH_AHEAD,
   marinaraGameItemPlace,
   marinaraItemIdByName,
   marinaraItemPriceInCoin,
@@ -172,6 +184,7 @@ import {
   worldWareDearest,
   worldWareOnShelves,
   worldWareTrade,
+  WORLD_GOOD_COSTS,
   type WorldWareTrade,
   worldMarketFromMetadata,
   worldMarketPays,
@@ -208,6 +221,7 @@ import {
   companyPropertyAsk,
   companySellPieces,
   COMPANY_BEDS,
+  companyBuildingBeds,
   COMPANY_WARNING_TITLE,
   COMPANY_BUILDINGS,
   companyGuardAsk,
@@ -370,6 +384,15 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
   z.object({ kind: z.literal("camp"), rooms: z.boolean().optional(), at: overworldPointSchema.optional() }).strict(),
+  // found notes worked out at a study desk, so the whole company can make the recipe (market.ts)
+  z
+    .object({
+      kind: z.literal("research"),
+      recipe: z.string().max(40),
+      by: z.string().max(200).optional(),
+      at: overworldPointSchema.optional(),
+    })
+    .strict(),
   z
     .object({
       kind: z.literal("buy"),
@@ -512,6 +535,9 @@ function heldTowns(
   );
   return heard.length ? { held: Object.fromEntries(heard) } : {};
 }
+
+/** A job in a town's public workshop costs a quarter of a day's provisions. */
+const WORLD_WORKSHOP_FEE = 0.25;
 
 export function createOverworld(db: DB) {
   const roamFromMetadata = (meta: Record<string, unknown>) => {
@@ -683,14 +709,33 @@ export function createOverworld(db: DB) {
         ? (await overworldRecipes(chatId, meta, world)).find((each) => each.id === body.recipe)
         : undefined;
     if (body.kind === "craft" && !recipe) return new GameRouteRefusal(404, { error: "No such recipe." });
-    if (recipe) {
+    if (recipe && worldRecipesUnknown([recipe], worldRecipesResearched(meta)).length) {
       const carried = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
-      if (worldRecipesUnknown([recipe], carried).length)
-        return new GameRouteRefusal(409, { error: `The party has yet to find the recipe for ${recipe.output.item}.` });
+      return new GameRouteRefusal(409, {
+        error: worldRecipePlans([recipe], carried, worldRecipesResearched(meta)).length
+          ? `The recipe for ${recipe.output.item} has to be researched at a study desk before anyone can make it.`
+          : `The party has yet to find the recipe for ${recipe.output.item}.`,
+      });
     }
     const station = body.kind === "camp" ? "camp" : recipe!.station;
     if (station !== "camp" && !inTown)
       return new GameRouteRefusal(409, { error: "That needs a workshop in a settlement." });
+    const workshop =
+      station !== "camp"
+        ? await overworldWorkshop(chatId, meta, world, station, (meta.gameTime as GameTime) ?? createInitialTime())
+        : null;
+    if (workshop && "own" in workshop && workshop.light === "dark")
+      return new GameRouteRefusal(409, {
+        error:
+          `${companyThe(workshop.own)} is too dark to work in (${workshop.reason ?? "no light"}). Add windows or lamps on the Company page.`.replace(
+            /^./,
+            (c) => c.toUpperCase(),
+          ),
+      });
+    if (workshop && "public" in workshop && !workshop.open)
+      return new GameRouteRefusal(409, {
+        error: `The public workshops are closed until ${workshop.opens}:00. Wait for morning, or work in a workshop of your own with lamps.`,
+      });
     // (on a star map the party rests aboard wherever it is: there is no wild to camp in)
     // In a settlement the party takes rooms for the night instead (loop panel r3: a party in town at night was stuck):
     // paid in the game's coins, no meeting in the night, no tent or light needed.
@@ -699,8 +744,9 @@ export function createOverworld(db: DB) {
     // Only a night's rest takes rooms: a campfire recipe made in town took the party's coin for rooms and made nothing
     // (gathering test, 2026-12-23). There it is made at a hearth in town.
     const lodging = body.kind === "camp" && inTown && !aboard ? await overworldLodging(chatId, meta, world) : null;
-    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging)
-      return new GameRouteRefusal(409, { error: "Make camp out in the wild." });
+    // (a mine or cellar at a settlement with no rooms to let is camped in like any other: MRPG playtest N85, 2027-01-01)
+    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging && !gameDungeonMapFromMetadata(meta))
+      return new GameRouteRefusal(409, { error: "There are no rooms to be had here. Make camp out in the wild." });
     const townName = lodging
       ? world.world.places
           .filter((each) => each.rank !== undefined)
@@ -763,6 +809,7 @@ export function createOverworld(db: DB) {
     const workers = recipe ? await overworldWorkers(chatId, meta) : [];
     const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const untouched = stacks;
       let next = stacks;
       let journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
       let learnt: ReturnType<ReturnType<typeof overworldLabour>["learn"]> | null = null;
@@ -798,8 +845,8 @@ export function createOverworld(db: DB) {
           line = byNight
             ? `took a room without windows in ${townName ?? "town"} for ${lodging.said} and slept through the day, ${slept} h (a long rest), up after sunset`
             : byDay
-              ? `took rooms in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
-              : `took rooms for the night in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
+              ? `took rooms ${lodging.inn ? `at their own ${lodging.inn}, at cost,` : ""} in ${townName ?? "town"} for ${lodging.said} and rested ${slept} h (a long rest)`
+              : `took rooms for the night ${lodging.inn ? `at their own ${lodging.inn}, at cost,` : ""} in ${townName ?? "town"} for ${lodging.said} and slept ${slept} h (a long rest)`;
         }
       } else if (recipe) {
         const labour = overworldLabour(
@@ -809,8 +856,20 @@ export function createOverworld(db: DB) {
           crew,
           body.kind === "craft" ? body.by : undefined,
         );
-        // a practised hand is quicker, and now and then gets one more out of the same goods
-        minutes = Math.max(1, Math.round(recipe.minutes * labour.perks.time));
+        // a practised hand is quicker, and now and then gets one more out of the same goods; dim light is slower
+        const dim = !!workshop && "own" in workshop && workshop.light === "dim";
+        minutes = Math.max(1, Math.round(recipe.minutes * labour.perks.time * (dim ? COMPANY_DIM_WORK.time : 1)));
+        // the public workshop's fee, paid before the work
+        let paidFee = "";
+        if (workshop && "public" in workshop && workshop.money && workshop.price > 0) {
+          const paid = gameHomePay(stacks, workshop.money, workshop.price);
+          if (!paid.ok) {
+            refused = `The public workshop asks ${workshop.said} for the use of its ${station === "town" ? "tools" : station}, and the party can't pay it.`;
+            return { stacks, journal: [], value: null };
+          }
+          stacks = paid.stacks;
+          paidFee = workshop.said;
+        }
         const extra =
           worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 17) < labour.perks.extra ? 1 : 0;
         const count = recipe.output.count + extra;
@@ -826,13 +885,16 @@ export function createOverworld(db: DB) {
           applyGameInventoryOps(stacks, used, undefined, rules, rollDieSecurely).stacks,
           recipe.inputs.map((input) => input.item),
         );
-        const quality = recipe.graded
-          ? gameCraftQuality(
-              labour.level + stuff * GAME_STUFF_LEVELS,
-              gameRecipeWork(recipe).difficulty,
-              worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 19),
-            )
-          : gameStuffQuality(stuff);
+        const quality =
+          recipe.legendary && labour.level >= 10
+            ? ("masterwork" as const)
+            : recipe.graded
+              ? gameCraftQuality(
+                  labour.level + (dim ? COMPANY_DIM_WORK.level : 0) + stuff * GAME_STUFF_LEVELS,
+                  gameRecipeWork(recipe).difficulty,
+                  worldGatherHash(world.seed, Number(current.gameActCount ?? 0) + 1, 19),
+                )
+              : gameStuffQuality(stuff);
         const outcome = applyGameInventoryOps(
           stacks,
           [
@@ -852,13 +914,13 @@ export function createOverworld(db: DB) {
         );
         if (outcome.results.some((result) => !result.ok)) {
           refused = `Not enough to make ${recipe.output.item}.`;
-          return { stacks, journal: [], value: null };
+          return { stacks: untouched, journal: [], value: null };
         }
         next = outcome.stacks;
         journal = outcome.journal;
         learnt = labour.learn(minutes);
         levelUp = learnt.up;
-        line = `${labour.who} made ${count} × ${quality ? `${quality} ` : ""}${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : inTown ? "at a hearth in town" : "at camp") : "in a workshop"}`;
+        line = `${labour.who} made ${count} × ${quality ? `${quality} ` : ""}${recipe.output.item} ${station === "camp" ? (world.kit.scale === "sector" ? "aboard" : inTown ? "at a hearth in town" : "at camp") : workshop && "own" in workshop ? `in ${companyThe(workshop.own)}${dim ? " (in dim light)" : ""}` : `in a public workshop${paidFee ? ` for ${paidFee}` : ""}`}`;
       } else if (!lodging)
         line = ambush
           ? `${world.kit.scale === "sector" ? "rested aboard" : "made camp"}, but was set upon in the night after ${Math.round(minutes / 60)} h of rest (no long rest)`
@@ -1334,6 +1396,9 @@ export function createOverworld(db: DB) {
       said: string;
       runsOn?: string;
       trade?: WorldWareTrade;
+      /** The places here whose makers listed it; `only`: no other counter has it. */
+      at?: string[];
+      only?: true;
     }> = [];
     const rank = online ? world.kit.sizes.length : town.rank;
     const owned = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
@@ -1393,6 +1458,7 @@ export function createOverworld(db: DB) {
       : worldTownRecipes(world, town.id, day, await overworldRecipes(chatId, meta, world))) {
       const name = worldRecipeNotes(recipe);
       if (owned.some((each) => each.toLowerCase() === name.toLowerCase())) continue;
+      if (worldRecipesResearched(meta).includes(recipe.id)) continue;
       const cost = Math.max(1, Math.round(price * dayFood));
       goods.push({ supply: "recipe", name, price: cost, said: worldHomeSaid(cost, money.family) });
     }
@@ -1417,6 +1483,7 @@ export function createOverworld(db: DB) {
       const trade = worldWareTrade(name, String(entry.item?.category ?? ""), place);
       if (!worldWareOnShelves(name, place)) continue;
       if (online && (trade === "arms" || trade === "ride")) continue;
+      if (world.edits?.cozy && trade === "arms") continue;
       listed.add(same(name));
       wares.push({
         supply: "ware",
@@ -1427,6 +1494,27 @@ export function createOverworld(db: DB) {
       });
     }
     goods.push(...wares.sort((a, b) => a.trade!.localeCompare(b.trade!) || a.price - b.price));
+    // What the maker of the world says its own shops sell (edits.ts `sells`).
+    for (const shop of online ? [] : world.world.places.filter((each) => each.parentId === town.id && each.sells))
+      for (const { name, cost } of shop.sells!) {
+        const known = goods.find((each) => each.name.toLowerCase() === name.trim().toLowerCase());
+        if (known) {
+          (known.at ??= []).push(shop.id);
+          continue;
+        }
+        const price = cost
+          ? Math.max(1, Math.round(money.everyday * WORLD_GOOD_COSTS[cost]))
+          : (priced(name)?.price ?? money.everyday);
+        goods.push({
+          supply: "ware",
+          trade: worldWareTrade(name, undefined, place),
+          name: name.trim(),
+          price,
+          said: worldHomeSaid(price, money.family),
+          at: [shop.id],
+          only: true,
+        });
+      }
     // A war, a failed harvest or a good year on the shelves (dearth.ts); what comes by parcel is as it always is.
     const dearth = online ? undefined : worldTownDearth(world, present, town.id, day);
     if (dearth)
@@ -1703,7 +1791,14 @@ export function createOverworld(db: DB) {
             ? (() => {
                 const here = fresh.gameWorldAt as { x?: unknown; y?: unknown; near?: unknown };
                 return typeof here.x === "number" && typeof here.y === "number" && typeof here.near === "string"
-                  ? { gameOutSpots: keepOutSpot(fresh.gameOutSpots, { x: here.x, y: here.y, near: here.near, place: placeName }) }
+                  ? {
+                      gameOutSpots: keepOutSpot(fresh.gameOutSpots, {
+                        x: here.x,
+                        y: here.y,
+                        near: here.near,
+                        place: placeName,
+                      }),
+                    }
                   : {};
               })()
             : {}),
@@ -2008,18 +2103,90 @@ export function createOverworld(db: DB) {
     const found = await townOf(chatId, meta, world);
     const owned = (found?.present.homes ?? []).filter((each) => each.placeId === found?.town.settlementId);
     const members = await overworldMembers(chatId, meta);
+    // the company's buildings here, with the beds each has grown or bought (a tavern's letting rooms among them)
+    const built = companyBuildingsHere(companyFromMetadata(meta), found?.town.settlementId ?? "");
+    // (a warehouse's own two are the watchman's: only beds bought or grown there count for the party)
+    const beds = (words: string, kind: keyof typeof COMPANY_BEDS) =>
+      Math.max(
+        COMPANY_BEDS[kind],
+        ...built.filter((b) => b.words === words && b.kind === kind).map((b) => companyBuildingBeds(b)),
+      ) - (kind === "warehouse" ? COMPANY_BEDS.warehouse : 0);
     const home =
       owned.find((each) => !each.kind || each.kind === "home") ??
-      // rooms over a shop or workshop do as well, with beds for everyone (Sonnet village company playtest, 2026-12-23)
+      // rooms over a shop or workshop do as well, with beds for everyone (Sonnet village company playtest, 2026-12-23),
+      // and so does a warehouse that has grown bedrooms
       owned.find(
-        (each) => (each.kind === "storefront" || each.kind === "workshop") && COMPANY_BEDS[each.kind] >= members,
+        (each) =>
+          (each.kind === "storefront" || each.kind === "workshop" || each.kind === "warehouse") &&
+          beds(each.words, each.kind) >= members,
       );
     const money = await gameHomeMoney(db, chatId);
     const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
     if (!money || !shop) return home ? { price: 0, said: "", money: null, home: home.words } : null;
     const food = shop.goods.find((good) => good.supply === "provisions")?.price ?? money.everyday;
-    const price = Math.max(1, Math.round(food * 0.5 * members));
-    return { price, said: worldHomeSaid(price, money.family), money, ...(home ? { home: home.words } : {}) };
+    // a house of the company's own that lets rooms: the party sleeps there at cost (plan step 7, 2027-01-01)
+    const own = companyBusinessHere(companyFromMetadata(meta), found?.town.settlementId ?? "");
+    const inn = own?.trade && COMPANY_TRADE_SPECS[own.trade].rooms ? own.tradeName || companyThe(own.words) : undefined;
+    const price = Math.max(1, Math.round(food * (inn ? 0.2 : 0.5) * members));
+    return {
+      price,
+      said: worldHomeSaid(price, money.family),
+      money,
+      ...(home ? { home: home.words } : {}),
+      ...(inn ? { inn } : {}),
+    };
+  }
+
+  /** Where the party's own bench work is done in a settlement (the owner 2027-01-01): in a workshop of its own there with
+   *  the station, at any hour its windows or lamps light it; else in the town's public workshops, open by daylight only,
+   *  for a small fee each job. */
+  async function overworldWorkshop(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    station: string,
+    now: GameTime,
+  ): Promise<
+    | { own: string; light: CompanyLight; reason?: string }
+    | {
+        public: true;
+        open: boolean;
+        opens: number;
+        closes: number;
+        price: number;
+        said: string;
+        money: GameHomeMoney | null;
+      }
+  > {
+    const found = await townOf(chatId, meta, world);
+    const company = companyFromMetadata(meta);
+    const winter = worldDrawnSeason(world, now.day) === "winter";
+    const family = worldKitArtFamily(world.kit) ?? "fantasy";
+    const placeId = found?.town.settlementId;
+    const stash = placeId ? company.stashes[placeId] : undefined;
+    const fuel = !!stash?.items.some((item) => !item.holder && COMPANY_LAMP_FUEL.test(item.name));
+    const order = { dark: 0, dim: 1, lit: 2 } as const;
+    const own = company.buildings
+      .filter(
+        (b) => b.placeId === placeId && !b.lapsed && !b.seized && (b.stations as readonly string[]).includes(station),
+      )
+      .map((b) => ({ b, ...companyBuildingLight(b, { hour: now.hour, winter }, { family, fuel }) }))
+      .sort((a, b) => order[b.light] - order[a.light])[0];
+    if (own) return { own: own.b.words, light: own.light, ...(own.reason ? { reason: own.reason } : {}) };
+    const [opens, closes] = winter ? [8, 16] : [6, 20];
+    const money = await gameHomeMoney(db, chatId);
+    const shop = money ? await overworldSupplyShop(chatId, meta, world) : null;
+    const food = shop?.goods.find((good) => good.supply === "provisions")?.price ?? money?.everyday ?? 0;
+    const price = money ? Math.max(1, Math.round(food * WORLD_WORKSHOP_FEE)) : 0;
+    return {
+      public: true,
+      open: now.hour >= opens && now.hour < closes,
+      opens,
+      closes,
+      price,
+      said: money ? worldHomeSaid(price, money.family) : "",
+      money,
+    };
   }
 
   /** What a war or a bad harvest does to the story's own prices in a settlement, or null when nothing. */
@@ -2121,6 +2288,106 @@ export function createOverworld(db: DB) {
     return Boolean(committed);
   }
 
+  /** Research (the owner 2027-01-01, as in Kenshi): one of the party works out found notes at a study desk in a
+   *  settlement. It takes hours by the recipe's level, the researcher learns Research by it, and from then on the
+   *  whole company knows the recipe. Notes more than three levels past the researcher are too advanced yet. */
+  async function overworldResearch(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { recipe: string; by?: string },
+  ) {
+    const { here, walk, at: stoodAt, out } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? place?.at;
+    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    const town = out
+      ? undefined
+      : world.world.places.find(
+          (each) =>
+            each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= worldPlaceReach(each),
+        );
+    if (!town) return new GameRouteRefusal(409, { error: "Research needs a study desk in a settlement." });
+    const recipe = (await overworldRecipes(chatId, meta, world)).find((each) => each.id === body.recipe);
+    if (!recipe) return new GameRouteRefusal(404, { error: "No such recipe." });
+    const workers = await overworldWorkers(chatId, meta);
+    const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
+    let refused: string | null = null;
+    let line = "";
+    let clock: GameTime | null = null;
+    let minutes = 0;
+    let levelUp: OverworldLevelUp = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const researched = worldRecipesResearched(current);
+      if (researched.includes(recipe.id) || !recipe.source) {
+        refused = `The company already knows how to make ${recipe.output.item}.`;
+        return { stacks, journal: [], value: null };
+      }
+      if (
+        !worldRecipePlans(
+          [recipe],
+          stacks.map((stack) => stack.name),
+          researched,
+        ).length
+      ) {
+        refused = `The party has no notes for ${recipe.output.item} to research.`;
+        return { stacks, journal: [], value: null };
+      }
+      const probe = overworldLabour(current, workers, { skill: "research", difficulty: 1 }, crew, body.by);
+      const work = worldResearchWork(recipe, probe.level, probe.perks.time);
+      if (work.tooHard) {
+        refused = `${probe.who} can't make sense of the notes for ${recipe.output.item} yet: it needs Research level ${work.difficulty - WORLD_RESEARCH_AHEAD}.`;
+        return { stacks, journal: [], value: null };
+      }
+      const labour = overworldLabour(
+        current,
+        workers,
+        { skill: "research", difficulty: work.difficulty },
+        crew,
+        body.by,
+      );
+      minutes = work.minutes;
+      const learnt = labour.learn(minutes);
+      levelUp = learnt.up;
+      line = `${labour.who} researched the notes for ${recipe.output.item} at a study desk in ${town.name} (${Math.round((minutes / 60) * 10) / 10} h): the company can now make it`;
+      clock = addMinutes((current.gameTime as GameTime) ?? createInitialTime(), minutes);
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks,
+        journal: [],
+        value: null,
+        metadata: {
+          gameRecipesResearched: [...researched, recipe.id],
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameTime: clock,
+          gameActsPending: {
+            lines: [...pending.lines, line, ...learnt.lines].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+          ...learnt.metadata,
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    const time = clock as GameTime | null;
+    if (!time) return new GameRouteRefusal(500, { error: "Nothing was done." });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(db, chatId, minutes);
+    // worked in a settlement, where the party's own food is not used
+    const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: 0 });
+    return {
+      line,
+      recipe: recipe.id,
+      ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),
+      time,
+      formatted: formatGameTime(time),
+      inventory: committed.stacks,
+      supplies: supplied?.lines ?? [],
+    };
+  }
+
   async function overworldWork(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
@@ -2143,7 +2410,14 @@ export function createOverworld(db: DB) {
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     const minutes = shift.hours * 60;
-    const line = `worked ${shift.hours} hours in ${town.name} (${shift.label.toLowerCase()})${said ? ` for ${said}` : ""}`;
+    // a business of the company's own here: the party works the shift there (plan step 7, 2027-01-01): the takings go into
+    // its till, the town thinks a little better of it, and whoever works it learns the trade
+    const ownHouse = companyBusinessHere(companyFromMetadata(meta), shift.town);
+    const ownName = ownHouse ? ownHouse.tradeName || companyThe(ownHouse.words) : "";
+    const workers = ownHouse ? await overworldWorkers(chatId, meta) : [];
+    const line = ownHouse
+      ? `worked ${shift.hours} hours at their own ${ownName} in ${town.name}${said ? `; the takings, ${said}, went into its till` : ""}`
+      : `worked ${shift.hours} hours in ${town.name} (${shift.label.toLowerCase()})${said ? ` for ${said}` : ""}`;
     let refused: string | null = null;
     let time: GameTime | null = null;
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
@@ -2153,7 +2427,25 @@ export function createOverworld(db: DB) {
         return { stacks, journal: [], value: null };
       }
       const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [];
-      if (money && earned > 0) {
+      let ownMeta: Record<string, unknown> = {};
+      if (ownHouse) {
+        const company = companyFromMetadata(current);
+        const house = companyBusinessHere(company, shift.town);
+        if (house) {
+          if (earned > 0) companyStash(company, shift.town).money += earned;
+          house.standing = Math.min(100, (house.standing ?? 30) + 1);
+          let skills = gameLifeSkillBook(current);
+          for (const name of workers)
+            skills = gameLifeSkillPractise(skills, name, {
+              skill: "trading",
+              minutes,
+              difficulty: Math.min(10, 1 + 2 * (town.rank ?? 0)),
+              beside: workers,
+            }).book;
+          ownMeta = { gameCompany: company, gameLifeSkills: skills };
+        }
+      }
+      if (money && earned > 0 && !ownHouse) {
         let rest = earned;
         for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
           const count = Math.floor(rest / coin.value);
@@ -2172,6 +2464,7 @@ export function createOverworld(db: DB) {
         value: null,
         metadata: {
           gameTime: time,
+          ...ownMeta,
           gameJobsDone: [...done, shift.id].slice(-200),
           gameActCount: Number(current.gameActCount ?? 0) + 1,
           gameActsPending: {
@@ -2519,11 +2812,14 @@ export function createOverworld(db: DB) {
       const outcome = applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely);
       if (outcome.results.some((result) => !result.ok)) return no(`The ${label} could not be sold.`);
       line = `sold ${body.count} × ${label} in ${town.name} for ${worldHomeSaid(earned, money.family)}`;
-      // whoever trades best does the talking and learns by it, a little for each piece
+      // whoever trades best does the talking and learns by it, a little for each piece; a bigger town is harder
+      // dealing, and so is selling fine or masterwork goods (2027-01-01: a modern map's towns alone left trading
+      // short of level 10)
+      const fineness = offer.quality === "masterwork" ? 4 : offer.quality === "fine" ? 2 : 0;
       const labour = overworldLabour(
         current,
         names,
-        { skill: "trading", difficulty: Math.min(10, 1 + 2 * (town.rank ?? 0)) },
+        { skill: "trading", difficulty: Math.min(10, 1 + 2 * (town.rank ?? 0) + fineness) },
         crew,
       );
       const learnt = labour.learn(body.count * 3);
@@ -2956,6 +3252,11 @@ export function createOverworld(db: DB) {
     if (spot && !label) return new GameRouteRefusal(400, { error: "A spot needs its words." });
     if (!spot && !worldTownDoor(found.town, to))
       return new GameRouteRefusal(400, { error: "No such place in this town." });
+    const door = spot ? undefined : found.town.buildings.find((each) => each.id === to)?.placeId;
+    if (world && door && world.edits?.sites?.some((site) => site.place === door && site.lock !== "open")) {
+      const { locks } = await overworldPlace(chatId, meta, world);
+      if (locks.has(door)) return new GameRouteRefusal(400, { error: "The party cannot enter that place yet." });
+    }
     if (to === found.at && walked === undefined)
       return new GameRouteRefusal(400, { error: "The party is already there." });
     const path = walked === undefined ? (worldTownPath(found.town, found.at, to) ?? []) : [];
@@ -2974,6 +3275,10 @@ export function createOverworld(db: DB) {
       ) {
         throw Object.assign(new Error("The party has moved in the meantime. Try again."), { statusCode: 409 });
       }
+      const past = [
+        ...(found.visit?.past ?? []),
+        ...(found.visit && ![WORLD_TOWN_SPOT, "square", to].includes(found.visit.to) ? [found.visit.to] : []),
+      ].slice(-WORLD_TOWN_PAST_MAX);
       visit = {
         id: crypto.randomUUID(),
         settlementId: found.town.settlementId,
@@ -2981,6 +3286,7 @@ export function createOverworld(db: DB) {
         minutes: (found.visit?.minutes ?? 0) + minutes,
         // The story's spots the party came to since the last turn told, for its step events.
         steps: [...(found.visit?.steps ?? []), ...(at ? [at] : [])].slice(-WORLD_WALK_STEPS_MAX),
+        ...(past.length ? { past } : {}),
         ...(spot ? { label } : {}),
         ...(spot && rode ? { rode } : {}),
       };
@@ -3368,7 +3674,14 @@ export function createOverworld(db: DB) {
             // a night's rooms where the party stands (a town has no wild to camp in)
             ...(await overworldLodging(chatId, meta, world).then((room) =>
               room
-                ? { lodging: { price: room.price, said: room.said, ...(room.home ? { home: room.home } : {}) } }
+                ? {
+                    lodging: {
+                      price: room.price,
+                      said: room.said,
+                      ...(room.home ? { home: room.home } : {}),
+                      ...("inn" in room && room.inn ? { inn: room.inn } : {}),
+                    },
+                  }
                 : {},
             )),
           };
@@ -3814,12 +4127,11 @@ export function createOverworld(db: DB) {
     if (body.kind === "order") return overworldOrder(chatId, meta, world, body);
     if (body.kind === "collect") return overworldCollect(chatId, meta, world);
     if (body.kind === "sell") return overworldSell(chatId, meta, world, body);
+    if (body.kind === "research") return overworldResearch(chatId, meta, world, body);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body);
     const target = body.target;
     const spot = worldGatherNode(world, target);
-    const node =
-      spot &&
-      worldNodeInSeason(world, spot, worldDrawnSeason(world, ((meta.gameTime as GameTime) ?? createInitialTime()).day));
+    const node = spot && worldGatherNodeOn(world, spot, ((meta.gameTime as GameTime) ?? createInitialTime()).day);
     if (!node) return new GameRouteRefusal(404, { error: "Nothing to gather there." });
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
@@ -3858,7 +4170,7 @@ export function createOverworld(db: DB) {
         crew,
         body.by,
       );
-      let roll = worldGatherRoll(world, node, counter, labour.perks);
+      let roll = worldGatherRoll(world, node, counter, labour.perks, labour.level);
       let ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [
         {
           op: "add",
@@ -3868,6 +4180,8 @@ export function createOverworld(db: DB) {
           ...(roll.quality ? { quality: roll.quality } : {}),
         },
         ...(roll.found ? [{ op: "add" as const, name: roll.found, count: 1, log: true }] : []),
+        ...(roll.legend ? [{ op: "add" as const, name: roll.legend, count: 1, log: true }] : []),
+        ...(roll.also ? [{ op: "add" as const, name: roll.also.item, count: roll.also.count, log: true }] : []),
       ];
       const drops =
         definition && rulesetTable && rules
@@ -3887,6 +4201,8 @@ export function createOverworld(db: DB) {
           quality: undefined,
           rare: false,
           found: undefined,
+          also: undefined,
+          legend: undefined,
           line: `gathered ${said}`,
         };
         ops = drops.map((drop) => ({
@@ -3920,14 +4236,25 @@ export function createOverworld(db: DB) {
           gameCollected: {
             ...collected,
             [roll.item]: { kind: node.kind, count: (collected[roll.item]?.count ?? 0) + roll.count },
+            ...(roll.legend
+              ? { [roll.legend]: { kind: node.kind, count: (collected[roll.legend]?.count ?? 0) + 1, rare: true } }
+              : {}),
             ...(roll.found
               ? { [roll.found]: { kind: node.kind, count: (collected[roll.found]?.count ?? 0) + 1, rare: true } }
+              : {}),
+            ...(roll.also
+              ? {
+                  [roll.also.item]: {
+                    kind: node.kind,
+                    count: (collected[roll.also.item]?.count ?? 0) + roll.also.count,
+                  },
+                }
               : {}),
           },
           gameTime: clock,
           gameActsPending: {
             lines: [...pending.lines, line, ...learnt.lines].slice(-60),
-            notable: !!pending.notable || roll.rare,
+            notable: !!pending.notable || roll.rare || !!roll.legend,
           },
           ...learnt.metadata,
         },
@@ -3947,6 +4274,8 @@ export function createOverworld(db: DB) {
       count: roll.count,
       rare: roll.rare,
       ...(roll.found ? { found: roll.found } : {}),
+      ...(roll.legend ? { legend: roll.legend } : {}),
+      ...(roll.also ? { also: roll.also } : {}),
       line: roll.line,
       by: roll.by,
       ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),

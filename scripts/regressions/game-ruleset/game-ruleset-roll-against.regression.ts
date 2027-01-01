@@ -177,6 +177,9 @@ try {
     // Hard: the skill halved before the roll is read.
     const hard = roll(60, 2, 31);
     assert.deepEqual([hard.target, hard.success], [30, false]);
+    assert.equal(roll(60, 2, 31).outcome, "Failure");
+    assert.equal(roll(60, 2, 30).outcome, "Hard success");
+    assert.equal(roll(60, 2, 12).outcome, "Extreme success", "a fifth of the whole skill");
     assert.deepEqual([roll(60, 1, 1).outcome, roll(60, 1, 1).criticalSuccess], ["Critical", true]);
     assert.deepEqual([roll(60, 1, 100).outcome, roll(60, 1, 100).criticalFailure], ["Fumble", true]);
     assert.equal(roll(60, 1, 97).outcome, "Failure", "96+ fumbles only under 50");

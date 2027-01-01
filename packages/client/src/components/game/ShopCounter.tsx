@@ -20,8 +20,9 @@ const FOOD_SHOP =
 const TOOL_SHOP = /\b(hardware|iron\w*|smith\w*|tools?)\b/iu;
 const CORNER_SHOP = /\b(convenience|corner)\b/iu;
 const CLOTH_SHOP =
-  /\b(silk|cloth\w*|drap\w*|fabric\w*|fashion|mercer\w*|rag|weav\w*|synth-fabric|tanner\w*|leather)\b/iu;
-const LIGHT_SHOP = /\b(chandler\w*|candle\w*|lamp\w*)\b/iu;
+  /\b(silk|tailor\w*|seamstress\w*|cloth\w*|drap\w*|fabric\w*|fashion|mercer\w*|rag|weav\w*|synth-fabric|tanner\w*|leather)\b/iu;
+const LIGHT_SHOP = /\b(chandler\w*|candle\w*|lamps?|lanterns?)\b/iu;
+const ODD_SHOP = /\b(flowers?|florist\w*|toys?|puppets?|dolls?|gifts?|souvenirs?)\b/iu;
 const ARMS_SHOP =
   /\b(weapon\w*|arms|armou?r\w*|guns?|gunsmith\w*|swords?\w*|blades?|fletcher\w*|bowyer\w*|cutler\w*|surplus)\b/iu;
 const REMEDY_SHOP =
@@ -36,7 +37,7 @@ const VEHICLE_SHOP =
   /\b(garage|motor\w*|vehicles?|cars?|boats?|shipyard|spaceport|hangar|stables?|livery|cart\w*|wagon\w*)\b/iu;
 /** Words that say a building of the story's own sells things over a counter. */
 export const SHOP_WORDS = /\b(shops?|stores?|grocer\w*|baker\w*|butcher\w*|shambles|chandler\w*|market stalls?)\b/iu;
-const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper)\b/iu;
+const PAPER_SHOP = /\b(book\w*|stationer\w*|scriven\w*|data|paper|post|mail)\b/iu;
 
 /** Supplies a vehicle runs on are called differently in every setting; the rest by these. */
 const SUPPLIES = new Set(["provisions", "water", "light", "tent", "tool", "recipe", "vehicle"]);
@@ -56,6 +57,7 @@ const COUNTERS: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
   [LIGHT_SHOP, ["light"]],
   [CORNER_SHOP, ["provisions", "water", "light", "tent", "upkeep", "meal", "remedy", "paper", "sundry"]],
   [PAPER_SHOP, ["recipe", "paper"]],
+  [ODD_SHOP, ["sundry"]],
 ];
 
 const wareTrade = (good: { supply: string; trade?: string }) =>
@@ -84,9 +86,17 @@ const LONG_LIST = 14;
  *  at a bookshop, and everything but vehicles and arms at a general store or a stall. A shop with nothing of its own
  *  trade to sell here says so, rather than selling another's (Sonnet wuxia playtest, 2026-12-23: a goldsmith sold buns,
  *  a tent and a fishing rod). */
-export function shopGoodsFor<T extends { supply: string; trade?: string }>(words: string, goods: readonly T[]): T[] {
-  const kept = COUNTERS.find(([trade]) => trade.test(words))?.[1];
+export function shopGoodsFor<T extends { supply: string; trade?: string; at?: readonly string[]; only?: true }>(
+  words: string,
+  goods: readonly T[],
+  /** The world's building it is in: what is told of it, and its place's id where its maker listed what it sells. */
+  shop: { about?: string; listed?: string } = {},
+): T[] {
+  if (shop.listed) return goods.filter((good) => good.at?.includes(shop.listed!));
+  const of = (said: string | undefined) => (said ? COUNTERS.find(([trade]) => trade.test(said))?.[1] : undefined);
+  const kept = of(words) ?? of(shop.about);
   return goods.filter((good) => {
+    if (good.only) return false;
     const kind = wareTrade(good);
     return kept ? kept.includes(kind) : !["vehicle", "ride", "arms"].includes(kind);
   });

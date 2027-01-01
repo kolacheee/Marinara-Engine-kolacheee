@@ -736,6 +736,24 @@ export function dungeonHoldersScatter(site: DungeonSite): boolean {
  * leader dead, stays empty.
  */
 export function dungeonAreaFoesNow(
+  ...[area, site, setting, state, today]: Parameters<typeof dungeonAreaFoes>
+): MarinaraEncounterFoe[] {
+  const foes = dungeonAreaFoes(area, site, setting, state, today);
+  const { holder, lord } = state.called ?? {};
+  if (!holder && !lord) return foes;
+  // Who the maker or the story put here keeps the name it was given. The heart's leader is the strongest one in it.
+  const chief =
+    lord && area.role === "heart"
+      ? (foes.find((foe) => foe.familyId === site.leader && site.leader !== site.holder) ??
+        foes.find((foe) => foe.tier !== "standard" && foe.tier !== "minion") ??
+        foes[0])
+      : undefined;
+  return foes.map((foe) =>
+    foe === chief ? { ...foe, name: lord } : holder && foe.familyId === site.holder ? { ...foe, name: holder } : foe,
+  );
+}
+
+function dungeonAreaFoes(
   area: DungeonArea,
   site: DungeonSite,
   setting: MarinaraBestiarySetting,
@@ -871,8 +889,8 @@ export function dungeonSpawnPromptText(input: {
   if (!input.areas.length) return "";
   const holderFamily = marinaraEnemyFamily(site.holder);
   const cast = input.cast;
-  const holderName =
-    cast?.holder ?? (holderFamily && marinaraEnemyName(holderFamily, setting, site.band.low)) ?? site.holder;
+  const family = (holderFamily && marinaraEnemyName(holderFamily, setting, site.band.low)) ?? site.holder;
+  const holderName = cast?.holder ?? (input.state.called?.holder ? `${input.state.called.holder} (${family})` : family);
   const here = dungeonAreaNumberAt(map, map.at);
   const floor = map.floor ?? 1;
   const floors = map.floors ?? 1;

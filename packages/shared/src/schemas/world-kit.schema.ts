@@ -78,6 +78,12 @@ export const WORLD_GROUND_LOOKS = Object.freeze([
 ] as const);
 export type WorldGroundLook = (typeof WORLD_GROUND_LOOKS)[number];
 
+/** Looks within an art family (a sub-setting): the same family's art and music, its built world shown another way.
+ *  `overgrown`: a fallen modern world taken back by nature (a zombie apocalypse): abandoned towns and cities of today,
+ *  green ground through the paving, trees in the streets, survivors holed up behind barricades. */
+export const WORLD_KIT_VARIANTS = Object.freeze(["overgrown", "frozen", "flooded", "haunted"] as const);
+export type WorldKitVariant = (typeof WORLD_KIT_VARIANTS)[number];
+
 /** What a stretch of ground is, for travel: open ground anyone can cross, water a boat or a bridge
  *  crosses, or a barrier (peaks, a gravity well) only a way that crosses anything gets over. */
 export const WORLD_TERRAIN_KINDS = Object.freeze(["open", "water", "barrier"] as const);
@@ -124,6 +130,8 @@ export const worldKitSchema = z
      *  shared ones. Another family's are left out, so a cyberpunk game never plays fantasy music. Left
      *  out (a kit saved before families): its starter kit's family, or every folder. */
     family: kitId.optional(),
+    /** A look within the family (WORLD_KIT_VARIANTS); left out, the family's own look. */
+    variant: z.enum(WORLD_KIT_VARIANTS).optional(),
     scale: z.enum(WORLD_SCALES),
     /** Whether magic exists (hookup plan, phase 9): enchanting and its goods are only there where it does. Left
      *  out, the art family says (`worldHasMagic`). */

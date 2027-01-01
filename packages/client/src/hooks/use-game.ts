@@ -270,7 +270,17 @@ export function useCreateGame() {
   const store = useGameModeStore;
   const { t } = useTranslation();
 
-  return useMutation({
+  /** Stops the making of the game while its places are named, which can take minutes: nothing of it is saved yet. */
+  const cancel = useCallback(
+    (chatId: string) => {
+      const notStopped = () => void toast.error(t("game.setup.stopFailed"));
+      void api
+        .post<{ aborted?: boolean }>("/generate/abort", { chatId })
+        .then((stopped) => (stopped.aborted ? undefined : notStopped()), notStopped);
+    },
+    [t],
+  );
+  const mutation = useMutation({
     mutationFn: (data: {
       name: string;
       setupConfig: GameSetupConfig;
@@ -292,6 +302,10 @@ export function useCreateGame() {
       qc.invalidateQueries({ queryKey: chatKeys.list() });
     },
     onError: (err) => {
+      if (isRequestCancelled(err)) {
+        toast.info(t("game.setup.cancelled"));
+        return;
+      }
       console.error("[createGame] Error:", err);
       const code =
         err instanceof ApiError && isJsonRecord(err.payload) && typeof err.payload.code === "string"
@@ -301,6 +315,7 @@ export function useCreateGame() {
       toast.error(layerRefusal ? t(layerRefusal) : err.message || t("game.session.createFailed"), { duration: 10000 });
     },
   });
+  return { ...mutation, cancel };
 }
 
 /**
@@ -1233,6 +1248,9 @@ export interface OverworldState {
     runsOn?: string;
     /** The trade that sells a `ware` (shared world/shop-wares.ts). */
     trade?: WorldWareTrade;
+    /** The places whose makers listed it as sold there; `only`: no other shop has it. */
+    at?: string[];
+    only?: true;
   }>;
   /** Why prices here are not the usual ones: a siege, a failed harvest, a good year. */
   dearth?: WorldDearthKind;
@@ -1407,6 +1425,7 @@ export function useOverworldAct() {
         count: number;
         rare: boolean;
         found?: string;
+        legend?: string;
         line: string;
         formatted: string;
         by?: string;
@@ -1489,6 +1508,7 @@ export function useOverworldCraft() {
       chatId: string;
       body:
         | { kind: "craft"; recipe: string; by?: string }
+        | { kind: "research"; recipe: string; by?: string }
         | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }

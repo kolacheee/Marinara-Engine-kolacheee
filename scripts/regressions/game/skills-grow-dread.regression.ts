@@ -47,6 +47,7 @@ try {
       kind: "roll-against",
       against: "at-most",
       dice: { count: 1, sides: 100 },
+      tens: { max: 2 },
       abilityModifier: { op: "identity" },
       proficiencyTiers: [{ id: "sheet", label: "Sheet", multiplier: 1 }],
       proficiency: { bonus: { const: 100 } },
@@ -208,6 +209,20 @@ try {
   const told = renderRulesetSheetBlock(definition, { name: "Bram", build: good }, { ticked: ["hopeless"] });
   assert.match(told, /Skills: Main: Hopeless 35 \(ticked\)/u);
   assert.doesNotMatch(told, /Sure thing/u, "what everybody has goes without saying");
+
+  // A counter that checks take from goes up and down like a pool; the day's count is no such thing.
+  const back = applyRulesetSheetOp(
+    definition,
+    build,
+    { tracks: { sanity: 90 } },
+    { op: "restore", pool: "Sanity", amount: 4 },
+  );
+  assert.ok(back.ok && back.live.tracks?.sanity === 94, JSON.stringify(back));
+  assert.ok(!applyRulesetSheetOp(definition, build, {}, { op: "restore", pool: "today", amount: 1 }).ok);
+
+  // The sheet's number stands: a situation is a step there, not points on the number.
+  const eased = await roll(`[skill_check: skill="Sure thing" dc="-90"]`);
+  assert.equal(eased.done.live?.bram?.ticked?.[0], "sure", "rolled against 99, not 9");
 
   // ── Dread ──
   const track = (now: RulesetLiveState, id: string) =>

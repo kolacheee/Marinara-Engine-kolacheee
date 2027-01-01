@@ -20,7 +20,14 @@ import {
   type WorldPlace,
 } from "./compile.js";
 import { worldBeyondText } from "./beyond.js";
-import { applyWorldEdits, checkWorldEdits, worldEditsSchema, worldPlaceNamed, type WorldEdits } from "./edits.js";
+import {
+  applyWorldEdits,
+  checkWorldEdits,
+  worldEditsSchema,
+  worldPlaceNamed,
+  type WorldEdits,
+  type WorldPlaceFoes,
+} from "./edits.js";
 import { worldEditsFightable } from "./battlefield-maps.js";
 import { WORLD_RESOURCE_WORDS } from "./land.js";
 import { worldCastNow, worldCastSize, worldPersonDrive, worldPersonSheet, type WorldPerson } from "./people.js";
@@ -240,6 +247,9 @@ function worldCityOfQuarter(world: CompiledWorld, name: string | undefined): Wor
   const cities = world.places.filter((place) => place.rank !== undefined && worldCityQuarter(place.name, name));
   return cities.length === 1 ? cities[0] : undefined;
 }
+
+/** "Cut Strings, bandits with cudgels, led by Kelda Rafter". */
+export const worldPlaceFoesWords = (foes: WorldPlaceFoes) => `${foes.who}${foes.boss ? `, led by ${foes.boss}` : ""}`;
 
 /** A place of a settlement that lies past its walls (a cave, a shrine a day's walk out). */
 export const worldOutInTheLand = (place: WorldPlace, settlement: WorldPlace) =>
@@ -544,7 +554,16 @@ export function worldWhereYouAreText(
     );
   if (place.tags.length) lines.push(`- Known for: ${place.tags.map((tag) => labelOf(kit.placeTags, tag)).join(", ")}.`);
   if (place.note) lines.push(`- ${place.note}`);
+  if (place.sells?.length) lines.push(`- For sale here: ${place.sells.map((good) => good.name).join(", ")}.`);
+  if (place.foes)
+    lines.push(
+      `- Enemies hold this place: ${worldPlaceFoesWords(place.foes)}. Use these, and make up no other enemies and no other leader for it. Once the party has beaten or driven them out, they are gone.`,
+    );
   if (place.hold && place.rank !== undefined) lines.push(`- ${worldHoldLine(place)}`);
+  if (place.rank === undefined && game.edits?.maps?.some((map) => map.place === place.id))
+    lines.push(
+      `- Its inside has a map that the player walks through, with its own rooms, doors, chests and enemies. Don't invent a different layout.`,
+    );
   lines.push(
     ...worldLandLines(
       world,
@@ -574,7 +593,7 @@ export function worldWhereYouAreText(
       );
     }
     const guards = worldTownColors(game, present ?? null, home.id);
-    if (guards)
+    if (guards && !game.edits?.onlyMade)
       lines.push(`- Its guards wear ${guards.words}${guards.of === keeper ? "" : `, the colors of ${guards.of}`}.`);
     // Generator 9: the peoples who live nearby, the nearest in full.
     // The ones the story brought in are among them, with their own past.
@@ -587,7 +606,8 @@ export function worldWhereYouAreText(
         (present?.peoples ?? []).map((people) => ({ ...people, allies: [], rivals: [] })),
       ),
     ];
-    worldPeoplesNear(peoples, home)
+    // (whom the maker never wrote stays out: the generated ones have a spokesman of their own)
+    (game.edits?.onlyMade ? [] : worldPeoplesNear(peoples, home))
       .slice(0, 2)
       .forEach((people, index) => lines.push(...worldPeopleLines(people, index === 0, peoples)));
     const past = worldPlacePast(history, home, 4);
@@ -625,14 +645,33 @@ export function worldWhereYouAreText(
   const out = settlement
     ? inside.filter((each) => byId.has(each.id) && worldOutInTheLand(each as WorldPlace, settlement))
     : [];
-  const within = inside.filter((each) => !out.includes(each));
-  if (within.length) lines.push(`- Inside it: ${within.map((each) => each.name).join(", ")}.`);
+  const within = inside.filter((each) => !out.includes(each) && each.id !== place.id);
+  // What its maker says of a place inside it is told with its name.
+  const told = (each: (typeof inside)[number]) => {
+    const own = byId.get(each.id);
+    if (!own || !(own.byHand || own.sells || game.edits?.places?.some((edit) => edit.id === own.id && edit.note)))
+      return each.name;
+    const parts = [
+      own.note?.replace(/\.$/u, ""),
+      own.sells?.length ? `sells ${own.sells.map((good) => good.name).join(", ")}` : undefined,
+    ].filter(Boolean);
+    return parts.length ? `${each.name} (${parts.join("; ")})` : each.name;
+  };
+  if (within.length)
+    lines.push(
+      `- ${settlement && settlement.id !== place.id ? `Also in ${settlement.name}` : "Inside it"}: ${within.map(told).join(", ")}.`,
+    );
   if (out.length)
     lines.push(
       `- Out in the land by it, a journey away and not inside it: ${out
         .map((each) => {
           const days = worldTrip(game, settlement!.id, each.id)?.days;
-          return `${each.name}${days ? ` (${worldTripDays(kit, days)})` : ""}`;
+          const foes = byId.get(each.id)?.foes;
+          const about = [
+            ...(days ? [worldTripDays(kit, days)] : []),
+            ...(foes ? [`enemies there: ${worldPlaceFoesWords(foes)}`] : []),
+          ];
+          return `${each.name}${about.length ? ` (${about.join("; ")})` : ""}`;
         })
         .join(", ")}.`,
     );

@@ -13,7 +13,9 @@ import { GAME_LIFE_SKILL_MAX, GAME_QUALITY_WORTH } from "../game-life-skills.js"
 import type { GameWorld } from "./game-world.js";
 import { worldDrawnSeason } from "./climate.js";
 import { worldRichesAt } from "./riches.js";
+import { worldKitArtFamily } from "./art-family.js";
 import {
+  WORLD_LEGENDARY_FINDS,
   worldGatherHash,
   worldGatherNodes,
   worldGatherYields,
@@ -32,9 +34,12 @@ const RAW_WORTH: Record<WorldGatherKind, number> = {
   salvage: 0.45,
   ore: 0.5,
   crop: 0.25,
+  game: 0.5,
 };
 /** A rare find beside a common one. */
 const RARE_WORTH = 4;
+/** A legendary find (gather.ts), times a common piece. */
+const LEGEND_WORTH = 25;
 /** An hour of plain making, and how much more each level of difficulty adds. */
 const HOUR_WORTH = 0.35;
 const HARDER_WORTH = 0.25;
@@ -42,7 +47,13 @@ const HARDER_WORTH = 0.25;
 /** What each good the setting's land and workshops give is worth, in days of food, whether or not this world has the
  *  land for it: a trader's stock or a find still has its price. */
 export const worldGoodsWorth = (game: GameWorld, recipes: readonly WorldRecipe[] = worldRecipes(game)) =>
-  pricedGoods([...worldGatherYields(game), ...worldSeasonCrops(game)], recipes);
+  pricedGoods([...worldGatherYields(game), ...worldSeasonCrops(game)], recipes, legendsOf(game));
+
+/** The setting's legendary finds, by the kind of spot that gives them. */
+const legendsOf = (game: GameWorld, kinds?: ReadonlySet<WorldGatherKind>) =>
+  Object.entries(WORLD_LEGENDARY_FINDS[worldKitArtFamily(game.kit) ?? "fantasy"] ?? {}).flatMap(([kind, item]) =>
+    item && (!kinds || kinds.has(kind as WorldGatherKind)) ? [{ kind: kind as WorldGatherKind, item }] : [],
+  );
 
 /** What a stall asks over a good's worth: above what any town pays for one it is short of, so nothing bought is sold on
  *  over the same counter for more. */
@@ -97,18 +108,23 @@ export function worldShopWorth(
 
 /** The same prices for only what this world's own land can give, and what can be made of it: what a settlement asks
  *  for, and which recipes its shops sell. */
-const goodsToBeHad = (game: GameWorld, recipes: readonly WorldRecipe[]) => pricedGoods(worldGatherNodes(game), recipes);
+const goodsToBeHad = (game: GameWorld, recipes: readonly WorldRecipe[]) => {
+  const nodes = worldGatherNodes(game);
+  return pricedGoods(nodes, recipes, legendsOf(game, new Set(nodes.map((node) => node.kind))));
+};
 
 /** A recipe may be made from other recipes' goods; one whose inputs no one can name a price for is left out. */
 function pricedGoods(
   land: ReadonlyArray<{ kind: WorldGatherKind; item: string; rare: string }>,
   recipes: readonly WorldRecipe[],
+  legends: ReadonlyArray<{ kind: WorldGatherKind; item: string }> = [],
 ): Map<string, number> {
   const worth = new Map<string, number>();
   for (const { kind, item, rare } of land) {
     worth.set(item, RAW_WORTH[kind]);
     worth.set(rare, RAW_WORTH[kind] * RARE_WORTH);
   }
+  for (const { kind, item } of legends) if (!worth.has(item)) worth.set(item, RAW_WORTH[kind] * LEGEND_WORTH);
   let waiting = recipes.filter((recipe) => !worth.has(recipe.output.item));
   while (waiting.length) {
     const left = waiting.filter((recipe) => {
@@ -401,17 +417,63 @@ export function worldOrderStacks(
   return left > 0 ? null : out;
 }
 
-// ── Recipes to find: the plain ones everybody knows; any other is known while the party holds it written down. A
-// shop sells it, the heart of a ruin hides it, or somebody teaches it (the Game Master hands over the notes), so it
-// is an item like any other and every way of getting one is the same. ──
+// ── Recipes to find and research (the owner 2027-01-01, as in Kenshi): the plain ones everybody knows. Any other
+// is first found written down: a shop sells it, a ruin hides it (its chests, its foes, its heart), or somebody teaches
+// it (the Game Master hands over the notes), so the notes are an item like any other. Notes alone make nothing: one of
+// the company researches them at a study desk, and from then on the whole company knows the recipe, whatever becomes of
+// the notes. ──
 
 /** The written recipe, as the party carries it. */
 export const worldRecipeNotes = (recipe: Pick<WorldRecipe, "output">) => `Recipe: ${recipe.output.item}`;
 
-/** The recipes the party has yet to find, given the names of what it carries. */
-export function worldRecipesUnknown(recipes: readonly WorldRecipe[], carried: Iterable<string>): WorldRecipe[] {
+/** The ids of the recipes the company has researched (game metadata `gameRecipesResearched`). */
+export function worldRecipesResearched(meta: Record<string, unknown> | null | undefined): string[] {
+  const raw = meta?.gameRecipesResearched;
+  return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === "string" && id.length > 0) : [];
+}
+
+/** The recipes the company cannot make yet: every found one it has not researched. */
+export function worldRecipesUnknown(recipes: readonly WorldRecipe[], researched: Iterable<string>): WorldRecipe[] {
+  const known = new Set(researched);
+  return recipes.filter((recipe) => recipe.source && !known.has(recipe.id));
+}
+
+/** The recipes the party holds the notes for and has still to research. */
+export function worldRecipePlans(
+  recipes: readonly WorldRecipe[],
+  carried: Iterable<string>,
+  researched: Iterable<string>,
+): WorldRecipe[] {
   const names = new Set([...carried].map((name) => name.toLowerCase()));
-  return recipes.filter((recipe) => recipe.source && !names.has(worldRecipeNotes(recipe).toLowerCase()));
+  return worldRecipesUnknown(recipes, researched).filter((recipe) => names.has(worldRecipeNotes(recipe).toLowerCase()));
+}
+
+/** The recipes nobody in the party has found yet: neither researched nor held as notes. */
+export function worldRecipesUnfound(
+  recipes: readonly WorldRecipe[],
+  carried: Iterable<string>,
+  researched: Iterable<string>,
+): WorldRecipe[] {
+  const held = new Set(worldRecipePlans(recipes, carried, researched).map((recipe) => recipe.id));
+  return worldRecipesUnknown(recipes, researched).filter((recipe) => !held.has(recipe.id));
+}
+
+/** How far past the researcher's own Research level a recipe can be worked out: further is too advanced yet. */
+export const WORLD_RESEARCH_AHEAD = 3;
+
+/** Whether somebody at a Research level can take the notes on, and how long it takes them: an hour and a half for
+ *  each level of the recipe, less for a practised researcher (`time` from gameLifeSkillPerks). */
+export function worldResearchWork(
+  recipe: Pick<WorldRecipe, "difficulty">,
+  level: number,
+  time = 1,
+): { minutes: number; difficulty: number; tooHard: boolean } {
+  const difficulty = recipe.difficulty ?? 3;
+  return {
+    difficulty,
+    minutes: Math.max(30, Math.round(difficulty * 90 * time)),
+    tooHard: difficulty > level + WORLD_RESEARCH_AHEAD,
+  };
 }
 
 /** The recipes a settlement sells this season, and each one's price in days of food: a town two, a big one three. */
@@ -438,5 +500,5 @@ export function worldTownRecipes(
 export function worldRecipesLine(unknown: readonly WorldRecipe[]): string {
   if (!unknown.length) return "";
   const names = unknown.slice(0, 6).map((recipe) => recipe.output.item);
-  return `The party cannot yet make: ${names.join(", ")}${unknown.length > names.length ? " and more" : ""}. When someone teaches one or the party finds it written down, add the item "${worldRecipeNotes(unknown[0]!)}" (named for what it makes) to the inventory.`;
+  return `The party cannot yet make: ${names.join(", ")}${unknown.length > names.length ? " and more" : ""}. When someone teaches one or the party finds it written down, add the item "${worldRecipeNotes(unknown[0]!)}" (named for what it makes) to the inventory. Notes alone make nothing: somebody in the party must research them at a study desk in a settlement before the recipe can be made.`;
 }

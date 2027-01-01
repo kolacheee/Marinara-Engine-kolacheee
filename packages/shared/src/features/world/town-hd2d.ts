@@ -301,12 +301,25 @@ function townParts(
     ...((here ? here.site === "lake" : coast && around.lake) ? { lake: true } : {}),
     ...(plan && cpop ? { plan } : {}),
     ...(real ? { city: cityAs } : {}),
-    ...(made.walled === undefined || cpop ? {} : { walled: made.walled }),
+    // (no walls nobody made around a cozy place or in a world of only its maker's own)
+    ...(cpop
+      ? {}
+      : made.walled !== undefined
+        ? { walled: made.walled }
+        : (game.edits?.onlyMade || game.edits?.cozy) && !/wall|fort|castle|garrison/.test(tags)
+          ? { walled: false }
+          : {}),
     ...(made.houses ? { houses: made.houses } : {}),
     ...(made.fair ? { fair: true } : {}),
     ...(made.stilts && !cpop ? { stilts: true, ground: "flat" as const } : {}),
     // (Pixelforge playtest, 2026-12-31: the lighthouse village Linnet Head had no lighthouse)
-    ...(coast && !cpop && !around.lake && (/light-?house|beacon|\blight\b/.test(`${tags} ${place.note ?? ""}`.toLowerCase()) || /\b(?:head|point|ness)$/iu.test(place.name.trim())) ? { lighthouse: true } : {}),
+    ...(coast &&
+    !cpop &&
+    !around.lake &&
+    (/light-?house|beacon|\blight\b/.test(`${tags} ${place.note ?? ""}`.toLowerCase()) ||
+      /\b(?:head|point|ness)$/iu.test(place.name.trim()))
+      ? { lighthouse: true }
+      : {}),
   };
   return { spec, districts, start };
 }

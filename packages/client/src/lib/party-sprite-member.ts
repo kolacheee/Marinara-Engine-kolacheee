@@ -72,7 +72,8 @@ export function figureKit(
 ): string | null {
   const own = FIGURE_KITS.find((each) => each === kitId);
   if (own) return own;
-  if (kitId === "modern_supernatural") return "modern_day";
+  // a zombie apocalypse's survivors wear what they wore when it began, not wasteland scrap
+  if (kitId === "modern_supernatural" || kitId === "zombie_outbreak" || kitId === "nuclear_winter" || kitId === "drowned_world") return "modern_day";
   const said = SETTING_WORDS.find(([, words]) => about.some((text) => text && words.test(text)))?.[0];
   // science fiction is starships or neon streets: the words tell which
   if (family && (family !== "scifi" || !said)) return FAMILY_FIGURES[family] ?? said ?? null;

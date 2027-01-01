@@ -1506,6 +1506,31 @@ export function readRulesetLive(
   );
 }
 
+/** The live state after a level taken on the sheet: a pool whose maximum grew holds that much more, as what a level
+ *  brings is there to use. Kept as it was, the third spell slot of a new level arrived spent (Sonnet D&D playtest,
+ *  2027-01-01). Null where nothing stored has to move; a pool that starts empty or elsewhere stays as it is. */
+export function rulesetLiveAfterLevel(
+  definition: RulesetDefinition,
+  before: RulesetSheetBuild,
+  after: RulesetSheetBuild,
+  stored: RulesetLiveState | undefined,
+  items?: ReadonlyArray<RulesetSheetItem>,
+): RulesetLiveState | null {
+  if (!stored?.pools) return null;
+  const was = new Map(readRulesetLive(definition, before, stored, items).pools.map((pool) => [pool.key, pool]));
+  const pools = { ...stored.pools };
+  let moved = false;
+  for (const pool of readRulesetLive(definition, after, stored, items).pools) {
+    const old = was.get(pool.key);
+    const kept = pools[pool.key];
+    if (!old || typeof kept?.value !== "number" || pool.max <= old.max) continue;
+    if (pool.start === "empty" || pool.startAt !== undefined) continue;
+    pools[pool.key] = { ...kept, value: Math.min(pool.max, kept.value + pool.max - old.max) };
+    moved = true;
+  }
+  return moved ? { ...stored, pools } : null;
+}
+
 /** Every number the sheet yields, with its live tracks and pools read as they stand in `stored`:
  *  the snapshot a check, a fight or the Game Master's sheet block works from. With nothing stored
  *  (the sheet editor, an import review) they read at their declared defaults, a pool full or empty
@@ -2444,7 +2469,31 @@ export function applyRulesetSheetOp(
 
   if (op.op === "spend" || op.op === "restore" || op.op === "damage" || op.op === "temp") {
     const match = findPool(resolved.pools, op.pool);
-    if ("refusal" in match) return { ok: false, reason: match.refusal };
+    if ("refusal" in match) {
+      // A counter that checks take from, or that pays for rolls, is spent and given back like a pool, and the story writes
+      // it as one: "restore 4 Sanity" was refused (Sonnet Call of Cthulhu playtest, 2027-01-01).
+      const { marks, buys } = definition.resolution as {
+        marks?: ReadonlyArray<{ track?: string; goes?: string }>;
+        buys?: ReadonlyArray<{ track?: string }>;
+      };
+      const counter = resolved.tracks.find(
+        (track) =>
+          !track.wound &&
+          (sameName(track.id, op.pool) || sameName(track.label, op.pool)) &&
+          (buys?.some((one) => one.track === track.id) ||
+            marks?.some((one) => one.track === track.id && one.goes === "down")),
+      );
+      if (counter && op.op !== "temp" && isAmount(op.amount, false))
+        return applyRulesetSheetOp(
+          definition,
+          build,
+          stored,
+          { op: "track", track: counter.id, by: op.op === "restore" ? op.amount : -op.amount },
+          roll,
+          items,
+        );
+      return { ok: false, reason: match.refusal };
+    }
     const pool = match.pool;
     if (!isAmount(op.amount, op.op === "temp" || (op.op === "restore" && op.unseals === true))) {
       return { ok: false, reason: "bad-amount" };
@@ -3792,6 +3841,11 @@ export function planRulesetUse(
       return { ok: false, reason: `bad-amount: ${entry.label} recovers ${recovers.count} at most, not ${total}` };
     }
   }
+  // One way to use a counted feature, named as such ("Channel Divinity: Preserve Life"), takes a use of that feature:
+  // the story spent it and the sheet kept it (D&D playtest N86, 2027-01-01).
+  const head = op.ritual || steps.length > 0 ? undefined : /^([^:]{3,60}):\s/u.exec(entry.label)?.[1];
+  const counted = head && resolved.pools.find((pool) => !!pool.listId && sameName(pool.label, head));
+  if (counted) spend(counted, 1);
   return {
     ok: true,
     label: entry.label,

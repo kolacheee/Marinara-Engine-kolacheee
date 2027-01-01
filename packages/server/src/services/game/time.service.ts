@@ -119,6 +119,10 @@ export function gameClockMinutes(time: unknown): number | undefined {
   return Math.max(0, Math.round(day * 24 * 60 + at(hour) * 60 + at(minute)));
 }
 
+/** The clock a story counts by. A game that has just begun has saved no time yet and starts at its first morning: without
+ *  that, a time limit begun with the game never ran out (Sonnet builder playtest, 2026-12-31). */
+export const gameStoryClock = (time: unknown): number | undefined => gameClockMinutes(time ?? createInitialTime());
+
 export function isTimeOfDayLabel(action: string): action is TimeOfDay {
   return ["dawn", "morning", "afternoon", "evening", "night", "midnight"].includes(action);
 }

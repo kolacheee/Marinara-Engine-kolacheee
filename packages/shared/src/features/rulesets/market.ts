@@ -755,7 +755,7 @@ export function rulesetMarketPromptText(
     : [line("Sold here", sold)];
   if (here?.length === 0) sellers.push("- No seller operates in a place of this size.");
   const lines = [
-    `MARKET: ${where}, a ${at.label}. Prices at ${fair.label}, the default level (${levels}).`,
+    `MARKET: ${where}, with the goods of a ${at.label}. Prices at ${fair.label}, the default level (${levels}).`,
     ...sellers,
     // A temple's last vial offered at fifty gold pieces, and the buy
     // refused, since no seller there had it.

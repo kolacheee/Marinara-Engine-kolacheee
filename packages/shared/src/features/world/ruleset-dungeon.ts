@@ -91,11 +91,17 @@ export function rulesetDungeonCast(
   const drawn = draw(kin.length ? kin : roaming, middle) ?? roaming[0]!;
   const named = (one: WorldWildCreature, called?: string) =>
     called && called.toLowerCase() !== one.label.toLowerCase() ? { ...one, called } : one;
-  const holder = named(known.find((one) => one.ref === told.holder) ?? drawn, told.holder && told.called?.holder);
+  // Nobody the story set at the head of a place leads those ten times as strong: a grimlock had a battle priest under it
+  // (Sonnet D&D playtest, 2027-01-01).
+  const lord = known.find((one) => one.ref === told.lord);
+  const under = (from: readonly WorldWildCreature[]) => from.filter((one) => rung(one) <= rung(lord!));
+  const ofLord =
+    !lord || rung(drawn) <= rung(lord) ? drawn : (draw(under(kin), middle) ?? draw(under(roaming), middle) ?? lord);
+  const holder = named(known.find((one) => one.ref === told.holder) ?? ofLord, told.holder && told.called?.holder);
   // The one in the heart: the strongest of the holder's kind a party of the place's deepest level can meet.
   const like = living.filter((one) => rung(one) > rung(holder) && (!holder.type || one.type === holder.type));
   const chief =
-    known.find((one) => one.ref === told.lord) ??
+    lord ??
     like
       .filter((one) => rulesetFits(source, one, worldWildLevel(definition, site.band.high)))
       .sort((a, b) => rung(b) - rung(a) || (a.ref < b.ref ? -1 : 1))[0] ??

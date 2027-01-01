@@ -8,6 +8,23 @@ import { worldCityNames, worldEarthFold } from "./real-cities.js";
 const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
   ["wuxia_xianxia", /\b(?:wuxia|xianxia|jianghu|murim|cultivators?|martial sects?|qi cultivation)\b/iu],
   ["cyberpunk", /\b(?:cyberpunk|cyberware|megacorps?|megacorporations?|netrunners?|neon[- ]lit future)\b/iu],
+  ["nuclear_winter", /\b(?:nuclear winter|frozen (?:wasteland|apocalypse|ruins)|eternal winter after the (?:bombs|war))\b/iu],
+  [
+    "drowned_world",
+    /\b(?:drowned (?:world|city|cities|earth)|(?:the )?seas? (?:rose|have risen)|flooded (?:world|earth|apocalypse)|waterworld)\b/iu,
+  ],
+  [
+    "gothic_horror",
+    /\b(?:gothic (?:horror|fantasy)|dark gothic|grimdark gothic|gothic (?:vampire|monster) hunt\w*|cursed (?:domain|realm|land)s? of (?:dread|mist|fog)|monster hunters? in (?:a |the )?(?:cursed|haunted) (?:land|countryside|realm))\b/iu,
+  ],
+  [
+    "small_town_horror",
+    /\b(?:small[- ]town (?:horror|mystery|nightmare)|(?:haunted|cursed|fog-?bound|foggy) (?:small |little )?town|town (?:where|with) (?:people|kids|children) (?:go|keep going|went) missing)\b/iu,
+  ],
+  [
+    "zombie_outbreak",
+    /\b(?:zombie (?:apocalypse|outbreak|plague|survival|hordes?|world|uprising)s?|walking dead|the dead (?:rose|rise|walk)|undead (?:outbreak|plague|apocalypse)|infected hordes?|outbreak survivors?)\b/iu,
+  ],
   [
     "post_apocalyptic",
     /\b(?:post[- ]?apocalyp\w*|after the (?:bombs|collapse|end of the world)|nuclear winter|wasteland(?:s|ers?)?|vault dwellers?)\b/iu,
@@ -40,7 +57,8 @@ const ANY_AGE = /\bany (?:\w+ (?:and|or) )?(?:settings?|places?|genres?|eras?)\b
 function kitTold(text: string): string | null {
   if (!text.trim()) return null;
   for (const [kit, words] of TOLD)
-    if (words.test(text)) return kit === "post_apocalyptic" && FANTASY.test(text) ? "high_fantasy" : kit;
+    if (words.test(text))
+      return ["post_apocalyptic", "zombie_outbreak", "nuclear_winter", "drowned_world"].includes(kit) && FANTASY.test(text) ? "high_fantasy" : kit;
   const strange = SUPERNATURAL.test(text);
   const year = worldYearTold(text);
   const modern = strange ? "modern_supernatural" : "modern_day";

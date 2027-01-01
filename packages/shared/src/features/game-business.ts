@@ -1,0 +1,557 @@
+// Businesses the company runs (the owner, 2027-01-01: "running a business and/or a shop ... contributes to the
+// gathering/crafting loop"; a tavern first). A business is one of the company's buildings with a trade set on it: the
+// trade says what it serves from the building's store, the service it sells, the stations it needs and who comes. A
+// day of it is settled from data when the clock passes, like every other company job: no model call. Plan doc:
+// "Company businesses and bigger buildings: plan". Numbers are first-pass calls, not the owner's.
+import type { GameInventoryQuality, GameInventoryStack } from "../utils/game-inventory-stacks.js";
+import { GAME_QUALITY_WORTH, type GameLifeSkill } from "./game-life-skills.js";
+import type { WorldRecipe } from "./world/gather.js";
+
+/** What a good is to a business: a dish, a drink, a remedy, a piece of gear, or clothes and leather. */
+export const COMPANY_GOOD_USES = ["meal", "drink", "remedy", "gear", "clothes"] as const;
+export type CompanyGoodUse = (typeof COMPANY_GOOD_USES)[number];
+
+/** The trades a building can be given. The general store is today's shop (the Sell job), so it is no trade here. */
+export const COMPANY_TRADES = [
+  "tavern",
+  "food",
+  "brewery",
+  "smithy",
+  "apothecary",
+  "outfitter",
+  "stable",
+  "bathhouse",
+  "gaming",
+  "escort",
+  "enchanter",
+] as const;
+export type CompanyTrade = (typeof COMPANY_TRADES)[number];
+
+type Building = "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
+type Station = "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery";
+
+export interface CompanyTradeSpec {
+  /** The buildings it can run in. */
+  buildings: readonly Building[];
+  /** The stations it needs there, all of them. */
+  stations: readonly Station[];
+  /** What a customer takes from the store, in order: one of each they can have. */
+  serves: readonly CompanyGoodUse[];
+  /** What a served good goes for, over its worth: the customer pays for the table, the fire and the pouring. */
+  markup: number;
+  /** Customers on a day in the smallest place, at middling standing, before rivals. */
+  customers: number;
+  /** Pieces each customer takes of a good: a brewery sells by the barrel to taverns and households. */
+  each: number;
+  /** A service sold beside the goods, needing no stock: its worth in days of food, and the skill that raises it. */
+  service?: { words: string; worth: number; skill: GameLifeSkill };
+  /** Lets the beds nobody in the company sleeps in. */
+  rooms?: true;
+}
+
+export const COMPANY_TRADE_SPECS: Readonly<Record<CompanyTrade, CompanyTradeSpec>> = Object.freeze({
+  tavern: {
+    buildings: ["storefront", "home", "workshop", "warehouse"],
+    stations: ["stove"],
+    serves: ["meal", "drink"],
+    markup: 1.6,
+    customers: 10,
+    each: 1,
+    rooms: true,
+  },
+  food: {
+    buildings: ["stall", "storefront", "home", "workshop"],
+    stations: ["stove"],
+    serves: ["meal"],
+    markup: 1.3,
+    customers: 14,
+    each: 1,
+  },
+  brewery: {
+    buildings: ["workshop", "warehouse", "storefront"],
+    stations: ["still"],
+    serves: ["drink"],
+    markup: 1.3,
+    customers: 3,
+    each: 4,
+  },
+  smithy: {
+    buildings: ["workshop", "storefront"],
+    stations: ["forge"],
+    serves: ["gear"],
+    markup: 1.25,
+    customers: 4,
+    each: 1,
+    service: { words: "repairs", worth: 0.6, skill: "smithing" },
+  },
+  apothecary: {
+    buildings: ["storefront", "workshop", "home", "stall"],
+    stations: ["still"],
+    serves: ["remedy"],
+    markup: 1.4,
+    customers: 5,
+    each: 1,
+    service: { words: "treatment", worth: 0.8, skill: "medicine" },
+  },
+  outfitter: {
+    buildings: ["storefront", "workshop", "stall"],
+    stations: ["loom"],
+    serves: ["clothes"],
+    markup: 1.3,
+    customers: 4,
+    each: 1,
+    service: { words: "alterations", worth: 0.4, skill: "tailoring" },
+  },
+  stable: {
+    buildings: ["warehouse", "workshop", "home"],
+    stations: [],
+    serves: [],
+    markup: 1,
+    customers: 6,
+    each: 1,
+    service: { words: "animals or vehicles stabled", worth: 0.35, skill: "farming" },
+  },
+  bathhouse: {
+    buildings: ["storefront", "home", "warehouse"],
+    stations: ["stove"],
+    serves: ["drink"],
+    markup: 1.3,
+    customers: 10,
+    each: 1,
+    service: { words: "baths and rubdowns", worth: 0.3, skill: "medicine" },
+  },
+  gaming: {
+    buildings: ["storefront", "warehouse", "home"],
+    stations: [],
+    serves: ["drink"],
+    markup: 1.5,
+    customers: 9,
+    each: 1,
+    service: { words: "nights at the tables", worth: 0.3, skill: "trading" },
+  },
+  escort: {
+    buildings: ["home", "storefront", "warehouse", "workshop"],
+    stations: [],
+    serves: [],
+    markup: 1,
+    customers: 1,
+    each: 1,
+    service: { words: "escort contracts", worth: 2.5, skill: "trading" },
+  },
+  enchanter: {
+    buildings: ["storefront", "workshop"],
+    stations: ["enchanting"],
+    serves: [],
+    markup: 1,
+    customers: 2,
+    each: 1,
+    service: { words: "enchantments", worth: 2, skill: "enchanting" },
+  },
+});
+
+/** A trade's name in each family of settings; a kit's own shop words are not read for these. */
+const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>>>> = Object.freeze({
+  tavern: {
+    fantasy: "Tavern",
+    wuxia: "Teahouse",
+    jazz_age: "Diner",
+    modern: "Bar and grill",
+    wasteland: "Saloon",
+    scifi: "Cantina",
+  },
+  food: {
+    fantasy: "Bakery",
+    wuxia: "Dumpling stall",
+    jazz_age: "Lunch counter",
+    modern: "Cafe",
+    wasteland: "Ration kitchen",
+    scifi: "Noodle bar",
+  },
+  brewery: {
+    fantasy: "Brewery",
+    wuxia: "Winery",
+    jazz_age: "Distillery",
+    modern: "Craft brewery",
+    wasteland: "Still shack",
+    scifi: "Synthahol works",
+  },
+  smithy: {
+    fantasy: "Smithy",
+    wuxia: "Smithy",
+    jazz_age: "Machine shop",
+    modern: "Repair shop",
+    wasteland: "Scrap smithy",
+    scifi: "Fab shop",
+  },
+  apothecary: {
+    fantasy: "Apothecary",
+    wuxia: "Medicine hall",
+    jazz_age: "Drugstore",
+    modern: "Pharmacy",
+    wasteland: "Medic tent",
+    scifi: "Med bay",
+  },
+  outfitter: {
+    fantasy: "Tailor and leatherworks",
+    wuxia: "Silk house",
+    jazz_age: "Haberdashery",
+    modern: "Boutique",
+    wasteland: "Outfitter",
+    scifi: "Outfitter",
+  },
+  stable: {
+    fantasy: "Livery stable",
+    wuxia: "Post station",
+    jazz_age: "Garage",
+    modern: "Parking garage",
+    wasteland: "Caravan yard",
+    scifi: "Hangar dock",
+  },
+  bathhouse: {
+    fantasy: "Bathhouse",
+    wuxia: "Bathhouse",
+    jazz_age: "Barbershop and baths",
+    modern: "Gym and spa",
+    wasteland: "Wash house",
+    scifi: "Spa pods",
+  },
+  gaming: {
+    fantasy: "Gaming house",
+    wuxia: "Gambling den",
+    jazz_age: "Jazz club",
+    modern: "Club",
+    wasteland: "Fight pit",
+    scifi: "Holo arcade",
+  },
+  escort: {
+    fantasy: "Sellsword hall",
+    wuxia: "Escort agency",
+    jazz_age: "Detective agency",
+    modern: "Security firm",
+    wasteland: "Mercenary post",
+    scifi: "Security contractors",
+  },
+  enchanter: {
+    fantasy: "Enchanter",
+    wuxia: "Talisman shop",
+    jazz_age: "Enchanter",
+    modern: "Enchanter",
+    wasteland: "Enchanter",
+    scifi: "Enchanter",
+  },
+});
+
+export const companyTradeWords = (trade: CompanyTrade, family?: string): string =>
+  TRADE_WORDS[trade][family ?? "fantasy"] ?? TRADE_WORDS[trade].fantasy!;
+
+/** Drinks by name, where no recipe says (a kit's bought ale, a trader's coffee). */
+const DRINK =
+  /\b(?:ale|beer|lager|stout|mead|wine|cider|perry|spirits?|whiske?y|gin|rum|brandy|vodka|sake|baijiu|liquor|moonshine|tea|coffee|juice|soda|cola|milk|broth|synthahol|grog|kvass|toddy|punch|cocktail)s?\b/iu;
+const REMEDY =
+  /\b(?:potion|remedy|salve|poultice|tonic|elixir|medicine|bandages?|antidote|stimpak|medkit|pills?|draught|tincture)s?\b/iu;
+const MEAL =
+  /\b(?:bread|loaf|stew|soup|pie|roast|jerky|cakes?|meal|ration|dumplings?|noodles?|rice|porridge|pasties?|sandwich|burger|skewers?|terrine|mash|pate|pâté|pudding|biscuits?|flatbread)s?\b/iu;
+
+/** What each good the setting makes is to a business, from the recipe that makes it, else from its name. */
+export function companyGoodUses(recipes: readonly WorldRecipe[]): Record<string, CompanyGoodUse> {
+  const uses: Record<string, CompanyGoodUse> = {};
+  for (const recipe of recipes) {
+    const item = recipe.output.item;
+    const use: CompanyGoodUse | undefined = DRINK.test(item)
+      ? "drink"
+      : recipe.skill === "cooking"
+        ? "meal"
+        : recipe.skill === "medicine"
+          ? "remedy"
+          : recipe.skill === "smithing" || recipe.skill === "woodworking" || recipe.skill === "tinkering"
+            ? "gear"
+            : recipe.skill === "tailoring" || recipe.skill === "leatherworking"
+              ? "clothes"
+              : undefined;
+    if (use) uses[item.toLowerCase()] = use;
+  }
+  return uses;
+}
+
+export function companyGoodUse(
+  name: string,
+  uses: Readonly<Record<string, CompanyGoodUse>> | undefined,
+): CompanyGoodUse | undefined {
+  const known = uses?.[name.toLowerCase()];
+  if (known) return known;
+  if (DRINK.test(name)) return "drink";
+  if (REMEDY.test(name)) return "remedy";
+  if (MEAL.test(name)) return "meal";
+  return undefined;
+}
+
+/** What a town's stall asks over a good's worth (market.ts STALL_ASKS). */
+export const WORLD_STALL_ASKS = 1.6;
+
+/** Seats or counter room by building, before comfort: a customer sits a while, so about two to a seat in a day. */
+const COMPANY_SEATS: Readonly<Record<Building, number>> = Object.freeze({
+  home: 8,
+  stall: 5,
+  storefront: 14,
+  workshop: 10,
+  warehouse: 24,
+  field: 0,
+});
+export const companyBusinessSeats = (kind: Building, comfort = 0) =>
+  Math.round(COMPANY_SEATS[kind] * (1 + 0.25 * comfort));
+
+/** Where a business starts in its town's eyes, out of 100. */
+export const COMPANY_STANDING_START = 30;
+
+/** Hired hands from the town (plan call: members or hired hands at a daily wage): at most this many to a business, each
+ *  serving like a beginner, each paid this many days of food a day the house is open. First-pass numbers. */
+export const COMPANY_HANDS_MAX = 3;
+export const COMPANY_HAND_WAGE = 0.4;
+
+/** What the law says about selling drink, by the setting's family (plan call: a licence where the setting has one): free
+ *  in the old worlds and the wastes, a licence to buy in the present day and among the stars, and the 1920s forbid it
+ *  outright, so a house pours in secret (a speakeasy: dearer drink, and now and then the police). */
+export type CompanyDrinkLaw = "free" | "licence" | "prohibition";
+export const companyDrinkLaw = (family: string | undefined): CompanyDrinkLaw =>
+  family === "jazz_age" ? "prohibition" : family === "modern" || family === "scifi" ? "licence" : "free";
+/** A drink licence, bought once for a house, in days of food. */
+export const COMPANY_LICENCE_DAYS = 30;
+/** A speakeasy's drink goes for this much more; the police come on about one day in this many, take half the drink and
+ *  fine the house this many days of food. */
+export const COMPANY_SPEAKEASY_MARKUP = 1.4;
+export const COMPANY_RAID_ODDS = 0.04;
+export const COMPANY_RAID_FINE_DAYS = 10;
+/** A well-liked house draws its rivals' spite now and then (plan call: rivals split the trade, and sometimes make
+ *  trouble the Game Master can tell): from this standing, on about one day in this many, standing falls by a few. */
+export const COMPANY_RIVAL_STANDING = 55;
+export const COMPANY_RIVAL_ODDS = 0.03;
+export const COMPANY_RIVAL_HIT = 6;
+
+/** Customers one person serves in a day; more with practice. */
+export const companyServeCapacity = (tradeLevel = 1) => 12 + 2 * tradeLevel;
+
+/** How many come on a day: more in a bigger place and to a better-liked house, fewer where the town has its own houses
+ *  of the kind, never more than the seats turn over. `roll` in 0..1 gives a day its ups and downs. */
+export function companyBusinessCustomers(args: {
+  trade: CompanyTrade;
+  rank: number;
+  standing: number;
+  seats: number;
+  /** How much the town wants what it serves, 1 as usual. */
+  want?: number;
+  roll: number;
+}): number {
+  const spec = COMPANY_TRADE_SPECS[args.trade];
+  // the town's own houses of the kind: one in a village, more in a city, the company's share of the trade shrinking
+  const rivals = 1 + Math.max(0, args.rank);
+  const share = (1 + 0.5 * rivals) / (1 + rivals);
+  const base = spec.customers * (1 + 0.8 * Math.max(0, args.rank)) * share;
+  const liked = 0.5 + args.standing / 100;
+  const day = 0.8 + 0.4 * args.roll;
+  return Math.max(0, Math.min(2 * args.seats, Math.round(base * liked * day * (args.want ?? 1))));
+}
+
+export interface CompanyBusinessDay {
+  customers: number;
+  served: number;
+  /** Came and went away with nothing: too few to serve them, or nothing to give. */
+  turnedAway: number;
+  /** Pieces served, by name (a positive count of each). */
+  sold: Record<string, number>;
+  /** Services sold (repairs, treatment) and beds let. */
+  services: number;
+  rooms: number;
+  /** Taken in, in the money's smallest coin. */
+  earned: number;
+  /** The house's standing after the day. */
+  standing: number;
+  /** Spent buying in from the town's market, by piece. */
+  spent: number;
+  bought: Record<string, number>;
+  /** The police came (a speakeasy): drink taken, by piece, and the fine paid. */
+  raid?: { seized: Record<string, number>; fine: number };
+  /** A rival made trouble: standing lost. */
+  rival?: number;
+}
+
+/** A business's day: customers take what the store has of what the trade serves, the best first; services and let beds
+ *  are paid beside. Changes `items` in place (pieces served leave the store). Pure apart from that. */
+export function companyBusinessDay(args: {
+  trade: CompanyTrade;
+  items: GameInventoryStack[];
+  /** What may leave the store of each good (orders, crafters' inputs, the food the people here live on). */
+  sellable: (name: string) => number;
+  worth: Readonly<Record<string, number>>;
+  uses?: Readonly<Record<string, CompanyGoodUse>>;
+  dayFood: number;
+  rank: number;
+  standing: number;
+  seats: number;
+  /** How many the servers here can see to, together. */
+  capacity: number;
+  /** The best level among them at the trade's service skill, and at trading. */
+  serviceLevel?: number;
+  bedsFree?: number;
+  want?: number;
+  /** Over the trade's own markup (a cellar's aged drink). */
+  markup?: number;
+  /** Buying in from the town's market what the store has run out of, with the money the place holds. */
+  buyIn?: { money: number };
+  /** Drink by the law here: sold openly, not at all (no licence), or in secret (a speakeasy). */
+  drink?: "open" | "none" | "secret";
+  roll: number;
+  /** A second roll in 0..1, for the police and the rivals. */
+  luck?: number;
+}): CompanyBusinessDay {
+  const spec = COMPANY_TRADE_SPECS[args.trade];
+  const customers = companyBusinessCustomers(args);
+  const out: CompanyBusinessDay = {
+    customers,
+    served: 0,
+    turnedAway: 0,
+    sold: {},
+    services: 0,
+    rooms: 0,
+    earned: 0,
+    standing: args.standing,
+    spent: 0,
+    bought: {},
+  };
+  // what the market sells of each use, cheapest first, at a stall's price: dearer than making it, so buying in keeps
+  // the customers, not the profit
+  const market = (use: CompanyGoodUse) =>
+    Object.entries(args.worth)
+      .filter(([name]) => companyGoodUse(name, args.uses) === use)
+      .sort((a, b) => a[1] - b[1])[0];
+  let purse = args.buyIn?.money ?? 0;
+  const seen = Math.min(customers, args.capacity);
+  out.turnedAway = customers - seen;
+  const price = (worth: number, quality?: GameInventoryQuality, use?: CompanyGoodUse) =>
+    worth *
+    spec.markup *
+    (use === "drink" ? (args.markup ?? 1) * (args.drink === "secret" ? COMPANY_SPEAKEASY_MARKUP : 1) : 1) *
+    (quality ? GAME_QUALITY_WORTH[quality].sells : 1) *
+    args.dayFood;
+  let earned = 0;
+  let fine = 0;
+  let crude = 0;
+  const taken: Record<string, number> = {};
+  const pick = (use: CompanyGoodUse) =>
+    args.items
+      .filter(
+        (s) =>
+          !s.holder &&
+          s.quantity > 0 &&
+          args.worth[s.name] !== undefined &&
+          companyGoodUse(s.name, args.uses) === use &&
+          (taken[s.name.toLowerCase()] ?? 0) + spec.each <= args.sellable(s.name),
+      )
+      .sort(
+        (a, b) =>
+          price(args.worth[b.name]!, b.quality) - price(args.worth[a.name]!, a.quality) || b.quantity - a.quantity,
+      )[0];
+  for (let c = 0; c < seen; c++) {
+    let got = false;
+    for (const use of spec.serves) {
+      if (use === "drink" && args.drink === "none") continue; // no licence: no drink poured
+      const stack = pick(use);
+      if (!stack && args.buyIn) {
+        // nothing in store: bought from the town's market for this customer, and served at once
+        const buy = market(use);
+        const cost = buy ? Math.max(1, Math.round(buy[1] * WORLD_STALL_ASKS * spec.each * args.dayFood)) : Infinity;
+        if (buy && cost <= purse) {
+          purse -= cost;
+          out.spent += cost;
+          out.bought[buy[0]] = (out.bought[buy[0]] ?? 0) + spec.each;
+          out.sold[buy[0]] = (out.sold[buy[0]] ?? 0) + spec.each;
+          earned += spec.each * price(buy[1], undefined, use);
+          got = true;
+          continue;
+        }
+      }
+      if (!stack) continue;
+      const count = Math.min(spec.each, stack.quantity);
+      stack.quantity -= count;
+      taken[stack.name.toLowerCase()] = (taken[stack.name.toLowerCase()] ?? 0) + count;
+      out.sold[stack.name] = (out.sold[stack.name] ?? 0) + count;
+      earned += count * price(args.worth[stack.name]!, stack.quality, use);
+      if (stack.quality === "fine" || stack.quality === "masterwork") fine++;
+      else if (stack.quality === "crude") crude++;
+      got = true;
+    }
+    if (spec.service && (!spec.serves.length || c % 2 === 0)) {
+      // a house of services serves everybody with them; where it sells goods too, every other customer wants the work
+      // done as well, paid by the worker's skill
+      earned += spec.service.worth * (1 + 0.1 * Math.max(0, (args.serviceLevel ?? 1) - 1)) * args.dayFood;
+      out.services++;
+      got = true;
+    }
+    if (got) out.served++;
+    else out.turnedAway++;
+  }
+  args.items.splice(0, args.items.length, ...args.items.filter((s) => s.quantity > 0));
+  if (spec.rooms && args.bedsFree) {
+    // a traveller for a bed on about half the nights, more in a busier place
+    const let_ = Math.min(
+      args.bedsFree,
+      Math.round(args.bedsFree * Math.min(1, 0.35 + 0.15 * args.rank + 0.3 * args.roll)),
+    );
+    out.rooms = let_;
+    earned += let_ * 0.5 * (1 + 0.25 * Math.max(0, args.rank)) * args.dayFood;
+  }
+  out.earned = Math.round(earned);
+  // Standing: served customers and good food raise it, customers sent away and crude food lower it.
+  const away = customers ? out.turnedAway / customers : 0;
+  let move = out.served ? 0.5 : 0;
+  if (out.served && fine * 2 >= out.served) move += 0.5;
+  if (crude * 2 > Math.max(1, out.served)) move -= 0.5;
+  if (away > 0.25) move -= 1;
+  if (customers && !out.served) move -= 1;
+  out.standing = Math.max(0, Math.min(100, args.standing + move));
+  const luck = args.luck ?? 1;
+  if (args.drink === "secret" && out.served && luck < COMPANY_RAID_ODDS) {
+    // the police: half of every drink in the store is poured away, and the house is fined; the town hears of it
+    const seized: Record<string, number> = {};
+    for (const stack of args.items)
+      if (!stack.holder && companyGoodUse(stack.name, args.uses) === "drink") {
+        const n = Math.ceil(stack.quantity / 2);
+        stack.quantity -= n;
+        seized[stack.name] = (seized[stack.name] ?? 0) + n;
+      }
+    args.items.splice(0, args.items.length, ...args.items.filter((s) => s.quantity > 0));
+    out.raid = { seized, fine: Math.round(COMPANY_RAID_FINE_DAYS * args.dayFood) };
+    out.standing = Math.max(0, out.standing - 3);
+  } else if (out.standing >= COMPANY_RIVAL_STANDING && luck > 1 - COMPANY_RIVAL_ODDS) {
+    out.rival = COMPANY_RIVAL_HIT;
+    out.standing = Math.max(0, out.standing - COMPANY_RIVAL_HIT);
+  }
+  return out;
+}
+
+/** Why a building can't take a trade, or undefined when it can. */
+export function companyTradeReason(
+  building: { kind: Building; stations: readonly Station[]; lapsed?: boolean } | undefined,
+  trade: CompanyTrade,
+): string | undefined {
+  if (!building || building.lapsed) return "needs-building";
+  const spec = COMPANY_TRADE_SPECS[trade];
+  if (!spec.buildings.includes(building.kind)) return "wrong-building";
+  const missing = spec.stations.find((s) => !building.stations.includes(s));
+  return missing ? `needs-${missing}` : undefined;
+}
+
+/** The business in a line for the journal and the Game Master. */
+export function companyBusinessLine(
+  name: string,
+  day: Pick<CompanyBusinessDay, "served" | "turnedAway" | "sold" | "services" | "rooms">,
+  earned: string,
+  service?: string,
+): string {
+  const goods = Object.entries(day.sold).map(([item, n]) => `${n} × ${item}`);
+  const parts = [
+    `served ${day.served} customer${day.served === 1 ? "" : "s"}${goods.length ? ` (${goods.join(", ")})` : ""}`,
+    ...(day.services && service ? [`${day.services} ${service}`] : []),
+    ...(day.rooms ? [`${day.rooms} bed${day.rooms === 1 ? "" : "s"} let`] : []),
+  ];
+  return `${name} ${parts.join(", ")}, took in ${earned}${day.turnedAway ? `; ${day.turnedAway} went away unserved` : ""}.`;
+}

@@ -12,6 +12,8 @@ import {
 } from "./dungeon-foe-schema.js";
 import { dungeonFromGameDungeonMap, dungeonPath, dungeonWalkable, type GameDungeonMap } from "./dungeon-map.js";
 import { gameDungeonSiteKey } from "./dungeon-spawns.js";
+import { madeDungeonState } from "./made-dungeon.js";
+import type { WorldPlaceMap } from "./place-maps.js";
 
 type Cell = { x: number; y: number };
 
@@ -82,6 +84,23 @@ export function gameDungeonFoeGonePatch(
   const key = gameDungeonFoesKey(map);
   const foes = gameDungeonFoes(metadata, map).filter((foe) => foe.id !== id);
   return keptPatch(metadata, key, { ...keptFoes(metadata, key), foes });
+}
+
+/** What is behind the party on every map made by hand, whenever it was: the doors and chests it opened and the placed foes
+ *  that are gone. */
+export function gameDungeonDone(
+  metadata: Record<string, unknown> | null | undefined,
+  maps: ReadonlyArray<Pick<WorldPlaceMap, "place" | "foes">> | undefined,
+): Array<{ place: string; thing: string }> {
+  return (maps ?? []).flatMap(({ place, foes }) => {
+    const state = madeDungeonState(metadata, place);
+    const now = keptFoes(metadata, `${place}:1`).foes;
+    return [
+      ...(state?.open ?? []).filter((id) => id.startsWith("d")),
+      ...(state?.empty ?? []),
+      ...(now ? (foes ?? []).filter((foe) => !now.some((each) => each.id === foe.id)).map((foe) => foe.id) : []),
+    ].map((thing) => ({ place, thing }));
+  });
 }
 
 /** Which foes have reached the party, from the touch until the fight is over. */
@@ -286,7 +305,7 @@ export function gameDungeonFoesPromptText(
     ...lines,
     ...(held.length
       ? [
-          `- Those who hold an area are a and its number: ${held.map((mark) => `${mark.id} (${mark.name})`).join(", ")}.`,
+          `- Those who hold an area are a and its number: ${held.map((mark) => `${mark.id} (${mark.name})`).join(", ")}. When the story shows a group or sends it to the party, tell exactly these, each kind and how many: the fight is with them.`,
         ]
       : []),
     `The party is at ${cell(map.at)} (column,row; the map is ${map.width} by ${map.height}). A place is said as "column,row"${areas ? ', "area 2"' : ""}, "entrance", "party", or the id of a door, chest or foe. When the story brings, moves or removes foes here, write: [foe: place creature="Goblin" count="3" level="2" to="${there}" path="${round}"] for new ones (tier="elite" or "boss" for strong ones; creature by its bestiary name); [foe: send id="f1" to="entrance"] to send some somewhere; [foe: patrol id="f1" path="${again}"] for a new round; [foe: gone id="f1"] when they flee, leave or make peace.${

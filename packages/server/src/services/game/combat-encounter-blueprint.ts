@@ -215,6 +215,9 @@ export const encounterBlueprintSchema = z
           // Fights in its own lair (1.315); a ruleset fight reads it.
           inLair: z.boolean().optional().catch(undefined),
           unarmed: z.boolean().optional().catch(undefined),
+          // What the story puts in its hands; a ruleset fight reads it.
+          armed: z.string().min(1).max(80).optional().catch(undefined),
+          toldHealth: z.number().int().min(1).max(9999).optional().catch(undefined),
           // Where the Game Master starts it; a ruleset fight reads it.
           start: z.enum(COMBAT_START_PLACES).optional().catch(undefined),
           // What it has on it (1.795), the ruleset's items by name; a ruleset fight reads it.

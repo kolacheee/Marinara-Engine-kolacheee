@@ -122,9 +122,33 @@ export type MarinaraLog = (
 
 const living = (fighters: readonly MarinaraFighter[]) => fighters.filter((f) => f.hp > 0);
 
-export function createMarinaraDirectorState(fighters: MarinaraFighter[], seed: number): MarinaraDirectorState {
+/** The caught unaware act once everybody they face has had a turn, and somebody alone is never struck down before they
+ *  could do anything (three foes' blows came first though the player had attacked, live playtest, 2027-01-01). */
+function marinaraFirstTurns(fighters: readonly MarinaraFighter[], surprised: readonly string[]): void {
+  const party = fighters.filter((one) => one.side === "party");
+  const foes = fighters.filter((one) => one.side !== "party");
+  for (const [side, other] of [
+    [party, foes],
+    [foes, party],
+  ] as const) {
+    const ready = other.filter((one) => !surprised.includes(one.id));
+    if (!ready.length) continue;
+    const after = Math.max(...ready.map((one) => one.next));
+    for (const one of side) if (surprised.includes(one.id) && one.next <= after) one.next = after + 1e-3;
+  }
+  const [alone, more] = party;
+  if (alone && !more && !surprised.includes(alone.id))
+    alone.next = Math.min(alone.next, ...foes.map((one) => one.next - 1e-3));
+}
+
+export function createMarinaraDirectorState(
+  fighters: MarinaraFighter[],
+  seed: number,
+  surprised: readonly string[] = [],
+): MarinaraDirectorState {
   const state: MarinaraDirectorState = { fighters: structuredClone(fighters), draws: 0, credit: {} };
   startMarinaraClock(state.fighters, marinaraRandom(`${seed}:clock`));
+  marinaraFirstTurns(state.fighters, surprised);
   return state;
 }
 

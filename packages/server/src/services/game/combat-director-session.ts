@@ -3,6 +3,9 @@
 import { standingMessages } from "./checkpoint.service.js";
 import { takeFightSeed } from "./fight-seeds.js";
 import {
+  isShortFormOfCharacterName,
+  rulesetBudgetTimes,
+  rulesetBudgetStandIns,
   RULESET_PARTY_KEY,
   readRulesetPartySheet,
   readRulesetSheetEnvelope,
@@ -88,6 +91,7 @@ import {
   rulesetBudgetLevel,
   rulesetLikeCreatures,
   rulesetSheetDead,
+  rulesetSheetHealth,
   rulesetEncounterBudget,
   type Combatant,
   type DirectedCombatView,
@@ -207,6 +211,8 @@ const IDEA_REFUSALS = {
 /** How long a fight may be tried out before it starts, in all and for one set of opponents. */
 const REHEARSAL_MS = 20_000;
 const REHEARSAL_STEP_MS = 8_000;
+/** How many times the party's budget the holders of a place may be worth before lesser ones stand there. */
+const PLACE_REACH = 3;
 
 const COMBAT_CONTROLLERS_KEY = "combatControllers";
 
@@ -306,6 +312,17 @@ export interface RoomFightHooks {
 
 /** What a fight route answers: 200 with the body, or the status with `{ error }`. */
 export type CombatDirectorAnswer = { code: 200 | 400 | 404 | 409; body: Record<string, unknown> };
+
+/** Who of the active party is not in the fight: the story has them somewhere else, or they never fight. */
+function partyApart(meta: Record<string, unknown>, party: readonly { name: string }[]): string[] {
+  return (activeGamePartyCards(meta) as Array<Record<string, unknown>>)
+    .map((card) => String(card.name ?? "").trim())
+    .filter(
+      (name) =>
+        name &&
+        !party.some((one) => isShortFormOfCharacterName(one.name, name) || isShortFormOfCharacterName(name, one.name)),
+    );
+}
 
 export function createCombatDirectorSessions(
   db: DB,
@@ -1235,7 +1252,6 @@ export function createCombatDirectorSessions(
         }
         if (
           !wild &&
-          (!inSite || toldInSite) &&
           resolved?.status === "ok" &&
           resolved.definition.combat?.threat?.budget &&
           !(await latestStoryFight(db, input.chatId, meta))
@@ -1258,12 +1274,24 @@ export function createCombatDirectorSessions(
             const invented = rulesetLikeCreatures(definition, bestiary, input.enemies, budget);
             input.enemies = invented.enemies as typeof input.enemies;
             const told = input.enemies;
-            const sized = (times: number) => rulesetEnemiesAt(definition, bestiary, told, budget, times);
-            const swapped = sized(1);
+            // A skeleton grew a harder one's numbers for two who stood at half their health (live playtest, 2027-01-01).
+            const healths = fighting.flatMap(
+              ([key, build]) => rulesetSheetHealth(definition, build, living[key]) ?? [],
+            );
+            const hurt =
+              healths.reduce((sum, one) => sum + Math.max(0, one.value), 0) * 3 <
+              healths.reduce((sum, one) => sum + one.max, 0) * 2;
+            const sized = (times: number) => rulesetEnemiesAt(definition, bestiary, told, budget, times, hurt);
+            // Whoever holds a place is as strong as the place is, and only what is out of all reach gives way: a CR 6
+            // priest stood before a level 1 party (Sonnet D&D playtest, 2027-01-01).
+            const ofPlace = !!inSite && !toldInSite;
+            const swapped = ofPlace
+              ? rulesetBudgetStandIns(definition, bestiary, told, rulesetBudgetTimes(budget, PLACE_REACH))
+              : sized(1);
             if (swapped.lines.length > 0) input.enemies = swapped.enemies;
             standIns = [...invented.lines, ...swapped.lines];
             // Only a ruleset that says how small a fight may be has its fights made larger.
-            if (scale.floor !== undefined)
+            if (scale.floor !== undefined && !ofPlace)
               enemiesAt = (times) => {
                 const { enemies, lines } = sized(times);
                 return { enemies, lines: [...invented.lines, ...lines] };
@@ -1492,11 +1520,13 @@ export function createCombatDirectorSessions(
             enemies:
               marinara?.enemies ??
               (enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[]),
-            ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
+            ...(marinara
+              ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut, partyApart: partyApart(meta, party) }
+              : {}),
             ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
             id: crypto.randomUUID(),
-            // Who the scene caught unaware: an opponent among them checks its morale first.
-            surprised: enemies.flatMap((one) => (one.surprised ? [one.id] : [])),
+            // Who the scene caught unaware: they act last once, and an opponent among them checks its morale first.
+            surprised: [...party, ...enemies].flatMap((one) => (one.surprised ? [one.id] : [])),
             gm: setup.gmBossControl === true,
             // The named and the brilliant opponents too, when the game asks for it.
             gmNamed: setup.gmBossControl === true && setup.gmNamedControl === true,
@@ -1697,6 +1727,9 @@ export function createCombatDirectorSessions(
                     ...(enemy.proposed !== undefined ? { proposed: enemy.proposed } : {}),
                   }),
               ...(enemy.creatureType !== undefined ? { creatureType: enemy.creatureType } : {}),
+              ...(enemy.unarmed ? { unarmed: true } : {}),
+              ...(enemy.armed ? { armed: enemy.armed } : {}),
+              ...(enemy.toldHealth ? { toldHealth: enemy.toldHealth } : {}),
               ...(enemy.tactics ? { tactics: enemy.tactics } : {}),
               ...(enemyAdjusts[index] ? { adjust: enemyAdjusts[index] } : {}),
               boss: !!enemy.boss,

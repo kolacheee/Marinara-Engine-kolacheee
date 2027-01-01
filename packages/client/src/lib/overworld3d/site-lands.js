@@ -7,16 +7,43 @@ import { rng, strSeed } from './noise.js';
 import { box, cyl, Frame, gable, spire } from './kit.js';
 import { mat } from './mats.js';
 import { bush, fruittree, treeMats } from './trees.js';
-import { crossroads, standingStones } from './landmarks-more.js';
+import { crossroads, MORE, standingStones } from './landmarks-more.js';
+import { inn, warehouse } from './refined.js';
+import { factory } from './refined-new.js';
 
 /** How much ground each takes. */
-export const LAND_RAD = { corn: 1.7, orchard: 1.7, wood: 1.6, meadow: 1.1, heath: 1.4, snowfield: 1.5, marsh: 1.2, timber: 1.4, storehouse: 1.3, stone: 1, way: 1, grave: 1, spot: 1 };
+export const LAND_RAD = { corn: 1.7, orchard: 1.7, wood: 1.6, meadow: 1.1, heath: 1.4, snowfield: 1.5, marsh: 1.2, timber: 1.4, storehouse: 1.3, stone: 1, way: 1, grave: 1, spot: 1, built: 1.8, 'built:landing': .8 };
+
+const WORN = /\b(ruins?|ruined|abandoned|haunted|cursed|derelict|burnt|burned|fallen|deserted|disused|shuttered|closed down|crumbling|broken|rusting|rusty|old and empty|boarded[ -]up)\b/;
+/** A building in the open country by its maker's words: [words, what is drawn, what is drawn when it has gone to ruin, what the old settings draw]. */
+const BUILT = [
+  [/light ?house|beacon tower/, 'lighthouse'], [/\b(ferry|landing|pier|jetty|wharf|quay|boat ?house)\b/, 'landing'], [/\b(dockyard|shipyard|docks)\b/, 'dockyard', null, 'landing'],
+  [/\b(factory|cannery|foundry|works|ironworks|steelworks|plant|power ?station|refinery|distillery|brewery|smelter|kiln|brickworks|slaughterhouse|packing ?house|bottling)\b/, 'factory', 'abandoned_factory', 'timber'],
+  [/\b(\w*mill)\b/, 'timber'], [/\b(warehouse|storehouse|depot|granary|barn|stables?|shed|silo)\b/, 'storehouse'],
+  [/\b(asylum|sanatorium|sanitarium|hospital|infirmary)\b/, 'hospital', 'haunted_house', 'boarding_house'], [/\b(school|academy|orphanage)\b/, 'school', 'haunted_house', 'boarding_house'], [/\b(college|university)\b/, 'university', null, 'mansion'],
+  [/\b(library|archives?|museum)\b/, 'library', null, 'mansion'], [/\b(theat(?:er|re)|cinema|opera house|music hall)\b/, 'theater', null, 'mansion'], [/\b(speakeasy)\b/, 'speakeasy'], [/\b(rail(?:way|road)?|train) (?:station|depot|yard)\b/, 'rail_depot'],
+  [/\b(church|chapel|cathedral|abbey|monastery|priory|convent|temple|shrine|parsonage|mission)\b/, 'place_of_worship', 'old_church'], [/\b(inn|tavern|hotel|motel|roadhouse|hostel|boarding ?house|guest ?house|public house|pub)\b/, 'inn', 'haunted_house'],
+  [/\b(manor|mansion|estate|villa|chateau|palace|country house|hall)\b/, 'mansion', 'haunted_house'], [/\b(castle|fort|fortress|keep|citadel|stronghold|bastion|garrison|barracks|outpost|watch ?tower|tower)\b/, 'keep'],
+  [/\b(farm|farmstead|homestead|ranch|vineyard|croft)\b/, 'farmstead'], [/\b(house|cottage|bungalow|lodge|residence)\b/, 'farmstead', 'haunted_house'], [/\b(cabin|hut|shack|camp|hideout|hermitage)\b/, 'forest_edge'],
+];
+/** What is drawn for the building the words tell of, or null. */
+function builtKind(words, all, fam) {
+  const row = BUILT.find(([re]) => re.test(words)); if (!row) return null;
+  const [, now, gone, old] = row, worn = WORN.test(all), past = fam === 'medieval' || fam === 'eastern';
+  if (past) return now === 'place_of_worship' && worn ? 'old_church' : old ?? (gone === 'haunted_house' && worn ? gone : now);
+  if (worn && now === 'timber') return 'abandoned_factory';
+  return worn && gone ? gone : now;
+}
 
 /** What a site is drawn as here, or null: its map's look, or for a spot in the open what its name says. */
-export function landKind(place) {
+export function landKind(place, fam = 'medieval') {
   if (!place.look) return null;
   if (place.look !== 'open') return place.look in LAND_RAD ? place.look : null;   // (a graveyard and ruins have models of their own)
-  const n = place.name.toLowerCase();
+  const n = place.name.toLowerCase(), all = (place.words ?? place.name).toLowerCase();
+  const plain = /\b(stones?|menhir|monolith|pillar|obelisk|road|pass|way|crossing|crossroads|ford|bridge|graves?|barrow|mound|burial)$/.test(n);
+  // the name says what stands there, else the maker's description of it
+  const made = plain ? null : builtKind(n, all, fam) ?? builtKind(all, all, fam);
+  if (made) return ['timber', 'storehouse', 'keep'].includes(made) ? made : `built:${made}`;
   return /\b(stones?|menhir|monolith|pillar|obelisk)\b/.test(n) ? 'stone' : /\b(road|pass|way|crossing|crossroads|ford|bridge)\b/.test(n) ? 'way' : /\b(graves?|rise|barrow|mound|burial|rest)\b/.test(n) ? 'grave' : 'spot';
 }
 
@@ -32,7 +59,31 @@ function cornGeo() {
 // small things stand larger than life, or a lone stone could not be found from above
 const sizeOf = (kind) => ({ stone: 1.9, way: 1.5, grave: 1.7, spot: 1.8 })[kind] ?? 1;
 
+const MORE_BY = new Map(MORE.map(([tag, build, , , half, back]) => [tag, { build, half, back }]));
+/** A building out in the land, half again as large as a town's landmark, its front to the way that leads there. */
+function buildOne(s, W, K, season) {
+  const what = s.kind.slice(6), winter = season === 3, base = W.heightAt(s.x, s.z), old = s.fam === 'medieval' || s.fam === 'eastern', r = rng(strSeed(s.p.id)), one = MORE_BY.get(what === 'inn' && s.fam !== 'eastern' ? 'boarding_house' : what === 'farmstead' && s.fam === 'scrap' ? 'farm' : what);
+  const f = (size, turn = 0) => new Frame(s.x, base - .02, s.z, s.rot + turn, size), roof = (k) => (winter ? 'roof_snow' : k);
+  if (what === 'lighthouse') { const q = f(1.7); cyl(K, q, 'rubble', .34, .28, .1, 0, -.03, 0, 10); cyl(K, q, 'plaster_white', .2, .14, 1.25, 0, .05, 0, 12); for (const y of [.35, .8]) cyl(K, q, 'cloth_red', .212 - y * .048, .204 - y * .048, .17, 0, y, 0, 12); cyl(K, q, 'iron', .2, .2, .025, 0, 1.3, 0, 12); cyl(K, q, '#ffd890!c', .1, .1, .15, 0, 1.32, 0, 8); spire(K, q, 'cloth_red', .15, .14, 0, 1.47, 0, 10);
+    box(K, q, '#100c0a', .1, .18, .03, 0, .05, .19); box(K, q, 'plaster_white', .44, .22, .3, -.44, -.01, 0); gable(K, q.sub(-.44, 0, 0), roof('roof_slate'), .44, .3, .21, 1, .05, 'plaster_white'); box(K, q, 'door', .09, .15, .02, -.44, -.01, .155); return; }
+  if (what === 'landing') { // a walk of planks toward the water, a shelter, a bell on its post and a boat drawn up
+    let way = 0, near = 99; for (let k = 0; k < 16; k++) { const a = k * .3927; for (let d = .6; d < near && d < 3.5; d += .3) if (W.isWater(s.x + Math.sin(a) * d, s.z + Math.cos(a) * d)) { near = d; way = a; } }
+    const wet = near < 99, q = wet ? new Frame(s.x, 0, s.z, way) : f(1), y = wet ? Math.max(.1, Math.min(base + .05, .35)) : .06, L = wet ? near + 1.6 : 1.6;
+    for (let z = .1; z < L; z += .13) box(K, q, 'board', .46, .025, .11, 0, y, z); for (let z = .2; z < L; z += .55) for (const x of [-.21, .21]) cyl(K, q, 'wood', .028, .028, y + .55, x, -.4, z, 6);
+    const h = q.sub(-.5, wet ? base : 0, .1); box(K, h, 'board', .46, .3, .36, 0, -.03, 0); gable(K, h, roof('roof_slate'), .46, .36, .27, 1, .07, 'board'); box(K, h, '#100c0a', .1, .18, .02, 0, 0, .18);
+    const b = q.sub(.42, wet ? base : 0, .1); box(K, b, 'wood', .04, .5, .04, 0, -.02, 0); box(K, b, 'wood', .2, .03, .03, .08, .44, 0); cyl(K, b, '#8a6c34', .05, .03, .08, .14, .34, 0, 8);
+    if (wet) { const c = q.sub(.48, 0, near + 1, .12); box(K, c, 'wood', .26, .1, .72, 0, .0, 0); box(K, c, '#2a1c12', .18, .02, .6, 0, .09, 0); for (const z of [-.15, .15]) box(K, c, 'board', .24, .02, .07, 0, .1, z); } return; }
+  if (what === 'farmstead' && s.fam !== 'scrap') { const tone = old ? 'plaster_cream' : 'board', q = f(1.5), h = q.sub(-.3, 0, -.1), b = q.sub(.42, 0, -.16, -.2); box(K, h, tone, .58, .3, .36, 0, -.02, 0); gable(K, h, roof(old ? 'roof_thatch' : 'roof_slate'), .58, .36, .27, 1.1, .06, tone); box(K, h, 'door', .09, .17, .02, 0, -.01, .185); for (const x of [-.18, .18]) box(K, h, '#e8b860!e', .08, .08, .02, x, .1, .185); box(K, h, 'rubble', .08, .3, .08, .2, .3, -.04);
+    box(K, b, old ? 'wood' : '#8a3a2c', .44, .32, .5, 0, -.02, 0); gable(K, b.sub(0, 0, 0, Math.PI / 2), roof(old ? 'roof_thatch' : 'roof_slate'), .5, .44, .29, 1.1, .05, old ? 'wood' : '#8a3a2c'); box(K, b, '#1c120c', .18, .22, .02, 0, -.01, .255);
+    for (let i = 0; i < 9; i++) { box(K, q, 'wood', .018, .11, .018, -.72 + i * .18, -.02, .62); if (i < 8 && i !== 3) for (const y of [.03, .07]) box(K, q, 'wood', .18, .012, .01, -.63 + i * .18, y, .62); } return; }
+  if (s.fam === 'neon' && /factory/.test(what)) { factory(K, f(1.3), 1.1, .8, r); return; }
+  if (what === 'inn' && s.fam === 'medieval') { inn(K, f(1.4, Math.PI), winter, r); return; }
+  if (one) { const size = Math.min(1.9, LAND_RAD.built / one.half * .85); one.build(K, f(size, one.back ? Math.PI : 0), winter); return; }
+  warehouse(K, f(1.3), 1, .7, winter);
+}
+
 export function buildLand(s, W, K, F, season) {
+  if (s.kind.startsWith('built:')) { buildOne(s, W, K, season); return; }
   const winter = season === 3, r = rng(strSeed(s.p.id)), base = W.heightAt(s.x, s.z), f = new Frame(s.x, base - .02, s.z, s.rot, sizeOf(s.kind)), roof = (k) => (winter ? 'roof_snow' : k);
   const at = (lx, lz) => { const x = s.x + lx * Math.cos(s.rot) + lz * Math.sin(s.rot), z = s.z - lx * Math.sin(s.rot) + lz * Math.cos(s.rot); return [x, W.heightAt(x, z) - .02, z]; };
   const trees = (n, gap, name, geo, mats, size, skip = () => false) => { for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { if (skip(i, j)) continue; const [x, y, z] = at(i * gap + (r() - .5) * .06, j * gap + (r() - .5) * .06), v = Math.floor(r() * 3); F.add(name + v, () => geo(410 + v), mats, x, y, z, r() * 6.28, size * (.85 + r() * .3), .88 + r() * .2); } };

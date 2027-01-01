@@ -150,6 +150,8 @@ export function rulesetSheetAttacks(
     const seen = new Set<string>();
     return (state.combatants[0]?.actions ?? []).flatMap((action) => {
       if (!rulesetIsAttack(action) || action.kind !== "attack" || seen.has(action.label)) return [];
+      // Claws nobody has out are no attack of theirs yet.
+      if (action.whileHolds && !live?.conditions?.includes(action.whileHolds)) return [];
       seen.add(action.label);
       return [
         {

@@ -160,6 +160,9 @@ function toldApart(part: string): string[] {
     : [`${read[1]} ${read[2]}`];
 }
 
+/** Whether a name says what its bearer is: a wolf, a guard. */
+const isKind = (part: string): boolean => toldFoeWords(part).some((word) => LIKE.some(([told]) => told.test(word)));
+
 /** Somebody's own name, and nothing that says what they are: "Old Teeth", "Vance the Red". */
 function isOwnName(part: string): boolean {
   const words = part.trim().split(/\s+/u);
@@ -168,7 +171,7 @@ function isOwnName(part: string): boolean {
     words.every(
       (word, at) => /^\p{Lu}[\p{L}'’.-]*$/u.test(word) || (at > 0 && /^(?:the|of|von|van|de)$/u.test(word)),
     ) &&
-    !toldFoeWords(part).some((word) => LIKE.some(([told]) => told.test(word)))
+    !isKind(part)
   );
 }
 
@@ -185,7 +188,14 @@ function toldByComma(list: string): string[] {
       /(?:^|\s)(?!(?:the|of|von|van|de)\s)\p{Ll}/u.test(said) &&
       !/^(?:\d|(?:one|two|three|four|five|six|seven|eight|and|another|his|her|their)\b)/iu.test(said) &&
       !toldFoeMany(said);
-    if (before !== undefined && describes && isOwnName(before)) out[out.length - 1] = `${before.trim()}, ${said}`;
+    // ("Sivrel, a human cutpurse armed with a knife" was fought as two: D&D playtest N86, 2027-01-01)
+    // ("Risen Pilgrim, a level 0 zombie" as well: a level is said of the one just named. Pathfinder N91, 2027-01-01)
+    const article =
+      /^(?:an?|the)\s/iu.test(said) &&
+      ((/^\s*\p{Lu}\p{Ll}+\s*$/u.test(before ?? "") && !isKind(before!)) ||
+        (/^an?\s+level\s+-?\d/iu.test(said) && /^\s*\p{Lu}[^\d]*$/u.test(before ?? "")));
+    if (before !== undefined && describes && (article || isOwnName(before)))
+      out[out.length - 1] = `${before.trim()}, ${said}`;
     else out.push(part);
   }
   return out;
@@ -217,6 +227,12 @@ export function readToldFoeList(list: string): ToldFoe[] {
     const fallen = toldOut(said);
     const count = fallen ? Math.max(0, (told ?? 1) - fallen) : told;
     const name = read[3]!.replace(/^the\s+/iu, "").trim();
+    // ("3 robbers; indoors in a dark cramped pumphouse" had the pumphouse fight: live playtest, 2027-01-01)
+    if (
+      /^(?:indoors|outdoors|inside|outside|in|on|at|near|under|beneath|along|among|amid)\s/iu.test(name) &&
+      !isKind(name)
+    )
+      continue;
     if (!/\p{L}/u.test(name) || count === 0 || /^(?:none|nobody|no one|no foes)\b/iu.test(name)) continue;
     const many = count === undefined ? undefined : Math.min(count, left);
     out.push({ name, ...(many ? { count: many } : {}) });
@@ -247,6 +263,23 @@ export function toldFoesAre(foes: readonly ToldFoe[], held: string): boolean {
   return foes.length > 0 && foes.every((foe) => toldFoeWords(foe.name).some((word) => known.has(word)));
 }
 
+/** Words that leave a foe no weapon. */
+const UNARMED = /\b(?:unarmed|weaponless|bare[- ]?(?:hand(?:s|ed)?|fist(?:s|ed)?|knuckles?|knuckled))\b/iu;
+
+/** What a foe is told with, in the brackets beside its name or after it. */
+const ARMED = /\b(?:armed with|with|carrying|holding|wielding|swinging)\s+([^()]{2,80})/iu;
+
+/** The whole health a story gives a foe beside its name: "Sludge Hulk (Strength 6, Health 12)". What is left of it is `toldFoeLeft`'s. */
+export function toldFoeHealth(name: string): number | undefined {
+  const said = /\(([^()]*)\)/u.exec(name)?.[1] ?? "";
+  const read =
+    /\b(?:health|hit points?|hp|wounds?|vitality)(?: threshold)?\s*[:=]?\s*(\d{1,4})\b(?!\s*(?:of|\/)\s*\d)/iu.exec(
+      said,
+    ) ?? /(?<![\d/]|of )\b(\d{1,4})\s*(?:hit points?|hp)\b(?!\s*left)/iu.exec(said);
+  const health = Number(read?.[1]);
+  return health > 0 ? health : undefined;
+}
+
 /**
  * The enemies a fight was written with, as the story named them: each name as often as it says, nobody added and
  * nobody left out. One the setup wrote under that name is kept as written, one it forgot is made after its like.
@@ -275,7 +308,7 @@ export function toldFoeEnemies(
     each.mine.push(one);
   }
   return named
-    .flatMap(({ foe, mine }) => {
+    .flatMap(({ foe, mine }): Array<Record<string, unknown>> => {
       const count = foe.count ?? Math.max(1, mine.length);
       const single = count > 1 ? toldFoeOne(foe.name) : foe.name;
       const taken = new Set(mine.map((one) => String(one.name ?? "").toLowerCase()));
@@ -290,7 +323,20 @@ export function toldFoeEnemies(
         const { id: _id, ...rest } = from;
         all.push({ ...rest, name });
       }
-      return all;
+      // ("Davy Crann (unarmed vampire, bare fists and kicks)" fought with a fire axe, Sonnet V20 playtest, 2026-12-31)
+      if (UNARMED.test(foe.name)) return all.map((one) => ({ ...one, unarmed: true }));
+      // ("Tomas Silva (armed with a knife)" fought as a guard with a nightstick, Sonnet Fate playtest, 2027-01-01)
+      const armed = ARMED.exec(foe.name)?.[1]?.trim();
+      const toldHealth = toldFoeHealth(foe.name);
+      // "Sivrel, a human cutpurse armed with a knife" is called Sivrel in the fight. Where no creature was written for
+      // them the words stay, as they say what to build.
+      const called = count === 1 ? /^(\p{Lu}[^,()]{1,40}),\s/u.exec(foe.name)?.[1]?.trim() : undefined;
+      return all.map((one) => ({
+        ...(armed ? { armed } : {}),
+        ...(toldHealth ? { toldHealth } : {}),
+        ...one,
+        ...(called && one.creature && !isKind(called) ? { name: called } : {}),
+      }));
     })
     .slice(0, TOLD_FOES_MAX);
 }

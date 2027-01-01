@@ -6,8 +6,9 @@
 // there), from the place's own stream, so they are the same people on every read.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
+import { worldAnimalFigure, worldAnimalPeople } from "./animal-figures.js";
 import { worldStream, type WorldPlace } from "./compile.js";
-import { worldPlaceNamed } from "./edits.js";
+import { worldPlaceNamed, type WorldEdits } from "./edits.js";
 import { WORLD_HOLD_KINDS, WORLD_HOLD_NAMES } from "./hold-kinds.js";
 import { worldSpareNames } from "./person-names.js";
 import {
@@ -41,6 +42,32 @@ export const worldAgeSaid = (age: string) => (age === "in their prime" ? "in the
 /** "a girl" of nine, never "a woman, 9". */
 export const worldSexSaid = (sex: WorldSex, years?: number) =>
   years !== undefined && years < 16 ? (sex === "woman" ? "girl" : "boy") : sex;
+
+/** The looks a world's maker gave the player's character, in words a figure can be made from; "" where they told none. */
+export function worldPlayerLooks(player: WorldEdits["player"]): string {
+  if (!player || !(player.sex || player.species || player.years || player.look)) return "";
+  const { sex, years, species, look } = player;
+  return [
+    `a ${sex ? worldSexSaid(sex, years) : years !== undefined && years < 13 ? "child" : "person"}`,
+    ...[species, years ? `${years} years old` : "", look].filter(Boolean),
+  ].join(", ");
+}
+
+/** Who the player's character is, for the Game Master. With a persona (`persona`) only their part in the story: who they
+ *  are is the persona's. */
+export function worldPlayerText(player: WorldEdits["player"], persona = false): string {
+  if (!player) return "";
+  const looks = worldPlayerLooks(player);
+  return [
+    ...(persona
+      ? []
+      : [
+          ...(player.name ? [`Called in the story: ${player.name}`] : []),
+          ...(looks ? [`Who they are: ${looks}`] : []),
+        ]),
+    ...(player.role ? [`Their part in this world, as its maker wrote it: ${player.role}`] : []),
+  ].join("\n");
+}
 
 /** The words a kit's people are drawn in when the kit leaves them out. Plain, setting-neutral words. */
 export const WORLD_PEOPLE_DEFAULTS = Object.freeze({
@@ -251,7 +278,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   const from = worldStream(draw.seed, "from", draw.id);
   const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
   const newcomers = new Map<string, WorldNewcomer>();
-  const count = Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
+  const count = edits?.onlyMade
+    ? 0
+    : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
   for (let index = 0; index < count; index++) {
     // Most are of the place's own people; some came from elsewhere, mostly from near by.
     const newcomer = place.hold ? undefined : worldNewcomer(game, settlement, arrivals, from);
@@ -307,6 +336,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       if (kind) person.kind = kind;
     });
   }
+  // In a world of animals everybody the world draws is one too.
+  const animals = place.hold ? undefined : worldAnimalPeople(game);
+  if (animals) for (const person of people) person.kind = pick(animals, worldStream(draw.seed, "animal", person.id));
   // The town's past (the chronicle): some of its people died, and someone took up their work and house.
   // A person renamed by hand is the one the owner meant, so they lived.
   const renamed = new Set((edits?.people ?? []).map((each) => each.id));
@@ -638,7 +670,7 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
     person.group ? `of ${person.group}` : "",
     person.manner ?? (person.byHand ? "" : `${person.temperament}, cares about ${person.value}, ${person.speech}`),
     person.kind ?? "",
-    ...(person.byHand && person.kind
+    ...(isCreature(person)
       ? [creatureTold(person)]
       : [
           [
@@ -669,6 +701,10 @@ export const worldPersonDrive = (person: WorldPerson): string =>
     .filter(Boolean)
     .join("; ");
 
+/** Somebody whose looks the drawn words, which are a human's, say nothing of. */
+const isCreature = (person: WorldPerson): boolean =>
+  !!person.kind && (!!person.byHand || worldAnimalFigure(person.kind) !== undefined);
+
 /** What the maker said of somebody who is not human: nothing is drawn for them, as the drawn words are a human's. */
 const creatureTold = (person: WorldPerson): string =>
   [
@@ -682,7 +718,7 @@ const creatureTold = (person: WorldPerson): string =>
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 export const worldPersonLook = (person: WorldPerson): string =>
   [
-    person.byHand && person.kind
+    isCreature(person)
       ? [person.kind, creatureTold(person)].filter(Boolean).join(", ")
       : `${person.sex ? `a ${worldSexSaid(person.sex, person.years)}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${
           person.look
@@ -738,7 +774,13 @@ export function worldPeopleNamed(
   // first (where the scene is now) is the one the reply means.
   const seen = new Set<string>();
   const named: WorldPerson[] = [];
-  for (const placeId of placeIds) {
+  // Whoever keeps a shop in town is one of the town's people: they are the ones met in it too.
+  const towns = placeIds.flatMap((id) => {
+    const place = game.world.places.find((each) => each.id === id);
+    const town = game.world.places.find((each) => each.id === place?.parentId);
+    return place?.rank === undefined && town?.rank !== undefined ? [town.id] : [];
+  });
+  for (const placeId of new Set([...placeIds, ...towns])) {
     for (const person of worldCastNow(game, placeId, present)) {
       const key = person.name.toLowerCase();
       if (!person.named || seen.has(key) || !fullNameMatcher(person.name).test(text)) continue;
@@ -747,6 +789,12 @@ export function worldPeopleNamed(
     }
   }
   return named;
+}
+
+/** Somebody the world's maker added, by their name in full. */
+export function worldAddedPersonNamed(game: GameWorld, name: string): WorldPerson | undefined {
+  const added = game.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name.trim().toLowerCase());
+  return added && worldCast(game, added.placeId).find((person) => person.id === added.id);
 }
 
 /** A person the world drew, as the tracked NPC the game keeps once the party has met them. */

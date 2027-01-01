@@ -93,6 +93,18 @@ function wares(goods, W, D, y, z, g, k = 0, x0 = 0) {
       case 'cooper': { cyl(.08, .07, .16, mat.wood(), x, y + .08, z, g, 10); for (const hy of [.03, .13]) cyl(.083, .083, .015, mat.iron(), x, y + hy, z, g, 10); break; }   // little kegs and piggins
       case 'dyer': { box(.16, .06, .18, plain(WARE.dyes[j], { rough: 1 }), x, y + .03, z, g); break; }   // dyed hanks of yarn
       case 'carpenter': { box(.22, .05, .1, mat.wood(), x, y + .025, z, g); box(.04, .03, .08, mat.iron(), x + .06, y + .065, z, g); break; }   // planes
+      case 'lamps': { const d = mat.dark(); if (j === 4) { box(.16, .05, .12, mat.wood(), x, y + .025, z, g); for (const c of [-.05, 0, .05]) cyl(.014, .014, .12, mat.candle(), x + c, y + .11, z, g, 6); break; }   // lanterns: a base, a lit pane, a cap and its ring
+        box(.13, .025, .13, d, x, y + .012, z, g); box(.09, .13, .09, plain(0xffc860, { emissive: 0xffb040, ei: .9 }), x, y + .09, z, g); for (const a of [-1, 1]) for (const b of [-1, 1]) box(.014, .13, .014, d, x + a * .05, y + .09, z + b * .05, g); cyl(.02, .09, .05, d, x, y + .18, z, g, 4); const t = new THREE.Mesh(new THREE.TorusGeometry(.025, .007, 5, 8), d); t.position.set(x, y + .225, z); g.add(t); break; }
+      case 'books': { let u = -.1; for (let t = 0; t < 5; t++) { const h = .15 + ((i * 3 + t * 5 + k) % 4) * .018; box(.034, h, .14, plain(WARE.cloth[(j + t) % 5], { rough: .9 }), x + u, y + h / 2, z, g); u += .04; } break; }
+      case 'post': { if (j % 2) { box(.2, .11, .16, plain(0xb08a58, { rough: 1 }), x, y + .055, z, g); box(.2, .004, .02, mat.linen(), x, y + .112, z, g); box(.02, .004, .16, mat.linen(), x, y + .112, z, g); } else for (let t = 0; t < 4; t++) box(.15, .012, .1, t % 2 ? mat.linen() : plain(0xd8c49a, { rough: 1 }), x + (t % 2) * .012, y + .006 + t * .013, z, g); break; }   // parcels and bundles of letters
+      case 'flowers': { cyl(.055, .042, .11, mat.clay(), x, y + .055, z, g, 9); const c = plain([0xd8506a, 0xf0b840, 0xe8e4f0, 0x9a6ac8, 0xe87a3a][j], { rough: 1 }); for (const [a, b, h] of [[-.05, 0, .2], [.05, .02, .21], [0, -.03, .25], [.01, .05, .18]]) { cyl(.006, .006, h - .1, WARE.green(), x + a * .7, y + .1 + (h - .1) / 2, z + b, g, 4); const f = new THREE.Mesh(new THREE.SphereGeometry(.034, 7, 5), c); f.position.set(x + a, y + h + .01, z + b); g.add(f); } break; }
+      case 'toys': { const c = plain(WARE.cloth[j], { rough: .8 }); if (j % 3 === 0) { box(.09, .09, .09, c, x - .05, y + .045, z, g); box(.09, .09, .09, WARE.turned(), x + .05, y + .045, z, g); box(.09, .09, .09, plain(WARE.cloth[(j + 2) % 5], { rough: .8 }), x, y + .135, z, g); }   // blocks, a ball, a little figure
+        else if (j % 3 === 1) { const b = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 7), c); b.position.set(x, y + .075, z); g.add(b); } else { cyl(.035, .06, .13, c, x, y + .065, z, g, 8); const b = new THREE.Mesh(new THREE.SphereGeometry(.042, 8, 6), WARE.turned()); b.position.set(x, y + .165, z); g.add(b); } break; }
+      case 'enchanter': { if (j % 3 === 0) { box(.16, .03, .12, plain(0xd8c8a0, { rough: 1 }), x, y + .015, z, g); box(.02, .03, .12, plain(0x8a2a24, { rough: .8 }), x, y + .032, z, g); break; }   // scrolls tied with a cord, charged stones, a ringed wand
+        if (j % 3 === 1) { const c = plain([0x60c0ff, 0xa070ff, 0x50d890][(i + k) % 3], { rough: .2, emissive: [0x2070c0, 0x5030a0, 0x209050][(i + k) % 3], ei: .6 }); const t = new THREE.Mesh(new THREE.OctahedronGeometry(.05), c); t.scale.y = 1.6; t.position.set(x, y + .08, z); t.castShadow = true; g.add(t); break; }
+        box(.2, .02, .02, mat.dark(), x, y + .012, z, g); box(.03, .022, .03, plain(0xe0b040, { rough: .35 }), x + .09, y + .013, z, g); break; }
+      case 'jewels': { box(.15, .03, .13, plain(0x5a2430, { rough: 1 }), x, y + .015, z, g); const gold = plain(0xe0b040, { rough: .35 }); const t = new THREE.Mesh(new THREE.TorusGeometry(.035, .009, 6, 12), gold); t.rotation.x = -Math.PI / 2; t.position.set(x - .03, y + .04, z); g.add(t); box(.028, .03, .028, plain([0x3a8ad8, 0xc83a4a, 0x3aa868, 0xd8d8e8, 0xa850c8][j], { rough: .3 }), x + .045, y + .045, z, g); break; }
+      case 'butcher': { const c = j % 2 ? plain(0xa84a3a, { rough: .8 }) : plain(0xc87a5a, { rough: .8 }); if (j % 3 === 2) { for (const a of [-.05, 0, .05]) { const b = cyl(.022, .022, .16, c, x + a, y + .025, z, g, 7); b.rotation.x = Math.PI / 2; } } else { const b = new THREE.Mesh(new THREE.SphereGeometry(.09, 9, 7), c); b.scale.set(1.1, .7, .85); b.position.set(x, y + .06, z); g.add(b); cyl(.018, .018, .12, mat.linen(), x + .1, y + .07, z, g, 6).rotation.z = 1.3; } break; }   // sausages and hams
       default: cyl(.07, .06, .2, (i + k) % 2 ? mat.clay() : mat.pewter(), x, y + .1, z, g); } } }
 
 // ---------------------------------------------------------------- props from the plan, fitted to their cells (origin: footprint centre, front faces +z)
@@ -117,6 +129,15 @@ function horseTex(coat) { const key = 'horse-' + coat; if (CT[key]) return CT[ke
   x.fillStyle = OUT; for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (!a(X, Y) && (a(X - 1, Y) || a(X + 1, Y) || a(X, Y - 1) || a(X, Y + 1))) x.fillRect(X, Y, 1, 1);
   const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: 1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .14 }); m.userData.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5 }); CT[key] = m; return m; }
+// the bestiary's own horse (folk3d menagerie), in its coat, standing in the stall head to the manger: fetched once the room
+// stands, like a tamed beast (folk3d/pet.js), since its body is a modelled figure (owner 2027-01-01: the flat horses looked
+// out of place)
+const COATS = { bay: { skin: '#684733', fur: '#1b1718' }, chestnut: { skin: '#8a4a28', fur: '#5a2e18' }, black: { skin: '#2a2220', fur: '#141010' }, grey: { skin: '#aaa6a0', fur: '#e2ded6', inner: '#8a7a78' } };
+function horseBody(coat, seed) { const g = new THREE.Group();
+  Promise.all([import('../board3d/casting.js'), import('./folk3d/pet.js'), import('../asset-packs.js').then((m) => m.assetPacksReady())]).then(([{ rolesFor, bodyOf }, { petSize }]) => {
+    const role = rolesFor({ creature: 'riding-horse', name: 'riding horse', kit: 'high_fantasy', seed }); if (!role) return; role.col = { ...(role.col || {}), ...(COATS[coat] || COATS.bay) };
+    const body = bodyOf(role, .35); if (!body) return; body.update(.3 + (seed % 7) * .17, 0); const k = petSize(body, 1.85).k; body.root.scale.setScalar(k); body.root.rotation.y = Math.PI; g.add(body.root); }).catch((e) => console.error('[horse]', e));
+  return g; }
 function horseSprite(coat) { const m = horseTex(coat), p = new THREE.Mesh(new THREE.PlaneGeometry(36 / 36, 64 / 36), m); p.customDepthMaterial = m.userData.depth; p.castShadow = true; p.position.y = 32 / 36; p.rotation.x = -.18; return p; }
 function heap(w, d, cols, H, sz, key) { const g = new THREE.Group(), ms = cols.map((c) => plain(c, { rough: 1, flat: true })); let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const base = new THREE.Mesh(new THREE.SphereGeometry(.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), ms[0]); base.scale.set(w * .86, H, d * .86); base.castShadow = base.receiveShadow = true; g.add(base);
@@ -434,6 +455,12 @@ const BUILD = {
     for (let k = 0; k < 3; k++) cyl(.04, .04, .2, mat.pewter(), -w * .3 + k * w * .3, 1.1, -d * .4, g); box(w * .95, .1, .1, st, 0, 1.25, -d * .44, g); return g; },
   plate: (w, d) => { const g = new THREE.Group(); box(w, .24, .28, mat.beam(), 0, 3.0, 0, g); return g; },   // an arcade plate: the long beam the posts carry, the roof's feet resting on it
   threshfloor: (w, d) => { const g = new THREE.Group(); box(w * .98, .04, d * .98, mat.boards(), 0, .02, 0, g); return g; },   // the threshing floor: oak boards laid between the cart doors
+  // a bathhouse's great bath (owner 2027-01-01: one big shared bath, not a row of tubs): sunk in the floor behind a low stone
+  // kerb, steps down at one end, buckets on the kerb
+  pool: (w, d) => { const g = new THREE.Group(), st = mat.stone(), W = w * .97, D = d * .97, water = plain(0x4a7a7a, { rough: .08, metal: .1, emissive: 0x16302e, ei: .35 });
+    for (const sz of [-1, 1]) box(W, .28, .26, st, 0, .14, sz * (D / 2 - .13), g); for (const sx of [-1, 1]) box(.26, .28, D, st, sx * (W / 2 - .13), .14, 0, g);
+    const wt = box(W - .52, .02, D - .52, water, 0, .2, 0, g); wt.castShadow = false; for (let i = 0; i < 3; i++) box(.5, .06, .22, st, -W / 2 + .5, .06 + i * .06, D / 2 - .4 - i * .22, g);
+    for (const x of [W / 2 - .45, W / 2 - .8]) cyl(.12, .1, .18, mat.wood(), x, .37, -D / 2 + .13, g, 10); return g; },
   sheaves: (w, d) => { const g = new THREE.Group(), st = mat.straw(), dk = plain(0xa88a48, { rough: 1 }); const nx = Math.max(1, Math.round(w * 1.6)), nz = Math.max(1, Math.round(d * 1.6));   // stacked sheaves of corn, ears inward
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) for (let k = 0; k < 3; k++) { const b = cyl(.2, .24, .55, (i + j + k) % 2 ? st : dk, -w / 2 + (i + .5) * w / nx, .2 + k * .42, -d / 2 + (j + .5) * d / nz, g, 7); b.rotation.z = Math.PI / 2; b.rotation.y = (i * 7 + j * 3 + k) % 3 * .4; } return g; },
   flails: (w, d) => { const g = new THREE.Group(), wd = mat.wood(); for (const sx of [-.15, .15]) { const a = box(.05, 1.5, .05, wd, sx, .75, -d / 2 + .15, g); a.rotation.z = sx; const b = box(.06, .7, .06, mat.dark(), sx * 2.2, .35, -d / 2 + .2, g); b.rotation.z = -sx * 2; } return g; },
@@ -491,7 +518,7 @@ const BUILD = {
     box(w * .96, .02, d * .96, hay, 0, .01, 0, g); box(.08, 1.25, d * .9, wd, -w / 2 + .04, .62, 0, g); box(.12, 1.45, .12, dk, -w / 2 + .04, .72, d / 2 - .06, g);
     box(w * .9, .35, .32, dk, 0, .75, -d / 2 + .2, g); box(w * .8, .05, .24, hay, 0, .93, -d / 2 + .2, g); for (let k = 0; k < 5; k++) box(.03, .5, .03, dk, -w * .38 + k * w * .19, 1.45, -d / 2 + .12, g);
     box(w * .86, .04, .04, dk, 0, 1.7, -d / 2 + .16, g); box(w * .8, .3, .16, hay, 0, 1.45, -d / 2 + .08, g);
-    if (o && o.p.horse) { const h = horseSprite(o.p.horse); h.position.z = .15; g.add(h); g.userData.billboard = h; } return g; },
+    if (o && o.p.horse) { const h = horseBody(o.p.horse, (o.p.x * 7 + o.p.y * 13) | 0); h.position.z = .1; g.add(h); } return g; },
   horse: (w, d, o) => { const g = new THREE.Group(), c = plain([0x6a4630, 0x8a6a4a, 0x3a2a22, 0xb0a090][((o.p.x * 7 + o.p.y * 3) % 4 + 4) % 4], { rough: .8 }), m = plain(0x2a201a, { rough: .9 });   // a horse standing in its stall
     box(.42, .5, 1.1, c, 0, 1.0, 0, g); for (const [x, z] of [[-.14, -.4], [.14, -.4], [-.14, .4], [.14, .4]]) box(.1, .75, .1, c, x, .38, z, g);
     const nk = box(.22, .55, .3, c, 0, 1.35, -.6, g); nk.rotation.x = .5; box(.2, .2, .42, c, 0, 1.55, -.82, g); box(.06, .4, .26, m, 0, 1.45, -.55, g); box(.05, .45, .06, m, 0, .9, .58, g); return g; },
@@ -571,7 +598,7 @@ let SEEDNOW = 0;   // the building's seed while its interior is built: picks wha
 let PALNOW = null;   // the building's own palette (palette.js) while its interior is built
 // the 1920s over the present-day kit: today's working equipment becomes the period's own, or goes (QC 1920s panel
 // 2026-12-30: office cubicles and server racks, car lifts, a forklift, ticket gates and an LED board in the Jazz Age)
-const TWENTIES = { serverrack: 'cupboard', cubicle: 'desk', holotable: 'longtable', carlift: 'carfloor', forklift: 'trolley', palletrack: 'shelving', ticketgate: 'form', departures: 'board', coffeebar: 'counter', djbooth: 'piano', shower: 'washstand', bin: 'barrel', speaker: null };
+const TWENTIES = { serverrack: 'cupboard', cubicle: 'desk', holotable: 'longtable', forklift: 'trolley', palletrack: 'shelving', ticketgate: 'form', departures: 'board', coffeebar: 'counter', djbooth: 'piano', shower: 'washstand', bin: 'barrel', speaker: null };
 function inTwenties(pl) { const tall = (pl.st || 1) >= 4 && /hotel|apartments|office|bank/.test(pl.kind || pl.venue || '');
   return { ...pl, floors: (pl.floors || []).map((F) => ({ ...F, props: (F.props || []).flatMap((p) => { if (p.type === 'lift' && !tall) return []; if (pl.tier === 'poor' && (p.type === 'bathtub' || p.type === 'wcstall')) return p.type === 'bathtub' ? [{ ...p, type: 'washtub', w: 1, h: 1 }] : [];   /* a worker's house washes in a tin tub by the copper; the WC is out in the yard */ if (!(p.type in TWENTIES)) return [p]; const t = TWENTIES[p.type]; return t ? [{ ...p, type: t }] : []; }) })) }; }
 // a station has no water to fill a bath and no road for a bicycle (QC space panel 2026-12-30: sixteen bathtubs in one hotel)
@@ -615,6 +642,8 @@ export function furniturePiece(kit, type, w, d, o = {}, rnd = null) {
   if (rnd) Math.random = rnd;
   try { const make = () => standIn('furniture', type, kit || 'medieval', BUILD[type]?.(w, d, { forms: true, p: {}, ...o }) || null); return K ? inKit(K, make) : make(); } finally { Math.random = keep; }
 }
+// the plain shelf and table that show a small shop's own wares in the settings whose shelves hold books (venues.js tradeshop)
+const GOODS_ON = { shelf: BUILD.shelf, table: BUILD.table };
 function buildInterior0(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
@@ -815,7 +844,7 @@ function buildInterior0(pl, opt = {}) {
           const d = oy && c.x + c.w === t.x ? [1, 0] : oy && t.x + t.w === c.x ? [-1, 0] : ox && c.y + c.h === t.y ? [0, 1] : ox && t.y + t.h === c.y ? [0, -1] : null; if (d) { best = d; break; } }
         if (best) TUCK.set(c, { rot: best[1] > 0 ? 2 : best[1] < 0 ? 0 : best[0] > 0 ? 1 : 3, dx: best[0] * (c.type === 'stool' ? .3 : .36), dy: best[1] * (c.type === 'stool' ? .3 : .36) }); } }
     for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
-      const m = standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
+      const m = pl.venue === 'tradeshop' && p.goods && KITN && KITN !== 'medieval' && (p.type === 'shelf' || p.type === 'table') ? GOODS_ON[p.type](fw, fd, { goods: p.goods, forms: false }) : standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
       const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
       m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][tk && (p.w === 1 && p.h === 1) ? tk.rot : p.rot] || 0;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(m);
@@ -946,6 +975,13 @@ function buildInterior0(pl, opt = {}) {
   // build every level: cellar, ground (+ yard), floors above
   for (const F of pl.floors) { const kind = F.f === -1 ? 'cellar' : F.f === 0 ? 'ground' : 'upper'; levels.set(F.f, level(F, kind, 0)); }
   if (pl.yard) { const Y = level({ ...pl.yard, f: 'yard', rows: pl.yard.rows }, 'yard', Di); levels.get(0).yard = Y; }
+  // a picked-over room (a fallen town, interior.js lootPlan): litter on the floor where nothing stands, loose planks, papers,
+  // torn cloth, a tipped box; never on a blocked cell, never in the way (none of it blocks)
+  if (pl.looted) { let x0 = ((Wi * 131 + Di * 17 + pl.floors.length * 7) % 2147483647) || 1; const rnd = () => ((x0 = (x0 * 16807) % 2147483647) / 2147483647);
+    const LIT = [plain(0x5a4634, { rough: .9 }), plain(0xd8d0bc, { rough: .95 }), plain(0x6a5a4a, { rough: 1 }), plain(0x7a6448, { rough: .95 }), plain(0x8a6a4a, { rough: .9 })];
+    for (const [f, Lv] of levels) { if (f === -1) continue; for (let y = 0; y < Di; y++) for (let x = 0; x < Wi; x++) { if (!Lv.roomAt(x, y) || Lv.block.has(x + ',' + y) || rnd() > .5) continue;
+      for (let k = 0, n = 2 + Math.floor(rnd() * 4); k < n; k++) { const t = Math.floor(rnd() * LIT.length), plank = t === 0 || t === 4, w = plank ? .5 + rnd() * .35 : .18 + rnd() * .2, d = plank ? .09 : .14 + rnd() * .16, h = plank ? .03 : t === 3 ? .12 : .008;
+        const m = box(w, h, d, LIT[t], x + .2 + rnd() * .6, h / 2 + .01, Di - (y + .2 + rnd() * .6), Lv.g); m.rotation.y = rnd() * Math.PI; m.castShadow = t === 3; } } } }
   // stair triggers: which cell on which level leads where, and the cell you arrive on
   const top = Math.max(...pl.floors.map((F) => F.f));
   const free = (Lv, c) => c && Lv.roomAt(c[0], c[1]) && !Lv.block.has(c[0] + ',' + c[1]);

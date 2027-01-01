@@ -172,15 +172,15 @@ export async function openArtPreviews() {
 
   let people = null;
   /** Somebody of the world as they walk its towns: made from their name and what is said of how they look. */
-  const drawPerson = async (canvas, { person: { name, words = "", sex }, kit }) => {
-    const [{ studio }, { personSheet }, { figureLook }, { figureKit }] = await Promise.all([
+  const drawPerson = async (canvas, { person: { name, words = "", sex, figure }, kit }) => {
+    const [{ studio }, { personSheet }, { figureLook, withFigure }, { figureKit }] = await Promise.all([
       import("./hd2d/folk3d/studio.js"),
       import("./person-sheet.js"),
       import("./figure-look.js"),
       import("./party-sprite-member.js"),
     ]);
     const fem = sex === "woman" ? true : sex === "man" ? false : undefined;
-    const about = { ...figureLook(words, fem), ...(fem === undefined ? {} : { fem }) };
+    const about = { ...withFigure(figureLook(words, fem), figure), ...(fem === undefined ? {} : { fem }) };
     const sheet = personSheet(figureKit(kit?.id, kit?.family), name, about);
     if (closed || !sheet) return false;
     people ??= studio();

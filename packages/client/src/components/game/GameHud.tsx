@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { StoryTimeLeft } from "@marinara-engine/shared";
-import { CircleCheck, Eye, MapPin, Menu, MessageSquare, ScrollText, X } from "lucide-react";
+import { CircleCheck, Eye, MapPin, Menu, MessageSquare, Play, ScrollText, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import { stepFocus } from "../../hooks/use-game-keys";
@@ -203,6 +203,7 @@ export function GameHudBar({
   hasPlaces,
   onPicture,
   pictureLabel,
+  onGoOn,
   story,
 }: {
   members: GameMenuMember[];
@@ -211,6 +212,8 @@ export function GameHudBar({
   hasPlaces: boolean;
   onPicture?: () => void;
   pictureLabel: string;
+  /** Lets the story go on, when something of it is set off and waits for the next reply. */
+  onGoOn?: () => void;
   /** What the folded story window holds. */
   story: { choices: boolean; more: boolean; failed: boolean };
 }) {
@@ -230,7 +233,7 @@ export function GameHudBar({
                 type="button"
                 onClick={() => menu.open("status", member.id)}
                 aria-label={[
-                  member.name,
+                  member.shownAs ?? member.name,
                   ...bars.map(
                     (bar) =>
                       `${bar.label ?? t(`game.menu.bar.${bar.kind}`)} ${bar.open ? bar.value : `${bar.value}/${bar.max}`}`,
@@ -239,7 +242,7 @@ export function GameHudBar({
               >
                 <MemberPortrait member={member} sheet={sheets?.[index]} />
                 <span aria-hidden="true">
-                  <b>{member.name}</b>
+                  <b>{member.shownAs ?? member.name}</b>
                   {bars
                     .filter((bar) => !bar.open)
                     .slice(0, 2)
@@ -255,6 +258,9 @@ export function GameHudBar({
         })}
       </ul>
       <div className="gm-hints">
+        {onGoOn && !story.more && !story.failed ? (
+          <StoryKey icon={<Play size={22} aria-hidden="true" />} primary label={t("game.hud.goOn")} onClick={onGoOn} />
+        ) : null}
         <StoryKey
           keyName="H"
           icon={<ScrollText size={22} aria-hidden="true" />}

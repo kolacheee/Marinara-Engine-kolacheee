@@ -134,8 +134,8 @@ function worldAbout(game: GameWorld, present: WorldPresent, home: WorldPlace | u
     ...(home.tags.length ? [`Known for: ${home.tags.map(label).join(", ")}.`] : []),
     ...(folk ? [`Its people: ${folk.name}.`] : []),
     ...(faiths.length ? [`They keep ${faiths.join(" and ")}.`] : []),
-    ...(keeper && !secret.has(keeper) ? [`Kept by ${keeper}${leader ? `, led by ${leader}` : ""}.`] : []),
-    ...(seated.length ? [`Seated here: ${seated.map((group) => group.name).join(", ")}.`] : []),
+    ...(keeper && !secret.has(keeper) ? [`Controlled by ${keeper}${leader ? `, led by ${leader}` : ""}.`] : []),
+    ...(seated.length ? [`Groups based here: ${seated.map((group) => group.name).join(", ")}.`] : []),
   ];
 }
 

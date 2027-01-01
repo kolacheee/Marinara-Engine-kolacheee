@@ -20,7 +20,8 @@ const { createGameRulesetsStorage } =
   await import("../../../packages/server/src/services/storage/game-rulesets.storage.js");
 const { changeGameRulesetSheets } = await import("../../../packages/server/src/services/game/game-item-use.service.js");
 const { createCyaSessions } = await import("../../../packages/server/src/services/game/cya-session.service.js");
-const { cyaStoryBefore } = await import("../../../packages/server/src/services/game/cya-rules.js");
+const { cyaStoryBefore, withFightLeftToStory } =
+  await import("../../../packages/server/src/services/game/cya-rules.js");
 const { createGameEngineStateStorage } =
   await import("../../../packages/server/src/services/storage/game-engine-state.storage.js");
 const db = await getDB();
@@ -146,9 +147,11 @@ try {
       { kind: "dragon", name: "Ash" },
     ],
   };
+  let meanwhile: (() => Promise<unknown>) | undefined;
   const sessions = createCyaSessions(db, {
     ask: async () => {
       asked += 1;
+      await meanwhile?.();
       return { ok: true, answer } as never;
     },
   });
@@ -164,11 +167,35 @@ try {
   asked = 0;
   assert.equal((await sessions.start(chat.id, "no-such")).ok, false);
 
+  // Left to the story while it is being made: nothing of it is kept, and it can still be begun anew.
+  // A second request that came before it was left is no new beginning.
+  let gone: unknown;
+  let second: ReturnType<typeof sessions.start> | undefined;
+  meanwhile = async () => {
+    second = sessions.start(chat.id, anchor);
+    gone = await sessions.leave(chat.id, anchor, "first");
+    // Sent again, an older one does not take that back.
+    await sessions.leave(chat.id, anchor, "older");
+  };
+  await sessions.leave(chat.id, anchor, "older");
+  const leftAlone = await sessions.start(chat.id, anchor);
+  meanwhile = undefined;
+  assert.deepEqual(gone, { ok: true, fight: null });
+  assert.equal((await second)?.ok, false);
+  assert.ok(!leftAlone.ok && leftAlone.code === 409);
+  assert.deepEqual(await sessions.state(chat.id, anchor), { ok: true, fight: null });
+  asked = 0;
+
   // Two requests at once are one fight.
+  // (the request that left the first one, sent again, does not reach these)
+  meanwhile = () => sessions.leave(chat.id, anchor, "first");
   const [one, two] = await Promise.all([sessions.start(chat.id, anchor), sessions.start(chat.id, anchor)]);
+  meanwhile = undefined;
   assert.ok(one.ok && two.ok && one.fight && two.fight);
   assert.equal(asked, 1, "the story is read once");
   assert.equal(one.fight.id, two.fight.id);
+  const late = await sessions.leave(chat.id, anchor, "late");
+  assert.ok(late.ok && late.fight?.id === one.fight.id, "one that has begun is answered, to be played");
   assert.equal(one.fight.revision, two.fight.revision);
   assert.deepEqual(
     one.fight.units.map((unit) => unit.name),
@@ -234,6 +261,21 @@ try {
   // What the player wrote since, with no answer to it yet, says whom they go for.
   const waiting = [pages[0]!, { id: "c", role: "user", content: "I attack Vic." }];
   assert.equal(cyaStoryBefore({ messages: waiting, anchor: "a" }).at(-1)?.content, "I attack Vic.");
+
+  // A fight left to the story is told there: that reply does not open its screen again.
+  const snarl = "The dog snarls.\n[foes: 1 dog][state: combat]";
+  assert.equal(
+    withFightLeftToStory(snarl, "*On it goes.*\n\n[combat_result]\nOUTCOME: NOT PLAYED\n[/combat_result]"),
+    "The dog snarls.\n[foes: 1 dog]",
+  );
+  assert.equal(withFightLeftToStory(snarl, "I shout at the dog."), snarl);
+  assert.equal(
+    withFightLeftToStory(
+      'The dog snarls.[combat: enemies="Dog:2:12:3:2:3] It waits. [choices: run]',
+      "[combat_result]\nOUTCOME: NOT PLAYED",
+    ),
+    "The dog snarls. It waits. [choices: run]",
+  );
 
   // Whoever is down already takes no part, and with nobody left to fight nothing starts.
   const down = (who: string, up = 0) =>
