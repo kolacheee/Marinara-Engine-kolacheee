@@ -175,6 +175,27 @@ try {
   result = await act({ action: "acquire", kind: "warehouse", how: "bought" });
   assert.equal(result.statusCode, 200, result.body);
   {
+    // A business, its pens and animals live only in the company's own record: the next load must keep them.
+    const store = (await view()).company.buildings.find((b) => b.kind === "warehouse")!;
+    const id = companyBuildingId(store);
+    for (const change of [
+      { action: "install", buildingId: id, station: "stove" },
+      { action: "trade", buildingId: id, trade: "tavern" },
+      { action: "pen", buildingId: id, pen: "coop" },
+      { action: "herd", buildingId: id, op: "buy", kind: "hen", count: 3 },
+    ]) {
+      result = await act(change);
+      assert.equal(result.statusCode, 200, `${change.action}: ${result.body}`);
+    }
+    const kept = (await view()).company.buildings.find((b) => b.kind === "warehouse")!;
+    assert.equal(kept.trade, "tavern");
+    assert.deepEqual(kept.pens, { coop: 1 });
+    assert.deepEqual(kept.herds, [{ kind: "hen", count: 3 }], "bought today, so nothing is ready yet");
+    result = await act({ action: "trade", buildingId: id, trade: null });
+    assert.equal(result.statusCode, 200, result.body);
+    assert.equal((await view()).company.buildings.find((b) => b.kind === "warehouse")!.trade, undefined);
+  }
+  {
     // Land tax (owner 2026-12-22, like Kenshi): what is owned pays the town each month; a rental pays none. The offers
     // say it beside the price, and a field is for sale on the edge of town.
     const taxed = await app.inject({ method: "GET", url: `/api/game/roster/company?chatId=${chat.id}` });
