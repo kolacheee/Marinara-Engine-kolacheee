@@ -19,7 +19,7 @@ const G = (k, m = 0) => `rgb(${Math.round(128 * (1 + k))},${Math.round(m * 255)}
 /** how many metres one repeat of a picture measures, for those that repeat */
 export const TILED = new Map();
 export const DETAIL = { TEX, TEXC, size: 256 };
-const detail = (name, draw, folds = 1) => { TEX[name] = TEXC.length; TEXC.push(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = G(0); g.fillRect(0, 0, 256, 256); const rect = (m, u0, v0, u1, v1, k = 0) => { g.fillStyle = G(k, m); g.fillRect(u0 * 256, (1 - v1) * 256, (u1 - u0) * 256, (v1 - v0) * 256); }, line = (m, t, pts, k = 0) => { g.strokeStyle = G(k, m); g.lineWidth = t; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([u, v]) => g.lineTo(u * 256, (1 - v) * 256)); g.stroke(); }, poly = (m, pts, k = 0) => { g.fillStyle = G(k, m); g.beginPath(); pts.forEach(([u, v]) => g.lineTo(u * 256, (1 - v) * 256)); g.fill(); }; draw?.({ g, rect, line, poly });
+const DRAWN = {}, detail = (name, draw, folds = 1) => { DRAWN[name] = [draw, folds]; TEX[name] = TEXC.length; TEXC.push(() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = G(0); g.fillRect(0, 0, 256, 256); const rect = (m, u0, v0, u1, v1, k = 0) => { g.fillStyle = G(k, m); g.fillRect(u0 * 256, (1 - v1) * 256, (u1 - u0) * 256, (v1 - v0) * 256); }, line = (m, t, pts, k = 0) => { g.strokeStyle = G(k, m); g.lineWidth = t; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([u, v]) => g.lineTo(u * 256, (1 - v) * 256)); g.stroke(); }, poly = (m, pts, k = 0) => { g.fillStyle = G(k, m); g.beginPath(); pts.forEach(([u, v]) => g.lineTo(u * 256, (1 - v) * 256)); g.fill(); }; draw?.({ g, rect, line, poly });
   if (folds) { const s = document.createElement('canvas'); s.width = s.height = 256; const q = s.getContext('2d', { willReadFrequently: true }); q.fillStyle = '#808080'; q.fillRect(0, 0, 256, 256); fabric(q, 256, 256, folds); const a = g.getImageData(0, 0, 256, 256), b = q.getImageData(0, 0, 256, 256); for (let i = 0; i < a.data.length; i += 4) a.data[i] = Math.min(255, a.data[i] * (b.data[i] * .4 + b.data[i + 1] * .6) / 128); g.putImageData(a, 0, 0); } return c; }); };
 detail('plain', null, .01); detail('cloth', null);
 detail('throat', ({ poly }) => { poly(0, [[.2, 1], [.8, 1], [.72, .76], [.6, .6], [.5, .57], [.4, .6], [.28, .76]], -.28); }, 0);
@@ -49,6 +49,17 @@ detail('slash', ({ rect }) => { for (let i = 0; i < 10; i++) rect(1, (i + .34) /
 detail('apron', ({ rect, line }) => { rect(1, 0, .04, 1, .07); rect(1, 0, .09, 1, .1); line(0, 2, [[.38, .7], [.38, .5], [.62, .5], [.62, .7], [.38, .7]], -.25); });
 detail('coat', ({ rect, line }) => { rect(1, 0, 0, .05, 1); rect(1, .95, 0, 1, 1); rect(1, 0, 0, 1, .06); });
 /** pictures that say what a thing is made of, whatever its colour is made of elsewhere */
+/** the infected dead: the same cloth soaked dark from the collar down the front, runs and spatter (second colour = accent, their blood) */
+const SOAKED = ['cloth', 'plain', 'print', 'knit', 'pocket', 'denim', 'cargo'], GORED = {};
+function soak({ g }, legs) { let q = legs ? 23 : 9; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, blot = (u, v, rad, k, n = 9) => { for (let i = 0; i < n; i++) { const a = r() * 6.283, d = r() * rad * .8; g.fillStyle = G(k - r() * .08, 1); g.beginPath(); g.ellipse((u + Math.cos(a) * d) * 256, (1 - v - Math.sin(a) * d * 1.3) * 256, rad * (.3 + r() * .4) * 256, rad * (.3 + r() * .5) * 256, r() * 3, 0, 6.283); g.fill(); } },
+    run = (u, v0, l, w) => { g.strokeStyle = g.fillStyle = G(-.34, 1); g.lineCap = 'round'; g.lineWidth = w; g.beginPath(); g.moveTo(u * 256, (1 - v0) * 256); g.bezierCurveTo((u + (r() - .5) * .03) * 256, (1 - v0 + l * .4) * 256, (u + (r() - .5) * .04) * 256, (1 - v0 + l * .7) * 256, (u + (r() - .5) * .03) * 256, (1 - v0 + l) * 256); g.stroke(); },
+    fleck = (n, u0, u1, v0, v1) => { for (let i = 0; i < n; i++) { g.fillStyle = G(-.3, 1); g.beginPath(); g.arc((u0 + r() * (u1 - u0)) * 256, (1 - v0 - r() * (v1 - v0)) * 256, .8 + r() * 2.6, 0, 6.283); g.fill(); } };
+  if (legs) { blot(.36, .78, .06, -.3, 7); blot(.62, .55, .045, -.3, 6); blot(.45, .3, .035, -.28, 5); fleck(30, .2, .8, .1, .9); return; }
+  /* soaked from the bite at the neck: heavy on one side of the chest, a few runs below, spatter round it */
+  blot(.44, .93, .1, -.36, 12); blot(.4, .8, .085, -.33, 10); blot(.52, .86, .06, -.3, 7); blot(.36, .68, .05, -.3, 6);
+  run(.34, .66, .14, 5); run(.43, .72, .25, 3.5); run(.5, .78, .11, 4);
+  fleck(40, .22, .7, .4, .98); blot(.66, .5, .03, -.28, 5); }
+export function soakedCloth() { for (const n of SOAKED) { const [draw, folds] = DRAWN[n]; detail('gore:' + n, (p) => { if (n !== 'print') draw?.(p); soak(p); }, folds); detail('goreL:' + n, (p) => { draw?.(p); soak(p, 1); }, folds); GORED[TEX[n]] = [TEX['gore:' + n], TEX['goreL:' + n]]; } }
 const WORN = [['mail', 'rings'], ['painted', 'lacquer'], ['planks', 'wood'], ['armoured', 'lacquer'], ['segment', 'lacquer'], ['rusty', 'scrap']].map(([t, s]) => `if (vK.y == ${TEX[t]}.) of = ${NO[s]};`).join(' ');
 const RELIEFS = TEXC.length; TEXC.push(...Object.values(RELIEF));
 /** what each colour of a figure is made of, unless the figure says otherwise (person.made) */
@@ -67,6 +78,7 @@ class Part { constructor() { this.simple = 1; this.k = { b: 1 }; this.hip = .84;
     const worn = o.rigid || o.real || this.own ? null : limb ? ['arm', 'leg'][limb - 1] : (j === 'body' || j === 'coat') && !o.at ? 'trunk' : null, lift = j === 'coat' ? .06 : 0;
     const apart = this.own ? 0 : ((/^(arm|fore|hand|grip)[LR]$/.test(j) ? SHOULDERS : /^(leg|shin|foot)[LR]$/.test(j) ? HIPS : {})[BUILD.shape] ?? 0) * (side === 'R' ? -1 : 1);
     const cloth = SOFT.has(mat?.slot) && LOD.q > .6;
+    if (this.fit === 'gore' && (mat?.slot === SLOT.top || mat?.slot === SLOT.bottom) && GORED[mat.tex] !== undefined) mat = { ...mat, tex: GORED[mat.tex][mat.slot === SLOT.bottom ? 1 : 0], slot2: SLOT.accent };
     const s = mat?.slot === undefined ? { slot: SLOT.leather, slot2: SLOT.leather, tex: 0 } : mat, kind = o.kind ?? 0;
     // pictures of small things keep their size, on a chest as on a wrist
     let ru = 1, along; const every = kind === 0 && U && TILED.get(s.tex);

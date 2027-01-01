@@ -68,7 +68,7 @@ export function cleanRecipe(x) {
   const col = {}; for (const k of COLOURS) { const h = x.col?.[k]; col[k] = typeof h === 'string' && HEX.test(h) ? h.toLowerCase() : PLAIN[k]; }
   const face = {}, F = x.face && typeof x.face === 'object' ? x.face : {}; for (const [k, list] of Object.entries(FACE_NAME)) if (FACE_PARTS[list].includes(F[k])) face[k] = F[k];
   for (const k in FACE_NUM) { const n = within(F[k], FACE_NUM[k]); if (n !== undefined) face[k] = n; } for (const k of FACE_COL) if (typeof F[k] === 'string' && HEX.test(F[k])) face[k] = F[k].toLowerCase(); face.lashes = F.lashes === true; if (FLUSH.includes(F.blush)) face.blush = F.blush;
-  const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, shape: x.kid !== true && (x.fem === true ? WOMEN : MEN).includes(x.shape) ? x.shape : null, race: typeof x.race === 'string' && Object.keys(PEOPLES).includes(x.race) ? x.race : null, parts, col, face, pose: POSE_NAMES.includes(x.pose) ? x.pose : PLAIN_POSE, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02) };
+  const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, shape: x.kid !== true && (x.fem === true ? WOMEN : MEN).includes(x.shape) ? x.shape : null, race: typeof x.race === 'string' && Object.keys(PEOPLES).includes(x.race) ? x.race : null, parts, col, face, pose: POSE_NAMES.includes(x.pose) ? x.pose : PLAIN_POSE, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02), ...(x.gore === true ? { gore: true } : {}) };
 }
 const PLAIN = { skin: '#efc39c', hair: '#3c2a24', tip: '#6a4a3a', top: '#546c86', trim: '#e0d8c8', bottom: '#4a4650', shoe: '#33303a', accent: '#c05a40', linen: '#ece6da', leather: '#4a3a32', wood: '#8a6440', metal: '#c0c6ce', horn: '#d8cbb0', fur: '#8a6a4c', inner: '#e8cdb8', glow: '#f0e0a0', dark: '#322a30', sash: '#9a3c3c' };
 
@@ -91,6 +91,7 @@ export function figureOf(recipe) {
   const R = recipe, lower = placed(R.parts, 'lower'), skull = placed(R.parts, 'head') ?? placed(R.parts, 'bones'), hat = inside(R.parts, 'hat'), bottom = lower ? null : inside(R.parts, 'bottom'), legless = lower === 'kin:snakebody' || lower === 'kin:fishbody', skirted = legless || SKIRTS.includes(bottom), beast = !!placed(R.parts, 'head');
   const parts = R.parts.filter((x) => x !== skull && !(COVER.includes(hat) && x.startsWith('hair:')) && !(beast && (PLACE[x] === 'bones' || PLACE[x] === 'nose' || x.startsWith('beard:'))) && !(lower && /^bottom:|^extra:(apron|work)$/.test(x)))
     .map((x) => (TUCKING.includes(hat) && x.startsWith('hair:') ? (HANGS[x.slice(5)] ?? 'hair:under') : hat && !LOOSE.includes(hat) && x.startsWith('hair:') ? x + '~hat' : skirted && TUCKED.some((t) => x === 'top:' + t) ? x + '~tuck' : lower && LONG.test(x) ? (R.fem ? 'top:bodice' : 'top:jerkin') : x));
+  if (R.gore) parts.forEach((x, i) => { if (/^(top|bottom):[^~]+$/.test(x)) parts[i] = x + '~gore'; });   // the infected dead: their clothes soaked in blood
   if (lower === 'kin:snakebody' && parts.some((x) => /^top:(bodice|jerkin)$/.test(x))) parts.push('kin:sash');
   parts.unshift(skull ?? (R.bare || placed(R.parts, 'ears') ? 'head:bare' : 'head'));
   const col = []; for (const k of COLOURS) col[SLOT[k]] = R.col[k]; const how = holds(parts), armed = parts.some((x) => GEAR.arms.includes(x.slice(6)) && x.startsWith('extra:')), basket = parts.includes('extra:basket');
@@ -98,7 +99,7 @@ export function figureOf(recipe) {
 }
 /** The recipe of somebody the town or the party made. */
 export function recipeOf(who) { const col = {}; for (const k of COLOURS) if (who.col[SLOT[k]]) col[k] = who.col[SLOT[k]];
-  return cleanRecipe({ v: 1, fem: !!who.fem, kid: !!who.kid, bare: who.parts.includes('head:bare') && !who.parts.some((x) => PLACE[x] === 'ears'), shape: who.shape, race: who.race, parts: who.parts.map((x) => x.split('~')[0]).filter((x) => x !== 'head' && x !== 'head:bare' && x !== 'kin:sash'), col, face: who.face, wide: who.wide, tall: who.tall, headK: who.headK }); }
+  return cleanRecipe({ v: 1, fem: !!who.fem, kid: !!who.kid, bare: who.parts.includes('head:bare') && !who.parts.some((x) => PLACE[x] === 'ears'), shape: who.shape, race: who.race, gore: who.parts.some((x) => x.endsWith('~gore')), parts: who.parts.map((x) => x.split('~')[0]).filter((x) => x !== 'head' && x !== 'head:bare' && x !== 'kin:sash'), col, face: who.face, wide: who.wide, tall: who.tall, headK: who.headK }); }
 export const dice = (s) => { let x = (s * 7919 + 13) % 2147483647 || 1; const r = () => (x = (x * 16807) % 2147483647) / 2147483647; r(); r(); return r; };
 const GROWN = ['tipsy', 'charming'];
 /** Somebody new, with a way of standing of their own. o: { set, race, fem, kid } */

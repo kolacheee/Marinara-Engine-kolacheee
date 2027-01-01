@@ -333,7 +333,9 @@ export async function build(W, opt) {
         r = 1.5; cy = 1.9; body = new THREE.Group(); const tl = new THREE.Group(), w = station(wheel, 1.05); tl.rotation.set(-.3, 0, .25 + R() * .2); tl.add(w); body.add(tl); anim.push((t) => { w.rotation.y = t * .12; }); orb = 2.1;
       } else {
         // the planet's type is the shared pick (colony towns take their weather from it); one draw kept so the rest stays as it was
-        R(); const type = worldPlanetTypes(W.data.places, seed).get(p.id) || 'barren';
+        R(); const type0 = worldPlanetTypes(W.data.places, seed).get(p.id) || 'barren';
+        // the derelict's worlds are dead ones: no blue-green living planet under a dead station (panel 2027-01-01)
+        const type = DERELICT ? ({ terran_a: 'barren', terran_b: 'rust', ocean: 'ice', toxic: 'rust' })[type0] ?? type0 : type0;
         r = [.8, 1.05, 1, 1.6, 2.4][rank] * (.94 + R() * .12) * (TYPES[type].gas ? 1.3 : 1); cy = r + .5;
         body = planet(type, r, R, anim, rank === 4 ? { ring: false } : {}); orb = Math.max(r * 1.22 + .5, (body.userData.ringR || 0) + .45);
       }
