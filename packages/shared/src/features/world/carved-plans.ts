@@ -848,6 +848,12 @@ const STATION_ANCHOR: Record<string, { heart: number; rows: number[]; corridor: 
   station_engine: { heart: 0, rows: [1, 4, 7, 3], corridor: [2, 6] },
   station_hydro: { heart: 2, rows: [0, 3, 1, 4], corridor: [7, 6] },
 };
+const STATION_MUST: Record<string, { slot: number; n: number; where: "heart" | "module" }> = {
+  station_engine: { slot: 1, n: 2, where: "heart" },
+  station_hydro: { slot: 3, n: 4, where: "module" },
+  station_lab: { slot: 1, n: 3, where: "module" },
+  station_corridor: { slot: 0, n: 3, where: "module" },
+};
 function station(set: string, w: number, h: number, r: Rnd, variant?: string): CarvedLayout {
   const G = new Grid(w, h);
   const rooms: DungeonRoom[] = [];
@@ -898,23 +904,26 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     way = P(4, mid + 1);
   } else if (family < 0.75) {
     // the hub: a square hub, arms to the four sides, a module at each arm's end and the anchor module across from the airlock
-    const ca = Math.floor(L / 2),
-      cb = Math.floor(S / 2);
-    const hub = add(box(ca - 4, cb - 4, 8, 8));
+    // its hub, airlock and end module shift and size by seed and kind (round-37 panel: every hub at the same coordinates)
+    const ca = Math.floor(L / 2) + range(r, -3, 3),
+      cb = Math.floor(S / 2) + range(r, -2, 2);
+    const hs = range(r, 7, 9), hh = Math.floor(hs / 2);
+    const hub = add(box(ca - hh, cb - hh, hs, hs));
     const lock = (airlock = add(box(3, cb - 2, 4, 5)));
-    add(box(8, cb - 1, ca - 4 - 8, 3));
+    add(box(8, cb - 1, ca - hh - 8, 3));
     G.rect(...(Object.values(box(7, cb - 1, 1, 2)) as [number, number, number, number]));
-    heart = add(box(L - 13, cb - 5, 10, 10));
-    add(box(ca + 4, cb - 1, L - 13 - ca - 4, 3));
+    const big = set === "station_engine" ? range(r, 10, 12) : set === "station_corridor" ? range(r, 9, 11) : range(r, 7, 10);
+    heart = add(box(L - big - 3, Math.max(3, Math.min(S - 3 - big, cb - Math.floor(big / 2))), big, Math.min(big, S - 6)));
+    add(box(ca - hh + hs, cb - 1, Math.max(1, heart.x - (ca - hh + hs)), 3));
     for (const up of [true, false]) {
-      const len = cb - 4 - 3 - 7;
+      const len = (up ? cb - hh : S - (cb - hh + hs)) - 3 - 7;
       if (len < 2) continue;
-      add(box(ca - 1, up ? cb - 4 - len : cb + 4, 3, len));
+      add(box(ca - 1, up ? cb - hh - len : cb - hh + hs, 3, len));
       const m = add(box(ca - range(r, 4, 6), up ? 3 : S - 3 - 7, range(r, 9, 12), 7));
       modules.push(m);
     }
     // side modules off the arms
-    for (const at of [Math.floor((7 + ca - 4) / 2), Math.floor((ca + 4 + L - 13) / 2)])
+    for (const at of [Math.floor((7 + ca - hh) / 2), Math.floor((ca - hh + hs + heart.x) / 2)])
       for (const up of [true, false])
         if (r() < 0.7) {
           const lb = range(r, 4, 6),
@@ -973,6 +982,9 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
     if (r() < 0.5) place(G, r, pick(r, kit.rows), 1, m, "corner");
   }
   place(G, r, pick(r, kit.rows), Math.max(2, Math.floor((heart.w + heart.h) / 3)), heart, "wall");
+  // each kind's own working pieces, always there (round-37 panel: engines with no generator, hydroponics with no grow rack)
+  const must = STATION_MUST[set];
+  if (must) place(G, r, must.slot, must.n, must.where === "heart" || !modules.length ? heart : modules[0]!, "wall");
   for (const slot of kit.corridor) place(G, r, slot, range(r, 2, 4), null, "wall");
   settle(G);
   // area 1 is the airlock the party comes in by (round-4 panel: the words put the way out in another room)
