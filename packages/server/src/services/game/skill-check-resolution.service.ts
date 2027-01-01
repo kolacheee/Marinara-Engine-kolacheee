@@ -59,6 +59,7 @@ import {
   rulesetUntrainedRule,
   rulesetDifficultyStepDc,
   rulesetLadderTargetFor,
+  rulesetNumberStands,
   rulesetPoolSize,
   rulesetPoolMaxSuccesses,
   rollDiceSumCheck,
@@ -1963,7 +1964,10 @@ function resolveRulesetSkillCheck(
         dc:
           request.target !== undefined
             ? request.target - Math.round(asBefore ?? modifier + penalty + adjust + boost)
-            : Math.max(-1000, Math.min(1000, Math.round(askedDc))),
+            : // (somebody with no number of their own is rolled against the one written)
+              rulesetNumberStands(definition) && !opposition && (asBefore ?? modifier) > 0
+              ? 0
+              : Math.max(-1000, Math.min(1000, Math.round(askedDc))),
         ...(divide && request.target === undefined ? { divide } : {}),
         isSave,
         tens: request.bonusDice,

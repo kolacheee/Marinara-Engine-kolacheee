@@ -5,6 +5,7 @@ import { figureLook, withAnimal, withFigure, type EquippedWeapon, type FigureLoo
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
+import { withLateChoices } from "../../lib/game-choice-utils";
 import { setUnarmedWorld } from "../../lib/unarmed-world";
 import { useTellings, useToldNames } from "../../hooks/use-tellings";
 import { personSheet } from "../../lib/person-sheet";
@@ -14045,6 +14046,28 @@ function GameSurfaceComponent({
     setConfirmEndSessionOpen(true);
   }, [concludeSession.isPending]);
 
+  // The story says that the session is over: the player is told and ends it, or plays on (a case closed without a word,
+  // Sonnet Call of Cthulhu playtest, 2027-01-01).
+  const storyEndsSession =
+    !isStreaming &&
+    sessionInteractive &&
+    (!storyEndingKey || storyEndingClosed === storyEndingKey || storyEndingClosedBefore) &&
+    !!latestAssistantMsg &&
+    /\[session_end\b/iu.test(latestAssistantMsg.content)
+      ? latestAssistantMsg.id
+      : null;
+  useEffect(() => {
+    if (!storyEndsSession) return;
+    const id = `session-end:${storyEndsSession}`;
+    toast(localizeUi("game.sessionEnd.story"), {
+      id,
+      duration: 30_000,
+      action: { label: localizeUi("game.sessionEnd.endNow"), onClick: handleRequestEndSession },
+    });
+    return () => void toast.dismiss(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each such reply
+  }, [storyEndsSession]);
+
   const handleConfirmEndSession = useCallback(() => {
     if (concludeSession.isPending) return;
     handleConcludeSession();
@@ -17279,11 +17302,7 @@ function GameSurfaceComponent({
                             className="flex min-h-0 min-w-0 flex-1 overflow-hidden"
                           >
                             <GameChoiceCards
-                              choices={
-                                visibleChoices === lateBuyChoices
-                                  ? visibleChoices
-                                  : [...visibleChoices, ...lateBuyChoices]
-                              }
+                              choices={withLateChoices(visibleChoices, lateBuyChoices)}
                               onSelect={handleChoiceSelect}
                               onDismiss={handleDismissChoices}
                               onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -17306,11 +17325,7 @@ function GameSurfaceComponent({
                           )}
                         >
                           <GameChoiceCards
-                            choices={
-                              visibleChoices === lateBuyChoices
-                                ? visibleChoices
-                                : [...visibleChoices, ...lateBuyChoices]
-                            }
+                            choices={withLateChoices(visibleChoices, lateBuyChoices)}
                             onSelect={handleChoiceSelect}
                             onDismiss={handleDismissChoices}
                             onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}

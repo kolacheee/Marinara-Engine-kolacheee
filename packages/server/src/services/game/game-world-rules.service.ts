@@ -371,7 +371,12 @@ async function feeders(db: DB, chatId: string, feeding: NonNullable<RulesetWorld
   return context.cards
     .filter((card) => worldRuleFor(feeding.who, card.build.fields as Record<string, unknown>))
     .map((card) => {
-      const live = readRulesetLive(context.definition, card.build, lives[normalizeCharacterLookupName(card.name)]);
+      const live = readRulesetLive(
+        context.definition,
+        card.build,
+        lives[normalizeCharacterLookupName(card.name)],
+        card.items,
+      );
       const pool = live.pools.find((each) => each.key === feeding.pool);
       return { name: card.name, value: pool?.value ?? 0, max: pool?.max ?? 0 };
     });

@@ -2469,7 +2469,31 @@ export function applyRulesetSheetOp(
 
   if (op.op === "spend" || op.op === "restore" || op.op === "damage" || op.op === "temp") {
     const match = findPool(resolved.pools, op.pool);
-    if ("refusal" in match) return { ok: false, reason: match.refusal };
+    if ("refusal" in match) {
+      // A counter that checks take from, or that pays for rolls, is spent and given back like a pool, and the story writes
+      // it as one: "restore 4 Sanity" was refused (Sonnet Call of Cthulhu playtest, 2027-01-01).
+      const { marks, buys } = definition.resolution as {
+        marks?: ReadonlyArray<{ track?: string; goes?: string }>;
+        buys?: ReadonlyArray<{ track?: string }>;
+      };
+      const counter = resolved.tracks.find(
+        (track) =>
+          !track.wound &&
+          (sameName(track.id, op.pool) || sameName(track.label, op.pool)) &&
+          (buys?.some((one) => one.track === track.id) ||
+            marks?.some((one) => one.track === track.id && one.goes === "down")),
+      );
+      if (counter && op.op !== "temp" && isAmount(op.amount, false))
+        return applyRulesetSheetOp(
+          definition,
+          build,
+          stored,
+          { op: "track", track: counter.id, by: op.op === "restore" ? op.amount : -op.amount },
+          roll,
+          items,
+        );
+      return { ok: false, reason: match.refusal };
+    }
     const pool = match.pool;
     if (!isAmount(op.amount, op.op === "temp" || (op.op === "restore" && op.unseals === true))) {
       return { ok: false, reason: "bad-amount" };

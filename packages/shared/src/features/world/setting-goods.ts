@@ -39,10 +39,11 @@ function withSettingCreatures(definition: RulesetDefinition, kit: WorldKit): Rul
 /** Things no shop has, by the word a ruleset ranks them with. */
 const NEVER_SOLD = /unique|artifact|legendary|relic/iu;
 
-const settingMarkets = new WeakSet<object>();
+// On the market itself: the package can be loaded twice (from its sources and built), each with a list of its own.
+const SETTING_MARKET = Symbol.for("marinara.settingMarket");
 
 /** Whether a market is the setting's, put into a ruleset that wrote none: its list says nothing of inns and bakers. */
-export const isSettingMarket = (market: object | undefined): boolean => !!market && settingMarkets.has(market);
+export const isSettingMarket = (market: object | undefined): boolean => !!market && SETTING_MARKET in market;
 
 /** A ruleset with coins and prices and no market of its own: its goods are sold in the setting's places at their list
  *  price, the rarer the bigger the place. Without one there was no shop at all, and a thing a use spends that was paid
@@ -99,7 +100,7 @@ function withSettingMarket(definition: RulesetDefinition, kit: WorldKit): Rulese
     ...(sold.length ? { sold } : {}),
     ...(never.length ? { unsold: never.map((one) => ({ rarity: one.id })) } : {}),
   };
-  settingMarkets.add(market);
+  Object.defineProperty(market, SETTING_MARKET, { value: true });
   return { ...definition, ...(catalogs ? { catalogs } : {}), items: { ...items, market } };
 }
 

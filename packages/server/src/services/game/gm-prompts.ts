@@ -1,4 +1,4 @@
-import { PARTY_HELD_PROMPT, STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
+import { PARTY_HELD_PROMPT, rulesetNumberStands, STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
 import type {
   RulesetClocks,
   GameActiveState,
@@ -1571,7 +1571,9 @@ function renderRulesetKindCheckLine(
     return [
       `- [skill_check: skill="Name" difficulty="Step"] - ${ruleset.gm.checkGuidance}`,
       `The engine rolls ${dice.count}d${dice.sides}, and the check succeeds when the roll is ${way} the character's number from the sheet. Steps: ${steps}.`,
-      `Name the step with difficulty=; dc="N" changes the number by N (for a hard or easy situation), and dc="0" leaves it unchanged. In the record, dc is the number the roll was compared with.`,
+      rulesetNumberStands(ruleset)
+        ? `Name the step with difficulty= and write no dc: the number itself never changes. In the record, dc is the number the roll was compared with.`
+        : `Name the step with difficulty=; dc="N" changes the number by N (for a hard or easy situation), and dc="0" leaves it unchanged. In the record, dc is the number the roll was compared with.`,
       opposedClause,
       whoClause,
       ...(criticalSuccess ? [`Critical success: ${criticalWords(criticalSuccess)}.`] : []),
