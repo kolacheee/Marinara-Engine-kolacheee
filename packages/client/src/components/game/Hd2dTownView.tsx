@@ -292,7 +292,9 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     serve: "serving guests",
   };
   const name = child ? "a child" : ((who.staff || who.kind === "person" ? job[who.job ?? ""] : null) ?? "a local");
-  return [name, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
+  // How the figure on screen looks, so the story tells the person the player sees (owner's question 2027-01-01).
+  const looks = who.looks ? `(${who.looks})` : null;
+  return [name, looks, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
     .filter(Boolean)
     .join(" ");
 }
@@ -1047,7 +1049,7 @@ export function Hd2dTownView({
               {
                 chatId,
                 to: inRoom ? room : WORLD_TOWN_SPOT,
-                label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 120),
+                label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 240),
                 walked,
               },
               {

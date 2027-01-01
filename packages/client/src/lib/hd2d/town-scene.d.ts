@@ -106,6 +106,8 @@ export interface Hd2dTownOptions {
     /** Their work and what they are at just now (rounds.js). */
     job?: string;
     doing?: string;
+    /** How the drawn figure looks, in words: "a woman with black hair, in a blue kimono". */
+    looks?: string;
     /** Indoors: they work there, they live there, and what the building is. */
     staff?: boolean;
     lives?: boolean;
