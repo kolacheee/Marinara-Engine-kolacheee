@@ -559,13 +559,13 @@ export function companyCapacity(company: GameCompany, placeId: string) {
     companyCartsHere(company, placeId).length * COMPANY_CART_CAPACITY
   );
 }
+/** The beds one building holds: its kind's own, the beds bought for it and the bedrooms it has grown. */
+export function companyBuildingBeds(b: Pick<CompanyBuilding, "kind" | "upgrades" | "shape">): number {
+  return COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0) + companyRoomsGive(companyBuildingShape(b)).beds;
+}
 export function companyBeds(company: GameCompany, placeId: string): number {
   return (
-    companyBuildingsHere(company, placeId).reduce(
-      (sum, b) =>
-        sum + COMPANY_BEDS[b.kind] + 2 * (b.upgrades?.beds ?? 0) + companyRoomsGive(companyBuildingShape(b)).beds,
-      0,
-    ) +
+    companyBuildingsHere(company, placeId).reduce((sum, b) => sum + companyBuildingBeds(b), 0) +
     companyCartsHere(company, placeId).length * COMPANY_CART_BEDS
   );
 }
