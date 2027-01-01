@@ -223,9 +223,9 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
           : `float an = atan(q.y, q.x), wob = .06 * sin(an * 3. + uTime * .7 + uPhase) + .03 * sin(an * 5. - uTime * .4);   // the rings warp as they go, never true circles like an orbit
              float w = fract((r + wob) * 4. - uTime * .2 + uPhase), px1 = 1. / uR;   // a quarter unit: four map pixels
              float lead = step(1. - px1, w);                           // the wave's bright leading edge, one pixel
-             float trail = step(1. - px1 * 6., w) * (1. - lead);       // and a dithered fade behind it
+             float trail = step(1. - px1 * 3., w) * (1. - lead);       // and a short dithered fade behind it (wider read as solid bands, space playtest)
              vec2 cell = floor((vUv - .5) * px); float by = fract(cell.x / 2. + cell.y * cell.y * .75);
-             float fade = (w - (1. - px1 * 6.)) / (px1 * 5.);
+             float fade = (w - (1. - px1 * 3.)) / (px1 * 2.);
              a = (lead * .3 + trail * step(by, fade * .8) * .1) * smoothstep(1., .3, r) * smoothstep(.08, .22, r); c = vec3(.4, .88, 1.);`}
         gl_FragColor = vec4(c, a * uAmount);
       }`,
