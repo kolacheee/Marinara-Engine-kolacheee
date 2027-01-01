@@ -1063,6 +1063,32 @@ details.gm-propcard > .gm-proprow + .gm-proprow {
 .gm-proprow > .gm-button {
   max-width: 100%;
 }
+/* A business's menu, ingredient orders and animals: one row each, the name over its details, the buttons beside. */
+.gm-proplist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gm-proplist > .gm-proprow {
+  padding-block: 0.625rem;
+  border-top: 1px solid color-mix(in srgb, var(--gm-line) 14%, transparent);
+}
+.gm-proplist > .gm-proprow:first-child {
+  border-top: none;
+}
+.gm-proplist label {
+  flex: none;
+  justify-content: flex-start;
+}
+.gm-proplist label > :is(select, input:not([type="checkbox"])) {
+  flex: none;
+}
+.gm-proplist label > input[type="number"] {
+  width: 5.5rem;
+}
+.gm-proplist .gm-propname {
+  display: block;
+  color: var(--gm-text);
+}
 .gm-proprow > h3 {
   flex-basis: 100%;
 }
