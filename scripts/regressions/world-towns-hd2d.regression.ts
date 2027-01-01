@@ -76,7 +76,8 @@ for (const kit of WORLD_STARTER_KITS) {
       capital("high_fantasy", "modest", 63400),
       capital("modern_day", "modest", 9_000_000),
     ],
-    [20000, 40000, 80000, 80000, 120000, 63000, 120000],
+    // a modern city of more than sixty thousand is walked in districts, each drawn for its share (town-districts)
+    [20000, 40000, 80000, 40000, 53000, 63000, 60000],
   );
 }
 

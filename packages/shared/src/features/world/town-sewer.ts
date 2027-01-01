@@ -55,7 +55,7 @@ export const worldTownStreetsSchema = z
 export type WorldTownStreets = z.infer<typeof worldTownStreetsSchema>;
 
 export const worldTownBelowKeptSchema = z
-  .object({ settlementId: z.string().min(1).max(16), streets: worldTownStreetsSchema })
+  .object({ settlementId: z.string().min(1).max(16), district: z.string().min(1).max(40).optional(), streets: worldTownStreetsSchema })
   .strict();
 export type WorldTownBelowKept = z.infer<typeof worldTownBelowKeptSchema>;
 
@@ -71,7 +71,7 @@ export function worldTownStreetsKept(metadata: Record<string, unknown> | null | 
 }
 /** The kept plans with one more; a town's streets stay as they were first seen. */
 export function worldTownStreetsKeptWith(kept: WorldTownBelowKept[], one: WorldTownBelowKept): WorldTownBelowKept[] {
-  if (kept.some((each) => each.settlementId === one.settlementId)) return kept;
+  if (kept.some((each) => each.settlementId === one.settlementId && each.district === one.district)) return kept;
   return [one, ...kept].slice(0, KEPT_MAX);
 }
 
@@ -226,9 +226,10 @@ export function gameTownBelowMap(input: {
   way?: number;
 }): GameDungeonMap {
   const { below, metadata } = input;
-  const streets = worldTownStreetsKept(metadata).find((each) => each.settlementId === below.settlementId)?.streets;
-  if (!streets) return gameDungeonSiteMap({ setId: below.set, name: below.name, siteSeed: input.seed, id: input.id });
   const spot = worldTownHd2dSpotsFromMetadata(metadata).find((each) => each.settlementId === below.settlementId);
+  // a giant city's streets are its district's (the one the party stood in)
+  const streets = worldTownStreetsKept(metadata).find((each) => each.settlementId === below.settlementId && each.district === spot?.district)?.streets;
+  if (!streets) return gameDungeonSiteMap({ setId: below.set, name: below.name, siteSeed: input.seed, id: input.id });
   let way = input.way;
   if (way === undefined && spot && spot.c >= 0) {
     // (a town map is 52 by 48 cells)

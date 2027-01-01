@@ -19,8 +19,12 @@ export interface WorldCitySpot {
 export interface WorldCityQuarter extends WorldCitySpot {
   /** Over the river from the middle. */
   over?: true;
+  /** On the sea shore, with the sea on its far side from the middle: Santa Monica, Venice. */
+  shore?: true;
 }
 export interface WorldCityMark extends WorldCitySpot {
+  /** Seen from a quarter of the city, standing well away from it (planFrom). */
+  far?: true;
   kind: WorldCityMarkKind;
   /** The years it stood, where a game of the last century and a half could fall outside them. */
   from?: number;
@@ -48,7 +52,7 @@ type Row = [
   side: WorldCitySide,
   bank: WorldCitySide | "",
   square: string,
-  /** `~` before a name: over the river from the middle. */
+  /** `~` before a name: over the river from the middle; `^`: on the sea shore, the sea beyond it. */
   quarters: string,
   /** `+` before a name: a church, `#`: a castle or fort, `=`: a civic hall; `@1973-2001` after it: the years it stood. */
   marks: string,
@@ -100,7 +104,7 @@ const PLANS: Record<string, Row> = {
     "E",
     "",
     "Pershing Square",
-    "Bunker Hill -.2 .5, Little Tokyo 1 .2, Chinatown 1.1 1.6, Westlake -2.4 .9, Angelino Heights -.2 2, Echo Park -.9 3.2, Silver Lake -2.6 4.5, ~Boyle Heights 3.6 -.9, ~Lincoln Heights 3.3 2.8, ~Highland Park 5.8 7, West Adams -6 -2, Mid-Wilshire -8 1.5, Los Feliz -4 6.6, Hollywood -7 5.5, ~Eagle Rock 4.2 10.5, Watts 1 -12, Santa Monica -22 -3, Venice -20 -6, San Pedro -4 -35",
+    "Bunker Hill -.2 .5, Little Tokyo 1 .2, Chinatown 1.1 1.6, Westlake -2.4 .9, Angelino Heights -.2 2, Echo Park -.9 3.2, Silver Lake -2.6 4.5, ~Boyle Heights 3.6 -.9, ~Lincoln Heights 3.3 2.8, ~Highland Park 5.8 7, West Adams -6 -2, Mid-Wilshire -8 1.5, Los Feliz -4 6.6, Hollywood -7 5.5, ~Eagle Rock 4.2 10.5, Watts 1 -12, ^Santa Monica -22 -3, ^Venice -20 -6, ^San Pedro -4 -35",
     "+Cathedral of Saint Vibiana .8 0, =City Hall .9 .5, Union Station 1.6 .7, Olvera Street 1.4 .9, Grauman’s Chinese Theatre @1927 -8.3 5.9, Hollywood Sign @1923 -6.5 9.5, Griffith Observatory @1935 -4.5 8, Angels Flight .1 .3, Coliseum @1923 -3 -4.2, Venice Beach -20.5 -6.5, Santa Monica Pier @1909 -23 -4",
   ],
   "san francisco": [
@@ -259,16 +263,27 @@ function planFrom(plan: WorldCityPlan, quarter: string): WorldCityPlan | undefin
   const at = plan.quarters.find((each) => worldEarthFold(each.name) === quarter);
   if (!at) return undefined;
   const moved = <T extends WorldCitySpot>(each: T): T => ({ ...each, x: each.x - at.x, y: each.y - at.y });
+  // A quarter on the sea shore has the sea beyond it; one far from the middle has left the river behind (Hollywood
+  // is no river town, 2027-01-01: every district of Los Angeles was drawn on the river).
+  const away: WorldCitySide = Math.abs(at.x) >= Math.abs(at.y) ? (at.x < 0 ? "W" : "E") : at.y < 0 ? "S" : "N";
+  const far = Math.hypot(at.x, at.y) > 4;
+  const site: Partial<WorldCityPlan> = at.shore
+    ? { site: "coast", side: away, bank: undefined }
+    : far && plan.site === "river"
+      ? { site: "plain" }
+      : {};
   return {
     ...plan,
     ...(at.over && plan.site === "river" ? { side: OPPOSITE[plan.side] } : {}),
+    ...site,
     ...(at.over && plan.bank ? { bank: OPPOSITE[plan.bank] } : {}),
     square: `${at.name} Square`,
     quarters: plan.quarters.map((each) => {
       const { over, ...spot } = moved(each);
       return !!over !== !!at.over ? { ...spot, over: true as const } : spot;
     }),
-    marks: plan.marks.map(moved),
+    // a landmark well away from the quarter is known by its way, but stands in another district
+    marks: plan.marks.map((each) => { const at = moved(each); return Math.hypot(at.x, at.y) > 4 ? { ...at, far: true as const } : at; }),
     rails: plan.rails.map((line) => ({ ...line, stops: line.stops.map(moved) })),
   };
 }
@@ -331,7 +346,11 @@ export function worldCityPlan(asked: string, year?: number): WorldCityPlan | und
       rails: worldCityRails(key),
       ...(key === "new york" ? { isle: true as const } : {}),
       quarters: spots(quarters).map((each) =>
-        each.name.startsWith("~") ? { ...each, name: each.name.slice(1), over: true as const } : each,
+        each.name.startsWith("~")
+          ? { ...each, name: each.name.slice(1), over: true as const }
+          : each.name.startsWith("^")
+            ? { ...each, name: each.name.slice(1), shore: true as const }
+            : each,
       ),
       marks: spots(marks).map((each) => {
         const [, sign, name, from, to] = /^([+#=]?)(.+?)(?: @(\d+)(?:-(\d+))?)?$/u.exec(each.name)!;
