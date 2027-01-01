@@ -10,6 +10,8 @@ const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
   ["wuxia_xianxia", /\b(?:wuxia|xianxia|jianghu|murim|cultivators?|martial sects?|qi cultivation)\b/iu],
   ["derelict_space", /\b(?:derelict (?:space ?)?(?:station|ship|spaceship|freighter|hulk)s?|space horror|(?:abandoned|dead|dark) (?:space )?station|(?:survival|cosmic) horror (?:in|on|aboard) (?:a |the )?(?:space ?)?(?:station|ship)|alien (?:loose|aboard) (?:on|aboard) (?:a |the )?ship|dead space)\b/iu],
   ["victorian", /\b(?:victorian(?: era| england| london| gothic| times| setting)?|gaslight|gaslamp (?:fantasy|london|city)|steampunk|penny dreadfuls?|jack the ripper|sherlock holmes|(?:18[4-9]\d)s? london)\b/iu],
+  ["norse_saga", /\b(?:vikings?|norse(?: saga| mythology| setting| gods)?|northmen|jarls?|valhalla|longships?|skalds?|viking age)\b/iu],
+  ["arabian_nights", /\b(?:arabian nights|(?:thousand and one|1001) nights|djinn|genies?|sultans?|viziers?|aladdin|sinbad|ali baba|desert (?:kingdom|city|cities) of (?:domes|minarets))\b/iu],
   ["cyberpunk", /\b(?:cyberpunk|cyberware|megacorps?|megacorporations?|netrunners?|neon[- ]lit future)\b/iu],
   ["nuclear_winter", /\b(?:nuclear winter|frozen (?:wasteland|apocalypse|ruins)|eternal winter after the (?:bombs|war))\b/iu],
   [
@@ -40,6 +42,7 @@ const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
     "space_opera",
     /\b(?:space opera|space ?(?:ship|station|port|farer)s?|star ?ships?|galax(?:y|ies)|galactic|interstellar|star systems?|alien worlds?|science[- ]fiction|sci-?fi)\b/iu,
   ],
+  ["pirate_isles", /\b(?:pirates?|buccaneers?|privateers?|golden age of piracy|age of sail|corsairs?|caribbean (?:pirates?|seas?|islands?)|tortuga|jolly roger)\b/iu],
 ];
 /** Things only a science-fiction world has, where no fantasy word stands beside them: a drowned colony world with
  *  lasers was built as a medieval town with copper coins (Sonnet Genesys playtest, 2026-12-26). */
