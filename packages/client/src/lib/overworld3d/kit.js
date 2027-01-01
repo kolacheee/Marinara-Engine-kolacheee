@@ -22,7 +22,7 @@ export class Kit {
   /** low: the low detail tier (pieces.js leaves fine ornament out). */
   constructor({ low = false } = {}) { this.b = new Map(); this.low = low; }
   push(key, g) { let a = this.b.get(key); if (!a) this.b.set(key, (a = [])); const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); if (!n.attributes.uv) n.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2)); a.push(n); }
-  // material keys: 'tex' or 'tex#hex' (tinted) or '#hex' (plain colour) or with '!e' for emissive glow
+  // material keys: 'tex' or 'tex#hex' (tinted) or '#hex' (plain colour) or with '!e' for emissive glow, '!d' for never lit
   mesh(matFor) {
     const g = new THREE.Group();
     const groups = new Map();
@@ -38,6 +38,7 @@ export class Kit {
 const EMAP = new Set(['modern_facade_office', 'modern_facade_brick', 'modern_facade_concrete', 'cyber_facade_mega', 'cyber_facade_stack']);
 export function matFor(key, night) {
   const [base, emis] = key.split('!'); const [name, hex] = base.split('#');
+  if (emis === 'd') return mat(name || null, { color: hex ? parseInt(hex, 16) : 0xffffff });   // '!d': a dead building's facade, no lit panes at night
   if (EMAP.has(name)) { const color = hex ? parseInt(hex, 16) : 0xffffff; return night ? mat(name, { color, emissive: 0xffffff, emap: name + '_em', ei: name.startsWith('cyber') ? .85 : 1.4 }) : mat(name, { color }); }
   if (emis === 'c') return mat(null, { color: parseInt(hex, 16), emissive: parseInt(hex, 16), ei: night ? 2.4 : .3 });   // a light of its own colour
   if (emis === 'n') return mat(name, { color: 0xffffff, emissive: 0xffffff, emap: name, ei: night ? 2.4 : .8 });

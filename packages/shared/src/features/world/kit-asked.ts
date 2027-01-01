@@ -9,6 +9,10 @@ const TOLD: ReadonlyArray<readonly [kit: string, words: RegExp]> = [
   ["wuxia_xianxia", /\b(?:wuxia|xianxia|jianghu|murim|cultivators?|martial sects?|qi cultivation)\b/iu],
   ["cyberpunk", /\b(?:cyberpunk|cyberware|megacorps?|megacorporations?|netrunners?|neon[- ]lit future)\b/iu],
   [
+    "zombie_outbreak",
+    /\b(?:zombie (?:apocalypse|outbreak|plague|survival|hordes?|world|uprising)s?|walking dead|the dead (?:rose|rise|walk)|undead (?:outbreak|plague|apocalypse)|infected hordes?|outbreak survivors?)\b/iu,
+  ],
+  [
     "post_apocalyptic",
     /\b(?:post[- ]?apocalyp\w*|after the (?:bombs|collapse|end of the world)|nuclear winter|wasteland(?:s|ers?)?|vault dwellers?)\b/iu,
   ],
@@ -40,7 +44,8 @@ const ANY_AGE = /\bany (?:\w+ (?:and|or) )?(?:settings?|places?|genres?|eras?)\b
 function kitTold(text: string): string | null {
   if (!text.trim()) return null;
   for (const [kit, words] of TOLD)
-    if (words.test(text)) return kit === "post_apocalyptic" && FANTASY.test(text) ? "high_fantasy" : kit;
+    if (words.test(text))
+      return (kit === "post_apocalyptic" || kit === "zombie_outbreak") && FANTASY.test(text) ? "high_fantasy" : kit;
   const strange = SUPERNATURAL.test(text);
   const year = worldYearTold(text);
   const modern = strange ? "modern_supernatural" : "modern_day";
