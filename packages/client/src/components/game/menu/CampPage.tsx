@@ -292,7 +292,7 @@ export function CampPage({
         <section className="gm-window gm-recipe" data-component="CampPage.Research">
           <h3>{plan.output.item}</h3>
           <p>{t("game.menu.researchHelp")}</p>
-          <p className="gm-muted">{t("game.menu.researchWhere", { station: t("game.company.station.study") })}</p>
+          <p className="gm-muted">{t("game.menu.researchWhere")}</p>
           <h3>{t("game.menu.researcher")}</h3>
           {workers.length > 1 ? (
             <Select

@@ -204,12 +204,12 @@ export function MemberPage({
                 <h3>{t("game.lifeSkills.title")}</h3>
                 <p className="gm-muted">{t("game.lifeSkills.about")}</p>
                 {LIFE_SKILL_GROUPS.map((group) => (
-                  <div key={group}>
+                  <div key={group} className="gm-life">
                     <h4>{t(`game.lifeSkills.group.${group}`)}</h4>
                     {lifeSkills
                       .filter((row) => row.group === group)
                       .map((row) => (
-                        <div key={row.skill} title={perkWords(row)} className={row.practised ? undefined : "gm-muted"}>
+                        <div key={row.skill} title={perkWords(row)} className={row.practised ? undefined : "is-new"}>
                           <Meter
                             label={t(`game.lifeSkills.${row.skill}`)}
                             value={row.level}
