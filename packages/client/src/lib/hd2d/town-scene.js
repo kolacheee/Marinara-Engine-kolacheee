@@ -12,8 +12,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { kitModels, setKitPeriod } from './kits.js';
-import { venueOf, planVenue, fitStations } from './venues.js';
+import { kitModels, setKitPeriod, kitPeriod } from './kits.js';
+import { venueOf, planVenue, fitStations, companyTradeRoom } from './venues.js';
 import { isDwelling } from './dwellings.js';
 import { venueFront } from './venue-fronts.js';
 import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
@@ -2637,8 +2637,7 @@ readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
 // a business the company runs there is furnished as that trade's house in this setting (a bar, a bakery, a garage), where a venue plan has one
 // the trade's words where the setting's own name for it has a plan of its own elsewhere (a medieval "Tavern" is an inn's word), else a plain word that has one
-const TRADE_ROOMS = { tavern: 'cook shop', food: 'cafe', apothecary: 'apothecary', outfitter: 'tailor', gaming: 'gaming house' };   // ponytail: stables, baths, smithies and breweries have no venue plan yet (asset step of the business plan)
-const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? (TRADE_ROOMS[c.trade] ? venueOf(TRADE_ROOMS[c.trade], opts.kit || null) : null) : null; return trade ? { ...trade, stations: c.stations || [] } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
+const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? companyTradeRoom(c.trade, opts.kit || null, kitPeriod()) : null; return trade ? { ...trade, stations: c.stations || [] } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
 // Those the story has before the party (the ones its last turn had speak): they stand by the leader once the party has
 // come to rest, face it while it is near, and stay there until the story goes on. (Sonnet wuxia playtest, 2026-12-25: the
 // people the player was talking to were nowhere to be seen in the town.)
@@ -2675,7 +2674,7 @@ function dressVenues(W) {
   for (const h of [...(W.P.HOUSES || []), ...(W.P.BENTRY || [])]) { if (!h?.door) continue; const v = roomsAt(h) ?? venueAt(h), key = doorKey(h); if (!v || done.has(key)) continue; done.add(key);
     // the door's own frame: out over the street, the wall's face behind the spot the party stands on
     const [ix, iz] = inward(h), off = h.gen2 ? .35 : .45, cx = h.gen2 ? 0 : THREE.MathUtils.clamp((h.x + h.w / 2 - h.door[0]) * -iz + (h.y + h.d / 2 - h.door[1]) * ix, -.6, .6);
-    const q = venueFront(v, { kit: opts.kit || null, townKit: opts.townKit || null, day: S.day, w: h.gen2 ? 3 : h.W, cx, side: cx > 0 ? 1 : -1, jut: h.jut || 0 });
+    const q = venueFront(v.planner ? { kind: v.front } : v, { kit: opts.kit || null, townKit: opts.townKit || null, day: S.day, w: h.gen2 ? 3 : h.W, cx, side: cx > 0 ? 1 : -1, jut: h.jut || 0 });
     q.position.set(h.door[0] + ix * off, W.hAt(h.door[0], h.door[1]), h.door[1] + iz * off); q.rotation.y = Math.atan2(-ix, -iz); all.add(q); }
   if (!all.children.length) return; W.fronts = new THREE.Group(); mergeStill(all, W.fronts); W.root.add(W.fronts); }
 function dressCompany(W) {
@@ -3271,7 +3270,7 @@ function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNam
 function enterHouse(h, o = {}) {
   if (h.shop && !sellsAt(h)) h.shop = false;
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
-  const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
+  const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
