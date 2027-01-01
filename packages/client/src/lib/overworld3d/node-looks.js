@@ -218,3 +218,73 @@ export function nodeLook(g, kind, fam, n, ground, taken, r) {
   if (kind === 'timber') return timber(g, L);
   return false;
 }
+
+// ---------------------------------------------------------------- rare and legendary finds you can see
+// The owner 2027-01-01: looks for rare finds, ready to use. A node whose `showing` is 'rare' (or 'legendary') shows
+// its rare find (or the setting's legendary one) beside the common good, lit a little from inside, and its sparkle
+// turns gold (or violet). Nothing sets `showing` yet: gathering still rolls a rare find at the moment of the take.
+// Each find has a shape of its own kind (crystals, a flower, a mushroom, a root, fruit, a golden sheaf, a wood's
+// glowing heart, a small thing in a heap, a trophy, a fish) and its own colours.
+const FINDS = [
+  // [name test, shape, colour, glow]
+  [/silver nugget/i, 'nugget', 0xe8eef4, 0x8090a0], [/spirit jade|jade(?! koi)/i, 'crystals', 0x60d8a0, 0x20a060], [/quartz/i, 'crystals', 0xf4f0ff, 0x8070c0],
+  [/gold (flake|nugget)/i, 'nugget', 0xf0c840, 0xa07010], [/iridium/i, 'crystals', 0xa8c0ff, 0x3050c0], [/copper wire/i, 'coil', 0xd8803a, 0x602000],
+  [/star iron|heaven-fall iron/i, 'meteor', 0x5a6070, 0x60a0ff], [/neutronium/i, 'crystals', 0x6040a0, 0xc080ff], [/pre-war titanium/i, 'ingot', 0xd0d8e0, 0x6080a0],
+  [/silverleaf/i, 'flower', 0xe0eef8, 0x90b0d0], [/moonpetal/i, 'flower', 0xe8e8ff, 0x8080ff], [/ghost orchid/i, 'flower', 0xf8f8f0, 0xa0a0a0], [/vanilla orchid/i, 'flower', 0xf0e8b0, 0xa09040],
+  [/starbloom/i, 'flower', 0xff90e0, 0xe040c0], [/pure-water lotus/i, 'flower', 0xffd0e8, 0x60c0ff], [/peach blossom/i, 'flower', 0xffc0d0, 0xd07090],
+  [/lingzhi/i, 'shelf', 0xa0401c, 0x602010], [/morel/i, 'morel', 0xb89060, 0], [/truffle/i, 'lumps', 0x3a2e28, 0], [/cellar mushroom/i, 'mushrooms', 0xe8dcc8, 0], [/spores/i, 'mushrooms', 0x80f0d0, 0x20c0a0],
+  [/ginseng/i, 'root', 0xe8d4a8, 0x806030], [/clean seeds|heirloom seeds|genesis seed/i, 'seeds', 0xc8a050, 0x806020],
+  [/strawberr/i, 'fruit', 0xe02838, 0], [/frost apple/i, 'fruit', 0xc8e0f0, 0x6090c0], [/snow pear/i, 'fruit', 0xf0f0d0, 0], [/blood orange/i, 'fruit', 0xd84020, 0], [/grape/i, 'fruit', 0x6a2a6a, 0], [/sweet berr/i, 'fruit', 0x4040a0, 0],
+  [/saffron/i, 'crocus', 0xa070e0, 0xe04020], [/sunwheat|celestial rice|clean grain/i, 'sheaf', 0xf0d060, 0xc09020], [/tea leaves/i, 'sheaf', 0x5a9a40, 0x306020], [/tobacco/i, 'sheaf', 0xb08040, 0x604010],
+  [/heartwood|camphor|peach wood|ironwood|living resin/i, 'heart', 0xc04020, 0xff6020], [/burl|redwood|walnut/i, 'burl', 0x8a5a30, 0x604020], [/seasoned plank/i, 'plank', 0xc89a60, 0],
+  [/coin/i, 'coins', 0xd8b050, 0x806020], [/pocket watch/i, 'watch', 0xe0e4e8, 0x808890], [/data chip/i, 'chip', 0x30a060, 0x40ff90], [/electronics/i, 'chip', 0x206040, 0x40c0ff],
+  [/ration tin/i, 'tin', 0xb0b8c0, 0], [/fusion cell|precursor core/i, 'cell', 0x404850, 0x40ffb0],
+  [/antler|horn/i, 'antlers', 0xe8dcc0, 0], [/pelt|hide|carapace/i, 'pelt', 0xf0ece4, 0], [/musk pod/i, 'lumps', 0x6a4a30, 0], [/scales/i, 'scales', 0x60e0d0, 0x40a0ff],
+  [/carp|koi|trout|pike|sturgeon|salmon|eel|ray|roe|scale/i, 'fish', 0xf0b030, 0xc07010],
+];
+const SHAPE_BY_KIND = { ore: 'crystals', herb: 'flower', timber: 'heart', crop: 'sheaf', salvage: 'coins', game: 'antlers', fish: 'fish' };
+function find(g, shape, c, e, r) {
+  const Ma = e ? glow(c, e, .9) : M(c, { rough: .35 }), Dk = M(0x4a3a2a);
+  if (shape === 'crystals' || shape === 'meteor') { if (shape === 'meteor') put(g, new THREE.DodecahedronGeometry(.07, 0), M(c), -.2, .05, .14); const C = shape === 'meteor' ? glow(0x80c0ff, e, 1.2) : Ma;
+    for (let k = 0; k < 5; k++) { const o = put(g, new THREE.OctahedronGeometry(.022 + (k % 2) * .012, 0), C, -.2 + Math.cos(k * 1.3) * .03, .04 + (shape === 'meteor' ? .05 : 0), .14 + Math.sin(k * 1.3) * .03, Math.cos(k) * .4, k, Math.sin(k) * .4); o.scale.y = 2.4; } }
+  else if (shape === 'nugget' || shape === 'ingot') { if (shape === 'ingot') put(g, new THREE.BoxGeometry(.08, .03, .04), Ma, -.2, .02, .14, 0, .4, 0); else for (let k = 0; k < 3; k++) put(g, new THREE.DodecahedronGeometry(.018 + k * .006, 0), Ma, -.2 + k * .025, .02, .14 - k * .01); }
+  else if (shape === 'coil') { put(g, new THREE.TorusGeometry(.04, .009, 5, 12), Ma, -.2, .02, .14, Math.PI / 2, 0, 0); put(g, new THREE.TorusGeometry(.03, .009, 5, 12), Ma, -.2, .035, .14, Math.PI / 2, 0, 0); }
+  else if (shape === 'flower' || shape === 'crocus') { const St = M(0x4a8a3a);
+    for (let k = 0; k < (shape === 'crocus' ? 3 : 1); k++) { const x = -.2 + k * .04, z = .14 + (k % 2) * .03, h = shape === 'crocus' ? .07 : .12; put(g, new THREE.CylinderGeometry(.004, .005, h, 4), St, x, h / 2, z);
+      for (let p = 0; p < 6; p++) { const a = p / 6 * Math.PI * 2; put(g, new THREE.SphereGeometry(1, 6, 3), Ma, x + Math.cos(a) * .022, h + .008, z + Math.sin(a) * .022, 0, -a, shape === 'crocus' ? .9 : .35).scale.set(.026, .006, .013); }
+      put(g, new THREE.SphereGeometry(.009, 5, 3), shape === 'crocus' ? glow(0xe04020, 0xe04020, 1) : M(0xf0d040), x, h + .012, z);
+      if (shape === 'flower') for (let p = 0; p < 3; p++) leaf(g, St, x, z, p * 2.1, .07, .02, .4); } }
+  else if (shape === 'shelf') { put(g, new THREE.CylinderGeometry(.008, .01, .05, 5), Dk, -.2, .025, .14); for (let k = 0; k < 2; k++) put(g, new THREE.SphereGeometry(.045 - k * .012, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2), Ma, -.2 + k * .02, .04 + k * .03, .14).scale.y = .35; }
+  else if (shape === 'morel') for (let k = 0; k < 3; k++) { const x = -.2 + k * .03; put(g, new THREE.CylinderGeometry(.009, .01, .03, 5), M(0xe8dcc0), x, .015, .14 + (k % 2) * .02); put(g, new THREE.ConeGeometry(.02, .05, 6), Ma, x, .055, .14 + (k % 2) * .02); }
+  else if (shape === 'mushrooms') for (let k = 0; k < 4; k++) { const x = -.22 + k * .022, h = .02 + (k % 2) * .02; put(g, new THREE.CylinderGeometry(.005, .006, h, 5), M(0xf0ece0), x, h / 2, .14 + (k % 2) * .02); put(g, new THREE.SphereGeometry(.016, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), Ma, x, h, .14 + (k % 2) * .02); }
+  else if (shape === 'lumps') { put(g, new THREE.CylinderGeometry(.05, .055, .01, 8), M(0x5a4430), -.2, .005, .14); for (let k = 0; k < 3; k++) put(g, new THREE.DodecahedronGeometry(.018, 0), Ma, -.21 + k * .02, .02, .14 + (k - 1) * .012); }
+  else if (shape === 'root') { put(g, new THREE.CylinderGeometry(.05, .055, .01, 8), M(0x5a4430), -.2, .005, .14); put(g, new THREE.CapsuleGeometry(.012, .05, 2, 6), Ma, -.2, .03, .14, 0, 0, 1.2); for (const s of [-1, 1]) put(g, new THREE.CapsuleGeometry(.006, .04, 2, 5), Ma, -.23, .02, .14 + s * .015, s * .5, 0, 1.4);
+    put(g, new THREE.CylinderGeometry(.003, .003, .08, 4), M(0x4a8a3a), -.17, .06, .14); for (let k = 0; k < 5; k++) put(g, new THREE.SphereGeometry(.007, 4, 3), glow(0xe02020, 0x801010, .6), -.17 + Math.cos(k) * .008, .1, .14 + Math.sin(k) * .008); }
+  else if (shape === 'seeds') { put(g, new THREE.CylinderGeometry(.03, .025, .035, 8), M(0xd8c8a0), -.2, .018, .14); for (let k = 0; k < 6; k++) put(g, new THREE.SphereGeometry(.007, 4, 3), Ma, -.2 + Math.cos(k) * .014, .038, .14 + Math.sin(k) * .014); }
+  else if (shape === 'fruit') { put(g, new THREE.DodecahedronGeometry(.04, 0), M(0x3a7a30), -.2, .035, .14); for (let k = 0; k < 5; k++) put(g, new THREE.SphereGeometry(.014, 6, 4), Ma, -.2 + Math.cos(k * 1.26) * .04, .04 + (k % 2) * .02, .14 + Math.sin(k * 1.26) * .04); }
+  else if (shape === 'sheaf') { for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; put(g, new THREE.CylinderGeometry(.003, .004, .12, 4), Ma, -.2 + Math.cos(a) * .008, .06, .14 + Math.sin(a) * .008, Math.sin(a) * .2, 0, Math.cos(a) * .2); put(g, new THREE.CapsuleGeometry(.007, .025, 2, 5), Ma, -.2 + Math.cos(a) * .02, .125, .14 + Math.sin(a) * .02); }
+    put(g, new THREE.CylinderGeometry(.013, .013, .012, 7), M(0xc8a060), -.2, .05, .14); }
+  else if (shape === 'heart') { put(g, new THREE.CylinderGeometry(.036, .036, .16, 9), M(0x6a4a2e), -.2, .036, .14, Math.PI / 2, 0, .3); put(g, new THREE.CylinderGeometry(.02, .02, .164, 9), Ma, -.2, .036, .14, Math.PI / 2, 0, .3); }
+  else if (shape === 'burl') { put(g, new THREE.CylinderGeometry(.036, .036, .14, 9), M(0x6a4a2e), -.2, .036, .14, Math.PI / 2, 0, .3); put(g, new THREE.DodecahedronGeometry(.035, 1), Ma, -.2, .06, .14).scale.y = .8; }
+  else if (shape === 'plank') for (let k = 0; k < 2; k++) put(g, new THREE.BoxGeometry(.14, .012, .035), Ma, -.2, .006 + k * .012, .14, 0, k * .3, 0);
+  else if (shape === 'coins') for (let k = 0; k < 4; k++) put(g, new THREE.CylinderGeometry(.013, .013, .004, 9), Ma, -.2 + (k % 2) * .012, .002 + k * .004, .14 + (k > 1 ? .01 : 0));
+  else if (shape === 'watch') { put(g, new THREE.CylinderGeometry(.022, .022, .008, 12), Ma, -.2, .004, .14); put(g, new THREE.CylinderGeometry(.018, .018, .002, 12), M(0xf8f4e8), -.2, .009, .14); put(g, new THREE.TorusGeometry(.006, .002, 4, 8), Ma, -.2, .004, .165, Math.PI / 2, 0, 0); }
+  else if (shape === 'chip') { put(g, new THREE.BoxGeometry(.05, .006, .035), M(0x2a3a30), -.2, .003, .14, 0, .5, 0); put(g, new THREE.BoxGeometry(.02, .004, .014), Ma, -.2, .008, .14, 0, .5, 0); }
+  else if (shape === 'tin') { put(g, new THREE.CylinderGeometry(.022, .022, .04, 10), Ma, -.2, .02, .14); put(g, new THREE.CylinderGeometry(.0225, .0225, .014, 10), M(0xc03020), -.2, .02, .14); }
+  else if (shape === 'cell') { put(g, new THREE.CylinderGeometry(.02, .02, .06, 8), M(c), -.2, .03, .14); put(g, new THREE.CylinderGeometry(.014, .014, .064, 8), glow(0x80ffd0, e, 1.2), -.2, .03, .14); }
+  else if (shape === 'antlers') for (const s of [-1, 1]) { put(g, new THREE.CylinderGeometry(.005, .008, .1, 4), Ma, -.2 + s * .02, .04, .14, 0, 0, s * .5); for (let k = 0; k < 2; k++) put(g, new THREE.CylinderGeometry(.003, .005, .04, 4), Ma, -.2 + s * (.03 + k * .012), .05 + k * .02, .14, 0, 0, -s * .4); }
+  else if (shape === 'pelt') { put(g, new THREE.CylinderGeometry(.06, .055, .006, 9), Ma, -.2, .003, .14).scale.z = .7; put(g, new THREE.ConeGeometry(.012, .06, 5), Ma, -.27, .004, .14, 0, 0, Math.PI / 2); }
+  else if (shape === 'scales') for (let k = 0; k < 5; k++) put(g, new THREE.CircleGeometry(.014, 6), Ma, -.2 + Math.cos(k) * .02, .008, .14 + Math.sin(k) * .02, -Math.PI / 2 + .3, 0, k);
+  else if (shape === 'fish') { const f = put(g, new THREE.SphereGeometry(1, 8, 5), Ma, -.2, .1, .14, 0, 0, .5); f.scale.set(.05, .018, .014); put(g, new THREE.ConeGeometry(.016, .03, 4), Ma, -.245, .08, .14, 0, 0, -1.1); put(g, new THREE.TorusGeometry(.05, .004, 4, 16), M(0xffffff), -.2, .012, .14, Math.PI / 2, 0, 0); }
+  void r;
+}
+/** what the find looks like: its own shape and colours, else a glint of the kind's shape in gold (rare) or violet */
+export function nodeFind(g, kind, name, tier, r) {
+  const hit = FINDS.find(([re]) => re.test(name ?? ''));
+  const [, shape, c, e] = hit ?? [null, SHAPE_BY_KIND[kind] ?? 'crystals', tier === 'legendary' ? 0xc080ff : 0xf0c840, tier === 'legendary' ? 0x8040ff : 0xa07010];
+  // drawn half again as big as life so it reads from the map camera, about its own spot (-.2, .14)
+  const k = tier === 'legendary' ? 1.9 : 1.6, f = new THREE.Group(); f.scale.setScalar(k); f.position.set(-.2 * (1 - k), 0, .14 * (1 - k)); g.add(f);
+  find(f, shape, c, tier === 'legendary' && !e ? c : e, r);
+  // a soft ring of light on the ground around it marks it from the map camera
+  put(f, new THREE.RingGeometry(.05, .07, 16).rotateX(-Math.PI / 2), glow(tier === 'legendary' ? 0xc080ff : 0xffe080, tier === 'legendary' ? 0x8040ff : 0xc09020, 1.2), -.2, .014, .14);
+}

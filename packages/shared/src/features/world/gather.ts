@@ -295,6 +295,11 @@ export interface WorldGatherNode {
   amount: WorldRichAmount;
   /** What comes with each take beside the common good: a hunt's hides. */
   also?: string;
+  /** A rare (or legendary) find lying there in plain sight, which the map draws beside the common good. Nothing sets
+   *  it yet: the haul rolls a rare find when it is taken. `legend` names the legendary find where it is not the
+   *  setting's own (WORLD_LEGENDARY_FINDS). */
+  showing?: "rare" | "legendary";
+  legend?: string;
 }
 
 /** A small seeded hash (0..1) of integers. */
