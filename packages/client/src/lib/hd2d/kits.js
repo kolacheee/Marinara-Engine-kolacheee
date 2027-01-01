@@ -205,10 +205,14 @@ export function makeKit(name, h) {
       for (let k = 0; k < 3; k++) box(.18, .04, .1, met(), W / 2 - .12, .35 + k * .35, D / 2 + .06, g);
       box(W * .5, .03, D * .18, hole, 0, 2.09, -D * .25, g); const t = box(W * .3, .02, .1, glowM(name === 'cyber' ? (P.glow2 || P.glow) : 0x9ad8ff, 1.8), 0, 2.1, D / 2 - .12, g); t.castShadow = false; return g; },   // a vent and the pod's lit number on the roof, so rows read from above
     // a pool sunk in the floor: a tiled rim, the water just below it, a lane rope, a steel ladder at one end (fork, the spa)
-    pool: (w, d) => { const g = new THREE.Group(), rim = name === 'space' ? white : pl(0xe8ecee, { rough: .35 }), W = w * .96, D = d * .96;
+    pool: (w, d) => { if (name === 'scrap') { const g = new THREE.Group(), W = w * .96, D = d * .96, rust = pl(0x7a5a40, { metal: .35, rough: .85 }), con = pl(0x8a8478, { rough: 1 });   // a cistern of poured concrete patched with plate, a hose and a fire drum to warm it (the wasteland's wash house)
+        for (const sz of [-1, 1]) box(W, .5, .2, sz < 0 ? con : rust, 0, .25, sz * (D / 2 - .1), g); for (const sx of [-1, 1]) box(.2, .5, D, con, sx * (W / 2 - .1), .25, 0, g);
+        const wt = box(W - .4, .02, D - .4, pl(0x5a6a5a, { rough: .2, emissive: 0x18201a, ei: .3 }), 0, .4, 0, g); wt.castShadow = false; for (let i = 0; i < 3; i++) box(.32, .32, .02, rust, -W / 2 + .5 + i * .9, .3, D / 2 + .005, g);
+        cyl(.22, .22, .6, rust, W / 2 + .05, .3, D / 2 - .3, g, 12); cyl(.02, .02, 1.2, pl(0x2a2a2a), -W / 2 + .3, .6, -D / 2 + .1, g, 6); return g; }
+      const g = new THREE.Group(), rim = name === 'space' ? white : pl(0xe8ecee, { rough: .35 }), W = w * .96, D = d * .96;
       for (const sz of [-1, 1]) box(W, .1, .16, rim, 0, .05, sz * (D / 2 - .08), g); for (const sx of [-1, 1]) box(.16, .1, D, rim, sx * (W / 2 - .08), .05, 0, g);
-      const wt = box(W - .3, .02, D - .3, pl(name === 'cyber' ? 0x1a6a8a : 0x4aa8c8, { rough: .05, metal: .1, emissive: name === 'cyber' ? 0x0a4a6a : 0x0a3a4a, ei: .5 }), 0, .02, 0, g); wt.castShadow = false;
-      if (D > 1.6) { const ln = box(W - .4, .03, .03, pl(0xc84040, { rough: .5 }), 0, .06, 0, g); ln.castShadow = false; }
+      const wt = box(W - .3, .02, D - .3, pl(name === 'cyber' ? 0x1a6a8a : period ? 0x4a8a8a : 0x4aa8c8, { rough: .05, metal: .1, emissive: name === 'cyber' ? 0x0a4a6a : 0x0a3a4a, ei: .5 }), 0, .02, 0, g); wt.castShadow = false;
+      if (D > 1.6 && !period) { const ln = box(W - .4, .03, .03, pl(0xc84040, { rough: .5 }), 0, .06, 0, g); ln.castShadow = false; }   // lanes for swimmers; the 1920s' plunge bath has none
       for (const sx of [-1, 1]) { const h = cyl(.02, .02, .7, met(), W / 2 - .3 + sx * .14, .35, -D / 2 + .22, g, 6); h.rotation.x = .2; } return g; },
     // two bicycles in a floor stand (fork, the flats' bike store; QC r4: lockers)
     bikerack: (w, d) => { const g = new THREE.Group(), L = Math.max(w, d) * .9, gg = new THREE.Group(); g.add(gg); if (w > d) gg.rotation.y = Math.PI / 2; box(.5, .04, L * .9, met(), 0, .02, 0, gg);
