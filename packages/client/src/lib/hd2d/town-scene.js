@@ -958,8 +958,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (XK?.paper) {   // an eastern roof: the slope sags (concave) and the eaves sweep up toward the corners
         const em = (p0, p1, p2, p3) => { quad(roofTex(rk), p0, p1, p2, p3, 64, 64, 0, 0); const dn = V(0, -.03, 0); quad('beam', p1.clone().add(dn), p0.clone().add(dn), p3.clone().add(dn), p2.clone().add(dn), 32, 32); };   // and the soffit under it, seen where the eaves sweep up
         const vwF = (front - fo) / (mid - fo), vwB = (bo - D) / (bo - mid);
-        sweptSlope(em, P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), { vw: vwF });
-        sweptSlope(em, P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), { vw: vwB });
+        sweptSlope(em, P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), { vw: vwF, lift: XK.lift });
+        sweptSlope(em, P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), { vw: vwB, lift: XK.lift });
       } else {
       quad(roofTex(rk), P3(a0, fo, eave - dropF), P3(a1, fo, eave - dropF), P3(a1, mid, ry), P3(a0, mid, ry), 64, 64, 0, 0);
       quad(roofTex(rk), P3(a1, bo, eave - dropF), P3(a0, bo, eave - dropF), P3(a0, mid, ry), P3(a1, mid, ry), 64, 64, 0, 0); }
@@ -1010,6 +1010,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else if ((hasC || L.dist === 'rich' || L.dist === 'ware' || XK?.name === 'twenties') && (!XK || XK.name === 'twenties')) { group(() => { const ca = hasC ? (r() < .5 ? .45 : W - .45) : (L.id % 2 ? .45 : W - .45), cd = mid + (hasC ? (r() < .5 ? .3 : -.1) : .3); lbox(L.dist === 'craft' || XK?.name === 'twenties' ? 'brick' : 'stone', ca - .2, cd - .16, ry - .6, ca + .2, cd + .16, ry + .55, 32, 32, 'b');
         lbox('stone', ca - .25, cd - .21, ry + .55, ca + .25, cd + .21, ry + .63, 32, 32, ''); lbox('dark', ca - .12, cd - .08, ry + .631, ca + .12, cd + .08, ry + .632, 16, 16, '');
         HS.chim = [ca, cd]; houseInfo.push({ smoke: P3(ca, cd, ry + .7) }); }); }
+      // a frontier street's false front (western, polish r2 2027-01-01: the walk-in town read as gabled cottages): a square board front stands up past the roof, a cornice on top and the painted sign band across it
+      if (XK?.name === 'western' && /^(main|street|square|lane)$/.test(L.street || '') && ((P.rank | 0) >= 1 || HS.shop || HS.inn) && L.id % 5 !== 2) group(() => { const top = ry + .3 + (L.id % 3) * .12, step = L.id % 4 === 1 && W >= 2;
+        lbox(wallK, -.04, front - .07, eave - .02, W + .04, front, step ? top - .3 : top, 64, 64, '');
+        if (step) lbox(wallK, W * .25, front - .07, top - .3, W * .75, front, top, 64, 64, '');
+        lbox('wood', -.08, front - .16, (step ? top - .3 : top), W + .08, front + .02, (step ? top - .3 : top) + .08, 32, 32, ''); if (step) lbox('wood', W * .25 - .04, front - .16, top, W * .75 + .04, front + .02, top + .08, 32, 32, '');
+        lbox(L.id % 2 ? 'plaster_white' : 'shutter_g', W * .12, front - .09, eave + .12, W * .88, front - .06, eave + .42, 32, 32, ''); });
       houseInfo.push({ id: L.id, top: ry });
     } else {
       // gable facing the street: ridge runs from front to back; the gable wall is the front, stepped or plain
@@ -1033,6 +1039,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
       win('f', mid + (timber ? .32 : 0), eave + .25, .34, .5, topJ);
       lbox('beam', mid - .05, front - .5, ry - .45, mid + .05, front, ry - .35, 32, 32, '');
       if ((r() < .7 || L.dist === 'rich' || L.dist === 'ware') && !XK) { const cd = D * .65; lbox('stone', W - .45, cd - .16, eave + rise * .45, W - .05, cd + .16, ry + .5, 32, 32, 'b'); lbox('stone', W - .5, cd - .21, ry + .5, W, cd + .21, ry + .58, 32, 32, ''); HS.chim = [W - .25, cd]; houseInfo.push({ smoke: P3(W - .25, cd, ry + .65) }); }
+      // a frontier street's false front (western, polish r2 2027-01-01: the walk-in town read as gabled cottages): a square board front stands up past the roof, a cornice on top and the painted sign band across it
+      if (XK?.name === 'western' && /^(main|street|square|lane)$/.test(L.street || '') && ((P.rank | 0) >= 1 || HS.shop || HS.inn) && L.id % 5 !== 2) group(() => { const top = ry + .3 + (L.id % 3) * .12, step = L.id % 4 === 1 && W >= 2;
+        lbox(wallK, -.04, front - .07, eave - .02, W + .04, front, step ? top - .3 : top, 64, 64, '');
+        if (step) lbox(wallK, W * .25, front - .07, top - .3, W * .75, front, top, 64, 64, '');
+        lbox('wood', -.08, front - .16, (step ? top - .3 : top), W + .08, front + .02, (step ? top - .3 : top) + .08, 32, 32, ''); if (step) lbox('wood', W * .25 - .04, front - .16, top, W * .75 + .04, front + .02, top + .08, 32, 32, '');
+        lbox(L.id % 2 ? 'plaster_white' : 'shutter_g', W * .12, front - .09, eave + .12, W * .88, front - .06, eave + .42, 32, 32, ''); });
       houseInfo.push({ id: L.id, top: ry });
     }
     // a frontier store's false front: a tall flat board over the street face that hides the roof, with a cornice along its top
@@ -1535,14 +1547,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
         const wd = fw ? .4 : .08, x0 = dx > 0 ? x + 1 - wd : x, x1 = dx < 0 ? x + wd : x + 1, z0 = dy > 0 ? y + 1 - wd : y, z1 = dy < 0 ? y + wd : y + 1;
         if (fw) { cube('flags', dx ? x0 : x, 0, dy ? z0 : y, dx ? x1 : x + 1, .07, dy ? z1 : y + 1, 32, 32, ''); const kx0 = dx > 0 ? x0 : dx < 0 ? x1 - .05 : x, kx1 = dx > 0 ? x0 + .05 : dx < 0 ? x1 : x + 1, kz0 = dy > 0 ? z0 : dy < 0 ? z1 - .05 : y, kz1 = dy > 0 ? z0 + .05 : dy < 0 ? z1 : y + 1; cube('stone', kx0, 0, kz0, kx1, .1, kz1, 32, 32, ''); }
         else cube('stone', dx ? x0 : x, 0, dy ? z0 : y, dx ? x1 : x + 1, .1, dy ? z1 : y + 1, 32, 32, ''); } } }
-  const lamp = (x, z) => { if (XK && XK.roof !== 'pitch' && !XK.gaslamp) { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
+  const lamp = (x, z) => { if (XK?.doorLit) return; if (XK && XK.roof !== 'pitch' && !XK.gaslamp) { group(() => { cube('iron', x - .05, 0, z - .05, x + .05, 2.9, z + .05, 16, 16, ''); cube('iron', x - .1, 0, z - .1, x + .1, .3, z + .1, 16, 16, '');
       cube('iron', x - .04, 2.82, z - .5, x + .04, 2.9, z + .04, 16, 16, ''); cube('lamp', x - .1, 2.74, z - .62, x + .1, 2.84, z - .32, 16, 16, ''); if (XK.neon) cube('neon_cloth_teal', x - .055, 1.2, z - .055, x + .055, 2.2, z + .055, 16, 16, ''); });
     addLight(x, 2.6, z - .45, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xfff0d8, 2); solids.push([x - .1, z - .1, x + .1, z + .1]); return; }
     if (XK && !XK.gaslamp) { group(() => { cube('beam', x - .06, 0, z - .06, x + .06, 2.5, z + .06, 16, 16, ''); cube('beam', x - .05, 2.38, z - .45, x + .05, 2.46, z + .06, 16, 16, '');   // a timber post and arm with a red paper lantern
         cube('lamp', x - .14, 1.84, z - .58, x + .14, 2.28, z - .3, 16, 16, ''); cube('beam', x - .1, 2.28, z - .54, x + .1, 2.34, z - .34, 16, 16, ''); cube('beam', x - .1, 1.78, z - .54, x + .1, 1.84, z - .34, 16, 16, ''); });
       addLight(x, 2.0, z - .44, day ? 0 : 4.2, 7.5, XK.lampC ?? 0xff6a40, 2); solids.push([x - .08, z - .08, x + .08, z + .08]); return; }
     // the medieval town (fantasy panel r3 2026-12-31: a post lantern is a 19th-century fitting): a fire basket on an iron stand, and none on a village green
-    if (!XK) { return;   // (fantasy panel r7 2026-12-31: the fire baskets still read as street lamps from above; a medieval street is lit by door lanterns only)
+    if (!XK || XK.doorLit) { return;   // (fantasy panel r7 2026-12-31: the fire baskets still read as street lamps from above; a medieval street is lit by door lanterns only)
        group(() => { for (const [a, b] of [[-1, -1], [1, -1], [0, 1]]) { const m = new THREE.Matrix4().makeRotationX(b * .12).premultiply(new THREE.Matrix4().makeRotationZ(-a * .12)).setPosition(x + a * .1, .55, z + b * .1); geo('iron', new THREE.CylinderGeometry(.018, .022, 1.1, 5), m); }
         geo('iron', new THREE.CylinderGeometry(.2, .1, .18, 8, 1, true), new THREE.Matrix4().makeTranslation(x, 1.16, z)); geo('lamp', new THREE.CylinderGeometry(.16, .1, .12, 8), new THREE.Matrix4().makeTranslation(x, 1.18, z)); });
       addLight(x, 1.5, z, day ? 0 : 4.2, 7.5, 0xffa050, 2); solids.push([x - .15, z - .15, x + .15, z + .15]); return; }
@@ -1596,7 +1608,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const name = WHAT[put.length % WHAT.length], g = worded(name, k); g.position.set(x, hAt(x, z), z); g.rotation.y = (k % 5 - 2) * .3; g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(g); put.push([x, z]); solids.push([x - .22, z - .2, x + .22, z + .2]); if (!day && name === 'turnip_lantern') addLight(x + .16, 1.32, z + .1, 3.4, 6, 0xffa850, 1); } }
   const notWalk = (x, y) => !WALKK.has(at(x, y)) || at(x, y) === 'yard';
   if (P.rank >= 1) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y);
-    if (!XK) continue;   // fantasy panel r4 2026-12-31: no free-standing lights along medieval streets, only fire baskets on the square
+    if (!XK || XK.doorLit) continue;   // fantasy panel r4 2026-12-31: no free-standing lights along medieval streets, only fire baskets on the square
     if (Math.hypot(x - (P.mx ?? MW / 2), y - (P.ey ?? MH / 2)) > ((P.rank | 0) === 0 ? 11 : 20) && !/^(cyber|space)$/.test(XK?.name || '')) continue;
     { let hs = 0; for (let dy = -3; dy <= 3 && !hs; dy++) for (let dx = -3; dx <= 3; dx++) { const q = at(x + dx, y + dy); if (q === 'lot' || q === 'bld' || q === 'square') { hs = 1; break; } } if (!hs && !/^(cyber|space)$/.test(XK?.name || '')) continue; }   // and never past the last house on a street (1920s panel 5 2027-01-01: lamps standing in the fields by the church)
     // lamps stop where the houses stop (1920s rewrite panel 4 2027-01-01: lines of lamps across the meadows)
@@ -1706,6 +1718,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (at(x + 1, y) === 'yard' && pairOn(ownL(x, y), ownL(x + 1, y), vil ? .85 : 1)) wall(x + .93, y, x + 1.07, y + 1);
         if (at(x, y + 1) === 'yard' && pairOn(ownL(x, y), ownL(x, y + 1), vil ? .85 : 1)) wall(x, y + .93, x + 1, y + 1.07);
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && ownL(x, y) >= 0 && (x * 3 + y * 5) % 6 !== 0) wall(dx > 0 ? x + .88 : x, dy > 0 ? y + .88 : y, dx < 0 ? x + .12 : x + 1, dy < 0 ? y + .12 : y + 1);
+        continue; }
+      if (XK?.fence === 'bamboo') { // Samurai Japan (polish r2 2027-01-01: walled Chinese courts): gardens behind low open bamboo fences (yotsume-gaki), posts and three rails, a gap for the gate
+        const LANE = new Set(['street', 'main', 'lane', 'alley', 'road']), fence0 = (x0, z0, x1, z1) => { const along = x1 - x0 > z1 - z0, len = along ? x1 - x0 : z1 - z0;
+          for (let t = 0; t <= len + .01; t += .5) { const px = along ? x0 + t : (x0 + x1) / 2, pz = along ? (z0 + z1) / 2 : z0 + t; cube('bamboo', px - .03, 0, pz - .03, px + .03, 1, pz + .03, 16, 16, ''); }
+          for (const h of [.3, .6, .9]) cube('bamboo', along ? x0 : (x0 + x1) / 2 - .02, h, along ? (z0 + z1) / 2 - .02 : z0, along ? x1 : (x0 + x1) / 2 + .02, h + .04, along ? (z0 + z1) / 2 + .02 : z1, 16, 16, ''); solids.push([x0, z0, x1, z1]); },
+          fence = (a, b, c, d) => segAdd(a, b, c, d, () => fence0(a, b, c, d));
+        if (at(x + 1, y) === 'yard' && pairOn(ownL(x, y), ownL(x + 1, y), .7)) fence(x + .97, y, x + 1.03, y + 1);
+        if (at(x, y + 1) === 'yard' && pairOn(ownL(x, y), ownL(x, y + 1), .7)) fence(x, y + .97, x + 1, y + 1.03);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (LANE.has(at(x + dx, y + dy)) && ownL(x, y) >= 0 && (x * 3 + y * 5) % 4 !== 0) fence(dx > 0 ? x + .94 : x, dy > 0 ? y + .94 : y, dx < 0 ? x + .06 : x + 1, dy < 0 ? y + .06 : y + 1);
         continue; }
       if (XK?.paper) { // eastern (panel 2026-12-31): yards are courts behind blank walls, lime plaster under a tiled coping, not paling fences;
         // walls on the lines between houses' courts and along the lanes, a gap every few cells for a court gate

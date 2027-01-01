@@ -34,6 +34,8 @@ export function interiorKitFor(family, kitId) {
 export function townKitFor(family, kitId, variant) {
   if (variant === 'western' || kitId === 'wild_west') return 'western';
   if (variant === 'japanese' || kitId === 'feudal_japan') return 'japanese';
+  if (['norse', 'arabian', 'pirate'].includes(variant)) return variant;   // fantasy interiors, the variant's own streets (extkits.js)
+  if (kitId === 'norse_saga') return 'norse'; if (kitId === 'arabian_nights') return 'arabian'; if (kitId === 'pirate_isles') return 'pirate';
   if (family === 'jazz_age') return 'twenties';
   if (['overgrown', 'frozen', 'flooded'].includes(variant) || ['zombie_outbreak', 'nuclear_winter', 'drowned_world'].includes(kitId)) return 'fallen';
   return null;
