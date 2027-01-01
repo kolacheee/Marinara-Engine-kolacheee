@@ -6889,7 +6889,7 @@
   "game.company.building.warehouse": "Warehouse",
   "game.company.building.workshop": "Workshop",
   "game.company.business.buyIn": "Buy from the market when the store runs out (keeps customers, costs more than making it)",
-  "game.company.business.hands": "Hired hands ({{wage}} a day each)",
+  "game.company.business.hands": "Hired hands ({{wage}} a day each; they keep it open when no member serves)",
   "game.company.business.noLicence": "No drink licence: drinks can't be sold here.",
   "game.company.business.buyLicence": "Buy a licence ({{price}})",
   "game.company.business.licenced": "Has a drink licence.",
