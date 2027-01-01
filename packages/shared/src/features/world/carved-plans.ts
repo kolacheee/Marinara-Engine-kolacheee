@@ -1016,6 +1016,12 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
   if (mustFirst?.where === "module" && roles.includes(mustFirst.slot)) roles.unshift(...roles.splice(roles.indexOf(mustFirst.slot), 1));
   modules.forEach((m, i) => {
     const slot = roles[i % roles.length]!;
+    // the water plant holds its basin (round-42 panel: a hydroponics deck with no water in it)
+    if (set === "station_hydro" && slot === 2 && m.w >= 5 && m.h >= 5) {
+      const bx = m.x + Math.floor(m.w / 2) - 1, by = m.y + Math.floor(m.h / 2) - 1, was = [0, 1].flatMap((dy) => [0, 1].map((dx) => (by + dy) * w + bx + dx));
+      G.rect(bx, by, 2, 2, "liquid");
+      if (!G.connected()) for (const j of was) G.ground[j] = "floor";
+    }
     place(G, r, slot, Math.max(2, Math.floor((m.w + m.h) / 3)), m, "wall");
     if (r() < 0.5) place(G, r, slot, 1, m, "corner");
   });
@@ -1023,19 +1029,41 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
   // a hall 8 or more across gets free-standing rows of its first piece, an aisle from the wall rows, a gap every fourth
   // cell (round-42 panel: halls 15% full, pieces only along the walls)
   const rowSlot = (STATION_HEART_ROWS[set] ?? [])[0];
-  if (rowSlot !== undefined && !coreUp && Math.min(heart.w, heart.h) >= 8) {
+  if (rowSlot !== undefined && !coreUp && Math.min(heart.w, heart.h) >= 7) {
     const alongX = heart.w >= heart.h;
-    const lines = alongX ? [heart.y + 2, heart.y + heart.h - 3] : [heart.x + 2, heart.x + heart.w - 3];
+    // (never within two cells of the camera-side wall, where the cut squashes them: round-43 panel)
+    const lines: number[] = [];
+    // the ways through kept clear: no row across the line of a door in the hall's walls (round-43 panel: rows split the party)
+    const doorAt = (x: number, y: number) => !(x >= heart.x && x < heart.x + heart.w && y >= heart.y && y < heart.y + heart.h) && G.floor(x, y);
+    const doorsX = new Set<number>(), doorsY = new Set<number>();
+    // (a door is a short opening, four cells or fewer; a wide one is where the hall runs into its neighbour)
+    const runs = (n: number, at: (k: number) => boolean, into: Set<number>, base: number) => {
+      for (let k = 0; k < n; ) { if (!at(k)) { k++; continue; } let e = k; while (e < n && at(e)) e++; if (e - k <= 4) for (let q = k - 1; q <= e; q++) into.add(base + q); k = e; }
+    };
+    runs(heart.w, (k) => doorAt(heart.x + k, heart.y - 1), doorsX, heart.x);
+    runs(heart.w, (k) => doorAt(heart.x + k, heart.y + heart.h), doorsX, heart.x);
+    runs(heart.h, (k) => doorAt(heart.x - 1, heart.y + k), doorsY, heart.y);
+    runs(heart.h, (k) => doorAt(heart.x + heart.w, heart.y + k), doorsY, heart.y);
+    // lines run along the hall, off the rows a side door leads in by, three apart, at most two
+    { const lo = alongX ? heart.y + 2 : heart.x + 2, hi = alongX ? heart.y + heart.h - 5 : heart.x + heart.w - 3, taken = alongX ? doorsY : doorsX;
+      for (let v = lo; v <= Math.max(lo, hi) && lines.length < 2; v++) if (!taken.has(v) && (!lines.length || v - lines[lines.length - 1]! >= 3)) lines.push(v); }
     for (const line of lines)
       for (let t = 2; t < (alongX ? heart.w : heart.h) - 2; t++) {
         if (t % 4 === 1) continue;
         const x = alongX ? heart.x + t : line, y = alongX ? line : heart.y + t;
+        if (alongX ? doorsX.has(x) : doorsY.has(y)) continue;
         if (Math.abs(x - hc.x) <= 1 && Math.abs(y - hc.y) <= 1) continue;
         const i = y * w + x;
         if (!G.floor(x, y) || G.props[i]! >= 0) continue;
         G.props[i] = rowSlot;
         if (!G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) G.props[i] = -1;
       }
+    // a grow hall waters its racks: a channel down the aisle between the wall row and the first free row (round-42/43 panels)
+    if (set === "station_hydro" && alongX) {
+      const y = heart.y + 1, cells: number[] = [];
+      for (let t = 2; t < heart.w - 2; t++) { const x = heart.x + t, i = y * w + x; if (!doorsX.has(x) && G.floor(x, y) && G.props[i]! < 0) { G.ground[i] = "liquid"; cells.push(i); } }
+      if (!G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) for (const i of cells) G.ground[i] = "floor";
+    }
   }
   // each kind's own working pieces, always there (round-37 panel: engines with no generator, hydroponics with no grow rack)
   const must = STATION_MUST[set];
