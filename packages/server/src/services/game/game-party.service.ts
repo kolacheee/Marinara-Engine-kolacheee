@@ -1,5 +1,6 @@
 // Game: changes to a game's party (#10605): a character sheet redrawn, a recruit or a removal, a room player joining
 // an MRPG game under way, and a Legacy game's upgrade to Classic classes.
+import { standingMessages } from "./checkpoint.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { gameRosterPlace } from "./game-roster-place.js";
 import { addEventEntry, createJournal, type Journal } from "./journal.service.js";
@@ -276,7 +277,7 @@ export function createGameParty(db: DB) {
     });
 
     const historyMessages: ChatMessage[] = applyGameSegmentEditsForPrompt(
-      await chats.listMessages(input.chatId),
+      standingMessages(await chats.listMessages(input.chatId)),
       meta,
     ).flatMap((message) => {
       if (message.role === "system" || isSessionConclusionMessage(message.content)) return [];
@@ -774,7 +775,10 @@ export function createGameParty(db: DB) {
         const provider = await createGameMainProvider(connections, conn, baseUrl);
         const generationParameters = resolveStoredGameGenerationParameters(meta, defaultGenerationParameters);
         const latestState = await stateStore.getLatest(input.chatId);
-        const recentMessages = applyGameSegmentEditsForPrompt(await chats.listMessages(input.chatId), meta);
+        const recentMessages = applyGameSegmentEditsForPrompt(
+          standingMessages(await chats.listMessages(input.chatId)),
+          meta,
+        );
         const recentTranscript = recentMessages
           .filter((message) => message.role !== "system")
           .slice(-12)
