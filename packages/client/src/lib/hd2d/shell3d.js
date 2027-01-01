@@ -80,7 +80,7 @@ export function buildShell(b, pl, X) {
   // or three parallel ridges (a hall church), or one aisle only; a lower, narrower chancel; a low porch whose ridge runs across the nave
   const M = pl.mass, CM = M && /worship/.test(b.role || '') && !X.paper && (!X.flat || X.era === 'twenties' || X.kitName === 'modern') && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern'), caps = [];   /* most modern towns kept their old parish church (modern rewrite panel 1 2027-01-01: every church the same flat box) */
   if (CM) { const wb = (x0, y0, x1, y1) => { const [xa, za] = T(x0 * sx, y0 * sy), [xb, zb] = T((x1 + 1) * sx, (y1 + 1) * sy); return [Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb)]; };
-    const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = ['ashlar', 'ashlar', 'ashlar_dark', 'brick'][(((b.x0 | 0) * 11 + (b.y0 | 0) * 5 + (X.sd | 0)) % 4 + 4) % 4], ov = .2, hs = ((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 10;
+    const uX = Math.abs(T(1, 0)[0] - T(0, 0)[0]) > .5, gk = ['ashlar', 'ashlar', 'ashlar_dark', 'brick'][(((b.x0 | 0) * 11 + (b.y0 | 0) * 5 + (X.sd | 0)) % 4 + 4) % 4], ov = .2, hs = (((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3 + (X.sd | 0) * 3) % 10 + 10) % 10;
     const style = !M.ail ? 'single' : pl.lift ? 'basilica' : hs < 4 ? 'basilica' : hs < 7 ? 'hall' : 'aisle1';
     const walls = (B, y1) => { cube(gk, B[0], 0, B[1], B[2], y1, B[3], 64, 64, 'b'); solids.push(B.slice()); caps.push({ B, top: y1 }); };
     const gable = (B, eave, rise, alongX, key = rk) => { const [X0, Z0, X1, Z1] = B, ey = eave - .1;
@@ -113,7 +113,7 @@ export function buildShell(b, pl, X) {
     walls(chan, Hc); gable(chan, Hc, Math.min(2.2, halfC * 1.0, Hn + Math.min(2.8, halfN * 1.05) - Hc - .5), uX);
     for (const [x, y] of [[Wi - 1, M.mid[0]], [Wi - 1, M.mid[1]]]) { const [px, pz] = T((x + 1) * sx, (y + .5) * sy); cube(gk, px - .2, 0, pz - .2, px + .2, Hc - .5, pz + .2, 32, 32, 'b'); }   // angle buttresses at the east end
     // some churches grew a north chapel off the nave by the chancel arch, its ridge across the nave's (modern panel 2, 1920s panels 1-4 2027-01-01: one church body everywhere)
-    if (!M.ail && (((b.x0 | 0) * 13 + (b.y0 | 0) * 3) % 3 + 3) % 3 === 0) { const tr = wb(M.xC - 7, Di, M.xC - 2, Di + 3), Ht = Math.max(1.6, Hc - .4), halfT = (uX ? tr[2] - tr[0] : tr[3] - tr[1]) / 2; walls(tr, Ht); gable(tr, Ht, Math.min(1.8, halfT * 1.0), !uX); }
+    if (!M.ail && (((b.x0 | 0) * 13 + (b.y0 | 0) * 3 + (X.sd | 0) * 5) % 3 + 3) % 3 === 0) { const tr = wb(M.xC - 7, Di, M.xC - 2, Di + 3), Ht = Math.max(1.6, Hc - .4), halfT = (uX ? tr[2] - tr[0] : tr[3] - tr[1]) / 2; walls(tr, Ht); gable(tr, Ht, Math.min(1.8, halfT * 1.0), !uX); }
     // the porch: low, its gable facing out
     const por = wb(M.px0, 0, M.px1, sA[0] - 1), Hp = Math.min(2.3, Ha - .1), halfP = (uX ? por[2] - por[0] : por[3] - por[1]) / 2;
     walls(por, Hp); gable(por, Hp, Math.min(1.6, halfP * 1.1), !uX); }
@@ -259,7 +259,7 @@ export function buildShell(b, pl, X) {
     const t0x = tcx - tw / 2, t1x = tcx + tw / 2, t0z = tcz - tw / 2, t1z = tcz + tw / 2;
     /* three kinds of tower by building (1920s panel r24 2026-12-31: the same cream tower and green spire on every church): a copper spire, a brick tower
        with battlements and corner pinnacles, or a tall slate broach spire */
-    const tv = b.role === 'chapel' ? 0 : ([...String(b.id ?? '')].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) + (b.x0 | 0) * 3 + (b.y0 | 0) + (X.sd | 0)) % 3   /* by the town's seed too (modern panel r6: towns 56 and 71 built the same church) */, tm = tv === 1 ? 'brick' : 'ashlar';
+    const tv = b.role === 'chapel' ? 0 : ([...String(b.id ?? '')].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) + (b.x0 | 0) * 3 + (b.y0 | 0) + (X.sd | 0)) % 4   /* by the town's seed too (modern panel r6: towns 56 and 71 built the same church); a fourth kind, a dark stone tower with an open lantern (modern panel r7: tower kinds repeated) */, tm = tv === 1 ? 'brick' : tv === 3 ? 'ashlar_dark' : 'ashlar';
     cube(tm, t0x, 0, t0z, t1x, th, t1z, 64, 64, 'b'); cube(tm, t0x - .06, th - .12, t0z - .06, t1x + .06, th, t1z + .06, 32, 32, '');
     for (const [ax, az, nx, nz] of [[tcx, t1z, 0, 1], [tcx, t0z, 0, -1], [t0x, tcz, -1, 0], [t1x, tcz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .22, th - 1, Math.min(az, az + nz * o), ax + .22, th - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), th - 1, az - .22, Math.max(ax, ax + nx * o), th - .35, az + .22, 16, 16, ''); }
     if (X.era === 'twenties' || X.kitName === 'modern') cube('plaster_white', tcx - .25, th - 1.7, t1z + .005, tcx + .25, th - 1.2, t1z + .02, 16, 16, '');   // a clock face
@@ -269,6 +269,12 @@ export function buildShell(b, pl, X) {
         cube(tm, fx - .08, th, t0z - e, fx + .08, th + .32, t0z - e + .12, 8, 8, ''); cube(tm, fx - .08, th, t1z + e - .12, fx + .08, th + .32, t1z + e, 8, 8, '');
         cube(tm, t0x - e, th, fz - .08, t0x - e + .12, th + .32, fz + .08, 8, 8, ''); cube(tm, t1x + e - .12, th, fz - .08, t1x + e, th + .32, fz + .08, 8, 8, ''); }
       geo('gold', new THREE.BoxGeometry(.04, .7, .04), new THREE.Matrix4().makeTranslation(tcx, th + .35, tcz)); }   // a flagpole on the lead flat
+    else if (tv === 3) { const lw = Math.min(.42, (t1x - t0x) * .3), lh = 1.1, pc = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)], ap = V(tcx, th + .55, tcz);
+      for (let i = 0; i < 4; i++) face(rk, [pc[i], pc[(i + 1) % 4], ap], V(tcx, th, tcz));   // a low pyramid cap
+      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cube('plaster_white', tcx + dx * lw - .05, th + .3, tcz + dz * lw - .05, tcx + dx * lw + .05, th + .3 + lh, tcz + dz * lw + .05, 8, 8, '');   // the open lantern's posts
+      cube('plaster_white', tcx - lw - .08, th + .3 + lh, tcz - lw - .08, tcx + lw + .08, th + .45 + lh, tcz + lw + .08, 16, 16, '');
+      geo('copper', new THREE.SphereGeometry(lw + .04, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.Matrix4().makeTranslation(tcx, th + .45 + lh, tcz));
+      geo('gold', new THREE.BoxGeometry(.04, .5, .04), new THREE.Matrix4().makeTranslation(tcx, th + .45 + lh + lw + .25, tcz)); }
     else { const sh = b.role === 'chapel' ? 1.6 : tw * (tv === 2 ? 3.4 : 2.6), apex = V(tcx, th + sh, tcz), c = [V(t0x - .06, th, t0z - .06), V(t1x + .06, th, t0z - .06), V(t1x + .06, th, t1z + .06), V(t0x - .06, th, t1z + .06)];
       for (let i = 0; i < 4; i++) face(tv === 2 ? rk : 'copper', [c[i], c[(i + 1) % 4], apex], V(tcx, th, tcz));   // a green copper spire: seen from above a slate spire read as one more roof (1920s panel r9 2026-12-31), so the slate one is taller
       geo('gold', new THREE.BoxGeometry(.05, .45, .05), new THREE.Matrix4().makeTranslation(tcx, th + sh + .22, tcz)); }
