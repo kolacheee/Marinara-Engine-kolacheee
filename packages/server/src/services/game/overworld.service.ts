@@ -1725,7 +1725,14 @@ export function createOverworld(db: DB) {
             ? (() => {
                 const here = fresh.gameWorldAt as { x?: unknown; y?: unknown; near?: unknown };
                 return typeof here.x === "number" && typeof here.y === "number" && typeof here.near === "string"
-                  ? { gameOutSpots: keepOutSpot(fresh.gameOutSpots, { x: here.x, y: here.y, near: here.near, place: placeName }) }
+                  ? {
+                      gameOutSpots: keepOutSpot(fresh.gameOutSpots, {
+                        x: here.x,
+                        y: here.y,
+                        near: here.near,
+                        place: placeName,
+                      }),
+                    }
                   : {};
               })()
             : {}),
@@ -3886,6 +3893,7 @@ export function createOverworld(db: DB) {
           ...(roll.quality ? { quality: roll.quality } : {}),
         },
         ...(roll.found ? [{ op: "add" as const, name: roll.found, count: 1, log: true }] : []),
+        ...(roll.also ? [{ op: "add" as const, name: roll.also.item, count: roll.also.count, log: true }] : []),
       ];
       const drops =
         definition && rulesetTable && rules
@@ -3905,6 +3913,7 @@ export function createOverworld(db: DB) {
           quality: undefined,
           rare: false,
           found: undefined,
+          also: undefined,
           line: `gathered ${said}`,
         };
         ops = drops.map((drop) => ({
@@ -3941,6 +3950,14 @@ export function createOverworld(db: DB) {
             ...(roll.found
               ? { [roll.found]: { kind: node.kind, count: (collected[roll.found]?.count ?? 0) + 1, rare: true } }
               : {}),
+            ...(roll.also
+              ? {
+                  [roll.also.item]: {
+                    kind: node.kind,
+                    count: (collected[roll.also.item]?.count ?? 0) + roll.also.count,
+                  },
+                }
+              : {}),
           },
           gameTime: clock,
           gameActsPending: {
@@ -3965,6 +3982,7 @@ export function createOverworld(db: DB) {
       count: roll.count,
       rare: roll.rare,
       ...(roll.found ? { found: roll.found } : {}),
+      ...(roll.also ? { also: roll.also } : {}),
       line: roll.line,
       by: roll.by,
       ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),

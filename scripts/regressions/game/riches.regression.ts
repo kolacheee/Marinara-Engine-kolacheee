@@ -99,7 +99,18 @@ for (const id of ["high_fantasy", "post_apocalyptic", "space_opera"]) {
     const take = worldGatherRoll(game, node, 3);
     assert.equal(take.quality, node.quality);
     assert.equal(take.found, take.rare ? node.rare : undefined, "a rare find comes on top of the haul");
+    // a hunt brings meat home, and a hide for every beast or two (hunting skill, 2027-01-01)
+    if (node.kind === "game") {
+      const hide = worldGatherYields(game).find((each) => each.kind === "game" && each.item !== node.item)!.item;
+      assert.deepEqual(take.also, { item: hide, count: Math.ceil(take.count / 2) }, `${id}: a hunt's hides`);
+    } else assert.equal(take.also, undefined, `${id}: only a hunt brings hides`);
   }
+  // game roams a land's open ground and woods; a star map's places are worked from orbit
+  assert.equal(
+    nodes.some((node) => node.kind === "game"),
+    kit.scale !== "sector",
+    `${id}: game trails`,
+  );
   // Plenty means more of it to gather: a sector's places (one spot each) yield what their region is rich in more often
   // than what it is poor in (playtest, 2026-12-22: on a star map "plenty" came with no more than "scarce").
   if (kit.scale === "sector") {

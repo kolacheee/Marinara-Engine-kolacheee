@@ -36,7 +36,7 @@ export type GameGiftTaste = "loves" | "likes" | "plain" | "hates";
 /** What a thing is as a gift. `gathered`: the kind of spot it comes from, for what the land gives. */
 export function gameGiftKind(name: string, category = "", gathered?: WorldGatherKind): GameGiftKind {
   if (gathered === "herb" || gathered === "crop") return "wild";
-  if (gathered === "fish") return "meal";
+  if (gathered === "fish" || gathered === "game") return "meal";
   if (gathered) return "stuff";
   const trade = worldWareTrade(name, category);
   return trade === "ride" || trade === "sundry" ? "stuff" : trade;

@@ -19,7 +19,7 @@ import { WORLD_RICH_SPOTS, worldRichesAt, type WorldRichAmount, type WorldRiches
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { rulesetGatherTable } from "../rulesets/gathering.js";
 
-export const WORLD_GATHER_KINDS = Object.freeze(["herb", "ore", "timber", "salvage", "fish", "crop"] as const);
+export const WORLD_GATHER_KINDS = Object.freeze(["herb", "ore", "timber", "salvage", "fish", "crop", "game"] as const);
 export type WorldGatherKind = (typeof WORLD_GATHER_KINDS)[number];
 
 /** Which node a ground look grows, and how often a cell of it carries one. */
@@ -77,12 +77,30 @@ const CROPS: Partial<Record<WorldGroundLook, number>> = {
   wasteland: 0.012,
 };
 
+/** Ground where wild game leaves a trail to follow (the owner 2027-01-01: hunting as its own skill), and how often. */
+const GAME_TRAILS: Partial<Record<WorldGroundLook, number>> = {
+  forest: 0.03,
+  conifer_forest: 0.03,
+  autumn_forest: 0.03,
+  bamboo: 0.02,
+  jungle: 0.03,
+  grass: 0.03,
+  plains: 0.035,
+  scrub: 0.03,
+  hills: 0.025,
+  marsh: 0.02,
+  snow: 0.015,
+  desert: 0.008,
+  wasteland: 0.012,
+  dead_forest: 0.012,
+};
+
 /** Water a shore fishing spot looks out on. */
 const FISH_WATER = new Set<WorldGroundLook>(["sea", "lake", "toxic_water"]);
 
 /** What a node gives, per art family: [common, rare]. The land holds two common metals, so a region can be rich in
- *  one and poor in the other (riches.ts). */
-const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>> = {
+ *  one and poor in the other (riches.ts). A hunt gives meat, and the hide beside it (`hide`). */
+const YIELDS: Record<string, Record<WorldGatherKind | "ore2" | "hide", [string, string]>> = {
   fantasy: {
     herb: ["Wild herbs", "Silverleaf"],
     ore: ["Iron ore", "Silver nugget"],
@@ -91,6 +109,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Old stonework", "Tarnished coin"],
     fish: ["Trout", "Golden carp"],
     crop: ["Barley", "Saffron"],
+    game: ["Venison", "Stag antlers"],
+    hide: ["Raw hide", "Stag antlers"],
   },
   wuxia: {
     herb: ["Spirit grass", "Lingzhi mushroom"],
@@ -100,6 +120,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Broken tiles", "Old bronze coin"],
     fish: ["River carp", "Jade koi"],
     crop: ["Rice", "Tea leaves"],
+    game: ["Wild boar meat", "Musk pod"],
+    hide: ["Boar hide", "Musk pod"],
   },
   modern: {
     herb: ["Wild herbs", "Wild ginseng"],
@@ -109,6 +131,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Scrap metal", "Working electronics"],
     fish: ["Bass", "Prize trout"],
     crop: ["Potatoes", "Truffles"],
+    game: ["Venison", "Trophy antlers"],
+    hide: ["Deer hide", "Trophy antlers"],
   },
   jazz_age: {
     herb: ["Wild herbs", "Wild ginseng"],
@@ -118,6 +142,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Scrap metal", "Silver pocket watch"],
     fish: ["Bass", "Prize trout"],
     crop: ["Corn", "Tobacco leaf"],
+    game: ["Venison", "Fox pelt"],
+    hide: ["Deer hide", "Fox pelt"],
   },
   wasteland: {
     herb: ["Edible weeds", "Clean seeds"],
@@ -127,6 +153,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Salvage", "Sealed ration tin"],
     fish: ["Mutant fish", "Clean-water eel"],
     crop: ["Hardy tubers", "Clean grain"],
+    game: ["Rad-rat meat", "Clean pelt"],
+    hide: ["Mutant hide", "Clean pelt"],
   },
   scifi: {
     herb: ["Bio samples", "Rare spores"],
@@ -136,6 +164,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Scrap parts", "Data chip"],
     fish: ["Gill fauna", "Luminous ray"],
     crop: ["Hydro greens", "Vanilla orchid"],
+    game: ["Xeno meat", "Iridescent scales"],
+    hide: ["Xeno hide", "Iridescent scales"],
   },
 };
 
@@ -188,6 +218,7 @@ export const WORLD_GATHER_MINUTES: Record<WorldGatherKind, number> = {
   salvage: 30,
   fish: 40,
   crop: 25,
+  game: 60,
 };
 /** How near (in cells) the party must stand to take from a node. */
 export const WORLD_GATHER_REACH = 1.2;
@@ -204,6 +235,8 @@ export interface WorldGatherNode {
   /** How good the common one is here, where that is not simply common, and how much of it the land has. */
   quality?: WorldRiches["quality"];
   amount: WorldRichAmount;
+  /** What comes with each take beside the common good: a hunt's hides. */
+  also?: string;
 }
 
 /** A small seeded hash (0..1) of integers. */
@@ -223,7 +256,7 @@ const yieldsOf = (game: Pick<GameWorld, "kit">) => YIELDS[worldKitArtFamily(game
 /** What the land gives in a setting, by kind of spot: a common good, and the rare find beside it. */
 export const worldGatherYields = (game: Pick<GameWorld, "kit">) =>
   Object.entries(yieldsOf(game)).map(([slot, [item, rare]]) => ({
-    kind: (slot === "ore2" ? "ore" : slot) as WorldGatherKind,
+    kind: (slot === "ore2" ? "ore" : slot === "hide" ? "game" : slot) as WorldGatherKind,
     item,
     rare,
   }));
@@ -243,7 +276,14 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
       if (worldGatherHash(world.seed, cell, 6) * (one + other) >= one) [item, rare] = yields.ore2;
     }
     const quality = riches.get(item)?.quality;
-    return { kind, item, rare, amount: amount(item), ...(quality ? { quality } : {}) };
+    return {
+      kind,
+      item,
+      rare,
+      amount: amount(item),
+      ...(quality ? { quality } : {}),
+      ...(kind === "game" ? { also: yields.hide[0] } : {}),
+    };
   };
   /** How often a kind of spot turns up here beside the usual. */
   const often = (kind: WorldGatherKind, riches: ReadonlyMap<string, WorldRiches>) => {
@@ -328,6 +368,13 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
       if (
         !rule &&
         look &&
+        GAME_TRAILS[look] &&
+        worldGatherHash(world.seed, cell, 10) < GAME_TRAILS[look]! * often("game", riches)
+      )
+        rule = ["game", 1];
+      if (
+        !rule &&
+        look &&
         OUTCROPS[look] &&
         worldGatherHash(world.seed, cell, 9) < OUTCROPS[look]! * often("ore", riches)
       )
@@ -361,6 +408,8 @@ export interface WorldGatherTake {
   /** Whether a rare thing turned up beside it, and what: one of it, on top of the haul. */
   rare: boolean;
   found?: string;
+  /** What came with it (a hunt's hides), and how many. */
+  also?: { item: string; count: number };
   minutes: number;
   /** One line for the GM's digest. */
   line: string;
@@ -393,16 +442,20 @@ export function worldGatherRoll(
     salvage: "salvaged",
     fish: "caught",
     crop: "harvested",
+    game: "hunted",
   }[node.kind];
   const quality = node.quality;
+  // one hide for each beast or two brought down
+  const also = node.also ? { item: node.also, count: Math.max(1, Math.ceil(count / 2)) } : undefined;
   return {
     item,
     ...(quality ? { quality } : {}),
     count,
     rare,
     ...(rare ? { found: node.rare } : {}),
+    ...(also ? { also } : {}),
     minutes: Math.round(WORLD_GATHER_MINUTES[node.kind] * perks.time),
-    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}`,
+    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${also ? ` and ${also.count} × ${also.item}` : ""}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}`,
   };
 }
 
@@ -435,7 +488,8 @@ export function worldActsDigest(pending: WorldActsPending | null): string {
 
 /** Where a thing is made: at any campfire, or in a settlement, whose workshops have every other station. A company's
  *  own stations (game-company.ts) are what its people work at while the party is away. */
-export type WorldCraftStation = "camp" | "town" | "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting";
+export type WorldCraftStation =
+  "camp" | "town" | "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "study";
 
 export interface WorldRecipe {
   id: string;
@@ -488,7 +542,15 @@ export interface WorldJob {
 
 /** What an order pays per piece, in everyday prices, by the work of gathering it: a few pieces fill an hour, so
  *  an order of six herbs pays about a day's plain living, ore and salvage more for the heavier work. */
-const JOB_KIND_PAY: Record<string, number> = { herb: 1, crop: 1, fish: 1.2, timber: 1.2, salvage: 1.4, ore: 1.6 };
+const JOB_KIND_PAY: Record<string, number> = {
+  herb: 1,
+  crop: 1,
+  fish: 1.2,
+  timber: 1.2,
+  salvage: 1.4,
+  ore: 1.6,
+  game: 1.5,
+};
 
 /** The gathering orders a settlement posts in a week (game day / 7). */
 export function worldTownJobs(game: GameWorld, townId: string, day: number): WorldJob[] {
@@ -662,8 +724,8 @@ export function worldRulesetGatherTable(
 ): string | undefined {
   if (!definition?.items?.gathering?.length) return undefined;
   for (const habitat of habitats) {
-    // a ruleset's lines know no crops yet: the setting's own come from those
-    if (kind === "crop") return undefined;
+    // a ruleset's lines know no crops or game yet: the setting's own come from those
+    if (kind === "crop" || kind === "game") return undefined;
     const table = rulesetGatherTable(definition, habitat as Parameters<typeof rulesetGatherTable>[1], kind);
     if (table) return table;
   }

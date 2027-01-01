@@ -15,6 +15,7 @@ const FAM = {
   salvage: { crate: 0x8a6a3a, sheet: 0x8a9098, rust: 0x9a5a2a, spark: 0xffd080 },
   fish: { spark: 0xa0e8ff },
   crop: { stalk: 0xc8a040, ear: 0xe8c860, leaf: 0x5a9a40, soil: 0x5a4430, spark: 0xffe890 },
+  game: { spark: 0xffc8a0 },
   waystone: { spark: 0x9ad0ff },
   caravan: { spark: 0xffd27a },
   army: { spark: 0xff8a5a },
@@ -204,6 +205,34 @@ function variant(g, kind, fam, taken, r) {
 
 // a corner of standing crop on turned soil: golden ears (medieval), rice in rows (eastern), leafy greens elsewhere, in a
 // lit trough in space and the neon cities; taken, only the stubble is left
+// A game trail (hunting, the owner 2027-01-01): prints in a patch of trodden earth leading past a bent tuft, and the
+// beast itself on it while it can be hunted: a deer in the old and modern worlds, a boar in the east, a big scrap rat in
+// the wastes, a six-legged grazer on other worlds. Taken, only the prints are left.
+function game(g, fam, taken, r) {
+  const mud = M(fam === 'space' || fam === 'neon' ? 0x4a4458 : 0x6a5238, { rough: 1 }), print = M(fam === 'space' || fam === 'neon' ? 0x2a2634 : 0x3a2a1c, { rough: 1 });
+  for (const [x, z, sx, sz, ry] of [[0, 0, .36, .15, .1], [-.1, .03, .16, .12, .7], [.12, -.02, .14, .11, -.5]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .006, 9), mud); p.scale.set(sx, 1, sz); p.position.set(x, .003, z); p.rotation.y = ry; g.add(p); }
+  for (let i = 0; i < 6; i++) { const x = -.16 + i * .062, z = (i % 2 ? .022 : -.022); for (const dz of [-.006, .006]) box(g, print, .014, .005, .009, x, .006, z + dz, .1); }
+  const T = M(taken ? 0x8a8a58 : 0x6a9a44);
+  for (let i = 0; i < 4; i++) { const b = box(g, T, .018, .07 + r() * .03, .018, .12 + (i - 1.5) * .02, 0, -.08 + r() * .02); b.rotation.z = -.5 - r() * .3; }
+  if (taken) return;
+  const kind = fam === 'eastern' ? 'boar' : fam === 'scrap' ? 'rat' : fam === 'space' || fam === 'neon' ? 'xeno' : 'deer';
+  const C = { deer: 0x9a6a3e, boar: 0x4a3a30, rat: 0x7a6a58, xeno: 0x5a8a9a }[kind], Bd = M(C), Dk = M(kind === 'xeno' ? 0x2a4a5a : 0x3a2a20), Pale = M(kind === 'deer' ? 0xe8dcc8 : C);
+  const tall = kind === 'deer' ? .12 : kind === 'xeno' ? .09 : .06, len = kind === 'rat' ? .16 : .2, wide = kind === 'boar' ? .09 : .07;
+  const b = new THREE.Group(); b.position.set(-.02, 0, .01); b.rotation.y = .35; g.add(b);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(.5, 9, 7), Bd); body.scale.set(len, wide * 1.5, wide); body.position.set(0, tall + wide * .6, 0); body.castShadow = true; b.add(body);
+  const legs = kind === 'xeno' ? [-.065, 0, .065] : [-.065, .065], Lg = M(new THREE.Color(C).multiplyScalar(.7).getHex());
+  for (const lx of legs) for (const lz of [-wide * .28, wide * .28]) { box(b, Lg, .022, tall * .6 + wide * .3, .022, lx * (len / .2), tall * .4, lz); box(b, Dk, .016, tall * .42, .016, lx * (len / .2), 0, lz); }
+  // neck and head towards +x, held high by a deer, low by a boar or a rat
+  const hx = len * .55, hy = tall + wide * (kind === 'deer' ? 1.9 : kind === 'xeno' ? 1.3 : .75);
+  if (kind === 'deer') { const n = box(b, Bd, .04, .1, .036, hx - .025, tall + wide * .8, 0); n.rotation.z = -.4; }
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.5, 7, 5), Bd); head.scale.set(kind === 'boar' || kind === 'rat' ? .09 : .07, .05, .045); head.position.set(hx + .02, hy, 0); head.castShadow = true; b.add(head);
+  box(b, Dk, .02, .02, .02, hx + (kind === 'boar' || kind === 'rat' ? .07 : .055), hy - .02, 0);
+  if (kind === 'deer') { box(b, Pale, .03, .03, .03, -len * .5, tall + wide * .9, 0); const A = M(0xd8c8a8); for (const s of [-1, 1]) { const a = box(b, A, .008, .07, .008, hx + .01, hy + .02, s * .018); a.rotation.x = s * .35; const t = box(b, A, .008, .035, .008, hx + .03, hy + .06, s * .03); t.rotation.z = -.6; } for (const s of [-1, 1]) { const e = box(b, Bd, .012, .025, .02, hx, hy + .02, s * .03); e.rotation.x = s * .8; } }
+  if (kind === 'boar') { const W = M(0xf0e8d8); for (const s of [-1, 1]) { const t = box(b, W, .008, .025, .008, hx + .07, hy - .03, s * .018); t.rotation.z = .4; } box(b, Dk, .1, .022, .022, .01, tall + wide * 1.25, 0); }
+  if (kind === 'rat') { const t = new THREE.Mesh(new THREE.CylinderGeometry(.004, .008, .16, 4), M(0xc89a8a)); t.rotation.z = Math.PI / 2 - .3; t.position.set(-len * .75, tall + wide * .3, 0); b.add(t); for (const s of [-1, 1]) box(b, M(0xc89a8a), .02, .025, .01, hx - .01, hy + .03, s * .025); }
+  if (kind === 'xeno') { const G = M(0x9af0e0, { emissive: 0x20a090, ei: .9 }); for (let i = 0; i < 4; i++) box(b, G, .014, .016, .03, -.06 + i * .04, tall + wide * 1.3, 0); }
+}
+
 function crop(g, fam, taken, r) {
   const ears = fam === 'medieval', rice = fam === 'eastern', trough = fam === 'space' || fam === 'neon';
   const base = trough ? M(0xb8c0c8, { rough: .5 }) : M(FAM.crop.soil);
@@ -224,6 +253,7 @@ function model(kind, fam, taken, r, lit, color) {
   if (kind === 'caravan') { caravan(g, fam); return g; }
   if (kind === 'waystone') { waystone(g, fam, lit); return g; }
   if (kind === 'crop') { crop(g, fam, taken, r); return g; }
+  if (kind === 'game') { game(g, fam, taken, r); return g; }
   if (variant(g, kind, fam, taken, r)) return g;
   if (kind === 'herb') {
     const L = M(taken ? 0x7a7a50 : FAM.herb.leaf), L2 = M(taken ? 0x6a6a48 : FAM.herb.leaf2);

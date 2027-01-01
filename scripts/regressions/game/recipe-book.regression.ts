@@ -15,7 +15,7 @@ const yieldsOf = (family: string) => {
   const game = { kit } as Pick<GameWorld, "kit"> as GameWorld;
   return [...worldGatherYields(game), ...worldSeasonCrops(game)];
 };
-const stations = ["camp", "town", "forge", "workbench", "still", "loom", "stove", "enchanting"];
+const stations = ["camp", "town", "forge", "workbench", "still", "loom", "stove", "enchanting", "tannery", "study"];
 const types: CombatItemEffect["type"][] = ["heal", "damage", "buff", "debuff", "status", "utility"];
 const targets: CombatItemEffect["target"][] = ["self", "ally", "enemy", "any"];
 const materialIds = new Set([
@@ -34,6 +34,7 @@ const materialIds = new Set([
   "seed-cooking-oil",
   "resin-sealant",
   "alloy-fasteners",
+  "cured-leather",
 ]);
 const first = ["remedy", "tonic", "torch", "cook", "ingot", "planks", "kit"];
 const text = (v: unknown) => typeof v === "string" && v.trim() === v && v.length > 0 && !v.includes("\n");
@@ -41,7 +42,7 @@ const count = (v: unknown) => Number.isSafeInteger(v) && Number(v) > 0;
 const familyIds = new Map<string, Set<string>>();
 for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "scifi"]) {
   const recipes = WORLD_RECIPE_BOOK[family]!;
-  assert(recipes.length >= 35 && recipes.length <= 47);
+  assert(recipes.length >= 41 && recipes.length <= 53);
   const available = new Set(yieldsOf(family).flatMap((each) => [each.item, each.rare]));
   const rare = new Set(yieldsOf(family).map((each) => each.rare));
   const made = new Set<string>(),
@@ -57,7 +58,19 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
     assert(text(r.id) && /^[a-z][a-z0-9-]*$/.test(r.id) && !ids.has(r.id), label);
     ids.add(r.id);
     assert(stations.includes(r.station) && GAME_LIFE_SKILLS.includes(r.skill!), label);
-    assert(["cooking", "medicine", "smithing", "woodworking", "tinkering", "enchanting"].includes(r.skill!), label);
+    assert(
+      [
+        "cooking",
+        "medicine",
+        "smithing",
+        "woodworking",
+        "tinkering",
+        "enchanting",
+        "leatherworking",
+        "tailoring",
+      ].includes(r.skill!),
+      label,
+    );
     assert(Number.isInteger(r.difficulty), label);
     const difficulty = r.difficulty!;
     const source = r.source ?? "known";
@@ -113,13 +126,14 @@ for (const family of ["fantasy", "wuxia", "modern", "jazz_age", "wasteland", "sc
   for (const a of heals)
     for (const b of heals)
       assert(a.difficulty! <= b.difficulty! || a.fight!.power > b.fight!.power, `${family}/${a.id}`);
-  for (const skill of ["cooking", "medicine", "smithing", "woodworking", "tinkering"]) assert(skills.has(skill));
+  for (const skill of ["cooking", "medicine", "smithing", "woodworking", "tinkering", "leatherworking", "tailoring"])
+    assert(skills.has(skill), `${family}: no ${skill} recipe`);
   for (let level = 1; level <= 10; level++) assert(levels.has(level), `${family}: missing difficulty ${level}`);
   assert(easy > recipes.length / 2);
   assert(enchanted === (["fantasy", "wuxia"].includes(family) ? 5 : 0));
   assert(newFight >= 3 && newFight <= 6, `${family}: expected a few new combat consumables`);
   assert(
-    Math.abs(sources.known - 17) <= 2 && Math.abs(sources.town - 15) <= 2 && Math.abs(sources.ruin - 10) <= 2,
+    Math.abs(sources.known - 20) <= 2 && Math.abs(sources.town - 17) <= 2 && Math.abs(sources.ruin - 11) <= 2,
     `${family}: source balance`,
   );
   familyIds.set(family, ids);
