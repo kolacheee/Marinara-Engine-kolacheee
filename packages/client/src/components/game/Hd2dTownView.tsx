@@ -538,6 +538,9 @@ export function Hd2dTownView({
   const keepSpot = useCallback(() => {
     const at = apiRef.current?.position();
     if (!at || !settlementId || undoneRef.current) return;
+    // The building the party is in goes with the spot (combat thread's Fate game, 2027-01-01: a save made in the
+    // weighing house loaded out on the street, since the building was only kept in this browser and a loaded save clears it).
+    const inThere = readPartyWithin(chatId);
     saveMutation.mutate({
       chatId,
       spot: {
@@ -546,6 +549,7 @@ export function Hd2dTownView({
         c: Math.max(-1, Math.min(4096, at.tcell ?? -1)),
         x: Math.max(-64, Math.min(128, at.x)),
         y: Math.max(-64, Math.min(128, at.y)),
+        ...(inThere && inThere.settlementId === settlementId ? { in: inThere.key.slice(0, 80) } : {}),
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -786,8 +790,16 @@ export function Hd2dTownView({
         const sceneChron = plots.size ? { ...(chron ?? {}), owned: [...plots.keys()], grown } : chron;
         // Drawn anew while the party was in a building (a turn told of new times in town): it is still in there.
         const inThere = readPartyWithin(chatId);
-        const within = inThere?.settlementId === settlementId ? inThere : null;
-        const kept = within ?? live.current.spots.find((spot) => spot.settlementId === settlementId && (spot.district ?? "") === (district ?? ""));
+        const keptSpot = live.current.spots.find((spot) => spot.settlementId === settlementId && (spot.district ?? "") === (district ?? ""));
+        // A game opened again or a save loaded: the building it was kept in comes from the spot.
+        const within: PartyWithin | null =
+          inThere?.settlementId === settlementId
+            ? inThere
+            : keptSpot?.in && settlementId
+              ? { settlementId, key: keptSpot.in, c: keptSpot.c, x: keptSpot.x, y: keptSpot.y }
+              : null;
+        if (within && within !== inThere) writeStoredJson(withinKey(chatId), within);
+        const kept = within ?? keptSpot;
         await assetPacksReady();
         if (cancelled) return;
         api = await mountHd2dTown(host, {
@@ -837,6 +849,7 @@ export function Hd2dTownView({
           onWhere: (next) => setWhere(next),
           onExit: () => {
             removeStoredValue(withinKey(chatId));
+            keepSpot();
             setInside(false);
             setWithin(null);
             setCounter(null);
@@ -885,7 +898,6 @@ export function Hd2dTownView({
             const placing = placingRef.current;
             const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
             walkedRef.current = 0;
-            keepSpot();
             const at = apiRef.current?.position() ?? api?.position();
             if (at)
               writeStoredJson(withinKey(chatId), {
@@ -895,6 +907,7 @@ export function Hd2dTownView({
                 x: at.x,
                 y: at.y,
               } satisfies PartyWithin);
+            keepSpot();
             // Before the world's buildings are placed (the first moments of a town), a door is told by its words.
             const worldId = placing?.byKey.get(door.key);
             const down = worldId && live.current.canWalk ? belowOf(worldId) : null;
