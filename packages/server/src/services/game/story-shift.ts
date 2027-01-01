@@ -655,3 +655,10 @@ export function storyDayPartLag(content: string, clock: { hour: number; minute: 
   if (on <= (back ? 12 : 6) * 60) return on;
   return 1440 - on <= back ? on - 1440 : 0;
 }
+
+/** The hours told that a walk on the map did not take, in minutes: a walk's own time is on the clock already, and the
+ *  telling may round it, so only four hours or more beyond it count as hours of their own. */
+export function hoursBesideWalk(told: number, walkDays: number): number {
+  const more = told - walkDays * 24 * 60;
+  return more >= 4 * 60 ? Math.round(more) : 0;
+}

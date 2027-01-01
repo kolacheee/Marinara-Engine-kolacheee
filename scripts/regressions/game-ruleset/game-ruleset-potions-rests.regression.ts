@@ -142,6 +142,10 @@ const potion = (item: string) => item.trim().toLowerCase() === "potion of healin
   assert.equal(value(unsaid, ilse, "hp"), 18);
   const vague = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" from="a warm meal"]`);
   assert.equal(vague.outcomes.at(-1)!.reason, "malformed");
+  const byHand = told(
+    '[sheet: who="Bran" op="spend" pool="slots_1" amount="1"] [sheet: who="Ilse" op="restore" pool="hp" from="Mend"]',
+  );
+  assert.equal(value(byHand, ilse, "hp"), 18, "its slot written down by hand pays for the same healing");
   const meal = told(`${use} [sheet: who="Ilse" op="restore" pool="hp" amount="2" from="a warm meal"]`);
   assert.equal(value(meal, ilse, "hp"), 12, "healing from elsewhere keeps its own number");
 }

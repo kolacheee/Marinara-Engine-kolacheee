@@ -36,7 +36,10 @@ const answer = {
   skills: Object.fromEntries(definition.sheet.skills.map((skill) => [skill.id, tiers.at(-1)!.id])),
   fields: { level: 20, class: "Ranger", nonsense: "x" },
   picks: [feat?.label ?? "", "No such thing"],
-  lists: { features: [{ name: "Tracker" }, { name: "tracker" }, {}], nowhere: [{ name: "x" }] },
+  lists: {
+    features: [{ name: "Warfare (choose) Lore" }, { name: "Tracker" }, { name: "tracker" }, {}],
+    nowhere: [{ name: "x" }],
+  },
 };
 const made = readRulesetSheetDraft(definition, answer, { measure: hero, entries: { feats } })!;
 const sum = (scores: Record<string, number>) => Object.values(scores).reduce((all, one) => all + one, 0);
@@ -47,6 +50,10 @@ assert.equal(made.fields.level, 3);
 assert.equal(made.fields.class, "Ranger");
 assert.equal(made.fields.nonsense, undefined);
 assert.equal(made.lists.features?.filter((row) => /tracker/iu.test(String(row.name))).length, 1);
+assert.ok(
+  made.lists.features?.some((row) => row.name === "Warfare Lore"),
+  "no gap left for somebody to fill",
+);
 assert.equal(made.lists.nowhere, undefined);
 for (const row of feat?.rows ?? []) assert.ok(made.lists[row.list]?.length, "a picked entry writes its rows");
 // A row written by hand under an entry's own name is that entry, with the mark its uses are priced by.

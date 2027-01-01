@@ -213,6 +213,27 @@ try {
     await overworld.overworldTownTold(chatId, "Tin Clinic");
     assert.equal((await meta()).gameWorldView, "town", "the screen goes in with the story");
     assert.equal((await meta()).gameWorldAt, null);
+    // ... or at the one it left by the map from (Pathfinder playtest N100, 2027-01-01)
+    await chats.createMessage({
+      chatId,
+      role: "assistant",
+      characterId: null,
+      content: '[place: name="Oxen Row" result="ok"] [place: name="Drowned Hall" result="ok"]',
+    });
+    await chats.patchMetadata(chatId, () => ({
+      gameWorldView: "overworld",
+      gameWorldAt: { ...cuts.gameWorldAt, place: "Oxen Row" },
+    }));
+    await overworld.overworldTownTold(chatId, "Drowned Hall");
+    assert.ok((await meta()).gameWorldAt, "a place never told in the town leaves it out there");
+    await chats.createMessage({
+      chatId,
+      role: "assistant",
+      characterId: null,
+      content: '[place: name="Oxen Row" result="ok"]',
+    });
+    await overworld.overworldTownTold(chatId, "Oxen Row");
+    assert.equal((await meta()).gameWorldAt, null);
   }
 } finally {
   await closeDB();

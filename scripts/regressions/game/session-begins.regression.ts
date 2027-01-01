@@ -3,8 +3,8 @@
  * told, a place carried in where none was, and nowhere by this way when the party is not in the streets.
  */
 import assert from "node:assert/strict";
-import { lastGamePlace } from "../../../packages/shared/src/index.js";
-import { sessionBeginsAt } from "../../../packages/server/src/services/game/session-begins.js";
+import { answeredGamePlaces, lastGamePlace } from "../../../packages/shared/src/index.js";
+import { sessionBeginsAt, sessionPlacesTold } from "../../../packages/server/src/services/game/session-begins.js";
 import { townTold } from "../../../packages/client/src/lib/town-told.js";
 
 const town = { gameWorldView: "town" };
@@ -20,4 +20,11 @@ assert.equal(sessionBeginsAt({ ...town, gameBeginsAt: at }, ["They talk."]), at,
 assert.equal(sessionBeginsAt({ gameWorldView: "overworld" }, replies), undefined);
 assert.equal(sessionBeginsAt(town, [...replies, `[place: name="Mill Road" out="yes" result="ok"]`]), undefined);
 assert.equal(sessionBeginsAt(town, []), undefined);
+// Every place told goes with the party, for the next session's map: the ones before it first, never a refused one.
+const told = sessionPlacesTold({ gamePlacesTold: `[place: name="Gallowdeep" result="ok"]` }, replies)!;
+assert.deepEqual(
+  answeredGamePlaces([told]).map(({ place }) => place.name),
+  ["Gallowdeep", "Oak General Store", "Marrow's Flat"],
+);
+assert.equal(sessionPlacesTold({}, ["They talk."]), undefined);
 console.log("A new session stands where the last one left the party.");

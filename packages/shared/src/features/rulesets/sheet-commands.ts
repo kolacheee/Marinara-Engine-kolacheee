@@ -330,6 +330,7 @@ export function applySheetCommandTags(
         card.items,
       );
       if (!result.ok) return result;
+      spentByHand(card, live[key], pool);
       store(key, result.live);
       const paid = `${named.trim()} ${result.now}`;
       return { ...result, now: named === op.name ? paid : `${op.name.trim()} (not on the sheet): ${paid}` };
@@ -349,6 +350,19 @@ export function applySheetCommandTags(
     pools: string[];
     healed: Set<string>;
   }> = [];
+  /** The pools written down by hand in this reply, and the sheet before: a healing that names an ability paid from one
+   *  of them is that ability's (Pathfinder playtest N100, 2027-01-01: a divine font spent, and its Heal refused). */
+  const spendsTold: Array<{ card: SheetCommandCard; live?: RulesetLiveState; pool: string; healed: Set<string> }> = [];
+  const spentByHand = (card: SheetCommandCard, before: unknown, pool: string) => {
+    const key = rulesetPoolKeyNamed(ctx.definition, card.build, before, pool, card.items);
+    if (key)
+      spendsTold.push({
+        card,
+        ...(before ? { live: before as RulesetLiveState } : {}),
+        pool: key,
+        healed: new Set(),
+      });
+  };
   /** The sheet with this condition on, and off it any other shape it takes the place of. */
   const inShape = (card: SheetCommandCard, stored: unknown, condition: string): RulesetSheetOpResult => {
     const put = (from: unknown, id: string, active: boolean) =>
@@ -1165,6 +1179,26 @@ export function applySheetCommandTags(
         use.healed.add(key);
         return { op: { ...op, amount: heals.amount }, by: name };
       }
+      if (!parsed.unsaid || !parsed.from) return null;
+      for (const { card: healer, live: before, pool, healed } of [...spendsTold].reverse()) {
+        if (healed.has(key)) continue;
+        const asked = { op: "use" as const, name: parsed.from };
+        const plan = planRulesetUse(ctx.definition, healer.build, before, ctx.catalogs ?? {}, asked);
+        const pays = plan.ok ? plan.steps.flatMap((step) => (step.op.op === "spend" ? [step.op.pool] : [])) : [];
+        if (
+          !plan.ok ||
+          !pays.some((paid) => rulesetPoolKeyNamed(ctx.definition, healer.build, before, paid, healer.items) === pool)
+        )
+          continue;
+        const target = { ...card, ...(live[key] ? { live: live[key] } : {}) };
+        const heals = ctx.abilityHeals({ ...healer, ...(before ? { live: before } : {}) }, target, {
+          name: plan.label,
+          pools: pays,
+        });
+        if (!heals || healed.size >= heals.most) continue;
+        healed.add(key);
+        return { op: { ...op, amount: heals.amount }, by: plan.label };
+      }
       return null;
     })();
     // What the use of an ability healed its user already, told again beside it.
@@ -1187,6 +1221,7 @@ export function applySheetCommandTags(
     }
     const written = rolled?.op ?? op;
     parsed.op = written;
+    const before = { ...live };
     const results = targets.cards.map((card) => ({
       card,
       result:
@@ -1200,6 +1235,9 @@ export function applySheetCommandTags(
               restored(card) ??
               settleDying(card, written, live[normalizeCharacterLookupName(card.name)], applyTo(card, written))),
     }));
+    if (op.op === "spend")
+      for (const { card, result } of results)
+        if (result.ok) spentByHand(card, before[normalizeCharacterLookupName(card.name)], op.pool);
     // One target reads as the value alone; a party tag has to say whose value each one is.
     const many = results.length > 1;
     const applied = results.flatMap((entry) =>

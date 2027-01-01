@@ -175,6 +175,7 @@ import {
   storyNightAfterArrival,
   storyNightMends,
   storyNightWakes,
+  hoursBesideWalk,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -13710,7 +13711,8 @@ export function createGenerationRunner(
                   ) +
                   storyHoursAfterDays(fullResponse)
               : turnToldWalk && turnToldWalk.days > 0
-                ? 0
+                ? // (a few steps on the map before a night's rest are not the night: Pathfinder playtest N100, 2027-01-01)
+                  hoursBesideWalk(turnHoursTold, turnToldWalk.days)
                 : // a rest taken on the map is already on the clock, and the turn only tells it (Sonnet company
                   // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
                   // (a few minutes told are what came after it: the walk to town, Pathfinder playtest N53)

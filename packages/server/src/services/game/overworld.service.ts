@@ -1699,8 +1699,20 @@ export function createOverworld(db: DB) {
       const tags = answeredGamePlaces((await gameRepliesBefore(db, chatId)).scoped).map(({ place }) => place);
       const same = (place: { name?: string }) => place.name?.toLowerCase() === placeName.toLowerCase();
       const first = tags.findIndex(same);
+      // (or it left on the map, which keeps the last place the story had told then: Pathfinder playtest N100, 2027-01-01)
+      const roamed = (meta.gameWorldAt as { place?: unknown } | null)?.place;
+      let run = tags.length;
+      while (run > 0 && same(tags[run - 1]!)) run--;
+      const leftFrom =
+        typeof roamed === "string" && !keptOutSpots(meta).some((spot) => spot.place === roamed)
+          ? tags
+              .slice(0, run)
+              .map(({ name }) => name?.toLowerCase())
+              .lastIndexOf(roamed.toLowerCase())
+          : -1;
+      const byMap = leftFrom >= first && tags.slice(leftFrom + 1, run).some(({ name }) => !!name);
       const left = tags.findIndex((place) => place.out);
-      if (first < 0 || left < first || tags.some((place) => place.out && same(place))) return;
+      if (first < 0 || (left < first && !byMap) || tags.some((place) => place.out && same(place))) return;
     }
     // The screen goes in with the story, as it went out with it (Sonnet OSE playtest N47, 2026-12-31: at a stall in the
     // town, with the fields outside it on the screen).
