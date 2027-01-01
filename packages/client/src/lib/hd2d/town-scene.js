@@ -448,10 +448,19 @@ function* raiseWorld(spec, day, season, arriveAt) {
     lay(new THREE.ConeGeometry(.035, 1, 4), reeds, snow || autumn ? [0xb89a58, 0xa08048, 0xc8ac68, 0x8c7a44] : [0x6c8a3c, 0x7f9a48, 0x587a34, 0xa09a50], ([x, z, h, r]) => M.compose(V(x, -.35 + h / 2, z), Q4.setFromEuler(new THREE.Euler((r - .5) * .35, 0, (((r * 7) % 1) - .5) * .35)), V(1, h, 1)));
     lay(new THREE.CircleGeometry(1, 9, .3, 5.7), pads, autumn ? [0x7a8a3a, 0x94823a, 0x5f7a38] : [0x4f8a48, 0x3f7a40, 0x6a9a4c], ([x, z, h, r]) => M.compose(V(x, -.33, z), Q4.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, r * 6.28)), V(h, h, 1))); }
   // banks: dressed stone where water meets land, timber under piers; the beach slopes in on its own
+  const landK = (k) => k && !WATERK.has(k) && k !== 'bridge' && k !== 'beach', brookCorner = (x, y, ax, ay) => !XK && at(x, y) === 'stream' && landK(at(x + ax, y)) && landK(at(x, y + ay));
+  const brookCut = (x, y, dx, dy) => dx ? brookCorner(x, y, dx, 1) || brookCorner(x, y, dx, -1) : brookCorner(x, y, 1, dy) || brookCorner(x, y, -1, dy);   // an edge the eased bend below already crosses
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (!WATERK.has(at(x, y))) continue;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (WATERK.has(n) || n === 'beach') continue; const k = n === 'pier' || (LAKE && !spec.cpop) ? 'wood' : 'stone';
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + dx, y + dy); if (WATERK.has(n) || n === 'beach') continue; if (brookCut(x, y, dx, dy)) continue; const k = n === 'pier' || (LAKE && !spec.cpop) ? 'wood' : 'stone';
       if (dy < 0) cube(k, x, -.4, y - .08, x + 1, .02, y, 32, 32, 'b'); else if (dy > 0) cube(k, x, -.4, y + 1, x + 1, .02, y + 1.08, 32, 32, 'b');
       else if (dx < 0) cube(k, x - .08, -.4, y, x, .02, y + 1, 32, 32, 'b'); else cube(k, x + 1, -.4, y, x + 1.08, .02, y + 1, 32, 32, 'b'); } }
+  // a brook's banks ease round its bends: where the water turns a square corner, the bank cuts across it on the diagonal, turf above a stone face
+  // (fantasy panels r7-r10 2027-01-01: the town brook's banks stepped in square notches)
+  if (!XK) for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (at(x, y) !== 'stream') continue;
+    for (const [ax, ay] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { if (!brookCorner(x, y, ax, ay)) continue;
+      const Cx = x + (ax > 0 ? 1 : 0), Cz = y + (ay > 0 ? 1 : 0), h = hAt(Cx, Cz) + .04, c = V(Cx, h, Cz), m1 = V(Cx - ax, h, Cz), m2 = V(Cx, h, Cz - ay);
+      quadF(snow ? 'turf' : 'turf', [c, m1, m2], V(Cx, h + 9, Cz));
+      quadF('stone', [V(m1.x, -.4, m1.z), V(m2.x, -.4, m2.z), V(m2.x, h, m2.z), V(m1.x, h, m1.z)], V(x + .5, 0, y + .5)); } }
   // terraces: where one cell's ground stands above its neighbour's (a house platform, a churchyard wall, a cut into the hill) a dressed-stone face fills the step
   Bk.setLift(0);
   for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { if (WATERK.has(at(x, y))) continue;
