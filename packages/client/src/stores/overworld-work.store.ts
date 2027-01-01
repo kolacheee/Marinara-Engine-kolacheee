@@ -2,12 +2,14 @@
 // research runs on a clock the player can watch or stop, and only reaches the server when it is done.
 // The menus stay open to use meanwhile; the party does not walk until the work is done or stopped.
 import { create } from "zustand";
-import { gameWorkRealMs } from "@marinara-engine/shared";
+import { gameWorkRealMs, type GameLifeSkill } from "@marinara-engine/shared";
 
 export interface OverworldWorkJob {
   label: string;
   who?: string;
-  /** Real milliseconds the work takes at 1× speed. */
+  /** The life skill at work, for the worker's animation on the map. */
+  skill?: GameLifeSkill;
+  /** Real milliseconds the work takes. */
   ms: number;
   /** Real milliseconds worked so far. */
   done: number;
@@ -16,7 +18,7 @@ export interface OverworldWorkJob {
 interface OverworldWorkState {
   job: OverworldWorkJob | null;
   /** Resolves true once the work is done, false if it was stopped or another job was refused. */
-  run: (job: { label: string; who?: string; minutes: number }) => Promise<boolean>;
+  run: (job: { label: string; who?: string; skill?: GameLifeSkill; minutes: number }) => Promise<boolean>;
   stop: () => void;
 }
 
@@ -34,9 +36,9 @@ const end = (done: boolean) => {
 
 export const useOverworldWorkStore = create<OverworldWorkState>((set, get) => ({
   job: null,
-  run: ({ label, who, minutes }) => {
+  run: ({ label, who, skill, minutes }) => {
     if (get().job) return Promise.resolve(false);
-    set({ job: { label, who, ms: gameWorkRealMs(minutes), done: 0 } });
+    set({ job: { label, who, skill, ms: gameWorkRealMs(minutes), done: 0 } });
     return new Promise<boolean>((resolve) => {
       finish = resolve;
       let last = performance.now();

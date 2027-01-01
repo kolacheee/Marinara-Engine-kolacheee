@@ -142,7 +142,8 @@ export function CampPage({
         const label = t(body.kind === "research" ? "game.work.research" : "game.work.craft", {
           item: recipe?.output.item ?? "",
         });
-        if (!(await useOverworldWorkStore.getState().run({ label, who: by?.name, minutes }))) return;
+        if (!(await useOverworldWorkStore.getState().run({ label, who: by?.name, skill: skill ?? undefined, minutes })))
+          return;
       }
       const spot = await useGameMenuStore.getState().partySpot?.();
       const done = await craftMutation.mutateAsync({ chatId, body, ...(spot ? { at: spot } : {}) });

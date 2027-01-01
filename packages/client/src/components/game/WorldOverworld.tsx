@@ -625,7 +625,7 @@ export function WorldOverworld({
           const minutes = WORLD_GATHER_MINUTES[kind] * gameLifeSkillPerks(by?.level ?? 1).time;
           const done = await useOverworldWorkStore
             .getState()
-            .run({ label: t(`game.work.gather.${kind}`), who: by?.name, minutes });
+            .run({ label: t(`game.work.gather.${kind}`), who: by?.name, skill, minutes });
           if (!done) return;
         }
         const spot = scene3dRef.current?.partyAt();
