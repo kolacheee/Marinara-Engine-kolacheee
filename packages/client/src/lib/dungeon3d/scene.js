@@ -180,7 +180,7 @@ export async function mountDungeon3d(host, opts) {
   // (a map made by hand calls its props what they are: the model of that, where there is one)
   const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : /^(?:the_1920s|modern)/.test(opts.setting || '') && !house ? PERIOD_PROPS[map.set] : /^(?:post_apo|cyber|space)/.test(opts.setting || '') && !house && map.set === 'dungeon_sewer' ? PERIOD_PROPS.dungeon_sewer : null;   // eastern or period pieces for medieval ones
   const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => (slot === 3 && map.set === 'dungeon_sewer' && /^the_1920s/.test(opts.setting || '') ? null : east[slot]) || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
-  const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
+  const holes = new Set(), props = [], lights = [], lateBox = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
   // a prop faces away from the wall it stands against (or the room, when free)
   const facing = (x, y) => solid(x, y - 1) ? 0 : solid(x - 1, y) ? Math.PI / 2 : solid(x + 1, y) ? -Math.PI / 2 : solid(x, y + 1) ? Math.PI : 0;
@@ -301,7 +301,7 @@ export async function mountDungeon3d(host, opts) {
     m.rotation.x = -Math.PI / 2; m.position.set(r.x + r.w / 2, .006, r.y + r.h / 2); m.receiveShadow = true; scene.add(m);
     const rr = rngOf(map.seed * 13 + k), east = house.kit === 'eastern', free = (x, y) => G(x, y) === 'floor' && P(x, y) < 0 && !linkAt.has(I(x, y));
     const spots = [[r.x + (r.w >> 1), r.y + (r.h >> 1), east && /incense/i.test(map.roomNames?.[map.rooms.indexOf(r)] || '') ? 1 : 0], ...[[r.x + 1, r.y + 1], [r.x + r.w - 2, r.y + 1], [r.x + 1, r.y + r.h - 2], [r.x + r.w - 2, r.y + r.h - 2]].sort(() => rr() - .5).slice(0, 1 + Math.floor(rr() * 3)).map(([x, y]) => [x, y, 2])];   // trees in corners by seed
-    for (const [x, y, kind] of spots) { if (!free(x, y) || r.w < 5 || r.h < 4) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g); courtPiece(g, rr, kind, east); solids.push([x + .15, y + .15, x + .85, y + .85]); }
+    for (const [x, y, kind] of spots) { if (!free(x, y) || r.w < 5 || r.h < 4) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g); lateBox.push(g); courtPiece(g, rr, kind, east); solids.push([x + .15, y + .15, x + .85, y + .85]); }
     addLight(r.x + r.w / 2, 3.6, r.y + r.h / 2, 4.6, Math.max(r.w, r.h) * 1.4, 0xeef0ff, 3);
   }
 
@@ -318,7 +318,7 @@ export async function mountDungeon3d(host, opts) {
       if (G(x, y) !== 'floor' || P(x, y) >= 0 || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => G(x + dx, y + dy) !== 'floor' || P(x + dx, y + dy) >= 0)) continue;
       const d = dist[I(x, y)]; if (d > far) { far = d; best = [x, y]; } }
     if (best && far > 8) {
-      const [hx, hy] = best, rnd = rngOf(map.seed * 31 + 7), g = new THREE.Group(); g.position.set(hx + .5, 0, hy + .5); scene.add(g);
+      const [hx, hy] = best, rnd = rngOf(map.seed * 31 + 7), g = new THREE.Group(); g.position.set(hx + .5, 0, hy + .5); scene.add(g); lateBox.push(g);
       const gold = plain(0xd8a838, { metal: .75, rough: .35 }), dull = plain(0x9a7a3a, { metal: .6, rough: .5 }), bone = plain(0xd8d0b8, { rough: .9 });
       const coin = new THREE.CylinderGeometry(.045, .045, .012, 8);
       for (let i = 0; i < 70; i++) { const a = rnd() * 6.28, rr = Math.sqrt(rnd()) * .42, m = new THREE.Mesh(coin, rnd() < .7 ? gold : dull); m.position.set(Math.cos(a) * rr, .01 + (.42 - rr) * .32 * rnd(), Math.sin(a) * rr); m.rotation.set((rnd() - .5) * .9, 0, (rnd() - .5) * .9); g.add(m); }
@@ -333,7 +333,8 @@ export async function mountDungeon3d(host, opts) {
   }
 
   // ---------- floor ----------
-  const underBridge = (x, y, a) => { const b = buildPiece('bridge', { style: look.under, seed: x * 7 + y }); b.position.set(x + .5, 0, y + .5); b.rotation.y = a * Math.PI / 2; b.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(b); };
+  const bridgeAt = new Set();   /* (a railed bridge is no place to stand: round-56 panels, railings through members) */
+  const underBridge = (x, y, a) => { bridgeAt.add(I(x, y)); const b = buildPiece('bridge', { style: look.under, seed: x * 7 + y }); b.position.set(x + .5, 0, y + .5); b.rotation.y = a * Math.PI / 2; b.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(b); };
   const plane = (x, y, h, span) => { const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); g.translate(x + .5, h, y + .5);
     const uv = g.attributes.uv, pos = g.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, pos.getX(k) / span, -pos.getZ(k) / span); return g; };
   { const fl = [], lq = [], cols = [];
@@ -599,7 +600,7 @@ export async function mountDungeon3d(host, opts) {
     if (look.gutter) { const wt = rep(tex('m/water'), 2, .4);
       const wm = new THREE.MeshStandardMaterial({ map: wt, color: 0x6a7a50, roughness: .08, metalness: .3, emissive: new THREE.Color(0x182410), emissiveIntensity: .6 }), kerb = look.trimMat, plank = M('wood', { color: 0x8a6a48 });
       for (const r of map.rooms || []) { const along = r.w >= r.h, L = along ? r.w : r.h; if (L < 4) continue;
-        const cx = r.x + r.w / 2, cz = r.y + r.h / 2, g = new THREE.Group(); g.position.set(cx, 0, cz); if (!along) g.rotation.y = Math.PI / 2; scene.add(g);
+        const cx = r.x + r.w / 2, cz = r.y + r.h / 2, g = new THREE.Group(); g.position.set(cx, 0, cz); if (!along) g.rotation.y = Math.PI / 2; scene.add(g); lateBox.push(g);
         const ch = new THREE.Mesh(new THREE.PlaneGeometry(L - .2, .5), wm); ch.rotation.x = -Math.PI / 2; ch.position.y = .012; ch.receiveShadow = true; g.add(ch);
         for (const sd of [-1, 1]) box(L - .2, .05, .06, kerb, 0, .025, sd * .28, g);
         for (let i = 1; i < L - 1; i += 3) box(.3, .03, .66, plank, -L / 2 + i + .5, .05, 0, g); } }
@@ -661,7 +662,7 @@ export async function mountDungeon3d(host, opts) {
         if (grp.length <= 2 && grp.every(([x, y]) => inside(x, y) && [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([dx, dy]) => wallAt.has(I(x + dx, y + dy)) || !solid(x + dx, y + dy)))) for (const [x, y] of grp) { pier.add(I(x, y)); if (grp.length <= 2 && !look.station && (!house || house.kind === 'temple')) column.add(I(x, y)); } } }
     // a one- or two-cell pier is drawn as a column (base, shaft, capital), not a block whose dark top reads as a hole
     const colGroups = [], colCut = (y, cut, s = cut) => y >= cut && y - s <= 2;   // (a cut column leaves a capped stub, never a hole: round-8 panels)
-    for (const k of column) { const x = k % MW, y = (k - x) / MW, g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g); colGroups.push([y, g]);
+    for (const k of column) { const x = k % MW, y = (k - x) / MW, g = new THREE.Group(); g.position.set(x + .5, 0, y + .5); scene.add(g); lateBox.push(g); colGroups.push([y, g]);
       if (east && east === PERIOD_PROPS[map.set] && map.set !== 'dungeon_crypt' || /^post_apo/.test(opts.setting || '') && !house && !look.station && map.set !== 'dungeon_crypt') {   // a later world's piers: square concrete, stained and chipped
         const cm = plain(0x8a8880, { rough: .95 }); box(.56, WH, .56, cm, 0, WH / 2, 0, g); box(.6, .14, .6, plain(0x4a4a44, { rough: 1 }), 0, .07, 0, g);
         if (hash(x, y, 91) < .5) box(.04, .5 + hash(x, y, 92) * .6, .58, plain(0x5a4a30, { rough: 1 }), .27, .6, 0, g); continue; }
@@ -788,7 +789,7 @@ export async function mountDungeon3d(host, opts) {
     // where they are seen: never straight behind another member in the camera's view, never just north of a wall that
     // would hide their legs; four abreast first (round-9 panels)
     const gAt = new Set((opts.gather || []).map((g) => I(g.at.x, g.at.y)));   /* (gathering nodes are drawn after the party stands: round-53 panels, a member sunk into an ore boulder) */
-    let strict = true; const looseBlocked = (x, y) => { const s1 = strict; strict = false; const b = blocked(x, y); strict = s1; return b; }, blocked = (x, y) => !open(x, y) || gAt.has(I(x, y)) || nearBox(x + .5, y + .5, .12) || x === at0.x && y === at0.y || map.entrance && Math.abs(x - map.entrance.x) <= (strict ? 1 : 0) && Math.abs(y - map.entrance.y) <= (strict ? 1 : 0) ||   /* (nobody on the cell the party came in by: round-13 panels, a member on the hatch) */ G(x, y) === 'liquid' || trapAt.has(I(x, y)) || P(x, y) >= 0 || linkAt.has(I(x, y)) || strict && across(x, y) !== null || hits(x + .5, y + .5, .3);   // (no member in a doorway, gate, grate or stair: round-10 panels)
+    let strict = true; const onBridge = (x, y) => bridgeAt.has(I(x, y)), looseBlocked = (x, y) => { const s1 = strict; strict = false; const b = blocked(x, y); strict = s1; return b; }, blocked = (x, y) => !open(x, y) || gAt.has(I(x, y)) || onBridge(x, y) || nearBox(x + .5, y + .5, .12) || x === at0.x && y === at0.y || map.entrance && Math.abs(x - map.entrance.x) <= (strict ? 1 : 0) && Math.abs(y - map.entrance.y) <= (strict ? 1 : 0) ||   /* (nobody on the cell the party came in by: round-13 panels, a member on the hatch) */ G(x, y) === 'liquid' || trapAt.has(I(x, y)) || P(x, y) >= 0 || linkAt.has(I(x, y)) || strict && across(x, y) !== null || hits(x + .5, y + .5, .3);   // (no member in a doorway, gate, grate or stair: round-10 panels)
     let RX = 3, RY = 2; const gather = () => {
     const reach = new Map([[I(at.x, at.y), 0]]), q = [[at.x, at.y]];
     while (q.length) { const [x, y] = q.shift(), d = reach.get(I(x, y)); if (d >= RX + 1) continue;
@@ -813,16 +814,18 @@ export async function mountDungeon3d(host, opts) {
       // four abreast clear all round; four abreast clear on the camera side; two and two; then the same in any room near by
       const row = [...Array(n)].map((_, k2) => [k2, 0]), pair = [[0, 0], [1, 0], [-1, -1], [2, -1]].slice(0, n);   /* (the back pair a full cell out to the sides, seen past the front pair: round-52 panels) */
       const stay = (opts.stay || map.entrance && at0.x === map.entrance.x && at0.y === map.entrance.y) && !(room0 && (room0.w < 4 || room0.w * room0.h < 14));   /* (a niche too small for four is framed from the room beside it: round-44 panels) */   /* (a party coming in, or sent to a room, keeps to it: round-53 panels, zooms lost the hatch and heart shots the heart) */
-      const tiers = [[row, 2, true], [row, 1, true], ...(stay ? [[row, 0, true], [[[0, 0], [1, 0], [3, 0], [4, 0]].slice(0, n), 0, true]] : [[row, 2, false], [row, 1, false]]),   /* (a small hatch room: four abreast along its far wall, only the camera side kept clear, round-54 panels) */ [pair, 2, true], [pair, 1, true], ...(stay ? [] : [[pair, 2, false], [pair, 1, false]]), ...(stay ? [[pair, 0, true]] : [[row, 0, false], [pair, 0, false]])];   /* (a last resort still keeps off what is drawn, never the old gathering: round-55 panels) */   /* (every cell of the two-and-two passes the same clearance as a row: round-53 panels) */   /* (four abreast in a room near by beats two and two in a passage) */
+      const tiers = [[row, 2, true], [row, 1, true], ...(stay ? [[row, 0, true], [[[0, 0], [1, 0], [3, 0], [4, 0]].slice(0, n), 0, true]] : [[row, 2, false], [row, 1, false]]),   /* (a small hatch room: four abreast along its far wall, only the camera side kept clear, round-54 panels) */ [pair, 2, true], [pair, 1, true], ...(stay ? [] : [[pair, 2, false], [pair, 1, false]]), ...(stay ? [[pair, 0, true]] : [])];   /* (loose rungs away from the room go to the scored search below: round-56 panels, a pair packed among crates) */   /* (a last resort still keeps off what is drawn, never the old gathering: round-55 panels) */   /* (every cell of the two-and-two passes the same clearance as a row: round-53 panels) */   /* (four abreast in a room near by beats two and two in a passage) */
       let best = null;
       for (const [shape, strict, own] of tiers) { let bs = 1e9; const near0 = strict < 1 ? (x, yy) => across(x, yy) !== null || map.entrance && x === map.entrance.x && (yy === map.entrance.y || yy === map.entrance.y + 1) : () => false;   /* (nor straight before it, hiding it) */   /* (the far-wall row may stand beside the hatch, never on it or in a doorway) */
         const ry = own ? (stay && !room0 ? 3 : 4) : 7, rx = own ? (stay && !room0 ? 5 : 7) : 10; for (let y = at.y - ry; y <= at.y + ry; y++) for (let x0 = at.x - rx; x0 <= at.x + rx - 3; x0++) {
-          let ok = true; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; ok = ok && (strict < 1 ? !looseBlocked(x, yy) && !near0(x, yy) : !blocked(x, yy)) && (strict > 1 ? !near1(x, yy) : strict < 1 || P(x - 1, yy) < 0 && P(x + 1, yy) < 0 && !hits(x + .5, yy + .5, .5) && !nearBox(x + .5, yy + .5, .35)) && (!own || inRoom(room0, x, yy)); }
+          let ok = true; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; ok = ok && (strict < 1 ? !looseBlocked(x, yy) && !near0(x, yy) : !blocked(x, yy)) && (strict > 1 ? !near1(x, yy) : strict < 1 ? !nearBox(x + .5, yy + .5, .22) : P(x - 1, yy) < 0 && P(x + 1, yy) < 0 && !hits(x + .5, yy + .5, .5) && !nearBox(x + .5, yy + .5, .45) && !nearBox(x + .5, yy + .1, .35)) && (!own || inRoom(room0, x, yy)); }
           for (const [dx, dy] of shape) if (ok && dy === 0) { const x = x0 + dx; ok = (strict < 1 ? open(x, y + 1) && (P(x, y + 1) < 0 || map.entrance && x === map.entrance.x && y + 1 === map.entrance.y) : !blocked(x, y + 1)) && !solid(x, y + 1) && (strict > 1 ? !near1(x, y + 1) : P(x, y + 1) < 0 && (strict < 1 || !nearBox(x + .5, y + 1.5, .2))); }
           if (!ok) continue; let d = Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.3, hid = 0; if (opts.stay) for (const [dx, dy] of shape) for (let k = 1; k <= 2; k++) if (P(x0 + dx, y + dy + k) >= 0 || nearBox(x0 + dx + .5, y + dy + k + .5, 0)) { hid++; break; } if (hid && strict >= 1) continue; d += hid * 4;   /* (in a heart or other room, never behind the coffin or altar from the camera: round-44 panels) */ if (d < bs) { bs = d; best = { x0, y, shape }; } }
         if (best) { best.tier = tiers.findIndex((t) => t[0] === shape && t[1] === strict && t[2] === own); break; } }
+      if (!best) { const box = [[0, 0], [1, 0], [0, -1], [1, -1]].slice(0, n); let bs = 1e9; for (const [shape, strict] of [[row, 2], [row, 1], [pair, 2], [pair, 1], [row, 0], [pair, 0], [row, -1], [pair, -1], [box, -1]]) { const pen = { 2: 0, 1: 3, 0: 6, '-1': 10 }[strict] + (shape === row ? 0 : shape === pair ? 2 : 6); for (let y = at.y - 12; y <= at.y + 12; y++) for (let x0 = at.x - 14; x0 <= at.x + 11; x0++) { let ok = true; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; ok = ok && !(strict < 0 ? looseBlocked(x, yy) || P(x, yy) >= 0 : blocked(x, yy)) && (strict > 1 ? !near1(x, yy) : strict < 1 ? !nearBox(x + .5, yy + .5, .22) : P(x - 1, yy) < 0 && P(x + 1, yy) < 0 && !hits(x + .5, yy + .5, .5) && !nearBox(x + .5, yy + .5, .45) && !nearBox(x + .5, yy + .1, .35)); } for (const [dx, dy] of shape) if (ok && dy === 0 && strict >= 0) { const x = x0 + dx; ok = open(x, y + 1) && !solid(x, y + 1) && P(x, y + 1) < 0 && !blocked(x, y + 1); } if (!ok) continue; const d = Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.3 + pen; if (d < bs) { bs = d; best = { x0, y, shape, tier: 'near ' + (shape === row ? 'row' : shape === pair ? 'pair' : 'box') + strict }; } } } }   /* (a room with no spot for the party is framed from the nearest one that has: round-45/56 panels, four frames with no rung) */
+      if (best && typeof best.tier === 'number') best.tier = (best.tier >= 0 ? best.tier + ':' : '') + ((t) => (t[0] === row ? 'row' : t[0] === pair ? 'pair' : 'flank') + t[1] + (t[2] ? ' own' : ' near'))(tiers[best.tier] || [row, 0, false]);
       if (typeof window !== 'undefined') window.__formation = best ? { x: best.x0, y: best.y, tier: best.tier, stay, room: room0, at } : { none: true, stay, room: room0, at };   /* (which rung each frame took, for the panels' shot notes) */
-      if (best) { at = { x: best.x0 + 1, y: best.y }; lead.pos.set(at.x + .5, at.y + .5); if (stay && !opts.stay && map.entrance) { const cx = best.x0 + best.shape.reduce((m, [dx]) => m + dx, 0) / best.shape.length + .5; camAim = { x: (cx * 2 + map.entrance.x + .5) / 3, y: Math.max(best.y + .5, (best.y + .5 + map.entrance.y + .5) / 2) }; }   /* (a party coming in is framed with the hatch it came by: round-54 panels, 9 of 16 zooms cut it) */ let k = 0; party.forEach((C) => { if (C === lead) return; if (k === 1) k++; const [dx, dy] = best.shape[k] || [k, 0]; C.pos.set(best.x0 + dx + .5, best.y + dy + .5); k++; }); party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); return; }
+      if (best) { at = { x: best.x0 + 1, y: best.y }; lead.pos.set(at.x + .5, at.y + .5); if (stay && map.entrance && (!opts.stay || inRoom(room0, map.entrance.x, map.entrance.y))) { const cx = best.x0 + best.shape.reduce((m, [dx]) => m + dx, 0) / best.shape.length + .5; camAim = { x: (cx + map.entrance.x + .5) / 2, y: Math.max(best.y + .5, (best.y + .5 + map.entrance.y + .5) / 2) }; }   /* (a party coming in is framed with the hatch it came by: round-54 panels, 9 of 16 zooms cut it) */ let k = 0; party.forEach((C) => { if (C === lead) return; if (k === 1) k++; const [dx, dy] = best.shape[k] || [k, 0]; C.pos.set(best.x0 + dx + .5, best.y + dy + .5); k++; }); party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); return; }
     }
     const taken = [[at.x, at.y]];
     party.slice(1).forEach((C) => { if (!pool.length) { C.pos.set(at.x + .5, at.y + .5); return; }
@@ -830,6 +833,7 @@ export async function mountDungeon3d(host, opts) {
         + taken.reduce((n, [tx, ty]) => n + (tx === x && Math.abs(ty - y) <= 2 ? 30 : 0), 0);
       pool.sort((p, q2) => cost(p) - cost(q2)); const [x, y] = pool.shift(); taken.push([x, y]); C.pos.set(x + .5, y + .5); });
     party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); };
+  for (const g of lateBox) { g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g); if (!b.isEmpty() && b.max.y > .15) propBox.push([b.min.x, b.min.z, b.max.x, b.max.z]); }   /* (room centrepieces, court pieces and columns count too: round-56 panels, desks and columns touching members) */
   place(opts.at);
 
   // ---------- camera and post ----------
