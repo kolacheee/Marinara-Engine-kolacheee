@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { FAUNA, HORNS, stretched } from './fauna.js';
 import { BEAR, DOE, DONKEY, DRAGON, ELK, HIPPO, RAT, STAG, wingsOf } from './bases.js';
-import { FORMS } from './form.js';
-import { bone } from './anatomy.js';
+import { FORMS, along } from './form.js';
+import { bone, hollow, lump as knob } from './anatomy.js';
 import { SKULLS } from './skulls.js';
 import { tortoiseshell } from './shell.js';
 import { SMALL } from './small.js';
@@ -199,10 +199,12 @@ HORNS.buffalo = [{ pts: [[0.11, 0.2, 0.08], [0.3, 0.24, 0.02], [0.52, 0.24, -0.1
   QUADS.buffalo = { ...bull, horns: 'buffalo', paint: atH(bull.h, (x, y, z, leg) => ['skin', 'fur', mn(1, 0.35 + 0.5 * leg * sm(0.5, 0.2, y) + 0.2 * sm(0.6, 0.9, z))]),
     fur: (x, y, z, hx, hy, hz) => (hz > 0.42 ? 0.002 : y < 0.1 ? 0 : 0.003) };
   // a pig: pink and near hairless, no bristled ridge, the tail in a curl
-  SKULLS.pig = { ...SKULLS.boar, horns: [], nose: { at: [0, -0.04, 0.96], r: [0.1, 0.095, 0.035], slot: 'inner' }, ears: { ...SKULLS.boar.ears, tip: [0.26, 0.3, 0.26], w: 0.1, fold: 0.2, point: 0.5, open: [0.5, 0.8, 0.3] } };
+  SKULLS.pig = { ...SKULLS.boar, horns: [], lumps: [knob(0, 0.03, 0.18, 0.18, 0.2, 0.22), knob(0, 0.1, 0.34, 0.125, 0.1, 0.18, 0.08), bone([0.13, -0.05, 0.22], [0.09, -0.03, 0.46], 0.1, 0.07, 0.07), bone([0, 0.0, 0.4], [0, -0.03, 0.66], 0.15, 0.12, 0.07, 0.95), bone([0, 0.08, 0.42], [0, 0.04, 0.64], 0.05, 0.045, 0.04, 1.1), knob(0.12, -0.14, 0.2, 0.12, 0.16, 0.2, 0.08), hollow(knob(0.108, 0.07, 0.45, 0.024, 0.02, 0.03), 0.03)], jaw: [bone([0, -0.16, 0.25], [0, -0.13, 0.56], 0.085, 0.05, 0.03, 1.1)], teeth: [], dim: () => 0, nose: { at: [0, -0.03, 0.775], r: [0.115, 0.1, 0.04], slot: 'inner' }, ears: { ...SKULLS.boar.ears, tip: [0.26, 0.3, 0.26], w: 0.1, fold: 0.2, point: 0.5, open: [0.5, 0.8, 0.3] } };
   // a pig's body: the boar's with a belly that hangs low, so the legs show short and stout
   const stout = (rows) => rows?.map(([a, y, b, n, w, ...r]) => [(a + b) / 2 + ((a - b) / 2) * 1.3, y, (a + b) / 2 - ((a - b) / 2) * 1.3, n, w * 1.3, ...r]);
-  FORMS.pig = { ...FORMS.boar, fore: stout(FORMS.boar.fore), hind: stout(FORMS.boar.hind), more: [...(FORMS.boar.more ?? []), bone([0, 0.44, 0.3], [0, 0.42, -0.38], 0.19, 0.18, 0.08, 0.6)] };
+  FORMS.pig = { ...FORMS.boar, fore: stout(FORMS.boar.fore), hind: stout(FORMS.boar.hind),
+    trunk: along([[-0.62, 0.62, 0.5, 0.04], [-0.6, 0.72, 0.42, 0.12], [-0.54, 0.81, 0.34, 0.19], [-0.36, 0.88, 0.27, 0.235], [-0.18, 0.9, 0.25, 0.25], [0, 0.9, 0.25, 0.25], [0.16, 0.89, 0.27, 0.24], [0.3, 0.87, 0.3, 0.225], [0.42, 0.84, 0.34, 0.2], [0.52, 0.79, 0.4, 0.16], [0.58, 0.72, 0.48, 0.11]]),
+    neck: [[0.3, 0.87, 0.42, 0.36, 0.2, 0], [0.46, 0.84, 0.55, 0.4, 0.19, 0], [0.6, 0.8, 0.66, 0.44, 0.17, 0]], more: [] };
   QUADS.pig = { ...boar, form: 'pig', skull: 'pig', flow: undefined, headL: boar.headL * 0.86, paint: atH(boar.h, (x, y, z, leg) => ['skin', 'inner', 0.5 * sm(0.5, 0.36, y) * sm(0.14, 0.05, ab(x)) + 0.15 * leg]),
     fur: (x, y, z, hx, hy, hz) => (y < 0.1 ? 0 : 0.0025),
     tail: { pts: [[0, 0.66, -0.58], [0.03, 0.66, -0.63], [0.06, 0.62, -0.63], [0.05, 0.58, -0.6], [0.01, 0.6, -0.6], [0.0, 0.64, -0.64]].map((q) => q.map((c) => c * boar.h)), r: [0.018, 0.015, 0.013, 0.011, 0.009, 0.003].map((c) => c * boar.h), slot2: 'skin' } };
