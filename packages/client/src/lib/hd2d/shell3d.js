@@ -246,6 +246,9 @@ export function buildShell(b, pl, X) {
     // the tower stands clear of the nave on its own ground, at the end toward the square, where that ground is open (1920s panels r14-r15 2026-12-31: the spire rose out of the nave roof)
     let tcx = cx, tcz = cz; { const o = tw / 2 + .02, ox2 = alongX ? (cx > (X0 + X1) / 2 ? X1 + o : X0 - o) : cx, oz2 = alongX ? cz : (cz > (Z0 + Z1) / 2 ? Z1 + o : Z0 - o);
       if (X.kitName && X.out && [[-1, -1], [1, -1], [-1, 1], [1, 1]].every(([a, c]) => { const px = ox2 + a * (tw / 2 - .05), pz = oz2 + c * (tw / 2 - .05); return X.out(px, pz) || (b.x0 != null && px > b.x0 && px < b.x0 + b.W && pz > b.y0 && pz < b.y0 + b.H); })) { tcx = ox2; tcz = oz2; } }
+    // some towers stand beside the west bay, on the north side of the nave, not on its axis (modern panels r3-r4, 1920s panel r5 2027-01-01: every church the same shape)
+    if (pl.mass && X.kitName && ((((b.x0 | 0) * 3 + (b.y0 | 0) * 7 + (b.id | 0)) % 5 + 5) % 5) < 2) { const sx2 = alongX ? cx : (X0 + X1) / 2 < cx ? X1 + tw / 2 - .35 : X0 - tw / 2 + .35, sz2 = alongX ? Z0 - tw / 2 + .35 : cz, nx2 = alongX ? (cx > (X0 + X1) / 2 ? X1 - tw / 2 - .4 : X0 + tw / 2 + .4) : sx2, nz2 = alongX ? sz2 : (cz > (Z0 + Z1) / 2 ? Z1 - tw / 2 - .4 : Z0 + tw / 2 + .4);
+      if (!X.out || [[-1, -1], [1, -1], [-1, 1], [1, 1]].every(([a2, c2]) => X.out(nx2 + a2 * (tw / 2 - .05), nz2 + c2 * (tw / 2 - .05)))) { tcx = nx2; tcz = nz2; } }
     const t0x = tcx - tw / 2, t1x = tcx + tw / 2, t0z = tcz - tw / 2, t1z = tcz + tw / 2;
     /* three kinds of tower by building (1920s panel r24 2026-12-31: the same cream tower and green spire on every church): a copper spire, a brick tower
        with battlements and corner pinnacles, or a tall slate broach spire */
