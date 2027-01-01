@@ -54,7 +54,14 @@ import { useSavedMessageRegex } from "../../hooks/use-saved-message-regex";
 
 import { getCurrentInputSnapshot, useChatStore } from "../../stores/chat.store";
 import { useContinueMessageStore } from "../../stores/continue-message.store";
+import { isMessageControl, scrollsSidewaysInMessage } from "../../lib/message-controls";
 import { hasActiveTextSelection } from "../../lib/text-selection";
+import {
+  keepTranscriptPlace,
+  markTranscriptPlace,
+  passTranscriptPlaceholders,
+  type TranscriptPlace,
+} from "../../lib/transcript-place";
 import { readChatMetadata } from "../../lib/chat-wizard-defaults";
 import { useChatWindowLayout } from "../../hooks/use-chat-window-layout";
 import { connectionListQuery } from "../../hooks/use-connections";
@@ -424,7 +431,7 @@ const shouldIgnoreIntuitiveSwipeTarget = (
   target: EventTarget | null,
   { allowEmptyMainComposer = false }: { allowEmptyMainComposer?: boolean } = {},
 ): boolean => {
-  if (hasActiveTextSelection()) return true;
+  if (hasActiveTextSelection() || isMessageControl(target)) return true;
   if (!(target instanceof Element)) return false;
   if (
     allowEmptyMainComposer &&
@@ -912,7 +919,7 @@ const LocalChatArea = memo(function LocalChatArea({
   const lastAppError = useUIStore((s) => s.lastAppError);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const prevScrollHeightRef = useRef(0);
+  const loadMorePlaceRef = useRef<TranscriptPlace | null>(null);
   const isLoadingMoreRef = useRef(false);
   const intuitiveTouchStartRef = useRef<{ x: number; y: number; target: EventTarget | null } | null>(null);
   const swipeActionSeq = useRef(0);
@@ -1194,6 +1201,7 @@ const LocalChatArea = memo(function LocalChatArea({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useChatMessages(activeChatId, messagePageSize, !!chat);
   const messages = useMemo<MessageWithSwipes[] | undefined>(
     () => flattenLoadedMessagePages(msgData?.pages, messagePageSize),
@@ -3880,6 +3888,7 @@ const LocalChatArea = memo(function LocalChatArea({
       const target = event.target;
       // On a message, ↑ moves to the message above (lib/message-keys.ts).
       if (target instanceof Element && target.closest("[data-message-id]")) return;
+      if (isMessageControl(target)) return;
       if (target instanceof Element) {
         // Allow recall when the chat input textarea is focused but empty
         // (shell-style). Otherwise leave typing/editing alone.
@@ -3971,7 +3980,12 @@ const LocalChatArea = memo(function LocalChatArea({
       const target = event.target;
       const surface = closestChatScrollSurface(target);
       axisLocked = false;
-      if (event.touches.length !== 1 || !surface || shouldIgnoreIntuitiveSwipeTarget(target)) {
+      if (
+        event.touches.length !== 1 ||
+        !surface ||
+        shouldIgnoreIntuitiveSwipeTarget(target) ||
+        scrollsSidewaysInMessage(target)
+      ) {
         intuitiveTouchStartRef.current = null;
         return;
       }
@@ -4677,17 +4691,19 @@ const LocalChatArea = memo(function LocalChatArea({
   // Preserve scroll position when older messages are prepended
   const pageCount = msgData?.pages.length ?? 0;
   useLayoutEffect(() => {
-    if (isLoadingMoreRef.current && scrollRef.current && !isFetchingNextPage) {
-      const newScrollHeight = scrollRef.current.scrollHeight;
-      scrollRef.current.scrollTop += newScrollHeight - prevScrollHeightRef.current;
-      isLoadingMoreRef.current = false;
+    if (!isLoadingMoreRef.current || !scrollRef.current) return;
+    if (isFetchingNextPage) {
+      loadMorePlaceRef.current = passTranscriptPlaceholders(scrollRef.current, loadMorePlaceRef.current);
+      return;
     }
+    keepTranscriptPlace(scrollRef.current, loadMorePlaceRef.current);
+    isLoadingMoreRef.current = false;
   }, [pageCount, isFetchingNextPage]);
 
   const handleLoadMore = useCallback(() => {
     if (!hasNextPage || isFetchingNextPage) return;
     if (scrollRef.current) {
-      prevScrollHeightRef.current = scrollRef.current.scrollHeight;
+      loadMorePlaceRef.current = markTranscriptPlace(scrollRef.current);
       isLoadingMoreRef.current = true;
     }
     fetchNextPage();
@@ -4799,7 +4815,7 @@ const LocalChatArea = memo(function LocalChatArea({
       // Only engage the roleplay-surface scroll-preservation handshake when that
       // surface is actually mounted; otherwise the flag would be set forever.
       if (scrollRef.current) {
-        prevScrollHeightRef.current = scrollRef.current.scrollHeight;
+        loadMorePlaceRef.current = markTranscriptPlace(scrollRef.current);
         isLoadingMoreRef.current = true;
       }
       // Everything back to the target (and a few above it) in one request, not a page at a time: 20 per page took
@@ -5051,6 +5067,7 @@ const LocalChatArea = memo(function LocalChatArea({
                 isLoading={isLoading}
                 hasNextPage={!!hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
                 fetchNextPage={fetchNextPage}
                 pageCount={pageCount}
                 totalMessageCount={totalMessageCount}
@@ -5201,6 +5218,8 @@ const LocalChatArea = memo(function LocalChatArea({
                 isLoading={isLoading}
                 hasNextPage={!!hasNextPage}
                 isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                pageCount={pageCount}
                 isStreaming={isTextStreaming}
                 generationVisualsPaused={isStreaming || agentProcessing}
                 agentProcessing={agentProcessing}
