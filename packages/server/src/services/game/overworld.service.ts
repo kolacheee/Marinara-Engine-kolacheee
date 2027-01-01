@@ -162,7 +162,11 @@ import {
   type WorldPresent,
   worldTownRecipes,
   worldRecipeNotes,
+  worldRecipePlans,
+  worldRecipesResearched,
   worldRecipesUnknown,
+  worldResearchWork,
+  WORLD_RESEARCH_AHEAD,
   marinaraGameItemPlace,
   marinaraItemIdByName,
   marinaraItemPriceInCoin,
@@ -367,6 +371,15 @@ export const actOverworldSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
   z.object({ kind: z.literal("camp"), rooms: z.boolean().optional(), at: overworldPointSchema.optional() }).strict(),
+  // found notes worked out at a study desk, so the whole company can make the recipe (market.ts)
+  z
+    .object({
+      kind: z.literal("research"),
+      recipe: z.string().max(40),
+      by: z.string().max(200).optional(),
+      at: overworldPointSchema.optional(),
+    })
+    .strict(),
   z
     .object({
       kind: z.literal("buy"),
@@ -680,10 +693,13 @@ export function createOverworld(db: DB) {
         ? (await overworldRecipes(chatId, meta, world)).find((each) => each.id === body.recipe)
         : undefined;
     if (body.kind === "craft" && !recipe) return new GameRouteRefusal(404, { error: "No such recipe." });
-    if (recipe) {
+    if (recipe && worldRecipesUnknown([recipe], worldRecipesResearched(meta)).length) {
       const carried = normalizeGameInventoryStacks(meta.gameInventory).map((stack) => stack.name);
-      if (worldRecipesUnknown([recipe], carried).length)
-        return new GameRouteRefusal(409, { error: `The party has yet to find the recipe for ${recipe.output.item}.` });
+      return new GameRouteRefusal(409, {
+        error: worldRecipePlans([recipe], carried, worldRecipesResearched(meta)).length
+          ? `The recipe for ${recipe.output.item} has to be researched at a study desk before anyone can make it.`
+          : `The party has yet to find the recipe for ${recipe.output.item}.`,
+      });
     }
     const station = body.kind === "camp" ? "camp" : recipe!.station;
     if (station !== "camp" && !inTown)
@@ -1393,6 +1409,7 @@ export function createOverworld(db: DB) {
       : worldTownRecipes(world, town.id, day, await overworldRecipes(chatId, meta, world))) {
       const name = worldRecipeNotes(recipe);
       if (owned.some((each) => each.toLowerCase() === name.toLowerCase())) continue;
+      if (worldRecipesResearched(meta).includes(recipe.id)) continue;
       const cost = Math.max(1, Math.round(price * dayFood));
       goods.push({ supply: "recipe", name, price: cost, said: worldHomeSaid(cost, money.family) });
     }
@@ -2148,6 +2165,106 @@ export function createOverworld(db: DB) {
       };
     });
     return Boolean(committed);
+  }
+
+  /** Research (the owner 2027-01-01, as in Kenshi): one of the party works out found notes at a study desk in a
+   *  settlement. It takes hours by the recipe's level, the researcher learns Research by it, and from then on the
+   *  whole company knows the recipe. Notes more than three levels past the researcher are too advanced yet. */
+  async function overworldResearch(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld,
+    body: { recipe: string; by?: string },
+  ) {
+    const { here, walk, at: stoodAt, out } = await overworldPlace(chatId, meta, world);
+    if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
+    const place = here ? world.world.places.find((each) => each.id === here) : undefined;
+    const stood = walk?.at ?? stoodAt ?? place?.at;
+    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    const town = out
+      ? undefined
+      : world.world.places.find(
+          (each) =>
+            each.rank !== undefined && Math.hypot(each.at.x - stood.x, each.at.y - stood.y) <= worldPlaceReach(each),
+        );
+    if (!town) return new GameRouteRefusal(409, { error: "Research needs a study desk in a settlement." });
+    const recipe = (await overworldRecipes(chatId, meta, world)).find((each) => each.id === body.recipe);
+    if (!recipe) return new GameRouteRefusal(404, { error: "No such recipe." });
+    const workers = await overworldWorkers(chatId, meta);
+    const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
+    let refused: string | null = null;
+    let line = "";
+    let clock: GameTime | null = null;
+    let minutes = 0;
+    let levelUp: OverworldLevelUp = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const researched = worldRecipesResearched(current);
+      if (researched.includes(recipe.id) || !recipe.source) {
+        refused = `The company already knows how to make ${recipe.output.item}.`;
+        return { stacks, journal: [], value: null };
+      }
+      if (
+        !worldRecipePlans(
+          [recipe],
+          stacks.map((stack) => stack.name),
+          researched,
+        ).length
+      ) {
+        refused = `The party has no notes for ${recipe.output.item} to research.`;
+        return { stacks, journal: [], value: null };
+      }
+      const probe = overworldLabour(current, workers, { skill: "research", difficulty: 1 }, crew, body.by);
+      const work = worldResearchWork(recipe, probe.level, probe.perks.time);
+      if (work.tooHard) {
+        refused = `${probe.who} can't make sense of the notes for ${recipe.output.item} yet: it needs Research level ${work.difficulty - WORLD_RESEARCH_AHEAD}.`;
+        return { stacks, journal: [], value: null };
+      }
+      const labour = overworldLabour(
+        current,
+        workers,
+        { skill: "research", difficulty: work.difficulty },
+        crew,
+        body.by,
+      );
+      minutes = work.minutes;
+      const learnt = labour.learn(minutes);
+      levelUp = learnt.up;
+      line = `${labour.who} researched the notes for ${recipe.output.item} at a study desk in ${town.name} (${Math.round((minutes / 60) * 10) / 10} h): the company can now make it`;
+      clock = addMinutes((current.gameTime as GameTime) ?? createInitialTime(), minutes);
+      const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
+      return {
+        stacks,
+        journal: [],
+        value: null,
+        metadata: {
+          gameRecipesResearched: [...researched, recipe.id],
+          gameActCount: Number(current.gameActCount ?? 0) + 1,
+          gameTime: clock,
+          gameActsPending: {
+            lines: [...pending.lines, line, ...learnt.lines].slice(-60),
+            ...(pending.notable ? { notable: true } : {}),
+          },
+          ...learnt.metadata,
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    const time = clock as GameTime | null;
+    if (!time) return new GameRouteRefusal(500, { error: "Nothing was done." });
+    await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
+    await passGameInventoryTime(db, chatId, minutes);
+    // worked in a settlement, where the party's own food is not used
+    const supplied = await overworldUseSupplies(chatId, meta, world, { awayMinutes: 0 });
+    return {
+      line,
+      recipe: recipe.id,
+      ...(levelUp ? { levelUp: levelUp as OverworldLevelUp } : {}),
+      time,
+      formatted: formatGameTime(time),
+      inventory: committed.stacks,
+      supplies: supplied?.lines ?? [],
+    };
   }
 
   async function overworldWork(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
@@ -3839,6 +3956,7 @@ export function createOverworld(db: DB) {
     if (body.kind === "order") return overworldOrder(chatId, meta, world, body);
     if (body.kind === "collect") return overworldCollect(chatId, meta, world);
     if (body.kind === "sell") return overworldSell(chatId, meta, world, body);
+    if (body.kind === "research") return overworldResearch(chatId, meta, world, body);
     if (body.kind !== "gather") return overworldCraftOrCamp(chatId, meta, world, body);
     const target = body.target;
     const spot = worldGatherNode(world, target);

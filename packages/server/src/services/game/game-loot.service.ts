@@ -43,7 +43,8 @@ import {
   normalizeGameInventoryStacks,
   worldRecipeNotes,
   worldRecipes,
-  worldRecipesUnknown,
+  worldRecipesResearched,
+  worldRecipesUnfound,
 } from "@marinara-engine/shared";
 import { dungeonSiteHere, gameDungeonFightFromMetadata } from "./dungeon-spawns.service.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -131,6 +132,8 @@ export async function planGameVictoryLoot(
     holder: "",
     log: true,
   }));
+  const recipe = await dungeonRecipeDrop(db, chatId, metadata, random);
+  if (recipe) ops.push({ op: "add" as const, name: recipe, count: 1, holder: "", log: true });
   return ops.length > 0 ? { ops } : null;
 }
 
@@ -180,33 +183,51 @@ export async function planMarinaraVictoryLoot(
     holder: "",
     log: true,
   }));
-  const recipe = away?.stealOnly ? null : await dungeonHeartRecipe(db, chatId, metadata, seed);
+  const recipe = away?.stealOnly ? null : await dungeonRecipeDrop(db, chatId, metadata, seededRandom(seed));
   if (recipe) ops.push({ op: "add" as const, name: recipe, count: 1, holder: "", log: true });
   return ops.length > 0 ? { ops, ...(book ? { rules: book } : {}) } : null;
 }
 
-/** The written recipe the heart of a ruin hides (market.ts, recipes to find): one the party hasn't got, for beating
- *  whoever holds it. */
-async function dungeonHeartRecipe(
+/** The share of fights won in a ruin's other rooms that leave notes for a recipe behind (the owner 2027-01-01: recipes
+ *  are found as drops in dungeons); its heart always does. */
+export const DUNGEON_RECIPE_ODDS = 0.2;
+
+/** A written recipe a won fight in a ruin leaves (market.ts, recipes to find): always from whoever holds its heart, now
+ *  and then from the foes of its other rooms. One the party has neither researched nor carries; the ones no shop sells
+ *  first. `random` gives 0 to 1. */
+async function dungeonRecipeDrop(
   db: DB,
   chatId: string,
   metadata: Record<string, unknown>,
-  seed: string,
+  random: () => number,
 ): Promise<string | null> {
   const fight = gameDungeonFightFromMetadata(metadata);
   if (!fight) return null;
   const setup = metadata.gameSetupConfig as Record<string, unknown> | undefined;
   const here = dungeonSiteHere({ meta: metadata, setup, world: null });
-  if (here?.key !== fight.key || here.areas.find((each) => each.area === fight.area)?.role !== "heart") return null;
+  if (here?.key !== fight.key) return null;
+  const heart = here.areas.find((each) => each.area === fight.area)?.role === "heart";
+  if (!heart && random() >= DUNGEON_RECIPE_ODDS) return null;
+  // a ruleset's own recipes are open to all, as the Game Master is told (run-generation)
+  if (metadata.gameRuleset != null) return null;
   const world = await loadGameWorld(db, chatId, metadata);
   if (!world) return null;
+  const recipes = worldRecipes(world);
   const carried = normalizeGameInventoryStacks(metadata.gameInventory).map((stack) => stack.name);
   // a ruin hides the recipes no shop sells; once those are all found, one a shop might
-  const left = worldRecipesUnknown(worldRecipes(world), carried);
+  const left = worldRecipesUnfound(recipes, carried, worldRecipesResearched(metadata));
   const hidden = left.filter((recipe) => recipe.source === "ruin");
   const unknown = hidden.length ? hidden : left;
-  const pick = [...seed].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7);
-  return unknown.length ? worldRecipeNotes(unknown[pick % unknown.length]!) : null;
+  return unknown.length ? worldRecipeNotes(unknown[Math.floor(random() * unknown.length)]!) : null;
+}
+
+/** A roll from 0 to 1 that is the same for the same seed each time it is asked, for loot worked out twice. */
+function seededRandom(seed: string): () => number {
+  let h = [...seed].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7);
+  return () => {
+    h = (Math.imul(h ^ (h >>> 15), 2246822519) + 0x9e3779b9) >>> 0;
+    return (h >>> 8) / 16777216;
+  };
 }
 
 /** The plan added to the stacks, for `applyGameInventoryChangeHeld`: what went in and what was left. */

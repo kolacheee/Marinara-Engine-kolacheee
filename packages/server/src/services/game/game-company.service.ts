@@ -65,6 +65,7 @@ import {
   worldGoodsWorth,
   worldTownTaste,
   worldTownWork,
+  worldRecipesResearched,
   worldRecipesUnknown,
   worldMarketFromMetadata,
   companyRented,
@@ -84,7 +85,6 @@ import {
   worldTools,
   companyCartLoad,
   type GameCompany,
-  type GameInventoryStack,
   type CompanyBuilding,
   type GameWorld,
   companyFreeCaptives,
@@ -320,12 +320,11 @@ function pendingWith(meta: Record<string, unknown>, tag: string) {
   return [...next, tag];
 }
 
-/** The recipes the company knows: those everybody does, and any it holds written down, in a bag or a stash. */
-function knownRecipes(world: GameWorld, company: GameCompany, stacks: readonly GameInventoryStack[]) {
+/** The recipes the company knows: those everybody does, and the ones it has researched (market.ts). */
+function knownRecipes(world: GameWorld, researched: readonly string[]) {
   // ponytail: the setting's own recipes; a ruleset's recipes (overworldRecipes) are not worked by reserves yet.
   const every = worldRecipes(world);
-  const held = [...stacks, ...Object.values(company.stashes).flatMap((s) => s.items)].map((s) => s.name);
-  const unknown = new Set(worldRecipesUnknown(every, held).map((r) => r.id));
+  const unknown = new Set(worldRecipesUnknown(every, researched).map((r) => r.id));
   return every.filter((r) => !unknown.has(r.id));
 }
 
@@ -373,7 +372,6 @@ function companyJobWorld(
   meta: Record<string, unknown>,
   world: GameWorld,
   company: GameCompany,
-  stacks: readonly GameInventoryStack[],
   money: GameHomeMoney | null,
   /** A day's food where the shops sell it (the setting's provisions price); else the money's everyday price. */
   food?: number,
@@ -383,7 +381,7 @@ function companyJobWorld(
   if (!money) return undefined;
   const day = Math.floor(companyNow(meta) / 1440);
   const every = worldRecipes(world);
-  const recipes = knownRecipes(world, company, stacks);
+  const recipes = knownRecipes(world, worldRecipesResearched(meta));
   const worth = Object.fromEntries(worldGoodsWorth(world, every));
   const nodes = worldGatherNodesOn(world, day);
   const [crop, rareCrop] = worldSeasonCrop(world, worldDrawnSeason(world, day));
@@ -501,7 +499,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
         const result = settleCompany(
           { ...meta, gameCompany: company, gameInventory: stacks, ...(stayed ? { gameReserves: stayed } : {}) },
           companyNow(meta),
-          companyJobWorld(meta, world, company, stacks, money, food, {
+          companyJobWorld(meta, world, company, money, food, {
             partyAt: (await gameRosterPlace(db, chatId, meta)).id,
             present,
           }),
@@ -629,7 +627,6 @@ export function createGameCompany(db: DB) {
           meta,
           place.world,
           company,
-          normalizeGameInventoryStacks(meta.gameInventory),
           money,
           await createOverworld(db).overworldProvisionsPrice(chatId, meta, place.world),
         )
@@ -769,7 +766,7 @@ export function createGameCompany(db: DB) {
           : [],
       guard: money ? companyGuardAsk(money.everyday, 1) : null,
       recipes: place.world
-        ? knownRecipes(place.world, company, normalizeGameInventoryStacks(meta.gameInventory)).map((r) => ({
+        ? knownRecipes(place.world, worldRecipesResearched(meta)).map((r) => ({
             id: r.id,
             name: r.output.item,
             station: companyRecipeStation(r),
@@ -1046,7 +1043,7 @@ export function createGameCompany(db: DB) {
                 throw refused("member");
               if (action.hired) pay(companyGuardAsk(money.everyday, days) * action.hired);
               const stash = companyStash(company, place.id);
-              const jobs = companyJobWorld(meta, place.world, company, inventory, money);
+              const jobs = companyJobWorld(meta, place.world, company, money);
               const { cargo, left } = companyCartLoad({
                 company,
                 placeId: place.id,
@@ -1130,7 +1127,7 @@ export function createGameCompany(db: DB) {
                 if (why) throw refused(why);
                 const job = action.job;
                 if (job.kind === "gather") {
-                  const jobs = companyJobWorld(meta, place.world, company, inventory, money);
+                  const jobs = companyJobWorld(meta, place.world, company, money);
                   const here = reserve.post.kind === "place" ? jobs?.places[reserve.post.placeId] : undefined;
                   const blocked = companyJobBlocked(company, reserve, job, here, inventory);
                   if (blocked) throw refused(blocked);
@@ -1142,7 +1139,7 @@ export function createGameCompany(db: DB) {
                 if (
                   job.kind === "craft" &&
                   (!job.recipe ||
-                    !knownRecipes(place.world, company, inventory).some(
+                    !knownRecipes(place.world, worldRecipesResearched(meta)).some(
                       (r) => r.id === job.recipe && companyRecipeStation(r) === job.station,
                     ))
                 )

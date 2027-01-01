@@ -22,7 +22,7 @@ import { worldOrdersRun } from "./service.js";
 
 export interface WorldHome {
   kind?: "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
-  stations?: Array<"forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "study">;
+  stations?: Array<"forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery">;
   shop?: boolean;
   market?: boolean;
   /** The settlement it stands in. */

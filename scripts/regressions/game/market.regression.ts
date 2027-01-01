@@ -23,6 +23,10 @@ import {
   worldRecipeNotes,
   worldRecipesLine,
   worldRecipesUnknown,
+  worldRecipePlans,
+  worldRecipesUnfound,
+  worldRecipesResearched,
+  worldResearchWork,
   worldShopOffers,
   worldShopWorth,
   marinaraItemName,
@@ -202,21 +206,44 @@ const held = [
 const taken = (count: number, quality?: "fine" | "masterwork") =>
   worldOrderStacks(held, { item: "tonic", count, quality })?.map((lot) => lot.count) ?? null;
 assert.deepEqual([taken(3), taken(2, "fine"), taken(2, "masterwork"), taken(5)], [[1, 1, 1], [1, 1], [2], null]);
-// plain recipes are known to all; one with a source only while the party holds it written down
+// plain recipes are known to all; a found one only once it is researched (the owner 2027-01-01, as in Kenshi): notes
+// held are plans to research, and a researched recipe stays known when the notes are gone
 {
-  const recipe = (id: string, source?: "town" | "ruin") => ({
+  const recipe = (id: string, source?: "town" | "ruin", difficulty?: number) => ({
     id,
     station: "camp" as const,
     inputs: [],
     output: { item: id, count: 1 },
     minutes: 30,
     source,
+    difficulty,
   });
-  const all = [recipe("Salve"), recipe("Elixir", "town"), recipe("Greatsword", "ruin")];
-  const left = worldRecipesUnknown(all, ["recipe: elixir"]);
+  const all = [recipe("Salve"), recipe("Elixir", "town", 4), recipe("Greatsword", "ruin", 8)];
+  assert.deepEqual(
+    worldRecipesUnknown(all, []).map((each) => each.id),
+    ["Elixir", "Greatsword"],
+  );
+  assert.deepEqual(
+    worldRecipesUnknown(all, ["Elixir"]).map((each) => each.id),
+    ["Greatsword"],
+    "researched, the notes no longer matter",
+  );
+  assert.deepEqual(
+    worldRecipePlans(all, ["recipe: elixir", "Salve"], []).map((each) => each.id),
+    ["Elixir"],
+    "notes held are a plan to research, not a recipe known",
+  );
+  assert.deepEqual(worldRecipePlans(all, ["recipe: elixir"], ["Elixir"]), [], "nothing left to research");
+  const left = worldRecipesUnfound(all, ["recipe: elixir"], []);
   assert.deepEqual(left.map(worldRecipeNotes), ["Recipe: Greatsword"]);
-  assert.match(worldRecipesLine(left), /cannot yet make: Greatsword\. .*"Recipe: Greatsword"/u);
+  assert.match(worldRecipesLine(left), /cannot yet make: Greatsword\. .*"Recipe: Greatsword".*research/u);
   assert.equal(worldRecipesLine([]), "");
+  assert.deepEqual(worldRecipesResearched({ gameRecipesResearched: ["Elixir", 3, ""] }), ["Elixir"]);
+  // an hour and a half a level, quicker for a practised hand, and out of reach three levels past the researcher
+  assert.deepEqual(worldResearchWork(all[1]!, 1), { difficulty: 4, minutes: 360, tooHard: false });
+  assert.equal(worldResearchWork(all[2]!, 4).tooHard, true);
+  assert.equal(worldResearchWork(all[2]!, 5).tooHard, false);
+  assert.equal(worldResearchWork(all[1]!, 1, 0.5).minutes, 180);
 }
 // selling over the counter: only goods with a price, nothing worn or fake, no further than the shops take today
 {

@@ -499,7 +499,8 @@ import {
   gameLoyaltyLine,
   gameMayJoinLine,
   worldHasMagic,
-  worldRecipesUnknown,
+  worldRecipesUnfound,
+  worldRecipesResearched,
   type WorldActsPending,
   worldWalkSchema,
   worldWalkTags,
@@ -6870,7 +6871,9 @@ export function createGenerationRunner(
                   worldGoodsEffectsLine(promptWorld, carried),
                   // recipes to find (market.ts); a ruleset's own recipes are open to all
                   chatMeta.gameRuleset == null
-                    ? worldRecipesLine(worldRecipesUnknown(worldRecipes(promptWorld), carried))
+                    ? worldRecipesLine(
+                        worldRecipesUnfound(worldRecipes(promptWorld), carried, worldRecipesResearched(chatMeta)),
+                      )
                     : "",
                   // how each companion feels about the company (game-loyalty.ts)
                   gameLoyaltyLine(
