@@ -1697,6 +1697,7 @@ export function createCombatDirectorSessions(
                     ...(enemy.proposed !== undefined ? { proposed: enemy.proposed } : {}),
                   }),
               ...(enemy.creatureType !== undefined ? { creatureType: enemy.creatureType } : {}),
+              ...(enemy.unarmed ? { unarmed: true } : {}),
               ...(enemy.tactics ? { tactics: enemy.tactics } : {}),
               ...(enemyAdjusts[index] ? { adjust: enemyAdjusts[index] } : {}),
               boss: !!enemy.boss,

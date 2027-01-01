@@ -25,7 +25,7 @@ const store = makeTempStore("check-rules");
 try {
   const { buildSkillCheckRulesetContext, resolveSkillCheckTagsInContent } =
     await import("../../../packages/server/src/services/game/skill-check-resolution.service.js");
-  const { askedBuy, withAskedBuy, withAskedPoint, withPaidCheckOnce } =
+  const { askedBuy, withAskedBuy, withAskedPoint, withPaidCheckOnce, withSharedEarnings } =
     await import("../../../packages/server/src/services/game/asked-buys.js");
   const cases: RegressionCase[] = [];
   const test = (name: string, run: RegressionCase["run"]) => cases.push({ name, run });
@@ -456,10 +456,23 @@ try {
       `${granted} [skill_check: skill="Prowl" dc="2" buy="invoke"]`,
       "You cannot declare that here.",
       "Declaration declined. You keep both Fate Points.",
+      "No helicopter comes, so your Fate Point stays safely in your pocket.",
     ])
       assert.equal(after(told), told);
     assert.equal(after(granted, "How many Fate Points do I have?"), granted);
     assert.equal(after(granted, "I spend a Fate Point to invoke Owed a Debt."), granted);
+  });
+
+  test("a win's experience goes to everybody who fought", () => {
+    const rules = { sheet: { fields: [{ id: "xp", label: "XP" }] } } as never;
+    const won = `Experience: this win earns XP by the ruleset's own rules. Give it in this reply, to each party member who fought (Ada, Bo, Hired hand), one command for each, with [sheet: who="Name" op="advance" field="XP" by="N"].`;
+    const mine = `Well fought. [sheet: who="Ada" op="advance" field="XP" by="60"]`;
+    const both = `${mine}\n[sheet: who="Bo" op="advance" field="XP" by="60"]`;
+    const after = (content: string, words = won) => withSharedEarnings(content, rules, words, ["Ada", "Bo", "Cy"]);
+    assert.equal(after(mine), both);
+    assert.equal(after(both), both);
+    assert.equal(after(mine, "I thank Bo."), mine);
+    assert.equal(after("Well fought."), "Well fought.");
   });
 
   test("a die the player threw marks like the Engine's own", async () => {
