@@ -56,7 +56,7 @@ function soak({ g }, legs) { let q = legs ? 23 : 9; const r = () => (q = (q * 16
     fleck = (n, u0, u1, v0, v1) => { for (let i = 0; i < n; i++) { g.fillStyle = G(-.3, 1); g.beginPath(); g.arc((u0 + r() * (u1 - u0)) * 256, (1 - v0 - r() * (v1 - v0)) * 256, .8 + r() * 2.6, 0, 6.283); g.fill(); } };
   if (legs) { blot(.36, .78, .06, -.3, 7); blot(.62, .55, .045, -.3, 6); blot(.45, .3, .035, -.28, 5); fleck(30, .2, .8, .1, .9); return; }
   /* soaked from the bite at the neck: heavy on one side of the chest, a few runs below, spatter round it */
-  blot(.44, .93, .1, -.36, 12); blot(.4, .8, .085, -.33, 10); blot(.52, .86, .06, -.3, 7); blot(.36, .68, .05, -.3, 6);
+  blot(.46, .93, .13, -.3, 14); blot(.43, .78, .12, -.26, 14); blot(.55, .84, .08, -.24, 8); blot(.38, .62, .08, -.24, 9); blot(.5, .52, .05, -.24, 6);
   run(.34, .66, .14, 5); run(.43, .72, .25, 3.5); run(.5, .78, .11, 4);
   fleck(40, .22, .7, .4, .98); blot(.66, .5, .03, -.28, 5); }
 export function soakedCloth() { for (const n of SOAKED) { const [draw, folds] = DRAWN[n]; detail('gore:' + n, (p) => { if (n !== 'print') draw?.(p); soak(p); }, folds); detail('goreL:' + n, (p) => { draw?.(p); soak(p, 1); }, folds); GORED[TEX[n]] = [TEX['gore:' + n], TEX['goreL:' + n]]; } }
