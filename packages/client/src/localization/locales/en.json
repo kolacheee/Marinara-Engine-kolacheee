@@ -8340,7 +8340,7 @@
   "game.overworld3d.atAboard": "In a galley",
   "game.overworld3d.atCamp": "At a campfire in the wild",
   "game.overworld3d.atCamp_today": "By hand, anywhere outdoors",
-  "game.overworld3d.atWorkshop": "At a workshop in a settlement",
+  "game.overworld3d.atWorkshop": "In a workshop in a settlement. Your own workshop with this station works at any hour while it is lit. Otherwise you use a public one, which is open by day and charges a small fee.",
   "game.overworld3d.building": "Building the world…",
   "game.overworld3d.camp": "Make camp and rest",
   "game.overworld3d.campPoor": "No {{names}}, so the rest will be poor",
