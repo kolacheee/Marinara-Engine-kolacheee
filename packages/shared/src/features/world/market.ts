@@ -14,6 +14,7 @@ import type { GameWorld } from "./game-world.js";
 import { worldDrawnSeason } from "./climate.js";
 import { worldRichesAt } from "./riches.js";
 import { worldKitArtFamily } from "./art-family.js";
+import { COMPANY_ANIMAL_SPECS } from "../game-livestock.js";
 import {
   WORLD_LEGENDARY_FINDS,
   worldGatherHash,
@@ -36,6 +37,9 @@ const RAW_WORTH: Record<WorldGatherKind, number> = {
   crop: 0.25,
   game: 0.5,
 };
+/** What an animal's daily goods are worth over their keep (feed and the animal's price), and a season's wool or honey. */
+const LIVESTOCK_MARGIN = 1.5;
+const LIVESTOCK_SEASONAL_WORTH = 1;
 /** A rare find beside a common one. */
 const RARE_WORTH = 4;
 /** A legendary find (gather.ts), times a common piece. */
@@ -125,6 +129,19 @@ function pricedGoods(
     worth.set(rare, RAW_WORTH[kind] * RARE_WORTH);
   }
   for (const { kind, item } of legends) if (!worth.has(item)) worth.set(item, RAW_WORTH[kind] * LEGEND_WORTH);
+  // what the company's animals give (business playtest 2027-01-01: eggs had no price, so an omelette never sold)
+  for (const spec of Object.values(COMPANY_ANIMAL_SPECS)) {
+    const daily = Object.values(spec.daily ?? {}).reduce((sum, n) => sum + n, 0);
+    for (const good of Object.keys(spec.daily ?? {}))
+      if (!worth.has(good))
+        worth.set(
+          good,
+          Math.max(0.1, Math.round(((LIVESTOCK_MARGIN * (spec.feed + 0.02 * spec.price)) / daily) * 100) / 100),
+        );
+    for (const good of Object.keys(spec.seasonal ?? {}))
+      if (!worth.has(good)) worth.set(good, LIVESTOCK_SEASONAL_WORTH);
+    for (const good of Object.keys(spec.butcher ?? {})) if (!worth.has(good)) worth.set(good, RAW_WORTH.game);
+  }
   let waiting = recipes.filter((recipe) => !worth.has(recipe.output.item));
   while (waiting.length) {
     const left = waiting.filter((recipe) => {

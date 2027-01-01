@@ -570,6 +570,31 @@ export function companyStash(company: GameCompany, placeId: string): CompanyStas
   return (company.stashes[placeId] ??= { items: [], money: 0, orders: [] });
 }
 export const companyBuildingId = worldHomeStoreKey;
+/** What the company keeps of a building beyond the home record: its business, growth, lights and animals. */
+export const COMPANY_BUILDING_KEPT = [
+  "trade",
+  "tradeName",
+  "standing",
+  "buyIn",
+  "shape",
+  "works",
+  "lighting",
+  "hands",
+  "licence",
+  "handsDay",
+  "menu",
+  "orders",
+  "suppliedDay",
+  "refused",
+  "pens",
+  "herds",
+  "herdDay",
+] as const satisfies ReadonlyArray<keyof CompanyBuilding>;
+export function companyBuildingKept(b: CompanyBuilding): Partial<CompanyBuilding> {
+  const out: Record<string, unknown> = {};
+  for (const key of COMPANY_BUILDING_KEPT) if (b[key] !== undefined) out[key] = b[key];
+  return out as Partial<CompanyBuilding>;
+}
 export function companyBuildingsHere(company: GameCompany, placeId: string) {
   return company.buildings.filter((b) => b.placeId === placeId && !b.lapsed);
 }
@@ -1179,6 +1204,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         sellers,
         items: stash.items,
         money: stash.money / food,
+        coin: food,
         day,
         idFor: (item, seller) => {
           let id = `company-order-${b.placeId}-${day}-${item}-${seller}`;
@@ -1197,6 +1223,10 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       for (const miss of got.short.filter((m) => m.why === "money"))
         lines.push(
           `Couldn't buy ${miss.item} for ${companyThe(b.words)}: there isn't enough money in the place's stash.`,
+        );
+      for (const miss of got.short.filter((m) => m.why === "price"))
+        lines.push(
+          `Couldn't buy ${miss.item} for ${companyThe(b.words)}: the chosen sellers ask more than the highest price set under Ingredients.`,
         );
     }
     // The animals: fed from the store each day, goods waiting for a keeper, young and wool at a season's turn.
@@ -1408,7 +1438,10 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
               turnedAway: 0,
               services: 0,
               rooms: 0,
-              house: house?.tradeName || (house?.trade ? companyTradeWords(house.trade, jobs.family) : ""),
+              // an unnamed house is "the tavern", not "Tavern" (business playtest 2027-01-01)
+              house:
+                house?.tradeName ||
+                (house?.trade ? `the ${companyTradeWords(house.trade, jobs.family).toLowerCase()}` : ""),
               ...(house?.trade && COMPANY_TRADE_SPECS[house.trade].service
                 ? { service: COMPANY_TRADE_SPECS[house.trade].service!.words }
                 : {}),
