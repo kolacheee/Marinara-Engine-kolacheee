@@ -173,7 +173,10 @@ export function buildShell(b, pl, X) {
         for (const [ax, az, nx, nz] of [[mx, Z1, 0, 1], [mx, Z0, 0, -1], [X0, mz, -1, 0], [X1, mz, 1, 0]]) { const o = .015; if (nz) cube('dark', ax - .3, Hh - 1.1, Math.min(az, az + nz * o), ax + .3, Hh - .35, Math.max(az, az + nz * o), 16, 16, ''); else cube('dark', Math.min(ax, ax + nx * o), Hh - 1.1, az - .3, Math.max(ax, ax + nx * o), Hh - .35, az + .3, 16, 16, ''); } }
       continue; }
     const sHallK = X.kitName === 'scrap' && !snow && /worship|civic|hall/.test(b.role || '') && lx * lz > 18 ? ((((b.id ?? 0) * 13 + (b.x0 | 0) * 7 + (b.y0 | 0) * 3) % 97 + 97) % 97) % 4 : -1;   // scrap halls: 0 hangar, 1 stacked containers, 2 bus hull, 3 the old pitched shed
-    if ((X.flat || (sHallK >= 0 && sHallK < 3)) && !(tower && /worship|see|abbey/.test(b.role)) && X.era !== 'twenties' && !CM && !(X.kitName === 'modern' && b.role === 'store')) {   /* a village's farm store is a pitched steel shed, not a flat office block (modern panel 3 2027-01-01) */   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
+    // a modern town's hall by the town (modern panel r5 2027-01-01: the same flat block with roof vents faced every square): the old pitched town hall
+    // kept, the flat block, or a newer hall with a planted roof round a glazed atrium
+    const mSeat = X.kitName === 'modern' && b.role === 'seat' && !snow ? (((X.sd | 0) % 3) + 3) % 3 : -1;
+    if ((X.flat || (sHallK >= 0 && sHallK < 3)) && !(tower && /worship|see|abbey/.test(b.role)) && X.era !== 'twenties' && !CM && !(X.kitName === 'modern' && b.role === 'store') && mSeat !== 1) {   /* a village's farm store is a pitched steel shed, not a flat office block (modern panel 3 2027-01-01) */   // 1920s panel 2026-12-31: churches, chapels and the town hall keep pitched roofs   // a setting's flat roof behind a parapet
       cube(snow ? 'roof_snow' : 'roof_flat', X0, Hh - .02, Z0, X1, Hh + .03, Z1, 64, 64, '');
       for (const [a0, a1, c0, c1] of [[X0 - .02, X1 + .02, Z0 - .02, Z0 + .1], [X0 - .02, X1 + .02, Z1 - .1, Z1 + .02], [X0 - .02, X0 + .1, Z0, Z1], [X1 - .1, X1 + .02, Z0, Z1]]) if (sHallK !== 0) cube(X.flat ? 'parapet' : 'iron', a0, Hh, c0, a1, Hh + (X.flat ? .32 : .12), c1, 32, 32, '');
       // a big flat roof is busy (cyber panels r13-r14 2026-12-31: a huge low box with a bare walled roof read as an empty walled yard): plant boxes, tanks, skylights and a dish
@@ -182,6 +185,10 @@ export function buildShell(b, pl, X) {
         if (along) { cube('lead', cx - L2, Hh, cz - w2 - .08, cx + L2, Hh + .5, cz + w2 + .08, 32, 32, ''); cube(day ? 'glass' : 'glass_lit', cx - L2 + .05, Hh + .5, cz - w2, cx + L2 - .05, Hh + .9, cz + w2, 16, 16, ''); }
         else { cube('lead', cx - w2 - .08, Hh, cz - L2, cx + w2 + .08, Hh + .5, cz + L2, 32, 32, ''); cube(day ? 'glass' : 'glass_lit', cx - w2, Hh + .5, cz - L2 + .05, cx + w2, Hh + .9, cz + L2 - .05, 16, 16, ''); }
         if (!pl._mwC) { pl._mwC = 1; const ex = along ? X0 + .5 : cx, ez = along ? cz : Z0 + .5; cube('iron', ex - .07, Hh, ez - .07, ex + .07, Hh + 3.2, ez + .07, 16, 16, ''); if (along) cube('iron', ex - .07, Hh + 2.3, ez - .6, ex + .07, Hh + 2.44, ez + .6, 16, 16, ''); else cube('iron', ex - .6, Hh + 2.3, ez - .07, ex + .6, Hh + 2.44, ez + .07, 16, 16, ''); } }
+      else if (mSeat === 2) { const cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2, along = lx >= lz, aw = Math.min(.7, (along ? lz : lx) * .2);
+        cube('fl_g', X0 + .14, Hh + .03, Z0 + .14, X1 - .14, Hh + .12, Z1 - .14, 32, 32, '');
+        if (along) { cube('lead', X0 + .5, Hh + .03, cz - aw - .06, X1 - .5, Hh + .3, cz + aw + .06, 32, 32, ''); cube(day ? 'glass' : 'glass_lit', X0 + .55, Hh + .3, cz - aw, X1 - .55, Hh + .75, cz + aw, 16, 16, ''); }
+        else { cube('lead', cx - aw - .06, Hh + .03, Z0 + .5, cx + aw + .06, Hh + .3, Z1 - .5, 32, 32, ''); cube(day ? 'glass' : 'glass_lit', cx - aw, Hh + .3, Z0 + .55, cx + aw, Hh + .75, Z1 - .55, 16, 16, ''); } }
       else if (X.kitName && lx * lz > 18 && !snow && !(/^(space|scrap)$/.test(X.kitName || '') && /worship|civic|hall/.test(b.role || ''))) { let k = (b.id ?? 0) * 7 + 3; const nx = Math.max(1, Math.floor(lx / 2.6)), nz = Math.max(1, Math.floor(lz / 2.6));
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { k = (k * 31 + 7) % 97; const cx = X0 + (i + .5) * lx / nx, cz = Z0 + (j + .5) * lz / nz, t = k % 5;
           if (t === 0) cube('iron', cx - .45, Hh, cz - .35, cx + .45, Hh + .5, cz + .35, 32, 32, 'b');
