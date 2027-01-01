@@ -177,7 +177,7 @@ export async function mountDungeon3d(host, opts) {
 
   // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
   // (a map made by hand calls its props what they are: the model of that, where there is one)
-  const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : /^(?:the_1920s|modern)/.test(opts.setting || '') && !house ? PERIOD_PROPS[map.set] : /^post_apo/.test(opts.setting || '') && !house && map.set === 'dungeon_sewer' ? PERIOD_PROPS.dungeon_sewer : null;   // eastern or period pieces for medieval ones
+  const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : /^(?:the_1920s|modern)/.test(opts.setting || '') && !house ? PERIOD_PROPS[map.set] : /^(?:post_apo|cyber|space)/.test(opts.setting || '') && !house && map.set === 'dungeon_sewer' ? PERIOD_PROPS.dungeon_sewer : null;   // eastern or period pieces for medieval ones
   const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => (slot === 3 && map.set === 'dungeon_sewer' && /^the_1920s/.test(opts.setting || '') ? null : east[slot]) || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
   const holes = new Set(), props = [], lights = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });

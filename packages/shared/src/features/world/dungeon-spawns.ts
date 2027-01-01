@@ -279,7 +279,9 @@ export function gameDungeonSiteMap(input: {
   const floors = dungeonSiteFloors(dungeonSiteOrigin(input.setId, input.name), input.siteSeed);
   const { style, ...rest } = input;
   const made = gameDungeonMapForFloor({ ...rest, floor: input.floor ?? 1, floors });
-  return style ? { ...made, period: style } : made;
+  // a sci-fi world's carved places (its ducts, tunnels, ruins) in its own words (sci-fi panel round 42: fantasy words)
+  const scifi = !style && input.variant ? (/cyber/.test(input.variant) ? "cyberpunk" : /space/.test(input.variant) ? "space" : undefined) : undefined;
+  return style ? { ...made, period: style } : scifi && !input.setId.startsWith("station_") ? { ...made, period: scifi } : made;
 }
 
 /** One floor's band within its site's: two levels deeper for each floor down. */

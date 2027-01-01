@@ -818,7 +818,13 @@ const PERIOD_WORDS: ReadonlyArray<readonly [RegExp, SetWords]> = [
 const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWords>>>> = (() => {
   const mausoleum: SetWords = { label: "Mausoleum", floor: "marble and brick", wall: "marble crypt fronts", liquid: "a murky channel", props: ["a casket on a bier", "a crypt front", "a wreath stand", "a bronze-bound strongbox", "a loose floor slab", "stairs down", "a flower vase", "a marble column"] };
   const sewer: SetWords = { label: "Storm drain", floor: "concrete walkways", wall: "brick and concrete culverts", liquid: "drain water", props: ["a drain grate", "an outfall pipe", "junk", "heaped bin bags", "a crate", "a ladder up", "an electrical cabinet", "a chemical drum"] };
+  // sci-fi worlds (round-42 panel: a cyberpunk city's sewer and a space colony's ruin told as a fantasy sewer and temple)
+  const duct = (label: string): SetWords => ({ label, floor: "grated walkways", wall: "ribbed duct walls", liquid: "waste runoff", props: ["a drain grate", "an outflow pipe", "scrap", "heaped refuse sacks", "a crate", "a ladder up", "an electrical cabinet", "a chemical drum"] });
+  const ruin = (label: string, wall: string): SetWords => ({ label, floor: "cracked flagstones", wall, liquid: "a still pool", props: ["a broken statue", "an altar", "a fallen column", "an urn", "an idol", "stairs down", "a toppled offering bowl spilling coins", "a brazier"] });
+  const tunnels = (label: string): SetWords => ({ label, floor: "rough rock", wall: "raw rock walls", liquid: "seep water", props: ["a rock spire", "small rock spires", "a boulder", "rubble", "glowing lichen", "a ladder down", "a rope and bucket", "bones"] });
   return {
+    dungeon_temple: { cyberpunk: ruin("Forgotten shrine", "old carved walls under the city"), space: ruin("Precursor ruin", "carved walls of an older people") },
+    cave_rock: { cyberpunk: tunnels("Undercity tunnels"), space: tunnels("Rock tunnels") },
     dungeon_crypt: {
       twenties: mausoleum,
       modern: mausoleum,
@@ -843,7 +849,7 @@ const CARVED_PERIOD_WORDS: Readonly<Record<string, Partial<Record<string, SetWor
         { label: "Institution", floor: "linoleum and terrazzo", wall: "painted plaster over glazed brick", liquid: "standing water", props: ["a table", "an iron bed", "steel shelving", "a radiator", "a locker", "a door", "a locked door", "rubble"] },
       ]),
     ),
-    dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 3), "a rat nest", ...sewer.props.slice(4, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } },
+    dungeon_sewer: { twenties: { ...sewer, label: "Sewer", wall: "brick culverts", props: [...sewer.props.slice(0, 3), "a rat nest", ...sewer.props.slice(4, 6), "a valve wheel", "an oil drum"] }, modern: sewer, wasteland: { ...sewer, wall: "cracked concrete culverts", liquid: "foul water" } , cyberpunk: duct("Drainage tunnels"), space: duct("Reclamation ducts") },
   };
 })();
 
@@ -1208,7 +1214,7 @@ export const gameDungeonMapSchema = z
     /** The look of a place underground, and what stands in it (underground-looks.ts). */
     style: z.string().max(40).optional(),
     /** The world's period for a carved place outside the medieval sets (a modern sewer, a 1920s crypt): its words. */
-    period: z.enum(["eastern", "twenties", "modern", "wasteland"]).optional(),
+    period: z.enum(["eastern", "twenties", "modern", "wasteland", "cyberpunk", "space"]).optional(),
     pieces: z
       .array(
         z

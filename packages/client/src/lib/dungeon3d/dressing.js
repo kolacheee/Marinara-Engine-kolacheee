@@ -28,6 +28,12 @@ export function settingLook(look, set, setting) {
       amb: fixture === 'strip' ? [0x779fae, 0x182226, .95] : look.amb,
     });
   }
+  // a space colony's reclamation ducts: ribbed panel walls and deck plates, cool strip light (round-42 panel: a brick sewer on a ship)
+  if (set === 'dungeon_sewer' && setting === 'space_opera') Object.assign(look, { wall: () => dungeonTexture('bays'), floor: () => dungeonTexture('deck'),
+    wallTint: 0xb8c4c8, floorTint: 0x9aa8ae, fixture: 'strip', lamp: 0xcfe8ff, amb: [0x9ab4c4, 0x1a2228, 1.3], liquid: 0x4a6a40 });
+  // a precursor ruin on a colony world keeps its stone, lit cold; an undercity shrine in a cyberpunk city neon-tinted
+  if (set === 'dungeon_temple' && setting === 'space_opera') Object.assign(look, { wallTint: 0xc8ccd8, floorTint: 0xa8acb8, lamp: 0x9ad8ff, amb: [0xa8b8d0, 0x202838, 1.2] });
+  if (set === 'dungeon_temple' && setting === 'cyberpunk') Object.assign(look, { wallTint: 0xd0b8d8, floorTint: 0xa898b0, lamp: 0xff7ad8, amb: [0xa898d8, 0x2a2038, 1.6] });
   if (set === 'dungeon_temple' && (setting === 'wuxia' || setting === 'wuxia_xianxia')) {
     Object.assign(look, { eastern: true, fixture: 'lantern', wall: () => dungeonTexture('plaster'),
       wallTint: 0xe7e4d6, floorTint: 0xb8b6a5, cap: 0x30292b, lamp: 0xffbd73,
