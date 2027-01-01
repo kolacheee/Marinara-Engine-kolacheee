@@ -7289,6 +7289,7 @@
   "game.cya.log.slips": "{{actor}} shakes it off and keeps the next turn.",
   "game.cya.log.spends": "{{actor}} spends {{cost}}: {{what}}.",
   "game.cya.log.spendsOnly": "{{actor}} spends {{cost}} for a better roll.",
+  "game.cya.log.stayedOut": "Keeping their distance, out of this fight: {{who}}.",
   "game.cya.log.steady": "{{actor}} is out of danger for now.",
   "game.cya.log.steps": "{{actor}}, successes still needed: {{left}}.",
   "game.cya.log.stumbles": "{{actor}} runs into a hazard: {{hazard}}.",
