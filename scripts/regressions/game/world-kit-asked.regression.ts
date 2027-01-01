@@ -36,6 +36,8 @@ const asks: Array<[string, string | null, string?]> = [
   ["A samurai game: a ronin wanders the Sengoku wars", "feudal_japan"],
   ["Space horror aboard a derelict station where the crew went missing", "derelict_space"],
   ["A salvage crew boards a derelict freighter", "derelict_space"],
+  ["Victorian London: fog, gaslight and a detective", "victorian"],
+  ["A steampunk adventure among mill towns", "victorian"],
   ["Ninja and the shogun's castle in Edo-period Japan", "feudal_japan"],
   ["A wasteland after the bombs", "post_apocalyptic"],
   ["A quiet jianghu tale", "wuxia_xianxia"],

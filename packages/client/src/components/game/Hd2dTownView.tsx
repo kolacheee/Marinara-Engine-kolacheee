@@ -819,7 +819,7 @@ export function Hd2dTownView({
           hour: live.current.hour,
           day: live.current.day,
           season: live.current.season,
-          mood: ["haunted", "derelict"].includes(worldKitVariant(game.kit) ?? "") ? worldKitVariant(game.kit) : undefined,
+          mood: ["haunted", "derelict", "victorian"].includes(worldKitVariant(game.kit) ?? "") ? worldKitVariant(game.kit) : undefined,
           feast: live.current.feast,
           statue: live.current.statue,
           siege: live.current.siege,

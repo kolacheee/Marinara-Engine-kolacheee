@@ -46,6 +46,7 @@ assert.deepEqual(
     "modern_day",
     "modern_supernatural",
     "the_1920s",
+    "victorian",
     "cyberpunk",
     "space_opera",
     "derelict_space",

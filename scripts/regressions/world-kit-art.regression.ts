@@ -72,6 +72,7 @@ try {
     wild_west: "jazz_age",
     feudal_japan: "wuxia",
     derelict_space: "scifi",
+    victorian: "jazz_age",
   });
   for (const kit of kits) assert.ok(WORLD_ART_FAMILIES.includes(kit.family), kit.id);
   // A kit saved before families still loads: a starter's takes the starter's family, another uses

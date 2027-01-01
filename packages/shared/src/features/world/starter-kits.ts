@@ -2433,6 +2433,102 @@ const derelictSpace: WorldKitInput = {
   },
 };
 
+// A period over the 1920s (sub-settings plan): the same family's brick towns fifty years earlier, in gaslight and coal smoke.
+const victorian: WorldKitInput = {
+  ...twenties,
+  id: "victorian",
+  label: "Victorian gaslight",
+  variant: "victorian",
+  summary:
+    "Cities of brick and soot in the age of steam: mill towns under their chimneys, gaslit streets and fog, hansom cabs and railways, music halls and gin palaces, workhouses and mansions, detectives, anarchists and things in the fog that science cannot explain.",
+  sizes: named("village", "market town", "mill town", "city", "metropolis"),
+  placeTags: named("railway station", "gin palace", "docks", "music hall", "university", "textile mill", "mansion", "workhouse", "harbour", "farmland", "lodging house", "town hall"),
+  travel: ways(
+    ["walking", "open", 1],
+    ["hansom cab", "open", 5],
+    ["horse omnibus", "open", 4],
+    ["railway", "open", 30],
+    ["canal boat", "water", 3],
+    ["steamship", "water", 15],
+  ),
+  people: {
+    hair: ["mutton-chop whiskers", "hair parted in the middle and oiled", "a tight bun under a bonnet", "ringlets", "a soot-streaked cap over cropped hair", "a waxed moustache"],
+    marks: ["a cough from the mills", "ink-stained fingers", "a pockmarked face", "a missing finger from the looms", "a duelling scar"],
+    roles: roles(
+      ["porter", ["railway_station"]],
+      ["publican", ["gin_palace"]],
+      ["stevedore", ["docks"]],
+      ["performer", ["music_hall"]],
+      ["professor", ["university"]],
+      ["mill hand", ["textile_mill"]],
+      ["butler", ["mansion"]],
+      ["matron", ["workhouse"]],
+      ["sailor", ["harbour"]],
+      ["farm labourer", ["farmland"]],
+      ["landlady", ["lodging_house"]],
+      ["alderman", ["town_hall"]],
+      ["constable", []],
+      ["street urchin", []],
+      ["lamplighter", []],
+      ["physician", []],
+    ),
+  },
+  loot: {
+    common: ["Bread and Dripping", "Matches", "Tallow Candle", "Bandages", "Laudanum", "Penny Dreadful"],
+    uncommon: ["Pocket Watch", "Walking Cane", "Bull's-Eye Lantern", "Pocket Revolver", "Gin Bottle", "Top Hat"],
+    rare: ["Swordstick", "Service Revolver", "Brass Telescope", "Letter of Introduction"],
+    epic: ["Experimental Apparatus", "Stolen Jewels", "Secret Society Seal"],
+    legendary: ["The Lost Manuscript", "The Royal Warrant", "The Engine of the Ages"],
+  },
+  money: {
+    label: "money",
+    units: [
+      { label: "penny", value: 1 },
+      { label: "shilling", value: 12 },
+      { label: "pound", value: 240 },
+    ],
+  },
+  shop: [
+    { name: "Bread and Dripping", price: 2, from: 0 },
+    { name: "Cup of tea", price: 1, from: 0 },
+    { name: "Matches", price: 1, from: 0 },
+    { name: "Tallow Candle", price: 1, from: 0 },
+    { name: "Bandages", price: 4, from: 0 },
+    { name: "Laudanum", price: 6, from: 1 },
+    { name: "Bull's-Eye Lantern", price: 36, from: 1 },
+    { name: "Pocket Watch", price: 240, from: 2 },
+    { name: "Pocket Revolver", price: 480, from: 3 },
+    { name: "Good suit", price: 720, from: 3 },
+    { name: "A bed at a lodging house", price: 4, from: 0, service: true },
+    { name: "A hansom cab across town", price: 12, from: 2, service: true },
+  ],
+  scenes: [
+    { label: "Fog-bound street", like: "city" as const },
+    { label: "Music hall", like: "mansion" as const },
+    { label: "Docks", like: "water" as const },
+    { label: "Sewers", like: "dungeon" as const },
+    { label: "Mansion", like: "mansion" as const },
+    { label: "Moor", like: "plains" as const },
+    { label: "Ruined abbey", like: "ruins" as const },
+  ],
+  change: {
+    kinds: {
+      everyday: { label: "the seasons, the Season, fairs and the papers", on: true },
+      lives: { label: "courtships, marriages, inheritances and emigration", on: true },
+      fortunes: { label: "mills opening and failing, railway booms and bankruptcies", on: true },
+      rivalry: { label: "rival houses, papers, clubs and learned societies", on: true },
+      leadership: { label: "elections, a new alderman, a new chief inspector", on: true },
+      crime: { label: "pickpockets, burglaries, murders in the fog", on: true },
+      conflict: { label: "strikes, riots and anarchist bombings", on: true },
+      catastrophe: { label: "cholera, fires, mill disasters and great fogs", on: true },
+    },
+    pace: "steady",
+  },
+  cultures: [
+    { id: "locals", label: "people of the place", naming: "Names as people of the place were named in the 1840s to 1890s, by class and background; never as stereotypes." },
+  ],
+};
+
 /** The starter kits, in the order the picker shows them. */
 export const WORLD_STARTER_KITS: readonly WorldKitInput[] = Object.freeze([
   highFantasy,
@@ -2441,6 +2537,7 @@ export const WORLD_STARTER_KITS: readonly WorldKitInput[] = Object.freeze([
   modernDay,
   modernSupernatural,
   twenties,
+  victorian,
   cyberpunk,
   spaceOpera,
   derelictSpace,

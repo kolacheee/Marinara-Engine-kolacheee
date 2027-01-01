@@ -57,6 +57,7 @@ const EXPECTED: Record<string, number> = {
   wild_west: 0,
   feudal_japan: 5,
   derelict_space: 6,
+  victorian: 0,
 };
 
 function game(input: (typeof WORLD_STARTER_KITS)[number], seed: number, generatorVersion: number): GameWorld {
@@ -92,7 +93,7 @@ for (const input of WORLD_STARTER_KITS) {
     const peoples = worldPeoples(now.kit, now.world);
     assert.equal(peoples.length, EXPECTED[input.id], `${what}: how many peoples`);
     assert.deepEqual(worldPeoples(now.kit, game(input, seed, 9).world), peoples, `${what}: the same every time`);
-    if (!["zombie_outbreak", "nuclear_winter", "drowned_world", "gothic_horror", "small_town_horror", "wild_west", "feudal_japan", "derelict_space"].includes(input.id)) fingerprint.update(JSON.stringify(peoples));   // pins the original kits only
+    if (!["zombie_outbreak", "nuclear_winter", "drowned_world", "gothic_horror", "small_town_horror", "wild_west", "feudal_japan", "derelict_space", "victorian"].includes(input.id)) fingerprint.update(JSON.stringify(peoples));   // pins the original kits only
     const water = new Set(
       now.world.terrain.flatMap((id, index) =>
         worldTerrainEntries(now.kit).find((entry) => entry.id === id)?.kind === "water" ? [index] : [],

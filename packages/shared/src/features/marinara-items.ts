@@ -77,6 +77,7 @@ export const MARINARA_KIT_SETTINGS: Readonly<Record<string, MarinaraItemSetting>
   wild_west: "jazz_age",
   feudal_japan: "wuxia",
   derelict_space: "scifi",
+  victorian: "jazz_age",
 };
 
 /** Where a game's items come from: its setting family (null: neutral) and its kit, if any. */
