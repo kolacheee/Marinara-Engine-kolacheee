@@ -436,7 +436,7 @@ export const STYLES = {
   },
 };
 STYLES.overgrown = overgrownStyle(STYLES.scrap);
-STYLES.hauntedmodern = HNT.shutTownStyle(MODERN);
+STYLES.hauntedmodern = HNT.shutTownStyle(MODERN, WESTERN, VICTORIAN);
 STYLES.western = WESTERN;
 STYLES.victorian = VICTORIAN;
 STYLES.norse = NORSE;
