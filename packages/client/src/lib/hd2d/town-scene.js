@@ -1554,6 +1554,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const notWalk = (x, y) => !WALKK.has(at(x, y)) || at(x, y) === 'yard';
   if (P.rank >= 1) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y);
     if (!XK) continue;   // fantasy panel r4 2026-12-31: no free-standing lights along medieval streets, only fire baskets on the square
+    if (Math.hypot(x - (P.mx ?? MW / 2), y - (P.ey ?? MH / 2)) > ((P.rank | 0) === 0 ? 11 : 20) && !/^(cyber|space)$/.test(XK?.name || '')) continue;   // lamps stop where the houses stop (1920s rewrite panel 4 2027-01-01: lines of lamps across the meadows)
     if ((k === 'main' || k === 'quay') && notWalk(x - 1, y) && y % 6 === (P.seed % 6) && clearAt(x + .15, y + .5, .4)) lamp(x + .15, y + .5);
     else if (k === 'street' && notWalk(x, y - 1) && (x + y * 3 + P.seed) % 8 === 0 && clearAt(x + .5, y + .2, .4)) lamp(x + .5, y + .2); }
   // trees: in the churchyard, a couple on the square, and in the larger yards
