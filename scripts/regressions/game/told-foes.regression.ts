@@ -191,4 +191,12 @@ assert.deepEqual(
   ),
   ["a knife"],
 );
+assert.equal(readToldFoes("[foes: Sivrel, a human cutpurse armed with a knife]").length, 1, "a name and what they are");
+assert.equal(
+  toldFoeEnemies(readToldFoes("[foes: Sivrel, a human cutpurse armed with a knife]"), [
+    { id: "e1", name: "Sivrel" },
+  ])[0]!.armed,
+  "a knife",
+);
+assert.equal(readToldFoes("[foes: Wolf, a guard]").length, 2);
 console.log("told foes: ok");

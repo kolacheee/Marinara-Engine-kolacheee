@@ -14069,7 +14069,9 @@ function GameSurfaceComponent({
     const id = `session-end:${storyEndsSession}`;
     toast(localizeUi("game.sessionEnd.story"), {
       id,
-      duration: 30_000,
+      // (until it is answered: after half a minute of reading it was gone, Call of Cthulhu playtest N86, 2027-01-01)
+      duration: Infinity,
+      closeButton: true,
       action: { label: localizeUi("game.sessionEnd.endNow"), onClick: handleRequestEndSession },
     });
     return () => void toast.dismiss(id);

@@ -10,6 +10,7 @@ import { RULESET_SHEET_DEAD_MARK } from "./gm-prompts.js";
 import {
   applySheetCommandTags,
   RULESET_PARTY_KEY,
+  rulesetRestTooSoon,
   rulesetSheetDead,
   rulesetSheetHealth,
   rulesetSheetSpendables,
@@ -212,6 +213,35 @@ export function renderGameRulesetSheetBlocks(
       ),
     );
   return blocks;
+}
+
+/**
+ * The rests it is too soon for, said before the reply is written: the story told a night that gave everything back, and
+ * the Engine refused it sixteen hours short (D&D playtest N86, 2027-01-01).
+ */
+export function rulesetRestsWaiting(
+  definition: RulesetDefinition,
+  cards: unknown,
+  live: RulesetLiveStates | null | undefined,
+  clock: number | undefined,
+): string[] {
+  if (clock === undefined || !live) return [];
+  const names = sheetCommandCards(definition, Array.isArray(cards) ? cards : []).map((card) => card.name);
+  return definition.rests.flatMap((rest) => {
+    const waiting = names.flatMap((name) => {
+      const stored = live[normalizeCharacterLookupName(name)];
+      const last = stored?.rested?.[rest.id]?.at;
+      return last !== undefined && rulesetRestTooSoon(definition, stored, rest.id, clock)
+        ? [{ name, hours: Math.ceil((rest.every! * 60 - (clock - last)) / 60) }]
+        : [];
+    });
+    if (waiting.length === 0) return [];
+    const hours = Math.max(...waiting.map((one) => one.hours));
+    const who = waiting.length === names.length ? "the party" : waiting.map((one) => one.name).join(", ");
+    return [
+      `TOO SOON FOR ANOTHER ${rest.label.toUpperCase()}: for ${hours} more ${hours === 1 ? "hour" : "hours"} of game time it gives ${who} nothing back. If they sleep before then, tell it as a nap: no health, no uses and no spells return, and say why. Write no rest tag for it.`,
+    ];
+  });
 }
 
 const sameCharacter = (a: string, b: string) => normalizeCharacterLookupName(a) === normalizeCharacterLookupName(b);

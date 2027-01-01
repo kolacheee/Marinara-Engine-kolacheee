@@ -3841,6 +3841,11 @@ export function planRulesetUse(
       return { ok: false, reason: `bad-amount: ${entry.label} recovers ${recovers.count} at most, not ${total}` };
     }
   }
+  // One way to use a counted feature, named as such ("Channel Divinity: Preserve Life"), takes a use of that feature:
+  // the story spent it and the sheet kept it (D&D playtest N86, 2027-01-01).
+  const head = op.ritual || steps.length > 0 ? undefined : /^([^:]{3,60}):\s/u.exec(entry.label)?.[1];
+  const counted = head && resolved.pools.find((pool) => !!pool.listId && sameName(pool.label, head));
+  if (counted) spend(counted, 1);
   return {
     ok: true,
     label: entry.label,

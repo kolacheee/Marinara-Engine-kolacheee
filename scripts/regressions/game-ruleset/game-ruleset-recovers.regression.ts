@@ -68,6 +68,32 @@ for (const [pool, amount] of [
   assert.ok(spent.ok, JSON.stringify(spent));
   live = spent.live;
 }
+// One way to use a counted feature, named as such, takes a use of that feature.
+{
+  const channel = {
+    id: "preserve-life",
+    label: "Channel Divinity: Preserve Life",
+    rows: [{ list: "features", values: { name: "Channel Divinity: Preserve Life", text: "Heals." } }],
+    mechanics: { kind: "utility" },
+  };
+  const cleric = structuredClone(build);
+  cleric.lists.features!.push({
+    name: channel.label,
+    text: "Heals.",
+    [RULESET_CATALOG_ROW_KEY]: "feats/preserve-life",
+  });
+  cleric.lists.counters = [{ name: "Channel Divinity", max: 1, recharge: "short" }];
+  const used = planRulesetUse(definition, cleric, undefined, { feats: [channel] } as never, {
+    op: "use",
+    name: channel.label,
+  });
+  assert.ok(used.ok, JSON.stringify(used));
+  assert.deepEqual(
+    used.steps.map((step) => step.label),
+    ["Channel Divinity"],
+  );
+}
+
 const value = (state: RulesetLiveState | undefined, pool: string) =>
   readRulesetLive(definition, build, state).pools.find((one) => one.key === pool)!.value;
 const use = (recover?: Array<{ pool: string; count: number }>) =>

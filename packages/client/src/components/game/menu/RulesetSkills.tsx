@@ -95,23 +95,29 @@ function Skills({
   const live = useGameStateStore((state) =>
     name === undefined ? undefined : state.current?.rulesetLive?.[normalizeCharacterLookupName(name)],
   );
-  const { skills, lists, shortOf } = useMemo(() => {
+  const { skills, others, lists, shortOf } = useMemo(() => {
     const envelope = readRulesetSheetEnvelope(definition, sheet);
     const build = envelope?.build ?? defaultRulesetSheetBuild(definition);
     const evaluated = evaluateRulesetSheet(definition, build);
     const named = rulesetSkillsWorthNaming(definition, evaluated);
     const read = Object.fromEntries(asked.map((catalog, at) => [catalog, catalogs[at] ?? []]));
     const shown = rulesetSheetWithAlways(definition, build, read, (entry) => !!rulesetShapeOf(definition, entry)).build;
+    const row = (skill: RulesetDefinition["sheet"]["skills"][number]) => ({
+      id: skill.id,
+      label: skill.label,
+      rank: rulesetRankDisplayText(definition, evaluated.skillTiers[skill.id], "skill"),
+      value: evaluated.skillMods[skill.id] ?? 0,
+    });
     return {
       shortOf: (name: string) => rulesetUseShortOf(definition, shown, live ?? envelope?.live, read, name),
-      skills: definition.sheet.skills
-        .filter((skill) => named.has(skill.id))
-        .map((skill) => ({
-          id: skill.id,
-          label: skill.label,
-          rank: rulesetRankDisplayText(definition, evaluated.skillTiers[skill.id], "skill"),
-          value: evaluated.skillMods[skill.id] ?? 0,
-        })),
+      skills: definition.sheet.skills.filter((skill) => named.has(skill.id)).map(row),
+      // (a Spot Hidden of 25 was rolled and stood nowhere: Call of Cthulhu playtest N86, 2027-01-01)
+      others:
+        definition.resolution.proficiencyTiers.length > 1
+          ? []
+          : definition.sheet.skills
+              .filter((skill) => !named.has(skill.id) && (evaluated.skillMods[skill.id] ?? 0) > 0)
+              .map(row),
       lists: definition.sheet.lists
         .filter((list) => !isRulesetItemHidden(list, build, definition))
         .map((list) => ({ list, rows: rulesetListRowsShown(definition, list.id, shown.lists?.[list.id]) }))
@@ -122,21 +128,28 @@ function Skills({
     const pool = shortOf(name);
     return pool && t("game.menu.useShort", { pool: text(pool) });
   };
+  const rows = (shown: typeof skills) => (
+    <ul className="gm-rows">
+      {shown.map((skill) => (
+        <li key={skill.id}>
+          <span>{text(skill.label)}</span>
+          <b>
+            {[skill.rank && text(skill.rank), rulesetCheckValueText(definition, skill.value, localizeUi)]
+              .filter(Boolean)
+              .join(" · ")}
+          </b>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <RulesetTextContext.Provider value={text}>
-      {skills.length ? (
-        <ul className="gm-rows">
-          {skills.map((skill) => (
-            <li key={skill.id}>
-              <span>{text(skill.label)}</span>
-              <b>
-                {[skill.rank && text(skill.rank), rulesetCheckValueText(definition, skill.value, localizeUi)]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </b>
-            </li>
-          ))}
-        </ul>
+      {skills.length ? rows(skills) : null}
+      {others.length ? (
+        <details>
+          <summary className="cursor-pointer">{t("game.menu.skillsStarting")}</summary>
+          {rows(others)}
+        </details>
       ) : null}
       {lists.map(({ list, rows }) => (
         <RulesetSheetListView
@@ -155,7 +168,9 @@ function Skills({
       {!onUse && lists.some(({ list }) => definition.combat?.abilities?.some((source) => source.list === list.id)) ? (
         <p className="gm-muted">{t("game.menu.useLater")}</p>
       ) : null}
-      {!skills.length && !lists.length ? <p className="gm-muted">{t("game.menu.skillsNone")}</p> : null}
+      {!skills.length && !others.length && !lists.length ? (
+        <p className="gm-muted">{t("game.menu.skillsNone")}</p>
+      ) : null}
     </RulesetTextContext.Provider>
   );
 }
