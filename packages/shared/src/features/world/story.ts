@@ -3582,9 +3582,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     const since = untimed ? { ...before, clock: moment.clock } : moment;
     if (holds) lasting[event.id] = since;
     else delete lasting[event.id];
-    prepend.push(
-      storyRecord({ lasts: { id: event.id, ...(holds ? { since } : {}) }, set: [], show: [] }, "engine"),
-    );
+    prepend.push(storyRecord({ lasts: { id: event.id, ...(holds ? { since } : {}) }, set: [], show: [] }, "engine"));
   }
 
   const { exposures: exposuresNow, held: heldNow } = storyState(story, ledger);
