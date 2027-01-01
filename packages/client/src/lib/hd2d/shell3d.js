@@ -205,6 +205,12 @@ export function buildShell(b, pl, X) {
   }
   // a church whose plan has no tower storey still gets one (1920s panel r3 2026-12-31: the church was a plain box, no town landmark): a square west tower and spire
   // at one short end of its main range, for the settings that draw European churches
+  if (!towered && pl.bellcote && pl.mass && !X.kitName) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), [wx, wz] = T(pl.mass.X0 * sx + .15, Di * sy / 2), hw = Di * sy / 2, yb = hOf(1) + Math.min(2.6, hw) - .35;
+    // the bellcote: two piers and a little gable over one bell, standing on the west gable's apex
+    const [ax, az] = T(pl.mass.X0 * sx + .15, Di * sy / 2 - .35), [bx2, bz2] = T(pl.mass.X0 * sx + .15, Di * sy / 2 + .35), ux = (bx2 - ax) / .7, uz = (bz2 - az) / .7;
+    for (const s2 of [-1, 1]) { const px = wx + ux * s2 * .3, pz = wz + uz * s2 * .3; cube('ashlar', px - .09, yb, pz - .09, px + .09, yb + .9, pz + .09, 64, 64, 'b'); }
+    cube('ashlar', wx - .2 - Math.abs(ux) * .25, yb + .9, wz - .2 - Math.abs(uz) * .25, wx + .2 + Math.abs(ux) * .25, yb + 1.02, wz + .2 + Math.abs(uz) * .25, 64, 64, '');
+    geo(rk, new THREE.ConeGeometry(.42, .35, 4).rotateY(Math.PI / 4), M4(wx, yb + 1.2, wz)); geo('gold', new THREE.CylinderGeometry(.06, .12, .2, 8), M4(wx, yb + .6, wz)); towered = true; }
   if (!towered && /worship|chapel/.test(b.role) && rects.length && (!X.kitName || X.era === 'twenties' || X.kitName === 'modern')) {
     const q = rects[0], [xa, za] = T(q.x0 * sx, q.y0 * sy), [xb, zb] = T((q.x1 + 1) * sx, (q.y1 + 1) * sy), X0 = Math.min(xa, xb), X1 = Math.max(xa, xb), Z0 = Math.min(za, zb), Z1 = Math.max(za, zb);
     const alongX = X1 - X0 >= Z1 - Z0, tw = Math.min(b.role === 'chapel' ? 1.3 : 1.7, (alongX ? Z1 - Z0 : X1 - X0) * .55), Hh = hOf(q.t), th = Hh + (b.role === 'chapel' ? 5 : 8.5);   // (1920s panel r8 2026-12-31: seen from above a broad, low tower read as a transept)

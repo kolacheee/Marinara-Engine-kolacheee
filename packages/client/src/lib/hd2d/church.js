@@ -140,5 +140,8 @@ export function planParish(opt = {}) {
     open: [], rank: '0+, one per parish (a town of rank 2+ has several parishes)' };
   // a great town church (XL): a clerestory lifts the nave and chancel over the aisles, the west tower rises a stage higher
   const lift = opt.xl ? [{ x0: X0, y0: mid[0], x1: Wi - 1, y1: mid[1], t: 2 }, { x0: 0, y0: ty0, x1: TW - 1, y1: ty1, t: 4 }] : null;
-  return planK({ kind: 'church', tier: 'church', Wi, Di, floors: [f0, f1, f2], names: ZN, zone, site, core: { kind: 'spiral', cells: [[0, ty0]] }, doorX, wallH0: opt.xl ? 5.2 : 4.6, lift, mass: { ail, X0, xC, sA, nA, arcS, arcN, mid, px0, px1 } });
+  // a small church is often towerless, its bells in a bellcote on the west gable (fantasy rewrite panels 1-4 2027-01-01: the same west tower on every church)
+  const bellcote = !ail && !opt.xl && !opt.tower && ((opt.seed || 1) * 7 + 3) % 5 < 2;
+  if (bellcote) f0.stair = null;   // no tower stair to climb
+  return planK({ kind: 'church', tier: 'church', Wi, Di, floors: bellcote ? [f0] : [f0, f1, f2], names: ZN, zone, site, core: bellcote ? null : { kind: 'spiral', cells: [[0, ty0]] }, doorX, wallH0: opt.xl ? 5.2 : 4.6, lift, bellcote, mass: { ail, X0, xC, sA, nA, arcS, arcN, mid, px0, px1 } });
 }
