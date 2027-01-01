@@ -425,6 +425,29 @@ export function buildCross(b, X) {
     cube('ashlar', cx - .2, 1.2, cz - .2, cx + .2, 3.1, cz + .2, 64, 64, 'b'); cube('ashlar', cx - .06, 3.1, cz - .06, cx + .06, 3.75, cz + .06, 64, 64, ''); cube('ashlar', cx - .24, 3.42, cz - .06, cx + .24, 3.54, cz + .06, 64, 64, '');
     for (const [dx, dz] of [[0, -.35], [0, .35], [-.35, 0], [.35, 0]]) geo('cloth_red', new THREE.TorusGeometry(.11, .04, 5, 10), new THREE.Matrix4().makeTranslation(cx + dx * 1.01, .8, cz + dz * 1.01));
     solids.push([cx - 1.1, cz - 1.1, cx + 1.1, cz + 1.1]); return; }
+  // the Viking north, Arabian Nights and the Pirate Isles raise no market cross (Pixelforge round 14: a stone cross by an Arabian bazaar):
+  // a carved rune stone on a low cairn, a sabil (a public fountain under a little dome), a pillory on a plank stage
+  if (k === 'norse') { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    for (const [dx, dz, r] of [[-.35, -.2, .32], [.3, -.25, .28], [-.2, .3, .26], [.35, .28, .3], [0, 0, .36]]) geo('stone', new THREE.DodecahedronGeometry(r, 0).scale(1, .55, 1), M4(cx + dx, r * .4, cz + dz));
+    geo('stone', new THREE.BoxGeometry(.62, 2.1, .26), M4(cx, 1.3, cz)); geo('stone', new THREE.SphereGeometry(.31, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .5, .42), M4(cx, 2.35, cz));
+    for (const sg of [-1, 1]) { const z = cz + sg * .132;   // the runic serpent band cut round each face, painted red as they were
+      cube('cloth_red', cx - .25, .5, z - .006, cx - .19, 2.2, z + .006, 8, 8, ''); cube('cloth_red', cx + .19, .5, z - .006, cx + .25, 2.2, z + .006, 8, 8, ''); cube('cloth_red', cx - .25, 2.14, z - .006, cx + .25, 2.2, z + .006, 8, 8, ''); cube('cloth_red', cx - .1, .9, z - .006, cx + .1, .95, z + .006, 8, 8, ''); }
+    solids.push([cx - .7, cz - .7, cx + .7, cz + .7]); return; }
+  if (k === 'arabian') { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    cube('plaster_white', cx - .8, 0, cz - .8, cx + .8, 1.9, cz + .8, 64, 64, 'b'); cube('parapet', cx - .88, 1.9, cz - .88, cx + .88, 2.0, cz + .88, 32, 32, '');
+    geo('plaster_white', new THREE.CylinderGeometry(.62, .78, .25, 8), M4(cx, 2.12, cz)); geo('plaster_white', new THREE.SphereGeometry(.62, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M4(cx, 2.24, cz)); geo('lead', new THREE.ConeGeometry(.05, .4, 6), M4(cx, 3.0, cz));
+    for (const [fx, fz, al] of [[0, -.81, 1], [0, .81, 1], [-.81, 0, 0], [.81, 0, 0]]) { const w = al ? .3 : .02, d = al ? .02 : .3;   // on each face a pointed arch with a bronze spout and a stone basin below it
+      cube('dark', cx + fx - w, .55, cz + fz - d, cx + fx + w, 1.35, cz + fz + d, 16, 16, ''); geo('dark', new THREE.CylinderGeometry(.3, .3, .04, 10, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateY(al ? 0 : Math.PI / 2), M4(cx + fx, 1.35, cz + fz));
+      cube('lead', cx + fx * 1.03 - .03, .9, cz + fz * 1.03 - .03, cx + fx * 1.03 + .03, .96, cz + fz * 1.03 + .03, 8, 8, '');
+      const ox = fx * 1.28, oz = fz * 1.28; cube('ashlar', cx + ox - (al ? .34 : .16), 0, cz + oz - (al ? .16 : .34), cx + ox + (al ? .34 : .16), .42, cz + oz + (al ? .16 : .34), 32, 32, 'b');
+      cube('glass', cx + ox - (al ? .28 : .1), .41, cz + oz - (al ? .1 : .28), cx + ox + (al ? .28 : .1), .43, cz + oz + (al ? .1 : .28), 16, 16, ''); }
+    solids.push([cx - 1.5, cz - 1.5, cx + 1.5, cz + 1.5]); return; }
+  if (k === 'pirate') {
+    cube('wood', cx - .9, 0, cz - .6, cx + .9, .3, cz + .6, 32, 32, 'b');   // a plank stage, the pillory's two posts and its hinged board with three holes, a whipping post beside it
+    for (const dx of [-.55, .55]) cube('beam', cx + dx - .06, .3, cz - .06, cx + dx + .06, 2.0, cz + .06, 16, 16, '');
+    cube('beam', cx - .7, 1.45, cz - .07, cx + .7, 1.75, cz + .07, 16, 16, ''); for (const dx of [-.3, 0, .3]) cube('dark', cx + dx - .06, 1.55, cz - .075, cx + dx + .06, 1.65, cz + .075, 8, 8, '');
+    cube('beam', cx - .65, 2.0, cz - .08, cx + .65, 2.1, cz + .08, 16, 16, ''); cube('beam', cx + .72, .3, cz + .3, cx + .82, 1.5, cz + .4, 16, 16, ''); cube('iron', cx + .7, 1.2, cz + .28, cx + .84, 1.25, cz + .42, 8, 8, '');
+    solids.push([cx - 1, cz - .7, cx + 1, cz + .7]); return; }
   // eastern: a stone lantern on its own low grey pedestal, not a white stepped plinth (eastern panel r7 2026-12-31)
   const ev = k === 'eastern' ? (((b.sd | 0) % 3) + 3) % 3 : 0;   /* dealt by the town seed (eastern panel r6 2027-01-01: the old tree in four squares of six, the lantern in none) */   // eastern rewrite panel 2 2027-01-01: the same lantern post in every square
   if (k === 'eastern' && ev === 1) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);   // a well: a square stone kerb, a windlass on two posts under a little tile roof, a bucket on the rim

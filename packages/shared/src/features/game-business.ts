@@ -169,6 +169,9 @@ export const COMPANY_TRADE_SPECS: Readonly<Record<CompanyTrade, CompanyTradeSpec
 const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>>>> = Object.freeze({
   tavern: {
     fantasy: "Tavern",
+    norse: "Mead hall",
+    arabian: "Coffee house",
+    pirate: "Rum tavern",
     wuxia: "Teahouse",
     japan: "Izakaya",
     jazz_age: "Diner",
@@ -180,6 +183,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   food: {
     fantasy: "Bakery",
+    norse: "Flatbread oven",
+    arabian: "Bakery",
+    pirate: "Cook shop",
     wuxia: "Dumpling stall",
     japan: "Noodle stall",
     jazz_age: "Lunch counter",
@@ -191,6 +197,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   brewery: {
     fantasy: "Brewery",
+    norse: "Mead brewery",
+    arabian: "Sherbet house",
+    pirate: "Rum distillery",
     wuxia: "Winery",
     japan: "Sake brewery",
     jazz_age: "Distillery",
@@ -202,6 +211,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   smithy: {
     fantasy: "Smithy",
+    norse: "Smithy",
+    arabian: "Coppersmith",
+    pirate: "Gunsmith and smithy",
     wuxia: "Smithy",
     japan: "Swordsmith",
     jazz_age: "Machine shop",
@@ -213,6 +225,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   apothecary: {
     fantasy: "Apothecary",
+    norse: "Healer's house",
+    arabian: "Attar and apothecary",
+    pirate: "Surgeon's shop",
     wuxia: "Medicine hall",
     japan: "Herb doctor",
     jazz_age: "Drugstore",
@@ -224,6 +239,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   outfitter: {
     fantasy: "Tailor and leatherworks",
+    norse: "Weaver and leatherworks",
+    arabian: "Cloth souk stall",
+    pirate: "Sailmaker and tailor",
     wuxia: "Silk house",
     japan: "Kimono house",
     jazz_age: "Haberdashery",
@@ -235,6 +253,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   stable: {
     fantasy: "Livery stable",
+    norse: "Horse farm",
+    arabian: "Camel and horse stable",
+    pirate: "Livery stable",
     wuxia: "Post station",
     japan: "Post-town stable",
     jazz_age: "Garage",
@@ -246,6 +267,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   bathhouse: {
     fantasy: "Bathhouse",
+    norse: "Bath house",
+    arabian: "Hammam",
+    pirate: "Bathhouse",
     wuxia: "Bathhouse",
     japan: "Sentō",
     jazz_age: "Barbershop and baths",
@@ -257,6 +281,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   gaming: {
     fantasy: "Gaming house",
+    norse: "Dice and tafl hall",
+    arabian: "Backgammon house",
+    pirate: "Gaming den",
     wuxia: "Gambling den",
     japan: "Dice house",
     jazz_age: "Jazz club",
@@ -268,6 +295,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   escort: {
     fantasy: "Sellsword hall",
+    norse: "Sworn band hall",
+    arabian: "Caravan guards",
+    pirate: "Privateer articles",
     wuxia: "Escort agency",
     japan: "Yōjinbō for hire",
     jazz_age: "Detective agency",
@@ -279,6 +309,9 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   },
   enchanter: {
     fantasy: "Enchanter",
+    norse: "Seiðr woman",
+    arabian: "Jinn-binder",
+    pirate: "Obeah house",
     wuxia: "Talisman shop",
     japan: "Ofuda shrine stall",
     jazz_age: "Enchanter",

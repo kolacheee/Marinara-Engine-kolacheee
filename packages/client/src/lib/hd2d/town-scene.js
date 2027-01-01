@@ -648,12 +648,13 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // the near (south) edge of the town drops a storey so the street behind stays readable
     if (P.walls && !P.walls.old && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
     if (L.f === 'N') st = Math.min(st, L.street === 'square' ? 2 : 2), st = L.street === 'alley' || L.street === 'lane' ? 1 : st;
-    if (XK?.name === 'cyber' && (P.rank | 0) === 0) st = Math.min(st, L.id % 3 === 0 ? 2 : 1);   // a fringe village is one storey of shacks, a few of two (cyber panel r4 2027-01-01: village houses were the town's blocks)
+    if (XK?.name === 'cyber' && (P.rank | 0) === 0) st = Math.min(st, L.id % 3 === 0 ? 2 : 1);
+    if (XK?.low) st = Math.min(st, isInn || (L.dist === 'rich' && (P.rank | 0) >= 1) ? XK.low + 1 : XK.low);   // a Viking farm or town: long halls of one storey under their roofs (Pixelforge round 13: several-storey houses on a Norse farm)   // a fringe village is one storey of shacks, a few of two (cyber panel r4 2027-01-01: village houses were the town's blocks)
     // a company building the party has grown: the storeys it added stand on top (business plan step 6, 2027-01-01)
     const grown = owned ? CH?.grown?.[L.plot ?? L.id] ?? null : null; lotSt.set(L.id, st);   // (neighbours go by the height as first built)
     if (grown?.up) st += Math.min(4, grown.up);
     // eastern: posts on the low street houses, never stripes on a hall
-    const timber = r() < sty.timber && st > 1 && (!XK || XK.timber) && !(XK?.paper && (st > 2 || L.dist === 'rich' || L.dist === 'ware')), wallK0 = pick(sty.walls), fringe = XK?.name === 'cyber' && (P.rank | 0) === 0, wallK = fringe ? ['brick_old', 'iron', 'plaster_ochre', 'iron', 'brick_old'][L.id % 5] : wallK0, gk = fringe ? 'plaster' : pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;   /* a cyber village is the fringe: corrugated sheet and prefab panel, the odd brick block (cyber rewrite panel 1 2027-01-01: the town's brick mid-rises) */
+    const timber = r() < sty.timber && st > 1 && (!XK || XK.timber) && !(XK?.paper && (st > 2 || L.dist === 'rich' || L.dist === 'ware')), wallK0 = pick(sty.walls), fringe = XK?.name === 'cyber' && (P.rank | 0) === 0, wallK = fringe ? ['brick_old', 'iron', 'plaster_ochre', 'iron', 'brick_old'][L.id % 5] : wallK0, gk = fringe ? 'plaster' : pick(sty.ground), groundK = gk === 'plaster' || XK?.low ? wallK : gk;   /* a cyber village is the fringe: corrugated sheet and prefab panel, the odd brick block (cyber rewrite panel 1 2027-01-01: the town's brick mid-rises) */
     // the block's own roof, from the block's own stream: the same whichever house in it is drawn first (one may be burned)
     const bk = comp[I(L.x, L.y)] + (XK ? ':' + L.dist : ''); if (!blockRoof.has(bk)) { const rb0 = rngOf(seed * 31 + (comp[I(L.x, L.y)] + 1) * 1013 + Object.keys(STY).indexOf(L.dist) * 7); const mainR = rngOf(seed * 97 + 5)() < .5 ? 'roof_terra' : 'roof_slate', rv0 = rb0(); blockRoof.set(bk, !XK && sty.roofs.includes(mainR) && rv0 < .8 ? mainR : sty.roofs[Math.floor(rv0 * sty.roofs.length)]); } let roofK = (XK ? r() < .4 : false) ? pick(sty.roofs) : blockRoof.get(bk);   // (fantasy panels r8-r9 2026-12-31: slate and red tile swapping house by house within one row): an old-world town roofs mostly in one material, and a row is never mixed
     if (!XK && !BUILT && (P.rank | 0) === 0) roofK = 'roof_thatch';   // (fantasy panel r8: even the richer village house is thatched)   // fantasy panel r6: one roof per row, a village thatched but for a richer house or two   // a village is thatched (fantasy panel r3 2026-12-31)
@@ -1463,7 +1464,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // stalls stand where the whole stall fits on the square, clear of the fountain, the landmarks' fronts and the road through
   const inGh = (x, z, m) => gh && x > gh.x - m && x < gh.x + gh.w + m && z > gh.y - m && z < gh.y + gh.d + 1 + m;
   const sqAll = (x0, z0, x1, z1) => { for (let y = Math.floor(z0); y <= Math.floor(z1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) if (at(x, y) !== 'square') return false; return true; };
-  const stallSpots = [], stallBase = [!XK && !spec.plan ? 0 : 4, 5, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
+  const stallSpots = [], stallBase = [(!XK && !spec.plan) || XK?.low ? 0 : 4, 5, 6, 6][P.rank], stallCap = !CH ? stallBase : CH.prosperity === 'struggling' ? Math.max(1, Math.floor(stallBase / 2)) : CH.prosperity === 'thriving' ? stallBase + 2 : stallBase;   // a struggling market keeps fewer stalls
   // round the fountain where the plan has one; else (the gen-2 towns) on square cells about five from the market cross, nearest first
   const stallTry = P.fountain ? [[4, -2.5], [6.5, -2.5], [-4, 2], [-6.5, 2], [9, -2.5], [4.5, 2.2], [-4, -2.5], [-6.5, -2.5], [7, 2.2], [-9, 2]].map(([ox, oz]) => [fx + ox, fz + oz])
     : (() => { const c = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 3.2 && d < 11) c.push([x + .5, y + .3, Math.abs(d - 5) + ((x * 7 + y * 3) % 5) * .15]); } return c.sort((a, b) => a[2] - b[2]).map(([x, y]) => [x, y]); })();
@@ -1713,7 +1714,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // fences on lot lines running back through the yard
     for (const [dx, dy] of [[1, 0], [0, 1]]) { const a = lotId[I(x - dx * 0 + (dx ? 0 : 0), y)] ; }
   }
-  if (XK && !XK.paper && XK.name !== 'scrap') for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && ((x * 13 + y * 7) % 11 === 0) && !solids.some((b) => b[0] < x + 1 && b[2] > x && b[1] < y + 1 && b[3] > y)) {
+  if (XK && !XK.paper && !XK.doorLit && XK.name !== 'scrap') for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'yard' && ((x * 13 + y * 7) % 11 === 0) && !solids.some((b) => b[0] < x + 1 && b[2] > x && b[1] < y + 1 && b[3] > y)) {
     cube('beam', x + .45, 0, y + .45, x + .53, 1.7, y + .53, 32, 32, ''); cube('iron', x + .4, 1.7, y + .4, x + .58, 1.74, y + .58, 16, 16, ''); cube('lamp', x + .42, 1.5, y + .42, x + .56, 1.7, y + .56, 16, 16, '');
     addLight(x + .5, 1.6, y + .5, day ? 0 : 2.4, 5, XK ? LC : 0xffa850, 1); solids.push([x + .4, y + .4, x + .58, y + .58]); }
   const FK = XK?.hab || XK?.neon ? 'iron' : (XK?.name === 'scrap' || XK?.name === 'fallen') ? 'roof_terra' : 'wood', FR = XK?.hab ? 'lamp' : XK?.neon ? 'iron' : 'beam';   // fence pales and rail: steel in the hab and the stacks, sheet scraps in the wastes
@@ -3516,7 +3517,7 @@ function enterHouse(h, o = {}) {
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
   // picked and a door left open stay so while the town is loaded
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set(); DOOR_STATE.set(dk, unlocked);
-  const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
+  const I = buildInterior(pl, { kit: opts.kit || null, look: XK?.name ?? null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
