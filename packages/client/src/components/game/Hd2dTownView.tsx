@@ -161,7 +161,11 @@ const lodgingOf = (home: WorldHome) =>
  *  at an inn is in the inn. */
 const housed = (homes: readonly WorldHome[] | undefined, at = -1, count = 99) =>
   (homes ?? []).filter(
-    (home) => home.kind !== "stall" && home.kind !== "field" && !lodgingOf(home) && (at < 0 || (districtOfKey(home.key) < count ? districtOfKey(home.key) : 0) === at),   // a district the city has since lost: the first
+    (home) =>
+      home.kind !== "stall" &&
+      home.kind !== "field" &&
+      !lodgingOf(home) &&
+      (at < 0 || (districtOfKey(home.key) < count ? districtOfKey(home.key) : 0) === at), // a district the city has since lost: the first
   );
 /** The district of a giant city a home's house is in, by its key ("p12d3" is plot 12 of the fourth district); a home
  *  found before the city had districts, or with no house yet, is in the first. */
@@ -461,7 +465,9 @@ export function Hd2dTownView({
   // Its chronicle, drawn over the plan: empty houses, burned plots, a camp, a burial ground, the market.
   const chron = town?.hd2d?.chron ?? null;
   // The party's homes here (fork, homes step 3): lived in again whatever the past left them, with a sign.
-  const homesKey = JSON.stringify(housed(town?.homes, districtAt, districts.length).map((home) => [home.words, home.key ?? "", home.status ?? ""]));
+  const homesKey = JSON.stringify(
+    housed(town?.homes, districtAt, districts.length).map((home) => [home.words, home.key ?? "", home.status ?? ""]),
+  );
   // the company's buildings the party has grown: storeys added, a cellar dug, bays built on (drawn on the house outside)
   const { data: companyView } = useGameCompany(chatId);
   const grownRef = useRef<Map<string, { up: number; cellar: number; annex: number }>>(new Map());
@@ -482,9 +488,14 @@ export function Hd2dTownView({
   const day = clockMinutes === null ? 0 : Math.floor(clockMinutes / 1440);
   const held = overworld?.seasons;
   // A frozen world (nuclear winter) stays in winter whatever the calendar says.
-  const season = worldKitVariant(game.kit) === "frozen" ? "winter" : sceneSeason(
-    (settlementId && held?.[settlementId]) || held?.["*"] || (time ? worldDrawnSeason(game, time.day) : undefined),
-  );
+  const season =
+    worldKitVariant(game.kit) === "frozen"
+      ? "winter"
+      : sceneSeason(
+          (settlementId && held?.[settlementId]) ||
+            held?.["*"] ||
+            (time ? worldDrawnSeason(game, time.day) : undefined),
+        );
   // A feast day decks the square (world/calendar.ts).
   const feast = useMemo(
     () => !!time && !!settlementId && worldFestivalsOn(game, time.day, settlementId).length > 0,
@@ -721,7 +732,15 @@ export function Hd2dTownView({
     if (!forSale) return;
     const { door, words, owners } = forSale;
     homeMutation.mutate(
-      { chatId, key: keyAt(door.key), house: door.house, empty: true, how, words, ...(owners.length ? { owners } : {}) },
+      {
+        chatId,
+        key: keyAt(door.key),
+        house: door.house,
+        empty: true,
+        how,
+        words,
+        ...(owners.length ? { owners } : {}),
+      },
       {
         onSuccess: (res) => {
           setForSale(null);
@@ -813,7 +832,9 @@ export function Hd2dTownView({
         const sceneChron = plots.size ? { ...(chron ?? {}), owned: [...plots.keys()], grown } : chron;
         // Drawn anew while the party was in a building (a turn told of new times in town): it is still in there.
         const inThere = readPartyWithin(chatId);
-        const keptSpot = live.current.spots.find((spot) => spot.settlementId === settlementId && (spot.district ?? "") === (district ?? ""));
+        const keptSpot = live.current.spots.find(
+          (spot) => spot.settlementId === settlementId && (spot.district ?? "") === (district ?? ""),
+        );
         // A game opened again or a save loaded: the building it was kept in comes from the spot.
         const within: PartyWithin | null =
           inThere?.settlementId === settlementId
@@ -836,7 +857,9 @@ export function Hd2dTownView({
           hour: live.current.hour,
           day: live.current.day,
           season: live.current.season,
-          mood: ["haunted", "derelict", "victorian"].includes(worldKitVariant(game.kit) ?? "") ? worldKitVariant(game.kit) : undefined,
+          mood: ["haunted", "derelict", "victorian"].includes(worldKitVariant(game.kit) ?? "")
+            ? worldKitVariant(game.kit)
+            : undefined,
           feast: live.current.feast,
           statue: live.current.statue,
           siege: live.current.siege,
@@ -854,7 +877,13 @@ export function Hd2dTownView({
           partySheets: live.current.partySheets,
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
-          company: companyScene(live.current.town, homeWordsRef.current, businessRef.current, districtAtRef.current, districtCountRef.current),
+          company: companyScene(
+            live.current.town,
+            homeWordsRef.current,
+            businessRef.current,
+            districtAtRef.current,
+            districtCountRef.current,
+          ),
           busyText: t("game.town3d.building"),
           promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
           canTalk: () => live.current.canWalk,
@@ -1133,12 +1162,17 @@ export function Hd2dTownView({
                     ...(district ? { district } : {}),
                     text: (
                       (districtName
-                        ? `The party is in ${districtName}, one district of ${settlement?.name ?? "the city"} (the others: ${districts.filter((each) => each.key !== district).map((each) => each.name).join(", ")}). `
+                        ? `The party is in ${districtName}, one district of ${settlement?.name ?? "the city"} (the others: ${districts
+                            .filter((each) => each.key !== district)
+                            .map((each) => each.name)
+                            .join(", ")}). `
                         : "") + indexLib.townBrief(index, realCity?.pop, made)
                     ).slice(0, 1500),
                   },
                   // The town's plan kept as first seen, so its streets never move.
-                  ...(live.current.town?.hd2d && !live.current.town.hd2d.kept ? { kept: { settlementId, ...(district ? { district } : {}), spec } } : {}),
+                  ...(live.current.town?.hd2d && !live.current.town.hd2d.kept
+                    ? { kept: { settlementId, ...(district ? { district } : {}), spec } }
+                    : {}),
                   ...(streets ? { below: { settlementId, ...(district ? { district } : {}), streets } } : {}),
                 });
                 keepSpot();
@@ -1241,7 +1275,16 @@ export function Hd2dTownView({
     (town?.homes ?? []).map((home) => [home.words, home.kind ?? "", home.stations ?? []]),
   ]);
   useEffect(() => {
-    if (ready) apiRef.current?.setCompany(companyScene(live.current.town, homeWordsRef.current, businessRef.current, districtAtRef.current, districtCountRef.current));
+    if (ready)
+      apiRef.current?.setCompany(
+        companyScene(
+          live.current.town,
+          homeWordsRef.current,
+          businessRef.current,
+          districtAtRef.current,
+          districtCountRef.current,
+        ),
+      );
   }, [companyKey, businessKey, ready]);
 
   // The narration box lies over the bottom of the view: the town is told how much it covers, so the party is kept in
@@ -1370,7 +1413,8 @@ export function Hd2dTownView({
     if (!placed || !turnKey || !view) return;
     const followed = followedTurns.get(chatId);
     followedTurns.set(chatId, turnKey);
-    if (!followed || followed === turnKey || !told) return;
+    // (a new session's first look is followed too: it goes on where the last one left the party)
+    if (followed === turnKey || !told || (!followed && !told.begins)) return;
     const here = !told.place || told.place.toLowerCase() === settlement?.name.toLowerCase();
     const doors = [
       ...[...(placingRef.current?.byKey ?? [])].flatMap(([key, id]) => {
