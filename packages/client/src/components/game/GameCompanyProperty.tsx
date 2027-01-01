@@ -65,6 +65,28 @@ function CompanyBuildingGrowth({
           plotD: shape.plot.d,
         })}
       </p>
+      {growth.lighting ? (
+        <p>
+          {t(growth.powered ? "game.company.light.linePowered" : "game.company.light.line", {
+            windows: growth.lighting.windows,
+            lamps: growth.lighting.lamps,
+          })}
+        </p>
+      ) : null}
+      <div className="gm-proprow">
+        {(growth.lights ?? []).map((option) => (
+          <button
+            type="button"
+            key={option.what}
+            className="gm-button is-small"
+            disabled={busy || !!option.reason || beyond(option.price)}
+            title={option.reason ? companyReasonWords(t, view, option.reason) : undefined}
+            onClick={() => send({ action: "light", buildingId: id, what: option.what })}
+          >
+            {t(`game.company.light.${option.what}`, { price: worldHomeSaid(option.price, view.company.currency) })}
+          </button>
+        ))}
+      </div>
       {growth.works ? (
         <p role="status">{t(`game.company.growth.working.${growth.works.work}`, { day: growth.works.until })}</p>
       ) : (

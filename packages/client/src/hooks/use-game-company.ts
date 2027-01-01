@@ -63,6 +63,10 @@ export interface CompanyView {
     shape: CompanyBuildingShape;
     works?: CompanyBuildingWork;
     options: Array<{ work: CompanyGrowthWork; price: number; materials: number; days: number; reason?: string }>;
+    lighting?: { windows: number; lamps: number };
+    lights?: Array<{ what: "windows" | "lamp"; price: number; reason?: string }>;
+    /** Lamps here are electric and burn nothing. */
+    powered?: boolean;
   }>;
   /** A cart's price here, or null where none is sold. */
   cart?: number | null;

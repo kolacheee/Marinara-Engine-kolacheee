@@ -180,3 +180,56 @@ export function companyShapeWords(b: { kind: Building; shape?: Partial<CompanyBu
   const below = shape.basements ? ` and ${shape.basements === 1 ? "a basement" : `${shape.basements} basements`}` : "";
   return `${storeys}${below}, ${shape.size.w} by ${shape.size.d} bays`;
 }
+
+/** Light for work at a bench (the owner, 2027-01-01: crafters need light). Windows give daylight, lamps give light at
+ *  any hour: oil, candles or tallow where the setting has no power, electric where it does (no fuel). */
+export const COMPANY_WINDOWS_MAX = 2;
+export const COMPANY_LAMPS_MAX = 3;
+const POWERED = new Set(["jazz_age", "modern", "scifi"]);
+export const companyLampsPowered = (family: string | undefined) => POWERED.has(family ?? "fantasy");
+/** What a lamp burns, as a store holds it. */
+export const COMPANY_LAMP_FUEL =
+  /\b(?:lamp oil|oil|candles?|tallow|kerosene|paraffin|torch(?:es)?|lantern fuel|fuel)\b/iu;
+/** Windows a building comes with: an open stall is all daylight, a warehouse has none to speak of. */
+const WINDOWS: Readonly<Record<Building, number>> = {
+  home: 1,
+  stall: 2,
+  storefront: 1,
+  workshop: 1,
+  warehouse: 0,
+  field: 2,
+};
+export interface CompanyBuildingLighting {
+  windows: number;
+  lamps: number;
+}
+export function companyBuildingLighting(b: { kind: Building; lighting?: Partial<CompanyBuildingLighting> }) {
+  return { windows: b.lighting?.windows ?? WINDOWS[b.kind], lamps: b.lighting?.lamps ?? 0 };
+}
+export type CompanyLight = "dark" | "dim" | "lit";
+/** How well a building's benches are lit at an hour: "dark" (no bench work), "dim" (slower, rougher work) or "lit".
+ *  `fuel`: the store has something the lamps burn (ignored where lamps are electric). */
+export function companyBuildingLight(
+  b: { kind: Building; lighting?: Partial<CompanyBuildingLighting> },
+  time: { hour: number; overcast?: boolean; winter?: boolean },
+  opts: { family?: string; fuel?: boolean } = {},
+): { light: CompanyLight; reason?: string } {
+  const { windows, lamps } = companyBuildingLighting(b);
+  const [dawn, dusk] = time.winter ? [8, 16] : [6, 20];
+  const day = time.hour >= dawn && time.hour < dusk;
+  const burning = lamps > 0 && (companyLampsPowered(opts.family) || !!opts.fuel) ? lamps : 0;
+  const sun: CompanyLight = !day || !windows ? "dark" : windows >= 2 && !time.overcast && !time.winter ? "lit" : "dim";
+  const lamp: CompanyLight = burning >= 2 ? "lit" : burning === 1 ? "dim" : "dark";
+  const order = { dark: 0, dim: 1, lit: 2 } as const;
+  const light = order[sun] >= order[lamp] ? sun : lamp;
+  if (light === "lit") return { light };
+  const lampWords = lamps && !burning ? "the lamps have nothing to burn" : lamps === 1 ? "only one lamp" : "no lamps";
+  const reason = !day
+    ? `${lampWords} and it's night`
+    : !windows
+      ? `${lampWords} and no windows`
+      : light === "dim"
+        ? `${windows < 2 ? "small windows" : time.winter ? "short winter daylight" : "an overcast sky"} and ${lampWords}`
+        : lampWords;
+  return { light, reason };
+}

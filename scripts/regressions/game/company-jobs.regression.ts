@@ -700,3 +700,19 @@ console.info(
     done.lines.join(" | "),
   );
 }
+// Lamps where somebody crafts burn a piece of fuel each a day; electric ones (a modern setting) burn nothing.
+{
+  const lit = (family?: string) => {
+    const c = fresh([{ id: "oil", name: "Lamp oil", quantity: 10 }]);
+    c.buildings = [{ ...building, lighting: { windows: 1, lamps: 2 } }];
+    c.watchedDay = 0;
+    c.members["npc:ada"] = { since: 3 * 1440, wagePerDay: 0, morale: 50, job: { kind: "craft", station: "forge" } };
+    const out = settleCompany({ gameCompany: c, gameReserves: [ada], gameInventory: [] }, 3 * 1440, {
+      ...jobs,
+      ...(family ? { family } : {}),
+    });
+    return out.company.stashes.town!.items.find((s) => s.name === "Lamp oil")?.quantity;
+  };
+  assert.equal(lit(), 10 - 2 * 2);
+  assert.equal(lit("modern"), 10);
+}

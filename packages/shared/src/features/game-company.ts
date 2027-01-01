@@ -14,6 +14,10 @@ import {
   companyStationRoom,
   type CompanyBuildingShape,
   type CompanyBuildingWork,
+  type CompanyBuildingLighting,
+  COMPANY_LAMP_FUEL,
+  companyBuildingLighting,
+  companyLampsPowered,
 } from "./game-building-growth.js";
 import { gameCompanyColors, gameGearKey, gameMemberGear, type GameGearPart } from "./game-gear-colors.js";
 import { recordOrEmpty } from "../utils/json-record.js";
@@ -133,6 +137,8 @@ export interface CompanyBuilding extends WorldHome {
   shape?: CompanyBuildingShape;
   /** Building work under way on it. */
   works?: CompanyBuildingWork;
+  /** Windows and lamps put in (game-building-growth.ts); absent, what the building came with. */
+  lighting?: CompanyBuildingLighting;
 }
 /** "the" before a building's words, unless they already start with an article or a possessive ("the a cooper's
  *  workshop" read in the journal: Sonnet company playtest, 2026-12-23). */
@@ -1435,6 +1441,25 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       delete company.raid;
     }
   }
+  // Lamps where a crafter works burn a piece of fuel each a day, unless the setting has power.
+  if (jobs && !companyLampsPowered(jobs.family))
+    for (const b of company.buildings) {
+      const { lamps } = companyBuildingLighting(b);
+      const stash = company.stashes[b.placeId];
+      if (!lamps || b.lapsed || !stash) continue;
+      const crafting = reserves.some(
+        (r) => r.post.kind === "place" && r.post.placeId === b.placeId && company.members[r.id]?.job?.kind === "craft",
+      );
+      if (!crafting) continue;
+      let burn = lamps * Math.max(0, today - from);
+      for (const item of stash.items) {
+        if (!burn || item.holder || !COMPANY_LAMP_FUEL.test(item.name)) continue;
+        const used = Math.min(burn, item.quantity);
+        item.quantity -= used;
+        burn -= used;
+      }
+      stash.items = stash.items.filter((item) => item.quantity > 0);
+    }
   // A place with some comfort to it makes those posted there like the company better, a little every week.
   for (const r of reserves) {
     if (r.post.kind !== "place" || company.members[r.id]?.captive) continue;

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  companyBuildingLight,
   companyBuildingShape,
   companyGrowthAsk,
   companyGrowthReason,
@@ -343,5 +344,29 @@ assert.deepEqual(
       shape: { ...companyBuildingShape({ kind: "storefront" }), rooms: { workshop: 4 } },
     }),
     4,
+  );
+}
+
+// Light at the benches (2027-01-01): windows by day, lamps at any hour if they have fuel or power.
+{
+  const shop = { kind: "storefront" as const };
+  const noon = { hour: 12 };
+  const night = { hour: 23 };
+  assert.equal(companyBuildingLight(shop, noon).light, "dim", "a storefront's own small windows");
+  assert.equal(companyBuildingLight(shop, night).light, "dark");
+  assert.match(companyBuildingLight(shop, night).reason!, /no lamps and it's night/);
+  const windows = { ...shop, lighting: { windows: 2, lamps: 0 } };
+  assert.equal(companyBuildingLight(windows, noon).light, "lit");
+  assert.equal(companyBuildingLight(windows, { ...noon, overcast: true }).light, "dim");
+  assert.equal(companyBuildingLight({ kind: "warehouse" as const }, noon).light, "dark", "a warehouse has no windows");
+  // lamps need something to burn, unless the setting has power
+  const lamps = { ...shop, lighting: { windows: 1, lamps: 2 } };
+  assert.equal(companyBuildingLight(lamps, night).light, "dark");
+  assert.match(companyBuildingLight(lamps, night).reason!, /nothing to burn/);
+  assert.equal(companyBuildingLight(lamps, night, { fuel: true }).light, "lit");
+  assert.equal(companyBuildingLight(lamps, night, { family: "modern" }).light, "lit");
+  assert.equal(
+    companyBuildingLight({ ...shop, lighting: { windows: 1, lamps: 1 } }, night, { fuel: true }).light,
+    "dim",
   );
 }

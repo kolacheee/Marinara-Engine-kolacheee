@@ -1,6 +1,10 @@
 import { z } from "zod";
 import {
   COMPANY_GROWTH_WORKS,
+  COMPANY_LAMPS_MAX,
+  COMPANY_WINDOWS_MAX,
+  companyBuildingLighting,
+  companyLampsPowered,
   companyGrown,
   gameLifeSkillLevel,
   gameLifeSkillsOf,
@@ -174,6 +178,8 @@ export const companyActionSchema = z.discriminatedUnion("action", [
       room: z.enum(COMPANY_ROOMS).optional(),
     })
     .strict(),
+  /** Bigger windows (owned buildings) or another lamp, for light at the benches. */
+  z.object({ action: z.literal("light"), buildingId: z.string(), what: z.enum(["windows", "lamp"]) }).strict(),
   /** Runs a business from a building (a tavern, a smithy), under a name of the player's; null closes it. */
   z
     .object({
@@ -409,6 +415,36 @@ function growthAt(
       ? { reason: companyGrowthReason(building, work, work === "plot" ? undefined : "store", place) }
       : {}),
   }));
+}
+
+/** What bigger windows and another lamp cost in a building, and why either can't be had. */
+function lightAt(world: GameWorld, placeId: string, everyday: number, building: CompanyBuilding) {
+  const rank = world.world.places.find((p) => p.id === placeId)?.rank ?? 0;
+  const { windows, lamps } = companyBuildingLighting(building);
+  const powered = companyLampsPowered(worldKitArtFamily(world.kit));
+  const owned = building.how !== "rented" && building.how !== "provided";
+  return [
+    {
+      what: "windows" as const,
+      price: Math.max(1, Math.round(companyPropertyAsk(building.kind, rank, everyday).price * 0.15)),
+      ...(building.kind === "field"
+        ? { reason: "station-field" }
+        : !owned
+          ? { reason: "needs-owned" }
+          : windows >= COMPANY_WINDOWS_MAX
+            ? { reason: "upgraded" }
+            : {}),
+    },
+    {
+      what: "lamp" as const,
+      price: Math.max(1, Math.round(everyday * (powered ? 6 : 3))),
+      ...(building.kind === "field"
+        ? { reason: "station-field" }
+        : lamps >= COMPANY_LAMPS_MAX
+          ? { reason: "upgraded" }
+          : {}),
+    },
+  ];
 }
 
 /** Who would raid the company's place at a settlement: somebody with a grudge, soldiers of a war there, or the
@@ -843,6 +879,9 @@ export function createGameCompany(db: DB) {
               shape: companyBuildingShape(b),
               ...(b.works ? { works: b.works } : {}),
               options: growthAt(place.world!, place.id, money.everyday, b, company.stashes[place.id], 1),
+              lighting: companyBuildingLighting(b),
+              lights: lightAt(place.world!, place.id, money.everyday, b),
+              powered: companyLampsPowered(worldKitArtFamily(place.world!.kit)),
             }))
           : [],
       // the businesses a building here can run, in the setting's words, and why one can't yet
@@ -1131,6 +1170,22 @@ export function createGameCompany(db: DB) {
               line = option.days
                 ? `Builders started on ${what} for ${companyThe(building.words)} in ${place.name}, for ${worldHomeSaid(option.price, money.family)}${option.materials ? ` and building stuff from the store` : ""}; it is done on day ${today + option.days}.`
                 : `Bought ${what} to ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(option.price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "light") {
+              if (!building) throw refused("needs-building");
+              const option = lightAt(place.world, place.id, money.everyday, building).find(
+                (o) => o.what === action.what,
+              )!;
+              if (option.reason) throw refused(option.reason);
+              pay(option.price);
+              const had = companyBuildingLighting(building);
+              building.lighting =
+                action.what === "windows" ? { ...had, windows: had.windows + 1 } : { ...had, lamps: had.lamps + 1 };
+              const powered = companyLampsPowered(worldKitArtFamily(place.world.kit));
+              line =
+                action.what === "windows"
+                  ? `Put bigger windows into ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(option.price, money.family)}.`
+                  : `Hung ${powered ? "an electric lamp" : "a lamp"} in ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(option.price, money.family)}${powered ? "" : "; it burns oil or candles from the store"}.`;
               pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "trade") {
               if (!building) throw refused("needs-building");
