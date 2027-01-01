@@ -23715,7 +23715,10 @@ export function rulesetEncounterSummary(
       .map((combatant) => {
         const now = health(combatant);
         const felled =
-          combatant.defeated && combatant.harmedBy ? rulesetCombatant(state, combatant.harmedBy) : undefined;
+          // (one that got away was told as struck down: Sonnet Old-School playtest, 2027-01-01)
+          combatant.defeated && !combatant.away && combatant.harmedBy
+            ? rulesetCombatant(state, combatant.harmedBy)
+            : undefined;
         const tier = combat?.threat?.tiers.find((one) => one.id === combatant.block?.tier)?.label;
         return {
           id: combatant.id,

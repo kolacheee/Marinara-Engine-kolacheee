@@ -286,7 +286,7 @@ export function gameDungeonFoesPromptText(
     ...lines,
     ...(held.length
       ? [
-          `- Those who hold an area are a and its number: ${held.map((mark) => `${mark.id} (${mark.name})`).join(", ")}.`,
+          `- Those who hold an area are a and its number: ${held.map((mark) => `${mark.id} (${mark.name})`).join(", ")}. When the story shows a group or sends it to the party, tell exactly these, each kind and how many: the fight is with them.`,
         ]
       : []),
     `The party is at ${cell(map.at)} (column,row; the map is ${map.width} by ${map.height}). A place is said as "column,row"${areas ? ', "area 2"' : ""}, "entrance", "party", or the id of a door, chest or foe. When the story brings, moves or removes foes here, write: [foe: place creature="Goblin" count="3" level="2" to="${there}" path="${round}"] for new ones (tier="elite" or "boss" for strong ones; creature by its bestiary name); [foe: send id="f1" to="entrance"] to send some somewhere; [foe: patrol id="f1" path="${again}"] for a new round; [foe: gone id="f1"] when they flee, leave or make peace.${
