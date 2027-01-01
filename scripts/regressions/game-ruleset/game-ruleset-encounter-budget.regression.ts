@@ -476,6 +476,17 @@ try {
     assert.ok(band.enemies.length > 1 && band.enemies.length < 30, String(band.enemies.length));
     assert.ok(band.enemies.every((one) => one.creature === "Skeleton"));
     assert.match(band.lines[0]!, /^30 Skeleton are too many for this party .* this fight has only \d+ of them\./u);
+    // Two told kinds are both still there, by whatever the setup tells each of them apart.
+    const mixed = rulesetBudgetStandIns(
+      definition,
+      bestiary,
+      Array.from({ length: 32 }, (_, at) => (at < 24 ? `spearman (Post ${at} East)` : `archer (Crate ${at} West)`)).map(
+        (name, at) => ({ id: `m${at}`, name: `Toller ${name}`, creature: "Skeleton" }),
+      ),
+      party,
+    );
+    assert.ok(mixed.enemies.length < 32 && mixed.enemies[0]!.name.startsWith("Toller spearman"));
+    assert.ok(mixed.enemies.some((one) => one.name.startsWith("Toller archer")));
     // Somebody with a name of their own is still who the story said, with lesser numbers.
     const everyday = structuredClone(definition);
     everyday.combat!.creatureTypes = { types: [{ id: "undead", label: "Undead" }], default: "undead" };

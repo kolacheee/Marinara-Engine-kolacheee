@@ -975,6 +975,13 @@ function buildInterior0(pl, opt = {}) {
   // build every level: cellar, ground (+ yard), floors above
   for (const F of pl.floors) { const kind = F.f === -1 ? 'cellar' : F.f === 0 ? 'ground' : 'upper'; levels.set(F.f, level(F, kind, 0)); }
   if (pl.yard) { const Y = level({ ...pl.yard, f: 'yard', rows: pl.yard.rows }, 'yard', Di); levels.get(0).yard = Y; }
+  // a picked-over room (a fallen town, interior.js lootPlan): litter on the floor where nothing stands, loose planks, papers,
+  // torn cloth, a tipped box; never on a blocked cell, never in the way (none of it blocks)
+  if (pl.looted) { let x0 = ((Wi * 131 + Di * 17 + pl.floors.length * 7) % 2147483647) || 1; const rnd = () => ((x0 = (x0 * 16807) % 2147483647) / 2147483647);
+    const LIT = [plain(0x5a4634, { rough: .9 }), plain(0xd8d0bc, { rough: .95 }), plain(0x6a5a4a, { rough: 1 }), plain(0x7a6448, { rough: .95 }), plain(0x8a6a4a, { rough: .9 })];
+    for (const [f, Lv] of levels) { if (f === -1) continue; for (let y = 0; y < Di; y++) for (let x = 0; x < Wi; x++) { if (!Lv.roomAt(x, y) || Lv.block.has(x + ',' + y) || rnd() > .5) continue;
+      for (let k = 0, n = 2 + Math.floor(rnd() * 4); k < n; k++) { const t = Math.floor(rnd() * LIT.length), plank = t === 0 || t === 4, w = plank ? .5 + rnd() * .35 : .18 + rnd() * .2, d = plank ? .09 : .14 + rnd() * .16, h = plank ? .03 : t === 3 ? .12 : .008;
+        const m = box(w, h, d, LIT[t], x + .2 + rnd() * .6, h / 2 + .01, Di - (y + .2 + rnd() * .6), Lv.g); m.rotation.y = rnd() * Math.PI; m.castShadow = t === 3; } } } }
   // stair triggers: which cell on which level leads where, and the cell you arrive on
   const top = Math.max(...pl.floors.map((F) => F.f));
   const free = (Lv, c) => c && Lv.roomAt(c[0], c[1]) && !Lv.block.has(c[0] + ',' + c[1]);

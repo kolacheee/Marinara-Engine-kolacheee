@@ -55,6 +55,8 @@ const LOOKS = {
   snow: { ground: G('snow'), ruin: G('scree'), rock: O('limestone'), wall: H('ashlar'), water: 0x4a7a98, growth: 'pine', side: G('rock'), snow: true, sideTint: 0xb8b0a8, tint: 0xf4f6ff },
   water: { ground: G('sand'), ruin: G('shingle'), rock: O('limestone'), rockTint: 0xb8ac98, wall: H('ashlar'), wallTint: 0xe8dcc8, water: 0x2a7aa0, growth: 'tree', side: G('sand') },
   wasteland: { ground: G('cracked'), ruin: G('rubbleground'), rock: O('limestone'), rockTint: 0xb0a088, wall: O('limestone'), wallTint: 0xa89880, water: 0x5a6a30, growth: 'dead', side: G('cracked') },
+  // a zombie apocalypse's fields and ruins: the old town's broken paving and asphalt, taken back by grass and young trees
+  overgrown: { ground: G('wildslabs@summer'), ruin: G('wildasphalt@summer'), rock: O('limestone'), rockTint: 0xa8a49c, wall: O('limestone'), wallTint: 0xa8a49a, water: 0x3e5a50, growth: 'tree', side: G('wildasphalt@summer') },
   volcanic: { ground: G('ash'), ruin: G('scorch'), rock: O('limestone'), rockTint: 0x9a8c86, wall: G('rock_dark'), wallTint: 0x8a6250, water: 0xff5a10, lava: true, growth: 'dead', side: G('rock_dark'), sideTint: 0xd0a890 },
   ruins: { ground: G('grass@summer'), ruin: G('rubbleground'), rock: O('limestone'), wall: H('ashlar'), wallTint: 0xd8d0c0, water: 0x2a6a90, growth: 'tree', side: G('rock') },
   city: { ground: G('setts'), ruin: H('m/cobble'), rock: O('limestone'), wall: H('brick_a'), water: 0x2a5a78, growth: 'tree', side: G('setts') },
@@ -105,6 +107,7 @@ const MOOD = {
   mountains: { bg: 0x12161c, lo: [.88, .94, 1.08], hi: [1.02, 1.0, .96], air: 'dust' },
   desert: { bg: 0x1a140c, lo: [.96, .92, 1.0], hi: [1.08, 1.0, .86], air: 'dust' },
   wasteland: { bg: 0x16130e, lo: [.94, .92, .96], hi: [1.06, .98, .86], air: 'dust' },
+  overgrown: { bg: 0x12140f, lo: [.92, .96, .94], hi: [1.02, 1.04, .96], air: 'spores' },
   volcanic: { bg: 0x160a06, lo: [.96, .86, .9], hi: [1.1, .96, .84], air: 'embers' },
   cave: { bg: 0x06080a, lo: [.86, .92, 1.1], hi: [1.06, 1.0, .9], air: 'dust' },
   dungeon: { bg: 0x08070a, lo: [.92, .92, 1.0], hi: [1.08, .98, .86], air: 'dust' },
@@ -212,7 +215,9 @@ export async function mountBoard3d(host, opts = {}) {
   const build3d = (b) => {
     // Outdoors in a wasteland setting, a green battlefield is the setting's own wasteland (playtest 20: a salt-desert
     // scrap yard, laid out like ruins, drew as summer grass with trees, classical statues and columns).
-    if (b.place?.family === 'wasteland' && !b.place?.dungeonSet && !b.place?.town && WASTE_AS[b.environment]) b = { ...b, environment: WASTE_AS[b.environment] };
+    const wild = b.place?.kitId === 'zombie_outbreak' || b.place?.variant === 'overgrown';   // a zombie apocalypse: the ruined town gone green, not the dust
+    if (wild && !b.place?.dungeonSet && !b.place?.town && (WASTE_AS[b.environment] || b.environment === 'wasteland' || b.environment === 'city')) b = { ...b, environment: 'overgrown' };
+    else if (b.place?.family === 'wasteland' && !b.place?.dungeonSet && !b.place?.town && WASTE_AS[b.environment]) b = { ...b, environment: WASTE_AS[b.environment] };
     // Woods and fields in winter lie under snow, though none need be falling.
     const wintry = !!b.place?.winter && !b.place?.dungeonSet && WINTRY.has(b.environment); if (wintry) b = { ...b, environment: 'snow' };
     // the last board's meshes go with their geometry (materials stay: many are shared with the model caches, and freeing
@@ -598,7 +603,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     const panelRoom = RM && b.environment !== 'mansion' && ['modern', 'cyber', 'space', 'scrap'].includes(kitName), roomSideM = panelRoom && wallM.clone();
     if (roomSideM) { roomSideM.color = new THREE.Color(wallM.color).multiplyScalar(2.4); roomSideM.emissive = new THREE.Color(0x1a1c22); }
     const bulkM = SM(0x2a2e36, { metalness: .4, roughness: .5 }), stripM = new THREE.MeshStandardMaterial({ color: 0x60c8ff, emissive: 0x40a8ff, emissiveIntensity: .7 });
-    const concreteM = !D && !town && b.environment === 'wasteland' && [.75, 1.05, 1.3].map((k) => new THREE.MeshStandardMaterial({ map: extTex('scrap/concrete'), color: new THREE.Color(k, k * .9, k * .74), roughness: 1 })), rebarM = paint(0x7a4228, .3, .8);
+    const concreteM = !D && !town && (b.environment === 'wasteland' || b.environment === 'overgrown') && [.75, 1.05, 1.3].map((k) => new THREE.MeshStandardMaterial({ map: extTex('scrap/concrete'), color: new THREE.Color(k, k * .9, k * .74), roughness: 1 })), rebarM = paint(0x7a4228, .3, .8);
     const wasteWall = (c, r) => { const o = new THREE.Group(), W = forge(o), rnd = chance(r, 200), [d, m, l] = concreteM;
       W.box(d, .94, .16, .94);   // three storey-thick slabs stood together, snapped off at different heights, their steel bent out of the break
       for (let i = 0; i < 3; i++) { const h = .6 + r(4 + i) * .26, x = -.315 + i * .315, tone = [m, l, m][i];

@@ -34,6 +34,7 @@ import {
   worldCityQuarter,
   worldCityQuarters,
   worldKitArtFamily,
+  worldKitVariant,
   worldInteriorByHand,
   worldTownPeoples,
   worldTownTones,
@@ -724,7 +725,7 @@ export function Hd2dTownView({
     void (async () => {
       try {
         (globalThis as { HD2D_ASSETS?: string }).HD2D_ASSETS = ASSETS;
-        const [{ mountHd2dTown }, indexLib, { interiorKitFor }] = await Promise.all([
+        const [{ mountHd2dTown }, indexLib, { interiorKitFor, townKitFor }] = await Promise.all([
           import("../../lib/hd2d/town-scene.js"),
           import("../../lib/hd2d/town-index.js"),
           import("../../lib/hd2d/kits.js"),
@@ -738,7 +739,7 @@ export function Hd2dTownView({
           earth && placeName ? { country: earth.country, quarters: realCity && worldCityQuarters(placeName) } : null,
         );
         const plainKit = interiorKitFor(worldKitArtFamily(game.kit), game.kit?.id);
-        const townKit = worldKitArtFamily(game.kit) === "jazz_age" ? "twenties" : null;
+        const townKit = townKitFor(worldKitArtFamily(game.kit), game.kit?.id, worldKitVariant(game.kit));
         // The town as the story placed its buildings (fork: "the inn by the church" plans an inn beside the church).
         const wishes = indexLib.townWishes(live.current.town);
         const planSpec = (wishes.length ? { ...spec, wish: wishes } : spec) as unknown as Record<string, unknown>;

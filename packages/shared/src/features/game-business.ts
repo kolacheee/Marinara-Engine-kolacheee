@@ -71,7 +71,7 @@ export const COMPANY_TRADE_SPECS: Readonly<Record<CompanyTrade, CompanyTradeSpec
     buildings: ["workshop", "warehouse", "storefront"],
     stations: ["still"],
     serves: ["drink"],
-    markup: 1.15,
+    markup: 1.3,
     customers: 3,
     each: 4,
   },

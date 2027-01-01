@@ -223,6 +223,12 @@ export function readToldFoeList(list: string): ToldFoe[] {
     const fallen = toldOut(said);
     const count = fallen ? Math.max(0, (told ?? 1) - fallen) : told;
     const name = read[3]!.replace(/^the\s+/iu, "").trim();
+    // ("3 robbers; indoors in a dark cramped pumphouse" had the pumphouse fight: live playtest, 2027-01-01)
+    if (
+      /^(?:indoors|outdoors|inside|outside|in|on|at|near|under|beneath|along|among|amid)\s/iu.test(name) &&
+      !isKind(name)
+    )
+      continue;
     if (!/\p{L}/u.test(name) || count === 0 || /^(?:none|nobody|no one|no foes)\b/iu.test(name)) continue;
     const many = count === undefined ? undefined : Math.min(count, left);
     out.push({ name, ...(many ? { count: many } : {}) });
