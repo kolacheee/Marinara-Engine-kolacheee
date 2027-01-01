@@ -8373,6 +8373,8 @@
   "game.overworld3d.gatherHold": "Hold E to gather {{item}}",
   "game.overworld3d.gatherHoldFish": "Hold E to fish for {{item}}",
   "game.overworld3d.gatherHoldHunt": "Hold E to hunt {{item}}",
+  "game.overworld3d.gatherSeesLegend": "A legendary find lies here: {{legend}}. Only a master (level 10) can take it.",
+  "game.overworld3d.gatherSeesRare": "A rare find lies here: {{rare}}.",
   "game.overworld3d.goBy": "Go by {{ways}}",
   "game.overworld3d.handIn": "Hand in",
   "game.overworld3d.hireCost": "{{days}}, {{fare}}",
