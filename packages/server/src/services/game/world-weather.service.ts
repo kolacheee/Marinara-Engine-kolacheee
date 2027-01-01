@@ -125,7 +125,7 @@ function stateOf(
   return {
     type: weather.type,
     temperature: weather.temperature,
-    description: weatherDescription(weather.type, seed + Math.floor(minutes / 360)),
+    description: weatherDescription(weather.type, seed + Math.floor(minutes / 360), weather.zone === "space"),
     wind: weather.wind,
     visibility: weather.visibility,
     climate: {
