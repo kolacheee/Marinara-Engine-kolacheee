@@ -1,5 +1,11 @@
 import { z } from "zod";
 import {
+  COMPANY_STANDING_START,
+  COMPANY_TRADES,
+  GAME_COMPANY_NAME_MAX,
+  companyGoodUses,
+  companyTradeReason,
+  companyTradeWords,
   COMPANY_BUILDINGS,
   COMPANY_GROWTH,
   COMPANY_WARNING_TITLE,
@@ -150,6 +156,15 @@ export const companyActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("install"), buildingId: z.string(), station: z.enum(COMPANY_STATIONS) }).strict(),
   z.object({ action: z.literal("upgrade"), buildingId: z.string(), what: companyUpgradeSchema }).strict(),
   z.object({ action: z.literal("shop"), buildingId: z.string(), enabled: z.boolean() }).strict(),
+  /** Runs a business from a building (a tavern, a smithy), under a name of the player's; null closes it. */
+  z
+    .object({
+      action: z.literal("trade"),
+      buildingId: z.string(),
+      trade: z.enum(COMPANY_TRADES).nullable(),
+      name: z.string().max(GAME_COMPANY_NAME_MAX).optional(),
+    })
+    .strict(),
   z
     .object({
       action: z.literal("convoy"),
@@ -438,6 +453,8 @@ function companyJobWorld(
     market: worldMarketFromMetadata(meta),
     supplies: company.supplies.filter((s) => s.use === "day").flatMap((s) => s.names),
     say: (amount) => worldHomeSaid(amount, money.family),
+    uses: companyGoodUses(every),
+    family: worldKitArtFamily(world.kit) ?? "fantasy",
     hideout: (near) => {
       const at = near.flatMap((id) => world.world.places.find((p) => p.id === id)?.at ?? []);
       if (!at.length) return undefined;
@@ -764,6 +781,15 @@ export function createGameCompany(db: DB) {
                 })),
             )
           : [],
+      // the businesses a building here can run, in the setting's words, and why one can't yet
+      trades: companyBuildingsHere(company, place.id).flatMap((b) =>
+        COMPANY_TRADES.map((trade) => ({
+          buildingId: companyBuildingId(b),
+          trade,
+          words: companyTradeWords(trade, place.world ? worldKitArtFamily(place.world.kit) : undefined),
+          ...(companyTradeReason(b, trade) ? { reason: companyTradeReason(b, trade) } : {}),
+        })),
+      ),
       guard: money ? companyGuardAsk(money.everyday, 1) : null,
       recipes: place.world
         ? knownRecipes(place.world, worldRecipesResearched(meta)).map((r) => ({
@@ -982,6 +1008,27 @@ export function createGameCompany(db: DB) {
               building.shop = action.enabled;
               pending = pendingWith(meta, tagFor(building, place.name));
               line = `The shop in the ${building.words} ${action.enabled ? "opened" : "closed"}.`;
+            } else if (action.action === "trade") {
+              if (!building) throw refused("needs-building");
+              if (action.trade === null) {
+                const was = building.tradeName || (building.trade ? companyTradeWords(building.trade) : "");
+                delete building.trade;
+                delete building.tradeName;
+                line = `${was || "The business"} in ${companyThe(building.words)} closed.`;
+              } else {
+                const why = companyTradeReason(building, action.trade);
+                if (why) throw refused(why);
+                const changed = building.trade !== action.trade;
+                building.trade = action.trade;
+                const name = gameCompanyNameClean(action.name ?? "");
+                if (name) building.tradeName = name;
+                else delete building.tradeName;
+                // a new trade starts over in the town's eyes
+                if (changed || building.standing === undefined) building.standing = COMPANY_STANDING_START;
+                const words = companyTradeWords(action.trade, worldKitArtFamily(place.world.kit));
+                line = `${companyThe(building.words).replace(/^the/, "The")} in ${place.name} now runs as a ${words.toLowerCase()}${name ? ` called "${name}"` : ""}.`;
+              }
+              pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "convoy") {
               const moved = companyConvoy(company, inventory, action, holdersAt(meta, place.id));
               if (!moved.ok) throw refused(moved.reason);

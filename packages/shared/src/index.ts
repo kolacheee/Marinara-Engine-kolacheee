@@ -525,3 +525,4 @@ export * from "./features/game-bonds.js";
 export * from "./features/game-friends.js";
 export * from "./features/company-talk.js";
 export * from "./features/game-company-jobs.js";
+export * from "./features/game-business.js";

@@ -30,6 +30,69 @@ import { usePersona } from "../../hooks/use-characters";
 import { ApiError } from "../../lib/api-client";
 import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWords } from "./company-words";
 
+/** The business a building runs: pick a trade (or none) and name it; its standing with the town. */
+function CompanyBusiness({
+  building,
+  view,
+  busy,
+  send,
+}: {
+  building: CompanyView["company"]["buildings"][number];
+  view: CompanyView;
+  busy: boolean;
+  send: (action: Record<string, unknown>) => void;
+}) {
+  const { t } = useSettingWords();
+  const id = companyBuildingId(building);
+  const trades = (view.trades ?? []).filter((each) => each.buildingId === id);
+  const [name, setName] = useState(building.tradeName ?? "");
+  if (building.kind === "field" || !trades.length) return null;
+  const pick = (trade: string) =>
+    send({
+      action: "trade",
+      buildingId: id,
+      trade: trade || null,
+      ...(trade && name.trim() ? { name: name.trim() } : {}),
+    });
+  return (
+    <div className="gm-proprow">
+      <label>
+        {t("game.company.business.label")}{" "}
+        <select value={building.trade ?? ""} disabled={busy} onChange={(e) => pick(e.target.value)}>
+          <option value="">{t("game.company.business.none")}</option>
+          {trades.map((each) => (
+            <option key={each.trade} value={each.trade} disabled={!!each.reason}>
+              {each.reason
+                ? t("game.company.jobReason", {
+                    job: each.words,
+                    reason: companyReasonWords(t, view, each.reason),
+                  })
+                : each.words}
+            </option>
+          ))}
+        </select>
+      </label>
+      {building.trade ? (
+        <>
+          <label>
+            {t("game.company.business.name")}{" "}
+            <input
+              type="text"
+              value={name}
+              maxLength={48}
+              placeholder={trades.find((each) => each.trade === building.trade)?.words}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => {
+                if (name.trim() !== (building.tradeName ?? "")) pick(building.trade!);
+              }}
+            />
+          </label>
+          <p>{t("game.company.business.standing", { standing: Math.round(building.standing ?? 30) })}</p>
+        </>
+      ) : null}
+    </div>
+  );
+}
 const isGrowth = (what: string): what is CompanyGrowth => (COMPANY_GROWTH as readonly string[]).includes(what);
 const keyPart = (value: string | undefined) => (value ?? "unknown").replaceAll("-", "_");
 export function GameCompanyProperty() {
@@ -227,6 +290,7 @@ function CompanyProperty({ chatId }: { chatId: string }) {
                       stations: b.stations.map((s) => stationWords(t, data, s)).join(", ") || t("game.company.none"),
                     })}
                   </p>
+                  <CompanyBusiness building={b} view={data} busy={change.isPending} send={send} />
                   {b.upgrades ? (
                     <p>
                       {[
@@ -461,7 +525,7 @@ function Reserve({
             })
           }
         >
-          {(["gather", "farm", "craft", "sell", "work", "rest", "guard"] as const).map((kind) => {
+          {(["gather", "farm", "craft", "sell", "serve", "work", "rest", "guard"] as const).map((kind) => {
             const reason =
               (kind === "craft" ? craft.reason : companyJobReason(view.company, placeId, { kind })) ??
               (kind === "gather" ? view.gather?.[r.id]?.reason : undefined);
