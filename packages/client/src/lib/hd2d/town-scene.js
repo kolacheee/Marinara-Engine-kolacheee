@@ -20,7 +20,7 @@ import { companyPiece, COMPANY_PIECES } from './company-pieces.js';
 import { mergeStill } from './merge-static.js';
 import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
-import { planInterior, cellarSteps, kitRoomNames, kitDress, MODERN_KITS } from './interior.js';
+import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
@@ -3317,7 +3317,7 @@ function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)
-function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: true, stair: null });
+function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } if (pl && XK?.name === 'fallen') lootPlan(pl, (S.seed | 0) * 31 + (pl.floors?.[0]?.props?.length | 0)); const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: true, stair: null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); $('sky').hidden = true; IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 function enterHouse(h, o = {}) {
@@ -3327,6 +3327,7 @@ function enterHouse(h, o = {}) {
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
+  if (pl && !hand && XK?.name === 'fallen') lootPlan(pl, [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1));   // a fallen town's rooms are picked over
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
   // picked and a door left open stay so while the town is loaded
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set(); DOOR_STATE.set(dk, unlocked);
