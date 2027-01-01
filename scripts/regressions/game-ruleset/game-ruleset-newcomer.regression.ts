@@ -49,6 +49,19 @@ assert.equal(made.fields.nonsense, undefined);
 assert.equal(made.lists.features?.filter((row) => /tracker/iu.test(String(row.name))).length, 1);
 assert.equal(made.lists.nowhere, undefined);
 for (const row of feat?.rows ?? []) assert.ok(made.lists[row.list]?.length, "a picked entry writes its rows");
+// A row written by hand under an entry's own name is that entry, with the mark its uses are priced by.
+{
+  const row = feat!.rows!.find((one) => definition.sheet.lists.some((list) => list.id === one.list))!;
+  const first = definition.sheet.lists
+    .find((list) => list.id === row.list)!
+    .columns.find((column) => column.type === "text")!;
+  const byHand = readRulesetSheetDraft(
+    definition,
+    { ...answer, picks: [], lists: { [row.list]: [{ [first.id]: row.values[first.id] }] } },
+    { measure: hero, entries: { feats } },
+  )!;
+  assert.equal(byHand.lists[row.list]![0]!._catalog, `feats/${feat!.id}`);
+}
 assert.equal(readRulesetSheetDraft(definition, { abilities: "strong" }), null);
 assert.equal(readRulesetSheetDraft(definition, null), null);
 const prompt = rulesetSheetDraftPrompt(definition, {
