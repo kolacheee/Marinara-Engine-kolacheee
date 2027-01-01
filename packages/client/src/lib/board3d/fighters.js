@@ -27,12 +27,16 @@ const TAILED = {
   phoenix: 1.25,
   griffon: 1.15,
   manticore: 1.2,
+  tarrasque: 1.4,
+  octopus: 0.85,
 };
 /** a grown person's height, and how long a creature of each size is, in squares */
 const PERSON = 1.36,
   LONG = { tiny: 0.62, small: 0.95, medium: 1.3, large: 2.4, huge: 3.8, gargantuan: 5.2 },
   // where everybody stands on one square whatever their size, big ones reach over its edges and loom over the party
   ROOM = { large: 1.8, huge: 2.35, gargantuan: 2.9 },
+  /** what the rules call somebody who covers so many squares a side */
+  SPANS = ["", "", "large", "huge", "gargantuan"],
   GIANT = { large: 1.3, huge: 1.6, gargantuan: 1.9 };
 const UP = new THREE.Vector3(0, 1, 0),
   RIGHT = new THREE.Vector3(1, 0, 0),
@@ -144,7 +148,12 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
       const box = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position),
         s = box.getSize(V()),
         tall = body.who.tall,
-        size = f.span ? (role.size ?? f.who.size ?? "medium") : sizeOf({ size: f.who.size, ...role }, f.who.name),
+        size =
+          f.span > 1
+            ? SPANS[min(f.span, 4)]
+            : f.span
+              ? (role.size ?? f.who.size ?? "medium")
+              : sizeOf({ size: f.who.size, ...role }, f.who.name),
         long = LONG[size] ?? 1.3;
       k =
         (min(long, f.span ? f.span * 1.3 : (ROOM[size] ?? 1.3)) / max(s.z, s.y * 0.95, s.x * 0.6) / tall) *
@@ -750,6 +759,8 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     },
     /** whether somebody stands there as a figure */
     has: (id) => all.has(id),
+    /** how tall somebody stands, in grown people */
+    tall: (id) => (all.get(id)?.height ?? PERSON) / PERSON,
     act: (b) => {
       if (b.do === "attack" || b.do === "guard" || b.do === "help" || b.do === "cast") {
         const A = all.get(b.by);
