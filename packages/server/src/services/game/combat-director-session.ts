@@ -43,6 +43,7 @@ import {
   tacticalHazardBrief,
   gameWorldBattlefields,
   worldSceneLike,
+  worldSceneTold,
   type CombatItemEffect,
   combatDirectorDirectedCombatantSchema,
   combatDirectorStartSchema,
@@ -1302,7 +1303,7 @@ export function createCombatDirectorSessions(
         const environment =
           here?.scene ??
           worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
-          input.environment;
+          (input.environment || worldSceneTold(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, told.place));
         // Lava, sewage or bog on the ground where the place has it (fork): a patch of it on the board.
         if (!here)
           battlefield.battlefield = tacticalHazardBrief(

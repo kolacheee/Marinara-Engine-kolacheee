@@ -64,7 +64,7 @@ const snow: CombatWeather = { ...rain, type: "snow" };
   assert.equal(flare("spaceship"), 0);
   assert.ok(flare("spaceship", "exposed") >= 2, "the hero and the foe both");
   assert.equal(resolveCombatWeather("radiation", "a spacewalk along the hull")?.exposure, "exposed");
-  assert.equal(resolveCombatWeather("radiation", "the bridge")?.exposure, "unknown");
+  assert.equal(resolveCombatWeather("radiation", "the bridge")?.exposure, "sheltered");
   assert.equal(
     resolveCombatWeather("solar_flare", "spaceship", "sheltered", "Meridian Dawn — Outer Hull")?.exposure,
     "exposed",

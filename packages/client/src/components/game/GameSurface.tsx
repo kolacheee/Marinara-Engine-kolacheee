@@ -41,6 +41,7 @@ import {
   worldKitArtFamily,
   worldDrawnSeason,
   worldSceneLike,
+  worldSceneTold,
   type WorldElementSet,
   gameInventoryBags,
   gameInventoryBagKey,
@@ -10747,7 +10748,9 @@ function GameSurfaceComponent({
   // A fight under a roof in town stands in a room, not in the street before it: a setting's own scenes may have no word
   // for a taproom (Sonnet fantasy playtest, 2026-12-24).
   const fightScene = gameKit?.scenes
-    ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta?.environmentType)
+    ? combatSceneMeta?.environmentType
+      ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta.environmentType)
+      : worldSceneTold(worldBattlefields(gameKit), combatSceneMeta?.environment)
     : undefined;
   const fightSceneLike =
     boardInTown &&

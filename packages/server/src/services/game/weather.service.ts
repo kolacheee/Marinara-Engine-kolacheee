@@ -262,6 +262,9 @@ export function resolveCombatWeather(
               ? "sheltered"
               : outdoors.includes(env)
                 ? "exposed"
-                : "unknown")),
+                : // (only whoever is told to be out on the hull is in space's weather)
+                  isSpaceWeather(type)
+                  ? "sheltered"
+                  : "unknown")),
   };
 }
