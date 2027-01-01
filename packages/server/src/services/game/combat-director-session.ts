@@ -189,6 +189,7 @@ import {
 import { loadGameWorld } from "./game-world.service.js";
 import {
   activeGamePartyCards,
+  toldAbsent,
   companyFightersAt,
   companySplitFightCards,
   gameReservesFromMetadata,
@@ -1680,6 +1681,8 @@ export function createCombatDirectorSessions(
             ? {
                 away: cardNames.filter((name) => !roster.has(normalizeCharacterLookupName(name))),
                 sitsOut: cardNames.filter((name) => noncombatants.has(buildPartyNpcId(name))),
+                // (left out of the setup's party, they were put back as missing: Pathfinder playtest N100, 2027-01-01)
+                elsewhere: cardNames.filter(toldAbsent(anchor.content)),
                 idFor: (name: string) => roster.get(normalizeCharacterLookupName(name)) ?? "",
               }
             : undefined;

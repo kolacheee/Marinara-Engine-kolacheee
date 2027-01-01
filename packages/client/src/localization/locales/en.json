@@ -6487,6 +6487,7 @@
   "game.combat.ruleset.note.of": "{{name}}: {{line}}",
   "game.combat.ruleset.note.ownSpell": "\"{{action}}\" is this ruleset's own, so it may be cast once this fight.",
   "game.combat.ruleset.note.partLost": "\"{{action}}\" lost a part that isn't in this stat block.",
+  "game.combat.ruleset.note.partyElsewhere": "{{name}} is somewhere else and sits out the fight.",
   "game.combat.ruleset.note.partyJoined": "{{name}} was missing from the fight's party and has been added.",
   "game.combat.ruleset.note.partyLeft": "{{name}} has left the party and sits out the fight.",
   "game.combat.ruleset.note.partySitsOut": "{{name}} doesn't take part in fights and sits this one out.",

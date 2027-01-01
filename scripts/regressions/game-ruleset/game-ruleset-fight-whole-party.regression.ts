@@ -32,10 +32,11 @@ try {
     ),
   );
   const sheet = { v: 1, build: defaultRulesetSheetBuild(definition) };
-  const cards = ["Ada", "Brannoc", "Cyra", "Dell", "Eve"].map((name) => ({ name, rulesetSheet: sheet }));
+  const cards = ["Ada", "Brannoc", "Cyra", "Dell", "Eve", "Finn"].map((name) => ({ name, rulesetSheet: sheet }));
   const roster = {
     away: ["Dell"],
     sitsOut: ["Eve"],
+    elsewhere: ["Finn"],
     idFor: (name: string) => (name === "Cyra" ? "char-cyra" : ""),
   };
   const fight = (party: Array<{ id: string; name: string }>, playerName: string | null, withRoster: boolean) =>
@@ -70,6 +71,7 @@ try {
       "Cyra was missing from the fight's party and has been added.",
       "Dell has left the party and sits out the fight.",
       "Eve doesn't take part in fights and sits this one out.",
+      "Finn is somewhere else and sits out the fight.",
     ])
       assert.ok(built.fight.adjustments.includes(line), line);
     // The player still plays Ada; the joined companions fight on their own only where the game says so.
