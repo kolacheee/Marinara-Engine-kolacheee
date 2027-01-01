@@ -4,6 +4,7 @@
 // taken and not grown back shows bare (stub, rubble) with no sparkle.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { nodeLook } from './node-looks.js';
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? .8, metalness: 0, flatShading: true, ...(o.emissive ? { emissive: new THREE.Color(o.emissive), emissiveIntensity: o.ei ?? 1 } : {}) });
 const box = (g, m, w, h, d, x, y, z, ry = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y + h / 2, z); b.rotation.y = ry; b.castShadow = true; g.add(b); return b; };
@@ -247,8 +248,9 @@ function crop(g, fam, taken, r) {
   }
 }
 
-function model(kind, fam, taken, r, lit, color) {
+function model(kind, fam, taken, r, lit, color, n = {}, ground) {
   const g = new THREE.Group();
+  if (nodeLook(g, kind, fam, n, ground, taken, r)) return g;   // what it gives and the ground it lies on
   if (kind === 'army') { army(g, fam, color); return g; }
   if (kind === 'caravan') { caravan(g, fam); return g; }
   if (kind === 'waystone') { waystone(g, fam, lit); return g; }
@@ -288,9 +290,10 @@ function onePiece(g) {
   g.traverse((o) => { if (!o.isMesh) return;
     const m = o.material, plain = m.isMeshStandardMaterial && !m.transparent && !m.emissive.getHex(), k = plain ? PLAIN : m;
     const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld), n = geo.attributes.position.count;
-    for (const name of Object.keys(geo.attributes)) if (name !== 'position' && name !== 'normal') geo.deleteAttribute(name);
+    const painted = plain && m.userData.painted && geo.attributes.color;   // a rock painted face by face (node-looks.js)
+    for (const name of Object.keys(geo.attributes)) if (name !== 'position' && name !== 'normal' && !(painted && name === 'color')) geo.deleteAttribute(name);
     geo.clearGroups(); geo.morphAttributes = {};
-    if (plain) { const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) m.color.toArray(c, i * 3); geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
+    if (plain && !painted) { const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) m.color.toArray(c, i * 3); geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
     const lot = lots.get(k) ?? { geos: [], shade: false }; lot.geos.push(geo); lot.shade ||= o.castShadow; lots.set(k, lot); o.geometry.dispose(); });
   const out = new THREE.Group();
   for (const [m, { geos, shade }] of lots) { const mesh = new THREE.Mesh(mergeGeometries(geos), m); mesh.castShadow = shade; out.add(mesh); }
@@ -317,7 +320,8 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
       search: for (let far = 0; far < 10; far += .7) for (let k = 0; k < 10; k++) { const px = x + Math.cos(k * .628) * far, pz = z + Math.sin(k * .628) * far; if (!wet(px, pz)) { x = px; z = pz; break search; } } }
     const y = W.heightAt(x, z) - .02;
     seed = (Number(n.id.slice(1)) || 7) % 2147483646 + 1;
-    const obj = onePiece(model(n.kind, fam, !!n.taken, r, !!n.lit, n.color)); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : n.kind === 'army' ? 3 : 2.2); group.add(obj);
+    const D = W.data, ground = D?.look?.[Math.max(0, Math.min(D.height - 1, n.at.y)) * D.width + Math.max(0, Math.min(D.width - 1, n.at.x))];
+    const obj = onePiece(model(n.kind, fam, !!n.taken, r, !!n.lit, n.color, n, ground)); obj.position.set(x, y, z); obj.rotation.y = r() * 6.28; obj.scale.setScalar(n.kind === 'waystone' ? 2.3 : n.kind === 'army' ? 3 : 2.2); group.add(obj);
     // a fishing spot turns its rod and rings to the water (the sea or lake beside it, or the river through it)
     if (n.kind === 'fish') { let best = null; for (let k = 0; k < 16 && !best; k++) for (const d of [.45, .8]) { const a = k / 16 * 6.283, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (W.isWater?.(px, pz) || (W.riverDist?.(px, pz) ?? 9) < .12) { best = a; break; } }
       if (best !== null) obj.rotation.y = -best; }
@@ -330,7 +334,7 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   return {
     group,
     set(list) { const keep = new Set(list.map((n) => n.id)); for (const [id, e] of byId) if (!keep.has(id)) { group.remove(e.obj); scrap(e.obj); if (e.sp) spark.remove(e.sp); byId.delete(id); }
-      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || e.n.color !== n.color || (n.kind === 'caravan' && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
+      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || e.n.color !== n.color || e.n.item !== n.item || (n.kind === 'caravan' && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
     // the node the party stands by (within reach, in cells), not taken
     near(cx, cy, reach) { let best = null, bd = reach; for (const e of byId.values()) { if (e.n.taken) continue; const d = Math.hypot(e.n.at.x - cx, e.n.at.y - cy); if (d <= bd) { bd = d; best = e.n; } } return best; },
     list() { return [...byId.values()].map((e) => ({ id: e.n.id, at: e.n.at, taken: !!e.n.taken })); },
