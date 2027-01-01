@@ -71,7 +71,7 @@ export function buildShell(b, pl, X) {
   // which sides of a rectangle's ground storey stand open (a room with openSides: 1 = all round, or a string of sides 'f','b','l','r')
   const openOf = (q) => { const rs = pl.floors[0].rooms.filter((r) => r.openSides && r.x0 <= q.x1 && r.x1 >= q.x0 && r.y0 <= q.y1 && r.y1 >= q.y0); if (!rs.length) return null; const v = rs[0].openSides; return typeof v === 'string' ? v : true; };
   const openSide = (c) => { const v = pl.floors[0].rooms.find((r) => r.openSides)?.openSides; return v ? (typeof v === 'string' ? v.includes(c) : true) : false; };
-  const rk = snow ? 'roof_snow' : b.role === 'worship' || b.role === 'see' || b.role === 'abbey' || b.role === 'chapel' || b.role === 'bridgechapel' || b.role === 'mint' || b.role === 'stronghold' || b.role === 'mendicant' || b.role === 'care' || b.role === 'seat' || b.role === 'hall' ? 'roof_slate' : b.type === 'barn' || b.role === 'mill' ? 'roof_thatch' : b.role === 'noxious' || b.role === 'dye' || b.role === 'shaft' || b.role === 'smelt' || b.role === 'crane' ? 'roof_brown' : 'roof_terra';
+  const rk = snow ? 'roof_snow' : b.role === 'worship' || b.role === 'see' || b.role === 'abbey' || b.role === 'chapel' || b.role === 'bridgechapel' || b.role === 'mint' || b.role === 'stronghold' || b.role === 'mendicant' || b.role === 'care' || b.role === 'seat' || b.role === 'hall' ? 'roof_slate' : b.type === 'barn' || b.role === 'mill' ? 'roof_thatch' : b.role === 'noxious' || b.role === 'dye' || b.role === 'shaft' || b.role === 'smelt' || b.role === 'crane' ? 'roof_brown' : b.role === 'marketmark' ? ['roof_terra', 'roof_slate', 'roof_brown'][(((b.x0 | 0) * 7 + (b.y0 | 0) * 13) % 3 + 3) % 3] : 'roof_terra';   // each market house its own roof (1920s rewrite panels 2-3 2027-01-01: the same red roof in every town)
   const ridgeK = snow ? 'roof_snow' : rk.replace('roof_', 'ridge_');
   const bands = [], roofs = [], opens = [];   // timber-framed wall bands, roof tops (for chimneys), openings (windows, doors) the studs keep clear of
   let towered = false;
@@ -340,6 +340,12 @@ export function buildShell(b, pl, X) {
       const stock = new THREE.BoxGeometry(.1, L, .08).translate(0, L / 2 + .1, 0).applyMatrix4(m); geo('beam', stock, new THREE.Matrix4().makeTranslation(cx, cy, cz));
       const sail = new THREE.BoxGeometry(.62, L * .8, .02).translate(.36, L * .55 + .1, -.05).applyMatrix4(m); geo('cloth_linen', sail, new THREE.Matrix4().makeTranslation(cx, cy, cz)); }
     const [bx, bz] = T(w / 2, d); cube('beam', bx - .06, 0, bz - .06, bx + .06, hOf(1) * .9, bz + .06, 32, 32, ''); }
+  // a market house's roof carries a clock cupola or a bell turret, or nothing (1920s rewrite panels 2-3 2027-01-01: one market-house model in every town)
+  if (b.role === 'marketmark' && !snow && roofs.length) { const mv = (((b.x0 | 0) * 5 + (b.y0 | 0) * 11) % 3 + 3) % 3, R0 = roofs.reduce((a, q) => (q.X1 - q.X0) * (q.Z1 - q.Z0) > (a.X1 - a.X0) * (a.Z1 - a.Z0) ? q : a), cx = (R0.X0 + R0.X1) / 2, cz = (R0.Z0 + R0.Z1) / 2, ty = R0.top(cx, cz) - .1, M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+    if (mv === 1) { cube('wood', cx - .32, ty, cz - .32, cx + .32, ty + .75, cz + .32, 32, 32, 'b'); for (const [nx, nz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { geo('plaster_white', new THREE.CylinderGeometry(.18, .18, .02, 14).rotateX(Math.PI / 2).rotateY(nx ? Math.PI / 2 : 0), M4(cx + nx * .33, ty + .45, cz + nz * .33)); }
+      geo(rk, new THREE.ConeGeometry(.5, .6, 4).rotateY(Math.PI / 4), M4(cx, ty + 1.05, cz)); geo('gold', new THREE.CylinderGeometry(.015, .015, .45, 6), M4(cx, ty + 1.55, cz)); towered = true; }
+    else if (mv === 2) { for (const [a2, c2] of [[-.25, -.25], [.25, -.25], [-.25, .25], [.25, .25]]) cube('wood', cx + a2 - .04, ty, cz + c2 - .04, cx + a2 + .04, ty + .7, cz + c2 + .04, 16, 16, ''); geo('iron', new THREE.SphereGeometry(.14, 10, 8), M4(cx, ty + .5, cz));
+      geo(rk, new THREE.CylinderGeometry(0, .45, .5, 8), M4(cx, ty + .95, cz)); geo('gold', new THREE.BoxGeometry(.3, .02, .06), M4(cx, ty + 1.3, cz)); towered = true; } }
   return { entries, h0, top: tall };
 }
 
