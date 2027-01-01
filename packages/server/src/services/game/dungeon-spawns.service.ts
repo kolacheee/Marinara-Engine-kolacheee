@@ -873,7 +873,7 @@ export async function dungeonPlanContext(input: {
   meta: Record<string, unknown>;
   name: string;
   placeId?: string;
-}): Promise<{ fate?: DungeonSiteFate; terrain?: SiteTerrain; traps?: boolean; style?: SiteStyle }> {
+}): Promise<{ fate?: DungeonSiteFate; terrain?: SiteTerrain; traps?: boolean; style?: SiteStyle; variant?: string }> {
   const { world } = input;
   const place =
     (input.placeId ? world?.world.places.find((each) => each.id === input.placeId) : undefined) ??
@@ -893,7 +893,10 @@ export async function dungeonPlanContext(input: {
   const traps = (await gameTrapSkills(input.meta)).length > 0;
   // A wuxia world builds its manors, yamens, temples and tombs in the eastern way (dungeon panel 2026-12-31).
   // A 1920s or modern world builds them as precincts, asylums, hotels, parish churches and mausoleums.
-  const family = worldKitArtFamily(gameWorldKitFromMetadata(input.meta) ?? undefined);
+  const kit = gameWorldKitFromMetadata(input.meta) ?? undefined;
+  const family = worldKitArtFamily(kit);
+  // A sci-fi world's stations are built to its own kit (a cyberpunk arcology is not a space-opera ship).
+  const variant = family === "scifi" && kit?.id ? kit.id : undefined;
   const style: SiteStyle | null = family === "wuxia" ? "eastern" : family === "jazz_age" ? "twenties" : family === "modern" ? "modern" : family === "wasteland" ? "wasteland" : null;
-  return { ...(fate ? { fate } : {}), ...(terrain ? { terrain } : {}), ...(traps ? { traps } : {}), ...(style ? { style } : {}) };
+  return { ...(fate ? { fate } : {}), ...(terrain ? { terrain } : {}), ...(traps ? { traps } : {}), ...(style ? { style } : {}), ...(variant ? { variant } : {}) };
 }

@@ -848,7 +848,7 @@ const STATION_ANCHOR: Record<string, { heart: number; rows: number[]; corridor: 
   station_engine: { heart: 0, rows: [1, 4, 7, 3], corridor: [2, 6] },
   station_hydro: { heart: 2, rows: [0, 3, 1, 4], corridor: [7, 6] },
 };
-function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
+function station(set: string, w: number, h: number, r: Rnd, variant?: string): CarvedLayout {
   const G = new Grid(w, h);
   const rooms: DungeonRoom[] = [];
   const kit = STATION_ANCHOR[set]!;
@@ -862,7 +862,9 @@ function station(set: string, w: number, h: number, r: Rnd): CarvedLayout {
     rooms.push(rm);
     return rm;
   };
-  const family = r();
+  // a cyberpunk station is a cramped hub or ring of units; a space-opera ship runs a spine or a ring down its hull
+  const roll = r(),
+    family = /cyber/.test(variant ?? "") ? (roll < 0.2 ? roll * 2.25 : roll < 0.7 ? 0.45 + (roll - 0.2) * 0.6 : 0.75 + (roll - 0.7) * 0.8) : /space/.test(variant ?? "") ? (roll < 0.6 ? roll * 0.75 : roll < 0.7 ? 0.45 + (roll - 0.6) * 3 : 0.75 + (roll - 0.7) * 0.8) : roll;
   let way: Pt;
   let airlock: DungeonRoom | undefined;
   let heart: DungeonRoom;
@@ -995,11 +997,11 @@ function mirrored(lay: CarvedLayout, w: number, h: number, fx: boolean, fy: bool
   return { ...lay, ground, props, rooms, ...(lay.way ? { way: { x: X(lay.way.x), y: Y(lay.way.y) } } : {}) };
 }
 
-export function carvedLayout(set: string, width: number, height: number, random: Rnd): CarvedLayout | null {
+export function carvedLayout(set: string, width: number, height: number, random: Rnd, variant?: string): CarvedLayout | null {
   if (set === "cave_rock" || set === "cave_ice" || set === "cave_crystal" || set === "cave_lava") return cave(set, width, height, random);
   if (set === "dungeon_sewer") return sewer(width, height, random);
   if (set === "dungeon_crypt") return crypt(width, height, random);
   if (set === "dungeon_temple") return temple(width, height, random);
-  if (set in STATION_ANCHOR) return station(set, width, height, random);
+  if (set in STATION_ANCHOR) return station(set, width, height, random, variant);
   return null;
 }

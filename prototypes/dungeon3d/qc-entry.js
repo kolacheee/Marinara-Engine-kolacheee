@@ -23,7 +23,7 @@ if (Q.get('plan')) {
 } else {
   const setId = Q.get('set') || 'cave_rock';
   if (Q.get('floor') || Q.get('floors')) kept = S.gameDungeonMapForFloor({ setId, name: Q.get('name') || 'Site', siteSeed: n('seed', 1), floor: n('floor', 1), floors: n('floors', 2), id: 'qc', size: Q.get('size') || 'medium' });
-  else kept = S.gameDungeonMapFromDungeon(S.generateDungeonMap(setId, n('seed', 1), Q.get('size') || 'medium'), 'Site', 'qc');
+  else kept = S.gameDungeonMapFromDungeon(S.generateDungeonMap(setId, n('seed', 1), Q.get('size') || 'medium', Q.get('setting') || undefined), 'Site', 'qc');
   { const st = Q.get('setting') || '', period = /^wuxia/.test(st) ? 'eastern' : /^the_1920s/.test(st) ? 'twenties' : /^modern/.test(st) ? 'modern' : /^post_apo/.test(st) ? 'wasteland' : null; if (period) kept = { ...kept, period }; }
   map = S.dungeonFromGameDungeonMap(kept);
 }

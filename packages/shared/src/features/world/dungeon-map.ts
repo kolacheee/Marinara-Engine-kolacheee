@@ -603,15 +603,18 @@ export function floorConnected(ground: DungeonGround[], width: number): boolean 
 export const DUNGEON_MAP_SIZES = { small: [28, 20], medium: [40, 28], large: [56, 36] } as const;
 export type DungeonMapSize = keyof typeof DUNGEON_MAP_SIZES;
 
-export function generateDungeonMap(setId: string, seed: number, size: DungeonMapSize = "medium"): DungeonMap {
+export function generateDungeonMap(setId: string, seed: number, size: DungeonMapSize = "medium", variant?: string): DungeonMap {
   const set = DUNGEON_SETS.find((each) => each.id === setId) ?? DUNGEON_SETS[0]!;
   const [width, height] = DUNGEON_MAP_SIZES[size];
   // The set is part of the seed (dungeon panel 2026-12-31): seed 7 no longer gives every cave, or every crypt, sewer
   // and ruin, the same map.
   let mix = 0x9e3779b9;
   for (const ch of set.id) mix = Math.imul(mix ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  // A station is built to its world's own kind (sci-fi panels 2026-12-31 to 2027-01-01: a cyberpunk and a space-opera
+  // station of one seed were the same plan): the world's kit is part of its seed and picks its plans.
+  if (variant && set.kind === "station") for (const ch of variant) mix = Math.imul(mix ^ ch.charCodeAt(0), 0x01000193) >>> 0;
   const random = mulberry32(seed ^ mix);
-  const carved = carvedLayout(set.id, width, height, random);
+  const carved = carvedLayout(set.id, width, height, random, set.kind === "station" ? variant : undefined);
   if (carved) {
     if (carved.way) carved.props[carved.way.y * width + carved.way.x] = -1;
     return finishDungeonMap({ set: set.id, seed, width, height, ground: carved.ground, rooms: carved.rooms, random, ...(carved.way ? { exits: [carved.way] } : {}), preset: carved.props });
@@ -1445,9 +1448,11 @@ export function gameDungeonMapForFloor(input: {
   floors: number;
   id: string;
   size?: DungeonMapSize;
+  /** The world's kit (a station is built to it). */
+  variant?: string;
 }): GameDungeonMap {
   const floor = Math.max(1, Math.min(input.floors, input.floor));
-  const made = generateDungeonMap(input.setId, dungeonFloorSeed(input.siteSeed, floor), input.size ?? "medium");
+  const made = generateDungeonMap(input.setId, dungeonFloorSeed(input.siteSeed, floor), input.size ?? "medium", input.variant);
   const kept = gameDungeonMapFromDungeon(made, input.name, input.id);
   if (input.floors <= 1) return kept;
   const floors = { floor, floors: input.floors, siteSeed: input.siteSeed };
