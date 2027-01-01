@@ -391,6 +391,12 @@ export function generate(spec) {
           if (e - s + 1 >= 9 && (nb - na > 6 || nrb - nra > 6) && !roadRow(e + 1) && !roadRow(e) && !roadRow(e + 2)) break; la = na; lb = nb; ra = nra; rb = nrb; e++; }
         bands.push([s, e, la, rb]); s = e + 1; }
       for (const [a, b, l, rr] of bands) for (let y = a; y <= b; y++) for (let x = l; x <= rr; x++) if (!isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; }
+    if (pf.setting === 'scrap' && !blvd && !old) { // a scrap fence goes where there was something to lean it on (scrap panel r4 2027-01-01: the rampart read as a ruled rectangle): edge blocks
+      // of two or three cells bulge out round a heap or a shack that was there first, so the line steps in and out
+      const sd0 = (spec.seed | 0) >>> 0, hb = (a, b) => ((((a * 73856093) ^ (b * 19349663) ^ (sd0 * 83492791)) >>> 0) % 1000) / 1000;
+      for (const S2 of [3, 2]) { const add = []; for (let by = 1; by < H - 1; by += S2) for (let bx = 1; bx < W - 1; bx += S2) { let a = 0, o = 0; for (let y = by; y < Math.min(H - 1, by + S2); y++) for (let x = bx; x < Math.min(W - 1, bx + S2); x++) In[I(x, y)] ? a++ : o++;
+        if (a && o && hb(bx * 3 + S2, by) < .42) add.push([bx, by]); }
+        for (const [bx, by] of add) for (let y = by; y < Math.min(H - 3, by + S2); y++) for (let x = bx; x < Math.min(W - 3, bx + S2); x++) if (x > 2 && y > 2 && !isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; } }
     if (pf.wallMode === 'rect') { // eastern (panel 2026-12-31): a county seat's wall is one rectangle squared to the compass, gates where the
       // avenues meet it, not a line following the ground; water and the beach stay outside
       let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
