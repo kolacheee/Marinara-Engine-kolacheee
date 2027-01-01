@@ -785,7 +785,8 @@ export async function mountDungeon3d(host, opts) {
     // the others gather on cells round the leader that they can walk to (never across water), off props and traps, and
     // where they are seen: never straight behind another member in the camera's view, never just north of a wall that
     // would hide their legs; four abreast first (round-9 panels)
-    let strict = true; const blocked = (x, y) => !open(x, y) || x === at0.x && y === at0.y || map.entrance && Math.abs(x - map.entrance.x) <= (strict ? 1 : 0) && Math.abs(y - map.entrance.y) <= (strict ? 1 : 0) ||   /* (nobody on the cell the party came in by: round-13 panels, a member on the hatch) */ G(x, y) === 'liquid' || trapAt.has(I(x, y)) || P(x, y) >= 0 || linkAt.has(I(x, y)) || strict && across(x, y) !== null || hits(x + .5, y + .5, .3);   // (no member in a doorway, gate, grate or stair: round-10 panels)
+    const gAt = new Set((opts.gather || []).map((g) => I(g.at.x, g.at.y)));   /* (gathering nodes are drawn after the party stands: round-53 panels, a member sunk into an ore boulder) */
+    let strict = true; const blocked = (x, y) => !open(x, y) || gAt.has(I(x, y)) || x === at0.x && y === at0.y || map.entrance && Math.abs(x - map.entrance.x) <= (strict ? 1 : 0) && Math.abs(y - map.entrance.y) <= (strict ? 1 : 0) ||   /* (nobody on the cell the party came in by: round-13 panels, a member on the hatch) */ G(x, y) === 'liquid' || trapAt.has(I(x, y)) || P(x, y) >= 0 || linkAt.has(I(x, y)) || strict && across(x, y) !== null || hits(x + .5, y + .5, .3);   // (no member in a doorway, gate, grate or stair: round-10 panels)
     let RX = 3, RY = 2; const gather = () => {
     const reach = new Map([[I(at.x, at.y), 0]]), q = [[at.x, at.y]];
     while (q.length) { const [x, y] = q.shift(), d = reach.get(I(x, y)); if (d >= RX + 1) continue;
@@ -805,14 +806,15 @@ export async function mountDungeon3d(host, opts) {
     // a formation first: four abreast on one clear row, nothing within a cell of anyone, a clear row before them (the camera
     // side), in the leader's room and near where they came in; the old gathering only when no such row is found (round-49/50 panels)
     if (!opts.keepAt && party.length > 1) {
-      const n = party.length, room0 = roomOf(at.x, at.y), near1 = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (P(x + dx, y + dy) >= 0 && !linkAt.has(I(x + dx, y + dy))) return true; return hits(x + .5, y + .5, .62); };
+      const n = party.length, room0 = roomOf(at.x, at.y), near1 = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (P(x + dx, y + dy) >= 0 && !linkAt.has(I(x + dx, y + dy)) || gAt.has(I(x + dx, y + dy))) return true; return hits(x + .5, y + .5, .62); };
       // a ladder of shapes, strictest first (round-50/51 panels: the old gathering came back wherever the strict row failed):
       // four abreast clear all round; four abreast clear on the camera side; two and two; then the same in any room near by
       const row = [...Array(n)].map((_, k2) => [k2, 0]), pair = [[0, 0], [1, 0], [-1, -1], [2, -1]].slice(0, n);   /* (the back pair a full cell out to the sides, seen past the front pair: round-52 panels) */
-      const tiers = [[row, 2, true], [row, 1, true], [row, 2, false], [row, 1, false], [pair, 1, true], [pair, 1, false]];   /* (four abreast in a room near by beats two and two in a passage) */
+      const stay = opts.stay || map.entrance && at0.x === map.entrance.x && at0.y === map.entrance.y;   /* (a party coming in, or sent to a room, keeps to it: round-53 panels, zooms lost the hatch and heart shots the heart) */
+      const tiers = [[row, 2, true], [row, 1, true], ...(stay ? [] : [[row, 2, false], [row, 1, false]]), [pair, 2, true], [pair, 1, true], ...(stay ? [] : [[pair, 2, false], [pair, 1, false]])];   /* (every cell of the two-and-two passes the same clearance as a row: round-53 panels) */   /* (four abreast in a room near by beats two and two in a passage) */
       let best = null;
       for (const [shape, strict, own] of tiers) { let bs = 1e9;
-        for (let y = at.y - (own ? 4 : 7); y <= at.y + (own ? 4 : 7); y++) for (let x0 = at.x - (own ? 7 : 10); x0 <= at.x + (own ? 4 : 8); x0++) {
+        const ry = own ? (stay && !room0 ? 3 : 4) : 7, rx = own ? (stay && !room0 ? 5 : 7) : 10; for (let y = at.y - ry; y <= at.y + ry; y++) for (let x0 = at.x - rx; x0 <= at.x + rx - 3; x0++) {
           let ok = true; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; ok = ok && !blocked(x, yy) && (strict > 1 ? !near1(x, yy) : P(x - 1, yy) < 0 && P(x + 1, yy) < 0 && !hits(x + .5, yy + .5, .5)) && (!own || inRoom(room0, x, yy)); }
           for (const [dx, dy] of shape) if (ok && dy === 0) { const x = x0 + dx; ok = !blocked(x, y + 1) && !solid(x, y + 1) && (strict > 1 ? !near1(x, y + 1) : P(x, y + 1) < 0); }
           if (!ok) continue; const d = Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.3; if (d < bs) { bs = d; best = { x0, y, shape }; } }
