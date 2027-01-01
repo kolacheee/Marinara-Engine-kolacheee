@@ -1184,7 +1184,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
-      norse_saga: n("Adder", "Lindworm@11", "Jörmungandr's Spawn@21"),
+      norse_saga: n("Adder", "Ormr@11", "Jörmungandr's Spawn@21"),
       arabian_nights: n("Horned Viper", "Cobra@11", "Serpent of the Seven Seas@21"),
       pirate_isles: n("Pit Viper", "Sea Snake@11", "Great Sea Serpent@21"),
       feudal_japan: n("Mamushi Viper", "White Snake of the Shrine@11", "Orochi@21"),
@@ -1626,7 +1626,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     tiers: ALL_TIERS,
     names: {
       norse_saga: n("Troll", "Mountain Troll@11", "Jötunn@21"),
-      arabian_nights: n("Ghul", "Ifrit@11", "Marid@21"),
+      arabian_nights: n("Div", "Shaitan@11", "King of the Jinn@21"),
       pirate_isles: n("Sea Devil", "Duppy@11", "Davy Jones's Fiend@21"),
       feudal_japan: n("Kitsune", "Nogitsune@11", "Nine-Tailed Fox@21"),
       high_fantasy: n("Ash Imp", "Brimstone Fiend@11", "Sulfur Duke@21"),
@@ -1725,7 +1725,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
-      norse_saga: n("Outlaw", "Skógarmaðr@11", "Outlaw Chief@21"),
+      norse_saga: n("Outlaw", "Skógarmaðr@11", "Wolf-Head of the Wilds@21"),
       arabian_nights: n("Pickpocket", "Thief of Baghdad@11", "Prince of Thieves@21"),
       pirate_isles: n("Cutpurse", "Smuggler@11", "Smuggler King@21"),
       feudal_japan: n("Highway Bandit", "Shinobi Thief@11", "Masked Night-Thief@21"),
@@ -1819,7 +1819,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
-      norse_saga: n("Bowman", "Skirmisher@11", "Master Archer@21"),
+      norse_saga: n("Bowman", "Javelin Thrower@11", "Master Archer@21"),
       arabian_nights: n("Desert Archer", "Horse Archer@11", "Master Bowman@21"),
       pirate_isles: n("Musketeer", "Sharp-Eye Gunner@11", "Master Gunner@21"),
       feudal_japan: n("Ashigaru Archer", "Teppō Gunner@11", "Mounted Archer@21"),
