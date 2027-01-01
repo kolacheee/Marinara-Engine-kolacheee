@@ -619,8 +619,9 @@ export function companyJobDay(args: {
       // drink kept in a cellar ages into something better
       markup: 1 + Math.min(0.3, 0.05 * companyRoomsGive(companyBuildingShape(business)).cellar),
       // hired hands serve like beginners beside the members
+      // hired hands alone (no member serving): only the hands
       capacity:
-        (levels.length ? levels : [gameLifeSkillLevel(skills.trading)]).reduce(
+        (reserve.id.startsWith("hands:") ? [] : levels.length ? levels : [gameLifeSkillLevel(skills.trading)]).reduce(
           (sum, level) => sum + companyServeCapacity(level),
           0,
         ) +

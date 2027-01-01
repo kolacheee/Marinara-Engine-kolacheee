@@ -752,6 +752,24 @@ console.info(
   assert.ok(h.business!.served > a.business!.served, `${a.business!.served} ${h.business!.served}`);
   assert.equal(h.wages, Math.round(3 * 0.4 * jobs.places.town!.dayFood));
   assert.equal(h.earned, h.business!.earned - h.business!.spent - h.wages!);
+  // hired hands keep the house open on days no member serves
+  const handsOnly = fullHouse();
+  delete handsOnly.members["npc:bea"];
+  handsOnly.members["npc:ada"]!.job = { kind: "rest" };
+  handsOnly.buildings[0]!.hands = 2;
+  handsOnly.buildings[0]!.tradeName = "The Stag";
+  const meta = { gameCompany: handsOnly, gameReserves: [ada], gameInventory: [], gameLifeSkills: {} };
+  const first = settleCompany(meta, 1 * 1440 + 60, { ...world, say: (n) => `${n} copper` });
+  const later = settleCompany({ ...meta, gameCompany: first.company }, 4 * 1440 + 60, {
+    ...world,
+    say: (n) => `${n} copper`,
+  });
+  assert.ok(
+    later.lines.some((l) =>
+      /^At The Stag, the hired hands served \d+ customers and took in \d+ copper over 3 days/.test(l),
+    ),
+    later.lines.join(" | "),
+  );
 }
 // Building work finishes on its day: the new storey is the building's, and the journal says so.
 {

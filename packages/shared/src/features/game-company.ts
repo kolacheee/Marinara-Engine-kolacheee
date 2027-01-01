@@ -146,6 +146,8 @@ export interface CompanyBuilding extends WorldHome {
   hands?: number;
   /** A drink licence bought, where the setting's law asks one. */
   licence?: boolean;
+  /** The last day the hired hands' days were settled. */
+  handsDay?: number;
 }
 /** Steps of a business's standing the story hears of, going up and going down. */
 const COMPANY_STANDING_MARKS: ReadonlyArray<readonly [number, string, string]> = [
@@ -1332,6 +1334,58 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       }
     }
   }
+  // Hired hands keep a business open on the days no member serves there (owner 2027-01-01):
+  // fewer served than with a member, since the hands are beginners; their book goes in the log like a member's.
+  if (jobs)
+    for (const b of company.buildings) {
+      if (!b.trade || !b.hands || b.lapsed || b.seized || companyBusinessHere(company, b.placeId) !== b) continue;
+      const serving = reserves.some(
+        (r) => r.post.kind === "place" && r.post.placeId === b.placeId && company.members[r.id]?.job?.kind === "serve",
+      );
+      const start = Math.max(b.handsDay ?? today, today - 30);
+      b.handsDay = today;
+      if (serving) continue;
+      const crew: GameReserve = {
+        id: `hands:${b.placeId}`,
+        name: "The hired hands",
+        post: { kind: "place", placeId: b.placeId },
+      } as GameReserve;
+      let taken = 0,
+        served = 0,
+        away = 0;
+      for (let d = start; d < today; d++) {
+        const one = companyJobDay({
+          reserves: [...reserves, crew],
+          company,
+          reserve: crew,
+          job: { kind: "serve" },
+          inventory,
+          world: { ...jobs, skills, loyalty },
+          day: d,
+          market,
+        });
+        market = one.market;
+        taken += one.day.earned;
+        if (one.day.business) {
+          served += one.day.business.served;
+          away += one.day.business.turnedAway;
+          if (one.day.business.raid)
+            news.push({
+              day: d,
+              text: `The police raided ${b.tradeName || companyThe(b.words)}; the fine was ${coin(one.day.business.raid.fine)}.`,
+            });
+          if (one.day.business.rival)
+            news.push({
+              day: d,
+              text: `A rival of ${b.tradeName || companyThe(b.words)} made trouble for it in town; fewer folk think well of it.`,
+            });
+        }
+      }
+      if (today > start)
+        lines.push(
+          `At ${b.tradeName || companyThe(b.words)}, the hired hands served ${served} customer${served === 1 ? "" : "s"} and took in ${coin(Math.max(0, taken))} ${today - start === 1 ? "today" : `over ${today - start} days`}${away ? `; ${away} went away unserved` : ""}.`,
+        );
+    }
   // Thieves, once for each whole day since the last look: drawn by what a place holds, put off by its guards.
   if (company.watchedDay === undefined) company.watchedDay = today - 1;
   const from = company.watchedDay + 1;
