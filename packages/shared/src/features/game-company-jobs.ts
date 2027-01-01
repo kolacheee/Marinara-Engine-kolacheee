@@ -26,7 +26,18 @@ import {
   COMPANY_HANDS_MAX,
   type CompanyBusinessDay,
   type CompanyGoodUse,
+  companyGoodUse,
 } from "./game-business.js";
+import {
+  COMPANY_USE_TASTES,
+  companyGoodTags,
+  companyMenuAfter,
+  companyMenuSize,
+  companyMenuToday,
+  companySpecialToday,
+  companyStaples,
+  type CompanyDiners,
+} from "./game-business-menu.js";
 import {
   COMPANY_LAMP_FUEL,
   companyBuildingLight,
@@ -94,6 +105,8 @@ export interface CompanyJobPlace {
   peril?: number;
   /** A day's shift, in days of food (worldTownWork's rate). */
   workRate?: number;
+  /** Who eats here, for a business's menu (game-business-menu.ts); absent, read off the land near it. */
+  diners?: CompanyDiners;
 }
 
 export interface CompanyJobWorld {
@@ -115,6 +128,8 @@ export interface CompanyJobWorld {
   uses?: Readonly<Record<string, CompanyGoodUse>>;
   /** The setting's family, for a business's name and whether lamps need fuel. */
   family?: string;
+  /** The season, for what a business's customers want. */
+  season?: CompanyDiners["season"];
   /** Winter days are short: windows give less light to a day's work. */
   winter?: boolean;
   /** Where people taken in an attack near these places are held: a real place on the map (the nearest site, or
@@ -601,7 +616,46 @@ export function companyJobDay(args: {
     ).length;
     const hands = Math.max(0, Math.min(COMPANY_HANDS_MAX, business.hands ?? 0));
     const law = companyDrinkLaw(world.family);
+    // today's menu: the pinned items, what sold best, what the store has most of; a special the player set, else the
+    // item that best fits what the town wants today (design 2027-01-01)
+    const menued = spec.serves.some((use) => COMPANY_USE_TASTES[use]);
+    const menu = menued ? (business.menu ??= {}) : {};
+    const servable = stash.items.filter(
+      (s) => !s.holder && spec.serves.some((use) => companyGoodUse(s.name, world.uses) === use),
+    );
+    const items = companyMenuToday({
+      menu,
+      stock: servable.map((s) => ({ name: s.name, quantity: s.quantity, use: companyGoodUse(s.name, world.uses) })),
+      size: companyMenuSize(business.kind, place.rank ?? 0, business.trade),
+    });
+    const diners: CompanyDiners = {
+      ...(place.diners ?? {
+        staples: companyStaples([...place.gather.map((g) => g.kind), ...(place.farm ? ["crop"] : [])]),
+        rich: Math.min(0.4, 0.1 + 0.05 * (place.rank ?? 0)),
+      }),
+      ...(world.season ? { season: world.season } : {}),
+    };
+    const inputsOf = new Map(place.recipes.map((rc) => [rc.output.item.toLowerCase(), rc.inputs.map((i) => i.item)]));
+    const tagsOf = (name: string) => companyGoodTags(name, inputsOf.get(name.toLowerCase()) ?? []);
+    const stocked = new Set(servable.filter((s) => s.quantity > 0).map((s) => s.name.toLowerCase()));
+    const special =
+      menu.special && items.includes(menu.special.toLowerCase())
+        ? menu.special.toLowerCase()
+        : companySpecialToday(items, stocked, diners, tagsOf);
     const result = companyBusinessDay({
+      ...(menued
+        ? {
+            menu: {
+              items,
+              ...(special ? { special } : {}),
+              ...(menu.signature ? { signature: menu.signature.toLowerCase() } : {}),
+              ...(menu.appeal ? { appeal: menu.appeal } : {}),
+            },
+            diners,
+            tagsOf,
+            seed: (world.seed ^ Math.imul(day, 2654435761) ^ (placeId.length * 7919)) >>> 0,
+          }
+        : {}),
       trade: business.trade!,
       items: stash.items,
       sellable: (name) => sellable(stash, name, kept, world.supplies, people),
@@ -634,6 +688,7 @@ export function companyJobDay(args: {
       luck: roll(1, 37),
     });
     business.standing = result.standing;
+    if (menued) companyMenuAfter(menu, day, result, spec.bored ?? 1, items, spec.each);
     // the hands are paid for the day whatever it brought, and a raid's fine is paid from the till
     const wages = Math.round(hands * COMPANY_HAND_WAGE * place.dayFood);
     const fine = result.raid?.fine ?? 0;
