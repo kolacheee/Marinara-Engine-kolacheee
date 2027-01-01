@@ -30,6 +30,53 @@ const recipe = (
   ...(harms ? { fight: { type: "damage", target: "enemy", power: harms } as const } : {}),
 });
 
+/** What a hunt's meat and hides make in a setting (the owner 2027-01-01: hunting, leatherworking and tailoring as
+ *  skills of their own): a roast, the hides tanned to leather, something sewn from the raw hide, armour from the
+ *  leather in a town's shops, a fine piece of clothing with the setting's own cloth or rare find, and a master's
+ *  harness hidden in ruins. */
+function hideWork(w: {
+  meat: string;
+  rare: string;
+  hide: string;
+  leather: string;
+  metal: string;
+  hard: string;
+  cloth: string;
+  roast: string;
+  sewn: string;
+  armour: string;
+  coat: string;
+  master: string;
+}): WorldRecipe[] {
+  const id = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  return [
+    recipe(id(w.roast), "camp", ["cooking", 2], 40, [`2 ${w.meat}`], `2 ${w.roast}`, { graded: true }),
+    recipe("cured-leather", "tannery", ["leatherworking", 2], 90, [`2 ${w.hide}`], `1 ${w.leather}`),
+    recipe(id(w.sewn), "camp", ["tailoring", 2], 45, [`2 ${w.hide}`], `1 ${w.sewn}`, { graded: true }),
+    recipe(id(w.armour), "tannery", ["leatherworking", 5], 150, [`3 ${w.leather}`, `1 ${w.metal}`], `1 ${w.armour}`, {
+      source: "town",
+      graded: true,
+    }),
+    recipe(id(w.coat), "loom", ["tailoring", 6], 150, [`2 ${w.leather}`, `1 ${w.cloth}`], `1 ${w.coat}`, {
+      source: "town",
+      graded: true,
+    }),
+    recipe(
+      id(w.master),
+      "tannery",
+      ["leatherworking", 8],
+      240,
+      [`4 ${w.leather}`, `2 ${w.hard}`, `1 ${w.rare}`],
+      `1 ${w.master}`,
+      { source: "ruin", graded: true },
+    ),
+  ];
+}
+
 export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>> = Object.freeze({
   fantasy: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Wild herbs"], "1 Herbal remedy", { graded: true, heals: 0.25 }),
@@ -77,8 +124,8 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       "1 Heartwood longbow",
       { source: "town", graded: true },
     ),
-    recipe("herbal-linen", "loom", ["tinkering", 4], 120, ["4 Herb twine"], "1 Herbal linen", { source: "town" }),
-    recipe("ranger-hood", "loom", ["tinkering", 5], 90, ["2 Herbal linen", "1 Herb twine"], "1 Ranger's hood", {
+    recipe("herbal-linen", "loom", ["tailoring", 4], 120, ["4 Herb twine"], "1 Herbal linen", { source: "town" }),
+    recipe("ranger-hood", "loom", ["tailoring", 5], 90, ["2 Herbal linen", "1 Herb twine"], "1 Ranger's hood", {
       source: "town",
       graded: true,
     }),
@@ -219,6 +266,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     recipe("tower-bell", "forge", ["smithing", 7], 200, ["4 Copper ingot", "1 Iron ingot"], "1 Tower bell", {
       source: "ruin",
       graded: true,
+    }),
+    ...hideWork({
+      meat: "Venison",
+      rare: "Stag antlers",
+      hide: "Raw hide",
+      leather: "Cured leather",
+      metal: "Iron ingot",
+      hard: "Ash steel",
+      cloth: "Herbal linen",
+      roast: "Venison roast",
+      sewn: "Hide bedroll",
+      armour: "Leather jerkin",
+      coat: "Fur-lined cloak",
+      master: "Antler-trimmed brigandine",
     }),
   ],
   wuxia: [
@@ -470,6 +531,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       source: "ruin",
       graded: true,
     }),
+    ...hideWork({
+      meat: "Wild boar meat",
+      rare: "Musk pod",
+      hide: "Boar hide",
+      leather: "Tanned boar leather",
+      metal: "Iron ingot",
+      hard: "Iron ingot",
+      cloth: "Grass binding",
+      roast: "Boar skewers",
+      sewn: "Hide sleeping mat",
+      armour: "Leather lamellar vest",
+      coat: "Padded travelling robe",
+      master: "Black-lacquer lamellar",
+    }),
   ],
   modern: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Wild herbs"], "1 Homemade salve", { graded: true, heals: 0.25 }),
@@ -692,6 +767,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     recipe("truss-jack", "forge", ["smithing", 7], 200, ["4 Iron bar", "1 Copper wire spool"], "1 Rescue truss jack", {
       source: "ruin",
       graded: true,
+    }),
+    ...hideWork({
+      meat: "Venison",
+      rare: "Trophy antlers",
+      hide: "Deer hide",
+      leather: "Tanned leather",
+      metal: "Scrap metal",
+      hard: "Copper wire spool",
+      cloth: "Deer hide",
+      roast: "Venison chili",
+      sewn: "Hide seat cover",
+      armour: "Leather work jacket",
+      coat: "Shearling coat",
+      master: "Hunter's field harness",
     }),
   ],
   jazz_age: [
@@ -916,6 +1005,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     recipe("steel-strongbox", "forge", ["smithing", 7], 200, ["4 Iron billet", "2 Lumber"], "1 Steel strongbox", {
       source: "ruin",
       graded: true,
+    }),
+    ...hideWork({
+      meat: "Venison",
+      rare: "Fox pelt",
+      hide: "Deer hide",
+      leather: "Tanned leather",
+      metal: "Scrap metal",
+      hard: "Scrap metal",
+      cloth: "Fox pelt",
+      roast: "Venison stew",
+      sewn: "Driving gloves",
+      armour: "Leather flight jacket",
+      coat: "Fox-collar overcoat",
+      master: "Gladstone doctor's bag",
     }),
   ],
   wasteland: [
@@ -1146,6 +1249,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     recipe("shelter-hatch", "forge", ["smithing", 7], 200, ["4 Lead slab", "2 Scrap plate"], "1 Shelter hatch", {
       source: "ruin",
       graded: true,
+    }),
+    ...hideWork({
+      meat: "Rad-rat meat",
+      rare: "Clean pelt",
+      hide: "Mutant hide",
+      leather: "Cured mutant leather",
+      metal: "Scrap plate",
+      hard: "Scrap plate",
+      cloth: "Mutant hide",
+      roast: "Rat on a stick",
+      sewn: "Patchwork hide poncho",
+      armour: "Hide-and-plate vest",
+      coat: "Clean-pelt duster",
+      master: "Raider war harness",
     }),
   ],
   scifi: [
@@ -1382,6 +1499,20 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
     recipe("pressure-door", "forge", ["smithing", 7], 200, ["4 Titanium billet", "1 Refined ore"], "1 Pressure door", {
       source: "ruin",
       graded: true,
+    }),
+    ...hideWork({
+      meat: "Xeno meat",
+      rare: "Iridescent scales",
+      hide: "Xeno hide",
+      leather: "Treated xeno leather",
+      metal: "Refined ore",
+      hard: "Refined ore",
+      cloth: "Iridescent scales",
+      roast: "Seared xeno steak",
+      sewn: "Hide thermal wrap",
+      armour: "Xeno-leather flight vest",
+      coat: "Scale-weave cloak",
+      master: "Scaled pressure harness",
     }),
   ],
 });

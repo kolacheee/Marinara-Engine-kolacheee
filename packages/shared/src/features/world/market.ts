@@ -32,6 +32,7 @@ const RAW_WORTH: Record<WorldGatherKind, number> = {
   salvage: 0.45,
   ore: 0.5,
   crop: 0.25,
+  game: 0.5,
 };
 /** A rare find beside a common one. */
 const RARE_WORTH = 4;

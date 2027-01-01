@@ -10,12 +10,16 @@ export const GAME_LIFE_SKILLS = Object.freeze([
   "mining",
   "woodcutting",
   "fishing",
+  "hunting",
   "salvaging",
   "cooking",
   "medicine",
   "smithing",
   "woodworking",
+  "leatherworking",
+  "tailoring",
   "tinkering",
+  "research",
   "trading",
   "enchanting",
 ] as const);
@@ -34,6 +38,7 @@ export const GAME_GATHER_SKILL: Readonly<Record<WorldGatherKind, GameLifeSkill>>
   timber: "woodcutting",
   fish: "fishing",
   salvage: "salvaging",
+  game: "hunting",
 });
 
 /** The skill a recipe is made with; one that doesn't say (a ruleset's own) is tinkering of middling difficulty. */

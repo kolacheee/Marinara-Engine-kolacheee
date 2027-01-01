@@ -261,6 +261,7 @@ function OpenMenu({ page, ...props }: GameMenuProps & { page: GameMenuPage | "ma
                 fighting={props.fighting}
                 onSendTurn={props.onSendTurn}
                 onEditSheet={props.onEditSheet?.(member.id)}
+                world={camp !== null}
               />
             ) : null
           ) : page === "company" ? (

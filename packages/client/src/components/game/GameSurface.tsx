@@ -18075,7 +18075,10 @@ function GameSurfaceComponent({
                   (owner) => owner.toLowerCase() === partyCards[characterSheetCharId]!.title.trim().toLowerCase(),
                 ),
               )}
-              lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)}
+              lifeSkills={
+                gameWorld ? gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title) : undefined
+              }
+              magic={worldHasMagic(gameWorldKitFromMetadata(chatMeta))}
               loyalty={
                 partyMembers.some((member) => member.id === characterSheetCharId && member.canRemove)
                   ? {
@@ -18138,6 +18141,7 @@ function GameSurfaceComponent({
                 ...(sheetReserve.card ? { gameCard: sheetGameCard(sheetReserve.card) } : {}),
               }}
               lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), sheetReserve.name)}
+              magic={worldHasMagic(gameWorldKitFromMetadata(chatMeta))}
               loyalty={{
                 value: gameLoyaltyOf(gameLoyaltyBook(chatMeta), sheetReserve.name).value,
                 magic: worldHasMagic(gameWorldKitFromMetadata(chatMeta)),

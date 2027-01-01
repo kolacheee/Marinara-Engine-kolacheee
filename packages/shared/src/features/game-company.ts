@@ -56,7 +56,16 @@ import type { WorldMarket } from "./world/market.js";
 /** A field is land just outside the settlement, worked for crops (a growing dome in a space setting). */
 export const COMPANY_BUILDINGS = ["home", "stall", "storefront", "workshop", "warehouse", "field"] as const;
 export type CompanyBuildingKind = (typeof COMPANY_BUILDINGS)[number];
-export const COMPANY_STATIONS = ["forge", "workbench", "still", "loom", "stove", "enchanting"] as const;
+export const COMPANY_STATIONS = [
+  "forge",
+  "workbench",
+  "still",
+  "loom",
+  "stove",
+  "enchanting",
+  "tannery",
+  "study",
+] as const;
 export type CompanyStation = (typeof COMPANY_STATIONS)[number];
 export const COMPANY_CAPACITY: Record<CompanyBuildingKind, number> = {
   home: 60,
@@ -581,6 +590,8 @@ export function companyRecipeStation(recipe: Pick<WorldRecipe, "id" | "skill" | 
   if (recipe.skill === "smithing") return "forge";
   if (recipe.skill === "medicine") return "still";
   if (recipe.skill === "cooking") return "stove";
+  if (recipe.skill === "leatherworking") return "tannery";
+  if (recipe.skill === "tailoring") return "loom";
   return "workbench";
 }
 export function companyStations(
@@ -598,6 +609,8 @@ export function companyStations(
     loom: today ? "Sewing machine" : "Loom",
     stove: "Stove",
     enchanting: "Enchanting table",
+    tannery: family === "scifi" ? "Hide processor" : "Tanning rack",
+    study: family === "scifi" ? "Research terminal" : today ? "Research desk" : "Study desk",
   };
   return COMPANY_STATIONS.filter((kind) => kind !== "enchanting" || magic).map((kind) => ({
     kind,

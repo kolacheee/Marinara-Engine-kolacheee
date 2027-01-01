@@ -124,6 +124,7 @@ export const COMPANY_GATHER_TOOLS: Readonly<Record<WorldGatherKind, RegExp>> = O
   fish: /\b(net|rod|pole|line|hook|spear|trap)\b/i,
   salvage: /\b(crowbar|pry ?bar|wrench|toolkit|tool kit|tools|cutter)\b/i,
   crop: /\b(sickle|scythe|hoe|spade|shovel|rake|trowel)\b/i,
+  game: /\b(bow|crossbow|rifle|shotgun|musket|snares?|traps?|spear|sling)\b/i,
 });
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();

@@ -1,5 +1,5 @@
 // A party member's Classic Marinara sheet, between fights: the fight pools on top, then tabs for Status, Classes (both
-// trees as a ladder), Skills (the class's own and the four carried) and Gear. Growth rates stay hidden, as in Fire
+// trees as a ladder), Skills (the class's own and the four carried), Life skills (practised Overworld work) and Gear. Growth rates stay hidden, as in Fire
 // Emblem; with Debug on, each stat shows its exact growth (class growth plus hidden aptitude).
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ import { toastError } from "../../lib/error-text";
 import {
   applyGameHurts,
   type GameHurt,
+  type GameLifeSkillPoints,
   MARINARA_ARCHETYPE_ROWS,
   MARINARA_ACCESSORY_SLOTS,
   MARINARA_CARRY_SLOTS,
@@ -53,6 +54,7 @@ import { useUIStore } from "../../stores/ui.store";
 import { Checkbox } from "../ui/Checkbox";
 import { Select } from "../ui/Select";
 import { Tabs } from "../ui/Tabs";
+import { LifeSkillsPanel } from "./LifeSkillsPanel";
 
 const blockKey = (block: string) => block.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
@@ -69,9 +71,13 @@ type Props = {
   states?: readonly string[];
   /** Only these tabs, without the pools on top: the game menu's Status, Skills and Equipment pages. */
   only?: readonly Tab[];
+  /** The practised Overworld skills: given, the sheet has a Life skills tab for them. */
+  lifeSkills?: GameLifeSkillPoints;
+  /** Whether the setting has magic (no enchanting without it). */
+  magic?: boolean;
 };
-type Tab = "status" | "classes" | "skills" | "gear";
-const TABS: readonly Tab[] = ["status", "classes", "skills", "gear"];
+type Tab = "status" | "classes" | "skills" | "life" | "gear";
+const TABS: readonly Tab[] = ["status", "classes", "skills", "life", "gear"];
 type Save = (change: {
   classId?: string;
   carried?: string[];
@@ -104,7 +110,7 @@ function Meter({ label, value, max, color }: { label: string; value: number; max
   );
 }
 
-export function MarinaraClassSheet({ chatId, name, stored, hurts, now, states, only }: Props) {
+export function MarinaraClassSheet({ chatId, name, stored, hurts, now, states, only, lifeSkills, magic }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const debugMode = useUIStore((state) => state.debugMode);
@@ -228,7 +234,10 @@ export function MarinaraClassSheet({ chatId, name, stored, hurts, now, states, o
           label={t("game.combat.marinara.sheet2.tabs")}
           value={tab}
           onChange={setTab}
-          items={(only ?? TABS).map((one) => ({ id: one, label: t(`game.combat.marinara.sheet2.tab.${one}`) }))}
+          items={(only ?? TABS.filter((one) => one !== "life" || lifeSkills)).map((one) => ({
+            id: one,
+            label: t(`game.combat.marinara.sheet2.tab.${one}`),
+          }))}
         />
       )}
 
@@ -246,6 +255,7 @@ export function MarinaraClassSheet({ chatId, name, stored, hurts, now, states, o
           <ClassesTab progression={progression} busy={busy} save={save} treePicker={treePicker || null} />
         )}
         {tab === "skills" && <SkillsTab progression={progression} busy={busy} save={save} />}
+        {tab === "life" && <LifeSkillsPanel points={lifeSkills} magic={magic} />}
         {tab === "gear" && <GearTab progression={progression} busy={busy} save={save} metadata={chat?.metadata} />}
       </div>
     </div>

@@ -1,13 +1,13 @@
 import {
-  GAME_LIFE_SKILLS,
   gameHurts,
   gameLifeSkillBook,
-  gameLifeSkillLevel,
   gameLifeSkillsOf,
+  gameWorldKitFromMetadata,
   GAME_LIFE_SKILL_MAX,
   MARINARA_XP_PER_LEVEL,
   normalizeGameInventoryStacks,
   readMarinaraCardProgression,
+  worldHasMagic,
 } from "@marinara-engine/shared";
 import { useRulesetMembers } from "../../../hooks/use-ruleset-members";
 import { useSettingWords } from "../../../hooks/use-setting-words";
@@ -16,6 +16,7 @@ import { cn } from "../../../lib/utils";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
 import { useGameModeStore } from "../../../stores/game-mode.store";
 import { MemberGearColors } from "../GearColors";
+import { lifeSkillRows, LIFE_SKILL_GROUPS, useLifeSkillPerkWords } from "../LifeSkillsPanel";
 import { MarinaraClassSheet } from "../MarinaraClassSheet";
 import { usePartySpriteSheets, usePartyWalkers } from "../PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./game-menu-types";
@@ -36,6 +37,7 @@ export function MemberPage({
   fighting,
   onSendTurn,
   onEditSheet,
+  world = false,
 }: {
   chatId: string;
   page: "equipment" | "skills" | "status";
@@ -46,6 +48,8 @@ export function MemberPage({
   fighting: boolean;
   onSendTurn?: (text: string) => void;
   onEditSheet?: () => void;
+  /** The game has a world to work in, so the Skills page shows the practised skills too. */
+  world?: boolean;
 }) {
   const { t } = useSettingWords();
   const sheets = usePartySpriteSheets();
@@ -60,6 +64,9 @@ export function MemberPage({
   const openSheet = () => useGameModeStore.getState().openCharacterSheet(member.id);
   const day = (metadata.gameTime as { day?: number } | undefined)?.day ?? 1;
   const { hurts } = gameHurts(stored, day);
+  const magic = worldHasMagic(gameWorldKitFromMetadata(metadata));
+  const lifePoints = world ? gameLifeSkillsOf(gameLifeSkillBook(metadata), member.name) : undefined;
+  const perkWords = useLifeSkillPerkWords();
   const classic =
     stored && !metadata.gameRuleset ? (
       <MarinaraClassSheet
@@ -75,10 +82,7 @@ export function MemberPage({
     stack.holder ? stack.holder.toLowerCase() === member.name.toLowerCase() : member.id.startsWith("persona:"),
   );
   const worn = carried.filter((stack) => stack.equipped);
-  const lifeSkills = GAME_LIFE_SKILLS.map((skill) => ({
-    skill,
-    level: gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(metadata), member.name)[skill]),
-  })).filter((each) => each.level > 1);
+  const lifeSkills = lifePoints ? lifeSkillRows(lifePoints, magic) : [];
   const attributes = ofRuleset?.attributes ?? memberAttributes(card);
   const conditions = [
     ...new Set([...(ofRuleset?.conditions ?? []), ...(card?.conditions ?? [])]),
@@ -160,40 +164,65 @@ export function MemberPage({
             <MemberGearColors chatId={chatId} name={member.name} sheet={sheet} />
           </>
         ) : page === "skills" ? (
-          <section className="gm-window">
-            {classic ?? (
-              <>
-                <h3>{t("game.menu.page.skills")}</h3>
-                {metadata.gameRuleset ? (
-                  <RulesetSkills
-                    metadata={metadata}
-                    sheet={stored?.rulesetSheet}
-                    name={typeof stored?.name === "string" ? stored.name : member.name}
-                    onUse={
-                      onSendTurn && !fighting
-                        ? (what) => {
-                            useGameMenuStore.getState().close();
-                            onSendTurn(
-                              member.id.startsWith("persona:")
-                                ? t("game.menu.useTurn", { what })
-                                : t("game.menu.useTurnOf", { name: member.name, what }),
-                            );
-                          }
-                        : undefined
-                    }
-                  />
-                ) : card?.gameCard?.abilities.length ? (
-                  <ul className="gm-rows">
-                    {card.gameCard.abilities.map((ability) => (
-                      <li key={ability}>{ability}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="gm-muted">{t("game.menu.skillsNone")}</p>
-                )}
-              </>
-            )}
-          </section>
+          <>
+            <section className="gm-window">
+              {classic ?? (
+                <>
+                  <h3>{t("game.menu.page.skills")}</h3>
+                  {metadata.gameRuleset ? (
+                    <RulesetSkills
+                      metadata={metadata}
+                      sheet={stored?.rulesetSheet}
+                      name={typeof stored?.name === "string" ? stored.name : member.name}
+                      onUse={
+                        onSendTurn && !fighting
+                          ? (what) => {
+                              useGameMenuStore.getState().close();
+                              onSendTurn(
+                                member.id.startsWith("persona:")
+                                  ? t("game.menu.useTurn", { what })
+                                  : t("game.menu.useTurnOf", { name: member.name, what }),
+                              );
+                            }
+                          : undefined
+                      }
+                    />
+                  ) : card?.gameCard?.abilities.length ? (
+                    <ul className="gm-rows">
+                      {card.gameCard.abilities.map((ability) => (
+                        <li key={ability}>{ability}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="gm-muted">{t("game.menu.skillsNone")}</p>
+                  )}
+                </>
+              )}
+            </section>
+            {lifeSkills.length ? (
+              <section className="gm-window" data-component="MemberPage.LifeSkills">
+                <h3>{t("game.lifeSkills.title")}</h3>
+                <p className="gm-muted">{t("game.lifeSkills.about")}</p>
+                {LIFE_SKILL_GROUPS.map((group) => (
+                  <div key={group}>
+                    <h4>{t(`game.lifeSkills.group.${group}`)}</h4>
+                    {lifeSkills
+                      .filter((row) => row.group === group)
+                      .map((row) => (
+                        <div key={row.skill} title={perkWords(row)} className={row.practised ? undefined : "gm-muted"}>
+                          <Meter
+                            label={t(`game.lifeSkills.${row.skill}`)}
+                            value={row.level}
+                            max={GAME_LIFE_SKILL_MAX}
+                            className="is-gold"
+                          />
+                        </div>
+                      ))}
+                  </div>
+                ))}
+              </section>
+            ) : null}
+          </>
         ) : (
           <>
             <div className="gm-pair">
@@ -214,20 +243,6 @@ export function MemberPage({
                   ))}
               </section>
               <section className="gm-window">
-                <h3>{t("game.lifeSkills.title")}</h3>
-                {lifeSkills.length ? (
-                  lifeSkills.map((each) => (
-                    <Meter
-                      key={each.skill}
-                      label={t(`game.lifeSkills.${each.skill}`)}
-                      value={each.level}
-                      max={GAME_LIFE_SKILL_MAX}
-                      className="is-gold"
-                    />
-                  ))
-                ) : (
-                  <p className="gm-muted">{t("game.menu.lifeSkillsNone")}</p>
-                )}
                 <h3>{t("game.menu.effects")}</h3>
                 <p className={conditions.length ? undefined : "gm-muted"}>
                   {conditions.length
