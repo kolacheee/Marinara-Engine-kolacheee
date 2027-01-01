@@ -1753,7 +1753,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     tiers: ALL_TIERS,
     names: {
       feudal_japan: n("Ashigaru Archer", "Teppō Gunner@11", "Mounted Archer@21"),
-      wild_west: n("Bushwhacker", "Buffalo Hunter@9", "Sharpshooter@17"),
+      wild_west: n("Bushwhacker", "Buffalo Hunter@9", "Dead-Eye Rifleman@17"),
       high_fantasy: n("Poacher", "Longbowman@11", "Crow's-Eye Archer@21"),
       wuxia_xianxia: n("Crossbow Bandit", "Flying Dagger Thrower@11", "Hundred-Step Archer@21"),
       modern_supernatural: n("Hunter Initiate", "Silver Shooter@11", "Order Marksman@21"),
