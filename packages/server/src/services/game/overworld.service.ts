@@ -1606,15 +1606,6 @@ export function createOverworld(db: DB) {
       }));
   }
 
-  function overworldHeld(stacks: readonly GameInventoryStack[]) {
-    return (name: string) => {
-      const want = name.toLowerCase();
-      return stacks
-        .filter((stack) => stack.name.toLowerCase() === want || stack.nickname?.toLowerCase() === want)
-        .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
-    };
-  }
-
   function overworldHabitatShare(world: GameWorld, cells: readonly number[]) {
     return (habitats: string[] | "all") => {
       if (!cells.length) return 0;
@@ -2010,17 +2001,6 @@ export function createOverworld(db: DB) {
     return (
       worldRulesetRecipes(definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name) ??
       worldRecipes(world)
-    );
-  }
-
-  function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
-    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
-    const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
-    // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
-    const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
-    return worldTravelMeans(
-      world.kit,
-      names.filter((name) => !standing.has(name)),
     );
   }
 
@@ -4354,6 +4334,28 @@ export function createOverworld(db: DB) {
     overworldProvisionsPrice,
     overworldStoryDearth,
   };
+}
+
+/** How many of a thing the party's stacks hold, by its name or nickname. */
+function overworldHeld(stacks: readonly GameInventoryStack[]) {
+  return (name: string) => {
+    const want = name.toLowerCase();
+    return stacks
+      .filter((stack) => stack.name.toLowerCase() === want || stack.nickname?.toLowerCase() === want)
+      .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
+  };
+}
+
+/** The ways the party can travel with what is in its bags. */
+export function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
+  const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+  const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
+  // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
+  const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
+  return worldTravelMeans(
+    world.kit,
+    names.filter((name) => !standing.has(name)),
+  );
 }
 
 /** A spot out in the land the story put a name on: where it lies and the place it lies by. */

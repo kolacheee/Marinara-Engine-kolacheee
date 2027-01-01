@@ -668,18 +668,19 @@ const JOB_KIND_PAY: Record<string, number> = {
   game: 1.5,
 };
 
-/** Whether nobody lives in a settlement: in a world of only its maker's own, one they gave no people and no shop (Sonnet
+/** Whether nobody lives in a settlement: in a world of only its maker's own, one they gave no people and no shop, and in any
+ *  world one left abandoned (Sonnet
  *  builder playtest, 2027-01-01: an island with a barrow on it had a shop, a hiring board and dice at the inn). */
 export function worldNobodyLives(game: GameWorld, townId: string): boolean {
-  if (!game.edits?.onlyMade) return false;
+  if (!game.edits?.onlyMade && !game.world.places.find((place) => place.id === townId)?.abandoned) return false;
   const inTown = (id: string | undefined) => {
     for (let at = id; at; at = game.world.places.find((place) => place.id === at)?.parentId ?? undefined)
       if (at === townId) return true;
     return false;
   };
   return !(
-    game.edits.addedPeople?.some((person) => inTown(person.placeId) || inTown(person.at)) ||
-    game.edits.added?.some((place) => place.sells && inTown(place.id))
+    game.edits?.addedPeople?.some((person) => inTown(person.placeId) || inTown(person.at)) ||
+    game.edits?.added?.some((place) => place.sells && inTown(place.id))
   );
 }
 

@@ -171,7 +171,10 @@ export function worldTownHd2dSpec(
 /** A giant city's districts, each walked as a town of its own (the owner, 2027-01-01: "Giant cities ought to be split
  *  into quarters/districts"): Los Angeles is Downtown, Hollywood, Santa Monica and the rest, not one town. The first is
  *  where the party arrives unless the story starts in another. Empty for a place walked whole. */
-export function worldTownDistricts(game: GameWorld, settlementId: string): { list: WorldTownDistrict[]; start: string } {
+export function worldTownDistricts(
+  game: GameWorld,
+  settlementId: string,
+): { list: WorldTownDistrict[]; start: string } {
   const parts = townParts(game, settlementId);
   return { list: parts?.districts ?? [], start: parts?.start ?? "" };
 }
@@ -249,12 +252,18 @@ function townParts(
         ? worldCityQuarterIn(place.name, `${begins.name}. ${begins.note ?? ""}. ${game.brief.premise}`)
         : undefined;
   // A giant city is walked a district at a time, each a town of its own size
-  const districts = GREAT_CITIES.has(family) && people > WORLD_TOWN_DISTRICT_FROM ? districtsOf(game, place, people, family, real, quarter) : [];
+  const districts =
+    GREAT_CITIES.has(family) && people > WORLD_TOWN_DISTRICT_FROM
+      ? districtsOf(game, place, people, family, real, quarter)
+      : [];
   const start = districts.length
-    ? (quarter && districts.find((each) => each.key === quarter)?.key) ?? districts[0]!.key
+    ? ((quarter && districts.find((each) => each.key === quarter)?.key) ?? districts[0]!.key)
     : "";
-  const district = districts.length ? districts.find((each) => each.key === districtAsked) ?? districts.find((each) => each.key === start)! : undefined;
-  if (district) cpop = Math.max(20000, Math.min(WORLD_TOWN_DISTRICT_PEOPLE, Math.round(people / districts.length / 1000) * 1000));
+  const district = districts.length
+    ? (districts.find((each) => each.key === districtAsked) ?? districts.find((each) => each.key === start)!)
+    : undefined;
+  if (district)
+    cpop = Math.max(20000, Math.min(WORLD_TOWN_DISTRICT_PEOPLE, Math.round(people / districts.length / 1000) * 1000));
   const year =
     plan && cpop
       ? Math.max(1900, earth?.year ?? (family === "jazz_age" ? 1925 : 2000))
@@ -266,7 +275,9 @@ function townParts(
     /netherland|holland|flanders|belgi|brabant|low countr|antwerp|bruges|ghent/.test(area) ? "lc" : "en";
   const draw = place.drawn ?? { seed: game.seed, id: place.id };
   const cityAs = real
-    ? [worldEarthFold(place.name), ...(district?.quarter ? [district.quarter] : !district && quarter ? [quarter] : [])].join("/").slice(0, 40)
+    ? [worldEarthFold(place.name), ...(district?.quarter ? [district.quarter] : !district && quarter ? [quarter] : [])]
+        .join("/")
+        .slice(0, 40)
     : "";
   // a district stands where its quarter does: Santa Monica on the sea, Hollywood away from the river and the port
   const here = real && district?.quarter ? (worldCityPlan(cityAs) ?? real) : real;
@@ -276,19 +287,33 @@ function townParts(
     // a district has the real city's cathedral where it stands, not one in every district
     (made.cathedral ??
     (district && here
-      ? here.marks.some((each) => !each.far && Math.hypot(each.x, each.y) <= 1.5 && /cathedral|minster|duomo|basilica/i.test(each.name))
+      ? here.marks.some(
+          (each) =>
+            !each.far && Math.hypot(each.x, each.y) <= 1.5 && /cathedral|minster|duomo|basilica/i.test(each.name),
+        )
       : /cathedral|bishop|see\b|holy city|temple city/.test(tags) ||
-        (cpop >= 20000 && hash(`${place.drawn?.id ?? place.id}${district?.quarter ? `|${district.quarter}` : ""}`) % 3 === 0)))
+        (cpop >= 20000 &&
+          hash(`${place.drawn?.id ?? place.id}${district?.quarter ? `|${district.quarter}` : ""}`) % 3 === 0)))
       ? "bishop"
       : "",
     coast && wet ? "port" : "",
     (made.university ?? /universit|college|academy|scholar/.test(tags)) ? "university" : "university=0",
   ].filter(Boolean);
   const spec: WorldTownHd2dSpec = {
-    seed: district && district.key !== districts[0]!.key ? (hash(`${draw.seed}|${draw.id}|${district.key}`) % 99991) + 1 : made.draw ?? (hash(`${draw.seed}|${draw.id}`) % 99991) + 1,
+    seed:
+      district && district.key !== districts[0]!.key
+        ? (hash(`${draw.seed}|${draw.id}|${district.key}`) % 99991) + 1
+        : (made.draw ?? (hash(`${draw.seed}|${draw.id}`) % 99991) + 1),
     rank,
     cpop,
-    basis: made.basis && (coast || !/port|fishing/.test(made.basis)) ? made.basis : wet || !/port|fishing/.test(basis) ? basis : here?.site === "river" ? "bridge" : "market",
+    basis:
+      made.basis && (coast || !/port|fishing/.test(made.basis))
+        ? made.basis
+        : wet || !/port|fishing/.test(basis)
+          ? basis
+          : here?.site === "river"
+            ? "bridge"
+            : "market",
     csite: here?.site ?? (coast ? (around.lake ? "lake" : "coast") : river ? "river" : "plain"),
     ground: made.ground ?? (around.hills >= 0.2 || /hill|mountain|highland|crag/.test(tags) ? "hill" : "flat"),
     planted: made.planted ?? (plan === "grid" || /planted|new town|bastide|founded|colony/.test(tags)),
@@ -339,9 +364,42 @@ export interface WorldTownDistrict {
 
 /** District names for a made-up city, by family: a city of our day or the last century, or of the future. */
 const DISTRICT_NAMES: Record<string, string[]> = {
-  modern: ["Downtown", "Old Town", "Riverside", "Northside", "East End", "West End", "Midtown", "University District", "Harbourside", "Hillcrest"],
-  jazz_age: ["Downtown", "Old Town", "the Docks", "North End", "West End", "Uptown", "Riverside", "the Flats", "Market Ward", "Hill Ward"],
-  scifi: ["the Core", "Upper Spire", "the Stacks", "Docklands", "Neon Row", "Old Colony", "Foundry Ward", "Skyport", "Hab Ring", "the Undercity"],
+  modern: [
+    "Downtown",
+    "Old Town",
+    "Riverside",
+    "Northside",
+    "East End",
+    "West End",
+    "Midtown",
+    "University District",
+    "Harbourside",
+    "Hillcrest",
+  ],
+  jazz_age: [
+    "Downtown",
+    "Old Town",
+    "the Docks",
+    "North End",
+    "West End",
+    "Uptown",
+    "Riverside",
+    "the Flats",
+    "Market Ward",
+    "Hill Ward",
+  ],
+  scifi: [
+    "the Core",
+    "Upper Spire",
+    "the Stacks",
+    "Docklands",
+    "Neon Row",
+    "Old Colony",
+    "Foundry Ward",
+    "Skyport",
+    "Hab Ring",
+    "the Undercity",
+  ],
 };
 
 function districtsOf(
@@ -362,14 +420,21 @@ function districtsOf(
     if (first && first !== near) taken.push(first);
     // the best known first (real-cities.ts lists them so), each at least three kilometres from the others taken
     const known = worldCityQuarters(place.name) ?? [];
-    const rankOf = (name: string) => { const i = known.indexOf(name); return i < 0 ? known.length : i; };
+    const rankOf = (name: string) => {
+      const i = known.indexOf(name);
+      return i < 0 ? known.length : i;
+    };
     for (const each of [...real.quarters].sort((a, b) => rankOf(a.name) - rankOf(b.name))) {
       if (taken.length >= n) break;
       if (taken.includes(each) || taken.some((one) => Math.hypot(one.x - each.x, one.y - each.y) < 3)) continue;
       taken.push(each);
     }
     // the middle district is the city round its own middle, the others round their quarters
-    return taken.map((each, i) => ({ key: worldEarthFold(each.name), name: each.name, ...(i ? { quarter: worldEarthFold(each.name) } : {}) }));
+    return taken.map((each, i) => ({
+      key: worldEarthFold(each.name),
+      name: each.name,
+      ...(i ? { quarter: worldEarthFold(each.name) } : {}),
+    }));
   }
   const names = DISTRICT_NAMES[family] ?? DISTRICT_NAMES.modern!;
   const turn = hash(`${game.seed}|${place.id}`) % names.length;
@@ -414,14 +479,24 @@ export function worldTownHd2dSpotsWith(spots: WorldTownHd2dSpot[], spot: WorldTo
 }
 
 /** The district of each giant city the party was last in, by settlement. */
-export function worldTownDistrictsFromMetadata(metadata: Record<string, unknown> | null | undefined): Record<string, string> {
+export function worldTownDistrictsFromMetadata(
+  metadata: Record<string, unknown> | null | undefined,
+): Record<string, string> {
   const raw = metadata?.gameTownDistricts;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  return Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter((each): each is [string, string] => typeof each[1] === "string" && each[1].length <= 40).slice(0, 64));
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>)
+      .filter((each): each is [string, string] => typeof each[1] === "string" && each[1].length <= 40)
+      .slice(0, 64),
+  );
 }
 /** The district the party is in at a settlement: the one it last went to, else where the city is entered ("" for a
  *  place walked whole). */
-export function worldTownDistrictNow(game: GameWorld, settlementId: string, metadata: Record<string, unknown> | null | undefined): string {
+export function worldTownDistrictNow(
+  game: GameWorld,
+  settlementId: string,
+  metadata: Record<string, unknown> | null | undefined,
+): string {
   const { list, start } = worldTownDistricts(game, settlementId);
   if (!list.length) return "";
   const last = worldTownDistrictsFromMetadata(metadata)[settlementId];
@@ -448,7 +523,15 @@ export function worldTownHd2dBriefFromMetadata(
 }
 
 /** What the Game Master is told of the 3D town the party is in, once it is there; `hours`: what its people are at now (worldTownHoursText). */
-export function worldTownHd2dBriefText(brief: WorldTownHd2dBrief, settlementName: string, hours?: string): string {
+export function worldTownHd2dBriefText(
+  brief: WorldTownHd2dBrief,
+  settlementName: string,
+  hours?: string,
+  abandoned?: boolean,
+): string {
+  // (Sonnet builder playtest, 2027-01-01: a looted town was told and drawn as a busy market)
+  if (abandoned)
+    return `<town_layout>\nThe party is in ${settlementName}, which is abandoned. It was once this: ${brief.text}\nNobody lives here now. Houses are burned or empty, no shop is open, and nobody is in the streets but those the story names and whoever or whatever hides here.\n</town_layout>`;
   return `<town_layout>\nThe party is in ${settlementName}, walking its streets. ${brief.text}\n${hours ? `${hours}\n` : ""}Use these streets, quarters and landmarks when the party moves about the town.\n</town_layout>`;
 }
 
@@ -479,7 +562,11 @@ export const worldTownHd2dSpecSchema = z
   .strict();
 
 export const worldTownHd2dKeptSchema = z
-  .object({ settlementId: z.string().min(1).max(16), district: z.string().min(1).max(40).optional(), spec: worldTownHd2dSpecSchema })
+  .object({
+    settlementId: z.string().min(1).max(16),
+    district: z.string().min(1).max(40).optional(),
+    spec: worldTownHd2dSpecSchema,
+  })
   .strict();
 export type WorldTownHd2dKept = z.infer<typeof worldTownHd2dKeptSchema>;
 

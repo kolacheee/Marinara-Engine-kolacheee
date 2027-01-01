@@ -147,6 +147,8 @@ export const worldEditsSchema = z
             note: promptSafeText(240).optional(),
             sells: placeSells,
             foes: placeFoes,
+            /** Nobody lives in this settlement any more, or somebody does again (Capability API 1.959). */
+            abandoned: z.boolean().optional(),
           })
           .strict(),
       )
@@ -183,6 +185,7 @@ export const worldEditsSchema = z
             note: promptSafeText(240).optional(),
             sells: placeSells,
             foes: placeFoes,
+            abandoned: z.boolean().optional(),
             culture: ref.optional(),
             prosperity: z.enum(WORLD_PROSPERITIES).optional(),
             /** A place kept when the world was grown again (reroll.ts): the seed and id it was first drawn from. */
@@ -786,6 +789,8 @@ export function applyWorldEdits(
     if (edit.note) place.note = edit.note;
     if (edit.sells) place.sells = edit.sells;
     if (edit.foes) place.foes = edit.foes;
+    if (edit.abandoned === false) delete place.abandoned;
+    else if (edit.abandoned && place.rank !== undefined) place.abandoned = true;
   }
   const settlementsDepth = kit.layers.findIndex((layer) => layer.settlements);
   for (const add of edits!.added ?? []) {
@@ -807,6 +812,7 @@ export function applyWorldEdits(
       at: { x: add.at.x, y: add.at.y },
       culture: add.culture ?? parent?.culture ?? kit.cultures[0]?.id ?? world.places[0]?.culture ?? "",
       ...(settlement ? { size: kit.sizes[rank]!.id, rank, prosperity: add.prosperity ?? ("modest" as const) } : {}),
+      ...(settlement && add.abandoned ? { abandoned: true as const } : {}),
       tags: [...(add.tags ?? [])],
       ...(add.note ? { note: add.note } : {}),
       ...(add.sells ? { sells: add.sells } : {}),

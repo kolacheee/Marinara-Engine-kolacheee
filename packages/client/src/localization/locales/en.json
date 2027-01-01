@@ -7658,6 +7658,8 @@
   "game.dungeon.doorFound": "The party noticed a hidden door: the way into {{name}}.",
   "game.dungeon.down": "Go down to floor {{floor}}",
   "game.dungeon.floor": "floor {{floor}} of {{floors}}",
+  "game.dungeon.forceThing": "Try to open the {{name}} without a key",
+  "game.dungeon.forceThingTurn": "I try to get the {{name}} open without a key.",
   "game.dungeon.goDown": "Go down to {{level}}",
   "game.dungeon.goInto": "Go into {{name}}",
   "game.dungeon.goUp": "Go up to {{level}}",

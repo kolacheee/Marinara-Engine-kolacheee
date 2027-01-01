@@ -26,6 +26,8 @@ import {
   worldTownHd2dSpec,
   worldTownPeoples,
   worldTownTones,
+  worldTravelMeans,
+  worldTrip,
   type CompiledWorld,
   type GameWorld,
   type StoryScript,
@@ -94,6 +96,7 @@ export function worldForEditor(game: GameWorld) {
       ...(place.size ? { size: place.size, rank: place.rank } : {}),
       tags: place.tags,
       ...(place.note ? { note: place.note } : {}),
+      ...(place.abandoned ? { abandoned: true } : {}),
       /** The description names it: it stays in a world of only the maker's own (`edits.onlyMade`). */
       ...(place.named ? { named: true } : {}),
     })),
@@ -236,14 +239,18 @@ export function storyNamesOf(game: GameWorld) {
     const parent = byId.get(place.parentId ?? "");
     return !!parent && (parent.rank !== undefined || inSettlement(parent));
   };
+  const onFoot = worldTravelMeans(game.kit, []);
   return {
     places: game.world.places.map((place) => {
       const parent = byId.get(place.parentId ?? "");
+      const walk = worldTrip(game, game.world.startId, place.id, onFoot)?.days;
       return {
         id: place.id,
         name: place.name,
         parentId: place.parentId ?? null,
         settlement: place.rank !== undefined,
+        /** How many days on foot it is from where the game starts. */
+        ...(walk ? { walk } : {}),
         // What a place above the settlements is: "Sector", "Kingdom".
         ...(place.rank === undefined && !inSettlement(place) && game.kit.layers[place.depth]
           ? { kind: game.kit.layers[place.depth]!.label }

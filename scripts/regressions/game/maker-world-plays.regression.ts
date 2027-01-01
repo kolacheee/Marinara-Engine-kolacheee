@@ -40,6 +40,8 @@ import {
   readStoryLedger as ledgerOf,
   worldBuildingHasRooms,
   worldFestivalsOn,
+  worldNobodyLives,
+  worldWaystoneWords,
   type GameWorld,
   type StoryTurnWorld,
 } from "../../../packages/shared/src/index.js";
@@ -611,3 +613,70 @@ assert.deepEqual(
 );
 const names14 = (id: string) => worldSpareNames(WORLD_STARTER_KITS.find((each) => each.id === id)!).given;
 assert.ok(names14("arabian_nights").includes("Layla") && names14("norse_saga").includes("Sigrid"));
+
+// Round 15: a settlement its maker calls abandoned stands empty, whoever generated the rest.
+const fallen = {
+  ...titled,
+  edits: undefined,
+  world: {
+    ...titled.world,
+    places: titled.world.places.map((each) =>
+      each.name === "Millbrook" ? { ...each, abandoned: true as const } : each,
+    ),
+  },
+} as unknown as GameWorld;
+assert.ok(worldNobodyLives(fallen, place("Millbrook").id));
+assert.deepEqual(worldCast(fallen, place("Millbrook").id), []);
+assert.ok(!worldNobodyLives(fallen, place("Ashford").id) && worldCast(fallen, place("Ashford").id).length > 0);
+
+// A meeting announced for later isn't one; somebody who says where they will wait is there.
+const metBy = (reply: string) => {
+  const met = checkStoryScript(titled, {
+    storyVersion: 1,
+    quests: [
+      {
+        id: "duel",
+        title: "The duel",
+        summary: "Tom Ruddock has called somebody out.",
+        main: true,
+        begins: { on: "start" },
+        steps: [
+          { text: "Meet Tom Ruddock.", done: { on: "meet", person: `${place("Millbrook").id}-e3` } },
+          { text: "Talk it over.", done: { on: "meet", person: `${place("Millbrook").id}-e2` } },
+        ],
+      },
+    ],
+  });
+  assert.ok(met.ok, JSON.stringify(met));
+  const story = gameStoryFromMetadata({ gameStory: met.story }, titled)!;
+  const said: string[] = [];
+  const turnOf = (next: string) => {
+    const turn = storyTurn(story, {
+      game: titled,
+      replies: [...said],
+      latest: said.at(-1) ?? null,
+      repliesBefore: said.length,
+      told: [],
+      day: 1,
+      party: [],
+      player: "",
+    } as unknown as StoryTurnWorld);
+    said.push(`${turn.prepend}${next}`);
+    return turn.state;
+  };
+  turnOf(reply);
+  const state = turnOf("It goes on.");
+  return Number(state.flags["quest-duel"]) > 1;
+};
+assert.equal(metBy("The notice reads: Tom Ruddock will wait at the bridge, seven days hence."), false);
+assert.equal(metBy("Tom Ruddock looks up from his nets and nods to you."), true);
+assert.equal(metBy('"I will wait here," says Tom Ruddock, and sits down on the wall.'), true);
+
+// Lands of the past keep their own feasts and have no portals.
+for (const id of ["feudal_japan", "joseon_korea"]) {
+  const land = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === id)!);
+  assert.ok(land.ok);
+  const there = { ...titled, kit: land.kit, edits: undefined } as unknown as GameWorld;
+  assert.equal(worldWaystoneWords(there), null);
+  assert.ok(Array.from({ length: 360 }, (_, day) => worldFestivalsOn(there, day + 1)).flat().length > 0);
+}

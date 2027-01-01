@@ -12,7 +12,7 @@ import { worldPlaceNamed } from "./edits.js";
 import { worldAddedPersonNamed, worldCast, worldPersonLook, type WorldPerson } from "./people.js";
 import { worldPlaceMap, worldPlaceMapReach } from "./place-maps.js";
 import { WORLD_TOWN_SPOT_MAX, worldTown } from "./town.js";
-import { WORLD_SEASONS, worldSeason, type WorldSeason } from "./overworld.js";
+import { WORLD_SEASONS, worldSeason, type WorldSeason, type WorldTravelMeans } from "./overworld.js";
 import { storyAsPlayed, storyQuestIssueText, storyQuestIssues } from "./story-quests.js";
 import {
   STORY_ASKED,
@@ -3016,6 +3016,10 @@ const SPOKEN_OF_ONLY = new RegExp(
   [
     String.raw`(?:\bnot|n['’]t|\bnever)\s+(?:yet\s+|been\s+|even\s+)*(?:c[ao]me|arrived?|appear(?:ed)?|shown?|returned?|seen|here|there|in\b|home|among|present|down|back)`,
     String.raw`\bno (?:sign|trace|word|sight) of\b|\bnowhere to be (?:seen|found)\b|\b(?:is|are|was|were|remains?) (?:away|absent|missing|gone|elsewhere|expected)\b`,
+    // what is still to come ("Kagami will wait at Fox Bridge, seven days hence" on a notice met nobody: Sonnet builder
+    // playtest, 2027-01-01)
+    String.raw`\b(?:will|shall) (?:be )?(?:wait(?:ing)?|meet|stand|come|arrive|return|fight|face|there|here)\b`,
+    String.raw`\b(?:hours?|days?|nights?|weeks?) (?:hence|from now)\b`,
     String.raw`\bword (?:is|has it|in the)\b|\brumou?rs?\b|\b(?:they|people|locals|villagers|folk) say\b|\b(?:is|are) said to\b`,
   ].join("|"),
   "iu",
@@ -3997,6 +4001,8 @@ export function storyQuestTripsText(
   hereId: string | undefined,
   /** Where the party stands when it walked out into the land (map cells). */
   at?: { x: number; y: number } | null,
+  /** What the party can travel by. */
+  means?: WorldTravelMeans | null,
 ): string {
   if (!hereId || turn.state.ended) return "";
   const here = game.world.places.find((each) => each.id === hereId);
@@ -4019,7 +4025,7 @@ export function storyQuestTripsText(
   const crosses = new Map(game.kit.travel.map((way) => [way.id, way]));
   const ways = [...ids].flatMap((id) => {
     const place = game.world.places.find((each) => each.id === id);
-    const trip = place && worldTrip(game, hereId, id);
+    const trip = place && worldTrip(game, hereId, id, means);
     if (!place || !trip?.days) return [];
     const town = place.rank === undefined && game.world.places.find((each) => each.id === place.parentId);
     // By boat to another island: "over land" was told of it (Sonnet builder playtest, 2027-01-01).

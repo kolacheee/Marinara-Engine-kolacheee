@@ -74,6 +74,8 @@ export interface WorldPlace {
   size?: string;
   rank?: number;
   prosperity?: WorldProsperity;
+  /** A settlement nobody lives in any more, from the world's first day. */
+  abandoned?: true;
   tags: string[];
   note?: string;
   lore?: string[];
@@ -2012,6 +2014,8 @@ export function compileWorld({
       at: { x: cell % width, y: Math.floor(cell / width) },
       culture: draft.culture ?? cultures[0]!,
       ...(settlement ? { size: kit.sizes[draft.size!]!.id, rank: draft.size!, prosperity: draft.prosperity! } : {}),
+      // (never where the party begins: it starts among people)
+      ...(settlement && draft.brief?.abandoned && !draft.brief.start ? { abandoned: true as const } : {}),
       tags: draft.tags ?? (draft.brief?.tags ? [...draft.brief.tags] : []),
       ...(draft.brief?.note ? { note: draft.brief.note } : {}),
       ...(draft.brief?.lore?.length ? { lore: [...draft.brief.lore] } : {}),

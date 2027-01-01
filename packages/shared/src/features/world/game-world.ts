@@ -34,7 +34,7 @@ import { worldCastNow, worldCastSize, worldPersonDrive, worldPersonSheet, type W
 import { worldHistory, worldHistoryLine, worldNotablePast, worldPlacePast } from "./history.js";
 import { worldFaithsAt, worldFolkAndFaithLines, worldFolkOf } from "./faiths.js";
 import { worldAddedPeoples, worldPeopleLines, worldPeoples, worldPeoplesNear } from "./peoples.js";
-import { worldPlaceReach } from "./overworld.js";
+import { worldLinkBy, worldPlaceReach, worldTravelMeans, type WorldTravelMeans } from "./overworld.js";
 import { worldCityQuarter } from "./real-cities.js";
 import { worldTrip } from "./sites.js";
 import { worldLegendLines } from "./legend.js";
@@ -369,7 +369,11 @@ function describe(kit: WorldKit, place: WorldPlace, present?: WorldPresent): str
   const once = place.aliases?.length ? `; older messages may say ${place.aliases.join(", ")}` : "";
   const layer = labelOf(kit.layers, place.layer);
   if (place.size === undefined) return `${place.name} (${layer}${once})`;
-  const state = present?.ruined.includes(place.id) ? "in ruins" : (present?.prosperity[place.id] ?? place.prosperity);
+  const state = place.abandoned
+    ? "abandoned, in ruins"
+    : present?.ruined.includes(place.id)
+      ? "in ruins"
+      : (present?.prosperity[place.id] ?? place.prosperity);
   return `${place.name} (${labelOf(kit.sizes, place.size)}, ${state}${once})`;
 }
 
@@ -558,6 +562,8 @@ export function worldWhereYouAreText(
     /** Who travels with the party, by name, and what was last said: whose wants and secrets are told wherever they are. */
     party?: readonly string[];
     said?: readonly string[];
+    /** What the party can travel by; on foot and by the setting's open ways where it is not said. */
+    means?: WorldTravelMeans | null;
   },
 ): string {
   const { kit, world, brief } = game;
@@ -681,6 +687,7 @@ export function worldWhereYouAreText(
   }
   // Where it goes from here: the settlement's links (or its town's, for a place inside one).
   const settlement = place.size !== undefined ? place : chain.find((each) => each.size !== undefined);
+  const means = at.means === undefined ? worldTravelMeans(kit, []) : at.means;
   const inside = [
     ...world.places.filter((each) => each.parentId === (settlement ?? place).id),
     ...(present?.places ?? []).filter((each) => each.parentId === (settlement ?? place).id),
@@ -710,7 +717,7 @@ export function worldWhereYouAreText(
     lines.push(
       `- Out in the land by it, a journey away and not inside it: ${out
         .map((each) => {
-          const days = worldTrip(game, settlement!.id, each.id)?.days;
+          const days = worldTrip(game, settlement!.id, each.id, means)?.days;
           const foes = byId.get(each.id)?.foes;
           const about = [
             ...(days ? [worldTripDays(kit, days)] : []),
@@ -723,13 +730,18 @@ export function worldWhereYouAreText(
   if (settlement) {
     const routes = world.links
       .filter((link) => link.from === settlement.id || link.to === settlement.id)
-      .map((link) => ({ other: byId.get(link.from === settlement.id ? link.to : link.from)!, link }))
-      .sort((a, b) => a.link.days - b.link.days);
+      .map((link) => ({
+        other: byId.get(link.from === settlement.id ? link.to : link.from)!,
+        link,
+        // As the party travels: a walk of eight days was told as seven hours by car (Sonnet builder playtest, 2027-01-01).
+        by: (means && worldLinkBy(link, means)) ?? link,
+      }))
+      .sort((a, b) => a.by.days - b.by.days);
     if (routes.length) {
       lines.push(
         `- From here: ${routes
           .map(
-            ({ other, link }) =>
+            ({ other, by: link }) =>
               `${describe(kit, other, present)}, ${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`,
           )
           .join("; ")}.`,

@@ -286,9 +286,10 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   const from = worldStream(draw.seed, "from", draw.id);
   const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
   const newcomers = new Map<string, WorldNewcomer>();
-  const count = edits?.onlyMade
-    ? 0
-    : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
+  const count =
+    edits?.onlyMade || settlement.abandoned
+      ? 0
+      : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
   for (let index = 0; index < count; index++) {
     // Most are of the place's own people; some came from elsewhere, mostly from near by.
     const newcomer = place.hold ? undefined : worldNewcomer(game, settlement, arrivals, from);
@@ -481,6 +482,8 @@ function settle(
   const sex = person.sex ?? drawn;
   const years = worldYearsOf(person.age, random);
   person.sex = sex;
+  // (Sonnet builder playtest, 2027-01-01: "Doi Kihei, shrine maiden")
+  if (sex !== "woman" && !person.byHand) person.role = person.role.replace(/\bmaiden\b/iu, "attendant");
   if (years !== undefined) person.years = years;
   if (!person.kind) {
     const home = newcomer?.place ?? settlement;

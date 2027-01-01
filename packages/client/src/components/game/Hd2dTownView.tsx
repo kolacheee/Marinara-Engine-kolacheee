@@ -876,7 +876,7 @@ export function Hd2dTownView({
           kit: plainKit,
           townKit,
           people: settlement ? worldTownPeoples(game, settlement) : null,
-          alone: game.edits?.onlyMade === true,
+          alone: game.edits?.onlyMade === true || settlement?.abandoned === true,
           tones: settlementId ? (worldTownTones(game, settlementId) ?? null) : null,
           guards: live.current.guards,
           partySheets: live.current.partySheets,
