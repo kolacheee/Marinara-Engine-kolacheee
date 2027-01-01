@@ -132,6 +132,7 @@ import {
   worldSites,
   worldKitArtFamily,
   worldKitWords,
+  worldIsRoadFood,
   worldSupplies,
   worldSupplyFeeds,
   worldSecondMeals,
@@ -1314,7 +1315,15 @@ export function createOverworld(db: DB) {
 
   async function overworldSupplyList(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const definition = await overworldRulesetDefinition(meta);
-    if (!definition?.items) return worldSupplies(world);
+    if (!definition?.items) {
+      // Bread the story sold under a name of its own is food for the road too, but never a thing a quest waits for (live
+      // playtest, 2027-01-01: two loaves bought for the way were still in the bag after two days on foot).
+      const wanted = JSON.stringify(gameStoryFromMetadata(meta, world) ?? "").toLowerCase();
+      const held = normalizeGameInventoryStacks(meta.gameInventory)
+        .map((stack) => stack.name)
+        .filter((name) => worldIsRoadFood(name) && !wanted.includes(name.toLowerCase()));
+      return worldSupplies(world, null, undefined, held);
+    }
     const book = await loadGameInventoryItemBook(db, { chatId }, "player");
     if (!definition.items.supplies?.length)
       return worldSupplies(

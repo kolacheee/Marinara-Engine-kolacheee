@@ -220,6 +220,10 @@ try {
     assert.ok(rope.ok && rope.owed > 0, "what every general store has is sold too");
     const stitches = market.quote({ item: "the physician's visit", count: 1, stacks: [] });
     assert.ok(stitches.ok && stitches.service, "a healer's work is paid for and is no thing to carry");
+    const loft = market.quote({ item: "Bed in the carriers' loft", count: 1, stacks: [] });
+    assert.ok(loft.ok && loft.service && loft.owed > 0, "an inn has a bed under any name");
+    const cudgel = market.quote({ item: "Cheap wooden cudgel", count: 1, stacks: [] });
+    assert.ok(cudgel.ok && !cudgel.item && cudgel.owed > 0, "a cudgel is a stick, at a stick's price");
     assert.equal(market.quote({ item: "Rocket launcher", count: 1, stacks: [] }).ok, false);
     // A Classic game's shops sell their plainest piece of a kind the story names in its own words.
     const armed = await game({ gameWorldKit: modern, gameSetupConfig: { marinaraClasses: true } });

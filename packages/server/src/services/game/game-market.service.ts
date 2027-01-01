@@ -373,6 +373,8 @@ const EVERYDAY_WARES: Partial<Record<WorldWareTrade, number>> = { meal: 1, paper
  *  a rope and the physician were told as paid for and refused). In days of food as well. */
 const STORE_WARES =
   /\b(?:torch(?:es)?|ropes?|cords?|twine|lanterns?|candles?|lamps?|(?:lamp )?oil|tinder ?box(?:es)?|flint|matches|sacks?|satchels?|blankets?|bedrolls?|waterskins?|canteens?|flasks?|chalk|shovels?|spades?|hooks?|nails|pitons?|needles?|thread|soap|buckets?|pots?|pans?)\b/iu;
+/** A stick to hit with, which no smith makes. */
+const PLAIN_CLUB = /\b(?:clubs?|cudgels?)$/iu;
 const TREATMENT = /\b(?:physicians?|healers?|doctors?|surgeons?|medics?)\b|\b(?:treatment|wound care|stitches)\b/iu;
 
 /** What a ruleset prices in its own list or not at all: never sold as a plain salve. */
@@ -381,6 +383,7 @@ const LISTED_KIND =
 const LODGING =
   /\b(?:rooms?|lodgings?|beds?|cots?|bunks?)\b|\bnight(?:['’]s \p{L}+)? (?:at|in) (?:the|an?) (?:inn|tavern|hostel|hotel)\b/iu;
 const FURNITURE = /\b(?:bedrolls?|bed ?(?:frames?|sheets?|linens?)|keys?)\b/iu;
+const isLodging = (name: string) => LODGING.test(name) && !FURNITURE.test(name);
 /** In days of plain food. */
 const PLAIN_WARES: Partial<Record<WorldWareTrade, number>> = { meal: 1 / 3, paper: 1, remedy: 2, dress: 5 };
 
@@ -413,7 +416,7 @@ export function marketWithPlainWares(
     quote: (request) => {
       const quote = quoter.quote(request);
       if (quote.ok || quote.reason !== "unknown-item" || LISTED_KIND.test(request.item)) return quote;
-      const lodging = LODGING.test(request.item) && !FURNITURE.test(request.item);
+      const lodging = isLodging(request.item);
       const days = lodging ? 1 : PLAIN_WARES[worldWareTrade(request.item)];
       const level = rulesetMarketLevel(items!.market!, request.level);
       if (!days || !level) return quote;
@@ -448,19 +451,32 @@ export function marketWithEverydayWares(
     .flat()
     .filter((entry) => entry.item && !entry.item.service);
   const food = shop.find((entry) => worldWareTrade(entry.label) === "meal")?.label;
+  const bed = Object.values(kitItems.entries)
+    .flat()
+    .find((entry) => entry.item?.service && isLodging(entry.label))?.label;
   if (!food) return quoter;
   return {
     ...quoter,
     quote: (request) => {
       const quote = quoter.quote(request);
       if (quote.ok || quote.reason !== "unknown-item") return quote;
+      // (live playtest, 2027-01-01: "Bed in the carriers' loft" was refused where the setting sells a bunk at the inn)
+      if (isLodging(request.item)) {
+        const night = bed ? quoter.quote({ ...request, item: bed }) : quote;
+        const like = night.ok ? night : quoter.quote({ ...request, item: food });
+        return like.ok ? { ...like, item: "", name: request.item, service: true } : quote;
+      }
       const gear = place ? marinaraStoryGearFor(request.item, 1, place) : undefined;
       if (gear) return quoter.quote({ ...request, item: gear.name });
       const treatment = TREATMENT.test(request.item) && !/\b(?:kits?|bags?|books?|robes?)\b/iu.test(request.item);
       const days = treatment
         ? 6
         : (EVERYDAY_WARES[worldWareTrade(request.item)] ??
-          (STORE_WARES.test(request.item) && !LISTED_KIND.test(request.item) ? 2 : undefined));
+          (STORE_WARES.test(request.item) && !LISTED_KIND.test(request.item)
+            ? 2
+            : PLAIN_CLUB.test(request.item)
+              ? 3
+              : undefined));
       if (!days) return quote;
       const like = quoter.quote({ ...request, item: food, count: request.count * days });
       return like.ok ? { ...like, item: "", name: request.item, ...(treatment ? { service: true } : {}) } : quote;
