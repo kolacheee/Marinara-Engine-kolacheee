@@ -898,6 +898,12 @@ function* raiseWorld(spec, day, season, arriveAt) {
       lbox(rk2, 0, front, eave - .02, W, D, eave + .03, 64, 64, '');
       lbox('parapet', -.02, front - .04, eave, W + .02, front + pt, eave + ph, 32, 32, '');
       lbox('parapet', -.02, D - pt, eave, W + .02, D + .02, eave + ph, 32, 32, '');
+      // a fringe house grows by what its people bolt on (cyber rewrite panels 1-3 2027-01-01: the town's parapeted blocks in corrugated skin): a container
+      // stacked askew on the roof, a steel stair zigzagging up the side wall to it, a tarp lean-to over the back
+      if (XK?.name === 'cyber' && (P.rank | 0) === 0 && L.id % 5 !== 0) { const cv = (L.id * 7 + seed) % 6, CK = ['boat_r', 'boat_b', 'boat_g', 'iron', 'boat_w', 'copper'];
+        if (cv < 4 && W >= 1.6) { const cw = Math.min(W * .8, 2.1), cx0 = cv % 2 ? W - cw + .25 : -.25, cd = Math.min(D * .6, .95), cy0 = front + .25 + (cv % 3) * .12; lbox(CK[cv], cx0, cy0, eave + ph, cx0 + cw, cy0 + cd, eave + ph + .85, 32, 32, 'b'); lbox('dark', cx0 + .1, cy0 - .01, eave + ph + .25, cx0 + .5, cy0 + .005, eave + ph + .6, 16, 16, ''); }
+        if (cv % 3 !== 2) { const sx = cv % 2 ? -.18 : W + .02, fl = Math.max(1, Math.round(eave / 1.1)); for (let k = 0; k < fl; k++) { const z0 = k * (eave / fl), z1 = z0 + eave / fl, ya = front + .2 + (k % 2) * (D * .45), yb = ya + D * .35; lbox('iron', sx, Math.min(ya, yb), z1 - .05, sx + .16, Math.max(ya, yb), z1, 16, 16, ''); for (let t = 0; t < 4; t++) lbox('iron', sx, ya + (yb - ya) * t / 4, z0 + (z1 - z0) * t / 4, sx + .16, ya + (yb - ya) * t / 4 + .06, z0 + (z1 - z0) * t / 4 + .03, 16, 16, ''); lbox('iron', sx + .14, Math.min(ya, yb), z0, sx + .16, Math.max(ya, yb), z1 + .35, 16, 16, ''); } }
+        if (cv >= 3) { lbox(['cloth_teal', 'cloth_red', 'cloth_ochre'][cv % 3], .1, D, 1.3, Math.min(W - .1, 1.8), D + .8, 1.36, 16, 16, ''); for (const px of [.15, Math.min(W - .15, 1.75)]) lbox('iron', px - .03, D + .75, 0, px + .03, D + .8, 1.3, 16, 16, ''); } }
       lbox('parapet', -.02, front, eave, pt, D, eave + ph, 32, 32, ''); lbox('parapet', W - pt, front, eave, W + .02, D, eave + ph, 32, 32, '');
       lbox('stone', -.04, front - .07, eave + ph, W + .04, front + pt + .02, eave + ph + .05, 32, 32, '');
       if (XK.neon && r() < .45) { const nk = 'neon_' + pick(['cloth_red', 'cloth_teal', 'cloth_ochre', 'cloth_linen', 'cloth_green']); lbox(nk, .1, front - .06, eave + ph - .1, W - .1, front - .04, eave + ph - .06, 16, 16, '');
