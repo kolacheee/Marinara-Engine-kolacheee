@@ -25,6 +25,17 @@ import {
   worldTravelMeans,
   worldVehicleShopGoods,
   worldWayVehicle,
+  shipAfterFight,
+  shipFightLogLines,
+  shipFightRound,
+  shipFightStart,
+  shipFighterOf,
+  shipFoesFor,
+  shipFoesFromTag,
+  shipLossTerms,
+  shipsFromVesselsTag,
+  type ShipFight,
+  type ShipPost,
 } from "../../../packages/shared/src/index.js";
 
 const kitOf = (id: string) => {
@@ -192,6 +203,84 @@ assert.match(said, /only by repair/);
       .day.stopped,
     "needs-ship",
   );
+}
+
+// Ship fights: the Game Master's [vessels: ...] tag, rounds worked out without a model, and losing without dying.
+{
+  const tagged = shipsFromVesselsTag("pirate brig Black Gull; 2 cutters; a strange hulk", "sail");
+  assert.deepEqual(
+    tagged.map((entry) => [entry.label, entry.count, entry.hull.label]),
+    [
+      ["pirate brig Black Gull", 1, "Brig"],
+      ["cutters", 2, "Sloop"],
+      ["strange hulk", 1, "Brig"],
+    ],
+  );
+  const foes = shipFoesFromTag(tagged);
+  assert.deepEqual(
+    foes.map((foe) => foe.name),
+    ["pirate brig Black Gull", "cutters 1", "cutters 2", "strange hulk"],
+  );
+  assert.equal(shipsFromVesselsTag("2 corvettes", "space")[0]!.hull.label, "Cutter");
+
+  const brig: GameShip = { id: "s1", item: "Brig", name: "Gull", hullClass: "sail.brig", hull: 80 };
+  const posts: ShipPost[] = (["helm", "guns", "engineering", "command"] as const).map((station) => ({
+    station,
+    name: station,
+    skill: 3,
+  }));
+  const start = () => shipFightStart("sail", shipFighterOf(brig, "party"), shipFoesFor("sail", 5, 7), 42);
+  const play = (fight: ShipFight, orders: Parameters<typeof shipFightRound>[1]) => {
+    let f = fight;
+    while (!f.outcome && f.round < 40) f = shipFightRound(f, orders, posts);
+    return f;
+  };
+  // Seeded: the same fight plays the same way.
+  assert.deepEqual(
+    play(start(), { helm: "close", engineering: "brace" }),
+    play(start(), { helm: "close", engineering: "brace" }),
+  );
+  // Fights last a while: over many seeds, the middle fight takes more than three rounds.
+  const lengths = Array.from({ length: 60 }, (_, n) => {
+    let f = shipFightStart("sail", shipFighterOf(brig, "party"), shipFoesFor("sail", 5, n), n);
+    f = play(f, { helm: "close", engineering: "brace" });
+    return f.round;
+  }).sort((a, b) => a - b);
+  assert.ok(lengths[30]! > 3, `middle fight ${lengths[30]} rounds`);
+  // Fleeing is always an order: from long range a faster ship gets away.
+  const sloop: GameShip = { id: "s2", item: "Sloop", name: "", hullClass: "sail.sloop", hull: 40 };
+  const escapes = Array.from({ length: 30 }, (_, n) => {
+    const foe = shipFoesFor("sail", 9, n).slice(0, 1);
+    return play(shipFightStart("sail", shipFighterOf(sloop, "party"), foe, n), { helm: "flee", engineering: "boost" })
+      .outcome?.kind;
+  });
+  assert.ok(escapes.filter((kind) => kind === "escaped").length >= 15, escapes.join(","));
+  // Yielding ends it at once, and the foe's kind decides the terms: a navy tows, pirates take cargo.
+  const yielded = shipFightRound(start(), { command: "yield" }, posts);
+  assert.equal(yielded.outcome?.kind, "yielded");
+  assert.deepEqual(shipLossTerms("navy", "sail"), { cargo: 0, towed: true, adrift: false, fineDays: 10 });
+  assert.equal(shipLossTerms("pirate", "sail").adrift, true);
+  // Boarding hands over to an ordinary fight with the boarders: it needs ships side by side and someone at command.
+  let near = start();
+  near = {
+    ...near,
+    ships: near.ships.map((ship) => (ship.side === "foe" ? { ...ship, range: "close" as const } : ship)),
+  };
+  // (a foe that keeps its distance can stop it, so this one holds its course)
+  const boarded = shipFightRound(near, { helm: "close", command: "board" }, posts, {
+    orders: { "foe-ship-1": { helm: "hold" } },
+  });
+  assert.ok(
+    boarded.outcome?.kind === "boarding" && boarded.outcome.by === "party" && boarded.outcome.boarders > 0,
+    JSON.stringify(boarded.outcome),
+  );
+  // No regen: what the hull lost in the fight stays on the record.
+  const fought = play(start(), { helm: "close", engineering: "brace" });
+  const after = shipAfterFight(brig, fought);
+  assert.equal(after.hull, fought.ships[0]!.hull);
+  assert.ok(after.hull < brig.hull, "the brig took damage");
+  // Every event has a log line.
+  assert.ok(shipFightLogLines(fought).length === fought.events.length);
 }
 
 console.log("ships regression passed");
