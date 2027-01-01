@@ -24,7 +24,13 @@ import {
   type CompanyBusinessDay,
   type CompanyGoodUse,
 } from "./game-business.js";
-import { companyBuildingShape, companyRoomsGive } from "./game-building-growth.js";
+import {
+  COMPANY_LAMP_FUEL,
+  companyBuildingLight,
+  companyBuildingShape,
+  companyRoomsGive,
+  type CompanyLight,
+} from "./game-building-growth.js";
 import type { GameReserve } from "./game-companion-roster.js";
 import {
   GAME_GATHER_SKILL,
@@ -104,8 +110,10 @@ export interface CompanyJobWorld {
   say?: (amount: number) => string;
   /** What each made good is to a business (a dish, a drink, a remedy), from the setting's recipes. */
   uses?: Readonly<Record<string, CompanyGoodUse>>;
-  /** The setting's family, for a business's name. */
+  /** The setting's family, for a business's name and whether lamps need fuel. */
   family?: string;
+  /** Winter days are short: windows give less light to a day's work. */
+  winter?: boolean;
   /** Where people taken in an attack near these places are held: a real place on the map (the nearest site, or
    *  else the nearest other settlement). None: nobody is taken. */
   hideout?: (near: readonly string[]) => { id: string; name: string } | undefined;
@@ -205,6 +213,8 @@ export function companyJobBlocked(
   inventory: readonly GameInventoryStack[],
   /** The day it is for; without one, any permit held counts. */
   day?: number,
+  /** The setting's family and season, for how the benches are lit. */
+  light: { family?: string; winter?: boolean } = {},
 ): string | undefined {
   if (!job || job.kind === "rest" || job.kind === "guard") return undefined;
   if (reserve.post.kind !== "place" || !place) return "needs-place";
@@ -226,6 +236,7 @@ export function companyJobBlocked(
   if (job.kind === "craft") {
     if (!companyBuildingsHere(company, placeId).some((b) => b.stations.includes(job.station)))
       return `needs-${job.station}`;
+    if (companyBenchLight(company, placeId, job.station, stash, light) === "dark") return "needs-light";
     return companyCraftRecipe(job, place, stash) ? undefined : "needs-inputs";
   }
   if (job.kind === "sell") return place.townId ? companySellReason(company, placeId, day) : "needs-shop";
@@ -233,6 +244,26 @@ export function companyJobBlocked(
   if (job.kind === "work") return place.townId && place.workRate ? undefined : "needs-settlement";
   return undefined;
 }
+
+/** How well the benches a crafter works at are lit through a day's work (the owner 2027-01-01: light is a requirement
+ *  for crafting at a bench): the best-lit building here with the station. The work is done by day, so windows count;
+ *  a windowless room works by its lamps, which burn the store's fuel unless the setting has power. */
+export function companyBenchLight(
+  company: GameCompany,
+  placeId: string,
+  station: string,
+  stash: CompanyStash | undefined,
+  world: { family?: string; winter?: boolean } = {},
+): CompanyLight {
+  const fuel = !!stash?.items.some((item) => !item.holder && COMPANY_LAMP_FUEL.test(item.name));
+  const order = { dark: 0, dim: 1, lit: 2 } as const;
+  return companyBuildingsHere(company, placeId)
+    .filter((b) => (b.stations as readonly string[]).includes(station))
+    .map((b) => companyBuildingLight(b, { hour: 12, winter: world.winter }, { family: world.family, fuel }).light)
+    .reduce<CompanyLight>((best, each) => (order[each] > order[best] ? each : best), "dark");
+}
+/** Work in dim light takes a quarter longer and goes as if the maker were a level worse. */
+export const COMPANY_DIM_WORK = { time: 1.25, level: -1 } as const;
 
 /** What somebody has to work with: what they carry, and what lies in the store. */
 const companyTools = (reserve: GameReserve, stash: CompanyStash, inventory: readonly GameInventoryStack[]) =>
@@ -365,7 +396,7 @@ export function companyJobDay(args: {
   if (!job || job.kind === "rest" || job.kind === "guard" || reserve.post.kind !== "place") return { day: out, market };
   const placeId = reserve.post.placeId;
   const place = world.places[placeId];
-  const blocked = companyJobBlocked(company, reserve, job, place, args.inventory, day);
+  const blocked = companyJobBlocked(company, reserve, job, place, args.inventory, day, world);
   if (blocked || !place) return { day: { ...out, stopped: blocked ?? "needs-place" }, market };
   const stash = (company.stashes[placeId] ??= { items: [], money: 0, orders: [] });
   const capacity = companyCapacity(company, placeId);
@@ -445,9 +476,18 @@ export function companyJobDay(args: {
       }
       const work = gameRecipeWork(recipe);
       const fine = companyBuildingsHere(company, placeId).some((b) => b.upgrades?.fine?.includes(job.station));
-      const level = gameLifeSkillLevel(skills[work.skill]) + (fine ? COMPANY_FINE_STATION.level : 0);
+      const dim = companyBenchLight(company, placeId, job.station, stash, world) === "dim";
+      const level =
+        gameLifeSkillLevel(skills[work.skill]) +
+        (fine ? COMPANY_FINE_STATION.level : 0) +
+        (dim ? COMPANY_DIM_WORK.level : 0);
       const perks = gameLifeSkillPerks(level);
-      const spent = Math.max(1, Math.round(recipe.minutes * perks.time * (fine ? COMPANY_FINE_STATION.time : 1)));
+      const spent = Math.max(
+        1,
+        Math.round(
+          recipe.minutes * perks.time * (fine ? COMPANY_FINE_STATION.time : 1) * (dim ? COMPANY_DIM_WORK.time : 1),
+        ),
+      );
       if (spent > minutes && n) break;
       minutes -= spent;
       const count = recipe.output.count + (roll(n, 17) < perks.extra ? 1 : 0);

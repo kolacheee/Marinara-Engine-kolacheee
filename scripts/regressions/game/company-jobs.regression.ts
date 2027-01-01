@@ -157,6 +157,35 @@ const knives = company.stashes.town!.items.filter((s) => s.name === "Iron knife"
 assert.equal(knives.reduce((n, s) => n + s.quantity, 0) >= 2, true, JSON.stringify(crafted));
 assert.ok(!company.stashes.town!.items.some((s) => s.name === "Iron ingot"), "both ingots used");
 assert.ok(knives.every((s) => !s.quality || s.quality === "crude" || s.maker === "Ada"));
+// Light at the bench (the owner, 2027-01-01): a windowless room with no lit lamps is too dark to work in; one window or a
+// single lamp is dim (slower work, a level worse); two windows or two lamps are fully lit. Lamps burn fuel from the store.
+{
+  const lit = (lighting: { windows: number; lamps: number }, fuel: boolean, family = "fantasy") => {
+    const held = fresh([
+      { id: "ing", name: "Iron ingot", quantity: 8 },
+      ...(fuel ? [{ id: "oil", name: "Lamp oil", quantity: 5 }] : []),
+    ]);
+    held.buildings = [{ ...building, lighting } as never];
+    return companyJobDay({
+      company: held,
+      reserve: ada,
+      job: { kind: "craft", station: "forge", recipe: "knife" },
+      inventory: [],
+      world: { ...jobs, family },
+      day: 3,
+      market: {},
+    }).day;
+  };
+  const knivesMade = (made: Record<string, number>) =>
+    Object.entries(made).reduce((n, [name, count]) => n + (name.endsWith("Iron knife") ? count : 0), 0);
+  assert.equal(lit({ windows: 0, lamps: 0 }, false).stopped, "needs-light");
+  assert.equal(lit({ windows: 0, lamps: 2 }, false).stopped, "needs-light", "lamps with nothing to burn");
+  assert.equal(lit({ windows: 0, lamps: 2 }, false, "modern").stopped, undefined, "electric lamps need no fuel");
+  const full = knivesMade(lit({ windows: 2, lamps: 0 }, false).made);
+  const dim = knivesMade(lit({ windows: 1, lamps: 0 }, false).made);
+  assert.ok(full > dim && dim > 0, `dim light is slower work (${full} against ${dim})`);
+  assert.equal(knivesMade(lit({ windows: 0, lamps: 2 }, true).made), full, "two fuelled lamps light it fully");
+}
 // No station of that kind here: refused with the reason.
 company = fresh([{ id: "ing", name: "Iron ingot", quantity: 2 }]);
 assert.equal(day(company, { kind: "craft", station: "loom" }).day.stopped, "needs-loom");
@@ -233,7 +262,8 @@ const smith = settleCompany(
   2 * 1440 + 60,
   { ...jobs, skills: {} },
 );
-assert.deepEqual(smith.skills, { ada: { smithing: 9.6 } });
+// (a storefront has one window, so its forge is dim: three knives in the day, not four)
+assert.deepEqual(smith.skills, { ada: { smithing: 9 } });
 // Without the jobs context (an old caller), jobs don't run.
 assert.equal(settleCompany(meta, 4 * 1440 + 60).company.stashes.town!.money, 0);
 // With nothing in the store, the people waiting in a town eat from the place's money, and the journal says it once.

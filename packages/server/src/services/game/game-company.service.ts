@@ -547,6 +547,7 @@ function companyJobWorld(
     say: (amount) => worldHomeSaid(amount, money.family),
     uses: companyGoodUses(every),
     family: worldKitArtFamily(world.kit) ?? "fantasy",
+    winter: worldDrawnSeason(world, day + 1) === "winter",
     hideout: (near) => {
       const at = near.flatMap((id) => world.world.places.find((p) => p.id === id)?.at ?? []);
       if (!at.length) return undefined;
@@ -751,6 +752,7 @@ export function createGameCompany(db: DB) {
           r.post.kind === "place" ? jobs.places[r.post.placeId] : undefined,
           normalizeGameInventoryStacks(meta.gameInventory),
           Math.floor(companyNow(meta) / 1440),
+          jobs,
         );
         // a stolen tool keeps saying so until another is there
         if (now === "needs-tool" && member.jobStopped === "tool-stolen") continue;

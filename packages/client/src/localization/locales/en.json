@@ -7040,6 +7040,7 @@
   "game.company.reason.needs_field": "Needs a field you own or rent here.",
   "game.company.reason.needs_field_today": "Needs a farm plot you own or rent here.",
   "game.company.reason.needs_inputs": "The stash lacks what the recipe takes.",
+  "game.company.reason.needs_light": "The workshop is too dark to work in. Add windows or lamps. Where there is no electric power, the lamps also need fuel in the store.",
   "game.company.reason.needs_owned": "Only a building you own can be improved.",
   "game.company.reason.needs_permit": "The cart needs a trading permit here.",
   "game.company.reason.needs_permit_today": "The cart needs a vendor permit here.",
