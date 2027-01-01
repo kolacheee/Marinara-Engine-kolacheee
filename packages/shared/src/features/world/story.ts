@@ -2956,6 +2956,21 @@ export function storyScenesAhead(
   }).ahead.filter((pages) => !reply.includes(pages));
 }
 
+/** A sentence that names somebody who isn't there: awaited, missed, written or talked about (Sonnet builder playtest,
+ *  2027-01-01: "Word in the lane is that Rupert Vane has not yet come down" counted as meeting Vane). */
+const SPOKEN_OF_ONLY = new RegExp(
+  [
+    String.raw`(?:\bnot|n['’]t|\bnever)\s+(?:yet\s+|been\s+|even\s+)*(?:c[ao]me|arrived?|appear(?:ed)?|shown?|returned?|seen|here|there|in\b|home|among|present|down|back)`,
+    String.raw`\bno (?:sign|trace|word|sight) of\b|\bnowhere to be (?:seen|found)\b|\b(?:is|are|was|were|remains?) (?:away|absent|missing|gone|elsewhere|expected)\b`,
+    String.raw`\bword (?:is|has it|in the)\b|\brumou?rs?\b|\b(?:they|people|locals|villagers|folk) say\b|\b(?:is|are) said to\b`,
+  ].join("|"),
+  "iu",
+);
+/** A name as what is asked for, looked for or spoken of: "asks about Rupert Vane" puts nobody there, while in "Vane waits
+ *  for you" the one waiting stays. */
+const ONLY_NAMED =
+  /\b(?:(?:letter|note|message|portrait|photograph|picture|painting|statue|name|thought|memory|mention|news|talk|orders?|signature) (?:from|of|by)|signed by|belong(?:s|ed) to|(?:look(?:s|ed|ing)?|search(?:es|ed|ing)?|wait(?:s|ed|ing)?|ask(?:s|ed|ing)?|send(?:s|ing)?|sent) (?:for|after|about)|(?:speaks?|spoke|talks?|talked|tells?|told|thinks?|thought|hears?|heard) (?:\w+ )?(?:of|about)|mention(?:s|ed|ing)?|remembers?)\s+(?:\p{Ll}[\p{L}'’]*\s+){0,2}\p{Lu}[\p{L}'’-]*(?:\s+\p{Lu}[\p{L}'’-]*)*/gu;
+
 /**
  * This turn of a story: what the Game Master tripped in the latest reply is delivered (its scenes and
  * what it asks), then the events the Engine sees happen trip, in the script's order, each once unless
@@ -3280,7 +3295,15 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     if (
       named(
         personId,
-        texts.map((text) => text.replace(/"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|「[^」\n]*」/gu, " ")),
+        texts.map((text) =>
+          text
+            .replace(/"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|「[^」\n]*」/gu, " ")
+            .split(/(?<=[.!?…])\s+|\n+/u)
+            .filter((sentence) => !SPOKEN_OF_ONLY.test(sentence))
+            .map((sentence) => sentence.replace(ONLY_NAMED, " "))
+            .join("\n")
+            .replace(/\p{Lu}[\p{L}-]*['’]s(?=\s+\p{Ll})/gu, " "),
+        ),
       )
     )
       return true;

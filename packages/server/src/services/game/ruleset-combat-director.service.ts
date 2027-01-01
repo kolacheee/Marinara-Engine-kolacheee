@@ -118,6 +118,7 @@ import {
   rulesetAreaTargets,
   rulesetAimedCells,
   rulesetCombatIsPool,
+  rulesetFatalBlow,
   rulesetPoolChance,
   rulesetDamageAverage,
   rulesetAverageHarm,
@@ -4321,6 +4322,7 @@ function rulesetViewOf(
   return {
     ruleset: { ...encounter.ruleset },
     round: encounter.round,
+    ...(fight.deadly ? {} : { spares: true as const }),
     ...(!over && rulesetPartyMayYield(state, encounter) ? { canYield: true as const } : {}),
     ...(() => {
       const refusedBy = over ? [] : rulesetYieldRefusedBy(state, encounter);
@@ -9709,6 +9711,23 @@ function rulesetSparedHelpless(
   return held.length + (party.length - standing.length) >= party.length / 2 ? new Set(held.map((one) => one.id)) : none;
 }
 
+/** The opponents who cannot act until harm wakes them, while another of theirs still can. */
+function rulesetLeftSleeping(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+): Set<string> {
+  const standing = encounter.combatants.filter(
+    (one) => one.side !== actor.side && rulesetCombatStanding(one) && !one.down,
+  );
+  const asleep = standing.filter((one) =>
+    rulesetActiveConditions(definition, definition.combat!, one, encounter).some(
+      (rule) => rule.effects?.includes("cannot-act") && rulesetBreaksOnHarm(rule),
+    ),
+  );
+  return asleep.length < standing.length ? new Set(asleep.map((one) => one.id)) : new Set();
+}
+
 /** What a shot of ammunition with clauses of its own counts for, of its forecast. */
 const RULESET_SPECIAL_SHOT_KEPT = 0.9;
 
@@ -10123,6 +10142,30 @@ function weighChoices(
     for (const candidate of candidates)
       if (candidate.targetId && spared.has(candidate.targetId) && (candidate.damage ?? 0) > 0)
         candidate.damage = free > 0 ? Math.min(candidate.damage!, free * 0.9) : candidate.damage! * 0.5;
+  }
+  // Nor are those its side has put out of the fight struck awake again while others still stand: a companion punched a
+  // wolf out of its sleep with two more about (Sonnet Old-School playtest, 2027-01-01). A blow that ends them is taken.
+  const sleeping = rulesetLeftSleeping(definition, encounter, actor);
+  if (sleeping.size > 0 && unit.tactics!.mind !== "mindless") {
+    const wakes = (one: (typeof candidates)[number]) => {
+      const target = one.targetId && sleeping.has(one.targetId) ? rulesetCombatant(encounter, one.targetId) : undefined;
+      if (!target) return false;
+      // (no use in wrestling them down either)
+      if (!((one.damage ?? 0) > 0)) return one.action.option.kind === "contest";
+      const blow = actor.actions.find((action) => action.id === one.action.option.id);
+      if (blow && rulesetFatalBlow(definition, definition.combat!, encounter, actor, target, blow)) return false;
+      const health = rulesetCombatHealth(definition, definition.combat!, target);
+      return one.damage! < health.value + health.temp;
+    };
+    const kept = candidates.filter((one) => !wakes(one));
+    if (kept.length < candidates.length) {
+      candidates.splice(0, candidates.length, ...kept);
+      const awake = encounter.combatants
+        .filter((one) => one.side !== actor.side && !one.down && rulesetCombatStanding(one) && !sleeping.has(one.id))
+        .sort((a, b) => rulesetGap(actor, a) - rulesetGap(actor, b))
+        .find((one) => !!rulesetClosingMove(definition, encounter, actor.id, undefined, one.id));
+      if (awake) rulesetTowardFree.set(actor.id, awake.id);
+    }
   }
   // What its side has set up is followed through: a blow at an opponent held open
   // to it, every blow from beside it a critical (a paladin's smites on a held foe) or at advantage,

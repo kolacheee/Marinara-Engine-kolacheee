@@ -41,6 +41,8 @@ export function rulesetDeclaredText(
 }
 
 export interface RulesetCombatNames {
+  /** Nobody of the party dies in this game: whoever would is told as out of the fight. */
+  spared?: (id?: string) => boolean;
   /** A combatant by id, or an empty string for an id the fight does not hold. */
   combatant: (id?: string) => string;
   condition: (id: string) => string;
@@ -118,7 +120,9 @@ export function rulesetCombatNames(
   };
   const valued = definition.combat?.dying?.kind === "value" ? definition.combat.dying : undefined;
   const trackLabel = lookup(definition.sheet.live.tracks);
+  const party = new Set(view.combatants.filter((one) => one.side === "party").map((one) => one.id));
   return {
+    spared: (id) => !!view.spares && !!id && party.has(id),
     distance: (cells) => rulesetDistanceText(cells, distance, t),
     height: (levels) => {
       // The ruleset's own words for both, so a fall reads the same wherever the line is printed.
@@ -2292,6 +2296,18 @@ export function rulesetCombatEventLine(
       });
     case "dying": {
       if (event.result === "stable") return key("dyingStable", { actor: names.combatant(event.actorId) });
+      if (event.result === "dead" && names.spared?.(event.actorId))
+        return event.rolls.length > 0 && !event.harmed
+          ? key("dyingOutRoll", {
+              actor: names.combatant(event.actorId),
+              roll: rulesetRollText(
+                { ...event, modifier: 0, total: event.total ?? event.kept },
+                t,
+                bonusNamer(names, t),
+              ),
+              difficulty: event.difficulty,
+            })
+          : key("dyingOut", { actor: names.combatant(event.actorId) });
       if (event.harmed)
         return key(event.result === "dead" ? "dyingHarmedDead" : "dyingHarmed", {
           actor: names.combatant(event.actorId),
@@ -2341,6 +2357,10 @@ export function rulesetCombatEventLine(
           ? key("dyingValueRecoveryRescued", { actor, ...roll, ...paid })
           : key("dyingValueRescued", { actor, ...paid });
       }
+      if (event.result === "dead" && names.spared?.(event.actorId))
+        return event.cause === "recovery" && roll
+          ? key("dyingValueRecoveryOut", { actor, ...roll })
+          : key("dyingOut", { actor });
       if (event.result === "dead") {
         if (event.cause === "recovery" && roll) return key("dyingValueRecoveryDead", { actor, ...roll });
         // Doomed brought the limit down to where they stand; any other death is at the number it reached.
@@ -2392,6 +2412,7 @@ export function rulesetCombatEventLine(
     }
     case "dyingStep": {
       const actor = names.combatant(event.actorId);
+      if (event.result !== "lives" && names.spared?.(event.actorId)) return key("dyingOut", { actor });
       if (!event.roll) return key("dyingStepDead", { actor, step: event.step });
       return key(event.result === "lives" ? "dyingStepLives" : "dyingStepDies", {
         actor,

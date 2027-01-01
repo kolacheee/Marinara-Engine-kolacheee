@@ -1070,9 +1070,11 @@ export function WorldOverworld({
     kit.sizes.find((entry) => entry.id === place.size)?.label ?? place.size ?? "";
   const placeWords = (place: WorldPlace) =>
     siteIds.has(place.id)
-      ? worldSiteIsOpen(game, place.id)
-        ? t("game.overworld.siteOpenWords")
-        : t("game.overworld.siteWords")
+      ? sealed(place.id)
+        ? t("game.overworld.siteWordsShut")
+        : worldSiteIsOpen(game, place.id)
+          ? t("game.overworld.siteOpenWords")
+          : t("game.overworld.siteWords")
       : [
           sizeLabel(place),
           ...(ruined.has(place.id) ? [t("game.overworld.ruined")] : []),

@@ -216,6 +216,10 @@ try {
     const village = loadGameKitMarket(worldKitItems(modern)!, book, { name: "Elmfield", size: "village" })!;
     const pie = market.quote({ item: "Slice of cherry pie", count: 1, stacks: [] });
     assert.ok(pie.ok && pie.name === "Slice of cherry pie" && pie.owed > 0, "food the list doesn't name is sold too");
+    const rope = market.quote({ item: "a coil of hemp rope", count: 1, stacks: [] });
+    assert.ok(rope.ok && rope.owed > 0, "what every general store has is sold too");
+    const stitches = market.quote({ item: "the physician's visit", count: 1, stacks: [] });
+    assert.ok(stitches.ok && stitches.service, "a healer's work is paid for and is no thing to carry");
     assert.equal(market.quote({ item: "Rocket launcher", count: 1, stacks: [] }).ok, false);
     // A Classic game's shops sell their plainest piece of a kind the story names in its own words.
     const armed = await game({ gameWorldKit: modern, gameSetupConfig: { marinaraClasses: true } });

@@ -480,6 +480,11 @@ const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
 const OTHER_HOUR =
   /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|(?:that['’]?s|that is|is|for|be|happens?)\s+(?:tonight|this evening)|(?:earlier\s+)?this\s+morning|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
 
+/** An hour the telling has come to: "By midday on the fourth day the mine road comes into view" (live playtest, 2027-01-01:
+ *  the first light before it was taken for the hour, and the clock went on to the next dawn). */
+const BY_THEN =
+  /((?:^|[.!?…]["”]?\s+|\n\s*))by\s+((?:the\s+)?(?:dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|nightfall|evening)\b)(?![^.!?\n]*\b(?:will|would|must|should|shall|has to|have to|needs?|could|might|may|can|tomorrow|['’]ll)\b)/giu;
+
 /** A night told by what lights it, with no word for the hour. (Sonnet Werewolf playtest, 2026-12-27: a full moon over the
  *  scrapyard, near eleven, under a clock at 08:00.) */
 const NIGHT_LIGHT =
@@ -605,6 +610,7 @@ export function storyDayPartLag(content: string, clock: { hour: number; minute: 
     .replace(/\[bg:([^\]]*)\]/gi, " $1. ")
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
+    .replace(BY_THEN, "$1$2")
     .replace(OTHER_HOUR, " ")
     .replace(NIGHT_PASSED, " ");
   const last = DAY_PARTS.flatMap(([words, hour], part) => {

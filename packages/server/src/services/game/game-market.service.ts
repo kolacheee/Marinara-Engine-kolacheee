@@ -20,6 +20,8 @@ import {
   type GameInventoryMarket,
   type GameInventoryStack,
   type GamePlace,
+  type GameWorld,
+  worldPlaceForTag,
   type RulesetDefinition,
   type RulesetItemBook,
   type RulesetLiveStates,
@@ -67,6 +69,22 @@ export interface GameRepliesBefore {
   marketPlaces: Array<string | null>;
   /** For each of `scoped`, the reply's message id (null for what earlier sessions carried in). */
   replyIds: Array<string | null>;
+}
+
+const GREEN =
+  /\b(?:orchards?|gardens?|groves?|vineyards?|meadows?|pastures?|paddocks?|clearings?|graveyards?|churchyards?|cemeter(?:y|ies))$/iu;
+/** Where the Game Master is told of a market: the world's start before any place is said, and none among the trees of an
+ *  orchard (Sonnet builder playtest, 2027-01-01: it sold matchbooks and diner meals). */
+export function marketPlaceIn(
+  world: GameWorld | null | undefined,
+  place: GamePlace | null,
+  ladder: Parameters<typeof worldPlaceForTag>[2],
+): GamePlace | null {
+  if (!world) return place;
+  const start = world.world.places.find((each) => each.id === world.world.startId);
+  const here = place ?? (start ? (worldPlaceForTag(world, start.name, ladder) ?? { name: start.name }) : null);
+  const own = here?.name && world.world.places.find((each) => each.name === here.name);
+  return own && own.rank === undefined && !own.sells?.length && GREEN.test(own.name) ? { name: own.name } : here;
 }
 
 /** The reply's extra that says which world-set market place its turn was at (`gameMarketDayFor`). */
@@ -342,6 +360,12 @@ export async function loadGameMarket(
 /** What an everyday ware the setting's shop doesn't list costs, in days of food. */
 const EVERYDAY_WARES: Partial<Record<WorldWareTrade, number>> = { meal: 1, paper: 2, remedy: 4, dress: 8 };
 
+/** What every general store has beside its food, and a healer's or smith's work (Sonnet wuxia playtest, 2027-01-01: a torch,
+ *  a rope and the physician were told as paid for and refused). In days of food as well. */
+const STORE_WARES =
+  /\b(?:torch(?:es)?|ropes?|cords?|twine|lanterns?|candles?|lamps?|(?:lamp )?oil|tinder ?box(?:es)?|flint|matches|sacks?|satchels?|blankets?|bedrolls?|waterskins?|canteens?|flasks?|chalk|shovels?|spades?|hooks?|nails|pitons?|needles?|thread|soap|buckets?|pots?|pans?)\b/iu;
+const TREATMENT = /\b(?:physicians?|healers?|doctors?|surgeons?|medics?)\b|\b(?:treatment|wound care|stitches)\b/iu;
+
 /** What a ruleset prices in its own list or not at all: never sold as a plain salve. */
 const LISTED_KIND =
   /\b(?:potions?|elixirs?|philt(?:er|re)s?|antidotes?|antitoxins?|serums?|stims?|stimpa\w*|medkits?|scrolls?|magic\w*|enchanted)\b/iu;
@@ -423,10 +447,14 @@ export function marketWithEverydayWares(
       if (quote.ok || quote.reason !== "unknown-item") return quote;
       const gear = place ? marinaraStoryGearFor(request.item, 1, place) : undefined;
       if (gear) return quoter.quote({ ...request, item: gear.name });
-      const days = EVERYDAY_WARES[worldWareTrade(request.item)];
+      const treatment = TREATMENT.test(request.item) && !/\b(?:kits?|bags?|books?|robes?)\b/iu.test(request.item);
+      const days = treatment
+        ? 6
+        : (EVERYDAY_WARES[worldWareTrade(request.item)] ??
+          (STORE_WARES.test(request.item) && !LISTED_KIND.test(request.item) ? 2 : undefined));
       if (!days) return quote;
       const like = quoter.quote({ ...request, item: food, count: request.count * days });
-      return like.ok ? { ...like, item: "", name: request.item } : quote;
+      return like.ok ? { ...like, item: "", name: request.item, ...(treatment ? { service: true } : {}) } : quote;
     },
   };
 }

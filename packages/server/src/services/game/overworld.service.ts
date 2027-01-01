@@ -712,8 +712,9 @@ export function createOverworld(db: DB) {
     // Only a night's rest takes rooms: a campfire recipe made in town took the party's coin for rooms and made nothing
     // (gathering test, 2026-12-23). There it is made at a hearth in town.
     const lodging = body.kind === "camp" && inTown && !aboard ? await overworldLodging(chatId, meta, world) : null;
-    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging)
-      return new GameRouteRefusal(409, { error: "Make camp out in the wild." });
+    // (a mine or cellar at a settlement with no rooms to let is camped in like any other: MRPG playtest N85, 2027-01-01)
+    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging && !gameDungeonMapFromMetadata(meta))
+      return new GameRouteRefusal(409, { error: "There are no rooms to be had here. Make camp out in the wild." });
     const townName = lodging
       ? world.world.places
           .filter((each) => each.rank !== undefined)
