@@ -13837,6 +13837,7 @@ function takeReaction(
         targetId: at.id,
         label: strike.label,
         budget: budget ?? "",
+        answer: true,
       });
       countAttack(ctx, taking);
       spendAvailability(ctx, taking, strike);

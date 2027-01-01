@@ -782,6 +782,9 @@ export function rulesetCombatEventLine(
       return key("skipDazed", { actor: names.combatant(event.actorId) });
     case "heal":
       if (event.blocked) return key("healBlocked", { target: names.combatant(event.targetId) });
+      // ("recovers 0 from Mother's Touch" told a roll that helped nobody: Werewolf playtest, 2027-01-01)
+      if (event.label && (event.gained ?? event.amount) <= 0)
+        return key("healNothing", { target: names.combatant(event.targetId), label: event.label });
       return key(event.label && event.sourceId ? "healBy" : "heal", {
         target: names.combatant(event.targetId),
         ...(event.label && event.sourceId ? { actor: names.combatant(event.sourceId), label: event.label } : {}),
@@ -2152,7 +2155,7 @@ export function rulesetCombatEventLine(
         ...(event.with ? { with: event.with } : {}),
       });
     case "opportunity":
-      return key("opportunity", {
+      return key(event.answer ? "opportunityAnswer" : "opportunity", {
         actor: names.combatant(event.actorId),
         target: names.combatant(event.targetId),
         label: event.label,
