@@ -3102,10 +3102,10 @@ const WXT = {
   // an ion storm, an amber alert pulsing through a flare, a green one under radiation, the deck shaking as debris strikes
   // flicker: lamps dip now and then; pulse: an alert colour the light swells toward and back; shake: how hard the view jolts
   ion_storm: { space: true, dim: .95, sun: .85, fogN: 1, fogF: 1, tint: 0x8a9cff, tm: .08, flash: true, flicker: 1, indoors: .4 },
-  solar_flare: { space: true, dim: 1.03, sun: 1.05, fogN: 1, fogF: 1, tint: 0xffc890, tm: .08, pulse: 0xffb020, indoors: .6 },
+  solar_flare: { space: true, dim: 1.03, sun: 1.05, fogN: 1, fogF: 1, tint: 0xffc890, tm: .1, pulse: 0xff9a10, lampK: 3.5, indoors: .6 },
   debris_shower: { space: true, dim: .97, sun: .9, fogN: 1, fogF: 1, shake: .07, p: 'grit', n: 700, fall: 1.2, wind: .2, indoors: .35 },
   radiation: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, pulse: 0x40ff70, indoors: .7 },
-  nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xb070ff, tm: .35, indoors: .15 },
+  nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xc048d8, tm: .35, band: [200, 80, 220], indoors: .15 },
   gravity_lensing: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, tint: 0xc0b8ff, tm: .08, indoors: .05 },
 };
 let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3, wxLamp = 1, wxAlert = 0, wxSpike = false, wxDip = 0, wxDipNext = 1, wxShake = 0, wxShakeNext = 4;
@@ -3117,7 +3117,7 @@ function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', bas
   for (let i = 0; i < n * 3; i += 3) { base[i] = Math.random() * box[0]; base[i + 1] = Math.random() * box[1]; base[i + 2] = Math.random() * box[2]; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
-    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xbf9a68, leaf: 0x7a8a3a, grit: 0x9aa0a8 }[kind], size: { snow: .15, hail: .07, dust: .07, leaf: .14, grit: .05 }[kind], transparent: true, opacity: kind === 'dust' ? .45 : kind === 'grit' ? .7 : .92, depthWrite: false }));
+    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xbf9a68, leaf: 0x7a8a3a, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .07, dust: .07, leaf: .14, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .45 : kind === 'grit' ? .85 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
 // alert beacons: a small hard-edged light on each nearby lamp post that pulses the alert colour (amber in a flare, green
 // under radiation) and blinks cyan-white with an ion storm's spikes; hidden in any other weather
@@ -3125,14 +3125,20 @@ let beaconTex = null;
 const beacons = [];
 function wxBeacons(W) {
   // the edge of the view washes with the alert colour as it pulses, and flicks cyan-white with an ion storm's spikes
-  { const c = wxSpike ? [191, 232, 255] : WX.pulse ? [wxPulse.r, wxPulse.g, wxPulse.b].map((v) => Math.round(v * 255)) : null;
-    const o = wxSpike ? .4 : WX.pulse ? .45 + wxAlert * .55 : 0;
-    if (c) alertGlow.style.background = `radial-gradient(ellipse at center, rgba(${c},0) 45%, rgba(${c},.6) 100%)`;
+  // drawn in hard bands, like the pixel art under it, never a soft airbrushed falloff
+  { const c = wxSpike ? [191, 232, 255] : WX.pulse ? [wxPulse.r, wxPulse.g, wxPulse.b].map((v) => Math.round(v * 255)) : WX.band || null;
+    const o = wxSpike ? .4 : WX.pulse ? .45 + wxAlert * .55 : WX.band ? .8 + .2 * Math.sin(clock * .7) : 0;
+    const bg = !c ? '' : !wxSpike && !WX.pulse
+      // a nebula surge: the gas banked over the deck in stepped layers from the top of the view
+      ? `linear-gradient(to bottom, rgba(${c},.34) 0 10%, rgba(${c},.22) 10% 20%, rgba(${c},.12) 20% 31%, rgba(${c},.05) 31% 42%, rgba(${c},0) 42%)`
+      // an alert: a stepped frame round the edge of the view, two hard bands deep
+      : ['top', 'bottom', 'left', 'right'].map((d) => `linear-gradient(to ${d}, rgba(${c},.5) 0 1.6vmin, rgba(${c},.22) 1.6vmin 3.6vmin, rgba(${c},0) 3.6vmin)`).join(',');
+    if (bg && alertGlow.dataset.bg !== bg) { alertGlow.style.background = bg; alertGlow.dataset.bg = bg; }
     alertGlow.style.opacity = o.toFixed(2); }
   const on = wxAlert > 0 || wxSpike || (WX.pulse && wxKind);
   if (!on && !beacons.some((b) => b.visible)) return;
   if (!beaconTex) { const n = 16, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2); if (r > 1) continue; g.fillStyle = `rgba(255,255,255,${r < .35 ? 1 : r < .7 ? .55 : .2})`; g.fillRect(x, y, 1, 1); }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2); if (r > 1) continue; const a = r < .3 ? 1 : r < .5 ? .6 : r > .72 && r < .9 ? .35 : 0; if (!a) continue; g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 1, 1); }
     beaconTex = new THREE.CanvasTexture(c); beaconTex.magFilter = THREE.NearestFilter; beaconTex.colorSpace = THREE.SRGBColorSpace; }
   const L = W.lead.pos, near = (W.lamps || []).filter((o) => o.power > 0 && Math.abs(o.x - L.x) < 16 && Math.abs(o.z - L.y) < 14).slice(0, 40);
   for (let i = 0; i < Math.max(near.length, beacons.length); i++) {
@@ -3234,7 +3240,7 @@ function tick(dt, force) {
     pl.intensity = pl.userData.base * wxLamp * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
     // space weather: the station's lamps turn into alert lights (amber in a flare, green under radiation) or spike cyan-white in an ion storm
     pl.color.setHex(pl.userData.lamp?.color ?? 0xffffff);
-    if (wxAlert > 0) { pl.color.lerp(wxPulse, .85); pl.intensity = Math.max(pl.intensity, pl.userData.base) * (1 + wxAlert * 2.5); }
+    if (wxAlert > 0) { pl.color.lerp(wxPulse, WX.lampK ? 1 : .85); pl.intensity = Math.max(pl.intensity, pl.userData.base) * (1 + wxAlert * (WX.lampK || 2.5)); }
     if (wxSpike) { pl.color.setHex(0xbfe8ff); pl.intensity = pl.userData.base * 3; }
   }
   for (const s of W.puffs) { const t = (clock * .18 + s.userData.ph) % 1; s.position.set(s.userData.base.x + t * .5, s.userData.base.y + t * 1.6, s.userData.base.z - t * .2); s.scale.setScalar(.25 + t * .45); s.material.opacity = .26 * Math.sin(t * Math.PI); }
