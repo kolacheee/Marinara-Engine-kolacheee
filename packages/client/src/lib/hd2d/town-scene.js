@@ -3277,6 +3277,8 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   MS.background = wxSky;
   { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN - (WX.near || 0); fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party; only a thick haze (near) starts in front of it
   if (W.sun.userData.i0 === undefined) W.sun.userData.i0 = W.sun.intensity; W.sun.intensity = W.sun.userData.i0 * (day ? WX.sun : 1);
+  // no hard sun shadows under cloud (space playtest 2027-01-01: an ice colony under cloud cast crisp noon shadows)
+  if (W.sun.userData.sh0 === undefined) W.sun.userData.sh0 = W.sun.castShadow; W.sun.castShadow = W.sun.userData.sh0 && !(day && WX.sun <= .55);
   let ex = day ? WX.dim : 1 - (1 - WX.dim) * .5;
   if (heatPass) { heatU.uHeat.value = WX.heat && day ? 1 : 0; heatU.uT.value = clock; heatPass.enabled = heatU.uHeat.value > 0; }
   if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; if (!WX.space) wxStrike(W, L); } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }

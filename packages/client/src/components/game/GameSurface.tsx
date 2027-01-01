@@ -17025,6 +17025,8 @@ function GameSurfaceComponent({
                         // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
                         partyInSpace:
                           (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space",
+                        partyIceWorld:
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "ice",
                         weatherEffects: weatherEffectsEnabled,
                       };
                       return (
@@ -17059,6 +17061,7 @@ function GameSurfaceComponent({
                               spots={worldTownHd2dSpotsFromMetadata(chatMeta)}
                               partyWeather={view.partyWeather}
                               partyInSpace={view.partyInSpace}
+                              partyIceWorld={view.partyIceWorld}
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
