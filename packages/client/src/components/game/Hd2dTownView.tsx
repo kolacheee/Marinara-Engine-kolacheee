@@ -158,8 +158,16 @@ const lodgingOf = (home: WorldHome) =>
     : undefined;
 /** The party's property that is a building in the town: a stall and a field stand out of doors, in no house, and a room
  *  at an inn is in the inn. */
-const housed = (homes: readonly WorldHome[] | undefined) =>
-  (homes ?? []).filter((home) => home.kind !== "stall" && home.kind !== "field" && !lodgingOf(home));
+const housed = (homes: readonly WorldHome[] | undefined, at = -1) =>
+  (homes ?? []).filter(
+    (home) => home.kind !== "stall" && home.kind !== "field" && !lodgingOf(home) && (at < 0 || districtOfKey(home.key) === at),
+  );
+/** The district of a giant city a home's house is in, by its key ("p12d3" is plot 12 of the fourth district); a home
+ *  found before the city had districts, or with no house yet, is in the first. */
+const districtOfKey = (key: string | undefined) => {
+  const m = key?.match(/d(\d+)$/u);
+  return m ? Number(m[1]) : 0;
+};
 
 /** What the party's company has here, for the scene: its buildings by their doors, and what it keeps out of doors. */
 const companyScene = (
@@ -167,9 +175,11 @@ const companyScene = (
   homeWords: ReadonlyMap<string, string>,
   /** The business each company building runs, by its words, in the setting's words ("Bar and grill"). */
   business: ReadonlyMap<string, { words: string; trade: string }> = new Map(),
+  /** The giant city's district drawn, as its place in the list (-1: a town of one piece). */
+  at = -1,
 ): Hd2dCompany => {
   const homes = town?.homes ?? [];
-  const byWords = new Map(housed(homes).map((home) => [home.words, home]));
+  const byWords = new Map(housed(homes, at).map((home) => [home.words, home]));
   return {
     rooms: [...homeWords].flatMap(([key, words]) => {
       const home = byWords.get(words);
@@ -433,6 +443,11 @@ export function Hd2dTownView({
   const district = town?.hd2d?.district || undefined;
   const districts = town?.hd2d?.districts ?? [];
   const districtName = districts.find((each) => each.key === district)?.name;
+  // a house bought in one district is in that district only (its key says which)
+  const districtAt = district ? districts.findIndex((each) => each.key === district) : -1;
+  const districtAtRef = useRef(districtAt);
+  districtAtRef.current = districtAt;
+  const keyAt = (doorKey: string) => (districtAt >= 0 ? `${doorKey}d${districtAt}` : doorKey);
   const districtMutation = useTownDistrict();
   // The town as first seen (the server keeps it), else as the world lays it out now.
   const spec = useMemo(
@@ -442,7 +457,7 @@ export function Hd2dTownView({
   // Its chronicle, drawn over the plan: empty houses, burned plots, a camp, a burial ground, the market.
   const chron = town?.hd2d?.chron ?? null;
   // The party's homes here (fork, homes step 3): lived in again whatever the past left them, with a sign.
-  const homesKey = JSON.stringify(housed(town?.homes).map((home) => [home.words, home.key ?? "", home.status ?? ""]));
+  const homesKey = JSON.stringify(housed(town?.homes, districtAt).map((home) => [home.words, home.key ?? "", home.status ?? ""]));
   // the company's buildings the party has grown: storeys added, a cellar dug, bays built on (drawn on the house outside)
   const { data: companyView } = useGameCompany(chatId);
   const grownRef = useRef<Map<string, { up: number; cellar: number; annex: number }>>(new Map());
@@ -626,7 +641,7 @@ export function Hd2dTownView({
     const house = door.house;
     if (!door.empty || !house || !/^p\d+$/.test(door.key) || !live.current.canWalk) return;
     const homes = live.current.town?.homes ?? [];
-    if (door.owned || homeWordsRef.current.has(door.key) || homes.some((home) => home.key === door.key)) return;
+    if (door.owned || homeWordsRef.current.has(door.key) || homes.some((home) => home.key === keyAt(door.key))) return;
     // Its words, unique among the party's homes here: "the house on Bell Street", "the second house on …".
     const placing = placingRef.current;
     const where = (
@@ -636,7 +651,7 @@ export function Hd2dTownView({
     const taken = new Set(homes.map((home) => home.words.toLowerCase()));
     const words =
       ordinals.map((each) => `the ${each}${where}`).find((each) => !taken.has(each.toLowerCase())) ?? `the ${where}`;
-    const ask = { key: door.key, house, empty: true };
+    const ask = { key: keyAt(door.key), house, empty: true };
     setForSale({ door: { ...door, house }, words, quote: null, error: null, owners: [] });
     townHomeAsk(chatId, ask).then(
       (quote) =>
@@ -694,7 +709,7 @@ export function Hd2dTownView({
     if (!forSale) return;
     const { door, words, owners } = forSale;
     homeMutation.mutate(
-      { chatId, key: door.key, house: door.house, empty: true, how, words, ...(owners.length ? { owners } : {}) },
+      { chatId, key: keyAt(door.key), house: door.house, empty: true, how, words, ...(owners.length ? { owners } : {}) },
       {
         onSuccess: (res) => {
           setForSale(null);
@@ -752,9 +767,9 @@ export function Hd2dTownView({
         const wishes = indexLib.townWishes(live.current.town);
         const planSpec = (wishes.length ? { ...spec, wish: wishes } : spec) as unknown as Record<string, unknown>;
         // Each home's house: the one bought at its door, else (a home from the start) one of its kind.
-        const homes = housed(live.current.town?.homes);
+        const homes = housed(live.current.town?.homes, districtAtRef.current);
         const plots = new Map<number, string>();
-        for (const home of homes) if (home.key?.startsWith("p")) plots.set(Number(home.key.slice(1)), home.words);
+        for (const home of homes) if (home.key?.startsWith("p")) plots.set(parseInt(home.key.slice(1), 10), home.words);
         // A building the story had given a door, then let to the party, stays at that door (Sonnet post-apocalyptic
         // playtest, 2026-12-25: the rented net shed was entered as a public shop full of strangers).
         const doorsTold = readToldDoors(chatId, settlementId).map(([key, name]) => [key, name] as const);
@@ -819,7 +834,7 @@ export function Hd2dTownView({
           partySheets: live.current.partySheets,
           tcell: kept ? kept.c : -1,
           arriveAt: kept ? [Math.floor(kept.x), Math.floor(kept.y)] : null,
-          company: companyScene(live.current.town, homeWordsRef.current, businessRef.current),
+          company: companyScene(live.current.town, homeWordsRef.current, businessRef.current, districtAtRef.current),
           busyText: t("game.town3d.building"),
           promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
           canTalk: () => live.current.canWalk,
@@ -1186,7 +1201,7 @@ export function Hd2dTownView({
     (town?.homes ?? []).map((home) => [home.words, home.kind ?? "", home.stations ?? []]),
   ]);
   useEffect(() => {
-    if (ready) apiRef.current?.setCompany(companyScene(live.current.town, homeWordsRef.current, businessRef.current));
+    if (ready) apiRef.current?.setCompany(companyScene(live.current.town, homeWordsRef.current, businessRef.current, districtAtRef.current));
   }, [companyKey, businessKey, ready]);
 
   // The narration box lies over the bottom of the view: the town is told how much it covers, so the party is kept in
