@@ -710,7 +710,7 @@ export async function mountDungeon3d(host, opts) {
   // a dark level (a derelict building, a crypt or tomb, a cave, a ruin) gets a stronger lantern and a little more fill, so floor and walls read
   // apart round the party (round-13 panels: mausoleum, ruin temple and wasteland corridor near black)
   if (!look.land && !look.outdoors && (!/^the_1920s/.test(opts.setting || '') || map.set === 'dungeon_temple' && !house) && (house?.derelict || house?.kind === 'crypt' || map.set === 'dungeon_crypt' || map.set === 'dungeon_temple' && !house || /^cave_/.test(map.set) || look.station && /^post_apo/.test(opts.setting || ''))) {
-    partyLight.intensity *= 1.8; partyLight.distance = Math.max(partyLight.distance, 9); scene.add(new THREE.AmbientLight(look.amb[0], look.amb[2] * .45)); }
+    partyLight.intensity *= 2.1; partyLight.distance = Math.max(partyLight.distance, 10); scene.add(new THREE.AmbientLight(look.amb[0], look.amb[2] * .75)); }   /* (more fill: round-60 to 70 panels, cave s2, crypt s1 and wasteland corridors with 8-9 near-black ninths) */
 
   // ---------- motes in the air round the party: dust in old stone, snow in ice caves, embers over lava, spores in
   // crystal caves, faint drips in the sewer; none in stations (filtered air) ----------
