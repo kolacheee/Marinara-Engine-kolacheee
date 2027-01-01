@@ -894,24 +894,29 @@ const STATION_AREAS: Readonly<Record<string, { heart: string; by: Readonly<Recor
   station_engine: { heart: "reactor hall", by: { 1: "generator room", 2: "pump room", 3: "control room", 4: "fuel store", 6: "power room", 7: "workshop" }, other: "service bay" },
   station_hydro: { heart: "water plant", by: { 0: "grow bay", 1: "orchard", 3: "grow bay", 4: "seed store", 6: "tool store", 7: "compost room" }, other: "grow bay" },
 };
+const STATION_HEART_SLOT: Readonly<Record<string, number>> = { station_corridor: 7, station_lab: 0, station_engine: 0, station_hydro: 2 };
 function stationAreaNames(map: DungeonMap): string[] | undefined {
   const kit = STATION_AREAS[map.set];
   if (!kit || map.roomNames || map.rooms.length < 2) return undefined;
   const seen = new Map<string, number>();
+  const heartSlot = STATION_HEART_SLOT[map.set];
   return map.rooms.map((room, index) => {
+    const counts = new Map<number, number>();
+    for (let y = room.y; y < room.y + room.h; y++)
+      for (let x = room.x; x < room.x + room.w; x++) {
+        const prop = map.props[at(map, x, y)]!;
+        if (prop >= 0 && prop !== DUNGEON_EXIT_PROP) counts.set(prop, (counts.get(prop) ?? 0) + 1);
+      }
+    // named by what it holds (round-35 panel: a "containment lab" full of beds): the anchor piece names its module
+    // wherever it stands, and a name already given passes to the room's next piece before it is numbered
+    const ranked = [...counts]
+      .filter(([prop]) => kit.by[prop] || prop === heartSlot)
+      .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+      .map(([prop]) => (prop === heartSlot ? kit.heart : kit.by[prop]!));
     let name: string;
     if (index === 0) name = "airlock";
-    else if (index === map.rooms.length - 1) name = kit.heart;
-    else {
-      const counts = new Map<number, number>();
-      for (let y = room.y; y < room.y + room.h; y++)
-        for (let x = room.x; x < room.x + room.w; x++) {
-          const prop = map.props[at(map, x, y)]!;
-          if (prop >= 0 && prop !== DUNGEON_EXIT_PROP && kit.by[prop]) counts.set(prop, (counts.get(prop) ?? 0) + 1);
-        }
-      const top = [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
-      name = top ? kit.by[top[0]]! : kit.other;
-    }
+    else if (heartSlot !== undefined && counts.has(heartSlot)) name = kit.heart;
+    else name = ranked.find((each) => !seen.has(each)) ?? ranked[0] ?? kit.other;
     const n = (seen.get(name) ?? 0) + 1;
     seen.set(name, n);
     return n > 1 ? `${name} ${n}` : name;
