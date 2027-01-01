@@ -3,6 +3,7 @@ import {
   storyAsPlayed,
   storyStartedAt,
   worldEditIssues,
+  worldIsSite,
   type GameWorld,
   type StoryScript,
 } from "@marinara-engine/shared";
@@ -14,6 +15,7 @@ import { createChatsStorage } from "../storage/chats.storage.js";
 import { gameHomePlayerName } from "./game-homes.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import type { createGameSetup } from "./game-setup.service.js";
+import { madeDungeonMap } from "./made-dungeon.service.js";
 import { loadRulesetRegistry } from "./ruleset-registry.service.js";
 
 /** How a maker's test of a library world begins (Capability API 1.889): everything left out is as a new game has it. */
@@ -52,7 +54,7 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
     const setup = input.setup ?? {};
 
     let edits = inputs.edits;
-    let inside: string | null = null;
+    let inside: GameWorld["world"]["places"][number] | null = null;
     if (input.place) {
       const place = world.places.find((each) => each.id === input.place);
       if (!place) return refuse(400, "That place is not in this world.");
@@ -65,7 +67,7 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
       }
       if (!town) return refuse(400, `A game cannot start at ${place.name}. Pick a settlement or a place in one.`);
       if (town.id !== world.startId) edits = starts(town.id);
-      if (town.id !== place.id) inside = place.name;
+      if (town.id !== place.id) inside = place;
     }
 
     const told = source.story && input.flags ? storyStartedAt(storyAsPlayed(source.story), input.flags) : "";
@@ -135,15 +137,27 @@ export function createGameTestPlay(db: DB, game: ReturnType<typeof createGameSet
       characterCards: [{ name: player ?? "Player" }],
     });
     // A site the world keeps closed is opened too, or its map could not be entered from where the test begins.
-    const insideName = inside && (inside as string).replace(/["[\]]/g, "");
+    const within = inside as GameWorld["world"]["places"][number] | null;
+    const insideName = within?.name.replace(/["[\]]/g, "");
     const tags = `${told}${insideName ? `[map: reveal name="${insideName}"][place: name="${insideName}" result="ok"]` : ""}`;
-    await chats.patchMetadata(chatId, {
-      [TEST_KEY]: source.id,
-      ...(input.day || input.hour !== undefined
-        ? { gameTime: { day: input.day ?? 1, hour: input.hour ?? 8, minute: 0 } }
-        : {}),
-      // Told as an earlier session would have left it: no reply came before, so what happens at the start still does.
-      ...(tags ? { gameLedgerCarry: { replies: 0, tags } } : {}),
+    await chats.patchMetadata(chatId, (fresh) => {
+      // On the screen the party is where the Game Master is told it is: on the place's own map, at the place out in the
+      // land, or in the streets of its town (two builder playtests, 2027-01-01: the map showed the country outside).
+      const map = within && madeDungeonMap(source.game, fresh, within.id);
+      return {
+        [TEST_KEY]: source.id,
+        ...(within && worldIsSite(source.game, within.id)
+          ? { gameWorldAt: { ...within.at, near: within.id, place: within.name } }
+          : within
+            ? { gameWorldView: "town" }
+            : {}),
+        ...(map ? { gameDungeonMap: map, gameDungeonWalk: null, gameDungeonView: "map" } : {}),
+        ...(input.day || input.hour !== undefined
+          ? { gameTime: { day: input.day ?? 1, hour: input.hour ?? 8, minute: 0 } }
+          : {}),
+        // Told as an earlier session would have left it: no reply came before, so what happens at the start still does.
+        ...(tags ? { gameLedgerCarry: { replies: 0, tags } } : {}),
+      };
     });
 
     const earlier = (await chats.list()).filter(

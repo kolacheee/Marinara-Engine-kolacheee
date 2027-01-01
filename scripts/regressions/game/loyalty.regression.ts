@@ -72,6 +72,9 @@ assert.deepEqual(gameLoyaltyBook({ gameLoyalty: { Ana: { value: 900 }, Bo: { val
   ana: { value: 100 },
 });
 assert.equal(gameLoyaltyLine({}, [], true), "");
+// one the maker wrote has no drawn tastes, which could say the opposite of their own words
+assert.match(gameLoyaltyLine({}, ["Ana"], true), /enjoys/u);
+assert.doesNotMatch(gameLoyaltyLine({}, ["Ana"], true, new Set(["ana"])), /enjoys|dislikes/u);
 // in the game: the player has none, reserves count, and one who leaves takes their place in the party with them
 {
   const meta: Record<string, unknown> = {

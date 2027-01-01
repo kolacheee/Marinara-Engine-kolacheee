@@ -560,6 +560,10 @@ export function worldWhereYouAreText(
       `- Enemies hold this place: ${worldPlaceFoesWords(place.foes)}. Use these, and make up no other enemies and no other leader for it. Once the party has beaten or driven them out, they are gone.`,
     );
   if (place.hold && place.rank !== undefined) lines.push(`- ${worldHoldLine(place)}`);
+  if (place.rank === undefined && game.edits?.maps?.some((map) => map.place === place.id))
+    lines.push(
+      `- Its inside has a map that the player walks through, with its own rooms, doors, chests and enemies. Don't invent a different layout.`,
+    );
   lines.push(
     ...worldLandLines(
       world,
@@ -641,7 +645,7 @@ export function worldWhereYouAreText(
   const out = settlement
     ? inside.filter((each) => byId.has(each.id) && worldOutInTheLand(each as WorldPlace, settlement))
     : [];
-  const within = inside.filter((each) => !out.includes(each));
+  const within = inside.filter((each) => !out.includes(each) && each.id !== place.id);
   // What its maker says of a place inside it is told with its name.
   const told = (each: (typeof inside)[number]) => {
     const own = byId.get(each.id);
@@ -653,7 +657,10 @@ export function worldWhereYouAreText(
     ].filter(Boolean);
     return parts.length ? `${each.name} (${parts.join("; ")})` : each.name;
   };
-  if (within.length) lines.push(`- Inside it: ${within.map(told).join(", ")}.`);
+  if (within.length)
+    lines.push(
+      `- ${settlement && settlement.id !== place.id ? `Also in ${settlement.name}` : "Inside it"}: ${within.map(told).join(", ")}.`,
+    );
   if (out.length)
     lines.push(
       `- Out in the land by it, a journey away and not inside it: ${out

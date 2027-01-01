@@ -9,6 +9,7 @@ import {
   dungeonFromGameDungeonMap,
   dungeonPath,
   dungeonSetFor,
+  dungeonSetForHandMap,
   dungeonSetForPlace,
   dungeonWalkMinutes,
   extractLeadingThinkingBlocks,
@@ -896,7 +897,7 @@ export function createGamePlaces(db: DB) {
           ? place?.dungeon
             ? namedDungeonSet({ name, ...place.dungeon }, family)
             : (dungeonSetForPlace({ name, tags: place?.tags }, family) ??
-              (hand ? dungeonSetFor(undefined, family) : null))
+              (hand ? dungeonSetForHandMap({ name, tags: place?.tags }, family) : null))
           : null;
     if (!building || !name || !set) return new GameRouteRefusal(400, { error: "There is no way down here." });
     let map: GameDungeonMap | undefined;

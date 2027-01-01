@@ -202,6 +202,9 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
             storyVersion: 1,
             ...story,
             ...(written.endings ? { endings: written.endings } : {}),
+            ...(written.choices ? { choices: written.choices } : {}),
+            ...(written.twists ? { twists: written.twists } : {}),
+            ...(written.intro ? { intro: written.intro } : {}),
             quests: written.quests,
           });
           if (!checked.ok) continue;

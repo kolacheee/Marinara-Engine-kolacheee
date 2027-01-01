@@ -129,6 +129,8 @@ export function createGameWorldMaker(db: DB) {
       kit: string;
       family: string | null;
       edited: boolean;
+      /** A maker's test of a world in the library, not a world of its own. */
+      test?: true;
     }> = [];
     for (const chat of await createChatsStorage(db).list()) {
       if (chat.mode !== "game") continue;
@@ -144,6 +146,7 @@ export function createGameWorldMaker(db: DB) {
         kit: kit.label,
         family: worldKitArtFamily(kit) ?? null,
         edited: !worldEditsEmpty(stored.data.edits),
+        ...(typeof meta.gameTestOf === "string" ? { test: true as const } : {}),
       });
     }
     return { worlds };

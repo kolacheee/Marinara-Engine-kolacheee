@@ -9,7 +9,7 @@ import { worldTripDays, type GameWorld } from "./game-world.js";
 import { worldTrip } from "./sites.js";
 import { WORLD_DEED_KINDS, readWorldLedger, type WorldDeed, type WorldLedgerEntry } from "./ledger.js";
 import { worldPlaceNamed } from "./edits.js";
-import { worldCast, type WorldPerson } from "./people.js";
+import { worldAddedPersonNamed, worldCast, worldPersonLook, type WorldPerson } from "./people.js";
 import { worldPlaceMap, worldPlaceMapReach } from "./place-maps.js";
 import { WORLD_TOWN_SPOT_MAX, worldTown } from "./town.js";
 import { WORLD_SEASONS, worldSeason, type WorldSeason } from "./overworld.js";
@@ -3219,7 +3219,7 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         if (person?.named) {
           tells.push(
             "recruit" in action
-              ? `${person.name} joins the party now. Describe how they start travelling with the party.`
+              ? `${person.name} joins the party now. Describe how they start travelling with the party.${worldAddedPersonNamed(game, person.name) ? ` Who they are: ${worldPersonLook(person)}` : ""}`
               : `${person.name} leaves the party now. Describe how they part ways.`,
           );
         }

@@ -6871,6 +6871,7 @@ export function createGenerationRunner(
                     gameLoyaltyBook(chatMeta),
                     gameCompanionNames(chatMeta, await gameHomePlayerName(db, input.chatId)),
                     worldHasMagic(promptWorld.kit),
+                    new Set(promptWorld.edits?.addedPeople?.map((person) => person.name.trim().toLowerCase())),
                   ),
                   // people who might ask to join (game-companion-roster.ts)
                   gameMayJoinLine(chatMeta, await gameHomePlayerName(db, input.chatId)),
@@ -14331,7 +14332,21 @@ export function createGenerationRunner(
               const tags = readGameDungeonTags(fullResponse).filter(
                 (tag): tag is Exclude<GameDungeonTag, { reveal: true }> => tag.leave === true || !tag.reveal,
               );
-              const last = tags.at(-1);
+              // The party went into a place whose inside is a map made by hand: it opens, whichever tag told it (Sonnet
+              // builder playtest, 2027-01-01: `[place:]` showed a house where the maker had drawn a pumping station).
+              const wentInto: Exclude<GameDungeonTag, { reveal: true }> | undefined =
+                !tags.length &&
+                !told.walk &&
+                !told.left &&
+                turnWorld &&
+                turnPlaceTold &&
+                turnPlace?.name === turnPlaceTold &&
+                turnPlaceBefore?.name !== turnPlaceTold &&
+                !gameDungeonMapFromMetadata(chatMeta) &&
+                madeDungeonNamed(turnWorld, chatMeta, turnPlaceTold)
+                  ? { name: turnPlaceTold, kind: "dungeon" }
+                  : undefined;
+              const last = tags.at(-1) ?? wentInto;
               // A dungeon the story made up gets its spot on the map before its own map is laid out.
               const dungeonWorld = await keepStoryDungeons(db, {
                 chatId: input.chatId,

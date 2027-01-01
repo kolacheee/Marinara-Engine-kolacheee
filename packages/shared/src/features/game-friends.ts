@@ -229,6 +229,8 @@ export interface GameFriendNow {
   told: number;
   romance?: GameRomanceStage;
   never?: boolean;
+  /** A companion the maker wrote and nothing has moved yet: how close they are is in the maker's words, not here. */
+  untold?: boolean;
   /** With the party, or in the scene the last reply told. */
   here: boolean;
 }
@@ -250,7 +252,7 @@ const CHAPTERS = [
  *  the rules of romance. */
 export function gameFriendsText(people: readonly GameFriendNow[], player: string, pairing: boolean): string {
   const near = people.filter((each) => each.here);
-  const felt = near.filter((each) => each.companion || gameFriendBand(each.value) !== "stranger");
+  const felt = near.filter((each) => !each.untold && (each.companion || gameFriendBand(each.value) !== "stranger"));
   const ready = near.find(
     (each) =>
       !each.companion && each.told < GAME_FRIEND_STORY_AT.length && each.value >= GAME_FRIEND_STORY_AT[each.told]!,

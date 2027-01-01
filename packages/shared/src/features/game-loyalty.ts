@@ -166,8 +166,14 @@ export function gameLoyaltyDay(
  *  move by, and never more than ten at once. */
 export const gameLoyaltyFromBond = (change: number) => Math.max(-10, Math.min(10, Math.round(change / 3)));
 
-/** The companions' standing for the Game Master. */
-export function gameLoyaltyLine(book: GameLoyaltyBook, names: readonly string[], magic: boolean): string {
+/** The companions' standing for the Game Master. Those a maker `wrote` are told without the drawn tastes: their own words
+ *  say who they are (Sonnet builder playtest, 2027-01-01: a physician who "enjoys woodcutting"). */
+export function gameLoyaltyLine(
+  book: GameLoyaltyBook,
+  names: readonly string[],
+  magic: boolean,
+  wrote: ReadonlySet<string> = new Set(),
+): string {
   if (!names.length) return "";
   const lines = names.slice(0, 24).map((name) => {
     const held = gameLoyaltyOf(book, name);
@@ -178,7 +184,8 @@ export function gameLoyaltyLine(book: GameLoyaltyBook, names: readonly string[],
         : gameLoyaltyBand(held.value) === "leaving"
           ? "; has said they will leave soon unless things change"
           : "";
-    return `${name}: ${gameLoyaltyBand(held.value)}, enjoys ${tastes.likes.join(" and ")}, dislikes ${tastes.dislikes}${matter}`;
+    const drawn = wrote.has(keyOf(name)) ? "" : `, enjoys ${tastes.likes.join(" and ")}, dislikes ${tastes.dislikes}`;
+    return `${name}: ${gameLoyaltyBand(held.value)}${drawn}${matter}`;
   });
   return `How the companions feel about the company (let it colour what they say; never state the word or a number): ${lines.join(". ")}.`;
 }
