@@ -246,6 +246,15 @@ try {
     const quay = (await added())[1]!;
     assert.equal(quay.name, "Yanbo Quay");
     assert.equal((await overworld.overworldPlace(chat.id, await meta(), await world())).here, quay.id, `${id}: there`);
+    // Two hours from a town that is a part of it; by a hold, which only lies nearest on the map, a town of its own.
+    const hold = (await world()).world.places.find((place) => place.rank !== undefined && place.hold);
+    if (hold) {
+      await come("Lowmere", 0.08);
+      assert.equal((await added()).length, 2, `${id}: no town beside a town`);
+      await tell(`[place: name="${hold.name}" result="ok"] The gate of the hold.`);
+      await come("Lowmere", 0.08);
+      assert.equal((await added())[2]?.name, "Lowmere", `${id}: a town by the hold`);
+    }
 
     // A deleted reply takes its dungeon with it at the next one.
     await chats.removeMessage(opened);
