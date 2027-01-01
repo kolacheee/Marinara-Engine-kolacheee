@@ -1262,6 +1262,8 @@ A `startingGear` line may give money by its `worth` (Capability API 1.927), for 
 
 `party` on a pool of `sheet.live.pools` (Capability API 1.950) names a pool of the party sheet that the character pays from in a fight. The fight begins with no more in it than the party has, and what is spent of it comes off the party's pool, which gives it to another where that one `flips`.
 
+`raised` on the `invoke` of `cya` (Capability API 1.957) names a list whose rows make an invocation worth more, each once a fight: `{ "list": "stunts", "name": "name", "field": "invokes", "skill": "skill", "by": 1 }`. A row counts when its `field` column holds the id of the field the invoked aspect is written in and the roll is its `skill` (any skill where that is blank). The button names the row and shows the higher number.
+
 `below` on a check of `cya` (Capability API 1.952) is for a ruleset that reads the best die of a throw. The check goes well when that die shows less than the number: `{ "skills": ["turning"], "below": { "track": "ruin" } }`. The chance on the button and the result in the log follow it, whatever the ruleset's own results are called.
 
 `unarmed` on a condition of `cya` (Capability API 1.928) leaves whoever has weapons of their own with bare hands while it is on: `{ "id": "disarmed", "label": "Without a weapon", "own": { "dice": -1 }, "unarmed": true }`. `own` is then for the rest, a foe whose moves name no weapon. `states` in `cya.health.major` (Capability API 1.928) sets states on the sheet of somebody who took a major wound and is still up: `"states": { "status": "Wounded" }`.

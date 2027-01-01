@@ -847,6 +847,25 @@ export class RulesetCyaProvider implements CyaProvider {
     );
   }
 
+  /** A row not used yet this fight that betters invoking this field's aspect on such a roll. */
+  private raised(
+    unit: CyaUnit,
+    field: string,
+    of: { type: string; id: string },
+  ): { at: number; label: string; by: number } | undefined {
+    const from = this.cya.invoke?.raised;
+    if (!from) return undefined;
+    const used = fighterData(unit).raised ?? [];
+    for (const [at, row] of this.fighters.rows(unit, from.list).entries()) {
+      const label = String(row[from.name] ?? "").trim();
+      const skill = from.skill ? String(row[from.skill] ?? "").trim() : "";
+      if (!label || used.includes(at) || row[from.field] !== field) continue;
+      if (!skill || (of.type === "skill" && this.fighters.skillNamed(skill) === of.id))
+        return { at, label, by: from.by };
+    }
+    return undefined;
+  }
+
   /** Whether somebody bears a wound that lasts, or is at half of what they can take. */
   private wounded(unit: CyaUnit): boolean {
     const { health } = this.cya;
@@ -2249,14 +2268,19 @@ export class RulesetCyaProvider implements CyaProvider {
           Math.min(3, uses),
           (times) => worse(invoke.bonus * times, "cost") || (lost && better(invoke.bonus * times)),
         );
-      const offer = (id: string, label: string, free: boolean) => {
-        const helps = turns || more || (free && worse(invoke.bonus, "amount"));
+      const offer = (id: string, label: string, free: boolean, raised?: { at: number; label: string; by: number }) => {
+        const bonus = invoke.bonus + (raised?.by ?? 0);
+        const helps =
+          turns ||
+          more ||
+          (free && worse(invoke.bonus, "amount")) ||
+          (!!raised && ((lost && better(bonus)) || worse(bonus, "cost")));
         const cost = free || !price ? {} : { cost: this.price(price) };
         if (helps)
           options.push({
-            id: `invoke~${id}`,
-            label: `${invoke.label}: ${label}`,
-            chance: `+${invoke.bonus}`,
+            id: raised ? `invoke~${id}~${raised.at}` : `invoke~${id}`,
+            label: `${invoke.label}: ${label}${raised ? ` (${raised.label})` : ""}`,
+            chance: `+${bonus}`,
             // Whoever plays by themselves spends one only where it is enough.
             free: free && enough,
             ...cost,
@@ -2292,11 +2316,12 @@ export class RulesetCyaProvider implements CyaProvider {
             const id = `own-${from.list}-${at}`;
             if (label && !flow.paid.includes(id)) offer(`paid~${id}`, label, false);
           }
-      if ((lost || more) && pays && unit.side === "party")
+      if (pays && unit.side === "party")
         for (const field of invoke.fields ?? []) {
           const label = this.fighters.words(unit, field);
           const id = `own-field-${field}`;
-          if (label && !flow.paid.includes(id)) offer(`paid~${id}`, label, false);
+          const raised = this.raised(unit, field, of);
+          if (label && !flow.paid.includes(id) && (lost || more || raised)) offer(`paid~${id}`, label, false, raised);
         }
     }
     if (unit.side === "foe") return options.slice(0, 8);
@@ -2431,7 +2456,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const mine = unit.id === flow.actor ? "a" : "d";
     const thrown = flow[mine]!;
     const of = mine === "a" ? flow.choice! : flow.with!;
-    const [what, how, id] = option.id.split("~") as [string, string, string];
+    const [what, how, id, better] = option.id.split("~") as [string, string, string, string?];
     const throwAgain = (dark = 0, dice = 0) => {
       const next = throwCya(
         definition,
@@ -2473,8 +2498,13 @@ export class RulesetCyaProvider implements CyaProvider {
           said = "";
         } else this.mark(ctx, unit, this.owed(option)!, true);
       }
-      if (what === "invoke") lift(cya.invoke!.bonus);
-      else throwAgain();
+      if (what === "invoke") {
+        lift(cya.invoke!.bonus + (better ? cya.invoke!.raised!.by : 0));
+        if (better) {
+          const data = fighterData(unit);
+          data.raised = [...(data.raised ?? []), Number(better)];
+        }
+      } else throwAgain();
     } else if (what === "buy") {
       const buy = definition.resolution.buys!.find((one) => one.id === how)!;
       const times = Number(id);

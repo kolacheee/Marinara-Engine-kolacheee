@@ -150,7 +150,7 @@ function useForCarrier(
   stackId: string,
   live: RulesetLiveStates,
   roll: (sides: number) => number,
-  options: { more?: number; lasts?: number; newId?: () => string },
+  options: { more?: number; lasts?: number; newId?: () => string; keepsUnhurt?: boolean },
 ): { outcome: RulesetItemUseOutcome; live: RulesetLiveStates; revealed?: string } {
   const stack = stacks.find((each) => each.id === stackId);
   const holder = stack?.holder;
@@ -363,7 +363,7 @@ export async function useGameRulesetItemHeld(
   const committed = await applyGameInventoryChangeHeld(db, chatId, async (stacks, metadata) => {
     // A stale Game screen must not bypass the room's spend-and-submit operation.
     if (!options.room && hostsLiveRoom(metadata)) throw new ItemUseRefused("forbidden");
-    const done = useForCarrier(context, book.itemOf, stacks, stackId, stored, roll, { more, lasts });
+    const done = useForCarrier(context, book.itemOf, stacks, stackId, stored, roll, { more, lasts, keepsUnhurt: true });
     if (!done.outcome.ok) throw new ItemUseRefused(done.outcome.reason, done.outcome.heldBy);
     // Taking up what the use creates and losing what a worn item sustained change this
     // same row. Apply both on top of the use, inside the caller's transaction.

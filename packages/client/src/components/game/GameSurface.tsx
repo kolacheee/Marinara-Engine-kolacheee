@@ -11126,7 +11126,9 @@ function GameSurfaceComponent({
                       ? "ui.game.gamesurfacecomponent.itemUseNeedsUnmet"
                       : reason === "dead"
                         ? "ui.game.gamesurfacecomponent.itemUseDead"
-                        : "ui.game.gamesurfacecomponent.itemUseFailed",
+                        : reason === "unhurt"
+                          ? "ui.game.gamesurfacecomponent.itemUseUnhurt"
+                          : "ui.game.gamesurfacecomponent.itemUseFailed",
             { item: label, held },
           ),
         );
