@@ -139,6 +139,20 @@ import { createGameMetaLoaders } from "./game-meta-loaders.js";
 import { startingMapEmoji } from "./starting-map-emoji.js";
 import type { DB } from "../../db/connection.js";
 
+/** The cards a setup without a persona wrote, with the player's own called "Player": the one under the name the world's
+ *  maker gave them, or the only one where nobody else is in the party. */
+export function setupCardsWithPlayer<T extends Record<string, unknown>>(
+  cards: T[],
+  madeName: string | undefined,
+  nobodyElse: boolean,
+): T[] {
+  const made = madeName ? normalizeCharacterLookupName(madeName) : "";
+  const isPlayers = ({ name }: T) =>
+    typeof name === "string" &&
+    ((nobodyElse && cards.length === 1) || (!!made && normalizeCharacterLookupName(name) === made));
+  return cards.map((card) => (isPlayers(card) ? { ...card, name: "Player" } : card));
+}
+
 export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, ActiveAgentRun> | undefined) {
   const { loadGameAvatarLookup, buildHydratedGameMeta } = createGameMetaLoaders(db);
 
@@ -392,9 +406,15 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         : null;
     if ((setupData.characterCards && Array.isArray(setupData.characterCards)) || (setupSheets?.names.size ?? 0) > 0) {
       const rulesetSheets = setupSheets;
-      const generated = Array.isArray(setupData.characterCards)
+      // Without a persona the game calls the player "Player" and shows the name the world's maker gave them. A card the
+      // setup wrote under that name joined the party beside them as a companion (Sonnet builder playtest, 2027-01-01).
+      const alone = !currentRoomGeneration() && !rpgContext.personaName;
+      const madeName = alone ? (await loadGameWorld(db, chatId, meta))?.edits?.player?.name : undefined;
+      const nobodyElse = alone && !setupConfig?.partyCharacterIds?.length && !args.chatCharacterIds.length;
+      const written = Array.isArray(setupData.characterCards)
         ? (setupData.characterCards as Array<Record<string, unknown>>)
         : [];
+      const generated = alone ? setupCardsWithPlayer(written, madeName, nobodyElse) : written;
       // A party member with a sheet the Game Master's setup left out still gets a card, or their
       // sheet would never reach the game.
       const carded = new Set(

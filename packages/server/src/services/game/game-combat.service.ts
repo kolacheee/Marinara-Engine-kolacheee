@@ -24,7 +24,6 @@ import { z } from "zod";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
-import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { resolveCombatRound, type CombatantStats } from "./combat.service.js";
 import { parseMeta } from "./game-chat-records.js";
 import { loadGameFightItems, loadGameFightUseEffects } from "./game-inventory.service.js";
@@ -33,6 +32,7 @@ import { GameRouteRefusal } from "./game-request-results.js";
 import { gameBattlefieldHere } from "./made-battlefield.service.js";
 import { resolveTacticalStartPreferences } from "./tactical-battlefield.service.js";
 import { resolveCombatWeather } from "./weather.service.js";
+import { gameFightWeather } from "./world-weather.service.js";
 
 /** Why an item the fight does not offer is refused: one nobody holds, one of the ruleset's items with
  *  no use (or, in screen-played Tactical, any of them), or any item of Game Mode's own that the ruleset
@@ -168,6 +168,7 @@ export function createGameCombat(db: DB) {
         (meta.gameDungeonMap as { set?: string } | null | undefined)?.set,
       );
 
+    const sky = await gameFightWeather(db, chatId, meta);
     let state: TacticalCombatState;
     let opening: { before: TacticalCombatState; events: TacticalEvent[] } | undefined;
     try {
@@ -178,9 +179,10 @@ export function createGameCombat(db: DB) {
             ? undefined
             : (weather ??
               resolveCombatWeather(
-                meta.gameWeather ?? (await createGameStateStorage(db).getLatestCommitted(chatId))?.weather,
+                sky.weather,
                 environment,
                 here ? undefined : preferences.battlefield?.exposure,
+                sky.place,
               )),
         difficulty,
         ...(gameWorldElementSet(meta) ? { elements: gameWorldElementSet(meta) } : {}),

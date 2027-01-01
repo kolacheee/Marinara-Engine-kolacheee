@@ -46,7 +46,7 @@ import { storyAhead, storyWaits } from "./story-ahead.service.js";
 import { gameStorySpends, keepStorySpend } from "./story-item-uses.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { storyTakenText } from "./story-shift.js";
-import { gameStoryClock, type GameTime } from "./time.service.js";
+import { gameLimitClock, type GameTime } from "./time.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
 
@@ -200,7 +200,7 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
   const ahead = await storyAhead(db, chatId, meta, world, story, replies);
   for (const quest of storyObjectivesAhead(story, state, ahead?.state ?? state, {
     turn: replies.all.length - (replies.carried?.tags ? 1 : 0) + (replies.carried?.replies ?? 0) + 1,
-    clock: gameStoryClock(meta.gameTime),
+    clock: gameLimitClock(meta.gameTime, meta.gameWorld),
   })) {
     if (!quest.summary) continue;
     if (quest.done || quest.failed) {
@@ -231,7 +231,15 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
         : {}),
     });
   }
-  return { open, ended, waiting: open.some((quest) => quest.reached) || (!!ahead && storyWaits(story, ahead)) };
+  // The last quest is over and the next one begins with the next reply: the log stood empty, as if the story were too
+  // (Sonnet builder playtest, 2027-01-01).
+  const next =
+    !open.length && !!ahead && storyObjectives(story, ahead.state).some((quest) => !quest.done && !quest.failed);
+  return {
+    open,
+    ended,
+    waiting: next || open.some((quest) => quest.reached) || (!!ahead && storyWaits(story, ahead)),
+  };
 }
 
 export function createCompanyTalk(db: DB) {

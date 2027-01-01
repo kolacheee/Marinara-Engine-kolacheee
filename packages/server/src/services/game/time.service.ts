@@ -121,7 +121,22 @@ export function gameClockMinutes(time: unknown): number | undefined {
 
 /** The clock a story counts by. A game that has just begun has saved no time yet and starts at its first morning: without
  *  that, a time limit begun with the game never ran out (Sonnet builder playtest, 2026-12-31). */
-export const gameStoryClock = (time: unknown): number | undefined => gameClockMinutes(time ?? createInitialTime());
+export const gameStoryClock = (time: unknown, world?: unknown): number | undefined =>
+  gameClockMinutes(time ?? gameFirstTime(world));
+
+/** The same for its time limits. Before the opening is told, a game whose maker chose no hour has none: the opening sets
+ *  it, and a limit counted from the usual morning was hours short in a story that opens at night. */
+export const gameLimitClock = (time: unknown, world: unknown): number | undefined =>
+  time || gameBeginHour(world) !== undefined ? gameStoryClock(time, world) : undefined;
+
+const gameBeginHour = (world: unknown) =>
+  (world as { edits?: { begins?: { hour?: number } } } | null | undefined)?.edits?.begins?.hour;
+
+/** The time a game begins at: the hour its world's maker chose, or the usual morning. */
+export function gameFirstTime(world: unknown): GameTime {
+  const hour = gameBeginHour(world);
+  return hour === undefined ? createInitialTime() : { ...createInitialTime(), hour, minute: 0 };
+}
 
 export function isTimeOfDayLabel(action: string): action is TimeOfDay {
   return ["dawn", "morning", "afternoon", "evening", "night", "midnight"].includes(action);

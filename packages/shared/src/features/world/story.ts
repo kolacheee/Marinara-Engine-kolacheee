@@ -1708,7 +1708,9 @@ function storyLastsLeft(when: StoryEvent["when"], since: StoryMoment, now: Story
   if (when.on !== "lasts") return null;
   // Set in the reply numbered `since.turn`: the player has as many turns of their own after it, all of the last one too.
   if ("turns" in when) return { turns: Math.max(0, since.turn + when.turns + 1 - now.turn) };
-  if (now.clock === undefined || since.clock === undefined) return null;
+  if (now.clock === undefined) return null;
+  // Begun before the game had a time (its opening): none of it is gone yet.
+  if (since.clock === undefined) return { minutes: when.hours * 60 };
   return { minutes: Math.max(0, since.clock + when.hours * 60 - now.clock) };
 }
 
@@ -2140,7 +2142,12 @@ export function storyConditionsHold(
 }
 
 /** Who travels with the party, by person id (1.349), and how many it is when known (1.360). */
-export type StoryParty = ReadonlySet<string> & { readonly partySize?: number; readonly facts?: StoryFacts };
+export type StoryParty = ReadonlySet<string> & {
+  readonly partySize?: number;
+  readonly facts?: StoryFacts;
+  /** Who travels along is known, so somebody a story sends away who isn't here cannot leave. */
+  readonly known?: boolean;
+};
 
 /** What the world is like for a story's conditions (1.888); what is left out is not known, and holds for nothing. */
 export interface StoryFacts {
@@ -2170,14 +2177,16 @@ export function storyPartyOf(
   facts?: StoryFacts,
 ): StoryParty {
   const wanted = new Set((names ?? []).map((name) => name.trim().toLowerCase()).filter(Boolean));
-  const ids: Set<string> & { partySize?: number; facts?: StoryFacts } = new Set<string>();
+  const ids: Set<string> & { partySize?: number; facts?: StoryFacts; known?: boolean } = new Set<string>();
   if (facts) ids.facts = facts;
   if (partySize !== undefined) ids.partySize = partySize;
+  if (names) ids.known = true;
   if (!wanted.size) return ids;
   const named = new Set<string>();
   for (const list of storyConditionLists(story))
     for (const condition of storyConditionsFlat(list)) if ("party" in condition) named.add(condition.party);
   for (const known of story.knowledge) if (known.person) named.add(known.person);
+  for (const event of story.events) for (const action of event.do) if ("dismiss" in action) named.add(action.dismiss);
   for (const personId of named) {
     const person = storyPerson(game, personId);
     if (person?.named && wanted.has(person.name.trim().toLowerCase())) ids.add(personId);
@@ -2607,10 +2616,18 @@ function applyActions(story: StoryScript, event: StoryEvent, flags: StoryState["
   let ending: string | undefined;
   let music: string | null | undefined;
   const seasons: Array<[string, WorldSeason | null]> = [];
-  const branches = event.do.some((action) => action.if !== undefined);
+  let branches = event.do.some((action) => action.if !== undefined);
+  const joined = new Set<string>();
   const acts: number[] = [];
   for (const [index, action] of event.do.entries()) {
     if (action.if && !storyConditionsHold(action.if, flags, party)) continue;
+    // Somebody who never joined cannot leave: the player was asked to remove a stranger from the party (Sonnet builder
+    // playtest, 2027-01-01).
+    if ("dismiss" in action && party?.known && !party.has(action.dismiss) && !joined.has(action.dismiss)) {
+      branches = true;
+      continue;
+    }
+    if ("recruit" in action) joined.add(action.recruit);
     acts.push(index);
     if ("music" in action) music = action.music;
     if ("season" in action)
@@ -3572,13 +3589,15 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     if (event.when.on !== "lasts" && !(event.repeat && event.when.on === "flags" && storyReadsWorld(event.if)))
       continue;
     const holds = !ended && (event.repeat === true || !fired[event.id]) && storyConditionsHold(event.if, flags, party);
-    if (holds && lasting[event.id] && !(event.when.on === "lasts" && thisTurn.has(event.id))) continue;
-    if (!holds && !lasting[event.id]) continue;
-    if (holds) lasting[event.id] = moment;
+    const before = lasting[event.id];
+    // One begun before the game had a time counts from the first time it has.
+    const untimed = before && before.clock === undefined && moment.clock !== undefined;
+    if (holds && before && !untimed && !(event.when.on === "lasts" && thisTurn.has(event.id))) continue;
+    if (!holds && !before) continue;
+    const since = untimed ? { ...before, clock: moment.clock } : moment;
+    if (holds) lasting[event.id] = since;
     else delete lasting[event.id];
-    prepend.push(
-      storyRecord({ lasts: { id: event.id, ...(holds ? { since: moment } : {}) }, set: [], show: [] }, "engine"),
-    );
+    prepend.push(storyRecord({ lasts: { id: event.id, ...(holds ? { since } : {}) }, set: [], show: [] }, "engine"));
   }
 
   const { exposures: exposuresNow, held: heldNow } = storyState(story, ledger);

@@ -65,6 +65,11 @@ const snow: CombatWeather = { ...rain, type: "snow" };
   assert.ok(flare("spaceship", "exposed") >= 2, "the hero and the foe both");
   assert.equal(resolveCombatWeather("radiation", "a spacewalk along the hull")?.exposure, "exposed");
   assert.equal(resolveCombatWeather("radiation", "the bridge")?.exposure, "unknown");
+  assert.equal(
+    resolveCombatWeather("solar_flare", "spaceship", "sheltered", "Meridian Dawn — Outer Hull")?.exposure,
+    "exposed",
+    "where the story has the party decides over the board it is fought on",
+  );
 }
 // Exercise the director's actual round boundary so dropping weather en route to
 // scripted mechanics cannot silently bypass the shared elemental rules.

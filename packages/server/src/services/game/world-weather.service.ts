@@ -31,6 +31,7 @@ import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { gameRepliesBefore } from "./game-market.service.js";
 import { loadGameWorld } from "./game-world.service.js";
+import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { gamePartyPlace } from "./made-battlefield.service.js";
 import { createInitialTime, type GameTime } from "./time.service.js";
 import { inferBiome, weatherDescription, type WeatherState } from "./weather.service.js";
@@ -181,4 +182,23 @@ export async function gameWeatherNow(
       until: standing?.until ?? minutes + GAME_WEATHER_FORCED_MINUTES,
     },
   };
+}
+
+/** The weather a fight starts in and where the story has the party: what the Game Master holds the place at,
+ *  told in the very reply that starts the fight or before it, else what the chat keeps. */
+export async function gameFightWeather(
+  db: DB,
+  chatId: string,
+  meta: Record<string, unknown>,
+): Promise<{ weather: unknown; place?: string }> {
+  const states = createGameStateStorage(db);
+  const place = (await states.getLatest(chatId))?.location?.trim() || undefined;
+  const held = await gameWeatherNow(db, chatId, meta, place ? { location: place } : {}).catch((err) => {
+    logger.warn(err, "Game weather: could not read what holds over the fight in chat %s", chatId);
+    return null;
+  });
+  const weather = held?.held?.weather
+    ? held
+    : (meta.gameWeather ?? (await states.getLatestCommitted(chatId))?.weather ?? undefined);
+  return { weather, ...(place ? { place } : {}) };
 }

@@ -12,6 +12,8 @@ import {
   omitCharacterTrackerFields,
   parseTrackerHiddenFields,
   personaStatMin,
+  worldPlayerLooks,
+  type WorldEdits,
   type CharacterTrackerField,
   type PersonaStatBar,
   type RPGStatsConfig,
@@ -62,6 +64,30 @@ export async function buildCharacterContext(
     ctx += `</character>\n\n`;
   }
   return ctx;
+}
+
+/** Without a persona, whom the world's maker made the player: still "Player" to the fight, as on the game's own cards. */
+export function withMakersPlayer<T extends { personaName: string; personaCtx: string; found: boolean }>(
+  identity: T,
+  chatMeta: Record<string, unknown> | null,
+): T {
+  const player = identity.found
+    ? undefined
+    : (chatMeta?.gameWorld as { edits?: WorldEdits } | null | undefined)?.edits?.player;
+  const name = typeof player?.name === "string" ? player.name.trim() : "";
+  const looks = player ? worldPlayerLooks(player) : "";
+  if (!name && !looks) return identity;
+  return {
+    ...identity,
+    personaCtx: [
+      `Name: ${identity.personaName}`,
+      name &&
+        `${identity.personaName} is ${name}: write "${identity.personaName}" wherever the fight's data names them, and "${name}" in anything told to the player.`,
+      looks && `They are ${looks}.`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  };
 }
 
 /** A ruleset game with no persona plays its first character card as the player, as its sheets, bags

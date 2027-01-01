@@ -63,6 +63,7 @@ import {
   loadGameInventoryItemBook,
 } from "./game-inventory.service.js";
 import { resolveCombatWeather } from "./weather.service.js";
+import { gameFightWeather } from "./world-weather.service.js";
 import { gameClockMinutes, type GameTime } from "./time.service.js";
 import { addGameLoot, planGameVictoryLoot, planMarinaraVictoryLoot } from "./game-loot.service.js";
 import { rollDieSecurely } from "./dice-rng.js";
@@ -1156,9 +1157,8 @@ export function createCombatDirectorSessions(
         const committedWeather = (await createGameStateStorage(db).getLatestCommitted(input.chatId))?.weather;
         // Restores rewind the committed scene without rewinding campaign metadata.
         // Fresh starts still prefer metadata, which may be newer than the accepted scene.
-        const weatherSource = checkpointRestore
-          ? (committedWeather ?? meta.gameWeather)
-          : (meta.gameWeather ?? committedWeather);
+        const told = await gameFightWeather(db, input.chatId, meta);
+        const weatherSource = checkpointRestore ? (committedWeather ?? meta.gameWeather) : told.weather;
         // An invented sheet's open choices are filled by how it fights, so it is given its tactics now,
         // from the same unit and seed the fight would later give them from, and both read the same.
         for (const enemy of input.enemies) {
@@ -1539,6 +1539,7 @@ export function createCombatDirectorSessions(
               weatherSource,
               environment,
               here ? undefined : battlefield.battlefield?.exposure,
+              told.place,
             ),
             // The setting's own elements, when its kit names them.
             ...(elements ? { elements } : {}),
