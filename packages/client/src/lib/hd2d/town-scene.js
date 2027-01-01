@@ -616,7 +616,9 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // the near (south) edge of the town drops a storey so the street behind stays readable
     if (P.walls && !P.walls.old && P.basis !== 'port' && L.y > P.walls.y1 - 5) st = Math.min(st, 2);
     if (L.f === 'N') st = Math.min(st, L.street === 'square' ? 2 : 2), st = L.street === 'alley' || L.street === 'lane' ? 1 : st;
-    lotSt.set(L.id, st);
+    // a company building the party has grown: the storeys it added stand on top (business plan step 6, 2027-01-01)
+    const grown = owned ? CH?.grown?.[L.plot ?? L.id] ?? null : null; lotSt.set(L.id, st);   // (neighbours go by the height as first built)
+    if (grown?.up) st += Math.min(4, grown.up);
     // eastern: posts on the low street houses, never stripes on a hall
     const timber = r() < sty.timber && st > 1 && (!XK || XK.timber) && !(XK?.paper && (st > 2 || L.dist === 'rich' || L.dist === 'ware')), wallK0 = pick(sty.walls), fringe = XK?.name === 'cyber' && (P.rank | 0) === 0 && L.id % 5 !== 0, wallK = fringe ? ['brick_old', 'plaster_ochre', 'brick_old', 'plaster_white'][L.id % 4] : wallK0, gk = fringe ? 'plaster' : pick(sty.ground), groundK = gk === 'plaster' ? wallK : gk;   /* a cyber village is the fringe: corrugated sheet and prefab panel, the odd brick block (cyber rewrite panel 1 2027-01-01: the town's brick mid-rises) */
     // the block's own roof, from the block's own stream: the same whichever house in it is drawn first (one may be burned)
@@ -776,6 +778,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
           // a small gold house on the board: walls, then a roof stepped up to its ridge
           lbox('gold', a - .06, -.14, 1.75, a + .06, -.02, 1.85, 16, 16, ''); for (const [rw, r0, r1] of [[.1, 1.85, 1.89], [.065, 1.89, 1.93], [.03, 1.93, 1.97]]) lbox('gold', a - rw, -.14, r0, a + rw, -.02, r1, 16, 16, '');
           for (const c of [-.22, .22]) lbox('iron', a + c - .02, -.13, 2.08, a + c + .02, 0, 2.14, 16, 16, ''); });
+        // a cellar dug under it: slanted cellar doors beside the front door; bays built on: a lean-to across the back, where the yard behind is free
+        if (owned && grown?.cellar) group(() => { const c = a + .95 <= W - .2 ? a + .95 : a - .95; lbox('wood', c - .34, -.8, 0, c + .34, -.06, .2, 32, 32, ''); lbox('iron', c - .02, -.82, .02, c + .02, -.06, .22, 16, 16, ''); for (const x of [-.18, .18]) lbox('iron', c + x - .05, -.5, .2, c + x + .05, -.42, .24, 16, 16, ''); });
+        if (owned && grown?.annex) { const [fx, fy] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[L.f], back = fy ? Array.from({ length: L.w }, (_, i) => [L.x + i, fy > 0 ? L.y - 1 : L.y + L.d]) : Array.from({ length: L.d }, (_, j) => [fx > 0 ? L.x - 1 : L.x + L.w, L.y + j]);
+          if (back.every(([x, y]) => at(x, y) === 'yard')) group(() => { const h = GH * .82; lbox(groundK, .25, D, 0, W - .25, D + 1.15, h, 64, 64, 'tb'); lbox(roofK, .12, D - .05, h, W - .12, D + 1.3, h + .14, 64, 64, ''); lbox('wood', W / 2 - .3, D + 1.15, 0, W / 2 + .3, D + 1.19, 1.3, 32, 32, ''); }); }
         lbox('door', a - hw, -.03, .16, a + hw, 0, 1.45, 32, 32, ''); lbox('stone', a - hw - .1, -.08, .16, a - hw, 0, 1.55, 32, 32, ''); lbox('stone', a + hw, -.08, .16, a + hw + .1, 0, 1.55, 32, 32, '');
         lbox('stone', a - hw - .1, -.08, 1.45, a + hw + .1, 0, 1.58, 32, 32, ''); lbox('stone', a - hw - .14, -.32, 0, a + hw + .14, 0, .1, 32, 32, '');   // jambs, lintel, step
         lbox('iron', a + .18, -.06, .75, a + .24, -.03, .82, 16, 16, '');
