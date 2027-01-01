@@ -246,6 +246,9 @@ function place(G: Grid, r: Rnd, slot: number, n: number, box: DungeonRoom | null
     if (G.props[i]! >= 0) continue;
     // never in front of a doorway (round-40 panel: a freezer in a lab's door): a cell beside open floor outside its room
     if (box && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([dx, dy]) => { const x = c.x + dx!, y = c.y + dy!; return (x < box.x || x >= box.x + box.w || y < box.y || y >= box.y + box.h) && G.floor(x, y); })) continue;
+    // nor in a door opening itself: a cell walled on two opposite sides and open on the other two (round-47 panel)
+    if (!G.walkOver(slot) && !G.floor(c.x - 1, c.y) && !G.floor(c.x + 1, c.y) && G.open(c.x, c.y - 1) && G.open(c.x, c.y + 1)) continue;
+    if (!G.walkOver(slot) && !G.floor(c.x, c.y - 1) && !G.floor(c.x, c.y + 1) && G.open(c.x - 1, c.y) && G.open(c.x + 1, c.y)) continue;
     G.props[i] = slot;
     if (!walkOver && !G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) {
       G.props[i] = -1;
