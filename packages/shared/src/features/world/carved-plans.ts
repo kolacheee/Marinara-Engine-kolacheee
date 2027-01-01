@@ -251,8 +251,11 @@ function inOpening(G: Grid, x: number, y: number): boolean {
   return false;
 }
 
-function place(G: Grid, r: Rnd, slot: number, n: number, box: DungeonRoom | null, where: Where, walkOver = false): number {
+function place(G: Grid, r0: Rnd, slot: number, n: number, box: DungeonRoom | null, where: Where, walkOver = false): number {
   let put = 0;
+  // its own stream, one draw from the plan's per call, so how many tries a rule takes never moves the plan after it (round-49 panels)
+  let t = (Math.floor(r0() * 4294967296) >>> 0) || 1;
+  const r: Rnd = () => { t = (t + 0x6d2b79f5) >>> 0; let z = t; z = Math.imul(z ^ (z >>> 15), z | 1); z ^= z + Math.imul(z ^ (z >>> 7), z | 61); return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
   const pool = G.cells(box, where);
   for (let tries = 0; put < n && pool.length && tries < n * 6; tries++) {
     const k = Math.floor(r() * pool.length);
