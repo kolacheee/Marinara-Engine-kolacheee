@@ -176,6 +176,15 @@ assert.deepEqual(issuesOf([{ ...plain, id: "one", steps: [{ text: "Wait.", done:
   assert.equal(setupStoryPromptText(game, null), "");
 }
 
+// What the story hands over is not handed over again by the Game Master under another name.
+{
+  const { withoutGiftsAgain } = await import("../../../packages/server/src/services/game/story-gifts.js");
+  const given = '[inventory: action="add" item="Cowl Talisman" result="ok"]';
+  const rope = '[inventory: action="add" item="rope"]';
+  assert.equal(withoutGiftsAgain(`Here.[inventory: action="add" item="the talisman"]${rope}`, given), `Here.${rope}`);
+  assert.equal(withoutGiftsAgain(rope, ""), rope);
+}
+
 // Somebody only talked of has not been met: they have to speak, or stand in the telling itself.
 {
   const meeting = checkStoryScript(game, {
@@ -194,6 +203,13 @@ assert.deepEqual(issuesOf([{ ...plain, id: "one", steps: [{ text: "Wait.", done:
       party: [],
     } as StoryTurnWorld).tells.length > 0;
   assert.equal(met(`[Guard] [main] [neutral]: "${friend.name} keeps the lantern. Come on."`), false);
+  for (const told of [
+    `Word in the lane is that ${friend.name} has not yet come down from the mill.`,
+    `The cook asks about ${friend.name}.`,
+    `A letter from ${friend.name} lies on the desk.`,
+  ])
+    assert.equal(met(told), false, told);
+  assert.equal(met(`${friend.name} waits for you at the gate.`), true);
   assert.equal(met(`${friend.name} looks up from the bench.`), true);
   assert.equal(met(`[${friend.name}] [main] [neutral]: "You're late."`), true);
 }

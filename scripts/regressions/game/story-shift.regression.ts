@@ -193,6 +193,14 @@ assert.equal(storyClockLag(watch, { hour: 21, minute: 0 }), 90);
 assert.equal(storyClockStands(watch, { hour: 22, minute: 30 }), true);
 assert.equal(storyClockStands(watch, { hour: 10, minute: 30 }), false);
 assert.equal(storyDayPartLag(watch, { hour: 22, minute: 30 }), 0);
+// "By midday" the telling has come to midday: the first light before it is over.
+assert.equal(
+  storyDayPartLag(
+    "At first light you pass the sawyers. You climb all day.\n\nBy midday on the fourth day of spring, the winding houses come into view.",
+    { hour: 13, minute: 0 },
+  ),
+  0,
+);
 const bell = "The town bell strikes twice. Day 2. Two in the morning.";
 assert.equal(storyDayPartLag(bell, { hour: 1, minute: 54 }), 6, "two at night is no morning (playtest N57)");
 assert.equal(storyDayPartLag("You stop at nine in the evening.", { hour: 15, minute: 0 }), 360);
