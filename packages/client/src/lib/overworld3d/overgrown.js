@@ -149,11 +149,22 @@ function camp(K, F) {
   for (let i = 0; i < 3; i++) box(K, F, 'wood', .07, .06, .07, -.45 + i * .08, -.05, .22);
 }
 
+/** Nuclear winter's landmark where the fallen city had its stadium: the cracked cooling towers of the plant that failed,
+ *  their concrete stained, one broken open at the rim, snow drifted at their feet (panel 2027-01-01). */
+function coolingTowers(K, F, sz, big) {
+  const n = big ? 2 : 1;
+  for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * sz * .5, r = sz * .2, h = sz * .62, pts = [];
+    for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector2(r * (1 - .38 * Math.sin(Math.PI * Math.min(1, t * 1.15))), t * h)); }
+    const g = new THREE.LatheGeometry(pts, 20, 0, i === 0 ? Math.PI * 1.78 : Math.PI * 2); g.translate(x, 0, 0); K.push('#a8a49c', F.apply(g));   // the first one broken open on its far side
+    const gi = g.clone(); gi.scale(-1, 1, 1); gi.translate(2 * x, 0, 0); K.push('#5a5650', F.apply(gi));   // its dark inside face
+    box(K, F, '#3a3834', .012, h * .5, .012, x + r * .78, h * .15, r * .35);   // a crack down the shell
+    box(K, F, '#eef2f4', r * 2.2, .02, r * 2.2, x, -.03, 0); }   // snow drifted round the foot
+}
 /** The settlement style for an overgrown world: modern.js's town, held and patched, behind the wasteland's barricade. */
 export function overgrownStyle(scrap) {
   return {
     ...MODERN, name: 'overgrown', house: holdHouse, walls: scrap.walls, get noWalls() { return LOOK === 'flooded'; },   // the drowned holdouts have no wall: the water is their moat
-    centre: camp, fill: scrap.fill,
+    centre: camp, fill: scrap.fill, get castle() { return LOOK === 'frozen' ? coolingTowers : MODERN.castle; },
     lamp: null, turbine: null, lighthouse: false, ship: null, stoneKey: 'concrete',
   };
 }

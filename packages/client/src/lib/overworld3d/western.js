@@ -39,6 +39,14 @@ function windows(K, F, w, y, z, n) {
  *  homestead with its corral. */
 function house(K, F, w, d, storeys, c) {
   const R = c.R, zone = c.zone ?? 1;
+  // a frontier town is one street of stores and a thin scatter of houses behind it: most back lots stay open range,
+  // with a cactus, a woodpile or a wagon (panel 2027-01-01: a grid of two hundred cottages read as a suburb)
+  if (zone > 0 && R() < (zone === 1 ? .4 : .7)) { const k = R();
+    if (k < .5) for (let i = 0, n = 1 + Math.floor(R() * 2); i < n; i++) { const x = (R() - .5) * w * .7, z = (R() - .5) * d * .7, h = .1 + R() * .08;
+      cyl(K, F, '#5a7a44', .014, .016, h, x, -.03, z, 6); if (R() < .7) { box(K, F, '#5a7a44', .04, .012, .012, x + .02, h * .5, z); box(K, F, '#5a7a44', .012, .05, .012, x + .04, h * .5, z); } }   // saguaro
+    else if (k < .75) { box(K, F, '#8a6a48', .12, .05, .06, 0, -.03, 0); for (const x of [-.05, .05]) cyl(K, F, '#3a2a20', .025, .025, .01, x, -.005, .035, 8); box(K, F, '#e4dcc4', .1, .04, .07, 0, .02, 0); }   // a covered wagon
+    else box(K, F, 'wood', .1, .04, .05, 0, -.03, 0);   // a woodpile
+    return; }
   const apron = Math.min(.12, d * .26), depth = d - apron, H = F.sub(0, 0, -apron / 2), z = depth / 2;
   if (zone === 0) {   // a store on the main street
     const key = R() < .35 ? BARE : PAINT[Math.floor(R() * PAINT.length)], up = storeys >= 2 && R() < .45, h = up ? SH * 2 : SH * 1.2;

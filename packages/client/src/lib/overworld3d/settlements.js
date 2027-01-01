@@ -107,7 +107,7 @@ function planOne(W, s) {
   if (!streets.length) { const ang = R() * 3.14; const r = 1 + rank; streets.push({ pts: [[M[0] - Math.cos(ang) * r, M[1] - Math.sin(ang) * r], M, [M[0] + Math.cos(ang) * r, M[1] + Math.sin(ang) * r]], hw: .2, main: true }); }
   // ---- a harbour street (modern ports): from the centre straight to the waterfront, where the first wharf goes
   let harbourEnd = null;
-  if (ST?.harbour && s.shore && ((s.tags || []).includes('harbor') || (s.tags || []).includes('port'))) {
+  if (ST?.harbour && s.shore && (s.tags || []).some((t) => /^(port|docks)$|harbou?r/.test(t))) {
     const [hx, hz] = s.shore.dir, l = Math.hypot(hx, hz) || 1, ux = hx / l, uz = hz / l; let t = 0;
     while (t < 20 && din(M[0] + ux * (t + .5), M[1] + uz * (t + .5)) > .2) t += .5;
     if (t > 1) { harbourEnd = [M[0] + ux * (t + .3), M[1] + uz * (t + .3)]; streets.push({ pts: [M, harbourEnd], hw: .22, main: true }); } }
@@ -271,6 +271,8 @@ function buildOne(W, s, K, o) {
     const u = dx * ca + dz * sa, v = -dx * sa + dz * ca;
     const palette = hash2(Math.floor(u / 3.2), Math.floor(v / 3.2), roofSeed), district = Math.floor(palette * 4);
     const detail = hash2(Math.round(x * 80), Math.round(z * 80), roofSeed + 19);
+    // the haunted country (gothic horror): dark slate and blackened thatch, never cheerful red tile (panel 2027-01-01)
+    if (W.data?.variant === 'haunted') return { district, roof: detail < .75 ? 'roof_slate' : detail < .88 ? 'roof_thatch#b0a488' : 'roof_brown#a09a98', turn: (district % 2 === 0) !== (detail < .18), hip: detail > .72, height: [.9, 1, 1.22, 1.1][district] + detail * .16 };
     return { district, roof: made && hash2(Math.round(x * 40), Math.round(z * 40), roofSeed + 7) < .8 ? made : palette < .6 ? 'roof_terra' : palette < .7 ? 'roof_slate' : palette < .875 ? 'roof_thatch' : 'roof_brown#a6a2a0',
       turn: (district % 2 === 0) !== (detail < .18), hip: detail > .72,
       height: [.82, .9, 1.12, 1][district] + detail * .12 };

@@ -2,7 +2,7 @@
 // Three looks over the fantasy family (sub-settings plan): Norse (kit variant 'norse'), Arabian ('arabian') and pirate
 // ('pirate'). Each is a full town style, like western.js: its own houses by zone, a big building, a hall, a temple, a square.
 import * as THREE from 'three';
-import { box, gable, hip, cyl, spire, TD } from './kit.js';
+import { box, gable, hip, cyl, spire, TD, Frame } from './kit.js';
 
 const SH = 7 / TD;
 const SNOW = (winter, k) => (winter ? 'roof_snow' : k);
@@ -165,3 +165,42 @@ export const PIRATE = {
   castle: fort, hall: tavern, church: pChurch, centre: pCentre,
   walls: null, noWalls: true, stalls: false, plaza: 'dirt', windmill: false, watermill: false, lighthouse: true, turbine: null, stoneKey: 'limestone', millRoof: TILE,
 };
+
+// ---------------------------------------------------------------- ships at anchor off the ports (decor.js calls style.ship)
+/** a pointed hull, as styles.js hullGeo draws the junk's */
+function hull(len, beam, depth, sweep = 0) {
+  const sh = new THREE.Shape(); sh.moveTo(-len / 2, 0); sh.quadraticCurveTo(-len * .3, -beam * .55, 0, -beam * .5); sh.quadraticCurveTo(len * .3, -beam * .55, len / 2, 0);
+  sh.quadraticCurveTo(len * .3, beam * .55, 0, beam * .5); sh.quadraticCurveTo(-len * .3, beam * .55, -len / 2, 0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, depth, 0);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (p.getY(i) < depth / 2) { p.setX(i, x * .85); p.setZ(i, p.getZ(i) * .5); } else p.setY(i, p.getY(i) + sweep * (2 * x / len) ** 2); }
+  g.computeVertexNormals(); return g;
+}
+/** A longship: a long low hull rising to a curled prow and stern, a row of painted shields, one striped square sail. */
+function longship(K, x, z, ang, s = 1) {
+  const F = new Frame(x, -.05, z, -ang), len = 1.3 * s, beam = .26 * s;
+  K.push('#4a3626', F.apply(hull(len, beam, .09 * s, .07 * s)));
+  for (const e of [-1, 1]) { const g = new THREE.TorusGeometry(.05 * s, .012 * s, 4, 8, Math.PI * 1.3); g.rotateY(e > 0 ? 0 : Math.PI); g.translate(e * len * .5, .2 * s, 0); K.push('#4a3626', F.apply(g)); }   // the curled prow and stern
+  for (let i = 0; i < 7; i++) for (const sd of [-1, 1]) { const g = new THREE.CylinderGeometry(.028 * s, .028 * s, .006, 8); g.rotateX(Math.PI / 2); g.translate(-len * .3 + i * len * .1, .1 * s, sd * beam * .34); K.push(['#a83a2a', '#e8d8a8', '#2a4a6a'][(i + (sd > 0 ? 1 : 0)) % 3], F.apply(g)); }
+  cyl(K, F, '#3a2a1e', .008, .006, .5 * s, 0, .09 * s, 0, 4);
+  for (let k = 0; k < 4; k++) box(K, F, k % 2 ? '#e8e0c8' : '#a83a2a', .012, .09 * s, .36 * s, 0, .2 * s + k * .09 * s, 0);   // the striped sail, across the ship
+}
+/** A galleon: a deep hull with a high sterncastle, three masts of square sails, gun ports, a flag at the main. */
+function galleon(K, x, z, ang, s = 1) {
+  const F = new Frame(x, -.06, z, -ang), len = 1.4 * s, beam = .4 * s;
+  K.push('#4a3424', F.apply(hull(len, beam, .2 * s, .05 * s)));
+  box(K, F, '#3a2a1e', len * .26, .12 * s, beam * .7, -len * .34, .2 * s, 0); box(K, F, '#c8a040', len * .26, .012, beam * .72, -len * .34, .32 * s, 0);   // the sterncastle, gilt at its rail
+  for (let i = 0; i < 6; i++) for (const sd of [-1, 1]) box(K, F, '#1a1410', .04 * s, .03 * s, .004, -len * .22 + i * len * .1, .12 * s, sd * beam * .36);   // gun ports
+  for (const [mx, h] of [[-len * .2, .7], [len * .05, .85], [len * .28, .6]]) { cyl(K, F, '#3a2a1e', .01, .008, h * s, mx, .2 * s, 0, 4);
+    for (const [y, w] of [[.42, .34], [.7, .26]]) if (y < h) box(K, F, '#ece4d0', .01, .18 * s * (h > .7 ? 1 : .85), w * s, mx + .01, .2 * s + y * s * .85 - .12 * s, 0); }
+  box(K, F, '#1a1a1a', .004, .06 * s, .1 * s, len * .05, 1.05 * s, .05 * s);   // the black flag
+}
+/** A dhow: a slim hull with a raked prow, one great triangular lateen sail on a long slanting yard. */
+function dhow(K, x, z, ang, s = 1) {
+  const F = new Frame(x, -.05, z, -ang), len = 1.1 * s, beam = .3 * s;
+  K.push('#6a4a30', F.apply(hull(len, beam, .12 * s, .06 * s)));
+  cyl(K, F, '#3a2a1e', .008, .006, .5 * s, len * .08, .12 * s, 0, 4);
+  const sh = new THREE.Shape(); sh.moveTo(-len * .4, .2 * s); sh.lineTo(len * .45, .85 * s); sh.lineTo(len * .1, .16 * s); sh.lineTo(-len * .4, .2 * s);
+  const g = new THREE.ShapeGeometry(sh); g.translate(0, 0, .01); K.push('#ece2c8', F.apply(g));
+  const g2 = g.clone(); g2.rotateY(Math.PI); g2.scale(-1, 1, 1); K.push('#ece2c8', F.apply(g2));
+}
+NORSE.ship = longship; ARABIAN.ship = dhow; PIRATE.ship = galleon;

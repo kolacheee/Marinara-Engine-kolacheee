@@ -183,6 +183,16 @@ function planet(type, r, R, anim, o = {}) {
   }
   g.userData.tilt = tilt; return g;
 }
+/** A piece of wreckage: a bent hull plate or two and a snapped strut, dark metal with a scorched edge, tumbling slowly. */
+const DEBRIS_M = [new THREE.MeshStandardMaterial({ color: 0x4a4c52, metalness: .5, roughness: .6, flatShading: true }), new THREE.MeshStandardMaterial({ color: 0x2a2624, roughness: .9, flatShading: true })];
+function debris(R, anim) {
+  const g = new THREE.Group();
+  for (let i = 0, n = 1 + Math.floor(R() * 3); i < n; i++) { const w = .08 + R() * .16, m = new THREE.Mesh(new THREE.BoxGeometry(w, .012 + R() * .02, w * (.4 + R() * .6)), DEBRIS_M[R() < .75 ? 0 : 1]);
+    m.position.set((R() - .5) * .14, (R() - .5) * .06, (R() - .5) * .14); m.rotation.set(R() * 3, R() * 3, R() * 3); m.castShadow = true; g.add(m); }
+  if (R() < .6) { const st = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .16 + R() * .12, 5), DEBRIS_M[0]); st.rotation.set(R() * 3, 0, R() * 3); g.add(st); }
+  const sx = (R() - .5) * .6, sz = (R() - .5) * .6; anim.push((t) => { g.rotation.x = t * sx; g.rotation.z = t * sz; });
+  return g;
+}
 function moon(r, R, anim) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10), mat('space/moon_' + 'abc'[Math.floor(R() * 3)], { rough: 1 })); m.castShadow = m.receiveShadow = true; const s = .1 + R() * .1; anim.push((t) => { m.rotation.y = t * s; }); return m; }
 
 export async function build(W, opt) {
@@ -349,6 +359,8 @@ export async function build(W, opt) {
         if (t === 'frontier') sats.push([station(defence), .08], [station(defence), .08]);
       }
       const nm = hab ? 0 : rank >= 3 ? 1 + (R() < .5) : R() < .3 ? 1 : 0; for (let i = 0; i < nm; i++) sats.push([moon(.16 + R() * .14 + rank * .025, R, anim), .04 + R() * .04]);
+      // a derelict's wreckage drifting on its orbits: torn hull plates and snapped struts round every station (panel 2027-01-01)
+      if (DERELICT) for (let i = 0, n = 3 + rank; i < n; i++) sats.push([debris(R, anim), (R() < .5 ? 1 : -1) * (.02 + R() * .05)]);
       // orbits with clearance: everything sits on shells around the body's centre. The body (atmosphere, rings, ring
       // station) fills the inner sphere; each lane is a shell wide enough for its members' boxes (long hulls fly
       // tangentially), shells are GAP apart, and a lane's members share one angular speed, evenly spaced, so they never meet.

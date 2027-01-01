@@ -2,7 +2,7 @@
 // The haunted condition (kit variant 'haunted'): gothic horror over fantasy, small-town horror over modern.
 // A graveyard outside every town (a mausoleum at the bigger ones), a gallows on the fantasy roads, dead woods and a
 // grey dusk light (trees.js, scene.js).
-import { box, gable, cyl } from './kit.js';
+import { box, gable, cyl, TD } from './kit.js';
 import { boards } from './overgrown.js';
 
 export const haunted = (data) => data?.variant === 'haunted';
@@ -49,12 +49,26 @@ export function gallows(K, F) {
 
 /** Small-town horror's town: the modern town with a third of its street fronts shut and boarded, a missing-poster here and
  *  there, and most streetlights dead (the few that work burn a cold blue-white). */
-export function shutTownStyle(MODERN) {
-  const house = (K, F, w, d, storeys, c) => { MODERN.house(K, F, w, d, storeys, c); const R = c.R;
+const CLAP = ['#d8d4c8', '#c8ccc4', '#b4bcc0', '#d0c4a8', '#a8b4a8', '#c4b0a4'];
+/** A small-town house: clapboard under a grey shingle gable, a front porch on posts, a picket fence at the street. */
+function clapHouse(K, F, w, d, storeys, c) {
+  const R = c.R, SH = 7 / TD, key = CLAP[Math.floor(R() * CLAP.length)], W = w * .68, D = d * .56, z0 = -d * .06, h = SH * (storeys >= 2 && R() < .5 ? 1.8 : 1.1);
+  box(K, F, key, W, h, D, 0, -.03, z0); gable(K, F, c.winter ? 'roof_snow' : '#4a4a50', W, D, h - .02, .85, .04, key);
+  box(K, F, '#2a2c30', .04, SH * .6, .006, 0, -.03, z0 + D / 2 + .003);
+  for (const s of [-1, 1]) box(K, F, '#2a2c30', .04, .035, .006, s * W * .3, SH * .35, z0 + D / 2 + .003);
+  box(K, F, '#6a6a68', W * .84, .012, .08, 0, SH * .72, z0 + D / 2 + .04); for (const x of [-W * .4, W * .4]) box(K, F, '#e8e4dc', .01, SH * .75, .01, x, -.03, z0 + D / 2 + .075);   // the porch
+  if (R() < .65) box(K, F, '#e8e4dc', w * .9, .03, .006, 0, -.03, d * .46);   // the picket fence
+}
+export function shutTownStyle(MODERN, WESTERN, VICTORIAN) {
+  // a small town, not a city: shops two storeys at most on the main street, clapboard houses behind it, a white steepled
+  // church, a water tower on the square and the closed mill where a city would have its capitol (panel 2027-01-01)
+  const house = (K, F, w, d, storeys, c) => { const R = c.R;
+    if ((c.zone ?? 1) > 0) { clapHouse(K, F, w, d, storeys, c); if (R() < .2) boards(K, F, w * .3, .08, 0, -.03, d * .2, R); return; }
+    MODERN.house(K, F, w, d, Math.min(2, storeys), c);
     if (R() < .34) { boards(K, F, w * .7, .16, 0, -.03, d / 2 + .012, R);   // the shut front
       if (R() < .5) box(K, F, '#e8e4d8', .05, .06, .004, w * .3, .06, d / 2 + .016); } };   // a poster on the boards
   const lamp = (K, F) => { cyl(K, F, 'iron', .008, .006, .28, 0, -.05, 0, 4); box(K, F, 'iron', .012, .01, .07, 0, .22, .03);
     const e = F.m.elements, lit = Math.abs(Math.sin(e[12] * 12.9898 + e[14] * 78.233) * 43758.5453) % 1 < .25;   // the same lamps dead on every build
     box(K, F, lit ? '#c8dcf0!e' : '#2a2c30', .03, .012, .03, 0, .21, .06); };
-  return { ...MODERN, name: 'hauntedmodern', house, lamp, turbine: null };
+  return { ...MODERN, name: 'hauntedmodern', house, lamp, turbine: null, ...(WESTERN ? { church: WESTERN.church, centre: WESTERN.centre } : {}), ...(VICTORIAN ? { castle: VICTORIAN.castle, hall: VICTORIAN.hall } : {}) };
 }
