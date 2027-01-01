@@ -925,9 +925,11 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
       modules.push(m);
     }
     // side modules off the arms
-    for (const at of [Math.floor((7 + ca - hh) / 2), Math.floor((ca - hh + hs + heart.x) / 2)])
-      for (const up of [true, false])
-        if (r() < 0.7) {
+    // at least three modules a hub (round-39 panel: a lab of an airlock and one hall); skipped spots are taken again in turn
+    const spots = [Math.floor((7 + ca - hh) / 2), Math.floor((ca - hh + hs + heart.x) / 2)].flatMap((at) => [true, false].map((up) => ({ at, up, go: r() < 0.7 })));
+    for (const pass of [0, 1])
+      for (const { at, up, go } of spots)
+        if (pass === 0 ? go : !go && modules.length < 3) {
           const lb = range(r, 4, 6),
             la = range(r, 5, 7);
           const b0 = up ? cb - 1 - lb - 1 : cb + 3;
@@ -982,6 +984,9 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
   // role only (round-38 panel: a reactor hall full of tool carts, a containment lab of beds, names by slot not room)
   const roles = kit.rows.slice();
   for (let i = roles.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [roles[i], roles[j]] = [roles[j]!, roles[i]!]; }
+  // the kind's must-have role is dealt first, so its extra pieces go to a room of that role (round-39 panel: seed storage in a grow bay)
+  const mustFirst = STATION_MUST[set];
+  if (mustFirst?.where === "module" && roles.includes(mustFirst.slot)) roles.unshift(...roles.splice(roles.indexOf(mustFirst.slot), 1));
   modules.forEach((m, i) => {
     const slot = roles[i % roles.length]!;
     place(G, r, slot, Math.max(2, Math.floor((m.w + m.h) / 3)), m, "wall");
