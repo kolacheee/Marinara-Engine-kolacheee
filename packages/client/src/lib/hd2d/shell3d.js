@@ -437,8 +437,8 @@ export function buildCross(b, X) {
     for (const [dx, dy, dz, r] of [[0, 2.5, -.1, .9], [-.5, 2.2, .2, .6], [.5, 2.3, -.3, .65]]) geo(r > .7 ? 'fl_g' : 'boat_g', new THREE.IcosahedronGeometry(r, 1), M4(cx + dx, dy, cz + dz));
     for (const a of [0, 2.1, 4.2]) cube('iron', cx + Math.cos(a) * .15 - .02, .4, cz + 1.25 + Math.sin(a) * .15 - .02, cx + Math.cos(a) * .15 + .02, .62, cz + 1.25 + Math.sin(a) * .15 + .02, 16, 16, ''); geo('iron', new THREE.CylinderGeometry(.24, .18, .26, 10), M4(cx, .75, cz + 1.25));
     // (eastern panel r6: the burner read as a stool) a bronze ding: a deep round bowl, loop handles up from the rim, a domed lid with a knob, embers glowing, a stone step before it
-    geo('copper', new THREE.CylinderGeometry(.34, .26, .42, 12), M4(cx, .95, cz + 1.25)); for (const sg of [-1, 1]) geo('copper', new THREE.TorusGeometry(.09, .025, 5, 10).rotateY(Math.PI / 2), M4(cx + sg * .28, 1.24, cz + 1.25));
-    geo('copper', new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .5, 1), M4(cx, 1.18, cz + 1.25)); geo('copper', new THREE.SphereGeometry(.06, 8, 6), M4(cx, 1.36, cz + 1.25)); geo('lamp', new THREE.CylinderGeometry(.27, .27, .02, 12), M4(cx, 1.165, cz + 1.25));
+    geo('iron', new THREE.CylinderGeometry(.34, .26, .42, 12), M4(cx, .95, cz + 1.25)); for (const sg of [-1, 1]) geo('gold', new THREE.TorusGeometry(.09, .025, 5, 10).rotateY(Math.PI / 2), M4(cx + sg * .28, 1.24, cz + 1.25));
+    geo('iron', new THREE.SphereGeometry(.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .5, 1), M4(cx, 1.18, cz + 1.25)); geo('gold', new THREE.SphereGeometry(.06, 8, 6), M4(cx, 1.36, cz + 1.25)); geo('lamp', new THREE.CylinderGeometry(.27, .27, .02, 12), M4(cx, 1.165, cz + 1.25));
     cube('stone', cx - .45, 0, cz + 1.7, cx + .45, .12, cz + 1.95, 16, 16, ''); X.addLight?.(cx, 1.3, cz + 1.25, X.day ? 0 : 1.6, 4, 0xff9040, 1);
     solids.push([cx - 1, cz - 1, cx + 1, cz + 1.7]); return; }
   if (k === 'eastern') { cube('stone', cx - .5, 0, cz - .5, cx + .5, .14, cz + .5, 32, 32, 'b'); cube('stone', cx - .3, .14, cz - .3, cx + .3, .54, cz + .3, 32, 32, 'b'); }
