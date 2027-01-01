@@ -3665,7 +3665,7 @@ export function createOverworld(db: DB) {
                       price: room.price,
                       said: room.said,
                       ...(room.home ? { home: room.home } : {}),
-                      ...(room.inn ? { inn: room.inn } : {}),
+                      ...("inn" in room && room.inn ? { inn: room.inn } : {}),
                     },
                   }
                 : {},
