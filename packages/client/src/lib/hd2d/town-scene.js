@@ -3088,8 +3088,18 @@ const WXT = {
   hail: { dim: .75, sun: .15, fogN: .62, fogF: .66, tint: 0x8a929c, tm: .6, p: 'hail', n: 2200, fall: 11, wind: .8, indoors: .85 },
   sandstorm: { dim: .8, sun: .3, fogN: .22, fogF: .38, tint: 0xc4a274, tm: .85, p: 'dust', n: 3400, fall: .4, wind: 7, indoors: .85 },
   heat_wave: { dim: 1.06, sun: 1.1, fogN: .9, fogF: 1, tint: 0xf2e2c2, tm: .25, indoors: .35 },
+  // space weather (owner, 2027-01-01) reaches a station or a sealed dome only through its hull: flickering lights and arcs in
+  // an ion storm, an amber alert pulsing through a flare, a green one under radiation, the deck shaking as debris strikes
+  // flicker: lamps dip now and then; pulse: an alert colour the light swells toward and back; shake: how hard the view jolts
+  ion_storm: { space: true, dim: .9, sun: .7, fogN: 1, fogF: 1, tint: 0x8a9cff, tm: .18, flash: true, flicker: 1, indoors: .4 },
+  solar_flare: { space: true, dim: 1.05, sun: 1.1, fogN: 1, fogF: 1, tint: 0xffc890, tm: .2, pulse: 0xff9040, indoors: .6 },
+  debris_shower: { space: true, dim: .96, sun: .9, fogN: 1, fogF: 1, shake: .07, p: 'dust', n: 260, fall: .5, wind: .3, indoors: .35 },
+  radiation: { space: true, dim: .97, sun: 1, fogN: 1, fogF: 1, tint: 0xa8ffc0, tm: .12, pulse: 0x50ff88, indoors: .7 },
+  nebula_surge: { space: true, dim: .88, sun: .45, fogN: .75, fogF: .8, tint: 0x9a78c8, tm: .4, indoors: .15 },
+  gravity_lensing: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, tint: 0xc0b8ff, tm: .08, indoors: .05 },
 };
-let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3;
+let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3, wxLamp = 1, wxDip = 0, wxDipNext = 1, wxShake = 0, wxShakeNext = 4;
+const wxPulse = new THREE.Color();
 const wxSky = new THREE.Color(), wxTint = new THREE.Color();
 function setWeather(kind) { const k = WXT[kind] ? kind : 'clear'; if (k === wxKind) return; wxKind = k; WX = WXT[k]; S.weather = k;
   if (wxP) { MS.remove(wxP.obj); wxP.obj.geometry.dispose(); wxP.obj.material.dispose(); wxP = null; } if (WX.p) wxP = wxMake(WX.p, WX.n); }
@@ -3103,13 +3113,26 @@ function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', bas
 function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   if (!W.wxBase) W.wxBase = { sky: W.scene.background.clone(), fog: W.scene.fog.color.clone() };
   if (WX.tint) { wxTint.setHex(WX.tint); if (!day) wxTint.multiplyScalar(.22); }
-  wxSky.copy(W.wxBase.sky); if (WX.tint) wxSky.lerp(wxTint, WX.tm); MS.background = wxSky;
+  wxSky.copy(W.wxBase.sky); if (WX.tint) wxSky.lerp(wxTint, WX.tm);
   fog.color.copy(W.wxBase.fog); if (WX.tint) fog.color.lerp(wxTint, WX.tm);
+  const alert = WX.pulse ? .5 + .5 * Math.sin(clock * 2.6) : 0;
+  if (WX.pulse) { wxPulse.setHex(WX.pulse); if (!day) wxPulse.multiplyScalar(.4); wxSky.lerp(wxPulse, alert * .16); fog.color.lerp(wxPulse, alert * .16); }
+  MS.background = wxSky;
   { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN; fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party, never in front of it
   if (W.sun.userData.i0 === undefined) W.sun.userData.i0 = W.sun.intensity; W.sun.intensity = W.sun.userData.i0 * (day ? WX.sun : 1);
   let ex = day ? WX.dim : 1 - (1 - WX.dim) * .5;
   if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
+  if (WX.pulse) ex *= 1 + .05 * alert;
+  // space weather lights the deck itself: the sun's colour turns toward the storm's tint and swells with an alert
+  if (!W.sun.userData.c0) W.sun.userData.c0 = W.sun.color.clone();
+  W.sun.color.copy(W.sun.userData.c0); if (WX.space) { if (WX.tint) W.sun.color.lerp(wxTint.setHex(WX.tint), WX.tm * 1.6); if (WX.pulse) W.sun.color.lerp(wxPulse, alert * .45); }
+  // an ion storm: the lamps dip for a moment now and then, the light with them
+  wxLamp = 1;
+  if (WX.flicker) { wxDipNext -= dt; if (wxDipNext <= 0) { wxDip = .08 + Math.random() * .14; wxDipNext = .6 + Math.random() * 3; } if (wxDip > 0) { wxDip -= dt; wxLamp = .3 + Math.random() * .3; ex *= .85; } }
   renderer.toneMappingExposure = ex;
+  // debris striking the hull: the view jolts for half a second every few seconds
+  if (WX.shake) { wxShakeNext -= dt; if (wxShakeNext <= 0) { wxShake = .5; wxShakeNext = 2 + Math.random() * 6; }
+    if (wxShake > 0) { wxShake -= dt; const k = WX.shake * wxShake * 2; cam.position.x += (Math.random() - .5) * k; cam.position.y += (Math.random() - .5) * k; } }
   if (!wxP) return; const { n, base, box, line } = wxP, a = wxP.obj.geometry.attributes.position.array, fall = WX.fall, wind = WX.wind || 0;
   const ox = L.pos.x - box[0] / 2, oy = W.camY - 1, oz = L.pos.y - box[2] + 6, t = clock, leaf = wxP.kind === 'leaf';
   for (let i = 0, j = 0; i < n * 3; i += 3) { const ph = base[i] * 1.7 + base[i + 2];
@@ -3170,7 +3193,7 @@ function tick(dt, force) {
   W.rim.position.set(L.pos.x + 3, 5 + W.camY, L.pos.y - 9); W.rim.target.position.set(L.pos.x, W.camY, L.pos.y);
   W.partyLight.position.set(L.pos.x, 1.7 + W.hAt(L.pos.x, L.pos.y + 1.6), L.pos.y + 1.6);
   if (L.moving && (++shadowTick % 3 === 0)) for (const pl of W.pool) if (pl.castShadow && pl.userData.lamp && Math.hypot(pl.position.x - L.pos.x, pl.position.z - L.pos.y) < pl.distance + 1) pl.shadow.needsUpdate = true;
-  for (const pl of W.pool) if (pl.userData.base) pl.intensity = pl.userData.base * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
+  for (const pl of W.pool) if (pl.userData.base) pl.intensity = pl.userData.base * wxLamp * (1 + .06 * Math.sin(clock * 9 + pl.userData.seed) + .03 * Math.sin(clock * 23 + pl.userData.seed * 2));
   for (const s of W.puffs) { const t = (clock * .18 + s.userData.ph) % 1; s.position.set(s.userData.base.x + t * .5, s.userData.base.y + t * 1.6, s.userData.base.z - t * .2); s.scale.setScalar(.25 + t * .45); s.material.opacity = .26 * Math.sin(t * Math.PI); }
   { const want = S.zoom * (W.P.at(L.cell[0], L.cell[1]) === 'square' ? 1.22 : 1); zEff = force ? want : zEff + (want - zEff) * Math.min(1, dt * 2.5); }
   cam.position.lerp(camGoal(), force ? 1 : Math.min(1, dt * 5));
