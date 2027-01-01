@@ -167,13 +167,20 @@ try {
   assert.equal((await sessions.start(chat.id, "no-such")).ok, false);
 
   // Left to the story while it is being made: nothing of it is kept, and it can still be begun anew.
+  // A second request that came before it was left is no new beginning.
   let gone: unknown;
-  meanwhile = async () => (gone = await sessions.leave(chat.id, anchor));
+  let second: ReturnType<typeof sessions.start> | undefined;
+  meanwhile = async () => {
+    second = sessions.start(chat.id, anchor);
+    gone = await sessions.leave(chat.id, anchor);
+  };
   const leftAlone = await sessions.start(chat.id, anchor);
   meanwhile = undefined;
   assert.deepEqual(gone, { ok: true, fight: null });
+  assert.equal((await second)?.ok, false);
   assert.ok(!leftAlone.ok && leftAlone.code === 409);
   assert.deepEqual(await sessions.state(chat.id, anchor), { ok: true, fight: null });
+  asked = 0;
 
   // Two requests at once are one fight.
   const [one, two] = await Promise.all([sessions.start(chat.id, anchor), sessions.start(chat.id, anchor)]);
