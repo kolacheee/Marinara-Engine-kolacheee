@@ -25,7 +25,7 @@ import { companyCraftHere, companyGatherChoices, companyReasonWords, stationWord
 import { CompanyColors } from "./GearColors";
 import { CompanionNotes } from "../overhaul/CompanionNotes";
 
-const JOBS = ["rest", "gather", "farm", "craft", "sell", "serve", "work", "guard"] as const;
+const JOBS = ["rest", "gather", "farm", "tend", "craft", "sell", "serve", "work", "guard"] as const;
 
 /** Whom the party serves: as what, for how much, what they want of it, and the way out. */
 function InService({ chatId, services, view }: { chatId: string; services: CompanyService[]; view: CompanyView }) {
