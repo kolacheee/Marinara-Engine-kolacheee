@@ -210,6 +210,8 @@ const TOPS: ReadonlyArray<readonly [RegExp, string, string?]> = [
   [/\bsilks?\b/, "robe"],
   // Plain words, cut to the setting where the figure is made (folk3d/companion.js PLAIN): a wuxia jacket is no bomber.
   [/\brobes?\b(?! of office)/, "robe"],
+  // a desert traveller goes in flowing robes, not the fighter's mail a fantasy companion gets (Pixelforge round 14: Nadira in chain mail)
+  [/\b(?:kaftan|caftan|thawb|thobe|djellaba|burnous|abaya|desert (?:travell?er|nomad|wanderer|robes?)|bedouin|caravan(?:eer| traveller| traveler)|keffiyeh)\b/, "robe"],
   [
     /\b(?:long|evening|ball|floor-length|ankle-length|full-length)\b[^,.;]{0,20}\b(?:dress|gown)\b|\bgown\b/,
     "longdress",

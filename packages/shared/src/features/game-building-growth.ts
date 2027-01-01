@@ -59,8 +59,15 @@ const STOREYS: Readonly<Record<string, readonly [number, number, number]>> = {
   modern: [2, 4, 12],
   wasteland: [1, 2, 3],
   scifi: [2, 4, 8],
+  // a kit's own words (worldKitWordsFamily): a Viking hall is one storey under its roof
+  norse: [1, 1, 2],
+  arabian: [2, 3, 4],
+  pirate: [2, 3, 3],
+  frontier: [2, 2, 3],
+  victorian: [2, 4, 6],
+  japan: [2, 2, 3],
 };
-const BASEMENTS: Readonly<Record<string, number>> = { jazz_age: 2, modern: 2, scifi: 2 };
+const BASEMENTS: Readonly<Record<string, number>> = { jazz_age: 2, modern: 2, scifi: 2, victorian: 2, norse: 0 };
 export const companyStoreyLimit = (family: string | undefined, rank: number) =>
   (STOREYS[family ?? "fantasy"] ?? STOREYS.fantasy!)[Math.max(0, Math.min(2, rank))]!;
 export const companyBasementLimit = (family: string | undefined) => BASEMENTS[family ?? "fantasy"] ?? 1;

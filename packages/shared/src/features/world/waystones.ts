@@ -16,7 +16,7 @@ import { worldGatherHash } from "./gather.js";
 import { worldGroundCells, worldGroundLooks, type WorldRoute } from "./overworld.js";
 import { worldTrip } from "./sites.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
-import { worldKitArtFamily } from "./art-family.js";
+import { worldKitArtFamily, worldKitWordsFamily } from "./art-family.js";
 import { WORLD_DAYS_PER_CELL } from "./compile.js";
 
 export interface WorldWaystone {
@@ -114,6 +114,11 @@ const BOAT: Record<string, string> = {
   wuxia: "canal boat",
   wasteland: "barge crew",
   jazz_age: "river steamer",
+  norse: "ferry boat",
+  arabian: "felucca",
+  pirate: "longboat",
+  frontier: "river steamer",
+  victorian: "river steamer",
 };
 /** The cab of a one-town map, per family. */
 const TAXI: Record<string, string> = {
@@ -123,6 +128,13 @@ const TAXI: Record<string, string> = {
   jazz_age: "cab",
   wuxia: "sedan chair",
   wasteland: "rickshaw",
+  // a kit's own words (worldKitWordsFamily) before its art family's: no hackney carriage in a Viking town (Pixelforge round 14)
+  norse: "ox cart",
+  arabian: "hired donkey",
+  pirate: "calash",
+  frontier: "buckboard",
+  victorian: "hansom cab",
+  japan: "kago",
 };
 
 const lineCache = new WeakMap<GameWorld["world"], WorldTransportLine[]>();
@@ -135,6 +147,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
   if (cached) return cached;
   const { world, kit } = game;
   const family = worldKitArtFamily(kit) ?? "fantasy";
+  const words = worldKitWordsFamily(kit) ?? family;
   const top = Math.max(0, kit.sizes.length - 1);
   const least = top <= 1 ? 0 : Math.ceil(top / 2);
   const towns = world.places.filter((place) => place.rank !== undefined);
@@ -178,7 +191,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
     if (quays.length >= 2)
       lines.push({
         id: "boat",
-        word: BOAT[family] ?? "riverboat",
+        word: BOAT[words] ?? BOAT[family] ?? "riverboat",
         ways: [...water.map((w) => w.id), ...open],
         offices: quays,
         fare: 1.5,
@@ -213,7 +226,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
           fare: 0.6,
           pace: 8,
         });
-      lines.push({ id: "taxi", word: TAXI[family] ?? "taxi", ways: open, offices: all, fare: 3, pace: 14 }); // door to door, no stops: the fastest way across town (loop panel r2: a taxi took as long as the bus)
+      lines.push({ id: "taxi", word: TAXI[words] ?? TAXI[family] ?? "taxi", ways: open, offices: all, fare: 3, pace: 14 }); // door to door, no stops: the fastest way across town (loop panel r2: a taxi took as long as the bus)
     }
   }
   lineCache.set(game.world, lines);

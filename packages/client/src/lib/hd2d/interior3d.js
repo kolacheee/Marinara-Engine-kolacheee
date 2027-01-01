@@ -613,7 +613,12 @@ export function buildInterior(pl, opt = {}) {
   if (opt.kit === 'modern' && kitPeriod() === 'twenties') pl = inTwenties(pl);
   if (opt.kit === 'space') pl = inSpace(pl);
   const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
-  if (!K) { if (opt.palette === false) return buildInterior0(pl, opt); const P = medievalPalette(pl), I = inPalette(P, () => buildInterior0(pl, opt)); I.palette = P; return I; }
+  if (!K) { if (opt.palette === false) return buildInterior0(pl, opt);
+    // the fantasy variants' houses inside as their streets are outside (Pixelforge round 14: timber-framed rooms in an Arabian town): whitewashed
+    // mud brick with no posts in Arabia and the Caribbean, dark upright planks in a Viking hall
+    const LOOK = { arabian: { wall: 0xeee6d4, wallLow: 0xc8a878, beam: 0x5a3e28 }, pirate: { wall: 0xf0ead8, wallLow: 0x5a8a9a, beam: 0x4a3424 }, norse: { wall: 0x6e5440, wallLow: 0x50392a, beam: 0x2e2218 } }[opt.look];
+    if (LOOK) pl = { ...pl, posts: opt.look === 'norse' ? pl.posts : false };
+    const P = LOOK ? { ...medievalPalette(pl), ...LOOK } : medievalPalette(pl), I = inPalette(P, () => buildInterior0(pl, opt)); I.palette = P; return I; }
   return inKit(K, () => buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }));
 }
 /** Run `fn` with a building's palette on the medieval finishes: wall wash, timber, floor planks and cloth. */
