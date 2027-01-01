@@ -389,6 +389,8 @@ export const worldTownHd2dSpotSchema = z
     c: z.number().int().min(-1).max(4096),
     x: z.number().min(-64).max(128),
     y: z.number().min(-64).max(128),
+    /** The door key of the building the party is inside, so a save made indoors loads indoors. */
+    in: z.string().min(1).max(80).optional(),
   })
   .strict();
 export type WorldTownHd2dSpot = z.infer<typeof worldTownHd2dSpotSchema>;

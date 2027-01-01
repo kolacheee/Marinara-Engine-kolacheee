@@ -17,7 +17,7 @@ export function profileOf(spec) {
   const water = basis === "fishing" ? false : spec.water ?? (basis === "bridge" || basis === "port" || basis === "mining" || r() < .6);
   return { basis, rank, pop, households: Math.round(pop / 4.75), planted: !!spec.planted, walled: spec.wallMode === 'none' ? false : spec.walled ?? ((spec.wallMode ? (spec.wallMode === 'ring' && rank >= 1) || spec.wallMode === 'ring0' || (spec.wallMode === 'rect' && basis !== 'road' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 53 + 11)() < .4))) : rank >= 3 || (rank >= 2 && rngOf((spec.seed | 0) * 53 + 11)() < .75)) && basis !== 'fishing'), wallMode: spec.wallMode || null,
     // the setting (town panels 2026-12-31): a modern town's wall is long gone, its line a ring road (rank 2, or half the rank-1 towns)
-    setting: spec.setting || null, blvd: spec.setting === 'modern' && (rank >= 2 || (rank === 1 && rngOf((spec.seed | 0) * 59 + 3)() < .5)),
+    setting: spec.setting || null, blvd: spec.setting === 'modern' && rank >= 2,   // a market town's ring road ran through empty lawn on the old wall line (modern panels r5-r8 2027-01-01): cities only
     lord: spec.lord ?? (rank >= 2 && r() < .35), region: spec.region || 'en', spec: spec.specs || [], water, maps: spec.maps || (spec.multi ? mapsFor(pop, rank) : [1, 1]) };
 }
 
@@ -49,14 +49,15 @@ export function generate(spec) {
         return (a(0, 0) * (1 - tx) + a(1, 0) * tx) * (1 - ty) + (a(0, 1) * (1 - tx) + a(1, 1) * tx) * ty; }; };
     const n1 = n(14), n2 = n(6), north = pf.basis === 'mining' ? 1.4 : .5;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) G.h[I(x, y)] = n1(x, y) * .7 + n2(x, y) * .25 + (1 - y / H) * north; }
-  const wob = () => pf.planted ? 0 : r() < .5 ? 0 : pick([-1, 1]);
+  // a canal of our own day runs straight, its banks engineered (modern panels r5-r10 2027-01-01: the canal stepped sideways); the draw is still made so the town is laid the same
+  const canal = /^(modern|cyber|space)$/.test(pf.setting || ''), wob = () => { if (pf.planted) return 0; const v = r() < .5 ? 0 : pick([-1, 1]); return canal ? 0 : v; };
   let riverY = -1, streamX = -1, seaY = -1;
   if (B0) { /* the skeleton has the water */ } else if (pf.basis === 'bridge') { riverY = H - 18 + ri(0, 3); let o = 0; for (let x = 0; x < W; x++) { if (x % 9 === 0) o = cl(o + wob(), -1, 1); for (let j = 0; j < 3; j++) G.set(x, riverY + o + j, K.RIVER); } P.flow = [1, 0]; }
   else if (pf.basis === 'port' || pf.basis === 'fishing') { seaY = H - 7; for (let y = seaY; y < H; y++) for (let x = 0; x < W; x++) G.set(x, y, K.SEA);
     for (let y = seaY - 2; y < seaY; y++) for (let x = 0; x < W; x++) G.set(x, y, K.BEACH); P.flow = [0, 1];
     if (pf.water && pf.basis === 'port') { streamX = r() < .5 ? ri(5, 9) : W - 10 + ri(0, 4); let o = 0; for (let y = 0; y < seaY; y++) { if (y % 8 === 0) o = cl(o + wob(), -1, 1); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); } } }
   else if (pf.water) { // a stream: across the bottom third (flowing east) or down one side (flowing south)
-    if (pf.basis === 'mining' || r() < .45) { streamX = pf.basis === 'mining' ? W - 10 + ri(0, 3) : pick([ri(5, 8), W - 9 + ri(0, 3)]); let o = 0; for (let y = 0; y < H; y++) { const o0 = o; if (y % 8 === 0) o = cl(o + wob(), -1, 1); if (o !== o0 && y > 0) for (const yy of [y - 1, y]) for (let x = Math.min(o, o0); x <= Math.max(o, o0) + 1; x++) G.set(streamX + x, yy, K.STREAM); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); if ((y + streamX) % 13 < 4) G.set(streamX + o + ((((y + streamX) / 13) | 0) % 2 ? 2 : -1), y, K.STREAM); } P.flow = [0, 1]; }   // the bends eased over two rows and the width varying a little (fantasy panels r27-r30 2026-12-31: a straight canal with a square step)
+    if (pf.basis === 'mining' || r() < .45) { streamX = pf.basis === 'mining' ? W - 10 + ri(0, 3) : pick([ri(5, 8), W - 9 + ri(0, 3)]); let o = 0; for (let y = 0; y < H; y++) { const o0 = o; if (y % 8 === 0) o = cl(o + wob(), -1, 1); if (o !== o0 && y > 0) for (const yy of [y - 1, y]) for (let x = Math.min(o, o0); x <= Math.max(o, o0) + 1; x++) G.set(streamX + x, yy, K.STREAM); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); if (!canal && (y + streamX) % 13 < 4) G.set(streamX + o + ((((y + streamX) / 13) | 0) % 2 ? 2 : -1), y, K.STREAM); } P.flow = [0, 1]; }   // the bends eased over two rows and the width varying a little (fantasy panels r27-r30 2026-12-31: a straight canal with a square step)
     else { riverY = H - 13 + ri(0, 4); let o = 0; for (let x = 0; x < W; x++) { if (x % 8 === 0) { const w2 = wob(); const oP = o; if (Math.abs(x - W / 2) > 9) o = cl(o + w2, -1, 1); if (o !== oP && x > 0) for (const xx of [x - 1, x]) for (let yy = Math.min(o, oP); yy <= Math.max(o, oP) + 1; yy++) G.set(xx, riverY + yy, K.STREAM); }   /* no jog where the north road crosses (modern panel r29 2026-12-31: the canal halves either side of the bridge did not line up) */ G.set(x, riverY + o, K.STREAM); G.set(x, riverY + o + 1, K.STREAM); } P.flow = [1, 0]; } }
   P.water = { riverY, streamX, seaY };
 
@@ -185,7 +186,8 @@ export function generate(spec) {
       const sp = pf.planted ? 0 : seedPick(23), southOK = seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, south = sp > .2 && sp < .55 && seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, side = ((sp >= .5 || (pf.setting === 'cyber' && pf.rank >= 1)) && sp < .75) || (pf.setting === 'modern' && !pf.planted) || (sp > .2 && sp < .55 && !southOK) ?   /* a town that can't hold its market south of the crossing sets it beside the north road instead (market-frame pass 2027-01-01: most seeds fell back to the same square astride the north road) */ (seedPick(24) < .5 ? -1 : 1) : 0;   /* a modern square stands beside the through road, never on its line (modern rewrite panel 1 2027-01-01: roads stopped dead at the square) */   /* a stack town's plaza opens off its street, not on the junction (cyber panels r25-r28 2026-12-31: four town seeds with the market where the streets meet) */
       // (1920s panel r12 2026-12-31: both seeds again had the square on the crossing) a quarter of towns hold their market up the north street, set back from the crossing
       // a modern square is as often set back up its street, away from the crossing, as at the corner (modern panels r3-r4 2027-01-01: three towns, the same square in the same road corner)
-      const back = pf.setting === 'modern' && !pf.planted ? (seedPick(26) < .6 ? 4 + Math.floor(seedPick(25) * 4) : 0) : sp >= .75 ? 4 + Math.floor(seedPick(25) * 3) : 0;
+      // so is a cyber plaza, off the through road among the blocks (cyber panel r4 2027-01-01: a car street along the south of every square)
+      const back = (pf.setting === 'modern' || (pf.setting === 'cyber' && pf.rank >= 1)) && !pf.planted ? (seedPick(26) < .6 ? 4 + Math.floor(seedPick(25) * 4) : 0) : sp >= .75 ? 4 + Math.floor(seedPick(25) * 3) : 0;
       if (south) { y0 = cy + 2 + (cy + 2 + back + M.d < H - guard - 2 ? back : 0); y1 = y0 + M.d - 1; } else { y1 = cy - 1 - back; y0 = y1 - M.d + 1; if (y0 < guard + 3) { y0 = guard + 3; y1 = Math.max(y0 + M.d - 1, Math.min(cy - 1, y0 + M.d - 1)); } }
       const rx0 = ns[south ? y0 : y1] ?? cx;
       x0 = side > 0 ? cl(rx0 + mw, guard + 1, W - guard - M.w - 1) : side < 0 ? cl(rx0 - M.w, guard + 1, W - guard - M.w - 1) : cl(cx + 1 - (M.w >> 1) + ri(-2, 2), guard + 1, W - guard - M.w - 1); x1 = x0 + M.w - 1;
@@ -389,6 +391,13 @@ export function generate(spec) {
           if (e - s + 1 >= 9 && (nb - na > 6 || nrb - nra > 6) && !roadRow(e + 1) && !roadRow(e) && !roadRow(e + 2)) break; la = na; lb = nb; ra = nra; rb = nrb; e++; }
         bands.push([s, e, la, rb]); s = e + 1; }
       for (const [a, b, l, rr] of bands) for (let y = a; y <= b; y++) for (let x = l; x <= rr; x++) if (!isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; }
+    if (pf.setting === 'scrap' && !blvd && !old) { // a scrap fence goes where there was something to lean it on (scrap panel r4 2027-01-01: the rampart read as a ruled rectangle): edge blocks
+      // of two or three cells bulge out round a heap or a shack that was there first, so the line steps in and out
+      const sd0 = (spec.seed | 0) >>> 0, hb = (a, b) => ((((a * 73856093) ^ (b * 19349663) ^ (sd0 * 83492791)) >>> 0) % 1000) / 1000;
+      // (scrap panel r5: equal blocks read as a staircase) blocks of uneven size, set off the grid, some only one deep
+      for (const S2 of [4, 3, 2]) { const add = []; for (let by = 1 + (sd0 + S2) % S2; by < H - 1; by += S2) for (let bx = 1 + ((sd0 >> 2) + S2) % S2; bx < W - 1; bx += S2) { let a = 0, o = 0; for (let y = by; y < Math.min(H - 1, by + S2); y++) for (let x = bx; x < Math.min(W - 1, bx + S2); x++) In[I(x, y)] ? a++ : o++;
+        if (a && o && hb(bx * 3 + S2, by * 5 + S2) < (S2 === 4 ? .3 : .38)) { const w2 = 1 + Math.floor(hb(bx, by + 7) * S2), h2 = 1 + Math.floor(hb(bx + 3, by) * S2); add.push([bx, by, Math.max(w2, 2), Math.max(h2, 1)]); } }
+        for (const [bx, by, w2, h2] of add) for (let y = by; y < Math.min(H - 3, by + h2); y++) for (let x = bx; x < Math.min(W - 3, bx + w2); x++) if (x > 2 && y > 2 && !isWater(k[I(x, y)]) && k[I(x, y)] !== K.BEACH) In[I(x, y)] = 1; } }
     if (pf.wallMode === 'rect') { // eastern (panel 2026-12-31): a county seat's wall is one rectangle squared to the compass, gates where the
       // avenues meet it, not a line following the ground; water and the beach stay outside
       let x0 = 1e4, x1 = -1, y0 = 1e4, y1 = -1; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (In[I(x, y)]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -611,6 +620,19 @@ export function generate(spec) {
       for (let y = y0; y < y1 && all; y++) for (let x = x0; x < x1 && all; x++) if (!clear(x, y)) all = false;
       if (all) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) k[I(x, y)] = K.FIELD; } }
 
+  // a lane of our own day runs only where something stands along it (modern panels r5-r7 2027-01-01: lanes looped through empty lawn): lane and track
+  // cells with no house, garden, building or plot within two cells go back to green, unless that would cut a house off from the town's ways
+  if (/^(modern|cyber|space)$/.test(pf.setting || '')) { const built = new Set(P.plots.filter((p) => p.house).map((p) => p.id)), bare = (i) => { const x = i % W, y = (i / W) | 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = x + dx, ny = y + dy; if (!G.in(nx, ny)) continue; const j = I(nx, ny), kk = k[j]; if (kk === K.HOUSE || kk === K.GARDEN || kk === K.BLD || kk === K.COURT || kk === K.APRON || kk === K.GATE || kk === K.SQUARE || (G.pid[j] >= 0 && built.has(G.pid[j]))) return false; } return true; };
+    const cand = []; for (let i = 0; i < G.n; i++) if ((k[i] === K.LANE || k[i] === K.TRACK || k[i] === K.STREET) && bare(i)) cand.push(i);
+    if (cand.length) { const was = cand.map((i) => k[i]); for (const i of cand) k[i] = inTown(i) ? K.GREEN : K.OUT;
+      const walk = (kk) => isWay(kk) && kk !== K.BEACH || kk === K.APRON || kk === K.GATE, seen = new Uint8Array(G.n), q = [];
+      for (let i = 0; i < G.n; i++) if (k[i] === K.MAIN || k[i] === K.ROAD) { seen[i] = 1; q.push(i); }
+      for (let h = 0; h < q.length; h++) { const c0 = q[h], x = c0 % W, y = (c0 / W) | 0; for (const [dx, dy] of N4) { const nx = x + dx, ny = y + dy; if (!G.in(nx, ny)) continue; const j = I(nx, ny); if (seen[j] || !walk(k[j])) continue; seen[j] = 1; q.push(j); } }
+      // every house that had a way at its door still has one joined to the town
+      let cut = false; for (const p of P.plots) { const h = p.house; if (!h || cut) continue; let had = false, has = false;
+        for (let y = h.y - 1; y <= h.y + h.d; y++) for (let x = h.x - 1; x <= h.x + h.w; x++) { if (!G.in(x, y) || (x < h.x || x >= h.x + h.w) === (y < h.y || y >= h.y + h.d)) continue; const j = I(x, y), kk = k[j], ci = cand.indexOf(j); if (ci >= 0 || walk(kk)) had = true; if (walk(kk) && seen[j]) has = true; }
+        if (had && !has) cut = true; }
+      if (cut) cand.forEach((i, n) => { k[i] = was[n]; }); } }
   // a house cut off from every way (its lane could not be joined to the town and went back to green) is not built: its plot stays a garden
   for (const p of P.plots) { const h = p.house; if (!h) continue; let ok = false;
     for (let y = h.y - 1; y <= h.y + h.d && !ok; y++) for (let x = h.x - 1; x <= h.x + h.w && !ok; x++) { if (!G.in(x, y) || (x < h.x || x >= h.x + h.w) === (y < h.y || y >= h.y + h.d)) continue; const kk = k[I(x, y)]; if (isWay(kk) && kk !== K.BEACH || kk === K.APRON || kk === K.GATE) ok = true; }
