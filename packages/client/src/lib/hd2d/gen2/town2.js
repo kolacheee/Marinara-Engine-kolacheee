@@ -56,8 +56,8 @@ export function generate(spec) {
     for (let y = seaY - 2; y < seaY; y++) for (let x = 0; x < W; x++) G.set(x, y, K.BEACH); P.flow = [0, 1];
     if (pf.water && pf.basis === 'port') { streamX = r() < .5 ? ri(5, 9) : W - 10 + ri(0, 4); let o = 0; for (let y = 0; y < seaY; y++) { if (y % 8 === 0) o = cl(o + wob(), -1, 1); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); } } }
   else if (pf.water) { // a stream: across the bottom third (flowing east) or down one side (flowing south)
-    if (pf.basis === 'mining' || r() < .45) { streamX = pf.basis === 'mining' ? W - 10 + ri(0, 3) : pick([ri(5, 8), W - 9 + ri(0, 3)]); let o = 0; for (let y = 0; y < H; y++) { if (y % 8 === 0) o = cl(o + wob(), -1, 1); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); } P.flow = [0, 1]; }
-    else { riverY = H - 13 + ri(0, 4); let o = 0; for (let x = 0; x < W; x++) { if (x % 8 === 0) o = cl(o + wob(), -1, 1); G.set(x, riverY + o, K.STREAM); G.set(x, riverY + o + 1, K.STREAM); } P.flow = [1, 0]; } }
+    if (pf.basis === 'mining' || r() < .45) { streamX = pf.basis === 'mining' ? W - 10 + ri(0, 3) : pick([ri(5, 8), W - 9 + ri(0, 3)]); let o = 0; for (let y = 0; y < H; y++) { const o0 = o; if (y % 8 === 0) o = cl(o + wob(), -1, 1); if (o !== o0 && y > 0) for (const yy of [y - 1, y]) for (let x = Math.min(o, o0); x <= Math.max(o, o0) + 1; x++) G.set(streamX + x, yy, K.STREAM); G.set(streamX + o, y, K.STREAM); G.set(streamX + o + 1, y, K.STREAM); if ((y + streamX) % 13 < 4) G.set(streamX + o + ((((y + streamX) / 13) | 0) % 2 ? 2 : -1), y, K.STREAM); } P.flow = [0, 1]; }   // the bends eased over two rows and the width varying a little (fantasy panels r27-r30 2026-12-31: a straight canal with a square step)
+    else { riverY = H - 13 + ri(0, 4); let o = 0; for (let x = 0; x < W; x++) { if (x % 8 === 0) { const w2 = wob(); const oP = o; if (Math.abs(x - W / 2) > 9) o = cl(o + w2, -1, 1); if (o !== oP && x > 0) for (const xx of [x - 1, x]) for (let yy = Math.min(o, oP); yy <= Math.max(o, oP) + 1; yy++) G.set(xx, riverY + yy, K.STREAM); }   /* no jog where the north road crosses (modern panel r29 2026-12-31: the canal halves either side of the bridge did not line up) */ G.set(x, riverY + o, K.STREAM); G.set(x, riverY + o + 1, K.STREAM); } P.flow = [1, 0]; } }
   P.water = { riverY, streamX, seaY };
 
   // ---------------- through roads and the crossing ----------------
@@ -126,11 +126,11 @@ export function generate(spec) {
     scrap: { parish: 1, brewhouse: 1, almshouse: 0, friary: 0, shambles: 1, tannery: 1, courtinn: 1 }, eastern: { parish: 2, brewhouse: 2, almshouse: 1 } }[pf.setting];
   const capped = (list) => { if (!CAP) return list; const n = {}; return list.filter((b) => { const c = CAP[b.type]; if (c === undefined) return true; n[b.type] = (n[b.type] || 0) + 1; return n[b.type] <= c; }); };
   // every 1920s village raised a war memorial too (1920s panel r3 2026-12-31): the market cross slot carries it at rank 0
-  const withMemorial = (list) => pf.setting === 'twenties' && !list.some((b) => b.type === 'marketcross') ? [...list, { type: 'marketcross' }] : list;
+  const withMemorial = (list) => pf.setting !== 'twenties' ? list : pf.rank >= 1 ? list.map((b) => b.type === 'marketcross' ? { ...b, type: 'markethouse' } : b) : !list.some((b) => b.type === 'marketcross') ? [...list, { type: 'marketcross' }] : list;   /* a 1920s town keeps its market house; the memorial is a village's (1920s panel r27 2026-12-31: the town market copied the village's cross) */
   /* an eastern market street keeps open ground round a stone lantern (eastern panels r20-r22 2026-12-31: a market house on posts split the market in two) */
   /* most cyber villages have no megachurch (cyber panels r19-r23 2026-12-31: the same vented hall in its forecourt in every village) */
   const cyberVil = (list) => pf.setting === 'cyber' && pf.rank === 0 && seedPick(41) < .65 ? list.filter((b) => b.type !== 'parish') : list;
-  const eastMark = (list) => pf.setting === 'eastern' ? list.map((b) => b.type === 'markethouse' ? { ...b, type: 'marketcross' } : b) : list;
+  const eastMark = (list) => pf.setting === 'eastern' || pf.setting === 'modern' ?   /* (modern panel r26 2026-12-31: a doorless block on stilts in the square) */ list.map((b) => b.type === 'markethouse' ? { ...b, type: 'marketcross' } : b) : list;
   const specs = (spec.buildings || cyberVil(eastMark(withMemorial(capped(gm.counts(pf, r)))))).map((b) => gm.spec(b.type, b.variant));
   // What the story says stands beside what (fork, a world `stands` fact: "the inn by the church"): that building
   // gets a strong need to stand by the other's role (its own spread-out need dropped), placed no earlier than the
@@ -165,22 +165,24 @@ export function generate(spec) {
   // ---------------- the market place ----------------
   // and a market town one time in three holds its market in a widened main street (the English street market), not a square off the crossing;
   // an eastern town always does (eastern panel r3 2026-12-31: no piazza; stalls under the eaves of a widened market street, the drum tower at the crossing)
-  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && (seedPick(3) < .35 || pf.setting === 'eastern') ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
+  const M0 = gm.market(pf), M = !pf.planted && pf.basis === 'market' && pf.rank >= 1 && !B0 && (pf.setting === 'eastern' ? seedPick(3) < .5 : seedPick(3) < .35) ? { shape: 'lens', len: [12, 14, 16, 18][pf.rank], wmax: [7, 9, 11, 13][pf.rank] } : M0;
+  if (M.shape === 'green' && !pf.planted) { const gp = seedPick(27); M.gk = gp < .25 ? 'strip' : gp < .45 ? 'big' : gp < .7 ? 'tri' : 'plain'; if (M.gk === 'strip') Object.assign(M, { w: 6, d: 11 }); else if (M.gk === 'big') Object.assign(M, { w: 12, d: 8 }); else if (M.gk === 'tri') Object.assign(M, { w: 11, d: 8 }); }   // a long green down the street, a wide common, a triangle, or the plain one (fantasy rewrite panel 1 2027-01-01: villages 69 and 73 the same plan)
   if (B0) P.market = B0.market; else
   { let x0, y0, x1, y1;
-    if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); { const up = cl(cy - L + 2, guard + 2, H - guard - L - 2); let ok = !pf.planted && pf.setting !== 'eastern' && seedPick(26) >= .5; for (let y = up; ok && y < up + L; y++) if (ns[y] == null) ok = false; if (ok) y0 = up; }   // half the street markets run up the north street from the crossing rather than across it (1920s panel r12 2026-12-31)
+    if (M.shape === 'lens') { const L = M.len; y0 = cl(cy - (L >> 1), guard + 2, H - guard - L - 2); { const up = cl(cy - L + 2, guard + 2, H - guard - L - 2); let ok = !pf.planted && seedPick(26) >= .5; for (let y = up; ok && y < up + L; y++) if (ns[y] == null) ok = false; if (ok) y0 = up; }   // half the street markets run up the north street from the crossing rather than across it (1920s panel r12 2026-12-31)
       y1 = y0 + L - 1; x0 = 1e4; x1 = -1;
       for (let y = y0; y <= y1; y++) { const t = (y - y0) / (L - 1), w = Math.round(mw + (M.wmax - mw) * (pf.planted ? 1 : Math.sin(Math.PI * t))), c = ns[y] + mw / 2, a = Math.round(c - w / 2), b = a + w - 1; for (let x = a; x <= b; x++) if (!isWater(G.at(x, y))) G.set(x, y, K.SQUARE); x0 = Math.min(x0, a); x1 = Math.max(x1, b); } }
     else if (M.shape === 'strand') { y1 = cy - 1; y0 = y1 - M.d + 1; x0 = cl(cx + 1 - (M.w >> 1), 3, W - M.w - 3); x1 = x0 + M.w - 1; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) G.set(x, y, K.SQUARE); }
     else { // a square on the north side of the crossing, astride the north road (a green in a village); or south of it, or off to one side of the north road
       // (1920s and fantasy panels r8-r9 2026-12-31: every seed put the square in the same place, just north of the crossing)
-      const sp = pf.planted ? 0 : seedPick(23), south = sp > .25 && sp < .5 && seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, side = sp >= .5 && sp < .75 ? (seedPick(24) < .5 ? -1 : 1) : 0;
+      const sp = pf.planted ? 0 : seedPick(23), south = sp > .25 && sp < .5 && !(pf.setting === 'cyber' && pf.rank >= 1) && seaY < 0 && (riverY < 0 || riverY > cy + 4 + M.d + 4) && cy + 2 + M.d < H - guard - 2, side = (sp >= .5 || (pf.setting === 'cyber' && pf.rank >= 1)) && sp < .75 ? (seedPick(24) < .5 ? -1 : 1) : 0;   /* a stack town's plaza opens off its street, not on the junction (cyber panels r25-r28 2026-12-31: four town seeds with the market where the streets meet) */
       // (1920s panel r12 2026-12-31: both seeds again had the square on the crossing) a quarter of towns hold their market up the north street, set back from the crossing
       const back = sp >= .75 ? 4 + Math.floor(seedPick(25) * 3) : 0;
       if (south) { y0 = cy + 2; y1 = y0 + M.d - 1; } else { y1 = cy - 1 - back; y0 = y1 - M.d + 1; if (y0 < guard + 3) { y0 = guard + 3; y1 = Math.max(y0 + M.d - 1, Math.min(cy - 1, y0 + M.d - 1)); } }
       const rx0 = ns[south ? y0 : y1] ?? cx;
       x0 = side > 0 ? cl(rx0 + mw, guard + 1, W - guard - M.w - 1) : side < 0 ? cl(rx0 - M.w, guard + 1, W - guard - M.w - 1) : cl(cx + 1 - (M.w >> 1) + ri(-2, 2), guard + 1, W - guard - M.w - 1); x1 = x0 + M.w - 1;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!isWater(G.at(x, y))) G.set(x, y, K.SQUARE);
+      if (M.gk === 'tri') { const mid = (x0 + x1 + 1) / 2, pn = seedPick(28) < .5; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = pn ? (y - y0 + 1) / M.d : (y1 - y + 1) / M.d; if (Math.abs(x + .5 - mid) > (M.w / 2) * t + .5 && Math.abs(x - cx - 1) > 2 && G.at(x, y) === K.SQUARE) G.set(x, y, K.OUT); } }
       if (!pf.planted && M.shape === 'square') for (const c of [0, 1]) if (r() < .5) { const nx = ri(2, 3), ny = ri(2, 3); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = c ? x1 - i : x0 + i, y = y0 + j; if (G.at(x, y) === K.SQUARE && Math.abs(x - cx - 1) > 2) G.set(x, y, K.OUT); } } }
     P.market = { x0, y0, x1, y1, shape: M.shape, cx: (x0 + x1 + 1) / 2, cy: (y0 + y1 + 1) / 2 };
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (G.in(x, y)) R[I(x, y)] = 1; }
@@ -207,6 +209,7 @@ export function generate(spec) {
   const LOOSE = new Set(['near', 'far', 'edge', 'south', 'high', 'back']);
   const placeOne = (sp0, phaseNote) => {
     // a Chinese temple faces south down its axis (eastern panels r9-r20 2026-12-31: the village temple's gate hall faced north, away from the square)
+    if (pf.setting === 'eastern' && sp0.role === 'worship' && pf.rank === 0 && sp0.apron && !sp0.smallYard) sp0 = { ...sp0, apron: { ...sp0.apron, f: 2, b: 1, l: 1, r: 1 }, smallYard: 1 };   // a village shrine's yard, not a monastery's (eastern panels r20-r30, rewrite panel 1 2027-01-01: the compound twice the square's width)
     if (pf.setting === 'eastern' && sp0.role === 'worship' && !sp0.southTried) { const r0 = placeOne({ ...sp0, orient: [{ f: 's', m: 0 }, { f: 's', m: 1 }], southTried: 1 }, phaseNote); if (r0) return r0; sp0 = { ...sp0, southTried: 1 }; }
     const sp = B0 && B0.loose ? { ...sp0, req: sp0.req.filter((q) => LOOSE.has(q.t)) } : sp0;   // inside a precinct: the town's social needs (market, main street, gate) do not apply
     let nCand = 0, nBlk = 0, nApr = 0, nSeam = 0; const rolesNow = new Map(), roleNow = (q) => { if (!rolesNow.has(q)) rolesNow.set(q, roleAt(q)); return rolesNow.get(q); };   // nothing is placed during the search; the commonest rejections are counted without the report's string keys
@@ -271,6 +274,7 @@ export function generate(spec) {
         if (o.f === 'n' && sp.doors.length) s -= .35;                   // doors face the camera or the side where they can
         if ((sp.storeys || 1) >= 2 || sp.apron) s += o.f === 's' ? .3 : o.f === 'n' ? 0 : .1;   // tall fronts stand north of the space they face
         s += r() * .25;
+        if ((pf.setting === 'eastern' || pf.rank === 0) && sp.role === 'worship' && !B0) { const sd = seedPick(41); s += (sd < .4 ? -1 : sd < .8 ? 1 : 0) * Math.max(-3, Math.min(3, (ccx - mk.cx) / 4)) + (seedPick(42) < .5 ? 0 : -Math.max(0, Math.min(1.2, (mk.cy - ccy) / 8))); }   // the temple east, west or north of the square by seed, near or off it (eastern rewrite panel 1 2027-01-01: always north-west)
         // only the best 40 are ever tried: kept in order as they come (a stable sort's first 40, ties in arrival order)
         if (cands.length < 40 || s > cands[cands.length - 1].s) { let lo = 0, hi = cands.length; while (lo < hi) { const md = (lo + hi) >> 1; if (cands[md].s >= s) lo = md + 1; else hi = md; }
           cands.splice(lo, 0, { s, o, x0, y0, bx, by, bw, bh, F0, doors, aw, lw }); if (cands.length > 40) cands.pop(); } nCand++;
@@ -352,7 +356,7 @@ export function generate(spec) {
   const onMk = (s) => s.req.some((q) => q.t === 'onMarket' || q.t === 'inMarket') ? 1 : 0;
   const byPhase = (p) => specs.filter((s) => s.phase === p).sort((a, b) => (B0 && B0.loose ? 0 : onMk(b) - onMk(a)) || b.w * b.d - a.w * a.d);   // in a precinct the biggest first: the great church before its lesser buildings
   // a building that finds no site tries its grammar's smaller variant before it is dropped
-  const place = (sp, ph) => { let cur = sp; for (;;) { const b = placeOne(cur, ph); if (b) return b; const v = gm.smaller && gm.smaller(cur.type, cur.variant, !!B0); if (!v) return null; if (pf.setting === 'eastern' && v.type === 'markethouse') return null;   /* a town hall that does not fit never shrinks into a hall in the eastern market (eastern panel r24 2026-12-31) */ cur = gm.spec(v.type, v.variant); note(`${ph}: trying ${cur.type} ${cur.variant}`); } };
+  const place = (sp, ph) => { let cur = sp; for (;;) { const b = placeOne(cur, ph); if (b) return b; const v = gm.smaller && gm.smaller(cur.type, cur.variant, !!B0); if (!v) return null; if ((pf.setting === 'eastern' || pf.setting === 'modern') && v.type === 'markethouse') return null;   /* a town hall that does not fit never shrinks into a hall in the eastern market (eastern panel r24 2026-12-31) */ cur = gm.spec(v.type, v.variant); note(`${ph}: trying ${cur.type} ${cur.variant}`); } };
   for (const sp of byPhase(1)) place(sp, 'market');
   for (const sp of byPhase(2)) place(sp, 'worship/lord');
   refields();

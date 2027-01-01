@@ -52,6 +52,22 @@ const at = (size: string, name: string) => {
   });
   return quote.ok ? "sold" : quote.reason;
 };
+// What the ruleset's list has no word for is sold all the same: a meal, bandages, the party's room.
+{
+  const { marketWithPlainWares } = await import("../../../packages/server/src/services/game/game-market.service.js");
+  const plain = rulesetMarketQuoter(sold, book, market.places[0]!, () => true);
+  const rooms = { price: 9, said: "9 coins", members: 2 };
+  const ask = (item: string, count = 1) => marketWithPlainWares(plain, sold, rooms).quote({ item, count, stacks: [] });
+  const pie = ask("Leek pie", 2);
+  assert.ok(pie.ok && !pie.service && pie.owed >= 2 && pie.item === "" && pie.name === "Leek pie");
+  const salve = ask("Linen bandages");
+  assert.ok(salve.ok && salve.owed > pie.owed / 2);
+  const room = ask("Two rooms for the night", 2);
+  assert.ok(room.ok && room.service && room.owed === 9 && room.price === "9 coins");
+  for (const held of ["Potion of healing", "Bed linen chest key", "Crown of the moon"]) assert.ok(!ask(held).ok, held);
+  const own = marketWithPlainWares(plain, parsed.definition).quote({ item: "Leek pie", count: 1, stacks: [] });
+  assert.ok(!own.ok, "a ruleset's own market sells what it says");
+}
 const [least, most] = [market.places[0]!.id, market.places.at(-1)!.id];
 assert.equal(at(least, cheap.label), "sold");
 assert.equal(at(least, dear.label), "not-here");

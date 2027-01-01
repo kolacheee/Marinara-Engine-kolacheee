@@ -7,6 +7,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { toastError } from "../../lib/error-text";
 import {
+  applyGameHurts,
+  type GameHurt,
   MARINARA_ARCHETYPE_ROWS,
   MARINARA_ACCESSORY_SLOTS,
   MARINARA_CARRY_SLOTS,
@@ -58,6 +60,8 @@ type Props = {
   chatId: string;
   name: string;
   stored: unknown;
+  /** Injuries not yet healed: each lowers the number it is to. */
+  hurts?: readonly GameHurt[];
   /** Only these tabs, without the pools on top: the game menu's Status, Skills and Equipment pages. */
   only?: readonly Tab[];
 };
@@ -95,7 +99,7 @@ function Meter({ label, value, max, color }: { label: string; value: number; max
   );
 }
 
-export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
+export function MarinaraClassSheet({ chatId, name, stored, hurts, only }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const debugMode = useUIStore((state) => state.debugMode);
@@ -154,6 +158,7 @@ export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
   // What they fight with: the body plus gear and passives, so the sheet matches the battle bars
   // (HP on the sheet is the fight's HP, not the stored body value).
   const fighter = marinaraPartyFighter(name, name, progression);
+  if (hurts) applyGameHurts(fighter.stats, hurts);
 
   return (
     <div className="space-y-3 text-xs" data-testid="marinara-class-sheet">

@@ -39,6 +39,11 @@ function withSettingCreatures(definition: RulesetDefinition, kit: WorldKit): Rul
 /** Things no shop has, by the word a ruleset ranks them with. */
 const NEVER_SOLD = /unique|artifact|legendary|relic/iu;
 
+const settingMarkets = new WeakSet<object>();
+
+/** Whether a market is the setting's, put into a ruleset that wrote none: its list says nothing of inns and bakers. */
+export const isSettingMarket = (market: object | undefined): boolean => !!market && settingMarkets.has(market);
+
 /** A ruleset with coins and prices and no market of its own: its goods are sold in the setting's places at their list
  *  price, the rarer the bigger the place. Without one there was no shop at all, and a thing a use spends that was paid
  *  for by hand was refused (Sonnet Old-School playtest, 2026-12-26). */
@@ -81,26 +86,21 @@ function withSettingMarket(definition: RulesetDefinition, kit: WorldKit): Rulese
               },
         )
       : definition.catalogs;
-  return {
-    ...definition,
-    ...(catalogs ? { catalogs } : {}),
-    items: {
-      ...items,
-      market: {
-        prices: [
-          { id: "cheap", label: "cheap", times: 0.75 },
-          { id: "fair", label: "fair", times: 1, default: true },
-          { id: "dear", label: "dear", times: 1.5 },
-        ],
-        places,
-        // The story's shops buy what the map's do: every sale was refused, and the story counted out the coins all the
-        // same (Pathfinder playtest N34, 2026-12-31).
-        buyBack: WORLD_SHOP_PAYS,
-        ...(sold.length ? { sold } : {}),
-        ...(never.length ? { unsold: never.map((one) => ({ rarity: one.id })) } : {}),
-      },
-    },
+  const market: NonNullable<NonNullable<RulesetDefinition["items"]>["market"]> = {
+    prices: [
+      { id: "cheap", label: "cheap", times: 0.75 },
+      { id: "fair", label: "fair", times: 1, default: true },
+      { id: "dear", label: "dear", times: 1.5 },
+    ],
+    places,
+    // The story's shops buy what the map's do: every sale was refused, and the story counted out the coins all the
+    // same (Pathfinder playtest N34, 2026-12-31).
+    buyBack: WORLD_SHOP_PAYS,
+    ...(sold.length ? { sold } : {}),
+    ...(never.length ? { unsold: never.map((one) => ({ rarity: one.id })) } : {}),
   };
+  settingMarkets.add(market);
+  return { ...definition, ...(catalogs ? { catalogs } : {}), items: { ...items, market } };
 }
 
 /** The ruleset with the setting's money and goods in it, or the ruleset as it is. */

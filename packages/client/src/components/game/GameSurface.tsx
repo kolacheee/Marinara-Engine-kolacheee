@@ -350,6 +350,7 @@ import {
   seedRulesetBattleParty,
   type RulesetCombatSeeds,
 } from "../../lib/ruleset-combat-bridge";
+import { rulesetCheckDice, rulesetLadderRows } from "../../lib/ruleset-resolution";
 import { useSceneAnalysis } from "../../hooks/use-scene-analysis";
 import { useSidecarStore } from "../../stores/sidecar.store";
 import { parsePartyDialogue } from "../../lib/party-dialogue-parser";
@@ -10307,16 +10308,25 @@ function GameSurfaceComponent({
         target?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']")
       )
         return;
-      if (event.key === "Escape" && dmScreenOpen) {
+      if (event.shiftKey && (event.key === "d" || event.key === "D") && !dmScreenOpen) {
         event.preventDefault();
-        setDmScreenOpen(false);
-      } else if (event.shiftKey && (event.key === "d" || event.key === "D") && !dmScreenOpen) {
-        event.preventDefault();
+        event.stopImmediatePropagation();
         setDmScreenOpen(true);
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Shift+D is taken before the town and the map, which walk east on D whatever is held with it.
+    const onShiftD = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") onKey(event);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onKey(event);
+    };
+    window.addEventListener("keydown", onShiftD, true);
+    window.addEventListener("keydown", onEscape);
+    return () => {
+      window.removeEventListener("keydown", onShiftD, true);
+      window.removeEventListener("keydown", onEscape);
+    };
   }, [dmScreenOpen, gameDm.mode]);
   // Another game never opens with this one's DM screen over it.
   useEffect(() => setDmScreenOpen(false), [activeChatId]);
@@ -12981,6 +12991,12 @@ function GameSurfaceComponent({
       place: gameSnapshot?.location || storyJournalQuery.data?.where?.[0] || null,
       time: gameSnapshot?.time ?? null,
       weather: gameSnapshot?.weather ?? null,
+      ...(gameRuleset.status === "ok"
+        ? {
+            difficulties: rulesetLadderRows(gameRuleset.definition),
+            dice: rulesetCheckDice(gameRuleset.definition)[0] ?? null,
+          }
+        : {}),
       story: gameDm.story,
       objectives: storyJournalQuery.data?.objectives ?? [],
       moduleFights: dmModuleFights,
@@ -14444,6 +14460,18 @@ function GameSurfaceComponent({
         // share of a maximum, so the Game Master is never shown one.
         if (fought) recapLines.push(...rulesetCombatRecapLines(fought.definition, fought.ruleset));
         else if (!cya) recapLines.push(`Party: ${partyStatus.join("; ")}`);
+        // (a companion who kept out of it was told as beaten in it: live playtest, 2027-01-01)
+        const fighting = [
+          ...summary.party.map((one) => one.name),
+          ...(fought?.ruleset.party ?? []).map((one) => one.name),
+        ];
+        const apart = partyMembers.filter(
+          (one) => one.name && !fighting.some((name) => characterNamesMatch(name, one.name)),
+        );
+        if (apart.length && fighting.length)
+          recapLines.push(
+            `Of the party, not in this fight: ${apart.map((one) => one.name).join(", ")}. They were not hurt or beaten in it.`,
+          );
         if (sheetRecapLine) recapLines.push(sheetRecapLine);
         if (summary.battlefieldSummary?.trim()) recapLines.push(`Battlefield: ${summary.battlefieldSummary.trim()}`);
         // What dropped is already in the bags, so the Game Master narrates it and never adds it again.
@@ -14536,6 +14564,7 @@ function GameSurfaceComponent({
       clearCombatSnapshot,
       gameRuleset,
       localizeUi,
+      partyMembers,
       patchGameStateField,
       personaInfo?.name,
       queryClient,
@@ -15327,7 +15356,13 @@ function GameSurfaceComponent({
             setupFailed={setupFailure?.chatId === activeChatId && !setupFailure.running}
             setupFailureMessage={setupAsPage ? setupFailureText : null}
             onDismissSetupFailure={() => setSetupFailure(null)}
-            onStopGeneration={gameSetup.isPending ? gameSetup.cancel : undefined}
+            onStopGeneration={
+              gameSetup.isPending
+                ? gameSetup.cancel
+                : createGame.isPending
+                  ? () => createGame.cancel(activeChatId)
+                  : undefined
+            }
             isLoading={
               createGame.isPending ||
               gameSetup.isPending ||
@@ -18061,6 +18096,12 @@ function GameSurfaceComponent({
                       stored: findStoredGameCard(partyCards[characterSheetCharId].title).cards[
                         findStoredGameCard(partyCards[characterSheetCharId].title).index
                       ]?.marinara,
+                      hurts: gameHurts(
+                        findStoredGameCard(partyCards[characterSheetCharId].title).cards[
+                          findStoredGameCard(partyCards[characterSheetCharId].title).index
+                        ],
+                        gameTimeMeta?.day ?? 1,
+                      ).hurts,
                     },
                   }
                 : {})}

@@ -658,7 +658,7 @@ const buy = (tag: string, stacks: GameInventoryStack[], market = quoter()) =>
   const lines = text.split("\n");
   assert.equal(
     lines[0],
-    "MARKET: Millbrook, a market town. Prices at fair, the default level (cheap ×0.75, fair ×1, dear ×1.5).",
+    "MARKET: Millbrook, with the goods of a market town. Prices at fair, the default level (cheap ×0.75, fair ×1, dear ×1.5).",
   );
   assert.equal(
     lines[1],

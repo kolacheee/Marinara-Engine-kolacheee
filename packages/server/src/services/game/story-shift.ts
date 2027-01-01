@@ -176,6 +176,10 @@ export function storyNewDayLag(
   if (clock.day !== from.day && (onlyPastMidnight(content) || upInTheNight(content))) return 0;
   const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 12;
   if (clock.day !== from.day && !small) return 0;
+  // Arriving deep in the night with nobody asleep, the new day is only its first minutes (Pixelforge game, 2026-12-31:
+  // a party that came late at night stood at 07:00).
+  if (!PARTY_SLEEPS.test(content) && !nightSlept(content) && storyDayPartLag(content, { hour: 7, minute: 0 }) < 0)
+    return small ? 0 : 1440 + 10 - clock.hour * 60 - clock.minute;
   const morning = (small ? 0 : 1440) + 7 * 60 - clock.hour * 60 - clock.minute;
   return morning + storyDayPartLag(content, { hour: 7, minute: 0 }, 0);
 }

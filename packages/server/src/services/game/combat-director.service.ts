@@ -986,7 +986,7 @@ export function createCombatDirector(input: {
       ...(input.marinara?.length ? { narrow: MARINARA_BOARD_NARROWING } : {}),
     });
   if (input.marinara?.length && s.style !== "ruleset") {
-    s.marinara = createMarinaraDirectorState(input.marinara, s.seed);
+    s.marinara = createMarinaraDirectorState(input.marinara, s.seed, input.surprised);
     if (input.marinaraPlace) {
       s.marinara.place = input.marinaraPlace;
       // The seed the fight's loot rolls with (combat-director-session.ts), so a steal named now is what it pays.

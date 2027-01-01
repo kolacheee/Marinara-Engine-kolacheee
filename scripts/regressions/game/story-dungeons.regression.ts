@@ -132,6 +132,19 @@ try {
       await createOverworld(db).overworldTripTold(chat.id, name, days, name, [name], joined);
       assert.equal((await meta()).gameWorldView, out && id !== "space_opera" ? "overworld" : "town", `${id}: ${name}`);
     }
+    // A spot named out in the land before is gone back to from beside another town, not made again there (Werewolf
+    // playtest 2027-01-01: "Gravel Tongue" by one town came up a second time outside another).
+    const upland = ((await meta()).gameOutSpots as { x: number; y: number; near: string; place: string }[] | undefined)?.find(
+      (each) => each.place === "Upland Road",
+    );
+    if (id !== "space_opera") assert.ok(upland, `${id}: the spot out in the land is kept`);
+    const other = first.world.places.find((place) => place.rank !== undefined && place.id !== upland?.near);
+    if (upland && other) {
+      await chats.patchMetadata(chat.id, { gameWorldView: "overworld", gameWorldAt: { ...other.at, near: other.id, place: other.name } });
+      await createOverworld(db).overworldTripTold(chat.id, "Upland Road", 3 / 24, "Upland Road", ["Upland Road"], false, false, undefined, true);
+      const back = (await meta()).gameWorldAt as { x: number; y: number; near: string };
+      assert.deepEqual([back.x, back.y, back.near], [upland.x, upland.y, upland.near], `${id}: back at the spot it knew`);
+    }
     await chats.removeMessage(gone);
     await keepStoryDungeons(db, { chatId: chat.id, messageId: gone, reply: "Nothing." });
     await chats.patchMetadata(chat.id, { gameWorldAt: null });

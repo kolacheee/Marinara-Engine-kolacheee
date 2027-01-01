@@ -56,6 +56,10 @@ export interface GameDmScreenData {
   place?: string | null;
   time?: string | null;
   weather?: string | null;
+  /** The dice a check is thrown with, where the ruleset has one kind that adds up ("2d6", "d100"). */
+  dice?: { notation: string; called: string } | null;
+  /** The game's own difficulty steps, where it plays on a ruleset. */
+  difficulties?: Array<{ label: string; value: string }>;
   /** The DM's story (setup config dmStory): its list lines are the story plan. */
   story?: string;
   /** The story plan step the game is at now (metadata.gameDmBeat). */
@@ -96,6 +100,13 @@ const PRIMARY =
   "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 text-xs font-semibold text-[var(--primary-foreground)] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/60 max-sm:min-h-10";
 const ICON_BUTTON =
   "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40 max-sm:size-9";
+/** One throw of "2d6", "d100" or "4d3-8". */
+function rollOnce(notation: string): number {
+  const [, count, sides, plus] = /^(\d*)d(\d+)([+-]\d+)?$/u.exec(notation) ?? [];
+  let sum = Number(plus ?? 0);
+  for (let left = Number(count || 1); left > 0; left--) sum += 1 + Math.floor(Math.random() * Number(sides ?? 20));
+  return sum;
+}
 const CARD = "rounded-xl bg-[var(--secondary)]/60 p-3 ring-1 ring-[var(--border)]";
 const TITLE = "text-[0.625rem] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]";
 const CHIP = "inline-flex h-5 items-center rounded-full px-2 text-[0.625rem] font-medium";
@@ -168,6 +179,8 @@ export function GameDmScreen({
   const [placeQuery, setPlaceQuery] = useState("");
   const [fightQuery, setFightQuery] = useState("");
   const [roll, setRoll] = useState<number | null>(null);
+  // (symbols on many dice, as a narrative dice game throws, are no roll to keep in secret)
+  const secretDice = screen.dice === undefined ? { notation: "1d20", called: "d20" } : screen.dice;
   const [person, setPerson] = useState<{
     name: string;
     place: string;
@@ -487,10 +500,12 @@ export function GameDmScreen({
         </div>
       )}
       <div className="flex items-center gap-2">
-        <button type="button" className={BUTTON} onClick={() => setRoll(1 + Math.floor(Math.random() * 20))}>
-          <Dices size={12} aria-hidden="true" />
-          {t("game.dm.screen.secretRoll")}
-        </button>
+        {secretDice && (
+          <button type="button" className={BUTTON} onClick={() => setRoll(rollOnce(secretDice.notation))}>
+            <Dices size={12} aria-hidden="true" />
+            {t("game.dm.screen.secretRollDice", { dice: secretDice.called })}
+          </button>
+        )}
         {roll != null && (
           <span className="text-xs text-[var(--muted-foreground)]" role="status">
             {t("game.dm.screen.secretRollResult", { value: roll })}
@@ -1176,15 +1191,18 @@ export function GameDmScreen({
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
       <span className={TITLE}>{t("game.dm.screen.dcTitle")}</span>
       {(
-        [
-          ["easy", 10],
-          ["medium", 15],
-          ["hard", 20],
-          ["veryHard", 25],
-        ] as const
-      ).map(([level, dc]) => (
-        <span key={dc}>
-          {t(`game.dm.screen.dc.${level}`)} <b className="text-[var(--foreground)]">{dc}</b>
+        screen.difficulties ??
+        (
+          [
+            ["easy", "10"],
+            ["medium", "15"],
+            ["hard", "20"],
+            ["veryHard", "25"],
+          ] as const
+        ).map(([level, value]) => ({ label: t(`game.dm.screen.dc.${level}`), value }))
+      ).map(({ label, value }) => (
+        <span key={label}>
+          {label} <b className="text-[var(--foreground)]">{value}</b>
         </span>
       ))}
     </p>

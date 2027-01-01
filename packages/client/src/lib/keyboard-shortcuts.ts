@@ -205,6 +205,8 @@ export const KEYBOARD_SHORTCUT_GROUPS: readonly KeyboardShortcutGroup[] = [
       { keys: [["1–9"]], labelKey: "shortcuts.game.choice" },
       { keys: [["L"]], labelKey: "shortcuts.game.log" },
       { keys: [["P"]], labelKey: "shortcuts.game.places" },
+      // GameSurface.tsx, where the player runs the game or shares it (Dungeon Master, Co-DM)
+      { keys: [["Shift", "D"]], labelKey: "game.dm.screen.title" },
       { keys: [["R"]], labelKey: "shortcuts.game.dice" },
       { keys: [["V"]], labelKey: "shortcuts.game.picture" },
       { keys: [["H"]], labelKey: "shortcuts.game.narration" },

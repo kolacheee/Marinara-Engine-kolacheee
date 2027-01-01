@@ -35,6 +35,7 @@ import {
   rulesetBuilderNewRow,
   rulesetBuilderOwnRows,
   rulesetBuilderRowsMin,
+  rulesetBuilderFollowRemaining,
   rulesetBuilderInitialize,
   rulesetBuilderRoll,
   rulesetBuilderRollScoresInOrder,
@@ -513,7 +514,8 @@ export function RulesetSheetBuilder({
         : rulesetBuilderSettleSpending(definition, applied.build, applied.state, catalogs);
     const last =
       settled === applied.state ? applied : applyRulesetBuilder(definition, applied.build, settled, catalogs);
-    onApply(last.build, last.state);
+    const kept = rulesetBuilderFollowRemaining(definition, last.build, last.state, catalogs);
+    onApply(kept.build, kept.state);
   };
   const infoBaseId = useId();
 

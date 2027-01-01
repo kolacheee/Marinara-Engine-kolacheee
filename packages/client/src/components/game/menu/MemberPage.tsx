@@ -58,12 +58,15 @@ export function MemberPage({
   const role = ofRuleset ? { name: told.name, level: ofRuleset.level } : told;
   const sheet = walkers?.[members.indexOf(member)]?.replace(/#down$/u, "");
   const openSheet = () => useGameModeStore.getState().openCharacterSheet(member.id);
+  const day = (metadata.gameTime as { day?: number } | undefined)?.day ?? 1;
+  const { hurts } = gameHurts(stored, day);
   const classic =
     stored && !metadata.gameRuleset ? (
       <MarinaraClassSheet
         chatId={chatId}
         name={member.name}
         stored={stored.marinara}
+        hurts={hurts}
         only={page === "status" ? ["status"] : page === "skills" ? ["skills", "classes"] : ["gear"]}
       />
     ) : null;
@@ -82,8 +85,7 @@ export function MemberPage({
     card?.status,
     card?.mood,
   ].filter((each): each is string => !!each);
-  const day = (metadata.gameTime as { day?: number } | undefined)?.day ?? 1;
-  const untreated = gameHurts(stored, day).hurts.filter((hurt) => !hurt.cared);
+  const untreated = hurts.filter((hurt) => !hurt.cared);
   const about = card?.gameCard?.shortDescription || card?.bio;
   return (
     <div className="gm-memberpage">

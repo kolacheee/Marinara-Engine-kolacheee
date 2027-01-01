@@ -12,9 +12,8 @@ import {
   marinaraDrawnAs,
   marinaraEnemyName,
   marinaraFoeAiHints,
-  GAME_HURT_STAT,
+  applyGameHurts,
   gameHurts,
-  gameHurtShare,
   rollGameHurt,
   withGameHurt,
   type GameHurt,
@@ -269,11 +268,7 @@ export function marinaraFightStart(input: {
     }
     const fighter = marinaraPartyFighter(member.id, member.name, progression);
     // An injury that has not healed lowers what it is to (game-hurts.ts).
-    const { hurts } = gameHurts(card, input.day ?? 1);
-    for (const hurt of hurts) {
-      const stat = GAME_HURT_STAT[hurt.part];
-      fighter.stats[stat] = Math.round(fighter.stats[stat] * gameHurtShare([hurt], stat));
-    }
+    applyGameHurts(fighter.stats, gameHurts(card, input.day ?? 1).hurts);
     if (input.ammo?.length && fighter.archetype === "marksman") fighter.ammoOwned = [...input.ammo];
     if (input.woundingAmmo && fighter.archetype === "marksman") fighter.ammoWounds = true;
     fighters.push(fighter);

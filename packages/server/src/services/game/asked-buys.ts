@@ -164,7 +164,7 @@ export function withAskedUse(
 
 /** The telling turns the player's own detail down. */
 const TURNED_DOWN =
-  /(?<!\p{L})(?:(?:you|that|this|it) (?:cannot|can['’]t|can not|could not|couldn['’]t|(?:do|does|did)(?:n['’]t| not) (?:fit|hold|work))|(?:is|are|was)(?:n['’]t| not) (?:possible|allowed|true)|(?:declaration|detail|claim) (?:fails|is refused|does not|doesn['’]t))(?!\p{L})/iu;
+  /(?<!\p{L})(?:(?:you|that|this|it) (?:cannot|can['’]t|can not|could not|couldn['’]t|(?:do|does|did)(?:n['’]t| not) (?:fit|hold|work))|(?:is|are|was)(?:n['’]t| not) (?:possible|allowed|true)|(?:you|he|she|they) (?:still )?(?:keep|keeps|retain|retains) (?:\p{L}+ ){0,3}points?|points? (?:still )?(?:stays?|remains?) (?:\p{L}+ ){0,2}(?:yours|unspent|with you|in (?:your|his|her|their) (?:pocket|hands?|purse))|(?:declaration|detail|claim)(?: is| was)? (?:fails|failed|refused|declined|denied|rejected|does not|doesn['’]t))(?!\p{L})/iu;
 
 /**
  * The reply with the point the player says they spend taken, where it is spent on no roll: a detail of the world declared
@@ -191,6 +191,39 @@ export function withAskedPoint(content: string, definition: RulesetDefinition, s
     return `${content.trimEnd()}\n[sheet: who="${player.trim()}" op="track" track="${id}" by="-1"]`;
   }
   return content;
+}
+
+/**
+ * A win's experience given to one of those who fought is given to the others as well: the Game Master wrote the player's
+ * and forgot the companion's (Sonnet Pathfinder playtest, 2027-01-01). `said` is the fight's recap, which names them.
+ */
+export function withSharedEarnings(
+  content: string,
+  definition: RulesetDefinition,
+  said: string,
+  cards: readonly string[],
+): string {
+  const asked = /^Experience: this win earns .*? to each party member who fought \(([^)]+)\)/mu.exec(said);
+  const field = asked && /field="([^"]+)"/u.exec(said.slice(asked.index))?.[1];
+  if (!asked || !field) return content;
+  const fought = asked[1]!.split(", ");
+  const owner = definition.sheet.fields.find((one) => one.label === field);
+  const names = [field, owner?.id].flatMap((name) => (name ? [name.toLowerCase()] : []));
+  const key = (name: string) => name.trim().toLowerCase();
+  const given = [...content.matchAll(/\[sheet:[^\]]*\]/giu)].flatMap(([tag]) => {
+    const part = (word: string) => new RegExp(`\\s${word}="([^"]*)"`, "iu").exec(tag)?.[1] ?? "";
+    return key(part("op")) === "advance" && names.includes(key(part("field"))) && Number(part("by")) > 0
+      ? [{ tag, who: part("who") }]
+      : [];
+  });
+  // (more than one of them with something: the Game Master shared it out, and who got nothing got nothing)
+  if (given.length !== 1 || !fought.some((name) => key(name) === key(given[0]!.who))) return content;
+  const { tag, who } = given[0]!;
+  const left = fought.filter((name) => key(name) !== key(who) && cards.some((card) => key(card) === key(name)));
+  if (!left.length) return content;
+  return content.replace(tag, () =>
+    [tag, ...left.map((name) => tag.replace(`"${who}"`, () => `"${name}"`))].join("\n"),
+  );
 }
 
 /**

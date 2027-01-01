@@ -247,6 +247,9 @@ export function toldFoesAre(foes: readonly ToldFoe[], held: string): boolean {
   return foes.length > 0 && foes.every((foe) => toldFoeWords(foe.name).some((word) => known.has(word)));
 }
 
+/** Words that leave a foe no weapon. */
+const UNARMED = /\b(?:unarmed|weaponless|bare[- ]?(?:hand(?:s|ed)?|fist(?:s|ed)?|knuckles?|knuckled))\b/iu;
+
 /**
  * The enemies a fight was written with, as the story named them: each name as often as it says, nobody added and
  * nobody left out. One the setup wrote under that name is kept as written, one it forgot is made after its like.
@@ -290,7 +293,8 @@ export function toldFoeEnemies(
         const { id: _id, ...rest } = from;
         all.push({ ...rest, name });
       }
-      return all;
+      // ("Davy Crann (unarmed vampire, bare fists and kicks)" fought with a fire axe, Sonnet V20 playtest, 2026-12-31)
+      return UNARMED.test(foe.name) ? all.map((one) => ({ ...one, unarmed: true })) : all;
     })
     .slice(0, TOLD_FOES_MAX);
 }
