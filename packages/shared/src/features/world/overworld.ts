@@ -647,8 +647,16 @@ export function worldWalkJoined(pending: WorldWalk | null, route: WorldRoute, id
   };
 }
 
+/** A night camp set upon where the party already was: kept as a walk for its meeting, with no way behind it. */
+export const worldWalkIsCamp = (walk: WorldWalk): boolean =>
+  walk.id.startsWith("camp-") && !walk.days && !walk.ways.length && !walk.by;
+
 /** What the Game Master is told of the walk its turn tells. `met`: the walk meets foes on the way, told after it. */
 export function worldWalkText(game: GameWorld, walk: WorldWalk, met = false): string {
+  // Set upon at its own fire after no walk at all: told as a roam "across the land" it woke up two days away, in another
+  // place (Sonnet Genesys playtest, 2027-01-01).
+  if (worldWalkIsCamp(walk))
+    return "The party made camp for the night right where the last reply left it, and was set upon there. It has travelled nowhere: tell the camp and the alarm at that same place, keep its name, and write no [place] tag and no time tag. The Engine has already counted the hours of the night until the alarm.";
   const { kit, world } = game;
   const name = (id: string) => world.places.find((place) => place.id === id)?.name ?? id;
   const ways = walk.ways.map((id) => kit.travel.find((way) => way.id === id)?.label ?? id).join(" and ");
@@ -687,7 +695,7 @@ export function worldWalkTags(game: GameWorld, walk: WorldWalk): string {
   for (let days = Math.round(walk.days); days > 0; days -= WORLD_DAYS_CAP) {
     tags.push(`[world: days="${Math.min(WORLD_DAYS_CAP, days)}"]`);
   }
-  if (to && !worldWalkWild(game, walk)) tags.push(`[place: name="${to.name}"]`);
+  if (to && !worldWalkIsCamp(walk) && !worldWalkWild(game, walk)) tags.push(`[place: name="${to.name}"]`);
   return tags.join("");
 }
 
