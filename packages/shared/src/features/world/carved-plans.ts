@@ -1071,6 +1071,14 @@ function station(set: string, w: number, h: number, r: Rnd, variant?: string): C
       if (!G.connected((j) => G.props[j]! >= 0 && !G.walkOver(G.props[j]!))) for (const i of cells) G.ground[i] = "floor";
     }
   }
+  // the hall filled to about a fifth by its main pieces wherever rows could not go (round-44/45 panels: pieces deleted, halls bare)
+  if (rowSlot !== undefined) {
+    let have = 0, area = 0;
+    for (let y = heart.y; y < heart.y + heart.h; y++) for (let x = heart.x; x < heart.x + heart.w; x++) if (G.open(x, y)) { area++; if (G.props[y * w + x]! >= 0) have++; }
+    const want = Math.floor(area * 0.22) - have;
+    if (want > 0) { const got = place(G, r, rowSlot, want, heart, "wall"); if (got < want) place(G, r, rowSlot, want - got, heart, "open"); }
+  }
+
   // each kind's own working pieces, always there (round-37 panel: engines with no generator, hydroponics with no grow rack)
   const must = STATION_MUST[set];
   if (must) place(G, r, must.slot, must.n, must.where === "heart" || !modules.length ? heart : modules[0]!, "wall");
