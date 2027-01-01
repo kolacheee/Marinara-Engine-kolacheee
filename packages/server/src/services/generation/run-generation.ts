@@ -670,6 +670,7 @@ import {
   loadGameKitMarket,
   loadGameMarket,
 } from "../game/game-market.service.js";
+import { SESSION_UNPAID_LINE, sessionAwardOwed } from "../game/session-begins.js";
 import {
   applyGameInventoryChangeHeld,
   commitGameInventoryChange,
@@ -7233,6 +7234,13 @@ export function createGenerationRunner(
                               chat.personaId,
                             ),
                           ),
+                          ...(chatMeta.gameSessionUnpaid === true &&
+                          sessionAwardOwed(
+                            chatMeta,
+                            (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).all,
+                          )
+                            ? [SESSION_UNPAID_LINE]
+                            : []),
                           ...rulesetRestsWaiting(
                             pinnedGameRuleset.definition,
                             turnSheetCards,
