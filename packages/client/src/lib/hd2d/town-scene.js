@@ -236,7 +236,7 @@ let ROADPAINT = null; const roadPaint = () => { if (ROADPAINT) return ROADPAINT;
   ROADPAINT = new THREE.CanvasTexture(c); ROADPAINT.magFilter = ROADPAINT.minFilter = THREE.NearestFilter; ROADPAINT.generateMipmaps = false; ROADPAINT.colorSpace = THREE.SRGBColorSpace; return ROADPAINT; };
 // ---------- the town ----------
 const FOLK = XK?.folk || XK?.name || 'medieval';
-const PACK_SET = FOLK === 'korean' ? 'eastern' : FOLK;   // a setting's asset packs: hanbok folk, eastern packs   // whose drawings the townsfolk wear
+const PACK_SET = FOLK === 'korean' || FOLK === 'japanese' ? 'eastern' : FOLK;   // a setting's asset packs: hanbok folk, eastern packs   // whose drawings the townsfolk wear
 let world = null;
 /** Raises a map of the town. It pauses (yield) between houses and between steps, so a map beside the party's is raised a
  *  little each frame and never holds the picture; buildWorld() raises one in a single go. */
@@ -1853,10 +1853,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if ((XK.name === 'scrap' || XK.name === 'fallen') && got % 2 === 1 && P.g[I(x, y + 1)] === 'yardC' && !solids.some((b) => cx + .4 > b[0] && cx - .4 < b[2] && cz + 1.2 > b[1] && cz + .6 < b[3])) { place('barrel', cx - .4, cz + .95, r() * 6, .8); place('barrel', cx + .1, cz + .95, r() * 6, .8); place('crate_sacks', cx + .6, cz + .9, r() * 6, .8); } } } }
   // wrecks left where they died along the ways of a scrap town (scrap panels r11-r12 2026-12-31: no car, truck or bus hulk in any view): stripped vehicles
   // nosed in at odd angles on the open ground by a street, sunk on one side, a tyre or two beside them
-  if (XK?.name === 'scrap') { const WY = new Set(['street', 'main', 'lane', 'road', 'square']), rw = rngOf(seed * 313 + 9); let n = 0;
+  // the fallen town too: cars abandoned where the outbreak caught them (builder playtest 2027-01-01: no wrecked cars in a zombie town's streets)
+  if (XK?.name === 'scrap' || XK?.name === 'fallen') { const WY = new Set(['street', 'main', 'lane', 'road', 'square']), rw = rngOf(seed * 313 + 9); let n = 0; const NW = XK.name === 'fallen' ? 12 : 7;
     const cand = []; for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { const k = at(x, y); if (k !== 'out' && k !== 'yard') continue; if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WY.has(at(x + dx, y + dy)))) continue; cand.push([x, y, rw()]); }
     const mcx = P.mx > 0 && P.mx < MW ? P.mx : MW / 2, mcy = P.ey > 0 && P.ey < MH ? P.ey : MH / 2; for (const c of cand) c[2] = Math.hypot(c[0] - mcx, c[1] - mcy) + c[2] * 8; cand.sort((a, b) => a[2] - b[2]);   // nearest the market first, where people pass them
-    for (const [x, y] of cand) { if (n >= 7) break; const cx = x + .5, cz = y + .5;
+    for (const [x, y] of cand) { if (n >= NW) break; const cx = x + .5, cz = y + .5;
       const kind = rw(), L = kind < .55 ? 1.5 : kind < .85 ? 2.1 : 3, Wd = kind < .55 ? .72 : kind < .85 ? .8 : 1, hl = L / 2 + .1;
       if (nearDoor(cx, cz, 1.8) || solids.some((b) => cx + hl > b[0] && cx - hl < b[2] && cz + hl > b[1] && cz - hl < b[3]) || [[hl, 0], [-hl, 0], [0, hl], [0, -hl]].some(([ex, ez]) => { const k = at(Math.floor(cx + ex), Math.floor(cz + ez)); return k === 'bld' || k === 'lot' || k === 'wall'; })) continue;
       /* a stripped hulk drawn here, not the setting's hand cart (scrap panel r16 2026-12-31: still no wreck, only carts): a car, a pickup or a bus body on its belly,
@@ -2155,6 +2156,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (b.apron === 'burial') { if (((y - my) % 2 && rr() < .45) || (b._path && b._path.has(I(x, y))) || rr() > .85) continue;   /* denser, less even rows (1920s rewrite panels 1-4 2027-01-01: the deep side bare lawn) */   /* rows of graves across the whole yard, the path kept clear (1920s panel r14 2026-12-31: graves only along the wall) */ const k = rr(), gx = x + .2 + rr() * .2, gz = y + .25;
           if (k < .3) cube('soil', gx, 0, gz, gx + .55, .14, gz + .34, 32, 32, 'b');   // a fresh mound, low enough to step over
           else if (k < .82 && STELE) { cube('soil', gx, 0, gz, gx + .55, .1, gz + .34, 32, 32, 'b'); cube('ashlar_dark', gx + .12, 0, gz - .07, gx + .44, .62, gz + .03, 64, 64, ''); solids.push([gx + .1, gz - .09, gx + .46, gz + .05]); }
+          else if (k < .82 && opts.townKit === 'japanese') { cube('ashlar', gx + .04, 0, gz - .14, gx + .52, .12, gz + .3, 32, 32, ''); cube('ashlar_dark', gx + .14, .12, gz - .06, gx + .42, .24, gz + .2, 32, 32, ''); cube('ashlar_dark', gx + .19, .24, gz - .01, gx + .37, .86, gz + .15, 32, 32, ''); solids.push([gx + .02, gz - .16, gx + .54, gz + .32]); }   // a Japanese haka: a narrow stone pillar on two steps (builder playtest 2027-01-01: Christian crosses round a Buddhist temple)
+          else if (k < .82 && opts.townKit === 'korean') { geo('cloth_green', new THREE.SphereGeometry(.34, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .6, 1), new THREE.Matrix4().makeTranslation(gx + .28, 0, gz + .1)); cube('ashlar', gx + .16, 0, gz + .42, gx + .4, .14, gz + .56, 32, 32, ''); solids.push([gx - .06, gz - .24, gx + .62, gz + .44]); }   // a Korean grave: a round turf mound with a low stone table before it
           else if (k < .82 && /^(twenties|modern)$/.test(XK?.name || '')) { cube('soil', gx, 0, gz, gx + .55, .1, gz + .34, 32, 32, 'b'); const hk = rr() < .6 ? 'ashlar' : 'ashlar_dark'; cube(hk, gx + .06, 0, gz - .1, gx + .5, .7, gz + .04, 64, 64, ''); cube(hk, gx + .1, .7, gz - .09, gx + .46, .78, gz + .03, 32, 32, ''); solids.push([gx + .04, gz - .12, gx + .52, gz + .06]); }   // a stone headstone, broad enough to read from above (1920s panel 5, modern panel 3 2027-01-01: churchyards read bare)
           else if (k < .82) { cube('soil', gx, 0, gz, gx + .55, .1, gz + .34, 32, 32, 'b'); cube('wood', gx + .23, 0, gz - .07, gx + .33, .9, gz + .03, 32, 32, ''); cube('wood', gx + .08, .58, gz - .07, gx + .48, .68, gz + .03, 32, 32, ''); solids.push([gx + .2, gz - .09, gx + .36, gz + .05]); }   // a wooden cross at the head
           else { cube('ashlar_dark', gx - .05, 0, gz - .05, gx + .6, .12, gz + .4, 64, 64, 'b'); } }   // a ledger slab, flat in the turf
@@ -2550,7 +2553,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (const ox of [-.45, 0, .45]) for (let d = .15; d < 12 && !h; d += .2) if (topW(Math.floor(x + ox), Math.floor(y + d)) - g0 > d * 1.12 - .15) h = 1; hid[sy * MW * HS + sx] = h; }
     const hiddenAt = (x, y) => { const sx = Math.floor(x * HS), sy = Math.floor(y * HS); return sx < 0 || sy < 0 || sx >= MW * HS || sy >= MH * HS ? 0 : hid[sy * MW * HS + sx]; };
     // households: 2-7 people (mean ~4.75, Laslett); shopkeepers work at home; others at a shop, the inn, a market spot; children, carers and the old run errands
-    const P_job = [], P_home = [], P_work = [], P_role = [], P_third = [], P_sc = [], P_spd = [], P_jit = [];
+    const P_rank = [], P_job = [], P_home = [], P_work = [], P_role = [], P_third = [], P_sc = [], P_spd = [], P_jit = [];
     // (S.alone: nobody is out but those the world names; one hidden soul stays home, so nothing below counts an empty town)
     const CAP = S.alone ? 1 : window.CROWD_CAP || 5000; if (S.alone) folk.length = 0;
     const HH = []; window.__HH = HH; P.HH = HH;   // households by door, read by the interior planner
@@ -2566,7 +2569,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (!kid && k < 2 && (k === 0 || rc() < .45)) { role = 0; const u = rc(); const pool = isShop && k === 0 ? [hm] : inns.length && u < .06 ? inns : shops.length && u < .54 ? shops : squares.length && u < .62 ? squares : publics.length && u < .8 ? publics : homes; work = pool[0]; let bd = 1e9;   // work near home, mostly
           for (let t = 0; t < 3; t++) { const j = pool[Math.floor(rc() * pool.length)], d = Math.hypot(PL[j].x - PL[hm].x, PL[j].y - PL[hm].y); if (d < bd) { bd = d; work = j; } }
           if (inns.includes(work)) role = 3; if (!reach(hm, work)) { work = -1; role = 1; } }
-        if (kid) hh.kids++; P_job.push(kid ? 'child' : role === 3 ? 'tavern' : role === 0 ? (isShop && k === 0 ? 'keeper' : squares.includes(work) ? 'market' : publics.includes(work) ? 'clerk' : 'worker') : 'carer'); P_home.push(hm); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_sc.push(kid ? KID_SCALE : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
+        if (kid) hh.kids++; P_job.push(kid ? 'child' : role === 3 ? 'tavern' : role === 0 ? (isShop && k === 0 ? 'keeper' : squares.includes(work) ? 'market' : publics.includes(work) ? 'clerk' : 'worker') : 'carer'); P_home.push(hm); P_rank.push(hs?.dist === 'rich' ? (k < 2 ? 'noble' : 'servant') : hs?.dist === 'ware' ? 'merchant' : hs?.dist === 'poor' ? 'poor' : 'common'); P_work.push(work); P_role.push(kid ? 2 : role); P_third.push(Math.floor(rc() * 3)); P_sc.push(kid ? KID_SCALE : 1); P_spd.push(kid ? 1.9 : 1.0 + rc() * .45); P_jit.push(rc() * .75); } }
     const n = window.CROWD_N ? Math.min(window.CROWD_N, P_home.length) : P_home.length, residents = n;
     // a household needs one to mind it: the others who have no post work at a shop, on the square or at someone else's house
     { const minded = new Set(); for (let i = 0; i < n; i++) { if (P_job[i] !== 'carer') continue; const hm = P_home[i]; if (!minded.has(hm)) { minded.add(hm); continue; } const u = rc(), pool = u < .4 ? shops : u < .55 ? squares.filter((p) => !PL[p].seat) : u < .85 ? homes : []; let w = -1, bd = 1e9;
@@ -2615,7 +2618,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (S.alone) extras.length = 0;
     yield;
     // the settings with 3D people: residents first, then those who stand at the stalls and gates
-    const F3 = has3dFolk(FOLK) ? townFolk([...Array.from({ length: n }, (_, i) => ({ seed: seed * 977 + i, kid: P_role[i] === 2, home: P_home[i], role: P_job[i] === 'watch' ? 'guard' : P_job[i] === 'keeper' || P_job[i] === 'tavern' ? 'keeper' : undefined })), ...folk.map((C, i) => ({ seed: seed * 31 + i * 7 + 5, role: C.guard ? 'guard' : 'keeper', turn: C.guard ? 0 : 1.2 })), ...extras.map((E, i) => ({ seed: seed * 17 + i * 13 + 3, turn: E.turn }))], { set: FOLK, people: opts.people, seed, guards: opts.guards, tones: opts.tones }) : null;
+    const F3 = has3dFolk(FOLK) ? townFolk([...Array.from({ length: n }, (_, i) => ({ seed: seed * 977 + i, kid: P_role[i] === 2, home: P_home[i], role: P_job[i] === 'watch' ? 'guard' : P_job[i] === 'keeper' || P_job[i] === 'tavern' ? 'keeper' : undefined, rank: P_rank[i], job: P_job[i] })), ...folk.map((C, i) => ({ seed: seed * 31 + i * 7 + 5, role: C.guard ? 'guard' : 'keeper', turn: C.guard ? 0 : 1.2 })), ...extras.map((E, i) => ({ seed: seed * 17 + i * 13 + 3, turn: E.turn }))], { set: FOLK, people: opts.people, seed, guards: opts.guards, tones: opts.tones }) : null;
     const FK = F3 ? null : crowdOf(FOLK, seed, Array.from({ length: n }, (_, i) => ({ kid: P_role[i] === 2, home: P_home[i] })), opts.people), mesh = F3 ? F3.group : FK.mesh, hgt = FK?.height; scene.add(mesh); if (S.alone) mesh.visible = false;
     for (let i = 0; i < n; i++) if (P_job[i] === 'carer' && F3?.who(i).old) P_job[i] = 'old';
     yield;
@@ -3471,7 +3474,7 @@ function planOf(name, o) { return PLANNERS[(name === 'parish' && !(XK && XK.name
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
   if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study
   const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
-  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: XK?.folk === 'korean' ? 'korean' : opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
+  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: XK?.folk === 'korean' || XK?.folk === 'japanese' ? XK.folk : opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)
@@ -3489,7 +3492,7 @@ function enterHouse(h, o = {}) {
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
   // picked and a door left open stay so while the town is loaded
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set(); DOOR_STATE.set(dk, unlocked);
-  const I = buildInterior(pl, { kit: opts.kit || null, look: opts.townKit === 'korean' ? 'korean' : XK?.name ?? null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
+  const I = buildInterior(pl, { kit: opts.kit || null, look: opts.townKit === 'korean' || opts.townKit === 'japanese' ? opts.townKit : XK?.name ?? null, day: S.day, shadows: true, stair: o.stair || window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }

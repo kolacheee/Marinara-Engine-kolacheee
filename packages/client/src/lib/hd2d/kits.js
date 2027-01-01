@@ -161,7 +161,8 @@ export function makeKit(name, h) {
   const reg = (m) => { if (m.map) SZ[m.map.__name] = 32; return m; };
   // the building's own palette (palette.js kitPalette): walls and floors tinted over the kit's textures, its own cloth set
   // Joseon furniture is oiled elm and persimmon wood, a lacquer chest at most: the eastern red lacquer turns dark brown
-  const BP = h.look === 'korean' ? { ...(h.pal || {}), lacquer: [0x5a3420, 0x4a2c1c, 0x6a4028][((h.pal?.seed ?? 0) % 3 + 3) % 3] } : h.pal || null, TINT = { wall: 'wallTint', wallLow: 'wallTint', floor: 'floorTint', boards: 'floorTint', hall: 'floorTint' };
+  const FLOORED = h.look === 'korean' || h.look === 'japanese';   // the floor-living houses of Joseon and Edo: cushions, low tables, bedding rolled out at night (builder playtest 2027-01-01: a Japanese teahouse of chairs on planks)
+  const BP = FLOORED ? { ...(h.pal || {}), lacquer: [0x5a3420, 0x4a2c1c, 0x6a4028][((h.pal?.seed ?? 0) % 3 + 3) % 3] } : h.pal || null, TINT = { wall: 'wallTint', wallLow: 'wallTint', floor: 'floorTint', boards: 'floorTint', hall: 'floorTint' };
   const tinted = (k, m) => { const t = BP && TINT[k] && BP[TINT[k]]; if (t && t !== 0xffffff && m.color) m.color.multiply(new THREE.Color(t)); return m; };
   const M = new Proxy({}, { get: (o, k) => (o[k] ??= reg(tinted(k, P[k]()))) });   // each material made once per kit
   const FAB = BP && BP.cloth || P.fabric, fab = (i) => pl(FAB[i % FAB.length], { rough: .95 });
@@ -506,7 +507,7 @@ export function makeKit(name, h) {
   // table) with bowls, silk floor cushions (boryo), bedding (yo and ibul) folded on the floor or laid out, a bandaji chest in plain elm with iron
   // fittings, a low two-tier mungap cabinet, brown timber rather than red lacquer
   let KO = null;
-  if (name === 'eastern' && h.look === 'korean') {
+  if (name === 'eastern' && FLOORED) {
     const elm = () => pl(0x8a5a34, { rough: .6 }), iron = () => pl(0x2e2a28, { metal: .4, rough: .5 }), silk = (i) => pl([0x3a5a8a, 0xa83a3a, 0x3a7a5a, 0xd8b040][i % 4], { rough: .9 }), brassK = () => pl(0xb89040, { metal: .6, rough: .4 });
     const cushion = (i = R(4)) => { const g = new THREE.Group(); box(.5, .07, .5, silk(i), 0, .035, 0, g); box(.2, .005, .2, pl(0xe8dcc0, { rough: 1 }), 0, .073, 0, g); return g; };
     const soban = (w, d) => { const g = new THREE.Group(), W = Math.min(.8, w * .6), D = Math.min(.6, d * .5), top = elm();
@@ -796,6 +797,7 @@ export function makeKit(name, h) {
   };
   if (name === 'eastern') { matOver.wood = () => (MK.timber ??= pl(0x9a7a58, { rough: .8 })); matOver.dark = () => (MK.timberD ??= pl(0x5e4230, { rough: .8 })); }   // trade tools in plain timber, not the house's lacquer
   matOver.cobble = () => M.street;
+  if (name === 'eastern' && h.look === 'japanese') { matOver.floor = () => (MK.tatami ??= tm(TEX.tile('#c8c48a', '#bcb87e', '#3a3226', 2))); matOver.boards = matOver.floor; matOver.hallF = matOver.floor; }   // tatami mats edged in dark cloth, the hall on bare boards
   if (name === 'eastern' && h.look === 'korean') { matOver.floor = () => (MK.jangpan ??= tm(TEX.tile('#d0a860', '#c49c56', '#9a7438', 2))); matOver.boards = matOver.floor; matOver.worn = matOver.floor; matOver.hallF = () => (MK.maru ??= tm(TEX.boards('#a07a50', '#946e46', '#5e4630'))); }   // and the hall's open floor is a maru of boards   // ondol floors under oiled jangpan paper, not boards
   // stairs, the spiral's stone, timber in a trade's tools: the kit's own
   const tex = { stair_tread: () => M.tread, wood: () => M.stairWood, pave: () => M.stone, cobble: () => M.street, wood_v: () => M.fence, board: () => M.boards, floor_hall: () => M.hall, ashlar: () => M.wall, encaustic: () => M.hall,
