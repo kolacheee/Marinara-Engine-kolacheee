@@ -5,7 +5,8 @@
 import { z } from "zod";
 import { promptSafeText } from "../../schemas/prompt-safe-text.js";
 import { gameIntroSchema } from "./game-intro.js";
-import type { GameWorld } from "./game-world.js";
+import { worldTripDays, type GameWorld } from "./game-world.js";
+import { worldTrip } from "./sites.js";
 import { WORLD_DEED_KINDS, readWorldLedger, type WorldDeed, type WorldLedgerEntry } from "./ledger.js";
 import { worldPlaceNamed } from "./edits.js";
 import { worldCast, type WorldPerson } from "./people.js";
@@ -3847,17 +3848,68 @@ function storyGoalsText(quest: StoryObjective): string {
     .join(" / ");
 }
 
+/** After how many replies at one step of a quest nothing new may stand in its way. */
+const STORY_STEP_STUCK = 5;
+
+/** How long the way is from where the party is to each place its open quests still send it to, by the map. Untold, the
+ *  Game Master made a trip of twenty hours one of three (live playtest, 2026-12-31). */
+export function storyQuestTripsText(
+  story: StoryScript,
+  turn: Pick<StoryTurn, "state" | "now">,
+  game: GameWorld,
+  hereId: string | undefined,
+): string {
+  if (!hereId || turn.state.ended) return "";
+  const open = storyObjectives(story, turn.state, turn.now).filter((each) => !each.done && !each.failed);
+  const ids = new Set(
+    story.events.flatMap((event) =>
+      event.when.on === "arrive" &&
+      "place" in event.when &&
+      !(turn.state.fired[event.id]! > 0) &&
+      open.some((quest) => event.id.startsWith(`${quest.flag}-`))
+        ? [event.when.place]
+        : [],
+    ),
+  );
+  const ways = [...ids].flatMap((id) => {
+    const place = game.world.places.find((each) => each.id === id);
+    const days = place && worldTrip(game, hereId, id)?.days;
+    return place && days ? [`${place.name} ${worldTripDays(game.kit, days)}`] : [];
+  });
+  return ways.length
+    ? `By the map, over land from here: ${ways.join("; ")}. A trip there takes that long on the game's clock, unless the party has something faster.`
+    : "";
+}
+
 /** How far a reply may go while a quest of the story is on, said last of all before the Game Master writes: told among the
  *  quests alone, one reply still took the party home, lit the lamp and closed the session (live playtest, 2026-12-31). */
-export function storyPaceNotice(story: StoryScript, turn: StoryTurn): string | null {
+export function storyPaceNotice(story: StoryScript, turn: StoryTurn, replies: readonly string[] = []): string | null {
   if (turn.state.ended) return null;
   const quest = storyObjectives(story, turn.state, turn.now).find((each) => each.summary && !each.done && !each.failed);
   if (!quest) return null;
-  return `This reply takes the party no further than one step of a quest. If it travels, the reply ends as it arrives, with the people there turning to it; if it meets someone, it ends on their first words to it. Let no more hours pass after that. Nobody else does a step for the party, the player's character says and does nothing the player has not said, and nothing of a later step or of the story's ending is told yet. One obstacle takes one check: failed, it costs the party something (time, noise, a wound, a thing lost) and the way on opens all the same, or another way shows, and it is not rolled for again. End on something the player can answer, never on a check alone. Do not write [session_end].`;
+  // (live playtest, 2026-12-31: eight replies of sneaking through a mine, each with one more guard in it)
+  const moved = replies.reduce((last, text, at) => (text.includes(`[story: event="${quest.flag}-`) ? at : last), -1);
+  const stuck = moved >= 0 && replies.length - 1 - moved >= STORY_STEP_STUCK;
+  return `${stuck ? `The party has been at "${quest.title}" for ${replies.length - 1 - moved} replies without getting any further: if the player goes on towards it now, what they try gets them there in this reply, with no new guard, creature, door or delay in the way. ` : ""}This reply takes the party no further than one step of a quest. If it travels, the reply ends as it arrives, with the people there turning to it; if it meets someone, it ends on their first words to it. Let no more hours pass after that. Nobody else does a step for the party, the player's character says and does nothing the player has not said, and nothing of a later step or of the story's ending is told yet. One obstacle takes one check: failed, it costs the party something (time, noise, a wound, a thing lost) and the way on opens all the same, or another way shows, and it is not rolled for again. End on something the player can answer, never on a check alone. Do not write [session_end].`;
 }
 
 /** How many of the quests that are over the Game Master is reminded of, the latest. */
 const STORY_QUESTS_OVER = 8;
+
+/** What a quest still gives the party by itself: given by the Game Master too, one book was carried twice, under two names
+ *  (live playtest, 2026-12-31). */
+function storyGiftsAhead(story: StoryScript, state: StoryState, flag: string): string {
+  const gifts = new Set(
+    story.events.flatMap((event) =>
+      event.id.startsWith(`${flag}-`) && !(state.fired[event.id]! > 0)
+        ? event.do.flatMap((action) => ("give" in action ? storyGiveItems(action.give).slice(0, 1) : []))
+        : [],
+    ),
+  );
+  return gifts.size
+    ? ` The Engine itself puts ${[...gifts].map((item) => `"${item}"`).join(", ")} in the party's inventory at its moment of this quest: never give it yourself, nor the same thing by another name.`
+    : "";
+}
 
 /** What the story says to the Game Master this turn: its values (hidden from the player), the standing
  *  directions in force, what it asks now, the scene just shown, any scene to narrate now, and which of
@@ -3904,7 +3956,7 @@ export function storyTurnPromptText(story: StoryScript, turn: StoryTurn): string
       "Quests of the story the party is on. The Engine keeps them in the quest log and says when a step is done, so never open a plot thread for them and never tell one as finished before that; keep the way to each step open:",
       ...quests.map(
         (quest) =>
-          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${storyGoalsText(quest)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
+          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}). Now: ${storyGoalsText(quest)}${storyGiftsAhead(story, turn.state, quest.flag)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
       ),
     );
   // What is over stays over: a companion who walked out for good was offered to the party again the next turn (Sonnet

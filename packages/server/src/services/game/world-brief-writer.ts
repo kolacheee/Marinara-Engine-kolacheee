@@ -110,7 +110,7 @@ export function buildWorldBriefPrompt(input: WorldBriefWritingInput): { system: 
     `- "folk": the setting's own human cultures (nations, clans, peoples of a land), up to ${WORLD_BRIEF_LIMITS.folk}, each {"name", "note", "places"}: "note" their ways, look and tongue in one line; "places" names from "places" that are theirs (a place inside one is theirs too).`,
     `- "faiths": the setting's faiths, 1 to ${WORLD_BRIEF_LIMITS.faiths} (a world without gods still has beliefs), each {"name", "note", "holy", "followers", "groups"}: "note" what its followers believe and do, in one line; "holy" names from "places" holy to it, where it began first; "followers" names from "folk" and "peoples" who keep it; "groups" names from "groups" that serve it.`,
     `- "peopleNames": for each culture id, the names its people are given, {"culture": id, "women": [...], "men": [...], "given": [...], "family": [...], "order": "given-family" | "family-given" | "given"}: 30 to 60 names only women bear in "women", 30 to 60 only men bear in "men", those anybody may bear in "given" (or none), and 40 to 150 family names (none when the culture has no family names), in that culture's own sound and order as its naming note says. Varied: no name twice, not the same few names models reach for, not famous characters' names.`,
-    `- "events": up to 10 notable events of the world's past, each {"yearsAgo", "kind", "text", "places", "groups"}: "yearsAgo" a whole number of years before the present; "kind" one of ${kindsOn.join(", ")} (only these: this world has no others); "text" what happened in one line; "places" and "groups" names from "places" and "groups". The world's history is written around them.`,
+    `- "events": up to 10 notable events of the world's past, each {"yearsAgo", "kind", "text", "places", "groups"}: "yearsAgo" a whole number of years before the present; "kind" one of ${kindsOn.join(", ")} (only these: this world has no others); "text" what happened in one line; "places" and "groups" names from "places" and "groups". The world's history is written around them. The trouble the premise speaks of is the present, not one of them: never date it a year back.`,
     `- "environments": only places the setting or lore says are held outside nature by a curse, a power or their own strangeness (always winter, endless night, a storm that never ends); none when it says none. Each {"place", "weather", "season", "light", "note"}: "place" a name from "places", or "world" for the whole world; "weather" one of ${WEATHER_TYPES.join(", ")} when the weather is held; "season" one of spring, summer, autumn, winter when the season is held; "light" dark (always night), dusk or day when the light is held; "note" the cause in one line. Give only what is held. Ordinary climate is not one: code works out deserts and cold coasts from the map.`,
     `- "war": how war fits this setting, {"chance", "sides", "over", "hidden"}. "chance" one of: never (slice of life, romance, comedy, cosy or everyday stories, and any setting or player that wants none), rare (a settled, peaceful setting), grounds (powers with real quarrels, where one could grow out of them), coming (the setting says one is about to break out), open (the setting says there is one now). Never add a war the setting gives no reason for: when unsure choose rare, and coming or open only when the setting or lore says so. For grounds, coming and open give "sides", the two that would fight, names from "places", "groups" or "peoples" (two realms, two cities, two houses, vampires and werewolves), and "over", what it is about in a few words. "hidden" true when ordinary people don't know of it.`,
     ...(input.earth
@@ -180,6 +180,25 @@ export function buildWorldPlaceNamesPrompt(
   };
 }
 
+/** What a model writes for "none" in a list's entries (`parent: null`, `start: false`, a fifth tag), which the brief leaves
+ *  out: refused for it, every world lost its first round (live playtest, 2026-12-31). */
+function withoutBlanks(data: Record<string, unknown>): Record<string, unknown> {
+  const row = (each: unknown): unknown => {
+    if (!each || typeof each !== "object" || Array.isArray(each)) return each;
+    const kept = Object.entries(each).filter(
+      ([key, value]) => value !== null && value !== "" && !(key === "start" && value === false),
+    );
+    return Object.fromEntries(
+      kept.map(([key, value]) => [key, key === "tags" && Array.isArray(value) ? value.slice(0, 4) : value]),
+    );
+  };
+  return Object.fromEntries(
+    Object.entries(data)
+      .filter(([, value]) => value !== null)
+      .map(([key, value]) => [key, Array.isArray(value) ? value.map(row) : value]),
+  );
+}
+
 /** Reads what the model wrote as a brief against the kit; the version is the Engine's to set. */
 export function readWrittenWorldBrief(
   kit: WorldKit,
@@ -193,7 +212,7 @@ export function readWrittenWorldBrief(
   return checkWorldBrief(
     kit,
     withCanon(
-      { ...withFewSettlements(kit, data as Record<string, unknown>, canon), briefVersion: 1 },
+      { ...withFewSettlements(kit, withoutBlanks(data as Record<string, unknown>), canon), briefVersion: 1 },
       canon,
       canonEvents,
       canonMore,

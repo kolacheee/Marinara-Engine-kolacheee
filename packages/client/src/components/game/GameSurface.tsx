@@ -2636,6 +2636,10 @@ const OUT_OF_TOWN = new Set([
   "dungeon",
 ]);
 
+/** Ground no street runs through, whatever kind of scene the model called it (live playtest, 2026-12-31: a fight at a
+ *  mine's mouth on a paved street). */
+const UNDERGROUND = /\b(?:mine|adit|mine ?shaft|gallery of the mine|cave|cavern|crypt|catacombs?|barrow)s?\b/iu;
+
 /** A finished fight whose result the story has not heard yet. */
 interface FightToTell {
   result: string;
@@ -10699,7 +10703,9 @@ function GameSurfaceComponent({
   // The town view stays open while the story goes out of the gates: a fight told in the woods is fought in the woods
   // (Sonnet screens playtest, 2026-12-24: a forest at night was a paved city block). Open plains say too little to tell.
   const boardInTown =
-    chatMeta.gameWorldView === "town" && !OUT_OF_TOWN.has(combatSceneMeta?.environmentType?.toLowerCase() ?? "");
+    chatMeta.gameWorldView === "town" &&
+    !OUT_OF_TOWN.has(combatSceneMeta?.environmentType?.toLowerCase() ?? "") &&
+    !UNDERGROUND.test(combatSceneMeta?.environment ?? "");
   const boardHour = gameTimeMeta?.hour == null ? null : normalizeGameHour(gameTimeMeta.hour);
   const boardLight =
     boardHour === null
@@ -16886,6 +16892,8 @@ function GameSurfaceComponent({
                           // hour (Sonnet Werewolf playtest, 2026-12-29)
                           gameState !== "combat" &&
                           !combatGenerationPending &&
+                          // nor while a fight that could not be set up waits to be tried again (live playtest, 2026-12-31)
+                          !combatGenerationError &&
                           !combatUiActive &&
                           !parseMessageExtraRecord(latestAssistantMsg?.extra).gameBrokenTurn,
                         // not while a fight is being prepared: the party stands where it was met
