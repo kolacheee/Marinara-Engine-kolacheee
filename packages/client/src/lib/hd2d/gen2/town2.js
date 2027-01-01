@@ -383,7 +383,7 @@ export function generate(spec) {
     const In = new Uint8Array(G.n); for (let i = 0; i < G.n; i++) In[i] = R[i];
     for (const b of B) if (R[I(b.cx | 0, b.cy | 0)]) for (let y = b.box.y0; y < b.box.y0 + b.box.h; y++) for (let x = b.box.x0; x < b.box.x0 + b.box.w; x++) In[I(x, y)] = 1;
     // straighten: rows in bands of like extent, each band one rectangle, so the wall runs in long straight lengths
-    if (pf.setting !== 'scrap') { let y0 = -1, y1 = -1; const Lx = [], Rx = []; for (let y = 0; y < H; y++) {   /* a scrap fence follows what it fences, no straightening (scrap panels r4-r8 2027-01-01: ruled sides, every village a rectangle ring) */ let a = 1e4, b = -1; for (let x = 0; x < W; x++) if (In[I(x, y)]) { a = Math.min(a, x); b = Math.max(b, x); } Lx[y] = a; Rx[y] = b; if (b >= 0) { if (y0 < 0) y0 = y; y1 = y; } }
+    { let y0 = -1, y1 = -1; const Lx = [], Rx = []; for (let y = 0; y < H; y++) { let a = 1e4, b = -1; for (let x = 0; x < W; x++) if (In[I(x, y)]) { a = Math.min(a, x); b = Math.max(b, x); } Lx[y] = a; Rx[y] = b; if (b >= 0) { if (y0 < 0) y0 = y; y1 = y; } }
       const roadRow = (y) => { let n = 0; for (let x = 0; x < W; x++) if (k[I(x, y)] === K.MAIN || k[I(x, y)] === K.ROAD) n++; return n > W / 3; };
       const bands = []; let s = y0;
       while (s <= y1) { let e = s, la = Lx[s] < 1e4 ? Lx[s] : 1e4, lb = Lx[s], ra = Rx[s], rb = Rx[s];
