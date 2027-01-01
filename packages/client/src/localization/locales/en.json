@@ -9347,7 +9347,7 @@
   "game.shop.open": "Shop",
   "game.shop.order": "Order {{count}}",
   "game.shop.orderKey": "Order",
-  "game.shop.priceFor": "{{price}} for {{count}}",
+  "game.shop.priceFor": "{{count}} for {{price}}",
   "game.shop.quantity": "Quantity",
   "game.shop.remaining": "Money left",
   "game.shop.title": "Shops in {{place}}",
