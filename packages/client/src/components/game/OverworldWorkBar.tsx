@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useOverworldWorkStore } from "../../stores/overworld-work.store";
 import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
@@ -12,9 +13,10 @@ export function OverworldWorkBar() {
   if (!job) return null;
   const left = Math.max(0, Math.ceil((job.ms - job.done) / 1000));
   const share = job.ms > 0 ? Math.min(100, (job.done / job.ms) * 100) : 100;
-  return (
+  // on the page itself, so it stays over the game menu (which lies over the map)
+  return createPortal(
     <div
-      className={cn(GAME_SECTION_CLASS, "gm-window gm-card gm-work")}
+      className={cn(GAME_SECTION_CLASS, "gm-skin gm-window gm-work")}
       data-component="OverworldWorkBar"
       role="status"
       aria-live="polite"
@@ -31,6 +33,7 @@ export function OverworldWorkBar() {
       <button type="button" className="gm-button is-small" onClick={stop}>
         {t("game.work.stop")}
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }
