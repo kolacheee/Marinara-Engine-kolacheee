@@ -180,6 +180,8 @@ export const companyActionSchema = z.discriminatedUnion("action", [
     .strict(),
   /** Bigger windows (owned buildings) or another lamp, for light at the benches. */
   z.object({ action: z.literal("light"), buildingId: z.string(), what: z.enum(["windows", "lamp"]) }).strict(),
+  /** Lets a business buy from the town's market what its store runs out of. */
+  z.object({ action: z.literal("buy-in"), buildingId: z.string(), enabled: z.boolean() }).strict(),
   /** Runs a business from a building (a tavern, a smithy), under a name of the player's; null closes it. */
   z
     .object({
@@ -1187,6 +1189,13 @@ export function createGameCompany(db: DB) {
                   ? `Put bigger windows into ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(option.price, money.family)}.`
                   : `Hung ${powered ? "an electric lamp" : "a lamp"} in ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(option.price, money.family)}${powered ? "" : "; it burns oil or candles from the store"}.`;
               pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "buy-in") {
+              if (!building?.trade) throw refused("needs-business");
+              if (action.enabled) building.buyIn = true;
+              else delete building.buyIn;
+              line = action.enabled
+                ? `${building.tradeName || companyThe(building.words)} buys from the market in ${place.name} what its store runs out of.`
+                : `${building.tradeName || companyThe(building.words)} serves only what its store holds.`;
             } else if (action.action === "trade") {
               if (!building) throw refused("needs-building");
               if (action.trade === null) {

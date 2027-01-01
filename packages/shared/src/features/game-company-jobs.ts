@@ -577,11 +577,12 @@ export function companyJobDay(args: {
       ),
       ...(service !== undefined ? { serviceLevel: service } : {}),
       bedsFree: Math.max(0, companyBeds(company, placeId) - people),
+      ...(business.buyIn ? { buyIn: { money: stash.money } } : {}),
       roll: roll(1, 31),
     });
     business.standing = result.standing;
-    stash.money += result.earned;
-    out.earned += result.earned;
+    stash.money += result.earned - result.spent;
+    out.earned += result.earned - result.spent;
     for (const [item, n] of Object.entries(result.sold)) out.made[item] = (out.made[item] ?? 0) - n;
     out.business = result;
     if (!result.served) out.stopped = result.customers ? "nothing-to-serve" : "no-customers";

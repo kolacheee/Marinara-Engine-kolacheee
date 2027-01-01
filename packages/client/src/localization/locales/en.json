@@ -6888,6 +6888,7 @@
   "game.company.building.storefront": "Storefront",
   "game.company.building.warehouse": "Warehouse",
   "game.company.building.workshop": "Workshop",
+  "game.company.business.buyIn": "Buy from the market when the store runs out (keeps customers, costs more than making it)",
   "game.company.business.label": "Business",
   "game.company.business.name": "Business name",
   "game.company.business.none": "No business",

@@ -716,3 +716,40 @@ console.info(
   assert.equal(lit(), 10 - 2 * 2);
   assert.equal(lit("modern"), 10);
 }
+// Buying in: an empty tavern with money and the switch on buys what it serves from the market and keeps its customers,
+// for little or no profit; its standing crossing a step is news.
+{
+  const c = fresh([], 1000);
+  c.buildings = [{ ...building, stations: ["stove"], trade: "tavern", standing: 49.8, buyIn: true }];
+  c.members["npc:ada"] = { since: 0, wagePerDay: 0, morale: 50, job: { kind: "serve" } };
+  const world: CompanyJobWorld = {
+    ...jobs,
+    places: { town: { ...jobs.places.town!, worth: { ...jobs.places.town!.worth, "Venison stew": 1, Ale: 0.5 } } },
+  };
+  const one = companyJobDay({
+    company: c,
+    reserve: ada,
+    job: { kind: "serve" },
+    inventory: [],
+    world,
+    day: 3,
+    market: {},
+    reserves: [ada],
+  });
+  const b = one.day.business!;
+  assert.ok(b.served > 0 && b.spent > 0 && b.bought.Ale! > 0 && b.bought.Rations! > 0, JSON.stringify(b));
+  assert.equal(c.stashes.town!.money, 1000 + b.earned - b.spent);
+  assert.ok(b.earned - b.spent < b.spent, "bought-in goods earn little");
+  c.buildings[0]!.standing = 49.8;
+  c.members["npc:ada"]!.since = 1440;
+  // a practised server sees everybody, so the day lifts the house over the step
+  const run = settleCompany({ gameCompany: c, gameReserves: [ada], gameInventory: [] }, 2 * 1440 + 60, {
+    ...world,
+    skills: { ada: { trading: 900 } },
+    say: (n) => `${n} copper`,
+  });
+  assert.ok(
+    run.lines.some((l) => /has regulars now/.test(l)),
+    run.lines.join(" | "),
+  );
+}

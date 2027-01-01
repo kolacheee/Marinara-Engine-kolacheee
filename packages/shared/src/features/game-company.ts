@@ -1,5 +1,6 @@
 // Company property, stored orders, and the reserves' jobs as the clock passes (game-company-jobs.ts). No XP runs here.
 import {
+  COMPANY_STANDING_START,
   COMPANY_TRADE_SPECS,
   companyBusinessLine,
   companyTradeReason,
@@ -133,6 +134,8 @@ export interface CompanyBuilding extends WorldHome {
   trade?: CompanyTrade;
   tradeName?: string;
   standing?: number;
+  /** Buys from the town's market what the store runs out of, to keep customers served. */
+  buyIn?: boolean;
   /** Its plot, footprint, storeys, basements and added rooms (game-building-growth.ts); absent, as it came. */
   shape?: CompanyBuildingShape;
   /** Building work under way on it. */
@@ -140,6 +143,21 @@ export interface CompanyBuilding extends WorldHome {
   /** Windows and lamps put in (game-building-growth.ts); absent, what the building came with. */
   lighting?: CompanyBuildingLighting;
 }
+/** Steps of a business's standing the story hears of, going up and going down. */
+const COMPANY_STANDING_MARKS: ReadonlyArray<readonly [number, string, string]> = [
+  [
+    15,
+    "is winning its name back in town.",
+    "is getting a poor name in town: customers say they were turned away or served badly.",
+  ],
+  [50, "has regulars now: the same faces come back most days.", "has lost some of its regulars."],
+  [
+    75,
+    "is one of the best-liked houses in town; travellers are sent there by name.",
+    "is no longer the talk of the town.",
+  ],
+];
+
 /** "the" before a building's words, unless they already start with an article or a possessive ("the a cooper's
  *  workshop" read in the journal: Sonnet company playtest, 2026-12-23). */
 export const companyThe = (words: string) =>
@@ -794,6 +812,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     }
   > = {};
   const company = companyFromMetadata(meta);
+  const standingAt = new Map(company.buildings.map((b) => [b, b.standing]));
   let inventory = structuredClone((meta.gameInventory ?? []) as GameInventoryStack[]);
   const lines: string[] = [];
   const ended: CompanyBuilding[] = [];
@@ -1440,6 +1459,15 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       company.raidedDay = raid.day;
       delete company.raid;
     }
+  }
+  // A business's name in town changes by steps, and the story hears when it does: regulars at 50, a name at 75.
+  for (const b of company.buildings) {
+    if (!b.trade || b.standing === undefined) continue;
+    const was = standingAt.get(b) ?? COMPANY_STANDING_START;
+    const house = b.tradeName || `${companyThe(b.words)}`;
+    for (const [mark, up, down] of COMPANY_STANDING_MARKS)
+      if (was < mark && b.standing >= mark) tell(`${house} ${up}`, today);
+      else if (was >= mark && b.standing < mark) tell(`${house} ${down}`, today);
   }
   // Lamps where a crafter works burn a piece of fuel each a day, unless the setting has power.
   if (jobs && !companyLampsPowered(jobs.family))

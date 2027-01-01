@@ -171,6 +171,9 @@ export function companyGoodUse(
   return undefined;
 }
 
+/** What a town's stall asks over a good's worth (market.ts STALL_ASKS). */
+export const WORLD_STALL_ASKS = 1.6;
+
 /** Seats or counter room by building, before comfort: a customer sits a while, so about two to a seat in a day. */
 const COMPANY_SEATS: Readonly<Record<Building, number>> = Object.freeze({
   home: 8,
@@ -224,6 +227,9 @@ export interface CompanyBusinessDay {
   earned: number;
   /** The house's standing after the day. */
   standing: number;
+  /** Spent buying in from the town's market, by piece. */
+  spent: number;
+  bought: Record<string, number>;
 }
 
 /** A business's day: customers take what the store has of what the trade serves, the best first; services and let beds
@@ -247,6 +253,8 @@ export function companyBusinessDay(args: {
   want?: number;
   /** Over the trade's own markup (a cellar's aged drink). */
   markup?: number;
+  /** Buying in from the town's market what the store has run out of, with the money the place holds. */
+  buyIn?: { money: number };
   roll: number;
 }): CompanyBusinessDay {
   const spec = COMPANY_TRADE_SPECS[args.trade];
@@ -260,7 +268,16 @@ export function companyBusinessDay(args: {
     rooms: 0,
     earned: 0,
     standing: args.standing,
+    spent: 0,
+    bought: {},
   };
+  // what the market sells of each use, cheapest first, at a stall's price: dearer than making it, so buying in keeps
+  // the customers, not the profit
+  const market = (use: CompanyGoodUse) =>
+    Object.entries(args.worth)
+      .filter(([name]) => companyGoodUse(name, args.uses) === use)
+      .sort((a, b) => a[1] - b[1])[0];
+  let purse = args.buyIn?.money ?? 0;
   const seen = Math.min(customers, args.capacity);
   out.turnedAway = customers - seen;
   const price = (worth: number, quality?: GameInventoryQuality, use?: CompanyGoodUse) =>
@@ -291,6 +308,20 @@ export function companyBusinessDay(args: {
     let got = false;
     for (const use of spec.serves) {
       const stack = pick(use);
+      if (!stack && args.buyIn) {
+        // nothing in store: bought from the town's market for this customer, and served at once
+        const buy = market(use);
+        const cost = buy ? Math.max(1, Math.round(buy[1] * WORLD_STALL_ASKS * spec.each * args.dayFood)) : Infinity;
+        if (buy && cost <= purse) {
+          purse -= cost;
+          out.spent += cost;
+          out.bought[buy[0]] = (out.bought[buy[0]] ?? 0) + spec.each;
+          out.sold[buy[0]] = (out.sold[buy[0]] ?? 0) + spec.each;
+          earned += spec.each * price(buy[1], undefined, use);
+          got = true;
+          continue;
+        }
+      }
       if (!stack) continue;
       const count = Math.min(spec.each, stack.quantity);
       stack.quantity -= count;

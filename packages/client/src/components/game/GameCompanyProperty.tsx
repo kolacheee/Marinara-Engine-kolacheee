@@ -196,6 +196,15 @@ function CompanyBusiness({
             />
           </label>
           <p>{t("game.company.business.standing", { standing: Math.round(building.standing ?? 30) })}</p>
+          <label className="is-check">
+            <input
+              type="checkbox"
+              checked={!!building.buyIn}
+              disabled={busy}
+              onChange={(e) => send({ action: "buy-in", buildingId: id, enabled: e.target.checked })}
+            />{" "}
+            {t("game.company.business.buyIn")}
+          </label>
         </>
       ) : null}
     </div>
