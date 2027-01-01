@@ -1331,7 +1331,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
   } catch { /* a town plan that will not compute leaves it out */ } }
   // ---------- the square: fountain, market cross, stalls, lamps, trees ----------
   const props = [];
-  const nearDoor = (x, z, r0) => HOUSES.some((h) => h.door && Math.hypot(h.door[0] - x, h.door[1] - z) < r0);   // nothing solid stands in front of a door
+  // and a hall's or church's door keeps a wider space clear before it (modern panel r11 2027-01-01: a market stall blocked the town hall door)
+  const civDoors = P.BLDS ? P.BLDS.flatMap((b) => (b.doors || []).filter((d) => !d.water)) : [], nearDoor = (x, z, r0) => HOUSES.some((h) => h.door && Math.hypot(h.door[0] - x, h.door[1] - z) < r0) || civDoors.some((d) => Math.hypot(d.x + .5 - x, d.y + .5 - z) < r0 + 1.2);   // nothing solid stands in front of a door
   // a setting's own stand-ins for the medieval props: hydroponic columns for trees (space), dead trees (scrap), canisters and drums for barrels, no carts in the hab or the stacks
   const kitProp = (name, seed) => { const K = XK?.name; if (!K || K === 'eastern' || (K === 'twenties' && name !== 'vehicle') || (K === 'modern' && name !== 'barrel' && name !== 'crate_sacks' && name !== 'vehicle' && name !== 'cart')) return null; if (name === 'cart') name = 'vehicle'; const g = new THREE.Group(), add = (k, geo2, x2 = 0, y2 = 0, z2 = 0, rz = 0, ry = 0) => { const m = new THREE.Mesh(geo2, Mt[k] || Mt.stone); m.position.set(x2, y2, z2); m.rotation.set(0, ry, rz); g.add(m); return m; };
     const rr = rngOf((seed | 0) * 31 + 7);
