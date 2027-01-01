@@ -407,6 +407,44 @@ export function worldWaystoneAt(game: GameWorld, at: WorldPoint | null | undefin
   return found;
 }
 
+const landsOf = new WeakMap<GameWorld["world"], Int32Array>();
+/** Whether two places stand on the same land: cabs and a metro ran from island to island over the open sea (Sonnet builder
+ *  playtest, 2027-01-01). One that stands in the water itself is on whatever land touches it. */
+function worldSameLand(game: GameWorld, a: WorldPoint, b: WorldPoint): boolean {
+  const { width, height } = game.world;
+  let lands = landsOf.get(game.world);
+  const beside = (cell: number) => {
+    const out: number[] = [];
+    for (let y = Math.floor(cell / width) - 1; y <= Math.floor(cell / width) + 1; y++)
+      for (let x = (cell % width) - 1; x <= (cell % width) + 1; x++)
+        if (x >= 0 && y >= 0 && x < width && y < height) out.push(y * width + x);
+    return out;
+  };
+  if (!lands) {
+    const looks = worldGroundLooks(game);
+    const ground = worldGroundCells(game.world);
+    const dry = (cell: number) => !/^(?:sea|lake|toxic_water)$/u.test(looks[ground[cell]!] ?? "");
+    lands = new Int32Array(width * height);
+    let count = 0;
+    for (let start = 0; start < lands.length; start++) {
+      if (lands[start] || !dry(start)) continue;
+      lands[start] = ++count;
+      const open = [start];
+      for (let cell = open.pop(); cell !== undefined; cell = open.pop())
+        for (const next of beside(cell))
+          if (!lands[next] && dry(next)) {
+            lands[next] = count;
+            open.push(next);
+          }
+    }
+    landsOf.set(game.world, lands);
+  }
+  const touched = (at: WorldPoint) =>
+    new Set(beside(Math.round(at.y) * width + Math.round(at.x)).flatMap((cell) => lands[cell] || []));
+  const [from, to] = [touched(a), touched(b)];
+  return !from.size || !to.size || [...from].some((land) => to.has(land));
+}
+
 /** A trip with a transport line between two of its offices: by the line's own ways only. Null when they are not
  *  both its offices or its ways do not join them. */
 export function worldTransportTrip(
@@ -420,7 +458,7 @@ export function worldTransportTrip(
   if (line.id === "taxi" || line.id.startsWith("city-")) {
     const from = game.world.places.find((place) => place.id === fromId),
       to = game.world.places.find((place) => place.id === toId);
-    if (!from || !to || fromId === toId) return null;
+    if (!from || !to || fromId === toId || !worldSameLand(game, from.at, to.at)) return null;
     const days = Math.max(
       0.01,
       Math.round(

@@ -1434,6 +1434,17 @@ export function rulesetItemBook(
     const fits = coins.filter((coin) => gameInventoryNameKey(coin.name).split(/\s+/u).includes(metal));
     return fits.length === 1 && !/^(?:coin|piece|bit|a|the|of)$/u.test(metal) ? fits[0] : undefined;
   };
+  /** The coin most things are priced in, which "200 coins" and a bare "200" mean (Sonnet builder playtest, 2027-01-01: a
+   *  reward of 200 was refused). */
+  const coinOfPrices = () => {
+    const uses = new Map<string, number>();
+    for (const { entry } of byName.values())
+      if (entry.item?.cost) {
+        const ref = gameInventoryCoinRef(entry.item.cost.unit);
+        uses.set(ref, (uses.get(ref) ?? 0) + 1);
+      }
+    return [...coins].sort((a, b) => (uses.get(b.item) ?? 0) - (uses.get(a.item) ?? 0))[0];
+  };
   /** The coin a name is: its id or label, one of it or many ("penny", "pennies"), any case. */
   const coinNamed = (name: string) => {
     const one = (text: string) => gameInventoryNameKey(text).replace(/ies$/, "y").replace(/s$/, "");
@@ -1442,7 +1453,8 @@ export function rulesetItemBook(
     const found =
       coins.find((coin) => coin.item === name.trim()) ??
       coins.find((coin) => one(coin.entry.id) === wanted || one(coin.name) === wanted) ??
-      coinOfMetal(wanted);
+      coinOfMetal(wanted) ??
+      (/^(?:coin|money)$/u.test(wanted) ? coinOfPrices() : undefined);
     return found
       ? {
           coin: { item: found.item, name: found.name, value: found.coin!.value },

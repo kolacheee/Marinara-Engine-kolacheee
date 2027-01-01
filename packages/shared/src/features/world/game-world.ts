@@ -435,6 +435,25 @@ export function worldOverviewPromptText(game: GameWorld): string {
     ...worldFolkAndFaithLines(world, brief),
     ...(() => {
       // Generator 9: the peoples who are not human, one line each; their rules come with the places near them.
+      // In a world of only what its maker wrote, only the maker's, in the maker's words (Sonnet builder playtest,
+      // 2027-01-01: three invented peoples of the sea were told beside the one it had).
+      if (game.edits?.onlyMade)
+        return brief.peoples.length
+          ? [
+              `- Not human:`,
+              ...brief.peoples.map(
+                (people) =>
+                  `  - ${[people.name, people.kind].filter(Boolean).join(", ")}${[
+                    people.form,
+                    people.note,
+                    people.want && `They want ${people.want}`,
+                  ]
+                    .filter((each): each is string => !!each)
+                    .map((each) => `. ${each.replace(/\.$/u, "")}`)
+                    .join("")}.`,
+              ),
+            ]
+          : [];
       const peoples = worldPeoples(kit, world, brief.peoples);
       return peoples.length
         ? [
@@ -721,7 +740,7 @@ export function worldWhereYouAreText(
         .filter((way) => way?.needs?.length);
       if (gated.length)
         lines.push(
-          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), or says it already has one of its own, add it to the inventory with that word in its name ("Second Wind, freighter"); someone who takes them there you play out yourself.`,
+          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), or says it already has one of its own, add it to the inventory with that word in its name ("Freighter Second Wind", with no comma); someone who takes them there you play out yourself.`,
         );
     }
   }

@@ -72,9 +72,10 @@ export interface GameRepliesBefore {
 }
 
 const GREEN =
-  /\b(?:orchards?|gardens?|groves?|vineyards?|meadows?|pastures?|paddocks?|clearings?|graveyards?|churchyards?|cemeter(?:y|ies))$/iu;
+  /\b(?:orchards?|gardens?|groves?|vineyards?|meadows?|pastures?|paddocks?|clearings?|graveyards?|churchyards?|cemeter(?:y|ies)|librar(?:y|ies)|archives?|museum|school(?:house)?|chapel|church|cathedral|abbey|priory|lighthouse|shrine|tombs?|crypts?|mausoleum|caves?|caverns?|grotto|ruins?|vaults?|tower|prison|jail|gaol|courthouse|town hall|bridge|beach|cliffs?|cove|(?:ship)?wreck|barrows?)$/iu;
 /** Where the Game Master is told of a market: the world's start before any place is said, and none among the trees of an
- *  orchard (Sonnet builder playtest, 2027-01-01: it sold matchbooks and diner meals). */
+ *  orchard or the shelves of a library (Sonnet builder playtests, 2027-01-01: they sold matchbooks, diner meals and rat
+ *  poison). */
 export function marketPlaceIn(
   world: GameWorld | null | undefined,
   place: GamePlace | null,

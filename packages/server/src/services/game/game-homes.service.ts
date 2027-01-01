@@ -81,7 +81,9 @@ export async function gameMarketWithMakersWares(
   lines.push(
     "When a character buys one of a shop's own goods, take that price with the inventory pay tag and add the item with the inventory add tag.",
   );
-  const [head, ...rest] = (told ?? `MARKET: ${here.name}.`).split("\n");
+  const [head, ...rest] = (told ?? `MARKET: ${here.name}.`)
+    .replace(/^(MARKET: .*) has no market\./u, "$1.")
+    .split("\n");
   return [head, ...lines, ...rest.filter((line) => line !== "- Sold here: nothing")].join("\n");
 }
 

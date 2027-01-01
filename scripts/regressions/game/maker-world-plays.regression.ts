@@ -17,6 +17,12 @@ import {
   worldPlaceMap,
   worldSiteLocks,
   storyObjectives,
+  storyQuestTripsText,
+  storyTurnPromptText,
+  parseInventoryTagBody,
+  worldTown,
+  worldTownHoursText,
+  worldCalendarStartTold,
   storyTurn,
   worldCast,
   worldCalendarStartDescribed,
@@ -296,3 +302,86 @@ const left = (names: string[]) => {
 assert.equal(left([]), false);
 assert.equal(left(["Tobin Reyes"]), false);
 assert.equal(left(["Tobin Reyes", "Rhonda Ames"]), true);
+
+// Round 10: a month told with a word before it is the month it begins in.
+const dated = {
+  calendar: WORLD_STARTER_KITS.map((each) => each.calendar).find((each) => each.months?.includes("January"))!,
+};
+const january = worldCalendarStartTold(dated as typeof kit, "January 1, and the harbour is empty.");
+assert.notEqual(january, undefined);
+assert.equal(worldCalendarStartTold(dated as typeof kit, "It is a grey January and the harbour is empty."), january);
+
+// A reward of a bare number is that much of the game's money.
+const bare = parseInventoryTagBody('action="earn" amount="200"')!;
+assert.deepEqual([bare.count, bare.items], [200, ["coins"]]);
+
+// Somebody with a title is met by their name, the way to them is told, and so is who gives the quest.
+const titled: GameWorld = {
+  ...game,
+  edits: worldEditsSchema.parse({
+    editsVersion: 1,
+    addedPeople: [
+      { id: `${place("Millbrook").id}-e1`, placeId: place("Millbrook").id, name: "Mr. Pettifer", role: "shopkeeper" },
+      { id: `${place("Millbrook").id}-e2`, placeId: place("Millbrook").id, name: "Nell Ruddock", role: "keeper" },
+      { id: `${place("Millbrook").id}-e3`, placeId: place("Millbrook").id, name: "Tom Ruddock", role: "fisher" },
+    ],
+  }),
+};
+const meeting = checkStoryScript(titled, {
+  storyVersion: 1,
+  quests: [
+    {
+      id: "returns",
+      title: "The wet returns",
+      summary: "Ask who lent the book.",
+      main: true,
+      from: `${place("Millbrook").id}-e2`,
+      steps: [
+        { text: "Talk to Mr. Pettifer.", done: { on: "meet", person: `${place("Millbrook").id}-e1` } },
+        { text: "Go home.", done: { on: "gm" } },
+      ],
+    },
+  ],
+});
+assert.ok(meeting.ok, JSON.stringify(meeting));
+const asking = gameStoryFromMetadata({ gameStory: meeting.story }, titled)!;
+const replies: string[] = [];
+const turnAfter = (said: string) => {
+  const turn = storyTurn(asking, {
+    game: titled,
+    replies: [...replies],
+    latest: replies.at(-1) ?? null,
+    repliesBefore: replies.length,
+    told: [],
+    day: 1,
+    party: [],
+    player: "",
+  } as unknown as StoryTurnWorld);
+  replies.push(`${turn.prepend}${said}`);
+  return turn;
+};
+const opened = turnAfter(
+  'Inside, the old man looks up. Mr. Pettifer wipes his hands. [Pettifer] [main] [neutral]: "Yes?"',
+);
+assert.match(
+  storyQuestTripsText(asking, opened, titled, place("Ashford").id),
+  /^By the map, from here: Millbrook about/u,
+);
+assert.match(
+  storyTurnPromptText(
+    asking,
+    opened,
+    (id) => worldCast(titled, place("Millbrook").id).find((each) => each.id === id)?.name,
+  ),
+  /Nell Ruddock gives the party this quest\./u,
+);
+assert.equal(Number(turnAfter("On it goes.").state.flags["quest-returns"]), 2);
+
+// People the maker made live apart unless they share a family name, and nobody in the party is told as somewhere in town.
+const streets = worldTown(titled, place("Millbrook").id)!;
+const homeOf = (n: number) => streets.homeOf[`${place("Millbrook").id}-e${n}`];
+assert.equal(homeOf(2), homeOf(3));
+assert.notEqual(homeOf(1), homeOf(2));
+const hours = worldTownHoursText(streets, 15, 1, ["Nell Ruddock"]);
+assert.match(hours, /Mr\. Pettifer: the home of Mr\. Pettifer/u);
+assert.doesNotMatch(hours, /Nell Ruddock:/u);
