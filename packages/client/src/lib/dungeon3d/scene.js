@@ -169,7 +169,7 @@ export async function mountDungeon3d(host, opts) {
   renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const el = renderer.domElement; Object.assign(el.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', outline: 'none', cursor: 'pointer' });
   el.tabIndex = 0; el.setAttribute('data-dungeon3d-canvas', ''); host.prepend(el);
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(look.fog); scene.fog = new THREE.Fog(look.fog, (look.outdoors && !look.night ? 19 : 15) * (opts.zoom || 1), (look.outdoors ? 40 : 32) * (opts.zoom || 1));
+  const scene = new THREE.Scene(); if (typeof window !== 'undefined') window.__d3scene = scene; scene.background = new THREE.Color(look.fog); scene.fog = new THREE.Fog(look.fog, (look.outdoors && !look.night ? 19 : 15) * (opts.zoom || 1), (look.outdoors ? 40 : 32) * (opts.zoom || 1));
   const dummy = new THREE.Object3D();
 
   // ---------- materials of the set ----------
@@ -820,7 +820,7 @@ export async function mountDungeon3d(host, opts) {
       // strict rules sent parties out of their room and loose ones let props touch them): hard limits only for what cannot
       // be (a wall, a prop or a gathering node under a foot, the hatch and its column, a bridge), everything else costs
       const flank = [[0, 0], [1, 0], [3, 0], [4, 0]].slice(0, n), box = [[0, 0], [1, 0], [0, -1], [1, -1]].slice(0, n);
-      const shapes = [[row, 0, 'row'], [flank, 2.5, 'flank'], [pair, 5, 'pair'], [box, 11, 'box']];
+      const wedge = [[0, 0], [1, 0], [2, 0], [1, -1]].slice(0, n), shapes = [[row, 0, 'row'], [flank, 2.5, 'flank'], [wedge, 4.5, 'wedge'], [pair, 5, 'pair'], [box, 11, 'box']];   /* (three abreast and one a step back between them, for a room too narrow for four: round-65 panels) */
       let pass = 0; const hard = (x, y) => looseBlocked(x, y) || P(x, y) >= 0 || G(x, y) === 'liquid' || !pass && (doorGap(x, y) || across(x, y) !== null && runLen(x, y, 1, 0) < 2 && runLen(x, y, 0, 1) < 2) || map.entrance && x === map.entrance.x && y >= map.entrance.y - 1 && y <= map.entrance.y + 2 && !(x === at0.x && y === at0.y && false);
       const boxIn = (x0, y0, x1, y1, hmin) => propBox.some(([a, b, c, d, h = 1]) => h >= hmin && c > x0 && a < x1 && d > y0 && b < y1);
       const cellCost = (x, y) => { let c = 0;
@@ -839,15 +839,15 @@ export async function mountDungeon3d(host, opts) {
       let best = null, bs = 1e9; for (pass = 0; pass < 2 && (!best || bs > 40); pass++) { const R = pass ? 9 : stay ? Math.max(4, room0 ? Math.max(room0.w, room0.h) : 5) : 10;
       for (const [shape, sp, nm] of shapes) for (let y = at.y - R; y <= at.y + R; y++) for (let x0 = at.x - R - 2; x0 <= at.x + R; x0++) {
         let ok = true, c = sp, out = 0; for (const [dx, dy] of shape) { const x = x0 + dx, yy = y + dy; if (hard(x, yy)) { ok = false; break; } c += cc(x, yy); if (room0 && !inRoom(room0, x, yy)) { out++; if (opts.stay && !tiny && !pass) { ok = false; break; } } }   /* (a room shot never leaves a room four can stand in) */
-        if (!ok) continue; if (nm === 'flank') { const gx = x0 + 2; if (!open(gx, y)) continue; if (!(P(gx, y) >= 0 || boxIn(gx + .1, y - 2, gx + .9, y + .9, 0) || solid(gx, y - 1) || solid(gx, y - 2) && open(gx, y - 1) && false || map.entrance && gx === map.entrance.x && Math.abs(y - map.entrance.y) <= 2)) c += 7; }   /* a flank stands round something: a hatch, pier, column, cushions (round-63 panels) */
-        if (nm === 'box') { if (room0 && room0.w < 5 || !open(x0 - 1, y - 1) || !open(x0 + 2, y - 1) || G(x0 - 1, y - 1) === 'liquid' || G(x0 + 2, y - 1) === 'liquid' || solid(x0 - 1, y) || solid(x0 + 2, y)) continue; }   /* a 2x2 only where its back pair has floor beside it to stand out onto (round-52/63 panels: members behind walls, feet over water) */   /* the flank's gap is open floor (the hatch, a cushion row) */
-        c += out * (opts.stay && !tiny ? 30 : stay ? 12 : 3) + (Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.2) * (stay ? .35 : .5);
+        if (!ok) continue; if (nm === 'flank') { const gx = x0 + 2; if (!open(gx, y)) continue; if (!((P(gx, y) >= 0 && across(gx, y) === null) || boxIn(gx + .1, y - 1.2, gx + .9, y + .9, 0) || map.entrance && gx === map.entrance.x && Math.abs(y - map.entrance.y) <= 2)) c += 7; }   /* a flank stands round something: a hatch, pier, column, cushions (round-63 panels) */
+        if (nm === 'wedge' && (!open(x0 + 2, y - 1) || hard(x0 + 2, y - 1))) continue; if (nm === 'box') { if (room0 && room0.w < 7 || !open(x0 - 1, y - 1) || !open(x0 + 2, y - 1) || G(x0 - 1, y - 1) === 'liquid' || G(x0 + 2, y - 1) === 'liquid' || solid(x0 - 1, y) || solid(x0 + 2, y)) continue; }   /* a 2x2 only where its back pair has floor beside it to stand out onto (round-52/63 panels: members behind walls, feet over water) */   /* the flank's gap is open floor (the hatch, a cushion row) */
+        c += out * (opts.stay ? (tiny ? 22 : 30) : stay ? 12 : 3) + (Math.abs(x0 + 1 - at.x) + Math.abs(y - at.y) * 1.2) * (stay ? .35 : .5);
         if (!room0 || out === shape.length) { const r = roomOf(x0 + 1, y); if (!r) c += 4; }   /* a corridor is a poor place to stand */
-        if (pass) c += 8; { const xs = shape.map(([dx]) => x0 + dx), yb = y; if (solid(Math.min(...xs) - 1, yb)) c += 1.5; if (solid(Math.max(...xs) + 1, yb)) c += 1.5; }   /* (a free cell at each end of the row: round-64 panels, member 4 against a wall) */
-        if (c < bs) { bs = c; best = { x0, y, shape, tier: nm + ' ' + c.toFixed(1) + (out ? ' out' + out : '') + (pass ? ' wide' : '') }; } } }
+        if (pass) c += 8; { const xs = shape.map(([dx]) => x0 + dx), yb = y; if (solid(Math.min(...xs) - 1, yb)) c += .6; if (solid(Math.max(...xs) + 1, yb)) c += .6; const rs = new Set(shape.map(([dx, dy]) => roomOf(x0 + dx, y + dy))); if (rs.size > 1) { if (!pass) continue; c += 10; } for (let xx = Math.min(...xs); xx < Math.max(...xs); xx++) if (solid(xx, y) || solid(xx, y - 1) && solid(xx, y + 1) && !shape.some(([dx, dy]) => x0 + dx === xx && dy === 0)) { c += 12; break; } }   /* (one group in one room, nothing walled between them: round-65 panels, a party split across a jamb) */   /* (a free cell at each end of the row: round-64 panels, member 4 against a wall) */
+        if (c < bs) { bs = c; best = { x0, y, shape, nm, tier: nm + ' ' + c.toFixed(1) + (out ? ' out' + out : '') + (pass ? ' wide' : '') }; } } }
       const tier = best?.tier;
       if (typeof window !== 'undefined') window.__formation = best ? { x: best.x0, y: best.y, tier: best.tier, stay, room: room0, at, boxes: propBox.filter(([a, b, c, d]) => c > best.x0 - 2 && a < best.x0 + 6 && d > best.y - 2 && b < best.y + 2).map((q) => q.map((v) => +v.toFixed(2))) } : { none: true, stay, room: room0, at };   /* (which rung each frame took, for the panels' shot notes) */
-      if (best) { at = { x: best.x0 + 1, y: best.y }; lead.pos.set(at.x + .5, at.y + .5); if (stay && map.entrance && (!opts.stay || inRoom(room0, map.entrance.x, map.entrance.y))) { const cx = best.x0 + best.shape.reduce((m, [dx]) => m + dx, 0) / best.shape.length + .5; camAim = { x: (cx + map.entrance.x + .5) / 2, y: Math.max(best.y + .5, (best.y + .5 + map.entrance.y + .5) / 2) }; }   /* (a party coming in is framed with the hatch it came by: round-54 panels, 9 of 16 zooms cut it) */ let k = 0; party.forEach((C) => { if (C === lead) return; if (k === 1) k++; const [dx, dy] = best.shape[k] || [k, 0]; const boxy = best.shape.length === 4 && best.shape[2][0] === 0 && best.shape[2][1] === -1; C.pos.set(best.x0 + dx + .5 + (boxy && dy < 0 ? (dx ? .5 : -.5) : 0), best.y + dy + .5);   /* (a 2x2's back pair stands out to the sides, seen past the front pair: round-47 panels) */ k++; }); party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); return; }
+      if (best) { at = { x: best.x0 + 1, y: best.y }; lead.pos.set(at.x + .5, at.y + .5); if (stay && map.entrance && (!opts.stay || inRoom(room0, map.entrance.x, map.entrance.y))) { const cx = best.x0 + best.shape.reduce((m, [dx]) => m + dx, 0) / best.shape.length + .5; camAim = { x: (cx + map.entrance.x + .5) / 2, y: Math.max(best.y + .5, (best.y + .5 + map.entrance.y + .5) / 2) }; }   /* (a party coming in is framed with the hatch it came by: round-54 panels, 9 of 16 zooms cut it) */ let k = 0; party.forEach((C) => { if (C === lead) return; if (k === 1) k++; const [dx, dy] = best.shape[k] || [k, 0]; const boxy = best.nm === 'box'; C.pos.set(best.x0 + dx + .5 + (boxy && dy < 0 ? (dx ? .5 : -.5) : best.nm === 'wedge' && dy < 0 ? .5 : 0), best.y + dy + .5);   /* (a 2x2's back pair stands out to the sides, seen past the front pair: round-47 panels) */ k++; }); party.forEach((C) => { C.last.copy(C.pos); C.step = 0; }); return; }
     }
     const taken = [[at.x, at.y]];
     party.slice(1).forEach((C) => { if (!pool.length) { C.pos.set(at.x + .5, at.y + .5); return; }
@@ -860,7 +860,7 @@ export async function mountDungeon3d(host, opts) {
   place(opts.at);
 
   // ---------- camera and post ----------
-  const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 100); if (typeof window !== 'undefined') window.__cam = cam;
   let composer = null, W0 = 0, H0 = 0;
   const vs = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
   const makeComposer = (w, h) => {

@@ -63,7 +63,8 @@ export function courtPiece(g, r, kind, east) {
   if (kind === 0) {   // the vat or the well
     const m = east ? plain(0x5a6a5a, { metal: .4, rough: .5 }) : stone();
     const v = new THREE.Mesh(new THREE.CylinderGeometry(.42, .34, .62, 16, 1, true), m); v.position.y = .31; g.add(v);
-    const w = new THREE.Mesh(new THREE.CircleGeometry(.4, 16), plain(0x2a4650, { rough: .1 })); w.rotation.x = -Math.PI / 2; w.position.y = .55; g.add(w);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.42, .035, 6, 20), east ? plain(0x8a7a4a, { metal: .6, rough: .4 }) : stone()); rim.rotation.x = -Math.PI / 2; rim.position.y = .62; g.add(rim); v.material.side = THREE.DoubleSide;   // (a lit rim so the vat reads as a vessel, not a dark disc on the floor: eastern panels r52-54)
+    const w = new THREE.Mesh(new THREE.CircleGeometry(.4, 16), plain(0x4a7078, { rough: .08 })); w.rotation.x = -Math.PI / 2; w.position.y = .24; v.add(w);   // (the water rides on the vat: cut or hidden with it, never a lone disc in the foreground)
     box(.9, .06, .9, stone(), 0, .03, 0, g);
   } else if (kind === 1) {   // incense burner
     const b = plain(0x6a5a3a, { metal: .6, rough: .45 });
