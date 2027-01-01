@@ -215,7 +215,7 @@ export function buildShell(b, pl, X) {
   }
   // a church whose plan has no tower storey still gets one (1920s panel r3 2026-12-31: the church was a plain box, no town landmark): a square west tower and spire
   // at one short end of its main range, for the settings that draw European churches
-  if (!towered && pl.bellcote && pl.mass && !X.kitName) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), [wx, wz] = T(pl.mass.X0 * sx + .15, Di * sy / 2), hw = Di * sy / 2, yb = hOf(1) + Math.min(2.6, hw) - .35;
+  if (!towered && pl.bellcote && pl.mass && (!X.kitName || (X.era === 'twenties' && !(b.W * b.H > 70)))) { const M4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), [wx, wz] = T(pl.mass.X0 * sx + .15, Di * sy / 2), hw = Di * sy / 2, yb = hOf(1) + Math.min(2.6, hw) - .35;
     // the bellcote: two piers and a little gable over one bell, standing on the west gable's apex
     const [ax, az] = T(pl.mass.X0 * sx + .15, Di * sy / 2 - .35), [bx2, bz2] = T(pl.mass.X0 * sx + .15, Di * sy / 2 + .35), ux = (bx2 - ax) / .7, uz = (bz2 - az) / .7;
     for (const s2 of [-1, 1]) { const px = wx + ux * s2 * .3, pz = wz + uz * s2 * .3; cube('ashlar', px - .09, yb, pz - .09, px + .09, yb + .9, pz + .09, 64, 64, 'b'); }

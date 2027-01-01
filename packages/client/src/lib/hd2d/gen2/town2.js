@@ -215,6 +215,7 @@ export function generate(spec) {
   const LOOSE = new Set(['near', 'far', 'edge', 'south', 'high', 'back']);
   const placeOne = (sp0, phaseNote) => {
     // a Chinese temple faces south down its axis (eastern panels r9-r20 2026-12-31: the village temple's gate hall faced north, away from the square)
+    if (pf.setting === 'twenties' && sp0.role === 'worship' && sp0.apron && !sp0.yardVar) { const A = sp0.apron, v = Math.floor(seedPick(45) * 4); sp0 = { ...sp0, yardVar: 1, apron: [{ ...A }, { ...A, b: A.b + 2, r: A.r + 1 }, { ...A, l: A.l + 2 }, { ...A, f: Math.max(1, A.f - 1), b: A.b + 1, l: A.l + 1 }][v] }; }   // each churchyard its own size and lean (1920s rewrite panel 1 2027-01-01: the same rectangle round every church)
     if (pf.setting === 'eastern' && sp0.role === 'worship' && pf.rank === 0 && sp0.apron && !sp0.smallYard) sp0 = { ...sp0, apron: { ...sp0.apron, f: 2, b: 1, l: 1, r: 1 }, smallYard: 1 };   // a village shrine's yard, not a monastery's (eastern panels r20-r30, rewrite panel 1 2027-01-01: the compound twice the square's width)
     if (pf.setting === 'eastern' && sp0.role === 'worship' && !sp0.southTried) { const r0 = placeOne({ ...sp0, orient: [{ f: 's', m: 0 }, { f: 's', m: 1 }], southTried: 1 }, phaseNote); if (r0) return r0; sp0 = { ...sp0, southTried: 1 }; }
     // a scrap town's hall turns to its own side (scrap rewrite panel 2 2027-01-01: the same east-west hall facing south in every seed)
