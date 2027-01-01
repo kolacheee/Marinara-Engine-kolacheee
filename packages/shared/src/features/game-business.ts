@@ -40,7 +40,7 @@ export const COMPANY_TRADES = [
 export type CompanyTrade = (typeof COMPANY_TRADES)[number];
 
 type Building = "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
-type Station = "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery";
+type Station = "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "dairy" | "smokehouse";
 
 export interface CompanyTradeSpec {
   /** The buildings it can run in. */
@@ -306,6 +306,8 @@ export function companyGoodUses(recipes: readonly WorldRecipe[]): Record<string,
   const uses: Record<string, CompanyGoodUse> = {};
   for (const recipe of recipes) {
     const item = recipe.output.item;
+    // a kitchen's own ingredients (butter, cream) are cooked with, not served
+    if (/^(?:butter|cream)$/iu.test(item)) continue;
     const use: CompanyGoodUse | undefined = DRINK.test(item)
       ? "drink"
       : recipe.skill === "cooking"
