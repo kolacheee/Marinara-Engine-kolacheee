@@ -426,6 +426,10 @@ try {
     const night = (day: number, hour: number) => gameNightSlept(db, game.id, day * 1440 + hour * 60);
     const early = (await night(2, 6)).filter((line) => line.startsWith("Mara"));
     assert.deepEqual(early, ["Mara: too soon after the last night's rest, nothing came back"]);
+    // Said before anything is paid for rooms: the hours until one of the living gets something of it.
+    const { gameNightTooSoon } = await import("../../../packages/server/src/services/game/game-world-rules.service.js");
+    const soon = (day: number, hour: number) => gameNightTooSoon(db, game.id, day * 1440 + hour * 60);
+    assert.deepEqual([await soon(2, 12), await soon(2, 14)], [2, 0]);
 
     // A companion who is a bestiary creature with a sheet of its own.
     const twin = { id: "twin", label: "Twin", creature: { sheet: rulesetSheetBuildSchema.parse(body), actions: [] } };

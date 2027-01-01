@@ -267,6 +267,7 @@ import { createGameStateStorage } from "../storage/game-state.storage.js";
 import {
   gameLivesByNight,
   gameNightSlept,
+  gameNightTooSoon,
   gameSunset,
   gameUnderTheSun,
   NIGHT_TOO_SOON,
@@ -354,7 +355,10 @@ export const saveTownHd2dSchema = z
     /** The town's streets, for the tunnels under it. */
     below: worldTownBelowKeptSchema.optional(),
     /** The party goes to another district of a giant city. */
-    district: z.object({ settlementId: z.string().min(1).max(16), key: z.string().min(1).max(40) }).strict().optional(),
+    district: z
+      .object({ settlementId: z.string().min(1).max(16), key: z.string().min(1).max(40) })
+      .strict()
+      .optional(),
   })
   .strict();
 export const roamOverworldSchema = z.object({
@@ -745,9 +749,20 @@ export function createOverworld(db: DB) {
     // Only a night's rest takes rooms: a campfire recipe made in town took the party's coin for rooms and made nothing
     // (gathering test, 2026-12-23). There it is made at a hearth in town.
     const lodging = body.kind === "camp" && inTown && !aboard ? await overworldLodging(chatId, meta, world) : null;
-    // (a mine or cellar at a settlement with no rooms to let is camped in like any other: MRPG playtest N85, 2027-01-01)
-    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging && !gameDungeonMapFromMetadata(meta))
-      return new GameRouteRefusal(409, { error: "There are no rooms to be had here. Make camp out in the wild." });
+    // Where a settlement has no rooms to let, or the party is at a mine or a ruin beside it, it camps as in the wild.
+    // (MRPG playtest N85 and Sonnet Old-School playtest, 2027-01-01: told to camp in the wild, out in the wild)
+    if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging && body.rooms)
+      return new GameRouteRefusal(409, { error: "There are no rooms to be had here." });
+    // A night that would give nobody anything back is not paid for.
+    const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime | undefined) ?? createInitialTime());
+    const nowHour = ((meta.gameTime as GameTime | undefined) ?? createInitialTime()).hour;
+    if (lodging?.money && !lodging.home && nowHour >= 6 && nowHour < 16 && !(await gameLivesByNight(meta))) {
+      const hours = await gameNightTooSoon(db, chatId, nowMinutes);
+      if (hours > 0)
+        return new GameRouteRefusal(409, {
+          error: `It is too soon to sleep again: rooms taken now would give nothing back. Try again in ${hours === 1 ? "an hour" : `${hours} hours`}, or from 16:00 on for the night.`,
+        });
+    }
     const townName = lodging
       ? world.world.places
           .filter((each) => each.rank !== undefined)
@@ -973,7 +988,7 @@ export function createOverworld(db: DB) {
         ? await overworldUseSupplies(chatId, meta, world, {
             // Food is used only on days away from a settlement (the owner, 2026-12-18): a week of nights at home in London
             // ate every tin and left the party starving (Sonnet 1920s playtest, 2026-12-26).
-            awayMinutes: lodging || (inTown && world.kit.scale !== "sector") ? 0 : minutes,
+            awayMinutes: lodging ? 0 : minutes,
             // light only for the evening before sleep, none aboard a ship (loop panel r2: batteries burned while asleep)
             darkMinutes:
               world.kit.scale === "sector" || lodging
@@ -1007,7 +1022,10 @@ export function createOverworld(db: DB) {
             }
           : {};
       });
-    const mended = mend ? await gameNightSlept(db, chatId, gameTimeMinutes(time) - minutes) : [];
+    // Rooms taken in the afternoon are for the evening too: the sleep is the last hours before the morning.
+    const mended = mend
+      ? await gameNightSlept(db, chatId, gameTimeMinutes(time) - Math.min(minutes, WORLD_CAMP_HOURS * 60))
+      : [];
     const restLine =
       supplied?.rest === "none" && !roughNight
         ? "nothing restored: the party went hungry"
@@ -2875,7 +2893,9 @@ export function createOverworld(db: DB) {
     const kept = worldTownHd2dKeptFromMetadata(meta).find(
       (each) => each.settlementId === id && (each.district ?? "") === districtKey,
     );
-    const spec = worldTownHd2d(world) ? (kept?.spec ?? worldTownHd2dSpec(world, id, undefined, districtKey || undefined)) : null;
+    const spec = worldTownHd2d(world)
+      ? (kept?.spec ?? worldTownHd2dSpec(world, id, undefined, districtKey || undefined))
+      : null;
     const settlement = world.world.places.find((place) => place.id === id);
     const prosperity = found.present.prosperity[id] ?? settlement?.prosperity ?? "modest";
     const hd2d = spec
@@ -3334,7 +3354,12 @@ export function createOverworld(db: DB) {
         : {}),
       ...(body.below ? { gameTownBelow: worldTownStreetsKeptWith(worldTownStreetsKept(fresh), body.below) } : {}),
       ...(body.district
-        ? { gameTownDistricts: { ...worldTownDistrictsFromMetadata(fresh), [body.district.settlementId]: body.district.key } }
+        ? {
+            gameTownDistricts: {
+              ...worldTownDistrictsFromMetadata(fresh),
+              [body.district.settlementId]: body.district.key,
+            },
+          }
         : {}),
     }));
     if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });

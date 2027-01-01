@@ -15,6 +15,8 @@ import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { askGameJson } from "./ask-game-json.service.js";
+import { loadGameInventoryItemBook } from "./game-inventory.service.js";
+import { giveNewcomerGear, newcomerGearChoices } from "./newcomer-gear.js";
 import { loadRulesetCatalogEntries } from "./ruleset-catalog.service.js";
 import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
 
@@ -59,12 +61,16 @@ export async function fillNewcomerSheet(
       const read = await loadRulesetCatalogEntries(packageId, definition, catalog);
       if (read.ok) entries[catalog.id] = read.entries;
     }
+    const book = definition.items
+      ? await loadGameInventoryItemBook(db, { metadata: meta, resolved: pinned, playerName: null }, "player")
+      : null;
     const { rulesetSheet: _sheet, ...told } = card;
     const prompt = rulesetSheetDraftPrompt(definition, {
       name,
       who: [JSON.stringify(told), options.who].filter(Boolean).join("\n"),
       measure,
       entries,
+      gear: book ? newcomerGearChoices(definition, book).map((one) => one.name) : [],
     });
     const answer = await (options.ask ?? askGameJson)(
       db,
@@ -97,6 +103,11 @@ export async function fillNewcomerSheet(
       filled,
       measure ? "a member" : "the rules",
     );
+    if (filled && book) {
+      const gear = (answer.answer as { gear?: unknown } | null)?.gear;
+      const given = await giveNewcomerGear(db, chatId, String(card.name), gear, definition, book);
+      if (given.length) logger.info("[game/newcomer] chatId=%s brought along: %s", chatId, given.join(", "));
+    }
     return filled;
   } catch (error) {
     logger.warn(error, "[game/newcomer] A newcomer's sheet could not be filled in for chat %s", chatId);

@@ -7,6 +7,8 @@ import {
   WORLD_HOMES_PENDING_MAX,
   WORLD_SHELTERED_TRIP,
   normalizeCharacterLookupName,
+  rulesetRestTooSoon,
+  rulesetSheetDead,
   readRulesetLive,
   readRulesetSheetEnvelope,
   worldClimateAt,
@@ -216,6 +218,27 @@ export async function gameSessionBegun(db: DB, chatId: string): Promise<void> {
 
 /** What a night is that comes too soon after the last one, said behind a name. */
 export const NIGHT_TOO_SOON = "too soon after the last night's rest, nothing came back";
+
+/** The hours until a night's rest gives anybody of the party anything again, for one that would begin then; 0 when it
+ *  does somebody some good. (Sonnet Old-School playtest, 2027-01-01: three gold paid for rooms, and nothing came back.) */
+export async function gameNightTooSoon(db: DB, chatId: string, began: number): Promise<number> {
+  const context = await loadGameRulesetSheetContext(db, chatId);
+  if (!context) return 0;
+  const nights = rulesetNights(context.definition);
+  const visibleAnchor = resolveVisibleGameStateAnchor(await createChatsStorage(db).listMessages(chatId));
+  const row = await createGameStateStorage(db).getForGeneration(chatId, { preferLatestVisible: true, visibleAnchor });
+  const live = parseStoredRulesetLive(row?.rulesetLive) ?? {};
+  const away = new Set((context.away ?? []).map(normalizeCharacterLookupName));
+  const hours = context.cards.flatMap((card) => {
+    const key = normalizeCharacterLookupName(card.name);
+    const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
+    if (away.has(key) || !night || rulesetSheetDead(context.definition, card.build, live[key])) return [];
+    if (!rulesetRestTooSoon(context.definition, live[key], night.rest, began)) return [0];
+    const every = context.definition.rests.find((rest) => rest.id === night.rest)!.every!;
+    return [Math.ceil((every * 60 - (began - live[key]!.rested![night.rest]!.at!)) / 60)];
+  });
+  return hours.length ? Math.min(...hours) : 0;
+}
 
 /** A night the party slept: the ruleset's own rest for it, on every sheet it is meant for. What it did, for the player.
  *  (Sonnet Call of Cthulhu playtest, 2026-12-26: a companion hurt in a fight woke up exactly as hurt.) */
