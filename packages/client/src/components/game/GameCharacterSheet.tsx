@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import {
+  type GameHurt,
   GAME_LIFE_SKILLS,
   GAME_LIFE_SKILL_MAX,
   gameLifeSkillLevel,
@@ -142,7 +143,7 @@ interface GameCharacterSheetProps {
    *  level, which is from before the ruleset. */
   rulesetPinned?: boolean;
   /** Classic Marinara classes: the class kept on this party member's card. */
-  marinara?: { chatId: string; stored: unknown };
+  marinara?: { chatId: string; stored: unknown; hurts?: readonly GameHurt[] };
   /** Homes (fork): the homes this character owns or rents, alone or with others. */
   homes?: ReadonlyArray<{ words: string; place: string; how: string; owners: string[]; priceWords?: string }>;
   /** What this character has practised at gathering, crafting and trade (hookup plan, phase 9). */
@@ -889,7 +890,12 @@ export function GameCharacterSheet({
           )}
           {!isEditing && marinara && (
             <div className="border-b border-[var(--marinara-chat-chrome-panel-border)] px-5 py-4">
-              <MarinaraClassSheet chatId={marinara.chatId} name={card.title} stored={marinara.stored} />
+              <MarinaraClassSheet
+                chatId={marinara.chatId}
+                name={card.title}
+                stored={marinara.stored}
+                hurts={marinara.hurts}
+              />
             </div>
           )}
           {isEditing && (

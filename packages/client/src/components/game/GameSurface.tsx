@@ -18096,6 +18096,12 @@ function GameSurfaceComponent({
                       stored: findStoredGameCard(partyCards[characterSheetCharId].title).cards[
                         findStoredGameCard(partyCards[characterSheetCharId].title).index
                       ]?.marinara,
+                      hurts: gameHurts(
+                        findStoredGameCard(partyCards[characterSheetCharId].title).cards[
+                          findStoredGameCard(partyCards[characterSheetCharId].title).index
+                        ],
+                        gameTimeMeta?.day ?? 1,
+                      ).hurts,
                     },
                   }
                 : {})}
