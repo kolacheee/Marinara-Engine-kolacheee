@@ -1892,6 +1892,19 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else { geo(paint, new THREE.BoxGeometry(L, .6, Wd), at3(0, .74, 0)); for (let k = 0; k < 5; k++) for (const sz of [-1, 1]) geo('dark', new THREE.BoxGeometry(.38, .26, .02), at3(-L / 2 + .35 + k * .55, .84, sz * (Wd / 2 + .005))); geo(rust, new THREE.BoxGeometry(L * .7, .05, Wd * .8), at3(-.2, 1.06, 0)); }
       solids.push([cx - L / 2 - .1, cz - L / 2 - .1, cx + L / 2 + .1, cz + L / 2 + .1]);
       if (rw() < .6) { const tx = cx + (rw() < .5 ? -1 : 1) * (L / 2 + .3), tz = cz + (rw() - .5) * .6; for (let k = 0; k < 1 + Math.floor(rw() * 2); k++) geo('dark', new THREE.TorusGeometry(.2, .08, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, .08 + k * .16, tz)); } } }
+  // the fallen town's last stand (Pixelforge playtest 2027-01-01: no barricades in a zombie town): sandbag banks thrown across the ways
+  // into the held ground round the market, chest high, one cell left open in each as the way through (a way one cell wide is left clear)
+  if (XK?.name === 'fallen') { const WY = new Set(['street', 'main', 'road', 'lane']), rb = rngOf(seed * 577 + 3), runs = [];
+    const mx0 = Math.round(P.mx > 0 && P.mx < MW ? P.mx : MW / 2), my0 = Math.round(P.ey > 0 && P.ey < MH ? P.ey : MH / 2), R0 = 7;
+    for (const [hz, d] of [[1, my0 - R0], [1, my0 + R0], [0, mx0 - R0], [0, mx0 + R0]]) { let cur = []; if (d < 2 || d > (hz ? MH : MW) - 3) continue;
+      const flush = () => { if (cur.length >= 2) runs.push(cur); cur = []; };
+      for (let t = Math.max(1, (hz ? mx0 : my0) - R0); t <= Math.min((hz ? MW : MH) - 2, (hz ? mx0 : my0) + R0); t++) { const x = hz ? t : d, y = hz ? d : t; if (WY.has(at(x, y))) cur.push([x, y, hz]); else flush(); } flush(); }
+    for (const run of runs.sort(() => rb() - .5).slice(0, 4)) { const gap = Math.floor(run.length / 2 - .5 + rb());
+      run.forEach(([x, y, hz], k) => { if (k === gap || nearDoor(x + .5, y + .5, 1.2)) return;
+        for (let row = 0; row < 4; row++) for (let b = 0; b < 3; b++) { const u = (b + (row % 2) * .5) / 2.6, L = .4 + rb() * .05, px = hz ? x + u + .2 : x + .5 + (rb() - .5) * .05 + (row < 2 ? .14 : -.02) * (row % 2 ? -1 : 1), pz = hz ? y + .5 + (rb() - .5) * .05 + (row < 2 ? .14 : -.02) * (row % 2 ? -1 : 1) : y + u + .2;
+          if (u + .2 > 1 || (row === 3 && rb() < .3)) continue; { const k = rb(), bag = new THREE.CapsuleGeometry(.12, L - .2, 3, 8).rotateZ(Math.PI / 2).scale(1, .8, 1.5); if (!hz) bag.rotateY(Math.PI / 2);   // a filled sack lies fat and rounded
+            geo(k < .5 ? 'cloth_linen' : k < .8 ? 'cloth_ochre' : 'soil', bag, new THREE.Matrix4().makeRotationY((rb() - .5) * .2).setPosition(px, .1 + row * .18, pz)); } }
+        solids.push(hz ? [x, y + .3, x + 1, y + .7] : [x + .3, y, x + .7, y + 1]); }); } }
   { const G = P.gates.find((G) => G.dir === 's'); if (G && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.8))) && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.2)))) place('cart', G.u + 5.2, G.line + 3.8, .3, 1); }   // parked on the verge outside the gate, never across a lane of the road
   yield;
   // ---------- the chronicle outside the walls (fork): a refugee camp by a gate, the burial ground of the latest plague ----------
