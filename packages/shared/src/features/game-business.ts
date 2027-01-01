@@ -154,6 +154,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   tavern: {
     fantasy: "Tavern",
     wuxia: "Teahouse",
+    japan: "Izakaya",
     jazz_age: "Diner",
     frontier: "Saloon",
     victorian: "Public house",
@@ -164,6 +165,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   food: {
     fantasy: "Bakery",
     wuxia: "Dumpling stall",
+    japan: "Noodle stall",
     jazz_age: "Lunch counter",
     frontier: "Chuck house",
     victorian: "Chop house",
@@ -174,6 +176,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   brewery: {
     fantasy: "Brewery",
     wuxia: "Winery",
+    japan: "Sake brewery",
     jazz_age: "Distillery",
     frontier: "Still house",
     victorian: "Brewery",
@@ -184,6 +187,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   smithy: {
     fantasy: "Smithy",
     wuxia: "Smithy",
+    japan: "Swordsmith",
     jazz_age: "Machine shop",
     frontier: "Blacksmith and farrier",
     victorian: "Foundry",
@@ -194,6 +198,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   apothecary: {
     fantasy: "Apothecary",
     wuxia: "Medicine hall",
+    japan: "Herb doctor",
     jazz_age: "Drugstore",
     frontier: "Apothecary",
     victorian: "Chemist",
@@ -204,6 +209,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   outfitter: {
     fantasy: "Tailor and leatherworks",
     wuxia: "Silk house",
+    japan: "Kimono house",
     jazz_age: "Haberdashery",
     frontier: "Dry goods store",
     victorian: "Tailor and outfitter",
@@ -214,6 +220,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   stable: {
     fantasy: "Livery stable",
     wuxia: "Post station",
+    japan: "Post-town stable",
     jazz_age: "Garage",
     frontier: "Livery stable",
     victorian: "Livery and cab yard",
@@ -224,6 +231,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   bathhouse: {
     fantasy: "Bathhouse",
     wuxia: "Bathhouse",
+    japan: "Sentō",
     jazz_age: "Barbershop and baths",
     frontier: "Bathhouse and barber",
     victorian: "Turkish baths",
@@ -234,6 +242,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   gaming: {
     fantasy: "Gaming house",
     wuxia: "Gambling den",
+    japan: "Dice house",
     jazz_age: "Jazz club",
     frontier: "Gambling hall",
     victorian: "Music hall",
@@ -244,6 +253,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   escort: {
     fantasy: "Sellsword hall",
     wuxia: "Escort agency",
+    japan: "Yōjinbō for hire",
     jazz_age: "Detective agency",
     frontier: "Stage guards and trail scouts",
     victorian: "Private enquiry agency",
@@ -254,6 +264,7 @@ const TRADE_WORDS: Readonly<Record<CompanyTrade, Readonly<Record<string, string>
   enchanter: {
     fantasy: "Enchanter",
     wuxia: "Talisman shop",
+    japan: "Ofuda shrine stall",
     jazz_age: "Enchanter",
     frontier: "Medicine show",
     victorian: "Spiritualist parlour",

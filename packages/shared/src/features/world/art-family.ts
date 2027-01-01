@@ -89,6 +89,7 @@ export function worldKitWordsFamily(kit: { id: string; family?: string; variant?
   const variant = worldKitVariant(kit);
   if (variant === "western") return "frontier";
   if (variant === "victorian") return "victorian";
+  if (variant === "japanese") return "japan";
   return worldKitArtFamily(kit);
 }
 

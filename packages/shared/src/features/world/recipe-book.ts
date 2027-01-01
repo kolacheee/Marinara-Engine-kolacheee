@@ -1660,6 +1660,14 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
  *  with what a speakeasy or a supper club made renamed to what a trail camp, a saloon or a Victorian parlour had
  *  (Pixelforge Wild West test, 2027-01-01: a service bell and a bar muddler on the frontier). */
 const KIT_RECIPE_WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  // Samurai Japan reads the wuxia book with the jianghu's sect words made Japanese (made goods only: gathered goods keep their names)
+  japan: {
+    "Iron jian": "Iron katana", "Seven-star jian": "Seven-star katana", "Sect training dummy": "Dōjō training post", "Meridian poultice": "Moxa poultice",
+    "Jade seal": "Clan hanko seal", "Cloudwalking cape": "Straw mino cape", "Spirit elixir": "Shrine elixir", "Lingzhi pellets": "Reishi pellets",
+    "Lingzhi soup": "Reishi soup", "Steamed fish": "Grilled ayu", "Koi broth": "Miso fish broth",
+    "Bamboo steamer": "Bamboo rice steamer", "Ancestor censer": "Butsudan censer", "Mountain pass token": "Checkpoint pass", "Courtyard chimes": "Fūrin wind chime",
+    "Tile brazier": "Hibachi brazier", "Sect medicine cabinet": "Herb doctor's cabinet", "Hidden scripture tube": "Hidden sutra tube", "Silk-lined sect robe": "Silk-lined haori", "Heaven-fall jian": "Heaven-fall katana", "Black-lacquer lamellar": "Black-lacquer ō-yoroi", "Leather lamellar vest": "Leather dō", "Padded travelling robe": "Padded travelling kimono", "Celestial armillary": "Onmyōdō star chart", "Nine-turn golden pill": "Golden elixir pill", "Eight Treasures banquet": "Kaiseki banquet", "Peachwood demon-warding staff": "Peachwood oni-warding staff", "Rice porridge": "Okayu", "Bronze mirror": "Shrine mirror", "Bronze incense bowl": "Temple incense bowl",
+  },
   frontier: {
     "Bar muddler": "Whittled tent stakes", "Service bell": "Dinner triangle", "Backroom fish supper": "Campfire catfish supper", "Club trout terrine": "Smoked trout",
     "Supper club tureen": "Chuckwagon stewpot", "Clockwork bar timer": "Brass pocket compass", "Clockwork door alarm": "Tripwire bell alarm", "Hidden bar shelf": "Hidden gun cabinet",
@@ -1673,11 +1681,12 @@ const KIT_RECIPE_WORDS: Readonly<Record<string, Readonly<Record<string, string>>
     "Clockwork bar timer": "Clockwork kitchen timer", "Tin ashtray": "Tin matchsafe", "Herb steam inhaler": "Eucalyptus inhaler", "Doctor's emergency drops": "Laudanum drops", "Bar muddler": "Toddy stick",
   },
 };
-const renamedBook = (words: Readonly<Record<string, string>>) => {
+const KIT_RECIPE_BASE: Readonly<Record<string, string>> = { japan: "wuxia" };
+const renamedBook = (words: Readonly<Record<string, string>>, base = "jazz_age") => {
   const w = (item: string) => words[item] ?? item;
-  return WORLD_RECIPE_BOOK.jazz_age!.map((r) => ({ ...r, inputs: r.inputs.map((p) => ({ ...p, item: w(p.item) })), output: { ...r.output, item: w(r.output.item) } }));
+  return WORLD_RECIPE_BOOK[base]!.map((r) => ({ ...r, inputs: r.inputs.map((p) => ({ ...p, item: w(p.item) })), output: { ...r.output, item: w(r.output.item) } }));
 };
 /** The recipe books that are read by kit words and not by art family (gather.ts worldRecipes). */
 export const WORLD_KIT_RECIPE_BOOKS: Readonly<Record<string, readonly WorldRecipe[]>> = Object.freeze(
-  Object.fromEntries(Object.entries(KIT_RECIPE_WORDS).map(([k, words]) => [k, renamedBook(words)])),
+  Object.fromEntries(Object.entries(KIT_RECIPE_WORDS).map(([k, words]) => [k, renamedBook(words, KIT_RECIPE_BASE[k])])),
 );
