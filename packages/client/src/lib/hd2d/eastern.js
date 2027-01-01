@@ -14,21 +14,28 @@ export function planTemple(opt = {}) {
   // there is; a temple is either flanked by image halls down both sides of its court, or has an open court with a garden either side
   // (eastern panels r8-r20 2026-12-31: every compound had the same court ringed by halls, palace-sized in a village)
   const ref = planParish(opt), Wi = ref.Wi, Di = ref.Di, E = Wi - 1, N = Di - 1, c = Math.floor(Wi / 2), sw = Di >= 20 ? 5 : 4, gd = Di >= 20 ? 4 : 3;
-  const rs = rngOf((opt.seed || 1) * 389 + 11), open = Di < 20 ? rs() < .6 : rs() < .35;
+  const rs = rngOf((opt.seed || 1) * 389 + 11), open0 = Di < 20 ? rs() < .6 : rs() < .35, wings = Di >= 14 && rs() < .45, open = open0 && !wings;
   const c0 = gd + 1, cy = Di >= 20 ? 14 : Math.max(c0 + 3, N - 6), cm = Math.floor((c0 + cy) / 2), ly = N - 3, mh = cy + 1;
-  const gate = R(0, 'gatehall', c - 4, 0, c + 4, gd, { floor: 'pave' }), bell = R(1, 'bellpav', 0, 0, sw, gd, { floor: 'pave' }), drum = R(2, 'drumpav', E - sw, 0, E, gd, { floor: 'pave' });
+  /* a third kind (eastern panels r20-r30 2026-12-31: eleven seeds with the same long north hall over a court and small halls along the south): long wings
+     down both sides from the street to the main hall, a small gate hall between front gardens, the court closed on three sides by halls (a U) */
+  const gw = wings ? 2 : 4;
+  const gate = R(0, 'gatehall', c - gw, 0, c + gw, gd, { floor: 'pave' }), bell = wings ? R(1, 'sidehall', 0, 0, sw, cy, { floor: 'pave' }) : R(1, 'bellpav', 0, 0, sw, gd, { floor: 'pave' }), drum = wings ? R(2, 'sidehall', E - sw, 0, E, cy, { floor: 'pave' }) : R(2, 'drumpav', E - sw, 0, E, gd, { floor: 'pave' });
   const court = R(3, 'court', sw + 1, c0, E - sw - 1, cy, { open: 1, floor: 'pave' });
-  const wh = R(4, open ? 'garden' : 'sidehall', 0, c0, sw, cy, open ? { open: 1, floor: 'grass' } : { floor: 'pave' }), eh = R(5, open ? 'garden' : 'sidehall', E - sw, c0, E, cy, open ? { open: 1, floor: 'grass' } : { floor: 'pave' });
+  const wh = wings ? R(4, 'garden', sw + 1, 0, c - gw - 1, gd, { open: 1, floor: 'grass' }) : R(4, open ? 'garden' : 'sidehall', 0, c0, sw, cy, open ? { open: 1, floor: 'grass' } : { floor: 'pave' }), eh = wings ? R(5, 'garden', c + gw + 1, 0, E - sw - 1, gd, { open: 1, floor: 'grass' }) : R(5, open ? 'garden' : 'sidehall', E - sw, c0, E, cy, open ? { open: 1, floor: 'grass' } : { floor: 'pave' });
   const main = R(6, 'mainhall', sw + 1, mh, E - sw - 1, N, { floor: 'tiles' });
   const monks = R(7, 'monkcells', 0, mh, sw, ly - 1, { floor: 'boards' }), lat = R(8, 'latrine', 0, ly, sw, N, { floor: 'earth' }), kit = R(9, 'kitchen', E - sw, mh, E, N, { floor: 'pave' });
   const rooms0 = [gate, bell, drum, court, wh, eh, main, monks, lat, kit];
-  const d0 = [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},${c0}`, 0, 3), door(`h,${c - 1},${c0}`, 0, 3), door(`h,3,${c0}`, 1, 4), door(`h,${E - 3},${c0}`, 2, 5),
+  const d0 = wings ? [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},${c0}`, 0, 3), door(`h,${c - 1},${c0}`, 0, 3), door(`h,${sw + 2},${c0}`, 4, 3), door(`h,${E - sw - 2},${c0}`, 5, 3),
+    door(`v,${sw + 1},${cm}`, 1, 3), door(`v,${sw + 1},${cm + 1}`, 1, 3), door(`v,${E - sw},${cm}`, 3, 2), door(`v,${E - sw},${cm + 1}`, 3, 2),
+    door(`h,${c},${mh}`, 3, 6), door(`h,${c - 1},${mh}`, 3, 6), door(`h,${c + 1},${mh}`, 3, 6),
+    door(`h,2,${mh}`, 1, 7), door(`v,${sw + 1},${mh + 1}`, 7, 6), door(`h,2,${ly}`, 7, 8), door(`v,${sw + 1},${ly + 1}`, 6, 8), door(`h,${E - 3},${mh}`, 2, 9), door(`v,${E - sw},${mh + 1}`, 6, 9)]
+  : [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},${c0}`, 0, 3), door(`h,${c - 1},${c0}`, 0, 3), door(`h,3,${c0}`, 1, 4), door(`h,${E - 3},${c0}`, 2, 5),
     door(`v,${sw + 1},${cm}`, 4, 3), door(`v,${sw + 1},${cm + 1}`, 4, 3), door(`v,${E - sw},${cm}`, 3, 5), door(`v,${E - sw},${cm + 1}`, 3, 5),
     door(`h,${c},${mh}`, 3, 6), door(`h,${c - 1},${mh}`, 3, 6), door(`h,${c + 1},${mh}`, 3, 6),
     door(`h,2,${mh}`, 4, 7), door(`v,${sw + 1},${mh + 1}`, 7, 6), door(`h,2,${ly}`, 7, 8), door(`v,${sw + 1},${ly + 1}`, 6, 8), door(`h,${E - 3},${mh}`, 5, 9), door(`v,${E - sw},${mh + 1}`, 6, 9)];
   const A = props(rooms0), P = A.P;
   // the gate hall: a guardian either side of the way through
-  P('guardian', c - 4, 1, 1, 2, 1); P('guardian', c + 4, 1, 1, 2, 3); P('candlestand', c - 3, gd, 1, 1, 0); P('candlestand', c + 3, gd, 1, 1, 0);
+  P('guardian', c - gw, 1, 1, 2, 1); P('guardian', c + gw, 1, 1, 2, 3); P('candlestand', c - gw + 1, gd, 1, 1, 0); P('candlestand', c + gw - 1, gd, 1, 1, 0);
   // the pavilions: the great drum on its frame, the bell (its frame on the floor above in the bell pavilion)
   P('pulpit', E - 3, 2, 2, 1, 0); P('form', E - sw, gd, 2, 1, 0); P('chest', 0, gd, 1, 1, 1);
   // the court: the incense cauldron on the axis, lanterns, a pine either side, the well

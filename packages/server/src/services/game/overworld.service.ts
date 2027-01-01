@@ -1651,6 +1651,20 @@ export function createOverworld(db: DB) {
     const told = (await gameRepliesBefore(db, chatId)).scoped;
     const world = await loadGameWorld(db, chatId, meta);
     if (!world) return;
+    // A spot out in the land the story named before is gone back to, not made again beside whichever town the party is by
+    // (Werewolf playtest 2027-01-01: "Gravel Tongue", a caern by Stillson Divide, came up a second time outside Orser Valley).
+    const keptSpot = keptOutSpots(meta).find((each) => each.place.toLowerCase() === placeName.trim().toLowerCase());
+    if (keptSpot && !worldWalkFromMetadata(meta) && !worldPlaceByName(world.world, placeName)) {
+      const here = meta.gameWorldAt as { x?: unknown; y?: unknown } | null | undefined;
+      if (here?.x === keptSpot.x && here?.y === keptSpot.y) return;
+      if (world.world.places.some((place) => place.id === keptSpot.near)) {
+        await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+          gameWorldAt: { x: keptSpot.x, y: keptSpot.y, near: keptSpot.near, place: keptSpot.place },
+          gameWorldView: fresh.gameWorldView === "town" ? "overworld" : fresh.gameWorldView,
+        }));
+        return;
+      }
+    }
     const land = worldLandNamed(world, placeName);
     const known = land ? undefined : worldPlaceByName(world.world, placeName);
     if (!land && !known && !toldOut && worldToldInTown(world, { name: placeName, size })) return;
@@ -1706,6 +1720,14 @@ export function createOverworld(db: DB) {
         await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
           ...(outside && fresh.gameWorldView === "town" ? { gameWorldView: "overworld" } : {}),
           gameWorldAt: fresh.gameWorldAt ? { ...(fresh.gameWorldAt as object), place: placeName } : null,
+          ...(outside && fresh.gameWorldAt
+            ? (() => {
+                const here = fresh.gameWorldAt as { x?: unknown; y?: unknown; near?: unknown };
+                return typeof here.x === "number" && typeof here.y === "number" && typeof here.near === "string"
+                  ? { gameOutSpots: keepOutSpot(fresh.gameOutSpots, { x: here.x, y: here.y, near: here.near, place: placeName }) }
+                  : {};
+              })()
+            : {}),
         }));
       return;
     }
@@ -1739,6 +1761,7 @@ export function createOverworld(db: DB) {
     const { width, height } = world.world;
     await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
       gameWorldAt: { ...spot, near: near.id, place: placeName },
+      gameOutSpots: keepOutSpot(fresh.gameOutSpots, { x: spot.x, y: spot.y, near: near.id, place: placeName }),
       // (a game that keeps no seen land yet shows the party's surroundings by itself)
       ...(typeof fresh.gameSeen === "string"
         ? { gameSeen: worldSeenMark(fresh.gameSeen, width, height, [spot], WORLD_SEEN_RADIUS) }
@@ -3976,4 +3999,29 @@ export function createOverworld(db: DB) {
     overworldProvisionsPrice,
     overworldStoryDearth,
   };
+}
+
+/** A spot out in the land the story put a name on: where it lies and the place it lies by. */
+type KeptOutSpot = { x: number; y: number; near: string; place: string };
+
+/** The named spots out in the land this game has been to, newest last (the metadata keeps at most forty). */
+function keptOutSpots(meta: Record<string, unknown>): KeptOutSpot[] {
+  const list = meta.gameOutSpots;
+  if (!Array.isArray(list)) return [];
+  return list.filter(
+    (each): each is KeptOutSpot =>
+      !!each &&
+      typeof each === "object" &&
+      typeof (each as KeptOutSpot).x === "number" &&
+      typeof (each as KeptOutSpot).y === "number" &&
+      typeof (each as KeptOutSpot).near === "string" &&
+      typeof (each as KeptOutSpot).place === "string",
+  );
+}
+
+/** The list with this spot in it, one entry per name (a name put on a new spot moves there). */
+function keepOutSpot(list: unknown, spot: KeptOutSpot): KeptOutSpot[] {
+  const name = spot.place.trim().toLowerCase();
+  const rest = keptOutSpots({ gameOutSpots: list }).filter((each) => each.place.trim().toLowerCase() !== name);
+  return [...rest, spot].slice(-40);
 }
