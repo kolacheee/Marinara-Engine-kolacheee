@@ -1203,6 +1203,18 @@ li.gm-cardrow {
   cursor: pointer;
 }
 /* the party bar and key hints are hidden in build mode, and the catalogue bar takes their place */
+:root[data-mari-game-build] .hd2d-prompt {
+  display: none;
+}
+.hd2d-build-top {
+  background: color-mix(in srgb, var(--gm-ink) 94%, transparent);
+}
+.hd2d-build-floors {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
 :root[data-mari-game-build] .gm-hudbar {
   display: none;
 }

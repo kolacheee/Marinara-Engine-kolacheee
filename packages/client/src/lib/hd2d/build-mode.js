@@ -2,7 +2,7 @@
 // and selling the pieces of a building the party owns. These are the checks on a floor of the plan; town-scene.js does
 // the drawing, the clicks and the keys.
 import { buildingPieceMovable, buildingPieceSellable, BUILDING_PAINTS, BUILDING_ROOM_NEEDS, buildingRoomUseOf, buildingRoomMissing, buildingPieceFor, buildingCataloguePiece } from '@marinara-engine/shared';
-import { doorGaps } from './room-flair.js';
+import { doorGaps, windowGaps } from './room-flair.js';
 import { FINISH_COLOUR } from './tint.js';
 
 const cellsOf = (p) => { const out = []; for (let x = p.x; x < p.x + (p.w || 1); x++) for (let y = p.y; y < p.y + (p.h || 1); y++) out.push([x, y]); return out; };
@@ -62,7 +62,7 @@ export function decorRooms(pl) {
   for (const F of pl?.floors || []) { F.props = (F.props || []).filter((p) => !DRAWN.test(p.type));
     for (const r of F.rooms || []) { const w = r.x1 - r.x0 + 1, h = r.y1 - r.y0 + 1, at = { room: r.id, x: r.x0, y: r.y0, w, h, rot: 0, walk: 1 }, colour = paintColour(r);
       if (r.floor) F.props.unshift({ type: 'roomfloor', ...at, floor: r.floor, colour: colour ?? undefined, ...(r.floorTint ? { tint: r.floorTint } : {}) });
-      if (colour != null) { F.props = F.props.filter((p) => !(p.type === 'flairpaint' && p.room === r.id)); F.props.push({ type: 'roompaint', ...at, colour, ...(r.wall ? { finish: r.wall } : {}), gaps: doorGaps(F, r) }); } } }
+      if (colour != null) { F.props = F.props.filter((p) => !(p.type === 'flairpaint' && p.room === r.id)); F.props.push({ type: 'roompaint', ...at, colour, ...(r.wall ? { finish: r.wall } : {}), gaps: doorGaps(F, r), win: windowGaps(F, r, pl), full: 1 }); } } }
 }
 /** A room's wall colour as a number: the picked colour ("#rrggbb"), an old paint name, else its finish's own colour. */
 export const paintColour = (r) => (/^#[0-9a-f]{6}$/i.test(r.paint || '') ? parseInt(r.paint.slice(1), 16) : BUILDING_PAINTS[r.paint] ? parseInt(BUILDING_PAINTS[r.paint].slice(1), 16) : r.wall ? FINISH_COLOUR[r.wall] ?? null : null);

@@ -1870,7 +1870,7 @@ export function Hd2dTownView({
           </button>
         </div>
       )}
-      {inside && (
+      {inside && !building && (   // hidden in build mode, which has its own bar (playtest 2027-01-02)
         <div data-chat-window-top-obstacle className="gm-skin gm-hudright">
           {hasShop ? (
             <button
@@ -2018,7 +2018,7 @@ export function Hd2dTownView({
           onClose={() => setRoomsOpen(false)}
         />
       )}
-      {atHome && (
+      {atHome && !building && (
         <div
           className="gm-skin gm-window gm-card gm-doorcard"
           data-component="Hd2dTownView.Home"
