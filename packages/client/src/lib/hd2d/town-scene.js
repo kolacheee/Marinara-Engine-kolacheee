@@ -2798,7 +2798,7 @@ readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
 // a business the company runs there is furnished as that trade's house in this setting (a bar, a bakery, a garage), where a venue plan has one
 // the trade's words where the setting's own name for it has a plan of its own elsewhere (a medieval "Tavern" is an inn's word), else a plain word that has one
-const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? companyTradeRoom(c.trade, opts.kit || null, kitPeriod()) : null; return trade ? { ...trade, stations: c.stations || [] } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
+const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? companyTradeRoom(c.trade, opts.kit || null, kitPeriod()) : null; return trade ? { ...trade, stations: c.stations || [], ...(c.trade === 'bathhouse' ? { bought: c.baths || [] } : {}) } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
 // Those the story has before the party (the ones its last turn had speak): they stand by the leader once the party has
 // come to rest, face it while it is near, and stay there until the story goes on. (Sonnet wuxia playtest, 2026-12-25: the
 // people the player was talking to were nowhere to be seen in the town.)
@@ -3639,6 +3639,6 @@ const api = {
     ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
     composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); alertGlow.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
-if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
+if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, go: (x, z) => { if (!IN) return false; for (const C of IN.W.party) { C.pos.set(x, z); C.last?.copy?.(C.pos); } return true; }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
 return api;
 }

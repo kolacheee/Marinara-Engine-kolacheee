@@ -144,6 +144,13 @@ import {
   worldRoamGrid,
   worldTaxingTown,
   type CompanyLandTax,
+  COMPANY_BATH_ROOMS,
+  COMPANY_BATH_SPLIT_STANDING,
+  companyBathAsk,
+  companyBathReason,
+  companyBathFuel,
+  companyBathScented,
+  companySaunaPowered,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
@@ -218,6 +225,8 @@ export const companyActionSchema = z.discriminatedUnion("action", [
     })
     .strict(),
   z.object({ action: z.literal("licence"), buildingId: z.string() }).strict(),
+  /** A bath room for a bathhouse: separate baths, a scented bath, private baths, a second great bath or a sauna. */
+  z.object({ action: z.literal("bath"), buildingId: z.string(), room: z.enum(COMPANY_BATH_ROOMS) }).strict(),
   /** A business's menu: items kept on it, today's special and the house's signature (lower-case good names). */
   z
     .object({
@@ -984,6 +993,31 @@ export function createGameCompany(db: DB) {
             },
           }
         : {}),
+      // each bathhouse's bath rooms: what each costs and why it can't be built yet, and what the store holds for them
+      baths:
+        place.world && money
+          ? companyBuildingsHere(company, place.id)
+              .filter((b) => b.trade === "bathhouse")
+              .map((b) => {
+                const rank = place.world!.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+                const items = (company.stashes[place.id]?.items ?? []).filter((s) => !s.holder && s.quantity > 0);
+                return {
+                  buildingId: companyBuildingId(b),
+                  rooms: COMPANY_BATH_ROOMS.map((room) => ({
+                    room,
+                    price: companyBathAsk(room, rank, money.everyday),
+                    built: !!b.baths?.includes(room),
+                    ...(companyBathReason(b, room) && !b.baths?.includes(room)
+                      ? { reason: companyBathReason(b, room) }
+                      : {}),
+                  })),
+                  firewood: items.filter((s) => companyBathFuel(s.name)).reduce((n, s) => n + s.quantity, 0),
+                  scents: items.filter((s) => companyBathScented(s.name)).reduce((n, s) => n + s.quantity, 0),
+                  powered: companySaunaPowered(worldKitArtFamily(place.world!.kit)),
+                  ...(b.bathDay ? { lastDay: b.bathDay } : {}),
+                };
+              })
+          : [],
       // the businesses a building here can run, in the setting's words, and why one can't yet
       trades: companyBuildingsHere(company, place.id).flatMap((b) =>
         COMPANY_TRADES.map((trade) => ({
@@ -1534,6 +1568,28 @@ export function createGameCompany(db: DB) {
               line = action.count
                 ? `${house} in ${place.name} has ${action.count} hired hand${action.count === 1 ? "" : "s"}, paid ${worldHomeSaid(Math.round(action.count * COMPANY_HAND_WAGE * money.everyday), money.family)} a day.`
                 : `${house} in ${place.name} let its hired hands go.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "bath") {
+              if (!building) throw refused("needs-building");
+              const why = companyBathReason(building, action.room);
+              if (why) throw refused(why);
+              const rank = place.world.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+              const price = companyBathAsk(action.room, rank, money.everyday);
+              pay(price);
+              building.baths = [...(building.baths ?? []), action.room];
+              if (action.room === "split")
+                building.standing = Math.min(
+                  100,
+                  (building.standing ?? COMPANY_STANDING_START) + COMPANY_BATH_SPLIT_STANDING,
+                );
+              const said = {
+                split: "separate men's and women's baths",
+                scented: "a scented bath",
+                private: "private baths",
+                second: "a second great bath",
+                sauna: "a sauna",
+              }[action.room];
+              line = `Built ${said} at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(price, money.family)}.`;
               pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "licence") {
               if (!building?.trade) throw refused("needs-business");

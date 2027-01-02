@@ -528,6 +528,7 @@ export * from "./features/company-talk.js";
 export * from "./features/game-company-jobs.js";
 export * from "./features/game-business.js";
 export * from "./features/game-business-menu.js";
+export * from "./features/game-business-baths.js";
 export * from "./features/game-business-supply.js";
 export * from "./features/game-livestock.js";
 export * from "./features/game-building-growth.js";

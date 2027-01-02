@@ -457,10 +457,15 @@ const BUILD = {
   threshfloor: (w, d) => { const g = new THREE.Group(); box(w * .98, .04, d * .98, mat.boards(), 0, .02, 0, g); return g; },   // the threshing floor: oak boards laid between the cart doors
   // a bathhouse's great bath (owner 2027-01-01: one big shared bath, not a row of tubs): sunk in the floor behind a low stone
   // kerb, steps down at one end, buckets on the kerb
-  pool: (w, d) => { const g = new THREE.Group(), st = mat.stone(), W = w * .97, D = d * .97, water = plain(0x4a7a7a, { rough: .08, metal: .1, emissive: 0x16302e, ei: .35 });
+  pool: (w, d, o) => { const sc = o?.p?.scented, g = new THREE.Group(), st = mat.stone(), W = w * .97, D = d * .97, water = sc ? plain(0x8a6a86, { rough: .08, metal: .1, emissive: 0x2e1a2c, ei: .35 }) : plain(0x4a7a7a, { rough: .08, metal: .1, emissive: 0x16302e, ei: .35 });
     for (const sz of [-1, 1]) box(W, .28, .26, st, 0, .14, sz * (D / 2 - .13), g); for (const sx of [-1, 1]) box(.26, .28, D, st, sx * (W / 2 - .13), .14, 0, g);
     const wt = box(W - .52, .02, D - .52, water, 0, .2, 0, g); wt.castShadow = false; for (let i = 0; i < 3; i++) box(.5, .06, .22, st, -W / 2 + .5, .06 + i * .06, D / 2 - .4 - i * .22, g);
-    for (const x of [W / 2 - .45, W / 2 - .8]) cyl(.12, .1, .18, mat.wood(), x, .37, -D / 2 + .13, g, 10); return g; },
+    for (const x of [W / 2 - .45, W / 2 - .8]) cyl(.12, .1, .18, mat.wood(), x, .37, -D / 2 + .13, g, 10);
+    // a scented bath: rose-tinted water with petals floating on it, and oil flasks on the rim
+    if (sc) { const pet = [plain(0xe87a9a, { rough: .6 }), plain(0xf4d0dc, { rough: .6 }), plain(0xc84a6a, { rough: .6 })]; let sd = w * 31 + d * 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < Math.round(w * d * 5); i++) { const b = box(.07, .012, .05, pet[i % 3], (rnd() - .5) * (W - .7), .216, (rnd() - .5) * (D - .7), g); b.rotation.y = rnd() * 3; }
+      for (const x of [-W / 2 + .4, -W / 2 + .7]) cyl(.05, .07, .2, plain(0xa8c8d8, { rough: .15, metal: .2 }), x, .38, -D / 2 + .13, g, 8); }
+    return g; },
   sheaves: (w, d) => { const g = new THREE.Group(), st = mat.straw(), dk = plain(0xa88a48, { rough: 1 }); const nx = Math.max(1, Math.round(w * 1.6)), nz = Math.max(1, Math.round(d * 1.6));   // stacked sheaves of corn, ears inward
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) for (let k = 0; k < 3; k++) { const b = cyl(.2, .24, .55, (i + j + k) % 2 ? st : dk, -w / 2 + (i + .5) * w / nx, .2 + k * .42, -d / 2 + (j + .5) * d / nz, g, 7); b.rotation.z = Math.PI / 2; b.rotation.y = (i * 7 + j * 3 + k) % 3 * .4; } return g; },
   flails: (w, d) => { const g = new THREE.Group(), wd = mat.wood(); for (const sx of [-.15, .15]) { const a = box(.05, 1.5, .05, wd, sx, .75, -d / 2 + .15, g); a.rotation.z = sx; const b = box(.06, .7, .06, mat.dark(), sx * 2.2, .35, -d / 2 + .2, g); b.rotation.z = -sx * 2; } return g; },

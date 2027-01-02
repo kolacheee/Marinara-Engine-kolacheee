@@ -17,6 +17,7 @@ import type {
   CompanyBuildingKind,
   CompanyStation,
   CompanyTrade,
+  CompanyBathRoom,
   CompanyBuildingShape,
   CompanyBuildingWork,
   CompanyGrowthWork,
@@ -70,6 +71,15 @@ export interface CompanyView {
   }>;
   /** Hired hands' daily wage each and how many a business may take; the law on drink here and a licence's price. */
   hire?: { wage: number; max: number; drink: "free" | "licence" | "prohibition"; licence: number };
+  /** Each bathhouse here: its bath rooms (price, built, why not), the firewood and scented goods in store, its last day. */
+  baths?: Array<{
+    buildingId: string;
+    rooms: Array<{ room: CompanyBathRoom; price: number; built: boolean; reason?: string }>;
+    firewood: number;
+    scents: number;
+    powered: boolean;
+    lastDay?: { scented: number; private: number; sauna: boolean };
+  }>;
   /** Each business here: its menu today (null for trades without one), its standing orders and its sellers (coin). */
   businesses?: Array<{
     buildingId: string;
