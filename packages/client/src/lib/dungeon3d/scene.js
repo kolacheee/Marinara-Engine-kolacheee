@@ -357,7 +357,7 @@ export async function mountDungeon3d(host, opts) {
     // liquid: one sheet over the map whose shape comes from a soft, noisy mask of the liquid cells, so pools and channels
     // have ragged shores instead of square edges; a wider, fainter mask darkens the wet ground round them
     if (lq.length) {
-      const K = 16, mk = (blur, lo, hi, nz) => { if (look.straight) [blur, lo, hi, nz] = blur > 12 ? [6, .3, .6, .2] : [1.5, .4, .55, .05]; else if (look.land) [blur, lo, hi, nz] = blur > 12 ? [12, .1, .5, .3] : [7, .26, .4, .22]; const c = document.createElement('canvas'); c.width = MW * K; c.height = MH * K; const g = c.getContext('2d');
+      const K = 16, mk = (blur, lo, hi, nz) => { if (look.straight || !look.cave && /^(?:dungeon_temple|dungeon_crypt|building_)/.test(map.set || '')) [blur, lo, hi, nz]   /* (a built temple's or hall's water is a cut basin with straight edges, not a soft puddle) */ = blur > 12 ? [6, .3, .6, .2] : [1.5, .4, .55, .05]; else if (look.land) [blur, lo, hi, nz] = blur > 12 ? [12, .1, .5, .3] : [7, .26, .4, .22]; const c = document.createElement('canvas'); c.width = MW * K; c.height = MH * K; const g = c.getContext('2d');
         g.filter = `blur(${blur}px)`; g.fillStyle = '#fff'; for (const [x, y] of lq) g.fillRect(x * K, y * K, K, K); g.filter = 'none';
         const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
         for (let k = 0; k < a.length; k += 4) { const px = (k / 4) % c.width, py = Math.floor(k / 4 / c.width), v = a[k + 3] / 255 + (vnoise(px / K * 1.7, py / K * 1.7) - .5) * nz, t = Math.min(1, Math.max(0, (v - lo) / (hi - lo))); a[k] = a[k + 1] = a[k + 2] = Math.round(t * t * (3 - 2 * t) * 255); a[k + 3] = 255; }
@@ -371,6 +371,7 @@ export async function mountDungeon3d(host, opts) {
       Object.assign(lm, { transparent: true, alphaMap: mk(12, .3, .5, .5), depthWrite: false });
       surfaces?.apply(lm, 'liquid', look.lava ? 1.6 : (look.station ? .4 : .45) * (look.liquidGlow || 0));
       look.liquidMesh = sheet(lm, .014);
+      if (!look.cave && !look.lava && /^(?:dungeon_temple|dungeon_crypt|building_)/.test(map.set || '')) { /* a built basin has a low stone kerb where its water meets the floor */ const kl = []; for (const [x, y] of lq) for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) if (G(x + dx, y + dy) === 'floor') kl.push([x + .5 + dx * .46, y + .5 + dy * .46, dx !== 0]); if (kl.length) { const km = new THREE.InstancedMesh(new THREE.BoxGeometry(1.0, .12, .09), look.trimMat, kl.length), d = new THREE.Object3D(); kl.forEach(([x, z, side], i) => { d.position.set(x, .06, z); d.rotation.set(0, side ? Math.PI / 2 : 0, 0); d.updateMatrix(); km.setMatrixAt(i, d.matrix); }); km.castShadow = km.receiveShadow = true; scene.add(km); } }
       if (look.liquidGlow) { const seen = new Set(); for (let y = 0; y < MH; y += 3) for (let x = 0; x < MW; x += 3) { let hit = null; for (let dy = 0; dy < 3 && !hit; dy++) for (let dx = 0; dx < 3 && !hit; dx++) if (G(x + dx, y + dy) === 'liquid') hit = [x + dx, y + dy];
         if (hit && !seen.has(I(...hit))) { seen.add(I(...hit)); addLight(hit[0] + .5, .5, hit[1] + .5, 1.6 * look.liquidGlow, 4, look.liquid, 1); } } }
     }
@@ -1020,7 +1021,7 @@ export async function mountDungeon3d(host, opts) {
     cutThings();
   };
   let lastCut = null, lastCutX = -99; const OFF = MH + 50;
-  setThings(opts.things);
+  setThings(opts.things); 
 
   // ---------- gathering nodes (shared dungeon-gather.ts) ----------
   // a seam of ore against the wall, the metal glinting in it (a rare one gem-bright), or a clump of cave herbs; a taken
