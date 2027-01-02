@@ -2720,8 +2720,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const pl = PL.find((q) => q.hid === id); for (const q of [...here, ...due]) if (q.brief) q.doing = pl?.kind === 'shop' ? 'shopping' : pl?.kind === 'inn' ? 'tavern' : pl?.kind === 'temple' ? 'pray' : 'visit';
       if (pl?.kind === 'school' || pl?.kind === 'temple') { const pupils = here.filter((q) => q.doing === 'lessons'), clerk = here.find((q) => q.staff); if (clerk && pupils.length) clerk.doing = 'lessons'; }
       return { here, due }; };
+    // the customers of one of the party's own businesses (they keep no rounds of their own there): townsfolk who are out
+    // and about, the same ones each visit of a day, with the business's hired hands behind the counter
+    const visitors = (h, count, doing, hands = 0) => { if (!F3 || !(count + hands)) return null; const key = [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0), here = [], used = new Set();
+      const pickOne = (k) => { for (let t = 0; t < n; t++) { const i = (key + (k + t) * 7919) % n; if (used.has(i) || P_role[i] === 2 || st[i] === ST_IN) continue; used.add(i); return i; } return -1; };
+      for (let k = 0; k < hands; k++) { const i = pickOne(k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: k ? 'clerk' : 'keeper', doing: 'work', staff: true, lives: false, brief: false }); }
+      for (let k = 0; k < count; k++) { const i = pickOne(hands + k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: P_job[i], doing, staff: false, lives: false, brief: false }); }
+      return { here, due: [] }; };
     const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
-    return { inside, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
+    return { inside, visitors, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
@@ -3504,8 +3511,15 @@ function planOf(name, o) { return PLANNERS[(name === 'parish' && !(XK && XK.name
 /** The people of the building the party is in, at this hour. */
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
   if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study
-  const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
+  const list = world.crowd?.inside?.(IN.h) ?? ownCustomers(IN.h); if (!list || !(list.here.length + list.due.length)) return;
   IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
+/** Who is in one of the party's own businesses at this hour: a share of the customers it served on its last day open,
+ *  most at midday and in the evening, none in the small hours; its hired hands while it is open. */
+const EATERIES = new Set(['tavern', 'food', 'brewery', 'bathhouse', 'gaming', 'escort']);
+const OWN_BUSY = (h) => (h < 7 || h >= 23 ? 0 : (h >= 11.5 && h < 14) || (h >= 18 && h < 22) ? .4 : .15);
+function ownCustomers(h) { const own = h?.owned ? company.rooms.get(doorKey(h)) : null; if (!own?.trade) return null;
+  const busy = OWN_BUSY(S.hour), open = busy > 0, count = Math.min(18, Math.round((own.served || 0) * busy));
+  return world.crowd?.visitors?.(h, count, EATERIES.has(own.trade) ? 'tavern' : 'shopping', open ? Math.min(3, own.hands || 0) : 0) ?? null; }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)
@@ -3608,6 +3622,6 @@ const api = {
     ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
     composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); alertGlow.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
-if (opts.debug) window.__hd2d = api;
+if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); } }; }   // review stills: into a building by its door key
 return api;
 }
