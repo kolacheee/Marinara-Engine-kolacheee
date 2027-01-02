@@ -130,10 +130,14 @@ for (const input of WORLD_STARTER_KITS) {
         seat: "Aldmark",
         note: "rules the land",
         leader: RULER,
-        members: [COUNSEL, "Dr. Elna Quill"],
+        members: [COUNSEL, "Dr. Elna Quill", "Dr. Ivo Venn", "Tam Orrin"],
         looks: [
           { name: COUNSEL, look: "a gaunt old lord", held: "a prisoner in the palace cells" },
           { name: "Dr. Elna Quill", look: "a wiry woman, the crown's biomedical scientist" },
+          // (a trade told only as a job, never in the looks: a scientist all the same, not the doctor "Dr." hints)
+          { name: "Dr. Ivo Venn", look: "a stooped man with ink-stained hands", job: "biomedical scientist before the war" },
+          // (a prisoner's trade gives no room where they are held)
+          { name: "Tam Orrin", look: "a thin young man", job: "nurse", held: "a prisoner in the palace cells" },
         ],
       },
       {
@@ -318,6 +322,14 @@ for (const input of WORLD_STARTER_KITS) {
     `${what}: she works in ${lab?.name}`,
   );
   assert.equal(lab.use, "study", `${what}: the lab is furnished as a study`);
+  const venn = capital.find((each) => each.name === "Dr. Ivo Venn")!;
+  assert.equal(venn.role, "scientist of The Crown of Aldmark", `${what}: a job told apart makes the trade`);
+  assert.equal(venn.job, "biomedical scientist before the war", `${what}: the job is kept`);
+  assert.ok(worldPersonSheet(kit, venn).includes("trade: biomedical scientist"), `${what}: the Game Master hears it`);
+  assert.ok(lab.people.includes(venn.id), `${what}: he works in the same lab`);
+  const tam = capital.find((each) => each.name === "Tam Orrin")!;
+  const tamWork = court?.buildings.find((each) => each.id === court.workOf[tam.id]);
+  assert.ok(!tamWork || tamWork.about !== "infirmary", `${what}: a held nurse gets no infirmary`);
   if (court)
     for (const hour of [3, 12, 19])
       assert.equal(

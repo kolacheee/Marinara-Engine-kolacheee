@@ -494,7 +494,8 @@ function layOutTown(
     [/^radio operator\b/, "radio room", /\bradio\b/i],
   ];
   for (const person of people) {
-    if (workOf[person.id]) continue;
+    // (a prisoner works no trade: the Medic held in the Snake Pit gets no infirmary there)
+    if (workOf[person.id] || person.held) continue;
     const told = toldOf(person.placeId).find((each) => each.name === person.name);
     const found = told && rooms.find(([rule]) => rule.test(told.role));
     if (!told || !found) continue;

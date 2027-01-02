@@ -74,6 +74,9 @@ const briefPersonTold = z
   .object({
     name: promptSafeText(80),
     look: promptSafeText(300),
+    /** Their trade or calling as the setting gives it, now or before ("biomedical scientist before the apocalypse"):
+     *  the town gives them the room their trade needs (a scientist's lab) and the Game Master knows it. */
+    job: promptSafeText(120).optional().catch(undefined),
     /** Their day as the setting tells or hints it ("up before dawn to pray; drinks at the Goose every night"):
      *  where the town finds them by the hour follows it (the owner, 2027-01-02). */
     habits: promptSafeText(200).optional().catch(undefined),
