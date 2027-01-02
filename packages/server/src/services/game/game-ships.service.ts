@@ -820,6 +820,14 @@ export function createGameShips(db: DB) {
     for (const [kind, n] of count(furniture))
       if (n > (had.get(kind) ?? 0) + (more.get(kind) ?? 0))
         return new GameRouteRefusal(409, { error: `There is no ${kind} to put there. Buy one first.` });
+    // only the bought pieces that stand aboard are paid for: one bought and not put down is not bought
+    const used = count(furniture);
+    bought = bought.filter((kind) => {
+      const over = (used.get(kind) ?? 0) - (had.get(kind) ?? 0);
+      if (over <= 0) return false;
+      used.set(kind, (used.get(kind) ?? 0) - 1);
+      return true;
+    });
     const why = shipFurnitureWhyNot(fitted, furniture);
     if (why) return new GameRouteRefusal(409, { error: `Can't arrange it like that: ${why}.` });
     let price = 0;
