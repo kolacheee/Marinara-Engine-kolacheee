@@ -1,7 +1,10 @@
 // The market (hookup plan, phase 9): what goods are worth, what each settlement wants, how a town sold too much pays
 // less and recovers, and special orders for made goods.
 import assert from "node:assert/strict";
-import { marketWithRooms } from "../../../packages/server/src/services/game/game-market.service.js";
+import {
+  marketListWithRooms,
+  marketWithRooms,
+} from "../../../packages/server/src/services/game/game-market.service.js";
 import { storySalesMetadata, storySoldGoods } from "../../../packages/server/src/services/game/story-sales.js";
 import {
   WORLD_GENERATOR_VERSION,
@@ -115,6 +118,13 @@ for (const id of ["high_fantasy", "space_opera"]) {
     assert.deepEqual(asked("A night at the inn", 3), [3, "3 copper"]);
     assert.equal(asked("A night at the inn", 4)![0], 6);
     assert.equal(asked("A haircut", 1)![0], 5);
+    assert.equal(
+      marketListWithRooms(
+        "- Sold here: Rope 2 copper, A night at the inn 5 copper (a service), Night oil 3 copper, A bath 1 copper (a service)",
+        { price: 2, said: "2 copper", members: 3 },
+      ),
+      "- Sold here: Rope 2 copper, A night at the inn 2 copper for the whole party (a service), Night oil 3 copper, A bath 1 copper (a service)",
+    );
   }
   {
     // Goods sold in the story fill the shelves and the day's count; telling the reply again counts them once.

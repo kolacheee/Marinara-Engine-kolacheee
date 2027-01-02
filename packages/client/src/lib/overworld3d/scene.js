@@ -382,6 +382,7 @@ export async function mountOverworld3d(host, opts) {
     /** What a drag draws with: called with each map cell it passes over (and whether it is the stroke's first), or null
      *  for a drag that moves the map. */
     setBrush(fn) { brush = fn || null; el.style.cursor = fn ? 'crosshair' : ''; },
+    setRoute(cells) { overlay.setRoute?.(cells?.map(([cx, cy]) => cellToWorld(cx, cy)) ?? null); },
     setSelected(id) { const at = id ? placeSpot(id) : null; overlay.setSelected?.(at ? [at[0], at[1], Math.max(1.4, at[2] * .9)] : null); },
     /** Keeps an element (absolutely placed in the host's box) on a place's spot on screen, each frame; null lets go. */
     // the narration box's cover (Sonnet company playtest, 2026-12-23: a place near the bottom put its card over the box)
@@ -403,7 +404,7 @@ export async function mountOverworld3d(host, opts) {
     },
   };
   // whatever the Engine changes shows at full rate straight away
-  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'setMarks', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setSelected', 'setQuests', 'setNotes', 'pause']) {
+  for (const name of ['lookAt', 'glideTo', 'setParty', 'setPartySheet', 'setWeather', 'setNodes', 'setSeen', 'setDanger', 'setMarks', 'haltRoam', 'stopRoam', 'roamTo', 'follow', 'setRoute', 'setSelected', 'setQuests', 'setNotes', 'pause']) {
     const run = api[name]; api[name] = (...a) => { wake(); return run(...a); };
   }
   return api;

@@ -50,6 +50,7 @@ import {
   worldHomeSaid,
   worldTripFare,
   worldMeansWithoutFares,
+  worldRoutePoints,
   worldTripInShipWeather,
   WORLD_FARE_WAY,
   worldWayVehicle,
@@ -945,6 +946,10 @@ export function WorldOverworld({
         : null,
     [game, here, kit, means, selected, shipWeather],
   );
+  // The way the trip takes, dotted over the map: a voyage's lane was nowhere to be seen (playtest N113, 2027-01-02).
+  useEffect(() => {
+    scene3d?.setRoute(route ? worldRoutePoints(world, route).map(({ x, y }) => [x, y] as const) : null);
+  }, [route, scene3d, world]);
   // The fare a trip's public legs cost (worldTripFare, as the Engine charges it), and whether the purses hold it.
   const fares = overworld?.fares;
   const tripFare = route && fares ? worldTripFare(kit, route.legs, fares.everyday, fares.members ?? 1).fare : 0;
