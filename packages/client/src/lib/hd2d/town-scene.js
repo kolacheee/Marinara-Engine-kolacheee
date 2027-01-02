@@ -528,8 +528,32 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // the town's chronicle (fork): what its past left: houses empty, plots burned, refugees camped, the dead buried; drawn over the plan,
   // never changing it, so the streets the party knows stay where they were (spec.chron: empty, ruined, camp, refugees, burialGround, memorial, lost, prosperity)
   const CH = spec.chron || window.CHRON || null, h01 = (k) => ((Math.imul(k + 1, 2654435761) ^ Math.imul(seed + 977, 40503)) >>> 0) / 4294967296;
-  const lotFate = (L) => { if (!CH || (CH.owned || []).includes(L.plot ?? L.id)) return ''; const k = (L.plot ?? L.id) * 3; if (L.dist !== 'rich' && L.dist !== 'ware' && h01(k + 1) < (CH.ruined || 0)) return 'burnt';
+  let lotFate = (L) => { if (!CH || (CH.owned || []).includes(L.plot ?? L.id)) return ''; const k = (L.plot ?? L.id) * 3; if (L.dist !== 'rich' && L.dist !== 'ware' && h01(k + 1) < (CH.ruined || 0)) return 'burnt';
     if (['common', 'poor', 'craft', 'cottage', 'miner'].includes(L.dist) && h01(k + 2) < (CH.empty || 0) / .85) return 'empty'; return ''; };
+  // the fallen city (the owner 2027-01-02: the old plan stands, but dead, and the living are scattered through it in many groups):
+  // one to three walled compounds (the market's always one), each its own group with its own wall; a few boarded houses where a
+  // small band holds out; a loner camped on a roof; every other house empty. HOLD.inside keeps the crowd, stalls and the
+  // town's trades within the compounds.
+  const HOLD = XK?.name === 'fallen' ? (() => { const rh = rngOf(seed * 733 + 5), rk = P.rank | 0;
+    const cx0 = Math.round(P.mx > 0 && P.mx < MW ? P.mx + 1 : MW / 2), cy0 = Math.round(P.ey > 0 && P.ey < MH ? P.ey : MH / 2);
+    const comps = [{ cx: cx0, cy: cy0, r: 4 + Math.min(2, rk) }], want = 1 + Math.min(2, rk);
+    const cand = lots.filter((L) => !dropLot.has(L.id)).map((L) => [Math.round(L.x + L.w / 2), Math.round(L.y + L.d / 2), rh()]).sort((a, b) => a[2] - b[2]);
+    for (const [x, y] of cand) { if (comps.length >= want) break; const r = 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
+      if (comps.some((c) => Math.max(Math.abs(c.cx - x), Math.abs(c.cy - y)) < c.r + r + 6)) continue; comps.push({ cx: x, cy: y, r }); }
+    const st0 = Math.floor(rh() * 3); comps.forEach((c, i) => { c.style = (st0 + i) % 3; });   // 0 containers, 1 bus hulks, 2 sandbags and wire: no two groups alike
+    // each group its own name and temper (the owner 2027-01-02: some hostile to outsiders, some friendly, some who raid the others);
+    // the market's group trades, so it lets strangers in; the story is told which group the person the party walks up to is with
+    const NAMES = ['the Depot crew', 'the Mall folk', 'the Saint Jude\'s people', 'the Rail Yard', 'the Red Hands', 'the Tower lot', 'the School camp', 'the Dogs', 'the Garden', 'the Fire Hall'];
+    const TEMPER = { friendly: 'who take in strangers and trade with anyone', wary: 'who let strangers in only after questions and a search', hostile: 'who turn outsiders away at gunpoint', raiders: 'who raid other survivors for food and fuel' };
+    const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; c.words = c.name + ', ' + TEMPER[c.temper]; });
+    const groupAt = (x, y) => comps.find((c) => Math.abs(Math.floor(x) - c.cx) <= c.r + 1 && Math.abs(Math.floor(y) - c.cy) <= c.r + 1)?.words ?? null;
+    const inside = (x, y) => comps.some((c) => Math.abs(Math.floor(x) - c.cx) <= c.r && Math.abs(Math.floor(y) - c.cy) <= c.r);
+    const lotIn = (L) => inside(L.x + L.w / 2, L.y + L.d / 2);
+    const out = lots.filter((L) => !lotIn(L) && !dropLot.has(L.id)).map((L) => [L, rh()]).sort((a, b) => a[1] - b[1]).map((q) => q[0]);
+    const band = new Set(out.filter((L) => L.w >= 2).slice(0, 2 + rk).map((L) => L.id));
+    const loner = new Set(out.filter((L) => !band.has(L.id) && ['common', 'rich', 'ware', 'craft'].includes(L.dist) && (L.street === 'main' || L.street === 'street' || L.street === 'square')).slice(0, 1 + (rk >= 1)).map((L) => L.id));
+    return { comps, inside, lotIn, band, loner, gates: [], groupAt }; })() : null;
+  if (HOLD) { const f0 = lotFate; lotFate = (L) => { const f = f0(L); if (f === 'burnt' || HOLD.lotIn(L) || HOLD.band.has(L.id) || HOLD.loner.has(L.id)) return f; return 'empty'; }; }
   const campTents = [];
   // a burned house: a low stone footing, the charred posts of its frame standing to uneven heights, its stone chimney stack still up,
   // ash and fallen beams on the floor
@@ -761,7 +785,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (!XK?.paper) lbox('stone', a - w / 2 - .1, Math.min(out, dO(.13)), y0 - .09, a + w / 2 + .1, Math.max(out, dO(.13)), y0, 32, 32, '');      // sill
       if (face === 'f' && y0 > 1 && flowers && !snow) { lbox('wood', a - w / 2, Math.min(out, dO(.2)), y0 - .2, a + w / 2, Math.max(out, dO(.2)), y0 - .08, 32, 32, '');
         for (let k = 0; k < 4; k++) { const fa = a - w / 2 + .07 + k * (w - .14) / 3; lbox(k % 2 ? 'fl_g' : flowerK, fa - .05, Math.min(out, dO(.18)), y0 - .08, fa + .05, Math.max(out, dO(.08)), y0 + .02 + (k % 2) * .03, 16, 16, ''); } }
-      if (fate === 'empty' && face === 'f') lbox(shutter === 'door' ? 'door' : shutter, a - w / 2 - .03, Math.min(out, dO(.075)), y0 - .03, a + w / 2 + .03, Math.max(out, dO(.075)), y0 + h + .03, 32, 32, '');   // an empty house: shutters closed
+      if (HOLD?.band.has(L.id) && face === 'f' && y0 < 1.2) for (const py of [y0 + h * .2, y0 + h * .62]) lbox('wood', a - w / 2 - .06, Math.min(out, dO(.09)), py, a + w / 2 + .06, Math.max(out, dO(.09)), py + h * .22, 32, 32, '');   // a band holding out: the street floor boarded up
+      else if (fate === 'empty' && face === 'f') lbox(shutter === 'door' ? 'door' : shutter, a - w / 2 - .03, Math.min(out, dO(.075)), y0 - .03, a + w / 2 + .03, Math.max(out, dO(.075)), y0 + h + .03, 32, 32, '');   // an empty house: shutters closed
       else if (shutter !== 'door' && face === 'f') for (const sg of [-1, 1]) lbox(shutter, a + sg * (w / 2 + .06), Math.min(out, dO(.04)), y0, a + sg * (w / 2 + .06 + w * .48), Math.max(out, dO(.04)), y0 + h, 32, 32, '');
       if (face === 'f' && !quiet && r() < .25 && !day) {} };
     const nWin = Math.max(1, Math.round(W / .95));
@@ -810,6 +835,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const door = (a, hw = .36) => { HS.doorA = a; HS.door = toW(a, -.45); HS.doorW = hw * 2; houseInfo.push({ door: toW(a, -.45), kind: isInn ? 'inn' : isShop ? 'shop' : 'home', hid: HS.id, empty: fate === 'empty' });
         // an empty house is boarded up; a home the party owns wears a blue board with a gold house over its door (shop signs never use blue), flat to the street so the camera reads it
         if (fate === 'empty') for (const py of [.5, 1.05]) lbox('wood', a - hw - .14, -.09, py, a + hw + .14, -.04, py + .13, 32, 32, '');
+        if (HOLD?.band.has(L.id)) { for (const py of [.3, .75, 1.2]) lbox('wood', a - hw - .14, -.09, py, a + hw + .14, -.04, py + .16, 32, 32, '');   // its door nailed shut: they come and go by a ladder to the first floor
+          const la = a + (a > W / 2 ? -.95 : .95); for (const e of [-.16, .16]) lbox('wood', la + e - .02, -.34, 0, la + e + .02, -.3, GH + .5, 16, 16, ''); for (let ry = .3; ry < GH + .4; ry += .3) lbox('wood', la - .16, -.33, ry, la + .16, -.31, ry + .03, 8, 8, ''); }
         if (owned) group(() => { lbox('wood', a - .3, -.1, 1.64, a + .3, -.02, 2.1, 32, 32, ''); lbox('cloth_blue', a - .25, -.12, 1.69, a + .25, -.02, 2.05, 32, 32, '');
           // a small gold house on the board: walls, then a roof stepped up to its ridge
           lbox('gold', a - .06, -.14, 1.75, a + .06, -.02, 1.85, 16, 16, ''); for (const [rw, r0, r1] of [[.1, 1.85, 1.89], [.065, 1.89, 1.93], [.03, 1.93, 1.97]]) lbox('gold', a - rw, -.14, r0, a + rw, -.02, r1, 16, 16, '');
@@ -975,6 +1002,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (W >= 3 && D >= 3 && r() < .35) group(() => { const ta = W * .7, td = D * .6; for (const [dx, dz] of [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]]) lbox('iron', ta + dx - .03, td + dz - .03, eave, ta + dx + .03, td + dz + .03, eave + .5, 16, 16, '');
         lbox('plant', ta - .38, td - .38, eave + .5, ta + .38, td + .38, eave + 1.05, 32, 32, ''); });
       if (XK.solar && W >= 2) group(() => { const sd0 = front + .25, sd1 = Math.min(D - .3, sd0 + 1.1); for (let a = .25; a < W - .6; a += .7) { lbox('iron', a, sd0, eave + .03, a + .6, sd1, eave + .12, 16, 16, ''); lbox('solar', a + .03, sd0 + .03, eave + .12, a + .57, sd1 - .03, eave + .15, 16, 16, ''); } });
+      if (HOLD?.loner.has(L.id)) group(() => {   // a loner on the roof, the stair up pulled away: a tarp tent on a pallet, a bedroll, a water drum, a fire tin, washing, a rope down the back
+        const ta = W * .35, td = front + (D - front) * .45, tw = Math.min(.8, W * .3), tk = ['cloth_teal', 'cloth_ochre', 'cloth_red'][L.id % 3];
+        lbox('wood', ta - tw - .1, td - .5, eave, ta + tw + .1, td + .5, eave + .08, 16, 16, '');
+        quad(tk, P3(ta - tw, td - .45, eave + .08), P3(ta - tw, td + .45, eave + .08), P3(ta, td + .45, eave + .72), P3(ta, td - .45, eave + .72), 32, 32);
+        quad(tk, P3(ta + tw, td + .45, eave + .08), P3(ta + tw, td - .45, eave + .08), P3(ta, td - .45, eave + .72), P3(ta, td + .45, eave + .72), 32, 32);
+        lbox('cloth_linen', ta + tw + .25, td - .35, eave, ta + tw + .55, td + .4, eave + .1, 16, 16, ''); lbox('boat_b', W - .5, D - .5, eave, W - .22, D - .22, eave + .5, 16, 16, '');
+        lbox('iron', .3, front + .3, eave, .52, front + .52, eave + .22, 8, 8, ''); lbox('lamp', .36, front + .36, eave + .22, .46, front + .46, eave + .3, 8, 8, '');
+        lbox('dark', .2, D - .35, eave + .9, W - .7, D - .34, eave + .92, 8, 8, ''); for (let k = 0; k < 3; k++) lbox(['cloth_linen', 'cloth_red', 'cloth_ochre'][k], .4 + k * .35, D - .36, eave + .5, .65 + k * .35, D - .33, eave + .9, 8, 8, '');
+        lbox('cloth_ochre', W * .5, D - .02, .9, W * .5 + .03, D + .02, eave + ph, 8, 8, ''); });
       houseInfo.push({ id: L.id, top: eave + ph + .05 });
     } else if (!gableFront || hRoof === 'shed') {
       const span = D - front, rise = (XK?.paper ? Math.min(1.05, span * .3) : Math.min(L.f === 'N' && L.street === 'square' ? .85 : 1.5, span * .5)) * (hRoof === 'shed' ? .4 : 1),   /* an eastern roof is low and broad (eastern panels r20-r30 2026-12-31: roofs standing near vertical) */ mid = front + span / 2, ry = eave + rise;
@@ -1495,11 +1531,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (sqRuin) { const m = kind2 === 'ruin' ? 1 : .3; solids.push([sqRuin[0] - .3, sqRuin[1] - m, sqRuin[0] + n + .3, sqRuin[1] + n + m]); } }
   const stallMax = XK && XK.name !== 'modern' && XK.name !== 'twenties' ? Math.min(stallCap, 5) : stallCap;   // (cyber and scrap panels r9 2026-12-31: a village market of 25 people and two stalls)   // leaves the square room for the setting's own structure
   for (const [sx, sz] of stallTry) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.6)) continue;
-    if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.6) || Math.abs(sx - (P.mx + 1.5)) < 2.4 || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.3 && Math.abs(b - sz) < 1.6)) continue; stallSpots.push([sx, sz]); }
+    if ((HOLD && !HOLD.inside(sx, sz)) || !sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.6) || Math.abs(sx - (P.mx + 1.5)) < 2.4 || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.3 && Math.abs(b - sz) < 1.6)) continue; stallSpots.push([sx, sz]); }
   // a thin market (cyber and scrap panels r7 2026-12-31: two stalls, or none) tries the rest of the square, nearer the cross and further out
   if (stallSpots.length < stallMax && !P.fountain) { const more = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (at(x, y) === 'square') { const d = Math.hypot(x + .5 - (P.mx + 1), y + .5 - P.ey); if (d > 2.2 && d < 20) more.push([x + .5, y + .3, d]); }
     for (const [sx, sz] of more.sort((a, b) => a[2] - b[2])) { if (stallSpots.length >= stallMax) break; if (solids.some((b) => sx + 1 > b[0] && sx - 1 < b[2] && sz + .8 > b[1] && sz - .5 < b[3]) || nearDoor(sx, sz, 1.4)) continue;
-      if (!sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.4) || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.2 && Math.abs(b - sz) < 1.4)) continue; stallSpots.push([sx, sz]); } }
+      if ((HOLD && !HOLD.inside(sx, sz)) || !sqAll(sx - 1, sz - .5, sx + 1.4, sz + .8) || inGh(sx, sz, 1.4) || (ch && Math.abs(sx - (ch.x + 1.5)) < 3.6 && sz < ch.y + 16.5) || stallSpots.some(([a, b]) => Math.abs(a - sx) < 2.2 && Math.abs(b - sz) < 1.4)) continue; stallSpots.push([sx, sz]); } }
   const SK = XK?.name === 'twenties' ? null : XK?.name;   // a 1920s market keeps the old cloth-roofed stalls
   // the ground a stall takes: its counter and the room under its roof behind it, so nobody stands among the wares
   const stallBox = (sx, sz) => [sx - .75, sz - .75, sx + .75, sz + .45];
@@ -1892,19 +1928,41 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else { geo(paint, new THREE.BoxGeometry(L, .6, Wd), at3(0, .74, 0)); for (let k = 0; k < 5; k++) for (const sz of [-1, 1]) geo('dark', new THREE.BoxGeometry(.38, .26, .02), at3(-L / 2 + .35 + k * .55, .84, sz * (Wd / 2 + .005))); geo(rust, new THREE.BoxGeometry(L * .7, .05, Wd * .8), at3(-.2, 1.06, 0)); }
       solids.push([cx - L / 2 - .1, cz - L / 2 - .1, cx + L / 2 + .1, cz + L / 2 + .1]);
       if (rw() < .6) { const tx = cx + (rw() < .5 ? -1 : 1) * (L / 2 + .3), tz = cz + (rw() - .5) * .6; for (let k = 0; k < 1 + Math.floor(rw() * 2); k++) geo('dark', new THREE.TorusGeometry(.2, .08, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, .08 + k * .16, tz)); } } }
-  // the fallen town's last stand (Pixelforge playtest 2027-01-01: no barricades in a zombie town): sandbag banks thrown across the ways
-  // into the held ground round the market, chest high, one cell left open in each as the way through (a way one cell wide is left clear)
-  if (XK?.name === 'fallen') { const WY = new Set(['street', 'main', 'road', 'lane']), rb = rngOf(seed * 577 + 3), runs = [];
-    const mx0 = Math.round(P.mx > 0 && P.mx < MW ? P.mx : MW / 2), my0 = Math.round(P.ey > 0 && P.ey < MH ? P.ey : MH / 2), R0 = 7;
-    for (const [hz, d] of [[1, my0 - R0], [1, my0 + R0], [0, mx0 - R0], [0, mx0 + R0]]) { let cur = []; if (d < 2 || d > (hz ? MH : MW) - 3) continue;
-      const flush = () => { if (cur.length >= 2) runs.push(cur); cur = []; };
-      for (let t = Math.max(1, (hz ? mx0 : my0) - R0); t <= Math.min((hz ? MW : MH) - 2, (hz ? mx0 : my0) + R0); t++) { const x = hz ? t : d, y = hz ? d : t; if (WY.has(at(x, y))) cur.push([x, y, hz]); else flush(); } flush(); }
-    for (const run of runs.sort(() => rb() - .5).slice(0, 4)) { const gap = Math.floor(run.length / 2 - .5 + rb());
-      run.forEach(([x, y, hz], k) => { if (k === gap || nearDoor(x + .5, y + .5, 1.2)) return;
-        for (let row = 0; row < 4; row++) for (let b = 0; b < 3; b++) { const u = (b + (row % 2) * .5) / 2.6, L = .4 + rb() * .05, px = hz ? x + u + .2 : x + .5 + (rb() - .5) * .05 + (row < 2 ? .14 : -.02) * (row % 2 ? -1 : 1), pz = hz ? y + .5 + (rb() - .5) * .05 + (row < 2 ? .14 : -.02) * (row % 2 ? -1 : 1) : y + u + .2;
-          if (u + .2 > 1 || (row === 3 && rb() < .3)) continue; { const k = rb(), bag = new THREE.CapsuleGeometry(.12, L - .2, 3, 8).rotateZ(Math.PI / 2).scale(1, .8, 1.5); if (!hz) bag.rotateY(Math.PI / 2);   // a filled sack lies fat and rounded
-            geo(k < .5 ? 'cloth_linen' : k < .8 ? 'cloth_ochre' : 'soil', bag, new THREE.Matrix4().makeRotationY((rb() - .5) * .2).setPosition(px, .1 + row * .18, pz)); } }
-        solids.push(hz ? [x, y + .3, x + 1, y + .7] : [x + .3, y, x + .7, y + 1]); }); } }
+  // the survivors' walls (the owner 2027-01-02: groups scattered through a dead city, each walled off from the dead and from
+  // other groups): round each compound, on the open ground of its edge, a wall in that group's own make (containers / bus hulks
+  // / sandbags under wire), the buildings on the line standing in for wall, a gate where its best street crosses (two at most)
+  if (HOLD) { const rb = rngOf(seed * 577 + 3), OPENK = new Set(['street', 'main', 'road', 'lane', 'alley', 'square', 'yard', 'yardC', 'out', 'field']), WY = new Set(['street', 'main', 'road', 'lane']);
+    const bag = (px, pz, y, L, hz) => { const k = rb(), g = new THREE.CapsuleGeometry(.12, L - .2, 3, 8).rotateZ(Math.PI / 2).scale(1, .8, 1.5); if (!hz) g.rotateY(Math.PI / 2);
+      geo(k < .5 ? 'cloth_linen' : k < .8 ? 'cloth_ochre' : 'soil', g, new THREE.Matrix4().makeRotationY((rb() - .5) * .2).setPosition(px, y, pz)); };
+    const BOX = ['boat_r', 'boat_b', 'boat_g', 'iron'];
+    for (const c of HOLD.comps) { const R1 = c.r + 1, sides = [];
+      for (let t = -R1; t <= R1; t++) { sides.push(['n', c.cx + t, c.cy - R1, 1, t]); sides.push(['s', c.cx + t, c.cy + R1, 1, t]); }
+      for (let t = -c.r; t <= c.r; t++) { sides.push(['w', c.cx - R1, c.cy + t, 0, t]); sides.push(['e', c.cx + R1, c.cy + t, 0, t]); }
+      // the gates: on each side, the middle of its longest run of street; the two best sides keep theirs
+      const gates = []; for (const sd of ['n', 's', 'w', 'e']) { let best = [], cur = []; for (const q of sides.filter((q) => q[0] === sd)) { if (inG(q[1], q[2]) && WY.has(at(q[1], q[2]))) { cur.push(q); if (cur.length > best.length) best = cur.slice(); } else cur = []; }
+        if (best.length) gates.push([best.length + (at(best[0][1], best[0][2]) === 'main' ? 2 : 0), best[Math.floor((best.length - 1) / 2)]]); }
+      gates.sort((a, b) => b[0] - a[0]); const gateSet = new Set(gates.slice(0, 2).map((g) => g[1][1] + ',' + g[1][2]));
+      for (const [sd, x, y, hz, t] of sides) { if (!inG(x, y) || x < 1 || y < 1 || x > MW - 2 || y > MH - 2) continue; const k = at(x, y);
+        const inX = sd === 'w' ? 1 : sd === 'e' ? -1 : 0, inZ = sd === 'n' ? 1 : sd === 's' ? -1 : 0;
+        if (gateSet.has(x + ',' + y)) { HOLD.gates.push({ x: x + .5 + inX * 1.2, z: y + .5 + inZ * 1.2, hz, c });   // a way in: drums either side, the watch inside
+          for (const e of [-.42, .42]) geo('boat_b', new THREE.CylinderGeometry(.2, .2, .62, 10), new THREE.Matrix4().makeTranslation(x + .5 + (hz ? e : 0), .31 + hAt(x + .5, y + .5), y + .5 + (hz ? 0 : e)));
+          continue; }
+        if (!OPENK.has(k) || nearDoor(x + .5, y + .5, .62)) continue;   // never across a door
+        const g0 = hAt(x + .5, y + .5), [x0, z0, x1, z1] = hz ? [x, y + .08, x + 1, y + .92] : [x + .08, y, x + .92, y + 1];
+        if (c.style === 0) { const run = Math.floor((t + 40) / 3), key = BOX[(run * 7 + c.cx) % 4], hi = (run + c.cy) % 3 === 0 ? 2 : 1;   // shipping containers end to end, every third stacked two high
+          for (let lv = 0; lv < hi; lv++) { const kk = lv ? BOX[(run * 5 + 1) % 4] : key; cube(kk, x0, g0 + lv * 1.3, z0, x1, g0 + lv * 1.3 + 1.26, z1, 32, 32, '');
+            for (let a = .12; a < 1; a += .22) { if (hz) { cube('dark', x + a, g0 + lv * 1.3 + .08, z0 - .015, x + a + .04, g0 + lv * 1.3 + 1.18, z0, 8, 8, ''); cube('dark', x + a, g0 + lv * 1.3 + .08, z1, x + a + .04, g0 + lv * 1.3 + 1.18, z1 + .015, 8, 8, ''); }
+              else { cube('dark', x0 - .015, g0 + lv * 1.3 + .08, y + a, x0, g0 + lv * 1.3 + 1.18, y + a + .04, 8, 8, ''); cube('dark', x1, g0 + lv * 1.3 + .08, y + a, x1 + .015, g0 + lv * 1.3 + 1.18, y + a + .04, 8, 8, ''); } } }
+          solids.push([x0, z0, x1, z1]); }
+        else if (c.style === 1) { const run = Math.floor((t + 40) / 3), paint = ['boat_r', 'cloth_ochre', 'boat_b'][(run + c.cx) % 3], rust = 'roof_terra';   // bus and van hulks nose to tail, windows boarded
+          cube(paint, x0, g0 + .18, z0, x1, g0 + 1.3, z1, 32, 32, ''); cube(rb() < .5 ? rust : paint, x0 + .02, g0 + 1.3, z0 + .04, x1 - .02, g0 + 1.38, z1 - .04, 32, 32, '');
+          if (hz) for (const zz of [z0 - .012, z1 + .002]) cube(rb() < .6 ? 'wood' : 'dark', x + .08, g0 + .78, zz, x + .92, g0 + 1.12, zz + .01, 16, 16, ''); else for (const xx of [x0 - .012, x1 + .002]) cube(rb() < .6 ? 'wood' : 'dark', xx, g0 + .78, y + .08, xx + .01, g0 + 1.12, y + .92, 16, 16, '');
+          cube('dark', x0 + .05, g0, z0 + .05, x1 - .05, g0 + .18, z1 - .05, 16, 16, ''); solids.push([x0, z0, x1, z1]); }
+        else { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;   // a sandbag bank under a wire fence: posts, strands and a coil along the top
+          for (let row = 0; row < 3; row++) for (let b = 0; b < 3; b++) { const u = (b + (row % 2) * .5) / 2.6; if (u + .2 > 1) continue; bag(hz ? x + u + .2 : mx + (row % 2 ? -.06 : .06), hz ? mz + (row % 2 ? -.06 : .06) : y + u + .2, g0 + .1 + row * .18, .42, hz); }
+          cube('iron', mx - .03, g0, mz - .03, mx + .03, g0 + 1.9, mz + .03, 8, 8, ''); for (const hy of [.75, 1.2, 1.65]) cube('iron', hz ? x : mx - .008, g0 + hy, hz ? mz - .008 : y, hz ? x + 1 : mx + .008, g0 + hy + .016, hz ? mz + .008 : y + 1, 8, 8, '');
+          const coil = new THREE.TorusGeometry(.16, .018, 4, 10); coil.rotateY(hz ? 0 : Math.PI / 2); for (let a = .15; a < 1; a += .28) geo('iron', coil.clone(), new THREE.Matrix4().makeTranslation(hz ? x + a : mx, g0 + 1.9, hz ? mz : y + a));
+          solids.push([x0, z0, x1, z1]); } } } }
   { const G = P.gates.find((G) => G.dir === 's'); if (G && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.8))) && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.2)))) place('cart', G.u + 5.2, G.line + 3.8, .3, 1); }   // parked on the verge outside the gate, never across a lane of the road
   yield;
   // ---------- the chronicle outside the walls (fork): a refugee camp by a gate, the burial ground of the latest plague ----------
@@ -2561,6 +2619,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (has3dFolk(FOLK)) { C.away = false; C.m.material.visible = false; C.m.castShadow = false; return; }   // drawn with the crowd, below
       standing(FOLK, seed * 31 + folk.length * 7, role === 'guard' ? 'guard' : null).then((t) => { if (C.gone) return t.dispose(); C.tex = t; C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = t; C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true; C.away = false; }).catch(() => {}); };
     // a merchant behind each stall, guards either side of the gate: they stand
+    for (const g of HOLD?.gates || []) for (const e of [-.75, .75]) stand([Math.floor(g.x + (g.hz ? e : 0)), Math.floor(g.z + (g.hz ? 0 : e))], g.x + (g.hz ? e : 0), g.z + (g.hz ? 0 : e), 'guard');   // each group keeps a watch inside its gate
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
     for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
@@ -2588,11 +2647,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // the town's own buildings: where people pray, learn, drink and hold office
     const publicKind = (h) => { const p = h.church ? 'parish' : h.guild ? 'guildhall' : h.planner || ''; return /parish|chapel|church|abbey|priory|minster|cathedral|temple|shrine|friary|mosque|monastery/.test(p) ? 'temple' : /school|academy|college/.test(p) ? 'school' : /courtinn|flophouse|hotel|hostel/.test(p) ? 'inn' : 'civic'; };
     const placeId = (h) => (h.bid != null ? 'b' + h.bid : h.id);   // a house's own number is not a public building's
-    for (const h of [P.CHURCH, P.GUILD, ...(P.WORKS || []), ...(P.BENTRY || [])]) if (h?.door && !PL.some((q) => q.hid === placeId(h))) addP(h.door[0], h.door[1], publicKind(h), placeId(h));
+    for (const h of [P.CHURCH, P.GUILD, ...(P.WORKS || []), ...(P.BENTRY || [])]) if (h?.door && (!HOLD || HOLD.inside(h.door[0], h.door[1])) && !PL.some((q) => q.hid === placeId(h))) addP(h.door[0], h.door[1], publicKind(h), placeId(h));
     yield;
     // refugees (the chronicle): a household to each tent of the camp, at home in the open
     for (const t of campTents) addP(t[0], t[1] + 1.1, 'camp');
-    const sqCells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((at(x, y) === 'square' || at(x, y) === 'quay') && free[I(x, y)]) sqCells.push([x, y]);
+    const sqCells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((at(x, y) === 'square' || at(x, y) === 'quay') && free[I(x, y)] && (!HOLD || HOLD.inside(x, y))) sqCells.push([x, y]);
     // the square's spots lie apart, so people stand in small groups with room to walk between (playtest 21: tight crowds hid the party)
     { const spots = []; for (let k = 0; k < sqCells.length * 3 && spots.length < 90; k++) { const [cx, cy] = sqCells[Math.floor(rc() * sqCells.length)], x = cx + .2 + rc() * .6, y = cy + .2 + rc() * .6;
       if (spots.some((s) => Math.hypot(s[0] - x, s[1] - y) < 1.7) || hits(x, y, .3)) continue; spots.push([x, y]); addP(x, y, 'square'); } }
@@ -2763,7 +2822,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, lamps: lights, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells, waysDown };
+  return { hold: HOLD, ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, lamps: lights, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells, waysDown };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -3517,7 +3576,7 @@ function talkNear() { const W = world; if (!W || !W.lead) return null; const met
   for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field
   if (met && !(best && best.kind !== 'person' && bd < .8)) return { ...met, where: here() };   // somebody of the story before a stranger, but not at a stall's very counter
   // a passer-by strolling past a stall doesn't take its place: they must stand well closer
-  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, looks: c.looks, where: here() };
+  const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, looks: c.looks, where: here(), ...(W.hold && { group: W.hold.groupAt(L.x, L.y) ?? 'living alone out in the dead streets' }) };
   return best; }
 const doorsHere = () => [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])];
 /** The door within reach. Of two doors at one corner of a street, the one the party stands in front of (Sonnet builders, 2026-12-31). */

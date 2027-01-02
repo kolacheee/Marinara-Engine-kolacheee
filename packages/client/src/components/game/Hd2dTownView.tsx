@@ -294,7 +294,9 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
   const name = child ? "a child" : ((who.staff || who.kind === "person" ? job[who.job ?? ""] : null) ?? "a local");
   // How the figure on screen looks, so the story tells the person the player sees (owner's question 2027-01-01).
   const looks = who.looks ? `(${who.looks})` : null;
-  return [name, looks, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
+  // In a dead city: the survivor group they are with, and how it treats outsiders (owner 2027-01-02).
+  const group = who.group ? `of ${who.group}` : null;
+  return [name, looks, group, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
     .filter(Boolean)
     .join(" ");
 }
@@ -1049,7 +1051,7 @@ export function Hd2dTownView({
               {
                 chatId,
                 to: inRoom ? room : WORLD_TOWN_SPOT,
-                label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 240),
+                label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 320),
                 walked,
               },
               {

@@ -108,6 +108,8 @@ export interface Hd2dTownOptions {
     doing?: string;
     /** How the drawn figure looks, in words: "a woman with black hair, in a blue kimono". */
     looks?: string;
+    /** In a dead city (zombie towns): which survivor group the person is with, and how that group treats outsiders. */
+    group?: string;
     /** Indoors: they work there, they live there, and what the building is. */
     staff?: boolean;
     lives?: boolean;
