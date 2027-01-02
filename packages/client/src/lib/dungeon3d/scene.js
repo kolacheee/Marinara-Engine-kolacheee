@@ -186,7 +186,7 @@ export async function mountDungeon3d(host, opts) {
   // ---------- the props first: which cells they take, and the way-out holes in the floor ----------
   // (a map made by hand calls its props what they are: the model of that, where there is one)
   const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : /^(?:the_1920s|modern)/.test(opts.setting || '') && !house ? PERIOD_PROPS[map.set] : /^(?:post_apo|cyber|space)/.test(opts.setting || '') && !house && map.set === 'dungeon_sewer' ? PERIOD_PROPS.dungeon_sewer : null;   // eastern or period pieces for medieval ones
-  const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => (slot === 3 && map.set === 'dungeon_sewer' && /^the_1920s/.test(opts.setting || '') ? null : east[slot]) || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
+  const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => (slot === 3 && map.set === 'dungeon_sewer' && /^the_1920s/.test(opts.setting || '') ? null : east[slot]) || each) : own0, builders0 = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own, builders = (sub.variant === 'pirate' || sub.variant === 'western') && /^cave_/.test(map.set) && !map.look ? builders0.map((each, slot) => (slot === 4 && namedProp('a lantern', SET_PROPS)) || each) : builders0;   /* a cove or mine is lit by lanterns, not glowing mushrooms (the map words say lanterns too) */
   const faced = [], tags = [], fixes = [], holes = new Set(), props = [], lights = [], lateBox = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
   // a prop faces away from the wall it stands against (or the room, when free)
@@ -508,7 +508,7 @@ export async function mountDungeon3d(host, opts) {
         if (!open(x + dx, y + dy)) continue;
         const g = new THREE.Group(), along = dx ? y : x;
         g.position.set(x + .5 + dx * .5, 0, y + .5 + dy * .5); g.rotation.y = rot; scene.add(g); onWall(x, y, g); if (dy === 1) fixes.push(g);   /* (single fittings only, never continuous strips or trim: round-91 panel) */
-        if (look.eastern) templeBay(g, along % 3 === 0);
+        if (look.eastern) templeBay(g, along % 3 === 0, sub.variant);
         else if (look.bays) {
           box(1, .18, .08, frameMat, 0, .09, .03, g);
           box(1, .14, .1, frameMat, 0, WH - .07, .03, g);

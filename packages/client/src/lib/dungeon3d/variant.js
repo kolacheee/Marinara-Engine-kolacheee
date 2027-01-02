@@ -114,6 +114,10 @@ export function dressVariant(ctx) {
   const faceWall = (x, y) => floor(x, y) && solid(x, y - 1);   // a wall north of this cell, its face toward the camera
   const add = (o, x, y) => { o.position.x += x; o.position.z += y; scene.add(o); return o; };
   const hang = (g, x, y) => { g.position.set(x, 0, y); scene.add(g); hangers.push({ g, wy: y - 1 }); };
+  /* a cove's or mine's own pieces where the party comes in, so the first view already shows whose place it is (the sample panel: pirate cove props were never seen at arrival) */
+  const used = new Set(), byEntry = (pieces) => { const e = map.entrance; if (!e) return 0; const spots = [];
+    for (let y = Math.max(1, e.y - 5); y <= Math.min(MH - 2, e.y + 5); y++) for (let x = Math.max(1, e.x - 5); x <= Math.min(MW - 2, e.x + 5); x++) { const d = Math.abs(x - e.x) + Math.abs(y - e.y); if (d < 2 || d > 6 || !floor(x, y) || P(x, y) >= 0 || !(solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1))) continue; spots.push({ x, y, d: d + hash(x, y, 990) * 2 }); }
+    spots.sort((a, b) => a.d - b.d); let n = 0; for (const c of spots) { if (n >= 3) break; if ([...used].some((k) => Math.abs((k % MW) - c.x) + Math.abs(Math.floor(k / MW) - c.y) < 2)) continue; const g = new THREE.Group(); pieces[n % pieces.length](g, c.x, c.y); g.position.set(.5, 0, .5); g.rotation.y = Math.floor(hash(c.x, c.y, 991) * 4) * Math.PI / 2; g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); add(g, c.x, c.y); used.add(c.y * MW + c.x); n++; } return n; };
   if (variant === 'overgrown') {
     const moss = mat(0x34462a, { rough: 1, opacity: .6 }), leaf = mat(0x3e5a2a, { side: THREE.DoubleSide }), leaf2 = mat(0x56743a, { side: THREE.DoubleSide }), root = mat(0x4a3a28);
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
@@ -198,9 +202,9 @@ export function dressVariant(ctx) {
       (g) => { for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .9, 6), wood); t.rotation.z = Math.PI / 2; t.position.set(0, .06 + Math.floor(k / 3) * .11, -.13 + (k % 3) * .13 + (k >= 3 ? .06 : 0)); g.add(t); } },   // stacked pit props
       (g) => { const c = new THREE.Mesh(new THREE.BoxGeometry(.46, .3, .34), wood); c.position.y = .15; g.add(c); const band = new THREE.Mesh(new THREE.BoxGeometry(.48, .07, .36), red); band.position.y = .22; g.add(band); },   // blasting powder
     ];
-    let n = 0;
+    let n = byEntry(pieces);
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
-      if (!floor(x, y) || P(x, y) >= 0 || hash(x, y, 701) > .06) continue;
+      if (!floor(x, y) || P(x, y) >= 0 || used.has(y * MW + x) || hash(x, y, 701) > .06) continue;
       if (!(solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1))) continue;   // against a wall, out of the way
       const g = new THREE.Group(); pieces[n++ % pieces.length](g, x, y); g.position.set(.5, 0, .5); g.rotation.y = Math.floor(hash(x, y, 702) * 4) * Math.PI / 2;
       g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); add(g, x, y);
@@ -215,9 +219,9 @@ export function dressVariant(ctx) {
       (g, x, y) => { const p = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.2, .08), dark); p.position.y = .6; g.add(p); const l = new THREE.Mesh(new THREE.BoxGeometry(.11, .15, .11), glass); l.position.set(0, 1.28, 0); g.add(l); addLight?.(x + .5, 1.3, y + .5, 1.2, 4, 0xffb060, 1); },
       (g) => { for (let k = 0; k < 3; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(.16 - k * .04, .03, 5, 14), rope); r.rotation.x = -Math.PI / 2; r.position.y = .03 + k * .05; g.add(r); } },
     ];
-    let n = 0, boat = false;
+    let n = byEntry(pieces), boat = false;
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
-      if (!floor(x, y) || P(x, y) >= 0) continue;
+      if (!floor(x, y) || P(x, y) >= 0 || used.has(y * MW + x)) continue;
       const byWater = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => G(x + dx, y + dy) === 'liquid');
       if (!boat && byWater && hash(x, y, 801) < .5) {   // the rowboat, drawn up with its bow to the water
         boat = true; const g = new THREE.Group(), hull = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 1.3, 10, 1, false, 0, Math.PI), wood); hull.rotation.set(0, 0, Math.PI / 2); hull.rotation.x = Math.PI; hull.position.y = .3; hull.scale.set(1, 1, .8); g.add(hull);

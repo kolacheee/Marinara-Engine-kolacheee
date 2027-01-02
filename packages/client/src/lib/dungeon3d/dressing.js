@@ -111,7 +111,24 @@ export function wallFixture(g, kind, color, emergency = false) {
 }
 
 /** Wall-attached joinery; all parts follow the wall cutaway. */
-export function templeBay(g, column) {
+export function templeBay(g, column, style) {
+  // a Japanese temple is dark cedar with white paper screens, not red lacquer; a Korean one keeps red posts over green
+  // painted panels (the sub-settings sample: feudal Japan's temples read as Chinese)
+  if (style === 'japanese') {
+    const cedar = plain(0x3a2c22, { rough: .8 }), paper = plain(0xe6dfcc, { rough: .95 }), stone = plain(0x76786f);
+    box(1, .16, .16, cedar, 0, 2.16, .04, g);
+    box(1, .12, .1, cedar, 0, .25, .04, g);
+    if (column) {
+      box(.26, .16, .24, stone, -.4, .08, .05, g);
+      box(.17, 1.98, .17, cedar, -.4, 1.14, .06, g);
+      box(.44, .08, .2, cedar, -.4, 2.06, .08, g);
+    } else {
+      box(.78, 1.5, .02, paper, 0, 1.18, .02, g);
+      for (const x of [-.39, -.13, .13, .39]) box(.03, 1.56, .04, cedar, x, 1.18, .045, g);
+      for (const y of [.44, .82, 1.2, 1.58, 1.94]) box(.8, .03, .04, cedar, 0, y, .045, g);
+    }
+    return;
+  }
   const wood = red(), gold = bronze();
   box(1, .18, .16, wood, 0, 2.16, .04, g);
   box(1, .14, .1, wood, 0, .25, .04, g);
@@ -121,7 +138,7 @@ export function templeBay(g, column) {
     box(.36, .13, .24, gold, -.4, 1.98, .06, g);
     box(.48, .1, .2, wood, -.4, 2.08, .08, g);
   } else {
-    box(.76, 1.25, .025, plain(0x303f3d), 0, 1.2, .02, g);
+    box(.76, 1.25, .025, plain(style === 'korean' ? 0x2e6a58 : 0x303f3d), 0, 1.2, .02, g);
     for (const x of [-.4, -.2, 0, .2, .4]) box(.035, 1.32, .045, wood, x, 1.2, .055, g);
     for (const y of [.54, .76, .98, 1.2, 1.42, 1.64, 1.86]) box(.83, .035, .045, wood, 0, y, .055, g);
   }

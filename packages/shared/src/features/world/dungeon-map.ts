@@ -975,11 +975,45 @@ const VARIANT_WORDS: Partial<Record<string, string>> = {
   derelict: "The main lights are dead; red emergency lamps and hanging cables are all that is left.",
 };
 
+/** A sub-setting's own words for the carved places it changes most (a Wild West crypt is a burial vault on boot hill,
+ *  not a marble mausoleum). The props keep the set's slots: for a crypt, 0 a coffin, 1 remains, 2 a light, 3 a chest,
+ *  4 a trap, 5 the way down, 6 a brazier or the like, 7 a pillar. */
+const CULTURE_WORDS: Partial<Record<string, Partial<Record<string, SetWords>>>> = {
+  western: {
+    dungeon_crypt: { label: "Burial vault", floor: "packed earth and planks", wall: "adobe and timber walls", liquid: "a muddy seep", props: ["a pine coffin", "a skeleton in a duster", "an oil lantern", "a strongbox", "a bear trap", "a ladder down", "a cast-iron stove", "a timber post"] },
+    cave_rock: { label: "Mine shaft", floor: "rough rock and cart rails", wall: "timbered rock walls", liquid: "seep water", props: ["a timber prop", "ore carts", "a boulder", "rubble", "a dynamite crate", "a ladder down", "a rope and bucket", "bones"] },
+  },
+  victorian: {
+    dungeon_crypt: { label: "Catacomb vault", floor: "worn flagstones", wall: "soot-stained brick vaults", liquid: "a murky channel", props: ["a lead coffin", "a skeleton", "a gas lamp", "an iron deed box", "a spring trap", "stairs down", "a coal brazier", "a cast-iron column"] },
+  },
+  norse: {
+    dungeon_crypt: { label: "Barrow", floor: "packed earth and flat stones", wall: "drystone and turf walls", liquid: "a black peat pool", props: ["a burial ship's prow", "a draugr's bones", "a torch in a socket", "a grave chest", "a spiked pit", "a stone stair down", "a fire pit", "a carved standing stone"] },
+    dungeon_temple: { label: "Old hof", floor: "flagstones and rushes", wall: "carved timber and stone walls", liquid: "a blót pool", props: ["a toppled idol", "a stone altar", "a fallen carved post", "a mead cauldron", "a golden arm-ring hoard", "stairs down", "a spilled offering bowl", "a fire pit"] },
+  },
+  arabian: {
+    dungeon_crypt: { label: "Desert tomb", floor: "sand-drifted stone", wall: "plastered walls painted with faded patterns", liquid: "a dry cistern", props: ["a carved stone sarcophagus", "a wrapped body", "a brass oil lamp", "a cedar chest", "a sand pit trap", "stairs down", "a brass incense burner", "a horseshoe-arched column"] },
+    dungeon_temple: { label: "Buried palace hall", floor: "patterned tiles under sand", wall: "tiled walls with carved plaster", liquid: "a dry fountain", props: ["a broken statue", "a marble throne dais", "a fallen column", "a brass urn", "a jewelled lamp", "stairs down", "a spilled coffer of coins", "a brass brazier"] },
+  },
+  pirate: {
+    cave_rock: { label: "Smugglers' cave", floor: "wet rock and sand", wall: "sea-worn rock walls", liquid: "tidewater", props: ["a stack of kegs", "rope coils and nets", "a boulder", "a beached rowboat", "lanterns on a crate", "a rope ladder down", "a sea chest", "a skeleton in a coat"] },
+    dungeon_crypt: { label: "Sea cave tomb", floor: "wet stone", wall: "barnacled rock walls", liquid: "tidewater", props: ["a captain's coffin", "a skeleton", "a ship's lantern", "a sea chest", "a spiked net trap", "a rope ladder down", "a rusted cannon", "a ship's mast post"] },
+  },
+  japanese: {
+    dungeon_crypt: { label: "Burial mound chamber", floor: "fitted stone slabs", wall: "great fitted stone walls", liquid: "seep water", props: ["a stone coffin", "a skeleton in old armor", "a stone lantern", "a lacquered chest", "a spike pit", "stairs down", "a haniwa figure", "a cedar post"] },
+    dungeon_temple: { label: "Abandoned temple", floor: "worn wooden boards", wall: "paper screens and dark cedar walls", liquid: "a moss pond", props: ["a toppled Buddha statue", "an altar with offerings", "a fallen pillar", "a bronze bell", "a gilded shrine", "stairs down", "a spilled offering box", "a stone lantern"] },
+  },
+  korean: {
+    dungeon_crypt: { label: "Royal tomb chamber", floor: "granite slabs", wall: "painted granite walls", liquid: "seep water", props: ["a stone coffin", "a skeleton", "a stone lantern", "a lacquered chest", "a spike pit", "stairs down", "a stone guardian statue", "a granite pillar"] },
+    dungeon_temple: { label: "Mountain temple", floor: "wooden floorboards", wall: "dancheong-painted walls", liquid: "a spring basin", props: ["a toppled Buddha statue", "an altar", "a fallen pillar", "a bronze bell", "a gilded shrine", "stairs down", "a spilled offering bowl", "a stone pagoda"] },
+  },
+};
+
 /** The words a map's set goes by where it stands: eastern, period or carved-in-a-period words over the set's own. */
-function dungeonSetWords(map: Pick<DungeonMap, "set" | "roomNames" | "period">) {
+function dungeonSetWords(map: Pick<DungeonMap, "set" | "roomNames" | "period" | "variant">) {
   const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
   const names = map.roomNames ?? [];
   const set0 =
+    (!map.roomNames && map.variant ? CULTURE_WORDS[map.variant]?.[base.id] : undefined) ||
     (names.some((name) => EASTERN_ROOMS.test(name)) && EASTERN_SET_WORDS[base.id]) ||
     periodWordsFor(base.id, names) ||
     (map.period ? CARVED_PERIOD_WORDS[base.id]?.[map.period] : undefined) ||
