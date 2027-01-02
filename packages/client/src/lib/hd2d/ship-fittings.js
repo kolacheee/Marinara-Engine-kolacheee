@@ -12,18 +12,35 @@ function cyl(r0, r1, h, m, x, y, z, g, n = 10) { const c = new THREE.Mesh(new TH
 /** Turn for a fitting's face: its front toward +x (the bow), -z (the far side) or +z (the near side). */
 const TURN = { e: 0, n: Math.PI / 2, s: -Math.PI / 2 };
 
-function fitting(kind, era, face) {
+function fitting(kind, era, face, line = '') {
   const g = new THREE.Group(), oak = std(0x6b4a2e), dark = std(0x3a2a1c), iron = std(0x2a2a2e, { metal: .5, rough: .5 }), brass = std(0xb08a3a, { metal: .65, rough: .38 });
   const canvas = std(0xe8dcc0, { rough: 1 }), rope = std(0xb89a6a, { rough: 1 }), steel = std(0x8a9098, { metal: .6, rough: .4 }), paint = std(era === 'space' ? 0xd8d8dc : 0xdcd6c8, { rough: .6 });
   const screen = (c = 0x40c8ff) => std(0x0a1418, { emissive: c, ei: .9, rough: .3 });
   switch (kind) {
-    case 'mast': {   // the lower mast and the topmast over it, the top between them; two yards with their sails furled; shrouds down to the rails
+    case 'mast': if (line === 'longship') {   // one mast, the square sail set on its yard, striped red and white
+        cyl(.13, .16, 4.6, oak, 0, 2.3, 0, g); box(.34, .34, .34, oak, 0, .17, 0, g);
+        const braced = new THREE.Group(); braced.rotation.y = .62; g.add(braced);   // the yard braced round to the wind, so the sail shows its face
+        const yard = cyl(.06, .06, 3.6, oak, 0, 4.3, 0, braced); yard.rotation.x = Math.PI / 2;
+        for (let k = 0; k < 7; k++) box(.04, 2.4, 3.3 / 7 + .002, std(k % 2 ? 0xe8dcc0 : 0xa02820, { rough: 1 }), .12, 3.05, -1.65 + (k + .5) * 3.3 / 7, braced);
+        for (const sz of [-1, 1]) { const len = Math.hypot(2.1, 4.2), r = cyl(.012, .012, len, rope, 0, 2.1, sz * 1.05, g, 4); r.rotation.x = sz * Math.atan2(2.1, 4.2); }
+        break; } else if (line === 'eastern') {   // a junk's mast and its battened sail, set fore and aft, raked a little aft
+        cyl(.12, .16, 5.4, oak, 0, 2.7, 0, g); box(.34, .34, .34, oak, 0, .17, 0, g);
+        const sail = new THREE.Group(); sail.position.set(-.7, 3.7, 0); sail.rotation.z = .06; g.add(sail); box(2.2, 2.4, .03, std(0xb85a38, { rough: 1 }), 0, 0, 0, sail);
+        for (let k = 0; k < 7; k++) box(2.3, .05, .07, dark, 0, -1.2 + k * .4, 0, sail);
+        break; } else if (line === 'dhow') {   // a lateen rig: the mast raked forward, the long yard slung across it with the sail furled along it
+        const mast = cyl(.12, .15, 4.2, oak, 0, 2.1, 0, g); mast.rotation.z = -.1; box(.34, .34, .34, oak, 0, .17, 0, g);
+        const yard = new THREE.Group(); yard.position.set(.3, 3.6, 0); yard.rotation.z = .55; g.add(yard); cyl(.07, .05, 5.6, oak, 0, 0, 0, yard).rotation.z = Math.PI / 2; cyl(.13, .13, 4.8, canvas, 0, -.12, 0, yard).rotation.z = Math.PI / 2;
+        break; } else {   // the lower mast and the topmast over it, the top between them; two yards with their sails furled; shrouds down to the rails
       cyl(.14, .17, 4.2, oak, 0, 2.1, 0, g); cyl(.08, .11, 2.6, oak, 0, 5.3, 0, g); box(.34, .34, .34, oak, 0, .17, 0, g);
       for (const [y, len] of [[2.9, 3.4], [5.4, 2.4]]) { const yard = cyl(.06, .06, len, oak, 0, y, 0, g); yard.rotation.x = Math.PI / 2; const furl = cyl(.12, .12, len - .3, canvas, 0, y - .12, 0, g); furl.rotation.x = Math.PI / 2; }
       cyl(.4, .34, .12, oak, 0, 4.1, 0, g); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; box(.04, .36, .04, oak, Math.cos(a) * .36, 4.3, Math.sin(a) * .36, g); }
       for (const sz of [-1, 1]) for (const sx of [-.35, 0, .35]) { const len = Math.hypot(2.1, 4.0), r = cyl(.012, .012, len, rope, sx, 2.0, sz * 1.05, g, 4); r.rotation.x = sz * Math.atan2(2.1, 4.0); }
       { const stay = cyl(.012, .012, 5.66, rope, 1.5, 3.9, 0, g, 4); stay.rotation.z = Math.atan2(3, 4.8); }   // the stay forward from the masthead
       break; }
+    case 'tiller': box(.24, 1.0, .24, oak, -.35, .5, 0, g); { const bar = box(1.1, .08, .1, oak, .2, .92, 0, g); bar.rotation.z = -.12; } box(.08, .12, .12, dark, .72, .86, 0, g); break;   // the rudder head at the stern, the tiller forward from it
+    case 'steeringoar': { box(.3, .5, .3, oak, 0, .25, -.05, g); const o = cyl(.06, .08, 2.6, oak, 0, -.3, .55, g, 6); o.rotation.x = .5; box(.18, .9, .05, oak, 0, -1.3, 1.1, g).rotation.x = .5; const h = box(.7, .06, .06, oak, 0, .85, -.05, g); h.rotation.y = 0; break; }   // the steering oar over the side, its blade in the water, the tiller bar across
+    case 'oarbench': { box(.62, .36, .4, std([0x6b4a2e, 0x5a3c24, 0x7a5636][Math.floor(Math.random() * 3)]), 0, .18, .12, g); for (const sx of [-.2, .2]) box(.05, .38, .41, iron, sx, .19, .12, g);
+      const oar = cyl(.03, .035, 3.0, oak, 0, .35, -.9, g, 5); oar.rotation.x = Math.PI / 2 - .25; box(.14, .03, .5, oak, 0, -.02, -2.3, g).rotation.x = -.25; break; }   // a rower's sea chest, the oar out through the strake to the water
     case 'perch': cyl(.06, .08, 2.2, era === 'sea' ? oak : steel, 0, 1.1, 0, g); box(.6, .06, .6, era === 'sea' ? oak : steel, 0, 2.2, 0, g); for (let k = 0; k < 4; k++) box(.04, .3, .04, steel, k < 2 ? -.28 : .28, 2.35, k % 2 ? -.28 : .28, g); break;
     case 'wheel': {   // the ship's wheel on its pedestal, spokes with handles, facing the bow
       box(.24, .9, .3, oak, -.18, .45, 0, g); const w = new THREE.Group(); w.position.set(.02, 1.0, 0); w.rotation.y = Math.PI / 2; g.add(w);
@@ -65,7 +82,8 @@ function fitting(kind, era, face) {
     default: box(.5, .5, .5, oak, 0, .25, 0, g);
   }
   g.rotation.y = ['bench', 'boat', 'coop', 'pinrail'].includes(kind) ? (face === 's' ? Math.PI : 0) : TURN[face] ?? 0;   // a piece that lies along the deck keeps to it
-  if (kind === 'cannon') g.rotation.y = face === 'n' ? 0 : Math.PI;   // the muzzle out of the nearer side
+  if (kind === 'cannon' || kind === 'oarbench') g.rotation.y = face === 'n' ? 0 : Math.PI;
+  if (kind === 'steeringoar') g.rotation.y = face === 's' ? 0 : Math.PI;   // the muzzle out of the nearer side
   return g;
 }
 
@@ -74,7 +92,7 @@ function fitting(kind, era, face) {
 export function addFittings(scene, deck, { cell, cells, era, lift = () => 0 }) {
   const g = new THREE.Group(); scene.add(g); const blocks = [];
   const talls = [];
-  for (const f of deck.fittings) { const [x, z] = cell(f.x, f.y), n = f.long || 1; const m = fitting(f.kind, era, f.face); m.position.set(x + (n - 1) / 2, lift(f.x, f.y), z); g.add(m);
+  for (const f of deck.fittings) { const [x, z] = cell(f.x, f.y), n = f.long || 1; const m = fitting(f.kind, era, f.face, deck.line); m.position.set(x + (n - 1) / 2, lift(f.x, f.y), z); g.add(m);
     if (f.kind !== 'hatch') for (let i = 0; i < n; i++) blocks.push([f.x + i, f.y]);
     if (['mast', 'funnel', 'perch', 'tarp', 'lantern', 'bell'].includes(f.kind)) talls.push(m); }
   if (deck.kind !== 'space') addHull(g, deck, { cell, era });
@@ -172,6 +190,10 @@ function addHull(g, deck, { cell, era }) {
     const zs = [...stairRows].map((y) => cell(edgeCol, y)[1]), zA = Math.min(...zs) - .46, zB = Math.max(...zs) + .46, sxW = west(r.stairs[0].x);
     for (const z of [zA, zB]) { const len = Math.hypot(1, r.rise), hand = box(len, .05, .05, rail, sxW + .5, r.rise / 2 + .62, z, g); hand.rotation.z = aft ? -Math.atan2(r.rise, 1) : Math.atan2(r.rise, 1); box(.05, .62, .05, rail, aft ? sxW + .98 : sxW + .02, .31, z, g); }
   }
+  // a longship's shields hung along both rails, overlapping, painted in the ship's colours
+  if (line === 'longship') { const paint = [0xa02820, 0xe8dcc0, 0x2a4a7a, 0xc8a040].map((c) => std(c, { rough: .9 })), boss = std(0x8a8a90, { metal: .6, rough: .4 });
+    for (const x of xs) { if (x === sternX || x >= bowCol - 1) continue; const [a, b] = extent(x); for (const [z, out] of [[cell(x, a)[1] - .5 - .24, -1], [cell(x, b)[1] + .5 + .24, 1]]) for (const dx of [-.25, .25]) {
+      const sh = cyl(.26, .26, .04, paint[(x * 2 + (dx > 0 ? 1 : 0) + (out > 0 ? 1 : 0)) % 4], west(x) + .5 + dx, .62, z, g, 14); sh.rotation.x = Math.PI / 2; const bs = cyl(.07, .07, .06, boss, west(x) + .5 + dx, .62, z + out * .03, g, 8); bs.rotation.x = Math.PI / 2; } } }
   // the bow: a stem post, and on a sailing ship the bowsprit reaching forward and up with its jib-boom
   const tipTop = rb[0] + tipUp;
   if (sea) {
