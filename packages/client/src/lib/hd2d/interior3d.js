@@ -6,7 +6,7 @@
 // Each storey is its own group; one is shown at a time (the yard shows with the ground floor).
 import * as THREE from 'three';
 import { build, M, plain, flame } from './models.js';
-import { PROP, ROOM } from './interior.js';
+import { PROP, ROOM, tuckSeats } from './interior.js';
 import { kitPeriod, makeKit } from './kits.js';
 import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
@@ -836,13 +836,7 @@ function buildInterior0(pl, opt = {}) {
     // props
     // a seat beside a table belongs to it: it turns to face the table and is drawn pushed in, partly under the top, instead of a
     // whole cell away facing wherever the plan left it (owner 2026-12-30: chairs strangely placed in the teahouse)
-    const TUCK = new Map(); { const TBL = new Set(['table', 'longtable', 'cafetable', 'cardtable', 'teatable', 'desk', 'hightable', 'kitchentable', 'diningtable', 'holotable', 'roulette']), SEAT = new Set(['chair', 'stool', 'bench', 'form', 'armchair']);
-      const tabs = F.props.filter((t) => TBL.has(t.type));
-      for (const c of F.props) { if (!SEAT.has(c.type) || c.fixed) continue; let best = null;
-        for (const t of tabs) { if (t.room != null && c.room != null && t.room !== c.room) continue;
-          const ox = Math.max(c.x, t.x) <= Math.min(c.x + c.w, t.x + t.w) - 1, oy = Math.max(c.y, t.y) <= Math.min(c.y + c.h, t.y + t.h) - 1;
-          const d = oy && c.x + c.w === t.x ? [1, 0] : oy && t.x + t.w === c.x ? [-1, 0] : ox && c.y + c.h === t.y ? [0, 1] : ox && t.y + t.h === c.y ? [0, -1] : null; if (d) { best = d; break; } }
-        if (best) TUCK.set(c, { rot: best[1] > 0 ? 2 : best[1] < 0 ? 0 : best[0] > 0 ? 1 : 3, dx: best[0] * (c.type === 'stool' ? .3 : .36), dy: best[1] * (c.type === 'stool' ? .3 : .36) }); } }
+    const TUCK = tuckSeats(F.props);
     for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
       const m = pl.venue === 'tradeshop' && p.goods && KITN && KITN !== 'medieval' && (p.type === 'shelf' || p.type === 'table') ? GOODS_ON[p.type](fw, fd, { goods: p.goods, forms: false }) : standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
       const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
