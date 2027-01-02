@@ -13,6 +13,9 @@ import {
   shipFightRound,
   shipFightStart,
   shipFighterOf,
+  shipCrewInFight,
+  shipEscorts,
+  shipUnmannedSkill,
   shipFoePosts,
   shipFoesFromTag,
   shipHullClass,
@@ -118,7 +121,15 @@ export function createGameShipFight(db: DB) {
 
   /** The party's ship that fights: the first one that is not crippled, else a crippled one (dead in the water, it is
    *  boarded at once rather than the ships turning into people on dry land). */
-  const fightingShip = (ships: readonly GameShip[]) => ships.find((ship) => shipState(ship) !== "crippled") ?? ships[0];
+  const fightingShip = (ships: readonly GameShip[]) => {
+    // a ship sailing for the trade is not with the party; an escort follows the ship that leads (crew.ts)
+    const near = ships.filter((ship) => !ship.trader);
+    return (
+      near.find((ship) => !ship.escort && shipState(ship) !== "crippled") ??
+      near.find((ship) => shipState(ship) !== "crippled") ??
+      near[0]
+    );
+  };
 
   /** What the story turn asks: a fight between vessels, when the company has a ship to fight it with. */
   async function offered(chatId: string, messageId: string) {
@@ -257,12 +268,33 @@ export function createGameShipFight(db: DB) {
       ...fighter,
       down: [...new Set([...fighter.down, ...shipWeatherDown(ship, weather)])],
     });
-    const party = weathered(shipFighterOf(offer.ship, "party"), offer.ship);
+    // hired sailors fill the crew and serve the stations nobody of the party takes; escorts sail with the party
+    // (ships/crew.ts)
+    const day = Math.floor((offer.meta.gameTime as { day?: number } | undefined)?.day ?? 0);
+    const aboard = (await createOverworld(db).overworldWorkers(chatId, offer.meta)).length;
+    const party = weathered(
+      shipFighterOf(offer.ship, "party", {
+        crew: shipCrewInFight(offer.ship, aboard, day),
+        unmanned: shipUnmannedSkill(offer.ship, aboard, day),
+      }),
+      offer.ship,
+    );
+    const escorts = shipEscorts(shipsFromMetadata(offer.meta), offer.ship.id, day).map((escort) =>
+      weathered(
+        shipFighterOf(escort, "party", {
+          escort: true,
+          crew: shipCrewInFight(escort, 0, day),
+          unmanned: shipUnmannedSkill(escort, 0, day),
+        }),
+        escort,
+      ),
+    );
     const fight = shipFightStart(
       line,
       party,
       foes.map((foe) => weathered(foe, foe)),
       seed,
+      escorts,
     );
     // a ship already dead in the water cannot fight: the first foe comes alongside and boards
     if (shipState(offer.ship) === "crippled") {
@@ -281,7 +313,9 @@ export function createGameShipFight(db: DB) {
       shipId: offer.ship.id,
       level,
       fight,
-      log: [`The ${shipCalled(offer.ship)} against ${foes.map((foe) => foe.name).join(", ")}.`],
+      log: [
+        `The ${shipCalled(offer.ship)}${escorts.length ? ` with ${escorts.map((escort) => `the ${escort.name}`).join(" and ")}` : ""} against ${foes.map((foe) => foe.name).join(", ")}.`,
+      ],
     };
     await chats.patchMetadata(chatId, { gameShipFight: made });
     if (fight.outcome) return { fight: shown(await settle(chatId, made)) };
@@ -308,7 +342,10 @@ export function createGameShipFight(db: DB) {
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     await commitGameInventoryChange(db, chatId, (stacks, current) => {
       let ships = shipsFromMetadata(current).map((ship) =>
-        ship.id === held.shipId ? shipAfterFight(ship, held.fight) : ship,
+        // the ship that led and every escort keep their damage
+        held.fight.ships.some((one) => one.side === "party" && one.id === ship.id)
+          ? shipAfterFight(ship, held.fight)
+          : ship,
       );
       let next = stacks;
       const journal: Array<{ item: string; action: "used"; quantity: number }> = [];

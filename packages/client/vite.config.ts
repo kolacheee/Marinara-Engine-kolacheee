@@ -136,10 +136,10 @@ function manualChunks(id: string) {
     return "ruleset-items";
   // The Experience file reader is its own chunk too, rather than weight on the game world's chunk.
   if (/\/shared\/(?:dist|src)\/features\/world\/experience-file\.(?:js|ts)$/u.test(id)) return "experience-file";
-  // The starter settings, the recipe book, the words of told foes, land histories and story turns, the underground looks, the figures, the Earth's lands, the map's
-  // edges, the names an art pack answers to and the plans of real cities are plain data that imports nothing but each other: a chunk beside the game world's.
+  // The starter settings, the recipe book, homes and services, the shapes of land, the words of told foes, land histories and story turns, the underground looks, the figures, the Earth's lands, the map's
+  // edges, the names an art pack answers to and the plans of real cities are plain data that imports nothing of the world but each other: a chunk beside the game world's.
   if (
-    /\/shared\/(?:dist|src)\/features\/world\/(?:starter-kits|people-archetypes|service|brief-distances|recipe-book|told-foes|history-land|story-branches|underground-looks|figures|earth|edges|animal-figures|asset-keys|real-cities|real-city-rails|real-city-plans|earth-money|carved-plans|land|hold-kinds|earth-old-names|earth-history)\.(?:js|ts)$/u.test(
+    /\/shared\/(?:dist|src)\/features\/world\/(?:starter-kits|people-archetypes|recipe-book|homes|service|told-foes|history-land|story-branches|underground-looks|figures|earth|edges|animal-figures|asset-keys|real-cities|real-city-rails|real-city-plans|earth-money|carved-plans|land|hold-kinds|earth-old-names|earth-history|earth-news|brief-distances|planets|explore|place-looks|overused-names|story-quests)\.(?:js|ts)$/u.test(
       id,
     )
   )

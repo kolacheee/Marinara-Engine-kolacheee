@@ -390,6 +390,10 @@ export interface GameShip {
   character?: import("./character.js").ShipCharacter;
   /** Handed to the company's trade (trade.ts): it sails for the trader in lieu of a cart, not with the party. */
   trader?: boolean;
+  /** Hired sailors aboard and the day they leave (crew.ts). */
+  hands?: import("./crew.js").ShipHands;
+  /** Sails with the party as an escort and joins its ship fights (crew.ts). */
+  escort?: boolean;
 }
 
 export const SHIP_NAME_MAX = 40;

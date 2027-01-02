@@ -44,6 +44,15 @@ export interface GameShipView {
   /** The ship as a character (ships/character.ts): its figurehead or AI and animal, and its log. */
   character?: { figurehead: string; mascot: string };
   figureheadKind: "figurehead" | "badge" | "ai";
+  /** Hired sailors (ships/crew.ts): how many sail the ship well, how many are aboard, until which day, and what one
+   *  costs for 30 days in this port (null away from a port). */
+  crewNeed: number;
+  hands: number;
+  handsUntil: number | null;
+  hirePerHand: string | null;
+  /** Sails with the party as an escort, or why it can't. */
+  escort: boolean;
+  escortWhyNot: string | null;
   log?: Array<{ day: number; text: string }>;
   /** Build mode's Rooms list per deck (f 0 below, 1 the top deck), shaped like a building's. */
   roomsAboard?: Array<{ f: number; rooms: Hd2dRoomHere[] }>;
