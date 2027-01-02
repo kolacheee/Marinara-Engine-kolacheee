@@ -199,6 +199,18 @@ console.log("interior variety: ok");
   const { buildingPiecePrice, buildingLayoutWith } = await import("../../../packages/shared/src/index.js");
   assert.ok(buildingPiecePrice("chair", 1, 1, "masterwork", 10) > buildingPiecePrice("chair", 1, 1, "plain", 10));
   assert.deepEqual(buildingLayoutWith(undefined, "0:1", { paint: "sage", floor: "lava" }).rooms, { "0:1": { paint: "sage" } });
+  // palette colours and wall finishes (owner 2027-01-02): a picked colour, a finish and a floor colour are kept, junk isn't
+  assert.deepEqual(
+    buildingLayoutWith(undefined, "0:1", { paint: "#A0B0C0", wall: "brick", floor: "tile", floorTint: "#112233" }).rooms,
+    { "0:1": { paint: "#a0b0c0", wall: "brick", floor: "tile", floorTint: "#112233" } },
+  );
+  assert.deepEqual(buildingLayoutWith(undefined, "0:1", { paint: "red; x", wall: "gold", floorTint: "blue" }).rooms, {});
+  Object.assign(R, { paint: "#3366cc", wall: "stripes", floorTint: "#884422" });
+  decorRooms(shop);
+  const wallPiece = S.props.find((p) => p.type === "roompaint"), floorPiece = S.props.find((p) => p.type === "roomfloor");
+  assert.equal(wallPiece?.colour, 0x3366cc, "a picked wall colour is drawn");
+  assert.equal(wallPiece?.finish, "stripes", "the wall finish is drawn");
+  assert.equal(floorPiece?.tint, "#884422", "the floor colour is drawn");
   // step 4: the company's rules read an arranged building's pieces
   const sh = await import("../../../packages/shared/src/index.js");
   const arranged = {

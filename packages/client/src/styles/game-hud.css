@@ -883,6 +883,9 @@ li.gm-cardrow {
   border-color: var(--gm-line);
   font-size: 0.8125rem;
 }
+.hd2d-build-chips.is-below {
+  transform: translate(-50%, 6rem);
+}
 .hd2d-build-chiprow {
   display: flex;
   flex-wrap: wrap;
@@ -1048,21 +1051,6 @@ li.gm-cardrow {
   max-height: 100%;
   image-rendering: auto;
 }
-.hd2d-build-swatch {
-  height: 2.75rem;
-  margin-bottom: 0.25rem;
-  border: 1px solid rgb(0 0 0 / 0.4);
-  border-radius: 0.375rem;
-}
-.hd2d-build-swatch.is-floor {
-  background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 0.6rem);
-}
-.hd2d-build-swatch.is-none { background-color: var(--gm-deep); background-image: none; }
-.hd2d-build-swatch.is-boards { background-color: #8a6a48; }
-.hd2d-build-swatch.is-carpet { background-color: #6a2a3a; background-image: none; }
-.hd2d-build-swatch.is-flagstone { background-color: #8a8478; background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 0.9rem), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 1.3rem); }
-.hd2d-build-swatch.is-rushes { background-color: #b8a060; background-image: repeating-linear-gradient(80deg, rgb(0 0 0 / 0.15) 0 1px, transparent 1px 0.3rem); }
-.hd2d-build-swatch.is-tile { background-color: #a0523a; background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px 0.7rem), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px 0.7rem); }
 .hd2d-build-name {
   font-weight: 600;
   color: var(--gm-gold);
@@ -1078,6 +1066,79 @@ li.gm-cardrow {
   align-content: flex-start;
   min-width: 12rem;
   font-size: 0.8125rem;
+}
+.hd2d-build-paint {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 0.625rem 0.75rem;
+  overflow-y: auto;
+  font-size: 0.8125rem;
+}
+.hd2d-build-paintrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+}
+.hd2d-build-rowname {
+  min-width: 3.5rem;
+  font-weight: 600;
+  color: var(--gm-gold);
+}
+.hd2d-build-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+}
+.hd2d-build-paint > .hd2d-build-palette {
+  padding-left: 3.875rem;
+}
+.hd2d-build-dot {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 2px solid var(--gm-deep);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--gm-line-soft);
+  cursor: pointer;
+}
+.hd2d-build-dot.is-on {
+  box-shadow: 0 0 0 2px var(--gm-gold);
+}
+.hd2d-build-dot:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.hd2d-build-custom {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  padding: 0.125rem 0.5rem 0.125rem 0.125rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 999px;
+  color: var(--gm-muted);
+  cursor: pointer;
+}
+.hd2d-build-custom input {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+/* the party bar and key hints are hidden in build mode, and the catalogue bar takes their place */
+:root[data-mari-game-build] .gm-hudbar {
+  display: none;
+}
+:root[data-mari-game-build] .hd2d-build-bar {
+  bottom: 0.75rem;
+}
+:root[data-mari-game-build] .hd2d-build-hint {
+  bottom: calc(min(14rem, 38%) + 1.5rem);
 }
 @media (max-width: 40rem) {
   .hd2d-build-tabs { width: 6rem; }
