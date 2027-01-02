@@ -44,6 +44,8 @@ export interface Hd2dCompany {
         /** Each bath's size (small, medium, large) and, with separate baths, who it is for (men, women, mixed). */
         bathSizes?: Partial<Record<string, string>>;
         bathFor?: Partial<Record<string, string>>;
+        /** Build mode: the rooms' uses and names the player chose, by "floor:room" (building-layout.ts). */
+        layout?: { rooms?: Record<string, { use?: string; name?: string }> };
         staff?: ReadonlyArray<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
       },
     ]
@@ -156,7 +158,19 @@ export interface Hd2dPicked {
   /** Which of the pieces put down is there, or -1. */
   piece: number;
 }
+/** A room of the owned building the party is in, for the Rooms list. */
+export interface Hd2dRoomHere {
+  key: string;
+  kind: string;
+  /** The generated name, and the player's own if they gave one. */
+  name: string;
+  label: string | null;
+  use: string | null;
+  /** The pieces standing in it, by their plan names. */
+  pieces: string[];
+}
 export interface Hd2dTownApi {
+  roomsHere(): { key: string; floors: Array<{ f: number; rooms: Hd2dRoomHere[] }> } | null;
   /** `day`: the game's day number, for rest days. */
   setHour(hour: number, day?: number): void;
   setSeason(season: string): void;

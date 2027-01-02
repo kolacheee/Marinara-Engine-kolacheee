@@ -801,6 +801,34 @@ li.gm-cardrow {
   pointer-events: auto;
   transform: translateX(-50%);
 }
+/* build mode: the Rooms button and list inside a building the party owns */
+.hd2d-roomsbutton {
+  position: absolute;
+  z-index: 20;
+  top: 4.5rem;
+  right: 0.75rem;
+  pointer-events: auto;
+}
+.gm-doorcard.gm-roomspanel {
+  top: 4.5rem;
+  right: 0.75rem;
+  bottom: auto;
+  left: auto;
+  max-height: calc(100% - 14rem);
+  transform: none;
+}
+.gm-roomspanel .gm-roomrow {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.gm-roomspanel .gm-roomrow > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+}
 
 /* ─── Dice and cards at the inn ─── */
 .gm-tavern {

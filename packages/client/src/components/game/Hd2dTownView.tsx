@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
   companyBuildingId,
+  type BuildingLayout,
   companyBuildingShape,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   dungeonSetForPlace,
@@ -73,6 +74,7 @@ import {
 import { ApiError } from "../../lib/api-client";
 import { useEndHome } from "../../hooks/use-end-home";
 import { useGameCompany } from "../../hooks/use-game-company";
+import { Hd2dRoomsPanel } from "./Hd2dRoomsPanel";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartyWalkers } from "./PartySpriteArt";
 import type { FigureLook } from "../../lib/figure-look";
@@ -205,6 +207,8 @@ const companyScene = (
     string,
     { pens: Partial<Record<string, number>>; herds: ReadonlyArray<{ kind: string; count: number }> }
   > = new Map(),
+  /** Build mode: each building's room uses and names, by its words. */
+  layouts: ReadonlyMap<string, BuildingLayout> = new Map(),
 ): Hd2dCompany => {
   const homes = town?.homes ?? [];
   const byWords = new Map(housed(homes, at, count).map((home) => [home.words, home]));
@@ -219,6 +223,7 @@ const companyScene = (
               {
                 kind: home.kind ?? "home",
                 stations: home.stations ?? [],
+                ...(layouts.get(words) ? { layout: layouts.get(words) } : {}),
                 ...(trade
                   ? {
                       business: trade.words,
@@ -452,6 +457,9 @@ export function Hd2dTownView({
   // say so), offered while the party stands in its door, as the 2D town offered it on the building's card.
   /** Whether the party is inside a building of the town. */
   const [inside, setInside] = useState(false);
+  /** The door key of the building the party owns and stands in, for the Rooms list; and whether the list is open. */
+  const [ownedDoor, setOwnedDoor] = useState<string | null>(null);
+  const [roomsOpen, setRoomsOpen] = useState(false);
   /** Which of the town's buildings that is, and the turn it was gone into at. */
   const [within, setWithin] = useState<{ id: string; turnKey: string | null } | null>(null);
   const turnKeyRef = useRef(turnKey);
@@ -526,7 +534,7 @@ export function Hd2dTownView({
     housed(town?.homes, districtAt, districts.length).map((home) => [home.words, home.key ?? "", home.status ?? ""]),
   );
   // the company's buildings the party has grown: storeys added, a cellar dug, bays built on (drawn on the house outside)
-  const { data: companyView } = useGameCompany(chatId);
+  const { data: companyView, change: companyChange } = useGameCompany(chatId);
   const grownRef = useRef<Map<string, { up: number; cellar: number; annex: number }>>(new Map());
   grownRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) => {
@@ -941,6 +949,7 @@ export function Hd2dTownView({
             districtAtRef.current,
             districtCountRef.current,
             farmRef.current,
+            layoutRef.current,
           ),
           busyText: t("game.town3d.building"),
           promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
@@ -962,6 +971,8 @@ export function Hd2dTownView({
             removeStoredValue(withinKey(chatId));
             keepSpot();
             setInside(false);
+            setOwnedDoor(null);
+            setRoomsOpen(false);
             setWithin(null);
             setCounter(null);
             setTavern(null);
@@ -972,6 +983,7 @@ export function Hd2dTownView({
           },
           onEnter: (door) => {
             setInside(true);
+            setOwnedDoor(door.owned ? door.key : null);
             const building = placingRef.current?.byKey.get(door.key);
             // (where the story itself went in, those it told of are there too)
             setWithin(
@@ -1371,6 +1383,14 @@ export function Hd2dTownView({
     }),
   );
   const farmKey = JSON.stringify([...farmRef.current]);
+  // build mode: the room uses and names chosen for each building, by its words
+  const layoutRef = useRef<Map<string, BuildingLayout>>(new Map());
+  layoutRef.current = new Map(
+    (companyView?.company.buildings ?? []).flatMap((b) =>
+      b.layout?.rooms && Object.keys(b.layout.rooms).length ? [[b.words, b.layout] as const] : [],
+    ),
+  );
+  const layoutKey = JSON.stringify([...layoutRef.current]);
   const companyKey = JSON.stringify([
     town?.carts ?? 0,
     (town?.homes ?? []).map((home) => [home.words, home.kind ?? "", home.stations ?? []]),
@@ -1385,9 +1405,10 @@ export function Hd2dTownView({
           districtAtRef.current,
           districtCountRef.current,
           farmRef.current,
+          layoutRef.current,
         ),
       );
-  }, [companyKey, businessKey, farmKey, ready]);
+  }, [companyKey, businessKey, farmKey, layoutKey, ready]);
 
   // The narration box lies over the bottom of the view: the town is told how much it covers, so the party is kept in
   // the middle of what is left to see (playtest, 2026-12-23: the party stood half hidden behind the box's top edge).
@@ -1800,6 +1821,30 @@ export function Hd2dTownView({
             {t("game.town.goDown")}
           </button>
         </div>
+      )}
+      {ownedDoor && !roomsOpen && (
+        <button
+          type="button"
+          className="gm-skin gm-button is-small hd2d-roomsbutton"
+          data-component="Hd2dTownView.RoomsButton"
+          onClick={() => setRoomsOpen(true)}
+        >
+          {t("game.town3d.rooms.open")}
+        </button>
+      )}
+      {ownedDoor && roomsOpen && (
+        <Hd2dRoomsPanel
+          rooms={() => apiRef.current?.roomsHere() ?? null}
+          buildingId={(() => {
+            const words = homeWordsRef.current.get(ownedDoor);
+            const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
+            return b ? companyBuildingId(b) : null;
+          })()}
+          layoutKey={layoutKey}
+          busy={companyChange.isPending}
+          send={(action) => companyChange.mutate(action)}
+          onClose={() => setRoomsOpen(false)}
+        />
       )}
       {atHome && (
         <div
