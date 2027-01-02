@@ -5948,6 +5948,22 @@ function GameSurfaceComponent({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the place changes
   }, [placeKey, activeChatId, hostedRoom]);
 
+  // Time passing with no reply (a camp rest, a wait) reads the weather again, so a storm that has run out ends on screen
+  // (space recheck 2027-01-02: an ion storm outlived two camp rests).
+  const clockKey = (() => {
+    const t = chatMeta.gameTime as { day?: number; hour?: number } | undefined;
+    return t ? `${t.day ?? 0}:${t.hour ?? 0}` : "";
+  })();
+  const clockKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (hostedRoom || !activeChatId || !clockKey || isStreaming) return;
+    const first = clockKeyRef.current === null;
+    if (clockKeyRef.current === clockKey) return;
+    clockKeyRef.current = clockKey;
+    if (!first) updateWeather.mutate({ chatId: activeChatId, action: "time", location: gameSnapshot?.location ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the clock moves
+  }, [clockKey, activeChatId, hostedRoom, isStreaming]);
+
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
     if (latestAssistantDirectAddressMode) return;

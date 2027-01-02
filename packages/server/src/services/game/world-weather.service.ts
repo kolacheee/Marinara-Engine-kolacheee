@@ -278,7 +278,16 @@ export async function gameWeatherNow(
     forced: {
       type: fitted.type,
       asked: wanted,
-      until: standing?.until ?? minutes + GAME_WEATHER_FORCED_MINUTES,
+      // the same weather told again while it holds keeps its end time, or a storm retold each reply never ends
+      until:
+        standing?.until ??
+        (previous?.forced &&
+        previous.forced.asked === wanted &&
+        (previous.forced.where === undefined || previous.forced.where === where) &&
+        previous.forced.until > minutes &&
+        previous.forced.until - minutes <= 24 * 60
+          ? previous.forced.until
+          : minutes + GAME_WEATHER_FORCED_MINUTES),
       where,
     },
   };
