@@ -277,6 +277,9 @@ try {
     };
     await come("The Lucky Eel Inn", 1);
     await come(`${town.name} Landing`, 1);
+    // an inn the story put in the town, whatever size the way back to it is told with
+    await tell(`[world: fact="place" name="Brass Eel" in="${town.name}" result="ok"] You take the corner table.`);
+    await come("Brass Eel", 1);
     await come("Yanbo Quay", 0);
     assert.equal((await added()).length, 1, `${id}: no town of them`);
     await come("Yanbo Quay", 1);

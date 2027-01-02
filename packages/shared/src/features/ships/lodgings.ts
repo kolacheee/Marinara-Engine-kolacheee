@@ -206,7 +206,7 @@ export function shipFactsLines(meta: Record<string, unknown>): string[] {
     );
   }
   lines.push(
-    "- The company owns only the ships listed here. Never tell of another ship, a prize, cargo or crew the company has that isn't listed: the Engine adds them when they are won or bought.",
+    "- The company owns only the ships listed here. Never tell of another ship, a prize, cargo or crew the company has that isn't listed. The Engine adds a ship when it is won or bought; a ship the story gives the party goes into the bags with an inventory tag that names its kind.",
   );
   const fight = gameShipFightFromMetadata(meta);
   const outcome = fight?.fight.outcome;
