@@ -22,6 +22,7 @@ import {
   performTacticalUnitAction,
   tickTacticalRound,
   weatherHarm,
+  combatWeatherName,
   summarizeTacticalBattlefield,
   decideTacticalAction,
   decideProfileAction,
@@ -2341,7 +2342,7 @@ function effect(s: CombatDirectorState, p: Pending) {
 /** Space weather bites everybody out in it as a round turns (owner, 2027-01-01): a flare on the hull, and the radiation. */
 function weatherBites(s: CombatDirectorState) {
   if (s.outcome) return;
-  const effect = s.weather?.type.replace(/_/gu, " ") ?? "";
+  const effect = combatWeatherName(s.weather);
   for (const one of s.marinara ? s.marinara.fighters.filter((each) => each.hp > 0 && !each.tamedBy) : living(s)) {
     const amount = Math.min(one.hp, weatherHarm(s.weather, one.maxHp));
     if (!amount) continue;
