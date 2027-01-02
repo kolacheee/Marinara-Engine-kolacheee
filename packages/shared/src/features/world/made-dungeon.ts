@@ -125,6 +125,50 @@ export const gameDungeonStrangerSchema = z
   })
   .strict();
 export type GameDungeonStranger = z.infer<typeof gameDungeonStrangerSchema>;
+/** A hidden way on a generated floor (dungeon step 6, owner 2027-01-02), found like a trap: a secret door through one
+ *  wall that cuts a long way short, or into a small hidden room with a stash. Until it is found its cells are wall. */
+export const gameDungeonSecretSchema = z
+  .object({
+    id: z.string().max(4),
+    kind: z.enum(["shortcut", "room"]),
+    /** The secret door: a wall cell that opens. */
+    x: kept,
+    y: kept,
+    dc,
+    /** The hidden room behind it. */
+    room: z.object({ x: kept, y: kept, w: z.number().int().min(1).max(4), h: z.number().int().min(1).max(4) }).strict().optional(),
+    /** What the hidden room holds, put on the map as a chest once the room is found. */
+    stash: gameDungeonChestSchema.optional(),
+    found: z.literal(true).optional(),
+  })
+  .strict();
+export type GameDungeonSecret = z.infer<typeof gameDungeonSecretSchema>;
+
+/** The map with a secret found: its door, and its room, become floor, and the room's stash a chest to open. */
+export function gameDungeonSecretFound(map: GameDungeonMap, id: string): GameDungeonMap {
+  const secret = map.secrets?.find((each) => each.id === id);
+  if (!secret || secret.found) return map;
+  const ground = map.ground.split("");
+  const props = map.props.split("");
+  const carve = (x: number, y: number) => {
+    ground[y * map.width + x] = ".";
+    props[y * map.width + x] = "-";
+  };
+  carve(secret.x, secret.y);
+  if (secret.room)
+    for (let y = secret.room.y; y < secret.room.y + secret.room.h; y++)
+      for (let x = secret.room.x; x < secret.room.x + secret.room.w; x++) carve(x, y);
+  return {
+    ...map,
+    ground: ground.join(""),
+    props: props.join(""),
+    secrets: map.secrets!.map((each) => (each.id === id ? { ...each, found: true as const } : each)),
+    ...(secret.stash && !map.chests?.some((chest) => chest.id === secret.stash!.id)
+      ? { chests: [...(map.chests ?? []), secret.stash] }
+      : {}),
+  };
+}
+
 export type GameDungeonDoor = z.infer<typeof gameDungeonDoorSchema>;
 export type GameDungeonChest = z.infer<typeof gameDungeonChestSchema>;
 
@@ -221,7 +265,7 @@ export function madeDungeonPatch(
   was: GameDungeonMap = map,
 ): Record<string, unknown> {
   const key = madeDungeonKey(map);
-  if (!key || (!map.hand && !was.chests && !was.doors) || (!was.doors && !was.chests && !was.traps)) return {};
+  if (!key || (!map.hand && !was.chests && !was.doors && !was.secrets) || (!was.doors && !was.chests && !was.traps && !was.secrets)) return {};
   const before = madeDungeonState(metadata, key) ?? { open: [], empty: [], found: [], gone: [] };
   const now = (map.traps ?? []).flatMap((trap) => (trap.id ? [trap.id] : []));
   const chests = map.chests ?? [];
@@ -237,6 +281,7 @@ export function madeDungeonPatch(
     found: [
       ...(map.traps ?? []).flatMap((trap) => (trap.id && trap.found ? [trap.id] : [])),
       ...chests.filter((chest) => chest.trap?.found).map((chest) => chest.id),
+      ...(map.secrets ?? []).filter((secret) => secret.found).map((secret) => secret.id),
     ],
     gone: [
       ...before.gone,
@@ -375,11 +420,14 @@ export interface MadeDungeonTag {
 export function readMadeDungeonTags(text: string): MadeDungeonTag[] {
   const tags: MadeDungeonTag[] = [];
   for (const [, kind, does, rest] of text.matchAll(
-    /\[(map|trap):\s{0,4}(unlock|open|found|disarmed)\s([^[\]]{1,200})\]/giu,
+    /\[(map|trap|secret):\s{0,4}(unlock|open|found|disarmed)\s([^[\]]{1,200})\]/giu,
   )) {
-    const id = /\bid\s{0,2}=\s{0,2}"?([dct]\d{1,2})\b/iu.exec(rest!)?.[1]?.toLowerCase();
+    const id = /\bid\s{0,2}=\s{0,2}"?([dcth]\d{1,2})\b/iu.exec(rest!)?.[1]?.toLowerCase();
     const said = does!.toLowerCase() as MadeDungeonTag["does"];
-    if (!id || (kind!.toLowerCase() === "trap") !== (said === "found" || said === "disarmed")) continue;
+    const sort = kind!.toLowerCase();
+    // a secret is only found, and only a secret's id is; a trap is found or made harmless; the map opens and unlocks
+    if (!id || (sort === "secret") !== id.startsWith("h") || (sort === "secret" && said !== "found")) continue;
+    if (sort !== "secret" && (sort === "trap") !== (said === "found" || said === "disarmed")) continue;
     const place = /\bplace\s{0,2}=\s{0,2}"([^"]{1,160})"/iu.exec(rest!)?.[1]?.trim();
     tags.push({ does: said, id, ...(place ? { place } : {}) });
   }
@@ -405,6 +453,7 @@ export function madeDungeonWithTag(map: GameDungeonMap, tag: MadeDungeonTag): Ga
         : {}),
     };
   if (does === "open") return map;
+  if (id.startsWith("h")) return gameDungeonSecretFound(map, id);
   const traps = (map.traps ?? []).flatMap((trap) =>
     trap.id !== id ? [trap] : does === "disarmed" ? [] : [{ ...trap, found: true as const }],
   );

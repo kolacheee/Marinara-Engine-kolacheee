@@ -13,6 +13,7 @@ import {
   gameDungeonChestSchema,
   gameDungeonDoorSchema,
   gameDungeonStrangerSchema,
+  gameDungeonSecretSchema,
   gameDungeonThingCells,
   gameDungeonThings,
   madeDungeonWalkText,
@@ -1190,6 +1191,8 @@ export const gameDungeonMapSchema = z
     chests: z.array(gameDungeonChestSchema).max(24).optional(),
     /** People on a generated floor who are not hostile (dungeon-strangers.ts). */
     strangers: z.array(gameDungeonStrangerSchema).max(4).optional(),
+    /** Hidden doors and rooms on a generated floor (dungeon-secrets.ts). */
+    secrets: z.array(gameDungeonSecretSchema).max(4).optional(),
     /** The foes it was drawn with (dungeon-foes.ts); `gameDungeonFoes` says which are left. */
     foes: gameDungeonFoesSchema.optional(),
     // As small as a map made by hand may be (WORLD_MAP_MAX's floor, map editor Phase 3).

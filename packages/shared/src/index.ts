@@ -211,6 +211,7 @@ export * from "./features/world/sites.js";
 export * from "./features/world/made-dungeon.js";
 export * from "./features/world/dungeon-finds.js";
 export * from "./features/world/dungeon-strangers.js";
+export * from "./features/world/dungeon-secrets.js";
 export * from "./features/world/dungeon-foe-schema.js";
 export * from "./features/world/dungeon-foes.js";
 export * from "./features/world/told-foes.js";

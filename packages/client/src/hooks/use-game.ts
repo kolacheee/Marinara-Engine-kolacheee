@@ -1922,6 +1922,32 @@ export function useDungeonMeet() {
 }
 
 /** Opening the door or chest the party stands beside, on a map made by hand: with the key it carries, or not at all. */
+/** The party searches the walls where it stands for hidden doors (dungeon step 6); the roll is the game's own. */
+export function useDungeonSearch() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; map: string }) =>
+      api.post<{
+        found: Array<"shortcut" | "room">;
+        why?: "untrained";
+        check?: { skill: string; total: number };
+        map?: GameDungeonMap;
+        walk?: GameDungeonWalk;
+      }>(`/game/${data.chatId}/map/search`, { map: data.map }),
+    onSuccess: (res, variables) => {
+      if (!res.map || !res.walk) return;
+      const { map, walk } = res;
+      qc.setQueriesData<{ map: GameDungeonMap | null; walk: GameDungeonWalk | null }>(
+        { queryKey: gameKeys.dungeonMap(variables.chatId) },
+        (old) => (old ? { ...old, map, walk } : old),
+      );
+    },
+    onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
+    },
+  });
+}
+
 export function useDungeonThing() {
   const qc = useQueryClient();
   return useMutation({

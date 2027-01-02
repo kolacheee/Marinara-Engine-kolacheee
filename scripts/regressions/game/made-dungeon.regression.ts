@@ -12,6 +12,9 @@ import {
   compileGameWorld,
   dungeonLore,
   dungeonStrangers,
+  dungeonSecrets,
+  dungeonSecretsPromptText,
+  gameDungeonSecretFound,
   dungeonStrangersPromptText,
   parseWorldKit,
   worldSites,
@@ -294,6 +297,52 @@ assert.equal(dungeonSetForPlace({ name: "The Lucky Star", tags: ["saloon"] }, "j
   }
   assert.ok(prisoners >= 5 && rivals >= 3, `raiders keep prisoners and rival parties turn up (${prisoners}, ${rivals})`);
   assert.deepEqual(dungeonStrangers(hall, { raiders: false, origin: "keep", names: { ...names, given: [] } }), [], "no names, nobody");
+}
+// Hidden doors (dungeon step 6): a shortcut saves a long walk, a hidden room holds a stash, both stay shut until found,
+// and what was found stays found on the next visit.
+{
+  let shortcuts = 0, rooms = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const base = { ...gameDungeonSiteMap({ setId: "building_keep", name: "Old keep", siteSeed: seed * 1000 + 7, id: `s${seed}` }), place: `k${seed}` };
+    const floor = { ...base, ...dungeonFinds(base, { loot, coin: "copper" }) };
+    const hid = dungeonSecrets(floor, { loot, coin: "copper" });
+    assert.deepEqual(dungeonSecrets(floor, { loot, coin: "copper" }), hid, "the same floor, the same secrets");
+    if (!hid.secrets) continue;
+    const map = { ...floor, ...hid };
+    const cells = dungeonFromGameDungeonMap(map);
+    for (const secret of map.secrets!) {
+      assert.notEqual(cells.ground[secret.y * cells.width + secret.x], "floor", "a secret door is shut until found");
+      const opened = gameDungeonSecretFound(map, secret.id);
+      const after = dungeonFromGameDungeonMap(opened);
+      assert.equal(after.ground[secret.y * after.width + secret.x], "floor", "found, the door opens");
+      assert.ok(opened.secrets!.find((each) => each.id === secret.id)!.found);
+      if (secret.kind === "shortcut") {
+        shortcuts++;
+const len = 1 + (secret.room ? secret.room.w * secret.room.h : 0);
+        const across = !secret.room ? after.ground[(secret.y - 1) * after.width + secret.x] === "floor" && after.ground[(secret.y + 1) * after.width + secret.x] === "floor" : secret.room.h > 1;
+        const [a, b] = across
+          ? [{ x: secret.x, y: secret.y - 1 }, { x: secret.x, y: secret.y + len }]
+          : [{ x: secret.x - 1, y: secret.y }, { x: secret.x + len, y: secret.y }];
+        assert.ok((dungeonPath(cells, a, b)?.length ?? 99) >= 12 && dungeonPath(after, a, b)!.length <= len + 1, "a shortcut saves a long walk");
+      } else {
+        rooms++;
+        assert.ok(secret.stash && !map.chests!.some((chest) => chest.id === secret.stash!.id), "the stash is not on the map before");
+        assert.ok(opened.chests!.some((chest) => chest.id === secret.stash!.id), "found, the stash is on the map");
+        const side = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => ({ x: secret.x + dx!, y: secret.y + dy! })).find((c) => cells.ground[c.y * cells.width + c.x] === "floor")!;
+        assert.ok(dungeonPath(after, side, secret.room!.x === secret.stash.x && secret.room!.y === secret.stash.y ? { x: secret.room!.x + 1, y: secret.room!.y } : secret.room!), "the party can walk in beside the stash");
+      }
+      // the Game Master's tag opens it as well, and the next visit finds it open
+      const tagged = madeDungeonWithTag(map, readMadeDungeonTags(`[secret: found id="${secret.id}"]`)[0]!);
+      assert.ok(tagged.secrets!.find((each) => each.id === secret.id)!.found, "the tag opens it");
+      const stored = madeDungeonPatch({}, opened, map);
+      const again = { ...floor, ...dungeonSecrets(floor, { loot, coin: "copper", metadata: stored as Record<string, unknown> }) };
+      assert.ok(again.secrets!.find((each) => each.id === secret.id)!.found, "found stays found");
+    }
+    assert.match(dungeonSecretsPromptText(map, ["Perception"]), /HIDDEN ON THIS MAP[\s\S]*Perception check/u);
+  }
+  assert.ok(shortcuts >= 5 && rooms >= 5, `keeps get shortcuts and hidden rooms (${shortcuts}, ${rooms})`);
+  const cave = { ...gameDungeonSiteMap({ setId: "cave_rock", name: "Cave", siteSeed: 5, id: "cv" }), place: "cv" };
+  assert.ok(!(dungeonSecrets(cave, { loot }).secrets ?? []).some((secret) => secret.kind === "room"), "no hidden rooms in caves");
 }
 console.log("made-dungeon ok");
 

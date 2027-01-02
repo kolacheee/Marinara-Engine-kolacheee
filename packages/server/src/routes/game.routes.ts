@@ -136,7 +136,7 @@ import { createGameSceneMusic } from "../services/spotify/game-spotify-music.ser
 import { createChatsStorage } from "../services/storage/chats.storage.js";
 import { createGameSceneVideosStorage } from "../services/storage/game-scene-videos.storage.js";
 import { sendValidatedMediaFile } from "../utils/media-file-security.js";
-import { useMadeDungeonThing } from "../services/game/made-dungeon.service.js";
+import { useMadeDungeonThing, searchDungeonWalls } from "../services/game/made-dungeon.service.js";
 import { notFound } from "../utils/not-found.js";
 
 /** Route-level body ceiling for the experience-state import (#5405): the PUT's per-save formula
@@ -739,6 +739,14 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       })
       .parse(req.body);
     return sendGameServiceResult(reply, await useMadeDungeonThing(app.db, req.params.chatId, body));
+  });
+
+  // POST /game/:chatId/map/search: the party searches the walls where it stands for hidden doors (dungeon step 6).
+  app.post<{ Params: { chatId: string } }>("/:chatId/map/search", async (req, reply) => {
+    const body = z
+      .object({ map: z.string().min(1).max(80), who: z.string().trim().min(1).max(80).optional() })
+      .parse(req.body);
+    return sendGameServiceResult(reply, await searchDungeonWalls(app.db, req.params.chatId, body));
   });
 
   // POST /game/:chatId/map/stairs: the party takes the stairs it stands on (owner 2026-11-13: separate

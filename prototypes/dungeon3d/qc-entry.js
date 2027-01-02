@@ -36,6 +36,12 @@ if (Q.get('finds') === '1') {
   finds = kept.chests || []; doors = kept.doors || [];
   if (kept.props !== undefined) map = S.dungeonFromGameDungeonMap(kept);
 }
+// secrets=1: the hidden doors on this floor (dungeon-secrets.ts), still shut; secrets=found: every one found and open
+let secrets = [];
+if (Q.has('secrets')) { const st = Q.get('setting') || 'high_fantasy', loot = S.WORLD_STARTER_KITS.find((k) => k.id === st)?.loot || S.worldLootWords(null, 'fantasy');
+  kept = { ...kept, place: kept.place || 'qc', ...S.dungeonSecrets({ ...kept, place: kept.place || 'qc' }, { loot, coin: 'copper' }) }; secrets = kept.secrets || [];
+  if (Q.get('secrets') === 'found') for (const h of secrets) kept = S.gameDungeonSecretFound(kept, h.id);
+  finds = kept.chests || finds; map = S.dungeonFromGameDungeonMap(kept); }
 const set = S.DUNGEON_SETS.find((s) => s.id === map.set);
 // ASCII plan: # wall, ~ liquid, . floor, digits = prop slot, E = way in, L = link, T = trap, room letters in a legend
 const W = map.width, rows = [];
@@ -57,8 +63,11 @@ const atQ0 = Q.get('at') || 'entrance';
 // at=find (or find2...): beside that find, on the open cell nearest the camera side
 const findAt = (() => { const m = /^(find|door)(\d*)$/.exec(atQ0); const list = m?.[1] === 'door' ? doors : finds; if (!m || !list.length) return null; const f = list[Math.min(list.length, +(m[2] || 1)) - 1]; const open = (x, y) => map.ground[y * W + x] === 'floor' && map.props[y * W + x] < 0;
   for (const [dx, dy] of [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1]]) if (open(f.x + dx, f.y + dy)) return { x: f.x + dx, y: f.y + dy }; return null; })();
-const atQ = findAt ? 'entrance' : atQ0;
-const at = findAt ? findAt : atQ === 'auto' ? roomy() : atQ === 'entrance' ? (kept.at || map.entrance) : atQ === 'heart' ? freeIn(map.rooms[Math.max(0, names.findIndex((r) => r.heart))] || map.rooms[0]) : /^room\d+$/.test(atQ) ? freeIn(map.rooms[+atQ.slice(4) - 1] || map.rooms[0]) : (([x, y]) => ({ x: +x, y: +y }))(atQ.split(','));
+/* at=secret (or secret2): on the open side of that hidden door, nearest the camera */
+const secretAt = (() => { const m = /^secret(\d*)$/.exec(atQ0); if (!m || !secrets.length) return null; const h = secrets[Math.min(secrets.length, +(m[1] || 1)) - 1]; const open = (x, y) => map.ground[y * W + x] === 'floor' && map.props[y * W + x] < 0;
+  for (const [dx, dy] of [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, 2], [0, -1]]) if (open(h.x + dx, h.y + dy) && !(h.room && h.x + dx >= h.room.x && h.x + dx < h.room.x + h.room.w && h.y + dy >= h.room.y && h.y + dy < h.room.y + h.room.h)) return { x: h.x + dx, y: h.y + dy }; return null; })();
+const atQ = findAt || secretAt ? 'entrance' : atQ0;
+const at = findAt || secretAt ? (findAt || secretAt) : atQ === 'auto' ? roomy() : atQ === 'entrance' ? (kept.at || map.entrance) : atQ === 'heart' ? freeIn(map.rooms[Math.max(0, names.findIndex((r) => r.heart))] || map.rooms[0]) : /^room\d+$/.test(atQ) ? freeIn(map.rooms[+atQ.slice(4) - 1] || map.rooms[0]) : (([x, y]) => ({ x: +x, y: +y }))(atQ.split(','));
 // a cave's gathering nodes as the game seeds them, near the party for a look (the region is unknown here: copper and a herb)
 const gather = [];
 if (/^cave_/.test(map.set)) for (let y = 1; y < map.height - 1 && gather.length < 4; y++) for (let x = 1; x < map.width - 1 && gather.length < 4; x++) {
@@ -73,5 +82,5 @@ api?.setTurn(n('turn', 0), !Q.has('swing')); if (Q.has('swing')) globalThis.__d3
 const strangers = Q.has('strangers') ? S.dungeonStrangers(kept, { raiders: Q.get('strangers') === 'raiders', origin: S.dungeonSiteOrigin(kept.set, kept.name), names: { given: ['Ama', 'Tobin', 'Mira', 'Oswin', 'Bryn', 'Calla'], family: ['Holt', 'Drey'], order: 'given-family' } }) : [];
 if (strangers.length) { const W0 = kept.width, openAt = (x, y) => kept.ground[y * W0 + x] === '.' && kept.props[y * W0 + x] === '-';
   api.setPeople(strangers.flatMap((g) => { const cells = [[0, 0], [1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]].map(([dx, dy]) => ({ x: g.x + dx, y: g.y + dy })).filter((c, i) => i === 0 || openAt(c.x, c.y)); return g.names.slice(0, cells.length).map((name, i) => ({ id: g.id + '-' + i, x: cells[i].x, y: cells[i].y, sheet: null })); })); if (at) api.place(at); }
-window.__qc = { map, kept, finds, doors, text, rooms: map.rooms.length, at, api, strangers, strangersText: S.dungeonStrangersPromptText({ ...kept, strangers }) };
+window.__qc = { map, kept, finds, doors, secrets, text, rooms: map.rooms.length, at, api, strangers, strangersText: S.dungeonStrangersPromptText({ ...kept, strangers }) };
 setTimeout(() => (document.body.dataset.ready = '1'), 300);

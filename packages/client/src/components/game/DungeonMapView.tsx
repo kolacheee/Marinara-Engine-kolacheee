@@ -15,6 +15,7 @@ import {
   Pickaxe,
   RotateCcw,
   RotateCw,
+  Search,
   Sprout,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -60,6 +61,7 @@ import {
   useDungeonMap,
   useDungeonMeet,
   useDungeonStairs,
+  useDungeonSearch,
   useDungeonThing,
   useDungeonWalk,
   useOverworld,
@@ -279,6 +281,7 @@ export function DungeonMapView({
   const drawTile = useOverworldAtlas("dungeon", pack === null ? undefined : pack);
   const walkMutation = useDungeonWalk();
   const thingMutation = useDungeonThing();
+  const searchMutation = useDungeonSearch();
   const gatherMutation = useOverworldAct();
   const meetMutation = useDungeonMeet();
   /** Everybody hostile where they are now, for the flat view; the 3D scene is handed them as they move. */
@@ -968,6 +971,20 @@ export function DungeonMapView({
         duration: TRAP_TOLD_MS,
       });
   };
+  /** Searches the walls where the party stands for hidden doors. */
+  const searchWalls = async () => {
+    if (!kept || searchMutation.isPending) return;
+    let result;
+    try {
+      result = await searchMutation.mutateAsync({ chatId, map: kept.id });
+    } catch (error) {
+      toastError(error, t("game.dungeon.searchFailed"));
+      return;
+    }
+    if (result.why === "untrained") toast.info(t("game.dungeon.searchUntrained"));
+    else if (result.found.length) toast.success(t("game.dungeon.searchFound", { count: result.found.length }));
+    else if (result.check) toast.info(t("game.dungeon.searchNothing", result.check));
+  };
   const openThingRef = useRef<typeof openThing | null>(null);
   openThingRef.current = openThing;
 
@@ -1353,6 +1370,18 @@ export function DungeonMapView({
         )}
         {view3d && (
           <div className="flex justify-end gap-1.5">
+            {kept && !kept.hand && kept.rooms.length > 0 && (
+              <button
+                type="button"
+                onClick={() => void searchWalls()}
+                disabled={walking || searchMutation.isPending}
+                className="gm-chip min-h-11 disabled:opacity-50"
+                title={t("game.dungeon.searchHint")}
+              >
+                <Search size={16} aria-hidden="true" />
+                {t("game.dungeon.search")}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setTurn((was) => (was + 3) % 4)}

@@ -7,6 +7,8 @@ import {
   dungeonHoldersRaid,
   dungeonSiteOrigin,
   dungeonStrangers,
+  dungeonSecrets,
+  gameDungeonSecretFound,
   worldSpareNames,
   dungeonLore,
   dungeonSetForHandMap,
@@ -118,8 +120,13 @@ export async function dungeonFindsFor(db: DB, chatId: string, metadata: Record<s
     // the sub-setting's condition (ivy in a zombie city, frost in a nuclear winter), drawn and told on every floor
     ...(kit?.variant && !map.hand ? { variant: kit.variant } : {}),
     // A ruleset that keeps the Engine's own items out has none of these names in its book: its finds are coin only.
-    ...withStrangers(map, dungeonFinds(map, { loot, coin, traps: traps.length > 0, items: !off, metadata: fresh, lore: loreFor(map, fresh) }), fresh),
+    ...withStrangers(map, withSecrets(map, dungeonFinds(map, { loot, coin, traps: traps.length > 0, items: !off, metadata: fresh, lore: loreFor(map, fresh) }), fresh), fresh),
   });
+  // Hidden doors and rooms (dungeon step 6), laid after the doors and chests so a stash never takes a chest's id.
+  function withSecrets(map: GameDungeonMap, finds: Partial<GameDungeonMap>, fresh: Record<string, unknown>): Partial<GameDungeonMap> {
+    if (map.hand) return finds;
+    return { ...finds, ...dungeonSecrets({ ...map, ...finds }, { loot, coin, items: !off, metadata: fresh }) };
+  }
   // People who are not hostile (dungeon step 5), placed once the doors and chests are, so what they know is true.
   function withStrangers(map: GameDungeonMap, finds: Partial<GameDungeonMap>, fresh: Record<string, unknown>): Partial<GameDungeonMap> {
     if (map.hand || !kit) return finds;
@@ -241,6 +248,60 @@ export async function writeDungeonLetters(db: DB, chatId: string): Promise<void>
   }
 }
 
+/** The skills a search for hidden doors is rolled with, where the game's rules name none for traps. */
+const DUNGEON_SEARCH_SKILLS = ["Perception", "Investigation", "Search", "Awareness", "Notice", "Alertness", "Wisdom"];
+
+/**
+ * The party searches the walls where it stands (dungeon step 6): one check by the game's own rules against every hidden
+ * door within a few cells, rolled here with no model call. A door found opens on the map, and the story hears what came
+ * of the search with the party's next message.
+ */
+export async function searchDungeonWalls(db: DB, chatId: string, body: { map?: string; who?: string }) {
+  const held = await partyHeld(db, chatId);
+  if (held) return held;
+  const chats = createChatsStorage(db);
+  const meta = parseMeta((await chats.getById(chatId))?.metadata);
+  const map = gameDungeonMapFromMetadata(meta);
+  if (!map || (body.map && body.map !== map.id)) return new GameRouteRefusal(409, { error: "The party is not on that map." });
+  const near = (map.secrets ?? []).filter((secret) => !secret.found && Math.max(Math.abs(secret.x - map.at.x), Math.abs(secret.y - map.at.y)) <= 4);
+  const skills = [...(await gameTrapSkills(meta)), ...DUNGEON_SEARCH_SKILLS];
+  let check: Awaited<ReturnType<typeof resolveChatSkillCheck>> | null = null;
+  for (const skill of skills) {
+    try {
+      // (with nothing hidden near, the roll still happens, so a search tells the player nothing by itself)
+      check = await resolveChatSkillCheck(db, chatId, { skill, dc: near[0]?.dc ?? WORLD_SEARCH_DC, ...(body.who ? { who: body.who } : {}) });
+      break;
+    } catch (error) {
+      if (!(error instanceof SkillCheckUntrainedError)) throw error;
+    }
+  }
+  if (!check) return { found: [] as string[], why: "untrained" as const };
+  const roll = { skill: check.skill, total: check.total };
+  const found = near.filter((secret) => check!.total >= secret.dc);
+  let after: { map: GameDungeonMap; walk: GameDungeonWalk } | null = null;
+  await chats.patchMetadata(chatId, (fresh) => {
+    const now = gameDungeonMapFromMetadata(fresh);
+    if (!now || now.id !== map.id) return {};
+    let opened = now;
+    for (const secret of found) opened = gameDungeonSecretFound(opened, secret.id);
+    const pending = gameDungeonWalkFromMetadata(fresh);
+    const before = pending?.map === now.id ? pending : undefined;
+    const line = found.length
+      ? `They searched the walls (${roll.skill} ${roll.total}) and found ${found.map((secret) => (secret.kind === "room" ? "a secret door into a small hidden room" : "a secret door that is a shortcut")).join(" and ")}.`
+      : `They searched the walls (${roll.skill} ${roll.total}) and found nothing.`;
+    const walk: GameDungeonWalk = {
+      ...(before ?? { map: now.id, from: now.at, to: now.at, minutes: 0, cells: 0 }),
+      id: crypto.randomUUID(),
+      ...(now.place ? { place: now.place } : {}),
+      did: [...(before?.did ?? []), line].slice(-60),
+    };
+    after = { map: opened, walk };
+    return { gameDungeonMap: opened, gameDungeonWalk: walk, ...madeDungeonPatch(fresh, opened, now) };
+  });
+  return { found: found.map((secret) => secret.kind), check: roll, ...(after ?? {}) };
+}
+const WORLD_SEARCH_DC = 15;
+
 /** The map drawn by hand of the place the Game Master names, for `[map:]`. */
 export function madeDungeonNamed(
   world: GameWorld,
@@ -285,7 +346,7 @@ async function storyGifts(db: DB, chatId: string): Promise<string[]> {
 /** The party opens a door or a chest of the map it is on. `forced` is the story's or the Game Master's say, whatever the
  *  lock and wherever on the map the party stands. */
 /** A hand-made map, or a generated one given doors or containers when the party went in. */
-const hasMadeThings = (map: GameDungeonMap) => !!(map.hand || map.chests?.length || map.doors?.length);
+const hasMadeThings = (map: GameDungeonMap) => !!(map.hand || map.chests?.length || map.doors?.length || map.secrets?.length);
 
 export async function useMadeDungeonThing(
   db: DB,

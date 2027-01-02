@@ -49,6 +49,12 @@ export function dungeonStrangers(map: GameDungeonMap, input: DungeonStrangerInpu
   for (const chest of map.chests ?? [])
     if (chest.trap && !chest.empty) facts.push(`the ${chest.name} in ${where(chest.x, chest.y)} is trapped (${chest.trap.what})`);
   if (map.down) facts.push(`the way down to the next floor is in ${where(map.down.x, map.down.y)}`);
+  // A secret someone who lives or is held here would know of (dungeon step 6) comes first.
+  for (const secret of map.secrets ?? []) {
+    if (secret.found) continue;
+    const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => area(secret.x + dx!, secret.y + dy!)).find((n) => n > 0);
+    facts.unshift(`there is a secret door in a wall of ${near ? `area ${near}` : "a passage"}, ${secret.kind === "room" ? "into a small hidden room" : "which is a shortcut"}`);
+  }
   // (else the best of the floor's containers: the one holding the most)
   const best = [...(map.chests ?? [])].filter((chest) => !chest.empty).sort((a, b) => b.holds.length - a.holds.length)[0];
   if (best && !facts.length) facts.push(`the ${best.name} in ${where(best.x, best.y)} holds the best things on this floor`);
