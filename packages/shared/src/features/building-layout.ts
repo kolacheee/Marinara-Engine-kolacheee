@@ -255,12 +255,12 @@ export const BUILDING_CATALOGUE: readonly BuildingCataloguePiece[] = Object.free
     [
       ["pallet", "beds", 1, 2], ["bed", "beds", 1, 2], ["bunk", "beds", 1, 2], ["greatbed", "beds", 2, 2], ["kingbed", "beds", 2, 2], ["cradle", "beds", 1, 1],
       ["stool", "seats", 1, 1], ["chair", "seats", 1, 1], ["settle", "seats", 2, 1], ["form", "seats", 2, 1],
-      ["table", "tables", 2, 1], ["longtable", "tables", 3, 1], ["desk", "tables", 1, 1], ["sideboard", "tables", 2, 1],
-      ["chest", "storage", 1, 1], ["coffer", "storage", 1, 1], ["cupboard", "storage", 1, 1], ["shelf", "storage", 1, 1], ["dresser", "storage", 2, 1], ["barrel", "storage", 1, 1], ["crate", "storage", 1, 1], ["clothshelf", "storage", 2, 1],
+      ["table", "tables", 2, 1], ["longtable", "tables", 3, 1], ["desk", "tables", 1, 1], ["sideboard", "tables", 2, 1], ["counter", "tables", 3, 1],
+      ["chest", "storage", 1, 1], ["coffer", "storage", 1, 1], ["cupboard", "storage", 1, 1], ["shelf", "storage", 1, 1], ["dresser", "storage", 2, 1], ["barrel", "storage", 1, 1], ["stillage", "storage", 2, 1], ["crate", "storage", 1, 1], ["clothshelf", "storage", 2, 1],
       ["candlestand", "light", 1, 1], ["brazier", "light", 1, 1],
       ["washstand", "comfort", 1, 1], ["closestool", "comfort", 1, 1], ["washtub", "comfort", 1, 1],
       ["flairrug", "decor", 2, 1], ["flairplant", "decor", 1, 1], ["flairbooks", "decor", 1, 1], ["hanging", "decor", 3, 1], ["stage", "decor", 3, 2],
-      ["stove", "kitchen", 2, 1],
+      ["stove", "kitchen", 2, 1], ["oven", "kitchen", 2, 2],
     ] as Array<[string, BuildingCatalogueGroup, number, number]>
   ).map(([type, group, w, h]) => ({ type, group, w, h })),
 );
@@ -273,7 +273,13 @@ export const BUILDING_PIECE_QUALITY_SPECS: Readonly<Record<BuildingPieceQuality,
   Object.freeze({ plain: { price: 1, woodworking: 0 }, fine: { price: 1.6, woodworking: 4 }, masterwork: { price: 2.5, woodworking: 7 } });
 /** A new piece's price in the place's money (whole coins), by its size and how well it's made. */
 export const buildingPiecePrice = (type: string, w: number, h: number, quality: BuildingPieceQuality, dayFood: number) =>
-  Math.max(1, Math.round(buildingPieceDays(type, w, h) * BUILDING_PIECE_QUALITY_SPECS[quality].price * dayFood));
+  Math.max(
+    1,
+    Math.round(Math.max(buildingPieceDays(type, w, h), BUILDING_STATION_PIECE_DAYS[type] ?? 0) * BUILDING_PIECE_QUALITY_SPECS[quality].price * dayFood),
+  );
+/** Catalogue pieces that are a building's station once saved, priced as the company prices installing one
+ *  (companyStations: 20 days of food for a stove). */
+export const BUILDING_STATION_PIECE_DAYS: Readonly<Record<string, number>> = Object.freeze({ stove: 20 });
 
 /** The first catalogue piece that answers a room's need, for furnishing it. */
 export function buildingPieceFor(need: BuildingRoomNeed): BuildingCataloguePiece | undefined {

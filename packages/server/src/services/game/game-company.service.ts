@@ -1851,6 +1851,13 @@ export function createGameCompany(db: DB) {
                 if (wood < BUILDING_PIECE_QUALITY_SPECS[b.quality].woodworking) throw refused("needs-woodworker");
                 cost += buildingPiecePrice(piece.type, piece.w, piece.h, b.quality, money.everyday);
               }
+              // a stove bought in build mode is the building's cooking station, priced as one (playtest 2027-01-02: a
+              // stove placed there didn't count for a tavern or a food place)
+              if (
+                (action.bought ?? []).some((b) => b.type === "stove") &&
+                !companyCanInstall(building, "stove", companyStations(place.world, money.everyday).map((o) => o.kind))
+              )
+                building.stations.push("stove");
               // damage and loss: a broken piece is mended for a quarter of its price; the save can't mend more than it pays for
               const mended = action.mended ?? [];
               if (
@@ -1939,6 +1946,14 @@ export function createGameCompany(db: DB) {
               pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "trade") {
               if (!building) throw refused("needs-building");
+              // a new trade (or closing one) refits the rooms: pieces, room names and inner walls laid out for the old
+              // rooms don't fit the new ones, so they start over from the fit-out (the yard stays). The panel warns first.
+              if ((building.trade ?? null) !== action.trade && building.layout) {
+                // walls the builders are still paid to put up would land in the wrong rooms: wait for them
+                if (building.layout.wallsPending?.length) throw refused("walls-building");
+                const { floors: _f, rooms: _r, walls: _w, wallsPending: _p, ...kept } = building.layout;
+                building.layout = kept;
+              }
               if (action.trade === null) {
                 const was = building.tradeName || (building.trade ? companyTradeWords(building.trade) : "");
                 delete building.trade;

@@ -159,6 +159,8 @@ function CompanyBusiness({
   const id = companyBuildingId(building);
   const trades = (view.trades ?? []).filter((each) => each.buildingId === id);
   const [name, setName] = useState(building.tradeName ?? "");
+  // a new trade refits the rooms, so the player is told before it happens (playtest 2027-01-02: beds vanished unasked)
+  const [asked, setAsked] = useState<string | null>(null);
   if (building.kind === "field" || !trades.length) return null;
   const pick = (trade: string) =>
     send({
@@ -167,11 +169,25 @@ function CompanyBusiness({
       trade: trade || null,
       ...(trade && name.trim() ? { name: name.trim() } : {}),
     });
+  // stations a trade still needs, installable right here (playtest 2027-01-02: the Install buttons were out of sight)
+  const missing = [
+    ...new Set(
+      trades.flatMap((each) => {
+        const station = view.stations.find((offer) => each.reason === `needs-${offer.kind}`);
+        return station && !building.stations.includes(station.kind) ? [station.kind] : [];
+      }),
+    ),
+  ];
+  const askedWords = asked === "" ? t("game.company.business.none") : trades.find((each) => each.trade === asked)?.words;
   return (
     <div className="gm-proprow">
       <label>
         {t("game.company.business.label")}{" "}
-        <select value={building.trade ?? ""} disabled={busy} onChange={(e) => pick(e.target.value)}>
+        <select
+          value={building.trade ?? ""}
+          disabled={busy}
+          onChange={(e) => (building.kind === "home" || building.layout ? setAsked(e.target.value) : pick(e.target.value))}
+        >
           <option value="">{t("game.company.business.none")}</option>
           {trades.map((each) => (
             <option key={each.trade} value={each.trade} disabled={!!each.reason}>
@@ -185,6 +201,46 @@ function CompanyBusiness({
           ))}
         </select>
       </label>
+      {asked !== null ? (
+        <div className="gm-proprow" role="alert">
+          <small>{t(asked ? "game.company.business.refit" : "game.company.business.refitClose", { trade: askedWords ?? "" })}</small>
+          <button
+            type="button"
+            className="gm-button is-small is-primary"
+            disabled={busy}
+            onClick={() => {
+              pick(asked);
+              setAsked(null);
+            }}
+          >
+            {t(asked ? "game.company.business.refitYes" : "game.company.business.refitCloseYes", { trade: askedWords ?? "" })}
+          </button>
+          <button type="button" className="gm-button is-small" onClick={() => setAsked(null)}>
+            {t("game.company.business.refitNo")}
+          </button>
+        </div>
+      ) : null}
+      {missing.map((kind) => {
+        const offer = view.stations.find((each) => each.kind === kind)!;
+        return (
+          <button
+            type="button"
+            key={kind}
+            className="gm-button is-small"
+            disabled={busy}
+            onClick={() => send({ action: "install", buildingId: id, station: kind })}
+          >
+            {t("game.company.business.installFor", {
+              station: offer.words,
+              price: worldHomeSaid(offer.price, view.company.currency),
+              trades: trades
+                .filter((each) => each.reason === `needs-${kind}`)
+                .map((each) => each.words)
+                .join(", "),
+            })}
+          </button>
+        );
+      })}
       {building.trade ? (
         <>
           <label>
