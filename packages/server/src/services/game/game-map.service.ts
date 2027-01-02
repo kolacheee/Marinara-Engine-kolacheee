@@ -229,6 +229,7 @@ export function createGameMaps(db: DB) {
     // #10341: read, change and write the map inside the per-chat metadata queue, so a save that lands in
     // between (Chat Settings, a map being generated) is not overwritten with an older copy of the chat.
     let movedMap: GameMap | null = null;
+    let movedTo: string | null = null;
     const saved = await chats.patchMetadata(chatId, async (current) => {
       const maps = getGameMapsFromMeta(current);
       const targetMapId =
@@ -262,6 +263,7 @@ export function createGameMaps(db: DB) {
         typeof position === "string"
           ? (updatedMap.nodes?.find((node) => node.id === position)?.label ?? position)
           : (updatedMap.cells?.find((cell) => cell.x === position.x && cell.y === position.y)?.label ?? null);
+      movedTo = explicitLocation;
 
       const hydratedMeta = await buildHydratedGameMeta(chatId, withActiveGameMapMeta(current, updatedMap), {
         explicitLocation,
@@ -286,6 +288,9 @@ export function createGameMaps(db: DB) {
       };
     });
     if (!saved) throw new Error("Chat not found");
+    // The tracker's place follows the move. Left as it was, the next hydration put the party back where the tracker
+    // last said, and the Game Master kept telling the old place.
+    if (movedTo) await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { location: movedTo });
     const finalMeta = parseMeta(saved.metadata);
 
     return {
@@ -448,8 +453,12 @@ export function createGamePlaces(db: DB) {
     // a space weather the prose told counts only out in space (the same words on a planet are a story's, not the sky's)
     const told = spaceTold ? normalizeWeatherType(spaceTold) : null;
     // (and an alien sky's own rain or snow only on a world that has it: "methane snow" on an ice world)
-    const alien = told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
-    if (told && (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)) {
+    const alien =
+      told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
+    if (
+      told &&
+      (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)
+    ) {
       wanted = told;
       weather = await gameWeatherNow(db, chatId, meta, { location, wanted, story });
     }
@@ -533,7 +542,9 @@ export function createGamePlaces(db: DB) {
     if (held) return held;
     if (gameDungeonMapFromMetadata(parseMeta(chat.metadata)))
       return new GameRouteRefusal(409, { error: "The party is on a map, not in the streets." });
-    await chats.patchMetadata(chatId, () => ({ gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) } }));
+    await chats.patchMetadata(chatId, () => ({
+      gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) },
+    }));
     return { n: body.n };
   };
 

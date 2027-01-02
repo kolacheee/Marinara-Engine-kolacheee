@@ -323,6 +323,10 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameBonds",
   "gameFriends",
   "gameRomanceNever",
+  // What everyone remembers from earlier sessions, and the player's edits to it (game-memories.ts). A load does not
+  // take back memories that this session's later replies told: those are read again from the replies, as bonds are.
+  "gameMemories",
+  "gameMemoryEdits",
 ] as const;
 
 /**

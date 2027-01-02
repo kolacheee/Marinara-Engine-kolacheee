@@ -6,6 +6,7 @@ import {
   type GameNpc,
   gameRouteEntryIndexSchema,
   gameRouteJournalEntriesBodySchema,
+  gameMemoryEdits,
 } from "@marinara-engine/shared";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { parseMeta } from "./game-chat-records.js";
@@ -24,6 +25,8 @@ import {
 import { GameRouteRefusal } from "./game-request-results.js";
 import type { DB } from "../../db/connection.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
+import { readGameBondPairs } from "./game-bonds.service.js";
+import { readGameMemories } from "./game-memories.service.js";
 
 export function createGameJournal(db: DB) {
   const { buildHydratedGameMeta } = createGameMetaLoaders(db);
@@ -95,7 +98,18 @@ export function createGameJournal(db: DB) {
       }
       const sessionNumber = (meta.gameSessionNumber as number) ?? 1;
       const playerNotes = (meta.gamePlayerNotes as string) ?? "";
-      return { journal, recap: buildStructuredRecap(journal, sessionNumber), playerNotes };
+      const bonds = await readGameBondPairs(db, chatId, meta).catch(() => []);
+      const memories = Object.values(readGameMemories(meta, await chats.listMessages(chatId).catch(() => []))).map(
+        (person) => ({ ...person, memories: [...person.memories].reverse() }),
+      );
+      return {
+        journal,
+        recap: buildStructuredRecap(journal, sessionNumber),
+        playerNotes,
+        bonds,
+        memories,
+        memoryEdits: gameMemoryEdits(meta),
+      };
     });
 
   const editJournalEntry = async (

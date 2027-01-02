@@ -76,6 +76,8 @@ import {
 import { loadGameInventoryItemBook } from "./game-inventory.service.js";
 import { withoutSessionAdvancedMemory } from "../advanced-memory.js";
 import { isGameMasterReply, gameRepliesBefore } from "./game-market.service.js";
+import { carriedGameBonds } from "./game-bonds.service.js";
+import { GAME_TURN_EXTRA, lastGameMasterReplyExtra, readGameMemories } from "./game-memories.service.js";
 import {
   resolveConnection,
   createGameMainProvider,
@@ -276,6 +278,13 @@ export function createGameSessions(
           latestSessionMessages.filter(isGameMasterReply).map((message) => message.content),
           playerName,
         ),
+        // (the bonds again, with the party's own turns read too: storyCarry reads only the Game Master's replies)
+        gameBonds: await carriedGameBonds(db, latestSession.id, prevMeta, latestSessionMessages),
+        // What everyone remembers, with the player's edits folded in: the new session's edits start empty.
+        gameMemories: readGameMemories(prevMeta, latestSessionMessages),
+        gameMemoryEdits: {},
+        // The last week whose companion time was told, so a week that began just before the new session is still told.
+        gameBondToldWeek: carriedBondToldWeek(prevMeta, latestSessionMessages),
         gameDialogueChatId: null,
         gameCombatChatId: null,
         gameSceneBackground: null,
@@ -429,7 +438,14 @@ export function createGameSessions(
         // Serialize the handoff with those edits. The room coordinator already holds the source queue.
         const saveSessionMetadata = async () => {
           const previousChat = await chats.getById(latestSession.id);
-          if (previousChat) updatedNewMeta.gameGmVoice = parseMeta(previousChat.metadata).gameGmVoice;
+          if (previousChat) {
+            const freshMeta = parseMeta(previousChat.metadata);
+            updatedNewMeta.gameGmVoice = freshMeta.gameGmVoice;
+            // (and the memories with the Journal edits made while the recap was written,
+            // read from the replies as they are now, so a swipe changed during the recap counts)
+            const freshMessages = await chats.listMessages(latestSession.id);
+            updatedNewMeta.gameMemories = readGameMemories(freshMeta, freshMessages);
+          }
           await chats.updateMetadata(newChat.id, updatedNewMeta);
         };
         if (lobby) await saveSessionMetadata();
@@ -1634,4 +1650,15 @@ export function createGameSessions(
     updateCampaignProgression,
     applyCampaignProgressionJson,
   };
+}
+
+/** The last game week whose companion time a Game Master reply told: the session's own last marked reply, or what
+ *  the session carried from the one before it. */
+function carriedBondToldWeek(
+  prevMeta: Record<string, unknown>,
+  messages: Parameters<typeof lastGameMasterReplyExtra>[0],
+): number | null {
+  const told = lastGameMasterReplyExtra(messages)?.[GAME_TURN_EXTRA] as { bondWeek?: unknown } | undefined;
+  if (typeof told?.bondWeek === "number") return told.bondWeek;
+  return typeof prevMeta.gameBondToldWeek === "number" ? prevMeta.gameBondToldWeek : null;
 }

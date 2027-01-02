@@ -111,6 +111,8 @@ export interface GmPromptContext {
   tone: string;
   /** Server-computed time string, e.g. "Day 3, 14:30 (afternoon)" */
   gameTime?: string;
+  /** Where the party is, from its map or else the tracker: one place, so the map, the tracker and the story agree. */
+  gameWhere?: { place: string; justArrived: boolean };
   weatherContext?: string;
   /** Server-computed encounter hint (if encounter was triggered) */
   encounterHint?: string;
@@ -160,6 +162,10 @@ export interface GmPromptContext {
   injuries?: string;
   /** What the last reply told as taken from the party and left in its bags. */
   takenGear?: string;
+  /** How the party members and the player get on, and how to move it (game-bonds.ts). */
+  bondsContext?: string;
+  /** What the people in the scene remember (game-memories.ts). */
+  memoriesContext?: string;
   /** Bestiary creatures the player's latest message names, by their labels: used as written there,
    *  never made up again (an "Enraged River Queen" for the SRD's Giant Crocodile). */
   bestiaryNamed?: string[];
@@ -411,6 +417,18 @@ function buildLatestSessionContinuityLines(summary: SessionSummary): string[] {
   return lines;
 }
 
+/** The name of the place the party stands at on a map, or null when the map does not say. */
+export function gameMapPlaceLabel(map: GameMap): string | null {
+  const at = map.partyPosition;
+  const label =
+    typeof at === "string"
+      ? map.nodes?.find((node) => node.id === at)?.label
+      : at
+        ? map.cells?.find((cell) => cell.x === at.x && cell.y === at.y)?.label
+        : undefined;
+  return label?.trim() || null;
+}
+
 function buildMapStateLines(map: GameMap, playerMoved?: boolean, turnNumber?: number): string[] {
   const lines = [`Area: ${map.name}${map.description ? ` — ${map.description}` : ""}`, `Map type: ${map.type}`];
   const includeDiscovered = playerMoved !== false || (turnNumber ?? 1) <= 1;
@@ -498,7 +516,8 @@ function buildTrackedNpcLines(npcs: GameNpc[]): string[] {
       `rep ${npc.reputation}`,
     ];
     if (npc.notes.length > 0) {
-      parts.push(npc.notes.slice(0, 2).join("; "));
+      // The latest notes: the oldest say nothing of how the NPC stands now.
+      parts.push(npc.notes.slice(-2).join("; "));
     }
     if (npc.unmet) parts.push("not in the story yet");
     if (npc.secret && !npc.dmAdded) parts.push(`secret, let the player find it out: ${npc.secret}`);
@@ -936,6 +955,8 @@ export function buildGmSceneState(
     | "companyTalk"
     | "injuries"
     | "takenGear"
+    | "bondsContext"
+    | "memoriesContext"
     | "bestiaryNamed"
     | "encounterHint"
     | "combatResults"
@@ -983,6 +1004,13 @@ export function buildGmSceneState(
   }
   if (ctx.companyTalk) {
     sections.push(`<company_talk>`, ctx.companyTalk, `</company_talk>`);
+  }
+  if (ctx.bondsContext) {
+    sections.push(`<bonds>`, ctx.bondsContext, `</bonds>`);
+  }
+
+  if (ctx.memoriesContext) {
+    sections.push(`<memories>`, ctx.memoriesContext, `</memories>`);
   }
 
   if (ctx.bestiaryNamed?.length) {
@@ -2110,6 +2138,7 @@ export function buildGmFormatReminder(
     | "foesLikely"
     | "sessionNumber"
     | "gameTime"
+    | "gameWhere"
     | "map"
     | "partyNames"
     | "partyAnimals"
@@ -2396,7 +2425,12 @@ export function buildGmFormatReminder(
   if (T) {
     lines.push(
       `<current_state>`,
-      `State: ${ctx.gameActiveState ?? "exploration"} | Session #${ctx.sessionNumber ?? 1}${ctx.gameTime ? ` | Time ${ctx.gameTime}` : ""}`,
+      `State: ${ctx.gameActiveState ?? "exploration"} | Session #${ctx.sessionNumber ?? 1}${ctx.gameTime ? ` | Time ${ctx.gameTime}` : ""}${ctx.gameWhere ? ` | Where ${ctx.gameWhere.place}` : ""}`,
+      ...(ctx.gameWhere?.justArrived
+        ? [
+            `The party has just arrived at ${ctx.gameWhere.place}. This turn takes place there, whatever the earlier scene was.`,
+          ]
+        : []),
       `</current_state>`,
       ``,
     );
@@ -2705,7 +2739,9 @@ export function buildGmFormatReminder(
           ]
         : []),
       `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ${narratedFights ? `Use [state: combat] when a fight starts, and another state when it ends.${ctx.ruleset?.combat ? NARRATED_FOES_GUIDE : ""}` : "If you're planning to use [state: combat], this tag ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. Right before it write [foes: ...]: everybody the party now fights, with how many of each and the names you gave them in this turn (such as [foes: 3 raiders; Vance the Red], in this game's language): the fight is with exactly those. They are fought face to face: when a ship or another big vehicle attacks, name who comes off it or boards (such as [foes: 4 boarders]), never the ship. A companion who can't be in it (locked up, elsewhere, left behind) you name beside it, as in [absent: Marcus], and they sit it out. Whoever is with the party is never absent for being shy, weak, hurt or told to stay back, and when the player asks them to fight, they fight. When the player attacks somebody or says that somebody attacks the party, that fight happens: tell how it breaks out and end the turn with [state: combat]. Do the same when somebody attacks the party: stop at the first blow, before it lands, and never tell a fight without this tag. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight."}`,
-      `- [reputation: npc="Name" action="helped"] - when an NPC's tracked stance changes because of what happened. When two tracked people share a name, add id="..." (as listed) to say which one you mean.`,
+      `- [time: took="moment|talk|shop|search|explore|craft|rest|travel|sleep"] - how long this turn takes in the story: 5 minutes, 15, 20, 25, 30, 45, 1 hour, 2 hours or 8 hours. The Engine moves the clock by it after every turn outside a fight, so leave it out for an ordinary talk (15 minutes). For a longer stretch, such as waiting until evening, say so plainly in the narration.`,
+      `- [remember: who="Exact Name" what="one short sentence"] - when something happens that a person in the scene would remember: a promise, a lie, a kindness, a fight, a secret shared, a first meeting. Write it from their side, in the language you narrate in, such as: The player paid my debt at the inn. The Engine keeps it and shows it back in <memories>. At most three per turn; most turns need none.`,
+      `- [reputation: npc="Name" impact="moderate_up" reason="short reason"] - when what happened really shifts an NPC's stance towards the player's side (not for small talk; at most one per NPC per turn). impact is exactly one of slight_up, moderate_up, major_up, slight_down, moderate_down, major_down; write reason in the language you narrate in. When two tracked people share a name, add id="..." (as listed) to say which one you mean.`,
       STORY_PLOT_INSTRUCTION,
       `- ${PARTY_HELD_PROMPT}`,
       `- [party_change: character="Exact Character Name" change="add|remove"] - only when someone truly joins or leaves the party. Use remove when a party member dies, permanently departs, or is no longer traveling with the player: also one the river, a kidnapper or a wrong turn has parted from them for more than a scene (their sheet and belongings are kept). Use add the moment they are together again.`,

@@ -42,6 +42,8 @@ import {
   gameRouteSceneWrapSchema,
   gameRouteSetupSchema,
   gameRouteSkillCheckSchema,
+  gameRouteMemoryEditBodySchema,
+  gameMemoryEdits,
   gameRouteSpotifyCandidatesSchema,
   gameRouteSpotifyPlaySchema,
   gameRouteStartSessionSchema,
@@ -723,7 +725,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
   // POST /game/:chatId/town/dead: the walking dead in a dead city's streets have touched the party; the fight that
   // starts next is with them (zombie towns, owner 2027-01-02).
   app.post<{ Params: { chatId: string } }>("/:chatId/town/dead", async (req, reply) => {
-    const body = z.object({ n: z.number().int().min(1).max(6), place: z.string().trim().min(1).max(80).optional() }).parse(req.body);
+    const body = z
+      .object({ n: z.number().int().min(1).max(6), place: z.string().trim().min(1).max(80).optional() })
+      .parse(req.body);
     return sendGameServiceResult(reply, await meetTownDead(req.params.chatId, body));
   });
 
@@ -978,6 +982,16 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       return sendGameServiceResult(reply, await deleteJournalEntry(req.params.chatId, entryIndex));
     },
   );
+
+  // The player's edit to one memory in the Journal (game-memories.ts): new words, or null to delete it.
+  app.put<{ Params: { chatId: string } }>("/:chatId/memories", async (req) => {
+    const { id, text } = gameRouteMemoryEditBodySchema.parse(req.body);
+    const updated = await createChatsStorage(app.db).patchMetadata(req.params.chatId, (current) => ({
+      gameMemoryEdits: { ...gameMemoryEdits(current), [id]: text?.trim() ? text.trim() : null },
+    }));
+    if (!updated) throw Object.assign(new Error("Chat not found"), { statusCode: 404 });
+    return { ok: true };
+  });
 
   app.put<{ Params: { chatId: string } }>("/:chatId/notes", async (req) => {
     const { notes } = gameRouteNotesBodySchema.parse(req.body);
