@@ -39,6 +39,9 @@ import {
   type GameShip,
   type GameWorld,
   type ShipLine,
+  shipSpaceWeather,
+  shipWeatherDown,
+  shipWeatherWear,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
@@ -56,7 +59,7 @@ import {
 } from "./game-inventory.service.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
-import { addMinutes, createInitialTime, formatGameTime, type GameTime } from "./time.service.js";
+import { addMinutes, createInitialTime, formatGameTime, gameTimeMinutes, type GameTime } from "./time.service.js";
 
 export const shipActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("rename"), shipId: z.string().min(1).max(120), name: z.string().max(200) }).strict(),
@@ -113,7 +116,29 @@ export function createGameShips(db: DB) {
     const saved = shipsFromMetadata(meta);
     const ships = shipsSynced(saved, normalizeGameInventoryStacks(meta.gameInventory), line, day);
     if (JSON.stringify(ships) !== JSON.stringify(saved)) await chats.patchMetadata(chatId, { gameShips: ships });
-    return ships;
+    return weathered(chatId, meta, ships);
+  }
+
+  /** The ships after the space weather they have sat in since the last look (shared ships/space-weather.ts): hull worn
+   *  by a debris shower for each hour of it, settled when the company next looks, starts a fight or the weather
+   *  changes. The mark is the weather and the game time it was last settled at. */
+  async function weathered(chatId: string, meta: Record<string, unknown>, ships: GameShip[]) {
+    const weather = shipSpaceWeather(meta);
+    const mark = meta.gameShipWeather as { type: string; at: number } | undefined;
+    const now = gameTimeMinutes((meta.gameTime as GameTime | undefined) ?? createInitialTime());
+    if (!weather) {
+      if (mark) await chats.patchMetadata(chatId, { gameShipWeather: null });
+      return ships;
+    }
+    const hours = mark && mark.type === weather.type ? Math.max(0, (now - mark.at) / 60) : 0;
+    const worn = ships.map((ship) => shipWeatherWear(ship, weather.effects, hours).ship);
+    const changed = worn.some((ship, index) => ship.hull !== ships[index]!.hull);
+    if (changed || !mark || mark.type !== weather.type || mark.at !== now)
+      await chats.patchMetadata(chatId, {
+        gameShipWeather: { type: weather.type, at: now },
+        ...(changed ? { gameShips: worn } : {}),
+      });
+    return worn;
   }
 
   async function where(chatId: string, meta: Record<string, unknown>, world: GameWorld | null) {
@@ -169,6 +194,11 @@ export function createGameShips(db: DB) {
           maxHull: shipMaxHull(ship),
           state: shipState(ship),
           down: (ship.down ?? []).map((system) => shipSystemWords(system, hull.line)),
+          // what the space weather has out while it lasts (no repair: it comes back when the weather passes)
+          weatherDown: shipWeatherDown(ship, shipSpaceWeather(meta)?.effects ?? null).map((system) =>
+            shipSystemWords(system, hull.line),
+          ),
+          ...(shipSpaceWeather(meta) ? { weather: shipSpaceWeather(meta)!.type } : {}),
           mounts: hull.mounts,
           gun: SHIP_LINE_INFO[hull.line].gun,
           crew: hull.crew,
