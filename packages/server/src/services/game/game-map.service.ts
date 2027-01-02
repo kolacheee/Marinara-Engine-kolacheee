@@ -493,6 +493,20 @@ export function createGamePlaces(db: DB) {
     return { map: done.map, name: done.name };
   };
 
+  /** The walking dead of a dead city's streets have caught the party (zombie towns, owner 2027-01-02): the fight that
+   *  starts next is with them, as with foes who touch the party on a dungeon's map. */
+  const meetTownDead = async (chatId: string, body: { n: number; place?: string }) => {
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const held = await partyHeld(db, chatId);
+    if (held) return held;
+    if (gameDungeonMapFromMetadata(parseMeta(chat.metadata)))
+      return new GameRouteRefusal(409, { error: "The party is on a map, not in the streets." });
+    await chats.patchMetadata(chatId, () => ({ gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) } }));
+    return { n: body.n };
+  };
+
   const walkDungeonMap = async (chatId: string, body: z.infer<typeof gameRouteMapWalkBodySchema>) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
@@ -951,6 +965,7 @@ export function createGamePlaces(db: DB) {
     readDungeonMap,
     walkDungeonMap,
     meetDungeonFoes,
+    meetTownDead,
     leaveDungeonMap,
     takeDungeonStairs,
     enterDungeonMap,

@@ -155,6 +155,12 @@ try {
   });
   const game = (await loadGameWorld(db, chat.id, await meta()))!;
   const town = game.world.places.find((place) => place.rank !== undefined && worldPeopleOf(game, place.id) >= 1000)!;
+  // After the fall (owner 2027-01-02): the same town in a post-apocalyptic setting holds far fewer people.
+  {
+    const fallen = { ...game, kit: { ...game.kit, family: "wasteland" } } as typeof game;
+    const before = worldPeopleOf(game, town.id), after = worldPeopleOf(fallen, town.id);
+    assert.ok(after > 0 && after <= before / 4, `a fallen town keeps a quarter of its people at most (${before} -> ${after})`);
+  }
   const message = await chats.createMessage({
     chatId: chat.id,
     role: "assistant",

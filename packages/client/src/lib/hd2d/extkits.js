@@ -146,7 +146,7 @@ const KITS = {
   // and streaked, glass grimed, windows boarded, the asphalt broken and gone to weeds, the lawns long. No ring wall yet: the
   // town's stone walls drew a castle; now the scrap town's patched barricade (sheet, car shells, tyres) with lookouts and wrecks.
   fallen: {
-    folk: 'modern', walls: 'ring0', patch: true, leanto: true, stele: false, roof: 'flat', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, balc: true, mixed: true, bay: true, fascia: true, cellar: true, junk: true, lampC: 0xffb060, tint: { grass: 0x7a9a52, field: 0x6a8446 },
+    folk: 'modern', walls: 'none', patch: true, leanto: true, stele: false, roof: 'flat', timber: false, jetty: false, shutters: true, dormers: false, chimney: 'pipe', ale: false, flowers: false, balc: true, mixed: true, bay: true, fascia: true, cellar: true, junk: true, lampC: 0xffb060, tint: { grass: 0x7a9a52, field: 0x6a8446 },
     gt: { lane: 'cobble', main: 'setts', street: 'cobble', alley: 'dirt', quay: 'pave', lot: 'grass', road: 'cobble', bridge: 'setts', pier: 'pave' },
     ground: () => ({ setts: tmat(G.broken('#4e504c', '#464844', '#56704a'), { rough: .95 }), cobble: tmat(G.broken('#585a54', '#50524c', '#5e7a4e'), { rough: .95 }),
       pave: tmat(G.broken('#8e8c84', '#84827a', '#6a8052'), { rough: .95 }), path: tmat(G.slabs('#8e8a80', '#848076', '#5e7048', 32)) }),

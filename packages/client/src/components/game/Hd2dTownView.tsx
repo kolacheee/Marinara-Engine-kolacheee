@@ -67,6 +67,7 @@ import {
   useTownHome,
   useTownVisit,
   useDungeonEnter,
+  useTownDead,
   type TownHomeQuote,
   type TownState,
 } from "../../hooks/use-game";
@@ -129,6 +130,8 @@ interface Hd2dTownViewProps {
   onLeave: () => void;
   /** Sends a player turn: the party came to a spot its story waits at. */
   onSendTurn?: (text: string) => void;
+  /** The walking dead of a dead city caught the party; the fight with them is set and should start. */
+  onCaught?: () => void;
 }
 
 /** The town's textures, sprites and models (public/hd2d, fork only). */
@@ -305,6 +308,8 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     market: "a trader",
     watch: "a watchman on patrol",
     old: "an elderly local",
+    scavenge: "a scavenger",
+    grow: "one of the growers",
   };
   const doing: Record<string, string> = {
     meal: "having a meal",
@@ -321,11 +326,19 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     family: "with their family",
     work: who.staff ? "at work" : "on the way about their work",
     serve: "serving guests",
+    // after the fall (owner 2027-01-02): scavenging runs into the ruins, sorting the haul, tending crops, and trouble out there
+    scavenge: "out on a scavenging run in the ruins",
+    sort: "sorting through the day's haul",
+    tend: "tending the crops",
+    pinned: "pinned down by the walking dead in the ruins and shouting for help",
+    stranded: "hurt and stranded out in the ruins, calling for help",
   };
   const name = child ? "a child" : ((who.staff || who.kind === "person" ? job[who.job ?? ""] : null) ?? "a local");
   // How the figure on screen looks, so the story tells the person the player sees (owner's question 2027-01-01).
   const looks = who.looks ? `(${who.looks})` : null;
-  return [name, looks, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
+  // In a dead city: the survivor group they are with, and how it treats outsiders (owner 2027-01-02).
+  const group = who.group ? `of ${who.group}` : null;
+  return [name, looks, group, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
     .filter(Boolean)
     .join(" ");
 }
@@ -382,6 +395,7 @@ export function Hd2dTownView({
   handleRef,
   onLeave,
   onSendTurn,
+  onCaught,
 }: Hd2dTownViewProps) {
   const { t } = useSettingWords();
   const { data: town } = useTown(chatId, turnKey, true);
@@ -440,6 +454,7 @@ export function Hd2dTownView({
   const [indoors, setIndoors] = useState<string | null>(null);
   const [below, setBelow] = useState<{ at: string; name: string; whole?: boolean } | null>(null);
   const enterMutation = useDungeonEnter();
+  const deadMutation = useTownDead();
   const belowOf = (at: string) => {
     const building = live.current.town?.buildings.find((each) => each.id === at);
     if (!building) return null;
@@ -575,6 +590,7 @@ export function Hd2dTownView({
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
+    caught: onCaught,
     within: within?.id ?? null,
   });
   live.current = {
@@ -593,6 +609,7 @@ export function Hd2dTownView({
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
+    caught: onCaught,
     within: within?.id ?? null,
   };
 
@@ -896,7 +913,7 @@ export function Hd2dTownView({
           hour: live.current.skyHour ?? live.current.hour,
           day: live.current.day,
           season: live.current.season,
-          mood: ["haunted", "derelict", "victorian", "flooded"].includes(worldKitVariant(game.kit) ?? "")
+          mood: ["haunted", "derelict", "victorian", "flooded", "frozen"].includes(worldKitVariant(game.kit) ?? "")
             ? worldKitVariant(game.kit)
             : undefined,
           feast: live.current.feast,
@@ -1043,6 +1060,20 @@ export function Hd2dTownView({
               },
             );
           },
+          // The walking dead outside a dead city's walls reached the party: the fight with them starts, as with foes
+          // who touch the party on a dungeon's map (zombie towns, the owner 2027-01-02).
+          onCaught: (n) => {
+            if (!live.current.canWalk || deadMutation.isPending) return false;
+            deadMutation.mutate(
+              { chatId, n },
+              {
+                onSuccess: () => live.current.caught?.(),
+                onError: (error) =>
+                  toast.error(error instanceof Error && error.message ? error.message : t("game.town3d.deadFailed")),
+              },
+            );
+            return true;
+          },
           // E beside a stall, a guard or a passer-by: the story is told the party goes up to them, as a door is.
           onTalk: (who) => {
             // The party's own stall or cart: its page, where goods, prices and whoever sells there are set.
@@ -1082,7 +1113,7 @@ export function Hd2dTownView({
               {
                 chatId,
                 to: inRoom ? room : WORLD_TOWN_SPOT,
-                label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 240),
+                label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 320),
                 walked,
               },
               {

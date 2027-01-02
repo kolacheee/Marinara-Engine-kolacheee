@@ -380,7 +380,7 @@ export function createCombatEncounters(db: DB) {
       // One in a held area of a site is with whoever stands there, the ruleset's own creatures too, unless the story
       // began it with somebody else.
       const siteHeld =
-        !storyFight && !wildMeeting && chatMeta && gameDungeonMapFromMetadata(chatMeta)
+        !storyFight && !wildMeeting && chatMeta && (gameDungeonMapFromMetadata(chatMeta) || chatMeta.gameTownDead)
           ? dungeonHeldHere({
               meta: chatMeta,
               setup: setupConfig,

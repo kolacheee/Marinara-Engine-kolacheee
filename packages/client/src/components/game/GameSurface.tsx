@@ -17072,6 +17072,10 @@ function GameSurfaceComponent({
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
+                              onCaught={() => {
+                                if (!combatSeamRef.current.combatUiActive && !combatGenerationInFlightRef.current)
+                                  startCombatGeneration(true);
+                              }}
                             />
                           ) : (
                             <WorldOverworld

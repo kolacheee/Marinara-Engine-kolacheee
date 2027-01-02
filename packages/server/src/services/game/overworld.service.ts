@@ -337,7 +337,7 @@ export const readHomeStoreSchema = z.object({ home: z.string().trim().min(1).max
 export const visitTownSchema = z.object({
   to: z.string().min(1).max(16),
   // room for the words of how the person looks (a walk-up to a townsperson: "a trader, a woman with black hair, in a blue kimono, ...")
-  label: z.string().trim().min(1).max(240).optional(),
+  label: z.string().trim().min(1).max(320).optional(),
   walked: z.number().min(0).max(20000).optional(),
   /** The last leg went by train (fork): on top of the walk to the station. */
   rode: worldTownRideSchema.optional(),
