@@ -434,6 +434,21 @@ for (const input of WORLD_STARTER_KITS) {
     0,
     `${what}: reading the same lore again changes nothing`,
   );
+  // A group's base wins over its seat: its people live in the town it is based in, where its compound is drawn.
+  const based = {
+    ...world,
+    brief: {
+      ...world.brief,
+      groups: world.brief.groups.map((group) =>
+        group.name === "The Rusty Anchor" ? { ...group, base: "the Calder" } : group,
+      ),
+    },
+  } as GameWorld;
+  assert.equal(
+    worldToldPersonNamed(based, OWNER)?.placeId,
+    place("Calder").id,
+    `${what}: the keeper lives at the base`,
+  );
   kits++;
 }
 console.log(`world-leaders: ok (${kits} kits)`);

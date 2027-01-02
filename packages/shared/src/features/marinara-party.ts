@@ -858,7 +858,7 @@ export function marinaraFoeFighters(input: {
     // scout of level 2: Turn-Based playtest N110, 2027-01-02).
     const led = Math.max(0, ...fromBestiary.fighters.map((one) => one.level));
     const raised = rest.map((foe) =>
-      foe === leader && foe.marinara?.level === undefined && led > marinaraPartyLevel(input.partyLevels)
+      foe === leader && led > (foe.marinara?.level ?? marinaraPartyLevel(input.partyLevels))
         ? { ...foe, marinara: { ...foe.marinara, level: led } }
         : foe,
     );

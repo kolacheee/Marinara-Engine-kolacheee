@@ -160,6 +160,16 @@ function crewSeat(game: GameWorld, seat: string | undefined): WorldPlace | undef
   return places.filter((place) => place.rank !== undefined && !place.abandoned && within(place)).sort((a, b) => b.rank! - a.rank!)[0];
 }
 
+/** The settlement a group's base is, or stands in: "the Snake Pit" read as a settlement of its own, or a place inside one.
+ *  It wins over the seat, which a lore reader often gives as the wider zone (Harbor Island) or region (the owner's ZA Seattle lore, 2027-01-02). */
+function crewBase(game: GameWorld, base: string | undefined): WorldPlace | undefined {
+  if (!base?.trim()) return undefined;
+  const places = game.world.places, key = (name: string) => name.trim().toLowerCase().replace(/^the\s+/u, "");
+  let at = places.find((place) => key(place.name) === key(base));
+  while (at && at.rank === undefined) at = at.parentId ? places.find((each) => each.id === at!.parentId) : undefined;
+  return at && !at.abandoned ? at : undefined;
+}
+
 /** How a group the setting names meets outsiders, where it doesn't say: raiders by their kind, else by what its note says. */
 function crewTemperOf(group: WorldBrief["groups"][number]): WorldCrewTemper {
   if (group.temper) return group.temper;
@@ -176,7 +186,7 @@ function crewTemperOf(group: WorldBrief["groups"][number]): WorldCrewTemper {
 function briefCrews(game: GameWorld): Array<{ group: WorldBrief["groups"][number]; place: WorldPlace }> {
   return game.brief.groups
     .filter((group) => !group.hidden)
-    .map((group) => ({ group, place: crewSeat(game, group.seat) }))
+    .map((group) => ({ group, place: crewBase(game, group.base) ?? crewSeat(game, group.seat) }))
     .filter((each): each is { group: WorldBrief["groups"][number]; place: WorldPlace } => !!each.place);
 }
 

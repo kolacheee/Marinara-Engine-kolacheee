@@ -158,7 +158,12 @@ test("captives in a zombie town: the lab's specimens and a held prisoner", async
         const IN = w.__hd2d.__in.IN;
         return IN
           ? IN.pl.floors.flatMap((F) =>
-              F.props.filter((p) => p.type.startsWith("held")).map((p) => `${p.type}${p.who ? ` (${p.who})` : ""}`),
+              F.props
+                .filter((p) => p.type.startsWith("held"))
+                .map(
+                  (p) =>
+                    `${p.type}${p.who ? ` (${p.who})` : ""} floor ${(F as unknown as { f: number }).f} at ${(p as unknown as { x: number }).x},${(p as unknown as { y: number }).y}`,
+                ),
             )
           : ["(no room hook)"];
       });
@@ -178,7 +183,14 @@ test("captives in a zombie town: the lab's specimens and a held prisoner", async
                     }>;
                   };
                   I: { Di: number };
-                  W: { f: number; lead: { pos: { set(x: number, y: number): void } } };
+                  W: {
+                    f: number;
+                    lead: {
+                      pos: { set(x: number, y: number): void; x: number; y: number };
+                      last?: { copy(v: unknown): void };
+                      queue?: unknown[];
+                    };
+                  };
                 };
               };
             };
@@ -188,7 +200,9 @@ test("captives in a zombie town: the lab's specimens and a held prisoner", async
         for (const F of IN.pl.floors)
           for (const p of F.props)
             if (p.type.startsWith("held") && F.f === IN.W.f) {
-              IN.W.lead.pos.set(p.x + p.w / 2, IN.I.Di - p.y + 1.2);
+              IN.W.lead.pos.set(p.x + p.w + 0.6, IN.I.Di - p.y - p.h / 2);
+              IN.W.lead.last?.copy(IN.W.lead.pos);
+              if (IN.W.lead.queue) IN.W.lead.queue.length = 0;
               return true;
             }
         return false;
