@@ -13,6 +13,12 @@ import {
   dungeonLore,
   dungeonStrangers,
   dungeonSecrets,
+  dungeonHazards,
+  dungeonHazardWalkLines,
+  dungeonHazardsPromptText,
+  useGameDungeonFixture,
+  generateDungeonMap,
+  gameDungeonMapFromDungeon,
   dungeonSecretsPromptText,
   gameDungeonSecretFound,
   dungeonStrangersPromptText,
@@ -343,6 +349,52 @@ const len = 1 + (secret.room ? secret.room.w * secret.room.h : 0);
   assert.ok(shortcuts >= 5 && rooms >= 5, `keeps get shortcuts and hidden rooms (${shortcuts}, ${rooms})`);
   const cave = { ...gameDungeonSiteMap({ setId: "cave_rock", name: "Cave", siteSeed: 5, id: "cv" }), place: "cv" };
   assert.ok(!(dungeonSecrets(cave, { loot }).secrets ?? []).some((secret) => secret.kind === "room"), "no hidden rooms in caves");
+}
+// Hazards and fixtures (dungeon step 7): rubble, barred gates and flooded passages have no lock and open only by force or by
+// their lever or valve, which the party reaches without passing them; dark rooms and bad air are told with the walk.
+{
+  const seen = { rubble: 0, bar: 0, flood: 0, dark: 0, gas: 0 };
+  for (const set of ["building_keep", "dungeon_sewer", "dungeon_crypt", "cave_rock"])
+    for (let seed = 1; seed <= 12; seed++) {
+      let floor = { ...gameDungeonMapFromDungeon(generateDungeonMap(set, seed, "medium"), "Site", "qc"), place: `${set}${seed}` };
+      floor = { ...floor, ...dungeonFinds(floor, { loot, coin: "copper", traps: true }) };
+      const got = dungeonHazards(floor);
+      assert.deepEqual(dungeonHazards(floor), got, "the same floor, the same hazards");
+      if (!got.doors && !got.hazards) continue;
+      const map = { ...floor, ...got };
+      for (const door of (map.doors ?? []).filter((each) => each.how)) {
+        seen[door.how!]++;
+        assert.equal(door.key, undefined);
+        const tried = openGameDungeonThing({ ...map, at: door }, door.id, () => true);
+        assert.ok(tried && !tried.ok, `the ${door.name} has no lock a key opens`);
+        assert.ok(openGameDungeonThing(map, door.id, () => false, true)?.ok, "force opens it");
+        if (door.by) {
+          const fixture = map.fixtures!.find((each) => each.id === door.by)!;
+          assert.equal(fixture.opens, door.id);
+          const cells = dungeonFromGameDungeonMap(map);
+          assert.ok(dungeonPath(cells, cells.entrance, { x: fixture.x, y: fixture.y + 1 }), `the ${fixture.name} is reached without passing the ${door.name}`);
+          const used = useGameDungeonFixture(map, fixture.id)!;
+          assert.ok(used.map.doors!.find((each) => each.id === door.id)!.open, `the ${fixture.name} opens the ${door.name}`);
+          if (door.how === "flood") {
+            assert.equal(map.ground[door.y * map.width + door.x], "~", "a flooded passage is water");
+            assert.equal(used.map.ground[door.y * map.width + door.x], ".", "the valve drains it");
+          }
+          const stored = madeDungeonPatch({}, used.map, map) as Record<string, unknown>;
+          const again = { ...floor, ...dungeonHazards(floor, { metadata: stored }) };
+          assert.ok(again.doors!.find((each) => each.id === door.id)!.open && again.fixtures!.find((each) => each.id === fixture.id)!.used, "what was used stays used");
+        }
+      }
+      for (const hazard of map.hazards ?? []) {
+        seen[hazard.kind]++;
+        const room = map.rooms[hazard.room]!;
+        const inside = { x: room.x + 1, y: room.y + 1 };
+        const lines = dungeonHazardWalkLines(map, [inside], { x: room.x - 5, y: room.y - 5 });
+        assert.match(lines.join(" "), hazard.kind === "dark" ? /pitch dark/u : /air is bad[\s\S]*save/u, "walking in is told");
+        assert.deepEqual(dungeonHazardWalkLines(map, [inside], inside), [], "staying in the room is not told again");
+      }
+      assert.match(dungeonHazardsPromptText(map) + madeDungeonPromptText(map), /FIXTURES AND HAZARDS|rubble|barred|flooded/u);
+    }
+  assert.ok(Object.values(seen).every((count) => count >= 2), `every kind turns up (${JSON.stringify(seen)})`);
 }
 console.log("made-dungeon ok");
 

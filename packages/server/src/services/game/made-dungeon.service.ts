@@ -8,6 +8,8 @@ import {
   dungeonSiteOrigin,
   dungeonStrangers,
   dungeonSecrets,
+  dungeonHazards,
+  useGameDungeonFixture,
   gameDungeonSecretFound,
   worldSpareNames,
   dungeonLore,
@@ -125,7 +127,8 @@ export async function dungeonFindsFor(db: DB, chatId: string, metadata: Record<s
   // Hidden doors and rooms (dungeon step 6), laid after the doors and chests so a stash never takes a chest's id.
   function withSecrets(map: GameDungeonMap, finds: Partial<GameDungeonMap>, fresh: Record<string, unknown>): Partial<GameDungeonMap> {
     if (map.hand) return finds;
-    return { ...finds, ...dungeonSecrets({ ...map, ...finds }, { loot, coin, items: !off, metadata: fresh }) };
+    const hidden = { ...finds, ...dungeonSecrets({ ...map, ...finds }, { loot, coin, items: !off, metadata: fresh }) };
+    return { ...hidden, ...dungeonHazards({ ...map, ...hidden }, { metadata: fresh }) };
   }
   // People who are not hostile (dungeon step 5), placed once the doors and chests are, so what they know is true.
   function withStrangers(map: GameDungeonMap, finds: Partial<GameDungeonMap>, fresh: Record<string, unknown>): Partial<GameDungeonMap> {
@@ -248,6 +251,36 @@ export async function writeDungeonLetters(db: DB, chatId: string): Promise<void>
   }
 }
 
+/** The party pulls a lever, turns a valve or opens a vent it stands beside (dungeon step 7): no roll, and what it
+ *  opens or clears is told with the party's next message. */
+async function useDungeonFixture(db: DB, chatId: string, body: { map?: string; thing: string }) {
+  const chats = createChatsStorage(db);
+  let refused: string | null = null;
+  let after: { map: GameDungeonMap; walk: GameDungeonWalk; line: string } | null = null;
+  const updated = await chats.patchMetadata(chatId, (fresh) => {
+    const map = gameDungeonMapFromMetadata(fresh);
+    const fixture = map?.fixtures?.find((each) => each.id === body.thing);
+    if (!map || (body.map && body.map !== map.id) || !fixture) return ((refused = "There is nothing like that here."), {});
+    if (!gameDungeonBeside(map, fixture)) return ((refused = "The party is not beside it."), {});
+    const used = useGameDungeonFixture(map, fixture.id)!;
+    const pending = gameDungeonWalkFromMetadata(fresh);
+    const before = pending?.map === map.id ? pending : undefined;
+    const walk: GameDungeonWalk = {
+      ...(before ?? { map: map.id, from: map.at, to: map.at, minutes: 0, cells: 0 }),
+      id: crypto.randomUUID(),
+      ...(map.place ? { place: map.place } : {}),
+      did: [...(before?.did ?? []), used.line].slice(-60),
+    };
+    after = { map: used.map, walk, line: used.line };
+    return { gameDungeonMap: used.map, gameDungeonWalk: walk, ...madeDungeonPatch(fresh, used.map, map) };
+  });
+  if (!updated) return new GameRouteRefusal(404, { error: "Chat not found" });
+  if (refused) return new GameRouteRefusal(409, { error: refused });
+  const done = after as { map: GameDungeonMap; walk: GameDungeonWalk; line: string } | null;
+  const name = done?.map.fixtures?.find((each) => each.id === body.thing)?.name ?? "";
+  return { opened: true, name, used: done?.line ?? "", ...(done ? { map: done.map, walk: done.walk } : {}) };
+}
+
 /** The skills a search for hidden doors is rolled with, where the game's rules name none for traps. */
 const DUNGEON_SEARCH_SKILLS = ["Perception", "Investigation", "Search", "Awareness", "Notice", "Alertness", "Wisdom"];
 
@@ -346,7 +379,7 @@ async function storyGifts(db: DB, chatId: string): Promise<string[]> {
 /** The party opens a door or a chest of the map it is on. `forced` is the story's or the Game Master's say, whatever the
  *  lock and wherever on the map the party stands. */
 /** A hand-made map, or a generated one given doors or containers when the party went in. */
-const hasMadeThings = (map: GameDungeonMap) => !!(map.hand || map.chests?.length || map.doors?.length || map.secrets?.length);
+const hasMadeThings = (map: GameDungeonMap) => !!(map.hand || map.chests?.length || map.doors?.length || map.secrets?.length || map.fixtures?.length);
 
 export async function useMadeDungeonThing(
   db: DB,
@@ -358,6 +391,7 @@ export async function useMadeDungeonThing(
     const held = await partyHeld(db, chatId);
     if (held) return held;
   }
+  if (body.thing.startsWith("f")) return useDungeonFixture(db, chatId, body);
   // Picking a lock or forcing it is a check by the game's own rules, rolled here: the story only hears what came of it.
   let picked: string | undefined;
   if (body.how && !forced) {
@@ -367,6 +401,7 @@ export async function useMadeDungeonThing(
     const lock = thing && (thing.door ?? thing.chest);
     if (!map || (body.map && body.map !== map.id) || !lock) return new GameRouteRefusal(409, { error: "There is nothing like that here." });
     const locked = thing.door ? !thing.door.open : Boolean(thing.chest?.locked);
+    if (locked && body.how === "pick" && thing.door?.how) return { opened: false, why: "nolock" as const, name: lock.name };
     if (locked) {
       if (!gameDungeonBeside(map, lock)) return new GameRouteRefusal(409, { error: "The party is not beside it." });
       const skills = body.how === "pick" ? DUNGEON_PICK_SKILLS : DUNGEON_FORCE_SKILLS;

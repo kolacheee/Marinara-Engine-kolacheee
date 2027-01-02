@@ -21,6 +21,7 @@ export function Dungeon3dView({
   people,
   things,
   hoard,
+  dark,
   gather,
   season,
   hour,
@@ -29,6 +30,8 @@ export function Dungeon3dView({
   onPick,
 }: {
   map: DungeonMap;
+  /** Rooms (by index) that are pitch dark (dungeon step 7). */
+  dark?: readonly number[] | null;
   /** The game's setting (world kit id): dresses the sets for it; none keeps the generic look. */
   setting?: string | null;
   /** The game's kit variant (zombie city, frozen, haunted...): its condition layer over the setting's sets. */
@@ -58,6 +61,7 @@ export function Dungeon3dView({
   const partySheets = usePartyWalkers();
   const sceneRef = useRef<Dungeon3dApi | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const darkKey = dark?.join(",") ?? "";
   const [state, setState] = useState<"building" | "ready" | "failed">("building");
   const live = useRef({ at, onApi, onPick, partySheets, people, things, gather, turn });
   live.current = { at, onApi, onPick, partySheets, people, things, gather, turn };
@@ -100,6 +104,7 @@ export function Dungeon3dView({
           things: live.current.things,
           gather: live.current.gather,
           hoard: !!hoard,
+          dark: darkKey ? darkKey.split(",").map(Number) : undefined,
           low: weak,
           full: wantsFullDetail(),
           // a little further out than the walk demo, the party above the narration panel
@@ -132,7 +137,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map, setting, variant, tilePack, site, season, hour, hoard]);
+  }, [map, setting, variant, tilePack, site, season, hour, hoard, darkKey]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>

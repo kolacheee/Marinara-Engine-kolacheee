@@ -1954,9 +1954,11 @@ export function useDungeonThing() {
     mutationFn: (data: { chatId: string; map: string; thing: string; how?: "pick" | "force" }) =>
       api.post<{
         opened: boolean;
-        why?: "locked" | "empty" | "failed" | "untrained";
+        why?: "locked" | "empty" | "failed" | "untrained" | "nolock";
         check?: { skill: string; total: number; dc: number };
         name: string;
+        /** A lever, valve or vent used: what it did, as the story hears it. */
+        used?: string;
         key?: string;
         holds?: Array<{ item: string; count: number }>;
         money?: string;

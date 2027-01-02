@@ -630,9 +630,10 @@ export function DungeonMapView({
   }, [siteKey]);
   // The doors and chests of a map made by hand, as they stand now: only these change as one is opened.
   const thingsKey =
-    kept?.doors || kept?.chests
+    kept?.doors || kept?.chests || kept?.fixtures
       ? JSON.stringify([
-          ...(kept.doors ?? []).map(({ id, x, y, open }) => ({ id, kind: "door", x, y, open: open ?? false })),
+          ...(kept.doors ?? []).map(({ id, x, y, open, how }) => ({ id, kind: "door", x, y, open: open ?? false, ...(how ? { how } : {}) })),
+          ...(kept.fixtures ?? []).map(({ id, kind, x, y, used }) => ({ id, kind, x, y, open: used ?? false })),
           ...(kept.chests ?? []).map(({ id, x, y, empty, locked }) => ({
             id,
             kind: "chest",
@@ -942,12 +943,17 @@ export function DungeonMapView({
       toast.info(t("game.dungeon.lockHeld", { name, ...result.check }));
       return;
     }
+    if (result.used) {
+      toast.success(t("game.dungeon.fixtureUsed", { name }));
+      return;
+    }
     if (result.why) {
       const said = {
         locked: "game.dungeon.thingLocked",
         empty: "game.dungeon.thingEmpty",
         failed: "game.dungeon.thingLocked",
         untrained: "game.dungeon.lockUntrained",
+        nolock: "game.dungeon.noLockToPick",
       } as const;
       toast.info(t(said[result.why], { name }));
       return;
@@ -1138,7 +1144,9 @@ export function DungeonMapView({
     (each) => !each.open && Math.max(Math.abs(each.x - kept.at.x), Math.abs(each.y - kept.at.y)) <= 1,
   );
   const besideName =
-    besideThing && [...(kept.doors ?? []), ...(kept.chests ?? [])].find((each) => each.id === besideThing.id)?.name;
+    besideThing &&
+    [...(kept.doors ?? []), ...(kept.chests ?? []), ...(kept.fixtures ?? [])].find((each) => each.id === besideThing.id)?.name;
+  const fixtureKind = besideThing && (besideThing.kind === "lever" || besideThing.kind === "valve" || besideThing.kind === "vent") ? besideThing.kind : null;
   // A cave's gathering node within reach (shared dungeon-gather.ts): taken like the Overworld's, through its act.
   const besideNode = (data?.gather ?? []).find(
     (node) => !node.taken && Math.max(Math.abs(node.at.x - kept.at.x), Math.abs(node.at.y - kept.at.y)) <= 1,
@@ -1169,7 +1177,29 @@ export function DungeonMapView({
           },
         ]
       : []),
-    ...(besideThing
+    // A lever, valve or vent is used with no roll (dungeon step 7).
+    ...(besideThing && fixtureKind
+      ? [
+          {
+            label: t(fixtureKind === "lever" ? "game.dungeon.pullLever" : fixtureKind === "valve" ? "game.dungeon.turnValve" : "game.dungeon.openVent"),
+            icon: Hammer,
+            go: () => openThing(besideThing.id),
+            busy: thingMutation.isPending,
+          },
+        ]
+      : []),
+    // Rubble, a barred gate or a flooded passage has no lock: it can only be forced, by a check the game's rules roll.
+    ...(besideThing && besideThing.how
+      ? [
+          {
+            label: t(besideThing.how === "rubble" ? "game.dungeon.clearRubble" : besideThing.how === "bar" ? "game.dungeon.forceGate" : "game.dungeon.swimThrough"),
+            icon: Hammer,
+            go: () => openThing(besideThing.id, "force"),
+            busy: thingMutation.isPending,
+          },
+        ]
+      : []),
+    ...(besideThing && !fixtureKind && !besideThing.how
       ? [
           {
             label: t("game.dungeon.openThing", { name: besideName }),
@@ -1333,6 +1363,7 @@ export function DungeonMapView({
             people={people3d}
             things={things3d}
             hoard={data?.hoard}
+            dark={kept.hazards?.filter((hazard) => hazard.kind === "dark" && !hazard.gone).map((hazard) => hazard.room)}
             gather={data?.gather}
             onApi={(api) => {
               api3d.current = api;

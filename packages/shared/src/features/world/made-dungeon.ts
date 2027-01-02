@@ -78,8 +78,40 @@ export const gameDungeonDoorSchema = z
     key: z.string().max(80).optional(),
     dc,
     open: z.literal(true).optional(),
+    /** Not a lock (dungeon step 7): a barred gate only a lever lifts, fallen rubble to clear, or a flooded passage a
+     *  valve drains. None can be picked; each can be forced (rubble cleared, the water swum) by a check. */
+    how: z.enum(["bar", "rubble", "flood"]).optional(),
+    /** The fixture (lever or valve) that opens it. */
+    by: z.string().max(4).optional(),
   })
   .strict();
+/** A lever, valve or vent set in a wall of a generated floor (dungeon step 7): used from beside it with no roll, it opens a
+ *  barred gate, drains a flooded passage, or clears bad air from a room. */
+export const gameDungeonFixtureSchema = z
+  .object({
+    id: z.string().max(4),
+    kind: z.enum(["lever", "valve", "vent"]),
+    x: kept,
+    y: kept,
+    name: z.string().min(1).max(60),
+    opens: z.string().max(4).optional(),
+    clears: z.string().max(4).optional(),
+    used: z.literal(true).optional(),
+  })
+  .strict();
+export type GameDungeonFixture = z.infer<typeof gameDungeonFixtureSchema>;
+/** A room of a generated floor that is pitch dark, or full of bad air (dungeon step 7). */
+export const gameDungeonHazardSchema = z
+  .object({
+    id: z.string().max(4),
+    kind: z.enum(["dark", "gas"]),
+    room: z.number().int().min(0).max(80),
+    /** The save against bad air. */
+    dc: dc.optional(),
+    gone: z.literal(true).optional(),
+  })
+  .strict();
+export type GameDungeonHazard = z.infer<typeof gameDungeonHazardSchema>;
 export const gameDungeonChestSchema = z
   .object({
     id: z.string().max(4),
@@ -265,7 +297,7 @@ export function madeDungeonPatch(
   was: GameDungeonMap = map,
 ): Record<string, unknown> {
   const key = madeDungeonKey(map);
-  if (!key || (!map.hand && !was.chests && !was.doors && !was.secrets) || (!was.doors && !was.chests && !was.traps && !was.secrets)) return {};
+  if (!key || (!map.hand && !was.chests && !was.doors && !was.secrets && !was.fixtures) || (!was.doors && !was.chests && !was.traps && !was.secrets && !was.fixtures)) return {};
   const before = madeDungeonState(metadata, key) ?? { open: [], empty: [], found: [], gone: [] };
   const now = (map.traps ?? []).flatMap((trap) => (trap.id ? [trap.id] : []));
   const chests = map.chests ?? [];
@@ -276,6 +308,7 @@ export function madeDungeonPatch(
         .filter((chest) => chest.locked && !chests.find((each) => each.id === chest.id)?.locked)
         .map((chest) => chest.id),
       ...before.open.filter((id) => id.startsWith("c")),
+      ...(map.fixtures ?? []).filter((fixture) => fixture.used).map((fixture) => fixture.id),
     ],
     empty: chests.filter((chest) => chest.empty).map((chest) => chest.id),
     found: [
@@ -285,6 +318,7 @@ export function madeDungeonPatch(
     ],
     gone: [
       ...before.gone,
+      ...(map.hazards ?? []).filter((hazard) => hazard.gone).map((hazard) => hazard.id),
       ...(was.traps ?? []).flatMap((trap) => (trap.id && !now.includes(trap.id) ? [trap.id] : [])),
       ...(was.chests ?? [])
         .filter((chest) => chest.trap && !chests.find((each) => each.id === chest.id)?.trap)
@@ -365,10 +399,9 @@ export function openGameDungeonThing(
   if (thing.door) {
     const { door } = thing;
     if (door.open) return { ok: true, map, name: door.name };
-    const key = door.key && carries(door.key) ? door.key : undefined;
+    const key = door.key && !door.how && carries(door.key) ? door.key : undefined;
     if (!key && !forced) return { ok: false, why: "locked", name: door.name };
-    const doors = map.doors!.map((each) => (each.id === id ? { ...each, open: true as const } : each));
-    return { ok: true, map: { ...map, doors }, name: door.name, ...(key ? { key } : {}) };
+    return { ok: true, map: gameDungeonDoorOpened(map, id), name: door.name, ...(key ? { key } : {}) };
   }
   const { chest } = thing;
   if (chest.empty) return { ok: false, why: "empty", name: chest.name };
@@ -386,6 +419,38 @@ export function openGameDungeonThing(
     // One the party had found is known to be there, and is opened from the side.
     ...(trap && !trap.found ? { trap: { what: trap.what, dc: trap.dc } } : {}),
   };
+}
+
+/** The map with a door open; a flooded passage drains to floor. */
+export function gameDungeonDoorOpened(map: GameDungeonMap, id: string): GameDungeonMap {
+  const door = map.doors?.find((each) => each.id === id);
+  if (!door) return map;
+  const doors = map.doors!.map((each) => (each.id === id ? { ...each, open: true as const } : each));
+  if (door.how !== "flood") return { ...map, doors };
+  const ground = map.ground.split("");
+  ground[door.y * map.width + door.x] = ".";
+  return { ...map, doors, ground: ground.join("") };
+}
+
+/** The party uses a lever, valve or vent (dungeon step 7): what it opens or clears, and the line the story hears. */
+export function useGameDungeonFixture(map: GameDungeonMap, id: string): { map: GameDungeonMap; line: string } | null {
+  const fixture = map.fixtures?.find((each) => each.id === id);
+  if (!fixture) return null;
+  if (fixture.used && fixture.kind === "vent") return { map, line: `The ${fixture.name} is already open.` };
+  const door = fixture.opens ? map.doors?.find((each) => each.id === fixture.opens) : undefined;
+  const hazard = fixture.clears ? map.hazards?.find((each) => each.id === fixture.clears) : undefined;
+  let next: GameDungeonMap = { ...map, fixtures: map.fixtures!.map((each) => (each.id === id ? { ...each, used: true as const } : each)) };
+  if (door && !door.open) next = gameDungeonDoorOpened(next, door.id);
+  if (hazard && !hazard.gone) next = { ...next, hazards: next.hazards!.map((each) => (each.id === hazard.id ? { ...each, gone: true as const } : each)) };
+  const verb = fixture.kind === "lever" ? "pulled" : fixture.kind === "valve" ? "turned" : "opened";
+  const what = door
+    ? door.how === "flood"
+      ? ` The water drained from the ${door.name.replace(/^the /iu, "")}, and the way is clear.`
+      : ` The ${door.name.replace(/^the /iu, "")} opened.`
+    : hazard
+      ? ` Fresh air blew through area ${hazard.room + 1}, and the bad air cleared.`
+      : "";
+  return { map: next, line: `They ${verb} the ${fixture.name.replace(/^the /iu, "")}.${door?.open ? " Nothing else happened." : what}` };
 }
 
 /** What the Game Master is told of a trap that went off: how it ended, or that it is theirs to resolve. */
@@ -493,8 +558,14 @@ function bearing(map: GameDungeonMap, at: { x: number; y: number }): string {
  *  traps by. */
 export function madeDungeonPromptText(map: GameDungeonMap, skills: readonly string[] = []): string {
   if (!map.hand && !map.chests?.length && !map.doors?.length) return "";
-  const lock = (each: { key?: string; dc: number }) =>
-    `locked, ${each.key ? `opens with the ${each.key}, or ` : ""}DC ${each.dc} to pick or force`;
+  const lock = (each: { key?: string; dc: number; how?: "bar" | "rubble" | "flood"; by?: string }) =>
+    each.how === "bar"
+      ? `barred shut, ${each.by ? `opened by the lever ${each.by}, or ` : ""}DC ${each.dc} to force`
+      : each.how === "rubble"
+        ? `blocked by fallen rubble, DC ${each.dc} to clear it by force`
+        : each.how === "flood"
+          ? `flooded to the ceiling, ${each.by ? `drained by the valve ${each.by}, or ` : ""}DC ${each.dc} to swim through`
+          : `locked, ${each.key ? `opens with the ${each.key}, or ` : ""}DC ${each.dc} to pick or force`;
   const doors = (map.doors ?? []).map(
     (door) => `${door.id}, the ${door.name} (${door.open ? "open" : lock(door)}), ${bearing(map, door)}`,
   );

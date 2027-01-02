@@ -14,6 +14,8 @@ import {
   gameDungeonDoorSchema,
   gameDungeonStrangerSchema,
   gameDungeonSecretSchema,
+  gameDungeonFixtureSchema,
+  gameDungeonHazardSchema,
   gameDungeonThingCells,
   gameDungeonThings,
   madeDungeonWalkText,
@@ -1193,6 +1195,10 @@ export const gameDungeonMapSchema = z
     strangers: z.array(gameDungeonStrangerSchema).max(4).optional(),
     /** Hidden doors and rooms on a generated floor (dungeon-secrets.ts). */
     secrets: z.array(gameDungeonSecretSchema).max(4).optional(),
+    /** Levers, valves and vents on a generated floor (dungeon step 7). */
+    fixtures: z.array(gameDungeonFixtureSchema).max(6).optional(),
+    /** Dark rooms and rooms of bad air on a generated floor (dungeon step 7). */
+    hazards: z.array(gameDungeonHazardSchema).max(6).optional(),
     /** The foes it was drawn with (dungeon-foes.ts); `gameDungeonFoes` says which are left. */
     foes: gameDungeonFoesSchema.optional(),
     // As small as a map made by hand may be (WORLD_MAP_MAX's floor, map editor Phase 3).

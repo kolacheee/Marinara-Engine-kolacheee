@@ -545,6 +545,7 @@ import {
   madeDungeonPromptText,
   dungeonStrangersPromptText,
   dungeonSecretsPromptText,
+  dungeonHazardsPromptText,
   gameDungeonFoes,
   gameDungeonFoesPromptText,
   readGameDungeonFoeTags,
@@ -6808,6 +6809,7 @@ export function createGenerationRunner(
               map ? madeDungeonPromptText(map, trapSkills) : "",
               map ? dungeonStrangersPromptText(map) : "",
               map ? dungeonSecretsPromptText(map, trapSkills) : "",
+              map ? dungeonHazardsPromptText(map) : "",
             ]
               .filter(Boolean)
               .join("\n");

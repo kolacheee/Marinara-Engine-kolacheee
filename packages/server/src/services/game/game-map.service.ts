@@ -77,6 +77,7 @@ import {
   worldPlaceMap,
   madeDungeonPatch,
   madeDungeonWalk,
+  dungeonHazardWalkLines,
 } from "@marinara-engine/shared";
 import { trapHarm } from "./game-traps.js";
 import { z } from "zod";
@@ -600,6 +601,8 @@ export function createGamePlaces(db: DB) {
       const cellsWalked = (before?.cells ?? 0) + path.length;
       minutes = Math.max(0, dungeonWalkMinutes(cellsWalked) - (before?.cells ? before.minutes : 0));
       const unlocked = [...(before?.unlocked ?? []), ...walked.unlocked].slice(-12);
+      // Dark rooms and bad air walked into (dungeon step 7), told with the walk.
+      const hazardLines = dungeonHazardWalkLines(kept, path, kept.at);
       const harm = walked.trap ? trapHarm(fresh, walked.trap) : null;
       if (harm && step.trap) step.trap = { ...step.trap, said: harm.said };
       const trap = step.trap ?? before?.trap;
@@ -613,12 +616,16 @@ export function createGamePlaces(db: DB) {
         ...(found || before?.found ? { found: found?.name ?? before?.found } : {}),
         minutes: Math.min(600, (before?.minutes ?? 0) + minutes),
         cells: cellsWalked,
-        // On a map made by hand: its place and every cell walked, for the story's step events.
+        // What the party did on the way (opened, searched, walked into), on any map; a map made by hand also keeps its
+        // place and every cell walked, for the story's step events.
+        ...(!(kept.hand && kept.place) && (before?.did || hazardLines.length)
+          ? { ...(kept.place ? { place: kept.place } : {}), ...(before?.opened ? { opened: before.opened } : {}), did: [...(before?.did ?? []), ...hazardLines].slice(-60) }
+          : {}),
         ...(kept.hand && kept.place
           ? {
               place: kept.place,
               ...(before?.opened ? { opened: before.opened } : {}),
-              ...(before?.did ? { did: before.did } : {}),
+              ...(before?.did || hazardLines.length ? { did: [...(before?.did ?? []), ...hazardLines].slice(-60) } : {}),
               steps: [...(pending?.map === kept.id ? (pending.steps ?? []) : []), ...path!].slice(
                 -WORLD_WALK_STEPS_MAX,
               ),

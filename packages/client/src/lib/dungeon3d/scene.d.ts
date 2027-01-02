@@ -51,10 +51,12 @@ export interface Dungeon3dNode {
 
 export interface Dungeon3dThing {
   id: string;
-  kind: "door" | "chest";
+  kind: "door" | "chest" | "lever" | "valve" | "vent";
   x: number;
   y: number;
-  /** A door standing open, a chest emptied. */
+  /** What blocks a passage that is not a lock (dungeon step 7). */
+  how?: "bar" | "rubble" | "flood";
+  /** A door standing open, a chest emptied, a lever pulled. */
   open?: boolean;
   locked?: boolean;
 }
@@ -95,6 +97,8 @@ export interface Dungeon3dOptions {
   things?: readonly Dungeon3dThing[];
   /** A gang holds this cave: its deepest chamber has their hoard. */
   hoard?: boolean;
+  /** Rooms (by index) that are pitch dark: no lit fitting in them (dungeon step 7). */
+  dark?: readonly number[];
   gather?: readonly Dungeon3dNode[];
   low?: boolean;
   /** Draw everything whatever the machine: for films and pictures. */
