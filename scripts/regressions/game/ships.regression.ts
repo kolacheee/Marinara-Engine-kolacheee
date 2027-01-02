@@ -3,6 +3,12 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  VOYAGE_EVENTS,
+  voyageEventChance,
+  voyageEventFor,
+  voyageLine,
+  voyageRoll,
+  voyageShipAfter,
   SHIP_LINES,
   shipDeck,
   shipHullClasses,
@@ -437,11 +443,58 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
       for (const room of sleep.rooms) assert.ok(deck.berths.includes(room.id), `${hull.id}: ${room.id} has a cabin`);
       assert.equal(deck.names.length, deck.rooms.length);
       assert.ok(deck.width <= 32, `${hull.id}: ${deck.width} wide`);
+      assert.equal(
+        deck.era,
+        line === "space" ? "space" : ["steam", "motor", "scrap"].includes(line) ? "engine" : "sea",
+      );
     }
   // extra berths built in add bunks below
   const brig: GameShip = { id: "b", item: "Brig", name: "", hullClass: "sail.brig", hull: 80 };
   const count = (ship: GameShip) => shipDeck(ship).furniture.filter((p) => p.kind.startsWith("bed")).length;
   assert.ok(count({ ...brig, upgrades: { berths: 1 } }) > count(brig));
+}
+
+// voyage events (the owner 2027-01-02, life aboard): seeded by the walk, more likely the longer the crossing, never
+// sinking the ship, and told to the Game Master once
+{
+  assert.equal(voyageEventFor("w1", 3, "sail")?.id, voyageEventFor("w1", 3, "sail")?.id);
+  assert.equal(voyageEventChance(0), 0);
+  assert.ok(voyageEventChance(1) > 0.3 && voyageEventChance(7) <= 0.85);
+  let met = 0;
+  const seen = new Set<string>();
+  for (let n = 0; n < 300; n++) {
+    const event = voyageEventFor(`walk-${n}`, 2, "space");
+    if (!event) continue;
+    met++;
+    seen.add(event.id);
+  }
+  assert.ok(met > 100 && met < 250, `${met} of 300 two-day crossings met something`);
+  assert.ok(seen.size >= 6, [...seen].join(","));
+  for (const event of VOYAGE_EVENTS)
+    assert.ok(
+      event.choices.some((choice) => !choice.skill),
+      `${event.id} has a sure way`,
+    );
+  const storm = VOYAGE_EVENTS.find((event) => event.id === "storm")!;
+  const through = storm.choices.find((choice) => choice.id === "through")!;
+  assert.equal(voyageRoll("w", through, 20).passed, true);
+  assert.equal(voyageRoll("w", through, -20).passed, false);
+  const sloop: GameShip = { id: "s", item: "Sloop", name: "", hullClass: "sail.sloop", hull: 5 };
+  assert.equal(voyageShipAfter(sloop, { hull: -50 }, 40).hull, 1, "an event never sinks the ship");
+  const told = voyageLine(storm, through, false, "sail", "Mara", "Gull");
+  assert.match(told, /storm.*Mara.*went badly.*damage/);
+  const patrol = VOYAGE_EVENTS.find((event) => event.id === "patrol")!;
+  assert.match(
+    voyageLine(
+      patrol,
+      patrol.choices.find((c) => c.id === "run")!,
+      false,
+      "space",
+      "Kit",
+      "Gull",
+    ),
+    /navy ships.*fight between ships/,
+  );
 }
 
 console.log("ships regression passed");

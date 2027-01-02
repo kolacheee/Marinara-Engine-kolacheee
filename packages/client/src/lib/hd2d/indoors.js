@@ -15,7 +15,7 @@ const PACE = 1.15, knows = new Set(DOINGS), can = (...names) => names.find((n) =
 /** beds: how high the bedding lies, how many sleep there */
 const BEDS = { greatbed: [.56, 2], kingbed: [.56, 2], bed: [.5, 1], pallet: [.16, 1], bunk: [.42, 1], sickbed: [.42, 1], lounger: [.4, 1] };
 /** seats: how high, how many side by side */
-const SEATS = { chair: [.5, 1], stool: [.54, 1], settle: [.46, 2], form: [.45, 2], pew: [.45, 2], chairstate: [.52, 1], bench: null, seatrow: [.45, 3], couch: [.44, 2], sofa: [.44, 2], armchair: [.44, 1], booth: [.45, 2] };
+const SEATS = { sweatbench: [.48, 3], chair: [.5, 1], stool: [.54, 1], settle: [.46, 2], form: [.45, 2], pew: [.45, 2], chairstate: [.52, 1], bench: null, seatrow: [.45, 3], couch: [.44, 2], sofa: [.44, 2], armchair: [.44, 1], booth: [.45, 2] };
 const EATS = /table|counter|bar|booth/, COOK = new Set(['hearth', 'hoodhearth', 'stove', 'cooker', 'hob', 'range', 'oven', 'brazier', 'worktop', 'copper', 'firepit']);
 const TRADES = { anvil: 'hammering', forge: 'hammering', workbench: 'hammering', sbench: 'hammering', bench: 'hammering', lastbench: 'hammering', lathe: 'hammering', stampress: 'hammering', cuttingtable: 'knead', trough: 'knead', dipframe: 'knead', dyevat: 'stir', vat: 'stir', tub: 'stir', loom: 'knead', wheel: 'knead', mortar: 'stir', labbench: 'knead', distillery: 'stir', furnace: 'hammering', grindstone: 'knead', choppingblock: 'hammering', toolwall: null, serverrack: null };
 const SELLS = new Set(['counter', 'till', 'worktop', 'barback', 'coffeebar', 'hatch', 'wcstall', 'meatcase', 'stall']), GOODS = new Set(['shelf', 'clothshelf', 'ironrack', 'rack', 'cupboard', 'bookstack', 'fridges', 'clothesrail', 'bin', 'crate', 'sack', 'basket', 'stillage']);
@@ -29,7 +29,7 @@ const LIVING = { has: (t) => /^(hall|kitchen|parlour|tap|great|open|bedsit|bossh
  */
 export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most = 26, evening = false, tones, keep = [] } = {}) {
   const { levels, Wi, Di, pl } = I, all = [...people, ...waiting]; if (!all.length) return null;
-  const F3 = townFolk(all.map((p) => ({ ...p, turn: 0 })), { set, seed, tools: 6, tones }); F3.group.userData.shared = true; I.scene.add(F3.group);
+  const F3 = townFolk(all.map((p) => ({ ...p, turn: 0, bath: p.doing === 'bathe' && !p.kid })), { set, seed, tools: 6, tones }); F3.group.userData.shared = true; I.scene.add(F3.group);
   const shade = new THREE.InstancedMesh(new THREE.CircleGeometry(.24, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .28, depthWrite: false }), all.length); shade.frustumCulled = false; I.scene.add(shade);
   let a = (seed * 2654435761) | 0; const rnd = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, pick = (l) => l[Math.floor(rnd() * l.length)];
 
@@ -60,7 +60,7 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
       if (SEATS[p.type]) { const [h, n] = SEATS[p.type]; let face = turn; const board = p.type === 'pew' ? null : props.filter((q) => EATS.test(q.type) || q.type === 'desk').map((q) => { const qx = Math.max(q.x + .3, Math.min(cx, q.x + q.w - .3)), qz = Math.max(Di - q.Y - q.h + .3, Math.min(cz, Di - q.Y - .3)); return [Math.hypot(qx - cx, qz - cz), qx, qz, q]; }).filter(([d]) => d < 1.5).sort((u, v) => u[0] - v[0])[0];
         if (board && (p.type === 'stool' || p.type === 'form')) face = Math.abs(board[1] - cx) > Math.abs(board[2] - cz) ? Math.sign(board[1] - cx) * Math.PI / 2 : board[2] > cz ? 0 : Math.PI;
         const m = Math.max(1, Math.min(n + (wide > 2 ? 1 : 0), Math.round(wide * 1.2)));
-        for (let k = 0; k < m; k++) { const [x, z] = local(m > 1 ? ((k + .5) / m - .5) * wide * .86 : 0, .02), c = beside(p, (q) => -Math.hypot(q[0] + .5 - x, Di - q[1] - .5 - z)); if (c) add({ kind: 'seat', t, x, z, h, turn: face, c, table: board ? (board[3].type === 'desk' ? 'desk' : 'table') : null, pew: p.type === 'pew' }); } continue; }
+        for (let k = 0; k < m; k++) { const [x, z] = local(m > 1 ? ((k + .5) / m - .5) * wide * .86 : 0, .02), c = beside(p, (q) => -Math.hypot(q[0] + .5 - x, Di - q[1] - .5 - z)); if (c) add({ kind: 'seat', t, x, z, h, turn: face, c, table: board ? (board[3].type === 'desk' ? 'desk' : 'table') : null, pew: p.type === 'pew', ...(p.type === 'sweatbench' ? { bath: 1 } : {}) }); } continue; }
       const face = (c) => { const dx = cx - c[0] - .5, dz = cz - (Di - c[1] - .5); return p.w > p.h ? (dz > 0 ? 0 : Math.PI) : p.h > p.w ? (dx > 0 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(dx, dz); }, stand = (kind, c, extra) => c && add({ kind, t, x: c[0] + .5, z: Di - c[1] - .5, h: 0, turn: face(c), c, prop: p.type, ...extra });
       // the great bath: places to sit in the water, spaced over the basin inside its rim; the figure sinks to the shoulders (pool models hold water .2-.36 up)
       if (p.type === 'pool') { const c = beside(p); if (c) for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) { if ((i + j) % 2 || (p.w > 2 && (i === 0 || i === p.w - 1) && (j === 0 || j === p.h - 1))) continue; const x = p.x + i + .5, z = Di - (p.Y + j + .5);
@@ -112,7 +112,7 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
   const S = all.map(() => null);   // each one's state, or null while they are out
   const canReach = (s) => { let ok = reached.get(s); if (ok === undefined) { const F = floors.get(s.f), start = s.f === 0 ? doorAt : (F.L.F.stair?.need || [])[0]; ok = !start || !F.open(...start) || !!path(F, start, s.c); reached.set(s, ok); } return ok; };
   const find = (i, from) => { const p = all[i], fl = from && floors.get(from.f);
-    for (const [kind, test, act] of wants(p)) { const list = spots.filter((s) => s.kind === kind && s.busy < 0 && (!s.bath || test === bathing) && test(s) && (!from || s.f === from.f) && !(s.f === 0 && s.kind !== 'till' && depth(...s.c) < 1.6)); if (!list.length) continue;
+    for (const [kind, test, act] of wants(p)) { const list = spots.filter((s) => s.kind === kind && s.busy < 0 && (!s.bath || (test === bathing && !p.kid)) && test(s) && (!from || s.f === from.f) && !(s.f === 0 && s.kind !== 'till' && depth(...s.c) < 1.6)); if (!list.length) continue;
       if (kind === 'floor' && (act === 'talk' || act === 'pray')) list.sort((u, v) => (talkers(v) ? 1 : 0) - (talkers(u) ? 1 : 0)); else for (let k = list.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [list[k], list[j]] = [list[j], list[k]]; }
       for (const s of list.slice(0, 5)) { if (from) { const way = path(fl, from.c, s.c); if (!way) continue; return { s, act, way }; }
         // someone who can't be walked to from the stairs or the street stands in a cut-off corner: not used

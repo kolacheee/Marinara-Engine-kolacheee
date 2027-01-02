@@ -457,10 +457,15 @@ const BUILD = {
   threshfloor: (w, d) => { const g = new THREE.Group(); box(w * .98, .04, d * .98, mat.boards(), 0, .02, 0, g); return g; },   // the threshing floor: oak boards laid between the cart doors
   // a bathhouse's great bath (owner 2027-01-01: one big shared bath, not a row of tubs): sunk in the floor behind a low stone
   // kerb, steps down at one end, buckets on the kerb
-  pool: (w, d) => { const g = new THREE.Group(), st = mat.stone(), W = w * .97, D = d * .97, water = plain(0x4a7a7a, { rough: .08, metal: .1, emissive: 0x16302e, ei: .35 });
+  pool: (w, d, o) => { const sc = o?.p?.scented, g = new THREE.Group(), st = mat.stone(), W = w * .97, D = d * .97, water = sc ? plain(0x8a6a86, { rough: .08, metal: .1, emissive: 0x2e1a2c, ei: .35 }) : plain(0x4a7a7a, { rough: .08, metal: .1, emissive: 0x16302e, ei: .35 });
     for (const sz of [-1, 1]) box(W, .28, .26, st, 0, .14, sz * (D / 2 - .13), g); for (const sx of [-1, 1]) box(.26, .28, D, st, sx * (W / 2 - .13), .14, 0, g);
     const wt = box(W - .52, .02, D - .52, water, 0, .2, 0, g); wt.castShadow = false; for (let i = 0; i < 3; i++) box(.5, .06, .22, st, -W / 2 + .5, .06 + i * .06, D / 2 - .4 - i * .22, g);
-    for (const x of [W / 2 - .45, W / 2 - .8]) cyl(.12, .1, .18, mat.wood(), x, .37, -D / 2 + .13, g, 10); return g; },
+    for (const x of [W / 2 - .45, W / 2 - .8]) cyl(.12, .1, .18, mat.wood(), x, .37, -D / 2 + .13, g, 10);
+    // a scented bath: rose-tinted water with petals floating on it, and oil flasks on the rim
+    if (sc) { const pet = [plain(0xe87a9a, { rough: .6 }), plain(0xf4d0dc, { rough: .6 }), plain(0xc84a6a, { rough: .6 })]; let sd = w * 31 + d * 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < Math.round(w * d * 5); i++) { const b = box(.07, .012, .05, pet[i % 3], (rnd() - .5) * (W - .7), .216, (rnd() - .5) * (D - .7), g); b.rotation.y = rnd() * 3; }
+      for (const x of [-W / 2 + .4, -W / 2 + .7]) cyl(.05, .07, .2, plain(0xa8c8d8, { rough: .15, metal: .2 }), x, .38, -D / 2 + .13, g, 8); }
+    return g; },
   sheaves: (w, d) => { const g = new THREE.Group(), st = mat.straw(), dk = plain(0xa88a48, { rough: 1 }); const nx = Math.max(1, Math.round(w * 1.6)), nz = Math.max(1, Math.round(d * 1.6));   // stacked sheaves of corn, ears inward
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) for (let k = 0; k < 3; k++) { const b = cyl(.2, .24, .55, (i + j + k) % 2 ? st : dk, -w / 2 + (i + .5) * w / nx, .2 + k * .42, -d / 2 + (j + .5) * d / nz, g, 7); b.rotation.z = Math.PI / 2; b.rotation.y = (i * 7 + j * 3 + k) % 3 * .4; } return g; },
   flails: (w, d) => { const g = new THREE.Group(), wd = mat.wood(); for (const sx of [-.15, .15]) { const a = box(.05, 1.5, .05, wd, sx, .75, -d / 2 + .15, g); a.rotation.z = sx; const b = box(.06, .7, .06, mat.dark(), sx * 2.2, .35, -d / 2 + .2, g); b.rotation.z = -sx * 2; } return g; },
@@ -644,11 +649,29 @@ export function furniturePiece(kit, type, w, d, o = {}, rnd = null) {
 }
 // the plain shelf and table that show a small shop's own wares in the settings whose shelves hold books (venues.js tradeshop)
 const GOODS_ON = { shelf: BUILD.shelf, table: BUILD.table };
-function buildInterior0(pl, opt = {}) {
+// Below deck on a ship (ship-deck.js, pl.aboard: 'sea', 'engine' or 'space'): plank bulkheads and a planked deck on a
+// wooden ship, riveted steel and deck plate on a steamer or a starship (a starship setting's own kit keeps its looks).
+const deckPlate = () => ctex('deckplate', (x, rnd) => { px(x, '#6f747a', 0, 0, 32, 32); for (let i = 0; i < 160; i++) px(x, ['#7a8086', '#666b71', '#737880'][Math.floor(rnd() * 3)], Math.floor(rnd() * 32), Math.floor(rnd() * 32));
+  for (let y = 2; y < 32; y += 6) for (let X = (y / 6) % 2 ? 1 : 4; X < 32; X += 6) { px(x, '#8e9399', X, y, 2, 1); px(x, '#5a5e63', X, y + 1, 2, 1); }   // the raised diamonds
+  px(x, '#4a4e53', 0, 31, 32, 1); px(x, '#4a4e53', 31, 0, 1, 32); for (const [a, b] of [[2, 2], [29, 2], [2, 29], [29, 29]]) px(x, '#9aa0a6', a, b); });
+const steelWall = () => ctex('steelwall', (x, rnd) => { px(x, '#8a9096', 0, 0, 32, 32); for (let i = 0; i < 120; i++) px(x, ['#91979d', '#82888e'][Math.floor(rnd() * 2)], Math.floor(rnd() * 32), Math.floor(rnd() * 32));
+  px(x, '#5e6368', 0, 15, 32, 1); px(x, '#a6acb2', 0, 16, 32, 1); px(x, '#5e6368', 15, 0, 1, 32); for (let k = 3; k < 32; k += 7) { px(x, '#b2b8be', k, 2); px(x, '#b2b8be', k, 13); px(x, '#b2b8be', k, 18); px(x, '#b2b8be', k, 29); } });
+function inShip(era, kitName, fn) {
+  const keep = {}, steel = era !== 'sea';
+  if (steel && kitName === 'space') return fn();
+  const planks = (c) => () => tone('board', c, .9), side = (c) => () => tone('wood_v', c, .9), metal = (c) => () => { const m = steelWall().clone(); m.color = new THREE.Color(c); return m; }, deck = () => deckPlate();
+  const over = steel
+    ? { plaster: metal(0xffffff), plasterLow: metal(0xb8c0c8), lime: metal(0xffffff), floor: deck, boards: deck, worn: deck, hallF: deck, earth: deck, cobble: deck, beam: () => plain(0x4a4f55, { metal: .5, rough: .5 }), wains: metal(0x9aa2aa) }
+    : { plaster: side(0xb08a5c), plasterLow: side(0x8a6640), lime: side(0xb08a5c), floor: planks(0x9a7448), boards: planks(0x9a7448), worn: planks(0x8d6b48), hallF: planks(0x9a7448), earth: planks(0x8d6b48), cobble: planks(0x8d6b48), beam: () => tone('beam', 0x5a4030, .85), wains: side(0x7a5636) };
+  for (const [k, f] of Object.entries(over)) { keep[k] = mat[k]; mat[k] = f; }
+  try { return fn(); } finally { Object.assign(mat, keep); }
+}
+function buildInterior0(pl, opt = {}) { return pl.aboard ? inShip(pl.aboard, KITN, () => buildInteriorCore(pl, opt)) : buildInteriorCore(pl, opt); }
+function buildInteriorCore(pl, opt = {}) {
   const { Wi, Di } = pl, day = opt.day !== false, stairStyle = opt.stair || null, ladderStyle = opt.ladder || null;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050404);
   const levels = new Map(), mats = { stained: TO && TO.stained ? TO.stained() : (() => { const m = M('stained', { rough: .3 }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .55; return m; })(), lime: mat.lime(), dress: T('ashlar', { rough: .9, color: 0xf2ead8 }), dressCap: plain(0xa89c88, { rough: .9 }), plaster: mat.plaster(), plasterLow: mat.plasterLow(), beam: mat.beam(), cap: mat.cap(), stone: mat.stoneBig(), fence: mat.fence(), wood: mat.wood(), iron: mat.iron(), glass: mat.glass(), wains: mat.wains() };
-  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash, pal: () => PALNOW || (opt.dress && opt.dress.bpal) || null }, opt.dress || null), hs = [...String(pl.H && pl.H.id || 0) + (pl.seed || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000003 * 31 + Wi * 7 + Di; SEEDNOW = hs;
+  const dress = makeDressing({ box, cyl, plain, mat, flame, furn: FURN, SH, tileWhite: splash, pal: () => PALNOW || (opt.dress && opt.dress.bpal) || null, aboard: pl.aboard || null }, opt.dress || null), hs = [...String(pl.H && pl.H.id || 0) + (pl.seed || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 1000003 * 31 + Wi * 7 + Di; SEEDNOW = hs;
   const coreKind = (S) => (S && S.kind) || (pl.core && pl.core.kind) || 'ladder';
   const oneKind = (k) => k === 'winder' || k === 'spiral' || k === 'newel' ? (stairStyle || k) : k === 'ladder' && ladderStyle ? ladderStyle : k;   // a kit's houses may climb to the loft by a stair, not a ladder
   const FLOORS = { pave: () => T('pave', { rough: .95, color: 0xe8e0d4 }), tiles: () => encaustic(), boards: () => mat.boards(), floor: () => mat.floor(), earth: () => mat.earth(), yard: () => mat.yardE(),

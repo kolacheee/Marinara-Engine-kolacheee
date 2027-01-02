@@ -167,6 +167,34 @@ try {
   assert.ok(full instanceof GameRouteRefusal);
   const auto = (await beds.act(bunks, { action: "auto", lodging: "ship:brig" })) as Shown;
   assert.ok(auto.lodgings[0]!.people.every((one) => one.bed !== "none"));
+
+  // Voyage events: a crossing by the company's ship meets something once per walk, and its outcome is told once.
+  const { createGameVoyage } = await import("../../../packages/server/src/services/game/game-voyage.service.js");
+  const { worldWayVehicle, shipMeansNames, voyageEventFor } = await import("../../../packages/shared/src/index.js");
+  const voyages = createGameVoyage(db);
+  const seaWay = read.kit.travel.find((way) => worldWayVehicle(read.kit, way.id, shipMeansNames([brig])))!;
+  assert.ok(seaWay, "the kit has a way the brig sails");
+  let walkId = "";
+  for (let n = 0; n < 50 && !walkId; n++) if (voyageEventFor(`v${n}`, 3, "sail")) walkId = `v${n}`;
+  const sea = await game([brig]);
+  await chats.patchMetadata(sea, {
+    gameWorldWalk: { id: walkId, from: "a", to: "b", days: 3, ways: [seaWay.id] },
+  });
+  type Voyage = { voyage: { event: string; choices: Array<{ id: string; skill?: string }>; chosen?: string } | null };
+  const met = (await voyages.act(sea, { action: "check" })) as Voyage;
+  assert.ok(met.voyage, "the crossing met something");
+  assert.deepEqual(((await voyages.act(sea, { action: "check" })) as Voyage).voyage?.event, met.voyage!.event);
+  const sure = met.voyage!.choices.find((choice) => !choice.skill)!;
+  const done = (await voyages.act(sea, { action: "choose", choice: sure.id })) as Voyage;
+  assert.equal(done.voyage?.chosen, sure.id);
+  const pendingLines = ((await meta(sea)).gameActsPending as { lines: string[] }).lines;
+  assert.ok(pendingLines.some((one) => one.startsWith("on the voyage")));
+  assert.ok((await voyages.act(sea, { action: "choose", choice: sure.id })) instanceof GameRouteRefusal);
+  assert.deepEqual(await voyages.act(sea, { action: "close" }), { voyage: null });
+  // a walk on foot meets nothing at sea
+  const land = await game([brig]);
+  await chats.patchMetadata(land, { gameWorldWalk: { id: walkId, from: "a", to: "b", days: 3, ways: [] } });
+  assert.equal(((await voyages.act(land, { action: "check" })) as Voyage).voyage, null);
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });

@@ -1878,6 +1878,7 @@ const AvatarStage = lazy(async () => {
 const GameDmPanel = lazy(async () => ({ default: (await import("./GameDmPanel")).GameDmPanel }));
 // (the gate is small and eager; the screen loads when a fight between ships starts)
 const GameShipFight = lazy(async () => ({ default: (await import("./ships/GameShipFight")).GameShipFight }));
+const GameVoyageEvent = lazy(async () => ({ default: (await import("./ships/GameVoyageEvent")).GameVoyageEvent }));
 const GameDmScreen = lazy(async () => ({ default: (await import("./GameDmScreen")).GameDmScreen }));
 const GameSessionHistory = lazy(async () => {
   const module = await import("./GameSessionHistory");
@@ -18634,6 +18635,15 @@ function GameSurfaceComponent({
           </>
         )}
       </div>
+      {/* what the company's ship met on a crossing (ships/voyage.ts): once a walk, over the map */}
+      {activeChatId && walkSinceTurn && !shipFightOpen
+        ? createPortal(
+            <Suspense fallback={null}>
+              <GameVoyageEvent chatId={activeChatId} walkId={walkSinceTurn.id} />
+            </Suspense>,
+            document.body,
+          )
+        : null}
       {shipFightOpen && activeChatId
         ? createPortal(
             <Suspense fallback={null}>
