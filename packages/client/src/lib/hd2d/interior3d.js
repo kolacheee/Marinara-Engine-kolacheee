@@ -746,7 +746,7 @@ function buildInteriorCore(pl, opt = {}) {
       leaf.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       // a plan edge 'h' is a wall along x (world z fixed); it swings toward the room behind it (world -z is plan +y)
       const swing = (k === 'h' ? (behind === rb ? -1 : 1) : (behind === rb ? 1 : -1)) * Math.PI / 2;
-      const D = { e, f: F.f, seg: [x0, z0, x1, z1], pivot, open, locked, lock: lk ? lk[2] : 'easy', room: String((pl.roomNames && pl.roomNames[behind.t]) || ROOM[behind.t]?.name || behind.name || behind.t || 'room').toLowerCase(), tries: 0, mid: [(x0 + x1) / 2, (z0 + z1) / 2], horiz,
+      const D = { e, f: F.f, seg: [x0, z0, x1, z1], pivot, open, locked, lock: lk ? lk[2] : 'easy', room: String(behind.label || (pl.roomNames && pl.roomNames[behind.t]) || ROOM[behind.t]?.name || behind.name || behind.t || 'room').toLowerCase(), tries: 0, mid: [(x0 + x1) / 2, (z0 + z1) / 2], horiz,
         slide, lamp, set(o) { D.open = o; if (lamp) lamp.material.emissive.setHex(D.locked ? 0xff3020 : 0x30ff60); if (slide) { const u = o ? -lw * .92 : 0; pivot.position.set(hx + (horiz ? u : 0), 0, hz + (horiz ? 0 : u)); } else pivot.rotation.y = o ? (horiz ? -swing : swing) : 0; } };
       D.set(open); L.doors.push(D); };
     const seg = (e, x0, z0, x1, z1, outer, yardOuter, mode) => {
@@ -1104,7 +1104,7 @@ export function makeWalk(I, tex, opt = {}) {
     const lvlName = W.f === -1 ? 'Cellar' : W.f === 0 ? 'Ground floor' : W.f === 1 ? 'First floor' : W.f === 2 ? 'Second floor' : 'Floor ' + W.f;
     if (Y < 0) return ['Street', '']; if (Y >= Di && L.yard) { const q = L.yard.roomAt(x, Y - Di); return [q ? (q.t === 'yard' ? 'Yard' : ROOM[q.t]?.name || q.t) : 'Yard', 'Behind the house']; }
     if (I.pl.zone) { const z = I.pl.zone(W.f, x, Y); if (z) return z; }
-    const q = L.roomAt(x, Y); return [q ? (I.pl.roomNames && I.pl.roomNames[q.t]) || ROOM[q.t]?.name || q.t : '', lvlName]; };
+    const q = L.roomAt(x, Y); return [q ? q.label || (I.pl.roomNames && I.pl.roomNames[q.t]) || ROOM[q.t]?.name || q.t : '', lvlName]; };
   W.tick = (dt, mv) => { W.clock += dt; const L = lv(), Ld = W.lead;
     // fading between levels
     if (W.pending) { const P = W.pending; P.t += dt; W.fade = Math.min(1, P.t / .22);

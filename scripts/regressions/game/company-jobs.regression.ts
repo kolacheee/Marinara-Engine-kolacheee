@@ -5,6 +5,10 @@ import {
   companyBathDay,
   companyBathReason,
   companyBathSizeReason,
+  buildingLayoutWith,
+  buildingRoomMissing,
+  buildingRoomUseOf,
+  buildingLayoutWords,
   companyBathSizeAsk,
   companyJobDay,
   companyBusinessCustomers,
@@ -1423,4 +1427,25 @@ console.info(
   const bathDay = full.buildings[0]!.bathDay!;
   assert.ok(bathDay.scented > 0 && bathDay.sauna, JSON.stringify(bathDay));
   assert.equal(left(full, "Lavender oil"), 30 - bathDay.scented, "each scented bath uses one scented good");
+}
+
+// Build mode step 1 (owner 2027-01-02): a room's use and name are kept per room; an empty name gives the generated one
+// back; a use says what the room still needs; the Game Master hears the names
+{
+  let layout = buildingLayoutWith(undefined, "0:2", { use: "bedroom", name: '  The "Blue"   Room  ' });
+  assert.deepEqual(layout.rooms?.["0:2"], { use: "bedroom", name: "The Blue Room" });
+  layout = buildingLayoutWith(layout, "0:2", { name: "" });
+  assert.deepEqual(layout.rooms?.["0:2"], { use: "bedroom" });
+  layout = buildingLayoutWith(layout, "0:2", { use: null });
+  assert.equal(layout.rooms?.["0:2"], undefined, "a room with nothing chosen leaves the record");
+  assert.equal(buildingRoomUseOf("chamber"), "bedroom");
+  assert.equal(buildingRoomUseOf("kitchen"), "kitchen");
+  assert.equal(buildingRoomUseOf("bathA"), "bath");
+  assert.deepEqual(buildingRoomMissing("bedroom", ["chest", "chair"]), ["bed"]);
+  assert.deepEqual(buildingRoomMissing("bedroom", ["bed"]), []);
+  assert.deepEqual(buildingRoomMissing("dining", ["longtable"]), ["seats"]);
+  assert.equal(
+    buildingLayoutWords(buildingLayoutWith(undefined, "1:0", { use: "office", name: "Counting room" })),
+    "Counting room (office)",
+  );
 }
