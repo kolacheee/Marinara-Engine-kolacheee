@@ -50,6 +50,7 @@ for (const [name, look, role] of [
   ["Jo Park", "keeps the trucks running as the group's mechanic", "mechanic"],
   ["General Store Sam", undefined, undefined],
   ["Mara", "quiet, keeps to herself", undefined],
+  ["Daniela Lopes", "social butterfly, athletic, Haven's best scavenger", "scavenger"],
 ] as const)
   assert.equal(worldRoleHinted(name, look), role, `${name}: hinted role`);
 
@@ -65,6 +66,9 @@ for (const [text, want] of [
   ["sleeps till noon, drinks at the tavern most nights", { late: true, evening: "tavern" }],
   ["a night owl who gambles till dawn", { owl: true }],
   ["a stout grey-haired woman in her sixties with an eyepatch", undefined],
+  ["cocky; outgoing; friendly; usually stuck inside Haven's base", { stays: true }],
+  ["usually not allowed to leave Vanguard's base", { stays: true }],
+  ["imprisoned in the Snake Pit", { stays: true }],
 ] as const)
   assert.deepEqual(worldHabitsOf(text, ANCHOR), want, `habits of "${text}"`);
 
@@ -128,7 +132,13 @@ for (const input of WORLD_STARTER_KITS) {
         members: [HAND],
         looks: [
           { name: OWNER, look: "a stout grey-haired woman in her sixties with an eyepatch" },
-          { name: HAND, look: "a skinny lad, the tavern's cook", habits: "sleeps in the back room and never leaves the inn" },
+          {
+            name: HAND,
+            look: "a skinny lad, the tavern's cook",
+            habits: "sleeps in the back room and never leaves the inn",
+            manner: "cocky, outgoing, friendly",
+            wants: "hates kitchen duty and would rather be out hunting",
+          },
         ],
       },
     ],
@@ -224,6 +234,11 @@ for (const input of WORLD_STARTER_KITS) {
   assert.equal(where(hand.id, 3), tavern.id, `${what}: the hand never leaves the inn`);
   assert.equal(where(owner.id, 15), tavern.id, `${what}: the owner keeps the tavern`);
   assert.ok(worldPersonSheet(kit, pastor).includes("their day: up before dawn"), `${what}: the Game Master hears his day`);
+  // How the lore says they behave and what they want: the Game Master plays them by it, never by a drawn temperament.
+  const handSheet = worldPersonSheet(kit, hand);
+  assert.ok(handSheet.includes("cocky, outgoing, friendly"), `${what}: the Game Master hears his manner`);
+  assert.ok(!handSheet.includes(hand.temperament), `${what}: no drawn temperament beside a told one`);
+  assert.ok(handSheet.includes("wants: hates kitchen duty"), `${what}: the Game Master hears what he wants`);
 
   // What the Game Master hears.
   const overview = worldOverviewPromptText(world);

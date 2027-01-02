@@ -105,6 +105,10 @@ const briefGroup = z
             /** Their day as the setting tells or hints it ("up before dawn to pray; drinks at the Goose every night"):
              *  where the town finds them by the hour follows it (the owner, 2027-01-02). */
             habits: promptSafeText(200).optional().catch(undefined),
+            /** How they carry themselves and speak, and what they want, would rather do or refuse ("hates guard duty, would
+             *  rather scavenge"), as the setting gives it: the Game Master plays them by it (the owner, 2027-01-02). */
+            manner: promptSafeText(200).optional().catch(undefined),
+            wants: promptSafeText(200).optional().catch(undefined),
           })
           .strict(),
       )

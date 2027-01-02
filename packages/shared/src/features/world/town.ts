@@ -926,7 +926,7 @@ export function worldHabitsOf(text: string, buildings: ReadonlyArray<{ id: strin
   const habits: WorldHabits = {};
   if (/\b(?:works? (?:the )?nights?|night (?:shift|watch(?:man)?)|graveyard shift|nocturnal|keeps? (?:the )?night)\b/.test(words))
     habits.night = true;
-  if (/\b(?:never|rarely|seldom) (?:leaves?|strays? from|steps? out of)\b|\b(?:lives|sleeps) (?:in|at|above|behind|over) (?:the|his|her|their) (?:back room|church|temple|chapel|shrine|inn|tavern|bar|pub|saloon|shop|store|forge|smithy|workshop|office|station|clinic|lab|infirmary)\b/.test(words))
+  if (/\b(?:never|rarely|seldom) (?:leaves?|strays? from|steps? out of)\b|\b(?:usually|always|mostly|often) (?:stuck|kept|confined|stays?) (?:inside|in|at|within)\b|\bnot allowed to leave\b|\b(?:confined to|imprisoned in|held prisoner|kept prisoner)\b|\b(?:lives|sleeps) (?:in|at|above|behind|over) (?:the|his|her|their) (?:back room|church|temple|chapel|shrine|inn|tavern|bar|pub|saloon|shop|store|forge|smithy|workshop|office|station|clinic|lab|infirmary)\b/.test(words))
     habits.stays = true;
   if (/\b(?:early riser|rises? (?:before|at|with) (?:dawn|first light|the sun)|up (?:before|at|with) (?:dawn|first light|the sun)|wakes? (?:before|at) dawn)\b/.test(words))
     habits.early = true;

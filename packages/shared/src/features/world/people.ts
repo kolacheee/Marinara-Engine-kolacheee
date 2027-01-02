@@ -318,6 +318,22 @@ export function worldHabitsTold(brief: Pick<GameWorld["brief"], "groups">, name:
   return undefined;
 }
 
+/** How the setting says one of its named people behaves and what they want (a group's `looks` manner and wants). */
+export function worldTemperTold(
+  brief: Pick<GameWorld["brief"], "groups">,
+  name: string,
+): { manner?: string; wants?: string } {
+  const key = name.trim().toLowerCase();
+  for (const group of brief.groups)
+    for (const each of group.looks ?? [])
+      if (each.name.trim().toLowerCase() === key)
+        return {
+          ...(each.manner?.trim() ? { manner: each.manner.trim() } : {}),
+          ...(each.wants?.trim() ? { wants: each.wants.trim() } : {}),
+        };
+  return {};
+}
+
 /** Somebody the setting itself names (a group's leader or named member), as the world has them: where they live, whether a
  *  man or a woman, their age and told looks. */
 export function worldToldPersonNamed(game: GameWorld, name: string): WorldPerson | undefined {
@@ -390,6 +406,7 @@ const DUTY_WORDS: Array<[RegExp, string]> = [
   [/\b(?:mechanic|engineer|technician|tinkerer)\b/i, "mechanic"],
   [/\b(?:blacksmith|smith|armou?rer|gunsmith)\b/i, "smith"],
   [/\b(?:sniper|marksman|markswoman|sharpshooter)\b/i, "sniper"],
+  [/\b(?:scavengers?|looters?|salvagers?|forager)\b/i, "scavenger"],
   [/\b(?:scout|tracker|pathfinder)\b/i, "scout"],
   [/\b(?:quartermaster|supply officer|storekeeper)\b/i, "quartermaster"],
   [/\b(?:bodyguard|enforcer|guard)\b/i, "guard"],
@@ -589,6 +606,10 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
         person.age = ageTold(said.look, words.ages) ?? person.age;
       }
       if (said.habits) person.habits = said.habits;
+      // (how they behave and what they want, told in place of a drawn temperament: the Game Master plays them by it)
+      const { manner, wants } = worldTemperTold(brief, said.name);
+      if (manner) person.manner = manner;
+      if (wants) person.wants = wants;
       called.add(givenOf(said.name, names.order));
     }
   }
