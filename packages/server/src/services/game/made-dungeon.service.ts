@@ -107,6 +107,8 @@ export async function dungeonFindsFor(db: DB, chatId: string, metadata: Record<s
     [...(kit?.money?.units ?? [])].sort((a, b) => a.value - b.value)[0]?.label;
   return (map: GameDungeonMap, fresh: Record<string, unknown>): GameDungeonMap => ({
     ...map,
+    // the sub-setting's condition (ivy in a zombie city, frost in a nuclear winter), drawn and told on every floor
+    ...(kit?.variant && !map.hand ? { variant: kit.variant } : {}),
     // A ruleset that keeps the Engine's own items out has none of these names in its book: its finds are coin only.
     ...dungeonFinds(map, { loot, coin, traps: traps.length > 0, items: !off, metadata: fresh }),
   });

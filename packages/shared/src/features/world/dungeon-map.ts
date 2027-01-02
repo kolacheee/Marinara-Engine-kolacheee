@@ -7,6 +7,7 @@ import { WORLD_PLACE_LOOKS, worldPlaceLook, type WorldPlaceLook } from "./place-
 import type { WorldPlaceMap } from "./place-maps.js";
 import { worldMapWordsSchema, type WorldMapWords } from "./edits.js";
 import { z } from "zod";
+import { WORLD_KIT_VARIANTS } from "../../schemas/world-kit.schema.js";
 
 import {
   gameDungeonChestSchema,
@@ -350,6 +351,8 @@ export interface DungeonMap {
   style?: string;
   /** The world's period for a carved place (gameDungeonMapSchema.period). */
   period?: string;
+  /** The sub-setting's condition over the set (gameDungeonMapSchema.variant). */
+  variant?: string;
   pieces?: readonly UndergroundPlacedPiece[];
 }
 
@@ -959,6 +962,15 @@ function stationAreaNames(map: DungeonMap): string[] | undefined {
 }
 
 /** The map in words for the Game Master: each room's props, and where the way out is. */
+/** What a sub-setting's condition looks like in any of its places, as the 3D layer draws it (client variant.js). */
+const VARIANT_WORDS: Partial<Record<string, string>> = {
+  overgrown: "Ivy hangs down the walls, moss and grass grow through the cracked floor, and roots have broken in.",
+  frozen: "Frost covers the floor, icicles hang from the walls, and snow has drifted in against them.",
+  flooded: "Standing water a hand deep covers every floor, with a tide line on the walls.",
+  haunted: "Cobwebs fill the corners, and the few candles burn with a cold blue light.",
+  derelict: "The main lights are dead; red emergency lamps and hanging cables are all that is left.",
+};
+
 /** The words a map's set goes by where it stands: eastern, period or carved-in-a-period words over the set's own. */
 function dungeonSetWords(map: Pick<DungeonMap, "set" | "roomNames" | "period">) {
   const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
@@ -1025,10 +1037,11 @@ export function dungeonMapWords(map: DungeonMap): string {
     if (liquid) things.push(set.liquid);
     return `area ${index + 1}${name ? ` (${name})` : ""}${things.length ? `: ${things.join(", ")}` : ""}`;
   });
+  const state = map.variant ? ` ${VARIANT_WORDS[map.variant] ?? ""}`.trimEnd() : "";
   // A planned building's way in is a door from its hall, on the level it is entered from.
   if (map.roomNames)
-    return `${set.label} (${set.floor}, ${set.wall}); a hall runs through it with these rooms off it: ${rooms.join("; ")}.`;
-  return `${set.label} (${set.floor}, ${set.wall}); ${rooms.join("; ")}. The way out is ${set.props[DUNGEON_EXIT_PROP]} in area 1.`;
+    return `${set.label} (${set.floor}, ${set.wall}); a hall runs through it with these rooms off it: ${rooms.join("; ")}.${state}`;
+  return `${set.label} (${set.floor}, ${set.wall}); ${rooms.join("; ")}. The way out is ${set.props[DUNGEON_EXIT_PROP]} in area 1.${state}`;
 }
 
 // Stored on the chat
@@ -1249,6 +1262,9 @@ export const gameDungeonMapSchema = z
     style: z.string().max(40).optional(),
     /** The world's period for a carved place outside the medieval sets (a modern sewer, a 1920s crypt): its words. */
     period: z.enum(["eastern", "twenties", "modern", "wasteland", "cyberpunk", "space"]).optional(),
+    /** The world kit's sub-setting (a zombie city, a nuclear winter, a haunted land, the Wild West): the condition its
+     *  places are in, drawn over the set and said in its words (owner 2027-01-02). */
+    variant: z.enum(WORLD_KIT_VARIANTS).optional(),
     pieces: z
       .array(
         z
@@ -1444,6 +1460,7 @@ export function dungeonFromGameDungeonMap(map: GameDungeonMap): DungeonMap {
     ...(map.style ? { style: map.style } : {}),
     ...(map.pieces ? { pieces: map.pieces } : {}),
     ...(map.period ? { period: map.period } : {}),
+    ...(map.variant ? { variant: map.variant } : {}),
   };
 }
 

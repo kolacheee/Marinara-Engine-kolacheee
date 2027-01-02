@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import {
   DUNGEON_SETS,
   dungeonFinds,
+  dungeonMapWords,
   gameDungeonSiteMap,
   madeDungeonKey,
   dungeonFromGameDungeonMap,
@@ -189,6 +190,10 @@ assert.ok(kept2.gameMadeDungeons, "a generated floor halls what became of its fi
 assert.match(madeDungeonKey(hall)!, /^k1[@#]\d$/u, "kept by place and level");
 const revisit = dungeonFinds(hall, { loot, coin: "copper", metadata: kept2 });
 assert.equal(revisit.chests!.find((chest) => chest.id === first.id)!.empty, true, "what was taken stays taken");
+// A sub-setting's condition is kept on the floor and said in its words (zombie ivy, nuclear-winter frost).
+const iced = gameDungeonMapSchema.parse({ ...hall, variant: "frozen" });
+assert.match(dungeonMapWords(dungeonFromGameDungeonMap(iced)), /icicles/u);
+assert.doesNotMatch(dungeonMapWords(dungeonFromGameDungeonMap(hall)), /icicles/u);
 console.log("made-dungeon ok");
 
 // Whoever lives at a place stands on its map though its maker drew no spot for them, and nobody twice.

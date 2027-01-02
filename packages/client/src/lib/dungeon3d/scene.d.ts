@@ -82,6 +82,7 @@ export interface Dungeon3dOptions {
   hour?: number;
   /** World setting id; omitted keeps the generic set appearance. */
   setting?: string | null;
+  variant?: string | null;
   /** Resolved Experience/library dungeon pack. */
   tilePack?: TilePack | null;
   site?: Dungeon3dSite;

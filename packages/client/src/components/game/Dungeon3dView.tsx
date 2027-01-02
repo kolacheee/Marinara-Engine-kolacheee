@@ -14,6 +14,7 @@ import { wantsFullDetail, weakDevice } from "../../lib/weak-device";
 export function Dungeon3dView({
   map,
   setting,
+  variant,
   tilePack,
   site,
   at,
@@ -29,6 +30,8 @@ export function Dungeon3dView({
   map: DungeonMap;
   /** The game's setting (world kit id): dresses the sets for it; none keeps the generic look. */
   setting?: string | null;
+  /** The game's kit variant (zombie city, frozen, haunted...): its condition layer over the setting's sets. */
+  variant?: string | null;
   tilePack?: TilePack | null;
   /** A planned building's ways between its floors, and the traps the party has found. */
   site?: Dungeon3dSite | null;
@@ -81,6 +84,7 @@ export function Dungeon3dView({
         api = await mountDungeon3d(host, {
           map,
           setting,
+          variant,
           tilePack,
           season,
           hour,
@@ -121,7 +125,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map, setting, tilePack, site, season, hour, hoard]);
+  }, [map, setting, variant, tilePack, site, season, hour, hoard]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>

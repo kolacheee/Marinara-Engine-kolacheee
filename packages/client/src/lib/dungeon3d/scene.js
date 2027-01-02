@@ -28,6 +28,7 @@ import { landLook, landWalls } from './land.js';
 import { namedProp } from './prop-words.js';
 import { EAST_PROPS, coffin, courtPiece, tablets } from './props-east.js';
 import { PERIOD_PROPS } from './props-period.js';
+import { dressVariant, subSetting, variantLook } from './variant.js';
 import { carvedPalette, housePalette, levelBelow, roomPiece } from './room-dress.js';
 import { mergeStill } from '../hd2d/merge-static.js';
 import { foeFigures } from './foes.js';
@@ -153,7 +154,8 @@ function sprayTag(rr) {
 export async function mountDungeon3d(host, opts) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
   await preloadGLB(['barrel', 'chest', 'brazier', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
-  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = (map.look && landLook(map.look, { season: opts.season, hour: opts.hour, words: map.words }, { tex, owTex, ground: groundLayer })) || lookOf(map.set, opts.setting, map.style, map, opts.site), rnd = rngOf(map.seed || 1);
+  const sub = subSetting(opts.setting, opts.map?.variant || opts.variant); opts = { ...opts, setting: sub.setting };   /* a sub-setting's kit (a zombie city, the Wild West) draws from its family's sets, under its own layer (variant.js) */
+  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = variantLook((map.look && landLook(map.look, { season: opts.season, hour: opts.hour, words: map.words }, { tex, owTex, ground: groundLayer })) || lookOf(map.set, opts.setting, map.style, map, opts.site), map.look ? null : sub.variant), rnd = rngOf(map.seed || 1);
   const house = look.house, links = opts.site?.links || [], linkAt = new Map(links.map((l) => [l.y * MW + l.x, l]));
   if (house) await preloadGLB(houseModels(map.set, house.kit));
   const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
@@ -701,6 +703,7 @@ export async function mountDungeon3d(host, opts) {
   else if (high.length) { const built = applyCut; applyCut = (cut, at) => { built(cut, at); for (const h of high) squash(h, squashes(h, cut) && (!at || Math.abs(h.x - at.x) <= 3)); }; }
 
   // ---------- light ----------
+  const { hangers } = dressVariant({ scene, map, G, solid, P, hash, addLight, variant: map.look ? null : sub.variant, wh: look.wh || WH }); if (typeof window !== "undefined") window.__hangers = hangers;
   scene.add(new THREE.HemisphereLight(look.amb[0], look.amb[1], look.amb[2] * (map.drawnProps && !look.land ? 3.6 : 2.4)));
   scene.add(new THREE.AmbientLight(look.amb[0], look.amb[2] * .8));
   const key = new THREE.DirectionalLight(look.sun ? look.sun[0] : look.station ? 0xe0ecff : 0x9aa8e0, look.sun ? look.sun[1] : look.station ? 1.1 : look.cave ? .9 : .55); key.castShadow = !low; key.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
@@ -915,7 +918,7 @@ export async function mountDungeon3d(host, opts) {
   const dropThing = (id) => { const t = things.get(id); if (!t) return; scene.remove(t.g); t.g.traverse((o) => { if (o.isMesh && o.userData.own) o.geometry.dispose(); }); solids.splice(solids.indexOf(t.solid), t.solid ? 1 : 0); things.delete(id); };
   const doorLook = house || { kind: 'keep', kit: look.station ? 'space' : look.eastern ? 'eastern' : 'medieval' };
   // an open door goes with the wall before the party; a shut one stays to be seen
-  const cutThings = () => { for (const t of things.values()) if (t.solid === null) t.g.visible = lastCut === null || t.y <= lastCut; };
+  const cutThings = () => { for (const t of things.values()) if (t.solid === null) t.g.visible = lastCut === null || t.y <= lastCut; for (const h of hangers) h.g.visible = lastCut === null || h.wy < lastCut; };
   const setThings = (list) => {
     const want = new Map((list || []).map((t) => [t.id, t]));
     for (const [id, was] of things) { const t = want.get(id); if (!t || t.open !== was.open || t.locked !== was.locked) dropThing(id); }

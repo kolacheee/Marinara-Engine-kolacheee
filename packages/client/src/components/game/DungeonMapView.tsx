@@ -2,6 +2,7 @@
 // the player has it, else in plain colours; a click walks the party there by the shortest way, its minutes
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FAMILY_SETTING } from "../../lib/dungeon3d/variant.js";
 import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, Hammer, KeyRound, MessageCircle, PackageOpen, Pickaxe, Sprout } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -31,6 +32,8 @@ import {
   worldChildParentId,
   worldPersonLook,
   gameWorldKitFromMetadata,
+  worldKitArtFamily,
+  WORLD_STARTER_KITS,
   worldEdgePiece,
   worldInteriorWallPiece,
   type CharacterFacing,
@@ -203,7 +206,19 @@ export function DungeonMapView({
     const raw = (chatDetail?.metadata as Record<string, unknown> | string | undefined) ?? {};
     try {
       const meta = (typeof raw === "string" ? JSON.parse(raw || "{}") : raw) as Record<string, unknown>;
-      return gameWorldKitFromMetadata(meta)?.id ?? null;
+      // A kit the game made itself draws from its art family's sets, under its own variant (variant.js).
+      const kit = gameWorldKitFromMetadata(meta);
+      if (!kit) return null;
+      return WORLD_STARTER_KITS.some((each) => each.id === kit.id) ? kit.id : (FAMILY_SETTING[worldKitArtFamily(kit) ?? ""] ?? kit.id);
+    } catch {
+      return null;
+    }
+  }, [chatDetail?.metadata]);
+  const variant = useMemo(() => {
+    const raw = (chatDetail?.metadata as Record<string, unknown> | string | undefined) ?? {};
+    try {
+      const meta = (typeof raw === "string" ? JSON.parse(raw || "{}") : raw) as Record<string, unknown>;
+      return gameWorldKitFromMetadata(meta)?.variant ?? null;
     } catch {
       return null;
     }
@@ -1253,6 +1268,7 @@ export function DungeonMapView({
         {view3d && kept.look && overworldLoading ? null : view3d ? (
           <Dungeon3dView
             setting={setting}
+            variant={variant}
             tilePack={pack === "loading" || kept.look ? null : pack}
             season={season}
             hour={light}
