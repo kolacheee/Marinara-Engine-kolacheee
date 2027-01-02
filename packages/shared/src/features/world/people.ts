@@ -312,15 +312,15 @@ function worldToldSeat(game: GameWorld, seat: string | undefined): WorldPlace | 
       if (at.id === named.id) return true;
     return false;
   };
-  // (a settlement the setting names first, then the biggest, then the first the world lays out)
+  // (the biggest, its capital; of two as big, one the setting names, then the first the world lays out)
   const told = new Set(game.brief.places.map((place) => place.name.toLowerCase()));
   const order = new Map(places.map((place, index) => [place.id, index]));
   return places
     .filter((place) => place.rank !== undefined && !place.abandoned && inside(place))
     .sort(
       (a, b) =>
-        Number(told.has(b.name.toLowerCase())) - Number(told.has(a.name.toLowerCase())) ||
         b.rank! - a.rank! ||
+        Number(told.has(b.name.toLowerCase())) - Number(told.has(a.name.toLowerCase())) ||
         order.get(a.id)! - order.get(b.id)!,
     )[0];
 }

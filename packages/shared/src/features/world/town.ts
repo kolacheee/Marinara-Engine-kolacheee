@@ -474,7 +474,9 @@ function layOutTown(
         toldOf(person.placeId).some((each) => each.name === person.name && each.group === group.name),
     );
     if (!keepers.length) continue;
-    const house = build("work", { role: keepers[0]!.role, name: group.name });
+    // (what it is, in the kit's word for its kind, furnishes it: a pastor's church is a church, not a workroom)
+    const kind = game.kit.groupKinds.find((each) => each.id === group.kind)?.label ?? group.kind;
+    const house = build("work", { role: keepers[0]!.role, name: group.name, about: kind });
     if (!house) break;
     for (const person of keepers) {
       house.people.push(person.id);
@@ -571,7 +573,8 @@ function layOutTown(
   // What each building is furnished as, once: the schedule and the rooms both read it.
   for (const building of buildings) {
     const place = building.placeId ? world.places.find((each) => each.id === building.placeId) : undefined;
-    if (worldBuildingHasRooms(game, building)) building.use = worldInteriorUse(building, place?.tags, place?.note);
+    if (worldBuildingHasRooms(game, building))
+      building.use = worldInteriorUse(building, place?.tags ?? (building.about ? [building.about] : []), place?.note);
     const about = place?.note && worldPlaceIs(place.note);
     if (about) building.about = about;
     if (place?.sells) building.sells = true;

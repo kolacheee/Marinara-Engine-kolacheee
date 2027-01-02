@@ -7,7 +7,7 @@
  *   - A group the setting gives a leader is led by them in the world's past and present; the world never makes up
  *     another in their place, and nobody steps down on their own in play.
  *   - The people the setting names live in the group's seat (a realm's in its capital) with the work the group gives
- *     them; a church or tavern's people work in a house of its name in the town.
+ *     them; a church or tavern's people work in a house of its name in the town, furnished as what it is.
  *   - The Game Master hears the leader and named members.
  */
 import assert from "node:assert/strict";
@@ -138,6 +138,8 @@ for (const input of WORLD_STARTER_KITS) {
   const tavern = laid.buildings.find((each) => each.name === "The Rusty Anchor");
   assert.ok(church?.people.includes(pastor.id), `${what}: the pastor works in St. Brigid's`);
   assert.ok(tavern?.people.includes(owner.id), `${what}: the owner works in The Rusty Anchor`);
+  assert.equal(church.use, "worship", `${what}: St. Brigid's is furnished as a church`);
+  assert.ok(tavern.use && /tavern|inn|cafe|restaurant/.test(tavern.use), `${what}: The Rusty Anchor is furnished as ${tavern.use}`);
 
   // What the Game Master hears.
   const overview = worldOverviewPromptText(world);
