@@ -1088,7 +1088,7 @@ export function worldWeatherNote(weather: Pick<WorldWeather, "zone" | "seasonLab
   if (weather.zone === "space") {
     const can = SPACE_WEATHER_TYPES.filter((type) => !weather.impossible.includes(type));
     // (recheck 2027-01-02: told only "Current weather: clear", the Game Master refused every storm the player asked for)
-    return `${label} Only space weather happens here${can.length ? `: ${words(can)}` : " (none at this spot)"}.${can.length ? " The current weather is only where things stand now, not a rule: when the story or the player calls for one of these, let it arrive and say so plainly in the narration (\"an ion storm rolls in\"). Use no [environment] tag for it: that tag makes a weather permanent." : ""} It harms only people out in the open (on a hull or spacewalking), never anyone inside a ship or station.`;
+    return `${label} Only space weather happens here${can.length ? `: ${words(can)}` : " (none at this spot)"}.${can.length ? " The current weather is only where things stand now, not a rule: when the story or the player calls for one of these, let it arrive and say so plainly in the narration, naming it (\"an ion storm rolls in\"). If the player says one of these has come, it has. Use no [environment] tag for it: that tag makes a weather permanent." : ""} It harms only people out in the open (on a hull or spacewalking), never anyone inside a ship or station.`;
   }
   const cannot = weather.impossible.filter((type) => type !== "clear" && !SPACE_WEATHER_TYPES.includes(type as never));
   return `${label}${cannot.length ? ` Not possible here now: ${words(cannot)}.` : ""}`;

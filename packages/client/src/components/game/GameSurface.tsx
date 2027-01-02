@@ -5955,6 +5955,16 @@ function GameSurfaceComponent({
     return t ? `${t.day ?? 0}:${t.hour ?? 0}` : "";
   })();
   const clockKeyRef = useRef<string | null>(null);
+  // A storm the story told ends on its own (world-weather.service forced.until): the place window says how long is left.
+  const weatherLeftLabel = (() => {
+    const kept = chatMeta.gameWeather as { type?: string; forced?: { until?: number } } | undefined;
+    const t = chatMeta.gameTime as { day?: number; hour?: number; minute?: number } | undefined;
+    if (!kept?.forced?.until || !t || !kept.type || kept.type === "clear") return undefined;
+    const now = ((t.day ?? 1) - 1) * 1440 + (t.hour ?? 0) * 60 + (t.minute ?? 0);
+    const left = kept.forced.until - now;
+    if (left <= 0 || left > 24 * 60) return undefined;
+    return left < 60 ? localizeUi("game.hud.weatherEnding") : localizeUi("game.hud.weatherLeft", { count: Math.round(left / 60) });
+  })();
   useEffect(() => {
     if (hostedRoom || !activeChatId || !clockKey || isStreaming) return;
     const first = clockKeyRef.current === null;
@@ -18483,6 +18493,7 @@ function GameSurfaceComponent({
                   fightAt={toldFightShown ? toldFight?.place : undefined}
                   weather={gameSnapshot?.weather}
                   time={gameTimeLabel}
+                  weatherLeft={toldFightShown ? undefined : weatherLeftLabel}
                   foes={toldFightShown ? undefined : foesToldLeft}
                 />
                 {dungeonShown && keptDungeonMap ? (
