@@ -48,7 +48,7 @@ import { audience, bandIn, bandPlace, feastAct, lineUp, musicStyle, playsAt, str
 import { PLAYING, setPlaying } from './folk3d/work.js';
 import { playing as playedWith } from './folk3d/instruments.js';
 import { blockAt, roundOf, stayAt } from './rounds.js';
-import { peopleIndoors } from './indoors.js';
+import { chairsIn, peopleIndoors } from './indoors.js';
 import { planByHand } from './rooms-by-hand.js';
 import { rigNormals } from './folk3d/folk.js';
 import { figurePlane, PARTY_FIGURES, markLead, partySlots, partyFigure, setFigureSheet, dropFigure, stepFigure } from './party-figures.js';
@@ -3625,9 +3625,24 @@ function perform(players, crowd) { PLAYING.evening = false; if (!players?.length
     W.rest = W.party.slice(1).map((C, k) => { const spots = plays.has(k + 1) ? [[1, .1], [-1, .1], [1.9, .25], [-1.9, .25], [.6, -.7], [-.6, -.7]] : [[.6, -.9], [-.6, -.9], [1.6, -.8], [-1.6, -.8], [0, -1.5]];
       for (const [dx, dy] of spots) { const to = [x + dx, y + dy]; if (taken.some((t) => Math.hypot(t[0] - to[0], t[1] - to[1]) < .7) || !free(...to) || !free(x + dx / 2, y + dy / 2)) continue; taken.push(to); return to; } return null; }); W.stood = 9; }
   if (IN) IN.folk?.hear?.({ x: L.pos.x, z: L.pos.y }); else world.crowd?.gather?.({ x: L.pos.x, y: L.pos.y }, Math.max(2, Math.min(16, crowd || 8))); heardT = 0; return true; }
+/** At home of an evening those of the party who play take a chair close by, if there is one: who sits where is kept until the
+ *  party walks on. The leader, whom the keys move, sits down only on a chair they already stand at. */
+function takeChairs(W, dt) { const L = W.lead, free = PLAYING.evening && !GIG && !BM && !W.pending && !W.exiting;
+  if (!free || !L || L.moving || W.queue?.length) { if (W.chairs) { for (const C of W.chairs.keys()) if (C.body) C.body.seat = null; W.chairs = W.rest = null; } W.idle = 0; return; }
+  if ((W.idle = (W.idle ?? 0) + dt) < 1.5) return;
+  if (!W.chairs) { W.chairs = new Map(); const list = chairsIn(IN.I, W), busy = (s) => (IN.folk?.spots || []).some((q) => q.busy >= 0 && q.f === W.f && Math.hypot(q.x - s.x, q.z - s.z) < .6);
+    const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .2); for (let k = 1; k <= n; k++) if (W.hits(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false; return true; };
+    W.party.forEach((C, i) => { if (!C.body?.sitsToPlay || C.m.visible === false) return; let best = null, bd = i ? 6 : 1.3;
+      for (const s of list) { if (s.taken || busy(s)) continue; const d = Math.hypot((i ? s.from[0] : s.x) - C.pos.x, (i ? s.from[1] : s.z) - C.pos.y); if (d < bd && (!i || clear([C.pos.x, C.pos.y], s.from))) { bd = d; best = s; } }
+      if (best) { for (const s of list) if (Math.hypot(s.x - best.x, s.z - best.z) < .55) s.taken = true; W.chairs.set(C, best); } });
+    // whoever finds no chair stands near the leader, each in a place of their own
+    if (W.chairs.size) { const [x, y] = W.chairs.get(L)?.from ?? [L.pos.x, L.pos.y], kept = [...W.chairs.values()].flatMap((s) => [s.from, [s.x, s.z]]), ring = [1.2, 1.7, 2.3].flatMap((r) => Array.from({ length: 12 }, (_, k) => [x + Math.cos(k * Math.PI / 6) * r, y + Math.sin(k * Math.PI / 6) * r]));
+      W.rest = W.party.slice(1).map((C) => { const own = W.chairs.get(C)?.from; if (own) return own; const to = ring.filter((q) => kept.every((t) => Math.hypot(t[0] - q[0], t[1] - q[1]) > .75) && !W.hits(...q) && clear([x, y], q)).sort((q, t) => Math.hypot(q[0] - C.pos.x, q[1] - C.pos.y) - Math.hypot(t[0] - C.pos.x, t[1] - C.pos.y))[0] ?? [C.pos.x, C.pos.y]; kept.push(to); return to; }); } }
+  W.chairs.forEach((s, C) => { const i = W.party.indexOf(C); if (C.body?.seat) { C.sh.position.x += C.body.seat.x; C.sh.position.z += C.body.seat.z; } if (i && W.rest && !C.body?.seat) { const to = W.rest[i - 1]; if (Math.hypot(to[0] - C.pos.x, to[1] - C.pos.y) < .04) { if (to === s.from) W.rest[i - 1] = [s.x, s.z]; else if (C.body) C.body.seat = { x: 0, z: 0, h: s.h, turn: s.turn }; } } else if (!i && C.body && !C.body.seat) C.body.seat = { x: s.x - C.pos.x, z: s.z - C.pos.y, h: s.h, turn: s.turn }; }); }
 function hearMusic(dt) { heardT -= dt; if (heardT > 0) return; heardT = .2; PLAYING.evening = !!IN?.h?.owned && !IN.band && (S.hour >= 18 || S.hour < 2); if (!opts.onMusic) return; const list = [];
   if (GIG) { opts.onMusic([{ id: GIG.id, place: 'party', party: GIG.players[0].i, style: MUSIC, act: GIG.players.map((q) => q.k), seed: 7 + gigNo, level: .95, pan: 0, indoors: !!IN, fresh: true }]); heardAny = true; return; }
-  if (IN) { const B = IN.band, L = IN.W.lead?.pos; if (B && L) { const d = Math.hypot(B.x - L.x, B.z - L.y); list.push({ id: B.id, place: ['stage', 'booth'].includes(IN.music?.kind) ? 'stage' : 'tavern', style: B.style, act: B.act, seed: B.seed, level: Math.max(.3, Math.min(1, 1.15 - d / 16)) * ((IN.W.f ?? 0) === 0 ? 1 : .45), pan: (B.x - L.x) / 9, indoors: true }); } }
+  if (IN) { const B = IN.band, L = IN.W.lead?.pos; if (B && L) { const d = Math.hypot(B.x - L.x, B.z - L.y); list.push({ id: B.id, place: ['stage', 'booth'].includes(IN.music?.kind) ? 'stage' : 'tavern', style: B.style, act: B.act, seed: B.seed, level: Math.max(.3, Math.min(1, 1.15 - d / 16)) * ((IN.W.f ?? 0) === 0 ? 1 : .45), pan: (B.x - L.x) / 9, indoors: true }); }
+    const H = IN.folk?.solo; if (H && L && !B) { const d = Math.hypot(H.x - L.x, H.z - L.y); list.push({ id: 'home:' + doorKey(IN.h), place: 'home', style: MUSIC, act: [H.k], seed: 300 + Math.round(H.x * 7 + H.z * 3), level: Math.max(.3, Math.min(.9, 1.05 - d / 14)), pan: (H.x - L.x) / 9, indoors: true }); } }
   else if (world?.lead) { const L = world.lead.pos; for (const A of world.crowd?.acts || []) { if (S.hour < A.from || S.hour >= A.to) continue; const level = Math.min(1, 1.18 - Math.hypot(A.x - L.x, A.y - L.y) / 13); if (level > 0) list.push({ id: A.id, place: 'street', style: A.style, act: A.act, seed: A.seed, level, pan: (A.x - L.x) / 8 }); } }
   if (!list.length) { const own = []; (IN ? IN.W : world)?.party?.forEach((C, i) => { const k = C.body?.playing; if (k && C.m.visible !== false) own.push({ i, k }); });   // those of the party who play at once play together
     if (own.length) list.push({ id: 'party' + own.map((q) => q.i + q.k).join(), place: 'party', party: own[0].i, style: MUSIC, act: own.map((q) => q.k), seed: 40 + own[0].i, level: .7, pan: 0, indoors: !!IN, fresh: true }); }
@@ -3839,7 +3854,7 @@ function fillRoom() { for (const k of IN.bandCells || []) IN.I.levels.get(0)?.bl
   const list = (world.crowd?.inside?.(IN.h) ?? ownCustomers(IN.h)) || (staff.length || band.length ? { here: [], due: [] } : null); if (!list || !(list.here.length + list.due.length + staff.length + band.length)) return;
   // the musicians' floor is theirs while they play: nobody walks through it, the party neither (unless it stands there already)
   if (band.length && M.zone && !M.zone.on) { const B = IN.I.levels.get(0)?.block, P = IN.W.party.map((C) => C.pos); for (let j = 0; j < M.zone.h; j++) for (let i = 0; i < M.zone.w; i++) { const k = (M.zone.x + i) + ',' + (M.zone.y + j); if (!B || B.has(k) || P.some((p) => Math.hypot(p.x - M.zone.x - i - .5, IN.I.Di - p.y - M.zone.y - j - .5) < .9)) continue; B.add(k); IN.bandCells.push(k); } }
-  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: XK?.folk === 'korean' || XK?.folk === 'japanese' ? XK.folk : opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones, keep: staff.map((m) => m.job), band });
+  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: XK?.folk === 'korean' || XK?.folk === 'japanese' ? XK.folk : opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones, keep: staff.map((m) => m.job), band, music: S.siege || S.alone || M ? null : MUSIC, day: S.dayNo || 0 });
   if (band.length) IN.band = { id: 'in:' + doorKey(IN.h), style: M.style, act: band.map((q) => q.k), seed: M.seed, x: band.reduce((a, q) => a + q.x, 0) / band.length, z: IN.I.Di - band.reduce((a, q) => a + q.y, 0) / band.length };
   placeStaff(staff, IN.folk.kept || [], own?.trade); }
 /** The company's own people working the business: drawn as their own figures at the counter, the stove or the door, where
@@ -3864,7 +3879,7 @@ function ownCustomers(h) { const own = h?.owned ? company.rooms.get(doorKey(h)) 
   const busy = OWN_BUSY(S.hour), open = busy > 0, count = Math.min(18, Math.round((own.served || 0) * busy));
   return world.crowd?.visitors?.(h, count, CUSTOMER_DOING[own.trade] ?? (EATERIES.has(own.trade) ? 'tavern' : 'shopping'), open ? Math.min(3, own.hands || 0) : 0) ?? null; }
 /** Who stands or sits next to the party in a room: E speaks to them. */
-function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', looks: lookWords(q.look) ?? undefined, job: q.person.job, plays: q.person.plays, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
+function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', looks: lookWords(q.look) ?? undefined, job: q.person.job, plays: q.plays, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)
 function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); } if (pl && XK?.name === 'fallen') lootPlan(pl, (S.seed | 0) * 31 + (pl.floors?.[0]?.props?.length | 0)); const I = buildInterior(pl, { kit: opts.kit || null, day: o.day ?? S.day, shadows: true, stair: null });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: o.day ?? S.day }); W.enter(); $('sky').hidden = true; IN = { I, W, h: pl.H, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear();
@@ -3974,7 +3989,7 @@ function leaveHouse() { if (BM) { restore(IN.pl, BM.start); ghostDrop(); BM = nu
   opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; if (GIG) { keys.clear(); if (W.lead) W.lead.queue = []; } let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
-  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickStaff(dt); hearMusic(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
+  W.tick(dt, [vx, vy]); takeChairs(W, dt); tickGuests(IN, W, dt); tickStaff(dt); hearMusic(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);

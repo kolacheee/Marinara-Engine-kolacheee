@@ -254,6 +254,11 @@ export const WAYS = {
   sing: { doing: 'sing', move: steps(4, 8, { ...EASY, r: [-0.02, 0.475, 0.212], er: [-1, -0.7, 0], wr: [0.2, 0.75, -0.6], el: [1, -0.4, -0.2], wl: [0.4, 0.3, 1], head: [-0.04, 0, 0] }, (i) => ({ l: [[0.2, 0.05, 0.14], [0.24, 0.18, 0.24], [0.34, 0.36, 0.26], [0.38, 0.42, 0.2], [0.34, 0.34, 0.24], [0.22, 0.24, 0.3], [0.08, 0.22, 0.24], [0.14, 0.1, 0.2]][i], head: [[0.02, -0.02, -0.12, -0.16, -0.1, 0, 0.04, 0.04][i], swing(i, 8, 0.2), swing(i, 8, 0.05)], ...sway(i, 8, 1.8) })) },
 };
 for (const w of Object.values(WAYS)) if (w.move) { MOVES[w.doing] = w.move; if (!DOINGS.includes(w.doing)) DOINGS.push(w.doing); if (w.sits) SITS.add(w.doing); }
+// the same on a chair (at home of an evening): what the arms do stays, the hips and legs are those of somebody sitting. Drums on a
+// strap, things on legs of their own and singing are left to people on their feet.
+const CHAIRED = new Set(['lute', 'strum', 'pluck', 'fiddle', 'flute', 'pipe', 'sax', 'mouth', 'horn', 'slide', 'hands', 'frame', 'squeeze', 'crank']);
+for (const k of CHAIRED) { const w = WAYS[k], M = MOVES[w.doing], name = 'sit' + w.doing; w.seated = name; if (MOVES[name]) continue;
+  MOVES[name] = { ...M, keys: M.keys.map(([t, q, ...how]) => { const { hip, turn, fl, fr, body, ...arms } = q; return [t, { ...arms, hip: [...SAT_ON.hip], turn: [0], fl: [...SAT_ON.fl], fr: [...SAT_ON.fr], ...(body ? { body: body.map((v) => v * 0.6) } : {}) }, ...how]; }) }; DOINGS.push(name); SITS.add(name); }
 
 // ---------------------------------------------------------------- the parts, and who plays what
 /** a three-legged stool under whoever plays sitting down with no seat about */
@@ -263,7 +268,17 @@ NEEDS.lute ??= 'lute';
 /** the part of an instrument, or null for one that stands in the room (a piano) */
 export const instrumentPart = (k) => { const I = INSTRUMENTS[k]; return !I ? null : I.part ? 'extra:' + I.part : I.make ? 'extra:play' + k : null; };
 /** what to do with an instrument in hand: { name, tool, also } as pastimes.js and the crowd take it. seated: there is already a seat */
-export const playing = (k, seated) => { const W = WAYS[INSTRUMENTS[k]?.way ?? 'strum']; return { name: W.doing, tool: instrumentPart(k), also: W.sits && !seated ? 'extra:playstool' : null }; };
+export const playing = (k, seated) => { const W = WAYS[INSTRUMENTS[k]?.way ?? 'strum']; return { name: (seated && W.seated) || W.doing, tool: instrumentPart(k), also: W.sits && !seated ? 'extra:playstool' : null }; };
+/** whether an instrument can be played on a chair of the room: not a drum kit, a tall harp or a keyboard, which need the floor before them.
+ *  skirted: a skirt gathers over the lap, so what is held down there is played standing */
+const LAPS = new Set(['lute', 'strum', 'pluck', 'hands', 'crank']);
+export const onChair = (k, skirted = false) => { const w = INSTRUMENTS[k]?.way ?? 'strum'; return (CHAIRED.has(w) || w === 'viol' || w === 'knee') && !(skirted && LAPS.has(w)); };
+const TINTS = { wood: '#8a5a34', leather: '#3a2a22', metal: '#a4aab4', linen: '#e8dcc0', accent: '#8c3434', trim: '#c9a24c', glow: '#a8eaff' };
+/** an instrument as meshes of its own, for one of the old fantasy four: [[joint, mesh]], to hang on their chest and hands. seated: no stool */
+export function instrumentMeshes(k, seated) { const I = INSTRUMENTS[k], out = [], d = playing(k, seated), names = Object.fromEntries(Object.entries(SLOT).map(([n, i]) => [i, n])), mats = {};
+  const mat = (slot) => (mats[slot] ??= new THREE.MeshToonMaterial({ color: slot === 'metal' && I?.gold ? '#d9a93c' : TINTS[slot] ?? '#8a8a8a', ...(slot === 'glow' ? { emissive: I?.glow ?? TINTS.glow, emissiveIntensity: 1.2 } : {}) }));
+  const p = { joint() {}, add(joint, geo, m0, o = {}) { const x = new THREE.Mesh(geo, mat(names[m0?.slot] ?? 'wood')); if (o.rot) x.rotation.set(...o.rot); if (o.at) x.position.set(...o.at); x.castShadow = true; out.push([joint, x]); return x; } };
+  for (const part of [d.tool, d.also]) if (part) EXTRA[part.slice(6)]?.(p); return out; }
 /** the same person with the colours their instrument needs (brass, glowing strings) */
 const BLOWN = new Set(['flute', 'pipe', 'sax', 'mouth', 'horn', 'slide', 'bagpipe', 'sing']), MASK = /^hat:(visor|halfmask|gasmask|facecloth|skullmask|ragwrap)/;
 export function withInstrument(who, k) { const I = INSTRUMENTS[k]; if (!I) return who; if (BLOWN.has(I.way)) who = { ...who, parts: who.parts.filter((x) => !MASK.test(x)) };   // nobody blows a horn through a mask

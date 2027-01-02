@@ -1325,7 +1325,7 @@ export function Hd2dTownView({
             }
             if (!live.current.canWalk || performingRef.current) return;
             // Musicians take a request; talking to them is a button in the same window.
-            if (who.plays && !who.name && bandRef.current) {
+            if (who.plays && !who.name && !who.lives && bandRef.current) {
               setMusicOpen({ band: bandRef.current, talk: () => goUpTo(who) });
               return;
             }
