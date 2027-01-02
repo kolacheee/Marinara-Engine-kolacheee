@@ -23,8 +23,21 @@ import {
 } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
 import type { WorldPresent } from "./ledger.js";
-import { WORLD_PEOPLE_DEFAULTS, worldCast, worldPeopleNow, type WorldPerson } from "./people.js";
-import { worldBuildingHasRooms, worldInteriorEditIssues, worldInteriorUse, worldNamedPlaceUse } from "./interior.js";
+import {
+  WORLD_PEOPLE_DEFAULTS,
+  worldCast,
+  worldGroupHouse,
+  worldPeopleNow,
+  worldPeopleTold,
+  type WorldPerson,
+} from "./people.js";
+import {
+  worldBuildingHasRooms,
+  worldInteriorEditIssues,
+  worldInteriorUse,
+  worldNamedPlaceUse,
+  worldPlaceIs,
+} from "./interior.js";
 import type { WorldInteriorUse } from "./furniture.js";
 import { worldMapEditIssues, worldSiteEditIssues } from "./place-maps.js";
 import { worldBandEditIssues } from "./spawns.js";
@@ -48,6 +61,10 @@ export interface WorldTownBuilding {
   name?: string;
   /** Work: the trade (the kit's word for the role) of the people who work here. */
   role?: string;
+  /** What its maker or the world says it is, in a few words ("a lantern shop"), for its trade and its rooms. */
+  about?: string;
+  /** Its maker listed what it sells. */
+  sells?: true;
   /** Who lives here (a home) or works here (anything else). */
   people: string[];
   /** What its rooms are furnished as, worked out once when the town is laid out (from
@@ -443,6 +460,29 @@ function layOutTown(
     const where = within.find((place) => place.byHand && (place.id === person.placeId || place.id === person.at));
     if (where) workOf[person.id] = where.id;
   }
+  // A church, an inn or a shop the setting names, with the people it names for it: a house of its own, under its name
+  // (the owner, 2027-01-02: the pastor of the church, the owner of the tavern).
+  const toldAt = new Map<string, ReturnType<typeof worldPeopleTold>>();
+  const toldOf = (placeId: string) =>
+    toldAt.get(placeId) ?? toldAt.set(placeId, worldPeopleTold(game, placeId)).get(placeId)!;
+  for (const group of game.brief.groups) {
+    if (!worldGroupHouse(group)) continue;
+    const keepers = people.filter(
+      (person) =>
+        person.group === group.name &&
+        !workOf[person.id] &&
+        toldOf(person.placeId).some((each) => each.name === person.name && each.group === group.name),
+    );
+    if (!keepers.length) continue;
+    // (what it is, in the kit's word for its kind, furnishes it: a pastor's church is a church, not a workroom)
+    const kind = game.kit.groupKinds.find((each) => each.id === group.kind)?.label ?? group.kind;
+    const house = build("work", { role: keepers[0]!.role, name: group.name, about: kind });
+    if (!house) break;
+    for (const person of keepers) {
+      house.people.push(person.id);
+      workOf[person.id] = house.id;
+    }
+  }
   // The landmark of a bigger place: where its keepers sit. Members of a group seated here work there.
   if (tier >= 2) {
     const landmark = build("landmark", {});
@@ -470,13 +510,23 @@ function layOutTown(
   }
   // Homes, a few to each, until the lots run out; then the rest share the homes there are.
   const homes: WorldTownBuilding[] = [];
-  for (let start = 0; start < people.length; start += PER_HOME) {
+  // Whoever the world's maker made lives alone or with others of their family name: strangers were told as one household
+  // (Sonnet builder playtest, 2027-01-01).
+  const households = new Map<string, number>();
+  const drawn = people.filter((person) => !person.byHand).length;
+  const householdOf = people.map((person, index) => {
+    const family = /\s(\S+)$/u.exec(person.name)?.[1] ?? person.id;
+    const key = person.byHand ? `made:${family.toLowerCase()}` : `${Math.floor(Math.min(index, drawn) / PER_HOME)}`;
+    if (!households.has(key)) households.set(key, households.size);
+    return households.get(key)!;
+  });
+  for (let start = 0; start < households.size; start++) {
     const home = build("home", {});
     if (!home) break;
     homes.push(home);
   }
   people.forEach((person, index) => {
-    const home = homes[homes.length ? Math.floor(index / PER_HOME) % homes.length : 0];
+    const home = homes[homes.length ? householdOf[index]! % homes.length : 0];
     if (!home) return;
     home.people.push(person.id);
     homeOf[person.id] = home.id;
@@ -490,8 +540,19 @@ function layOutTown(
     let building = build("place", { placeId: place.id, name: place.name });
     if (!building) {
       const lived = [...buildings].reverse().filter((each) => each.kind === "home");
-      const empty = lived.find((each) => each.people.length === 0) ?? lived[0];
+      // With no homes to give, it stands in place of a part of town the Engine named, whose people join another's (Sonnet
+      // builder playtest, 2027-01-01: eight named quarters filled a town, and the quest giver's mill was nowhere).
+      const parts = buildings.filter((each) => each.kind === "place" && inside.some(({ id }) => id === each.placeId));
+      // (nor is the last home given away: a hospital its maker drew was nowhere in a small town, builder round 14)
+      const empty =
+        lived.find((each) => each.people.length === 0) ?? (lived.length > 1 ? lived[0] : undefined) ?? parts.at(-1);
       if (!empty) break;
+      if (empty.kind === "place") {
+        const other = parts.find((each) => each !== empty) ?? buildings.find((each) => each !== empty);
+        for (const person of empty.people) if (other) workOf[person] = other.id;
+        other?.people.push(...empty.people);
+        empty.people = [];
+      }
       // In a full town the home furthest out moves in with the others.
       if (empty.people.length) {
         const kin = lived.at(-1)!;
@@ -512,7 +573,11 @@ function layOutTown(
   // What each building is furnished as, once: the schedule and the rooms both read it.
   for (const building of buildings) {
     const place = building.placeId ? world.places.find((each) => each.id === building.placeId) : undefined;
-    if (worldBuildingHasRooms(game, building)) building.use = worldInteriorUse(building, place?.tags);
+    if (worldBuildingHasRooms(game, building))
+      building.use = worldInteriorUse(building, place?.tags ?? (building.about ? [building.about] : []), place?.note);
+    const about = place?.note && worldPlaceIs(place.note);
+    if (about) building.about = about;
+    if (place?.sells) building.sells = true;
   }
   // Someone whose workplace found no lot is in the square by day.
   for (const [personId, at] of Object.entries(workOf)) {
@@ -583,6 +648,7 @@ function layOutByHand(
   const where = (x: number, y: number) => `column ${x + 1}, row ${y + 1}`;
   const nameOf = (building: WorldTownBuilding) => building.name ?? building.id;
   const placed = new Set((entry.place ?? []).map((each) => each.building));
+  const moved = new Set<WorldTownBuilding>();
   for (const move of entry.moves ?? []) {
     if (placed.has(move.building)) continue;
     const building = buildings.find((each) => each.id === move.building);
@@ -600,11 +666,28 @@ function layOutByHand(
       issues.push(`the lot at ${where(lot.x, lot.y)} is partly covered by "${nameOf(there)}".`);
       continue;
     }
+    // a building never stands on another's door, nor has its own door under another's roof (lots of different widths overlap)
+    const others = buildings.filter((each) => each !== building && each !== there);
+    const cell = (x: number, y: number) => ({ x, y, w: 1, h: 1 }) as WorldTownLot;
+    if (
+      others.some(
+        (each) => overlaps(lot, cell(each.door.x, each.door.y)) || overlaps(each, cell(lot.door.x, lot.door.y)),
+      )
+    ) {
+      issues.push(`the lot at ${where(lot.x, lot.y)} would block a door.`);
+      continue;
+    }
     const from = { x: building.x, y: building.y, w: building.w, h: building.h, door: { ...building.door } };
     Object.assign(building, { x: lot.x, y: lot.y, w: lot.w, h: lot.h, door: { ...lot.door } });
     if (there) Object.assign(there, from);
-    // A lot a cell back from its street (generator 3) gets its path when a building moves onto it.
-    if (cells[lot.door.y * width + lot.door.x] === ".") cells[lot.door.y * width + lot.door.x] = "p";
+    moved.add(building);
+    if (there) moved.add(there);
+  }
+  // A lot a cell back from its street (generator 3) gets its path when a building moves onto it: laid once every move is
+  // made, so a path never lies where a later move put a roof (one lot's door cell can be inside a wider lot beside it).
+  for (const building of moved) {
+    const at = building.door.y * width + building.door.x;
+    if (cells[at] === ".") cells[at] = "p";
   }
   // Buildings placed anywhere free
   const middle = { x: square.x + Math.floor(square.w / 2), y: square.y + Math.floor(square.h / 2) };
@@ -820,6 +903,9 @@ export function worldTownWhere(town: WorldTown, personId: string, hour: number, 
   const workId = town.workOf[personId];
   const home = town.homeOf[personId];
   if (workId && taverns.has(workId)) return hour >= 11 ? workId : (home ?? "square");
+  // Whoever the world's maker made stands where the town shows them, at any hour: in the place they were given, else at
+  // home (Sonnet builder playtest, 2027-01-01: told in the square, they were found in their rooms).
+  if (town.people.find((person) => person.id === personId)?.byHand) return workId ?? home ?? "square";
   const third = habit(personId) % 3;
   if (hour >= 7 && hour < 18) {
     const eating = hour >= 12 && hour < 13;
@@ -838,7 +924,14 @@ export function worldTownWhere(town: WorldTown, personId: string, hour: number, 
 
 /** What the Game Master is told of a town's day at this hour: what its people are at, and where the
  *  ones it has names for are, so nobody is found at the forge at midnight. */
-export function worldTownHoursText(town: WorldTown, hour: number, day?: number): string {
+export function worldTownHoursText(
+  town: WorldTown,
+  hour: number,
+  day?: number,
+  /** Who travels with the party: they are where the party is. */
+  party: readonly string[] = [],
+): string {
+  const along = new Set(party.map((name) => name.trim().toLowerCase()));
   const h = ((hour % 24) + 24) % 24;
   const doing =
     h < 6
@@ -855,7 +948,7 @@ export function worldTownHoursText(town: WorldTown, hour: number, day?: number):
               ? "work is over; people are out for the evening, at a tavern or home with their families"
               : "most have gone home; the taverns keep open until midnight";
   const named = town.people
-    .filter((person) => person.named)
+    .filter((person) => person.named && !along.has(person.name.trim().toLowerCase()))
     .slice(0, 12)
     .map((person) => `${person.name}: ${spotWords(town, worldTownWhere(town, person.id, h, day))}`);
   return `At this hour ${doing}.${named.length ? ` Where people are now, unless the story has them elsewhere: ${named.join("; ")}.` : ""}`;
@@ -872,6 +965,8 @@ export const WORLD_WALK_STEPS_MAX = 2000;
 /** The furthest cell across or down a 3D town, city maps side by side. */
 export const WORLD_TOWN_SPOT_MAX = 4095;
 
+/** The most places a visit remembers on the way. */
+export const WORLD_TOWN_PAST_MAX = 8;
 export const worldTownVisitSchema = z
   .object({
     id: z.string().min(1).max(64),
@@ -895,7 +990,10 @@ export const worldTownVisitSchema = z
       )
       .max(WORLD_WALK_STEPS_MAX)
       .optional(),
-    /** HD-2D towns (fork): a visit to a building the world never named ("spot"), in the client's words. */
+    /** The buildings the party went into before this one since the last turn told, in order. */
+    past: z.array(z.string().min(1).max(16)).max(WORLD_TOWN_PAST_MAX).optional(),
+    /** HD-2D towns (fork): a visit to a building the world never named ("spot"), in the client's words; in a named
+     *  building, whom the party went up to there. */
     label: z.string().min(1).max(120).optional(),
     /** The last leg went by the city's elevated railway, from that station to the spot (the label). */
     rode: z.lazy(() => worldTownRideSchema).optional(),
@@ -1055,7 +1153,9 @@ function spotWords(town: WorldTown, at: string): string {
   const residents = building.people
     .map((id) => town.people.find((person) => person.id === id))
     .filter((person): person is WorldPerson => Boolean(person?.named));
-  return residents.length ? `the home of ${residents.map((person) => person.name).join(" and ")}` : "a home";
+  const names = residents.map((person) => person.name);
+  const last = names.pop();
+  return last ? `the home of ${names.length ? `${names.join(", ")} and ${last}` : last}` : "a home";
 }
 
 /** What the Game Master is told of the visit its turn tells, with what is inside (in words, from
@@ -1075,15 +1175,20 @@ export function worldTownVisitText(
     .map((person) => `${person.name} (${person.role})`);
   const to = visit.to === WORLD_TOWN_SPOT && visit.label ? visit.label : spotWords(town, visit.to);
   const went = visit.rode
-    ? `has taken the ${visit.rode.line} from ${visit.rode.from} to ${to} (about ${visit.rode.minutes} minutes waiting and riding; if the line charges a fare, the party pays it)`
-    : `has walked to ${to}`;
-  return `In ${settlement?.name ?? "town"}, the party ${went}.${
+    ? `taken the ${visit.rode.line} from ${visit.rode.from} to ${to} (about ${visit.rode.minutes} minutes waiting and riding; if the line charges a fare, the party pays it)`
+    : `walked to ${to}${visit.to !== WORLD_TOWN_SPOT && visit.label ? `, and up to ${visit.label}` : ""}`;
+  // Gone into and left again without a word from the story: it is told too, or what waited there is lost.
+  const past = (visit.past ?? []).filter((at) => at !== visit.to).map((at) => spotWords(town, at));
+  return `In ${settlement?.name ?? "town"}, the party has ${past.length ? `looked in at ${past.join(", then ")}, then ` : ""}${went}.${
     inside ? ` ${inside}` : ""
   }${there.length ? ` There now: ${there.join(", ")}.` : ""} The Engine has already counted that time. Describe what the party finds there.`;
 }
 
 /** The place tag a visit to a named place carries, so the place in force is that place. */
 export function worldTownVisitTags(town: WorldTown, visit: WorldTownVisit): string {
-  const building = town.buildings.find((each) => each.id === visit.to);
-  return building?.placeId && building.name ? `[place: name="${building.name}"]` : "";
+  const named = [...(visit.past ?? []), visit.to].flatMap((at) => {
+    const building = town.buildings.find((each) => each.id === at);
+    return building?.placeId && building.name ? [building.name] : [];
+  });
+  return named.map((name) => `[place: name="${name}"]`).join("");
 }

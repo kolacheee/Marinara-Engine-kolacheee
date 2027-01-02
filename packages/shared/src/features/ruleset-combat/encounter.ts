@@ -7,9 +7,9 @@
 // read through the sheet's own helpers every time they are touched. What a condition does to a
 // number is added where the number is used, never written into the combatant.
 
+import { rulesetSheetWithAlways } from "../rulesets/always-entries.js";
 import {
   RULESET_CATALOG_ROW_KEY,
-  rowsFromCatalogEntry,
   rulesetRowEntryRef,
   RULESET_ITEM_CHARGES_MAX,
   rulesetSheetBuildSchema,
@@ -1034,10 +1034,11 @@ export function rulesetActiveConditions(
   ]);
 }
 
-/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. */
-export function rulesetAimModes(combat: RulesetCombat, type: string | undefined): RulesetCombatMode[] {
+/** The ruleset's own ways to make a weapon attack (1.919), as modes of a weapon that does harm of this kind. `shoots` is
+ *  one that only shoots: a bow is offered no feint of the blade (1.958). */
+export function rulesetAimModes(combat: RulesetCombat, type: string | undefined, shoots = false): RulesetCombatMode[] {
   return (combat.attackRoll?.aims ?? []).flatMap((aim) =>
-    aim.kinds && !(type && aim.kinds.includes(type))
+    (aim.kinds && !(type && aim.kinds.includes(type))) || (aim.blows && (aim.blows === "ranged") !== shoots)
       ? []
       : [{ id: `aim-${aim.id}`, label: aim.label, toHit: aim.toHit, aim }],
   );
@@ -4179,7 +4180,7 @@ function itemAttackActions(
       return [moded];
     };
     const offHand = attack.offHand && combat.offHand ? combat.offHand : undefined;
-    const aimModes = rulesetAimModes(combat, type);
+    const aimModes = rulesetAimModes(combat, type, reach === undefined && normal !== undefined);
     const weapon: RulesetCombatAction = {
       id: `item:${index}`,
       kind: "attack",
@@ -4759,6 +4760,7 @@ function mechanicsAction(
     };
   }
   if (heals && mechanics.healsKinds) action.healsKinds = mechanics.healsKinds;
+  if (heals && mechanics.fades) action.fades = mechanics.fades;
   const temporary = amountOf(mechanics.temporary);
   if (temporary) action.temporary = temporary;
   const healthPool = amountOf(mechanics.healthPool);
@@ -5391,7 +5393,15 @@ function abilityActions(
     // A hand-typed row says nothing in numbers, so there is nothing to resolve.
     if (typeof ref !== "string" || seen.has(ref)) return;
     const always = source.alwaysWhen && columnValue(row, source.alwaysWhen.column) === source.alwaysWhen.equals;
-    if (!always && source.onlyWhen && !rulesetRowSet(columnValue(row, source.onlyWhen))) return;
+    if (
+      !always &&
+      source.onlyWhen &&
+      // (a cell never ticked is its column's default, as on the sheet: a divine font's Heal was no choice in a fight)
+      !rulesetRowSet(
+        columnValue(row, source.onlyWhen) ?? listColumns.find((column) => column.id === source.onlyWhen)?.default,
+      )
+    )
+      return;
     const entry = byRef.get(ref);
     if (!entry) return;
     const name = rowName(definition, source.list, row, entry.label);
@@ -6303,38 +6313,6 @@ function againstSaveModifier(
 }
 
 /**
- * A sheet as it fights: with a row for each entry the ruleset gives every sheet (`combat.abilities[].always`, 1.898),
- * so what one costs is paid as any row's is. The character's own sheet is not changed.
- */
-function sheetWithAlways(
-  definition: RulesetDefinition,
-  build: RulesetSheetBuild,
-  catalogs: RulesetCatalogEntriesById,
-): { build: RulesetSheetBuild; catalogs: RulesetCatalogEntriesById } {
-  const sources = (definition.combat?.abilities ?? []).filter((source) => source.always);
-  if (!sources.length) return { build, catalogs };
-  const evaluated = evaluateRulesetSheetLive(definition, build, {});
-  const lists = { ...build.lists };
-  const read = { ...catalogs };
-  for (const source of sources) {
-    const own = Array.isArray(lists[source.list]) ? (lists[source.list] as Array<Record<string, unknown>>) : [];
-    const held = new Set(own.map((row) => rulesetRowEntryRef(row)));
-    const added = source.always!.flatMap(({ entry: ref, who }) => {
-      if (held.has(ref) || (who && resolveRulesetValueRef(definition, build, who, evaluated) <= 0)) return [];
-      const [catalogId, entryId] = ref.split("/") as [string, string];
-      const entry = definition.catalogs
-        ?.find((catalog) => catalog.id === catalogId)
-        ?.entries?.find((one) => one.id === entryId);
-      if (!entry) return [];
-      if (!read[catalogId]?.some((one) => one.id === entryId)) read[catalogId] = [...(read[catalogId] ?? []), entry];
-      return rowsFromCatalogEntry(catalogId, entry).flatMap((one) => (one.list === source.list ? [one.row] : []));
-    });
-    if (added.length) lists[source.list] = [...own, ...added] as (typeof lists)[string];
-  }
-  return { build: { ...build, lists }, catalogs: read };
-}
-
-/**
  * A combatant built from a sheet: every number it fights with read off the ruleset's own
  * declarations. A party member is one, and so is an opponent whose creature carries a sheet, which
  * is why this is one function rather than two that could drift apart.
@@ -6362,7 +6340,7 @@ function sheetCombatant(
   },
 ): RulesetCombatant {
   const { perCell } = input;
-  const { build, catalogs: every } = sheetWithAlways(definition, input.build, input.catalogs);
+  const { build, catalogs: every } = rulesetSheetWithAlways(definition, input.build, input.catalogs);
   // Against the fighter's live state as the fight found it, so a value that reads a track or a pool
   // (a speed an injury slows) is the one this fight uses; and against what they hold, for a value
   // that reads their items (a defense their armor gives).
@@ -8347,9 +8325,12 @@ export function createRulesetEncounter(input: RulesetEncounterInput): RulesetEnc
             total: sumOf(initiativeRoll) + block.initiativeModifier,
           };
       // Dice health is thrown once, here, so the same seed always builds the same opponent.
-      const health = block.healthDice
-        ? sumOf(rollRulesetDice(roll, block.healthDice.count, block.healthDice.sides)) + block.healthDice.flat
-        : block.health;
+      // One on the party's side has the same health in every fight: a companion had 2, then 3, then 8 (Sonnet D&D
+      // playtest, 2027-01-01).
+      const health =
+        block.healthDice && entry.side !== "party"
+          ? sumOf(rollRulesetDice(roll, block.healthDice.count, block.healthDice.sides)) + block.healthDice.flat
+          : block.health;
       const max = Math.max(1, health);
       const actions = [
         ...blockActions(definition, block, perCell),

@@ -1,5 +1,6 @@
 // Game: making a game (#10605): the new game's chat, the world setup model call and its JSON repair, and the start.
 // They answer through a GenerationOutput, so a Game room drives them as the routes do.
+import { gameSetupDmLines } from "./gm-dm-prompts.js";
 import {
   normalizeCharacterLookupName,
   type RPGStatsConfig,
@@ -50,9 +51,12 @@ import {
   worldHomesPendingFromMetadata,
   gameDungeonMapInRoom,
   worldBriefOfKit,
+  worldDistanceSentences,
+  gameWorldFromMetadata,
   worldPremiseAsked,
   type WorldBrief,
   worldWarUnwanted,
+  worldPlayerText,
 } from "@marinara-engine/shared";
 import { type StoredChatRecord, parseMeta, parseJSON, parseChatCharacterIds } from "./game-chat-records.js";
 import { createCharactersStorage } from "../storage/characters.storage.js";
@@ -136,6 +140,20 @@ import { clampGenerationMaxOutputTokens } from "../generation/output-token-limit
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
 import { startingMapEmoji } from "./starting-map-emoji.js";
 import type { DB } from "../../db/connection.js";
+
+/** The cards a setup without a persona wrote, with the player's own called "Player": the one under the name the world's
+ *  maker gave them, or the only one where nobody else is in the party. */
+export function setupCardsWithPlayer<T extends Record<string, unknown>>(
+  cards: T[],
+  madeName: string | undefined,
+  nobodyElse: boolean,
+): T[] {
+  const made = madeName ? normalizeCharacterLookupName(madeName) : "";
+  const isPlayers = ({ name }: T) =>
+    typeof name === "string" &&
+    ((nobodyElse && cards.length === 1) || (!!made && normalizeCharacterLookupName(name) === made));
+  return cards.map((card) => (isPlayers(card) ? { ...card, name: "Player" } : card));
+}
 
 export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, ActiveAgentRun> | undefined) {
   const { loadGameAvatarLookup, buildHydratedGameMeta } = createGameMetaLoaders(db);
@@ -390,9 +408,15 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
         : null;
     if ((setupData.characterCards && Array.isArray(setupData.characterCards)) || (setupSheets?.names.size ?? 0) > 0) {
       const rulesetSheets = setupSheets;
-      const generated = Array.isArray(setupData.characterCards)
+      // Without a persona the game calls the player "Player" and shows the name the world's maker gave them. A card the
+      // setup wrote under that name joined the party beside them as a companion (Sonnet builder playtest, 2027-01-01).
+      const alone = !currentRoomGeneration() && !rpgContext.personaName;
+      const madeName = alone ? (await loadGameWorld(db, chatId, meta))?.edits?.player?.name : undefined;
+      const nobodyElse = alone && !setupConfig?.partyCharacterIds?.length && !args.chatCharacterIds.length;
+      const written = Array.isArray(setupData.characterCards)
         ? (setupData.characterCards as Array<Record<string, unknown>>)
         : [];
+      const generated = alone ? setupCardsWithPlayer(written, madeName, nobodyElse) : written;
       // A party member with a sheet the Game Master's setup left out still gets a card, or their
       // sheet would never reach the game.
       const carded = new Set(
@@ -537,12 +561,41 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // The powers the story is about are the world's too, before anything is played.
     const world = await loadGameWorld(db, chatId, meta);
     if (world && isJsonRecord(meta.gameWorld)) {
-      const brief = briefWithStoryPowers(world, {
+      const powered = briefWithStoryPowers(world, {
         factions: (updates.gameBlueprint as GameBlueprint | undefined)?.campaignPlan?.factions,
         war: setupData.war,
         seat: world.world.places.find((place) => place.id === world.world.startId)?.name,
       });
-      if (brief !== world.brief) {
+      // The distances the overview tells between the map's places are laid on the map too (OSE playtest 2027-01-01:
+      // "a day's walk down the east road lies Ardevain", 22 days off on the map).
+      const distances =
+        typeof setupData.worldOverview === "string" ? worldDistanceSentences(setupData.worldOverview) : undefined;
+      let brief = powered;
+      if (distances && distances !== powered.overview && !world.edits && world.world.generatorVersion >= 11) {
+        // the map is made again with them, before anything is played: only if its places keep their names
+        const withOverview = { ...powered, overview: distances };
+        const gameWorld = { ...meta.gameWorld, brief: withOverview };
+        const remade = gameWorldFromMetadata({ ...meta, gameWorld }, "home");
+        const before = (world.compiled ?? world.world).places;
+        // (the towns: a site out in the land is named by the town nearest it)
+        const names = (places: typeof before) =>
+          places
+            .filter((place) => place.rank !== undefined)
+            .map((place) => place.name)
+            .join("|");
+        if (remade && names(remade.world.places) === names(before)) {
+          const moved = remade.world.places.some((place) => {
+            const was = before.find((each) => each.id === place.id);
+            return place.rank !== undefined && (!was || was.at.x !== place.at.x || was.at.y !== place.at.y);
+          });
+          if (moved) {
+            brief = withOverview;
+            updates.gameWorld = gameWorld;
+            await saveGameWorldSnapshot(db, chatId, { ...meta, gameWorld });
+          }
+        }
+      }
+      if (brief === powered && brief !== world.brief) {
         updates.gameWorld = { ...meta.gameWorld, brief };
         await saveGameWorldBrief(db, chatId, brief);
       }
@@ -720,7 +773,11 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
       parsedCreateGameInput.setupConfig.worldKit = worldKitStarted(
         parsedCreateGameInput.setupConfig.worldKit,
         setupCalendarText(parsedCreateGameInput.setupConfig, preferences),
+        gameWorld.brief.environments.find((each) => each.place === "world" && each.season)?.season,
+        gameWorld.edits?.begins?.day,
       );
+    // A cozy world asks for light violence, unless the player chose otherwise (the rating's own text asks for danger).
+    if (gameWorld?.edits?.cozy) parsedCreateGameInput.setupConfig.violence ??= "mild";
     // A cosy or everyday game has no wars, when its world doesn't say how war fits it.
     const { genre, tone, setting: setIn, playerGoals } = parsedCreateGameInput.setupConfig;
     if (
@@ -868,6 +925,13 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // Fill names on the game's resolved connection before its first compile and snapshot.
     if (gameWorld && setupConfig.worldKit && !sentSnapshot) {
       const namingAbort = createResponseAbortTracker(null, getChatGenerationTimeoutMs(), "World place names");
+      // It can take minutes, so the wizard's Stop reaches it as the chat's generation, as it does world setup. Nothing
+      // of the game is saved yet: the wizard stays open on the player's choices.
+      const stop = new AbortController();
+      const generations = getActiveGenerations();
+      const naming: ActiveAgentRun = { abortController: stop, backendUrl: null, messageId: null, swipeIndex: null };
+      const stoppable = generations && !generations.has(sessionChat.id);
+      if (stoppable) generations.set(sessionChat.id, naming);
       try {
         const brief = await createWorldWriting(db).ensureWorldPlaceNames(
           setupConfig,
@@ -880,14 +944,19 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
           },
           () => {
             namingAbort.touch();
-            return namingAbort.signal;
+            return AbortSignal.any([namingAbort.signal, stop.signal]);
           },
         );
+        stop.signal.throwIfAborted();
         // What the player's own words settled above is not in the setup's copy of the brief.
         const { war, startSize } = gameWorld.brief;
         if (brief) gameWorld.brief = { ...(war && { war }), ...(startSize && { startSize }), ...settled(brief) };
+      } catch (error) {
+        if (!stop.signal.aborted) throw error;
+        return rejectGenerationOutput(reply, 499, { error: "World setup stopped." });
       } finally {
         namingAbort.cleanup();
+        if (stoppable && generations.get(sessionChat.id) === naming) generations.delete(sessionChat.id);
       }
     }
     // The world is made once, here, and kept as the chat's snapshot before any reader can see it.
@@ -1341,6 +1410,9 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
     // else what the setup chose, else the Experience's or its story's own. Without it the story arc could
     // start somewhere the first scene then contradicts (#9084).
     const setupStory = setupWorld ? gameStoryFromMetadata(meta, setupWorld) : null;
+    // Who the world's maker made the player, as every turn tells it (game-gm-prompt-runtime.ts).
+    const madePlayer = worldPlayerText(setupWorld?.edits?.player, personaCard !== null);
+    if (madePlayer) personaCard = [personaCard ?? "Name: Player", madePlayer].join("\n");
     const setupIntro = gameIntroFor(
       readGameIntro(meta.gameExperienceIntro) ?? setupStory?.intro,
       readGameIntroChoice(meta.gameIntro),
@@ -1385,6 +1457,7 @@ export function createGameSetup(db: DB, getActiveGenerations: () => Map<string, 
           `Difficulty: ${setupConfig.difficulty}`,
           `Player goals: ${setupConfig.playerGoals}`,
           preferences?.trim() ? `Additional preferences: ${preferences}` : "",
+          ...gameSetupDmLines(setupConfig),
           ``,
           `REMEMBER: Output ONLY the requested JSON object with the exact keys from the template. No discussion, no markdown, no extra text.`,
         ]

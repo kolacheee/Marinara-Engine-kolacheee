@@ -431,6 +431,13 @@ const withoutMarket = (doc: Record<string, any>) => {
   assert.match(lost.content, /item="Rope" count="1" who="Bram" result="refused" reason="check-failed"/, lost.content);
   assert.match(lost.content, /item="Torch" count="1" result="ok"/, "another bag's add is its own");
   assert.match(lost.content, /item="Lantern" count="1" who="Bram" result="ok"/, "a source stands");
+  const later = answered(
+    '[skill_check: skill="Leatherworker\'s tools" dc="12" who="Bram" rolls="7" modifier="0" total="7" result="failure"]\n\n' +
+      'The hide tears.\n\n[inventory: action="add" item="Rope" who="Bram"]\n\nIn the wreck he finds a lamp.\n\n' +
+      '[inventory: action="add" item="Lamp" who="Bram"]',
+  );
+  assert.match(later.content, /item="Rope" count="1" who="Bram" result="refused" reason="check-failed"/, later.content);
+  assert.match(later.content, /item="Lamp" count="1" who="Bram" result="ok"/, "found after the story went on");
   const won = answered(
     '[skill_check: skill="Leatherworker\'s tools" dc="12" who="Bram" rolls="17" modifier="0" total="17" result="success"] ' +
       '[inventory: action="add" item="Rope" who="Bram"]',

@@ -85,7 +85,10 @@ try {
   document.id = "night-e";
   const who = { field: "race", is: ["Vampire"] };
   document.world = {
-    clock: [{ at: "sunset", rest: "long", who, label: "Rises" }],
+    clock: [
+      { at: "sunset", rest: "long", who, label: "Rises" },
+      { at: "session", rest: "long", who: { field: "race", is: ["Human"] }, label: "A new chapter" },
+    ],
     night: [{ rest: "long", who: { field: "race", is: ["Human"] }, label: "A night's sleep" }],
     daylight: { label: "Sunlight", who, harm: { pool: "hp", amount: 1 } },
     feeding: {
@@ -152,6 +155,12 @@ try {
   });
   const game = (await loadGameWorld(db, chat.id, await meta()))!;
   const town = game.world.places.find((place) => place.rank !== undefined && worldPeopleOf(game, place.id) >= 1000)!;
+  // After the fall (owner 2027-01-02): the same town in a post-apocalyptic setting holds far fewer people.
+  {
+    const fallen = { ...game, kit: { ...game.kit, family: "wasteland" } } as typeof game;
+    const before = worldPeopleOf(game, town.id), after = worldPeopleOf(fallen, town.id);
+    assert.ok(after > 0 && after <= before / 4, `a fallen town keeps a quarter of its people at most (${before} -> ${after})`);
+  }
   const message = await chats.createMessage({
     chatId: chat.id,
     role: "assistant",
@@ -333,6 +342,13 @@ try {
   assert.ok(wild.line && wild.rulesetLive, JSON.stringify(wild).slice(0, 400));
   await at(10, 5);
   assert.equal(await refusal({ way: "wild", who: "Mina" }), "nearDawn");
+
+  // As a new session begins, whoever the ruleset says gets back what it says.
+  await changeGameRulesetSheets(db, chat.id, () => [{ op: "damage", pool: "hp", amount: 3 }]);
+  const tired = [(await pools("Jon")).hp!, (await pools("Mina")).hp!];
+  await rulesService.gameSessionBegun(db, chat.id);
+  assert.deepEqual([(await pools("Jon")).hp! > tired[0]!, (await pools("Mina")).hp], [true, tired[1]]);
+  assert.match((await meta()).gameActsPending.lines.join("\n"), /Jon: A new chapter/u);
 
   // A player who burns in daylight lives by night: they wake after sunset and their story opens in the dark.
   const { gameLivesByNight, nightOpening } = rulesService;

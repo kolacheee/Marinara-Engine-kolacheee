@@ -3,6 +3,9 @@
 import { standingMessages } from "./checkpoint.service.js";
 import { takeFightSeed } from "./fight-seeds.js";
 import {
+  isShortFormOfCharacterName,
+  rulesetBudgetTimes,
+  rulesetBudgetStandIns,
   RULESET_PARTY_KEY,
   readRulesetPartySheet,
   readRulesetSheetEnvelope,
@@ -40,6 +43,7 @@ import {
   tacticalHazardBrief,
   gameWorldBattlefields,
   worldSceneLike,
+  worldSceneTold,
   type CombatItemEffect,
   combatDirectorDirectedCombatantSchema,
   combatDirectorStartSchema,
@@ -60,6 +64,7 @@ import {
   loadGameInventoryItemBook,
 } from "./game-inventory.service.js";
 import { resolveCombatWeather } from "./weather.service.js";
+import { gameFightWeather } from "./world-weather.service.js";
 import { gameClockMinutes, type GameTime } from "./time.service.js";
 import { addGameLoot, planGameVictoryLoot, planMarinaraVictoryLoot } from "./game-loot.service.js";
 import { rollDieSecurely } from "./dice-rng.js";
@@ -88,6 +93,7 @@ import {
   rulesetBudgetLevel,
   rulesetLikeCreatures,
   rulesetSheetDead,
+  rulesetSheetHealth,
   rulesetEncounterBudget,
   type Combatant,
   type DirectedCombatView,
@@ -183,7 +189,9 @@ import {
 import { loadGameWorld } from "./game-world.service.js";
 import {
   activeGamePartyCards,
+  toldAbsent,
   companyFightersAt,
+  shipCrewAboard,
   companySplitFightCards,
   gameReservesFromMetadata,
 } from "@marinara-engine/shared";
@@ -200,12 +208,15 @@ const IDEA_REFUSALS = {
   failed: "The game could not turn that into an action. Describe it differently.",
   cannot_act: "This character cannot act right now.",
   no_time: "This character has nothing left this turn to try that with.",
+  no_way: "That can't be done from where this character stands.",
   nobody: "Nobody on your side needs that kind of help right now.",
 } as const;
 
 /** How long a fight may be tried out before it starts, in all and for one set of opponents. */
 const REHEARSAL_MS = 20_000;
 const REHEARSAL_STEP_MS = 8_000;
+/** How many times the party's budget the holders of a place may be worth before lesser ones stand there. */
+const PLACE_REACH = 3;
 
 const COMBAT_CONTROLLERS_KEY = "combatControllers";
 
@@ -305,6 +316,17 @@ export interface RoomFightHooks {
 
 /** What a fight route answers: 200 with the body, or the status with `{ error }`. */
 export type CombatDirectorAnswer = { code: 200 | 400 | 404 | 409; body: Record<string, unknown> };
+
+/** Who of the active party is not in the fight: the story has them somewhere else, or they never fight. */
+function partyApart(meta: Record<string, unknown>, party: readonly { name: string }[]): string[] {
+  return (activeGamePartyCards(meta) as Array<Record<string, unknown>>)
+    .map((card) => String(card.name ?? "").trim())
+    .filter(
+      (name) =>
+        name &&
+        !party.some((one) => isShortFormOfCharacterName(one.name, name) || isShortFormOfCharacterName(name, one.name)),
+    );
+}
 
 export function createCombatDirectorSessions(
   db: DB,
@@ -1138,9 +1160,8 @@ export function createCombatDirectorSessions(
         const committedWeather = (await createGameStateStorage(db).getLatestCommitted(input.chatId))?.weather;
         // Restores rewind the committed scene without rewinding campaign metadata.
         // Fresh starts still prefer metadata, which may be newer than the accepted scene.
-        const weatherSource = checkpointRestore
-          ? (committedWeather ?? meta.gameWeather)
-          : (meta.gameWeather ?? committedWeather);
+        const told = await gameFightWeather(db, input.chatId, meta);
+        const weatherSource = checkpointRestore ? (committedWeather ?? meta.gameWeather) : told.weather;
         // An invented sheet's open choices are filled by how it fights, so it is given its tactics now,
         // from the same unit and seed the fight would later give them from, and both read the same.
         for (const enemy of input.enemies) {
@@ -1188,7 +1209,7 @@ export function createCombatDirectorSessions(
             : null;
         // In a held area of a site it is whoever stands there; won, the area is cleared.
         const siteHere =
-          !wild && meta.gameRuleset && meta.gameDungeonMap
+          !wild && meta.gameRuleset && (meta.gameDungeonMap || meta.gameTownDead)
             ? dungeonHeldHere({
                 meta,
                 setup: setup as Record<string, unknown>,
@@ -1234,7 +1255,6 @@ export function createCombatDirectorSessions(
         }
         if (
           !wild &&
-          (!inSite || toldInSite) &&
           resolved?.status === "ok" &&
           resolved.definition.combat?.threat?.budget &&
           !(await latestStoryFight(db, input.chatId, meta))
@@ -1257,12 +1277,24 @@ export function createCombatDirectorSessions(
             const invented = rulesetLikeCreatures(definition, bestiary, input.enemies, budget);
             input.enemies = invented.enemies as typeof input.enemies;
             const told = input.enemies;
-            const sized = (times: number) => rulesetEnemiesAt(definition, bestiary, told, budget, times);
-            const swapped = sized(1);
+            // A skeleton grew a harder one's numbers for two who stood at half their health (live playtest, 2027-01-01).
+            const healths = fighting.flatMap(
+              ([key, build]) => rulesetSheetHealth(definition, build, living[key]) ?? [],
+            );
+            const hurt =
+              healths.reduce((sum, one) => sum + Math.max(0, one.value), 0) * 3 <
+              healths.reduce((sum, one) => sum + one.max, 0) * 2;
+            const sized = (times: number) => rulesetEnemiesAt(definition, bestiary, told, budget, times, hurt);
+            // Whoever holds a place is as strong as the place is, and only what is out of all reach gives way: a CR 6
+            // priest stood before a level 1 party (Sonnet D&D playtest, 2027-01-01).
+            const ofPlace = !!inSite && !toldInSite;
+            const swapped = ofPlace
+              ? rulesetBudgetStandIns(definition, bestiary, told, rulesetBudgetTimes(budget, PLACE_REACH))
+              : sized(1);
             if (swapped.lines.length > 0) input.enemies = swapped.enemies;
             standIns = [...invented.lines, ...swapped.lines];
             // Only a ruleset that says how small a fight may be has its fights made larger.
-            if (scale.floor !== undefined)
+            if (scale.floor !== undefined && !ofPlace)
               enemiesAt = (times) => {
                 const { enemies, lines } = sized(times);
                 return { enemies, lines: [...invented.lines, ...lines] };
@@ -1273,7 +1305,7 @@ export function createCombatDirectorSessions(
         const environment =
           here?.scene ??
           worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
-          input.environment;
+          (input.environment || worldSceneTold(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, told.place));
         // Lava, sewage or bog on the ground where the place has it (fork): a patch of it on the board.
         if (!here)
           battlefield.battlefield = tacticalHazardBrief(
@@ -1306,8 +1338,13 @@ export function createCombatDirectorSessions(
           // dungeon, where nobody waits. Their own cards carry their level, XP and wounds.
           const called = meta.gameDungeonMap
             ? []
-            : companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id).filter(
-                (r) => !input.party.some((member) => member.id === r.id),
+            : [
+                ...companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id),
+                // boarded: the crew living aboard fight on their own deck (ships/lodgings.ts)
+                ...shipCrewAboard(meta, await lastReply()),
+              ].filter(
+                (r, n, all) =>
+                  !input.party.some((member) => member.id === r.id) && all.findIndex((o) => o.id === r.id) === n,
               );
           for (const r of called)
             input.party.push({
@@ -1334,7 +1371,16 @@ export function createCombatDirectorSessions(
               bonds,
               input.party.map((member) => member.name),
             ),
-            ...(held?.foes.length ? { placeFoes: held.foes } : {}),
+            ...(held?.foes.length
+              ? { placeFoes: held.foes }
+              : held?.placed
+                ? {
+                    // (groups of several kinds keep the levels the setup wrote for each)
+                    placedGroup: held.with
+                      ? { count: [held.placed, ...held.with].reduce((sum, foe) => sum + (foe.count ?? 1), 0) }
+                      : held.placed,
+                  }
+                : {}),
             gameId: input.chatId,
             classic: await marinaraCardClassicByName(
               db,
@@ -1424,7 +1470,7 @@ export function createCombatDirectorSessions(
             { gameDungeonFight: dungeonFight ?? null },
             { touchUpdatedAt: false },
           );
-        } else if (!meta.gameRuleset && meta.gameDungeonMap) {
+        } else if (!meta.gameRuleset && (meta.gameDungeonMap || meta.gameTownDead)) {
           // A game without either: the foes a maker placed on the map are gone once beaten all the same.
           const holders = dungeonHeldHere({ meta, setup: setup as Record<string, unknown>, world: null });
           const story = holders && !!(await latestStoryFight(db, input.chatId, meta));
@@ -1438,8 +1484,12 @@ export function createCombatDirectorSessions(
         // sheet of the game's ruleset, never in a dungeon, where nobody waits.
         const rulesetReserves =
           input.style === "ruleset" && resolved?.status === "ok" && !meta.gameDungeonMap
-            ? companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id).filter(
-                (r) =>
+            ? [
+                ...companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id),
+                ...shipCrewAboard(meta, await lastReply()),
+              ].filter(
+                (r, n, all) =>
+                  all.findIndex((o) => o.id === r.id) === n &&
                   !input.party.some((member) => member.id === r.id) &&
                   rulesetSheetBuildsByName(resolved.definition, [r.card]).size > 0,
               )
@@ -1491,11 +1541,13 @@ export function createCombatDirectorSessions(
             enemies:
               marinara?.enemies ??
               (enemies.map(({ creature: _c, tier: _t, proposed: _p, ...unit }) => unit) as Combatant[]),
-            ...(marinara ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut } : {}),
+            ...(marinara
+              ? { marinara: marinara.fighters, stayedOut: marinara.stayedOut, partyApart: partyApart(meta, party) }
+              : {}),
             ...(marinara ? { marinaraPlace: marinaraGameItemPlace(meta) } : {}),
             id: crypto.randomUUID(),
-            // Who the scene caught unaware: an opponent among them checks its morale first.
-            surprised: enemies.flatMap((one) => (one.surprised ? [one.id] : [])),
+            // Who the scene caught unaware: they act last once, and an opponent among them checks its morale first.
+            surprised: [...party, ...enemies].flatMap((one) => (one.surprised ? [one.id] : [])),
             gm: setup.gmBossControl === true,
             // The named and the brilliant opponents too, when the game asks for it.
             gmNamed: setup.gmBossControl === true && setup.gmNamedControl === true,
@@ -1508,6 +1560,7 @@ export function createCombatDirectorSessions(
               weatherSource,
               environment,
               here ? undefined : battlefield.battlefield?.exposure,
+              told.place,
             ),
             // The setting's own elements, when its kit names them.
             ...(elements ? { elements } : {}),
@@ -1647,6 +1700,8 @@ export function createCombatDirectorSessions(
             ? {
                 away: cardNames.filter((name) => !roster.has(normalizeCharacterLookupName(name))),
                 sitsOut: cardNames.filter((name) => noncombatants.has(buildPartyNpcId(name))),
+                // (left out of the setup's party, they were put back as missing: Pathfinder playtest N100, 2027-01-01)
+                elsewhere: cardNames.filter(toldAbsent(anchor.content)),
                 idFor: (name: string) => roster.get(normalizeCharacterLookupName(name)) ?? "",
               }
             : undefined;
@@ -1696,6 +1751,9 @@ export function createCombatDirectorSessions(
                     ...(enemy.proposed !== undefined ? { proposed: enemy.proposed } : {}),
                   }),
               ...(enemy.creatureType !== undefined ? { creatureType: enemy.creatureType } : {}),
+              ...(enemy.unarmed ? { unarmed: true } : {}),
+              ...(enemy.armed ? { armed: enemy.armed } : {}),
+              ...(enemy.toldHealth ? { toldHealth: enemy.toldHealth } : {}),
               ...(enemy.tactics ? { tactics: enemy.tactics } : {}),
               ...(enemyAdjusts[index] ? { adjust: enemyAdjusts[index] } : {}),
               boss: !!enemy.boss,
@@ -2092,8 +2150,11 @@ export function createCombatDirectorSessions(
         rulesetTakeIdea({ ...fight.encounter, combatants: [said] }, job.unitId, () => structuredClone(made));
       // Help for nobody who needs it, or nothing the turn has left to do it with, is said rather than left unseen.
       const menu = rulesetMenuEncounter(ruleset, fight);
-      const offered = rulesetCombatOptions(ruleset, menu, job.unitId).find((one) => one.id === made.id);
-      if (!offered) return { refusal: ideaRefused("no_time") };
+      const options = rulesetCombatOptions(ruleset, menu, job.unitId);
+      const offered = options.find((one) => one.id === made.id);
+      // (nobody in reach is another matter than a spent turn: Werewolf playtest N60, 2026-12-31)
+      if (!offered)
+        return { refusal: ideaRefused(options.some((one) => one.budget === made.budget) ? "no_way" : "no_time") };
       if (made.targets.side === "ally" && !rulesetOptionTargets(ruleset, menu, job.unitId, offered).length)
         return { refusal: ideaRefused("nobody") };
       current.state.requests = [...current.state.requests, input.requestId].slice(-256);

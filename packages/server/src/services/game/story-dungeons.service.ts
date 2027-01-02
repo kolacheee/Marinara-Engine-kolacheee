@@ -18,6 +18,7 @@ import {
   worldStoryDungeonSpot,
   worldStoryDungeonsWith,
   worldStoryTownSize,
+  WORLD_DAYS_PER_CELL,
   type GameDungeonTag,
   type GameWorld,
   type WorldPoint,
@@ -97,16 +98,19 @@ export async function keepStoryDungeons(
   // A town the party has come to that the world lacks (playtests, 2026-12-25: Mallow Reach, Yanbo Quay): the story went on
   // there and the screen stayed in the town before.
   const { arrived } = input;
-  const sameSizeHere = async (size: string) => {
+  const hoursOff = async (size: string) => {
     const at = await createOverworld(db).overworldPlace(input.chatId, metaKept, base);
     const here = base.world.places.find((place) => place.id === (at?.here ?? base.world.startId));
-    return !!here?.size && worldStoryTownSize(base.kit, size) === here.size;
+    // A town under the sky is no part of a settlement underground, which was only the nearest on the map (Sonnet D&D
+    // playtest, 2027-01-01: Lowmere, two hours from a watchtower, was taken for a dwarf hold).
+    if (here?.hold) return 0.04;
+    return !!here?.size && worldStoryTownSize(base.kit, size) === here.size ? 0.5 : 0.1;
   };
   if (
     arrived &&
     // told as large as the town the party is in and only hours off, it is likelier a part of that town (playtest, 2026-12-25:
     // "Lowside", a ward, told as a city)
-    arrived.days >= ((await sameSizeHere(arrived.size)) ? 0.5 : 0.1) &&
+    arrived.days >= (await hoursOff(arrived.size)) &&
     !tags.some((tag) => !tag.leave && same(tag.name, arrived.name)) &&
     !worldPlaceByName(base.world, arrived.name) &&
     worldNamesTown(base, arrived.name)
@@ -164,6 +168,25 @@ export async function keepStoryDungeons(
       if ((!tag.reveal || cameTo(tag.name)) && (known.dungeon || known.hold)) {
         stands = { id: known.id, at: known.at };
         outside ||= tag.reveal === true;
+        // A place the story found, walked to in far less time than the map gives it (playtest N40, 2026-12-31: put a day off,
+        // reached in 18 minutes): it moves to the spot by the party, where the walk ended.
+        const minutes = Number(/\[world:[^\]]*\bminutes\s*=\s*"(\d{1,4})"/iu.exec(input.reply)?.[1] ?? NaN);
+        const ours = dungeons.find((each) => same(each.name, known.name));
+        const perCell = (WORLD_DAYS_PER_CELL as Record<string, number>)[world.kit.scale] ?? 1 / 4;
+        if (ours && partyAt && minutes > 0 && minutes <= 180) {
+          const tripMin = Math.hypot(known.at.x - partyAt.x, known.at.y - partyAt.y) * perCell * 1440;
+          const near =
+            tripMin > minutes * 3 ? worldStoryDungeonSpot(world, known.name, partyAt, { days: minutes / 1440 }) : null;
+          if (near) {
+            dungeons = worldStoryDungeonsWith(
+              dungeons.filter((each) => each !== ours),
+              [{ ...ours, at: near }],
+            );
+            world = withWorldStoryDungeons(base, { gameWorld: { ...(meta.gameWorld as object), dungeons } });
+            const moved = worldPlaceByName(world.world, known.name);
+            if (moved) stands = { id: moved.id, at: moved.at };
+          }
+        }
       }
       continue;
     }
@@ -251,5 +274,9 @@ export function worldViewOutOf(
 /** The id of the map place a dungeon the Game Master names is, when it is one the story made. */
 export function storyDungeonPlace(world: GameWorld | null, name: string): string | undefined {
   const place = world ? worldPlaceByName(world.world, name) : undefined;
-  return place?.hold || (place?.dungeon && worldIsSite(world!, place.id)) ? place.id : undefined;
+  // (a place the maker put enemies in, no settlement: a `[map:]` tag opened the bandits' mine with rats in it, live
+  // playtest, 2027-01-01)
+  return place?.hold || (place?.foes && place.rank === undefined) || (place?.dungeon && worldIsSite(world!, place.id))
+    ? place.id
+    : undefined;
 }

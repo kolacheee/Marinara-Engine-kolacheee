@@ -1,7 +1,10 @@
 import {
   defaultRulesetSheetBuild,
-  evaluateRulesetSheet,
+  evaluateRulesetSheetLive,
   normalizeCharacterLookupName,
+  normalizeGameInventoryStacks,
+  rulesetCardItems,
+  rulesetReadsItems,
   readRulesetLive,
   readRulesetSheetEnvelope,
   rulesetTrackHealth,
@@ -10,8 +13,10 @@ import { useCallback, useMemo } from "react";
 import { rulesetSheetLevel } from "../lib/ruleset-sheet-view";
 import { useChatStore } from "../stores/chat.store";
 import { useGameStateStore } from "../stores/game-state.store";
+import { usePersonas } from "./use-characters";
 import { useChat } from "./use-chats";
 import { useGameRuleset } from "./use-game-ruleset";
+import { useRulesetItemBook } from "./use-ruleset-item-book";
 import { useRulesetDefinitionText } from "./use-ruleset-text";
 
 /** What the game menu and the bars on the map say of a member whose numbers a ruleset's sheet keeps. */
@@ -24,6 +29,10 @@ export interface RulesetMember {
   level?: number;
   /** The conditions on their sheet, by name. */
   conditions: string[];
+  /** What the sheet says of their state in words: hurts, what they concentrate on, what the wood has made of them. */
+  told?: Array<{ name: string; value: string }>;
+  /** What a condition of theirs has turned them into (`drawnAs`): a werewolf in war form walks the streets as one. */
+  shape?: string;
   /** No health left: they lie on the ground. */
   down?: true;
 }
@@ -50,20 +59,43 @@ function useRulesetReader(): {
   const lives = useGameStateStore((state) =>
     state.current?.chatId === chatId ? state.current?.rulesetLive : undefined,
   );
+  // What they wear counts here as it does on the full sheet: a klaive takes its point of Gnosis (Sonnet Werewolf playtest,
+  // 2027-01-01).
+  const wears = !!definition && rulesetReadsItems(definition);
+  const book = useRulesetItemBook(ruleset, undefined, metadata.gameInventedItems);
+  const { data: personas } = usePersonas(wears);
+  const player = (personas as Array<{ id: string; name?: string }> | undefined)?.find(
+    (one) => one.id === chat?.personaId,
+  )?.name;
+  const worn = useMemo(
+    () =>
+      wears && book
+        ? rulesetCardItems(
+            book,
+            normalizeGameInventoryStacks(metadata.gameInventory),
+            (Array.isArray(metadata.gameCharacterCards) ? metadata.gameCharacterCards : []).flatMap(
+              (one: { name?: unknown }) => (typeof one?.name === "string" && one.name.trim() ? [one.name.trim()] : []),
+            ),
+            player,
+          )
+        : undefined,
+    [book, metadata, player, wears],
+  );
   const read = useCallback(
     (stored: Record<string, unknown> | undefined): RulesetMember => {
       if (!definition) return { bars: [], attributes: [], conditions: [] };
       const envelope = readRulesetSheetEnvelope(definition, stored?.rulesetSheet) ?? undefined;
       const build = envelope?.build ?? defaultRulesetSheetBuild(definition);
       const kept = lives?.[normalizeCharacterLookupName(typeof stored?.name === "string" ? stored.name : "")];
-      const live = readRulesetLive(definition, build, kept);
-      const evaluated = evaluateRulesetSheet(definition, build, live);
+      const items = typeof stored?.name === "string" ? worn?.(stored.name.trim()) : undefined;
+      const live = readRulesetLive(definition, build, kept, items);
+      const evaluated = evaluateRulesetSheetLive(definition, build, kept, items);
       const cya = definition.cya?.health;
       const from =
         definition.combat?.health ??
         definition.battle?.health ??
         (cya?.how === "pool" ? { pool: cya.pool } : undefined);
-      const level = rulesetSheetLevel(definition, envelope, kept, undefined);
+      const level = rulesetSheetLevel(definition, envelope, kept, items);
       const health = !from
         ? undefined
         : "pool" in from
@@ -127,13 +159,19 @@ function useRulesetReader(): {
             }),
         ...(level === null ? {} : { level }),
         conditions: live.conditions.filter((one) => one.active).map((one) => text(one.label)),
+        told: live.text.flatMap(({ label, value }) => (value.trim() ? [{ name: text(label), value }] : [])),
+        ...((one) => (one?.drawnAs ? { shape: one.drawnAs } : {}))(
+          definition.combat?.conditions?.find(
+            (rule) => rule.drawnAs && live.conditions.some((each) => each.active && each.id === rule.condition),
+          ),
+        ),
         ...((health && health.max > 0 && health.value <= 0) ||
         live.conditions.some((one) => one.active && struck.has(one.id))
           ? { down: true as const }
           : {}),
       };
     },
-    [definition, lives, text],
+    [definition, lives, text, worn],
   );
   return { metadata, read: metadata.gameRuleset == null ? undefined : read };
 }
@@ -141,18 +179,20 @@ function useRulesetReader(): {
 /** Reads a party card's sheet in a ruleset's game; undefined for any other game. */
 export const useRulesetMembers = () => useRulesetReader().read;
 
-/** Who of these lies on the ground with no health left, as JSON of one true or false each: the fallen stood about in
- *  the streets (Sonnet D&D playtest, 2026-12-27). Undefined with nobody down. */
-export function useFallenMembers(names: readonly string[]): string | undefined {
+/** Who of these lies on the ground with no health left (true) or goes about in another shape (its creature's name), as
+ *  JSON of one each: the fallen stood about in the streets (Sonnet D&D playtest, 2026-12-27), and a werewolf in war form
+ *  as a human (Werewolf playtest N102, 2027-01-01). Undefined with nobody of either. */
+export function useChangedMembers(names: readonly string[]): string | undefined {
   const { metadata, read } = useRulesetReader();
   const cards = metadata.gameCharacterCards;
   if (!read || !Array.isArray(cards)) return undefined;
-  const fallen = names.map((name) => {
+  const changed = names.map((name) => {
     const key = normalizeCharacterLookupName(name);
     const card = (cards as Array<Record<string, unknown>>).find(
       (one) => typeof one?.name === "string" && normalizeCharacterLookupName(one.name) === key,
     );
-    return !!card?.rulesetSheet && !!read(card).down;
+    const member = card?.rulesetSheet ? read(card) : undefined;
+    return member?.down ?? member?.shape ?? false;
   });
-  return fallen.includes(true) ? JSON.stringify(fallen) : undefined;
+  return changed.some(Boolean) ? JSON.stringify(changed) : undefined;
 }

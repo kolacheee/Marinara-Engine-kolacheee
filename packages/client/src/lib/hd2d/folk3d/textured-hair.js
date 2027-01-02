@@ -118,8 +118,10 @@ Object.assign(BEARD, {
 });
 
 /** Hair by texture: which styles suit whom, for the settings to draw from. */
+// styles a way of dress asks for stay as they are: the samurai's chonmage, a monk's shaven head, a topknot under a gat (hanbok and kimono review 2027-01-01)
+const KEEP = new Set(['under', 'underbraids', 'bald', 'chonmage', 'shaven', 'gache', 'topknot', 'wuxialong']);
 WEARS.texture = ({ r, pick, fem, kid, old, dark }, style, hat) => {
-  const curly = r() < (dark ? .82 : .24); if (!curly || !style || style === 'under' || style === 'underbraids' || style === 'bald') return style;
+  const curly = r() < (dark ? .82 : .24); if (!curly || !style || KEEP.has(style)) return style;
   if (hat) return dark ? pick(fem ? ['boxbraids', 'locs', 'coily'] : ['coily', 'locs', 'coily']) : pick(fem ? ['ringlets', 'waves'] : ['shortwaves', 'curls']);
   if (kid) return dark ? pick(fem ? ['puffs', 'puffs', 'boxbraids', 'afro', 'curls'] : ['coily', 'afro', 'fade', 'cornrows', 'curls']) : pick(fem ? ['ringlets', 'curls', 'waves'] : ['curls', 'shortwaves']);
   if (dark) return pick(old ? (fem ? ['coily', 'afro', 'locs', 'braidbun'] : ['coily', 'coily', 'locs']) : fem ? ['afro', 'boxbraids', 'locs', 'puffs', 'highpuff', 'bigcurls', 'braidbun', 'curlypony', 'coily', 'cornrows'] : ['coily', 'fade', 'afro', 'locs', 'shortlocs', 'cornrows', 'fade', 'curls']);

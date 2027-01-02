@@ -25,7 +25,7 @@ const { createChatsStorage } = await import("../../../packages/server/src/servic
 const { createCharactersStorage } = await import("../../../packages/server/src/services/storage/characters.storage.js");
 const { createGameRulesetsStorage } =
   await import("../../../packages/server/src/services/storage/game-rulesets.storage.js");
-const { applyGameRulesetSheetTurn, loadGameRulesetSheetContext, renderGameRulesetSheetBlocks } =
+const { applyGameRulesetSheetTurn, loadGameRulesetSheetContext, renderGameRulesetSheetBlocks, rulesetRestsWaiting } =
   await import("../../../packages/server/src/services/game/ruleset-sheet-turn.service.js");
 const { createRulesetFight } =
   await import("../../../packages/server/src/services/game/ruleset-combat-director.service.js");
@@ -221,6 +221,13 @@ try {
   );
   assert.match(blocks[0]!, /^Aldric[\s\S]*\nDEAD: healing, rest and potions do nothing for them/);
   assert.doesNotMatch(blocks[1]!, /DEAD/);
+  // A rest it is too soon for is said before the story is written.
+  const spaced = structuredClone(context.definition);
+  spaced.rests.find((rest) => rest.id === "long")!.every = 16;
+  const slept = { aldric: { rested: { long: { at: 600 } } } } as never;
+  const sleeper = [{ name: "Aldric", rulesetSheet: { v: 1, build: context.cards[0]!.build } }];
+  assert.match(rulesetRestsWaiting(spaced, sleeper, slept, 1200)[0]!, /^TOO SOON FOR ANOTHER .*: for 6 more hours/);
+  assert.deepEqual(rulesetRestsWaiting(spaced, sleeper, slept, 1560), []);
   // The player's own character dead: the player plays one still living and not
   // gone from the party, and the Game Master offers a way back; with everyone dead, a checkpoint or
   // the story.
@@ -314,6 +321,7 @@ try {
       { id: "dying", label: "Dying", min: 0, max: 4 },
       { id: "wounded", label: "Wounded", min: 0, max: 3 },
     );
+    valued.rests.find((rest: any) => rest.id === "long").every = 16;
     valued.combat.dying = {
       kind: "value",
       track: "dying",
@@ -380,8 +388,14 @@ try {
         finn: { pools: { hp: { value: 0 } }, tracks: { dying: 2 }, conditions: ["unconscious"] },
       },
     } as never);
+    const clock = (day: number, hour: number) => chats.patchMetadata(game.id, { gameTime: { day, hour, minute: 0 } });
+    await clock(1, 22);
     const rested = await restGameRulesetCharacter(db, game.id, "Mara", "long");
     assert.ok(rested.ok, JSON.stringify(rested));
+    // One within so many hours, by the button and by a night slept on the map alike.
+    await clock(2, 6);
+    const again = await restGameRulesetCharacter(db, game.id, "Mara", "long");
+    assert.deepEqual([again.ok, !again.ok && again.reason], [false, "rested-already"]);
     // Read back from what was saved.
     const result = parseRulesetDefinition(valued);
     assert.ok(result.ok, result.ok ? "" : result.issues.join("; "));
@@ -408,6 +422,14 @@ try {
     const up = await restGameRulesetCharacter(db, game.id, "Finn", "short", () => 1, undefined, breath);
     assert.ok(up.ok, JSON.stringify(up));
     assert.deepEqual(await saved("finn"), awake, "woken by it");
+    const { gameNightSlept } = await import("../../../packages/server/src/services/game/game-world-rules.service.js");
+    const night = (day: number, hour: number) => gameNightSlept(db, game.id, day * 1440 + hour * 60);
+    const early = (await night(2, 6)).filter((line) => line.startsWith("Mara"));
+    assert.deepEqual(early, ["Mara: too soon after the last night's rest, nothing came back"]);
+    // Said before anything is paid for rooms: the hours until one of the living gets something of it.
+    const { gameNightTooSoon } = await import("../../../packages/server/src/services/game/game-world-rules.service.js");
+    const soon = (day: number, hour: number) => gameNightTooSoon(db, game.id, day * 1440 + hour * 60);
+    assert.deepEqual([await soon(2, 12), await soon(2, 14)], [2, 0]);
 
     // A companion who is a bestiary creature with a sheet of its own.
     const twin = { id: "twin", label: "Twin", creature: { sheet: rulesetSheetBuildSchema.parse(body), actions: [] } };

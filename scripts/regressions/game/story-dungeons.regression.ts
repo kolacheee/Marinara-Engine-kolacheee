@@ -15,6 +15,8 @@ import {
   worldHistory,
   worldPresent,
   worldSites,
+  WORLD_DAYS_PER_CELL,
+  worldStoryDungeonSpot,
   worldStoryDungeonsText,
   worldTown,
   worldTrip,
@@ -121,10 +123,75 @@ try {
     assert.equal((await meta()).gameWorldView, "overworld");
     // A road forty minutes out that the reply put on the map joined to the town is out of it, and a milestone always is;
     // a road merely named is a street (playtest N25, 2026-12-31: "Upland Road" stayed the town's streets on screen).
-    for (const [name, days, joined, out] of [["Upland Road", 40 / 1440, true, true], ["Abbey Road", 40 / 1440, false, false], ["First Milestone", 0, false, true], ["Mill Lane", 0, true, false]] as const) {
+    // On a star map it is still on the colony's world, never out in open space.
+    for (const [name, days, joined, out] of [
+      ["Upland Road", 40 / 1440, true, true],
+      ["Abbey Road", 40 / 1440, false, false],
+      ["First Milestone", 0, false, true],
+      ["Mill Lane", 0, true, false],
+    ] as const) {
       await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
       await createOverworld(db).overworldTripTold(chat.id, name, days, name, [name], joined);
-      assert.equal((await meta()).gameWorldView, out ? "overworld" : "town", `${id}: ${name}`);
+      assert.equal((await meta()).gameWorldView, out && id !== "space_opera" ? "overworld" : "town", `${id}: ${name}`);
+    }
+    // Told in orbit over a world or drifting off it, the ship is at that world on the star map, whatever it was at
+    // before, and out of its streets; and from a sun no lane touches it can still fly on (space playtest, 2027-01-02).
+    if (id === "space_opera") {
+      const far = first.world.places.findLast((place) => place.rank !== undefined && place.id !== town.id)!;
+      for (const name of [`${far.name} orbit`, `Nebula off ${far.name}`]) {
+        await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
+        await createOverworld(db).overworldTripTold(
+          chat.id,
+          name,
+          2 / 24,
+          undefined,
+          [name],
+          false,
+          false,
+          undefined,
+          true,
+        );
+        const now = await meta();
+        assert.deepEqual(
+          [now.gameWorldView, now.gameWorldAt?.near, now.gameWorldAt?.place],
+          ["overworld", far.id, name],
+        );
+      }
+      const sun = first.world.places.find(
+        (place) => !first.world.links.some((link) => link.from === place.id || link.to === place.id),
+      );
+      if (sun) assert.ok(worldTrip(first, sun.id, far.id), `${sun.name}: a way on`);
+      await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
+    }
+    // A spot named out in the land before is gone back to from beside another town, not made again there (Werewolf
+    // playtest 2027-01-01: "Gravel Tongue" by one town came up a second time outside another).
+    const upland = (
+      (await meta()).gameOutSpots as { x: number; y: number; near: string; place: string }[] | undefined
+    )?.find((each) => each.place === "Upland Road");
+    if (id !== "space_opera") assert.ok(upland, `${id}: the spot out in the land is kept`);
+    const other = first.world.places.find((place) => place.rank !== undefined && place.id !== upland?.near);
+    if (upland && other) {
+      await chats.patchMetadata(chat.id, {
+        gameWorldView: "overworld",
+        gameWorldAt: { ...other.at, near: other.id, place: other.name },
+      });
+      await createOverworld(db).overworldTripTold(
+        chat.id,
+        "Upland Road",
+        3 / 24,
+        "Upland Road",
+        ["Upland Road"],
+        false,
+        false,
+        undefined,
+        true,
+      );
+      const back = (await meta()).gameWorldAt as { x: number; y: number; near: string };
+      assert.deepEqual(
+        [back.x, back.y, back.near],
+        [upland.x, upland.y, upland.near],
+        `${id}: back at the spot it knew`,
+      );
     }
     await chats.removeMessage(gone);
     await keepStoryDungeons(db, { chatId: chat.id, messageId: gone, reply: "Nothing." });
@@ -149,6 +216,19 @@ try {
     assert.deepEqual(await dungeons(), []);
     assert.equal("dungeons" in (await meta()).gameWorld, false);
 
+    // Found far off and reached in minutes, it moves to where the walk ended (playtest N40, 2026-12-31).
+    const foundWheel = await tell(`[map: found name="Split Wheel" kind="dungeon" near="${town.name}" days="3"]`);
+    const farWheel = (await dungeons()).find((each) => each.name === "Split Wheel")!;
+    const townAt = town.at;
+    const off = (at: { x: number; y: number }) => Math.hypot(at.x - townAt.x, at.y - townAt.y);
+    const cameWheel = await tell(
+      '[map: kind="dungeon" name="Split Wheel"] [world: minutes="18"] The mill stands by the road.',
+    );
+    const nearWheel = (await dungeons()).find((each) => each.name === "Split Wheel")!;
+    assert.ok(off(nearWheel.at) <= Math.max(2, off(farWheel.at) / 2), `${id}: walked to in 18 minutes, it is near`);
+    await chats.removeMessage(cameWheel);
+    await chats.removeMessage(foundWheel);
+    await tell("Back in town.");
     // A town's own crypt stays in town; a ruin gone into from there gets a spot, and the party stands at it.
     await tell('[map: kind="dungeon" name="The Old Crypt"]');
     assert.deepEqual(await dungeons(), [], "a crypt under the town");
@@ -171,6 +251,12 @@ try {
     await tell(`[map: found name="Mallow Reach" kind="village" near="${town.name}" days="1"]`);
     const [reach] = await added();
     assert.equal(reach?.name, "Mallow Reach", `${id}: a village told of`);
+    // told only hours off, it stands nearer than one told days away (playtest N98, 2027-01-01)
+    const apart = (days: number) => {
+      const at = worldStoryDungeonSpot(first, "Fennick Cross", town.at, { town: true, days })!;
+      return Math.hypot(at.x - town.at.x, at.y - town.at.y);
+    };
+    assert.ok(apart(0.1) < apart(WORLD_DAYS_PER_CELL[first.kit.scale] * 6), `${id}: hours off is near`);
     const wider = await world();
     assert.ok(worldTrip(wider, town.id, reach!.id)!.days > 0, `${id}: a road leads there`);
     assert.ok(worldTown(wider, reach!.id), `${id}: it has streets`);
@@ -197,6 +283,15 @@ try {
     const quay = (await added())[1]!;
     assert.equal(quay.name, "Yanbo Quay");
     assert.equal((await overworld.overworldPlace(chat.id, await meta(), await world())).here, quay.id, `${id}: there`);
+    // Two hours from a town that is a part of it; by a hold, which only lies nearest on the map, a town of its own.
+    const hold = (await world()).world.places.find((place) => place.rank !== undefined && place.hold);
+    if (hold) {
+      await come("Lowmere", 0.08);
+      assert.equal((await added()).length, 2, `${id}: no town beside a town`);
+      await tell(`[place: name="${hold.name}" result="ok"] The gate of the hold.`);
+      await come("Lowmere", 0.08);
+      assert.equal((await added())[2]?.name, "Lowmere", `${id}: a town by the hold`);
+    }
 
     // A deleted reply takes its dungeon with it at the next one.
     await chats.removeMessage(opened);
@@ -207,4 +302,24 @@ try {
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });
+}
+
+// A place the maker put enemies in is the one a `[map:]` tag of its name opens, and no market is told of in an orchard.
+{
+  const { storyDungeonPlace } = await import("../../../packages/server/src/services/game/story-dungeons.service.js");
+  const { marketPlaceIn } = await import("../../../packages/server/src/services/game/game-market.service.js");
+  const town = { id: "p1", name: "Pitchwick", layer: "l", rank: 1, at: { x: 1, y: 1 } };
+  const mine = { id: "e2", name: "Old Sallow Mine", layer: "l", parentId: "p1", at: { x: 1, y: 1 } };
+  const orchard = { ...mine, id: "e3", name: "Tansy Orchard" };
+  const held = { ...mine, foes: { who: "The Sallow Men" } };
+  const world = { kit: { sizes: [], layers: [] }, world: { startId: "p1", places: [town, held, orchard] } } as never;
+  assert.equal(storyDungeonPlace(world, "Old Sallow Mine"), "e2");
+  assert.equal(
+    storyDungeonPlace({ world: { startId: "p1", places: [town, mine] } } as never, "Old Sallow Mine"),
+    undefined,
+  );
+  assert.deepEqual(marketPlaceIn(world, { name: "Tansy Orchard", size: "village" } as never, [] as never), {
+    name: "Tansy Orchard",
+  });
+  assert.equal(marketPlaceIn(world, null, [{ id: "village" }] as never)?.name, "Pitchwick");
 }

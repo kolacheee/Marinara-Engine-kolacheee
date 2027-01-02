@@ -4,6 +4,7 @@
 // ──────────────────────────────────────────────
 
 import type { WorldPlace } from "./compile.js";
+import { worldAnimalFigure, worldAnimalPeople, worldAnimalRace } from "./animal-figures.js";
 import { worldHasMagic, worldKitArtFamily } from "./art-family.js";
 import type { GameWorld } from "./game-world.js";
 import { worldPeoples, worldPeoplesNear } from "./peoples.js";
@@ -94,6 +95,8 @@ const plain = (name: string) => name.toLowerCase().replace(/^the /, "");
  */
 export function worldTownPeoples(game: GameWorld, place: WorldPlace): { share?: number; races: string[] } | null {
   const { kit, world, brief } = game;
+  const animals = worldAnimalPeople(game);
+  if (animals) return { share: 1, races: animals.map(worldAnimalRace) };
   if (HUMANS_ONLY.test(brief.premise)) return { races: [] };
   const written = new Map(brief.peoples.map((people) => [plain(people.name), people]));
   const settled = worldPeoples(kit, world, brief.peoples).filter(
@@ -106,7 +109,12 @@ export function worldTownPeoples(game: GameWorld, place: WorldPlace): { share?: 
     const said = written.get(plain(people.name))!;
     // What they are called decides; how they look only helps when that says nothing the figures know.
     const named = worldFigurePeoples(`${said.name} ${said.kind}`);
-    const found = named.length ? named : worldFigurePeoples([said.form, said.note].filter(Boolean).join(" "));
+    const animal = worldAnimalFigure(said.kind) ?? worldAnimalFigure(said.name);
+    const found = named.length
+      ? named
+      : animal
+        ? [worldAnimalRace(animal)]
+        : worldFigurePeoples([said.form, said.note].filter(Boolean).join(" "));
     if (near.has(people.id) && found.length) neighbours = true;
     for (let times = near.has(people.id) ? 3 : 1; times > 0; times--) races.push(...found);
   }

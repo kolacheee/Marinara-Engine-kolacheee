@@ -1,4 +1,4 @@
-import { PARTY_HELD_PROMPT, STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
+import { PARTY_HELD_PROMPT, rulesetNumberStands, STORY_PLOT_INSTRUCTION, type PartyArc } from "@marinara-engine/shared";
 import type {
   RulesetClocks,
   GameActiveState,
@@ -38,9 +38,20 @@ import {
   type StoryScript,
   type GameIntro,
   recordOrEmpty,
+  worldCast,
 } from "@marinara-engine/shared";
 import type { CharacterSpriteInfo } from "./sprite.service.js";
 import { TTS_EMOTION_CUE_GUIDANCE } from "../tts-emotion-guidance.js";
+import {
+  GM_DM_PLAYER_LINE,
+  gmDmConclusionLines,
+  gmDmFightLines,
+  gmDmPlayerInputLines,
+  gmDmRoleBlock,
+  gmDmStoryBlock,
+  gmDmTurnLines,
+  type GmDmContext,
+} from "./gm-dm-prompts.js";
 
 /**
  * The sheet names a one-request dice placeholder can actually resolve this turn (#6215).
@@ -71,11 +82,16 @@ export interface GmPromptContext {
   /** The companions' own stories, planned at setup. */
   partyArcs?: PartyArc[] | null;
   campaignPlan?: GameCampaignPlan | null;
+  /** A human runs the game with the Game Master (gm-dm-prompts.ts): a Co-DM or the Dungeon Master, and the
+   *  story they wrote. Absent, or mode "ai" with no story, is the AI Game Master alone. */
+  dm?: GmDmContext | null;
   map: GameMap | null;
   npcs: GameNpc[];
   sessionSummaries: SessionSummary[];
   sessionNumber: number;
   partyNames: string[];
+  /** Those of them who are animals and nothing more, and have no lines. */
+  partyAnimals?: string[];
   partyCards?: Array<{ name: string; card: string }>;
   playerName: string;
   playerCard?: string | null;
@@ -227,6 +243,9 @@ export interface GmPromptContext {
 
 const MAX_PROMPT_MAP_LOCATIONS = 10;
 const MAX_PROMPT_NPCS = 12;
+/** Ends the lines on fields an `advance` may write (a pack name its players had typed was written over). */
+const FIELD_FILLED =
+  "a text field that is already filled in holds the player's own words: change it only when the story changes what it names";
 
 function normalizePromptText(value: unknown, fallback = ""): string {
   if (typeof value === "string") {
@@ -308,6 +327,7 @@ function normalizePromptNpcs(value: unknown): GameNpc[] {
         avatarUrl: typeof source.avatarUrl === "string" ? source.avatarUrl : null,
         ...(typeof source.worldId === "string" ? { worldId: source.worldId } : {}),
         ...(typeof source.role === "string" ? { role: source.role } : {}),
+        ...(source.dmAdded === true ? { dmAdded: true, secret: normalizePromptText(source.secret) } : {}),
       },
     ];
   });
@@ -461,12 +481,16 @@ function buildMapStateLines(map: GameMap, playerMoved?: boolean, turnNumber?: nu
 }
 
 function buildTrackedNpcLines(npcs: GameNpc[]): string[] {
-  const sorted = [...npcs].sort((left, right) => Math.abs(right.reputation) - Math.abs(left.reputation));
+  // People the DM made up are listed apart from the capped list: the GM has nothing else on them.
+  const dmPeople = npcs.filter((npc) => npc.dmAdded).slice(0, MAX_PROMPT_NPCS);
+  const sorted = npcs
+    .filter((npc) => !npc.dmAdded)
+    .sort((left, right) => Math.abs(right.reputation) - Math.abs(left.reputation));
 
   // People who share a name are told apart by what they are, and by id for the tags that name them.
   const nameCounts = new Map<string, number>();
   for (const npc of npcs) nameCounts.set(npc.name.toLowerCase(), (nameCounts.get(npc.name.toLowerCase()) ?? 0) + 1);
-  const lines = sorted.slice(0, MAX_PROMPT_NPCS).map((npc) => {
+  const lines = [...dmPeople, ...sorted.slice(0, MAX_PROMPT_NPCS)].map((npc) => {
     const shared = (nameCounts.get(npc.name.toLowerCase()) ?? 0) > 1;
     const who = [npc.role, shared ? npc.description : "", shared ? `id ${npc.worldId ?? npc.id}` : ""].filter(Boolean);
     const parts = [
@@ -477,7 +501,12 @@ function buildTrackedNpcLines(npcs: GameNpc[]): string[] {
       parts.push(npc.notes.slice(0, 2).join("; "));
     }
     if (npc.unmet) parts.push("not in the story yet");
-    if (npc.secret) parts.push(`secret, let the player find it out: ${npc.secret}`);
+    if (npc.secret && !npc.dmAdded) parts.push(`secret, let the player find it out: ${npc.secret}`);
+    // A person the DM made up: the Game Master has only what the DM wrote, so it hears it every turn.
+    if (npc.dmAdded) {
+      if (npc.description && !shared) parts.push(npc.description);
+      if (npc.secret) parts.push(`secret (hidden until the story reveals it): ${npc.secret}`);
+    }
     return parts.join(" | ");
   });
 
@@ -726,7 +755,7 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
     `<game>`,
     `You are driving an RPG/VN game:`,
     `- Genre: ${ctx.genre}.`,
-    `- Setting: ${ctx.setting}.`,
+    `- Setting: ${ctx.setting?.trim().replace(/[.]$/u, "")}.`,
     `- Tone: ${ctx.tone}.`,
     `- Difficulty: ${ctx.difficulty}.`,
   ];
@@ -740,7 +769,11 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
     );
   } else if (ctx.combatStyle === "narrated") {
     gameBlockLines.push(
-      `- Combat style: narrated. There is no battle screen, so narrate every fight yourself: base it on the actions the player writes, and decide the outcomes yourself${ctx.ruleset?.combat ? ", unless the notes on this turn already give them" : ""}.`,
+      ctx.dm?.mode === "player"
+        ? `- Combat style: narrated. There is no battle screen: a fight plays out in the DM's scenes. Each round, stage what the DM wrote, then play every foes' turn the DM left open yourself, by the rules: their attacks, the rolls and the damage. Never decide how the fight ends (who wins, flees, yields or dies): that is the DM's call. A DM direction about the foes overrides your choice.`
+        : ctx.dm?.mode === "co"
+          ? `- Combat style: narrated. There is no battle screen: tell every fight in your narration, from what the player writes they do, and decide the outcomes yourself, unless a Co-DM direction says otherwise.`
+          : `- Combat style: narrated. There is no battle screen, so narrate every fight yourself: base it on the actions the player writes, and decide the outcomes yourself${ctx.ruleset?.combat ? ", unless the notes on this turn already give them" : ""}.`,
     );
   }
   gameBlockLines.push(`</game>`);
@@ -755,6 +788,8 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   sections.push(
     wrapGameInstructions(ctx.storyStyle === "gentle" ? gentleGameInstructions(instructions) : instructions),
   );
+  const dmRole = gmDmRoleBlock(ctx.dm);
+  if (dmRole) sections.push(dmRole);
 
   if (ctx.ruleset?.gmReference) {
     sections.push(
@@ -798,6 +833,10 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   if (worldOverview) {
     sections.push(`<world_overview>`, worldOverview, `</world_overview>`);
   }
+
+  // The story the human wrote outranks the arc the AI keeps.
+  const dmStory = gmDmStoryBlock(ctx.dm);
+  if (dmStory) sections.push(dmStory);
 
   // Story Arc (GM SECRET — never shared with party agent)
   if (ctx.storyArc) {
@@ -856,7 +895,9 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   }
 
   const partyLines: string[] = [];
-  if (ctx.playerCard) {
+  if (ctx.dm?.mode === "player") {
+    partyLines.push(GM_DM_PLAYER_LINE);
+  } else if (ctx.playerCard) {
     partyLines.push(`Player:\n${ctx.playerCard}`);
   } else if (ctx.playerIsParty) {
     partyLines.push(
@@ -1133,10 +1174,15 @@ function renderRulesetKindCheckLine(
         `When there are two possible outcomes, add branch="label" to this tag and write the branch block described under DICE.`,
       ]
     : [];
+  // Dice or a chance that come only from a sheet: a person of the story throws the player's best ones (strangerSkill).
+  const outsiders =
+    resolution.kind === "dice-sum"
+      ? "anyone outside the party rolls a plain die."
+      : "somebody outside the party (a doctor, a guide) can roll too, named in who: the engine gives them fitting dice, so ask for that check rather than telling how they did.";
   // With no character of their own, a check without a roller would be rolled off a blank sheet.
   const whoSays = playerIsParty
-    ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. Name the member who performs the action, meaning the one whose player wrote that action. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
-    : `Add who="Character Name" to roll for a party member; without who, the check is rolled for the player. If a who value could match more than one party member, the check is not rolled; anyone outside the party rolls a plain die. For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
+    ? `Always add who="Character Name" naming the party member who rolls: the player has no character of their own. Name the member who performs the action, meaning the one whose player wrote that action. If a who value could match more than one party member, the check is not rolled; ${outsiders} For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`
+    : `Add who="Character Name" to roll for a party member; without who, the check is rolled for the player. If a who value could match more than one party member, the check is not rolled; ${outsiders} For something the whole party does together (sneaking past as a group, climbing as a group), write who="party": everyone rolls, and the party succeeds when at least half of them pass.`;
   const whoClause = `${whoSays} An option in [choices:] that you will ask a check for ends with that check in parentheses, by its name on the sheet.`;
   // Every ruleset has a ladder, so every ruleset can be asked for a step by name.
   // Somebody who rolls against it, where this kind of dice can have two sides (1.885).
@@ -1531,7 +1577,9 @@ function renderRulesetKindCheckLine(
     return [
       `- [skill_check: skill="Name" difficulty="Step"] - ${ruleset.gm.checkGuidance}`,
       `The engine rolls ${dice.count}d${dice.sides}, and the check succeeds when the roll is ${way} the character's number from the sheet. Steps: ${steps}.`,
-      `Name the step with difficulty=; dc="N" changes the number by N (for a hard or easy situation), and dc="0" leaves it unchanged. In the record, dc is the number the roll was compared with.`,
+      rulesetNumberStands(ruleset)
+        ? `Name the step with difficulty= and write no dc: the number itself never changes. In the record, dc is the number the roll was compared with.`
+        : `Name the step with difficulty=; dc="N" changes the number by N (for a hard or easy situation), and dc="0" leaves it unchanged. In the record, dc is the number the roll was compared with.`,
       opposedClause,
       whoClause,
       ...(criticalSuccess ? [`Critical success: ${criticalWords(criticalSuccess)}.`] : []),
@@ -1914,7 +1962,7 @@ function renderRulesetSheetSection(
       : []),
     ...(ruleset.sheet.advancement
       ? [
-          `Permanent advancement: [sheet: op="advance" field="Field" by="250"] adds to a number; to="1200" sets it. Text fields use to="text". Negative by lowers a value. Bounds are enforced; a refused change did not happen.`,
+          `Permanent advancement: [sheet: op="advance" field="Field" by="250"] adds to a number; to="1200" sets it. Text fields use to="text"; ${FIELD_FILLED}. Negative by lowers a value. Bounds are enforced; a refused change did not happen.`,
           `Allowed advancement fields: ${names(ruleset.sheet.fields.filter((field) => ruleset.sheet.advancement!.fields?.includes(field.id))) || "none"}.`,
           ...(ruleset.sheet.advancement.abilities
             ? [
@@ -1945,7 +1993,7 @@ function renderRulesetSheetSection(
           `- [sheet: sheet="party" op="spend" pool="Pool" amount="2"] or op="restore" changes a shared pool.`,
           ...(ruleset.party.advancement?.fields?.length
             ? [
-                `- [sheet: sheet="party" op="advance" field="Field" by="2"] or to="value" changes a permanent party field. Allowed fields: ${names(ruleset.party.fields.filter((field) => ruleset.party!.advancement!.fields!.includes(field.id)))}. Number bounds and text limits are enforced.`,
+                `- [sheet: sheet="party" op="advance" field="Field" by="2"] or to="value" changes a permanent party field. Allowed fields: ${names(ruleset.party.fields.filter((field) => ruleset.party!.advancement!.fields!.includes(field.id)))}. Number bounds and text limits are enforced; ${FIELD_FILLED}.`,
               ]
             : []),
           ...(ruleset.party.advancement?.text ? [ruleset.party.advancement.text] : []),
@@ -2064,6 +2112,7 @@ export function buildGmFormatReminder(
     | "gameTime"
     | "map"
     | "partyNames"
+    | "partyAnimals"
     | "playerName"
     | "playerBagName"
     | "startingGearWaiting"
@@ -2088,7 +2137,10 @@ export function buildGmFormatReminder(
     | "contentBoundaries"
     | "enableQuickTimeEvents"
     | "gameSpecialInstructions"
+    | "dm"
   > & {
+    /** What the human DM said since the Game Master last replied (`collectGameDmTurn`). Read only with `dm`. */
+    dmTurn?: { narration: string | null; directions: string[] } | null;
     /** buildGmSceneState(): the scene's changing state, placed between the history and the instructions. */
     sceneState?: string;
     ttsEmotionIndicatorsEnabled?: boolean;
@@ -2188,9 +2240,12 @@ export function buildGmFormatReminder(
     rulesetResolution?.kind === "dice-sum" && rulesetResolution.dice.count === 1 && rulesetResolution.dice.sides === 20;
 
   const partyNames = normalizePromptTextList(ctx.partyNames);
+  const voices = partyNames.filter((name) => !ctx.partyAnimals?.includes(name));
   const hasParty = partyNames.length > 0;
   // No character of the player's own: the party is who the player plays.
   const partyDirected = ctx.playerIsParty === true && hasParty;
+  // A human Dungeon Master writes the scene: their input is the story, never one character's move.
+  const dmWrites = ctx.dm?.mode === "player";
   // Those dead on their sheet are nobody the player directs (laptop 0706 Party B: a dead Ulfgar was
   // still named among them).
   const deadNames = partyNames.filter((name) =>
@@ -2405,34 +2460,38 @@ export function buildGmFormatReminder(
       ``,
       `EXAMPLE:`,
       `Rain needles the broken shrine roof.`,
-      hasParty
-        ? `[${partyNames[0]}] [main] [worried]: "We should move. Now."`
+      voices.length
+        ? `[${voices[0]}] [main] [worried]: "We should move. Now."`
         : `[Guide] [main] [worried]: "We should move. Now."`,
-      ...(partyDirected
-        ? [`[${partyNames[1] ?? partyNames[0]}] [main] [amused]: "You say that every time the wind changes."`]
+      ...(partyDirected || dmWrites
+        ? [`[${voices[1] ?? voices[0] ?? "Guide"}] [main] [amused]: "You say that every time the wind changes."`]
         : [
             `[${ctx.playerName ?? "Player"}] [main] [amused]: You remind him that he says that every time the wind changes.`,
           ]),
       ``,
       ``,
       `PLAYER INPUT:`,
-      `- Continue with new content directly from the player's input, treating that input as a beat that has already happened. Do not reiterate anything.`,
-      ...(partyDirected
-        ? [
-            `- The player has no character of their own: they direct the whole party (${directedList}). Their input says what one or more party members do or say. "You" means the party together, never one member: call each member by name when they act, speak, or are hurt or healed. Treat only quoted text as spoken aloud, by the member the input names. Never decide a member's strategic choices beyond what the player wrote.`,
-          ]
+      ...(dmWrites
+        ? gmDmPlayerInputLines(ctx.dm)
         : [
-            `- Treat only quoted player text as spoken aloud; unquoted text is action, narration, or internal thoughts that cannot be accessed by NPCs unless made observable. NEVER quote or speak for the player character (${ctx.playerName ?? "Player"}). You may indirectly narrate obvious, low-stakes participation and their thoughts (nodding during conversation, laying out details, looking around, etc.) in the second person, but never determine their strategic decisions or exact dialogue. Example:`,
-            `[${ctx.playerName ?? "Player"}] [thought] [smirk]: You think to yourself that you're the best.`,
+            `- Continue with new content directly from the player's input, treating that input as a beat that has already happened. Do not reiterate anything.`,
+            ...(partyDirected
+              ? [
+                  `- The player has no character of their own: they direct the whole party (${directedList}). Their input says what one or more party members do or say. "You" means the party together, never one member: call each member by name when they act, speak, or are hurt or healed. Treat only quoted text as spoken aloud, by the member the input names. Never decide a member's strategic choices beyond what the player wrote.`,
+                ]
+              : [
+                  `- Treat only quoted player text as spoken aloud; unquoted text is action, narration, or internal thoughts that cannot be accessed by NPCs unless made observable. NEVER quote or speak for the player character (${ctx.playerName ?? "Player"}). You may indirectly narrate obvious, low-stakes participation and their thoughts (nodding during conversation, laying out details, looking around, etc.) in the second person, but never determine their strategic decisions or exact dialogue. Example:`,
+                  `[${ctx.playerName ?? "Player"}] [thought] [smirk]: You think to yourself that you're the best.`,
+                ]),
+            `- CRITICAL: NEVER echo dialogue, especially not after the player. NO PARROTING!`,
+            ...(gentle
+              ? GENTLE_GM_TURN_RULES.slice(0, 1)
+              : [
+                  `- Player agency does not make the player immune: the player controls what they intend, not how the world responds. Let successes earned through effort, luck, or cleverness and failures caused by mistakes, bad luck, or poor decisions have consequences; the player can earn both good and bad endings.`,
+                ]),
+            `- Keep turn length flexible. If player agency is low (exploration, travel/rest), go longer; if high (combat, dialogue, intense danger), stay concise. Sometimes one line of dialogue or narrative beat is enough.`,
+            `- End naturally when it's the player's turn to act or speak.`,
           ]),
-      `- CRITICAL: NEVER echo dialogue, especially not after the player. NO PARROTING!`,
-      ...(gentle
-        ? GENTLE_GM_TURN_RULES.slice(0, 1)
-        : [
-            `- Player agency does not make the player immune: the player controls what they intend, not how the world responds. Let successes earned through effort, luck, or cleverness and failures caused by mistakes, bad luck, or poor decisions have consequences; the player can earn both good and bad endings.`,
-          ]),
-      `- Keep turn length flexible. If player agency is low (exploration, travel/rest), go longer; if high (combat, dialogue, intense danger), stay concise. Sometimes one line of dialogue or narrative beat is enough.`,
-      `- End naturally when it's the player's turn to act or speak.`,
       ``,
     );
 
@@ -2442,7 +2501,7 @@ export function buildGmFormatReminder(
       lines.push(
         ``,
         `PARTY:`,
-        `You also play ${partyNames.join(", ")}. They should naturally converse with each other from time to time. Party members know only what they have seen, heard, inferred, or been told. There is a hard GM/PARTY information boundary: party dialogue must never reveal or hint at hidden arcs, plot twists, unrevealed motives, plans, encounter scripting, or any other GM-only/meta knowledge unless they learned it in-world. No spoilers, overguiding, or meta leakage.`,
+        `You also play ${partyNames.join(", ")}. ${voices.length ? `They should naturally converse with each other from time to time${voices.length < partyNames.length ? `, except ${partyNames.filter((name) => !voices.includes(name)).join(" and ")}, who cannot speak` : ""}. ` : "They are animals and cannot speak. "}Party members know only what they have seen, heard, inferred, or been told. There is a hard GM/PARTY information boundary: party dialogue must never reveal or hint at hidden arcs, plot twists, unrevealed motives, plans, encounter scripting, or any other GM-only/meta knowledge unless they learned it in-world. No spoilers, overguiding, or meta leakage.`,
       );
     if (T && ctx.addressMode === "party") {
       lines.push(
@@ -2452,6 +2511,8 @@ export function buildGmFormatReminder(
       );
     }
   }
+
+  if (T) lines.push(...gmDmTurnLines(ctx.dm, ctx.dmTurn), ...gmDmFightLines(ctx.dm));
 
   if (T && ctx.addressMode === "gm") {
     lines.push(
@@ -2621,11 +2682,11 @@ export function buildGmFormatReminder(
               : []),
             ...(market
               ? [
-                  `- [place: name="Name" size="${market.places.at(-1)!.label}"] - whenever the scene moves to a new place, with its size, one of: ${market.places.map((place) => place.label).join(", ")} (smallest first). Leave size out for somewhere with no market (a road, the wilds). A watchtower, camp, farm or ruin outside the town is a new place too: write its tag, with its own name, in the reply in which the party arrives there. The Engine remembers the last place you named until you name another, and the MARKET block below shows what it sells. Describe only the sellers and wares it lists: nobody can buy from a shop, a stall or a shelf of goods that the block does not list, so never narrate one as selling anything. Write the place tag before the first buy or sell there: if no place has been named, every buy and sell is refused. When a new day begins where the party is staying, write the place tag again with day="new": the sellers' stock and the money they will pay out are reset.`,
+                  `- [place: name="Name" size="${market.places.at(-1)!.label}"] - whenever the scene moves to a new place, with its size, one of: ${market.places.map((place) => place.label).join(", ")} (smallest first). Leave size out for somewhere with no market (a road, the wilds). Add out="yes" when the place lies outside the houses of the settlement, however near and whatever its name (a road past the gate, a mill up the river, the woods, a ruin): without it the party is still shown in the streets. Never add it to a place inside the settlement. A watchtower, camp, farm or ruin outside the town is a new place too: write its tag, with its own name, in the reply in which the party arrives there. The Engine remembers the last place you named until you name another, and the MARKET block below shows what it sells. Describe only the sellers and wares it lists: nobody can buy from a shop, a stall or a shelf of goods that the block does not list, so never narrate one as selling anything. Write the place tag before the first buy or sell there: if no place has been named, every buy and sell is refused. When a new day begins where the party is staying, write the place tag again with day="new": the sellers' stock and the money they will pay out are reset.`,
                   `- [inventory: action="buy" item="Name" count="1" level="${market.prices.find((level) => level.default)!.label}" seller="Seller" who="Name"] - when a character buys something, instead of paying and adding it yourself. Levels: ${market.prices.map((level) => `${level.label} ×${level.times}${level.default ? " (the default)" : ""}`).join(", ")}; haggling or a seller's mood moves the level, never the price. The Engine checks the place and the seller sell it, prices it, takes the price from the buyer's purse (the player's with who left out) and puts it in their bag (a service only pays), and the answer says what it cost or why not: narrate exactly that. Call the item by the name it is listed under, describe that item and no other, and have the seller say its listed price. The answer comes only after your reply, so narrate the asking and the reaching for coin, never the coins changing hands or the item in hand: a buy the purse cannot cover is refused, and a refusal you see on an earlier buy means it never happened, so the story says so. who="party" pays out of everyone's purse together, the player's first.`,
                   ...(market.buyBack !== undefined
                     ? [
-                        `- [inventory: action="sell" item="Name" count="1" seller="Seller" who="Name"] - when a character sells something here, instead of writing remove and earn yourself. The Engine checks that someone here buys that kind of item and still has money today, takes the item out of the selling character's bag (the player's if who is left out) and adds the coins. The answer says how much it sold for or why the sale failed: narrate exactly that.`,
+                        `- [inventory: action="sell" item="Name" count="1" seller="Seller" who="Name"] - when a character sells something here, instead of writing remove and earn yourself. The Engine checks that someone here buys that kind of item and still has money today, takes the item out of the selling character's bag (the player's if who is left out) and adds the coins. The answer says how much it sold for or why the sale failed: narrate exactly that. The answer comes only after your reply, so have them agree to take it without naming a sum (the Engine sets it), and never narrate the coins changing hands. Never also remove an item you wrote a sell for. Only a thing of their own with no list price (a keepsake, a found trinket), or one a sell was refused for as unknown-item or not-for-sale, goes the other way: agree a modest sum in the story, then write remove and earn for it.`,
                       ]
                     : []),
                 ]
@@ -2643,7 +2704,7 @@ export function buildGmFormatReminder(
             `- [map: found name="Name" kind="cave|dungeon|station" near="Known place" way="north" days="1"] - in the same reply when the story, a quest, a rumour or a map tells of such a place out in the land that the world does not list, also when somebody only speaks of it in passing (this tag, not [world: fact="place"]): the Engine puts it on the party's map, and they can travel there. near is a settlement or place the world has; way (a compass direction) and days (on foot from there, "0.1" for an hour or two) only when you say them. Call it by that same name from then on, and open it with [map: kind=... name="Name"] when they go in. A village, town or city the world does not list goes on the map the same way, with its size: kind="settlement" size="..."; use the settlements the world has whenever one fits, and never name a new one for a quarter or a landing of a town.`,
           ]
         : []),
-      `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ${narratedFights ? `Use [state: combat] when a fight starts, and another state when it ends.${ctx.ruleset?.combat ? NARRATED_FOES_GUIDE : ""}` : "If you're planning to use [state: combat], this tag ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. Right before it write [foes: ...]: everybody the party now fights, with how many of each and the names you gave them in this turn (such as [foes: 3 raiders; Vance the Red], in this game's language): the fight is with exactly those. A companion who can't be in it (locked up, elsewhere, left behind) you name beside it, as in [absent: Marcus], and they sit it out. When the player attacks somebody or says that somebody attacks the party, that fight happens: tell how it breaks out and end the turn with [state: combat]. Do the same when somebody attacks the party: stop at the first blow, before it lands, and never tell a fight without this tag. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight."}`,
+      `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ${narratedFights ? `Use [state: combat] when a fight starts, and another state when it ends.${ctx.ruleset?.combat ? NARRATED_FOES_GUIDE : ""}` : "If you're planning to use [state: combat], this tag ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. Right before it write [foes: ...]: everybody the party now fights, with how many of each and the names you gave them in this turn (such as [foes: 3 raiders; Vance the Red], in this game's language): the fight is with exactly those. They are fought face to face: when a ship or another big vehicle attacks, name who comes off it or boards (such as [foes: 4 boarders]), never the ship. A companion who can't be in it (locked up, elsewhere, left behind) you name beside it, as in [absent: Marcus], and they sit it out. Whoever is with the party is never absent for being shy, weak, hurt or told to stay back, and when the player asks them to fight, they fight. When the player attacks somebody or says that somebody attacks the party, that fight happens: tell how it breaks out and end the turn with [state: combat]. Do the same when somebody attacks the party: stop at the first blow, before it lands, and never tell a fight without this tag. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight."}`,
       `- [reputation: npc="Name" action="helped"] - when an NPC's tracked stance changes because of what happened. When two tracked people share a name, add id="..." (as listed) to say which one you mean.`,
       STORY_PLOT_INSTRUCTION,
       `- ${PARTY_HELD_PROMPT}`,
@@ -2719,7 +2780,7 @@ export function buildGmFormatReminder(
         ? `- ONLY IF THE NUMBER ITSELF HAS TO DECIDE BETWEEN THREE OR MORE DIFFERENT OUTCOMES, spend a pool value instead: write the value shown below into the check's rolls= and name its slot with pool=, then narrate what it meant in this same turn.`
         : `- ONLY IF THE NUMBER ITSELF HAS TO DECIDE BETWEEN THREE OR MORE DIFFERENT OUTCOMES, ask for the value instead: write [skill_check: skill="Skill Name" dc="${ctx.ruleset ? "N" : "1-20"}"] or [dice: 3d8+2] and stop at the attempt. The engine rolls it and records it. Narrate what it meant at the start of your next turn, with the [inventory] add of anything a success made or gathered.`,
       ``,
-      `- If you write a check in none of these forms, the engine rolls and records it, and this turn ends without the outcome; narrate what the number meant at the start of your next turn.`,
+      `- If you write a check in none of these forms, the engine rolls and records it, and this turn ends without the outcome; narrate what the number meant at the start of your next turn. The result comes from the engine, never from the player: do not ask them for it, and do not offer giving it as a choice.`,
       ``,
       `- Never invent a die result, a modifier, a total, or an outcome. Never write both a branch block and a placeholder for the same check.`,
       // Gated on the resolved tool set rather than on the chat's tool list, which is the fact
@@ -2941,13 +3002,14 @@ export function buildGmFormatReminder(
 }
 
 /**
- * Writes the reminder's "stable" part into the first system message, in front of the lore written
- * after the GM's own prompt, so lore that comes and goes leaves it in the cached prefix.
+ * Writes the reminder's "stable" part into the first system message, in front of the lore or, without any, the package
+ * events written after the GM's own prompt. Text that comes and goes then leaves it in the cached prefix, and is what
+ * the context fit cuts first on a window that is too small.
  */
 export function insertStableGmInstructions<M extends { role: string; content: string }>(
   messages: M[],
   stable: string,
-  loreAfter: string,
+  textAfter: string,
 ): void {
   const text = stable.trim();
   if (!text) return;
@@ -2956,7 +3018,7 @@ export function insertStableGmInstructions<M extends { role: string; content: st
     messages.unshift({ role: "system", content: text } as M);
     return;
   }
-  const at = loreAfter ? system.content.lastIndexOf(loreAfter) : -1;
+  const at = textAfter ? system.content.lastIndexOf(textAfter) : -1;
   system.content =
     at < 0 ? `${system.content}\n\n${text}` : `${system.content.slice(0, at)}${text}\n\n${system.content.slice(at)}`;
 }
@@ -3054,7 +3116,18 @@ export function setupStoryPromptText(world: GameWorld | null | undefined, writte
   const opening = story.events
     .filter((event) => event.when.on === "start")
     .flatMap((event) => event.do.flatMap((action) => ("tell" in action ? [action.tell] : [])));
-  const people = (world.edits?.addedPeople ?? []).map(
+  // The maker's own people, and whoever of the world offers a quest of the story.
+  const added = world.edits?.addedPeople ?? [];
+  const offer = new Set(quests.flatMap((quest) => (quest.from ? [quest.from] : [])));
+  for (const person of added) offer.delete(person.id);
+  const offering = offer.size
+    ? world.world.places.flatMap((each) =>
+        worldCast(world, each.id)
+          .filter((person) => offer.delete(person.id))
+          .map(({ name, kind, role }) => ({ name, species: kind, role, placeId: each.id })),
+      )
+    : [];
+  const people = [...added, ...offering].map(
     (each) =>
       `${each.name}${each.species ? `, ${each.species}` : ""}${each.role ? `, ${each.role}` : ""}${place(each.placeId) ? ` (${place(each.placeId)})` : ""}`,
   );
@@ -3386,11 +3459,15 @@ export function buildSessionConclusionPrompt(args: {
   includeCharacterCards: boolean;
   /** The player's hard limits: no new twist, arc or plan may be built on them. */
   contentBoundaries?: string[];
+  /** A human DM or Co-DM ran the game. */
+  dm?: GmDmContext | null;
 }): string {
   const normalizedLanguage = normalizePromptLanguage(args.language);
   const boundaries = gameContentBoundariesBlock(args.contentBoundaries ?? [], true);
+  const dmLines = gmDmConclusionLines(args.dm);
   return [
     ...(boundaries ? [boundaries, ``] : []),
+    ...(dmLines.length ? [...dmLines, ``] : []),
     `Review this completed game session and return all end-of-session continuity updates in one JSON object.`,
     `Return JSON with exactly these top-level keys and no others: summary, campaignProgression, nextSessionPlan, characterCards.`,
     ``,

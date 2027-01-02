@@ -87,6 +87,8 @@ export interface CyaFighterData {
   grasp?: string;
   /** The round it last sat out a turn it had lost. */
   satOut?: number;
+  /** The rows that bettered an invocation already, each once a fight. */
+  raised?: number[];
   /** Times they gave up a turn for a better answer. */
   dives?: number;
   /** Times each action or move was done. */
@@ -405,6 +407,7 @@ export class CyaFighters {
         label: this.label(type, id),
         value: this.value(unit, { [type]: id } as RulesetCyaNumber) + own,
         ...this.over(unit, type, id),
+        ...(check.below === undefined ? {} : { below: this.value(unit, check.below) }),
       }));
     // Where a throw must reach the number, the lower one is the better.
     const good = (one: CyaCheckOf) => (rollsOver(cyaRulesOf(this.definition, one)) ? -one.value : one.value);
@@ -617,6 +620,8 @@ export interface CyaCheckOf {
   value: number;
   /** The override it rolls with, by its place in `resolution.overrides`. */
   over?: number;
+  /** It goes well when the best die shows less than this. */
+  below?: number;
 }
 
 /** What a check gives its throw. */
@@ -625,6 +630,7 @@ export const cyaThrowOf = (of: CyaCheckOf) => ({
   value: of.value,
   isSave: of.type === "save",
   ...(of.over === undefined ? {} : { over: of.over }),
+  ...(of.below === undefined ? {} : { below: of.below }),
 });
 
 /** Zones one can get to, by how many moves it takes. */

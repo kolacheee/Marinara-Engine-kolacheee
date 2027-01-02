@@ -146,8 +146,8 @@ function boatHull(len, beam, depth) {
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < depth / 2) { p.setX(i, p.getX(i) * .82); p.setZ(i, p.getZ(i) * .6); }
   g.computeVertexNormals(); return g;
 }
-export function boat(K, x, z, ang, size = 1, sail = true, seed = 0) {
-  const F = new Frame(x, -.03, z, -ang), g = boatHull(.55 * size, .2 * size, .1 * size); K.push('wood', F.apply(g));
+export function boat(K, x, z, ang, size = 1, sail = true, seed = 0, y = -.03) {
+  const F = new Frame(x, y, z, -ang), g = boatHull(.55 * size, .2 * size, .1 * size); K.push('wood', F.apply(g));
   const d = new THREE.BoxGeometry(.4 * size, .01, .13 * size); d.translate(0, .1 * size, 0); K.push('board', F.apply(d));
   if (sail) { const m = new THREE.CylinderGeometry(.008, .01, .5 * size, 4); m.translate(0, .1 * size + .25 * size, 0); K.push('wood', F.apply(m));
     const s = new THREE.BoxGeometry(.012, .3 * size, .22 * size); s.rotateY(.2); s.translate(.03, .12 * size + .26 * size, 0); K.push(seed % 3 === 0 ? 'cloth_red' : 'cloth_linen', F.apply(s)); }
@@ -176,7 +176,7 @@ function streetMouth(W, s, M, fits) {
 }
 export function outside(W, s, K, o) {
   const { R, tags } = o;
-  const port = (tags.has('port') || tags.has('harbor') || tags.has('river_port')) && s.shore;
+  const port = [...tags].some((t) => /^(port|river_port|docks)$|harbou?r/.test(t)) && s.shore;   // (harbour as the British kits spell it, a longship harbour)
   // keep boats and mills off the walls: a walled town's footprint (its wall stands just inside it) or any footprint
   const ownAt = (x, z) => W.own[Math.floor(z) * W.UW + Math.floor(x)];
   const nearOwn = (x, z, r, walledOnly) => { for (let dx = -r; dx <= r + 1e-6; dx += .25) for (let dz = -r; dz <= r + 1e-6; dz += .25) { if (dx * dx + dz * dz > r * r) continue; const k = ownAt(x + dx, z + dz);

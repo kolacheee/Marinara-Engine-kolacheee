@@ -6,6 +6,7 @@
 // The same spec and the same world town give the same placing on every visit: a city's wards round its
 // main market are filled before the index is read, whatever the party walked through first.
 // ──────────────────────────────────────────────
+import { venueOf } from './venues.js';
 import { isDwelling } from './dwellings.js';
 import { townOf } from './gen2/adapt.js';
 import { extKitFor } from './extkits.js';
@@ -42,11 +43,13 @@ const lc = (label) => label.replace(/^[A-Z][a-z]/, (m) => m.toLowerCase());
 /** The plural of a label's head word: inns, tanneries, parish churches, hospitals of St John, shambles. */
 const pluralWord = (w) => (/s$/.test(w) ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(ch|sh|x)$/.test(w) ? w + 'es' : w + 's');
 const plural = (label) => (/ of /.test(label) ? label.replace(/^(.*?)([a-z]+)( of .*)$/, (m, a, w, b) => a + pluralWord(w) + b) : label.replace(/([a-z]+)$/, pluralWord));
+/** A place boats come to: it stands by the water. */
+const BOATS = /\b(ferry|landing|pier|jetty|wharf|quay|dock(?:s|yard)?|boat ?(?:house|shed|yard)|marina|harbou?r ?master)\b/;
 const wordsOf = (b) => `${b.name || ''} ${b.role || ''} ${b.use || ''} ${b.kind === 'landmark' ? 'hall' : ''}`.toLowerCase();
 
 /** The town generator's spec as the scene builds it (the same object shape, so one cached town serves both). */
 /** kit: the setting's exterior kit name (hd2d/kits interiorKitFor), whose wall rule changes the plan */
-export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, plan: S.plan || '', city: S.city || '', cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(S.stilts ? { stilts: true, lake: true } : {}), ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls } : {}) });
+export const g2specOf = (S, kit) => ({ ...(Array.isArray(S.wish) && S.wish.length ? { wish: S.wish } : {}), seed: +S.seed, basis: S.basis || 'market', rank: Math.min(2, +S.rank || 0), planted: !!S.planted, ground: S.ground || 'hill', gen: 2, multi: true, region: S.region || 'en', specs: S.trade ? [S.trade] : [], cpop: S.cpop || 0, csite: S.csite || 'river', lake: !!(S.lake || S.csite === 'lake'), cyear: S.cyear || 1500, plan: S.plan || '', city: S.city || '', cflags: S.cflags || '', ...(S.walled == null ? {} : { walled: S.walled }), ...(S.stilts ? { stilts: true, lake: true } : {}), ...(extKitFor(kit)?.walls && !S.cpop ? { wallMode: extKitFor(kit).walls, setting: extKitFor(kit).name } : {}) });
 
 const wardFar = (w, mk) => Math.hypot((w.x0 + w.x1) / 2 - mk.x, (w.y0 + w.y1) / 2 - mk.y);
 /** Which way from the market a part of the city lies ('' in the middle). */
@@ -82,9 +85,14 @@ export function townIndex(spec, kit = null) {
   };
   gather();
   const marks = S ? landmarks(S, T.L, Q.city.cg) : [];
+  let shore;
   return {
     spec, kit, say: extKitFor(kit)?.rename ?? ((words) => words), city, maps: T.maps, market: mk, greats, lots, quarterOf: qOf,
     quarters: S ? (S.marks ? S.wards.slice().sort((a, b) => wardFar(a, mk) - wardFar(b, mk)) : S.wards).filter((w) => w.cells > 0).map((w) => { const q = qOf(w.id); return q && S.marks ? { ...q, way: wayTo(w, mk) } : q; }).filter(Boolean) : [],
+    /** The spot of open water nearest the market that a boat can lie at, or null in a dry town. */
+    shore: () => { if (shore !== undefined) return shore; shore = null; const G = Q.G; let bd = Infinity;
+      for (let y = 1; y < G.H - 1; y++) for (let x = 1; x < G.W - 1; x++) { const k = G.k[G.I(x, y)]; if (k < 2 || k > 3) continue; const d = Math.hypot(x - mk.x, y - mk.y); if (d < bd) { bd = d; shore = { x, y }; } }
+      return shore; },
     square: S?.markets[0]?.name ?? null, marks: S?.marks ? S.marks.map((m) => ({ name: m.name, way: wayTo({ x0: m.x, x1: m.x, y0: m.y, y1: m.y }, mk) })) : [],
     lines: S?.rails ? [...new Set(S.rails.map((l) => l.name))].map((name) => ({ name, stops: [...new Set(S.rails.filter((l) => l.name === name).flatMap((l) => l.stops.map((s) => s.name)))] })) : [],
     landmarks: marks, gates: S ? S.gates.length : Q.gates.filter((g) => !g.water).length,
@@ -130,7 +138,8 @@ export function placeWorldTown(index, worldTown, chron = null) {
     const words = wordsOf(wb);
     const want = wb.kind !== 'home' ? WANTS.find(([w]) => w.test(words)) : null;
     let pick = null;
-    const near = (wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null) ?? (index.spotOf && wb.kind !== 'home' && wb.name ? index.spotOf(wb.name) : null);
+    const near = (wb.near ? anchorOf(index, worldTown, wb, byWorld, at) : null) ?? (index.spotOf && wb.kind !== 'home' && wb.name ? index.spotOf(wb.name) : null)
+      ?? (!index.city && wb.kind === 'place' && BOATS.test(words) ? index.shore?.() : null);
     if (near) {
       // The free house nearest what it stands beside; a planned building of its own kind there if one is about as near.
       const d = (p) => Math.hypot(p.x - near.x, p.y - near.y);
@@ -138,6 +147,9 @@ export function placeWorldTown(index, worldTown, chron = null) {
       const great = want ? index.greats.filter((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type)).sort((a, b) => d(a) - d(b))[0] : null;
       pick = great && (!lot || d(great) <= d(lot) * 1.5 + 6) ? great : lot;
     }
+    // the very kind of building first: a chapel stands in the town's chapel, not in its parish church
+    const kind = wb.kind !== 'home' ? WISH.find(([re]) => re.test(words))?.[1] : null;
+    if (!pick && want && kind) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && g.type === kind);
     if (!pick && want) pick = index.greats.find((g) => !used.has(g.key) && !g.ruin && want[1].test(g.type));
     if (!pick) {
       const lots = free();
@@ -204,9 +216,10 @@ function anchorOf(index, worldTown, wb, byWorld, at) {
 }
 
 /** The town as the Game Master is told it: its size, market, quarters and landmarks, gates. */
-export function townBrief(index, people = 0) {
+/** ... `made`: only the places its maker made count, so the generator's own great buildings are left out. */
+export function townBrief(index, people = 0, made = false) {
   // every name as the setting says it: the Game Master was told of a modern city's castle and fishmongers
-  const parts = [], say = index.say, walls = !['modern', 'twenties', 'cyber', 'space'].includes(index.kit);
+  const parts = [], say = index.say, walls = !['modern', 'twenties', 'western', 'cyber', 'space'].includes(index.kit) && extKitFor(index.kit)?.walls !== 'none';
   const pop = Math.round((index.pop || 0) / 50) * 50;
   // a real city of millions is drawn as its middle, and told as what it is (Sonnet 1920s playtest, 2026-12-26)
   parts.push(index.city ? `A ${walls ? 'walled ' : ''}city of about ${(people > pop ? Number(people.toPrecision(2)) : pop).toLocaleString('en')} people.${people > pop * 1.5 ? ' The streets the party walks are its middle; the rest of it goes on around them.' : ''}` : `A ${index.walled && walls ? 'walled town' : index.basis === 'fishing' ? 'fishing village' : (index.pop || 0) < 400 ? 'village' : 'town'} of about ${pop} people.`);
@@ -214,11 +227,12 @@ export function townBrief(index, people = 0) {
   for (const g of index.greats) if (!g.ruin) { const label = say(g.label); kinds.set(label, (kinds.get(label) || 0) + 1); }
   const ruins = index.greats.filter((g) => g.ruin).map((g) => say(g.label));
   const named = [...kinds].map(([label, n]) => (n > 1 ? `${n > 4 ? 'several' : n} ${plural(lc(label))}` : lc(label)));
-  if (named.length) parts.push(`${index.city ? 'Round the main market' : 'In town'}: ${named.slice(0, 14).join(', ')}.`);
-  if (ruins.length) parts.push(`Ruins: ${[...new Set(ruins)].map(lc).join(', ')}.`);
-  if (index.quarters.length) parts.push(`Quarters: ${index.quarters.slice(0, index.marks.length ? 18 : 12).map((q) => `${say(q.name)} (${index.marks.length ? q.way || 'the middle' : say(q.trade)})`).join(', ')}.`);
+  if (made) parts.push('Every other building is a home or a workshop with no part in the story: name no others.');
+  if (named.length && !made) parts.push(`${index.city ? 'Round the main market' : 'In town'}: ${named.slice(0, 14).join(', ')}.`);
+  if (ruins.length && !made) parts.push(`Ruins: ${[...new Set(ruins)].map(lc).join(', ')}.`);
+  if (index.quarters.length && !made) parts.push(`Quarters: ${index.quarters.slice(0, index.marks.length ? 18 : 12).map((q) => `${say(q.name)} (${index.marks.length ? q.way || 'the middle' : say(q.trade)})`).join(', ')}.`);
   const marks = [...new Set(index.landmarks.filter((l) => l.h >= 1.4).map((l) => say(l.name)))];
-  if (marks.length) parts.push(`Landmarks seen across the city: ${marks.slice(0, 8).join(', ')}.`);
+  if (marks.length && !made) parts.push(`Landmarks seen across the city: ${marks.slice(0, 8).join(', ')}.`);
   if (index.square) parts.unshift(`The party's side of town centers on ${index.square}.`);
   if (index.marks.length) parts.push(`Known places by their way from the middle: ${index.marks.slice(0, 16).map((m) => m.name + (m.way ? ` (${m.way})` : '')).join(', ')}.`);
   // the elevated trains run overhead in the drawn streets: the Game Master may send the party to a station of theirs
@@ -235,9 +249,11 @@ const SHOP_KINDS = {
   medieval: ['a general dealer', "a provisioner's shop", "an ironmonger's shop", "a scrivener's shop"],
   modern: ['a convenience store', 'a grocery store', 'a hardware store', 'a bookshop'],
   twenties: ['a general store', "a grocer's shop", 'a hardware store', "a stationer's shop"],
+  western: ['a general store', "a grocer's store", 'a hardware store', "a stationer's store"],
   cyber: ['a corner shop', 'a food counter', 'a hardware shop', 'a data shop'],
   space: ['a general store', 'a provisions counter', 'a hardware shop', 'a data shop'],
   scrap: ['a trading post', "a food trader's shop", "a tool trader's shop", "a paper trader's shop"],
+  japanese: ['a general shop', 'a grain and food shop', 'an ironware shop', 'a bookshop'],
   eastern: ['a general shop', 'a grain and food shop', 'an ironware shop', 'a bookshop'],
 };
 export function shopKind(kit, key) {
@@ -304,10 +320,18 @@ export function toldDoor(index, words, taken, chron = null) {
   let h = 5381; for (const c of name) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0;
   return near.length ? near[h % near.length].key : null;
 }
-export function venueDoors(worldTown, byKey) {
+export function venueDoors(worldTown, byKey, kit = null) {
   const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
-  for (const [key, id] of byKey) { const b = all.get(id); if (b && b.kind !== 'home') out.push([key, wordsOf(b)]); }
+  for (const [key, id] of byKey) { const b = all.get(id); if (b && b.kind !== 'home') out.push([key, `${b.name || ''} ${b.role || ''}`.trim() || wordsOf(b), { about: `${b.about || ''} ${b.kind === 'landmark' ? 'hall' : b.use && b.use !== 'store' ? b.use : ''}`.trim(), ...(b.name ? { name: b.name, sells: !!buildingShop(b, kit) } : {}) }]); }
   return out;
+}
+/** What a building of the world sells over a counter, or null: { room } when its rooms are one trade's shop ("Bakery"). What
+ *  its maker listed, else what its name, its description or its people's trade say (Sonnet builder, 2026-12-31: a harbour
+ *  office sold groceries, a bakery blades). */
+export function buildingShop(b, kit = null) {
+  const v = venueOf(`${b.name || ''} ${b.role || ''}`, kit, b.about), shop = v && (v.kind === 'tradeshop' || v.kind === 'shopfloor');
+  if (b.sells || shop || b.use === 'shop') return { room: shop ? v.room : undefined };
+  return (b.use === 'workshop' || b.use === 'clinic') && /\b(smith\w*|\w+smiths?|forge|armou?r\w*|apothecar\w*|herbal\w*|pharmac\w*|alchem\w*)\b/i.test(`${b.name || ''} ${b.role || ''} ${b.about || ''}`) ? {} : null;
 }
 
 /** The doors of the town's buildings the player's asset packs have a building for, by its name: [door key, the piece's name].
@@ -315,6 +339,6 @@ export function venueDoors(worldTown, byKey) {
 export function ownBuildings({ spec, plainKit, kit }, town, chron = null, index = null) {
   if (!town || !assetNewPieces('building').length) return [];
   const own = town.buildings.flatMap(({ id, name }) => { const piece = name && assetNamed('building', name); return piece ? [[id, piece]] : []; }); if (!own.length) return [];
-  const { byWorld } = placeWorldTown(index ?? townIndex(g2specOf(spec, plainKit), kit), town, chron);
+  const { byWorld } = placeWorldTown(index ?? townIndex(g2specOf(spec, kit ?? plainKit), kit), town, chron);
   return own.flatMap(([id, piece]) => (byWorld.has(id) ? [[byWorld.get(id), piece]] : []));
 }

@@ -197,6 +197,69 @@ try {
     assert.ok(!scene(false).includes("kit"));
   }
 
+  // ── What only helps its own next blow this round is not bought where no blow comes next ──
+  {
+    const aimed = JSON.parse(JSON.stringify(doc)) as Record<string, any>;
+    aimed.sheet.live.conditions.push({ id: "aimed", label: "Aimed" });
+    aimed.combat.conditions.push({ condition: "aimed", effects: ["own-attacks-advantage"] });
+    const rules = parseRulesetDefinition(aimed);
+    assert.ok(rules.ok, rules.ok ? "" : rules.issues.join("; "));
+    const aims = (x: number, hurt = false) => {
+      const made = fight(
+        {
+          garrick: { side: "party", block: block([sword]), at: { x: 1, y: 5 } },
+          lich: { side: "enemy", block: block([smash], { health: 150 }), at: { x, y: 5 } },
+        },
+        { garrick: "ai" },
+        [],
+        rules.definition,
+      );
+      give(made.encounter, "garrick", {
+        id: "aim",
+        label: "Aim",
+        kind: "ability",
+        budget: "action",
+        free: true,
+        targets: { side: "self", count: 0 },
+        applies: [{ condition: "aimed", duration: "round-end", endsWhenHolder: { attacks: true } }],
+      });
+      if (hurt) {
+        give(made.encounter, "garrick", potion);
+        const garrick = rulesetCombatant(made.encounter, "garrick")!;
+        garrick.health = { ...garrick.health!, value: 3 };
+      }
+      return rankRulesetChoices(rules.definition, made.state, made.encounter, "garrick", 10).some(
+        (one) => one.candidate.action.option.id === "aim",
+      );
+    };
+    assert.equal(aims(2), true, "beside its foe it may aim first");
+    assert.equal(aims(4), true, "and a walk away");
+    assert.equal(aims(15), false, "with nobody within a walk it does not");
+    assert.equal(aims(2, true), false, "nor with its own wounds to close first");
+  }
+
+  // ── A foe put to sleep is not struck awake while another still fights; with nobody else left it is ──
+  {
+    const sleepy = structuredClone(definition) as RulesetDefinition;
+    sleepy.combat!.conditions!.find((one) => one.condition === "unconscious")!.effects!.push("ends-on-damage");
+    const scene = (other: boolean) => {
+      const made = fight(
+        {
+          garrick: { side: "party", block: block([sword]), at: { x: 2, y: 5 } },
+          wolf: { side: "enemy", block: block([smash]), at: { x: 3, y: 5 } },
+          ...(other ? { boar: { side: "enemy" as const, block: block([smash]), at: { x: 5, y: 5 } } } : {}),
+        },
+        { garrick: "ai" },
+        [],
+        sleepy,
+      );
+      rulesetCombatant(made.encounter, "wolf")!.tracked.push({ condition: "unconscious", rounds: 9 } as never);
+      return rankRulesetChoices(sleepy, made.state, made.encounter, "garrick", 10).map((one) => one.candidate.targetId);
+    };
+    assert.ok(!scene(true).includes("wolf"));
+    assert.ok(scene(false).includes("wolf"));
+  }
+
   // ── A potion is not fed to a friend above half with nobody down ──
   {
     const scene = (corinAt: number) => {

@@ -650,6 +650,9 @@ function splitInlineDialogue(segments: GameNarrationTextSegment[], msgId: string
 
     while ((match = inlineDialogueRe.exec(text)) !== null) {
       if (INLINE_SPEAKER_PRONOUNS.has(match[7]!.split(" ")[0]!.toLowerCase())) continue;
+      // A sentence that goes on after the verb stays whole: "Nell says, not looking at anyone." lost who said it and
+      // left the rest hanging (Sonnet builder playtest, 2026-12-31).
+      if (!/^\s*(?:[.!?:]|$)/u.test(text.slice(match.index + match[0].length))) continue;
       didSplit = true;
       const before = trimSplitPunctuation(text.slice(lastIndex, match.index));
       if (before) {

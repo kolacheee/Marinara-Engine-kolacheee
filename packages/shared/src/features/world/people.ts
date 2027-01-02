@@ -6,10 +6,11 @@
 // there), from the place's own stream, so they are the same people on every read.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
+import { WORLD_ANIMAL_FIGURES, worldAnimalFigure, worldAnimalPeople, worldBeastFigure } from "./animal-figures.js";
 import { worldStream, type WorldPlace } from "./compile.js";
-import { worldPlaceNamed } from "./edits.js";
+import { worldPlaceNamed, type WorldEdits } from "./edits.js";
 import { WORLD_HOLD_KINDS, WORLD_HOLD_NAMES } from "./hold-kinds.js";
-import { worldSpareNames } from "./person-names.js";
+import { worldSpareNames, worldTitleSex } from "./person-names.js";
 import {
   worldCastFates,
   worldEventWoe,
@@ -41,6 +42,32 @@ export const worldAgeSaid = (age: string) => (age === "in their prime" ? "in the
 /** "a girl" of nine, never "a woman, 9". */
 export const worldSexSaid = (sex: WorldSex, years?: number) =>
   years !== undefined && years < 16 ? (sex === "woman" ? "girl" : "boy") : sex;
+
+/** The looks a world's maker gave the player's character, in words a figure can be made from; "" where they told none. */
+export function worldPlayerLooks(player: WorldEdits["player"]): string {
+  if (!player || !(player.sex || player.species || player.years || player.look)) return "";
+  const { sex, years, species, look } = player;
+  return [
+    `a ${sex ? worldSexSaid(sex, years) : years !== undefined && years < 13 ? "child" : "person"}`,
+    ...[species, years ? `${years} years old` : "", look].filter(Boolean),
+  ].join(", ");
+}
+
+/** Who the player's character is, for the Game Master. With a persona (`persona`) only their part in the story: who they
+ *  are is the persona's. */
+export function worldPlayerText(player: WorldEdits["player"], persona = false): string {
+  if (!player) return "";
+  const looks = worldPlayerLooks(player);
+  return [
+    ...(persona
+      ? []
+      : [
+          ...(player.name ? [`Called in the story: ${player.name}`] : []),
+          ...(looks ? [`Who they are: ${looks}`] : []),
+        ]),
+    ...(player.role ? [`Their part in this world, as its maker wrote it: ${player.role}`] : []),
+  ].join("\n");
+}
 
 /** The words a kit's people are drawn in when the kit leaves them out. Plain, setting-neutral words. */
 export const WORLD_PEOPLE_DEFAULTS = Object.freeze({
@@ -218,6 +245,216 @@ function worldNamesOf({ kit, brief }: Pick<GameWorld, "kit" | "brief">, culture:
  * The people of one place: a settlement, or a place inside one (its own, fewer). A place above the
  * settlements (a province, a system) has no people of its own. Names are unique within the place.
  */
+/** A group that is one house: a church, temple or shrine, an inn or tavern, a shop. Its head is who keeps it. */
+const HOUSE_OF_WORSHIP =
+  /\b(?:church|chapel|cathedral|temple|shrine|parish|abbey|priory|monastery|mosque|synagogue|kirk|congregation|religious|sufi)\b/iu;
+const HOUSE_OF_DRINK =
+  /\b(?:inn|tavern|pub|public house|alehouse|ale house|bar|saloon|speakeasy|cantina|teahouse|tea house|coffee ?house|caf[eé]|diner|restaurant|jumak|izakaya|hostel|hotel|boarding house)\b/iu;
+const HOUSE_OF_TRADE = /\b(?:shop|store|emporium|trading post|stall|pharmacy|bakery|smithy|forge|market)\b/iu;
+/** The work of who keeps a house: the kit's own word for it where it has one, the first of these it has, else the
+ *  last (a bar's bartender, a teahouse's keeper, a church's priest). */
+const KEEPERS: ReadonlyArray<readonly [RegExp, readonly string[]]> = [
+  [/\b(?:caf[eé]|coffee ?house)\b/iu, ["barista", "coffee seller", "cook", "bartender"]],
+  [/\b(?:teahouse|tea house)\b/iu, ["teahouse keeper", "tea master", "innkeeper", "teahouse keeper"]],
+  [
+    /\b(?:inn|hostel|hotel|boarding house)\b/iu,
+    ["innkeeper", "boarding house keeper", "capsule hotel clerk", "innkeeper"],
+  ],
+  [/\b(?:diner|restaurant)\b/iu, ["cook", "noodle cook", "waitress", "cook"]],
+  [HOUSE_OF_DRINK, ["bartender", "tavern keeper", "publican", "innkeeper", "bartender"]],
+  [
+    HOUSE_OF_WORSHIP,
+    ["priest", "pastor", "preacher", "godi", "imam", "monk", "priest of an order", "mudang shaman", "priest"],
+  ],
+  [
+    HOUSE_OF_TRADE,
+    ["shopkeeper", "shop clerk", "occult shopkeeper", "merchant", "trader", "street vendor", "peddler", "shopkeeper"],
+  ],
+];
+
+function keeperRole(group: { name: string; kind: string }, roles: readonly string[]): string {
+  const words = `${group.kind.replace(/_/gu, " ")} ${group.name}`;
+  const own = new Set(roles);
+  const [, list] = KEEPERS.find(([test]) => test.test(words)) ?? KEEPERS.at(-1)!;
+  return list.find((role) => own.has(role)) ?? list.at(-1)!;
+}
+
+/** Which kind of house a group is (worship, drink, trade), by its kind and name; none for a power or a body. */
+export function worldGroupHouse(group: { name: string; kind: string }): "worship" | "drink" | "trade" | undefined {
+  const words = `${group.kind.replace(/_/gu, " ")} ${group.name}`;
+  // (a church's own inn is still its church; a guild of merchants is a power, not a shop)
+  if (
+    /\b(?:guild|company|house of|order|court|council|brotherhood|circle|consortium|corporation|cult|regulars|society|sect)\b/iu.test(
+      group.kind.replace(/_/gu, " "),
+    )
+  )
+    return undefined;
+  return HOUSE_OF_WORSHIP.test(words)
+    ? "worship"
+    : HOUSE_OF_DRINK.test(words)
+      ? "drink"
+      : HOUSE_OF_TRADE.test(words)
+        ? "trade"
+        : undefined;
+}
+
+/** How the setting describes one of its named people (a group's `looks`), when it does. */
+export function worldLookTold(brief: Pick<GameWorld["brief"], "groups">, name: string): string | undefined {
+  const key = name.trim().toLowerCase();
+  for (const group of brief.groups)
+    for (const each of group.looks ?? [])
+      if (each.name.trim().toLowerCase() === key && each.look.trim()) return each.look.trim();
+  return undefined;
+}
+
+/** Somebody the setting itself names (a group's leader or named member), as the world has them: where they live, whether a
+ *  man or a woman, their age and told looks. */
+export function worldToldPersonNamed(game: GameWorld, name: string): WorldPerson | undefined {
+  const key = name.trim().toLowerCase();
+  const group = game.brief.groups.find((each) =>
+    [each.leader, ...(each.members ?? [])].some((one) => one?.trim().toLowerCase() === key),
+  );
+  const seat = group && worldToldSeat(game, group.seat);
+  return seat ? worldCast(game, seat.id).find((person) => person.name.toLowerCase() === key) : undefined;
+}
+
+/** The place the people a group's setting names live in: its seat when that is a settlement or a place in one, else the
+ *  biggest settlement in the land it is seated in (a realm's capital). */
+function worldToldSeat(game: GameWorld, seat: string | undefined): WorldPlace | undefined {
+  const places = game.world.places;
+  const named = worldPlaceNamed(places, seat);
+  if (!named || named.abandoned) return undefined;
+  const byId = new Map(places.map((place) => [place.id, place]));
+  const parent = named.parentId ? byId.get(named.parentId) : undefined;
+  if (named.rank !== undefined || parent?.rank !== undefined) return named;
+  const inside = (place: WorldPlace) => {
+    for (let at: WorldPlace | undefined = place; at; at = at.parentId ? byId.get(at.parentId) : undefined)
+      if (at.id === named.id) return true;
+    return false;
+  };
+  // (the biggest, its capital; of two as big, one the setting names, then the first the world lays out)
+  const told = new Set(game.brief.places.map((place) => place.name.toLowerCase()));
+  const order = new Map(places.map((place, index) => [place.id, index]));
+  return places
+    .filter((place) => place.rank !== undefined && !place.abandoned && inside(place))
+    .sort(
+      (a, b) =>
+        b.rank! - a.rank! ||
+        Number(told.has(b.name.toLowerCase())) - Number(told.has(a.name.toLowerCase())) ||
+        order.get(a.id)! - order.get(b.id)!,
+    )[0];
+}
+
+// What a named person does, when the lore hints it without saying it (the owner, 2027-01-02: "Dr. Hong" of a survivor
+// group plays a scientist): a title before the name, else a trade the lore's words about them name.
+const TITLE_ROLES: Array<[RegExp, string]> = [
+  [/^(?:cpt|capt|captain)\b\.?/i, "captain"],
+  [/^(?:lt|lieut|lieutenant)\b\.?/i, "lieutenant"],
+  [/^(?:sgt|sergeant)\b\.?/i, "sergeant"],
+  [/^(?:cpl|corporal)\b\.?/i, "corporal"],
+  [/^(?:maj|major)\b\.?\s/i, "major"],
+  [/^(?:col|colonel)\b\.?/i, "colonel"],
+  [/^(?:gen|general)\b\.?\s(?!store\b)/i, "general"],
+  [/^(?:pvt|private)\b\.?\s/i, "soldier"],
+  [/^(?:prof|professor)\b\.?/i, "professor"],
+  [/^(?:fr|father|rev|reverend|pastor|vicar)\b\.?\s/i, "priest"],
+  [/^(?:sister|mother superior)\s/i, "nun"],
+  [/^(?:sheriff)\s/i, "sheriff"],
+  [/^(?:deputy)\s/i, "deputy"],
+  [/^(?:marshal)\s/i, "marshal"],
+  [/^(?:judge)\s/i, "judge"],
+  [/^(?:nurse)\s/i, "nurse"],
+  [/^(?:elder)\s/i, "elder"],
+];
+// (the doctor's title stands behind the lore's own words: a "Dr." who studies the plague is a scientist)
+const DR_TITLE = /^(?:dr|doctor)\b\.?\s/i;
+const DUTY_WORDS: Array<[RegExp, string]> = [
+  [/\b(?:scientist|researcher|virologist|biologist|chemist|epidemiologist|lab(?:oratory)?)\b/i, "scientist"],
+  [/\b(?:surgeon|physician|doctor|medic|paramedic|healer|herbalist)\b/i, "medic"],
+  [/\bnurse\b/i, "nurse"],
+  [/\b(?:mechanic|engineer|technician|tinkerer)\b/i, "mechanic"],
+  [/\b(?:blacksmith|smith|armou?rer|gunsmith)\b/i, "smith"],
+  [/\b(?:sniper|marksman|markswoman|sharpshooter)\b/i, "sniper"],
+  [/\b(?:scout|tracker|pathfinder)\b/i, "scout"],
+  [/\b(?:quartermaster|supply officer|storekeeper)\b/i, "quartermaster"],
+  [/\b(?:bodyguard|enforcer|guard)\b/i, "guard"],
+  [/\b(?:second[- ]in[- ]command|right[- ]hand|deputy|lieutenant)\b/i, "second in command"],
+  [/\b(?:cook|chef)\b/i, "cook"],
+  [/\b(?:teacher|tutor|schoolteacher)\b/i, "teacher"],
+  [/\b(?:hunter|trapper)\b/i, "hunter"],
+  [/\b(?:farmer|grower|gardener)\b/i, "farmer"],
+  [/\b(?:pilot|driver)\b/i, "driver"],
+  [/\b(?:radio operator|radioman|comms)\b/i, "radio operator"],
+  [/\b(?:trader|merchant|haggler)\b/i, "trader"],
+  [/\b(?:spy|informant)\b/i, "spy"],
+  [/\b(?:priest|priestess|preacher|chaplain|monk|nun)\b/i, "priest"],
+];
+
+/** The work a named person's title or the lore's words about them hint at, in the kit's own word when it has one. */
+export function worldRoleHinted(name: string, look: string | undefined, roles: string[] = []): string | undefined {
+  const title = TITLE_ROLES.find(([rule]) => rule.test(name.trim()));
+  if (title) return title[1];
+  const words = look ?? "";
+  // (the kit's own trades first, longest first, so "tavern keeper" wins over "keeper")
+  const own = [...roles].sort((a, b) => b.length - a.length).find((role) => role.length > 3 && new RegExp(`\\b${role.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\b`, "i").test(words));
+  if (own) return own;
+  const duty = DUTY_WORDS.find(([rule]) => rule.test(words));
+  if (duty) return duty[1];
+  return DR_TITLE.test(name.trim()) ? "doctor" : undefined;
+}
+
+/** The people the setting itself names for the groups at a place (the game's setup or the player's lore): each group's
+ *  head and named members, with the work the group gives them (the owner, 2027-01-02: a realm's ruler, a church's pastor,
+ *  a tavern's owner). */
+export function worldPeopleTold(
+  game: GameWorld,
+  placeId: string,
+): Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string }> {
+  const { brief, world, kit } = game;
+  const roles = peopleWords(kit).roles.map((role) => role.label);
+  const out: Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string }> = [];
+  const seen = new Set<string>();
+  // (a house's keeper word is the head's; a member hinted to be the same keeps the plain "works at")
+  const hinted = (name: string, look: string | undefined, own: string | undefined) => {
+    const role = worldRoleHinted(name, look, roles);
+    return role && role !== own ? role : undefined;
+  };
+  for (const group of brief.groups) {
+    const names = [group.leader, ...(group.members ?? [])].flatMap((name) => (name?.trim() ? [name.trim()] : []));
+    if (!names.length) continue;
+    const seat = worldToldSeat(game, group.seat);
+    if (seat?.id !== placeId) continue;
+    const house = worldGroupHouse(group);
+    const own = house && keeperRole(group, roles);
+    // Where in town they are found: the place of the group's name or its base, when the world has one.
+    const within = world.places.filter((place) => place.parentId === placeId);
+    const at = worldPlaceNamed(within, group.base) ?? worldPlaceNamed(within, group.name);
+    names.forEach((name, index) => {
+      if (seen.has(name.toLowerCase())) return;
+      seen.add(name.toLowerCase());
+      const leads = index === 0 && !!group.leader?.trim();
+      const look = worldLookTold(brief, name);
+      out.push({
+        ...(look ? { look } : {}),
+        name,
+        // (the head of a house keeps it; its other named people work there; a power's head leads it)
+        // (a named member whose title or lore hints at a trade plays it: "scientist of Haven", "cook at The Goose")
+        role: leads
+          ? (own ?? `head of ${group.name}`)
+          : hinted(name, look, own)
+            ? `${hinted(name, look, own)} ${own ? "at" : "of"} ${group.name}`
+            : own
+              ? `works at ${group.name}`
+              : `member of ${group.name}`,
+        group: group.name,
+        leads,
+        ...(at ? { at: at.id } : {}),
+      });
+    });
+  }
+  return out;
+}
+
 export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   // A world read from its snapshot keeps its people as they were made.
   if (game.frozen && !game.world.places.find((each) => each.id === placeId)?.hold)
@@ -247,11 +484,33 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   if (place !== settlement)
     for (const each of worldCast(game, settlement.id))
       if (each.named) called.add(givenOf(each.name, worldNamesOf(game, each.culture).order));
+  // Nobody drawn shares a first name with somebody the world's maker wrote, or with the player's character.
+  const makers = new Set(
+    [...(edits?.addedPeople ?? []).map((each) => each.name), edits?.player?.name].flatMap((name) =>
+      name?.trim() ? [givenOf(name.trim(), "given-family")] : [],
+    ),
+  );
+  // (nor somebody who took up another's work)
+  for (const given of makers) used.add(given);
+  // The people the setting names here (a ruler, a pastor, a tavern's owner) come first, as told; one its maker also
+  // wrote is the maker's.
+  const writtenNames = new Set((edits?.addedPeople ?? []).map((each) => each.name.trim().toLowerCase()));
+  const told =
+    edits?.onlyMade || settlement.abandoned || place.hold
+      ? []
+      : worldPeopleTold(game, place.id).filter((each) => !writtenNames.has(each.name.toLowerCase()));
+  for (const each of told) {
+    used.add(each.name.toLowerCase());
+    makers.add(givenOf(each.name, "given-family"));
+  }
   const people: WorldPerson[] = [];
   const from = worldStream(draw.seed, "from", draw.id);
   const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
   const newcomers = new Map<string, WorldNewcomer>();
-  const count = Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
+  const count =
+    edits?.onlyMade || settlement.abandoned
+      ? 0
+      : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0, told.length);
   for (let index = 0; index < count; index++) {
     // Most are of the place's own people; some came from elsewhere, mostly from near by.
     const newcomer = place.hold ? undefined : worldNewcomer(game, settlement, arrivals, from);
@@ -265,6 +524,7 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     for (let attempt = 0; attempt < 12; attempt++) {
       const full = worldFullName(names, random);
       if (used.has(full.toLowerCase())) continue;
+      if (makers.has(givenOf(full, names.order)) && (name || attempt < 11)) continue;
       name ||= full;
       if (called.has(givenOf(full, names.order))) continue;
       name = full;
@@ -298,6 +558,20 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       hair: pick(words.hair, random),
       mark: pick(words.marks, random),
     });
+    const said = told[index];
+    if (said) {
+      const person = people.at(-1)!;
+      Object.assign(person, { name: said.name, named: true, role: said.role, group: said.group });
+      if (said.at) person.at = said.at;
+      // (as the setting describes them: their age, whether a man or a woman, and their looks told in place of drawn ones)
+      const sex = worldTitleSex(said.name) ?? sexTold(`${said.name} ${said.look ?? ""}`);
+      if (sex) person.sex = sex;
+      if (said.look) {
+        person.look = said.look;
+        person.age = ageTold(said.look, words.ages) ?? person.age;
+      }
+      called.add(givenOf(said.name, names.order));
+    }
   }
   // Underground they have the work there is there (holds.ts).
   if (place === settlement && place.hold) {
@@ -307,12 +581,16 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       if (kind) person.kind = kind;
     });
   }
+  // In a world of animals everybody the world draws is one too.
+  const animals = place.hold ? undefined : worldAnimalPeople(game);
+  if (animals) for (const person of people) person.kind = pick(animals, worldStream(draw.seed, "animal", person.id));
   // The town's past (the chronicle): some of its people died, and someone took up their work and house.
   // A person renamed by hand is the one the owner meant, so they lived.
   const renamed = new Set((edits?.people ?? []).map((each) => each.id));
   for (const [index, fate] of worldCastFates(game, place.id, people)) {
     const before = people[index]!;
-    if (renamed.has(before.id)) continue;
+    // (nor does the past take somebody the setting names: they are there still)
+    if (renamed.has(before.id) || index < told.length) continue;
     const after = worldSuccessorOf(game, before, fate, used, worldStream(seed, "successor", before.id));
     if (after) people[index] = after;
   }
@@ -340,9 +618,16 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     if (added.placeId !== place.id) continue;
     const drawn = worldStream(seed, "cast-by-hand", added.id);
     const said = [added.name, added.role, added.look, added.manner].filter(Boolean).join(" ");
-    const sex = added.sex ?? sexTold(said);
+    const sex =
+      added.sex ?? worldTitleSex(added.name) ?? sexTold(said) ?? sexSpoken([added.manner, added.wants, added.secret]);
     const age = pick(words.ages, drawn);
-    const species = added.species?.trim();
+    // (a puppy whose maker gave it the job "puppy" and the figure of a dog was told as a middle-aged woman with a shaved
+    // head: Sonnet builder playtest, 2027-01-02)
+    const drawnAs = worldBeastFigure(added.figure) ?? added.figure;
+    const species =
+      added.species?.trim() ||
+      (worldAnimalFigure(added.role) ? added.role!.trim() : undefined) ||
+      (drawnAs && WORLD_ANIMAL_FIGURES.includes(drawnAs) ? drawnAs : undefined);
     people.push({
       byHand: true,
       ...(sex ? { sex } : {}),
@@ -356,7 +641,8 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       temperament: pick(words.temperaments, drawn),
       value: pick(words.values, drawn),
       speech: pick(words.speech, drawn),
-      age: ageTold(said, words.ages) ?? age,
+      // Nothing said: of working age, whatever their work (a mechanic told as 81, Sonnet builder playtest, 2027-01-01).
+      age: ageTold(said, words.ages) ?? (age === "old" && words.ages.includes("middle-aged") ? "middle-aged" : age),
       build: pick(words.builds, drawn),
       hair: pick(words.hair, drawn),
       mark: pick(words.marks, drawn),
@@ -370,6 +656,8 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     if (!person) continue;
     if (at) person.at = at;
     if (years) person.years = years;
+    else if (!person.kind && CHILD_TOLD.test([person.name, person.role, look, manner].filter(Boolean).join(" ")))
+      person.years = 7 + Math.floor(worldStream(seed, "cast-child", id)() * 6);
     if (look) person.look = look.trim();
     if (manner) person.manner = manner.trim();
     if (wants) person.wants = wants.trim();
@@ -386,19 +674,50 @@ const TOLD_WOMAN =
   /\b(?:wom[ae]n|girl|widow|wife|mother|grandmother|sister|daughter|aunt|niece|lady|queen|princess|duchess|countess|baroness|priestess|mistress|madam|mrs|miss|ms|she|her|hers)\b/iu;
 const TOLD_MAN =
   /\b(?:m[ae]n|boy|widower|husband|father|grandfather|brother|son|uncle|nephew|lord|king|prince|duke|count|baron|mr|sir|he|him|his)\b/iu;
-function sexTold(text: string): WorldSex | undefined {
+/** Somebody else of theirs says nothing of them but by whose they are: "gives his wife flowers" is a man. */
+const OF_THEIRS =
+  /\b(his|her|my|their|your)\s+(?:\p{L}+\s+)?(?:wife|husband|mother|father|sister|brother|daughter|son|aunt|uncle|niece|nephew|grandmother|grandfather|lady|lord|queen|king|man|woman|girl|boy)\b/giu;
+/** Who a maker's sentences about somebody begin with: "He unlocks the basement at night." */
+function sexSpoken(texts: ReadonlyArray<string | undefined>): WorldSex | undefined {
+  const first = texts.flatMap((text) => text?.match(/(?:^|[.!?]\s+)(he|she)\b/iu)?.[1]?.toLowerCase() ?? [])[0];
+  return first ? (first === "he" ? "man" : "woman") : undefined;
+}
+function sexTold(told: string): WorldSex | undefined {
+  const text = told.replace(OF_THEIRS, "$1");
   const [woman, man] = [TOLD_WOMAN.test(text), TOLD_MAN.test(text)];
   return woman === man ? undefined : woman ? "woman" : "man";
 }
 
+/** A maker's own words for a child ("a kid with a lost dog"), and none that only name one ("has a child"). */
+const CHILD_TOLD =
+  /^(?:(?!\b(?:with|has|of|her|his|their|to|for|who)\b).)*\b(?:kid|child|schoolboy|schoolgirl|little (?:girl|boy)|urchin|orphan)\b/iu;
 /** The kit's word for the age those words give, when they give one and the kit has it. */
 function ageTold(text: string, ages: readonly string[]): string | undefined {
-  const told = /\bmiddle[- ]aged\b/iu.test(text)
-    ? "middle-aged"
-    : /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(text)
-      ? "old"
-      : /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
-        ? "young"
+  // (a decade or a number of years says it outright: "in her sixties", "42 years old")
+  const decade =
+    /\b(?:in (?:his|her|their) )?(?:early |mid-?|late )?(teens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b/iu.exec(
+      text,
+    )?.[1];
+  const years = Number(/\b(\d{1,3})[- ]?(?:years?[- ]old|yo)\b/iu.exec(text)?.[1] ?? NaN);
+  const span = decade
+    ? (({ teens: 15, twenties: 25, thirties: 35, forties: 45, fifties: 55 } as Record<string, number>)[
+        decade.toLowerCase()
+      ] ?? 65)
+    : years;
+  if (Number.isFinite(span)) {
+    const said = span < 30 ? "young" : span < 40 ? "in their prime" : span < 60 ? "middle-aged" : "old";
+    if (ages.includes(said)) return said;
+    if (said === "in their prime" && ages.includes("young")) return "young";
+  }
+  const told = /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(
+    text.replace(/\bmiddle[- ]aged\b/giu, ""),
+  )
+    ? "old"
+    : CHILD_TOLD.test(text) || /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
+      ? "young"
+      : // (a widow or a veteran nobody calls old or young)
+        /\b(?:middle[- ]aged|widow|widower|veteran)\b/iu.test(text)
+        ? "middle-aged"
         : undefined;
   return told && ages.includes(told) ? told : undefined;
 }
@@ -421,6 +740,8 @@ function settle(
   const sex = person.sex ?? drawn;
   const years = worldYearsOf(person.age, random);
   person.sex = sex;
+  // (Sonnet builder playtest, 2027-01-01: "Doi Kihei, shrine maiden")
+  if (sex !== "woman" && !person.byHand) person.role = person.role.replace(/\bmaiden\b/iu, "attendant");
   if (years !== undefined) person.years = years;
   if (!person.kind) {
     const home = newcomer?.place ?? settlement;
@@ -632,13 +953,15 @@ function worldArrived(
 
 /** One line telling a person apart: role, one trait, and how they look. */
 export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
+  // (whom the maker wrote is told of no people the maker never chose: a palace's court was "peoples of the borderlands",
+  // Sonnet builder playtest, 2027-01-01)
   const culture = kit.cultures.find((each) => each.id === person.culture)?.label ?? person.culture;
   return [
     person.role,
     person.group ? `of ${person.group}` : "",
     person.manner ?? (person.byHand ? "" : `${person.temperament}, cares about ${person.value}, ${person.speech}`),
     person.kind ?? "",
-    ...(person.byHand && person.kind
+    ...(isCreature(person)
       ? [creatureTold(person)]
       : [
           [
@@ -652,7 +975,11 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
             .join(", "),
         ]),
     person.family ?? "",
-    person.origin ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}` : culture,
+    person.origin
+      ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}`
+      : person.byHand
+        ? ""
+        : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
     worldPersonDrive(person),
   ]
@@ -669,6 +996,10 @@ export const worldPersonDrive = (person: WorldPerson): string =>
     .filter(Boolean)
     .join("; ");
 
+/** Somebody whose looks the drawn words, which are a human's, say nothing of. */
+const isCreature = (person: WorldPerson): boolean =>
+  !!person.kind && (!!person.byHand || worldAnimalFigure(person.kind) !== undefined);
+
 /** What the maker said of somebody who is not human: nothing is drawn for them, as the drawn words are a human's. */
 const creatureTold = (person: WorldPerson): string =>
   [
@@ -682,7 +1013,7 @@ const creatureTold = (person: WorldPerson): string =>
 /** What the journal tells the player of a person the world drew: a line to read, not the Game Master's sheet. */
 export const worldPersonLook = (person: WorldPerson): string =>
   [
-    person.byHand && person.kind
+    isCreature(person)
       ? [person.kind, creatureTold(person)].filter(Boolean).join(", ")
       : `${person.sex ? `a ${worldSexSaid(person.sex, person.years)}, ` : ""}${person.kind ? `${person.kind}, ` : ""}${
           person.look
@@ -738,7 +1069,13 @@ export function worldPeopleNamed(
   // first (where the scene is now) is the one the reply means.
   const seen = new Set<string>();
   const named: WorldPerson[] = [];
-  for (const placeId of placeIds) {
+  // Whoever keeps a shop in town is one of the town's people: they are the ones met in it too.
+  const towns = placeIds.flatMap((id) => {
+    const place = game.world.places.find((each) => each.id === id);
+    const town = game.world.places.find((each) => each.id === place?.parentId);
+    return place?.rank === undefined && town?.rank !== undefined ? [town.id] : [];
+  });
+  for (const placeId of new Set([...placeIds, ...towns])) {
     for (const person of worldCastNow(game, placeId, present)) {
       const key = person.name.toLowerCase();
       if (!person.named || seen.has(key) || !fullNameMatcher(person.name).test(text)) continue;
@@ -747,6 +1084,12 @@ export function worldPeopleNamed(
     }
   }
   return named;
+}
+
+/** Somebody the world's maker added, by their name in full. */
+export function worldAddedPersonNamed(game: GameWorld, name: string): WorldPerson | undefined {
+  const added = game.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name.trim().toLowerCase());
+  return added && worldCast(game, added.placeId).find((person) => person.id === added.id);
 }
 
 /** A person the world drew, as the tracked NPC the game keeps once the party has met them. */

@@ -479,7 +479,15 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
     parts.push(
       // Rolled at or under skill (1.893): the number to roll comes first, the chance after it.
       option.kind !== "contest" && typeof forecast.rollUnder === "number"
-        ? t("game.combat.ruleset.option.forecastUnder", { skill: forecast.rollUnder, percent })
+        ? t(
+            // ("roll -5 or less instead of 0", GURPS playtest N99, 2027-01-01)
+            forecast.rollUnder < 1
+              ? "game.combat.ruleset.option.forecastUnderNever"
+              : typeof forecast.rollUnderFrom === "number"
+                ? "game.combat.ruleset.option.forecastUnderFrom"
+                : "game.combat.ruleset.option.forecastUnder",
+            { skill: forecast.rollUnder, from: forecast.rollUnderFrom, percent },
+          )
         : t(
             option.kind === "contest"
               ? "game.combat.ruleset.option.forecastWin"
@@ -528,7 +536,7 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
 
 /** What an action the player described rolls and does, so its odds are not all they are shown. */
 export function rulesetTriesText(tries: NonNullable<DirectedRulesetOption["tries"]>, t: TFunction): string {
-  const { rolls, against, damage, conditions = [], push, snatches, scares } = tries;
+  const { rolls, against, damage, conditions = [], push, snatches, scares, learns } = tries;
   const does = [
     ...(damage
       ? [t("game.combat.ruleset.idea.damage", { amount: damage.amount, type: damage.type ?? "" }).replace(/\s+/gu, " ")]
@@ -539,6 +547,7 @@ export function rulesetTriesText(tries: NonNullable<DirectedRulesetOption["tries
     ...(push ? [t("game.combat.ruleset.idea.push", { count: push })] : []),
     ...(snatches ? [t("game.combat.ruleset.idea.snatch", { thing: snatches })] : []),
     ...(scares ? [t("game.combat.ruleset.idea.scare")] : []),
+    ...(learns ? [t("game.combat.ruleset.idea.learn")] : []),
   ];
   return [
     !rolls

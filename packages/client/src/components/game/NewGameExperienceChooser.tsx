@@ -9,6 +9,7 @@ import { ExperienceFileImportModal } from "./ExperienceFileImportModal";
 import { useUIStore } from "../../stores/ui.store";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { cn } from "../../lib/utils";
+import { Input } from "../ui/Input";
 import { Switch } from "../ui/Switch";
 import { pickFiles } from "../../lib/pick-files";
 const SECONDARY_BUTTON =
@@ -124,6 +125,8 @@ export function NewGameExperienceChooser({
             </p>
           </div>
         </div>
+        {/* always in sight: a player with a file looked through all six steps for it (Sonnet builder playtest, 2027-01-01) */}
+        {importButton}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
@@ -171,7 +174,7 @@ export function NewGameExperienceChooser({
                       <label className="min-w-0 flex-1 text-xs text-[var(--foreground)]">
                         {exp.manifest.contributions.gameSurface.setup.seed.label ||
                           localizeUi("game.experienceSetup.seed")}
-                        <input
+                        <Input
                           type="number"
                           step={1}
                           min={0}
@@ -180,7 +183,7 @@ export function NewGameExperienceChooser({
                           onChange={(event) => onSeedChange(event.target.value)}
                           disabled={launching}
                           aria-invalid={seedInvalid}
-                          className="mt-1 block min-h-11 w-full rounded-lg bg-[var(--secondary)] px-3 text-sm outline-none ring-1 ring-[var(--border)] focus:ring-[var(--primary)]"
+                          className="mt-1 block min-h-11 w-full"
                         />
                       </label>
                       <button type="button" className={SECONDARY_BUTTON} disabled={launching} onClick={onRandomize}>
@@ -209,18 +212,16 @@ export function NewGameExperienceChooser({
                 className={SECONDARY_BUTTON}
               >
                 <Gamepad2 size={13} />
-                {localizeUi("ui.agents.agentcatalogview.downloadAgents")}
+                {localizeUi("game.experienceSetup.browse")}
               </button>
-              {importButton}
             </div>
           )}
-          {experiences.length > 0 && <div className="flex justify-end pt-1">{importButton}</div>}
-          {fileNotice && (
-            <p role="status" className="text-xs text-[var(--muted-foreground)]">
-              {fileNotice}
-            </p>
-          )}
         </div>
+      )}
+      {fileNotice && (
+        <p role="status" className="mt-2 text-xs text-[var(--muted-foreground)]">
+          {fileNotice}
+        </p>
       )}
       <ExperienceFileImportModal
         review={pendingFile?.review ?? null}

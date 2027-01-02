@@ -11,7 +11,9 @@ import {
   gameRouteReputationUpdateBodySchema,
   narratedFightOn,
   rulesetRestMinutes,
+  gameDungeonMapFromMetadata,
   type GameNpc,
+  lastGamePlace,
 } from "@marinara-engine/shared";
 import {
   resolveChatSkillCheck,
@@ -22,6 +24,7 @@ import {
 } from "./skill-check-resolution.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
+import { standingMessages } from "./checkpoint.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
 import { applyMoraleEvent, type MoraleEvent } from "./morale.service.js";
 import { buildMoraleMetadataUpdates } from "./session-conclusion.js";
@@ -167,7 +170,9 @@ export function createGameStateActions(db: DB) {
         gameActiveState: validatedState,
         ...(enteringCombat ? { gameFightOwed: null } : untold ? { gameFightOwed: fightOwed(untold, true) } : {}),
         // A narrated fight has no screen that ends it: leaving combat does, and its save goes with it.
-        ...(validatedState !== "combat" && narratedFightOn(current) ? { gameCombatState: null } : {}),
+        ...(validatedState !== "combat" && narratedFightOn(current)
+          ? { gameCombatState: null, ...(current.gameDmFight ? { gameDmFight: null } : {}) }
+          : {}),
       };
     });
 
@@ -184,7 +189,18 @@ export function createGameStateActions(db: DB) {
     if ((enteringCombat || leavingCombat) && !untold && !again) {
       try {
         const stateStore = createGameStateStorage(db);
-        const snap = await stateStore.getLatest(chatId);
+        // The first fight of a game comes before anything was kept to save from: it is saved all the same (Sonnet builder
+        // playtest, 2026-12-31: beaten in a dungeon, there was nothing to load).
+        const last = standingMessages(await chats.listMessages(chatId))
+          .filter((one) => one.role === "assistant")
+          .at(-1);
+        const snap =
+          (await stateStore.getLatest(chatId)) ??
+          (last
+            ? await stateStore.updateByMessage(last.id, last.activeSwipeIndex ?? 0, chatId, {
+                location: gameDungeonMapFromMetadata(meta)?.name ?? null,
+              })
+            : null);
         if (snap) {
           const cpSvc = createCheckpointService(db);
           await cpSvc.create({
@@ -193,7 +209,11 @@ export function createGameStateActions(db: DB) {
             messageId: snap.messageId,
             label: validatedState === "combat" ? "Combat started" : "Combat ended",
             triggerType: validatedState === "combat" ? "combat_start" : "combat_end",
-            location: snap.location,
+            // (a reply can leave one place and meet the foe at the next)
+            // (and the party can have walked into a mapped place since)
+            location:
+              gameDungeonMapFromMetadata(meta)?.name ??
+              ((last && lastGamePlace([last.content])?.name) || snap.location),
             gameState: validatedState,
             weather: snap.weather,
             timeOfDay: snap.time,

@@ -9,11 +9,11 @@ import {
   marinaraClassBlock,
   marinaraEnemyFamily,
   marinaraEnemyFamilyByName,
+  marinaraDrawnAs,
   marinaraEnemyName,
   marinaraFoeAiHints,
-  GAME_HURT_STAT,
+  applyGameHurts,
   gameHurts,
-  gameHurtShare,
   rollGameHurt,
   withGameHurt,
   type GameHurt,
@@ -26,6 +26,7 @@ import {
   type MarinaraBestiarySetting,
   type MarinaraEncounterDifficulty,
   type MarinaraEncounterFoe,
+  type MarinaraEnemyTier,
   type MarinaraFightGrowth,
   gameCardTemperament,
   marinaraFoeFighters,
@@ -190,7 +191,10 @@ function placeBriefs(foes: readonly MarinaraEncounterFoe[], setting: MarinaraBes
       id: `place-${index + 1}`,
       name: repeats ? `${name} ${String.fromCharCode(64 + nth)}` : name,
       ...(foe.tier === "boss" ? { boss: true } : {}),
-      marinara: { family: { familyId: foe.familyId, tier: foe.tier, level: foe.level }, region: true },
+      marinara: {
+        family: { familyId: foe.familyId, tier: foe.tier, level: foe.level },
+        ...(foe.placed === "foe" ? {} : { region: true }),
+      },
     };
   });
 }
@@ -228,6 +232,8 @@ export function marinaraFightStart(input: {
   /** The foes the place itself holds (a dungeon area's roster): they are the fight's foes, at their own
    *  levels, in place of those the setup wrote. Never in a story's own fight. */
   placeFoes?: readonly MarinaraEncounterFoe[];
+  /** A group a maker placed where the game has no bestiary to build it from: the setup wrote them, and all fight. */
+  placedGroup?: { count?: number; level?: number; tier?: MarinaraEnemyTier };
 }): MarinaraFightStart {
   const named = input.cards.filter(
     (card): card is Record<string, unknown> & { name: string } =>
@@ -262,11 +268,7 @@ export function marinaraFightStart(input: {
     }
     const fighter = marinaraPartyFighter(member.id, member.name, progression);
     // An injury that has not healed lowers what it is to (game-hurts.ts).
-    const { hurts } = gameHurts(card, input.day ?? 1);
-    for (const hurt of hurts) {
-      const stat = GAME_HURT_STAT[hurt.part];
-      fighter.stats[stat] = Math.round(fighter.stats[stat] * gameHurtShare([hurt], stat));
-    }
+    applyGameHurts(fighter.stats, gameHurts(card, input.day ?? 1).hurts);
     if (input.ammo?.length && fighter.archetype === "marksman") fighter.ammoOwned = [...input.ammo];
     if (input.woundingAmmo && fighter.archetype === "marksman") fighter.ammoWounds = true;
     fighters.push(fighter);
@@ -296,7 +298,19 @@ export function marinaraFightStart(input: {
   const placed =
     input.setting && input.placeFoes?.length && !input.storyFight ? placeBriefs(input.placeFoes, input.setting) : null;
   // One the Game Master only named after a creature of the setting is that creature.
-  const written = (input.enemies as unknown as MarinaraFoeBrief[]).map((foe) => {
+  const { level: placedLevel, tier: placedTier } = input.placedGroup ?? {};
+  const written = (input.enemies as unknown as MarinaraFoeBrief[]).map((one) => {
+    const foe =
+      placedLevel || placedTier
+        ? {
+            ...one,
+            marinara: {
+              ...one.marinara,
+              ...(placedLevel ? { level: placedLevel } : {}),
+              ...(placedTier ? { tier: placedTier } : {}),
+            },
+          }
+        : one;
     if (!input.setting || foe.marinara?.family || foe.combatClass || foe.aiHints?.named) return foe;
     const family = marinaraEnemyFamilyByName(foe.name, input.setting);
     if (!family) return foe;
@@ -310,6 +324,7 @@ export function marinaraFightStart(input: {
       },
     };
   });
+  const partyLevel = Math.max(1, ...fighters.map((one) => one.level));
   const foes = marinaraFoeFighters({
     foes: placed ?? written,
     partyLevels: fighters.map((one) => one.level),
@@ -318,11 +333,24 @@ export function marinaraFightStart(input: {
     keepAll: input.storyFight,
     // Two men stepped out and one fought (Sonnet 1920s playtest, 2026-12-24): too many are each weaker, not fewer,
     // up to one more than the party has. A bigger crowd and the land's own foes still come in the number that fits.
-    keepNumber: placed ? 0 : fighters.length + 1,
+    // Those the world's maker placed all fight: the party saw them standing there.
+    keepNumber: placed
+      ? (input.placeFoes ?? []).filter((foe) => foe.placed).length
+      : Math.max(fighters.length + 1, input.placedGroup?.count ?? 0),
+    // Made for a higher level than the party's they are as hard as they were made. At the party's own, two weak ones
+    // beat a hero alone every time (live playtest, 2026-12-31).
+    ...((
+      placed
+        ? input.placeFoes!.some((foe) => foe.placed === "foe" || (foe.placed === "level" && foe.level <= partyLevel))
+        : input.placedGroup && (input.placedGroup.level ?? 0) <= partyLevel
+    )
+      ? { soften: true }
+      : {}),
     ...(input.setting ? { setting: input.setting } : {}),
     ...(input.encounter ? { encounter: input.encounter } : {}),
   });
-  const stayedOut = placed ? [] : input.enemies.filter((foe) => foes.left.includes(foe.id)).map((foe) => foe.name);
+  // (two bandits stood in the cave's hall and one fought, with no word of the other: Sonnet playtest, 2027-01-01)
+  const stayedOut = (placed ?? input.enemies).filter((foe) => foes.left.includes(foe.id)).map((foe) => foe.name);
   // A rare treasure foe: about 1 chance encounter in 32, or when the story found one.
   // Never in a story's own fight.
   if (input.setting && !input.storyFight && (input.chance || input.treasure)) {
@@ -366,6 +394,13 @@ export function marinaraFightStart(input: {
       ? marinaraFoeAiHints(fighter.familyId, marinaraRandom(`${input.seed ?? input.gameId}:${fighter.id}:temperament`))
       : undefined;
     if (family && !extra.aiHints?.temperament) extra.aiHints = { ...extra.aiHints, ...family };
+    // One with a name of its own is drawn as what it is.
+    const kind = fighter.familyId ? marinaraEnemyFamily(fighter.familyId) : undefined;
+    if (kind && input.setting && !extra.drawnAs) {
+      const { drawnAs } = marinaraDrawnAs(kind, input.setting, fighter.level);
+      if (!drawnAs) extra.foeKind ??= "person";
+      else if (!fighter.name.toLowerCase().startsWith(drawnAs.toLowerCase())) extra.drawnAs = drawnAs;
+    }
     return marinaraCombatant(fighter, extra);
   });
   // Easy games soften bosses: hits on them can't be walled off or dodged as often.

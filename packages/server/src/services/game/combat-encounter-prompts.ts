@@ -362,6 +362,7 @@ export function buildInitPrompt(
 
   let inst = `</history>\n\nThe combat starts now.\n\n`;
   inst += `Based on everything above, generate the initial combat state and a compact battle design blueprint. Analyze who is in the party fighting alongside ${personaName} (if anyone), who the enemies are, what the inventory can do here, and whether this is a boss or story-significant encounter. Return ONLY a JSON object with the following structure:\n\n`;
+  inst += `Where the fight stands, and who of the party is there, is what the Game Master's last message tells, also where the player's message before it asked for something else or says only "I": party members its scene has with ${personaName} fight too.\n\n`;
   inst += `{\n`;
   inst += `  "party": [\n`;
   inst += `    {\n`;
@@ -445,7 +446,7 @@ export function buildInitPrompt(
   inst += `- Mark actual spellcasting abilities with spell: true. For an established area attack, supply areaRadius: 1..3 and friendlyFire: true/false for Tactical; targetScope: "all-enemies" supplies explicit non-spatial group damage in Turn-Based. Omit these for single-target spells. Only when the established kit includes one, represent an interrupting spell with reaction: "counterspell", spell: true, range: 3, and its real mpCost/cooldown. A defensive ward/interception can use reaction: "guard" with its real cost/range. Reaction-only abilities are not ordinary turn attacks. Do not give every caster Counterspell. You may supply range: 1..12 tiles for Tactical abilities; an ability used on oneself takes range: 1 or none. Spell slots may be supplied as spellSlots: {"3": 2} and slotLevel: 3 ONLY when established; otherwise use finite MP and omit slot fields. These are generic Engine rules, not a claim of 5e compliance.\n`;
   if (tactical)
     inst += `- Choose battlefield.terrainBrief.size from the place, not from the number of combatants: small to large for a room, a clearing or a street; huge (24 by 16 squares) for a great hall, a wide cavern or an open field; vast (40 by 26) for a lair or a ruin, such as a dragon's castle ruins; colossal (64 by 40) only for a war's battlefield. Omit it to let the Engine choose the size from the number of combatants. battlefield.terrainBrief.outline is the shape of the place: round for a tower, an arena or a ring of stones; cavern for a cave; valley for a pass or a ravine between slopes; broken for a ruin, a dungeon or a castle whose walls have fallen; box for a hall, a street or open ground. Omit it to let the Engine shape it by the environment.\n`;
-  inst += `- battlefield.terrainBrief.exposure: exposed only when the actual combat site is open to outdoor weather; sheltered for enclosed/covered sites; unknown if context cannot establish either. Apply this in both Turn-Based and Tactical. Do not invent current weather.\n`;
+  inst += `- battlefield.terrainBrief.exposure: exposed only when the actual combat site is open to outdoor weather; sheltered for enclosed/covered sites; unknown if context cannot establish either. In space, exposed only for a fight outside (on the hull, on a spacewalk), where its weather hurts everybody each round; aboard a ship or station is sheltered. Apply this in both Turn-Based and Tactical. Do not invent current weather.\n`;
   inst += `- On each combatant, projectile and requiresSight are optional boolean traits of their BASIC attack. On each attack/skill, supply its own projectile/requiresSight booleans when grounded in its actual mechanics (arrows are projectiles; sight-aimed attacks require sight). These flags control weather penalties. Do not infer traits from translated names or grant weather immunity. Omitted flags receive no weather accuracy modifier.\n`;
   inst += `- Describe the environment at THIS encounter's current location, using current scene details. Do not reuse a world-creation terrain template.\n`;
   inst += `- attacks: each has "name" and "type" (single-target, AoE, or both). Add cooldown/status/element only when useful.\n`;
@@ -458,6 +459,7 @@ export function buildInitPrompt(
           : ""
       }\n`
     : `- items: the game's ruleset says what its own items do in a fight, so give no itemEffects.\n`;
+  inst += `- Give no two enemies the same name: of several of one kind, set each apart by one plain thing seen on it, in brackets after the name, such as "Goblin (Torn Ear)" and "Goblin (Red Hood)".\n`;
   inst += `- mechanics: use sparingly. Boss charge attacks should include interval, counterplay, effectType, and a matching dialogueCue with trigger "charge".\n`;
   inst += `- dialogueCues: optional, short, and only for named allies, named enemies, bosses, or important NPCs. Generic unnamed enemies should not get voiced lines.\n`;
   if (ttsEmotionIndicatorsEnabled) {
@@ -489,7 +491,7 @@ export function buildInitPrompt(
   inst += language?.trim()
     ? `- Write ALL text values (names, environment, descriptions, attack names, item names, etc.) in ${language.trim()}, the language of this game, wherever the scene is set.\n`
     : `- Write ALL text values (names, environment, descriptions, attack names, item names, etc.) in the same language the chat history is written in, wherever the scene is set.\n`;
-  inst += `- Surprise: give "surprised": true to every party member or enemy the scene shows was caught unaware (it did not notice the ambush or the attackers before the fight began). Leave it out for anyone who saw it coming, and for everybody when nobody was caught off guard.\n`;
+  inst += `- Surprise: give "surprised": true to every party member or enemy the scene shows was caught unaware (it did not notice the ambush or the attackers before the fight began). Leave it out for anyone who saw it coming, for whoever attacked first or chose the fight, and for everybody when nobody was caught off guard.\n`;
   if (ruleset) {
     inst += `\nTHIS GAME'S RULESET RESOLVES ITS OWN FIGHTS. Describe every enemy in the ruleset's own terms as well:\n`;
     inst += `- Threat tiers, listed from easiest to hardest. Use an id exactly as written: ${ruleset.tiers.map((tier) => `${tier.id} (${tier.label}${tier.worth !== undefined ? `, worth ${tier.worth}` : ""})`).join(", ") || "this ruleset declares none"}.\n`;
@@ -515,6 +517,7 @@ export function buildInitPrompt(
     if (ruleset.returning?.length) {
       inst += `- These enemies escaped from an earlier fight, and the Engine saved the state they left in: ${ruleset.returning.join(", ")}. If one of them returns in this fight, write it under exactly that name, never a new name or a new title. The Engine brings it back with the tier and the wounds it had when it left, regardless of anything else you write for it.\n`;
     }
+    inst += `- No weapon: give "unarmed": true to an enemy the story says is unarmed or has only bare hands, and name nothing it holds. Its weapons from the bestiary are then left out of the fight. Leave it out for everybody else.\n`;
     inst += `- Lair: give "inLair": true to an enemy the party is fighting inside its own lair (a dragon in its cave, a lich in its tomb). Its lair then acts each round. Leave it out anywhere else.\n`;
     if (tactical) {
       inst += `- Starting positions on the board: you decide where every enemy starts. Give an enemy "start" when the scene says where it is: "front" or "rear" of its own side, "ahead" (alone, in front of its side), on the party's "flank", "behind" the party, "among" them, or "hidden" in cover. Leave it out to keep it in its side's formation. The players place their own characters, so give a party member "start" ONLY when the story put them somewhere as the fight began (the wizard who walked into the cavern first is at the "front" when the goblins spring); leave it out for everybody else.\n`;

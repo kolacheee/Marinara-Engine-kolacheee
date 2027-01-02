@@ -135,12 +135,22 @@ export function worldTrip(
   toId: string,
   means?: WorldTravelMeans | null,
 ): WorldRoute | null {
-  if (fromId === toId) return null;
   const place = (id: string) => game.world.places.find((each) => each.id === id);
-  const [from, to] = [place(fromId), place(toId)];
-  if (!from || !to) return null;
+  // A place inside a settlement is as far as the settlement (live playtest, 2027-01-01: no time was told for a cheese
+  // house in the next town).
+  const onMap = (id: string) => {
+    let at = place(id);
+    while (at && at.rank === undefined && !worldIsSite(game, at.id) && at.parentId) at = place(at.parentId);
+    return at?.rank !== undefined ? at : place(id);
+  };
+  const [from, to] = [onMap(fromId), onMap(toId)];
+  if (!from || !to || from === to) return null;
+  [fromId, toId] = [from.id, to.id];
+  // (between the stars the party may lie by a sun no lane touches: it flies on from there, space playtest, 2027-01-02)
+  const adrift =
+    game.kit.scale === "sector" && !game.world.links.some((link) => link.from === fromId || link.to === fromId);
   const added = [
-    ...(worldIsSite(game, fromId) ? siteLinks(game, from, to, false) : []),
+    ...(worldIsSite(game, fromId) || adrift ? siteLinks(game, from, to, false) : []),
     ...(worldIsSite(game, toId) ? siteLinks(game, to, from, true) : []),
   ];
   if (!added.length) return worldRoute(game.world, fromId, toId, means ?? undefined);
@@ -177,7 +187,9 @@ function storySiteIds(game: GameWorld, story: StoryScript | null | undefined): S
     if (typeof value === "string") {
       if (sites.has(value)) named.add(value);
     } else if (Array.isArray(value)) value.forEach(walk);
-    else if (value && typeof value === "object") Object.values(value).forEach(walk);
+    // (the weather or light a story gives a place sends nobody there: a wood made dark was shut, builder round 14)
+    else if (value && typeof value === "object")
+      Object.entries(value).forEach(([key, each]) => key !== "sky" && walk(each));
   };
   walk(story);
   return named;
@@ -190,6 +202,8 @@ export function worldSiteLocks(
   game: GameWorld,
   story: StoryScript | null | undefined,
   replies: readonly string[],
+  /** The places a quest has sent the party to (`storyQuestPlaces`), open unless the creator locked them. */
+  asked?: ReadonlySet<string>,
 ): Map<string, WorldSiteLock> {
   const locks = new Map<string, WorldSiteLock>();
   // The creator's lock (Pixelforge's `edits.sites`) where there is one; else sealed when the story names it,
@@ -198,9 +212,15 @@ export function worldSiteLocks(
   for (const site of worldSites(game)) {
     const lock =
       worldSiteLock(game, site.id) ??
-      ((named.has(site.id) && !worldSiteIsOpen(game, site.id)) || site.hold?.sealed ? "sealed" : "open");
+      ((named.has(site.id) && !asked?.has(site.id) && !worldSiteIsOpen(game, site.id)) || site.hold?.sealed
+        ? "sealed"
+        : "open");
     if (lock !== "open") locks.set(site.id, lock);
   }
+  // A building or a room inside a settlement is shut only where its maker said so, and to be seen all the same (Sonnet
+  // builder playtest, 2027-01-01: a lab its maker had locked stood open in the station).
+  for (const { place, lock } of game.edits?.sites ?? [])
+    if (lock !== "open" && !locks.has(place) && !worldIsSite(game, place)) locks.set(place, "sealed");
   if (!locks.size) return locks;
   for (const reply of replies)
     for (const tag of readGameDungeonTags(reply)) {

@@ -38,8 +38,28 @@ export const WEATHER_TYPES = [
   "hail",
   "sandstorm",
   "heat_wave",
+  // space (owner, 2027-01-01): weather of the star map, felt only by a party out in it (on a hull, in a suit)
+  "ion_storm",
+  "solar_flare",
+  "nebula_surge",
+  "debris_shower",
+  "radiation",
+  "gravity_lensing",
 ] as const;
 export type WeatherType = (typeof WEATHER_TYPES)[number];
+/** The weathers of open space: a planet never has them, and space has none of the others. */
+export const SPACE_WEATHER_TYPES = Object.freeze([
+  "ion_storm",
+  "solar_flare",
+  "nebula_surge",
+  "debris_shower",
+  "radiation",
+  "gravity_lensing",
+] as const satisfies readonly WeatherType[]);
+export type SpaceWeatherType = (typeof SPACE_WEATHER_TYPES)[number];
+export function isSpaceWeather(type: unknown): type is SpaceWeatherType {
+  return SPACE_WEATHER_TYPES.includes(type as SpaceWeatherType);
+}
 export function normalizeWeatherType(value: unknown): WeatherType | undefined {
   if (typeof value !== "string") return undefined;
   const key = value.trim().toLowerCase().replace(/[ -]+/g, "_");
@@ -50,6 +70,16 @@ export function normalizeWeatherType(value: unknown): WeatherType | undefined {
     stormy: "storm",
     foggy: "fog",
     sunny: "clear",
+    ion: "ion_storm",
+    flare: "solar_flare",
+    solar_storm: "solar_flare",
+    meteor_shower: "debris_shower",
+    meteors: "debris_shower",
+    debris: "debris_shower",
+    radiation_belt: "radiation",
+    radiation_storm: "radiation",
+    lensing: "gravity_lensing",
+    gravity_well: "gravity_lensing",
   };
   return WEATHER_TYPES.includes(key as WeatherType)
     ? (key as WeatherType)
@@ -63,6 +93,8 @@ export const combatWeatherSchema = z.object({
   wind: z.enum(["calm", "breezy", "windy", "gale"]),
   visibility: z.enum(["clear", "reduced", "poor"]),
   exposure: z.enum(["exposed", "sheltered", "unknown"]),
+  /** Out on a ship's hull, whatever weather space has. */
+  hull: z.literal(true).optional(),
 });
 export type CombatWeather = z.infer<typeof combatWeatherSchema>;
 export interface CombatAttackTraits {
@@ -73,13 +105,35 @@ export interface CombatAttackTraits {
 export function combatWeatherEffects(weather?: CombatWeather) {
   const exposed = weather?.exposure === "exposed";
   const wet = exposed && ["rain", "heavy_rain", "storm"].includes(weather.type);
+  // an ion storm charges the air as a thunderstorm does, without the rain that damps fire
+  const charged = wet || (exposed && weather.type === "ion_storm");
   return {
     fireMultiplier: wet ? 0.85 : 1,
-    lightningMultiplier: wet ? 1.15 : 1,
+    lightningMultiplier: charged ? 1.15 : 1,
     projectilePenalty: exposed ? (weather.wind === "gale" ? 15 : weather.wind === "windy" ? 10 : 0) : 0,
     sightPenalty: exposed ? (weather.visibility === "poor" ? 15 : weather.visibility === "reduced" ? 5 : 0) : 0,
-    walkingCost: exposed && ["snow", "blizzard"].includes(weather.type) ? 1 : 0,
+    walkingCost: exposed && ["snow", "blizzard", "gravity_lensing"].includes(weather.type) ? 1 : 0,
+    /** Space weather that hurts a party out in it (owner, 2027-01-01): percent of each fighter's max HP a round. */
+    harmPercent: exposed ? (SPACE_HARM[weather.type] ?? 0) : 0,
   };
+}
+/** How hard each space weather bites an exposed fighter each round, in percent of max HP (my numbers, 2027-01-01). */
+const SPACE_HARM: Partial<Record<WeatherType, number>> = { solar_flare: 10, radiation: 6, debris_shower: 4 };
+/** Words that put a fight outside the hull: in space only these leave anybody in its weather. */
+const OUT_IN_SPACE =
+  /\b(?:space[ -]?walk(?:s|ing)?|on the (?:outer )?hull|outer hull|hull (?:plating|exterior)|outside the (?:ship|station|hull|airlock)|open vacuum|(?:vac|void|pressure|space)[ -]?suits?|untethered|mag(?:netic|-)? ?boots)\b/iu;
+/** (in capitals only: somebody called Eva is no spacewalk) */
+const EVA = /\bEVAs?\b/u;
+export const toldOutInSpace = (text: string | undefined): boolean =>
+  !!text && (OUT_IN_SPACE.test(text) || EVA.test(text));
+/** Words only a walk in open space has, not a suit worn on a moon or a ship standing on its landing field. */
+const SPACE_WALK =
+  /\b(?:space[ -]?walk(?:s|ing)?|(?:on|along|across|over) the (?:\p{L}+ )?hull|hull plating|open vacuum|untethered)\b/iu;
+export const toldSpaceWalk = (text: string | undefined): boolean => !!text && (SPACE_WALK.test(text) || EVA.test(text));
+/** What an exposed fighter with this much health loses to the weather as a round turns; 0 for none. */
+export function weatherHarm(weather: CombatWeather | undefined, maxHp: number): number {
+  const { harmPercent } = combatWeatherEffects(weather);
+  return harmPercent && maxHp > 0 ? Math.max(1, Math.round((maxHp * harmPercent) / 100)) : 0;
 }
 /** Percentage points, bounded so weather never makes a legal attack impossible. */
 export function weatherHitPenalty(weather: CombatWeather | undefined, traits: CombatAttackTraits): number {

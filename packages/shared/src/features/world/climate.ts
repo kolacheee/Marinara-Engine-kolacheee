@@ -7,7 +7,8 @@
 // Game Master can still ask for a weather; one the place could never have becomes the nearest it could.
 // Everything here is deterministic (seed, place, game time), so the weather never flickers between reads.
 // ──────────────────────────────────────────────
-import { WEATHER_TYPES, type WeatherType } from "../combat-conditions.js";
+import { SPACE_WEATHER_TYPES, WEATHER_TYPES, type WeatherType } from "../combat-conditions.js";
+import { WORLD_PLANET_CLIMATE, worldPlanetTypes } from "./planets.js";
 import { WORLD_DAYS_PER_CELL } from "./compile.js";
 import { worldEarthCellDegrees, worldEarthDecode, WORLD_EARTH_KM_PER_DAY } from "./earth.js";
 import type { GameWorld } from "./game-world.js";
@@ -57,7 +58,7 @@ export const WORLD_CLIMATE_LABELS: Readonly<Record<WorldClimateZone, string>> = 
   ice: "ice cap",
   highland: "highland",
   underground: "underground",
-  space: "no weather (space)",
+  space: "open space",
 });
 
 export interface WorldClimate {
@@ -81,7 +82,14 @@ export interface WorldClimate {
   km: { x: number; y: number };
   /** The day of the year play began on (the kit's `calendar.start`), when not the first of spring. */
   yearStart?: number;
+  /** In space: what the spot is (a nebula, an asteroid field, a gravity well, near a star, or open space). */
+  space?: WorldSpaceGround;
+  /** On an alien world: what its rain or snow is made of (owner 2027-01-02: acid rain, methane snow). */
+  exotic?: WorldExoticSky;
 }
+/** What falls from an alien sky: acid rain on toxic worlds, ash on lava worlds, methane snow on ice worlds. */
+export type WorldExoticSky = "acid" | "ash" | "methane";
+export type WorldSpaceGround = "open" | "nebula" | "asteroids" | "gravity_well" | "star";
 
 // ── Reading the ground ──
 
@@ -107,6 +115,9 @@ const LOOK_CLIMATE: Partial<Record<WorldGroundLook, { t: number; wet: number }>>
 };
 const WATER_LOOKS = new Set<WorldGroundLook>(["sea", "lake", "toxic_water"]);
 const BUILT_LOOKS = new Set<WorldGroundLook>(["suburb", "city", "industry", "slums", "ruins"]);
+/** Words for a place with a hull round it. */
+const ABOARD =
+  /\b(?:(?:colony|generation|sleeper|seed|ark|world|star|space) ?ships?|starships?|spaceships?|(?:space|orbital|deep[- ]space|relay) stations?|orbital habitats?|lower decks?|(?:decks?|levels?) of (?:a|the) ship)\b/iu;
 const SPACE_LOOKS = new Set<WorldGroundLook>(["space", "nebula", "asteroids", "gravity_well"]);
 const SANDY_LOOKS = new Set<WorldGroundLook>(["desert", "scrub", "wasteland", "plains", "craters"]);
 const LOOK_METRES: Partial<Record<WorldGroundLook, number>> = { mountains: 2600, hills: 700 };
@@ -334,7 +345,25 @@ function climateAt(game: GameWorld, cell: number): WorldClimate {
     sandy: false,
     urban: false,
   };
-  if (SPACE_LOOKS.has(look) || game.kit.scale === "sector") return { ...base, zone: "space", km };
+  if (SPACE_LOOKS.has(look) || game.kit.scale === "sector") {
+    // A colony stands on its planet's ground, under its planet's sky (owner, 2027-01-01); a habitat, a gas giant's
+    // floating town and a dome on an airless rock are sealed in, and space goes on round them.
+    const world = game.world.places.find((place) => place.layer === "world" && place.at.x === x && place.at.y === y);
+    // A ship or a station is sealed in as well, whatever size its maker gave it (Sonnet builder playtest, 2027-01-01: a
+    // colony ship had the mild, wet spring of a planet).
+    const aboard =
+      (world && ABOARD.test(`${world.name}. ${world.note ?? ""}`)) ||
+      (game.edits?.onlyMade && ABOARD.test(game.brief.premise));
+    const planet = !aboard && world && worldPlanetTypes(game.world.places, game.world.seed).get(world.id);
+    const sky = planet ? WORLD_PLANET_CLIMATE[planet] : null;
+    if (sky) return { ...base, ...sky, coast: planet === "ocean", km };
+    const star = game.world.places.some(
+      (place) => place.layer === "system" && Math.hypot(place.at.x - x, place.at.y - y) <= 2.5,
+    );
+    const space: WorldSpaceGround =
+      look === "nebula" || look === "asteroids" || look === "gravity_well" ? look : star ? "star" : "open";
+    return { ...base, zone: "space", space, km };
+  }
 
   // The ground round the spot, nearer counting more; the spot itself twice. A town reads the land about it.
   const radius = Math.max(2, Math.min(6, Math.round(45 / kmPerCell)));
@@ -764,6 +793,8 @@ export interface WorldWeather {
   seasonLabel: string;
   /** What this place cannot have right now, for the Game Master. */
   impossible: WeatherType[];
+  /** On an alien world, what its rain or snow is made of. */
+  exotic?: WorldExoticSky;
 }
 
 /** The day's temperature curve: coldest at dawn, warmest mid-afternoon. */
@@ -849,6 +880,12 @@ const VISIBILITY: Record<WeatherType, WorldWeather["visibility"]> = {
   hail: "reduced",
   sandstorm: "poor",
   heat_wave: "clear",
+  ion_storm: "poor",
+  solar_flare: "reduced",
+  nebula_surge: "reduced",
+  debris_shower: "reduced",
+  radiation: "clear",
+  gravity_lensing: "reduced",
 };
 
 /** The coldest and warmest the place can plausibly be at this time of year and hour. */
@@ -861,8 +898,12 @@ function plausibleRange(air: ReturnType<typeof airAt>, climate: WorldClimate, ho
 /** What a place can never have right now (snow in the hot desert, a sandstorm in the rainforest). */
 function impossibleNow(climate: WorldClimate, low: number, high: number): WeatherType[] {
   const out: WeatherType[] = [];
-  if (climate.zone === "space" || climate.zone === "underground")
-    return WEATHER_TYPES.filter((type) => type !== "clear");
+  if (climate.zone === "underground") return WEATHER_TYPES.filter((type) => type !== "clear");
+  if (climate.zone === "space") {
+    const here = SPACE_ODDS[climate.space ?? "open"];
+    return WEATHER_TYPES.filter((type) => type !== "clear" && !here.some(([kind]) => kind === type));
+  }
+  out.push(...SPACE_WEATHER_TYPES);
   if (low > 1.5) out.push("snow");
   if (low > -1) out.push("blizzard");
   if (high < 28) out.push("heat_wave");
@@ -878,15 +919,17 @@ export function worldWeatherAt(input: WorldWeatherInput): WorldWeather {
   const { climate, hour } = input;
   const local = worldLocalSeason(climate, input.day, input.heldSeason);
   if (climate.zone === "space" || climate.zone === "underground") {
+    const type = climate.zone === "space" ? spaceWeatherAt(input) : "clear";
     return {
-      type: "clear",
+      type,
       temperature: Math.round(climate.meanTemp),
       wind: "calm",
-      visibility: "clear",
+      visibility: VISIBILITY[type],
       zone: climate.zone,
       season: local.season,
       seasonLabel: local.label,
       impossible: impossibleNow(climate, 0, 0),
+      ...(climate.exotic ? { exotic: climate.exotic } : {}),
     };
   }
   const air = airAt(input);
@@ -951,7 +994,47 @@ export function worldWeatherAt(input: WorldWeatherInput): WorldWeather {
     season: local.season,
     seasonLabel: local.label,
     impossible: impossibleNow(climate, low, high),
+    ...(climate.exotic ? { exotic: climate.exotic } : {}),
   };
+}
+
+// ── Space weather (owner, 2027-01-01) ──
+
+/** What space weather each kind of spot gets, and for what share of the time (my numbers). */
+const SPACE_ODDS: Readonly<Record<WorldSpaceGround, ReadonlyArray<readonly [WeatherType, number]>>> = {
+  nebula: [
+    ["ion_storm", 0.16],
+    ["nebula_surge", 0.22],
+  ],
+  asteroids: [["debris_shower", 0.28]],
+  gravity_well: [
+    ["gravity_lensing", 0.3],
+    ["radiation", 0.2],
+  ],
+  star: [
+    ["solar_flare", 0.1],
+    ["radiation", 0.05],
+  ],
+  open: [
+    ["ion_storm", 0.03],
+    ["debris_shower", 0.02],
+  ],
+};
+/** Space weather drifts slower than a front and lasts longer: systems some 3 cells' worth of km, changing over days. */
+const spaceRaw = (s: number, x: number, y: number, t: number) =>
+  noise3(s + 20, x, y, t / 40) * 0.65 + noise3(s + 21, x * 2.1, y * 2.1, t / 12) * 0.35;
+function spaceWeatherAt(input: WorldWeatherInput): WeatherType {
+  const { climate } = input;
+  const odds = SPACE_ODDS[climate.space ?? "open"];
+  const t = (input.day - 1) * 24 + input.hour;
+  const x = (climate.km.x - t * DRIFT_KM_PER_HOUR * 0.4) / SYSTEM_KM;
+  const y = climate.km.y / SYSTEM_KM;
+  // each kind its own field, so a nebula can surge one week and storm the next
+  let u = evenOut("space", spaceRaw, spaceRaw(input.seed, x, y, t));
+  for (const [kind, share] of odds) {
+    if ((u -= share) < 0) return kind;
+  }
+  return "clear";
 }
 
 /** The nearest weather the place could have to one it cannot. */
@@ -961,11 +1044,18 @@ const NEAREST: Partial<Record<WeatherType, WeatherType[]>> = {
   heat_wave: ["clear"],
   rain: ["snow", "overcast"],
   heavy_rain: ["snow", "overcast"],
-  storm: ["blizzard", "heavy_rain", "wind"],
-  hail: ["storm", "snow", "wind"],
+  storm: ["blizzard", "heavy_rain", "wind", "ion_storm"],
+  hail: ["storm", "snow", "wind", "debris_shower"],
   sandstorm: ["wind"],
-  fog: ["overcast"],
+  fog: ["overcast", "nebula_surge"],
   wind: ["cloudy"],
+  // asked for on a planet, the space weathers become the planet's nearest; asked for in space, the planet's the space ones
+  ion_storm: ["storm", "heavy_rain"],
+  solar_flare: ["heat_wave", "clear", "radiation"],
+  nebula_surge: ["fog", "overcast"],
+  debris_shower: ["hail", "storm"],
+  radiation: ["solar_flare"],
+  gravity_lensing: ["clear"],
 };
 
 /**
@@ -986,7 +1076,7 @@ export function worldWeatherFit(
     const options = NEAREST[type] ?? [];
     type = options.find((each) => !natural.impossible.includes(each)) ?? natural.type;
   }
-  if (!held && (input.climate.zone === "space" || input.climate.zone === "underground")) type = "clear";
+  if (!held && input.climate.zone === "underground") type = "clear";
   const air = airAt(input);
   let temperature = temperatureFor(air, input.hour, type);
   if (type === "snow") temperature = Math.min(temperature, 1);
@@ -999,19 +1089,90 @@ export function worldWeatherFit(
     ...local,
     type,
     temperature: Math.round(temperature),
-    wind: windOf(air.uWind, type),
+    wind: input.climate.zone === "space" ? "calm" : windOf(air.uWind, type),
     visibility: VISIBILITY[type],
     impossible: natural.impossible,
     asked: wanted,
+    ...(input.climate.exotic ? { exotic: input.climate.exotic } : {}),
   };
 }
 
+/** What a space weather does to a ship in it (owner 2027-01-02: storms should touch ship play, not only people on the
+ *  hull). The ships code applies these to its own state, and shields or armour upgrades may cut them; the numbers are
+ *  a first guess. `hullPerHour` and `shieldsPerHour` are percent of the full meter lost each hour in the weather;
+ *  `travel` multiplies trip time through it. */
+export interface SpaceWeatherShipEffects {
+  /** Ship systems (features/ships SHIP_SYSTEMS names) out of action while the weather lasts; they come back by
+   *  themselves when it ends, with no repair. */
+  systemsDown: Array<"drive" | "weapons" | "defence" | "sensors" | "life">;
+  sensors: "jammed" | "short" | null;
+  comms: boolean;
+  jump: "blocked" | null;
+  travel: number;
+  hullPerHour: number;
+  shieldsPerHour: number;
+  /** Anyone outside should come in: staying out hurts (combat-conditions harm). */
+  crewInside: boolean;
+  /** The ship is hard to find: pursuers and patrols lose it. */
+  hidden: boolean;
+  /** One line for the Game Master. */
+  gm: string;
+}
+
+const NO_SHIP_EFFECTS: SpaceWeatherShipEffects = {
+  systemsDown: [],
+  sensors: null,
+  comms: true,
+  jump: null,
+  travel: 1,
+  hullPerHour: 0,
+  shieldsPerHour: 0,
+  crewInside: false,
+  hidden: false,
+  gm: "",
+};
+
+/** The effects of a weather on a ship in it; none for weather that is not space weather. */
+export function spaceWeatherShipEffects(type: WeatherType | string | null | undefined): SpaceWeatherShipEffects {
+  switch (type) {
+    case "ion_storm":
+      return { ...NO_SHIP_EFFECTS, systemsDown: ["sensors"], sensors: "jammed", comms: false, jump: "blocked", travel: 1.25, gm: "Ships here: sensors and long-range comms are jammed, no jump can be made until the storm passes, and travel through it is slower." };
+    case "solar_flare":
+      return { ...NO_SHIP_EFFECTS, systemsDown: ["sensors"], shieldsPerHour: 10, crewInside: true, sensors: "short", gm: "Ships here: shields drain while the flare lasts, sensors are washed out, and anyone outside must get in." };
+    case "debris_shower":
+      return { ...NO_SHIP_EFFECTS, hullPerHour: 2, travel: 1.15, gm: "Ships here: the hull takes a little wear every hour in the debris, and pilots slow down to pick a way through." };
+    case "radiation":
+      return { ...NO_SHIP_EFFECTS, shieldsPerHour: 5, crewInside: true, gm: "Ships here: shields drain slowly, and anyone outside takes radiation." };
+    case "nebula_surge":
+      return { ...NO_SHIP_EFFECTS, sensors: "short", hidden: true, travel: 1.1, gm: "Ships here: sensors reach only a short way, so a ship can hide from pursuers in the gas, and travel is a little slower." };
+    case "gravity_lensing":
+      return { ...NO_SHIP_EFFECTS, travel: 1.2, gm: "Ships here: star positions are distorted, so navigation is off and trips take longer." };
+    default:
+      return NO_SHIP_EFFECTS;
+  }
+}
+
+/** What an alien sky's rain or snow is, for the Game Master. */
+const EXOTIC_NOTE: Readonly<Record<WorldExoticSky, string>> = {
+  acid: "On this world the rain is acid: it stings skin and eats cloth and metal, so people outside in it want cover or sealed suits.",
+  ash: "On this world what falls in a storm is hot ash, not rain: it chokes, greys everything and piles in drifts.",
+  methane: "On this world the snow is frozen methane: deadly cold, it never melts on skin, and no one breathes it unmasked.",
+};
+
 /** One line for the Game Master on the climate and what the place cannot have now. */
-export function worldWeatherNote(weather: Pick<WorldWeather, "zone" | "seasonLabel" | "impossible">): string {
-  const cannot = weather.impossible.filter((type) => type !== "clear").map((type) => type.replace(/_/g, " "));
-  return `Climate here: ${WORLD_CLIMATE_LABELS[weather.zone]}, ${weather.seasonLabel}.${
-    cannot.length ? ` Not possible here now: ${cannot.join(", ")}.` : ""
-  }`;
+export function worldWeatherNote(
+  weather: Pick<WorldWeather, "zone" | "seasonLabel" | "impossible" | "exotic"> & { type?: WeatherType },
+): string {
+  const words = (list: readonly WeatherType[]) => list.map((type) => type.replace(/_/g, " ")).join(", ");
+  const label = `Climate here: ${WORLD_CLIMATE_LABELS[weather.zone]}, ${weather.seasonLabel}.`;
+  // In space the short list is what can happen; on a planet the space weathers go without saying.
+  if (weather.zone === "space") {
+    const can = SPACE_WEATHER_TYPES.filter((type) => !weather.impossible.includes(type));
+    // (recheck 2027-01-02: told only "Current weather: clear", the Game Master refused every storm the player asked for)
+    return `${label} Only space weather happens here${can.length ? `: ${words(can)}` : " (none at this spot)"}.${can.length ? " The current weather is only where things stand now, not a rule: when the story or the player calls for one of these, let it arrive and say so plainly in the narration, naming it (\"an ion storm rolls in\"). If the player says one of these has come, it has. Use no [environment] tag for it: that tag makes a weather permanent." : ""} It harms only people out in the open (on a hull or spacewalking), never anyone inside a ship or station.${weather.type && spaceWeatherShipEffects(weather.type).gm ? ` ${spaceWeatherShipEffects(weather.type).gm}` : ""}`;
+  }
+  const cannot = weather.impossible.filter((type) => type !== "clear" && !SPACE_WEATHER_TYPES.includes(type as never));
+  return `${label}${cannot.length ? ` Not possible here now: ${words(cannot)}.` : ""}${weather.exotic ? ` ${EXOTIC_NOTE[weather.exotic]}` : ""}`;
 }
 
 /**
@@ -1032,6 +1193,25 @@ export function worldDrawnSeason(game: GameWorld, day: number): WorldSeason {
 /** The overworld reads the weather a block of cells at a time: systems are hundreds of km across. */
 export const WORLD_WEATHER_BLOCK = 4;
 const blockClimates = new WeakMap<GameWorld, WorldClimate[]>();
+
+/** In space a block takes the kind of space most of its cells are (a nebula, a field, a well, a star's reach), not
+ *  only its middle cell's, so a small nebula still gets its own weather on the map. */
+function spaceBlockClimate(game: GameWorld, col: number, row: number, middle: WorldClimate): WorldClimate {
+  const { width, height } = game.world;
+  const count = new Map<WorldSpaceGround, number>();
+  for (let dy = 0; dy < WORLD_WEATHER_BLOCK; dy++)
+    for (let dx = 0; dx < WORLD_WEATHER_BLOCK; dx++) {
+      const x = col * WORLD_WEATHER_BLOCK + dx;
+      const y = row * WORLD_WEATHER_BLOCK + dy;
+      if (x >= width || y >= height) continue;
+      const here = worldClimateAt(game, y * width + x);
+      if (here.zone === "space" && here.space && here.space !== "open")
+        count.set(here.space, (count.get(here.space) ?? 0) + 1);
+    }
+  let best: WorldSpaceGround | undefined;
+  for (const [kind, n] of count) if (n >= 3 && (!best || n > count.get(best)!)) best = kind;
+  return best && best !== middle.space ? { ...middle, space: best } : middle;
+}
 
 /**
  * The weather over every block of the map at a time, for the overworld to draw where each weather is. Each
@@ -1054,7 +1234,8 @@ export function worldWeatherBlocks(
       for (let col = 0; col < cols; col++) {
         const x = Math.min(width - 1, col * WORLD_WEATHER_BLOCK + (WORLD_WEATHER_BLOCK >> 1));
         const y = Math.min(height - 1, row * WORLD_WEATHER_BLOCK + (WORLD_WEATHER_BLOCK >> 1));
-        climates.push(worldClimateAt(game, y * width + x));
+        const middle = worldClimateAt(game, y * width + x);
+        climates.push(middle.zone === "space" ? spaceBlockClimate(game, col, row, middle) : middle);
       }
     blockClimates.set(game, climates);
   }

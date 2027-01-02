@@ -2,11 +2,20 @@
 // spellbook.
 import {
   activeGamePartyCards,
+  gameDmSettingsFromMetadata,
+  gameInventoryStackWorn,
+  marinaraGameItemPlace,
+  marinaraItemName,
   normalizeCharacterLookupName,
+  normalizeGameInventoryStacks,
   normalizeRpgStatPools,
   omitCharacterTrackerFields,
   parseTrackerHiddenFields,
   personaStatMin,
+  worldAnimalCompanion,
+  worldPlayerLooks,
+  type GameWorld,
+  type WorldEdits,
   type CharacterTrackerField,
   type PersonaStatBar,
   type RPGStatsConfig,
@@ -59,17 +68,56 @@ export async function buildCharacterContext(
   return ctx;
 }
 
+/** Without a persona, whom the world's maker made the player: still "Player" to the fight, as on the game's own cards. */
+export function withMakersPlayer<T extends { personaName: string; personaCtx: string; found: boolean }>(
+  identity: T,
+  chatMeta: Record<string, unknown> | null,
+): T {
+  const player = identity.found
+    ? undefined
+    : (chatMeta?.gameWorld as { edits?: WorldEdits } | null | undefined)?.edits?.player;
+  const name = typeof player?.name === "string" ? player.name.trim() : "";
+  const looks = player ? worldPlayerLooks(player) : "";
+  if (!name && !looks) return identity;
+  return {
+    ...identity,
+    personaCtx: [
+      `Name: ${identity.personaName}`,
+      name &&
+        `${identity.personaName} is ${name}: write "${identity.personaName}" wherever the fight's data names them, and "${name}" in anything told to the player.`,
+      looks && `They are ${looks.replace(/[.\s]+$/u, "")}.`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  };
+}
+
 /** A ruleset game with no persona plays its first character card as the player, as its sheets, bags
- *  and fights do: a fight is set up and told around that character, never a "User" with no sheet. */
+ *  and fights do: a fight is set up and told around that character, never a "Player" with no sheet. */
 export function withStandIn(
   identity: { personaName: string; personaCtx: string; found: boolean },
   chatMeta: Record<string, unknown> | null,
 ): { personaName: string; personaCtx: string } {
-  const firstCard = activeGamePartyCards(chatMeta)[0]?.name;
-  const standIn =
-    !identity.found && chatMeta?.gameRuleset != null && typeof firstCard === "string" && firstCard.trim()
-      ? firstCard.trim()
-      : undefined;
+  const cards = activeGamePartyCards(chatMeta) as Array<{ name?: unknown; multiplayerParticipantId?: unknown }>;
+  const nameOf = (card: { name?: unknown } | undefined) =>
+    typeof card?.name === "string" && card.name.trim() ? card.name.trim() : undefined;
+  const firstCard = nameOf(cards[0]);
+  // A human Dungeon Master is no combatant: the party's first member leads the fight in their place. In a room the
+  // host is the DM, so a card still bound to the host is passed over.
+  const dmRun = gameDmSettingsFromMetadata(chatMeta).mode === "player";
+  const participants = (chatMeta?.multiplayer as { participants?: unknown } | undefined)?.participants;
+  const hostId = Array.isArray(participants)
+    ? (participants as Array<{ id?: unknown; isHost?: unknown }>).find((p) => p?.isHost === true)?.id
+    : undefined;
+  const leader = dmRun
+    ? nameOf(cards.find((card) => nameOf(card) && (!hostId || card.multiplayerParticipantId !== hostId)))
+    : firstCard;
+  if (dmRun && leader)
+    return {
+      personaName: leader,
+      personaCtx: `Name: ${leader}\nA human Dungeon Master runs this game and is not in the fight: the party, which ${leader} leads, are the protagonists.`,
+    };
+  const standIn = !identity.found && chatMeta?.gameRuleset != null ? leader : undefined;
   if (!standIn) return { personaName: identity.personaName, personaCtx: identity.personaCtx };
   return {
     personaName: standIn,
@@ -141,7 +189,7 @@ export async function buildPersonaContext(
     personaCharacterId,
     mode: chatMode,
   });
-  if (!persona) return { personaName: "User", personaCtx: "No persona information available.", found: false };
+  if (!persona) return { personaName: "Player", personaCtx: "No persona information available.", found: false };
   let ctx = `Name: ${persona.name}\n`;
   const description = cardPromptText(persona.description);
   const personality = cardPromptText(persona.personality);
@@ -290,4 +338,52 @@ export async function loadSpellbookContext(
     ctx += `<spell name="${e.name}">\n${e.content}\n</spell>\n`;
   }
   return ctx;
+}
+
+/** Who is in the party and what each has equipped, for the fight of a game without a ruleset's own sheets: the setup was
+ *  asked to use "their cards" and was never shown one (live playtest, 2027-01-01: fists for the bearer of a broadsword). */
+export function partyKitContext(
+  chatMeta: Record<string, unknown> | null | undefined,
+  personaName: string,
+  world?: GameWorld | null,
+): string {
+  const cards = activeGamePartyCards(chatMeta ?? {});
+  if (!cards.length) return "";
+  const stacks = normalizeGameInventoryStacks(chatMeta?.gameInventory);
+  const place = marinaraGameItemPlace(chatMeta ?? {});
+  const textsOf = (value: unknown) =>
+    (Array.isArray(value) ? value : []).filter((each): each is string => typeof each === "string" && !!each.trim());
+  const nameKey = (name: unknown) => (typeof name === "string" ? name.trim().toLowerCase() : "");
+  let armed = false;
+  const lines = cards.slice(0, 8).flatMap((card: Record<string, unknown>, at: number) => {
+    const name = typeof card.name === "string" && card.name.trim() ? card.name.trim() : at === 0 ? personaName : "";
+    if (!name) return [];
+    const own = stacks.filter(
+      (stack) =>
+        nameKey(stack.holder) === nameKey(name) ||
+        (at === 0 && (!stack.holder || nameKey(stack.holder) === nameKey(personaName))),
+    );
+    const gear = (card.marinara as { equipment?: { weapon?: string; armor?: string } } | undefined)?.equipment;
+    const animal = worldAnimalCompanion(world, name);
+    const worn = (
+      animal
+        ? []
+        : [
+            ...own.filter(gameInventoryStackWorn).map((stack) => stack.name),
+            ...[gear?.weapon, gear?.armor].flatMap((id) => (id ? [marinaraItemName(id, place)] : [])),
+          ]
+    ).filter((item, index, all) => item && all.indexOf(item) === index);
+    if (worn.length) armed = true;
+    const said = [
+      typeof card.class === "string" && card.class.trim(),
+      typeof card.shortDescription === "string" && card.shortDescription.trim().slice(0, 200),
+      textsOf(card.abilities).length && `Abilities: ${textsOf(card.abilities).slice(0, 8).join(", ")}`,
+      animal && `Animal (${animal}) that carries no weapon: its attacks are those of the animal`,
+      worn.length && `Equipped: ${worn.slice(0, 8).join(", ")}`,
+    ].filter(Boolean);
+    return said.length ? [`  - ${name}: ${said.join(". ")}`] : [];
+  });
+  return lines.length
+    ? `\nThe party, as their cards have them:\n${lines.join("\n")}\nBase each party member's attacks on these abilities and on what they have equipped.${armed ? " Somebody with a weapon equipped fights with that weapon, even if the history calls it something else or speaks of another one." : ""}\n`
+    : "";
 }

@@ -7,6 +7,7 @@ import {
   WORLD_CHANGE_KINDS,
   WORLD_PEOPLE_ARCHETYPES,
   WORLD_PEOPLE_TEMPERS,
+  WORLD_SETTLEMENTS,
   checkWorldBrief,
   withWorldCanon as withCanon,
   worldBriefSchema,
@@ -17,6 +18,7 @@ import {
   type WorldCanonMore,
   type WorldKit,
 } from "@marinara-engine/shared";
+import { isRecord } from "../../utils/large-json.js";
 
 /** The kit's words the model needs, as a compact list rather than the whole kit. */
 export function kitWords(kit: WorldKit): string {
@@ -34,7 +36,7 @@ export function kitWords(kit: WorldKit): string {
   ].join("\n");
 }
 
-const PLACE_NAMES_RULE = `- "placeNames": for each culture id, a list of 40 to 120 names for the places code draws, {"culture": id, "names": [...]}, sounding like that culture, as its naming note describes. Names are new: not names already used in "places", not famous names from well-known fiction, and never the same few names models reach for.`;
+const PLACE_NAMES_RULE = `- "placeNames": for each culture id, a list of 40 to 120 names for the places code draws (towns, but also the countries, states or regions above them, so most names must work for either), {"culture": id, "names": [...]}, sounding like that culture, as its naming note describes. Names are new: not names already used in "places", not famous names from well-known fiction, and never the same few names models reach for.`;
 
 export const TEXT_RULE = `No text may contain line breaks, square brackets or angle brackets.`;
 
@@ -64,27 +66,54 @@ export interface WorldBriefWritingInput {
   earth?: { year?: number };
 }
 
+/** The most settlements a small world may have, or null for one with room for any the setting names. */
+const fewSettlements = (kit: WorldKit) =>
+  kit.scale === "site" || kit.scale === "town" ? WORLD_SETTLEMENTS[kit.scale][1] : null;
+
+/** What the model wrote with no more settlements than a small world has: where the game starts stays, and then the
+ *  first ones named. The lore's own are never left out. */
+function withFewSettlements(kit: WorldKit, data: Record<string, unknown>, canon: WorldBriefPlace[]) {
+  const most = fewSettlements(kit);
+  const layer = kit.layers.find((each) => each.settlements)?.id;
+  if (!most || !Array.isArray(data.places)) return data;
+  const lore = new Set(canon.map((place) => place.name.toLowerCase()));
+  const places = data.places.filter(isRecord);
+  const isLore = (place: Record<string, unknown>) => lore.has(String(place.name).toLowerCase());
+  const settlements = places.filter((place) => place.layer === layer);
+  const keep = new Set(
+    [...settlements]
+      .sort((a, b) => +isLore(b) - +isLore(a) || +(b.start === true) - +(a.start === true))
+      .filter((place, at) => at < most || isLore(place)),
+  );
+  return { ...data, places: places.filter((place) => place.layer !== layer || keep.has(place)) };
+}
+
 export function buildWorldBriefPrompt(input: WorldBriefWritingInput): { system: string; user: string } {
   const canon = input.canon ?? [];
   const canonEvents = input.canonEvents ?? [];
   const kindsOn = WORLD_CHANGE_KINDS.filter((kind) => input.kit.change.kinds[kind].on);
+  const most = fewSettlements(input.kit);
   const system = [
-    `You write the brief for a role-playing game's world: what exists in it, described in the setting's own words. Code lays out the world from your brief, so say what exists and what it is like. Never say where anything is on a map.`,
-    `Return one JSON object only: {"briefVersion": 1, "premise": "...", "places": [...], "placeNames": [...], "groups": [...], "peoples": [...], "folk": [...], "faiths": [...], "peopleNames": [...], "events": [...], "environments": [...], "war": {...}}. No prose, no code fences.`,
+    `You write the brief for a role-playing game's world: what exists in it, described in the setting's own words. Code lays out the world from your brief, so say what exists and what it is like. Never say where anything is on a map. Distances are the exception: when the setting keeps its places close together (one county, one valley, one island, a city and the land round it) or something must be reached within a few days, the note of every settlement but the first says how far it is from another one on foot, in hours or days ("Six hours' walk from Ashford."), short enough for the story. Without that, places lie days apart.`,
+    `Return one JSON object only: {"briefVersion": 1, "premise": "...", "places": [...], "placeNames": [...], "groups": [...], "peoples": [...], "folk": [...], "faiths": [...], "peopleNames": [...], "events": [...], "environments": [...], "festivals": [...], "war": {...}}. No prose, no code fences.`,
     `Rules:`,
-    `- "premise": the present day as the game begins, in one or two sentences: name a cause and a person or group, not a mood. At most 600 characters.`,
-    `- "places": the major places, each {"name", "layer", "parent", "size", "tags", "note", "start"}. "layer" is a layer id below; "parent" is the name of another place in this list in an outer layer; "size" (settlements only) is a size id; "tags" are tag ids; "note" is one line of at most 240 characters. Mark the one place the party starts in with "start": true. Every place has a proper name: a place the setting only describes ("a river mill town", "the neighbouring town", "the city") is given a name of its own, never the description. A district, quarter or street of a city is no settlement: name it in the city's note, never as a place of its own hours away. The same goes for a wood, a moor, a marsh or a ruin where nobody lives: name it in the note of the settlement it lies beside.`,
+    `- "premise": the present day as the game begins, in one or two sentences: name a cause and a person or group, not a mood. The player reads it before the game, so it gives away nobody's secret and no twist. At most 600 characters.`,
+    `- "places": the major places, each {"name", "layer", "parent", "size", "tags", "note", "start", "abandoned"}. "layer" is a layer id below; "parent" is the name of another place in this list in an outer layer; "size" (settlements only) is a size id; "tags" are tag ids; "note" is one line of at most 240 characters. Mark the one place the party starts in with "start": true. A settlement where nobody lives any more (looted, evacuated, fallen, a ghost town) has "abandoned": true: it is drawn in ruins, without shops or people, and the party never starts there. A settlement the setting, the preferences or the player goals name as where the game begins or the party lives is in the list by exactly that name, and is the start. Every place has a proper name: a place the setting only describes ("a river mill town", "the neighbouring town", "the city") is given a name of its own, never the description. A district, quarter or street of a city is no settlement: name it in the city's note, never as a place of its own hours away. The same goes for a wood, a moor, a marsh or a ruin where nobody lives: name it in the note of the settlement it lies beside.`,
+    `- The realm, country or region the setting names is the outer place its settlements lie in, with exactly that name: never another name in its stead.`,
     input.strict
       ? `- Add no places of your own: the world contains only the lore's places.`
-      : `- Write 8 to 30 places: the outer places and the settlements that matter. The rest of the world is drawn by code.`,
+      : most
+        ? `- This is a small world: write ${most === 1 ? "exactly 1 settlement" : `1 to ${most} settlements, never more than ${most}`}, and the outer places they lie in. A place the setting names where nobody lives (a cave, a lighthouse, a ruin, a wood) is never a settlement: name it in the note of the settlement it lies beside.`
+        : `- Write 8 to 30 places: the outer places and the settlements that matter. The rest of the world is drawn by code.`,
     PLACE_NAMES_RULE,
-    `- "groups": the 3 to 12 groups that matter most in the present day, each {"name", "kind", "seat", "note", "colors", "allies", "rivals"}: "kind" is a kind of group id below (households and shops count as well as powers); "seat" is the name of a place in "places"; "note" is what it wants, in one line; "colors" the two colors its members wear ("deep red and gold"), only for a group whose people dress alike (an army, a house, a guild, a gang), rivals never in the same; "allies" and "rivals" are names of other groups here.`,
-    `- "peoples": every non-human people, race or species the setting describes (none when it describes none; humans are not one), up to ${WORLD_BRIEF_LIMITS.peoples}, each {"name", "kind", "archetype", "temper", "form", "want", "note", "home", "allies", "rivals"}: "kind" what they are in a few words; "archetype" the folklore role they fit most, one of ${WORLD_PEOPLE_ARCHETYPES.join(", ")}; "temper" how they treat humans, one of ${WORLD_PEOPLE_TEMPERS.join(", ")}; "form", "want" and "note" one line each, in the setting's own terms; "home" the name of a place in "places" they live by; "allies" and "rivals" names of other peoples here. Code adds peoples of its own only to fill out a world with fewer.`,
+    `- "groups": the 3 to 12 groups that matter most in the present day, each {"name", "kind", "seat", "note", "colors", "allies", "rivals", "leader", "members", "size", "base", "temper", "looks"}: "kind" is a kind of group id below (households and shops count as well as powers); "seat" is the name of a place in "places"; "note" is what it wants, in one line; "colors" the two colors its members wear ("deep red and gold"), only for a group whose people dress alike (an army, a house, a guild, a gang), rivals never in the same; "allies" and "rivals" are names of other groups here. For a group the setting or lore gives them: "leader" who leads it (a realm's ruler, a house's head, a church's or temple's priest, the owner of an inn, tavern or shop) and "members" its other named people, each as the lore writes them; "size" how many people it has; "base" the building or ground inside its seat that it holds; "temper" how it meets outsiders, one of friendly, wary, hostile, raiders; "looks" how the leader and named members look, [{"name", "look"}], "look" their age, sex, build, face, hair, clothes and marks in one line as the setting describes them. Leave out any the setting doesn't give.`,
+    `- "peoples": every non-human people, race or species the setting describes (none when it describes none; humans are not one; animals who live like people, talk and wear clothes are one), up to ${WORLD_BRIEF_LIMITS.peoples}, each {"name", "kind", "archetype", "temper", "form", "want", "note", "home", "allies", "rivals"}: "kind" what they are in a few words; "archetype" the folklore role they fit most, one of ${WORLD_PEOPLE_ARCHETYPES.join(", ")}; "temper" how they treat humans, one of ${WORLD_PEOPLE_TEMPERS.join(", ")}; "form", "want" and "note" one line each, in the setting's own terms; "home" the name of a place in "places" they live by; "allies" and "rivals" names of other peoples here. Code adds peoples of its own only to fill out a world with fewer.`,
     `- "folk": the setting's own human cultures (nations, clans, peoples of a land), up to ${WORLD_BRIEF_LIMITS.folk}, each {"name", "note", "places"}: "note" their ways, look and tongue in one line; "places" names from "places" that are theirs (a place inside one is theirs too).`,
     `- "faiths": the setting's faiths, 1 to ${WORLD_BRIEF_LIMITS.faiths} (a world without gods still has beliefs), each {"name", "note", "holy", "followers", "groups"}: "note" what its followers believe and do, in one line; "holy" names from "places" holy to it, where it began first; "followers" names from "folk" and "peoples" who keep it; "groups" names from "groups" that serve it.`,
     `- "peopleNames": for each culture id, the names its people are given, {"culture": id, "women": [...], "men": [...], "given": [...], "family": [...], "order": "given-family" | "family-given" | "given"}: 30 to 60 names only women bear in "women", 30 to 60 only men bear in "men", those anybody may bear in "given" (or none), and 40 to 150 family names (none when the culture has no family names), in that culture's own sound and order as its naming note says. Varied: no name twice, not the same few names models reach for, not famous characters' names.`,
-    `- "events": up to 10 notable events of the world's past, each {"yearsAgo", "kind", "text", "places", "groups"}: "yearsAgo" a whole number of years before the present; "kind" one of ${kindsOn.join(", ")} (only these: this world has no others); "text" what happened in one line; "places" and "groups" names from "places" and "groups". The world's history is written around them.`,
+    `- "events": up to 10 notable events of the world's past, each {"yearsAgo", "kind", "text", "places", "groups"}: "yearsAgo" a whole number of years before the present; "kind" one of ${kindsOn.join(", ")} (only these: this world has no others); "text" what happened in one line; "places" and "groups" names from "places" and "groups". The world's history is written around them. The trouble the premise speaks of is the present, not one of them: never date it a year back.`,
     `- "environments": only places the setting or lore says are held outside nature by a curse, a power or their own strangeness (always winter, endless night, a storm that never ends); none when it says none. Each {"place", "weather", "season", "light", "note"}: "place" a name from "places", or "world" for the whole world; "weather" one of ${WEATHER_TYPES.join(", ")} when the weather is held; "season" one of spring, summer, autumn, winter when the season is held; "light" dark (always night), dusk or day when the light is held; "note" the cause in one line. Give only what is held. Ordinary climate is not one: code works out deserts and cold coasts from the map.`,
+    `- "festivals": only feasts and set days the setting or the player's words speak of ("the Harbor Festival on the 21st"); none when they name none. Each {"name", "what", "season", "day", "place"}: "what" what people do, in one line; "season" one of spring, summer, autumn, winter; "day" the day of that season, 1 to 90 (March, June, September and December each begin a season); "place" a name from "places" when only one place keeps it, else leave it out.`,
     `- "war": how war fits this setting, {"chance", "sides", "over", "hidden"}. "chance" one of: never (slice of life, romance, comedy, cosy or everyday stories, and any setting or player that wants none), rare (a settled, peaceful setting), grounds (powers with real quarrels, where one could grow out of them), coming (the setting says one is about to break out), open (the setting says there is one now). Never add a war the setting gives no reason for: when unsure choose rare, and coming or open only when the setting or lore says so. For grounds, coming and open give "sides", the two that would fight, names from "places", "groups" or "peoples" (two realms, two cities, two houses, vampires and werewolves), and "over", what it is about in a few words. "hidden" true when ordinary people don't know of it.`,
     ...(input.earth
       ? [
@@ -153,6 +182,25 @@ export function buildWorldPlaceNamesPrompt(
   };
 }
 
+/** What a model writes for "none" in a list's entries (`parent: null`, `start: false`, a fifth tag), which the brief leaves
+ *  out: refused for it, every world lost its first round (live playtest, 2026-12-31). */
+function withoutBlanks(data: Record<string, unknown>): Record<string, unknown> {
+  const row = (each: unknown): unknown => {
+    if (!each || typeof each !== "object" || Array.isArray(each)) return each;
+    const kept = Object.entries(each).filter(
+      ([key, value]) => value !== null && value !== "" && !(key === "start" && value === false),
+    );
+    return Object.fromEntries(
+      kept.map(([key, value]) => [key, key === "tags" && Array.isArray(value) ? value.slice(0, 4) : value]),
+    );
+  };
+  return Object.fromEntries(
+    Object.entries(data)
+      .filter(([, value]) => value !== null)
+      .map(([key, value]) => [key, Array.isArray(value) ? value.map(row) : value]),
+  );
+}
+
 /** Reads what the model wrote as a brief against the kit; the version is the Engine's to set. */
 export function readWrittenWorldBrief(
   kit: WorldKit,
@@ -165,7 +213,12 @@ export function readWrittenWorldBrief(
     return { ok: false, issues: ["brief: Not a JSON object"] };
   return checkWorldBrief(
     kit,
-    withCanon({ ...(data as Record<string, unknown>), briefVersion: 1 }, canon, canonEvents, canonMore),
+    withCanon(
+      { ...withFewSettlements(kit, withoutBlanks(data as Record<string, unknown>), canon), briefVersion: 1 },
+      canon,
+      canonEvents,
+      canonMore,
+    ),
     canon.map((place) => place.name),
   );
 }
@@ -186,35 +239,37 @@ export interface LoreEntryText {
   content: string;
 }
 
-/** Lore entries in batches of about `budget` characters, each entry whole (a long one cut to fit). */
+/** Lore entries in batches of about `budget` characters, each entry whole: a longer one is a batch of its own. */
 export function loreBatches(entries: LoreEntryText[], budget = 12_000): LoreEntryText[][] {
   const batches: LoreEntryText[][] = [];
   let current: LoreEntryText[] = [];
   let size = 0;
   for (const entry of entries) {
-    const text = { ...entry, content: entry.content.slice(0, budget) };
-    const length = text.name.length + text.content.length;
+    const length = entry.name.length + entry.content.length;
     if (current.length > 0 && size + length > budget) {
       batches.push(current);
       current = [];
       size = 0;
     }
-    current.push(text);
+    current.push(entry);
     size += length;
   }
   if (current.length > 0) batches.push(current);
   return batches;
 }
 
-export function buildWorldCanonPrompt(kit: WorldKit, batch: LoreEntryText[]): { system: string; user: string } {
+export function buildWorldCanonPrompt(
+  kit: WorldKit,
+  batch: LoreEntryText[],
+): { system: string; user: string; texts: string[] } {
   const system = [
     `You read a player's lore for a role-playing game and list every place, group, people, culture, faith and dated event it states: what the lore says exists, nothing more.`,
-    `Return one JSON object only: {"places": [{"name", "layer", "parent", "size", "tags", "note", "lore"}], "events": [{"yearsAgo", "kind", "text", "places", "groups", "lore"}], "groups": [{"name", "kind", "seat", "note", "colors", "lore"}], "peoples": [{"name", "kind", "archetype", "temper", "form", "want", "note", "home", "lore"}], "folk": [{"name", "note", "places", "lore"}], "faiths": [{"name", "note", "holy", "followers", "groups", "lore"}], "environments": [{"place", "weather", "season", "light", "note", "lore"}]}. No prose, no code fences.`,
+    `Return one JSON object only: {"places": [{"name", "layer", "parent", "size", "tags", "note", "lore"}], "events": [{"yearsAgo", "kind", "text", "places", "groups", "lore"}], "groups": [{"name", "kind", "seat", "note", "colors", "leader", "members", "size", "base", "temper", "looks", "lore"}], "peoples": [{"name", "kind", "archetype", "temper", "form", "want", "note", "home", "lore"}], "folk": [{"name", "note", "places", "lore"}], "faiths": [{"name", "note", "holy", "followers", "groups", "lore"}], "environments": [{"place", "weather", "season", "light", "note", "lore"}]}. No prose, no code fences.`,
     `- Cities, towns and villages are places in the settlements layer: give each the size id the lore makes clear (a capital or great city the biggest).`,
     `- "layer" is a layer id below, the one the place fits; "parent" is the name of the place it lies in when the lore says so; "size" (settlements only) is a size id when the lore makes it clear; "tags" are tag ids the lore supports; "note" is one line of at most 240 characters in the lore's own terms; "lore" lists the ids of the entries that state the place.`,
     `- "events" are the dated events the lore states (a founding, a war, a flood, a coronation): "yearsAgo" how many years before the present, as the lore dates it; "kind" one of ${WORLD_CHANGE_KINDS.join(", ")}; "text" what happened in one line in the lore's own terms; "places" and "groups" the names it involves; "lore" the entry ids. Only events the lore dates.`,
-    `- "groups" are the powers and bodies the lore names (kingdoms' rulers, houses, guilds, orders, churches and temples, gangs): "kind" a kind of group id below; "seat" the place it sits in; "note" what it wants or does; "colors" what its people wear, only as the lore says ("black and silver").`,
-    `- "peoples" are the non-human peoples, races and species the lore describes (humans are not one): "kind" what they are in a few words; "archetype" one of ${WORLD_PEOPLE_ARCHETYPES.join(", ")}; "temper" how they treat humans, one of ${WORLD_PEOPLE_TEMPERS.join(", ")}; "form", "want", "note" one line each; "home" the place they live by.`,
+    `- "groups" are the powers and bodies the lore names (kingdoms' rulers, houses, guilds, orders, churches and temples, gangs, survivor groups and factions), and the houses it names with someone who keeps them (a church with its pastor, a tavern or a shop with its owner): "kind" a kind of group id below, the nearest there is; "seat" the place it sits in (a church, tavern or shop: the settlement it stands in); "note" what it wants or does; "colors" what its people wear, only as the lore says ("black and silver"); "leader" the person who leads it (a realm's ruler, a church's priest, a tavern's owner) and "members" its other named people, each as the lore writes them ("CPT Andrés Hartley", "Dr. Hong", "Queen Maren"); "size" how many people it has, as the lore says; "base" the building or ground inside its seat that it holds ("The Quad"); "temper" how it meets outsiders, one of friendly, wary, hostile, raiders, only when the lore makes it clear; "looks" how the leader and named members look, as [{"name", "look"}], "look" one line in the lore's own words of their age, sex, build, face, hair, clothes and marks, only for those the lore describes.`,
+    `- "peoples" are the non-human peoples, races and species the lore describes (humans are not one; animals who live like people are): "kind" what they are in a few words; "archetype" one of ${WORLD_PEOPLE_ARCHETYPES.join(", ")}; "temper" how they treat humans, one of ${WORLD_PEOPLE_TEMPERS.join(", ")}; "form", "want", "note" one line each; "home" the place they live by.`,
     `- "folk" are the human cultures the lore describes (nations, clans, the people of a land): "note" their ways, look and tongue in one line; "places" the places that are theirs.`,
     `- "faiths" are the religions, cults and beliefs the lore describes: "note" what they hold and do; "holy" places holy to them; "followers" the folk or peoples who keep them; "groups" the groups that serve them.`,
     `- "environments" are places the lore says are held outside nature by a curse, a power or their own strangeness (cursed to endless winter, never sees the sun, a storm that never ends): "place" the place's name as in "places", or "world" when the whole world is held; "weather" one of ${WEATHER_TYPES.join(", ")} when the weather is held; "season" one of spring, summer, autumn, winter when the season is held; "light" dark (always night), dusk or day when the light is held; "note" the cause in one line. Only what is held; a place's ordinary climate is not one.`,
@@ -227,7 +282,7 @@ export function buildWorldCanonPrompt(kit: WorldKit, batch: LoreEntryText[]): { 
     `Lore entries:`,
     ...batch.map((entry) => `[entry ${entry.id}] ${entry.name.replace(/[[\]]/g, "")}: ${entry.content}`),
   ].join("\n");
-  return { system, user };
+  return { system, user, texts: batch.map((entry) => entry.content) };
 }
 
 /**

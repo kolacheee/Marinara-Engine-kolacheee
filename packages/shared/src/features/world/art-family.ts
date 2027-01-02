@@ -80,6 +80,37 @@ export function worldKitArtFamily(kit: { id: string; family?: string } | null | 
   return kit ? (kit.family ?? STARTER_FAMILY.get(kit.id)) : undefined;
 }
 
+const STARTER_VARIANT = new Map(WORLD_STARTER_KITS.map((kit) => [kit.id, kit.variant]));
+/** The words a kit's everyday content is read in (supplies, pockets, gear grades, recipes, trades, raiders): the Wild West
+ *  ("frontier") and the Victorian city ("victorian") have their own, where their art family's (the 1920s) would put gas
+ *  cans, flashlights and pawnshop guns in 1878 (Pixelforge Wild West test, 2027-01-01); every other kit reads its art
+ *  family's. A table without an entry for these words falls back to the art family (worldKitWords). */
+export function worldKitWordsFamily(kit: { id: string; family?: string; variant?: string } | null | undefined): string | undefined {
+  const variant = worldKitVariant(kit);
+  if (variant === "western") return "frontier";
+  if (variant === "victorian") return "victorian";
+  if (variant === "japanese") return "japan";
+  if (variant === "korean") return "korea";
+  if (variant === "norse" || variant === "arabian" || variant === "pirate") return variant;
+  return worldKitArtFamily(kit);
+}
+
+/** A table keyed by family, read for a kit: its own words first (worldKitWordsFamily), then its art family, then the fallback. */
+export function worldKitWords<T>(
+  table: Readonly<Record<string, T>>,
+  kit: { id: string; family?: string; variant?: string } | null | undefined,
+  fallback = "fantasy",
+): T | undefined {
+  return table[worldKitWordsFamily(kit) ?? ""] ?? table[worldKitArtFamily(kit) ?? ""] ?? table[fallback];
+}
+
+
+/** A kit's look within its family (a sub-setting such as the overgrown city of a zombie game): its own, or its starter
+ *  kit's by id. Undefined: the family's own look. */
+export function worldKitVariant(kit: { id: string; variant?: string } | null | undefined): string | undefined {
+  return kit ? (kit.variant ?? STARTER_VARIANT.get(kit.id)) : undefined;
+}
+
 /** Whether magic exists in a kit's setting: as the kit says, else yes for fantasy and wuxia. */
 export function worldHasMagic(kit: { id: string; family?: string; magic?: boolean } | null | undefined): boolean {
   return kit?.magic ?? ["fantasy", "wuxia"].includes(worldKitArtFamily(kit) ?? "");
@@ -95,7 +126,7 @@ const GENRE_FAMILY_WORDS: ReadonlyArray<readonly [string, RegExp]> = [
   ["modern", /\b(?:modern|contemporary|present[\s-]day|urban|slice of life|office|high school|noir)\b/iu],
   ["wuxia", /\b(?:wuxia|xianxia|cultivation|martial arts?|jianghu)\b/iu],
   ["jazz_age", /\b(?:jazz age|1920s|roaring twenties|prohibition|art deco)\b/iu],
-  ["wasteland", /\b(?:post[\s-]?apocalyptic|post[\s-]?apocalypse|wasteland|fallout|after the bombs)\b/iu],
+  ["wasteland", /\b(?:post[\s-]?apocalyptic|post[\s-]?apocalypse|wasteland|fallout|after the bombs|zombie (?:apocalypse|outbreak|plague)s?|walking dead)\b/iu],
 ];
 
 /**

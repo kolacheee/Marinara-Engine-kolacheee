@@ -17,6 +17,8 @@ import {
   compileGameWorld,
   parseWorldKit,
   gameWorldFromSnapshot,
+  worldCalendarStartDescribed,
+  worldKitStarted,
   worldMadeByThisGenerator,
   worldSnapshot,
   rerollWorld,
@@ -53,6 +55,7 @@ import {
   worldViewForEditor,
   worldInteriorForEditor,
 } from "../services/game/world-editor.service.js";
+import { placedFoesDanger } from "../services/game/dungeon-spawns.service.js";
 import { GameRouteRefusal } from "../services/game/game-request-results.js";
 import { createGameSetup } from "../services/game/game-setup.service.js";
 import { createGameTestPlay, gameTestPlaySchema } from "../services/game/game-test-play.service.js";
@@ -115,9 +118,14 @@ const OLD_GENERATOR_REFUSAL =
   "This world was made by an earlier version of the world generator. You can still play it as it was made, but you can no longer edit it.";
 
 /** A new world made cozy, and what its writer is told. */
-const COZY_EDITS = { editsVersion: 1, cozy: true } satisfies WorldEdits;
+const editsOf = ({ cozy, onlyMade }: { cozy?: boolean; onlyMade?: boolean }): { edits?: WorldEdits } =>
+  cozy || onlyMade
+    ? { edits: { editsVersion: 1, ...(cozy ? { cozy: true } : {}), ...(onlyMade ? { onlyMade: true } : {}) } }
+    : {};
 const COZY_ASK =
   "This is a cozy world. Leave out war, violence, killing, weapons and monsters. Give its places, groups and people everyday work, friendships, rivalries, traditions and small troubles.";
+const ONLY_MADE_ASK =
+  "Use only the settlements, places, groups and people this description speaks of. Do not invent others.";
 
 export async function gameWorldsRoutes(app: FastifyInstance) {
   const store = createGameWorldsStorage(app.db);
@@ -136,37 +144,86 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       updatedAt: row.updatedAt,
     };
   };
-  /** Adds the people a world's description speaks of to a world just written: how many, or null when they could not
-   *  be written and the world is as it was. */
-  const addDescribedPeople = async (
-    row: GameWorldRow,
+  /** Adds what a world's description speaks of to a world just written, one part at a time: how many of each, or null
+   *  for a part that could not be written. The world is kept already, so nothing that fails here can lose it. */
+  const addDescribed = async (
+    first: GameWorldRow,
+    parts: ReadonlyArray<"places" | "people" | "quests">,
     asked: { setting: string; connectionId?: string },
     abort: (timeoutMs: number, label: string) => AbortSignal,
-  ): Promise<{ row: GameWorldRow; people: number | null }> => {
-    try {
-      const read = readRow(row);
-      if (!read) return { row, people: null };
-      const written = await writeWorldPart(
-        {
-          part: "people",
-          ask: asked.setting,
-          described: true,
-          game: read.game,
-          story: null,
-          ...(asked.connectionId ? { connectionId: asked.connectionId } : {}),
-        },
-        abort,
-      );
-      if (written instanceof GameRouteRefusal || !("people" in written)) return { row, people: null };
-      if (!written.people.length) return { row, people: 0 };
-      const { world: _world, frozen: _frozen, compiled: _compiled, ...inputs } = read.game;
-      const file = kept(row.name, { ...inputs, edits: { editsVersion: 1, addedPeople: written.people } }, null);
-      const updated = "refused" in file ? null : await store.update(row.id, () => file);
-      return updated && "row" in updated ? { row: updated.row, people: written.people.length } : { row, people: null };
-    } catch (error) {
-      logger.warn(error, "[game/worlds] %s: the people it describes could not be written", row.id);
-      return { row, people: null };
+  ) => {
+    let row = first;
+    const made: Partial<Record<(typeof parts)[number], number | null>> = {};
+    for (const part of parts) {
+      made[part] = null;
+      try {
+        const read = readRow(row);
+        if (!read) continue;
+        const { game, story } = read;
+        // A kit whose innermost places are the settlements has nothing smaller to put on the map.
+        if (part === "places" && !game.kit.layers[game.kit.layers.findIndex((layer) => layer.settlements) + 1]) {
+          made[part] = 0;
+          continue;
+        }
+        const written = await writeWorldPart(
+          {
+            part,
+            ask: asked.setting,
+            described: true,
+            game,
+            story,
+            ...(asked.connectionId ? { connectionId: asked.connectionId } : {}),
+          },
+          abort,
+        );
+        if (written instanceof GameRouteRefusal) continue;
+        const { world: _world, frozen: _frozen, compiled: _compiled, ...inputs } = game;
+        const edits = { ...game.edits, editsVersion: game.edits?.editsVersion ?? (1 as const) };
+        let next = story;
+        let count = 0;
+        if ("places" in written) {
+          count = written.places.length;
+          edits.added = [...(edits.added ?? []), ...written.places];
+        } else if ("people" in written) {
+          count = written.people.length;
+          if (count) edits.addedPeople = [...(edits.addedPeople ?? []), ...written.people];
+          if (written.player) edits.player = written.player;
+          // Whoever the description has travel with the player joins as the game starts.
+          if (written.companions) {
+            const grown = { ...inputs, edits };
+            const checked = checkStoryScript(
+              { ...grown, world: compileGameWorld(grown) },
+              { storyVersion: 1, ...story, companions: written.companions.map((person) => ({ person })) },
+            );
+            if (checked.ok) next = checked.story;
+          }
+        } else if ("quests" in written) {
+          count = written.quests.length;
+          const checked = checkStoryScript(game, {
+            storyVersion: 1,
+            ...story,
+            ...(written.endings ? { endings: written.endings } : {}),
+            ...(written.choices ? { choices: written.choices } : {}),
+            ...(written.twists ? { twists: written.twists } : {}),
+            ...(written.intro ? { intro: written.intro } : {}),
+            quests: written.quests,
+          });
+          if (!checked.ok) continue;
+          next = checked.story;
+        }
+        const file =
+          count || ("people" in written && written.player) ? kept(row.name, { ...inputs, edits }, next) : null;
+        if (file) {
+          const updated = "refused" in file ? null : await store.update(row.id, () => file);
+          if (!updated || !("row" in updated)) continue;
+          row = updated.row;
+        }
+        made[part] = count;
+      } catch (error) {
+        logger.warn(error, "[game/worlds] %s: the %s it describes could not be written", row.id, part);
+      }
     }
+    return { row, made };
   };
   /** The world by id, read; a 404 sent when there is none (or it no longer reads). */
   const worldOr404 = async (id: string, reply: { status: (code: number) => { send: (body: unknown) => unknown } }) => {
@@ -195,6 +252,8 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         seed: z.number().int().min(0).max(0xffffffff).optional(),
         grounding: z.enum(WORLD_GROUNDINGS).optional(),
         cozy: z.boolean().optional(),
+        /** Only the places and people the maker describes or makes (`edits.onlyMade`). */
+        onlyMade: z.boolean().optional(),
       })
       .safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: "A world needs a name and a setting kit." });
@@ -218,7 +277,7 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           seed,
           grounding: body.data.grounding ?? "expand",
           brief: brief.brief,
-          ...(body.data.cozy ? { edits: COZY_EDITS } : {}),
+          ...editsOf(body.data),
         },
         null,
       ),
@@ -267,14 +326,18 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         scale: z.enum(WORLD_SCALES).optional(),
         /** A cozy world (`edits.cozy`): it is written without fights, weapons or war too. */
         cozy: z.boolean().optional(),
+        /** Only the places and people the maker describes or makes (`edits.onlyMade`). */
+        onlyMade: z.boolean().optional(),
         grounding: z.enum(WORLD_GROUNDINGS).optional(),
+        /** A main questline is written for it too. */
+        quests: z.boolean().optional(),
         connectionId: z.string().min(1).optional(),
       })
       .safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: "A world needs a name and a description." });
-    const { name, connectionId, cozy } = body.data;
+    const { name, connectionId, cozy, onlyMade } = body.data;
     const asked = {
-      setting: cozy ? `${body.data.setting}\n\n${COZY_ASK}` : body.data.setting,
+      setting: [body.data.setting, cozy && COZY_ASK, onlyMade && ONLY_MADE_ASK].filter(Boolean).join("\n\n"),
       genre: body.data.genre || "As the setting says",
       tone: body.data.tone || "As the setting says",
       ...(connectionId ? { connectionId } : {}),
@@ -292,7 +355,18 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       kit = written.kit;
     }
     if (body.data.scale) kit = { ...kit, scale: body.data.scale };
-    const written = await writeWorldBrief({ ...asked, kit, grounding: body.data.grounding ?? "expand" }, abort);
+    // The year begins when the description says the story does (Sonnet builder playtest, 2027-01-01: October 1928 began on
+    // March 1).
+    kit = worldKitStarted(
+      kit,
+      "",
+      undefined,
+      kit.calendar.start ?? worldCalendarStartDescribed(kit, body.data.setting ?? ""),
+    );
+    const written = await writeWorldBrief(
+      { ...asked, kit, grounding: body.data.grounding ?? (onlyMade ? "strict" : "expand") },
+      abort,
+    );
     if (written instanceof GameRouteRefusal) return reply.status(written.status).send(written.body);
     const seed = body.data.seed ?? Math.floor(Math.random() * 0xffffffff);
     const file = kept(
@@ -302,16 +376,26 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
         seed,
         grounding: body.data.grounding ?? "expand",
         brief: written.brief,
-        ...(cozy ? { edits: COZY_EDITS } : {}),
+        ...editsOf(body.data),
       },
       null,
     );
     if ("refused" in file) return reply.status(400).send({ error: file.refused });
     const row = await store.create(name, file.file);
     logger.info("[game/worlds] %s: written by the model", row.id);
-    // Then the people the description speaks of. The world is kept already, so nothing that fails here can lose it.
-    const { row: peopled, people } = await addDescribedPeople(row, asked, abort);
-    return { world: summary(peopled), people, notes: written.repairs };
+    // Then the places and people the description speaks of, and the questline between them.
+    const parts = ["places", "people", ...(body.data.quests ? (["quests"] as const) : [])] as const;
+    const { row: filled, made } = await addDescribed(row, parts, asked, abort);
+    // The places the brief itself put inside a settlement were described too.
+    const whole = readRow(filled)?.game;
+    const depth = whole?.kit.layers.findIndex((layer) => layer.settlements) ?? 0;
+    const inside = whole?.world.places.filter((place) => place.named && place.depth > depth).length ?? 0;
+    return {
+      world: summary(filled),
+      ...made,
+      ...(made.places === null ? {} : { places: Math.max(made.places ?? 0, inside) }),
+      notes: written.repairs,
+    };
   });
 
   // PUT /api/game-worlds/:id {name}
@@ -572,6 +656,31 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
       .parse(req.query);
     const setting = marinaraWorldBestiarySetting(kit, family);
     return { creatures: setting ? marinaraBestiaryNames(setting) : [] };
+  });
+
+  // POST /danger {kit, family, foes}: how hard a group of enemies is for parties of one to six, by the Engine's own rules.
+  app.post("/danger", { config: { rateLimit: GAME_WORLDS_RATE_LIMIT } }, async (req, reply) => {
+    const asked = z
+      .object({
+        kit: z.string().max(80).default(""),
+        family: z.string().max(40).default(""),
+        foes: z
+          .array(
+            z.object({
+              creature: z.string().min(1).max(200),
+              name: z.string().max(200).optional(),
+              count: z.number().int().min(1).max(99).optional(),
+              level: z.number().int().min(1).max(40).optional(),
+              tier: z.enum(["minion", "standard", "elite", "boss"]).optional(),
+            }),
+          )
+          .min(1)
+          .max(20),
+      })
+      .safeParse(req.body);
+    if (!asked.success) return reply.status(400).send({ error: "These enemies can't be read." });
+    const setting = marinaraWorldBestiarySetting(asked.data.kit, asked.data.family);
+    return { danger: setting ? placedFoesDanger(setting, asked.data.foes) : null };
   });
 
   app.get<{ Params: { id: string } }>(

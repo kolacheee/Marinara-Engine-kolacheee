@@ -2,9 +2,10 @@
 // The rest of the bestiary's beasts: most are a four-legged body (creatures.js quad) with proportions, a head and a few
 // parts of their own. Loaded where every creature is wanted (the battle board), not with the towns.
 import * as THREE from 'three';
-import { FAUNA, stretched } from './fauna.js';
+import { FAUNA, HORNS, stretched } from './fauna.js';
 import { BEAR, DOE, DONKEY, DRAGON, ELK, HIPPO, RAT, STAG, wingsOf } from './bases.js';
-import { FORMS } from './form.js';
+import { FORMS, along } from './form.js';
+import { bone, hollow, lump as knob } from './anatomy.js';
 import { SKULLS } from './skulls.js';
 import { tortoiseshell } from './shell.js';
 import { SMALL } from './small.js';
@@ -14,6 +15,7 @@ import { ball, sheet, smooth } from './anime.js';
 import { addBeasts, CREATURES, WORKSHOP } from './creatures.js';
 import { KIN, TAILOR } from './folk.js';
 import { SHAPES } from './peoples.js';
+import { beaked, nostrils } from './animal-folk.js';
 import { egg, limb } from './sculpt.js';
 import { HEAVY } from './beast-motion.js';
 /** where a lion's mane grows: from the withers and the breast forward, with a ragged edge */
@@ -24,21 +26,11 @@ const { put, tie, quad, quadRig, mane, wing, QUADS, RIGS, K, SKIN, HORN, DARK } 
 const plain = (slot) => m(slot, 'plain');
 
 // ---------------------------------------------------------------- heads the peoples have no use for
-const nostrils = (p, x, y, z, r = .022) => twice(p, (s) => lump(p, [s * x, y, z], [r, r * .8, r], DARK));
 Object.assign(KIN, {
-  /** a white face with a band through each eye */
-  badgerhead: (p) => { beastHead(p, { lumps: [egg(0, .54, -.06, .33, .28, .36), egg(.17, .36, .04, .17, .17, .22, .12), limb([0, .43, .12], [0, .27, .64], .19, .07, .16, 1.05), limb([0, .23, .12], [0, .19, .5], .1, .045, .03), egg(0, .1, -.02, .2, .2, .18, .14)], light: (x, y, z) => x < .075 - z * .03 || y < .335 - z * .05, lip: [[0, .2, .63], [.035, .19, .54], [.08, .2, .42]], lipR: .008 }); H(p, ball(.055, .042, .042).translate(0, .3, .7), m('dark', 'plain')); },
-  horsehead: (p) => { beastHead(p, { lumps: [egg(0, .62, -.08, .26, .29, .33), egg(.14, .4, -.02, .13, .24, .24, .12), browed(.16, .64, .14, .085), limb([0, .52, .12], [0, .2, .66], .165, .1, .12, .95), limb([0, .3, .08], [0, .1, .56], .12, .07, .05, 1), egg(0, .1, -.05, .2, .24, .22, .14)], light: (x, y, z) => z > .62 - y * .3, lip: [[0, .085, .7], [.05, .095, .66], [.09, .13, .56], [.11, .17, .46]] }); nostrils(p, .055, .235, .745); },
-  deerhead: (p) => { beastHead(p, { lumps: [egg(0, .6, -.07, .27, .28, .33), egg(.14, .4, .0, .13, .2, .2, .12), browed(.17, .62, .15, .08), limb([0, .47, .14], [0, .27, .6], .145, .07, .12, .95), limb([0, .28, .1], [0, .2, .52], .1, .05, .04, 1), egg(0, .1, -.04, .18, .22, .19, .14)], light: (x, y, z) => y < .3 && z > .0 || z > .6, nose: [.3, .66, .05, .036], lip: [[0, .195, .63], [.045, .2, .57], [.08, .225, .44], [.11, .25, .34]] }); },
-  goathead: (p) => { KIN.deerhead(p); H(p, pipe([[0, .15, .5], [0, .02, .5], [0, -.12, .44]], [.05, .045, .004], { n: 8, seg: 8 }), plain('inner'), { jaw: 1 }); },
-  crochead: (p) => { beastHead(p, { lumps: [egg(0, .5, -.1, .29, .22, .34), egg(.18, .38, -.02, .14, .15, .22, .12), egg(.17, .63, .06, .09, .09, .12, .06), limb([0, .4, .1], [0, .3, .86], .18, .1, .1, 1.35), egg(0, .37, .84, .1, .07, .1, .06), limb([0, .24, .08], [0, .2, .8], .13, .07, .03, 1.45), egg(0, .1, -.06, .24, .22, .24, .14)], light: (x, y, z) => y < .27 && z > -.15, lip: [[0, .255, .95], [.1, .255, .84], [.14, .26, .6], [.2, .285, .32], [.24, .33, .1]] }); twice(p, (s) => { lump(p, [s * .05, .435, .86], [.02, .014, .02], DARK); for (const z of [.8, .68, .56, .44]) H(p, pipe([[s * (.115 + (.8 - z) * .13), .285, z], [s * (.12 + (.8 - z) * .13), .2, z + .008]], [.018, .002], { n: 4, seg: 6 }), plain('linen')); }); },
-  apehead: (p) => { beastHead(p, { lumps: [egg(0, .6, -.1, .33, .36, .36), egg(0, .8, -.12, .16, .2, .3, .12), egg(.19, .4, .06, .16, .2, .2, .12), browed(.15, .62, .24, .11), egg(0, .63, .26, .22, .07, .1, .06), limb([0, .38, .16], [0, .3, .38], .2, .165, .12, 1.15), egg(0, .1, -.04, .26, .26, .26, .14)], light: (x, y, z) => z > .1 && y < .6 && x < .27 && y > .12, lip: [[0, .27, .55], [.08, .265, .52], [.15, .28, .42], [.19, .31, .3]] }); nostrils(p, .035, .4, .5, .024); twice(p, (s) => lump(p, [s * .35, .54, -.04], [.045, .085, .06], plain('inner'))); },
   rexhead: (p) => { beastHead(p, { lumps: [egg(0, .56, -.1, .27, .3, .38), egg(.17, .42, .02, .14, .2, .26, .12), browed(.17, .7, .14, .09), limb([0, .5, .1], [0, .4, .66], .21, .15, .1, 1.05), limb([0, .22, .06], [0, .19, .58], .15, .095, .035, 1.15), egg(0, .1, -.08, .24, .28, .26, .14)], light: (x, y, z) => y < .26 && z > -.12, lip: [[0, .285, .8], [.1, .28, .7], [.155, .275, .5], [.2, .3, .24], [.22, .35, .06]] }); twice(p, (s) => { lump(p, [s * .07, .52, .77], [.02, .016, .02], DARK); for (const z of [.7, .58, .46, .34]) H(p, pipe([[s * (.12 + (.7 - z) * .14), .31, z], [s * (.125 + (.7 - z) * .14), .19, z + .01]], [.024, .002], { n: 4, seg: 6 }), plain('linen')); }); },
   hippohead: (p) => { beastHead(p, { lumps: [egg(0, .58, -.12, .28, .27, .34), egg(.13, .42, .0, .14, .18, .24, .12), browed(.17, .7, .06, .08), limb([0, .5, .06], [0, .4, .56], .19, .17, .1, 1.2), egg(.13, .42, .66, .12, .13, .13, .08), limb([0, .22, .06], [0, .19, .58], .14, .13, .05, 1.35), egg(0, .1, -.08, .24, .26, .24, .14)], light: (x, y, z) => y < .29 && z > -.1, lip: [[0, .285, .8], [.12, .275, .75], [.2, .27, .56], [.22, .3, .3], [.23, .34, .1]] }); nostrils(p, .1, .54, .72, .03); twice(p, (s) => { lump(p, [s * .17, .74, .15], [.075, .07, .07], SKIN); lump(p, [s * .2, .755, .2], [.036, .042, .032], DARK); lump(p, [s * .215, .775, .228], [.012, .012, .01], plain('linen')); for (const [x, z, l] of [[.12, .7, .13], [.05, .73, .07]]) H(p, pipe([[s * x, .2, z], [s * x * 1.1, .2 + l, z + .01]], [.03, .012], { n: 4, seg: 7 }), plain('linen'), { jaw: 1 }); }); },
-  gooseheads: (p) => { beastHead(p, { lumps: [egg(0, .55, -.05, .27, .28, .33), egg(.1, .42, .06, .15, .17, .19, .12), browed(.12, .6, .18, .07), limb([0, .46, .18], [0, .43, .36], .13, .1, .1), egg(0, .1, -.04, .17, .22, .18, .14)], light: () => false }); beaked(p, [[0, .47, .34], [0, .44, .52], [0, .4, .7]], [.11, .085, .05], .55); },
   cranehead: (p) => { beastHead(p, { lumps: [egg(0, .55, -.05, .24, .25, .3), egg(.09, .44, .06, .14, .15, .17, .12), browed(.11, .59, .16, .065), limb([0, .48, .16], [0, .46, .32], .11, .07, .1), egg(0, .1, -.04, .14, .22, .15, .14)], light: (x, y) => y < .4 }); beaked(p, [[0, .48, .3], [0, .46, .6], [0, .42, .98]], [.065, .042, .004], .8); },
 });
-function beaked(p, pts, r, flat) { H(p, pipe(pts.map(([x, y, z]) => [x, y + .02, z]), r, { n: 10, seg: 10, flat, front: [0, 1, 0] }), HORN); H(p, pipe(pts.map(([x, y, z], i) => [x, y - .035, z - i * .02]), r.map((q) => q * .85), { n: 10, seg: 10, flat: flat * .7, front: [0, 1, 0] }), HORN, { jaw: 1 }); twice(p, (s) => lump(p, [s * r[0] * .5, pts[0][1] + r[0] * .55, lerp(pts[0][2], pts[1][2], .5)], [.012, .01, .025], DARK)); }
 
 const horn = (list, slot) => (p) => { for (const [pts, r, two = 1] of list) for (const s of two ? [-1, 1] : [1]) H(p, pipe(flip(pts, s), r, { n: 12, seg: 9 }), slot ? plain(slot) : HORN); };
 Object.assign(KIN, {
@@ -124,7 +116,7 @@ const HORSEMANE = [[0, 2.12, .82], [0, 2.0, .72], [0, 1.84, .62], [0, 1.66, .53]
 const flowing = (x, y, z) => { const near = smooth(.36, .56, z); return [x * lerp(1.2, 4.5, near), (y - .86) * lerp(.8, 4.5, near) - .55, lerp(-1, -.8, near)]; };
 QUADS.lion.shag = [{ n: 1150, l: .24, w: .0125, lift: .3, curl: .35, stray: .26, where: maned, flow: flowing }];
 QUADS.lion = stretched(QUADS.lion, 0.08, QUADS.lion.h); QUADS.wolf = stretched(QUADS.wolf, 0.05, QUADS.wolf.h);
-const HORSEHAIR = (slot) => [{ n: 760, l: .28, w: .015, slot, lift: .06, curl: .2, stray: .25, where: (x, y, z) => smooth(.36, .44, z) * smooth(.9, .84, z) * smooth(1.26, 1.36, y - (z - .34) * .62), flow: (x, y, z) => [Math.abs(x) < .05 ? Math.sign(x) * .9 : 0, -1.4, -.3], hang: .35 }, { n: 150, l: .22, w: .006, slot, lift: .1, curl: .2, stray: .5, where: (x, y, z) => smooth(.055, .03, Math.abs(x)) * smooth(.82, .85, z) * smooth(1.6, 1.64, y), flow: () => [.1, -.8, 1], hang: .3 }, { n: 420, l: .5, w: .012, slot, lift: .03, curl: .12, stray: .1, tail: 1, where: (x, y, z) => smooth(-.54, -.6, z) * smooth(.62, .7, y), flow: () => [0, -1, -.06], hang: .85 }];
+const HORSEHAIR = (slot) => [{ n: 520, l: .08, w: .022, slot, lift: .02, curl: .05, stray: .08, where: (x, y, z) => smooth(.38, .44, z) * smooth(.9, .84, z) * smooth(1.28, 1.36, y - (z - .34) * .62) * smooth(-.016, -.01, x) * smooth(.045, .025, x), flow: () => [1, -.5, -.35], hang: .1 }, { n: 900, l: .28, w: .015, slot, lift: .06, curl: .2, stray: .25, where: (x, y, z) => smooth(.36, .44, z) * smooth(.9, .84, z) * smooth(1.26, 1.36, y - (z - .34) * .62) * smooth(-.016, -.01, x), flow: (x, y, z) => [.35 + smooth(.03, -.03, x) * .75, -1.6, -.3], hang: .35 }, { n: 150, l: .22, w: .006, slot, lift: .1, curl: .2, stray: .5, where: (x, y, z) => smooth(.055, .03, Math.abs(x)) * smooth(.82, .85, z) * smooth(1.6, 1.64, y), flow: () => [.1, -.8, 1], hang: .3 }, { n: 420, l: .5, w: .012, slot, lift: .03, curl: .12, stray: .1, tail: 1, where: (x, y, z) => smooth(-.54, -.6, z) * smooth(.62, .7, y), flow: () => [0, -1, -.06], hang: .85 }];
 for (const [k, slot] of Object.entries({ horse: 'fur', unicorn: 'fur', pegasus: 'fur' })) QUADS[k].shag = HORSEHAIR(slot);
 // made of others: whose body, whose coat (mixed.js has the rest)
 const LIONWING = [[.1, .88, .17], [.5, 1.4, -.02], [1.1, 1.02, -.42]], HORSEWING = [[.12, 1.26, .22], [.62, 1.9, -.02], [1.36, 1.42, -.54]];
@@ -188,3 +180,43 @@ Object.assign(CREATURES, {
 const PAINTED = { made: { skin: 'coat', inner: 'coat', fur: 'coat', dark: 'nap', horn: 'horn' } };
 CREATURES.doe = { ...CREATURES.deer };
 for (const n of ['elk', 'donkey', 'deer', 'doe']) Object.assign(CREATURES[n], PAINTED);
+
+// ---------------------------------------------------------------- the farm's animals (a company keeps them in pens and byres)
+// Bred from the wild ones: a ewe from the ram, a cow and a water buffalo from the bull, a pig from the boar. `at` reads a
+// coat in shoulder heights, as the wild ones were written.
+const atH = (h, f) => (x, y, z, ...r) => f(x / h, y / h, z / h, ...r), sm = smooth, { abs: ab, sin: sn, max: mx, min: mn } = Math;
+HORNS.cow = [{ pts: [[0.12, 0.19, 0.1], [0.22, 0.22, 0.13], [0.28, 0.3, 0.17], [0.27, 0.37, 0.2]], r: [0.045, 0.036, 0.024, 0.004] }];
+HORNS.buffalo = [{ pts: [[0.11, 0.2, 0.08], [0.3, 0.24, 0.02], [0.52, 0.24, -0.1], [0.66, 0.3, -0.26], [0.64, 0.4, -0.42], [0.56, 0.46, -0.5]], r: [0.07, 0.066, 0.056, 0.042, 0.026, 0.004] }];
+{ const ram = QUADS.ram, bull = QUADS.bull, boar = QUADS.boar;
+  // wool to the knees and over the poll, the face and shanks bare and dark
+  const woolly = (x, y, z) => mx(sm(0.6, 0.64, z - 0.12 * (y - 1.0)), sm(0.46, 0.36, y));
+  QUADS.sheep = { ...ram, horns: undefined, paint: atH(ram.h, (x, y, z, leg) => ['skin', 'fur', mn(1, woolly(x, y, z) + 0.9 * leg * sm(0.55, 0.42, y))]),
+    fur: (x, y, z, hx, hy, hz) => (hz > 0.4 ? 0.004 : y < 0.42 ? 0.002 : 0.03 + 0.045 * sm(0.42, 0.6, y) * sm(0.5, 0.42, z) + 0.01 * (sn(x * 90) * sn(z * 80) + 1)) };
+  // black and white in patches, a pale muzzle, short horns
+  const patch = (x, y, z) => sm(0.15, 0.35, sn(z * 7.3 + 1.1) * sn(y * 6.1 + x * 3 + 0.4) + 0.4 * sn(z * 13 - y * 9));
+  QUADS.cow = { ...bull, horns: 'cow', neckR: bull.neckR * 0.8, paint: atH(bull.h, (x, y, z, leg) => { const p = patch(x, y, z) * (1 - 0.8 * sm(0.5, 0.3, y) * leg); return z > 0.62 ? ['skin', 'inner', 0.6 * sm(0.75, 0.85, z)] : ['skin', 'fur', p]; }),
+    fur: (x, y, z, hx, hy, hz) => (hz > 0.42 ? 0.003 : y < 0.1 ? 0 : 0.006) };
+  QUADS.buffalo = { ...bull, horns: 'buffalo', paint: atH(bull.h, (x, y, z, leg) => ['skin', 'fur', mn(1, 0.35 + 0.5 * leg * sm(0.5, 0.2, y) + 0.2 * sm(0.6, 0.9, z))]),
+    fur: (x, y, z, hx, hy, hz) => (hz > 0.42 ? 0.002 : y < 0.1 ? 0 : 0.003) };
+  // a pig: pink and near hairless, no bristled ridge, the tail in a curl
+  SKULLS.pig = { ...SKULLS.boar, horns: [], lumps: [knob(0, 0.03, 0.18, 0.18, 0.2, 0.22), knob(0, 0.1, 0.34, 0.125, 0.1, 0.18, 0.08), bone([0.13, -0.05, 0.22], [0.09, -0.03, 0.46], 0.1, 0.07, 0.07), bone([0, 0.0, 0.4], [0, -0.03, 0.66], 0.15, 0.12, 0.07, 0.95), bone([0, 0.08, 0.42], [0, 0.04, 0.64], 0.05, 0.045, 0.04, 1.1), knob(0.12, -0.14, 0.2, 0.12, 0.16, 0.2, 0.08), hollow(knob(0.108, 0.07, 0.45, 0.024, 0.02, 0.03), 0.03)], jaw: [bone([0, -0.16, 0.25], [0, -0.13, 0.56], 0.085, 0.05, 0.03, 1.1)], teeth: [], dim: () => 0, nose: { at: [0, -0.03, 0.775], r: [0.115, 0.1, 0.04], slot: 'inner' }, ears: { ...SKULLS.boar.ears, tip: [0.26, 0.3, 0.26], w: 0.1, fold: 0.2, point: 0.5, open: [0.5, 0.8, 0.3] } };
+  // a pig's body: the boar's with a belly that hangs low, so the legs show short and stout
+  const stout = (rows) => rows?.map(([a, y, b, n, w, ...r]) => [(a + b) / 2 + ((a - b) / 2) * 1.3, y, (a + b) / 2 - ((a - b) / 2) * 1.3, n, w * 1.3, ...r]);
+  FORMS.pig = { ...FORMS.boar, fore: stout(FORMS.boar.fore), hind: stout(FORMS.boar.hind),
+    trunk: along([[-0.62, 0.62, 0.5, 0.04], [-0.6, 0.72, 0.42, 0.12], [-0.54, 0.81, 0.34, 0.19], [-0.36, 0.88, 0.27, 0.235], [-0.18, 0.9, 0.25, 0.25], [0, 0.9, 0.25, 0.25], [0.16, 0.89, 0.27, 0.24], [0.3, 0.87, 0.3, 0.225], [0.42, 0.84, 0.34, 0.2], [0.52, 0.79, 0.4, 0.16], [0.58, 0.72, 0.48, 0.11]]),
+    neck: [[0.3, 0.87, 0.42, 0.36, 0.2, 0], [0.46, 0.84, 0.55, 0.4, 0.19, 0], [0.6, 0.8, 0.66, 0.44, 0.17, 0]], more: [] };
+  QUADS.pig = { ...boar, form: 'pig', skull: 'pig', flow: undefined, headL: boar.headL * 0.86, paint: atH(boar.h, (x, y, z, leg) => ['skin', 'inner', 0.5 * sm(0.5, 0.36, y) * sm(0.14, 0.05, ab(x)) + 0.15 * leg]),
+    fur: (x, y, z, hx, hy, hz) => (y < 0.1 ? 0 : 0.0025),
+    tail: { pts: [[0, 0.66, -0.58], [0.03, 0.66, -0.63], [0.06, 0.62, -0.63], [0.05, 0.58, -0.6], [0.01, 0.6, -0.6], [0.0, 0.64, -0.64]].map((q) => q.map((c) => c * boar.h)), r: [0.018, 0.015, 0.013, 0.011, 0.009, 0.003].map((c) => c * boar.h), slot2: 'skin' } };
+}
+Object.assign(CREATURES, {
+  sheep: K({ skin: '#e6ddc8', fur: '#2e2824', inner: '#d8ccb6', dark: '#1e1a18', horn: '#5a5048' }, BROWN, PAINTED),
+  cow: K({ skin: '#f0ebe2', fur: '#222022', inner: '#e0b8b0', dark: '#1a1818', horn: '#e0d4b8' }, BROWN, PAINTED),
+  buffalo: K({ skin: '#4a4a4e', fur: '#2a2a2e', inner: '#6a6468', dark: '#18181a', horn: '#3a3632' }, BROWN, PAINTED),
+  pig: K({ skin: '#e8b0a0', fur: '#d89888', inner: '#f0c8bc', dark: '#c88a7c', horn: '#e8d8c8' }, { ...BROWN, size: .07 }, { made: { skin: 'matte', inner: 'matte', fur: 'matte', dark: 'nap', horn: 'horn' } }),
+});
+Object.assign(CREATURES, {
+  hen: K({ skin: '#a85a30', fur: '#6a3420', inner: '#e0b070', dark: '#1e2424', horn: '#e8b050', accent: '#cc2e34' }, { eye: 'round', iris: '#d89030', size: .08 }, { made: { skin: 'coat', inner: 'coat', fur: 'coat', horn: 'horn', dark: 'nap', accent: 'damp' } }),
+  duck: K({ skin: '#8a6e50', fur: '#5a4634', inner: '#cdb894', dark: '#2a2420', horn: '#e89a40', accent: '#3a5a9a' }, { eye: 'round', iris: '#2a2020', size: .07 }, { made: { skin: 'coat', inner: 'coat', fur: 'coat', horn: 'horn', dark: 'nap', accent: 'coat' } }),
+});
+addBeasts({ sheep: beast('sheep'), cow: beast('cow'), buffalo: beast('buffalo'), pig: beast('pig') });

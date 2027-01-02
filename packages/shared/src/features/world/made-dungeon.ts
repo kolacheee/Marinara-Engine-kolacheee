@@ -278,7 +278,7 @@ export type GameDungeonUse =
       /** What a chest held, to go into the party's bags. */
       holds?: GameDungeonChest["holds"];
       money?: string;
-      trap?: { what: string; dc: number };
+      trap?: { what: string; dc: number; said?: string };
     };
 
 /** The party opens a door or a chest: with the key it carries (`carries` answers a key's name), or with none where it is
@@ -317,17 +317,24 @@ export function openGameDungeonThing(
   };
 }
 
+/** What the Game Master is told of a trap that went off: how it ended, or that it is theirs to resolve. */
+export const dungeonTrapSettled = (said: string | undefined): string =>
+  said
+    ? `The Engine has settled it: ${said} Describe exactly that, with no roll and no more harm.`
+    : "Resolve it by the rules (a save, or its harm) and describe it.";
+
 /** What a use did, for the Game Master and the story: joined to the walk not yet told. */
 export function gameDungeonUseLine(use: Extract<GameDungeonUse, { ok: true }>): string {
   const held = [
     ...(use.holds ?? []).map((each) => (each.count > 1 ? `${each.count} ${each.item}` : each.item)),
     ...(use.money ? [use.money] : []),
   ];
-  return `They opened the ${use.name}${use.key ? ` with the ${use.key}` : ""}${
+  const plain = (name: string) => name.replace(/^the /iu, "");
+  return `They opened the ${plain(use.name)}${use.key ? ` with the ${plain(use.key)}` : ""}${
     use.holds ? (held.length ? ` and took ${held.join(", ")}, in their bags already` : " and found it empty") : ""
   }.${
     use.trap
-      ? ` It was trapped, and the trap went off: ${use.trap.what} (DC ${use.trap.dc}). Resolve it by the rules (a save, or its harm) and describe it.`
+      ? ` It was trapped, and the trap went off: ${use.trap.what} (DC ${use.trap.dc}). ${dungeonTrapSettled(use.trap.said)}`
       : ""
   }`;
 }
@@ -453,7 +460,7 @@ export function madeDungeonPromptText(map: GameDungeonMap, skills: readonly stri
 /** What a walk's news from a hand-made map is, joined to the walk's own line. */
 export function madeDungeonWalkText(walk: GameDungeonWalk): string {
   const trap = walk.trap
-    ? ` They set off a hidden trap${walk.trap.what ? `: ${walk.trap.what}` : ""} (DC ${walk.trap.dc}). Their walk stopped there. Resolve it by the rules (a save, or its harm) and describe it.`
+    ? ` They set off a hidden trap${walk.trap.what ? `: ${walk.trap.what}` : ""} (DC ${walk.trap.dc}). Their walk stopped there. ${dungeonTrapSettled(walk.trap.said)}`
     : "";
   return `${trap}${(walk.did ?? []).map((line) => ` ${line}`).join("")}`;
 }

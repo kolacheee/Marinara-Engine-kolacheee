@@ -51,7 +51,8 @@ const long = Array.from({ length: 20 }, (_, at) => [
   ...Array.from({ length: 30 }, (_, n) => damage("rowan", n % 2 ? "leader" : "archer", "Longsword", 1)),
 ]).flat();
 const told = rulesetFightTold(long, nameOf);
-assert.equal(told.length, 6, "the end of a long fight");
+assert.equal(told.length, 7, "the end of a long fight, and a line for what came before");
+assert.match(told[0]!, /^Rounds 1 to 14, in short: Rowan hurt Goblin archer 210 times \(210 in all\); Rowan hurt /u);
 assert.ok(told.every((line) => line.length < 450));
 assert.match(told.at(-1)!, /^Round 20: … Rowan hurt /u);
 const shifted = [
@@ -62,5 +63,12 @@ assert.deepEqual(rulesetFightTold(shifted, nameOf), [], "without its words a con
 assert.deepEqual(
   rulesetFightTold(shifted, nameOf, () => "In war form"),
   ["Round 1: Elin is now: In war form."],
+);
+assert.deepEqual(
+  rulesetFightTold(
+    [{ type: "symbol-spend", label: "It costs strength" }, damage("rowan", "archer", "It costs strength", 1)],
+    nameOf,
+  ),
+  ["Round 1: Goblin archer took 1 from It costs strength."],
 );
 console.log("Fight account regressions passed.");

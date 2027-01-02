@@ -22,11 +22,13 @@ export function QuestTimeLeft({ left }: { left: StoryTimeLeft }) {
       ? undefined
       : hours === 0
         ? t("game.quests.left.none")
-        : days && hours % 24
-          ? t("game.quests.left.both", { days, hours: hours % 24 })
-          : days
-            ? t("game.quests.left.days", { count: days })
-            : t("game.quests.left.hours", { count: hours });
+        : left.minutes! < 120
+          ? t("game.quests.left.minutes", { count: left.minutes })
+          : days && hours % 24
+            ? t("game.quests.left.both", { days, hours: hours % 24 })
+            : days
+              ? t("game.quests.left.days", { count: days })
+              : t("game.quests.left.hours", { count: hours });
   const turns = left.turns === undefined ? undefined : t("game.quests.left.turns", { count: left.turns });
   return (
     <span className={cn("inline-flex items-center gap-1", isShort(left) && "text-amber-200")}>
@@ -99,6 +101,11 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
             {t(followed ? "game.quests.followed" : "game.quests.follow")}
           </button>
         </div>
+        {quest.past ? (
+          <ul className="mt-1 flex flex-col gap-1">
+            {quest.past.map((text, index) => goalLine({ text, state: "done" }, index))}
+          </ul>
+        ) : null}
         {quest.goals ? (
           <ul className="mt-1 flex flex-col gap-1 text-white/85">{quest.goals.map(goalLine)}</ul>
         ) : (
@@ -154,6 +161,7 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
         <Icon size={14} aria-label={t(`game.quests.${quest.outcome}`)} className="mt-0.5 shrink-0" />
         <span>
           <b className="text-white/70">{quest.name}</b>
+          {quest.late ? <span className="block text-white/70">{t("game.quests.late")}</span> : null}
           {quest.note ? <span className="block text-white/50">{quest.note}</span> : null}
         </span>
       </li>
@@ -164,7 +172,9 @@ export function QuestLog({ chatId, turnKey }: { chatId: string; turnKey: string 
       {data.open.length ? (
         <ul className="flex flex-col gap-2">{data.open.map(open)}</ul>
       ) : (
-        <p className="py-4 text-center text-xs text-white/50">{t("game.quests.none")}</p>
+        <p className="py-4 text-center text-xs text-white/50">
+          {t(data.waiting ? "game.quests.next" : "game.quests.none")}
+        </p>
       )}
       {data.ended.length ? (
         <section className="flex flex-col gap-2">

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { showConfirmDialog } from "../../lib/app-dialogs";
 import {
   AlertTriangle,
   Camera,
+  Hammer,
   Heart,
   Info,
   Pencil,
@@ -17,10 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import {
-  GAME_LIFE_SKILLS,
-  GAME_LIFE_SKILL_MAX,
-  gameLifeSkillLevel,
-  gameLifeSkillPointsAt,
+  type GameHurt,
   type GameLifeSkillPoints,
   type GameLoyaltyWork,
   gameLoyaltyBand,
@@ -43,10 +42,12 @@ import { useBackdropDismiss } from "../../hooks/use-backdrop-dismiss";
 import { GameRulesetSheet } from "./GameRulesetSheet";
 import type { HostSheetBase } from "../../features/multiplayer/host-game-turn";
 import { MarinaraClassSheet } from "./MarinaraClassSheet";
+import { LifeSkillsPanel } from "./LifeSkillsPanel";
 import { readMarinaraCardProgression } from "@marinara-engine/shared";
 import { memberClass } from "./menu/member-bars";
 import { rulesetSheetLevel } from "../../lib/ruleset-sheet-view";
 import { DraftNumberInput } from "../ui/DraftNumberInput";
+import { Input, Textarea } from "../ui/Input";
 import { NEUTRAL_SURFACE_VARIABLES } from "../ui/neutral-surface-styles";
 import {
   clamp,
@@ -87,6 +88,8 @@ export interface CharacterSheetCard {
   avatarCrop?: AvatarCrop | null;
   /** `min` and `label` come from a persona card's status bar. */
   stats?: Array<{ name: string; value: number; max?: number; color?: string; min?: number; label?: string }>;
+  /** What weighs on them in an MRPG game, in words: injuries, hunger. */
+  conditions?: string[];
   inventory?: Array<{ name: string; quantity?: number; location?: string }>;
   customFields?: Record<string, string>;
   gameCard?: GameCharacterSheetGameCard;
@@ -141,11 +144,14 @@ interface GameCharacterSheetProps {
    *  level, which is from before the ruleset. */
   rulesetPinned?: boolean;
   /** Classic Marinara classes: the class kept on this party member's card. */
-  marinara?: { chatId: string; stored: unknown };
+  marinara?: { chatId: string; stored: unknown; hurts?: readonly GameHurt[] };
   /** Homes (fork): the homes this character owns or rents, alone or with others. */
   homes?: ReadonlyArray<{ words: string; place: string; how: string; owners: string[]; priceWords?: string }>;
   /** What this character has practised at gathering, crafting and trade (hookup plan, phase 9). */
+  /** The practised Overworld skills; left out in a game with no world, where nobody practises them. */
   lifeSkills?: GameLifeSkillPoints;
+  /** Whether the setting has magic, for the player's own character (a companion's loyalty says it too). */
+  magic?: boolean;
   /** How a companion feels about the company, and what work they like. */
   loyalty?: { value: number; magic: boolean };
 }
@@ -192,11 +198,6 @@ function formatAttributeModifier(score: number): string {
 }
 
 const FIELD_LABEL_CLASS = "text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]";
-const TEXT_INPUT_CLASS =
-  "w-full rounded-lg border border-[var(--marinara-chat-chrome-input-border)] bg-[var(--marinara-chat-chrome-input-bg)] px-3 py-2 text-sm text-[var(--foreground)] outline-none transition-colors focus:border-[var(--marinara-chat-chrome-input-border-focus)]";
-const NUMBER_INPUT_CLASS =
-  "w-full rounded-lg border border-transparent bg-[var(--marinara-chat-chrome-input-bg)] px-2.5 py-1.5 text-sm text-[var(--foreground)] outline-none transition-colors focus:border-[var(--marinara-chat-chrome-input-border-focus)]";
-
 function normalizeTextValue(value: unknown) {
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
@@ -377,7 +378,7 @@ function SectionHeader({ icon, title, className }: { icon: React.ReactNode; titl
 export function GameCharacterSheet({
   card,
   sheetBase,
-  onClose,
+  onClose: closeNow,
   onSave,
   onRegenerate,
   onAvatarSelect,
@@ -387,9 +388,21 @@ export function GameCharacterSheet({
   marinara,
   homes,
   lifeSkills,
+  magic = true,
   loyalty,
 }: GameCharacterSheetProps) {
   const { t: localizeUi } = useSettingWords();
+  const unsavedRef = useRef(false);
+  const onUnsaved = useCallback((unsaved: boolean) => void (unsavedRef.current = unsaved), []);
+  const onClose = useCallback(() => {
+    if (!unsavedRef.current) return closeNow();
+    void showConfirmDialog({
+      title: localizeUi("game.ruleset.sheet.unsavedTitle"),
+      message: localizeUi("game.ruleset.sheet.unsavedMessage"),
+      confirmLabel: localizeUi("game.ruleset.sheet.unsavedClose"),
+      tone: "destructive",
+    }).then((sure) => sure && closeNow());
+  }, [closeNow, localizeUi]);
   const backdropDismiss = useBackdropDismiss(onClose);
   // With the game's ruleset, the level is the ruleset sheet's (none when it has no `level`); the game
   // card's own level is from before the ruleset and can be stale.
@@ -592,15 +605,6 @@ export function GameCharacterSheet({
   const tastes = loyalty ? gameWorkTastes(card.title, loyalty.magic) : null;
   const workName = (work: GameLoyaltyWork) =>
     localizeUi(work === "guarding" ? "game.loyalty.guarding" : `game.lifeSkills.${work}`);
-  const practised = GAME_LIFE_SKILLS.flatMap((skill) => {
-    const points = lifeSkills?.[skill];
-    if (!points) return [];
-    const level = gameLifeSkillLevel(points);
-    const from = gameLifeSkillPointsAt(level);
-    const span = gameLifeSkillPointsAt(level + 1) - from;
-    const progress = level >= GAME_LIFE_SKILL_MAX ? 100 : Math.round(((points - from) / span) * 100);
-    return [{ skill, level, progress }];
-  });
 
   return (
     <div
@@ -829,32 +833,6 @@ export function GameCharacterSheet({
               </div>
             </div>
           )}
-          {practised.length > 0 && (
-            <div className="mt-2 text-[0.6875rem]" data-component="GameCharacterSheet.LifeSkills">
-              <span className="font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                {localizeUi("game.lifeSkills.title")}
-              </span>
-              <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
-                {practised.map(({ skill, level, progress }) => (
-                  <li key={skill} className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1">
-                      {localizeUi("game.lifeSkills.line", { skill: localizeUi(`game.lifeSkills.${skill}`), level })}
-                    </span>
-                    <span
-                      role="progressbar"
-                      aria-label={localizeUi("game.lifeSkills.progress", {
-                        skill: localizeUi(`game.lifeSkills.${skill}`),
-                      })}
-                      aria-valuenow={progress}
-                      className="h-1 w-14 overflow-hidden rounded-full bg-[var(--marinara-chat-chrome-panel-border)]"
-                    >
-                      <span className="block h-full bg-[var(--primary)]" style={{ width: `${progress}%` }} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
 
         <div className="flex-1 overflow-y-auto">
@@ -879,6 +857,7 @@ export function GameCharacterSheet({
                   onRest={ruleset.onRest}
                   onRestOffers={ruleset.onRestOffers}
                   startEditing={ruleset.startEditing}
+                  onUnsaved={onUnsaved}
                 />
               ) : (
                 <p className="text-xs text-[var(--muted-foreground)]">
@@ -893,7 +872,33 @@ export function GameCharacterSheet({
           )}
           {!isEditing && marinara && (
             <div className="border-b border-[var(--marinara-chat-chrome-panel-border)] px-5 py-4">
-              <MarinaraClassSheet chatId={marinara.chatId} name={card.title} stored={marinara.stored} />
+              <MarinaraClassSheet
+                chatId={marinara.chatId}
+                name={card.title}
+                stored={marinara.stored}
+                hurts={marinara.hurts}
+                now={{
+                  hp: card.stats?.find((stat) => stat.name === "HP"),
+                  mp: card.stats?.find((stat) => stat.name === "MP"),
+                }}
+                states={card.conditions}
+                lifeSkills={lifeSkills}
+                magic={loyalty?.magic ?? magic}
+              />
+            </div>
+          )}
+          {/* Outside MRPG the practised skills get their own section: the class sheet's tab holds them there. */}
+          {!isEditing && !marinara && lifeSkills && (
+            <div
+              className="border-b border-[var(--marinara-chat-chrome-panel-border)] px-5 py-4"
+              data-component="GameCharacterSheet.LifeSkills"
+            >
+              <SectionHeader
+                icon={<Hammer size={12} />}
+                title={localizeUi("game.lifeSkills.title")}
+                className="text-[var(--muted-foreground)]"
+              />
+              <LifeSkillsPanel points={lifeSkills} magic={loyalty?.magic ?? magic} />
             </div>
           )}
           {isEditing && (
@@ -907,24 +912,24 @@ export function GameCharacterSheet({
                 <div className="space-y-3">
                   <label className="block space-y-1.5">
                     <span className={FIELD_LABEL_CLASS}>{localizeUi("ui.game.gamecharactersheet.class")}</span>
-                    <input
+                    <Input
                       type="text"
                       value={draft.class}
                       onChange={(e) => setDraft((prev) => ({ ...prev, class: e.target.value }))}
                       placeholder={localizeUi("ui.game.gamecharactersheet.classOrRole")}
-                      className={TEXT_INPUT_CLASS}
+                      className="w-full"
                     />
                   </label>
                   <label className="block space-y-1.5">
                     <span className={FIELD_LABEL_CLASS}>
                       {localizeUi("ui.game.gamecharactersheet.shortDescription")}
                     </span>
-                    <textarea
+                    <Textarea
                       value={draft.shortDescription}
                       onChange={(e) => setDraft((prev) => ({ ...prev, shortDescription: e.target.value }))}
                       placeholder={localizeUi("ui.game.gamecharactersheet.briefCharacterSummary")}
                       rows={3}
-                      className={cn(TEXT_INPUT_CLASS, "resize-y")}
+                      className="w-full"
                     />
                   </label>
                 </div>
@@ -975,12 +980,12 @@ export function GameCharacterSheet({
                                 value1: pool.name || localizeUi("ui.game.gamecharactersheet.pool"),
                               })}
                             />
-                            <input
+                            <Input
                               type="text"
                               value={pool.name}
                               onChange={(e) => updatePool(index, { name: e.target.value })}
                               placeholder={localizeUi("ui.game.gamecharactersheet.hp")}
-                              className={TEXT_INPUT_CLASS}
+                              className="w-full"
                             />
                             <DraftNumberInput
                               value={pool.value}
@@ -990,7 +995,7 @@ export function GameCharacterSheet({
                               ariaLabel={localizeUi("ui.game.gamecharactersheet.poolValue", {
                                 pool: pool.name || localizeUi("ui.game.gamecharactersheet.pool"),
                               })}
-                              className={NUMBER_INPUT_CLASS}
+                              className="mari-chrome-field w-full"
                             />
                             <DraftNumberInput
                               value={pool.max}
@@ -1000,7 +1005,7 @@ export function GameCharacterSheet({
                               ariaLabel={localizeUi("ui.game.gamecharactersheet.poolMax", {
                                 pool: pool.name || localizeUi("ui.game.gamecharactersheet.pool"),
                               })}
-                              className={NUMBER_INPUT_CLASS}
+                              className="mari-chrome-field w-full"
                             />
                             <button
                               onClick={() => removePool(index)}
@@ -1015,18 +1020,18 @@ export function GameCharacterSheet({
                       <div className="space-y-2">
                         {draft.attributes.map((attr, index) => (
                           <div key={`${attr.name}-${index}`} className="grid grid-cols-[minmax(0,1fr)_7rem_auto] gap-2">
-                            <input
+                            <Input
                               type="text"
                               value={attr.name}
                               onChange={(e) => updateAttribute(index, "name", e.target.value)}
                               placeholder={localizeUi("ui.game.gamecharactersheet.str")}
-                              className={TEXT_INPUT_CLASS}
+                              className="w-full"
                             />
                             <DraftNumberInput
                               value={attr.value}
                               onCommit={(value) => updateAttribute(index, "value", value)}
                               selectOnFocus
-                              className={NUMBER_INPUT_CLASS}
+                              className="mari-chrome-field w-full"
                             />
                             <button
                               onClick={() => removeAttribute(index)}
@@ -1072,12 +1077,12 @@ export function GameCharacterSheet({
                 <div className="space-y-2">
                   {draft.abilities.map((ability, index) => (
                     <div key={`ability-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                      <input
+                      <Input
                         type="text"
                         value={ability}
                         onChange={(e) => updateListItem("abilities", index, e.target.value)}
                         placeholder={localizeUi("ui.game.gamecharactersheet.dualWieldingArcaneShieldEtc")}
-                        className={TEXT_INPUT_CLASS}
+                        className="w-full"
                       />
                       <button
                         onClick={() => removeListItem("abilities", index)}
@@ -1111,12 +1116,12 @@ export function GameCharacterSheet({
                     <div className="space-y-2">
                       {draft.strengths.map((strength, index) => (
                         <div key={`strength-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                          <input
+                          <Input
                             type="text"
                             value={strength}
                             onChange={(e) => updateListItem("strengths", index, e.target.value)}
                             placeholder={localizeUi("ui.game.gamecharactersheet.reliableQuickThinkerEtc")}
-                            className={TEXT_INPUT_CLASS}
+                            className="w-full"
                           />
                           <button
                             onClick={() => removeListItem("strengths", index)}
@@ -1147,12 +1152,12 @@ export function GameCharacterSheet({
                     <div className="space-y-2">
                       {draft.weaknesses.map((weakness, index) => (
                         <div key={`weakness-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                          <input
+                          <Input
                             type="text"
                             value={weakness}
                             onChange={(e) => updateListItem("weaknesses", index, e.target.value)}
                             placeholder={localizeUi("ui.game.gamecharactersheet.impulsivePoorSwimmerEtc")}
-                            className={TEXT_INPUT_CLASS}
+                            className="w-full"
                           />
                           <button
                             onClick={() => removeListItem("weaknesses", index)}
@@ -1192,19 +1197,19 @@ export function GameCharacterSheet({
                       key={`extra-${index}`}
                       className="grid grid-cols-[10rem_minmax(0,1fr)_auto] gap-2 max-sm:grid-cols-1"
                     >
-                      <input
+                      <Input
                         type="text"
                         value={entry.key}
                         onChange={(e) => updateExtraEntry(index, "key", e.target.value)}
                         placeholder={localizeUi("ui.game.gamecharactersheet.skills")}
-                        className={TEXT_INPUT_CLASS}
+                        className="w-full"
                       />
-                      <input
+                      <Input
                         type="text"
                         value={entry.value}
                         onChange={(e) => updateExtraEntry(index, "value", e.target.value)}
                         placeholder={localizeUi("ui.game.gamecharactersheet.lockpickingSurvivalMarksmanship")}
-                        className={TEXT_INPUT_CLASS}
+                        className="w-full"
                       />
                       <button
                         onClick={() => removeExtraEntry(index)}

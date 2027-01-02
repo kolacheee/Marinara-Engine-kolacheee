@@ -35,6 +35,8 @@ export interface StoryThread {
 export interface StoryQuestEnded {
   name: string;
   outcome: "done" | "failed";
+  /** It failed because its time ran out. */
+  late?: true;
   note?: string;
 }
 export interface StoryPlot {
@@ -170,6 +172,8 @@ export interface StoryQuest extends Pick<StoryThread, "name" | "note" | "goal" |
   left?: StoryTimeLeft;
   /** The things there are to do, when there are several or one is counted (1.888). */
   goals?: StoryGoal[];
+  /** The steps the party has behind it, in order. */
+  past?: string[];
   /** The player may give it up (1.888); `dropping` once they have, until the story's next turn. */
   drop?: true;
   dropping?: true;

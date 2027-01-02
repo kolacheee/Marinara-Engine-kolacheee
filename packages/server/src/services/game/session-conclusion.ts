@@ -1,5 +1,8 @@
 // Game: ending a session (#10605): the summary the model writes, campaign progression, morale and HUD widgets, and
 // fitting the transcript into the prompt.
+import { parseStoredRulesetLive } from "../storage/game-state.storage.js";
+import { loadRulesetRegistry, resolveGameRuleset } from "./ruleset-registry.service.js";
+import { renderGameRulesetSheetBlocks } from "./ruleset-sheet-turn.service.js";
 import {
   type SessionSummary,
   type HudWidget,
@@ -16,6 +19,7 @@ import { normalizeNextSessionCampaignPlan, normalizeNextSessionNpcs } from "./ne
 import type { ChatMessage } from "../llm/base-provider.js";
 import { getMoraleTier } from "./morale.service.js";
 import { buildSessionConclusionPrompt } from "./gm-prompts.js";
+import type { GmDmContext } from "./gm-dm-prompts.js";
 import { type ModelAccessPolicy, fitMessagesToModelAccessContext } from "../generation/model-access-policy.js";
 import { applyGeneratedGameCharacterCards, gameCardsForPrompt } from "./game-party-roster.js";
 
@@ -381,11 +385,15 @@ export function buildSessionConclusionMessages(args: {
   sessionNumber: number;
   language?: string | null;
   contentBoundaries?: string[];
+  /** A human DM or Co-DM ran the game: the wrap-up keeps to their story. */
+  dm?: GmDmContext | null;
   journalRecap: string;
   transcriptText: string;
   transcriptMessageCount: number;
   transcriptTruncated: boolean;
   latestState: unknown;
+  /** The party's ruleset sheets as the session ends, which the cards leave out. */
+  partySheets?: string[];
   currentStoryArc: string | null;
   currentPlotTwists: string[];
   currentPartyArcs: PartyArc[];
@@ -409,6 +417,15 @@ export function buildSessionConclusionMessages(args: {
 
   if (args.latestState) {
     userLines.push("", "Current game state:", JSON.stringify(args.latestState, null, 2));
+  }
+
+  // (a summary gave level 1 and 7 HP for a wizard at level 2 with 12: Sonnet D&D playtest, 2027-01-01)
+  if (args.partySheets?.length) {
+    userLines.push(
+      "",
+      "The party's character sheets as the session ends. Levels, health, resources and conditions in the summary and its statsSnapshot are these, not what the transcript said earlier:",
+      ...args.partySheets,
+    );
   }
 
   const nextSessionRequest = args.nextSessionRequest?.trim();
@@ -464,6 +481,7 @@ export function buildSessionConclusionMessages(args: {
       content: buildSessionConclusionPrompt({
         language: args.language ?? null,
         contentBoundaries: args.contentBoundaries,
+        dm: args.dm,
         includeCharacterCards: args.currentCards.length > 0,
       }),
     },
@@ -475,10 +493,14 @@ export function fitSessionConclusionMessages(args: {
   sessionNumber: number;
   language?: string | null;
   contentBoundaries?: string[];
+  /** A human DM or Co-DM ran the game: the wrap-up keeps to their story. */
+  dm?: GmDmContext | null;
   journalRecap: string;
   transcriptText: string;
   transcriptMessageCount: number;
   latestState: unknown;
+  /** The party's ruleset sheets as the session ends, which the cards leave out. */
+  partySheets?: string[];
   currentStoryArc: string | null;
   currentPlotTwists: string[];
   currentPartyArcs: PartyArc[];
@@ -496,11 +518,13 @@ export function fitSessionConclusionMessages(args: {
     sessionNumber: args.sessionNumber,
     language: args.language,
     contentBoundaries: args.contentBoundaries,
+    dm: args.dm,
     journalRecap: args.journalRecap,
     transcriptText,
     transcriptMessageCount: args.transcriptMessageCount,
     transcriptTruncated,
     latestState: args.latestState,
+    partySheets: args.partySheets,
     currentStoryArc: args.currentStoryArc,
     currentPlotTwists: args.currentPlotTwists,
     currentPartyArcs: args.currentPartyArcs,
@@ -535,11 +559,13 @@ export function fitSessionConclusionMessages(args: {
       sessionNumber: args.sessionNumber,
       language: args.language,
       contentBoundaries: args.contentBoundaries,
+      dm: args.dm,
       journalRecap: args.journalRecap,
       transcriptText,
       transcriptMessageCount: args.transcriptMessageCount,
       transcriptTruncated,
       latestState: args.latestState,
+      partySheets: args.partySheets,
       currentStoryArc: args.currentStoryArc,
       currentPlotTwists: args.currentPlotTwists,
       currentPartyArcs: args.currentPartyArcs,
@@ -560,4 +586,20 @@ export function fitSessionConclusionMessages(args: {
     messages: fit.trimmed ? fit.messages : conclusionMessages,
     transcriptTruncated,
   };
+}
+
+/** The ruleset a game is pinned to, where it is installed. */
+export async function pinnedRuleset(meta: Record<string, unknown>) {
+  const resolved = meta.gameRuleset == null ? null : resolveGameRuleset(meta, await loadRulesetRegistry());
+  return resolved?.status === "ok" ? resolved.definition : null;
+}
+
+/** The party's sheets as they stand in the game, for the session's summary; none in a game without a ruleset. */
+export async function sessionEndSheets(
+  meta: Record<string, unknown>,
+  state: { rulesetLive?: unknown } | null | undefined,
+): Promise<string[]> {
+  const definition = await pinnedRuleset(meta);
+  if (!definition) return [];
+  return renderGameRulesetSheetBlocks(definition, meta.gameCharacterCards, parseStoredRulesetLive(state?.rulesetLive));
 }

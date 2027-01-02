@@ -118,6 +118,7 @@ import {
   rulesetAreaTargets,
   rulesetAimedCells,
   rulesetCombatIsPool,
+  rulesetFatalBlow,
   rulesetPoolChance,
   rulesetDamageAverage,
   rulesetAverageHarm,
@@ -300,6 +301,7 @@ import {
   rulesetChooseAmmo,
   rulesetDrawInHand,
   rulesetArmAsTold,
+  rulesetDisarmAsTold,
   rulesetRangeAsNamed,
   rulesetReadyWeapon,
   rulesetToldArm,
@@ -729,6 +731,12 @@ export interface RulesetFightOpponent {
   name: string;
   /** A bestiary reference (`<catalogId>/<entryId>`) or a name, as the Game Master wrote it. */
   creature?: string;
+  /** The story says it has no weapon. */
+  unarmed?: boolean;
+  /** What the story says it is armed with, where its name does not say it. */
+  armed?: string;
+  /** The whole health the story gives it in numbers. */
+  toldHealth?: number;
   tier?: string;
   /** A stat block the Game Master proposed, in the shared creature form. Clamped onto the scale. */
   proposed?: unknown;
@@ -804,7 +812,13 @@ export interface RulesetFightSeed {
    *  left out of `party` joins the fight, unless its member has left the party (`away`) or never
    *  fights (`sitsOut`), each by name. `idFor` is the id a joining member fights under. Left out (a
    *  test, a preview), the fight's party is `party` as it was sent. */
-  roster?: { away: string[]; sitsOut: string[]; idFor: (name: string) => string };
+  roster?: {
+    away: string[];
+    sitsOut: string[];
+    /** Companions the story told as somewhere else when the fight began (`[absent: Marcus]`). */
+    elsewhere?: string[];
+    idFor: (name: string) => string;
+  };
   /** Every companion the player does not play themselves is the Engine's from the start ("companions should default to AI in solo games"). */
   companionsOnTheirOwn?: boolean;
   /** Party members, by id, the Engine plays from the start whatever the game says of companions, and who never
@@ -878,6 +892,7 @@ function rulesetFightWholeParty(
       : undefined;
   const away = new Set(roster.away.map(key));
   const sitsOut = new Set(roster.sitsOut.map(key));
+  const elsewhere = new Set((roster.elsewhere ?? []).map(key));
   const ids = new Set(party.map((member) => member.id));
   for (const card of Array.isArray(input.cards) ? (input.cards as Array<{ name?: unknown }>) : []) {
     const name = typeof card?.name === "string" ? card.name.trim() : "";
@@ -886,6 +901,10 @@ function rulesetFightWholeParty(
     listed.add(at);
     if (away.has(at)) {
       adjustments.push(`${name} has left the party and sits out the fight.`);
+      continue;
+    }
+    if (elsewhere.has(at)) {
+      adjustments.push(`${name} is somewhere else and sits out the fight.`);
       continue;
     }
     if (sitsOut.has(at)) {
@@ -2245,6 +2264,21 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
       one.shape.health.value = Math.max(1, Math.min(one.shape.health.max, shaped.health));
     }
   }
+  // A bestiary's creature standing in for a foe the story gave its health in numbers has that health, within reason: the
+  // difficulty still decides what the party meets (Sonnet Werewolf playtest, 2027-01-01: a hulk of 12 had 26).
+  for (const opponent of input.enemies) {
+    if (!opponent.toldHealth) continue;
+    const one = rulesetCombatant(encounter, opponent.id);
+    if (!one || one.side !== "enemy" || !one.creature || one.sheet || !one.health) continue;
+    const max = Math.max(
+      Math.ceil(one.health.max / 4),
+      Math.min(Math.floor(one.health.max * 1.25), opponent.toldHealth),
+    );
+    if (max === one.health.max) continue;
+    one.health.max = max;
+    one.health.value = max;
+    adjustments.push(`${opponent.name} has ${max} health, as the story gave it.`);
+  }
   // What the story took off an opponent before the fight stays off it: the share of its health the Game Master
   // left it, never under 1. One whose health lives on a sheet keeps it as the sheet has it.
   for (const opponent of input.enemies) {
@@ -2296,10 +2330,22 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     const told =
       foe &&
       rulesetToldArm(
-        opponent.name,
+        opponent.armed ? `${opponent.name} (${opponent.armed})` : opponent.name,
         opponent.attacks?.map((one) => one.name),
       );
-    if (foe && told) rulesetArmAsTold(definition, foe, told);
+    if (foe && opponent.unarmed) rulesetDisarmAsTold(foe);
+    else if (foe && told)
+      rulesetArmAsTold(
+        definition,
+        foe,
+        told,
+        [
+          opponent.name,
+          opponent.armed,
+          ...(opponent.attacks ?? []).map((one) => one.name),
+          ...(opponent.items ?? []),
+        ].join(" "),
+      );
     const invented = encounter.combatants.find((one) => one.id === opponent.id && !one.creature && !one.sheet);
     if (invented) rulesetRangeAsNamed(definition, input.bestiary, invented);
   }
@@ -4315,6 +4361,7 @@ function rulesetViewOf(
   return {
     ruleset: { ...encounter.ruleset },
     round: encounter.round,
+    ...(fight.deadly ? {} : { spares: true as const }),
     ...(!over && rulesetPartyMayYield(state, encounter) ? { canYield: true as const } : {}),
     ...(() => {
       const refusedBy = over ? [] : rulesetYieldRefusedBy(state, encounter);
@@ -4741,6 +4788,24 @@ function rulesetCandidates(
             (one) => idle.has(one.condition) && !actor.tracked.some((entry) => entry.condition === one.condition),
           )
         )
+          own.splice(index, 1);
+      }
+  }
+  // What only serves its holder's own next blow and goes with the round (a sure success) is wasted where no
+  // blow comes next: nobody within a walk of it, or wounds to close that matter more.
+  if (actor) {
+    const all = [...here, ...moved];
+    const struck = Math.max(
+      0,
+      ...all
+        .filter((one) => one.targetId && rulesetCombatant(encounter, one.targetId)?.side !== actor.side)
+        .map((one) => (one.damage ? worth(one) : 0)),
+    );
+    const mended = Math.max(0, ...all.map((one) => (one.healing ? worth(one) : 0)));
+    if (struck <= 0 || mended > struck)
+      for (let index = own.length - 1; index >= 0; index--) {
+        const option = own[index]!.action.option;
+        if (option.targets.side === "self" && rulesetForNextBlow(actor.actions.find((one) => one.id === option.id)))
           own.splice(index, 1);
       }
   }
@@ -8245,6 +8310,45 @@ function rulesetTurnsHeld(duration: RulesetCombatApplies["duration"]): number {
   return Math.min(2, Math.max(1, duration.rounds));
 }
 
+/** Whether all an action does is put something on its user that their own next blow uses up this round. */
+function rulesetForNextBlow(action: RulesetCombatAction | undefined): boolean {
+  return (
+    !!action?.applies?.length &&
+    !action.damage &&
+    !action.heal &&
+    action.applies.every(
+      (one) =>
+        (!!one.endsWhenHolder?.attacks || one.endsAfter === "own-attack") &&
+        (one.duration === "round-end" || one.duration === "instant" || one.duration === "this-action"),
+    )
+  );
+}
+
+/** Whether somebody has a blow left for this turn and an opponent near enough to walk to and strike. */
+function rulesetMayStrikeNow(
+  combat: NonNullable<RulesetDefinition["combat"]>,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+): boolean {
+  const foes = encounter.combatants.filter(
+    (one) => one.side !== actor.side && rulesetCombatStanding(one) && !one.object && !one.routed,
+  );
+  if (!rulesetPositionOf(actor)) return foes.length > 0;
+  const perCell = combat.distance?.perCell ?? 1;
+  const walk = Math.max(0, actor.movementLeft ?? Math.floor(actor.speed / perCell));
+  const reach = Math.max(
+    0,
+    ...actor.actions
+      .filter(
+        (one) => one.damage && one.targets.side === "enemy" && (!one.budget || (actor.budgets[one.budget] ?? 0) >= 1),
+      )
+      .map((one) => Math.max(one.reach ?? 1, one.range?.long ?? one.range?.normal ?? 0)),
+  );
+  return (
+    reach > 0 && foes.some((one) => !!rulesetPositionOf(one) && rulesetGap(actor, one) <= walk + Math.max(1, reach))
+  );
+}
+
 /**
  * What a friend gains in the fight from what this puts on them, read off the
  * conditions' own modifiers and effects: the harm its blows add while it lasts, a bonus or advantage
@@ -8366,6 +8470,15 @@ function rulesetBoostWorth(
     // Ended by their next attack (a Potion of Invisibility), it lasts their one blow and the foes'
     // turns before it, whatever it says (drunk on the first turn).
     const turns = once ? 1 : rulesetTurnsHeld(gained.lasts);
+    // For its own next blow and gone with the round: nothing where no blow can follow this turn.
+    if (
+      once &&
+      target.id === actor.id &&
+      (gained.lasts === "round-end" || gained.lasts === "instant" || gained.lasts === "this-action") &&
+      encounter.order[encounter.turn] === actor.id &&
+      !rulesetMayStrikeNow(combat, encounter, actor)
+    )
+      adds = 0;
     // Kept off only once a foe can get at them: a turn of it goes by first with none in a walk.
     const kept = Math.max(0, turns - (near ? 0 : 1));
     worth += (turns * adds) / Math.max(1, foeMean) + (kept * keeps) / Math.max(1, ownMean);
@@ -9703,6 +9816,23 @@ function rulesetSparedHelpless(
   return held.length + (party.length - standing.length) >= party.length / 2 ? new Set(held.map((one) => one.id)) : none;
 }
 
+/** The opponents who cannot act until harm wakes them, while another of theirs still can. */
+function rulesetLeftSleeping(
+  definition: RulesetDefinition,
+  encounter: RulesetEncounterState,
+  actor: RulesetCombatant,
+): Set<string> {
+  const standing = encounter.combatants.filter(
+    (one) => one.side !== actor.side && rulesetCombatStanding(one) && !one.down,
+  );
+  const asleep = standing.filter((one) =>
+    rulesetActiveConditions(definition, definition.combat!, one, encounter).some(
+      (rule) => rule.effects?.includes("cannot-act") && rulesetBreaksOnHarm(rule),
+    ),
+  );
+  return asleep.length < standing.length ? new Set(asleep.map((one) => one.id)) : new Set();
+}
+
 /** What a shot of ammunition with clauses of its own counts for, of its forecast. */
 const RULESET_SPECIAL_SHOT_KEPT = 0.9;
 
@@ -10118,6 +10248,30 @@ function weighChoices(
       if (candidate.targetId && spared.has(candidate.targetId) && (candidate.damage ?? 0) > 0)
         candidate.damage = free > 0 ? Math.min(candidate.damage!, free * 0.9) : candidate.damage! * 0.5;
   }
+  // Nor are those its side has put out of the fight struck awake again while others still stand: a companion punched a
+  // wolf out of its sleep with two more about (Sonnet Old-School playtest, 2027-01-01). A blow that ends them is taken.
+  const sleeping = rulesetLeftSleeping(definition, encounter, actor);
+  if (sleeping.size > 0 && unit.tactics!.mind !== "mindless") {
+    const wakes = (one: (typeof candidates)[number]) => {
+      const target = one.targetId && sleeping.has(one.targetId) ? rulesetCombatant(encounter, one.targetId) : undefined;
+      if (!target) return false;
+      // (no use in wrestling them down either)
+      if (!((one.damage ?? 0) > 0)) return one.action.option.kind === "contest";
+      const blow = actor.actions.find((action) => action.id === one.action.option.id);
+      if (blow && rulesetFatalBlow(definition, definition.combat!, encounter, actor, target, blow)) return false;
+      const health = rulesetCombatHealth(definition, definition.combat!, target);
+      return one.damage! < health.value + health.temp;
+    };
+    const kept = candidates.filter((one) => !wakes(one));
+    if (kept.length < candidates.length) {
+      candidates.splice(0, candidates.length, ...kept);
+      const awake = encounter.combatants
+        .filter((one) => one.side !== actor.side && !one.down && rulesetCombatStanding(one) && !sleeping.has(one.id))
+        .sort((a, b) => rulesetGap(actor, a) - rulesetGap(actor, b))
+        .find((one) => !!rulesetClosingMove(definition, encounter, actor.id, undefined, one.id));
+      if (awake) rulesetTowardFree.set(actor.id, awake.id);
+    }
+  }
   // What its side has set up is followed through: a blow at an opponent held open
   // to it, every blow from beside it a critical (a paladin's smites on a held foe) or at advantage,
   // the called-out one first. The dice a critical doubles are counted in the blow itself.
@@ -10447,8 +10601,10 @@ function rulesetOrdersFor(
   unit: { orders?: CombatOrders },
 ): CombatOrders | undefined {
   if (actor.side !== "party") return rulesetBodyguardOrders(definition, encounter, actor);
-  if (unit.orders) return unit.orders;
-  return { posture: "guard" };
+  if (unit.orders?.posture) return unit.orders;
+  // By ranges nobody sees how far it strays, and a leader who waits would keep it idle: there it fights on its own
+  // unless told to guard (Sonnet Werewolf playtest, 2027-01-01: a companion spent her Willpower and struck nobody).
+  return { ...unit.orders, posture: encounter.board?.unseen ? "free" : "guard" };
 }
 
 /**
@@ -13360,6 +13516,7 @@ function splitForTwoBlows(
   if (!actor || actor.flags.split || !definition.combat?.pool?.split) return;
   const options = rulesetCombatOptions(definition, fight.encounter, actorId);
   if (!options.some((option) => option.id === "standard:split")) return;
+  if (!rulesetMayStrikeNow(definition.combat, fight.encounter, actor)) return;
   const best = Math.max(
     0,
     ...options.map((option) => actor.actions.find((action) => action.id === option.id)?.toHit ?? 0),

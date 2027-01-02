@@ -85,7 +85,7 @@ export function foeFigures(scene, { open, kit, low = false }) {
     const said = { name: who.name, id: `${G.id}-${i}`, kit, many: G.members.length > 1, pictureless: true };
     const role =
       (who.creature && casting.rolesFor({ ...said, creature: who.creature })) ||
-      casting.rolesFor(who.person ? { ...said, creature: "foe-person" } : said);
+      casting.rolesFor(who.person ? { ...said, creature: "foe-person" } : { ...said, name: who.drawnAs ?? who.name });
     // a creature with a picture of its own is drawn from it, unless an asset pack has a model of it
     if (who.picture && !role?.model) return standing(pictureBody(who.picture), G);
     const body = role && casting.bodyOf(role, low ? 0.3 : 0.45);

@@ -63,6 +63,7 @@ import type {
   WorldTownHd2dSpot,
   WorldTownHd2dBrief,
   WorldTownHd2dSpec,
+  WorldTownDistrict,
   WorldTownBelowKept,
   WorldTownHd2dKept,
   WorldTownHd2dChronicle,
@@ -75,6 +76,7 @@ import type {
   WorldRecipe,
   GameLightHold,
   WeatherType,
+  WorldShipWeather,
 } from "@marinara-engine/shared";
 import { isJsonRecord } from "@marinara-engine/shared";
 import { translate } from "../localization/i18n";
@@ -270,7 +272,17 @@ export function useCreateGame() {
   const store = useGameModeStore;
   const { t } = useTranslation();
 
-  return useMutation({
+  /** Stops the making of the game while its places are named, which can take minutes: nothing of it is saved yet. */
+  const cancel = useCallback(
+    (chatId: string) => {
+      const notStopped = () => void toast.error(t("game.setup.stopFailed"));
+      void api
+        .post<{ aborted?: boolean }>("/generate/abort", { chatId })
+        .then((stopped) => (stopped.aborted ? undefined : notStopped()), notStopped);
+    },
+    [t],
+  );
+  const mutation = useMutation({
     mutationFn: (data: {
       name: string;
       setupConfig: GameSetupConfig;
@@ -281,13 +293,21 @@ export function useCreateGame() {
       chatId?: string;
     }) => api.post<CreateGameResponse>("/game/create", data),
     onSuccess: (res) => {
-      store.getState().setActiveGame(res.gameId, res.sessionChat.id);
-      store.getState().setSetupActive(true);
-      // Collapse sidebar when starting a new game to maximize game area
-      collapseChatListForGame();
+      // The player may have opened another chat while the game was made: that one stays the one on screen.
+      const onScreen = useChatStore.getState().activeChatId;
+      if (!onScreen || onScreen === res.sessionChat.id) {
+        store.getState().setActiveGame(res.gameId, res.sessionChat.id);
+        store.getState().setSetupActive(true);
+        // Collapse sidebar when starting a new game to maximize game area
+        collapseChatListForGame();
+      }
       qc.invalidateQueries({ queryKey: chatKeys.list() });
     },
     onError: (err) => {
+      if (isRequestCancelled(err)) {
+        toast.info(t("game.setup.cancelled"));
+        return;
+      }
       console.error("[createGame] Error:", err);
       const code =
         err instanceof ApiError && isJsonRecord(err.payload) && typeof err.payload.code === "string"
@@ -297,6 +317,7 @@ export function useCreateGame() {
       toast.error(layerRefusal ? t(layerRefusal) : err.message || t("game.session.createFailed"), { duration: 10000 });
     },
   });
+  return { ...mutation, cancel };
 }
 
 /**
@@ -355,15 +376,16 @@ export function useGameSetup({ quietFailure = false }: { quietFailure?: boolean 
       });
     },
     onSuccess: (res, variables) => {
-      if (!variables.keepSetupActive) store.getState().setSetupActive(false);
-      if (Array.isArray(res.gameNpcs)) {
-        store.getState().setNpcs(res.gameNpcs);
+      // Another game may be on screen by now: its people and its own setup stay as they are.
+      const openChatId = store.getState().activeSessionChatId;
+      if (!openChatId || openChatId === variables.chatId) {
+        if (!variables.keepSetupActive) store.getState().setSetupActive(false);
+        if (Array.isArray(res.gameNpcs)) {
+          store.getState().setNpcs(res.gameNpcs);
+        }
       }
-      const sessionChatId = store.getState().activeSessionChatId;
-      if (sessionChatId) {
-        qc.invalidateQueries({ queryKey: chatKeys.detail(sessionChatId) });
-        qc.invalidateQueries({ queryKey: chatKeys.messages(sessionChatId) });
-      }
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.messages(variables.chatId) });
       // A game left its setup: the Games list and Home's Recent chats show it now, not after a refresh (QC panel 5,
       // M28).
       refreshGameLists(qc);
@@ -1135,8 +1157,14 @@ export function useAdvanceTime() {
 export function useUpdateWeather() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; action: string; location?: string; season?: string; type?: string }) =>
-      api.post<{ changed: boolean; weather: { type: string; temperature: number } }>("/game/weather/update", data),
+    mutationFn: (data: {
+      chatId: string;
+      action: string;
+      location?: string;
+      season?: string;
+      type?: string;
+      spaceTold?: string;
+    }) => api.post<{ changed: boolean; weather: { type: string; temperature: number } }>("/game/weather/update", data),
     onSuccess: (res, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       // Sync weather into the game state snapshot store so WeatherEffects updates immediately
@@ -1183,6 +1211,8 @@ export interface OverworldState {
   ruined: string[];
   /** Traders on the roads the party has seen, and where they are now. */
   caravans?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string }>;
+  /** After the fall (fork): bands of survivors on the road between settlements. */
+  roadBands?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string; name: string; size: number; raiders: boolean }>;
   /** Whose army is before which settlement, as far as the party has heard (a war going on). */
   fronts?: WorldWarHeard["fronts"];
   /** Towns taken in a war, and who holds them. */
@@ -1206,6 +1236,8 @@ export interface OverworldState {
   waystones?: string[];
   /** Fast travel only by what the party can take: the kit's way ids open to it (none: every way). */
   means?: string[];
+  /** What the space weather around the party does to a starship's trips (none: nothing). */
+  shipWeather?: WorldShipWeather;
   /** Supplies (supplies.ts, fork): what the party holds of each and how many uses each has gone short. */
   /** perUse: how many one use takes (a day's food for the party), when the read counted the party. */
   supplies?: Array<{
@@ -1228,6 +1260,9 @@ export interface OverworldState {
     runsOn?: string;
     /** The trade that sells a `ware` (shared world/shop-wares.ts). */
     trade?: WorldWareTrade;
+    /** The places whose makers listed it as sold there; `only`: no other shop has it. */
+    at?: string[];
+    only?: true;
   }>;
   /** Why prices here are not the usual ones: a siege, a failed harvest, a good year. */
   dearth?: WorldDearthKind;
@@ -1402,6 +1437,7 @@ export function useOverworldAct() {
         count: number;
         rare: boolean;
         found?: string;
+        legend?: string;
         line: string;
         formatted: string;
         by?: string;
@@ -1485,6 +1521,7 @@ export function useOverworldCraft() {
       chatId: string;
       body:
         | { kind: "craft"; recipe: string; by?: string }
+        | { kind: "research"; recipe: string; by?: string }
         | { kind: "camp"; rooms?: boolean }
         | { kind: "job"; job: string }
         | { kind: "work" }
@@ -1575,7 +1612,18 @@ export type TownState = WorldTown & {
   at: string;
   visit: WorldTownVisit | null;
   /** HD-2D towns (fork): the town's plan as first seen, and its chronicle drawn over it (older servers: none). */
-  hd2d?: { spec: WorldTownHd2dSpec; kept: boolean; chron: WorldTownHd2dChronicle } | null;
+  hd2d?: {
+    spec: WorldTownHd2dSpec;
+    kept: boolean;
+    chron: WorldTownHd2dChronicle;
+    /** A giant city's district the party is in, and all its districts. */
+    district?: string;
+    districts?: WorldTownDistrict[];
+    /** After the fall (fork): the survivor groups that hold this settlement now, biggest first. */
+    crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; members?: string[]; roles?: Record<string, string>; taken?: string[]; told?: boolean }>;
+    /** Walls whose group broke up, standing empty. */
+    emptyHolds?: string[];
+  } | null;
   /** Homes (fork): the party's homes in this town, those paid for at a door and not yet told among them. */
   homes?: WorldHome[];
   /** How many of the company's carts stand in this town (fork). */
@@ -1760,6 +1808,21 @@ export function useTownHd2dSave() {
   });
 }
 
+/** Go to another district of a giant city: the town is drawn again as that district. */
+export function useTownDistrict() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; settlementId: string; key: string }) =>
+      api.post<{ ok: true }>(`/game/${data.chatId}/town/hd2d`, {
+        district: { settlementId: data.settlementId, key: data.key },
+      }),
+    onSuccess: (_d, variables) => {
+      qc.invalidateQueries({ queryKey: gameKeys.town(variables.chatId) });
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
+  });
+}
+
 // ── Dungeon, cave and station maps ──
 
 /** The map the party is on, and the walk on it its next turn tells. */
@@ -1796,7 +1859,7 @@ export function useDungeonWalk() {
         /** This walk's own news on a planned building: locks it opened, a trap it set off. */
         step?: {
           unlocked: string[];
-          trap?: { area: number; dc: number; what?: string };
+          trap?: { area: number; dc: number; what?: string; said?: string };
           /** A hidden way in the party noticed: where it leads. */
           found?: string;
           /** Somebody new is about down there. */
@@ -1815,6 +1878,21 @@ export function useDungeonWalk() {
       qc.invalidateQueries({ queryKey: gameKeys.dungeonMap(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       void qc.invalidateQueries({ queryKey: ["game-company", variables.chatId, "quests"] });
+    },
+  });
+}
+
+/** The walking dead in a dead city's streets have touched the party: the fight that starts next is with them. */
+export function useTownDead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; n: number; place?: string }) =>
+      api.post<{ n: number }>(`/game/${data.chatId}/town/dead`, {
+        n: data.n,
+        ...(data.place ? { place: data.place } : {}),
+      }),
+    onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
     },
   });
 }
@@ -1856,7 +1934,7 @@ export function useDungeonThing() {
         key?: string;
         holds?: Array<{ item: string; count: number }>;
         money?: string;
-        trap?: { what: string; dc: number };
+        trap?: { what: string; dc: number; said?: string };
         map?: GameDungeonMap;
         walk?: GameDungeonWalk;
       }>(`/game/${data.chatId}/map/use`, { map: data.map, thing: data.thing, ...(data.how ? { how: data.how } : {}) }),

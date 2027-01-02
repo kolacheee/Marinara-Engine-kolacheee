@@ -88,7 +88,9 @@ export function rulesetCardClass(definition: RulesetDefinition, stored: unknown)
   for (const field of definition.sheet.fields) {
     if (!CALLING.test(field.id)) continue;
     const value = fields[field.id];
-    if (typeof value === "string" && value.trim()) return { class: value.trim() };
+    // (by its name, not its id: "get_of_fenris")
+    if (typeof value === "string" && value.trim())
+      return { class: ("valueLabels" in field && field.valueLabels?.[value]) || value.trim() };
   }
   return {};
 }
@@ -2408,6 +2410,7 @@ export function rollAgainstCheck(
   const { dice, against } = resolution;
   const divide = Number.isFinite(input.divide) && input.divide! >= 1 ? Math.round(input.divide!) : 1;
   const target = Math.floor(Math.round(input.modifier) / divide) + Math.round(input.dc);
+  const whole = Math.round(input.modifier) + Math.round(input.dc);
   const tensMax = resolution.tens?.max ?? 0;
   const tens =
     dice.count === 1 && dice.sides === 100 && Number.isFinite(input.tens)
@@ -2455,7 +2458,8 @@ export function rollAgainstCheck(
   return applyRulesetCheckOutcome(resolution.outcomes, result, {
     margin,
     total: roll,
-    fraction: roll > 0 ? target / roll : target > 0 ? Infinity : 0,
+    // (a Hard roll of 5 against 25 is an Extreme success: met, the bands read the undivided number)
+    fraction: roll > 0 ? (success ? Math.max(whole, target) : target) / roll : target > 0 ? Infinity : 0,
     ...(criticalSuccess ? { forced: "best" as const } : criticalFailure ? { forced: "worst" as const } : {}),
   });
 }

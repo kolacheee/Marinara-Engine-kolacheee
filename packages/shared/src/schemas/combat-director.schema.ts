@@ -30,12 +30,12 @@ export const combatDirectorKeySchema = z
 export const combatDirectorNumSchema = z.number().finite().min(0).max(1000000);
 
 /** A count of rounds carried in from the story: a potion that lasts an hour is 600 of them. More than
- *  a fight's most is the rest of the fight, never a reason to refuse the fight. */
+ *  a fight's most is the rest of the fight, never a reason to refuse the fight; nor is a length below none, which a
+ *  setup writes for one without an end (Sonnet V20 playtest N44, 2026-12-31). */
 export const combatDirectorRoundsSchema = z
   .number()
-  .int()
-  .min(0)
-  .transform((value) => Math.min(value, COMBAT_DIRECTOR_MOST_ROUNDS));
+  .finite()
+  .transform((value) => Math.min(Math.max(0, Math.trunc(value)), COMBAT_DIRECTOR_MOST_ROUNDS));
 
 export const combatDirectorSlotsSchema = z.record(z.string().regex(/^[1-9]$/), z.number().int().min(0).max(100));
 
@@ -61,6 +61,12 @@ export const combatDirectorDirectedCombatantFieldsSchema = z.object({
   surprised: z.boolean().optional(),
   /** Fights in its own lair (1.315): read by a ruleset fight only. */
   inLair: z.boolean().optional(),
+  /** The story says it has no weapon: its creature's weapons are left out where it can still strike without them. */
+  unarmed: z.boolean().optional(),
+  /** What the story says it is armed with, where its name does not. */
+  armed: z.string().min(1).max(80).optional(),
+  /** The whole health the story gives it in numbers; a ruleset fight reads it. */
+  toldHealth: z.number().int().min(1).max(9999).optional(),
   /** Where the Game Master starts it on the board: read by a ruleset fight only. */
   start: z.enum(COMBAT_START_PLACES).optional().catch(undefined),
   /** What it set up before the fight, standing as it begins (1.462): read by a ruleset fight only. */

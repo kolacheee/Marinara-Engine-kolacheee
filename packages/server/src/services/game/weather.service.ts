@@ -1,4 +1,10 @@
-import { normalizeWeatherType, type WeatherType, type CombatWeather } from "@marinara-engine/shared";
+import {
+  isSpaceWeather,
+  normalizeWeatherType,
+  toldOutInSpace,
+  type WeatherType,
+  type CombatWeather,
+} from "@marinara-engine/shared";
 // Game: Weather Progression Service
 //
 // Deterministic weather generation from weighted
@@ -62,6 +68,30 @@ const DESCRIPTIONS: Record<WeatherType, string[]> = {
   hail: ["Pellets of ice clatter from the sky.", "Hailstones bounce off every surface."],
   sandstorm: ["Sand swirls in blinding clouds.", "A choking sandstorm obscures everything."],
   heat_wave: ["The air shimmers with oppressive heat.", "A relentless heat wave bakes the land."],
+  ion_storm: [
+    "An ion storm crackles across space, and sensors fill with static.",
+    "Charged plasma flickers blue around the hull.",
+  ],
+  solar_flare: [
+    "The nearby star flares, and a wave of hard light washes past.",
+    "A solar flare bathes everything in harsh white light.",
+  ],
+  nebula_surge: [
+    "The nebula's gas thickens and glows, hiding what lies ahead.",
+    "Clouds of glowing gas roll past and cut sight to a few hundred metres.",
+  ],
+  debris_shower: [
+    "Rocks and debris streak past in a steady shower.",
+    "Small fragments ping off anything left out in the open.",
+  ],
+  radiation: [
+    "Radiation levels are high here, and every counter clicks.",
+    "The area is flooded with radiation that is invisible but dangerous.",
+  ],
+  gravity_lensing: [
+    "Gravity bends the light, and the stars around smear into arcs.",
+    "Distances look wrong as the gravity well warps the light.",
+  ],
 };
 
 const WEATHER_WIND: Record<WeatherType, Array<"calm" | "breezy" | "windy" | "gale">> = {
@@ -78,6 +108,12 @@ const WEATHER_WIND: Record<WeatherType, Array<"calm" | "breezy" | "windy" | "gal
   hail: ["windy", "gale"],
   sandstorm: ["gale"],
   heat_wave: ["calm", "breezy"],
+  ion_storm: ["calm"],
+  solar_flare: ["calm"],
+  nebula_surge: ["calm"],
+  debris_shower: ["calm"],
+  radiation: ["calm"],
+  gravity_lensing: ["calm"],
 };
 
 const WEATHER_VIS: Record<WeatherType, Array<"clear" | "reduced" | "poor">> = {
@@ -94,6 +130,12 @@ const WEATHER_VIS: Record<WeatherType, Array<"clear" | "reduced" | "poor">> = {
   hail: ["reduced"],
   sandstorm: ["poor"],
   heat_wave: ["clear", "reduced"],
+  ion_storm: ["poor"],
+  solar_flare: ["reduced"],
+  nebula_surge: ["reduced", "poor"],
+  debris_shower: ["reduced"],
+  radiation: ["clear"],
+  gravity_lensing: ["reduced"],
 };
 
 // Core Functions
@@ -103,8 +145,11 @@ function pick<T>(arr: T[]): T {
 }
 
 /** A description of a weather, the same one for the same pick (the world's weather is deterministic). */
-export function weatherDescription(type: WeatherType, pickIndex: number): string {
-  const lines = DESCRIPTIONS[type] ?? DESCRIPTIONS.clear!;
+/** Calm space: no sky, so no blue one (space playtest 2027-01-01: "A beautiful clear day" on a star map). */
+const SPACE_CLEAR = ["Space is calm here, with no storms, flares or debris.", "No space weather here right now."];
+
+export function weatherDescription(type: WeatherType, pickIndex: number, inSpace = false): string {
+  const lines = inSpace && type === "clear" ? SPACE_CLEAR : (DESCRIPTIONS[type] ?? DESCRIPTIONS.clear!);
   return lines[Math.abs(Math.floor(pickIndex)) % lines.length]!;
 }
 
@@ -193,10 +238,20 @@ export function resolveCombatWeather(
   raw: unknown,
   environment?: string,
   exposure?: CombatWeather["exposure"],
+  /** Where the story has the party, in its own words: outside a ship's hull, space weather reaches them. */
+  place?: string,
 ): CombatWeather | undefined {
   const source =
     typeof raw === "string" ? { type: raw } : raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const type = normalizeWeatherType(source.type);
+  const aboard = environment?.trim().toLowerCase() === "spaceship";
+  const onHull = exposure === "exposed" || toldOutInSpace(place) || toldOutInSpace(environment);
+  // No planet's sky reaches a ship: "Overcast" headed a fight in a corridor, and one on the hull stood "Outdoors"
+  // (space playtest, 2027-01-01).
+  if (aboard && !isSpaceWeather(type))
+    return onHull
+      ? { version: 1, type: "clear", wind: "calm", visibility: "clear", exposure: "exposed", hull: true }
+      : undefined;
   if (!type) return undefined;
   const indoors = ["dungeon", "cave", "spaceship", "mansion"];
   const outdoors = ["forest", "desert", "snow", "water", "wasteland", "plains", "mountains", "swamp", "volcanic"];
@@ -208,6 +263,20 @@ export function resolveCombatWeather(
     type,
     wind,
     visibility,
-    exposure: exposure ?? (indoors.includes(env) ? "sheltered" : outdoors.includes(env) ? "exposed" : "unknown"),
+    ...(aboard && onHull ? { hull: true as const } : {}),
+    exposure:
+      isSpaceWeather(type) && toldOutInSpace(place)
+        ? "exposed"
+        : (exposure ??
+          (isSpaceWeather(type) && toldOutInSpace(environment)
+            ? "exposed"
+            : indoors.includes(env)
+              ? "sheltered"
+              : outdoors.includes(env)
+                ? "exposed"
+                : // (only whoever is told to be out on the hull is in space's weather)
+                  isSpaceWeather(type)
+                  ? "sheltered"
+                  : "unknown")),
   };
 }

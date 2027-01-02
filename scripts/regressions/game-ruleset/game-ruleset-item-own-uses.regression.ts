@@ -9,9 +9,11 @@
 import assert from "node:assert/strict";
 import {
   applyRulesetCombatChoice,
+  applyRulesetSheetOp,
   applyRulesetFightItemChanges,
   createRulesetEncounter,
   normalizeGameInventoryStacks,
+  readRulesetLive,
   rechargeRulesetItems,
   rulesetCombatant,
   rulesetCombatOptions,
@@ -177,6 +179,74 @@ const bag: GameInventoryStack[] = [{ id: "s", name: "Storm Staff", item: "gear/s
   });
   assert.equal(long.stacks[0]!.usesLeft, undefined, "full again");
   assert.deepEqual(long.recharged, [{ item: "Storm Staff: Thunderclap", now: 1, max: 1, uses: true }]);
+}
+
+// ── Healing that wears out (1.953): 5, then 4, in a fight and outside one, and refused to an older Engine ──
+{
+  const doc = JSON.parse(fiveEText) as Record<string, any>;
+  doc.sheet.live.tracks = [...(doc.sheet.live.tracks ?? []), { id: "stims", label: "Stims today", min: 0, max: 5 }];
+  doc.items = { categories: [{ id: "med", label: "Medicine" }] };
+  const use = { kind: "heal", targets: "self", budget: "action", amount: { flat: 5 }, fades: "stims", consumes: true };
+  doc.catalogs.push({
+    id: "gear",
+    label: "Gear",
+    holds: "items",
+    entries: [{ id: "stim", label: "Stim", item: { category: "med", use } }],
+  });
+  const med = parsed(doc);
+  const shelf = rulesetItemBook(med, entriesOf(med));
+  const stims: GameInventoryStack[] = [{ id: "s", name: "Stim", item: "gear/stim", quantity: 3 }];
+  const hurt = applyRulesetSheetOp(med, build, {}, { op: "damage", pool: "hp", amount: 20 });
+  assert.ok(hurt.ok);
+  let live: unknown = hurt.ok ? hurt.live : {};
+  const hp = () => readRulesetLive(med, build, live).pools.find((pool) => pool.key === "hp")!.value;
+  const healed: number[] = [];
+  let carried = live;
+  for (let fight = 0; fight < 2; fight++) {
+    const state = createRulesetEncounter({
+      definition: med,
+      seed: 1,
+      roller: () => 10,
+      combatants: [
+        {
+          id: "hero",
+          name: "Hero",
+          side: "party",
+          build,
+          live: carried,
+          items: rulesetSheetItems(shelf, stims, undefined),
+        },
+        {
+          id: "foe",
+          name: "Foe",
+          side: "enemy",
+          block: { health: 10, defense: 10, initiativeModifier: -20, actions: [] } as unknown as RulesetStatBlock,
+        },
+      ],
+    });
+    state.turn = state.order.indexOf("hero");
+    const choice = { actorId: "hero", optionId: "use:0", targetIds: ["hero"] };
+    const done = applyRulesetCombatChoice(med, state, choice, () => 2);
+    healed.push(...done.events.flatMap((event) => (event.type === "heal" ? [event.amount] : [])));
+    carried = rulesetCombatant(done.state, "hero")!.sheet!.live;
+  }
+  assert.deepEqual(healed, [5, 4]);
+  for (const now of [25, 29]) {
+    const used = useRulesetItemOutsideFight({
+      definition: med,
+      itemOf: shelf.itemOf,
+      stacks: stims,
+      stackId: "s",
+      user: { name: "Ada", build, live },
+      roll: () => 2,
+    });
+    assert.ok(used.ok, JSON.stringify(used));
+    if (!used.ok) throw new Error();
+    live = used.live;
+    assert.equal(hp(), now);
+  }
+  assert.match(getCapabilityPackageInstallIssue(manifest(952) as never, doc) ?? "", /"fades".*1\.953/);
+  assert.doesNotMatch(getCapabilityPackageInstallIssue(manifest(953) as never, doc) ?? "", /"fades"/);
 }
 
 // ── Up to 16; refusals ──

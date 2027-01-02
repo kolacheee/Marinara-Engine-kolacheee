@@ -97,6 +97,8 @@ interface Flow {
   /** What was already paid for on this roll, and who has said no to more. */
   paid: string[];
   passed: string[];
+  /** A foe that has already bettered this throw while it was winning: it does not pile on more. */
+  pressed?: string;
 }
 
 type Job =
@@ -843,6 +845,25 @@ export class RulesetCyaProvider implements CyaProvider {
         ];
       }),
     );
+  }
+
+  /** A row not used yet this fight that betters invoking this field's aspect on such a roll. */
+  private raised(
+    unit: CyaUnit,
+    field: string,
+    of: { type: string; id: string },
+  ): { at: number; label: string; by: number } | undefined {
+    const from = this.cya.invoke?.raised;
+    if (!from) return undefined;
+    const used = fighterData(unit).raised ?? [];
+    for (const [at, row] of this.fighters.rows(unit, from.list).entries()) {
+      const label = String(row[from.name] ?? "").trim();
+      const skill = from.skill ? String(row[from.skill] ?? "").trim() : "";
+      if (!label || used.includes(at) || row[from.field] !== field) continue;
+      if (!skill || (of.type === "skill" && this.fighters.skillNamed(skill) === of.id))
+        return { at, label, by: from.by };
+    }
+    return undefined;
   }
 
   /** Whether somebody bears a wound that lasts, or is at half of what they can take. */
@@ -1794,6 +1815,7 @@ export class RulesetCyaProvider implements CyaProvider {
           own.dice + met.dice,
           met.divide,
           own.dark + (def.dark ?? 0),
+          best.below,
         );
         return [[id, `${best.label} ${chance}${met.said.length ? ` (${met.said.join(", ")})` : ""}`]];
       }),
@@ -1816,6 +1838,7 @@ export class RulesetCyaProvider implements CyaProvider {
       dice + (more.dice ?? 0),
       1,
       dark + (def.dark ?? 0) + (more.dark ?? 0),
+      of.below,
     );
   }
 
@@ -1916,7 +1939,7 @@ export class RulesetCyaProvider implements CyaProvider {
           id: `${id}~${one.type}~${one.id}`,
           label: choices.length > 1 ? `${answer.label}: ${one.label}` : answer.label,
           value: one.value,
-          chance: `${one.label} ${cyaChance(rules, one.value + own.bonus, own.dice, 1, own.dark)}`,
+          chance: `${one.label} ${cyaChance(rules, one.value + own.bonus, own.dice, 1, own.dark, one.below)}`,
           ...(answer.text ? { text: answer.text } : {}),
         });
       }
@@ -2161,8 +2184,13 @@ export class RulesetCyaProvider implements CyaProvider {
       if (!unit || unit.out || flow.passed.includes(unit.id)) continue;
       const options = this.spends(ctx, flow, unit, now);
       if (!options.length) continue;
+      // One that has the better of it betters it once at most: an opening imp spent three on a hit it had won by far
+      // (Fate playtest N35, 2026-12-31).
+      const winning = (now.stands === "actor") === (unit === actor) && now.stands !== "tie";
+      if (unit.side === "foe" && winning && flow.pressed === unit.id) continue;
       const free = options.find((one) => one.free);
       const pays = unit.side === "foe" && options.find((one) => one.id.startsWith("invoke~"));
+      if (unit.side === "foe" && winning && (free || pays)) flow.pressed = unit.id;
       ctx.ask({
         unit: unit.id,
         kind: "spend",
@@ -2240,14 +2268,19 @@ export class RulesetCyaProvider implements CyaProvider {
           Math.min(3, uses),
           (times) => worse(invoke.bonus * times, "cost") || (lost && better(invoke.bonus * times)),
         );
-      const offer = (id: string, label: string, free: boolean) => {
-        const helps = turns || more || (free && worse(invoke.bonus, "amount"));
+      const offer = (id: string, label: string, free: boolean, raised?: { at: number; label: string; by: number }) => {
+        const bonus = invoke.bonus + (raised?.by ?? 0);
+        const helps =
+          turns ||
+          more ||
+          (free && worse(invoke.bonus, "amount")) ||
+          (!!raised && ((lost && better(bonus)) || worse(bonus, "cost")));
         const cost = free || !price ? {} : { cost: this.price(price) };
         if (helps)
           options.push({
-            id: `invoke~${id}`,
-            label: `${invoke.label}: ${label}`,
-            chance: `+${invoke.bonus}`,
+            id: raised ? `invoke~${id}~${raised.at}` : `invoke~${id}`,
+            label: `${invoke.label}: ${label}${raised ? ` (${raised.label})` : ""}`,
+            chance: `+${bonus}`,
             // Whoever plays by themselves spends one only where it is enough.
             free: free && enough,
             ...cost,
@@ -2283,11 +2316,12 @@ export class RulesetCyaProvider implements CyaProvider {
             const id = `own-${from.list}-${at}`;
             if (label && !flow.paid.includes(id)) offer(`paid~${id}`, label, false);
           }
-      if ((lost || more) && pays && unit.side === "party")
+      if (pays && unit.side === "party")
         for (const field of invoke.fields ?? []) {
           const label = this.fighters.words(unit, field);
           const id = `own-field-${field}`;
-          if (label && !flow.paid.includes(id)) offer(`paid~${id}`, label, false);
+          const raised = this.raised(unit, field, of);
+          if (label && !flow.paid.includes(id) && (lost || more || raised)) offer(`paid~${id}`, label, false, raised);
         }
     }
     if (unit.side === "foe") return options.slice(0, 8);
@@ -2422,7 +2456,7 @@ export class RulesetCyaProvider implements CyaProvider {
     const mine = unit.id === flow.actor ? "a" : "d";
     const thrown = flow[mine]!;
     const of = mine === "a" ? flow.choice! : flow.with!;
-    const [what, how, id] = option.id.split("~") as [string, string, string];
+    const [what, how, id, better] = option.id.split("~") as [string, string, string, string?];
     const throwAgain = (dark = 0, dice = 0) => {
       const next = throwCya(
         definition,
@@ -2464,8 +2498,13 @@ export class RulesetCyaProvider implements CyaProvider {
           said = "";
         } else this.mark(ctx, unit, this.owed(option)!, true);
       }
-      if (what === "invoke") lift(cya.invoke!.bonus);
-      else throwAgain();
+      if (what === "invoke") {
+        lift(cya.invoke!.bonus + (better ? cya.invoke!.raised!.by : 0));
+        if (better) {
+          const data = fighterData(unit);
+          data.raised = [...(data.raised ?? []), Number(better)];
+        }
+      } else throwAgain();
     } else if (what === "buy") {
       const buy = definition.resolution.buys!.find((one) => one.id === how)!;
       const times = Number(id);

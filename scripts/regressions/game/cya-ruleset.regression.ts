@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   commandCya,
+  cyaRecapLines,
   createRulesetCya,
   cyaArmedFoe,
   cyaContext,
@@ -16,7 +17,6 @@ import {
   cyaSteppedFoe,
   cyaFoeKinds,
   cyaLikely,
-  cyaRecapLines,
   cyaRulesetLives,
   cyaRulesetProvider,
   cyaSummary,
@@ -49,8 +49,9 @@ import {
   throwCya,
 } from "../../../packages/shared/src/features/cya-ruleset/throws.js";
 
-const table = (definition: RulesetDefinition, foes: string[], seed = 7, lists: Doc = {}) => {
-  const build = { ...defaultRulesetSheetBuild(definition), lists } as never;
+const table = (definition: RulesetDefinition, foes: string[], seed = 7, lists: Doc = {}, fields: Doc = {}) => {
+  const start = defaultRulesetSheetBuild(definition);
+  const build = { ...start, lists, fields: { ...start.fields, ...fields } } as never;
   const live = undefined;
   const party = ["ada", "bo"].map((id) => ({ id, name: id, build, live }));
   const provider = cyaRulesetProvider(definition, Object.fromEntries(party.map((one) => [one.id, one])))!;
@@ -510,6 +511,49 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
       /Invoke: it takes 1 from .* gives \+2 .*buy="invoke"/su,
     );
   }
+  // A stunt that betters invoking one aspect, once a fight and on its own skill only (1.957).
+  {
+    const doc = sum() as Doc;
+    doc.fields = [...(doc.fields ?? []), { id: "concept", label: "Concept", type: "text", maxLength: 80 }];
+    doc.lists
+      .find((one: Doc) => one.id === "stunts")
+      .columns.push({ id: "invokes", label: "Betters", type: "enum", values: ["none", "concept"], default: "none" });
+    doc.cya.invoke.fields = ["concept"];
+    doc.cya.invoke.raised = { list: "stunts", name: "name", field: "invokes", skill: "skill", by: 1 };
+    const bettered = make(doc as never);
+    const offers = (skill: string) => {
+      const said = new Set<string>();
+      let most = 0;
+      for (let seed = 1; seed < 40; seed++) {
+        const one = table(
+          bettered,
+          ["fair"],
+          seed,
+          { stunts: [{ name: "Old guard", skill, bonus: 0, invokes: "concept" }] },
+          { concept: "Last of the watch" },
+        );
+        let times = 0;
+        const end = playOut(
+          one,
+          (view) => {
+            const raised = view.asking?.options.find((each) => each.label.endsWith("(Old guard)"));
+            if (raised) said.add(raised.chance!);
+            return raised ? { option: raised.id } : {};
+          },
+          60,
+        );
+        for (const unit of ["ada", "bo"]) {
+          times = end.log.filter(
+            (entry) => entry.actor === unit && String(entry.values?.what ?? "").endsWith("(Old guard)"),
+          ).length;
+          most = Math.max(most, times);
+        }
+      }
+      return { said: [...said], most };
+    };
+    assert.deepEqual(offers("Fight"), { said: ["+3"], most: 1 });
+    assert.deepEqual(offers("Provoke"), { said: [], most: 0 });
+  }
   const lists = {
     aspects: [{ name: "Last of the watch" }],
     stunts: [{ name: "Heavy hand", skill: "Fight", bonus: 2 }],
@@ -575,6 +619,32 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
       words: "Out by the window",
     });
     assert.ok(left.ok && left.state.log.some((each) => each.values?.words === "Out by the window"));
+    // And given as the answer to a blow, it reaches the story too.
+    let told = false;
+    for (let seed = 1; seed < 40 && !told; seed++) {
+      const one = table(definition, ["fair"], seed, lists);
+      let now = one.state;
+      for (let step = 0; step < 12 && !now.outcome && !told; step++) {
+        const view = cyaView(one.provider, now);
+        const gives = view.asking?.options.find((each) => each.id === "concede");
+        const done = commandCya(
+          one.provider,
+          now,
+          view.asking
+            ? gives
+              ? { type: "answer", asking: view.asking.id, option: gives.id, words: "Hands open, up the walk" }
+              : { type: "answer", asking: view.asking.id, option: view.asking.options[0]!.id }
+            : { type: "pass", unit: view.turn!.unit },
+        );
+        assert.ok(done.ok);
+        now = done.state;
+        if (gives) {
+          told = true;
+          assert.match(cyaRecapLines(now).join("\n"), /in their words "Hands open, up the walk"/u);
+        }
+      }
+    }
+    assert.ok(told, "conceding is offered as an answer");
   }
 
   // An aspect that was made carries its free uses, and conceding pays.
@@ -895,19 +965,24 @@ const refuses = (cya: Doc, words: RegExp, base: () => Doc) => {
     ).length;
   assert.deepEqual([fallen([2, 4], 3), fallen([2, 4], 4), fallen([6, 6], 5)], [1, 0, 1]);
   // What the dice shown on a menu row promise is what they do.
-  for (const [light, darks] of [
+  for (const [light, darks, below] of [
     [2, 1],
     [0, 2],
     [0, 0],
-  ] as const) {
+    [1, 0, 5],
+  ] as Array<[number, number, number?]>) {
     let seed = 7;
     const roll = (sides: number) => ((seed = (seed * 48271) % 2147483647) % sides) + 1;
     let done = 0;
     for (let at = 0; at < 4000; at++)
-      done += Number(throwCya(definition, { label: "", value: light, dark: darks }, roll).success);
-    const said = Number(/\((\d+)%\)$/u.exec(cyaChance(definition, light, 0, 1, darks))?.[1]);
+      done += Number(throwCya(definition, { label: "", value: light, dark: darks, below }, roll).success);
+    const said = Number(/\((\d+)%\)$/u.exec(cyaChance(definition, light, 0, 1, darks, below))?.[1]);
     assert.ok(Math.abs(said - done / 40) < 3, `${light} and ${darks} dark: ${said}% said, ${done / 40}% done`);
   }
+  // Under a number of theirs (1.952): a 3 below Ruin 5 went well, and is not called by its high-die name.
+  const under = throwCya(definition, { label: "", value: 1, below: 5 }, () => 3);
+  assert.deepEqual([under.success, under.outcome], [true, undefined]);
+  assert.equal(throwCya(definition, { label: "", value: 1, below: 5 }, () => 6).success, false);
   let dark = 0;
   let offered = 0;
   for (let seed = 1; seed <= 30; seed++) {
@@ -1372,6 +1447,10 @@ type Inner = {
   const thug = cyaFoeKinds(definition.cya!).find((one) => one.id === "thug")!;
   const tough = cyaSteppedFoe(definition, thug, 2);
   assert.ok(Number(tough.health) > Number(thug.health) && tough.moves === thug.moves);
+  // However weak, they still hit half as often as they are known to.
+  const weak = cyaSteppedFoe(definition, thug, -6);
+  for (const [id, value] of Object.entries(thug.numbers))
+    assert.ok(weak.numbers[id]! >= Math.min(value, Math.floor(value / 2)), `${id}: ${weak.numbers[id]} of ${value}`);
 }
 
 console.info("Choose Your Action rulesets: ok");
@@ -1423,4 +1502,23 @@ process.exit(0);
   fighterData(foe).boxes = { body: [false, true] };
   provider.fighters.refresh(foe);
   assert.deepEqual(foe.meters.find((one) => one.id === "body")?.filled, [false, true]);
+}
+
+// Harm told outside a fight leaves what the fights' own rules say a grave blow and an empty pool do, and it ends with
+// health (Call of Cthulhu playtest N35, 2026-12-31: 0 Hit Points, and the sheet read "Healthy").
+{
+  const definition = make(under() as never);
+  const build = defaultRulesetSheetBuild(definition);
+  const most = readRulesetLive(definition, build, undefined).pools.find((pool) => pool.id === "hp")!.max;
+  const told = (op: string, amount: number, live = {}) =>
+    applySheetCommandTags(`[sheet: op="${op}" pool="hp" amount="${amount}"]`, {
+      definition,
+      cards: [{ name: "Ada", build }],
+      playerName: "Ada",
+      live,
+    }).live;
+  const wounds = (live: ReturnType<typeof told>) => live.ada?.conditions ?? [];
+  assert.deepEqual(wounds(told("damage", 1)), []);
+  assert.deepEqual(wounds(told("damage", Math.ceil(most / 2))), ["major"]);
+  assert.deepEqual(wounds(told("damage", most)), ["major"], "nobody dies of a told blow by themselves");
 }

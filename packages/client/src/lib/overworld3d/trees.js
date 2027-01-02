@@ -91,6 +91,31 @@ export function treeMats(kind, season) {
   }
 }
 
+// the wind the woods lean in (weather.js sets it from the weather where the view is): x time in seconds, y strength 0-1,
+// zw the way it blows. Only the instanced woods bend; the higher a part of a tree, the further it swings.
+export const TREE_WIND = { uTreeWind: { value: new THREE.Vector4(0, 0, .8, .6) } };
+const swaying = new WeakSet();
+function sway(m) {
+  if (!m || swaying.has(m)) return; swaying.add(m);
+  const before = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    before?.call(m, sh, r);
+    sh.uniforms.uTreeWind = TREE_WIND.uTreeWind;
+    sh.vertexShader = 'uniform vec4 uTreeWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+      {
+        vec2 ph = instanceMatrix[3].xz; float hh = max(transformed.y, 0.);
+        float gust = .7 + .3 * sin(uTreeWind.x * 2.3 + ph.x * .9 + ph.y * .6);
+        float bend = uTreeWind.y * .07 * hh * hh * gust + uTreeWind.y * .02 * hh * sin(uTreeWind.x * 6. + ph.x * 3.1 + ph.y * 2.3);
+        mat3 m3 = mat3(instanceMatrix); float s2 = max(dot(m3[0], m3[0]), 1e-4);
+        transformed += transpose(m3) * vec3(uTreeWind.z, 0., uTreeWind.w) * bend / s2;
+      }
+#endif`);
+  };
+  m.customProgramCacheKey = () => 'treesway';
+  m.needsUpdate = true;
+}
+
 // instanced in chunks of CH units for frustum culling
 export class Forest {
   constructor(CH = 48) { this.CH = CH; this.bins = new Map(); this.group = new THREE.Group(); }
@@ -104,6 +129,7 @@ export class Forest {
     for (const b of this.bins.values()) {
       if (!geos.has(b.key)) geos.set(b.key, b.geoFn());
       const im = new THREE.InstancedMesh(geos.get(b.key), b.mats, b.items.length);
+      for (const m of [b.mats].flat()) sway(m);
       b.items.forEach(([x, y, z, rot, sc, t], i) => { Qn.setFromAxisAngle(up, rot); M.compose(V.set(x, y, z), Qn, Sc.set(sc, sc, sc)); im.setMatrixAt(i, M); im.setColorAt(i, col.setScalar(t)); });
       im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); this.group.add(im);
     }
@@ -113,6 +139,7 @@ export class Forest {
 
 export async function build(W, o) {
   const F = new Forest(), season = o.season, winter = season === 3;
+  const HAUNT = W.data?.variant === 'haunted' ? (W.data.family === 'modern' ? .3 : .5) : 0;   // the share of the woods standing dead
   const VAR = 6;
   // modern maps: houses are small, so trees are too (and stand closer)
   const fam = W.data?.family, TS = fam === 'modern' || fam === 'scifi' ? .58 : 1, SP = (fam === 'modern' || fam === 'scifi' ? .7 : 1) * (W.low ? 1.35 : 1);   // the low detail tier: about half the trees
@@ -141,9 +168,12 @@ export async function build(W, o) {
     let sc = (.62 + st * .55 + h2 * .3) * (edge ? .8 : 1) * TS, t = (.8 + st * .16 + h3 * .16);
     let mk = kind + v, ms = KM[kind], gf = geo[kind](v);
     // woods are mixed: a few conifers among the broadleaves (more on higher ground), birch-light ones, bushes at the margins
-    if ((kind === 'broadleaf' || kind === 'autumn') && vnoise(x * .16, z * .16, 53) + h2 * .25 > .78) { mk = 'conifer' + v; ms = MIX.conifer; gf = geo.conifer(v); sc *= .95; }
+    const leafy = kind === 'broadleaf' || kind === 'autumn' || (kind === 'conifer' && vnoise(x * .16, z * .16, 54) + h2 * .25 > .82);
+    if (HAUNT && leafy && !(edge && h3 < .3) && vnoise(x * .25, z * .25, 57) * .7 + h3 * .3 < HAUNT + .1) { mk = 'dead' + v; ms = KM.dead; gf = geo.dead(v); sc *= 1.1; }   // the haunted woods: dead stands among the living
+    else if ((kind === 'broadleaf' || kind === 'autumn') && vnoise(x * .16, z * .16, 53) + h2 * .25 > .78) { mk = 'conifer' + v; ms = MIX.conifer; gf = geo.conifer(v); sc *= .95; }
     else if (kind === 'conifer' && vnoise(x * .16, z * .16, 54) + h2 * .25 > .82) { mk = 'broadleaf' + v; ms = MIX.broadleaf; gf = geo.broadleaf(v); }
     else if (edge && kind !== 'bamboo' && kind !== 'dead' && h3 < .3) { mk = 'bush' + (v % 4); ms = MIX.bush; gf = () => bush(8000 + (v % 4)); sc = (1 + h2) * TS; }
+    else if (HAUNT && (kind === 'broadleaf' || kind === 'autumn') && season !== 3) { mk = 'autumn' + v + 'h'; ms = KM.autumn; gf = geo.autumn(v); }   // and what lives is turning, whatever the month
     else if (season === 2 && (kind === 'broadleaf' || kind === 'autumn')) { const q = vnoise(x * .35, z * .35, 18) * .6 + h3 * .4;   // autumn woods turn unevenly
       if (q < .32) { mk += 'g'; ms = TURN.gold; } else if (q < .38) { mk += 'G'; ms = TURN.green; } }
     F.add(mk, gf, ms, x, W.heightAt(x, z) - .03, z, h1 * 40 + h2 * 6.28, sc, t); n++;
@@ -193,7 +223,8 @@ export async function build(W, o) {
       if (p > (groves > .62 ? .85 : groves > .5 ? .25 : .07) || !clear(x, z)) continue;
       const v = Math.floor(hash2(gx, gz, 45) * VAR), isBush = hash2(gx, gz, 46) < .45;
       if (isBush) F.add('bush' + (v % 4), () => bush(8000 + (v % 4)), bm, x, W.heightAt(x, z) - .02, z, p * 40, (.9 + p) * TS, .9 + hash2(gx, gz, 47) * .2);
-      else F.add('broadleaf' + v, geo.broadleaf(v), tm, x, W.heightAt(x, z) - .03, z, p * 40, (.7 + hash2(gx, gz, 48) * .5) * TS, .9 + hash2(gx, gz, 49) * .2);
+      else if (HAUNT && hash2(gx, gz, 50) < HAUNT + .25) F.add('dead' + v, geo.dead(v), KM.dead, x, W.heightAt(x, z) - .03, z, p * 40, (.8 + hash2(gx, gz, 48) * .5) * TS, .9 + hash2(gx, gz, 49) * .2);   // a lone dead tree on the moor
+      else F.add(HAUNT ? 'autumn' + v : 'broadleaf' + v, HAUNT ? geo.autumn(v) : geo.broadleaf(v), HAUNT ? KM.autumn : tm, x, W.heightAt(x, z) - .03, z, p * 40, (.7 + hash2(gx, gz, 48) * .5) * TS, .9 + hash2(gx, gz, 49) * .2);
       n++;
     } }
   console.log('trees', n);

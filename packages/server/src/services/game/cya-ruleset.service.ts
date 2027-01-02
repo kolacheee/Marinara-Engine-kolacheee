@@ -82,7 +82,7 @@ async function settledFoes(game: CyaGame, kinds: ReturnType<typeof cyaFoeKinds>)
     const foes = named(wild.opponents);
     if (foes.length) return { foes, walkId: wild.walkId, look: wild.look };
   }
-  if (!meta.gameDungeonMap) return null;
+  if (!meta.gameDungeonMap && !meta.gameTownDead) return null;
   const held = dungeonHeldHere({
     meta,
     setup: meta.gameSetupConfig as Record<string, unknown> | undefined,

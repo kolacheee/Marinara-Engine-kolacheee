@@ -292,3 +292,20 @@ console.log("game-marinara-director: ok");
   performMarinaraAction(state, "Ann", { type: "attack", targetId: "boss" }, 1, false, log);
   assert.equal(marinaraFighter(state, "boss")!.bossTurn, undefined);
 }
+
+// Whoever is caught unaware acts after everybody they face, and somebody alone has the first turn.
+{
+  const { createMarinaraDirectorState, marinaraFighter } =
+    await import("../../packages/server/src/services/game/marinara-director.service.js");
+  const foes = ["f1", "f2", "f3"].map((id) =>
+    buildMarinaraEnemy({ id, name: id, archetype: "scout", level: 9, tier: "standard" }),
+  );
+  const pair = [hero("tank", "guard", "protective", 5), hero("mage", "channeler", "methodical", 5)];
+  for (let seed = 1; seed <= 6; seed++) {
+    const at = (state: ReturnType<typeof createMarinaraDirectorState>, id: string) => marinaraFighter(state, id)!.next;
+    const caught = createMarinaraDirectorState([...pair, ...foes], seed, ["f1", "f2", "f3"]);
+    assert.ok(Math.min(at(caught, "f1"), at(caught, "f2")) > Math.max(at(caught, "tank"), at(caught, "mage")));
+    const alone = createMarinaraDirectorState([pair[1]!, ...foes], seed);
+    assert.ok(at(alone, "mage") < Math.min(at(alone, "f1"), at(alone, "f2"), at(alone, "f3")), "alone, they begin");
+  }
+}

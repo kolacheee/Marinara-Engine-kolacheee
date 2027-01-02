@@ -229,6 +229,13 @@ const fighter = buildFor({ level: 1, hp_max: 12 });
   assert.equal(applied(fiveE, fighter, two.live, { op: "track", track: "exhaustion", by: -99 }).now, "Exhaustion 0");
   assert.deepEqual(applied(fiveE, fighter, two.live, { op: "track", track: "exhaustion", to: 0 }).live, {});
   assert.equal(refusal(fiveE, fighter, undefined, { op: "track", track: "sanity", to: 1 }), "unknown-track");
+  const noted = structuredClone(fiveE);
+  noted.sheet.live.tracks.find((one) => one.id === "exhaustion")!.label = "Weariness (long rest)";
+  assert.equal(
+    applied(noted, fighter, undefined, { op: "track", track: "weariness", by: 2 }).now,
+    "Weariness (long rest) 2",
+    "a track is found without the note in its name",
+  );
   assert.equal(refusal(fiveE, fighter, undefined, { op: "track", track: "exhaustion" }), "malformed");
   assert.equal(refusal(fiveE, fighter, undefined, { op: "track", track: "exhaustion", to: 1, by: 1 }), "malformed");
 

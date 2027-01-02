@@ -40,6 +40,8 @@ assert.deepEqual(at(`Orla looks up. [map_update: new_location="Guildhall" connec
 ]);
 assert.deepEqual(at(here, "We go to the parish church and look for the priest."), ["Hollin", "b2", true]);
 assert.deepEqual(at("Rain.", "We nod to Hesta and leave the bakehouse, out into the rain."), [null, null, true]);
+// A river bank told as outside the town is no bank to go into (playtest N56).
+assert.deepEqual(at(`[place: name="Heron Bank" out="yes" result="ok"]`, "We go to Heron Bank."), [null, null, true]);
 assert.deepEqual(at("Rain.", "Tomorrow we go to the Guildhall."), [null, null, false]);
 assert.deepEqual(at("Rain.", 'I say "go to the Guildhall" and sit down.'), [null, null, false]);
 assert.deepEqual(at("Rain.", "We make our way back to the church."), [null, "b2", true]);
@@ -50,6 +52,8 @@ const asked = (words: string) => {
 // A shop the reply gives a name and a spot is where the player was going (Sonnet modern playtest, 2026-12-25).
 const cobbler = '[world: fact="stands" name="Pell\'s Heel & Key" in="Calderport" near="the bakery" result="ok"]';
 assert.deepEqual(townTold(cobbler, "We go to a cobbler near the market.").stands, ["Pell's Heel & Key"]);
+const tied = townTold('The knots hold.\n[held: "Du Fang\'s bandits"]', "I slip out and go to the market.");
+assert.deepEqual([tied.toward, tied.leaving], [[], false], "a held party gets nowhere by its own words");
 assert.equal(townTold(cobbler, "I ask Obi who mends shoes round here.").stands, undefined);
 // The Game Master tags a shop as the place (Sonnet 1920s playtest, 2026-12-25).
 for (const name of [
@@ -325,6 +329,9 @@ assert.deepEqual(townTold("They come on.", "We step shoulder to shoulder and hol
   assert.equal(at("Ponte de la Malvasia, behind Rialto"), "street");
   assert.equal(at("Campo Santo Stefano", "small_town"), "street");
   assert.equal(at("Venice", "metropolis"), "elsewhere");
+  // an inn's sign told with the town's size is the inn (playtest N38, 2026-12-31)
+  assert.equal(at("The Lantern", "metropolis"), "building by name");
+  assert.equal(at("The Bell & Crown", "metropolis"), "building by name");
   assert.equal(at("Murano", "small_town"), "elsewhere");
 }
 

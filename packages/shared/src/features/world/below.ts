@@ -26,11 +26,13 @@ const UNDER: Record<string, { rank: number; word: string; set: string; way: Worl
 
 /** What lies under a settlement, or null for one too small to have been built over anything. */
 export function worldTownBelow(
-  game: Pick<GameWorld, "kit" | "world">,
+  game: Pick<GameWorld, "kit" | "world" | "edits">,
   settlementId: string | undefined,
 ): WorldTownBelow | null {
   const town = game.world.places.find((place) => place.id === settlementId);
   if (town?.rank === undefined || town.hold) return null;
+  // (nothing under a town its maker did not write, in a world of only their own)
+  if (game.edits?.onlyMade) return null;
   const under = UNDER[worldKitArtFamily(game.kit) ?? "fantasy"] ?? UNDER.fantasy!;
   if (town.rank < under.rank) return null;
   return { settlementId: town.id, name: `${town.name} ${under.word}`, set: under.set, way: under.way };
@@ -47,7 +49,7 @@ const DRAINS =
 
 /** The settlement's own underground, when a name the Game Master gives means it: "Ostrander Sewers", "the city sewers". */
 export function worldTownBelowNamed(
-  game: Pick<GameWorld, "kit" | "world">,
+  game: Pick<GameWorld, "kit" | "world" | "edits">,
   settlementId: string | undefined,
   name: string,
 ): WorldTownBelow | null {

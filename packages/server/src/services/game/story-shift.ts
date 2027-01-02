@@ -29,7 +29,7 @@ export function storyShiftMinutes(content: string, asked = ""): number {
 
 const HOUR_WORDS = ["an", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const HOURS_TOLD =
-  /\b(an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})(?:\s+(?:long|slow|full|more|quiet))?\s+hours?\s+(?:later|pass(?:es|ed)?|go(?:es)? by|went by|slips? (?:by|past)|crawls? (?:by|past)|crept (?:by|past)|drag(?:s|ged)? (?:by|on))\b/gi;
+  /\b(an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})(?:\s+(?:long|slow|full|more|quiet|solid|good|whole|unbroken))?\s+hours?\s+(?:later|(?:have |had )?pass(?:es|ed)?|(?:have |had )gone by|go(?:es)? by|went by|slips? (?:by|past)|crawls? (?:by|past)|crept (?:by|past)|drag(?:s|ged)? (?:by|on))\b/gi;
 
 /** Hours told with no number: "You watch for hours", "Hours crawl by" (Sonnet cyberpunk playtest, 2026-12-24: a
  *  stakeout of hours left the clock at 23:10). Taken as three. */
@@ -106,6 +106,40 @@ export function storyNightAfterArrival(content: string): boolean {
   return /\[place:/i.test(before) && nightSlept(before + content.slice(night.index));
 }
 
+/** Whether a reply tells a night slept from the evening on and the party awake in the morning after it. */
+export function storyNightWakes(content: string, from: { hour: number }): boolean {
+  if (from.hour >= 5 && from.hour < 17) return false;
+  const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
+  return nightSlept(content) && /\b(?:mornings?|dawn|daybreak|sunrise|first light)\b/iu.test(prose);
+}
+
+const PARTY_SLEEPS = /\b(?:you|everyone|everybody|the party) (?:all )?(?:wakes?|woke|awoke|sleeps?|slept)\b/iu;
+
+/** Midnight passed in the few minutes or hours a reply tells: ten minutes over a wound from 23:51 are a new day and no
+ *  night's rest (Pathfinder playtest N53, 2026-12-31). */
+const onlyPastMidnight = (content: string) => {
+  const day = [...content.matchAll(NEW_DAY)].at(-1);
+  if (!day || PARTY_SLEEPS.test(content) || /\[world:[^\]]*\bdays\s*=/iu.test(content)) return false;
+  if (/\[world:[^\]]*\b(?:hours|minutes)\s*=/iu.test(content.slice(day.index + day[0].length))) return false;
+  const before = [
+    ...content.slice(0, day.index).matchAll(/\[world:[^\]]*\b(hours|minutes)\s*=\s*"?(\d+(?:\.\d+)?)/giu),
+  ];
+  const minutes = before.reduce((sum, [, unit, count]) => sum + Number(count) * (/^h/iu.test(unit!) ? 60 : 1), 0);
+  return minutes > 0 && minutes < 240;
+};
+
+/** The small hours told in figures after hours on the way ("3:49 in the morning"): the new day began under way, not
+ *  with a night's rest (MRPG playtest N50, 2026-12-31: a night's march with a friend carried healed everybody). */
+const upInTheNight = (content: string) =>
+  /\[world:[^\]]*\bhours\s*=/iu.test(content) &&
+  !PARTY_SLEEPS.test(content) &&
+  // (or in words, "Two in the morning", or with nobody having slept: playtest N54)
+  /\b(?:0?[1-4][:.][0-5]\d(?: ?a\.?m\b| in the morning\b)|0[0-4]:[0-5]\d\b|(?:one|two|three|four|[1-4])(?: o['’]clock)? in the morning\b|(?:neither|nobody|no one|none|never|not|without)\b[^.!?\n]{0,30}\b(?:slept|sleep|sleeping)\b)/iu.test(
+    content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
+  );
+
+const TENDED =
+  /\b(?:med(?:ical)?[ -]?(?:berth|bay|bed|pod)s?|sick ?bay|infirmary|hospital|surgeons?)\b|\b(?:patch|stitch|sew|bandag|dress|tend|treat)(?:s|es|ed|ing)?\b[^.!?\n]{0,30}\b(?:wounds?|cuts?|burns?|gash(?:es)?|ribs|shoulder|arm|leg|side|chest|head|you|him|her|them)\b/iu;
 const nightSlept = (content: string) =>
   /\b(?:sle(?:ep|eps|pt)|asleep|wak(?:e|es)|woke|awoke|dreamless|overnight|(?:a|the|that) night(?:'s|’s)? (?:rest|sleep))\b/i.test(
     content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
@@ -117,13 +151,15 @@ const nightSlept = (content: string) =>
  * nothing, and a companion began a fight on wounds from a week before (Sonnet company playtest, 2026-12-25).
  */
 export function storyNightMends(content: string): "full" | "half" | undefined {
-  if (/\[mend:/i.test(content)) return undefined;
+  if (/\[mend:/i.test(content) || upInTheNight(content) || onlyPastMidnight(content)) return undefined;
   const newDay = [...content.matchAll(NEW_DAY)].length > 0;
   const days = [...content.matchAll(/\[world:[^\]]*\bdays\s*=\s*"?(\d+(?:\.\d+)?)/gi)].reduce(
     (sum, [, count]) => sum + Number(count),
     0,
   );
-  if (!newDay && days < 1) return undefined;
+  // (or hours in a sickbay with somebody to see to them: a hero carried out of a lost fight met the next one with 1 HP,
+  // space playtest, 2027-01-02)
+  if (!newDay && days < 1) return storyHoursMinutes(content) >= 4 * 60 && TENDED.test(content) ? "half" : undefined;
   return days >= 3 || (newDay && nightSlept(content)) ? "full" : "half";
 }
 
@@ -140,8 +176,17 @@ export function storyNewDayLag(
   rested = false,
 ): number {
   if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length) return 0;
-  const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 17;
+  // (only ten minutes past midnight, or a night on the road, the clock is right as it is)
+  if (clock.day !== from.day && (onlyPastMidnight(content) || upInTheNight(content))) return 0;
+  // (nor does a night of hours told that ends before dawn wait for it: eight hours from 20:25 stood at 08:04, Pathfinder
+  // playtest N102, 2027-01-01)
+  if (clock.day === from.day + 1 && clock.hour >= 4 && storyHoursMinutes(content) >= 6 * 60) return 0;
+  const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 12;
   if (clock.day !== from.day && !small) return 0;
+  // Arriving deep in the night with nobody asleep, the new day is only its first minutes (Pixelforge game, 2026-12-31:
+  // a party that came late at night stood at 07:00).
+  if (!PARTY_SLEEPS.test(content) && !nightSlept(content) && storyDayPartLag(content, { hour: 7, minute: 0 }) < 0)
+    return small ? 0 : 1440 + 10 - clock.hour * 60 - clock.minute;
   const morning = (small ? 0 : 1440) + 7 * 60 - clock.hour * 60 - clock.minute;
   return morning + storyDayPartLag(content, { hour: 7, minute: 0 }, 0);
 }
@@ -244,6 +289,17 @@ const hourOf = (word: string) =>
  *  game opened at 22:20). */
 const spokenAsFigures = (prose: string) =>
   prose
+    // "It's **10:30 at night**" (Pathfinder playtest N59, 2026-12-31: half past ten read as nothing, and the clock at 08:00)
+    .replace(/\*+/g, "")
+    .replace(
+      /\b(\d{1,2}[:.]\d{2}) (?:in the (morning|afternoon|evening)|at (night))\b/giu,
+      (said, time: string, part?: string) => {
+        const hour = Number.parseInt(time, 10);
+        if (hour < 1 || hour > 12) return said;
+        const early = part ? part.toLowerCase() === "morning" : hour < 6 || hour === 12;
+        return `${time} ${early ? "a" : "p"}m`;
+      },
+    )
     .replace(SPOKEN_CLOCK, (_, before: string, hour: string, minutes: string) => {
       const [ten, five] = minutes.toLowerCase().split("-");
       const past = ten === "fifteen" ? 15 : (TENS.indexOf(ten!) + 2) * 10 + (five ? 5 : 0);
@@ -259,15 +315,47 @@ const CLOCK_SAYS = new RegExp(
   "gi",
 );
 
+/** A sentence that opens with the hour it happens at: "By 19:40, the hold is ...", "At 07:14, the lander ..." (whole
+ *  space game N103, 2027-01-02: the clock stayed at 03:40). */
+const CLOCK_STANDS = new RegExp(
+  String.raw`(?:^|[.!?*_”"]\s+|\n\s*[*_]*)(?:By|At) (?:exactly |about )?${CLOCK_TIME},`,
+  "g",
+);
+
 /**
  * How far the clock lags behind the hour a reply tells outside anyone's speech, in minutes, when it says so in figures
  * with the minutes or am/pm (Sonnet modern playtest, 2026-12-24: the story at 22:06 and the clock at 10:02). 0 when it
  * tells none, or an hour the clock has only just passed.
  */
 export function storyClockLag(content: string, now: { hour: number; minute: number }, within = 6 * 60): number {
-  const prose = spokenAsFigures(content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "));
+  return storyClockRead(content, now, within) ?? 0;
+}
+
+/** Whether the last hour a reply tells in figures is the one the clock already shows, give or take a few minutes. */
+export function storyClockStands(content: string, now: { hour: number; minute: number }): boolean {
+  const early = (now.hour * 60 + now.minute + 1440 - 15) % 1440;
+  const read = storyClockRead(content, { hour: Math.floor(early / 60), minute: early % 60 }, 6 * 60);
+  return read !== undefined && read <= 30;
+}
+
+/** How far on the hour told is, or undefined where the reply tells none. */
+function storyClockRead(content: string, now: { hour: number; minute: number }, within: number): number | undefined {
+  // A clock read before the night the reply goes on to tell is not what it says now (Genesys playtest N42, 2026-12-31:
+  // "16:20" at the clinic's door, then a night's sleep, and the morning stood at 16:20).
+  const night = [...content.matchAll(NEW_DAY)].at(-1);
+  const since = night ? content.slice(night.index + night[0].length) : content;
+  const prose = spokenAsFigures(
+    since
+      .replace(/\[[^\]]*\]/g, " ")
+      // a scene's own heading: "Day 2 of spring — 06:00"
+      .replace(/\bDay \d+\b[^.!?\n]{0,30}?[—–,·-]\s*(?=\d{1,2}:\d{2}\b)/giu, " It is ")
+      .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
+  );
   let lag = 0;
-  for (const [, h, m, half] of prose.matchAll(CLOCK_SAYS)) {
+  let figures = false;
+  for (const [, h, m, half] of [...prose.matchAll(CLOCK_SAYS), ...prose.matchAll(CLOCK_STANDS)].sort(
+    (a, b) => a.index - b.index,
+  )) {
     if (m === undefined && !half) continue;
     let hour = Number(h);
     if (hour > 23 || Number(m ?? 0) > 59 || (half && (hour < 1 || hour > 12))) continue;
@@ -276,6 +364,7 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
     const told = hour * 60 + Number(m ?? 0);
     // figures up to twelve without am or pm can be either half of the day: only a few hours on is surely meant
     const either = !half && hour >= 1 && hour <= 12;
+    figures = true;
     lag = either ? Math.min(at(told), at(told + 720)) : at(told);
     if (either && lag > within) lag = 0;
   }
@@ -289,6 +378,7 @@ export function storyClockLag(content: string, now: { hour: number; minute: numb
     const late = hour >= 4 && hour <= 12 ? hour * 60 - now.hour * 60 - now.minute : 0;
     if (late > 0 && late <= 3 * 60) lag = late;
   }
+  if (!figures && !lag) return undefined;
   return lag <= 16 * 60 ? lag : 0;
 }
 
@@ -374,6 +464,10 @@ const ATE =
 const MEAL_TOLD = new RegExp(`\\b(?:${EATERS})\\b[^.!?\\n]{0,40}\\b(?:${ATE})\\b`, "i");
 const MEAL_SERVED =
   /\b(?:(?:two|three|four|five|six|a|\d) (?:\w+ ){0,2}(?:bowls?|plates?|helpings?) of (?:[\w-]+ ){0,4}(?:stew|soup|beans?|rice|noodles?|porridge|gruel|broth|chili|food|meat|congee|dumplings?|pottage))\b/i;
+/** A hunger told as stilled, and what was shared out between them: "You tear the pack into quarters and pass the
+ *  flatbread around the table" (space playtest, 2027-01-02: the party told as eating went on starving). */
+const MEAL_SHARED =
+  /\bhunger\b[^.!?\n]{0,20}\b(?:loosens?|eases?|eased|fades?|faded|dulls?|dulled|quiets?|recedes?|lets go|is gone|settles?)\b|\b(?:you|we|they)\b[^.!?\n]{0,40}\b(?:splits?|tears?|tore|divides?|divided|shares?|shared|pass(?:es|ed)?)\b[^.!?\n]{0,60}\b(?:rations?|packs?|loaf|bread|flatbread|food|tins?|jerky|strips)\b[^.!?\n]{0,40}\b(?:quarters|halves|thirds|(?:two|three|four|five|six) ways|between (?:you|them|us)|among (?:you|them|us)|a?round)\b/i;
 const NO_MEAL =
   /\b(?:not|never|nothing|haven['’]t|hasn['’]t|didn['’]t|don['’]t|can['’]t|cannot|could|would|will|if|before|want|need|hungry enough|afford|smell|steal|imagine|remember)\b/i;
 
@@ -385,7 +479,11 @@ export function storyMealTold(content: string): boolean {
   const prose = content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ");
   return prose
     .split(/(?<=[.!?])\s+|\n+/)
-    .some((sentence) => !NO_MEAL.test(sentence) && (MEAL_TOLD.test(sentence) || MEAL_SERVED.test(sentence)));
+    .some(
+      (sentence) =>
+        !NO_MEAL.test(sentence) &&
+        (MEAL_TOLD.test(sentence) || MEAL_SERVED.test(sentence) || MEAL_SHARED.test(sentence)),
+    );
 }
 
 /** The parts of a day an opening is set in, each with the hour it stands for. */
@@ -401,9 +499,20 @@ const DAY_PARTS: ReadonlyArray<readonly [RegExp, number]> = [
   ],
   [/\b(?:to)?night\b/i, 22],
 ];
-/** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift". */
+/** Another day's or a coming hour: "last night", "by morning", "every evening", "the night shift",
+ *  "that's tonight" said in the morning. */
 const OTHER_HOUR =
-  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
+  /\b(?:(?:last|every|each|most|other|one|some|yesterday|tomorrow|by|until|till|before|since|next|good|all)\s+(?:the\s+)?(?:mid)?(?:night|dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|twilight|nightfall|evening)|(?:that['’]?s|that is|is|for|be|happens?)\s+(?:tonight|this evening)|(?:earlier\s+)?this\s+morning|night\s+(?:before|shift|market|club|watch|school|bus|train)|(?:morning|evening)\s+(?:shift|star|gown|paper|prayers?|bus|train))\b/gi;
+
+/** An hour the telling has come to: "By midday on the fourth day the mine road comes into view" (live playtest, 2027-01-01:
+ *  the first light before it was taken for the hour, and the clock went on to the next dawn). */
+const BY_THEN =
+  /((?:^|[.!?…]["”]?\s+|\n\s*))by\s+((?:the\s+)?(?:dawn|daybreak|sunrise|morning|noon|midday|afternoon|dusk|sunset|sundown|nightfall|evening)\b)(?![^.!?\n]*\b(?:will|would|must|should|shall|has to|have to|needs?|could|might|may|can|tomorrow|['’]ll)\b)/giu;
+
+/** An hour the opening looks ahead to, in the middle of a sentence: "and at midnight the train carries it away" (Sonnet
+ *  builder playtest, 2027-01-01: the heist began at its own deadline). */
+const AT_A_LATER_HOUR =
+  /(?<=[\p{L}\p{N},;:–—-]\s+)at\s+(?:midnight|noon|midday|dawn|daybreak|sunrise|first light|dusk|sunset|sundown|nightfall)\b(?=[^.!?\n]*\b(?:will|leaves?|departs?|sails?|carries|takes|closes?|opens?|ends?|begins?|starts?|arrives?|comes?|goes|is gone|must|has to)\b)/giu;
 
 /** A night told by what lights it, with no word for the hour. (Sonnet Werewolf playtest, 2026-12-27: a full moon over the
  *  scrapyard, near eleven, under a clock at 08:00.) */
@@ -424,6 +533,7 @@ export function storyOpeningClock(written: string): { hour: number; minute: numb
   const prose = content
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
+    .replace(AT_A_LATER_HOUR, " ")
     .replace(OTHER_HOUR, " ");
   const partIn = (text: string) =>
     DAY_PARTS.flatMap(([words, hour]) => {
@@ -500,6 +610,15 @@ export function storyMorningLag(content: string, clock: { hour: number; minute: 
 const NIGHT_PASSED =
   /\b(?:(?:in|through|during|over|after|all through|the rest of|the first|the second|the third|half) (?:the |that |a )?(?:mid)?night|(?:that|a|near) (?:mid)?night)\b/giu;
 
+/** An hour with its half of the day, which is that hour and no other part of it: "Two in the morning". */
+const HOUR_OF_DAY =
+  /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:[:.](\d{2}))?(?: o['’]clock)? (?:in the (morning|afternoon|evening)|at (night))\b/giu;
+
+/** An hour with no half of the day: "half past eleven", "a quarter to six", "nine o'clock". */
+const CLOCK_SAID =
+  /\b(?:(half|(?:a )?quarter|five|ten|twenty) (past|to) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2}) o['’]clock)\b(?! (?:in the|at night|tomorrow))/giu;
+const MINUTES_SAID: Record<string, number> = { half: 30, quarter: 15, "a quarter": 15, five: 5, ten: 10, twenty: 20 };
+
 /** The hours a part of the day may be told at, from and to, in the order of DAY_PARTS. */
 const PART_HOURS: ReadonlyArray<readonly [number, number]> = [
   [23, 25],
@@ -521,14 +640,38 @@ export function storyDayPartLag(content: string, clock: { hour: number; minute: 
     .replace(/\[bg:([^\]]*)\]/gi, " $1. ")
     .replace(/\[[^\]]*\]/g, " ")
     .replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " ")
+    .replace(BY_THEN, "$1$2")
     .replace(OTHER_HOUR, " ")
     .replace(NIGHT_PASSED, " ");
   const last = DAY_PARTS.flatMap(([words, hour], part) => {
     const all = [...prose.matchAll(new RegExp(words.source, "gi"))];
     return all.length ? [{ at: all.at(-1)!.index, hour, span: PART_HOURS[part]! }] : [];
   }).sort((a, b) => b.at - a.at)[0];
-  if (!last) return 0;
   const now = clock.hour * 60 + clock.minute;
+  // The hour read out after any word for the time of day is when it is, in the half of the day the clock is nearer to (live
+  // playtest, 2026-12-31: "It's half past eleven" at the end of a long trip, and the dusk before it set the clock back).
+  const said = [...prose.matchAll(CLOCK_SAID)].at(-1);
+  if (said && (!last || said.index > last.at)) {
+    const word = (said[3] ?? said[4])!.toLowerCase();
+    const hour = (Number(word) || HOUR_WORDS.indexOf(word) + 1 || 1) % 12;
+    const minutes = said[1] ? MINUTES_SAID[said[1].toLowerCase()]! * (said[2]!.toLowerCase() === "to" ? -1 : 1) : 0;
+    const off = ((((hour * 60 + minutes - now) % 720) + 720) % 720) as number;
+    const near = off > 360 ? off - 720 : off;
+    // Only a little off: the clock knows better than a sign on a wall or a time agreed on.
+    return last && Math.abs(near) > 30 && Math.abs(near) <= 120 && (near > 0 || -near <= back) ? near : 0;
+  }
+  if (!last) return 0;
+  // (MRPG playtest N57, 2026-12-31: a night walked through to "Two in the morning" stood at eight)
+  const exact = [...prose.matchAll(HOUR_OF_DAY)].at(-1);
+  if (exact && last.at >= exact.index && last.at < exact.index + exact[0].length) {
+    const word = exact[1]!.toLowerCase();
+    const hour = (Number(word) || HOUR_WORDS.indexOf(word) + 1 || 1) % 12;
+    const late = !exact[3] || exact[3].toLowerCase() !== "morning";
+    const told = (hour + (late && !(exact[4] && hour < 6) ? 12 : 0)) * 60 + Number(exact[2] ?? 0);
+    const on = (((told - now) % 1440) + 1440) % 1440;
+    if (on <= 6 * 60) return on;
+    return 1440 - on <= back && 1440 - on > 30 ? on - 1440 : 0;
+  }
   const [from, to] = [last.span[0] * 60, last.span[1] * 60];
   if ((now >= from && now <= to) || (now + 1440 >= from && now + 1440 <= to)) return 0;
   const on = (((last.hour * 60 - now) % 1440) + 1440) % 1440;
@@ -536,3 +679,16 @@ export function storyDayPartLag(content: string, clock: { hour: number; minute: 
   if (on <= (back ? 12 : 6) * 60) return on;
   return 1440 - on <= back ? on - 1440 : 0;
 }
+
+/** The hours told that a walk on the map did not take, in minutes: a walk's own time is on the clock already, and the
+ *  telling may round it, so only four hours or more beyond it count as hours of their own. */
+export function hoursBesideWalk(told: number, walkDays: number): number {
+  const more = told - walkDays * 24 * 60;
+  return more >= 4 * 60 ? Math.round(more) : 0;
+}
+
+/** The minutes a reply tells beside a rest already on the clock. A few are what came after it, as many as were slept are
+ *  the rest told again, twice as many came after it too (sixteen hours to the next evening, after eight in a bunk: whole
+ *  space game N103, 2027-01-02), and some more than it are the rest and what came after. */
+export const toldBesideRest = (told: number, rested: number): number =>
+  told < 4 * 60 || told >= 2 * rested ? told : told > rested + 90 ? told - rested : 0;

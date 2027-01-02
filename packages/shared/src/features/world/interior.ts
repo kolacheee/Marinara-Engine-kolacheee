@@ -91,11 +91,11 @@ export interface WorldInterior {
 const USE_WORDS: ReadonlyArray<readonly [WorldInteriorUse, RegExp]> = [
   [
     "tavern",
-    /\b(inns?|innkeepers?|taverns?|alehouses?|(?:brew|gastro)?pubs?|bars?|barkeeps?|bartenders?|saloons?|speakeasy|speakeasies|cantinas?|teahouses?|tea ?houses?|wine ?shops?|izakayas?|caf[eé]s?|coffee ?houses?|coffee ?shops?|diners?|restaurants?|canteens?|mess ?halls?|hostels?|hotels?|motels?|brewers?|brewery|breweries|cooks?|noodle|dumpling|baristas?|boarding ?houses?|clubs?|nightclubs?|capsule)\b/i,
+    /\b(inns?|innkeepers?|taverns?|alehouses?|(?:brew|gastro)?pubs?|public ?houses?|publicans?|ale ?houses?|bars?|barkeeps?|bartenders?|saloons?|speakeasy|speakeasies|cantinas?|teahouses?|tea ?houses?|wine ?shops?|izakayas?|caf[eé]s?|coffee ?houses?|coffee ?shops?|diners?|restaurants?|canteens?|mess ?halls?|hostels?|hotels?|motels?|brewers?|brewery|breweries|cooks?|noodle|dumpling|baristas?|boarding ?houses?|clubs?|nightclubs?|capsule)\b/i,
   ],
   [
     "worship",
-    /\b(temples?|shrines?|churche?s?|chapels?|cathedrals?|abbey|abbeys|monaster(?:y|ies)|mosques?|synagogues?|pagodas?|sanctuar(?:y|ies)|oracles?|priests?|priestess(?:es)?|monks?|nuns?|clerics?|shamans?|chaplains?|imams?|rabbis?|faith|holy|sacred|daoist|taoist|buddhist)\b/i,
+    /\b(temples?|shrines?|churche?s?|chapels?|cathedrals?|abbey|abbeys|monaster(?:y|ies)|mosques?|synagogues?|pagodas?|sanctuar(?:y|ies)|oracles?|priests?|priestess(?:es)?|monks?|nuns?|clerics?|shamans?|chaplains?|imams?|rabbis?|pastors?|preachers?|vicars?|parsons?|godis?|parish(?:es)?|faith|holy|sacred|daoist|taoist|buddhist)\b/i,
   ],
   [
     "clinic",
@@ -156,26 +156,62 @@ const headOfName = (name: string) =>
   name
     .trim()
     .split(/,\s/u)[0]!
-    .replace(/(\S)\s+(?:of|behind|beside|below|under|above|outside|near|by|off|opposite|next to|in front of|across from)\s.+$/iu, "$1");
+    .replace(
+      /(\S)\s+(?:of|behind|beside|below|under|above|outside|near|by|off|opposite|next to|in front of|across from)\s.+$/iu,
+      "$1",
+    )
+    // ("Pier Nine", "Dock 12")
+    .replace(
+      /(\S)\s+(?:no\.?\s*)?(?:\d+|[IVX]+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$/iu,
+      "$1",
+    );
 
 /** Open ground a story names: no building, so no rooms, whatever building its name has in it (Sonnet Werewolf playtest,
  *  2026-12-29: a pump house yard was furnished as a servants' hall). */
 const OPEN_AIR =
-  /\b(?:yards?|courtyards?|back ?yards?|farmyards?|stable ?yards?|scrap ?yards?|junk ?yards?|lumber ?yards?|gardens?|orchards?|vineyards?|groves?|lots?|car ?parks?|parking(?: lots?)?|alleys?|alleyways?|lanes?|rooftops?|roofs?|balcon(?:y|ies)|piers?|jett(?:y|ies)|quays?|wharf|wharves|platforms?|sidings|tracks|crossroads|junctions?|bridges?|fords?|river ?banks?|shores?|meadows?|pastures?|paddocks?|pens?|corrals?|camps?|campsites?|clearings?|ruins?|quarr(?:y|ies)|dumps?|tips?|heaps?|cemeter(?:y|ies)|graveyards?|churchyards?|playgrounds?|cloisters?)$/i;
+  /\b(?:yards?|courtyards?|back ?yards?|farmyards?|stable ?yards?|scrap ?yards?|junk ?yards?|lumber ?yards?|gardens?|orchards?|vineyards?|groves?|lots?|car ?parks?|parking(?: lots?)?|alleys?|alleyways?|lanes?|rooftops?|roofs?|balcon(?:y|ies)|piers?|docks?|moorings?|wells?|fountains?|jett(?:y|ies)|quays?|wharf|wharves|platforms?|sidings|tracks|crossroads|junctions?|bridges?|fords?|river ?banks?|shores?|meadows?|pastures?|paddocks?|pens?|corrals?|camps?|campsites?|clearings?|ruins?|quarr(?:y|ies)|dumps?|tips?|heaps?|cemeter(?:y|ies)|graveyards?|churchyards?|playgrounds?|cloisters?|harbou?rs?|waterfronts?|marinas?|squares?|plazas?|parks?|beach(?:es)?|promenades?|boardwalks?|greens?|commons?|lawns?|fields?|fairgrounds?|market ?places?|stairs|steps|landings?|streets?|embankments?|caves?|caverns?|grottos?|grottoes)$/i;
+
+/** What a place in the open is called, from its name or, where that says nothing, its description; null for a building. */
+export function worldOpenAir(name: string, note?: string): string | null {
+  const head = headOfName(name);
+  if (OPEN_AIR.test(head)) return head;
+  if (!note || USE_WORDS.some(([, pattern]) => pattern.test(plain(name)))) return null;
+  const is = worldPlaceIs(note);
+  return OPEN_AIR.test(is) && !/\sand\s/iu.test(is) ? is : null;
+}
 
 /** What a building is furnished as, from the words of its place's tags first, then its trade, then its
  *  name (each on whole words); `tags` are its world place's, when it is one. */
 export function worldInteriorUse(
   building: Pick<WorldTownBuilding, "kind" | "role" | "name">,
   tags: readonly string[] = [],
+  note?: string,
 ): WorldInteriorUse {
   if (building.kind === "home") return "home";
   if (building.kind === "landmark") return "hall";
-  for (const words of [tags.join(" ").replace(/_/g, " "), building.role ?? "", building.name ?? ""].map(plain)) {
+  for (const words of [
+    tags.join(" ").replace(/_/g, " "),
+    building.role ?? "",
+    building.name ?? "",
+    note ? worldPlaceIs(note) : "",
+  ].map(plain)) {
     if (!words) continue;
     for (const [use, pattern] of USE_WORDS) if (pattern.test(words)) return use;
   }
   return building.kind === "place" ? "hall" : "workroom";
+}
+
+/** What a place is, from its description: the words up to where it stands, who keeps it or what else is told of it ("A lantern
+ *  shop run by an old badger" is a lantern shop), and what it is said to sell. */
+export function worldPlaceIs(note: string): string {
+  const first = note.split(/[.;:!?]\s|[\n(]/u)[0]!;
+  const is = first
+    .split(
+      /,|\s(?:that|where|which|who|whose|with|by|beside|behind|near|next to|on|in|at|under|above|across|opposite|run|kept|owned|full|since|from|of the|overlooking|known|famous)\s/iu,
+    )[0]!
+    .trim();
+  const sells = /\b(?:sell(?:s|ing)?|repairs?|bakes?|mends?)\s+([^.;:!?,]{3,60})/iu.exec(note)?.[1];
+  return `${is}${sells ? `, ${sells} shop` : ""}`.slice(0, 120);
 }
 
 /** Whether a building has rooms: not when it stands for a part of town (a quarter, a district), by its
@@ -184,6 +220,9 @@ export function worldBuildingHasRooms(game: GameWorld, building: WorldTownBuildi
   if (building.kind !== "place") return true;
   const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
   const layer = place ? game.kit.layers.find((each) => each.id === place.layer) : undefined;
+  // An orchard or a yard a maker adds is open ground (Sonnet builder playtest, 2027-01-01: one had a sofa and a clock).
+  // So is one whose name says nothing and whose description does ("A flight of wet river steps under a gas lamp").
+  if (layer && worldOpenAir(building.name ?? place?.name ?? "", place?.byHand ? place.note : undefined)) return false;
   if (layer && !PART_OF_TOWN.test(`${layer.label} ${layer.id}`)) return true;
   // What a maker adds inside a town is a building, whatever the kit calls that layer, unless its name says otherwise.
   if (layer)
@@ -835,7 +874,7 @@ export function layOutInterior(game: GameWorld, town: WorldTown, building: World
   const draw = worldPlaceDraw(game, town.settlementId);
   const random = worldStream(draw.seed, "interior", draw.id, building.id);
   const place = building.placeId ? game.world.places.find((each) => each.id === building.placeId) : undefined;
-  const use = building.use ?? worldInteriorUse(building, place?.tags);
+  const use = building.use ?? worldInteriorUse(building, place?.tags, place?.note);
   const tier = Math.min(3, Math.max(0, Math.round((town.width - 22) / 10)));
   const homeOf = (id: string) => town.homeOf[id] === building.id;
   const workOf = (id: string) => town.workOf[id] === building.id;

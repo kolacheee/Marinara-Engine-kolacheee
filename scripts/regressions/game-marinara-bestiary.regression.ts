@@ -228,6 +228,25 @@ const named = marinaraFitEncounter({
 });
 assert.equal(named.foes.length, party.size + 1, named.changes.join(" "));
 assert.ok(named.changes.length > 0 && named.foes.every((f) => f.tier !== "standard" || f.level < party.level));
+// Whoever leads a band is no weaker than those they lead, also where theirs is a kind that starts higher.
+for (const familyId of ["sellsword", "captain"]) {
+  const band = marinaraFitEncounter({
+    setting: "high_fantasy",
+    party: { level: 1, size: 2 },
+    difficulty: "normal",
+    foes: [
+      { familyId, tier: "elite", level: 2, lead: true },
+      { familyId: "cutpurse", tier: "standard", level: 2 },
+      { familyId: "cutpurse", tier: "standard", level: 2 },
+    ],
+    keep: 3,
+  });
+  const [lead, ...led] = band.foes;
+  assert.ok(
+    led.length === 2 && led.every((foe) => foe.level <= lead!.level && foe.tier !== "elite"),
+    band.changes.join(" "),
+  );
+}
 // One leader and one healer a fight: their buffs and heals stack across copies.
 const twoCaptains = marinaraFitEncounter({
   setting: "high_fantasy",

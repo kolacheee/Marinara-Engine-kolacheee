@@ -12,6 +12,7 @@ import {
   withRulesetPlanMemoIn,
   rulesetBuilderAbilityIds,
   rulesetBuilderAllocations,
+  rulesetBuilderSettleSpending,
   rulesetBuilderSpending,
   rulesetBuilderSpendAction,
   rulesetBuilderAbilitySlots,
@@ -34,6 +35,7 @@ import {
   rulesetBuilderNewRow,
   rulesetBuilderOwnRows,
   rulesetBuilderRowsMin,
+  rulesetBuilderFollowRemaining,
   rulesetBuilderInitialize,
   rulesetBuilderRoll,
   rulesetBuilderRollScoresInOrder,
@@ -505,7 +507,15 @@ export function RulesetSheetBuilder({
       { ...next, describing: next.describing ?? describing },
       catalogs,
     );
-    onApply(applied.build, applied.state);
+    // What was bought before an earlier choice changed its price is priced again; a character being described is not.
+    const settled =
+      applied.state.describing || !applied.state.spending
+        ? applied.state
+        : rulesetBuilderSettleSpending(definition, applied.build, applied.state, catalogs);
+    const last =
+      settled === applied.state ? applied : applyRulesetBuilder(definition, applied.build, settled, catalogs);
+    const kept = rulesetBuilderFollowRemaining(definition, last.build, last.state, catalogs);
+    onApply(kept.build, kept.state);
   };
   const infoBaseId = useId();
 

@@ -130,6 +130,29 @@ export function rulesetLateBuys(
     return cost <= room ? [{ buy, cost }] : [];
   });
 }
+
+/** Whether an easy or hard situation is a step or a bonus die here, and never so many points on the number: every step
+ *  divides, and the ruleset has tens dice. A Spot Hidden of 75 was rolled against 89 (Sonnet Call of Cthulhu playtest,
+ *  2027-01-01). */
+export function rulesetNumberStands({ resolution }: Pick<RulesetDefinition, "resolution">): boolean {
+  return (
+    resolution.kind === "roll-against" &&
+    !!resolution.tens &&
+    resolution.difficultyLadder.every((step) => step.dc === 0)
+  );
+}
+
+/** Whether the player may push a failed roll that has been told: a skill or an ability, once, and no fumble. */
+export function rulesetMayPush({ resolution, sheet }: RulesetDefinition, result: SkillCheckResult): boolean {
+  if (resolution.kind !== "roll-against" || !resolution.push) return false;
+  if (result.success || result.automatic || result.bought || result.pushed !== undefined) return false;
+  if (result.criticalFailure || result.opposed) return false;
+  const said = result.skill.trim().toLowerCase();
+  return [...sheet.skills, ...sheet.abilities].some(
+    (one) => one.id.toLowerCase() === said || one.label.toLowerCase() === said,
+  );
+}
+
 interface RulesetCounter {
   value: number;
   max: number;

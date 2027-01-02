@@ -1995,7 +1995,21 @@ const capabilityPackageManifestBaseSchema = z
 //        (`edits.cozy`: no foes met, no weapons drawn, no war), `POST /api/game-worlds` and `/write` take `cozy` and
 //        `/write` a `scale`, and `PUT /api/game-worlds/:id/story/draft` (or `/api/game/:id/story/draft`) keeps an
 //        unfinished story. An Experience's map pack can bring whole rulesets (`mapPack.rules`), installed as `local/<id>`.
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 951 } as const);
+// 1.952: `below` on a check of `cya` (a throw that goes well under a number of theirs).
+// 1.953: `fades` on a heal (a live track that takes from it, one point more with each use).
+// 1.954: `world.clock` plays a rest as a new session begins (`at: "session"`).
+// 1.955: `figure` on a person added to a world (`edits.addedPeople[]`): the 3D figure that stands for them, "human", a people
+//        or one of the animals drawn upright and in clothes. An older Engine refuses the edit.
+//        A place says what it `sells` and which `foes` hold it ({who, boss?}), a compiled place can be given a `note`, and a world can hold `onlyMade` (none of the
+//        settlements, places and residents the Engine would add; `POST /api/game-worlds` and `/write` take it).
+//        A world says who the player's character is (`edits.player`: name, role, sex, species, years, look, figure).
+// 1.956: a world says when its games begin (`edits.begins`: the day of the year and the hour).
+// 1.957: `raised` on the `invoke` of `cya` (rows that better an invocation, each once a fight).
+// 1.958: `blows` on `combat.attackRoll.aims` (a way to attack only up close, or only with what shoots).
+// 1.959: a settlement nobody lives in any more (`abandoned` on `edits.places` and `edits.added`).
+// 1.960: the look "park" of a map made by hand (WORLD_PLACE_LOOKS).
+// 1.961: a `figure` can be an animal and nothing more, "beast:dog" (WORLD_BEAST_FIGURES).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 961 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

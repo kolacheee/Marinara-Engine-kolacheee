@@ -1332,6 +1332,8 @@ export function fitMarinaraEncounter(
   budget: number,
   /** This many of the foes the story told are lowered as far as they go and not sent away. */
   keep = 0,
+  /** Who leads them: those around them are sent away first. */
+  lead = -1,
 ): { tiers: MarinaraEnemyTier[]; dropped: number[]; changed: boolean } {
   const out = [...tiers];
   const dropped: number[] = [];
@@ -1350,7 +1352,7 @@ export function fitMarinaraEncounter(
     const pick =
       nonBoss.sort((a, b) => MARINARA_TIER_COST[b.tier] - MARINARA_TIER_COST[a.tier])[0] ??
       candidates.find(({ tier }) => tier === "boss" && candidates.length === 1 && budget < MARINARA_TIER_COST.boss) ??
-      candidates.filter(({ tier }) => tier === "minion").at(-1);
+      candidates.filter(({ tier, index }) => tier === "minion" && (index !== lead || candidates.length === 1)).at(-1);
     if (!pick) break;
     const next = lower[pick.tier];
     if (next) out[pick.index] = next;

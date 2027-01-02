@@ -166,9 +166,9 @@ try {
   };
   const elsewhere = { ...input, chatId: "no-such-chat", mechanics: [sap] };
   assert.equal((await post("/combat/start", elsewhere)).json().error, "Chat not found.");
-  const named = await post("/combat/start", { ...elsewhere, mechanics: [{ ...sap, interval: -1 }] });
+  const named = await post("/combat/start", { ...elsewhere, mechanics: [{ ...sap, hpThreshold: -1 }] });
   assert.equal(named.statusCode, 400);
-  assert.match(named.json().error, /^mechanics\.0\.interval: /);
+  assert.match(named.json().error, /^mechanics\.0\.hpThreshold: /);
   const start = await post("/combat/start", input);
   assert.equal(start.statusCode, 200, start.body);
   s = start.json().session;

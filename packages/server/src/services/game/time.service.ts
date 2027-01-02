@@ -53,6 +53,13 @@ export function toldDaysMinutes(current: GameTime, days: number, newDay: boolean
   return Math.max(60, gameTimeMinutes(morning) - gameTimeMinutes(current));
 }
 
+/** The minutes of a told trip between two places the map joins: the map's, where the days told are about as many, and
+ *  null where they aren't. Ended at a morning, a trip begun in the afternoon lost the hours up to then (live playtest,
+ *  2027-01-01: two days on foot from 15:21 arrived at 08:00). */
+export function toldTripMinutes(told: number, byMap: number | null | undefined): number | null {
+  return told > 0 && byMap && Math.abs(told - byMap) < 0.75 ? Math.round(byMap * 24 * 60) : null;
+}
+
 /** The clock as minutes since day 0, for how long passed between two times. */
 export function gameTimeMinutes(time: GameTime): number {
   return time.day * 24 * 60 + time.hour * 60 + time.minute;
@@ -117,6 +124,25 @@ export function gameClockMinutes(time: unknown): number | undefined {
   if (typeof day !== "number" || !Number.isFinite(day)) return undefined;
   const at = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? value : 0);
   return Math.max(0, Math.round(day * 24 * 60 + at(hour) * 60 + at(minute)));
+}
+
+/** The clock a story counts by. A game that has just begun has saved no time yet and starts at its first morning: without
+ *  that, a time limit begun with the game never ran out (Sonnet builder playtest, 2026-12-31). */
+export const gameStoryClock = (time: unknown, world?: unknown): number | undefined =>
+  gameClockMinutes(time ?? gameFirstTime(world));
+
+/** The same for its time limits. Before the opening is told, a game whose maker chose no hour has none: the opening sets
+ *  it, and a limit counted from the usual morning was hours short in a story that opens at night. */
+export const gameLimitClock = (time: unknown, world: unknown): number | undefined =>
+  time || gameBeginHour(world) !== undefined ? gameStoryClock(time, world) : undefined;
+
+const gameBeginHour = (world: unknown) =>
+  (world as { edits?: { begins?: { hour?: number } } } | null | undefined)?.edits?.begins?.hour;
+
+/** The time a game begins at: the hour its world's maker chose, or the usual morning. */
+export function gameFirstTime(world: unknown): GameTime {
+  const hour = gameBeginHour(world);
+  return hour === undefined ? createInitialTime() : { ...createInitialTime(), hour, minute: 0 };
 }
 
 export function isTimeOfDayLabel(action: string): action is TimeOfDay {

@@ -1,7 +1,9 @@
 import { useMemo, type ReactNode } from "react";
 import { Map as MapIcon } from "lucide-react";
 import { worldPlaceReach, worldSites, worldTrip, type GameWorld, type WorldTravelMeans } from "@marinara-engine/shared";
+import { forecastWords, overworldForecast } from "../overworld-weather";
 import { useOverworld } from "../../../hooks/use-game";
+import { useChat } from "../../../hooks/use-chats";
 import { useSettingWords } from "../../../hooks/use-setting-words";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
 
@@ -24,6 +26,10 @@ export function MapPage({
   const { data: overworld } = useOverworld(chatId, turnKey, !!world);
   const here = overworld?.here ?? null;
   const at = overworld?.at;
+  const { data: chat } = useChat(chatId);
+  const clock = (chat?.metadata as { gameTime?: { day?: number; hour?: number; minute?: number } } | undefined)?.gameTime;
+  // The forecast at each place for when the party would get there (owner 2027-01-02: "ion storm at Ashen Gyre", so a
+  // crew can wait it out or go round).
   const places = useMemo(() => {
     if (!world) return [];
     // A hidden site is not listed until the Game Master reveals it.
@@ -58,7 +64,17 @@ export function MapPage({
           {places.map(({ place, days }) => (
             <li key={place.id}>
               <button type="button" disabled={!onShowRegion} onClick={() => show(place.id)}>
-                <span>{place.name}</span>
+                <span>
+                  {place.name}
+                  {(() => {
+                    const ahead = world && days > 0 ? overworldForecast(world, place, clock, days) : null;
+                    return ahead ? (
+                      <small className="gm-pick-forecast">
+                        {t("game.menu.forecast", { weather: forecastWords(t, ahead) })}
+                      </small>
+                    ) : null;
+                  })()}
+                </span>
                 <small>
                   {days < 0
                     ? t(

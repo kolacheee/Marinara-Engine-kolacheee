@@ -2410,6 +2410,16 @@ function unsealHealth(ctx: RulesetCombatContext, actor: RulesetCombatant, target
   });
 }
 
+/** How far a live track of theirs stands above its least. */
+function trackAbove(ctx: RulesetCombatContext, target: RulesetCombatant, track: string): number {
+  const declared = ctx.definition.sheet.live.tracks.find((entry) => entry.id === track);
+  if (!declared || declared.kinds) return 0;
+  const value = target.sheet
+    ? trackValue(ctx, target, track)
+    : (target.tracks?.[track] ?? declared.default ?? declared.min);
+  return Math.max(0, value - declared.min);
+}
+
 /** A live track moved by levels (1.201), held to its bounds: a sheet's through the sheet's own rules,
  *  anybody else's on the combatant. Raised past what halves their maximum, the health they hold is
  *  held to it; raised to a level that defeats, they are slain. Nothing is put on somebody immune. */
@@ -2419,6 +2429,8 @@ function moveTrack(
   target: RulesetCombatant,
   track: string,
   by: number,
+  /** Bookkeeping, which the log leaves out. */
+  quiet = false,
 ): void {
   const declared = ctx.definition.sheet.live.tracks.find((entry) => entry.id === track);
   if (!declared || declared.kinds) return;
@@ -2432,7 +2444,8 @@ function moveTrack(
   }
   const to = target.sheet ? trackValue(ctx, target, track) : target.tracks![track]!;
   if (to === from) return;
-  ctx.events.push({ type: "track", targetId: target.id, sourceId: actor.id, track, label: declared.label, from, to });
+  if (!quiet)
+    ctx.events.push({ type: "track", targetId: target.id, sourceId: actor.id, track, label: declared.label, from, to });
   // Held to a maximum a level may have halved, as the fight's opening holds it (1.115).
   const health = healthOf(ctx, target);
   if (target.health && target.health.value > health.max) target.health.value = health.max;
@@ -2916,6 +2929,12 @@ function dropToZero(
   if (!target.defeated && !dying && mayMendDown(ctx, target)) target.regrowing = true;
 }
 
+/** The conditions `combat.felledBy` has left somebody in: torpor. */
+function felledConditions(ctx: RulesetCombatContext, actor: RulesetCombatant): string[] {
+  const ways = ctx.combat.felledBy?.flatMap((rule) => rule.condition ?? []) ?? [];
+  return ways.length ? rulesetCombatConditions(ctx.definition, actor).filter((one) => ways.includes(one)) : [];
+}
+
 /** What the harm that took somebody's last level leaves them in (`combat.felledBy`, 1.919): torpor, or Final Death. */
 function felledFor(ctx: RulesetCombatContext, target: RulesetCombatant): void {
   const kind = target.pastLast;
@@ -2938,6 +2957,9 @@ function mendsDown(ctx: RulesetCombatContext, actor: RulesetCombatant, at: "turn
   const { health, mends } = ctx.combat;
   if (!mends || !actor.sheet || !("track" in health)) return [];
   if (rulesetCombatEffects(ctx.definition, ctx.combat, actor, ctx.state).has("cannot-heal")) return [];
+  // Nobody mends themselves out of what the last level's loss left them in: a vampire in torpor spent Blood, stood at
+  // one level still in torpor and fell again, round after round (Sonnet V20 playtest, 2027-01-01).
+  if (felledConditions(ctx, actor).length) return [];
   return mends.filter(
     (rule) =>
       rule.whenDown === at &&
@@ -3559,6 +3581,8 @@ function revive(ctx: RulesetCombatContext, target: RulesetCombatant, sparesWound
     else writeRulesetSheet(ctx.definition, target, { op: "track", track: dying.track, to: 0 });
     if (dying.condition) removeCondition(ctx, target, dying.condition, "revived");
   }
+  // Healed by another, they are awake again.
+  for (const condition of new Set(felledConditions(ctx, target))) removeCondition(ctx, target, condition, "revived");
   ctx.events.push({ type: "revived", actorId: target.id, health: healthOf(ctx, target).value });
 }
 
@@ -6433,7 +6457,8 @@ function endImmuneConditions(ctx: RulesetCombatContext, target: RulesetCombatant
   );
   for (const condition of ended) {
     if (rulesetCombatConditions(ctx.definition, target).includes(condition))
-      removeCondition(ctx, target, condition, "immune");
+      // ("is immune to Shield Block", of the one whose shield just broke)
+      removeCondition(ctx, target, condition, "recovered");
   }
 }
 
@@ -12341,6 +12366,7 @@ function resolveContest(
     ctx.events.push({ type: "morale", actorId: target.id, trigger: "scared", outcome: "flee" });
   }
   if (action.snatches) snatch(ctx, actor, action, target);
+  if (result.learns) study(ctx, actor, target);
   // Whom it hurt, for the moment that asks about it.
   return result.damage && contestDamage(ctx, actor, action, target, result.damage) > 0 ? target : undefined;
 }
@@ -13822,6 +13848,7 @@ function takeReaction(
         targetId: at.id,
         label: strike.label,
         budget: budget ?? "",
+        answer: true,
       });
       countAttack(ctx, taking);
       spendAvailability(ctx, taking, strike);
@@ -18201,6 +18228,24 @@ function struck(
   return last?.type === "attack" && (last.outcome === "hit" || last.outcome === "critical");
 }
 
+/** What a player's described try finds out about its target, read off its stat block. */
+function study(ctx: RulesetCombatContext, actor: RulesetCombatant, target: RulesetCombatant): void {
+  const types = (list: ReadonlyArray<string | { type: string }> | undefined) => [
+    ...new Set((list ?? []).map((one) => (typeof one === "string" ? one : one.type))),
+  ];
+  const saves = Object.entries(target.block?.saves ?? {}).sort(([, a], [, b]) => a - b);
+  ctx.events.push({
+    type: "studied",
+    actorId: actor.id,
+    targetId: target.id,
+    defense: rulesetDefenseAgainst(ctx.definition, ctx.combat, ctx.state, target, actor).defense,
+    vulnerable: types(target.block?.vulnerable),
+    resist: types(target.block?.resist),
+    immune: types(target.block?.immune),
+    ...(saves.length > 1 && saves[0]![1] < saves.at(-1)![1] ? { weakest: saves[0]![0] } : {}),
+  });
+}
+
 /** What a player's described try takes from its target: a weapon or a shield of theirs lies at the taker's feet, and
  *  anything else is kept for the story. */
 function snatch(
@@ -22158,15 +22203,18 @@ function resolveActionBodyIn(
         : healing && !action.healsMax && healedMax(ctx, target)
           ? maxAmount(healing, extra)
           : heal();
+      // A point less for each time it was used on them before (1.953): a second painkiller.
+      const faded = action.fades ? trackAbove(ctx, target, action.fades) : 0;
       dealHeal(ctx, target, {
         sourceId: actor.id,
         rolls: rolled.rolls,
-        flat: rolled.flat + healAdded,
-        amount: rolled.total + healAdded,
+        flat: rolled.flat + healAdded - faded,
+        amount: rolled.total + healAdded - faded,
         magical: magicalAction(action),
         sparesWounded: action.sparesWounded,
         kinds: action.healsKinds ?? (pool ? woundKinds(ctx) : undefined),
       });
+      if (action.fades) moveTrack(ctx, actor, target, action.fades, 1, true);
       if (healsSelf > 0 && target.id !== actor.id) {
         dealHeal(ctx, actor, { sourceId: actor.id, rolls: [], flat: healsSelf, amount: healsSelf, magical: true });
         healsSelf = 0;
@@ -23698,7 +23746,10 @@ export function rulesetEncounterSummary(
       .map((combatant) => {
         const now = health(combatant);
         const felled =
-          combatant.defeated && combatant.harmedBy ? rulesetCombatant(state, combatant.harmedBy) : undefined;
+          // (one that got away was told as struck down: Sonnet Old-School playtest, 2027-01-01)
+          combatant.defeated && !combatant.away && combatant.harmedBy
+            ? rulesetCombatant(state, combatant.harmedBy)
+            : undefined;
         const tier = combat?.threat?.tiers.find((one) => one.id === combatant.block?.tier)?.label;
         return {
           id: combatant.id,

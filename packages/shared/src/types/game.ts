@@ -228,6 +228,8 @@ export interface GameNpc {
   role?: string;
   /** The voice the player picked for this NPC in the Adventure Journal (#10907). Absent is the automatic voice. */
   ttsVoice?: GameNpcVoice | null;
+  /** A person a human DM added on the DM screen: the Game Master is told their look and secret every turn. */
+  dmAdded?: boolean;
 }
 
 /** A text to speech voice picked for one NPC or the GM, and the voice source it belongs to (`getTTSVoiceSourceKey`). */
@@ -288,6 +290,18 @@ export interface GameSetupConfig {
   /** Subjects the player never wants in the story, one per line: hard limits in every prompt that
    *  writes story, whatever the style and rating text. */
   contentBoundaries?: string | null;
+  /** Who runs the game (constants/game-dm-mode.ts): "co" adds a human Co-DM who directs the AI Game Master,
+   *  "player" makes the human the Dungeon Master, who writes the scenes the AI Game Master stages. Absent or
+   *  "ai" is the AI Game Master alone, as every game before it. */
+  dmMode?: import("../constants/game-dm-mode.js").GameDmMode;
+  /** With a human DM, the AI Game Master may start fights on its own. Absent is off: the DM calls every fight. */
+  dmAiStartsFights?: boolean;
+  /** With `dmMode` "player", whether the AI Game Master plays the party members no human plays. Absent is on. */
+  dmAiPlaysParty?: boolean;
+  /** The story the human wrote for the campaign. The Game Master follows it in every mode and never rewrites it. */
+  dmStory?: string | null;
+  /** With `dmMode` "player", the opening scene the DM wrote: the game starts by staging it. */
+  dmOpening?: string | null;
   /** Classic Game Mode or the Overworld RPG (see `GameStyle`), stored as `chat.metadata.gameStyle`.
    *  Absent in setups made before the choice: read as Overworld with a world, Classic without. */
   gameStyle?: GameStyle;
@@ -601,7 +615,7 @@ export interface SkillCheckResult {
    * cover it, so a record never claims a charm that did nothing.
    */
   used?: string;
-  /** What was bought on it by the ruleset's `buys` and what that left (1.881): "Luck, 7 times (Luck 38)". */
+  /** What was bought on it by the ruleset's `buys` and what that left (1.881): "Luck × 7 (now Luck 38)". */
   bought?: string;
   /** What the roll wrote on the sheet by itself, by the ruleset's `marks` (1.881): "Stress 5; Trauma 1". */
   marked?: string;

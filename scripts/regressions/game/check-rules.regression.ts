@@ -13,6 +13,7 @@ import {
   readRulesetLive,
   rulesetKeptFace,
   rulesetLateBuys,
+  rulesetMayPush,
   type RulesetDefinition,
   type RulesetLiveState,
 } from "../../../packages/shared/src/index.js";
@@ -24,7 +25,7 @@ const store = makeTempStore("check-rules");
 try {
   const { buildSkillCheckRulesetContext, resolveSkillCheckTagsInContent } =
     await import("../../../packages/server/src/services/game/skill-check-resolution.service.js");
-  const { askedBuy, withAskedBuy, withPaidCheckOnce } =
+  const { askedBuy, withAskedBuy, withAskedPoint, withPaidCheckOnce, withSharedEarnings } =
     await import("../../../packages/server/src/services/game/asked-buys.js");
   const cases: RegressionCase[] = [];
   const test = (name: string, run: RegressionCase["run"]) => cases.push({ name, run });
@@ -124,7 +125,7 @@ try {
     const pushed = await roll(bladesNow, `[skill_check: skill="Prowl" dc="4" buy="push"]`);
     assert.equal(pushed.result.rolls.length, 3, "two dice and the one that was paid for");
     assert.equal(pushed.track("stress"), 2);
-    assert.match(pushed.record.bought!, /Push yourself \(stress 2\)/u, "and the record says so");
+    assert.match(pushed.record.bought!, /Push yourself \(now stress 2\)/u, "and the record says so");
     const over = await roll(bladesNow, `[skill_check: skill="Prowl" dc="4" buy="push"]`, { tracks: { stress: 7 } });
     assert.deepEqual(
       [over.track("stress"), over.track("trauma")],
@@ -333,6 +334,9 @@ try {
       // Paid once the failure was told: the same dice, and no new ones.
       const missed = await roll(cthulhuNow, `[skill_check: skill="Prowl" dc="0"]`);
       const offer = rulesetLateBuys(cthulhuNow, missed.record, missed.now);
+      if (missed.result.success || missed.record.criticalFailure)
+        assert.equal(rulesetMayPush(cthulhuNow, missed.record), false);
+      else assert.equal(rulesetMayPush(cthulhuNow, missed.record), "push" in cthulhuNow.resolution);
       if (!offer.length) {
         assert.ok(missed.result.success || missed.result.usedRoll > 95);
         continue;
@@ -427,6 +431,48 @@ try {
     const late = await roll(fateNow, `[skill_check: skill="Prowl" buy="again" push="true"]`, {}, told);
     assert.deepEqual([late.track("points"), late.result.success], [2, false]);
     assert.ok(lateWins > 0, "somebody was beaten by a little");
+  });
+
+  test("a point spent on a detail of the world is taken where the reply forgot it", () => {
+    const pays = read(
+      small(
+        {
+          kind: "dice-sum",
+          dice: { count: 4, sides: 3, faces: [-1, 0, 1] },
+          advantage: false,
+          naturals: { check: "none", save: "none" },
+          difficultyLadder: [{ label: "Fair", dc: 2 }],
+          buys: [{ id: "invoke", label: "Invoke", track: "fate_points", bonus: 2 }],
+        },
+        [{ ...counter("fate_points", 5), label: "Fate Points" }],
+      ),
+    );
+    const granted = "Done: the ferryman owes you an old favour.";
+    const said = "I spend a Fate Point to declare that the ferryman owes me.";
+    const after = (content: string, words = said) => withAskedPoint(content, pays, words, "Ada");
+    assert.match(after(granted), /\[sheet: who="Ada" op="track" track="fate_points" by="-1"\]$/u);
+    for (const told of [
+      `${granted} [sheet: who="Ada" op="track" track="Fate Points" by="-1"]`,
+      `${granted} [skill_check: skill="Prowl" dc="2" buy="invoke"]`,
+      "You cannot declare that here.",
+      "Declaration declined. You keep both Fate Points.",
+      "No helicopter comes, so your Fate Point stays safely in your pocket.",
+    ])
+      assert.equal(after(told), told);
+    assert.equal(after(granted, "How many Fate Points do I have?"), granted);
+    assert.equal(after(granted, "I spend a Fate Point to invoke Owed a Debt."), granted);
+  });
+
+  test("a win's experience goes to everybody who fought", () => {
+    const rules = { sheet: { fields: [{ id: "xp", label: "XP" }] } } as never;
+    const won = `Experience: this win earns XP by the ruleset's own rules. Give it in this reply, to each party member who fought (Ada, Bo, Hired hand), one command for each, with [sheet: who="Name" op="advance" field="XP" by="N"].`;
+    const mine = `Well fought. [sheet: who="Ada" op="advance" field="XP" by="60"]`;
+    const both = `${mine}\n[sheet: who="Bo" op="advance" field="XP" by="60"]`;
+    const after = (content: string, words = won) => withSharedEarnings(content, rules, words, ["Ada", "Bo", "Cy"]);
+    assert.equal(after(mine), both);
+    assert.equal(after(both), both);
+    assert.equal(after(mine, "I thank Bo."), mine);
+    assert.equal(after("Well fought."), "Well fought.");
   });
 
   test("a die the player threw marks like the Engine's own", async () => {

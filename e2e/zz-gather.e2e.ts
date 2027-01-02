@@ -143,7 +143,13 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await page.keyboard.down("e");
     await page.waitForTimeout(900);
     await page.keyboard.up("e");
-    await expect(page.getByText(/^(\+\d+ |\d+ × .+rare find)/u).first()).toBeVisible({ timeout: 20_000 });
+    // the work plays out in real time before anything is taken (30 s a game hour, 2027-01-01)
+    const workBar = page.locator('[data-component="OverworldWorkBar"]');
+    await expect(workBar).toBeVisible();
+    await page.waitForTimeout(3000);
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-working.png`) });
+    await expect(page.getByText(/^(\+\d+ |\d+ × .+(rare|legendary) find)/u).first()).toBeVisible({ timeout: 60_000 });
+    await expect(workBar).toBeHidden();
     await page.waitForTimeout(800);
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-taken.png`) });
     const after = await meta();
@@ -213,7 +219,10 @@ test(`gathering on the 3D Overworld (${KIT})`, async ({ page, request }, testInf
     await expect(remedy).not.toContainText("Learns faster");
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-craft.png`) });
     await remedy.getByRole("button", { name: "Craft" }).click();
-    await expect(page.getByText(/Bo made 1 × Herbal remedy at camp/u).first()).toBeVisible({ timeout: 20_000 });
+    // the bar floats over the open menu while Bo works
+    await expect(page.locator('[data-component="OverworldWorkBar"]')).toContainText("Making Herbal remedy (Bo)");
+    await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-crafting.png`) });
+    await expect(page.getByText(/Bo made 1 × Herbal remedy at camp/u).first()).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Bo's Medicine improved to level 2")).toBeVisible();
     await expect(remedy).toContainText("Bo: Medicine level 2");
     await page.screenshot({ path: testInfo.outputPath(`gather-${KIT}-level.png`) });

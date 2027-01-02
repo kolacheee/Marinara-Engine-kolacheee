@@ -7,6 +7,8 @@ import {
   WORLD_HOMES_PENDING_MAX,
   WORLD_SHELTERED_TRIP,
   normalizeCharacterLookupName,
+  rulesetRestTooSoon,
+  rulesetSheetDead,
   readRulesetLive,
   readRulesetSheetEnvelope,
   worldClimateAt,
@@ -197,24 +199,79 @@ export async function passGameWorldRules(db: DB, chatId: string): Promise<void> 
   }
 }
 
+/** What the ruleset gives back as a new session begins (`world.clock`, `at: "session"`): on the sheets carried over, and
+ *  told with the next reply. (Fate playtest N66, 2026-12-31: a second session began with the first one's spent points.) */
+export async function gameSessionBegun(db: DB, chatId: string): Promise<void> {
+  const chats = createChatsStorage(db);
+  const found = await gameWorldRules(parseMeta((await chats.getById(chatId))?.metadata));
+  const turns = (found?.rules.clock ?? []).filter((turn) => turn.at === "session");
+  if (!turns.length) return;
+  const lines: string[] = [];
+  const done = await changeGameRulesetSheets(db, chatId, (card) => {
+    const own = turns.filter((turn) => worldRuleFor(turn.who, card.build.fields as Record<string, unknown>));
+    if (own.length)
+      lines.push(`${card.name}: ${own.map((turn) => turn.label ?? turn.rest).join(", ")} (on the sheet already)`);
+    return own.map((turn) => ({ op: "rest", rest: turn.rest }) satisfies RulesetSheetOp);
+  });
+  if (done?.length && lines.length) await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, lines));
+}
+
+/** What a night is that comes too soon after the last one, said behind a name. */
+export const NIGHT_TOO_SOON = "too soon after the last night's rest, nothing came back";
+
+/** The hours until a night's rest gives anybody of the party anything again, for one that would begin then; 0 when it
+ *  does somebody some good. (Sonnet Old-School playtest, 2027-01-01: three gold paid for rooms, and nothing came back.) */
+export async function gameNightTooSoon(db: DB, chatId: string, began: number): Promise<number> {
+  const context = await loadGameRulesetSheetContext(db, chatId);
+  if (!context) return 0;
+  const nights = rulesetNights(context.definition);
+  const visibleAnchor = resolveVisibleGameStateAnchor(await createChatsStorage(db).listMessages(chatId));
+  const row = await createGameStateStorage(db).getForGeneration(chatId, { preferLatestVisible: true, visibleAnchor });
+  const live = parseStoredRulesetLive(row?.rulesetLive) ?? {};
+  const away = new Set((context.away ?? []).map(normalizeCharacterLookupName));
+  const hours = context.cards.flatMap((card) => {
+    const key = normalizeCharacterLookupName(card.name);
+    const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
+    if (away.has(key) || !night || rulesetSheetDead(context.definition, card.build, live[key])) return [];
+    if (!rulesetRestTooSoon(context.definition, live[key], night.rest, began)) return [0];
+    const every = context.definition.rests.find((rest) => rest.id === night.rest)!.every!;
+    return [Math.ceil((every * 60 - (began - live[key]!.rested![night.rest]!.at!)) / 60)];
+  });
+  return hours.length ? Math.min(...hours) : 0;
+}
+
 /** A night the party slept: the ruleset's own rest for it, on every sheet it is meant for. What it did, for the player.
  *  (Sonnet Call of Cthulhu playtest, 2026-12-26: a companion hurt in a fight woke up exactly as hurt.) */
-export async function gameNightSlept(db: DB, chatId: string): Promise<string[]> {
+export async function gameNightSlept(db: DB, chatId: string, began?: number): Promise<string[]> {
   const chats = createChatsStorage(db);
   const meta = parseMeta((await chats.getById(chatId))?.metadata);
   const resolved = meta.gameRuleset == null ? null : resolveGameRuleset(meta, await loadRulesetRegistry());
   const nights = resolved?.status === "ok" ? rulesetNights(resolved.definition) : [];
   if (!nights.length) return [];
-  const slept: string[] = [];
-  const done = await changeGameRulesetSheets(db, chatId, (card) => {
-    const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
-    if (!night) return [];
-    slept.push(`${card.name}: ${night.label ?? night.rest} (on the sheet already)`);
-    return [{ op: "rest", rest: night.rest }];
-  });
-  if (!done?.length) return [];
-  await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, slept));
-  return done.map((one) => `${one.name}: ${one.now}`);
+  const slept = new Map<string, string>();
+  const soon: string[] = [];
+  const done = await changeGameRulesetSheets(
+    db,
+    chatId,
+    (card) => {
+      const night = nights.find((each) => worldRuleFor(each.who, card.build.fields as Record<string, unknown>));
+      if (!night) return [];
+      slept.set(card.name, `${card.name}: ${night.label ?? night.rest} (on the sheet already)`);
+      return [{ op: "rest", rest: night.rest }];
+    },
+    began === undefined
+      ? undefined
+      : {
+          began,
+          tooSoon: (name) => {
+            slept.set(name, `${name}: ${NIGHT_TOO_SOON}`);
+            soon.push(slept.get(name)!);
+          },
+        },
+  );
+  if (!done?.length && !soon.length) return [];
+  await chats.patchMetadata(chatId, (fresh) => patchPending(fresh, [...slept.values()]));
+  return [...(done ?? []).map((one) => `${one.name}: ${one.now}`), ...soon];
 }
 
 /** The sun on those it harms, for a stretch just walked under the open sky that ends now. A long journey is made by
@@ -337,7 +394,12 @@ async function feeders(db: DB, chatId: string, feeding: NonNullable<RulesetWorld
   return context.cards
     .filter((card) => worldRuleFor(feeding.who, card.build.fields as Record<string, unknown>))
     .map((card) => {
-      const live = readRulesetLive(context.definition, card.build, lives[normalizeCharacterLookupName(card.name)]);
+      const live = readRulesetLive(
+        context.definition,
+        card.build,
+        lives[normalizeCharacterLookupName(card.name)],
+        card.items,
+      );
       const pool = live.pools.find((each) => each.key === feeding.pool);
       return { name: card.name, value: pool?.value ?? 0, max: pool?.max ?? 0 };
     });

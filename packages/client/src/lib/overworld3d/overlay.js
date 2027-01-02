@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { creatureFacingToward, CREATURE_FACINGS } from '@marinara-engine/shared';
 import { standIn } from '../hd2d/folk3d/stand-in.js';
 import { follower, splitPet } from '../hd2d/folk3d/pet.js';
+import { WORKING } from '../hd2d/folk3d/work.js';
 import { upright } from '../hd2d/party-figures.js';
 import { styleOf } from './styles.js';
 
@@ -25,6 +26,19 @@ const SYL = {
   neon: [['Neo', 'Kowl', 'Vex', 'Arc', 'Hex', 'Zen', 'Grid', 'Lumen', 'Shin', 'Volt', 'Iso', 'Kai'], ['-9', ' Sprawl', ' Stack', ' Block', 'city', ' Ward', ' Arcade', ' Sector', 'port', ' Zero']],
   space: [['Ter', 'Vel', 'Kor', 'Ast', 'Hel', 'Nyx', 'Ori', 'Sol', 'Tau', 'Vega', 'Zan', 'Cyr'], ['ia', 'on', 'ara', 'is', 'us', ' Prime', ' Station', ' Reach', ' IV', ' Deep', 'ex', ' Gate']],
 };
+/** A small ship for a party at sea: a planked hull, a deck and one sail (a cabin instead, where engines are known). */
+function sailboat(engine) {
+  const o = new THREE.Group(), m = (c, more) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, ...more }), add = (geo, mat, x, y, z) => { const k = new THREE.Mesh(geo, mat); k.position.set(x, y, z); k.castShadow = true; o.add(k); return k; };
+  const plan = (k) => { const s = new THREE.Shape(); s.moveTo(-.62 * k, -.2 * k); s.lineTo(.3 * k, -.22 * k); s.quadraticCurveTo(.62 * k, -.14 * k, .8 * k, 0); s.quadraticCurveTo(.62 * k, .14 * k, .3 * k, .22 * k); s.lineTo(-.62 * k, .2 * k); s.closePath(); return s; };
+  const hull = add(new THREE.ExtrudeGeometry(plan(1), { depth: .26, bevelEnabled: false }), m(engine ? 0xd8dce0 : 0x6a4426), 0, -.06, 0); hull.rotation.x = -Math.PI / 2;
+  const deck = add(new THREE.ShapeGeometry(plan(.9)), m(0xb08a58), 0, .21, 0); deck.rotation.x = -Math.PI / 2;
+  if (engine) { add(new THREE.BoxGeometry(.38, .24, .26), m(0xf0f2f4), -.12, .33, 0); add(new THREE.BoxGeometry(.05, .1, .24), m(0x2a4a60, { metalness: .4, roughness: .3 }), .08, .37, 0); return o; }
+  add(new THREE.BoxGeometry(.24, .12, .34), m(0x5a3a20), -.46, .26, 0);
+  add(new THREE.CylinderGeometry(.018, .024, 1.25, 6), m(0x4a3018), .08, .82, 0);
+  const sail = add(new THREE.PlaneGeometry(.62, .74, 6, 1), m(0xefe6d0, { side: THREE.DoubleSide }), .12, .92, 0), a = sail.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, .12 * (1 - (a.getX(i) / .31) ** 2)); sail.geometry.computeVertexNormals(); sail.rotation.y = Math.PI / 2 - .35;
+  return o;
+}
+
 export function nameOf(name, id, fam) {
   if (!/^(town|settlement|village|city|world or station|station|place)\s*\d+$/i.test(String(name).trim())) return name;
   const [a, b] = SYL[fam] || SYL.medieval; let h = 2166136261; for (const c of String(id) + name) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
@@ -57,11 +71,13 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
       const own = [...(W.sites || []).map((s) => ({ id: s.p.id, x: s.x, z: s.z })), ...(W.caves || [])].find((s) => s.id === p.id), [x, z] = own ? [own.x, own.z] : W.cellPos(p.at.x, p.at.y);
       pts.push({ name: p.name, id: p.id, x, y: Math.max(0, W.heightAt?.(x, z) ?? 0) + 2.6, z, rank: 2 });
     }
+    // (a map of a few places names them all from any height: a hamlet its maker added had no name over it)
+    const few = pts.length <= 24;
     for (const p of pts) {
       const el = document.createElement('div'); el.className = 'owl r' + p.rank; el.textContent = (game ? p.name : nameOf(p.name, p.id, fam));
       el.style.fontSize = [11, 12, 13, 15, 17][p.rank] + 'px'; if (p.rank >= 3) el.style.fontWeight = '600';
       const t = document.createElement('span'); t.className = 't'; el.appendChild(t); root.appendChild(el);
-      labels.push({ el, id: p.id, rank: p.rank, name: p.name.toLowerCase(), v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: [26, 40, 70, 999, 999][p.rank] });
+      labels.push({ el, id: p.id, rank: p.rank, name: p.name.toLowerCase(), v: new THREE.Vector3(p.x, p.y, p.z), min: [0, 0, 0, 0, 0][p.rank], max: few ? 999 : [26, 40, 70, 999, 999][p.rank] });
     }
     // regions (provinces / sectors): wide names, only from far out
     const depthOf = (l) => W.data.places.filter((p) => p.layer === l)[0]?.depth;
@@ -105,12 +121,20 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   // The provider supplies an already validated sheet. Keep the standard visible until the texture loads.
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, alphaTest: .5 }));
   sprite.center.set(.5, 0); sprite.scale.set(.8, 1.6, 1); sprite.visible = false; g.add(sprite);
-  let png = null, texture = null, body = null, pet = null, disposed = false, facing = 'down', step = 0, lastTick = null;
+  let png = null, texture = null, body = null, pet = null, lead = null, helper = null, helping = null, disposed = false, facing = 'down', step = 0, lastTick = null;
   const lastParty = g.position.clone();
+  // Between worlds the party is its ship, never a person adrift among the stars (space playtest, 2027-01-01).
+  const vessel = space && marker ? W.partyShip?.() : null; if (vessel) { vessel.position.y = .55; standard.add(vessel); }
+  // Out on the water the party is aboard, never walking the waves (playtest, 2027-01-02: at sea, and the map kept the
+  // captain on dry land). A plain hull with one sail does for any setting; it shows where the marker stands on water.
+  const boat = !space && marker ? sailboat(fam === 'neon' || fam === 'modern' || fam === 'scrap') : null; if (boat) { boat.visible = false; g.add(boat); }
+  const afloat = () => { if (!boat) return; const at = W.isWater(g.position.x, g.position.z) && W.heightAt(g.position.x, g.position.z) < -.02; if (at === boat.visible) return;
+    boat.visible = at; if (at) { if (body) body.root.visible = false; sprite.visible = false; standard.visible = false; } else { if (body) body.root.visible = true; else if (texture) sprite.visible = true; else standard.visible = true; } };
   const setPartySheet = (next) => {
-    if (next === png || disposed) return;
+    if (boat) boat.visible = false;   // (the next frame looks again)
+    if (vessel || next === png || disposed) return;
     png = next; texture?.dispose(); texture = null; sprite.material.map = null; sprite.visible = false; standard.visible = true;
-    const [sheet, beast] = splitPet(upright(next)); body?.drop(); body = standIn(sheet, next !== upright(next)); pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95 }) : null; if (pet) scene.add(pet.root);
+    const [sheet, beast] = splitPet(upright(next)); body?.drop(); body = standIn(sheet, next !== upright(next), true); lead = sheet; const person = body; pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95, instead: () => { if (person) person.root.visible = false; } }) : null; if (pet) scene.add(pet.root);
     if (body) { body.root.scale.setScalar(.95); body.root.visible = !!marker; standard.visible = !marker; g.add(body.root); return; }
     if (!next) return;
     const t = new THREE.TextureLoader().load(sheet, () => {
@@ -129,7 +153,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   const v = new THREE.Vector3();
   return {
     group: null,
-    dispose() { disposed = true; body?.drop(); pet?.drop(); texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
+    dispose() { disposed = true; helper?.drop(); body?.drop(); pet?.drop(); texture?.dispose(); sprite.material.dispose(); g.remove(sprite); root.remove(); },
     setPartySheet,
     /** Moves the party marker to a world point (x, z). */
     setParty(x, z, low = false) { g.position.set(x, space ? (low ? W.heightAt(x, z) + .2 : 4.9) : Math.max(W.heightAt(x, z), 0), z); },
@@ -143,9 +167,15 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
     setSelected(at) { pickRing.visible = !!at; if (at) { pickRing.position.set(at[0], Math.max(W.heightAt(at[0], at[1]), 0) + .06, at[1]); pickRing.scale.setScalar(at[2]); } },
     tick(t, cam) {
       const dx = g.position.x - lastParty.x, dz = g.position.z - lastParty.z, moving = Math.hypot(dx, dz) > 1e-6;
+      if (vessel) { if (moving) { const turn = Math.atan2(-dz, dx) - vessel.rotation.y; vessel.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (lastTick === null ? 1 : Math.min(1, (t - lastTick) * 6)); } vessel.position.y = .55 + Math.sin(t * 1.4) * .03; }
+      afloat(); if (boat?.visible) { if (moving) boat.rotation.y = Math.atan2(-dz, dx); boat.position.y = Math.sin(t * 1.3) * .03; boat.rotation.z = Math.sin(t * .9) * .03; }
       if (moving) facing = creatureFacingToward(dx, dz, facing);
       body?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), dx / g.scale.x, dz / g.scale.x, t);
       pet?.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), g.position.x, g.position.y, g.position.z, !!marker);
+      // somebody other than the leader at work (folk3d/work.js) steps out beside them for as long as it lasts
+      const other = WORKING.now && WORKING.now.sheet !== lead ? WORKING.now.sheet : null;
+      if (other !== helping) { helper?.root.removeFromParent(); helper?.drop(); helping = other; helper = other ? standIn(other, false, true) : null; if (helper) { helper.root.scale.setScalar(.95); helper.root.position.set(-.85, 0, .2); g.add(helper.root); } }
+      if (helper) { helper.root.visible = !!marker; helper.step(lastTick === null ? 0 : Math.min(.05, t - lastTick), 0, 0); }
       step = moving ? step + (lastTick === null ? 0 : Math.min(.25, t - lastTick)) : 0;
       lastParty.copy(g.position); lastTick = t;
       if (sprite.visible && texture) { const frame = moving ? [0, 1, 2, 1][Math.floor(step / .15) % 4] : 1;

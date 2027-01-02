@@ -20,20 +20,28 @@ import {
   type WorldPlace,
 } from "./compile.js";
 import { worldBeyondText } from "./beyond.js";
-import { applyWorldEdits, checkWorldEdits, worldEditsSchema, worldPlaceNamed, type WorldEdits } from "./edits.js";
+import {
+  applyWorldEdits,
+  checkWorldEdits,
+  worldEditsSchema,
+  worldPlaceNamed,
+  type WorldEdits,
+  type WorldPlaceFoes,
+} from "./edits.js";
 import { worldEditsFightable } from "./battlefield-maps.js";
 import { WORLD_RESOURCE_WORDS } from "./land.js";
 import { worldCastNow, worldCastSize, worldPersonDrive, worldPersonSheet, type WorldPerson } from "./people.js";
 import { worldHistory, worldHistoryLine, worldNotablePast, worldPlacePast } from "./history.js";
 import { worldFaithsAt, worldFolkAndFaithLines, worldFolkOf } from "./faiths.js";
 import { worldAddedPeoples, worldPeopleLines, worldPeoples, worldPeoplesNear } from "./peoples.js";
-import { worldPlaceReach } from "./overworld.js";
+import { worldLinkBy, worldPlaceReach, worldTravelMeans, type WorldTravelMeans } from "./overworld.js";
 import { worldCityQuarter } from "./real-cities.js";
 import { worldTrip } from "./sites.js";
 import { worldLegendLines } from "./legend.js";
 import { worldWarLines } from "./war.js";
 import { worldGroupColors, worldTownColors, worldWarColorsLine } from "./group-colors.js";
 import { worldWaystones, worldWaystoneWords } from "./waystones.js";
+import { worldCrewLines } from "./survivors.js";
 import {
   worldAddedPlace,
   worldBrewingNear,
@@ -241,6 +249,9 @@ function worldCityOfQuarter(world: CompiledWorld, name: string | undefined): Wor
   return cities.length === 1 ? cities[0] : undefined;
 }
 
+/** "Cut Strings, bandits with cudgels, led by Kelda Rafter". */
+export const worldPlaceFoesWords = (foes: WorldPlaceFoes) => `${foes.who}${foes.boss ? `, led by ${foes.boss}` : ""}`;
+
 /** A place of a settlement that lies past its walls (a cave, a shrine a day's walk out). */
 export const worldOutInTheLand = (place: WorldPlace, settlement: WorldPlace) =>
   place !== settlement &&
@@ -334,24 +345,63 @@ export function worldTripDays(kit: WorldKit, count: number): string {
   return `about ${rounded} ${rounded === 1 ? day : plural(day)}`;
 }
 
-function describe(kit: WorldKit, place: WorldPlace, present?: WorldPresent): string {
-  // A place renamed by hand says what it was called, so earlier narration still reads.
-  const once = place.aliases?.length ? `, once called ${place.aliases.join(", ")}` : "";
+/** Lines written before the world's maker renamed its places, with the names they have now: a people was still found
+ *  "beyond Rustpit" in a world whose Rustpit had become Dry Fork (Sonnet builder playtest, 2027-01-01). */
+function renamed(world: CompiledWorld, lines: string[]): string[] {
+  const now = world.places.flatMap((place) => (place.aliases ?? []).map((alias) => [alias, place.name] as const));
+  const taken = new Set(world.places.map((place) => place.name.toLowerCase()));
+  return now.reduce(
+    (told, [alias, name]) =>
+      taken.has(alias.toLowerCase())
+        ? told
+        : told.map((line) =>
+            line.replace(
+              new RegExp(`(?<![\\p{L}\\p{N}])${alias.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?![\\p{L}\\p{N}])`, "gu"),
+              () => name,
+            ),
+          ),
+    lines,
+  );
+}
+
+/** A realm, a region or a star system that only holds the maker's settlements, in a world of only what they wrote: it has
+ *  a name nobody asked for, so it is neither told nor offered (Sonnet builder playtest, 2027-01-01). */
+export function worldPlaceUnasked(game: Pick<GameWorld, "kit" | "edits">, place: WorldPlace): boolean {
+  return (
+    game.edits?.onlyMade === true &&
+    !place.named &&
+    !place.byHand &&
+    place.depth < game.kit.layers.findIndex((layer) => layer.settlements) &&
+    !game.edits.places?.some((each) => each.id === place.id)
+  );
+}
+
+function describe({ kit, edits }: GameWorld, place: WorldPlace, present?: WorldPresent): string {
+  // A place renamed by hand says what it was called, so earlier narration still reads; never as a fact of the world,
+  // for most were renamed while the world was made (Sonnet builder playtest, 2027-01-01).
+  // In a world of only what its maker wrote, the old names were nobody's.
+  const once = place.aliases?.length && !edits?.onlyMade ? `; older messages may say ${place.aliases.join(", ")}` : "";
   const layer = labelOf(kit.layers, place.layer);
   if (place.size === undefined) return `${place.name} (${layer}${once})`;
-  const state = present?.ruined.includes(place.id) ? "in ruins" : (present?.prosperity[place.id] ?? place.prosperity);
+  const state = place.abandoned
+    ? "abandoned, in ruins"
+    : present?.ruined.includes(place.id)
+      ? "in ruins"
+      : (present?.prosperity[place.id] ?? place.prosperity);
   return `${place.name} (${labelOf(kit.sizes, place.size)}, ${state}${once})`;
 }
 
 /** A world its maker set as cozy (`edits.cozy`), as the Game Master is told of it. */
-const WORLD_COZY_TEXT = `- This is a cozy world. Never start a fight or an ambush. Nobody is killed or badly hurt, nobody carries a weapon, and there is no war. Trouble is everyday trouble: a quarrel, a shortage, a lost thing, bad weather, a secret, a deadline. It is solved with talk, work, kindness or cleverness.`;
+const WORLD_COZY_TEXT = `- This is a cozy world. Never start a fight or an ambush. Nobody is killed or badly hurt, nobody carries a weapon, and there is no war. Trouble is everyday trouble: a quarrel, a shortage, a lost thing, bad weather, a secret, a deadline. It is solved with talk, work, kindness or cleverness. This comes before the rules on danger and violence.`;
 
 /** The fixed part, for the cached system prompt: the premise, the outer places, the biggest settlements. */
 export function worldOverviewPromptText(game: GameWorld): string {
   const { kit, brief, world } = game;
   const history = worldHistory(game);
   const settlementsDepth = kit.layers.findIndex((layer) => layer.settlements);
-  const outer = world.places.filter((place) => place.depth < settlementsDepth && place.depth <= 1);
+  const outer = world.places.filter(
+    (place) => place.depth < settlementsDepth && place.depth <= 1 && !worldPlaceUnasked(game, place),
+  );
   const biggest = world.places
     .filter((place) => place.depth === settlementsDepth)
     .sort((a, b) => b.rank! - a.rank! || a.id.localeCompare(b.id))
@@ -370,8 +420,8 @@ export function worldOverviewPromptText(game: GameWorld): string {
       : []),
     `- Now: ${brief.premise}`,
     ...(game.edits?.cozy ? [WORLD_COZY_TEXT] : []),
-    ...(outer.length ? [`- ${outer.map((place) => describe(kit, place)).join("; ")}.`] : []),
-    `- Biggest places: ${biggest.map((place) => describe(kit, place)).join("; ")}.`,
+    ...(outer.length ? [`- ${outer.map((place) => describe(game, place)).join("; ")}.`] : []),
+    `- Biggest places: ${biggest.map((place) => describe(game, place)).join("; ")}.`,
     // Another of the world's maps (a journey off the first): the first is still there to go back to.
     ...(game.mapId
       ? [
@@ -380,22 +430,23 @@ export function worldOverviewPromptText(game: GameWorld): string {
       : []),
     // The land past the map's edges, so the world does not end there.
     ...[worldBeyondText(game)].filter(Boolean),
-    ...brief.groups
-      .slice(0, 8)
-      .map((group) =>
-        [
-          `- ${group.name} (${labelOf(kit.groupKinds, group.kind)}${group.seat ? `, at ${worldPlaceNamed(world.places, group.seat)?.name ?? group.seat}` : ""}${
-            history.leaders[group.name]?.name ? `, led by ${history.leaders[group.name]!.name}` : ""
-          })`,
-          group.note ? `: ${group.note}` : ".",
-          ...[worldGroupColors(game, group.name)].map((colors) =>
-            colors ? ` ${WORN_AS[colors.wear]} ${colors.words}.` : "",
-          ),
-          group.hidden ? " Ordinary people do not know it exists." : "",
-          group.allies.length ? ` Allies: ${group.allies.join(", ")}.` : "",
-          group.rivals.length ? ` Rivals: ${group.rivals.join(", ")}.` : "",
-        ].join(""),
-      ),
+    ...brief.groups.slice(0, 8).map((group) =>
+      [
+        `- ${group.name} (${labelOf(kit.groupKinds, group.kind)}${group.seat ? `, at ${worldPlaceNamed(world.places, group.seat)?.name ?? group.seat}` : ""}${
+          history.leaders[group.name]?.name ? `, led by ${history.leaders[group.name]!.name}` : ""
+        })`,
+        group.note ? `: ${group.note}` : ".",
+        ...[worldGroupColors(game, group.name)].map((colors) =>
+          colors ? ` ${WORN_AS[colors.wear]} ${colors.words}.` : "",
+        ),
+        group.hidden ? " Ordinary people do not know it exists." : "",
+        // (the setting's own people of it, and the ground it holds: the owner, 2027-01-02)
+        group.members?.length ? ` Its people include ${group.members.slice(0, 6).join(", ")}.` : "",
+        group.base ? ` It holds ${group.base}.` : "",
+        group.allies.length ? ` Allies: ${group.allies.join(", ")}.` : "",
+        group.rivals.length ? ` Rivals: ${group.rivals.join(", ")}.` : "",
+      ].join(""),
+    ),
     ...(() => {
       // An Earth world's real past is told in its own towns only: the Game Master knows the rest.
       const past = worldNotablePast({ ...history, events: history.events.filter((event) => !event.real) });
@@ -405,9 +456,34 @@ export function worldOverviewPromptText(game: GameWorld): string {
     ...worldFolkAndFaithLines(world, brief),
     ...(() => {
       // Generator 9: the peoples who are not human, one line each; their rules come with the places near them.
+      // In a world of only what its maker wrote, only the maker's, in the maker's words (Sonnet builder playtest,
+      // 2027-01-01: three invented peoples of the sea were told beside the one it had).
+      if (game.edits?.onlyMade)
+        return brief.peoples.length
+          ? [
+              `- Not human:`,
+              ...brief.peoples.map(
+                (people) =>
+                  `  - ${[people.name, people.kind].filter(Boolean).join(", ")}${[
+                    people.form,
+                    people.note,
+                    people.want && `They want ${people.want}`,
+                  ]
+                    .filter((each): each is string => !!each)
+                    .map((each) => `. ${each.replace(/\.$/u, "")}`)
+                    .join("")}.`,
+              ),
+            ]
+          : [];
       const peoples = worldPeoples(kit, world, brief.peoples);
       return peoples.length
-        ? [`- Not human:`, ...peoples.flatMap((people) => worldPeopleLines(people, false).map((line) => `  ${line}`))]
+        ? [
+            `- Not human:`,
+            ...renamed(
+              world,
+              peoples.flatMap((people) => worldPeopleLines(people, false).map((line) => `  ${line}`)),
+            ),
+          ]
         : [];
     })(),
     // Places the setting holds outside nature from the first day (environment.ts), as LASTING ENVIRONMENTS.
@@ -503,6 +579,8 @@ export function worldWhereYouAreText(
     /** Who travels with the party, by name, and what was last said: whose wants and secrets are told wherever they are. */
     party?: readonly string[];
     said?: readonly string[];
+    /** What the party can travel by; on foot and by the setting's open ways where it is not said. */
+    means?: WorldTravelMeans | null;
   },
 ): string {
   const { kit, world, brief } = game;
@@ -528,12 +606,12 @@ export function worldWhereYouAreText(
     up;
     up = up.parentId ? byId.get(up.parentId) : undefined
   ) {
-    chain.push(up);
+    if (!worldPlaceUnasked(game, up)) chain.push(up);
   }
   const around = added ? [place, ...chain] : chain;
   lines.push(
-    `The party is in ${added ? added.place.name : describe(kit, place, present)}${
-      around.length ? `, in ${around.map((each) => describe(kit, each, present)).join(", ")}` : ""
+    `The party is in ${added ? added.place.name : describe(game, place, present)}${
+      around.length ? `, in ${around.map((each) => describe(game, each, present)).join(", ")}` : ""
     }.`,
   );
   // (Sonnet wasteland playtest, 2026-12-23: asked for work in a shop, the party was put back on the highway to another
@@ -544,7 +622,16 @@ export function worldWhereYouAreText(
     );
   if (place.tags.length) lines.push(`- Known for: ${place.tags.map((tag) => labelOf(kit.placeTags, tag)).join(", ")}.`);
   if (place.note) lines.push(`- ${place.note}`);
+  if (place.sells?.length) lines.push(`- For sale here: ${place.sells.map((good) => good.name).join(", ")}.`);
+  if (place.foes)
+    lines.push(
+      `- Enemies hold this place: ${worldPlaceFoesWords(place.foes)}. Use these, and make up no other enemies and no other leader for it. Once the party has beaten or driven them out, they are gone.`,
+    );
   if (place.hold && place.rank !== undefined) lines.push(`- ${worldHoldLine(place)}`);
+  if (place.rank === undefined && game.edits?.maps?.some((map) => map.place === place.id))
+    lines.push(
+      `- Its inside has a map that the player walks through, with its own rooms, doors, chests and enemies. Don't invent a different layout.`,
+    );
   lines.push(
     ...worldLandLines(
       world,
@@ -574,8 +661,10 @@ export function worldWhereYouAreText(
       );
     }
     const guards = worldTownColors(game, present ?? null, home.id);
-    if (guards)
+    if (guards && !game.edits?.onlyMade)
       lines.push(`- Its guards wear ${guards.words}${guards.of === keeper ? "" : `, the colors of ${guards.of}`}.`);
+    // After the fall: the survivor groups that hold it, as the world has them now (survivors.ts).
+    if (present?.crews) lines.push(...worldCrewLines(present, home.id));
     // Generator 9: the peoples who live nearby, the nearest in full.
     // The ones the story brought in are among them, with their own past.
     const peoples = [
@@ -587,9 +676,10 @@ export function worldWhereYouAreText(
         (present?.peoples ?? []).map((people) => ({ ...people, allies: [], rivals: [] })),
       ),
     ];
-    worldPeoplesNear(peoples, home)
+    // (whom the maker never wrote stays out: the generated ones have a spokesman of their own)
+    (game.edits?.onlyMade ? [] : worldPeoplesNear(peoples, home))
       .slice(0, 2)
-      .forEach((people, index) => lines.push(...worldPeopleLines(people, index === 0, peoples)));
+      .forEach((people, index) => lines.push(...renamed(world, worldPeopleLines(people, index === 0, peoples))));
     const past = worldPlacePast(history, home, 4);
     if (past.length) lines.push(`- Its past: ${past.map(worldHistoryLine).join(" ")}`);
     // What its past still leaves in the town (the chronicle).
@@ -616,6 +706,7 @@ export function worldWhereYouAreText(
   }
   // Where it goes from here: the settlement's links (or its town's, for a place inside one).
   const settlement = place.size !== undefined ? place : chain.find((each) => each.size !== undefined);
+  const means = at.means === undefined ? worldTravelMeans(kit, []) : at.means;
   const inside = [
     ...world.places.filter((each) => each.parentId === (settlement ?? place).id),
     ...(present?.places ?? []).filter((each) => each.parentId === (settlement ?? place).id),
@@ -625,28 +716,52 @@ export function worldWhereYouAreText(
   const out = settlement
     ? inside.filter((each) => byId.has(each.id) && worldOutInTheLand(each as WorldPlace, settlement))
     : [];
-  const within = inside.filter((each) => !out.includes(each));
-  if (within.length) lines.push(`- Inside it: ${within.map((each) => each.name).join(", ")}.`);
+  const within = inside.filter((each) => !out.includes(each) && each.id !== place.id);
+  // What its maker says of a place inside it is told with its name.
+  const told = (each: (typeof inside)[number]) => {
+    const own = byId.get(each.id);
+    if (!own || !(own.byHand || own.sells || game.edits?.places?.some((edit) => edit.id === own.id && edit.note)))
+      return each.name;
+    const parts = [
+      own.note?.replace(/\.$/u, ""),
+      own.sells?.length ? `sells ${own.sells.map((good) => good.name).join(", ")}` : undefined,
+    ].filter(Boolean);
+    return parts.length ? `${each.name} (${parts.join("; ")})` : each.name;
+  };
+  if (within.length)
+    lines.push(
+      `- ${settlement && settlement.id !== place.id ? `Also in ${settlement.name}` : "Inside it"}: ${within.map(told).join(", ")}.`,
+    );
   if (out.length)
     lines.push(
       `- Out in the land by it, a journey away and not inside it: ${out
         .map((each) => {
-          const days = worldTrip(game, settlement!.id, each.id)?.days;
-          return `${each.name}${days ? ` (${worldTripDays(kit, days)})` : ""}`;
+          const days = worldTrip(game, settlement!.id, each.id, means)?.days;
+          const foes = byId.get(each.id)?.foes;
+          const about = [
+            ...(days ? [worldTripDays(kit, days)] : []),
+            ...(foes ? [`enemies there: ${worldPlaceFoesWords(foes)}`] : []),
+          ];
+          return `${each.name}${about.length ? ` (${about.join("; ")})` : ""}`;
         })
         .join(", ")}.`,
     );
   if (settlement) {
     const routes = world.links
       .filter((link) => link.from === settlement.id || link.to === settlement.id)
-      .map((link) => ({ other: byId.get(link.from === settlement.id ? link.to : link.from)!, link }))
-      .sort((a, b) => a.link.days - b.link.days);
+      .map((link) => ({
+        other: byId.get(link.from === settlement.id ? link.to : link.from)!,
+        link,
+        // As the party travels: a walk of eight days was told as seven hours by car (Sonnet builder playtest, 2027-01-01).
+        by: (means && worldLinkBy(link, means)) ?? link,
+      }))
+      .sort((a, b) => a.by.days - b.by.days);
     if (routes.length) {
       lines.push(
         `- From here: ${routes
           .map(
-            ({ other, link }) =>
-              `${describe(kit, other, present)}, ${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`,
+            ({ other, by: link }) =>
+              `${describe(game, other, present)}, ${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`,
           )
           .join("; ")}.`,
       );
@@ -656,7 +771,7 @@ export function worldWhereYouAreText(
         .filter((way) => way?.needs?.length);
       if (gated.length)
         lines.push(
-          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), or says it already has one of its own, add it to the inventory with that word in its name ("Second Wind, freighter"); someone who takes them there you play out yourself.`,
+          `- The player's own travel goes ${gated.map((way) => `by ${way!.label} only with ${way!.needs!.join(" / ")} in the party's inventory`).join("; ")}. When the story gives the party one (bought, lent, won), or says it already has one of its own, add it to the inventory with that word in its name ("Freighter Second Wind", with no comma); someone who takes them there you play out yourself.`,
         );
     }
   }

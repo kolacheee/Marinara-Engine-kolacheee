@@ -42,11 +42,11 @@ import { gameHomePlayerName } from "./game-homes.service.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore, type GameRepliesBefore } from "./game-market.service.js";
 import { gameRosterPlace } from "./game-roster-place.js";
-import { storyAhead } from "./story-ahead.service.js";
+import { storyAhead, storyWaits } from "./story-ahead.service.js";
 import { gameStorySpends, keepStorySpend } from "./story-item-uses.service.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { storyTakenText } from "./story-shift.js";
-import { gameClockMinutes, type GameTime } from "./time.service.js";
+import { gameLimitClock, type GameTime } from "./time.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { parseJsonRecord } from "../../utils/large-json.js";
 
@@ -192,21 +192,22 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
   const ended: StoryQuestEnded[] = [];
   const world = meta.gameStory ? await loadGameWorld(db, chatId, meta) : null;
   const story = gameStoryFromMetadata(meta, world);
-  if (!world || !story) return { open, ended };
+  if (!world || !story) return { open, ended, waiting: false };
   // Given up since the story's last turn: every spend it has recorded is in the replies.
   const recorded = new Set(readStoryLedger(replies.all).map((entry) => entry.spend));
   const spends = gameStorySpends(meta).filter((spend) => !recorded.has(spend.id));
   const state = storyState(story, readStoryLedger(replies.all));
   const ahead = await storyAhead(db, chatId, meta, world, story, replies);
-  for (const quest of storyObjectivesAhead(story, state, ahead ?? state, {
+  for (const quest of storyObjectivesAhead(story, state, ahead?.state ?? state, {
     turn: replies.all.length - (replies.carried?.tags ? 1 : 0) + (replies.carried?.replies ?? 0) + 1,
-    clock: gameClockMinutes(meta.gameTime),
+    clock: gameLimitClock(meta.gameTime, meta.gameWorld),
   })) {
     if (!quest.summary) continue;
     if (quest.done || quest.failed) {
       ended.push({
         name: quest.title,
         outcome: quest.failed ? "failed" : "done",
+        ...(quest.late ? { late: true } : {}),
         note: quest.outcome ? `${quest.outcome}. ${quest.summary}` : quest.summary,
       });
       continue;
@@ -223,13 +224,22 @@ async function scriptQuests(db: DB, chatId: string, meta: Record<string, unknown
       ...(quest.main ? { main: true } : {}),
       ...(quest.left ? { left: quest.left } : {}),
       ...(quest.goals ? { goals: quest.goals } : {}),
+      ...(quest.past ? { past: quest.past } : {}),
       ...(quest.reached ? { reached: true } : {}),
       ...(quest.drop
         ? { drop: true, ...(spends.some((spend) => spend.flag === quest.drop) ? { dropping: true } : {}) }
         : {}),
     });
   }
-  return { open, ended };
+  // The last quest is over and the next one begins with the next reply: the log stood empty, as if the story were too
+  // (Sonnet builder playtest, 2027-01-01).
+  const next =
+    !open.length && !!ahead && storyObjectives(story, ahead.state).some((quest) => !quest.done && !quest.failed);
+  return {
+    open,
+    ended,
+    waiting: next || open.some((quest) => quest.reached) || (!!ahead && storyWaits(story, ahead)),
+  };
 }
 
 export function createCompanyTalk(db: DB) {
@@ -260,13 +270,19 @@ export function createCompanyTalk(db: DB) {
       const plot = storyPlotOf(meta, replies);
       const followed = typeof meta.gameQuestFollowed === "string" ? meta.gameQuestFollowed : null;
       const script = await scriptQuests(db, chatId, meta, game.before);
-      const open = [...script.open, ...storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day)].sort(
-        (a, b) => +!!b.main - +!!a.main,
-      );
+      // A thread the Game Master opened for one of the story's own quests is that quest.
+      const own = new Set([...script.open, ...script.ended].map((quest) => quest.name.trim().toLowerCase()));
+      const isOther = (quest: { name: string }) => !own.has(quest.name.trim().toLowerCase());
+      const open = [
+        ...script.open,
+        ...storyQuests(plot, (meta.gameTime as GameTime | undefined)?.day).filter(isOther),
+      ].sort((a, b) => +!!b.main - +!!a.main);
       return {
         open,
-        ended: [...[...plot.ended].reverse(), ...script.ended],
+        ended: [...[...plot.ended].reverse().filter(isOther), ...script.ended],
         followed: open.find((quest) => quest.name === followed)?.name ?? open[0]?.name ?? null,
+        // Something of the story is set off and comes with the next reply.
+        ...(script.waiting ? { waiting: true } : {}),
       };
     },
     /** The player gives up a quest that lets them: the story's next turn has it fail. */

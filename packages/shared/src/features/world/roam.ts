@@ -105,10 +105,10 @@ const cellOf = (grid: WorldRoamGrid, at: WorldPoint) => {
 /** The open country a place is told as, when the world lists none of its name: "The road to the Old Abbey", "Leaf-Fall
  *  camp in the deep wood". A street called a road is no such place. */
 const OUT_THERE =
-  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside|barrows?(?: (?:mouth|door|field|downs))?|cave mouth|mine entrance|(?:river|road)'?s? bend|(?:mountain|hill) pass)$/iu;
+  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside|barrows?(?: (?:mouth|door|field|downs))?|cave mouth|mine entrance|(?:river|road)'?s? bend|(?:mountain|hill) pass|(?:jump|shipping|space|transit) (?:lane|corridor)|(?:deep|open|empty) space|orbit|nebula|gas cloud|asteroid (?:belt|field)|debris field|the (?:black|void))$/iu;
 /** What stands out in the land with no town round it: a farm, a mine, the mill on the River Road. */
 const OUT_SITE =
-  /\b(?:farm|farmstead|farmhouse|homestead|ranch|mine|mines|quarry|camp|campsite|encampment|caves?|cavern|barrow|cairn|ford|crossroads|clearing|glade|dell|grove|hollow|bend|narrows|gulch|gully|gorge|ravine|canyon|pass|ridge|riverbank|shore|battlefield|ambush(?: (?:site|spot))?|hide-?out|waystation|watch-?tower|toll-?(?:fort|house|gate)|hill-?fort|outpost|lighthouse|milestone|ruins|standing stones)$|^(?:the |an? )?ruined |\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;
+  /\b(?:farm|farmstead|farmhouse|homestead|ranch|mine|mines|quarry|camp|campsite|encampment|caves?|cavern|barrow|cairn|ford|crossroads|clearing|glade|dell|grove|hollow|wash|slough|mire|bend|narrows|gulch|gully|gorge|ravine|canyon|pass|ridge|riverbank|shore|battlefield|ambush(?: (?:site|spot))?|hide-?out|waystation|watch-?tower|toll-?(?:fort|house|gate)|hill-?fort|outpost|lighthouse|milestone|ruins|standing stones)$|^(?:the |an? )?ruined |\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;
 /** Places that are never inside a town, even when the reply told no time: a milestone, a cairn, a gully
  *  (playtests N25 and N26, 2026-12-31: "First Milestone" fought on a city street). */
 const OUT_ALWAYS =
@@ -116,14 +116,41 @@ const OUT_ALWAYS =
 /** A name whose last word is a road, a bridge or a field, when the reply also put it on the map as a new place joined to
  *  where the party was and told a walk of half an hour or more: "Upland Road" (forty minutes uphill) and "Old Toll Bridge"
  *  were the town's streets on screen (playtest N25, 2026-12-31). A street merely named stays a street. */
-const OUT_TOLD = /\b(?:road|highway|causeway|bridge|gap|stile|copse|meadow|pasture|common|fields?|downs|wold|fell|tor)$/iu;
+const OUT_TOLD =
+  /\b(?:road|highway|causeway|bridge|gap|stile|copse|meadow|pasture|common|fields?|downs|wold|fell|tor)$/iu;
+/** What stands inside a town by its name, wherever the party said it was going. */
+const IN_TOWN =
+  /\b(?:inn|tavern|alehouse|pub|bar|hotel|hostel|house|hall|shop|stores?|smithy|forge|market|square|street|lane|row|alley|yard|court|courtyard|church|chapel|temple|shrine|cathedral|abbey|gate|gatehouse|quarter|ward|district|docks?|quay|wharf|harbou?r|pier|station|barracks|palace|castle|guild|guildhall|baths|library|school|college|warehouse|room|office|clinic|hospital|arms|head)s?$/iu;
+/** Whether the player says the party leaves: by a road, out of the town, through its gate. */
+const SETS_OUT =
+  /\b(?:leaves?|leaving|departs?|sets? (?:out|off|forth)|heads? (?:out|off)|(?:rides?|walks?|goes|go|drives?|marche?s?) out|takes? to|travels?|journeys?)\b[^.!?\n]{0,60}?\b(?:roads?|track|trail|highway|gates?|wilds?|countryside|north|south|east|west|(?:town|city|village|settlement)(?! (?:hall|square|guard|watch|market|gaol|jail)))\b/iu;
+/** Whether a turn took the party out of its town whatever it calls the place it came to: the player set out, and the reply
+ *  was one of travel (D&D playtest N32, 2026-12-31: "I leave by the King's Road" came to "Third Mile", forty-five minutes
+ *  on, and the road's fight stood on the market square). */
+export const worldSetOut = (said: string, reply: string): boolean =>
+  /\[state:\s*travel_rest\s*\]/iu.test(reply) && SETS_OUT.test(said);
+/** "I walk out through the gate onto the road": out of the town itself, not along a street of it. */
+const LEAVES_TOWN =
+  /\b(?:gates?|(?:out of|leaves?|leaving) (?:the )?(?:town|city|village|settlement)(?! (?:hall|square|guard|watch|market|gaol|jail)))\b/iu;
+/** Whether the player left the town by its gate and the reply put a road on the map as a new place, with no time worth
+ *  telling: eight minutes to "Mill Road", and the market square stayed on the screen (D&D playtest N38, 2026-12-31). */
+export const worldLeftByRoad = (said: string, name: string): boolean =>
+  SETS_OUT.test(said) && LEAVES_TOWN.test(said) && OUT_TOLD.test(name.trim());
 /** How much of a day a walk out to such a place takes at the least: half an hour. */
 const OUT_SITE_DAYS = 0.02;
 /** Whether a place's name says by itself that it lies outside every settlement: a road out, a wood, a moor. */
 export const worldOutThere = (name: string): boolean => OUT_THERE.test(name.trim());
+/** Whether a name on a star map is of a stretch of space and of nothing that is landed on: "Ashen Gyre", "Hollow Veil
+ *  Nebula", "off Orembraveth". */
+export const worldAdrift = (name: string): boolean =>
+  worldOutThere(name) ||
+  /^off \S|\bbuoys?\b|\b(?:outer|dorsal|ventral|ship'?s) hull\b|\b(?:nebula[es]?|gyre|veil|shroud|drift|expanse|shoals?|void|rift|maelstrom|eddy|gas cloud|ion cloud|debris (?:field|cloud)|asteroid (?:belt|field)|gravity well|black hole|singularity|event horizon)$/iu.test(
+    name.trim(),
+  );
 /** Whether a name is one of those, or of a farm, a watchtower or a bend in the road, which a walk out has to lead to. The
  *  story puts them on the map under the town it set out from, and they are still no part of it. */
-export const worldOutSite = (name: string): boolean => worldOutThere(name) || OUT_SITE.test(name.trim()) || OUT_ALWAYS.test(name.trim());
+export const worldOutSite = (name: string): boolean =>
+  worldOutThere(name) || OUT_SITE.test(name.trim()) || OUT_ALWAYS.test(name.trim());
 /** The time a walk out took as the reply's place tags tell it: "The road to the milestone" and then "The Fox Ford" are
  *  out of town though the reply wrote no hours (Sonnet D&D playtest, 2026-12-27: the card stayed on the capital). */
 export const worldOutDays = (days: number, told: readonly string[]): number =>
@@ -154,9 +181,23 @@ export function worldWildSpot(
   land?: { place: WorldPlace; towards: WorldPoint },
   /** The reply put the name on the map as a new place joined to the last ([map_update: new_location connected_to]). */
   joined = false,
+  /** The player set out of town in this turn (worldSetOut): any name that is no street or house of a town counts. */
+  setOut = false,
+  /** The reply says it lies outside (`out="yes"` on the place tag), whatever it is called and however near. */
+  toldOut = false,
 ): WorldPoint | null {
   const n = name.trim();
-  if (!land && !OUT_THERE.test(n) && !OUT_ALWAYS.test(n) && !(days >= OUT_SITE_DAYS && (OUT_SITE.test(n) || (joined && OUT_TOLD.test(n))))) return null;
+  // On a star map there is nothing between the places: a mine outside a colony is still on its world (Genesys playtest
+  // N42, 2026-12-31: a walk out to the diggings drew the party in open space).
+  if (!land && game.kit.scale === "sector") return null;
+  if (
+    !land &&
+    !toldOut &&
+    !OUT_THERE.test(n) &&
+    !OUT_ALWAYS.test(n) &&
+    !(days >= OUT_SITE_DAYS && (OUT_SITE.test(n) || (joined && OUT_TOLD.test(n)) || (setOut && !IN_TOWN.test(n))))
+  )
+    return null;
   const { world } = game;
   const grid = worldRoamGrid(game);
   const looks = worldGroundLooks(game);
@@ -185,6 +226,56 @@ export function worldWildSpot(
       if (!best || cost < best.cost) best = { x, y, cost };
     }
   return best && { x: best.x, y: best.y };
+}
+
+/** A name that is of the sea itself: "Saltmere Sea", "the open water off Azhemo". */
+const AT_SEA =
+  /^(?:the |out )?(?:at |on )?(?:the )?(?:open |high )?(?:sea|seas|ocean|water)(?: (?:off|near|beyond|between|outside|north|south|east|west)\b.*)?$|\b(?:sea|ocean|open waters?|high seas|strait|shipping lane|sea lane)$/iu;
+/** And one that may be of a stretch of water, where the reply says it lies outside. */
+const MAYBE_SEA = /\b(?:bay|gulf|sound|channel|reef|shoals?|narrows|roads|waters|deep|swell)$/iu;
+
+/** Where a ship is that the story has taken out to sea: on the nearest water as far off as the time told sails, the
+ *  same spot for the same name. Null for a name that is no sea, for a star map and for a land without water.
+ *  (Playtest, 2027-01-02: cast off and fighting at sea, and the map had the captain on dry land.) */
+export function worldSeaSpot(
+  game: GameWorld,
+  from: WorldPoint,
+  name: string,
+  days: number,
+  toldOut = false,
+): WorldPoint | null {
+  const n = name.trim();
+  if (game.kit.scale === "sector" || !(AT_SEA.test(n) || (toldOut && MAYBE_SEA.test(n)))) return null;
+  const { world } = game;
+  const { width, height } = world;
+  const cells = worldGroundCells(world);
+  const wet = (cell: number) =>
+    game.kit.terrain?.find((entry) => entry.id === world.terrain[cells[cell]!])?.kind === "water";
+  const far = Math.max(2, Math.min(12, days / (WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4)));
+  const random = marinaraRandom(`${world.seed}:sea:${n.toLowerCase()}`);
+  let best: { x: number; y: number; cost: number } | null = null;
+  for (let y = 1; y < height - 1; y++)
+    for (let x = 1; x < width - 1; x++) {
+      const toss = random();
+      const cell = y * width + x;
+      if (!wet(cell)) continue;
+      // open water before a pond or a river's mouth
+      const shore = [cell - 1, cell + 1, cell - width, cell + width].filter((one) => !wet(one)).length;
+      const cost = Math.abs(Math.hypot(x - from.x, y - from.y) - far) + shore * 1.5 + toss * 0.5;
+      if (!best || cost < best.cost) best = { x, y, cost };
+    }
+  return best && best.cost < 30 ? { x: best.x, y: best.y } : null;
+}
+
+const BESIDE =
+  /^(.+?)(?:['’]s)? (?:high |low )?(?:orbit|approach|space|outskirts)$|\b(?:off|above|around|outside|near|beside|over|orbiting|orbit of) (.+)$/iu;
+/** The settlement a spot on a star map is told beside: "Orembraveth orbit", "Nebula off Orembraveth". The ship is there,
+ *  whatever place it was at before (space playtest, 2027-01-02: told in orbit, and its marker stayed in the lane). */
+export function worldBesideOnStarMap(game: GameWorld, name: string): WorldPlace | undefined {
+  if (game.kit.scale !== "sector") return undefined;
+  const said = BESIDE.exec(name.trim());
+  const place = said ? worldPlaceByName(game.world, (said[1] ?? said[2])!.replace(/^the /iu, "")) : undefined;
+  return place?.rank !== undefined ? place : undefined;
 }
 
 /**

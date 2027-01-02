@@ -92,6 +92,7 @@ function wholeHistory(game: GameWorld): WorldHistory {
     game.brief,
     game.world.generatorVersion,
     [...ledByHand(game.edits)],
+    game.edits?.onlyMade === true,
   ]);
   const hit = cache.get(key);
   if (hit) return hit;
@@ -101,15 +102,46 @@ function wholeHistory(game: GameWorld): WorldHistory {
   // An Earth world's past is the real one: no invented events, rulers or lost towns, only what the setting itself
   // says and what really befell its cities; who keeps each place and how the groups get on stay, as the start of
   // play's own story.
-  const history = game.brief.earth ? { ...run, events: earthEvents(game, run), leaders: {}, lost: [] } : run;
+  // (a leader the setting names is its own word, on Earth as anywhere)
+  const made = worldLeadersChosen(game);
+  const history = game.brief.earth
+    ? {
+        ...run,
+        events: earthEvents(game, run),
+        leaders: Object.fromEntries(Object.entries(run.leaders).filter(([group]) => made.has(group))),
+        lost: [],
+      }
+    : game.edits?.onlyMade
+      ? // A world of only its maker's own has no leaders they never named (Sonnet builder playtest, 2026-12-31).
+        {
+          ...run,
+          // (nor a past nobody wrote: only the events of the description)
+          events: run.events.filter((event) => event.fixed),
+          leaders: Object.fromEntries(Object.entries(run.leaders).filter(([group]) => made.has(group))),
+        }
+      : run;
   cache.set(key, history);
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value!);
   return history;
 }
 
+/** A group that is one house of business or worship: it has a door in town, and no say over it. */
+const A_BUSINESS =
+  /\b(?:(?:drug|general |department[ _])?store|shop|pharmacy|bakery|inn|tavern|saloon|diner|caf[eé]|hotel|library|school|chapel|clinic|hospital|theat(?:er|re)|newspaper|gazette)$|\b(?:store|shop|newspaper)\b|department_store/iu;
+
 /** The groups the world's maker put somebody at the head of, and whom: they lead them still. */
 const ledByHand = (edits: GameWorld["edits"]) =>
   new Map((edits?.addedPeople ?? []).flatMap((each) => (each.leads ? [[each.leads, each.name.trim()] as const] : [])));
+
+/** The groups whose head the setting itself names (the game's setup or the player's lore: "Queen Maren rules
+ *  Aldmark", "Father Aldo keeps St. Brigid's"), and whom: the world never makes up another in their place
+ *  (the owner, 2027-01-02). */
+export const worldLeadersTold = (brief: Pick<GameWorld["brief"], "groups">) =>
+  new Map(brief.groups.flatMap((group) => (group.leader?.trim() ? [[group.name, group.leader.trim()] as const] : [])));
+
+/** Who leads a group as its maker or its setting put them: a maker's hand first, then the setting's word. */
+export const worldLeadersChosen = (game: Pick<GameWorld, "brief" | "edits">) =>
+  new Map([...worldLeadersTold(game.brief), ...ledByHand(game.edits)]);
 
 /** The setting's own events and the real ones of the cities on the map, oldest first. */
 function earthEvents(game: GameWorld, run: WorldHistory): WorldHistoryEvent[] {
@@ -355,7 +387,9 @@ function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory
     }
   }
 
-  // Leaders: named in their seat's culture, one after another where the world changes its leaders.
+  // Leaders: named in their seat's culture, one after another where the world changes its leaders; a head the
+  // maker or the setting names leads still.
+  const chosen = worldLeadersChosen({ brief, edits });
   const leaders = new Map<string, { name: string; sinceYearsAgo: number }>();
   const leaderRandom = worldStream(seed, "history", "leaders");
   // A new head never shares a name with the head of another group, so a leader is one person.
@@ -363,12 +397,14 @@ function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory
     const seat = group.seatId ? world.places.find((place) => place.id === group.seatId) : undefined;
     const names = brief.peopleNames.find((each) => each.culture === (seat?.culture ?? kit.cultures[0]!.id));
     if (!names?.given.length) return "";
-    const others = new Set([...leaders].filter(([name]) => name !== group.name).map(([, each]) => each.name));
+    const others = new Set([
+      ...[...leaders].filter(([name]) => name !== group.name).map(([, each]) => each.name),
+      ...chosen.values(),
+    ]);
     let name = worldFullName(names, leaderRandom);
     for (let attempt = 0; attempt < 12 && others.has(name); attempt++) name = worldFullName(names, leaderRandom);
     return others.has(name) ? "" : name;
   };
-  const chosen = ledByHand(edits);
   for (const group of groups)
     leaders.set(group.name, {
       name: chosen.get(group.name) ?? leaderName(group),
@@ -377,7 +413,8 @@ function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory
 
   // Keepers: each settlement is kept by the group seated nearest it, if any is seated close enough.
   const keepers = new Map<string, string>();
-  const seats = groups.filter((group) => group.seatId);
+  // (a shop, a chapel or a newspaper rules no town, however near: Sonnet builder playtest, 2026-12-31)
+  const seats = groups.filter((group) => group.seatId && !A_BUSINESS.test(`${group.name} ${group.kind}`));
   const reach = Math.max(world.width, world.height) / 4;
   for (const place of settlements) {
     let best: { name: string; distance: number } | undefined;
@@ -800,11 +837,14 @@ function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory
           severe: true,
         });
       }
+      // a woe that struck this year does not brew again at once: its new warning would sort before the strike
+      const struck = new Set<string>();
       for (const [key, since] of [...brewing]) {
         if (!key.startsWith("woe|") || since - year < WORLD_BUILD_UP.catastrophe || random() > 0.5) continue;
         const [, placeId, woe] = key.split("|");
         const place = settlements.find((each) => each.id === placeId)!;
         brewing.delete(key);
+        struck.add(key);
         prosperity.set(place.id, Math.max(0, prosperity.get(place.id)! - 35));
         add({
           yearsAgo: year,
@@ -862,7 +902,7 @@ function runHistory({ kit, brief, world, seed, edits }: GameWorld): WorldHistory
             ]!.each;
         }
         const key = `woe|${place.id}|${woe}`;
-        if (!brewing.has(key)) {
+        if (!brewing.has(key) && !struck.has(key)) {
           brewing.set(key, year);
           add({
             yearsAgo: year,

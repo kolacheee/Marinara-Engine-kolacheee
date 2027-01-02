@@ -100,6 +100,7 @@ function combatantToUnit(c: Combatant, side: "party" | "enemy", isBoss: boolean)
     sprite: c.sprite,
     movementMode: c.movementMode,
     ...(c.foeKind ? { foeKind: c.foeKind } : {}),
+    ...(c.drawnAs ? { drawnAs: c.drawnAs } : {}),
     isBoss: side === "enemy" && (c.boss !== undefined || isBoss),
     boss: side === "enemy" ? c.boss : undefined,
     spellSlots: c.spellSlots ? { ...c.spellSlots } : undefined,

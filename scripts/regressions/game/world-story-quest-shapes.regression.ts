@@ -19,10 +19,13 @@ import {
   storyCapabilityMinor,
   storyObjectives,
   storyObjectivesAhead,
+  storyPaceNotice,
+  storyQuestPlaces,
   storyState,
   storyTurn,
   storyTurnParty,
   storyTurnPromptText,
+  worldCast,
   type GameWorld,
   type StoryScriptInput,
   type StoryTurnWorld,
@@ -175,6 +178,32 @@ const won = (amount: number) => ({ add: "won", amount });
   assert.equal(there!.reached, true);
   assert.equal(there!.text, "Go to Millbrook.", "the next step is the next reply's to tell");
   assert.equal(there!.done, false);
+}
+
+// ── A place a quest sends the party to is open from that step on ──
+{
+  const place = game.world.places.find((each) => each.name === "Millbrook")!.id;
+  const { next, story, replies } = play({
+    quests: [
+      quest({
+        steps: [
+          { text: "Ask the miller.", done: gm },
+          { text: "Go to Millbrook.", done: { on: "arrive", place } },
+          { text: "Report back.", done: gm },
+        ],
+      }),
+    ],
+    events: [{ id: "scene", when: { on: "arrive", place }, do: [{ tell: "It rains." }] }],
+  });
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [], "not before its quest, and never for a scene alone");
+  next();
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [place], "from the quest's beginning");
+  next(mark("quest-bell-1"));
+  next();
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [place]);
+  next("", { told: readToldLedger('[place: name="Millbrook"]') });
+  next();
+  assert.deepEqual([...storyQuestPlaces(story, replies)], [place], "and it stays open once the step is done");
 }
 
 // ── Counted: by the Game Master, and by the Engine ──
@@ -358,6 +387,53 @@ const won = (amount: number) => ({ add: "won", amount });
   assert.match(paid.prepend, /\[inventory: action="remove" item="Silver bell" count="3"\]/);
   assert.match(paid.prepend, /\[inventory: action="earn" amount="12 silver"\]/);
   assert.equal(paid.sheet, '[sheet: who="party" op="advance" field="XP" by="50"]');
+}
+
+// ── A meeting from before the step does not do it; a finished step stays in the log ──
+{
+  const maren = game.world.places.flatMap((place) => worldCast(game, place.id)).find((person) => person.named)!;
+  const { next, log, replies, story } = play({
+    quests: [
+      quest({
+        steps: [
+          { text: "Take the lamp.", done: gm },
+          { text: "Bring it to her.", done: { on: "meet", person: maren.id } },
+        ],
+      }),
+    ],
+  });
+  next(`${maren.name} waves from the tower.`);
+  assert.deepEqual(next(mark("quest-bell-1")).tripped, []);
+  const told = next();
+  assert.deepEqual(told.tripped, [], "met before the lamp was found");
+  assert.match(storyPaceNotice(story, told)!, /no further than one step/);
+  assert.deepEqual(log().past, ["Take the lamp."]);
+  next(`${maren.name} stands at the foot of the tower.`);
+  assert.deepEqual(next().tripped, ["quest-bell-2"], replies.join("\n"));
+}
+
+// ── An optional step written first does not hold the quest up ──
+{
+  const place = game.world.places.find((each) => each.name === "Millbrook")!.id;
+  const { next, log } = play({
+    quests: [
+      quest({
+        steps: [
+          { text: "Ring the bell.", done: gm, optional: true },
+          { text: "Go to Millbrook.", done: { on: "arrive", place } },
+          { text: "Raise it.", done: gm },
+        ],
+      }),
+    ],
+  });
+  next();
+  assert.deepEqual(
+    log().goals!.map((goal) => goal.text),
+    ["Ring the bell.", "Go to Millbrook."],
+  );
+  assert.deepEqual(next("", { told: readToldLedger('[place: name="Millbrook"]') }).tripped, ["quest-bell-2"]);
+  next(mark("quest-bell-3"));
+  assert.equal(log().done, true);
 }
 
 // ── What does not fit ──

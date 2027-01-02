@@ -10,6 +10,7 @@ import {
   worldCast,
   worldEditIssues,
   worldEditsSchema,
+  worldPlaceReach,
   worldTerrainEntries,
   type GameWorld,
   type WorldEdits,
@@ -86,6 +87,20 @@ assert.deepEqual(inn!.at, home.at);
 assert.equal(inn!.parentId, home.id);
 assert.deepEqual(worldEditIssues(plain, { ...mine, added: places.value.places }), []);
 
+// Out in the land means out of every settlement's own ground, where the overworld would not show it.
+const cave = ask("places", {
+  places: [{ name: "Gull Cave", layer: inner, near: home.id, direction: "south", far: "close" }],
+});
+assert.ok(cave.ok && "places" in cave.value, JSON.stringify(cave));
+for (const town of plain.world.places.filter((place) => place.rank !== undefined)) {
+  const [{ at }] = cave.value.places as [{ at: { x: number; y: number } }];
+  assert.ok(Math.hypot(at.x - town.at.x, at.y - town.at.y) > worldPlaceReach(town), `clear of ${town.name}`);
+}
+const nothing = { part: "places" as const, ask: "A quiet river country.", game: plain, story: null };
+assert.ok(readWrittenWorldPart({ ...nothing, described: true }, { places: [] }).ok, "a description may name no place");
+assert.ok(!readWrittenWorldPart(nothing, { places: [] }).ok);
+assert.match(buildWorldPartPrompt({ ...nothing, described: true }).system, /make no settlement/);
+
 // Quests: new ids clear of the ones there, and what comes after them renamed with them.
 const story = checkStoryScript(draft.game, {
   storyVersion: 1,
@@ -118,7 +133,10 @@ const quests = readWrittenWorldPart(
         title: "Without a boat",
         summary: "Find another way.",
         after: [{ quest: "q2", is: "failed" }],
-        steps: [{ text: "Swim", done: { on: "gm" } }],
+        steps: [
+          { text: "Swim", done: { on: "gm" } },
+          { text: "Beat the drowned", done: { on: "fight", outcome: "victory" } },
+        ],
       },
     ],
   },
@@ -135,6 +153,66 @@ assert.deepEqual(
 assert.deepEqual(quests.value.quests[1]!.fails, [{ on: { on: "gm" }, tell: "The river takes it." }]);
 assert.deepEqual(quests.value.quests[1]!.limit, { hours: 48, tell: "The flood comes." });
 assert.equal(quests.value.quests[1]!.onFail?.length, 1);
+
+// The main questline a described world gets ends the story with its last quest.
+{
+  const step = { text: "Do it", done: { on: "gm" } };
+  const line = readWrittenWorldPart(
+    { part: "quests", ask: "a lost lamp", described: true, game: draft.game, story: null },
+    {
+      quests: [
+        { id: "q1", title: "Lost", summary: "Find it.", main: true, steps: [step] },
+        {
+          id: "q2",
+          title: "Lit",
+          summary: "Light it.",
+          main: true,
+          after: ["q1"],
+          steps: [step],
+          reward: [{ tell: "Everyone cheers." }],
+          ending: { title: "The light", epilogue: "The boats come home." },
+        },
+      ],
+    },
+  );
+  assert.ok(line.ok && "quests" in line.value, JSON.stringify(line));
+  assert.deepEqual(line.value.quests[1]!.reward?.at(-1), { ending: "the-end" });
+  assert.equal(line.value.endings?.[0]?.title, "The light");
+}
+
+// A described choice gives every ending the words name, and a twist comes out before it.
+{
+  const step = { text: "Do it", done: { on: "gm" } };
+  const line = readWrittenWorldPart(
+    { part: "quests", ask: "keep the lamp or sell it", described: true, game: draft.game, story: null },
+    {
+      quests: [
+        { id: "q1", title: "Lost", summary: "Find it.", main: true, steps: [step] },
+        { id: "q2", title: "Lit", summary: "Light it.", main: true, after: ["q1"], steps: [step] },
+      ],
+      choice: {
+        text: "What becomes of the lamp?",
+        options: [
+          { text: 'Keep the "lamp"', tell: "It burns.", ending: { title: "Light", epilogue: "The boats come home." } },
+          { text: "Sell it", tell: "It is gone.", ending: { title: "Dark", epilogue: "No boat comes." } },
+        ],
+      },
+      twists: [{ truth: "The keeper broke it.", hint: "Cut hands.", hintAfter: "q1", revealAfter: "q2" }],
+      intro: "It opens on the quay at night.",
+    },
+  );
+  assert.ok(line.ok && "quests" in line.value, JSON.stringify(line));
+  const { quests: told, endings, choices, twists, intro } = line.value;
+  assert.deepEqual(
+    endings?.map((each) => each.title),
+    ["Light", "Dark"],
+  );
+  assert.equal(choices?.[0]?.options[0]?.text, "Keep the lamp");
+  assert.deepEqual(choices?.[0]?.options[1]?.do, [{ ending: endings![1]!.id }]);
+  assert.deepEqual(told[0]!.reward, [{ hint: twists![0]!.id }]);
+  assert.deepEqual(told[1]!.reward, [{ reveal: twists![0]!.id }, { choose: choices![0]!.id }]);
+  assert.equal(intro?.text, "It opens on the quay at night.");
+}
 
 // How a town is built, what people know, and the opening.
 const town = ask("town", { plan: { walled: true, houses: "stone", made_up: 1 } }, home.id);

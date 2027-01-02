@@ -180,6 +180,21 @@ export function kitDress(kit, pl) {
     const t = K[pl.kind]?.[r.t]?.[p.type] || K['*']?.[r.t]?.[p.type] || K['*']?.['*']?.[p.type]; if (t) p.type = t; }
   pl.dressed = kit; return pl;
 }
+/** A fallen (zombie) town's rooms: picked over. About a fifth of the loose furniture is gone, small pieces left are
+ *  often supply crates, and a share of the beds are bare mattresses. Seeded, so a house looks the same each visit. */
+const LOOT_KEEP = new Set(['stair', 'stairs', 'ladder', 'door', 'stack', 'hearth', 'fireplace', 'oven', 'stove', 'counter', 'bathtub', 'toilet', 'sink']);
+export function lootPlan(pl, seed = 1) {
+  if (!pl || pl.looted) return pl; let x = ((seed | 0) * 7919 + 17) % 2147483647 || 1; const r = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+  for (const F of pl.floors || []) { const out = [];
+    for (const p of F.props || []) { if (p.fixed || LOOT_KEEP.has(p.type)) { out.push(p); continue; } const v = r();
+      if (p.type === 'bed' && v < .4) { out.push({ ...p, type: 'bunk' }); continue; }
+      if (p.type === 'bed') { out.push(p); continue; }
+      if (v < .2) continue;   // taken
+      if (v < .34 && p.w * p.h === 1 && !/chair|stool|seat/.test(p.type)) { out.push({ ...p, type: 'crate' }); continue; }
+      out.push(p); }
+    F.props = out; }
+  pl.looted = true; return pl;
+}
 /** A modern setting's names for a plan's rooms (fork, interiors per setting): homes keep their own; an inn's hall is its bar. */
 export function kitRoomNames(kit, pl) {
   if (kit === 'eastern' && pl) return ['temple', 'yamen', 'siheyuan', 'medhall', 'academy', 'bathe'].includes(pl.kind) || pl.roomNames === MODERN_NAMES.eastern ? pl.roomNames : { ...(pl.roomNames || {}), ...EASTERN_NAMES };
@@ -1080,3 +1095,15 @@ export function verify(best, { Wi, Di, st, P, slept, out, doorX }) {
   if (slept < P.length) fails.push(`beds for ${slept} of ${P.length}`);
   return { ok: !fails.length, fails };
 }
+
+/** Chairs and stools beside a table are drawn pushed in toward it and turned to face it: the room renderer draws them so, and the
+ *  people indoors sit where they are drawn. Returns seat prop -> { rot, dx, dy } (dy along the plan's rows). `row` reads a prop's row. */
+export function tuckSeats(props, row = (p) => p.y) {
+  const TUCK = new Map(), TBL = new Set(['table', 'longtable', 'cafetable', 'cardtable', 'teatable', 'desk', 'hightable', 'kitchentable', 'diningtable', 'holotable', 'roulette']), SEAT = new Set(['chair', 'stool', 'bench', 'form', 'armchair']);
+  const tabs = props.filter((t) => TBL.has(t.type));
+  for (const c of props) { if (!SEAT.has(c.type) || c.fixed) continue; let best = null; const cy = row(c);
+    for (const t of tabs) { if (t.room != null && c.room != null && t.room !== c.room) continue; const ty = row(t);
+      const ox = Math.max(c.x, t.x) <= Math.min(c.x + c.w, t.x + t.w) - 1, oy = Math.max(cy, ty) <= Math.min(cy + c.h, ty + t.h) - 1;
+      const d = oy && c.x + c.w === t.x ? [1, 0] : oy && t.x + t.w === c.x ? [-1, 0] : ox && cy + c.h === ty ? [0, 1] : ox && ty + t.h === cy ? [0, -1] : null; if (d) { best = d; break; } }
+    if (best) TUCK.set(c, { rot: best[1] > 0 ? 2 : best[1] < 0 ? 0 : best[0] > 0 ? 1 : 3, dx: best[0] * (c.type === 'stool' ? .3 : .36), dy: best[1] * (c.type === 'stool' ? .3 : .36) }); }
+  return TUCK; }

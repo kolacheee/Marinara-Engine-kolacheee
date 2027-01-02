@@ -501,6 +501,8 @@ export interface DirectedRulesetView {
   /** What the fight is resolved by, as the game pinned it. */
   ruleset: { id: string; version: number };
   round: number;
+  /** The game has no permanent death: whoever of the party would die lies there, out of the fight. */
+  spares?: true;
   /** Every opponent still standing is honourable: the party may yield to them. */
   canYield?: true;
   /** Why the party may not yield, when honour is in the fight: the standing opponents who are not

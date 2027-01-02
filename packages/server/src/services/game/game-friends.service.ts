@@ -80,12 +80,16 @@ function peopleOf(meta: Record<string, unknown>, replies: readonly string[], pla
       .filter((reserve) => company.members[reserve.id]?.captive || reserve.post.kind !== "camp")
       .map((reserve) => key(reserve.name)),
   );
+  const world = meta.gameWorld as { edits?: { addedPeople?: Array<{ name?: string }> } } | undefined;
+  const wrote = new Set((world?.edits?.addedPeople ?? []).map((person) => key(person.name ?? "")));
   const people = names.map((name): GameFriendNow => {
     const companion = companions.includes(name);
     const friend = book[key(name)];
     return {
       name,
       companion,
+      // (the maker's words and the story say how they stand with each other until something moves it)
+      ...(companion && wrote.has(key(name)) && !bonds[gameBondKey(me, name)] ? { untold: true as const } : {}),
       value: companion
         ? (bonds[gameBondKey(me, name)]?.value ?? 0)
         : (locals.find((npc) => npc.name === name)?.reputation ?? 0),

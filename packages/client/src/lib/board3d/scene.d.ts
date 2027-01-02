@@ -133,6 +133,8 @@ export interface Board3dApi {
   fighters(list: ReadonlyArray<Board3dFighter>): Promise<unknown> | undefined;
   /** Whether somebody stands there as a figure (one without a 3D body keeps its picture). */
   figure(id: string): boolean;
+  /** How tall somebody stands as a figure, in grown people: 1 for a person, 2 for a giant. */
+  tall(id: string): number;
   /** Acts one thing out now. In seconds: when it lands, when it is over. */
   act(beat: Board3dBeat): { hit: number; end: number };
   /** Acts things out one after another, once everybody has stopped walking. */

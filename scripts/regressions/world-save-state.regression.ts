@@ -157,7 +157,16 @@ assert.ok(storyPlaced >= WORLD_STARTER_KITS.length / 2, `the story's place stood
     editsVersion: 1,
     added: [{ id: "e1", name: "The Lantern", layer: inner.id, parentId: city.id, at: city.at }],
     addedPeople: [
-      { id: `${city.id}-e1`, placeId: city.id, name: "Wren Hollis", role: "a cartographer" },
+      {
+        id: `${city.id}-e1`,
+        placeId: city.id,
+        name: "Wren Hollis",
+        role: "a cartographer",
+        look: "Ink to the elbows.",
+        manner: "Whispers.",
+        wants: "A true map.",
+        secret: "She sold the last one.",
+      },
       { id: "e1-e1", placeId: "e1", name: "Pell Garrow" },
     ],
     people: [{ id: `${city.id}-1`, name: "Old Tomas" }],

@@ -106,6 +106,51 @@ assert.equal(rulesetIdeaAction(definition, unchecked, { label: "Shout" }, `${RUL
 const aimed = makes({ label: "Fire a braced shot", attack: own.id, attacker: check!.id, defender: check!.id })!;
 assert.deepEqual([aimed.kind, aimed.toHit, aimed.applies], ["attack", own.toHit, own.applies]);
 
+// Recalling what a foe is (a Pathfinder playtest, 2027-01-01: refused, as it did nothing to the enemy).
+{
+  const wise = createRulesetEncounter({
+    definition,
+    seed: 4,
+    roller: () => 10,
+    combatants: [
+      { id: "brenna", name: "Brenna", side: "party", build },
+      {
+        id: "husk",
+        name: "Husk",
+        side: "enemy",
+        block: {
+          health: 20,
+          defense: 12,
+          initiativeModifier: 1,
+          checks: { [check!.id]: -30 },
+          saves: { str: 3, dex: -2 },
+          vulnerable: ["radiant"],
+          immune: ["poison"],
+          actions: [{ id: "claw", name: "Claw", budget: "action", toHit: 3, damage: { dice: "1d8" } }],
+        },
+      },
+    ] as never,
+  });
+  wise.turn = wise.order.indexOf("brenna");
+  const recall = rulesetTakeIdea(wise, "brenna", (actor, id) =>
+    rulesetIdeaAction(definition, actor, { label: "Recall what husks fear", attacker: check!.id, learn: true }, id),
+  )!;
+  const said = rulesetCombatOptions(definition, wise, "brenna").find((one) => one.id === recall.id)!;
+  assert.equal(said.tries?.learns, true);
+  const step = applyRulesetCombatChoice(
+    definition,
+    wise,
+    { actorId: "brenna", optionId: recall.id, targetIds: ["husk"] },
+    () => 10,
+  );
+  const found = step.events.find((event) => event.type === "studied");
+  assert.ok(found?.type === "studied");
+  assert.deepEqual(
+    [found.defense, found.vulnerable, found.immune, found.weakest],
+    [12, ["radiant"], ["poison"], "dex"],
+  );
+}
+
 // Snatching a thing away (a D&D playtest, 2026-12-27: a villain's spell book could not be taken): a weapon of theirs
 // lies at the taker's feet and swings no more, anything else is told to the story, and the menu says what is rolled.
 for (const [thing, down] of [

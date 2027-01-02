@@ -11,6 +11,7 @@ import {
   dungeonFromGameDungeonMap,
   dungeonPath,
   dungeonSetFor,
+  dungeonSetForHandMap,
   dungeonSetForPlace,
   dungeonWalkMinutes,
   extractLeadingThinkingBlocks,
@@ -77,6 +78,7 @@ import {
   madeDungeonPatch,
   madeDungeonWalk,
 } from "@marinara-engine/shared";
+import { trapHarm } from "./game-traps.js";
 import { z } from "zod";
 import { getChatGenerationTimeoutMs } from "../../config/runtime-config.js";
 import type { DB } from "../../db/connection.js";
@@ -88,6 +90,7 @@ import {
   updateGameMapBinding,
 } from "../spatial-context/game-map-binding.js";
 import { parseStoredSpatialDefinition } from "../spatial-context/state-resolution.js";
+import { systemMessageWithTexts } from "../generation/prompt-texts.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { createConnectionsStorage } from "../storage/connections.storage.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
@@ -140,10 +143,11 @@ export function createGameMaps(db: DB) {
     const provider = await createGameMainProvider(connections, conn, baseUrl);
 
     const messages: ChatMessage[] = [
-      {
-        role: "system",
-        content: buildMapGenerationPrompt(locationType, mapContext, gameWorldBattlefields(parseMeta(chat.metadata))),
-      },
+      // The context stands before the rules: on a small window its oldest part gives way, not the rules.
+      systemMessageWithTexts(
+        buildMapGenerationPrompt(locationType, mapContext, gameWorldBattlefields(parseMeta(chat.metadata))),
+        [{ text: mapContext, keepEnd: true }],
+      ),
       { role: "user", content: "Generate the map." },
     ];
 
@@ -417,7 +421,7 @@ export function createGamePlaces(db: DB) {
   // map cell and the game's clock, so it drifts instead of being rolled fresh. "set" (the scene analyzer,
   // the Game Master) asks for a weather, which is fitted to the place: never snow in a hot desert.
   const updateWeather = async (input: z.infer<typeof gameRouteWeatherUpdateBodySchema>) => {
-    const { chatId, action, location, type } = input;
+    const { chatId, action, location, type, spaceTold } = input;
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -429,7 +433,15 @@ export function createGamePlaces(db: DB) {
       wanted = normalizeWeatherType(type) ?? null;
       if (!wanted) return { changed: false, weather: meta.gameWeather ?? null };
     }
-    const weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+    let weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+    // a space weather the prose told counts only out in space (the same words on a planet are a story's, not the sky's)
+    const told = spaceTold ? normalizeWeatherType(spaceTold) : null;
+    // (and an alien sky's own rain or snow only on a world that has it: "methane snow" on an ice world)
+    const alien = told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
+    if (told && (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)) {
+      wanted = told;
+      weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+    }
     const changed =
       !!wanted ||
       previous?.type !== weather.type ||
@@ -500,6 +512,20 @@ export function createGamePlaces(db: DB) {
     return { map: done.map, name: done.name };
   };
 
+  /** The walking dead of a dead city's streets have caught the party (zombie towns, owner 2027-01-02): the fight that
+   *  starts next is with them, as with foes who touch the party on a dungeon's map. */
+  const meetTownDead = async (chatId: string, body: { n: number; place?: string }) => {
+    const chats = createChatsStorage(db);
+    const chat = await chats.getById(chatId);
+    if (!chat) return new GameRouteRefusal(404, { error: "Chat not found" });
+    const held = await partyHeld(db, chatId);
+    if (held) return held;
+    if (gameDungeonMapFromMetadata(parseMeta(chat.metadata)))
+      return new GameRouteRefusal(409, { error: "The party is on a map, not in the streets." });
+    await chats.patchMetadata(chatId, () => ({ gameTownDead: { n: body.n, ...(body.place ? { place: body.place } : {}) } }));
+    return { n: body.n };
+  };
+
   const walkDungeonMap = async (chatId: string, body: z.infer<typeof gameRouteMapWalkBodySchema>) => {
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
@@ -526,7 +552,7 @@ export function createGamePlaces(db: DB) {
     let step: {
       unlocked: string[];
       found?: string;
-      trap?: { area: number; dc: number; what?: string };
+      trap?: { area: number; dc: number; what?: string; said?: string };
       /** Somebody new is about: the map's foes are to be asked for again. */
       stirred?: true;
     } = {
@@ -574,7 +600,9 @@ export function createGamePlaces(db: DB) {
       const cellsWalked = (before?.cells ?? 0) + path.length;
       minutes = Math.max(0, dungeonWalkMinutes(cellsWalked) - (before?.cells ? before.minutes : 0));
       const unlocked = [...(before?.unlocked ?? []), ...walked.unlocked].slice(-12);
-      const trap = walked.trap ?? before?.trap;
+      const harm = walked.trap ? trapHarm(fresh, walked.trap) : null;
+      if (harm && step.trap) step.trap = { ...step.trap, said: harm.said };
+      const trap = step.trap ?? before?.trap;
       walk = {
         id: crypto.randomUUID(),
         map: kept.id,
@@ -605,6 +633,7 @@ export function createGamePlaces(db: DB) {
         // Away again from whoever had reached it.
         gameDungeonMet: null,
         gameTime: time,
+        ...(harm?.cards ? { gameCharacterCards: harm.cards } : {}),
         ...(wandering
           ? {
               gameDungeonSites: gameDungeonSitesWith(
@@ -906,7 +935,7 @@ export function createGamePlaces(db: DB) {
           ? place?.dungeon
             ? namedDungeonSet({ name, ...place.dungeon }, family)
             : (dungeonSetForPlace({ name, tags: place?.tags }, family) ??
-              (hand ? dungeonSetFor(undefined, family) : null))
+              (hand ? dungeonSetForHandMap({ name, tags: place?.tags }, family) : null))
           : null;
     if (!building || !name || !set) return new GameRouteRefusal(400, { error: "There is no way down here." });
     let map: GameDungeonMap | undefined;
@@ -967,6 +996,7 @@ export function createGamePlaces(db: DB) {
     readDungeonMap,
     walkDungeonMap,
     meetDungeonFoes,
+    meetTownDead,
     leaveDungeonMap,
     takeDungeonStairs,
     enterDungeonMap,

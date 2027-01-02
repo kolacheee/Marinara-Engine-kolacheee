@@ -459,6 +459,19 @@ try {
     );
     assert.ok(split.ok);
     assert.deepEqual(split.said.left, { count: 4 });
+    // A player's own button keeps what only heals where nobody is hurt.
+    const kept = (live: unknown) =>
+      useRulesetItemOutsideFight({
+        definition: ember,
+        itemOf: emberBook.itemOf,
+        stacks,
+        stackId: "st-poultice",
+        user: { name: "Juno", build: defaultRulesetSheetBuild(ember), live },
+        roll: dice(3),
+        keepsUnhurt: true,
+      });
+    assert.deepEqual(kept({}), { ok: false, reason: "unhurt" });
+    assert.ok(kept(hurt).ok);
     // What cannot be used changes nothing.
     assert.deepEqual(use(ember, emberBook, stacks, "st-missing", hurt), { ok: false, reason: "no-stack" });
     assert.deepEqual(use(ember, emberBook, stacks, "st-rope", hurt), { ok: false, reason: "not-ruleset-item" });

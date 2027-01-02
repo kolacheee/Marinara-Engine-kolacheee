@@ -28,6 +28,8 @@ export interface GameRoster {
   partyIds: string[];
   cards: Array<Record<string, unknown>>;
   reserves: GameReserve[];
+  /** The camp's room, when it is not the usual four (a ship's berths). */
+  campSize?: number;
 }
 
 /** Why a change to the roster was refused; the client says it in the player's language. */
@@ -48,8 +50,12 @@ export function gameCompanyRoom(roster: Pick<GameRoster, "partyIds" | "reserves"
 }
 
 /** Room for one more reserve in the party's camp. */
-export function gameCampRoom(reserves: readonly Pick<GameReserve, "post">[]): number {
-  return Math.max(0, GAME_CAMP_RESERVES - reserves.filter((each) => each.post.kind === "camp").length);
+export function gameCampRoom(
+  reserves: readonly Pick<GameReserve, "post">[],
+  /** The camp's room: four, or more aboard a ship with the beds for them (ships/lodgings.ts gameCampSize). */
+  size = GAME_CAMP_RESERVES,
+): number {
+  return Math.max(0, size - reserves.filter((each) => each.post.kind === "camp").length);
 }
 
 export function gameReservesFromMetadata(meta: Record<string, unknown> | null | undefined): GameReserve[] {
@@ -85,7 +91,7 @@ export function gameRosterRest(
   post: GameReservePost = { kind: "camp" },
 ): GameRosterChange {
   if (!roster.partyIds.includes(member.id)) return { ok: false, why: "not-in-party" };
-  if (post.kind === "camp" && !gameCampRoom(roster.reserves)) return { ok: false, why: "crowded" };
+  if (post.kind === "camp" && !gameCampRoom(roster.reserves, roster.campSize)) return { ok: false, why: "crowded" };
   const at = roster.cards.findIndex((card) => nameKey(card.name) === nameKey(member.name));
   return {
     ok: true,

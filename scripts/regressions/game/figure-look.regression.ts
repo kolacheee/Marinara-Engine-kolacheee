@@ -108,6 +108,7 @@ assert.equal(foeLook("Rust Jackal", ["An attacker drops from the gantry. He swin
 assert.equal(foeLook("Rust Jackal", ["The stranger lowers her hood and draws a knife."])?.fem, true);
 assert.equal(foeLook("Rust Jackal", ["The stranger nods. Mara grips her spear."])?.fem, undefined);
 assert.equal(figureLookQuery("", { name: "Pipe Wrench" }, "post_apocalyptic"), '{"arm":"pipe"}');
+assert.equal(figureLookQuery("", { name: "Leather armor, Bow" }, "high_fantasy"), '{"arm":"bow"}');
 assert.equal(
   figureLookQuery("", { name: "Scrap Rebar Blade", kind: "longblade" }, "post_apocalyptic"),
   '{"arm":"cleaver"}',
@@ -155,6 +156,16 @@ assert.equal(
   "bow",
 );
 assert.equal(equippedWeapon(undefined, [], "high_fantasy"), undefined);
+// A broadsword in hand is a sword, not the first weapon of the class.
+{
+  const held = equippedWeapon(
+    undefined,
+    [{ name: "Bog-iron Broadsword (Standard)", quantity: 1, equipped: true } as never],
+    "high_fantasy",
+    { card: { class: "Smith-Warden" } },
+  );
+  assert.equal(JSON.parse(figureLookQuery("A tall woman.", held, "high_fantasy")).arm, "sword");
+}
 // A hoodie's hood hangs down its back, and a raincoat is a coat of its own (Sonnet modern playtest, 2026-12-25).
 const boxer = figureLook(
   "A man, very tall. Hair: short curly black hair. Clothes: a red hooded sweatshirt and khaki cargo trousers.",
@@ -198,6 +209,13 @@ assert.deepEqual([wenna?.fem, wenna?.hairColor, wenna?.top], [true, "#a5522c", "
 assert.equal(cardLook("Short dark hair.", { extra: { key: "female, Bram's sister" } }).fem, true);
 assert.equal(femByName("Sir Aldous"), false);
 assert.match(companionLook("Mae", "A broad woman in pearls."), /"fem":true/);
+// What somebody does makes no animal of them, and their class or trade says what they go dressed as (N98, 2027-01-01).
+for (const said of ["Ysolde actually does.", "Ysolde ducks.", "She has to duck.", "Ysolde swallows."])
+  assert.equal(figureLook(said).race, undefined, said);
+assert.equal(figureLook("An old badger in a green waistcoat.").animal, "badger");
+assert.equal(cardLook("A broad-shouldered ex-soldier, careful and dry.").calling, "fighter");
+assert.equal(cardLook("A former soldier.", { class: "Magic-User" }).calling, "mage");
+assert.equal(cardLook("A quiet baker.").calling, undefined);
 // Nobody walks a modern street with a sword from their class.
 assert.equal(equippedWeapon(undefined, [], "the_1920s", { card: { class: "Blade" } }), undefined);
 
@@ -365,5 +383,16 @@ assert.deepEqual(figureLook("a shaved-headed kid in a red Bulls jersey"), {
   topColor: "#b03a34",
 });
 assert.equal(figureLook("a man from New Jersey").top, undefined);
+// A police uniform has its cap and its color, and a mourning dress is a plain dark one (Sonnet builder playtest, 2027-01-01).
+const constable = figureLook("Male, 52, heavy, walrus moustache, navy police uniform with brass buttons");
+assert.deepEqual([constable.top, constable.build, constable.mature], ["uniform", "wide", true]);
+assert.deepEqual(
+  [figureLook("a black mourning dress").top, figureLook("a black mourning dress").topColor],
+  ["soberdress", "#2a2a30"],
+);
+
+// A companion called Rook is nobody's bird (whole space game, 2027-01-02); who is told as one still is.
+assert.equal(cardLook("Rook, a tall spacer with a crooked nose. Rook.", undefined, "Rook Saye").race, undefined);
+assert.equal(cardLook("Badger, an old badger in a waistcoat.", undefined, "Badger").animal, "badger");
 
 console.log("figure-look: ok");

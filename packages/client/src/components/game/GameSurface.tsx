@@ -1,10 +1,12 @@
 import { FoeTellingContext, PartySpriteProvider, type FoeTelling } from "./PartySpriteArt";
 import { defaultPartySpriteArt, figureKit } from "../../lib/party-sprite-member";
+import { PlayerShownAsContext } from "../../lib/player-shown-as";
 import { equippedWeapon } from "../../lib/equipped-weapon";
-import { figureLook, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
+import { figureLook, withAnimal, withFigure, type EquippedWeapon, type FigureLook } from "../../lib/figure-look";
 import { holdRootFlag } from "../../lib/root-flags";
 import { tamedBeast } from "../../lib/tamed-beast";
 import { cardLook, companionLook, femOfWords, foeLook, foeWords, lookTold, withTold } from "../../lib/told-look";
+import { withLateChoices } from "../../lib/game-choice-utils";
 import { setUnarmedWorld } from "../../lib/unarmed-world";
 import { useTellings, useToldNames } from "../../hooks/use-tellings";
 import { personSheet } from "../../lib/person-sheet";
@@ -30,12 +32,19 @@ import {
   worldBattlefields,
   worldElementId,
   worldElementSet,
+  worldAnimalFigure,
+  worldAddedPersonNamed,
+  worldToldPersonNamed,
+  worldPlainAnimal,
+  worldAnimalPeople,
   worldColorsWorn,
   worldSexSaid,
+  worldPlayerLooks,
   toldFoesLeft,
   worldKitArtFamily,
   worldDrawnSeason,
   worldSceneLike,
+  worldSceneTold,
   type WorldElementSet,
   gameInventoryBags,
   gameInventoryBagKey,
@@ -86,12 +95,21 @@ import {
   GAME_COMPANY_MAX,
   GAME_PARTY_SIZE,
   gameCampRoom,
+  gameCampSize,
   gameReservesFromMetadata,
   gameLoyaltyBook,
   gameLoyaltyOf,
   worldHasMagic,
   gameLifeSkillBook,
   gameLifeSkillsOf,
+  readResolvedInventoryTags,
+  gameDmSettingsFromMetadata,
+  findGameDmAsides,
+  hasGameDmTag,
+  splitGameDmAsides,
+  readGameDmTurn,
+  writeGameDmTurn,
+  readGameDmFight,
 } from "@marinara-engine/shared";
 // Game: Main Surface (rendered by ChatArea when mode === "game")
 // ──────────────────────────────────────────────
@@ -105,7 +123,7 @@ import { useExperienceMapPack } from "../../hooks/use-map-pack";
 import { ExperiencePeopleSpritesContext } from "../../hooks/use-overworld-view";
 import { BoardPlaceContext, type BoardPlace } from "./Board3dBackdrop";
 import { overworld3dOn } from "../../lib/overworld3d-on";
-import { sceneryTold, toldFightScene } from "../../lib/fight-scenery-words";
+import { sceneryTold, toldAfloat, toldFightScene, toldFightWeather } from "../../lib/fight-scenery-words";
 import { FightPictureContext, fightPictureAsk, type FightPictureAsk } from "./fight-picture";
 import { cyaResultTold } from "../../hooks/use-cya-fight";
 import {
@@ -136,6 +154,8 @@ import {
 } from "react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
+import { shipFightAsked, shipFightHeld } from "./ships/ship-fight-gate";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { getMapId, useGameModeStore } from "../../stores/game-mode.store";
 import { useGameAssetStore } from "../../stores/game-asset.store";
@@ -294,6 +314,7 @@ import {
 } from "./game-illustrator-hint";
 import { cn, generateClientId } from "../../lib/utils";
 import { GAME_DIALOG_CLASS, GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
+import { notYetAnnounced } from "../../lib/announced-inventory";
 import { describeGameInventoryRefusal, gameInventoryRefusalKeys } from "../../lib/game-inventory-refusal";
 import { StoryClockStrip, useStoryJournal } from "./StoryClockDial";
 import { ExperienceCreaturePacksContext, FoeAliasesContext } from "./CreatureArt";
@@ -326,7 +347,12 @@ import {
   resolveDialogueFullBodyPose,
   resolveFullBodySprite,
 } from "../../lib/game-full-body-pose";
-import { characterNamesMatch, findNamedEntry, hasExactNamedEntry } from "../../lib/game-character-name-match";
+import {
+  characterNamesMatch,
+  findNamedEntry,
+  hasExactNamedEntry,
+  isShortFormOfCharacterName,
+} from "../../lib/game-character-name-match";
 import { normalizeGameSegmentEdit, serializeGameSegmentEdit, type GameSegmentEdit } from "../../lib/game-segment-edits";
 import { findReplayStoryboardKeyframe } from "../../lib/game-storyboard-keyframes";
 import {
@@ -337,6 +363,7 @@ import {
   seedRulesetBattleParty,
   type RulesetCombatSeeds,
 } from "../../lib/ruleset-combat-bridge";
+import { rulesetCheckDice, rulesetLadderRows } from "../../lib/ruleset-resolution";
 import { useSceneAnalysis } from "../../hooks/use-scene-analysis";
 import { useSidecarStore } from "../../stores/sidecar.store";
 import { parsePartyDialogue } from "../../lib/party-dialogue-parser";
@@ -378,7 +405,12 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
+import {
+  toldAlienWeather,
+  toldSpaceWeather,
+  worldTownHd2dSpotsFromMetadata,
+  worldWalkFromMetadata,
+} from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -407,6 +439,7 @@ import {
   readRulesetSheetEnvelope,
   readRulesetLive,
   rulesetLateBuys,
+  rulesetMayPush,
   rulesetHealthWords,
   rulesetSheetBuildsByName,
   rulesetSheetHealth,
@@ -420,6 +453,9 @@ import {
 import { GameNarration } from "./GameNarration";
 import { formatNarration } from "./game-narration-format";
 import { GameInput, type TypedForScene } from "./GameInput";
+import type { GameDmAssist } from "./GameDmTools";
+import { askGameDmSettings } from "../../lib/game-dm-settings-ask";
+import type { GameDmFight, GameDmScreenData } from "./GameDmScreen";
 import { GameMapPanel, MobileMapButton } from "./GameMap";
 import { DungeonMiniMap } from "./DungeonMiniMap";
 import { GameProgressClocks } from "./GameProgressClocks";
@@ -453,7 +489,6 @@ import { readSetupDismissed, writeSetupDismissed } from "../../lib/game-setup-di
 import { reopenedGameSetupMetadata } from "../../lib/game-setup-share";
 import { GameStoryboardBackgroundVisual, GameStoryboardInlineViewer } from "./GameStoryboardViewer";
 import { GameVolumeMixer } from "./GameVolumeMixer";
-import { createPortal } from "react-dom";
 import { useOverhaulLook, useOverhaulStore } from "../../stores/overhaul.store";
 import { openLibrarySection } from "../overhaul/library-navigation";
 import { GameMenu } from "./menu/GameMenu";
@@ -700,6 +735,21 @@ function isPersonalMobileSpotifyDeviceType(type: string | null | undefined): boo
   return normalized === "smartphone" || normalized === "tablet";
 }
 
+/** A chat's saved metadata as the server has it now, for appending to it. A failed read fails the save: writing from
+ *  an old copy would drop what another tab added. */
+async function readFreshDmMeta(chatId: string): Promise<Record<string, unknown>> {
+  return parseChatMetadata((await api.get<Chat>(`/chats/${encodeURIComponent(chatId)}`)).metadata);
+}
+
+/** A player message that carries a DM part, as the game shows it: the player's action, and the DM's directions as a
+ *  note. The DM's scene itself is shown by the Game Master's staged reply, so a scene alone shows nothing. */
+function gameDmDisplayText(content: string, t: (key: string, options?: Record<string, unknown>) => string): string {
+  const parts = readGameDmTurn(content);
+  return [parts.action, ...parts.directions.map((direction: string) => t("game.dm.log.direction", { text: direction }))]
+    .filter(Boolean)
+    .join("\n");
+}
+
 function getGameDirectAddressMode(content: string | null | undefined): GameDirectAddressMode | null {
   const normalized = content?.trimStart().toLowerCase() ?? "";
   if (normalized.startsWith("[to the party]")) return "party";
@@ -898,6 +948,8 @@ type GamePartyMemberInfo = {
   beast?: string;
   nameColor?: string;
   dialogueColor?: string;
+  /** The name shown for them, where it is not the one the game keeps them by. */
+  shownAs?: string;
   canRemove?: boolean;
 };
 
@@ -1424,6 +1476,9 @@ export function generatedEnemyToCombatant(enemy: CombatEnemy, index: number, fal
       : {}),
     ...(enemy.surprised === true ? { surprised: true } : {}),
     ...(enemy.inLair === true ? { inLair: true } : {}),
+    ...(enemy.unarmed === true ? { unarmed: true } : {}),
+    ...(typeof enemy.armed === "string" ? { armed: enemy.armed } : {}),
+    ...(typeof enemy.toldHealth === "number" ? { toldHealth: enemy.toldHealth } : {}),
     ...(enemy.start ? { start: enemy.start } : {}),
     ...(Array.isArray(enemy.carrying) ? { carrying: enemy.carrying } : {}),
     ...(Array.isArray(enemy.standing) && enemy.standing.length ? { standing: enemy.standing } : {}),
@@ -1827,6 +1882,12 @@ const AvatarStage = lazy(async () => {
   return { default: module.AvatarStage };
 });
 
+// Only a game a person runs opens them.
+const GameDmPanel = lazy(async () => ({ default: (await import("./GameDmPanel")).GameDmPanel }));
+// (the gate is small and eager; the screen loads when a fight between ships starts)
+const GameShipFight = lazy(async () => ({ default: (await import("./ships/GameShipFight")).GameShipFight }));
+const GameVoyageEvent = lazy(async () => ({ default: (await import("./ships/GameVoyageEvent")).GameVoyageEvent }));
+const GameDmScreen = lazy(async () => ({ default: (await import("./GameDmScreen")).GameDmScreen }));
 const GameSessionHistory = lazy(async () => {
   const module = await import("./GameSessionHistory");
   return { default: module.GameSessionHistory };
@@ -1895,6 +1956,7 @@ const StoryboardBackgroundControls = lazy(async () => {
 });
 
 import { Modal } from "../ui/Modal";
+import { Textarea } from "../ui/Input";
 import type {
   Chat,
   SessionSummary,
@@ -2334,6 +2396,7 @@ import {
   RefreshCw,
   RotateCcw,
   ScrollText,
+  Crown,
   Settings2,
   Square,
   Volume2,
@@ -2598,6 +2661,10 @@ const OUT_OF_TOWN = new Set([
   "dungeon",
 ]);
 
+/** Ground no street runs through, whatever kind of scene the model called it (live playtest, 2026-12-31: a fight at a
+ *  mine's mouth on a paved street). */
+const UNDERGROUND = /\b(?:mine|adit|mine ?shaft|gallery of the mine|cave|cavern|crypt|catacombs?|barrow)s?\b/iu;
+
 /** A finished fight whose result the story has not heard yet. */
 interface FightToTell {
   result: string;
@@ -2608,6 +2675,13 @@ interface FightToTell {
 }
 /** The lost fights that wait for the player's word, by chat. */
 const untoldDefeats = new Map<string, FightToTell>();
+
+/** A reply as the weather reads it: a retried reply keeps its id but not its words (space recheck 2027-01-02: a retry
+ *  that told an ion storm never reached the place window). */
+function weatherReplyKey(message: { id: string; content?: string | null }): string {
+  const text = message.content ?? "";
+  return `${message.id}:${text.length}:${text.slice(-48)}`;
+}
 
 function GameSurfaceComponent({
   activeChatId,
@@ -2646,6 +2720,9 @@ function GameSurfaceComponent({
   })();
   const submitRoomTurn = useContext(HostGameTurn);
   const roomTurnBlocked = hostedRoom && !submitRoomTurn;
+  // A human runs this game with the Game Master: a Co-DM, or the Dungeon Master (in a room, the host).
+  const gameDm = useMemo(() => gameDmSettingsFromMetadata(chatMeta), [chatMeta]);
+  const dmInputMode = gameDm.mode === "ai" ? undefined : gameDm.mode;
   const room = chat.metadata?.multiplayer;
   const sheetBase =
     hostedRoom && room?.role === "host"
@@ -2664,6 +2741,27 @@ function GameSurfaceComponent({
   }, [libraryPersonaInfo, roomHumans]);
   const { t: localizeUi } = useUiTranslation();
   const { t } = useTranslation();
+  const handleDmAssist = useCallback<GameDmAssist>(
+    async (kind, text) => {
+      try {
+        const result = await api.post<{ text: string }>("/game/dm-assist", {
+          chatId: activeChatId,
+          kind,
+          text,
+          debugMode: useUIStore.getState().debugMode || undefined,
+        });
+        return result.text?.trim() || null;
+      } catch (error) {
+        const message =
+          error instanceof ApiError && error.payload && typeof error.payload === "object"
+            ? String((error.payload as { error?: unknown }).error ?? "")
+            : "";
+        toast.error(message || t("game.dm.tools.failed"));
+        return null;
+      }
+    },
+    [activeChatId, t],
+  );
   useRenderTimer("game-surface"); // [#3104 diagnostic]
   const backgroundIllustration = useChatStore((state) => state.backgroundIllustrationChatIds.has(activeChatId));
   const agentsProcessing = useAgentStore((state) => state.processingChatIds.includes(activeChatId));
@@ -3353,7 +3451,7 @@ function GameSurfaceComponent({
     useGameAssetStore.getState().setCurrentMusic(null);
   }, [useMusicDjPlayerMusic]);
 
-  const [sessionPanelTab, setSessionPanelTab] = useState<"history" | "journal">("history");
+  const [sessionPanelTab, setSessionPanelTab] = useState<"history" | "journal" | "dm">("history");
   // The Gallery drawer in an open Chat Settings window counts as an open game panel.
   const chatSettingsOpen = useFloatingWindowStore((state) => state.open[CHAT_SETTINGS_WINDOW_ID] === true);
   const galleryDrawerExpanded = useUIStore((state) => state.chatSettingsExpandedSections["game-gallery"] === true);
@@ -3425,6 +3523,11 @@ function GameSurfaceComponent({
   queuedCombatGenerationRef.current = queuedCombatGeneration;
   /** How the player chose to fight the fight that message starts, and what they could choose from. */
   const [fightStylePick, setFightStylePick] = useState<{ messageId: string; style: GameCombatStyle } | null>(null);
+  // A fight between ships (ships/GameShipFight.tsx) opens in front of every mode's own fight start: the turn it came
+  // from, and the turn a ship fight handed back to the mode because the server found none in it.
+  const [shipFightAt, setShipFightAt] = useState<string | null>(null);
+  const shipFightSkipRef = useRef<string | null>(null);
+  const shipFightDoneRef = useRef<string | null>(null);
   const fightStyleChoicesRef = useRef<GameCombatStyle[]>([]);
   const [combatGenerationPending, setCombatGenerationPending] = useState(false);
   const [combatGenerationError, setCombatGenerationError] = useState<string | null>(null);
@@ -3648,6 +3751,8 @@ function GameSurfaceComponent({
   const startAfterSetupChatIdRef = useRef<string | null>(null);
   const startSessionGuardRef = useRef(false);
   const processedPartyChangeCommandsRef = useRef<Set<string>>(new Set());
+  /** Everybody in the party and in reserve, by name. */
+  const companyNamesRef = useRef<string[]>([]);
   // One party card choice at a time: opening a second app dialog would close the first unanswered.
   const partyCardChoiceQueueRef = useRef<Promise<unknown>>(Promise.resolve());
   const appliedCombatStatusMessageIdsRef = useRef<Set<string>>(new Set());
@@ -3732,6 +3837,15 @@ function GameSurfaceComponent({
         if (partyChange.change !== "add") {
           // Nobody asks the player whether they themselves leave (Sonnet GURPS playtest, 2026-12-26).
           if (personaInfo?.name && normalizeTextForMatch(personaInfo.name) === normalizeTextForMatch(characterName))
+            continue;
+          // Somebody who isn't in the party cannot be taken out of it (Sonnet builder playtest, 2027-01-01).
+          const leaver = normalizeTextForMatch(characterName);
+          if (
+            !companyNamesRef.current.some((name) => {
+              const member = normalizeTextForMatch(name);
+              return member && (member.includes(leaver) || leaver.includes(member));
+            })
+          )
             continue;
           // The player says whether one leaves for good (the Game Master
           // took the player's fallen heroes out of the party as it told them dead).
@@ -3833,6 +3947,10 @@ function GameSurfaceComponent({
 
   const appliedSegmentsRef = useRef<Set<number>>(new Set());
   const appliedInventorySegmentsRef = useRef<Set<number>>(new Set());
+  /** The turn whose refused buys and sales were looked over once it was read to its end. */
+  const refusalsReadRef = useRef<string | null>(null);
+  const announcedInventoryRef = useRef<string[]>([]);
+  const announcedTurnRef = useRef("");
   const introPlayedRef = useRef(false);
   const [introCinematicActive, setIntroCinematicActive] = useState(false);
   const [introTypewriterDone, setIntroTypewriterDone] = useState(false);
@@ -3940,7 +4058,10 @@ function GameSurfaceComponent({
   const assetsWindowRestored = useFloatingWindowStore((state) =>
     selectWindowRestored(state, CHAT_CONTROL_WINDOW_IDS.assets, assetsSectionExpanded),
   );
+  // The full DM screen covers the game, so the story waits behind it (declared here for the pause flags).
+  const [dmScreenOpen, setDmScreenOpen] = useState(false);
   const narrationAutoPlayBlocked =
+    dmScreenOpen ||
     !!activeReadable ||
     (!!activeQte && !roomTurnBlocked) ||
     sessionWindowRestored ||
@@ -3951,6 +4072,7 @@ function GameSurfaceComponent({
     chatHelpOpen ||
     confirmEndSessionOpen;
   const narrationVoicePlaybackBlocked =
+    dmScreenOpen ||
     !!activeReadable ||
     sessionWindowRestored ||
     assetsWindowRestored ||
@@ -4107,7 +4229,9 @@ function GameSurfaceComponent({
    * may already have said it happened; any other refused tag is not announced.
    */
   const announceInventoryUpdates = useCallback(
-    (updates: InventoryTag[]) => {
+    (told: InventoryTag[]) => {
+      // Said before the page was loaded again, it is not said twice.
+      const updates = notYetAnnounced(announcedTurnRef.current, told);
       const describe = (update: InventoryTag, item: string) => {
         // A fake found out (Capability API 1.79): by a reveal or a use, or by an honest buyer.
         if (update.revealed) {
@@ -4179,6 +4303,7 @@ function GameSurfaceComponent({
           : localizeUi("ui.game.gamesurfacecomponent.inventoryYouGained", { item });
       };
       // Putting something on or binding it is shown like a gain; nothing is lost by either.
+      announcedInventoryRef.current.push(...told.map((update) => JSON.stringify(update)));
       const notifications = updates.flatMap((update) => {
         const refused = gameInventoryRefusalKeys(update);
         if (refused) {
@@ -4187,7 +4312,7 @@ function GameSurfaceComponent({
               gain: false,
               text: localizeUi(refused.message, {
                 item: inventoryLabel(update.item, update.count),
-                why: localizeUi(refused.reason),
+                why: localizeUi(refused.reason, { price: update.price ?? "" }),
               }),
             },
           ];
@@ -4620,6 +4745,7 @@ function GameSurfaceComponent({
   }, [messages]);
   const latestAssistantSwipeIndex = latestAssistantMsg?.activeSwipeIndex ?? 0;
   const latestAssistantTurnKey = narrationTurnKey(latestAssistantMsg);
+  announcedTurnRef.current = `${activeChatId ?? ""}:${latestAssistantTurnKey ?? ""}`;
   const storyJournalQuery = useStoryJournal(
     chatMeta.gameStory != null || mapPackQuery.data?.music ? activeChatId : null,
     latestAssistantTurnKey,
@@ -4689,6 +4815,20 @@ function GameSurfaceComponent({
     typeof narrationDoneTurnKey === "string" &&
     typeof latestAssistantTurnKey === "string" &&
     narrationDoneTurnKey === latestAssistantTurnKey;
+
+  // What was refused is said at the latest when the reply has been read: its place in the telling may be one the screen
+  // never stops at (MRPG playtest N57, 2026-12-31: a suit of armor too dear, and nobody told the player).
+  useEffect(() => {
+    if (!narrationDone || refusalsReadRef.current === latestAssistantTurnKey) return;
+    refusalsReadRef.current = latestAssistantTurnKey ?? null;
+    const said = [...announcedInventoryRef.current];
+    const missed = readResolvedInventoryTags(latestAssistantMsg?.content ?? "").filter((update) => {
+      const at = said.indexOf(JSON.stringify(update));
+      if (at >= 0) said.splice(at, 1);
+      return at < 0 && !!gameInventoryRefusalKeys(update);
+    });
+    if (missed.length) announceInventoryUpdates(missed);
+  }, [narrationDone, latestAssistantTurnKey, latestAssistantMsg?.content, announceInventoryUpdates]);
 
   const latestNarrationText = useMemo(() => {
     return buildStoryboardVisibleNarration(latestAssistantMsg, segmentEdits, segmentDeletes);
@@ -5206,7 +5346,7 @@ function GameSurfaceComponent({
       isRestoredRef.current = true;
       endedDirectedFightRef.current = null;
       sceneReadyMsgIdRef.current = latestAssistantMsg?.id;
-      weatherMsgRef.current = latestAssistantMsg?.id ?? null;
+      weatherMsgRef.current = latestAssistantMsg ? weatherReplyKey(latestAssistantMsg) : null;
     }
     seenCheckpointRef.current = { scope: sceneRuntimeScopeKey, id: loadedCheckpointId };
   }
@@ -5216,7 +5356,7 @@ function GameSurfaceComponent({
       // Returning to an existing game — mark scene as ready and skip weather/intro
       isRestoredRef.current = true;
       sceneReadyMsgIdRef.current = latestAssistantMsg.id;
-      weatherMsgRef.current = latestAssistantMsg.id;
+      weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     } else {
       sceneReadyMsgIdRef.current = "__none__";
       weatherMsgRef.current = null;
@@ -5281,6 +5421,7 @@ function GameSurfaceComponent({
         }
       }
       lastProcessedMsgRef.current = latestAssistantTurnKey;
+      refusalsReadRef.current = latestAssistantTurnKey ?? null;
       // Clear restored flag so subsequent new messages are processed normally
       // by processSceneRef.current (which skips when isRestoredRef.current is true).
       isRestoredRef.current = false;
@@ -5516,6 +5657,22 @@ function GameSurfaceComponent({
     isMessagesLoading,
   ]);
 
+  // A loaded checkpoint puts the party back where it stood in town: the 3D town is drawn anew from the save.
+  const [townDrawn, setTownDrawn] = useState(0);
+  useEffect(() => {
+    if (!activeChatId) return;
+    let gone = false;
+    const loaded = () =>
+      void queryClient.refetchQueries({ queryKey: chatKeys.detail(activeChatId) }).finally(() => {
+        if (!gone) setTownDrawn((drawn) => drawn + 1);
+      });
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    return () => {
+      gone = true;
+      window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, loaded);
+    };
+  }, [activeChatId, queryClient]);
+
   // A loaded checkpoint puts another Choose Your Action fight on the screen, or none.
   useEffect(() => {
     const chatId = activeChatId;
@@ -5524,6 +5681,9 @@ function GameSurfaceComponent({
     let loads = 0;
     let was = false;
     const loaded = (event: Event) => {
+      // A roll of a turn that did not happen is not waited on: its card held the story up (GURPS playtest N28, 2026-12-31).
+      setPendingSkillChecks([]);
+      useGameModeStore.getState().setDiceRollResult(null);
       // Gone back to the fight's own beginning, it is fought again (below).
       if ((event as CustomEvent<GameCheckpointLoaded | undefined>).detail?.fightAgain) return;
       const load = ++loads;
@@ -5794,14 +5954,64 @@ function GameSurfaceComponent({
     if (name) toast.info(localizeUi("game.friends.askedToast", { name }), { duration: 12_000 });
   }, [isStreaming, latestAssistantMsg?.content, localizeUi]);
 
+  // The party reached another place on the map or in town: read the weather there now, not at the next reply
+  // (space playtest 2027-01-01: a habitat showed the last world's debris shower until the Game Master spoke).
+  const placeKey = `${(chatMeta.gameWorldWalk as { to?: string } | undefined)?.to ?? ""}|${(chatMeta.gameTownVisit as { settlementId?: string } | undefined)?.settlementId ?? ""}`;
+  const placeKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (hostedRoom || !activeChatId) return;
+    const first = placeKeyRef.current === null;
+    if (placeKeyRef.current === placeKey) return;
+    placeKeyRef.current = placeKey;
+    if (!first)
+      updateWeather.mutate({ chatId: activeChatId, action: "arrive", location: gameSnapshot?.location ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the place changes
+  }, [placeKey, activeChatId, hostedRoom]);
+
+  // Time passing with no reply (a camp rest, a wait) reads the weather again, so a storm that has run out ends on screen
+  // (space recheck 2027-01-02: an ion storm outlived two camp rests).
+  const clockKey = (() => {
+    const t = chatMeta.gameTime as { day?: number; hour?: number } | undefined;
+    return t ? `${t.day ?? 0}:${t.hour ?? 0}` : "";
+  })();
+  const clockKeyRef = useRef<string | null>(null);
+  // A storm the story told ends on its own (world-weather.service forced.until): the place window says how long is left.
+  const weatherLeftLabel = (() => {
+    const kept = chatMeta.gameWeather as { type?: string; forced?: { until?: number } } | undefined;
+    const t = chatMeta.gameTime as { day?: number; hour?: number; minute?: number } | undefined;
+    if (!kept?.forced?.until || !t || !kept.type || kept.type === "clear") return undefined;
+    const now = ((t.day ?? 1) - 1) * 1440 + (t.hour ?? 0) * 60 + (t.minute ?? 0);
+    const left = kept.forced.until - now;
+    if (left <= 0 || left > 24 * 60) return undefined;
+    return left < 60
+      ? localizeUi("game.hud.weatherEnding")
+      : localizeUi("game.hud.weatherLeft", { count: Math.round(left / 60) });
+  })();
+  useEffect(() => {
+    if (hostedRoom || !activeChatId || !clockKey || isStreaming) return;
+    const first = clockKeyRef.current === null;
+    if (clockKeyRef.current === clockKey) return;
+    clockKeyRef.current = clockKey;
+    if (!first) updateWeather.mutate({ chatId: activeChatId, action: "time", location: gameSnapshot?.location ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the clock moves
+  }, [clockKey, activeChatId, hostedRoom, isStreaming]);
+
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
     if (latestAssistantDirectAddressMode) return;
-    if (hostedRoom || weatherMsgRef.current === latestAssistantMsg.id) return;
+    if (hostedRoom || weatherMsgRef.current === weatherReplyKey(latestAssistantMsg)) return;
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
-    weatherMsgRef.current = latestAssistantMsg.id;
-    updateWeather.mutate({ chatId: activeChatId, action, location: gameSnapshot?.location ?? "" });
+    weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
+    // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
+    // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
+    const told = toldSpaceWeather(latestAssistantMsg.content) ?? toldAlienWeather(latestAssistantMsg.content);
+    updateWeather.mutate({
+      chatId: activeChatId,
+      action,
+      location: gameSnapshot?.location ?? "",
+      ...(told ? { spaceTold: told } : {}),
+    });
   }, [
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,
@@ -5864,6 +6074,7 @@ function GameSurfaceComponent({
     setPendingSegmentEffects([]);
     setPendingInventorySegmentUpdates([]);
     appliedSegmentsRef.current = new Set();
+    announcedInventoryRef.current = [];
     // A new turn's inventory is announced afresh: a segment told last turn would otherwise keep this
     // turn's buys and refusals at the same segment silent.
     appliedInventorySegmentsRef.current = new Set();
@@ -7609,7 +7820,8 @@ function GameSurfaceComponent({
             processSceneRef.current?.();
           } else if (attempt < 10) {
             setTimeout(() => tryProcess(attempt + 1), 200);
-          } else {
+          } else if (!msg?.content) {
+            // (one that is there was taken up already, as it came in by the messages' own reload)
             console.warn("[scene-process] Gave up waiting for message after generation-complete");
           }
         };
@@ -7750,6 +7962,10 @@ function GameSurfaceComponent({
 
   const chatMetaRef = useRef(chatMeta);
   chatMetaRef.current = chatMeta;
+  // the ship fight on screen: the one a turn just started, or one a reload found still open
+  const shipFightHeldAt = shipFightHeld(chatMeta);
+  const shipFightOpen =
+    shipFightAt ?? (shipFightHeldAt && shipFightHeldAt !== shipFightDoneRef.current ? shipFightHeldAt : null);
   /**
    * Goes on from the player's unanswered turn. The page can lose sight of a reply that the server still writes or has
    * saved by now: asking for another one played a round of the fight that nobody asked for.
@@ -7824,16 +8040,26 @@ function GameSurfaceComponent({
     // A game that was never made has no world to open on: its setup comes first (user panel 3, PG2).
     if (!chatMetaRef.current.gameId) return;
     const context = experienceStartupRef.current.context;
+    const base =
+      experiencePreparesBeforeStart && context
+        ? `${GAME_START_GENERATION_GUIDE}\n\nGround the opening in this prepared Experience world. Keep its established places and characters consistent:\n${context}`
+        : GAME_START_GENERATION_GUIDE;
+    // With a human DM the opening is theirs: the scene they wrote, staged as written, or only the setting of their
+    // story's first step, stopping where the DM takes over.
+    const dm = gameDm;
+    const dmGuide =
+      dm.mode !== "player"
+        ? ""
+        : dm.opening
+          ? `\n\nThe DM wrote the opening scene below. Stage it as the first scene, keeping the DM's sentences and dialogue nearly word for word. Add no events of your own, and stop where the DM takes over:\n${dm.opening}`
+          : `\n\nA human DM runs this game. Open on the first step of the DM's story only: set the scene and where the party is in a few lines, then stop. Leave every event, NPC action and choice for the DM.`;
     generate({
       chatId: activeChatId,
       connectionId: null,
-      generationGuide:
-        experiencePreparesBeforeStart && context
-          ? `${GAME_START_GENERATION_GUIDE}\n\nGround the opening in this prepared Experience world. Keep its established places and characters consistent:\n${context}`
-          : GAME_START_GENERATION_GUIDE,
+      generationGuide: base + dmGuide,
       generationGuideSource: "game_start",
     });
-  }, [activeChatId, experiencePreparesBeforeStart, experienceStartupScope, generate]);
+  }, [activeChatId, experiencePreparesBeforeStart, experienceStartupScope, gameDm, generate]);
 
   const handleRetryTurn = useCallback(async () => {
     const msg = latestAssistantMsgRef.current;
@@ -9684,10 +9910,31 @@ function GameSurfaceComponent({
   const handleEditMessage = useCallback(
     (messageId: string, content: string) => {
       invalidateTranslation(messageId);
-      const message = messages.find((entry) => entry.id === messageId);
-      updateMessage.mutate({ messageId, content: applySavedMessageRegex(message, content) });
+      // A DM turn's editor holds only its action: the edit changes the action, and the DM's scene and directions are
+      // written back unchanged.
+      const edited = messages.find((m) => m.id === messageId);
+      const original = edited?.content;
+      if (original && hasGameDmTag(original)) {
+        const parts = readGameDmTurn(original);
+        // The editor starts from the action alone (editContent), so the edited text is the whole new action. A
+        // ((note)) typed into it joins the DM's notes.
+        // A turn with no action (only the DM's scene or notes) can't be edited, so nothing typed here is ever
+        // mistaken for public words over a private note.
+        const { text: action, asides } = splitGameDmAsides(content);
+        content = writeGameDmTurn({
+          action,
+          narration: parts.narration,
+          directions: [...parts.directions, ...asides],
+        });
+      } else if (dmInputMode && edited?.role === "user" && findGameDmAsides(content).length) {
+        // A ((note)) the DM adds while editing a plain message is a secret note too, the same as in the composer:
+        // written as a direction, so the story's readers and the guests never see it.
+        const { text, asides } = splitGameDmAsides(content);
+        content = writeGameDmTurn({ action: text, directions: asides });
+      }
+      updateMessage.mutate({ messageId, content: applySavedMessageRegex(edited, content) });
     },
-    [applySavedMessageRegex, messages, updateMessage],
+    [applySavedMessageRegex, dmInputMode, messages, t, updateMessage],
   );
 
   const [gameInputFocusToken, setGameInputFocusToken] = useState(0);
@@ -9931,7 +10178,10 @@ function GameSurfaceComponent({
       })
       .filter(Boolean) as GamePartyMemberInfo[];
 
-    if (personaInfo?.name) {
+    // A Dungeon Master plays no character in the story (constants/game-dm-mode.ts).
+    if (gameDm.mode === "player") {
+      // No player entry.
+    } else if (personaInfo?.name) {
       const configPersonaId = (config?.personaId as string | undefined) ?? null;
       const personaId = configPersonaId ? `persona:${configPersonaId}` : "persona:active";
       if (!baseMembers.some((m) => m.id === personaId)) {
@@ -9955,6 +10205,9 @@ function GameSurfaceComponent({
         baseMembers.unshift({
           id: "persona:default",
           name: "Player",
+          // Shown by the name the world's maker gave them; everything else of the game keeps them as "Player".
+          shownAs: gameWorld?.edits?.player?.name?.trim() || undefined,
+          about: worldPlayerLooks(gameWorld?.edits?.player) || undefined,
           avatarUrl: null,
           canRemove: false,
         });
@@ -9984,10 +10237,25 @@ function GameSurfaceComponent({
       );
       const beast = tamedBeast(stored);
       // (a card made for the game says who they are where the library's says nothing: "female, Bram's sister")
-      const known = cardLook(member.about, card as Parameters<typeof cardLook>[1]);
+      const known = cardLook(
+        member.about,
+        card as Parameters<typeof cardLook>[1],
+        gameWorld && worldAnimalPeople(gameWorld) ? "" : member.name,
+      );
       return { ...member, known, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
-  }, [chatCharacterIds, chatMeta, characters, characterMap, gameState, npcs, peopleKit, personaInfo, roomHumans]);
+  }, [
+    chatCharacterIds,
+    chatMeta,
+    characters,
+    characterMap,
+    gameState,
+    gameWorld,
+    npcs,
+    peopleKit,
+    personaInfo,
+    roomHumans,
+  ]);
 
   /** What was told, by the Game Master and by the player, as far as they are written: a reply still coming in is left out, so nobody changes their
    *  clothes with every word of it. */
@@ -10000,7 +10268,7 @@ function GameSurfaceComponent({
     () => [...npcs, ...cardMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name),
     [cardMembers, chatMeta, npcs],
   );
-  const tellingOf = useTellings(activeChatId, toldStory, everybody);
+  const tellingOf = useTellings(activeChatId, toldStory, everybody, !!gameWorld && !!worldAnimalPeople(gameWorld));
   const namesOf = useToldNames(activeChatId, toldStory);
   /** The colors of the group whose member somebody is, by their name or what the story says of them. */
   const inColors = (look: FigureLook | undefined, name: string, said?: string): FigureLook | undefined => {
@@ -10009,8 +10277,29 @@ function GameSurfaceComponent({
     const { main, second, wear } = worn;
     return { ...look, colours: { main, second, ...(wear === "mark" ? { mark: true } : {}) } };
   };
+  /** The animals the people of this world are, when it is a world of animals. */
+  const animals = useMemo(() => (gameWorld ? worldAnimalPeople(gameWorld) : undefined), [gameWorld]);
   /** What is known of somebody's looks, for their figure. */
-  const looksOf = (name: string): FigureLook => {
+  const looksOf = (name: string): FigureLook => withAnimal(looksKnown(name), name, animals);
+  const loreResidents = useMemo(
+    () =>
+      gameWorld
+        ? [
+            ...new Set(
+              gameWorld.brief.groups
+                .flatMap((group) => [group.leader, ...(group.members ?? [])])
+                .flatMap((one) => (one?.trim() ? [one.trim()] : [])),
+            ),
+          ].flatMap((name) => {
+            const person = worldToldPersonNamed(gameWorld, name);
+            return person && !gameWorld.edits?.addedPeople?.some((each) => each.name.trim() === name)
+              ? [{ id: person.id, name, ...(person.at ? { at: person.at } : {}) }]
+              : [];
+          })
+        : [],
+    [gameWorld],
+  );
+  const looksKnown = (name: string): FigureLook => {
     // whoever was "Merriweather's minder" until he said "Name's Duro" is one man under both names
     const names = namesOf(name);
     const called = names.map((each) => each.trim().toLowerCase());
@@ -10019,13 +10308,31 @@ function GameSurfaceComponent({
     // what the game keeps of them, then what the story told, then what their name says
     // somebody the world's maker described looks as written, whatever the story's cast list says
     const written = gameWorld?.edits?.addedPeople?.find(
-      (each) => (each.look || each.noFigure || each.species) && called.includes(each.name.trim().toLowerCase()),
+      (each) =>
+        (each.look || each.noFigure || each.species || each.figure) && called.includes(each.name.trim().toLowerCase()),
     );
     if (written?.noFigure) return { none: true };
     if (written) {
-      const { sex, years, look = "", species } = written;
+      const { years, look = "", species, figure } = written;
+      // (one whose maker said neither is what the Game Master is told: a "he" had a woman's face, Sonnet builder
+      // playtest, 2027-01-02)
+      const sex = written.sex ?? (gameWorld ? worldAddedPersonNamed(gameWorld, written.name)?.sex : undefined);
       const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${look}`;
-      return inColors({ ...told(figureLook(words, femOfWords(sex))), folk: true }, name, npc?.description)!;
+      return inColors(
+        {
+          ...withFigure(told(figureLook(words, femOfWords(sex))), figure, worldPlainAnimal(gameWorld!, written)),
+          folk: true,
+        },
+        name,
+        npc?.description,
+      )!;
+    }
+    // somebody the setting's lore describes (a realm's queen, a church's pastor, a tavern's owner) looks as it describes them
+    // (the owner, 2027-01-02)
+    const lore = gameWorld && !npc?.imageAppearance ? worldToldPersonNamed(gameWorld, names[0]!) : undefined;
+    if (lore?.look) {
+      const words = `a ${lore.sex ? worldSexSaid(lore.sex, lore.years) : "person"}, ${lore.years ? `${lore.years} years old, ` : ""}${lore.look}`;
+      return inColors({ ...told(figureLook(words, femOfWords(lore.sex))), folk: true }, name, npc?.description)!;
     }
     const known = figureLook(npc?.imageAppearance || npc?.description, femOfWords(npc?.gender, npc?.pronouns));
     const as = names[0] === name ? {} : { as: names[0] };
@@ -10047,8 +10354,129 @@ function GameSurfaceComponent({
   const partyMembers = useMemo(() => {
     const told = JSON.parse(membersTold) as FigureLook[];
     const meta = { gameCompanyColors: chatMeta.gameCompanyColors, gameMemberGear: chatMeta.gameMemberGear };
-    return cardMembers.map((member, i) => ({ ...member, look: inCompanyGear(told[i]!, meta, member.name) }));
-  }, [cardMembers, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
+    return cardMembers.map((member, i) => {
+      // somebody the world's maker wrote is what they made them, in the party too
+      const name = member.name.trim().toLowerCase();
+      const written = gameWorld?.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name);
+      const own = member.id === "persona:default" ? gameWorld?.edits?.player : written;
+      const chosen = own?.figure ?? worldAnimalFigure(own?.species);
+      const plain = own && gameWorld ? worldPlainAnimal(gameWorld, own) : undefined;
+      const look = withAnimal(withFigure(told[i]!, plain ? undefined : chosen, plain), member.name, animals);
+      return { ...member, look: inCompanyGear(look, meta, member.name) };
+    });
+  }, [animals, cardMembers, gameWorld, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
+
+  companyNamesRef.current = [...partyMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name);
+
+  // The names a DM move can pick (GameDmTools): the party, and in a room the other players' characters.
+  // The DM tools add to the DM's private notes and open the DM screen in the Session window.
+  const handleDmNote = useCallback(
+    // True once saved, so the tools keep the answer when the save fails.
+    async (text: string): Promise<boolean> => {
+      if (!activeChatId || !text.trim()) return false;
+      try {
+        // Added to what is saved now, not to what this screen last saw: another open tab may have added notes.
+        const meta = await readFreshDmMeta(activeChatId);
+        const current = typeof meta.gameDmNotes === "string" ? meta.gameDmNotes.trim() : "";
+        await updateChatMetadata.mutateAsync({
+          id: activeChatId,
+          gameDmNotes: current ? `${current}\n\n${text.trim()}` : text.trim(),
+        });
+        toast.success(t("game.dm.tools.noted"));
+        return true;
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : t("game.dm.panel.saveFailed"));
+        return false;
+      }
+    },
+    [activeChatId, t, updateChatMetadata],
+  );
+  // The DM screen opens over the whole game; Shift+D opens it and Esc closes it.
+  const openDmScreen = useCallback(() => setDmScreenOpen(true), []);
+  const openDmSettings = useCallback(() => {
+    setDmScreenOpen(false);
+    askGameDmSettings();
+    setSessionPanelTab("dm");
+    // The Session window may be a bubble that was never opened, or tucked into Chat Settings: open it the way its
+    // own bubble or section would, so the DM settings always show.
+    const windows = useFloatingWindowStore.getState();
+    const id = CHAT_CONTROL_WINDOW_IDS.session;
+    const layout = windows.layouts[id];
+    if (layout?.docked) {
+      useUIStore.getState().setChatSettingsSectionExpanded(id, true);
+      windows.openWindow(CHAT_SETTINGS_WINDOW_ID);
+      return;
+    }
+    const bubble = document.querySelector<HTMLButtonElement>(
+      `button[data-window="${CSS.escape(id)}"][data-minimized="true"], button[data-window-opener="${CSS.escape(id)}"][aria-expanded="false"]`,
+    );
+    if (bubble) bubble.click();
+    else windows.openWindow(id);
+  }, []);
+  const handleKeepDmFight = useCallback(
+    async (text: string): Promise<boolean> => {
+      if (!activeChatId || !text.trim()) return false;
+      const fight = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, text: text.trim() };
+      try {
+        const meta = await readFreshDmMeta(activeChatId);
+        const current = Array.isArray(meta.gameDmFights) ? (meta.gameDmFights as GameDmFight[]) : [];
+        await updateChatMetadata.mutateAsync({ id: activeChatId, gameDmFights: [...current, fight].slice(-12) });
+        toast.success(t("game.dm.tools.fightKept"));
+        return true;
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : t("game.dm.panel.saveFailed"));
+        return false;
+      }
+    },
+    [activeChatId, t, updateChatMetadata],
+  );
+  useEffect(() => {
+    if (gameDm.mode === "ai") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      // Shift+D, so D stays free for walking (WASD) where the game has it.
+      const target = event.target as HTMLElement | null;
+      // Esc closes the screen from anywhere, its own fields included; Shift+D never fires while typing.
+      if (event.key === "Escape" && dmScreenOpen) {
+        event.preventDefault();
+        setDmScreenOpen(false);
+        return;
+      }
+      if (
+        target?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='textbox']")
+      )
+        return;
+      if (event.shiftKey && (event.key === "d" || event.key === "D") && !dmScreenOpen) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        setDmScreenOpen(true);
+      }
+    };
+    // Shift+D is taken before the town and the map, which walk east on D whatever is held with it.
+    const onShiftD = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") onKey(event);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onKey(event);
+    };
+    window.addEventListener("keydown", onShiftD, true);
+    window.addEventListener("keydown", onEscape);
+    return () => {
+      window.removeEventListener("keydown", onShiftD, true);
+      window.removeEventListener("keydown", onEscape);
+    };
+  }, [dmScreenOpen, gameDm.mode]);
+  // Another game never opens with this one's DM screen over it.
+  useEffect(() => setDmScreenOpen(false), [activeChatId]);
+  // Focus moves into the DM screen when it opens and back where it was when it closes.
+  const dmScreenRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!dmScreenOpen) return;
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dmScreenRef.current?.focus();
+    return () => before?.focus();
+  }, [dmScreenOpen]);
+  const dmPartyNames = useMemo(() => [...new Set(partyMembers.map((member) => member.name))], [partyMembers]);
 
   /** Whose bags the inventory screen shows: the player first (no holder), then the party in order,
    *  then anybody who has left the party but still carries something. */
@@ -10257,7 +10685,10 @@ function GameSurfaceComponent({
   // The practice bout (fork): over the game while it is open, on a copy of the party. Not in a shared room, whose
   // players have one fight between them.
   const practiceStyle =
-    combatSetupConfig?.combatDirector === true && !sheetBase?.roomId && isBattleStyle(effectiveCombatStyle)
+    combatSetupConfig?.combatDirector === true &&
+    !gameWorld?.edits?.cozy &&
+    !sheetBase?.roomId &&
+    isBattleStyle(effectiveCombatStyle)
       ? effectiveCombatStyle
       : null;
   const practiceOpen = usePracticeStore((state) => state.open) && practiceStyle !== null;
@@ -10349,6 +10780,7 @@ function GameSurfaceComponent({
     const look = inColors(foeLook(name, story, said, everybody, [name]), name, said);
     return { ...(look ? { look } : {}), ...(said ? { said } : {}) };
   };
+  const playerShownAs = personaInfo?.name ? undefined : gameWorld?.edits?.player?.name?.trim() || undefined;
   const foeTelling = useMemo(() => {
     const asked = new Map<string, FoeTelling>();
     const byName = new Map(JSON.parse(foeTellings) as Array<[string, FoeTelling]>);
@@ -10369,6 +10801,21 @@ function GameSurfaceComponent({
     () => (combatUiActive && overhaulActive ? holdRootFlag("data-mari-game-fight") : undefined),
     [combatUiActive, overhaulActive],
   );
+  // A fight says why somebody has so few hit points at most: hunger had cut them to 1 and one blow ended it (space
+  // playtest, 2027-01-02).
+  useEffect(() => {
+    if (!combatUiActive) return;
+    const cards = Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards : [];
+    const hungry = cards.flatMap((card: { name?: unknown; marinaraVitals?: { starved?: unknown } } | null) => {
+      const count = Math.max(0, Number(card?.marinaraVitals?.starved) || 0);
+      return count > 0 && typeof card?.name === "string"
+        ? [`${card.name}: ${localizeUi("game.party.starving", { count })}`]
+        : [];
+    });
+    if (hungry.length) toast.info(hungry.join("\n"), { duration: 12_000, className: "whitespace-pre-line" });
+    // once as the fight opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [combatUiActive]);
   // The Experience's own music (Capability API 1.345): its fight track in a fight, else the track the
   // Engine picked for here (the story's cue, the place's, the pack's default), over the Engine's own
   // music. The player's own music source wins, and their volumes and mute apply as to any music.
@@ -10414,7 +10861,9 @@ function GameSurfaceComponent({
   // The town view stays open while the story goes out of the gates: a fight told in the woods is fought in the woods
   // (Sonnet screens playtest, 2026-12-24: a forest at night was a paved city block). Open plains say too little to tell.
   const boardInTown =
-    chatMeta.gameWorldView === "town" && !OUT_OF_TOWN.has(combatSceneMeta?.environmentType?.toLowerCase() ?? "");
+    chatMeta.gameWorldView === "town" &&
+    !OUT_OF_TOWN.has(combatSceneMeta?.environmentType?.toLowerCase() ?? "") &&
+    !UNDERGROUND.test(combatSceneMeta?.environment ?? "");
   const boardHour = gameTimeMeta?.hour == null ? null : normalizeGameHour(gameTimeMeta.hour);
   const boardLight =
     boardHour === null
@@ -10429,7 +10878,9 @@ function GameSurfaceComponent({
   // A fight under a roof in town stands in a room, not in the street before it: a setting's own scenes may have no word
   // for a taproom (Sonnet fantasy playtest, 2026-12-24).
   const fightScene = gameKit?.scenes
-    ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta?.environmentType)
+    ? combatSceneMeta?.environmentType
+      ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta.environmentType)
+      : worldSceneTold(worldBattlefields(gameKit), combatSceneMeta?.environment)
     : undefined;
   const fightSceneLike =
     boardInTown &&
@@ -10438,23 +10889,29 @@ function GameSurfaceComponent({
         ? "city"
         : combatSceneMeta?.battlefield?.exposure === "sheltered"
           ? "mansion"
-          : fightScene
+          : // (on the wet pavement before the club "The Vault", told as open to the sky, they fought in an office: whole
+            // V20 game N104, 2027-01-02)
+            combatSceneMeta?.battlefield?.exposure === "exposed" && fightScene === "mansion"
+            ? "city"
+            : fightScene
       : fightScene;
   // Out of doors the ground lies as the map shows it (Sonnet V20 playtest, 2026-12-28: told in the snow of 1999, fought
   // on summer grass).
   const boardWinter =
     gameWorld !== null && gameTimeMeta?.day != null && worldDrawnSeason(gameWorld, gameTimeMeta.day) === "winter";
+  const boardAfloat = toldAfloat(fightSceneLike, combatSceneMeta?.environment);
   const boardPlace = useMemo<BoardPlace>(
     () => ({
       dungeonSet: boardDungeonSet,
       dungeonStyle: keptDungeonMap?.style ?? null,
       town: boardInTown,
+      afloat: boardAfloat,
       family: artFamily,
       kitId: gameKit?.id ?? null,
       light: boardLight,
       winter: boardWinter,
     }),
-    [boardDungeonSet, keptDungeonMap?.style, boardInTown, artFamily, gameKit?.id, boardLight, boardWinter],
+    [boardDungeonSet, keptDungeonMap?.style, boardInTown, boardAfloat, artFamily, gameKit?.id, boardLight, boardWinter],
   );
   // A fight the story tells is seen where it happens: the walking view under it kept the town's street on screen for a
   // fight on a forest road (Sonnet D&D playtest, 2026-12-29).
@@ -10481,7 +10938,11 @@ function GameSurfaceComponent({
     };
   }, [inNarratedFight, messages, chatMeta.gameWorldView, gameKit]);
   const toldFightPlace = useMemo<BoardPlace>(
-    () => ({ ...boardPlace, town: !!toldFight?.inTown && !OUT_OF_TOWN.has(toldFight.environment ?? "") }),
+    () => ({
+      ...boardPlace,
+      afloat: toldAfloat(toldFight?.environment, toldFight?.words),
+      town: !!toldFight?.inTown && !OUT_OF_TOWN.has(toldFight.environment ?? ""),
+    }),
     [boardPlace, toldFight],
   );
   const dungeonShown =
@@ -10503,6 +10964,8 @@ function GameSurfaceComponent({
   const townShown = overworldShown && chatMeta.gameWorldView === "town";
   // Bound or locked in, by the newest reply: no shop to buy from and no door to leave by.
   const partyHeld = partyHeldBy(latestAssistantMsg?.content)?.replace(/^by /iu, "") ?? null;
+  const beginsInside = typeof chatMeta.gameBeginsInside === "string" ? chatMeta.gameBeginsInside : "";
+  const beginsAt = typeof chatMeta.gameBeginsAt === "string" ? chatMeta.gameBeginsAt : "";
   const toldInTown = useMemo(() => {
     if (!latestAssistantMsg) return null;
     const until = messages.findIndex((message) => message.id === latestAssistantMsg.id);
@@ -10510,6 +10973,11 @@ function GameSurfaceComponent({
     const asked = before.findLast((message) => message.role === "user")?.content ?? "";
     const told = townTold(latestAssistantMsg.content, asked);
     if (told.place || told.leaving || told.toward.length > 0) return told;
+    // A test that begins in a building stands in it from the first reply (Sonnet builder playtest, 2027-01-01).
+    if (beginsInside && !before.some((message) => message.role === "user"))
+      return { ...told, place: beginsInside, inside: true };
+    if (beginsAt && !before.some((message) => message.role === "user"))
+      return { ...townTold(beginsAt, ""), begins: true as const };
     const missed = placeMissed(
       before.flatMap((message) => {
         const key = message.role === "user" ? null : narrationTurnKey(message);
@@ -10518,7 +10986,7 @@ function GameSurfaceComponent({
       activeChatId ? followedTurns.get(activeChatId) : undefined,
     );
     return missed ? townTold(missed, "") : told;
-  }, [activeChatId, latestAssistantMsg, messages]);
+  }, [activeChatId, beginsAt, beginsInside, latestAssistantMsg, messages]);
   const partyNames = JSON.stringify([
     ...partyMembers.map((member) => member.name),
     ...(personaInfo?.name ? [personaInfo.name] : []),
@@ -10804,7 +11272,9 @@ function GameSurfaceComponent({
                       ? "ui.game.gamesurfacecomponent.itemUseNeedsUnmet"
                       : reason === "dead"
                         ? "ui.game.gamesurfacecomponent.itemUseDead"
-                        : "ui.game.gamesurfacecomponent.itemUseFailed",
+                        : reason === "unhurt"
+                          ? "ui.game.gamesurfacecomponent.itemUseUnhurt"
+                          : "ui.game.gamesurfacecomponent.itemUseFailed",
             { item: label, held },
           ),
         );
@@ -10951,9 +11421,17 @@ function GameSurfaceComponent({
             .filter(
               (bag) => rulesetStartingGearTakenBy(startingGearTaken, gameInventoryBagKey(bag.holder)).length === 0,
             )
+            // (a retainer the story handed gear was named too: Old-School playtest N87, 2027-01-01)
+            .filter(
+              (bag) =>
+                !bag.holder ||
+                !inventoryShown.some(
+                  (stack) => stack.holder && gameInventoryBagKey(stack.holder) === gameInventoryBagKey(bag.holder!),
+                ),
+            )
             .map((bag) => bag.name)
         : [],
-    [inventoryBags, startingGearHolders, startingGearOffered, startingGearTaken],
+    [inventoryBags, inventoryShown, startingGearHolders, startingGearOffered, startingGearTaken],
   );
   useEffect(() => {
     if (!startingGearOffered || startingGearNudged.current === chat.id) return;
@@ -11299,6 +11777,18 @@ function GameSurfaceComponent({
       // frame — same-frame double calls (a package spamming requestCombat, #5094)
       // all read false. The ref flips synchronously and clears with the request.
       if (combatGenerationPending || combatGenerationInFlightRef.current) return;
+      // Ships against ships: the one ship fight screen takes it, whatever the mode; boarding then starts the mode's fight.
+      if (
+        shipFightSkipRef.current !== messageId &&
+        shipFightAsked(
+          latestAssistantMsgRef.current?.id === messageId ? latestAssistantMsgRef.current.content : undefined,
+          chatMetaRef.current,
+        )
+      ) {
+        setQueuedCombatGeneration(null);
+        if (shipFightDoneRef.current !== messageId) setShipFightAt(messageId);
+        return;
+      }
       // A combat style that sets up its own encounter takes the fight here (#8109): the
       // generation pass below is skipped, and the style's isActive keeps the fight on screen.
       // One start per message, guarded like the pass below (#5094); see offerCombatStart.
@@ -12009,7 +12499,10 @@ function GameSurfaceComponent({
   const classicInventoryOpener = activeExperienceChrome?.providesInventory ? undefined : () => setInventoryOpen(true);
   // Narrated has no battle to set up either: the player starts one by writing it.
   const classicCombatStarter =
-    activeExperienceChrome?.providesCombat || fightsNarrated ? undefined : handleRequestManualCombatStart;
+    // A cozy world has no fights to start.
+    activeExperienceChrome?.providesCombat || fightsNarrated || gameWorld?.edits?.cozy
+      ? undefined
+      : handleRequestManualCombatStart;
 
   // Engine state handed to the surface slot, recomputed per turn so the surface tracks streaming and
   // new messages. Builds nothing unless the surface is mounted, so a Classic game never pays for it.
@@ -12089,33 +12582,6 @@ function GameSurfaceComponent({
       combatGenerationError,
     ],
   );
-
-  useEffect(() => {
-    if (!queuedQte || !latestAssistantMsg?.id) return;
-    if (queuedQte.messageId !== latestAssistantMsg.id) return;
-    if (interruptedInteractiveCommandKeysRef.current.has(interactiveCommandKey(activeChatId, queuedQte.messageId))) {
-      setQueuedQte(null);
-      return;
-    }
-    if (activeQte || roomTurnBlocked) return;
-    if (isStreaming || scenePreparing || assetGenerationBlocksScene || directionsPlaying) return;
-    if (latestNarrationText && !narrationDone) return;
-
-    setActiveQte({ ...queuedQte.qte, deadline: Date.now() + queuedQte.qte.timer * 1000 });
-    setQueuedQte(null);
-  }, [
-    activeChatId,
-    queuedQte,
-    latestAssistantMsg?.id,
-    activeQte,
-    roomTurnBlocked,
-    isStreaming,
-    scenePreparing,
-    assetGenerationBlocksScene,
-    directionsPlaying,
-    latestNarrationText,
-    narrationDone,
-  ]);
 
   // Build combat combatant arrays when a pending encounter arrives
   useEffect(() => {
@@ -12475,8 +12941,10 @@ function GameSurfaceComponent({
       if (sheetStats.length) card.stats = sheetStats;
     }
 
-    // Player persona card
-    if (personaInfo?.name) {
+    // Player persona card. A Dungeon Master plays no character in the story, so none is shown.
+    if (gameDm.mode === "player") {
+      // No player card.
+    } else if (personaInfo?.name) {
       const configPersonaId = (config?.personaId as string | undefined) ?? null;
       const personaId = configPersonaId ? `persona:${configPersonaId}` : "persona:active";
       const gc = findGameCard(personaInfo.name);
@@ -12634,6 +13102,126 @@ function GameSurfaceComponent({
     inventoryItems,
     roomHumans,
     gameRuleset.status,
+    gameDm.mode,
+    t,
+  ]);
+
+  // An Experience's prepared fights and the map's places, for a human DM's screen.
+  const dmModuleFights = useMemo(() => {
+    if (gameDm.mode === "ai") return [];
+    const story = chatMeta.gameStory as
+      | {
+          fights?: Array<{
+            id?: string;
+            name?: string;
+            note?: string;
+            creatures?: Array<{ creature?: string; name?: string; count?: number }>;
+          }>;
+        }
+      | null
+      | undefined;
+    return (Array.isArray(story?.fights) ? story.fights : []).flatMap((fight, index) => {
+      if (!fight?.name) return [];
+      const foes = (fight.creatures ?? [])
+        .map((foe) => `${(foe.count ?? 1) > 1 ? `${foe.count} × ` : ""}${foe.name || foe.creature || ""}`.trim())
+        .filter(Boolean)
+        .join(", ");
+      return [
+        { id: fight.id || `fight-${index}`, name: fight.name, text: [foes, fight.note].filter(Boolean).join(". ") },
+      ];
+    });
+  }, [chatMeta.gameStory, gameDm.mode]);
+  const dmPlaces = useMemo(() => {
+    if (gameDm.mode === "ai") return [];
+    const map = chatMeta.gameMap as
+      | { nodes?: Array<{ label?: string; emoji?: string; description?: string; discovered?: boolean }> }
+      | null
+      | undefined;
+    const seen = new Set<string>();
+    return (Array.isArray(map?.nodes) ? map.nodes : []).flatMap((node) => {
+      const name = node?.label?.trim();
+      if (!name || node.discovered === false || seen.has(name.toLowerCase())) return [];
+      seen.add(name.toLowerCase());
+      return [{ name, emoji: node.emoji, description: node.description }];
+    });
+  }, [chatMeta.gameMap, gameDm.mode]);
+
+  // The DM screen's view of the running game (GameDmPanel), only in a game a person runs.
+  const dmScreen = useMemo<GameDmScreenData | undefined>(() => {
+    if (gameDm.mode === "ai") return undefined;
+    return {
+      party: partyMembers.map((member) => {
+        const card = partyCards[member.id];
+        const sheetHp = card?.gameCard?.rpgStats?.hp;
+        const statHp = card?.stats?.find((stat) => /^(hp|health|hit points)$/iu.test(stat.name.trim()));
+        // During a fight the combat screen holds the live health; the sheet catches up afterwards.
+        const fighter =
+          gameState === "combat"
+            ? combatParty?.find((combatant) => combatant.name.trim().toLowerCase() === member.name.trim().toLowerCase())
+            : undefined;
+        const hp = fighter
+          ? { value: fighter.hp, max: fighter.maxHp }
+          : (sheetHp ?? (statHp && statHp.max != null ? { value: statHp.value, max: statHp.max } : null));
+        const role = [
+          card?.gameCard?.class,
+          card?.level != null ? t("game.dm.screen.level", { level: card.level }) : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        return {
+          name: member.name,
+          role: role || undefined,
+          hp,
+          status: card?.status || undefined,
+          stats: card?.stats,
+          inventory: card?.inventory,
+        };
+      }),
+      people: npcs.map((npc) => ({
+        name: npc.name,
+        emoji: npc.emoji,
+        location: npc.location,
+        reputation: npc.reputation,
+      })),
+      place: gameSnapshot?.location || storyJournalQuery.data?.where?.[0] || null,
+      time: gameSnapshot?.time ?? null,
+      weather: gameSnapshot?.weather ?? null,
+      ...(gameRuleset.status === "ok"
+        ? {
+            difficulties: rulesetLadderRows(gameRuleset.definition),
+            dice: rulesetCheckDice(gameRuleset.definition)[0] ?? null,
+          }
+        : {}),
+      story: gameDm.story,
+      objectives: storyJournalQuery.data?.objectives ?? [],
+      moduleFights: dmModuleFights,
+      places: dmPlaces,
+      beat: typeof chatMeta.gameDmBeat === "number" ? chatMeta.gameDmBeat : null,
+      fights: Array.isArray(chatMeta.gameDmFights) ? (chatMeta.gameDmFights as GameDmFight[]) : [],
+      narratedFights: fightsNarrated,
+      fightOn: inNarratedFight,
+      tracker: readGameDmFight(chatMeta.gameDmFight),
+    };
+  }, [
+    combatParty,
+    gameState,
+    fightsNarrated,
+    inNarratedFight,
+    chatMeta.gameDmFight,
+    gameDm.mode,
+    gameDm.story,
+    partyMembers,
+    partyCards,
+    npcs,
+    gameSnapshot?.location,
+    gameSnapshot?.time,
+    gameSnapshot?.weather,
+    chatMeta.gameDmBeat,
+    chatMeta.gameDmFights,
+    storyJournalQuery.data?.where,
+    storyJournalQuery.data?.objectives,
+    dmModuleFights,
+    dmPlaces,
     t,
   ]);
 
@@ -12874,8 +13462,12 @@ function GameSurfaceComponent({
             }),
           ),
         ].join("; ");
-      } catch {
-        toast.error(localizeUi("game.ruleset.sheet.restFailed"));
+      } catch (error) {
+        const reason =
+          error instanceof ApiError ? (error.payload as { reason?: unknown } | null | undefined)?.reason : undefined;
+        toast.error(
+          localizeUi(reason === "rested-already" ? "game.ruleset.sheet.restTooSoon" : "game.ruleset.sheet.restFailed"),
+        );
         return null;
       }
     },
@@ -13004,17 +13596,27 @@ function GameSurfaceComponent({
     () =>
       visibleNarrationMessages.map((m) => ({
         ...m,
+        // A DM's scene shows as the Game Master's staged reply; their directions show as a short note.
+        // Editing it changes only the action, so the editor starts from the action alone.
+        ...(m.role === "user" && hasGameDmTag(m.content)
+          ? { content: gameDmDisplayText(m.content, t), editContent: readGameDmTurn(m.content).action }
+          : {}),
         characterName: m.characterId ? characterMap.get(m.characterId)?.name : undefined,
       })),
-    [visibleNarrationMessages, characterMap],
+    [visibleNarrationMessages, characterMap, t],
   );
 
   const sessionStatus = (chatMeta.gameSessionStatus as string) || "active";
   const sessionInteractive = sessionStatus !== "concluded";
   const handleCombatCustomInstruction = useCallback(
     (instruction: string) => {
-      const cleanInstruction = instruction.trim();
-      if (!cleanInstruction) return;
+      // With a human DM, ((notes)) in the maneuver are the DM's secret, the same as in the composer.
+      const { text: maneuver, asides } = dmInputMode
+        ? splitGameDmAsides(instruction)
+        : { text: instruction, asides: [] as string[] };
+      const cleanInstruction = maneuver.trim();
+      // A note on its own still goes to the GM, so the fight never waits on a turn that was not sent.
+      if (!cleanInstruction && asides.length === 0) return;
       if (!sessionInteractive || isStreaming) {
         toast.error(localizeUi("ui.game.gamesurfacecomponent.waitForTheCurrentGmResponseBeforeAttemptingA"));
         return;
@@ -13031,17 +13633,18 @@ function GameSurfaceComponent({
       const partySnapshot = combatParty?.map(formatCombatant).join("; ") || "unknown";
       const enemySnapshot = combatEnemies?.map(formatCombatant).join("; ") || "unknown";
 
-      sendMessage(
-        [
-          `I attempt a special combat maneuver: ${cleanInstruction}`,
-          ``,
-          `GM combat adjudication: Resolve this in your GM role using the current fiction and tactical state. If the maneuver creates a real combat condition, emit [status: target="Exact Name" effect="Effect Name" turns=1-3 stat="hp|attack|defense|speed" modifier="+/-N"]. ${gameElements.elements.length ? `If it applies an element, emit [element_attack: element="${gameElements.elements.map((element) => element.id).join("|")}" target="Exact Name"]. ` : ""}Keep [state: combat] unless this action truly ends the fight.`,
-          ``,
-          `Current combat snapshot: Party: ${partySnapshot}. Enemies: ${enemySnapshot}.`,
-        ].join("\n"),
-      );
+      const request = [
+        cleanInstruction
+          ? `I attempt a special combat maneuver: ${cleanInstruction}`
+          : `The DM directs this combat turn (see the DM directions).`,
+        ``,
+        `GM combat adjudication: Resolve this in your GM role using the current fiction and tactical state. If the maneuver creates a real combat condition, emit [status: target="Exact Name" effect="Effect Name" turns=1-3 stat="hp|attack|defense|speed" modifier="+/-N"]. ${gameElements.elements.length ? `If it applies an element, emit [element_attack: element="${gameElements.elements.map((element) => element.id).join("|")}" target="Exact Name"]. ` : ""}Keep [state: combat] unless this action truly ends the fight.`,
+        ``,
+        `Current combat snapshot: Party: ${partySnapshot}. Enemies: ${enemySnapshot}.`,
+      ].join("\n");
+      sendMessage(dmInputMode ? writeGameDmTurn({ action: request, directions: asides }) : request);
     },
-    [combatEnemies, combatParty, gameElements, isStreaming, sendMessage, sessionInteractive, localizeUi],
+    [combatEnemies, combatParty, dmInputMode, gameElements, isStreaming, sendMessage, sessionInteractive, localizeUi],
   );
   const sessionSummaries = Array.isArray(chatMeta.gamePreviousSessionSummaries)
     ? (chatMeta.gamePreviousSessionSummaries as SessionSummary[])
@@ -13255,9 +13858,10 @@ function GameSurfaceComponent({
 
   // A failed roll the player can still pay for (Luck, an aspect invoked) is one more choice under the reply that told it.
   const lateBuyChoices = useMemo(() => {
-    if (gameRuleset.status !== "ok" || !gameRuleset.definition.resolution.buys || !latestAssistantMsg?.content)
-      return [];
+    if (gameRuleset.status !== "ok" || !latestAssistantMsg?.content) return [];
     const { definition } = gameRuleset;
+    const { resolution } = definition;
+    if (!resolution.buys && !(resolution.kind === "roll-against" && resolution.push)) return [];
     const cards = (Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards : []) as Array<
       Record<string, unknown>
     >;
@@ -13275,18 +13879,20 @@ function GameSurfaceComponent({
           : [],
       ),
     );
-    return [...last.values()].slice(-2).flatMap((result) =>
-      rulesetLateBuys(definition, result, { tracks, pools }).map(({ buy, cost }) => {
+    return [...last.values()].slice(-2).flatMap((result) => [
+      ...rulesetLateBuys(definition, result, { tracks, pools }).map(({ buy, cost }) => {
         const counter =
           tracks.find((one) => one.id === buy.track)?.label ?? pools.find((one) => one.key === buy.pool)?.label ?? "";
         return localizeUi(buy.reroll ? "game.choices.payForNewRoll" : "game.choices.payForSuccess", {
           cost,
-          counter,
+          // ("Pay 1 Fate Points" is one point)
+          counter: cost === 1 ? counter.replace(/\b(Point|Die|Token)s$/u, "$1") : counter,
           buy: buy.label,
           skill: result.skill,
         });
       }),
-    );
+      ...(rulesetMayPush(definition, result) ? [localizeUi("game.choices.push", { skill: result.skill })] : []),
+    ]);
   }, [
     chatMeta.gameCharacterCards,
     gameRuleset,
@@ -13294,6 +13900,48 @@ function GameSurfaceComponent({
     inventoryPlayerName,
     latestAssistantMsg?.content,
     localizeUi,
+  ]);
+
+  useEffect(() => {
+    if (!queuedQte || !latestAssistantMsg?.id) return;
+    if (queuedQte.messageId !== latestAssistantMsg.id) return;
+    if (interruptedInteractiveCommandKeysRef.current.has(interactiveCommandKey(activeChatId, queuedQte.messageId))) {
+      setQueuedQte(null);
+      return;
+    }
+    if (activeQte || roomTurnBlocked) return;
+    if (isStreaming || scenePreparing || assetGenerationBlocksScene || directionsPlaying) return;
+    if (latestNarrationText && !narrationDone) return;
+
+    // A failed roll the player may still pay for is not hurried: the event's timer ran out over the offer and took it
+    // away (Call of Cthulhu playtest N33, 2026-12-31). What the event offers joins the choices instead.
+    if (lateBuyChoices.length > 0) {
+      const { actions } = queuedQte.qte;
+      setActiveChoices((offered) => offered ?? actions);
+      setQueuedQte(null);
+      return;
+    }
+
+    // Only once the reply stays read: as it comes in, it can count as read for a moment at the last one's page, and the
+    // event ran out over an unread story (Call of Cthulhu playtest N35, 2026-12-31).
+    const settled = setTimeout(() => {
+      setActiveQte({ ...queuedQte.qte, deadline: Date.now() + queuedQte.qte.timer * 1000 });
+      setQueuedQte(null);
+    }, 500);
+    return () => clearTimeout(settled);
+  }, [
+    activeChatId,
+    queuedQte,
+    latestAssistantMsg?.id,
+    activeQte,
+    roomTurnBlocked,
+    isStreaming,
+    scenePreparing,
+    assetGenerationBlocksScene,
+    directionsPlaying,
+    latestNarrationText,
+    narrationDone,
+    lateBuyChoices,
   ]);
 
   // A reply that offers nothing else still offers these, until it is answered.
@@ -13458,6 +14106,23 @@ function GameSurfaceComponent({
     ) => {
       if (!sessionInteractive) return false;
       audioManager.unlock();
+      // Heading outside into a harmful space weather: say so first, since the harm is easy to miss (owner 2027-01-02).
+      {
+        const kept = chatMeta.gameWeather as { type?: string; climate?: { zone?: string } } | undefined;
+        if (
+          kept?.climate?.zone === "space" &&
+          (kept.type === "solar_flare" || kept.type === "radiation" || kept.type === "debris_shower") &&
+          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock|cycle the airlock)\b/iu.test(
+            message,
+          )
+        )
+          toast.warning(
+            localizeUi("game.hud.weatherOutsideWarning", {
+              weather: localizeUi(`game.combat.weather.type.${kept.type}`),
+            }),
+            { duration: 10_000 },
+          );
+      }
       // A shared move is a proposal until all players have acted. Do not edit the transcript,
       // advance the map or add a system message as a side effect of submitting it.
       if (hostedRoom) {
@@ -13544,6 +14209,7 @@ function GameSurfaceComponent({
       sessionInteractive,
       updateMessage,
       localizeUi,
+      chatMeta.gameWeather,
     ],
   );
 
@@ -13590,6 +14256,31 @@ function GameSurfaceComponent({
     setNextSessionRequest("");
     setConfirmEndSessionOpen(true);
   }, [concludeSession.isPending]);
+
+  // The story says that the session is over: the player is told and ends it, or plays on (a case closed without a word,
+  // Sonnet Call of Cthulhu playtest, 2027-01-01).
+  const storyEndsSession =
+    !isStreaming &&
+    sessionInteractive &&
+    (!storyEndingKey || storyEndingClosed === storyEndingKey || storyEndingClosedBefore) &&
+    !!latestAssistantMsg &&
+    /\[session_end\b/iu.test(latestAssistantMsg.content)
+      ? latestAssistantMsg.id
+      : null;
+  useEffect(() => {
+    // (never over the health bars of a fight)
+    if (!storyEndsSession || combatUiActive) return;
+    const id = `session-end:${storyEndsSession}`;
+    toast(localizeUi("game.sessionEnd.story"), {
+      id,
+      // (until it is answered: after half a minute of reading it was gone, Call of Cthulhu playtest N86, 2027-01-01)
+      duration: Infinity,
+      closeButton: true,
+      action: { label: localizeUi("game.sessionEnd.endNow"), onClick: handleRequestEndSession },
+    });
+    return () => void toast.dismiss(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each such reply
+  }, [storyEndsSession, combatUiActive]);
 
   const handleConfirmEndSession = useCallback(() => {
     if (concludeSession.isPending) return;
@@ -13922,12 +14613,15 @@ function GameSurfaceComponent({
           const effects = p.statusEffects.length > 0 ? ` [${p.statusEffects.join(", ")}]` : "";
           const ko = p.ko ? " KO" : "";
           const resources = [
-            p.mp !== undefined ? `${p.mp}/${p.maxMp ?? p.mp} MP` : "",
+            // A ruleset's fighter carries a number the screen needs and no sheet has (D&D playtest N30: a Fighter with 23 MP).
+            p.mp !== undefined && !fought ? `${p.mp}/${p.maxMp ?? p.mp} MP` : "",
             p.spellSlots ? `remaining spell slots ${JSON.stringify(p.spellSlots)}` : "",
           ]
             .filter(Boolean)
             .join(", ");
-          return `${p.name}: ${p.hp}/${p.maxHp} HP (${hpPct}%)${resources ? `; ${resources}` : ""}${effects}${ko}`;
+          // Nobody is left lying there: the Engine has them up again with 1 HP.
+          const up = p.ko && outcome === "victory" ? " (knocked out, and back on their feet with 1 HP)" : "";
+          return `${p.name}: ${p.hp}/${p.maxHp} HP (${hpPct}%)${resources ? `; ${resources}` : ""}${effects}${ko}${up}`;
         });
         const count = (name: string, quantity?: number) => (quantity && quantity > 1 ? `${name} ×${quantity}` : name);
         const lootText = (loot ?? [])
@@ -13950,7 +14644,10 @@ function GameSurfaceComponent({
         const begun = fought
           ? (fought.ruleset.turns ?? 0) > 1
           : summary.enemies.some((enemy) => enemy.defeated || enemy.hp < enemy.maxHp) ||
-            summary.party.some((one) => one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp));
+            // (two fell before the first command, and the party's own numbers had followed them down: playtest N103, 2027-01-02)
+            summary.party.some(
+              (one) => one.hp <= 0 || one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp),
+            );
         const roundsPhrase =
           outcome === "flee" && rounds <= 1
             ? begun
@@ -14004,6 +14701,23 @@ function GameSurfaceComponent({
         // share of a maximum, so the Game Master is never shown one.
         if (fought) recapLines.push(...rulesetCombatRecapLines(fought.definition, fought.ruleset));
         else if (!cya) recapLines.push(`Party: ${partyStatus.join("; ")}`);
+        // (a companion who kept out of it was told as beaten in it: live playtest, 2027-01-01)
+        const fighting = [
+          ...summary.party.map((one) => one.name),
+          ...(fought?.ruleset.party ?? []).map((one) => one.name),
+        ];
+        const apart = partyMembers.filter(
+          (one) =>
+            one.name &&
+            // (two who share a surname are two people)
+            !fighting.some(
+              (name) => isShortFormOfCharacterName(name, one.name) || isShortFormOfCharacterName(one.name, name),
+            ),
+        );
+        if (apart.length && fighting.length)
+          recapLines.push(
+            `Of the party, not in this fight: ${apart.map((one) => one.name).join(", ")}. They were not hurt or beaten in it.`,
+          );
         if (sheetRecapLine) recapLines.push(sheetRecapLine);
         if (summary.battlefieldSummary?.trim()) recapLines.push(`Battlefield: ${summary.battlefieldSummary.trim()}`);
         // What dropped is already in the bags, so the Game Master narrates it and never adds it again.
@@ -14019,7 +14733,7 @@ function GameSurfaceComponent({
               before: lostFightsIn(messages.map((message) => message.content)),
               seed: activeChatId ?? "",
               yielded: summary.yielded,
-              rest: fought ? rulesetNights(fought.definition)[0]?.rest : undefined,
+              rest: gameRuleset.status === "ok" ? rulesetNights(gameRuleset.definition)[0]?.rest : undefined,
               permadeath: (chatMeta.gameSetupConfig as { permadeath?: boolean } | undefined)?.permadeath === true,
               mindOf: (name) =>
                 MARINARA_BESTIARY_SETTINGS.map((setting) => marinaraEnemyFamilyByName(name, setting)).find(Boolean)
@@ -14049,7 +14763,9 @@ function GameSurfaceComponent({
         // The whole party fallen: both ways on offer, a checkpoint or the story, and
         // the story told only once the player has picked it (the Game Master
         // was already writing on while the checkpoints were open).
-        if (outcome === "defeat" && !summary.yielded && !onTerms && activeChatId) {
+        // (not when everybody is on their feet: the question stood there after a won fight, live playtest, 2027-01-01)
+        const standing = !fought && !cya && summary.party.length > 0 && summary.party.every((one) => one.hp > 0);
+        if (outcome === "defeat" && !standing && !summary.yielded && !onTerms && activeChatId) {
           untoldDefeats.set(activeChatId, told);
           setDefeatsAsked((count) => count + 1);
         } else void tellFightRef.current(told);
@@ -14096,6 +14812,7 @@ function GameSurfaceComponent({
       clearCombatSnapshot,
       gameRuleset,
       localizeUi,
+      partyMembers,
       patchGameStateField,
       personaInfo?.name,
       queryClient,
@@ -14759,7 +15476,8 @@ function GameSurfaceComponent({
             onSetupError={handleJsonRepairError}
             onComplete={(config, preferences, conns, wizardGameName, mapPlan) => {
               const queueSetupMapPlan = (chatId: string) => {
-                if (activeChatIdRef.current !== chatId) return false;
+                // A map is drafted on this screen; without one the world is made wherever the player is.
+                if (activeChatIdRef.current !== chatId) return !mapPlan;
                 const plan: PostSetupMapPlan | null =
                   mapPlan?.mode === "ai"
                     ? {
@@ -14862,8 +15580,10 @@ function GameSurfaceComponent({
 
               if (needsCreation) {
                 // Create game structure first, then run setup
-                createGame.mutate(
-                  {
+                // Awaited rather than given `onSuccess`: that one is dropped when the player opens another chat meanwhile,
+                // and the world was never made (Sonnet V20 playtest, 2026-12-31). The hook reports a failure.
+                void createGame
+                  .mutateAsync({
                     name: wizardGameName || namedGame(chat?.name, localizeUi) || defaultGameName(config, localizeUi),
                     setupConfig: config,
                     preferences,
@@ -14871,13 +15591,11 @@ function GameSurfaceComponent({
                     chatId: activeChatId,
                     connectionId: conns.gmConnectionId,
                     promptPresetId: config.promptPresetId ?? undefined,
-                  },
-                  {
-                    onSuccess: (res) => {
-                      runSetup(res.sessionChat.id);
-                    },
-                  },
-                );
+                  })
+                  .then(
+                    (res) => runSetup(res.sessionChat.id),
+                    () => undefined,
+                  );
               } else {
                 void continueExistingSetup(activeChatId);
               }
@@ -14886,7 +15604,13 @@ function GameSurfaceComponent({
             setupFailed={setupFailure?.chatId === activeChatId && !setupFailure.running}
             setupFailureMessage={setupAsPage ? setupFailureText : null}
             onDismissSetupFailure={() => setSetupFailure(null)}
-            onStopGeneration={gameSetup.isPending ? gameSetup.cancel : undefined}
+            onStopGeneration={
+              gameSetup.isPending
+                ? gameSetup.cancel
+                : createGame.isPending
+                  ? () => createGame.cancel(activeChatId)
+                  : undefined
+            }
             isLoading={
               createGame.isPending ||
               gameSetup.isPending ||
@@ -15076,7 +15800,7 @@ function GameSurfaceComponent({
                 <span>{setupConfig.genre as string}</span>
                 <span className="text-[var(--muted-foreground)]/50 dark:text-white/20">|</span>
                 {/* Left out when it is only the empty Setting box's stand-in, "A fantasy world" (p11-21). */}
-                {chosenGameSetting(setupConfig) ? (
+                {chosenGameSetting(setupConfig) && chosenGameSetting(setupConfig) !== worldOverview ? (
                   <>
                     <span>{chosenGameSetting(setupConfig)}</span>
                     <span className="text-[var(--muted-foreground)]/50 dark:text-white/20">|</span>
@@ -15113,7 +15837,7 @@ function GameSurfaceComponent({
                     value={chat.connectionId || null}
                     disabled={isStreaming || startGame.isPending || updateChat.isPending}
                     onChange={(id) => handleStartScreenConnectionChange(id ?? "")}
-                    defaultLabel={localizeUi("ui.game.gamesurfacecomponent.none")}
+                    defaultLabel={localizeUi("connections.select.default")}
                     inherits="main"
                     extraOptions={[{ value: "random", label: localizeUi("connections.switcher.shuffle") }]}
                   />
@@ -15360,7 +16084,7 @@ function GameSurfaceComponent({
         </div>
 
         <div className="flex gap-1 border-b border-[var(--marinara-chat-chrome-panel-divider)] p-2">
-          {(["history", "journal"] as const).map((tab) => (
+          {(["history", "journal", "dm"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
@@ -15372,16 +16096,39 @@ function GameSurfaceComponent({
                   : "text-[var(--marinara-chat-chrome-panel-muted)] hover:bg-[var(--marinara-chat-chrome-highlight-bg-hover)] hover:text-[var(--marinara-chat-chrome-highlight-text)]",
               )}
             >
-              {tab === "history" ? <ScrollText size={12} /> : <BookOpen size={12} />}
+              {tab === "history" ? (
+                <ScrollText size={12} />
+              ) : tab === "dm" ? (
+                <Crown size={12} />
+              ) : (
+                <BookOpen size={12} />
+              )}
               {tab === "history"
                 ? localizeUi("ui.game.gamesurfacecomponent.sessionHistory")
-                : localizeUi("ui.game.gamesurfacecomponent.journal")}
+                : tab === "dm"
+                  ? t("game.dm.panel.tab")
+                  : localizeUi("ui.game.gamesurfacecomponent.journal")}
             </button>
           ))}
         </div>
 
         {sessionPanelTab === "history" ? (
           renderSessionHistory()
+        ) : sessionPanelTab === "dm" ? (
+          <div className={cn(NEUTRAL_PANEL_SCROLL_AREA, "min-h-0 flex-1 overflow-y-auto overscroll-contain")}>
+            <Suspense fallback={null}>
+              <GameDmPanel
+                key={activeChatId}
+                chatId={activeChatId}
+                setupConfig={chatMeta.gameSetupConfig as Record<string, unknown> | undefined}
+                multiplayer={hostedRoom}
+                screen={dmScreen}
+                notes={typeof chatMeta.gameDmNotes === "string" ? chatMeta.gameDmNotes : ""}
+                wide
+                onOpenFull={openDmScreen}
+              />
+            </Suspense>
+          </div>
         ) : (
           <div className="flex min-h-0 flex-1 overflow-hidden">
             <Suspense fallback={null}>
@@ -15950,7 +16697,7 @@ function GameSurfaceComponent({
       companyMax: GAME_COMPANY_MAX,
       reserves,
       movable: new Set(partyMembers.filter((member) => member.canRemove).map((member) => member.id)),
-      campFull: !gameCampRoom(gameReservesFromMetadata(chatMeta)),
+      campFull: !gameCampRoom(gameReservesFromMetadata(chatMeta), gameCampSize(chatMeta)),
       lockedWhy: combatUiActive ? ("fighting" as const) : undefined,
       locked: moveGameRoster.isPending || isStreaming || combatUiActive || combatGenerationPending,
       onMove: (move: { rest?: string; call?: string }) => moveGameRoster.mutate({ chatId: activeChatId, ...move }),
@@ -15988,6 +16735,7 @@ function GameSurfaceComponent({
   const storyHud = overhaulActive
     ? {
         writing: !sessionInteractive || hostedRoom || pendingMapMove !== null,
+        where: dungeonShown ? keptDungeonMap?.id : undefined,
         onPicture: togglePicture,
         pictureLabel,
         looks: looksOf,
@@ -15999,6 +16747,11 @@ function GameSurfaceComponent({
             hasPlaces={overworldShown}
             onPicture={togglePicture}
             pictureLabel={pictureLabel}
+            onGoOn={
+              storyQuests?.waiting && sessionInteractive && !hostedRoom && !isStreaming && !dmInputMode
+                ? () => void sendMessage(localizeUi("game.hud.goOnMessage"))
+                : undefined
+            }
             story={story}
           />
         ),
@@ -16023,6 +16776,7 @@ function GameSurfaceComponent({
         world={gameWorld}
         turnKey={narrationTurnKey(latestAssistantMsg)}
         quest={menuQuest}
+        questWaits={!menuQuest && !!storyQuests?.waiting}
         onEditSheet={(memberId) =>
           characters.some((character) => character.id === memberId)
             ? () => useUIStore.getState().openCharacterDetail(memberId, { initialTab: "stats" })
@@ -16119,6 +16873,18 @@ function GameSurfaceComponent({
                 {localizeUi("game.menu.shortcuts")}
               </button>
             </div>
+            {gameDm.mode !== "ai" && (
+              <Suspense fallback={null}>
+                <GameDmPanel
+                  chatId={activeChatId}
+                  setupConfig={chatMeta.gameSetupConfig as Record<string, unknown> | undefined}
+                  multiplayer={hostedRoom}
+                  screen={dmScreen}
+                  notes={typeof chatMeta.gameDmNotes === "string" ? chatMeta.gameDmNotes : ""}
+                  onOpenFull={openDmScreen}
+                />
+              </Suspense>
+            )}
             {renderOvGameSettings()}
           </>
         }
@@ -16156,6 +16922,7 @@ function GameSurfaceComponent({
     !introCinematicActive &&
     !overworldShown &&
     !dungeonShown &&
+    !combatUiActive &&
     !boardFightOnScreen &&
     // nor across a card fight, where it lay over the player's own card (sonnet-cyber)
     !combatUiActive &&
@@ -16183,7 +16950,12 @@ function GameSurfaceComponent({
       >
         {/* QC Nov 22 AX1: screen readers hear "Writing a reply…" on a long turn, then "… replied" from the announcer. */}
         <ReplyWritingStatus streaming={isStreaming} name={null} />
-        <GameTransitionManager gameState={gameState} location={gameSnapshot?.location ?? null}>
+        {/* (on the world map the party is seen travelling: a black card over it hid the whole flight, space playtest,
+            2027-01-01) */}
+        <GameTransitionManager
+          gameState={gameState}
+          location={overworldShown && !townShown ? null : (gameSnapshot?.location ?? null)}
+        >
           <DirectionEngine
             directions={activeDirections}
             backgroundUrl={displayedBackground ?? undefined}
@@ -16317,6 +17089,7 @@ function GameSurfaceComponent({
                               fight={`${activeChatId}:${toldFight.id}`}
                               environment={toldFight.environment}
                               deck={toldFight.deck}
+                              weather={toldFightWeather(chatMeta.gameWeather, toldFight.environment, toldFight.words)}
                               picture={fightPictureAsk({
                                 ...toldFight,
                                 kind: toldFight.environment,
@@ -16397,6 +17170,8 @@ function GameSurfaceComponent({
                           // hour (Sonnet Werewolf playtest, 2026-12-29)
                           gameState !== "combat" &&
                           !combatGenerationPending &&
+                          // nor while a fight that could not be set up waits to be tried again (live playtest, 2026-12-31)
+                          !combatGenerationError &&
                           !combatUiActive &&
                           !parseMessageExtraRecord(latestAssistantMsg?.extra).gameBrokenTurn,
                         // not while a fight is being prepared: the party stands where it was met
@@ -16411,7 +17186,19 @@ function GameSurfaceComponent({
                         handleRef: overworldClockRef,
                         partyWeather:
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
+                        // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
+                        partyInSpace:
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "space",
+                        partyIceWorld:
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "ice",
+                        partyExotic:
+                          (chatMeta.gameWeather as { climate?: { exotic?: "acid" | "ash" | "methane" } } | undefined)
+                            ?.climate?.exotic ?? null,
                         weatherEffects: weatherEffectsEnabled,
+                        // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
+                        skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
                       };
                       return (
                         <Suspense
@@ -16423,6 +17210,7 @@ function GameSurfaceComponent({
                         >
                           {townShown ? (
                             <Hd2dTownView
+                              key={`${view.chatId}:${townDrawn}`}
                               chatId={view.chatId}
                               game={view.game}
                               turnKey={view.turnKey}
@@ -16431,15 +17219,33 @@ function GameSurfaceComponent({
                               people={peopleInTown
                                 .map((name) => ({ name, about: looksOf(name) }))
                                 .filter(({ about }) => !about.none)}
+                              residents={[
+                                ...(gameWorld?.edits?.addedPeople ?? []),
+                                // the people the setting's lore names (a church's pastor, a tavern's owner) are in their
+                                // house too, looking as the lore describes them (the owner, 2027-01-02)
+                                ...loreResidents,
+                              ].flatMap(({ id, at, name }) => {
+                                const about = looksOf(name);
+                                return !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
+                                  ? [{ id, at, name, about }]
+                                  : [];
+                              })}
                               time={view.time}
                               clockRunning={view.clockRunning}
                               canWalk={view.canWalk}
                               handleRef={view.handleRef}
                               spots={worldTownHd2dSpotsFromMetadata(chatMeta)}
                               partyWeather={view.partyWeather}
+                              partyInSpace={view.partyInSpace}
+                              partyIceWorld={view.partyIceWorld}
+                              partyExotic={view.partyExotic}
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
+                              onCaught={() => {
+                                if (!combatSeamRef.current.combatUiActive && !combatGenerationInFlightRef.current)
+                                  startCombatGeneration(true);
+                              }}
                             />
                           ) : (
                             <WorldOverworld
@@ -16539,7 +17345,10 @@ function GameSurfaceComponent({
                       gameRuleset.definition.clocks &&
                       Boolean(gameSnapshot?.rulesetClocks?.length) && (
                         <div className="order-last w-full md:order-none md:w-48">
-                          <GameProgressClocks clocks={gameSnapshot?.rulesetClocks ?? []} />
+                          <GameProgressClocks
+                            clocks={gameSnapshot?.rulesetClocks ?? []}
+                            folded={overworldShown && !townShown}
+                          />
                         </div>
                       )}
 
@@ -16758,11 +17567,7 @@ function GameSurfaceComponent({
                             className="flex min-h-0 min-w-0 flex-1 overflow-hidden"
                           >
                             <GameChoiceCards
-                              choices={
-                                visibleChoices === lateBuyChoices
-                                  ? visibleChoices
-                                  : [...visibleChoices, ...lateBuyChoices]
-                              }
+                              choices={withLateChoices(visibleChoices, lateBuyChoices)}
                               onSelect={handleChoiceSelect}
                               onDismiss={handleDismissChoices}
                               onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -16785,11 +17590,7 @@ function GameSurfaceComponent({
                           )}
                         >
                           <GameChoiceCards
-                            choices={
-                              visibleChoices === lateBuyChoices
-                                ? visibleChoices
-                                : [...visibleChoices, ...lateBuyChoices]
-                            }
+                            choices={withLateChoices(visibleChoices, lateBuyChoices)}
                             onSelect={handleChoiceSelect}
                             onDismiss={handleDismissChoices}
                             onOther={overhaulActive ? () => useGameMenuStore.getState().setActing(true) : undefined}
@@ -16828,6 +17629,9 @@ function GameSurfaceComponent({
                           result={pendingSkillChecks[0]}
                           playerName={personaInfo?.name}
                           onDismiss={() => setPendingSkillChecks((pending) => pending.slice(1))}
+                          onLeft={() =>
+                            setPendingSkillChecks((pending) => pending.filter((one) => one !== pendingSkillChecks[0]))
+                          }
                         />
                       ) : undefined;
 
@@ -16934,122 +17738,127 @@ function GameSurfaceComponent({
                       };
 
                       return (
-                        <FoeTellingContext.Provider value={foeTelling}>
-                          <FightPictureContext.Provider value={fightsPictured ? makeFightPicture : null}>
-                            <BoardPlaceContext.Provider value={boardPlace}>
-                              <CombatNarrationFrame
-                                chatId={activeChatId}
-                                mode={readCombatNarrationMode(chatMeta.gameCombatNarration)}
-                                className="relative h-full min-h-0"
-                              >
-                                <Suspense
-                                  fallback={
-                                    <div className="flex h-full items-center justify-center text-sm text-white/70">
-                                      {localizeUi("ui.game.gamesurfacecomponent.loadingCombat")}
-                                    </div>
-                                  }
+                        <PlayerShownAsContext.Provider value={playerShownAs}>
+                          <FoeTellingContext.Provider value={foeTelling}>
+                            <FightPictureContext.Provider value={fightsPictured ? makeFightPicture : null}>
+                              <BoardPlaceContext.Provider value={boardPlace}>
+                                <CombatNarrationFrame
+                                  chatId={activeChatId}
+                                  mode={readCombatNarrationMode(chatMeta.gameCombatNarration)}
+                                  className="relative h-full min-h-0"
                                 >
-                                  {/* The director runs the built-in styles and a ruleset's own fights; a registered
-                                style draws its battle itself. */}
-                                  {combatSetupConfig?.combatDirector && combatStartMessageId && fightWaitsOnRules ? (
-                                    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-white/80">
-                                      {fightWaitsOnRules === "loading" ? (
-                                        <p>{localizeUi("ui.game.gamesurfacecomponent.combatRulesLoading")}</p>
-                                      ) : (
-                                        <>
-                                          <p className="max-w-md">
-                                            {/* Why, in words: a read that failed is not a ruleset that is missing,
-                                          and the ruleset is named by its own name where one is installed. */}
-                                            {localizeUi(
-                                              gameRuleset.status === "unavailable" &&
-                                                gameRuleset.reason === "unreadable"
-                                                ? "ui.game.gamesurfacecomponent.combatRulesUnreadable"
-                                                : gameRuleset.status === "unavailable" && gameRuleset.reason === "older"
-                                                  ? "ui.game.gamesurfacecomponent.combatRulesOlder"
-                                                  : gameRuleset.status === "unavailable" && gameRuleset.name
-                                                    ? "ui.game.gamesurfacecomponent.combatRulesUnavailable"
-                                                    : "ui.game.gamesurfacecomponent.combatRulesMissing",
-                                              {
-                                                name:
-                                                  gameRuleset.status === "unavailable" ? (gameRuleset.name ?? "") : "",
-                                                version:
-                                                  gameRuleset.status === "unavailable"
-                                                    ? (gameRuleset.ref?.version ?? 1)
-                                                    : 1,
-                                              },
-                                            )}
-                                          </p>
-                                          <div className="flex flex-wrap justify-center gap-2">
-                                            <button
-                                              type="button"
-                                              onClick={() =>
-                                                void queryClient.invalidateQueries({
-                                                  queryKey: capabilityPackageKeys.rulesets(),
-                                                })
-                                              }
-                                              className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-black hover:bg-amber-400"
-                                            >
-                                              {localizeUi("ui.game.gamesurfacecomponent.combatRulesRetry")}
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={() => setPlainFightChosen(fightKey)}
-                                              className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/15"
-                                            >
-                                              {localizeUi("ui.game.gamesurfacecomponent.combatRulesWithout")}
-                                            </button>
-                                          </div>
-                                        </>
-                                      )}
-                                    </div>
-                                  ) : combatSetupConfig?.combatDirector &&
-                                    combatStartMessageId &&
-                                    combatParty &&
-                                    combatEnemies &&
-                                    directedCombatStyle ? (
-                                    practiceOpen ? null : (
-                                      <div className="flex h-full min-h-0 flex-col">
-                                        {practiceStyle && <CombatPracticeOffer />}
-                                        <div className="relative min-h-0 flex-1">
-                                          <DirectedCombatUI
-                                            key={`${activeChatId}:${combatStartMessageId}:${fightRun}`}
-                                            chatId={activeChatId}
-                                            anchor={combatStartMessageId}
-                                            roomTurn={
-                                              roomId && roomRoundId ? { roomId, roundId: roomRoundId } : undefined
-                                            }
-                                            style={directedCombatStyle}
-                                            rulesetDefinition={rulesetFightDefinition ?? undefined}
-                                            positioned={rulesetFightPositioned}
-                                            battlefield={combatSceneMeta?.battlefield ?? undefined}
-                                            party={combatParty}
-                                            enemies={combatEnemies}
-                                            inventoryItems={fightInventoryLines}
-                                            combatItemEffects={fightItemEffects}
-                                            combatMechanics={combatMechanics}
-                                            environment={combatSceneMeta?.environmentType ?? undefined}
-                                            environmentLike={fightSceneLike}
-                                            // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
-                                            scenery={sceneHasNoPicture || gameWorld !== null}
-                                            tileWords={gameKit?.tiles}
-                                            formation={combatSceneMeta?.formation ?? undefined}
-                                            onCombatEnd={handleCombatEnd}
-                                            onInventoryItemUsed={handleUseCombatInventoryItem}
-                                            onCombatantsChange={handleCombatantsChange}
-                                          />
-                                        </div>
+                                  <Suspense
+                                    fallback={
+                                      <div className="flex h-full items-center justify-center text-sm text-white/70">
+                                        {localizeUi("ui.game.gamesurfacecomponent.loadingCombat")}
                                       </div>
-                                    )
-                                  ) : (
-                                    <Fragment key={fightRun}>
-                                      {combatStyleSurface.render(combatSurfaceContext)}
-                                    </Fragment>
-                                  )}
-                                </Suspense>
-                              </CombatNarrationFrame>
-                            </BoardPlaceContext.Provider>
-                          </FightPictureContext.Provider>
-                        </FoeTellingContext.Provider>
+                                    }
+                                  >
+                                    {/* The director runs the built-in styles and a ruleset's own fights; a registered
+                                style draws its battle itself. */}
+                                    {combatSetupConfig?.combatDirector && combatStartMessageId && fightWaitsOnRules ? (
+                                      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-white/80">
+                                        {fightWaitsOnRules === "loading" ? (
+                                          <p>{localizeUi("ui.game.gamesurfacecomponent.combatRulesLoading")}</p>
+                                        ) : (
+                                          <>
+                                            <p className="max-w-md">
+                                              {/* Why, in words: a read that failed is not a ruleset that is missing,
+                                          and the ruleset is named by its own name where one is installed. */}
+                                              {localizeUi(
+                                                gameRuleset.status === "unavailable" &&
+                                                  gameRuleset.reason === "unreadable"
+                                                  ? "ui.game.gamesurfacecomponent.combatRulesUnreadable"
+                                                  : gameRuleset.status === "unavailable" &&
+                                                      gameRuleset.reason === "older"
+                                                    ? "ui.game.gamesurfacecomponent.combatRulesOlder"
+                                                    : gameRuleset.status === "unavailable" && gameRuleset.name
+                                                      ? "ui.game.gamesurfacecomponent.combatRulesUnavailable"
+                                                      : "ui.game.gamesurfacecomponent.combatRulesMissing",
+                                                {
+                                                  name:
+                                                    gameRuleset.status === "unavailable"
+                                                      ? (gameRuleset.name ?? "")
+                                                      : "",
+                                                  version:
+                                                    gameRuleset.status === "unavailable"
+                                                      ? (gameRuleset.ref?.version ?? 1)
+                                                      : 1,
+                                                },
+                                              )}
+                                            </p>
+                                            <div className="flex flex-wrap justify-center gap-2">
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  void queryClient.invalidateQueries({
+                                                    queryKey: capabilityPackageKeys.rulesets(),
+                                                  })
+                                                }
+                                                className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-black hover:bg-amber-400"
+                                              >
+                                                {localizeUi("ui.game.gamesurfacecomponent.combatRulesRetry")}
+                                              </button>
+                                              <button
+                                                type="button"
+                                                onClick={() => setPlainFightChosen(fightKey)}
+                                                className="rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/70 hover:bg-white/15"
+                                              >
+                                                {localizeUi("ui.game.gamesurfacecomponent.combatRulesWithout")}
+                                              </button>
+                                            </div>
+                                          </>
+                                        )}
+                                      </div>
+                                    ) : combatSetupConfig?.combatDirector &&
+                                      combatStartMessageId &&
+                                      combatParty &&
+                                      combatEnemies &&
+                                      directedCombatStyle ? (
+                                      practiceOpen ? null : (
+                                        <div className="flex h-full min-h-0 flex-col">
+                                          {practiceStyle && <CombatPracticeOffer />}
+                                          <div className="relative min-h-0 flex-1">
+                                            <DirectedCombatUI
+                                              key={`${activeChatId}:${combatStartMessageId}:${fightRun}`}
+                                              chatId={activeChatId}
+                                              anchor={combatStartMessageId}
+                                              roomTurn={
+                                                roomId && roomRoundId ? { roomId, roundId: roomRoundId } : undefined
+                                              }
+                                              style={directedCombatStyle}
+                                              rulesetDefinition={rulesetFightDefinition ?? undefined}
+                                              positioned={rulesetFightPositioned}
+                                              battlefield={combatSceneMeta?.battlefield ?? undefined}
+                                              party={combatParty}
+                                              enemies={combatEnemies}
+                                              inventoryItems={fightInventoryLines}
+                                              combatItemEffects={fightItemEffects}
+                                              combatMechanics={combatMechanics}
+                                              environment={combatSceneMeta?.environmentType ?? undefined}
+                                              environmentLike={fightSceneLike}
+                                              // The Overworld is 3D: its fights stand in 3D scenery, whatever the scene's picture.
+                                              scenery={sceneHasNoPicture || gameWorld !== null}
+                                              tileWords={gameKit?.tiles}
+                                              formation={combatSceneMeta?.formation ?? undefined}
+                                              onCombatEnd={handleCombatEnd}
+                                              onInventoryItemUsed={handleUseCombatInventoryItem}
+                                              onCombatantsChange={handleCombatantsChange}
+                                            />
+                                          </div>
+                                        </div>
+                                      )
+                                    ) : (
+                                      <Fragment key={fightRun}>
+                                        {combatStyleSurface.render(combatSurfaceContext)}
+                                      </Fragment>
+                                    )}
+                                  </Suspense>
+                                </CombatNarrationFrame>
+                              </BoardPlaceContext.Provider>
+                            </FightPictureContext.Provider>
+                          </FoeTellingContext.Provider>
+                        </PlayerShownAsContext.Provider>
                       );
                     }
                     if (gameState === "travel_rest") {
@@ -17163,6 +17972,12 @@ function GameSurfaceComponent({
                                   sessionConcluded={!sessionInteractive}
                                   onStartNewSession={handleStartNewSession}
                                   startNewSessionPending={startSessionLocked}
+                                  dmMode={dmInputMode}
+                                  onDmAssist={handleDmAssist}
+                                  dmPartyNames={dmPartyNames}
+                                  onDmNote={handleDmNote}
+                                  onKeepDmFight={handleKeepDmFight}
+                                  onOpenDmScreen={openDmScreen}
                                 />
                               )
                             }
@@ -17281,6 +18096,12 @@ function GameSurfaceComponent({
                               sessionConcluded={!sessionInteractive}
                               onStartNewSession={handleStartNewSession}
                               startNewSessionPending={startSessionLocked}
+                              dmMode={dmInputMode}
+                              onDmAssist={handleDmAssist}
+                              dmPartyNames={dmPartyNames}
+                              onDmNote={handleDmNote}
+                              onKeepDmFight={handleKeepDmFight}
+                              onOpenDmScreen={openDmScreen}
                             />
                           )
                         }
@@ -17527,7 +18348,12 @@ function GameSurfaceComponent({
                   (owner) => owner.toLowerCase() === partyCards[characterSheetCharId]!.title.trim().toLowerCase(),
                 ),
               )}
-              lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)}
+              lifeSkills={
+                gameWorld
+                  ? gameLifeSkillsOf(gameLifeSkillBook(chatMeta), partyCards[characterSheetCharId].title)
+                  : undefined
+              }
+              magic={worldHasMagic(gameWorldKitFromMetadata(chatMeta))}
               loyalty={
                 partyMembers.some((member) => member.id === characterSheetCharId && member.canRemove)
                   ? {
@@ -17564,6 +18390,12 @@ function GameSurfaceComponent({
                       stored: findStoredGameCard(partyCards[characterSheetCharId].title).cards[
                         findStoredGameCard(partyCards[characterSheetCharId].title).index
                       ]?.marinara,
+                      hurts: gameHurts(
+                        findStoredGameCard(partyCards[characterSheetCharId].title).cards[
+                          findStoredGameCard(partyCards[characterSheetCharId].title).index
+                        ],
+                        gameTimeMeta?.day ?? 1,
+                      ).hurts,
                     },
                   }
                 : {})}
@@ -17584,6 +18416,7 @@ function GameSurfaceComponent({
                 ...(sheetReserve.card ? { gameCard: sheetGameCard(sheetReserve.card) } : {}),
               }}
               lifeSkills={gameLifeSkillsOf(gameLifeSkillBook(chatMeta), sheetReserve.name)}
+              magic={worldHasMagic(gameWorldKitFromMetadata(chatMeta))}
               loyalty={{
                 value: gameLoyaltyOf(gameLoyaltyBook(chatMeta), sheetReserve.name).value,
                 magic: worldHasMagic(gameWorldKitFromMetadata(chatMeta)),
@@ -17663,6 +18496,9 @@ function GameSurfaceComponent({
             storyEnding !== null &&
             storyEndingKey !== storyEndingClosed &&
             !storyEndingClosedBefore &&
+            !isStreaming &&
+            // The last reply is read first.
+            (!latestNarrationText || narrationDone) &&
             sessionStatus !== "concluded" &&
             !replayActive &&
             !confirmEndSessionOpen
@@ -17671,7 +18507,8 @@ function GameSurfaceComponent({
           title={storyEnding?.title ?? ""}
           width="max-w-lg"
         >
-          <div className="flex flex-col gap-4" data-story-ending="">
+          {/* The window takes the focus, not its buttons, so the Enter that turned the last page neither closes it nor ends the session. */}
+          <div className="flex flex-col gap-4 outline-none" data-story-ending="" data-autofocus="" tabIndex={-1}>
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
               {localizeUi("ui.game.storyEnding.theEnd")}
             </p>
@@ -17736,13 +18573,13 @@ function GameSurfaceComponent({
                 <span className="text-xs font-medium text-[var(--foreground)]">
                   {localizeUi("ui.game.gamesurfacecomponent.whatDoYouWantToHappenInTheNext")}
                 </span>
-                <textarea
+                <Textarea
                   value={nextSessionRequest}
                   onChange={(event) => setNextSessionRequest(event.target.value)}
                   rows={4}
                   maxLength={5000}
                   placeholder={localizeUi("ui.game.gamesurfacecomponent.leaveEmptyToLetTheGmSteerNaturally")}
-                  className="resize-none rounded-lg border border-zinc-700/80 bg-zinc-950/80 px-3 py-2 text-sm leading-relaxed text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)]/70 focus:border-zinc-400/60 max-sm:text-base"
+                  className="resize-none"
                 />
               </label>
             )}
@@ -17806,6 +18643,7 @@ function GameSurfaceComponent({
                   fightAt={toldFightShown ? toldFight?.place : undefined}
                   weather={gameSnapshot?.weather}
                   time={gameTimeLabel}
+                  weatherLeft={toldFightShown ? undefined : weatherLeftLabel}
                   foes={toldFightShown ? undefined : foesToldLeft}
                 />
                 {dungeonShown && keptDungeonMap ? (
@@ -17941,6 +18779,75 @@ function GameSurfaceComponent({
           </>
         )}
       </div>
+      {/* what the company's ship met on a crossing (ships/voyage.ts): once a walk, over the map */}
+      {activeChatId && walkSinceTurn && !shipFightOpen
+        ? createPortal(
+            <Suspense fallback={null}>
+              <GameVoyageEvent chatId={activeChatId} walkId={walkSinceTurn.id} />
+            </Suspense>,
+            document.body,
+          )
+        : null}
+      {shipFightOpen && activeChatId
+        ? createPortal(
+            <Suspense fallback={null}>
+              <GameShipFight
+                key={`${activeChatId}:${shipFightOpen}`}
+                chatId={activeChatId}
+                messageId={shipFightOpen}
+                onFallback={() => {
+                  const id = shipFightAt;
+                  setShipFightAt(null);
+                  if (!id) return;
+                  shipFightSkipRef.current = id;
+                  generateCombatRef.current(id, true);
+                }}
+                onDone={(deckFight) => {
+                  shipFightDoneRef.current = shipFightOpen;
+                  setShipFightAt(null);
+                  // the deck fight's turn, written by the Engine, starts the mode's own fight when it arrives
+                  void invalidateChatMessages(queryClient, activeChatId);
+                  void queryClient.invalidateQueries({ queryKey: ["chats"] });
+                  if (!deckFight) transitionGameState.mutate({ chatId: activeChatId, newState: "exploration" });
+                }}
+              />
+            </Suspense>,
+            document.body,
+          )
+        : null}
+      {dmScreenOpen &&
+        dmScreen &&
+        activeChatId &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[80] flex bg-black/60 p-0 backdrop-blur-sm sm:p-4 lg:p-6"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setDmScreenOpen(false);
+            }}
+          >
+            <div
+              ref={dmScreenRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("game.dm.screen.title")}
+              className="mx-auto flex h-full w-full max-w-[1500px] flex-col overflow-hidden bg-[var(--background)] shadow-2xl outline-none ring-1 ring-[var(--border)] sm:rounded-2xl"
+            >
+              <Suspense fallback={null}>
+                <GameDmScreen
+                  key={activeChatId}
+                  chatId={activeChatId}
+                  layout="full"
+                  screen={dmScreen}
+                  notes={typeof chatMeta.gameDmNotes === "string" ? chatMeta.gameDmNotes : ""}
+                  onClose={() => setDmScreenOpen(false)}
+                  onOpenSettings={openDmSettings}
+                />
+              </Suspense>
+            </div>
+          </div>,
+          document.body,
+        )}
     </ExperienceMapPackProviders>,
   );
 }

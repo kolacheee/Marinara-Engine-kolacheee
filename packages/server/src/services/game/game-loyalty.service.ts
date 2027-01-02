@@ -1,5 +1,6 @@
 // Game: companions' loyalty (hookup plan, phase 9). The rules are shared (game-loyalty.ts); here they meet the game:
 // how the story treats a companion, what the days bring, and one who has had enough walking out.
+import { companyHomeShip, lodgingsNights, shipMutinyDays, shipMutinyFromMetadata } from "@marinara-engine/shared";
 import {
   COMPANY_WARNING_TITLE,
   activeGamePartyCards,
@@ -90,7 +91,22 @@ export function loyaltyDayPatch(
   else if (last !== null)
     for (const name of names.filter((each) => !posted.has(each)))
       for (let day = last; day < now.day; day++) book = gameLoyaltyKept(book, name);
+  // how everybody slept (ships/berths.ts): no bed, a shared bed, a room shared against their wishes or with someone
+  // they can't stand, the bed's quality
+  if (last !== null) book = lodgingsNights(meta, book, now.day - last, now.player).book;
+  // the crew living aboard the company's ship share one mood: grumbling, refusing orders, mutiny (ships/mutiny.ts)
+  const mutiny =
+    last !== null && companyHomeShip(meta)
+      ? shipMutinyDays(
+          shipMutinyFromMetadata(meta),
+          book,
+          names.filter((name) => !posted.has(name)),
+          now.day,
+          now.player?.trim() || undefined,
+        )
+      : null;
   const day = gameLoyaltyDay(book, names, now.day);
+  if (mutiny?.leaves.length) day.leaves = [...new Set([...day.leaves, ...mutiny.leaves])];
   // Nobody walks out before the party has heard their warning in a turn: a warning still waiting in the acts to be told
   // holds them, so one long walk can't warn and lose the whole company unseen (Sonnet company playtest, 2026-12-23: a
   // 9-day walk ended with five gone and only journal lines to say so).
@@ -105,9 +121,13 @@ export function loyaltyDayPatch(
       (name) =>
         `earned enough of ${name}'s trust to be told of a personal matter: invent one from who ${name} is, bring it up in a quiet scene and let the party help; once it is seen through, add [reputation: npc="${name}" action="${LOYALTY_MATTER_SETTLED}"]`,
     ),
-    ...told.leaves.map((name) => `lost ${name}, who had enough and left the company for good`),
+    ...told.leaves
+      .filter((name) => !mutiny?.leaves.includes(name))
+      .map((name) => `lost ${name}, who had enough and left the company for good`),
+    ...(mutiny?.lines ?? []),
   ];
   const metadata: Record<string, unknown> = { gameLoyaltyDay: now.day };
+  if (mutiny) metadata.gameShipMutiny = mutiny.held;
   if (last !== null) {
     // Those on the road together get to know each other, as do those who share a post; hunger sours it.
     const days = Math.min(7, now.day - last);

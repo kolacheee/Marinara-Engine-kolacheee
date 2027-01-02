@@ -216,6 +216,14 @@ try {
     const village = loadGameKitMarket(worldKitItems(modern)!, book, { name: "Elmfield", size: "village" })!;
     const pie = market.quote({ item: "Slice of cherry pie", count: 1, stacks: [] });
     assert.ok(pie.ok && pie.name === "Slice of cherry pie" && pie.owed > 0, "food the list doesn't name is sold too");
+    const rope = market.quote({ item: "a coil of hemp rope", count: 1, stacks: [] });
+    assert.ok(rope.ok && rope.owed > 0, "what every general store has is sold too");
+    const stitches = market.quote({ item: "the physician's visit", count: 1, stacks: [] });
+    assert.ok(stitches.ok && stitches.service, "a healer's work is paid for and is no thing to carry");
+    const loft = market.quote({ item: "Bed in the carriers' loft", count: 1, stacks: [] });
+    assert.ok(loft.ok && loft.service && loft.owed > 0, "an inn has a bed under any name");
+    const cudgel = market.quote({ item: "Cheap wooden cudgel", count: 1, stacks: [] });
+    assert.ok(cudgel.ok && !cudgel.item && cudgel.owed > 0, "a cudgel is a stick, at a stick's price");
     assert.equal(market.quote({ item: "Rocket launcher", count: 1, stacks: [] }).ok, false);
     // A Classic game's shops sell their plainest piece of a kind the story names in its own words.
     const armed = await game({ gameWorldKit: modern, gameSetupConfig: { marinaraClasses: true } });
@@ -230,6 +238,21 @@ try {
     )!;
     const knife = armedMarket.quote({ item: "a cheap used knife", count: 1, stacks: [] });
     assert.ok(knife.ok && knife.owed > 0 && knife.item, JSON.stringify(knife));
+    // The story's smith sells a shield also to a party with nobody who guards (MRPG playtest N50).
+    const bladeMeta = {
+      gameWorldKit: kitById("high_fantasy"),
+      gameSetupConfig: { marinaraClasses: true },
+      gameCharacterCards: [{ marinara: { activeClass: "blade" } }],
+    };
+    const smith = loadGameKitMarket(
+      worldKitItems(marinaraGameWorldKit(bladeMeta, true))!,
+      (await loadGameInventoryItemBook(db, { chatId: await game(bladeMeta) }, "game-master"))!,
+      { name: "Westford", size: "capital" },
+      null,
+      marinaraGameItemPlace(bladeMeta),
+    )!;
+    const shield = smith.quote({ item: "Buckler", count: 1, stacks: [] });
+    assert.ok(shield.ok && shield.name === "Kite Shield" && shield.owed > 0, JSON.stringify(shield));
     const paid = applyGameInventoryTags(
       '[inventory: action="buy" item="Slice of cherry pie"]',
       [{ id: "m", name: "dollar", item: book.coins.at(-1)!.item, quantity: 50 }],
@@ -262,6 +285,10 @@ try {
     // Money and no shop: the Game Master pays and earns, and has no market to buy from.
     const moneyOnly = worldKitItems({ ...modern, shop: undefined })!;
     assert.equal(moneyOnly.definition.items?.market, undefined);
+    // No settlement known, and the story has somebody sell: a carter on the road asks what a village would.
+    assert.ok(
+      loadGameKitMarket(worldKitItems(modern)!, book, null)!.quote({ item: "sandwich", count: 1, stacks: [] }).ok,
+    );
     assert.equal(loadGameKitMarket(moneyOnly, book, { name: "Elm Street", size: "town" }), undefined);
     assert.match(reminder(moneyOnly), /action="pay"/);
     assert.doesNotMatch(reminder(moneyOnly), /action="buy"/);

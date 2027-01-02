@@ -2,17 +2,28 @@ import type { RulesetClocks } from "@marinara-engine/shared";
 import { useTranslation } from "react-i18next";
 
 /** Scene clocks live beside the party status, with text carrying the same information as the ring. */
-export function GameProgressClocks({ clocks }: { clocks: RulesetClocks }) {
+export function GameProgressClocks({
+  clocks,
+  folded = false,
+}: {
+  clocks: RulesetClocks;
+  /** Only its heading at first: on the world map the whole box lay over the travel buttons. */
+  folded?: boolean;
+}) {
   const { t } = useTranslation();
   if (!clocks.length) return null;
   return (
-    <section
+    <details
+      key={String(folded)}
+      open={!folded}
       aria-label={t("game.ruleset.clocks.title")}
       data-component="GameProgressClocks"
       className="pointer-events-auto max-h-40 w-full max-w-full overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--background)] p-2 text-[var(--foreground)] shadow-lg"
     >
-      <h3 className="mb-1 text-xs font-semibold text-[var(--muted-foreground)]">{t("game.ruleset.clocks.title")}</h3>
-      <ul className="space-y-2">
+      <summary className="cursor-pointer text-xs font-semibold text-[var(--muted-foreground)]">
+        {t("game.ruleset.clocks.title")}
+      </summary>
+      <ul className="mt-1 space-y-2">
         {clocks.map((clock) => (
           <li key={clock.name} className="flex items-center gap-2">
             <svg viewBox="0 0 36 36" className="h-8 w-8 shrink-0" aria-hidden="true">
@@ -40,6 +51,6 @@ export function GameProgressClocks({ clocks }: { clocks: RulesetClocks }) {
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }

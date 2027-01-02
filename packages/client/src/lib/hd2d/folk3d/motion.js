@@ -86,7 +86,15 @@ function eightLegs(J, at, p) { const mid = (p.fl[2] + p.fr[2]) / 2, H = at('rump
 // ---------------------------------------------------------------- how a weapon is held while nothing happens
 /** the same stance for everyone: left foot in front, knees soft */
 const APART = { hip: [0, -.075, 0], turn: [-.32], body: [.12, -.42, 0], head: [.02, .38, 0], fl: [.07, 0, .23, 0, .12], fr: [-.13, 0, -.21, .22, .6] };
+/** how the dead stand: always, drawn for a fight or not */
+const EMPTY = new Set(['shamble', 'lurch', 'stiff']);
 export const STANCE = {
+  // the infected dead: bent forward, head lolling to one side, both hands reaching out low and clawed (no weapon)
+  shamble: { hip: [0, -.07, 0], turn: [-.1], body: [.3, -.1, .08], head: [-.12, .1, .34], fl: [.08, 0, .16, 0, .1], fr: [-.13, 0, -.14, .3, .6], r: [-.12, .44, .5], er: [-.6, -1, .1], l: [.16, .36, .46], el: [.6, -1, .1], sh: [.03, 0, .03] },
+  // the same dead, one arm hanging and the other clawing for somebody
+  lurch: { hip: [.02, -.09, 0], turn: [.22], body: [.34, .2, -.16], head: [-.1, -.1, -.26], fl: [.1, 0, .2, 0, .25], fr: [-.12, 0, -.16, .35, .9], r: [-.17, .36, .52], er: [-.7, -1, .1], l: [.2, -.04, .12], el: [.7, -.6, -.4], sh: [.04, 0, -.02] },
+  // a stiff corpse: bolt upright, both arms straight out in front
+  stiff: { hip: [0, 0, 0], body: [-.02, 0, 0], head: [.02, 0, 0], fl: [.07, 0, .01, 0, .05], fr: [-.07, 0, .01, 0, .05], r: [-.13, .42, .62], er: [-.3, -1, 0], l: [.13, .42, .62], el: [.3, -1, 0] },
   none: {},
   carry: { r: [-.2, .1, .22], er: [-.5, -1, -.4], wr: [0, 1, .1] },
   fist: { ...APART, r: [-.12, .26, .2], l: [.08, .3, .3], er: [-.5, -1, -.1], el: [.5, -1, -.1] },
@@ -240,12 +248,12 @@ export class Mover {
     const stiff = MOVES[this.pose].stiff; if (!stiff) alive(P, this.t, this.planted); }
   /** speed: how fast the figure goes over the ground, in its own heights of 1.7 a second */
   update(dt, speed = 0) { this.t += dt; const P = this.next, kind = this.legless ? 'walk' : this.how ?? (speed > 2.1 ? 'run' : 'walk'); this.go += ((speed > .05 ? 1 : 0) - this.go) * min(1, dt * 11); this.run += ((kind === 'run' ? 1 : 0) - this.run) * min(1, dt * 7); if (speed > .05) { const c = kind === 'run' || kind === 'walk' ? CYCLE.walk + (CYCLE.run - CYCLE.walk) * this.run : CYCLE[kind]; this.stride += speed * dt / (c * (this.legless ? .8 : this.small)); }
-    const held = this.ready || this.held === 'carry' || this.held === 'book' ? this.held : this.held === 'staff' || this.held === 'spear' ? 'staff' : 'none', M = this.move;
+    const held = this.ready || this.held === 'carry' || this.held === 'book' || EMPTY.has(this.held) ? this.held : this.held === 'staff' || this.held === 'spear' ? 'staff' : 'none', M = this.move;
     if (M) { const before = M.t; M.t += dt * M.speed; while (M.hits.length && M.t >= M.hits[0] && before <= M.hits[0]) { M.hits.shift(); M.hit?.(); } moment(P, M.name, M.t, this.held); if (M.t >= lasts(M.name) && !MOVES[M.name].loop) { if (!MOVES[M.name].hold || this.rest) { this.move = null; } M.done?.(); M.done = null; } }
     else if (this.rest && MOVES[this.rest]) moment(P, this.rest, MOVES[this.rest].loop ? this.t : 99, this.held);
     else if (this.pose && !this.ready) this.standing(P, held);
     else { put(mix(P, REST, REST, 0), held === 'none' && this.idle ? this.idle : STANCE[held] ?? {}); breath(P, this.t); }
-    if (this.go > .01 && !M && !(this.rest && this.rest !== 'guard')) { const G = this.tmp, g = (k) => gait(put(mix(k === 'run' && this.run < .99 ? copy(REST) : G, REST, REST, 0), {}), k, this.stride, this.sheathed && !this.ready ? 'none' : this.held, this.small); let W; if (kind === 'walk' || kind === 'run') { W = this.run > .99 ? g('run') : g('walk'); if (this.run > .01 && this.run < .99) mix(W, W, g('run'), this.run); } else W = g(kind); mix(P, P, W, ease(min(1, this.go))); }
+    if (this.go > .01 && !M && !(this.rest && this.rest !== 'guard')) { const G = this.tmp, g = (k) => gait(put(mix(k === 'run' && this.run < .99 ? copy(REST) : G, REST, REST, 0), {}), k, this.stride, this.sheathed && !this.ready ? 'none' : this.held, this.small); let W; if (kind === 'walk' || kind === 'run') { W = this.run > .99 ? g('run') : g('walk'); if (this.run > .01 && this.run < .99) mix(W, W, g('run'), this.run); } else W = g(kind); if (EMPTY.has(this.held)) for (const k of ['r', 'er', 'l', 'el', 'head', 'body']) W[k] = [...(STANCE[this.held][k] ?? REST[k])]; /* the dead walk with their arms out */ mix(P, P, W, ease(min(1, this.go))); }
     this.fade = min(1, this.fade + dt / this.over); if (this.fade < 1) mix(this.aim, this.was, P, ease(this.fade)); else mix(this.aim, P, P, 0); const N = this.swing(dt); if (!(this.pose && MOVES[this.pose].stiff)) N.shut[0] = blink(this, N.shut[0]); return N; }
   /** Follows the pose with some give, instead of being in it at once. */
   swing(dt) { const N = this.now, A = this.aim, set = !this.pace || dt <= 0 || dt > .3 || (this.pose && MOVES[this.pose].stiff && !this.move); this.pace ??= Object.fromEntries(Object.keys(LOOSE).map((k) => [k, REST[k].map(() => 0)]));

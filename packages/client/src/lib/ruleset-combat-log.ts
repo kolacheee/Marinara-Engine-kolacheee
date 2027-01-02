@@ -41,6 +41,8 @@ export function rulesetDeclaredText(
 }
 
 export interface RulesetCombatNames {
+  /** Nobody of the party dies in this game: whoever would is told as out of the fight. */
+  spared?: (id?: string) => boolean;
   /** A combatant by id, or an empty string for an id the fight does not hold. */
   combatant: (id?: string) => string;
   condition: (id: string) => string;
@@ -118,7 +120,9 @@ export function rulesetCombatNames(
   };
   const valued = definition.combat?.dying?.kind === "value" ? definition.combat.dying : undefined;
   const trackLabel = lookup(definition.sheet.live.tracks);
+  const party = new Set(view.combatants.filter((one) => one.side === "party").map((one) => one.id));
   return {
+    spared: (id) => !!view.spares && !!id && party.has(id),
     distance: (cells) => rulesetDistanceText(cells, distance, t),
     height: (levels) => {
       // The ruleset's own words for both, so a fall reads the same wherever the line is printed.
@@ -778,6 +782,9 @@ export function rulesetCombatEventLine(
       return key("skipDazed", { actor: names.combatant(event.actorId) });
     case "heal":
       if (event.blocked) return key("healBlocked", { target: names.combatant(event.targetId) });
+      // ("recovers 0 from Mother's Touch" told a roll that helped nobody: Werewolf playtest, 2027-01-01)
+      if (event.label && (event.gained ?? event.amount) <= 0)
+        return key("healNothing", { target: names.combatant(event.targetId), label: event.label });
       return key(event.label && event.sourceId ? "healBy" : "heal", {
         target: names.combatant(event.targetId),
         ...(event.label && event.sourceId ? { actor: names.combatant(event.sourceId), label: event.label } : {}),
@@ -1253,6 +1260,24 @@ export function rulesetCombatEventLine(
         label: event.label,
         items: event.labels.join(", "),
       });
+    case "studied": {
+      const fact = (name: string, types: string[]) =>
+        types.length ? [t(`game.combat.ruleset.studied.${name}`, { types: types.join(", ") })] : [];
+      return key("studied", {
+        actor: names.combatant(event.actorId),
+        target: names.combatant(event.targetId),
+        facts: [
+          t("game.combat.ruleset.studied.defense", { defense: defenseText(names, event.defense) }),
+          ...(event.weakest ? [t("game.combat.ruleset.studied.weakest", { save: names.save(event.weakest) })] : []),
+          ...fact("vulnerable", event.vulnerable),
+          ...fact("resist", event.resist),
+          ...fact("immune", event.immune),
+          ...(event.vulnerable.length + event.resist.length + event.immune.length
+            ? []
+            : [t("game.combat.ruleset.studied.plain")]),
+        ].join("; "),
+      });
+    }
     case "massiveDeath":
       return key("massiveDeath", { actor: names.combatant(event.actorId) });
     case "letFall":
@@ -2130,7 +2155,7 @@ export function rulesetCombatEventLine(
         ...(event.with ? { with: event.with } : {}),
       });
     case "opportunity":
-      return key("opportunity", {
+      return key(event.answer ? "opportunityAnswer" : "opportunity", {
         actor: names.combatant(event.actorId),
         target: names.combatant(event.targetId),
         label: event.label,
@@ -2292,6 +2317,18 @@ export function rulesetCombatEventLine(
       });
     case "dying": {
       if (event.result === "stable") return key("dyingStable", { actor: names.combatant(event.actorId) });
+      if (event.result === "dead" && names.spared?.(event.actorId))
+        return event.rolls.length > 0 && !event.harmed
+          ? key("dyingOutRoll", {
+              actor: names.combatant(event.actorId),
+              roll: rulesetRollText(
+                { ...event, modifier: 0, total: event.total ?? event.kept },
+                t,
+                bonusNamer(names, t),
+              ),
+              difficulty: event.difficulty,
+            })
+          : key("dyingOut", { actor: names.combatant(event.actorId) });
       if (event.harmed)
         return key(event.result === "dead" ? "dyingHarmedDead" : "dyingHarmed", {
           actor: names.combatant(event.actorId),
@@ -2341,6 +2378,10 @@ export function rulesetCombatEventLine(
           ? key("dyingValueRecoveryRescued", { actor, ...roll, ...paid })
           : key("dyingValueRescued", { actor, ...paid });
       }
+      if (event.result === "dead" && names.spared?.(event.actorId))
+        return event.cause === "recovery" && roll
+          ? key("dyingValueRecoveryOut", { actor, ...roll })
+          : key("dyingOut", { actor });
       if (event.result === "dead") {
         if (event.cause === "recovery" && roll) return key("dyingValueRecoveryDead", { actor, ...roll });
         // Doomed brought the limit down to where they stand; any other death is at the number it reached.
@@ -2392,6 +2433,7 @@ export function rulesetCombatEventLine(
     }
     case "dyingStep": {
       const actor = names.combatant(event.actorId);
+      if (event.result !== "lives" && names.spared?.(event.actorId)) return key("dyingOut", { actor });
       if (!event.roll) return key("dyingStepDead", { actor, step: event.step });
       return key(event.result === "lives" ? "dyingStepLives" : "dyingStepDies", {
         actor,

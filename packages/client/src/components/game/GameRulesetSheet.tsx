@@ -13,6 +13,7 @@ import { useQueries } from "@tanstack/react-query";
 import { Check, Minus, Pencil, Plus, Sparkles, X } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation as useUiTranslation } from "react-i18next";
+import { showConfirmDialog } from "../../lib/app-dialogs";
 import { toastError } from "../../lib/error-text";
 import {
   rulesetConditionIcons,
@@ -26,9 +27,10 @@ import {
   readRulesetPartySheet,
   rulesetSheetStamp,
   defaultRulesetSheetBuild,
-  evaluateRulesetSheet,
+  evaluateRulesetSheetLive,
   readRulesetLive,
   rulesetAdvancementDue,
+  rulesetLiveAfterLevel,
   rulesetDefenseNow,
   RULESET_PROGRESS_MAX,
   rulesetKeptCalls,
@@ -133,8 +135,9 @@ function SheetFill({
     </div>
   );
 }
+/** As low as the step buttons beside it; the sides keep the field's own padding. */
 const numberInputClass =
-  "w-10 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--card)] px-1 py-0.5 text-center text-xs tabular-nums text-[var(--foreground)]";
+  "mari-chrome-field mari-chrome-field--compact h-6 min-h-0 w-14 shrink-0 py-0 text-center tabular-nums";
 const chipClass =
   "rounded-full border px-2 py-0.5 text-[0.6875rem] transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -521,6 +524,8 @@ export interface GameRulesetSheetProps {
   buildOnly?: boolean;
   /** A note shown above the editor while a draft is open. */
   draftNotice?: string | null;
+  /** Whether the editor holds changes that are not saved. */
+  onUnsaved?: (unsaved: boolean) => void;
   /** A new draft was opened, so a note about an earlier one no longer applies. */
   onDraftStart?: () => void;
   /** What the character holds, which a value reading their items (`itemStat`) shows. */
@@ -559,6 +564,7 @@ export function GameRulesetSheet({
   onRest,
   onRestOffers,
   startEditing: openEditing = false,
+  onUnsaved,
 }: GameRulesetSheetProps) {
   const [savingLive, setSavingLive] = useState(false);
   const readOnly = locked || buildOnly || savingLive;
@@ -570,6 +576,12 @@ export function GameRulesetSheet({
   const text = useSheetRulesetText(definition);
   const [tab, setTab] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ envelope: RulesetSheetEnvelope; sheetBase?: HostSheetBase } | null>(null);
+  // A level built and not saved yet is asked about before the window closes on it.
+  const unsaved = !!draft && JSON.stringify(draft.envelope.build) !== JSON.stringify(envelope?.build);
+  useEffect(() => {
+    onUnsaved?.(unsaved);
+    return () => onUnsaved?.(false);
+  }, [onUnsaved, unsaved]);
   const [isSaving, setIsSaving] = useState(false);
   const [spending, setSpending] = useState(false);
   const [restNotice, setRestNotice] = useState<string | null>(null);
@@ -590,8 +602,8 @@ export function GameRulesetSheet({
   // Against the live state as it stands, so a value that reads a track or a pool shows what it is now,
   // and against what the character holds, so one that reads their items does too.
   const evaluated = useMemo(
-    () => evaluateRulesetSheet(definition, build, items ? { ...resolved, items } : resolved),
-    [definition, build, items, resolved],
+    () => evaluateRulesetSheetLive(definition, build, live, items),
+    [definition, build, items, live],
   );
 
   // The level a pool's slots are cast at, for one that names its own (5e's pact slots).
@@ -677,6 +689,9 @@ export function GameRulesetSheet({
     if (pending) waitForLive(pending.then(() => notice));
     else setRestNotice(notice);
   };
+  // A rest is asked about first: it goes onto the sheet as it stands once that is answered.
+  const applyRef = useRef(apply);
+  applyRef.current = apply;
 
   /** Typing a pool value straight in is the same move as spending or restoring the difference, so
    *  it stays sparse: a value back at its default drops out and follows the maximum again. */
@@ -852,6 +867,10 @@ export function GameRulesetSheet({
     setIsSaving(true);
     try {
       await onEnvelopeSave(draft.envelope, draft.sheetBase);
+      // What a level brings is there to use: one more spell slot, and that much more health.
+      // (also where the experience for it was set in the same draft: D&D playtest N86, 2027-01-01)
+      const grown = buildOnly ? null : rulesetLiveAfterLevel(definition, build, draft.envelope.build, live, items);
+      if (grown) await onLiveChange(grown);
       setDraft(null);
     } catch {
       // The host reports the failure; the draft stays open so nothing typed is lost.
@@ -959,7 +978,7 @@ export function GameRulesetSheet({
             items={items}
             levelUp={!!due}
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 rounded-lg bg-[var(--card)] py-2">
             <button
               type="button"
               onClick={() => void saveDraft()}
@@ -1451,7 +1470,8 @@ export function GameRulesetSheet({
                           name: text(entry.label),
                           who: cardName,
                         })}
-                        className="w-full min-w-0 resize-y rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]"
+                        compact
+                        className="w-full min-w-0"
                       />
                     </label>
                   ))}
@@ -1471,7 +1491,7 @@ export function GameRulesetSheet({
                           name: text(state.label),
                           who: cardName,
                         })}
-                        className="w-full min-w-0 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]"
+                        className="mari-chrome-field mari-chrome-field--compact w-full min-w-0"
                         options={state.values.map((value) => ({
                           value,
                           label: text(state.valueLabels?.[value] ?? value),
@@ -1490,15 +1510,22 @@ export function GameRulesetSheet({
                         key={rest.id}
                         type="button"
                         disabled={settled}
-                        onClick={() => {
+                        onClick={async () => {
                           if (settled) return;
+                          const sure = await showConfirmDialog({
+                            title: localizeUi("game.ruleset.sheet.restConfirmTitle", { name: text(rest.label) }),
+                            message: localizeUi("game.ruleset.sheet.restConfirmMessage", { who: cardName }),
+                            confirmLabel: localizeUi("game.ruleset.sheet.restConfirm"),
+                          });
+                          if (!sure) return;
                           const owns = new Set(rulesetRestDiceEntries(rest.dice).map((entry) => entry.pool));
                           const picked = Object.fromEntries(
                             Object.entries(restDice).filter(([pool, count]) => owns.has(pool) && count > 0),
                           );
                           const diceFrom = Object.keys(picked).length > 0 ? picked : undefined;
                           setRestDice({});
-                          if (!onRest) return apply({ op: "rest", rest: rest.id, ...(diceFrom ? { diceFrom } : {}) });
+                          if (!onRest)
+                            return applyRef.current({ op: "rest", rest: rest.id, ...(diceFrom ? { diceFrom } : {}) });
                           // The features ticked for this rest, with the spent pools picked for each.
                           const recover = (restOffers[rest.id] ?? []).flatMap((offer) => {
                             const chosen = restRecover[`${rest.id}/${offer.name}`];
@@ -1536,7 +1563,7 @@ export function GameRulesetSheet({
                               name: text(pool.label),
                               who: cardName,
                             })}
-                            className="w-12 rounded border border-[var(--border)] bg-transparent px-1 py-0.5 text-center"
+                            className={numberInputClass}
                           />
                           <span className="text-[var(--muted-foreground)]">/ {pool.value}</span>
                         </label>
@@ -1582,7 +1609,7 @@ export function GameRulesetSheet({
                                         feature: text(offer.name),
                                         who: cardName,
                                       })}
-                                      className="w-12 rounded border border-[var(--border)] bg-transparent px-1 py-0.5 text-center"
+                                      className={numberInputClass}
                                     />
                                     <span className="text-[var(--muted-foreground)]">/ {pool.spent}</span>
                                   </label>

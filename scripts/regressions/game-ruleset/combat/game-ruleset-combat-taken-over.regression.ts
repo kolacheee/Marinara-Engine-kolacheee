@@ -10,6 +10,7 @@ import {
   createRulesetEncounter,
   recoverRulesetAmmo,
   rulesetArmAsTold,
+  rulesetDisarmAsTold,
   rulesetRangeAsNamed,
   rulesetSheetBuildSchema,
   rulesetToldArm,
@@ -63,6 +64,7 @@ const armed = (name: string, blows: string[] = []) => {
   if (told) rulesetArmAsTold(definition, foe, told);
   return foe.actions.filter((action) => action.damage && !action.reaction);
 };
+const labelsOf = (foe: RulesetCombatant) => foe.actions.map((action) => action.label);
 const labels = (name: string, blows?: string[]) => armed(name, blows).map((action) => action.label);
 assert.ok(labels("Bald ghoul").includes("Baseball bat") && labels("Bald ghoul").includes("Pistol"));
 assert.ok(labels("Ghoul with a tire iron").includes("Tire iron"));
@@ -78,6 +80,21 @@ const torch = armed("Torchman").find((action) => action.label === "Torch")!;
 assert.equal(torch.damage!.type, "fire");
 assert.equal(torch.damage!.count, 2, "a torch is no club");
 // Told with a weapon unlike any the creature has, it gets that weapon beside its own.
+// What its bestiary entry throws once is left at home as well, unless the story spoke of it.
+for (const [words, kept] of [
+  ["", false],
+  ["a club and a gas grenade", true],
+] as const) {
+  const guard = fighter(definition);
+  guard.actions.push({
+    ...structuredClone(guard.actions.find((action) => action.label === "Baseball bat")!),
+    id: "gas",
+    label: "Gas grenade",
+    uses: { per: "encounter", count: 1 },
+  });
+  rulesetArmAsTold(definition, guard, rulesetToldArm("Farid Lindgren", ["Club swing"])!, words);
+  assert.equal(labelsOf(guard).includes("Gas grenade"), kept);
+}
 const spines = fighter(definition);
 spines.actions = spines.actions.filter((action) => action.label === "Baseball bat");
 spines.actions[0]!.label = "Bone spurs";
@@ -101,6 +118,18 @@ for (const name of ["Stun baton guard", "Fomor guard (baton)"]) {
 }
 assert.equal(rulesetToldArm("Pistol guard")?.name, "Pistol");
 assert.equal(rulesetToldArm("Iron Guard"), undefined);
+assert.equal(rulesetToldArm("Miner with a rusty pick")?.arm, "axe");
+assert.equal(rulesetToldArm("Thief", ["Pick a pocket", "Lock pick"]), undefined);
+// ── Told as unarmed, it leaves its weapons at home, and keeps them where it has no other blow ──
+{
+  const thug = fighter(definition);
+  thug.actions = thug.actions.filter((action) => action.label === "Baseball bat");
+  rulesetDisarmAsTold(thug);
+  assert.deepEqual(labelsOf(thug), ["Baseball bat"]);
+  thug.actions.push({ ...structuredClone(thug.actions[0]!), id: "fist", label: "Fist", bare: true });
+  rulesetDisarmAsTold(thug);
+  assert.deepEqual(labelsOf(thug), ["Fist"]);
+}
 // ── A made-up gun is fired from afar, by its name ──
 const shoots = (label: string) => {
   const foe = fighter(definition);

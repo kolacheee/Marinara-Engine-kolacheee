@@ -112,6 +112,14 @@ export function rollGameHurt(difficulty: string, day: number, random: () => numb
 export const gameHurtShare = (hurts: readonly GameHurt[], stat: MarinaraStat): number =>
   hurts.some((hurt) => GAME_HURT_STAT[hurt.part] === stat) ? 1 - GAME_HURT_PCT : 1;
 
+/** A fighter's numbers as their injuries leave them: what the next fight starts with and the Status page shows. */
+export function applyGameHurts(stats: Record<MarinaraStat, number>, hurts: readonly GameHurt[]): void {
+  for (const hurt of hurts) {
+    const stat = GAME_HURT_STAT[hurt.part];
+    stats[stat] = Math.round(stats[stat] * gameHurtShare([hurt], stat));
+  }
+}
+
 const TAG = /\[hurt:([^[\]]*)\]/giu;
 
 /** The cards after a reply's `[hurt: who= part= what= days= scar=]`, `care="yes"` and `healed="yes"`. A retelling of

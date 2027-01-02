@@ -31,7 +31,9 @@ import {
   readWorldLedger,
   worldGroundCells,
   worldGroundLooks,
+  worldIsSite,
   worldLastListedPlace,
+  worldPlaceForTag,
   worldOverworldHere,
   worldPresent,
   worldRoute,
@@ -272,6 +274,30 @@ try {
   assert.equal(worldLastListedPlace(game, present, [...way, told("Bridge Gate")]).name, next);
   assert.equal(worldLastListedPlace(game, present, [...way, told("The Old Mill Yard")]).name, next);
   assert.equal(worldLastListedPlace(game, present, [...way, told("A Hollow in the Gorse")]).name, from);
+  // Home from a barrow by a spot of the town: by the town in its name, or by the size it is told with (playtests N36).
+  const site = world.places.find((place) => place.rank === undefined && worldIsSite(game, place.id));
+  const out = [told(from), told(site?.name ?? "The road to nowhere at all"), told("King's Road")];
+  const market = worldLastListedPlace(game, present, [...out, told(`${next} Market`)]);
+  assert.equal(market.name, next);
+  assert.deepEqual([...market.since], [`${next} market`.toLowerCase()], "a spot roamed to before it is left");
+  assert.notEqual(worldLastListedPlace(game, present, [...out, told(`${next} Road`)]).name, next);
+  const size = worldPlaceForTag(game, from)!.size!;
+  const sized = (name: string) => `[place: name="${name}" size="${size}" result="ok"]`;
+  assert.equal(worldLastListedPlace(game, present, [...out, sized("East Gate"), sized("Market Close")]).name, from);
+  const other = settlements.find((place) => worldPlaceForTag(game, place.name)!.size !== size);
+  // A spot told before the party left is home in its own town, whatever size it is told with (playtest N46).
+  if (other && site) {
+    const cut = `[place: name="Red Cut" size="${worldPlaceForTag(game, other.name)!.size}" result="ok"]`;
+    const trail = '[place: name="Boot Trail" out="yes" result="ok"]';
+    assert.equal(worldLastListedPlace(game, present, [cut, told(site.name), trail, cut]).name, undefined, "the start");
+    assert.equal(worldLastListedPlace(game, present, [told(from), cut, told(site.name), trail, cut]).name, from);
+  }
+  if (other)
+    assert.equal(
+      worldLastListedPlace(game, present, [told(from), told(`The road to ${other.name}`), sized("East Gate")]).name,
+      from,
+      "a gate of the size of the town it left is not the next town's",
+    );
 
   // ── Routes ──
   assert.equal(worldRoute(world, start.id, start.id), null, "nowhere to walk");
@@ -327,6 +353,10 @@ try {
   assert.equal(new Set(on.ways).size, on.ways.length, "each way once");
   assert.match(worldWalkText(game, on), new RegExp(`from ${start.name} to `, "u"));
   assert.match(worldWalkText(game, on), /Do not record those days again/);
+  // A night camp set upon where the party already was is no journey: no place and no days of its own.
+  const camp = { ...on, id: "camp-3-5-8", from: on.to, days: 0, ways: [], at: { x: 0, y: 0 } };
+  assert.match(worldWalkText(game, camp, true), /made camp .* travelled nowhere/u);
+  assert.equal(worldWalkTags(game, camp) + worldWalkTags(game, { ...camp, at: undefined }), "");
   // A walk that meets foes on the way has them on the last stretch, with no roadside [place] of their own.
   assert.doesNotMatch(worldWalkText(game, on), /last stretch/);
   assert.match(worldWalkText(game, on, true), /last stretch of the road.*no \[place\] tag/);

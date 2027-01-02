@@ -23,7 +23,7 @@ interface GameMenuState {
   /** The party member the Equipment, Skills and Status pages show. */
   memberId: string | null;
   /** The Company page's tab. */
-  companyTab: "overview" | "property" | "hiring";
+  companyTab: "overview" | "property" | "hiring" | "ships" | "beds";
   setCompanyTab: (tab: GameMenuState["companyTab"]) => void;
   open: (page: GameMenuPage | "main", memberId?: string) => void;
   /** Escape and the Back button: a page opened from the menu goes back to it, anything else to the game. */
@@ -34,7 +34,7 @@ interface GameMenuState {
   acting: boolean;
   setActing: (acting: boolean) => void;
   /** Where the 3D view on screen has the party: the town and its quarter, or the nearest place. */
-  spot: { name: string; detail?: string } | null;
+  spot: { name: string; detail?: string; weather?: string | null } | null;
   /** A place picked on the Map page: the region map glides to it and shows its card once it is on screen; an
    *  empty name asks for the whole region around the party. */
   showPlace: string | null;

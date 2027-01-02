@@ -60,6 +60,8 @@ const briefPlace = z
     note: promptSafeText(240).optional(),
     /** Where the party starts. */
     start: z.literal(true).optional(),
+    /** A settlement nobody lives in any more: it stands in ruins, with no shops and no people. */
+    abandoned: z.boolean().optional(),
     /** The lore entries this place comes from (canon), when it was read from the player's lore. */
     lore: z.array(z.string().max(64)).max(20).optional(),
   })
@@ -82,6 +84,23 @@ const briefGroup = z
     hidden: z.boolean().optional(),
     allies: z.array(placeName).max(8).default([]),
     rivals: z.array(placeName).max(8).default([]),
+    /** Who leads it, as the setting names them ("CPT Andrés Hartley"). Survivor groups, gangs and crews take it. */
+    leader: promptSafeText(80).optional().catch(undefined),
+    /** Its other named people, as the setting names them; the world fills in the rest of its people. */
+    members: z.array(promptSafeText(80)).max(12).optional().catch(undefined),
+    /** How many people it has, when the setting says. */
+    size: z.coerce.number().int().min(1).max(1_000_000).optional().catch(undefined),
+    /** The building or ground inside its seat that it holds ("The Quad"). */
+    base: promptSafeText(80).optional().catch(undefined),
+    /** How it meets outsiders, for a group that holds out on its own (survivors, gangs, crews). */
+    temper: z.enum(["friendly", "wary", "hostile", "raiders"]).optional().catch(undefined),
+    /** How its leader and named members look, as the setting describes them ("a stout grey-haired woman with an eyepatch"):
+     *  their 3D figure and the Game Master follow it (the owner, 2027-01-02). */
+    looks: z
+      .array(z.object({ name: promptSafeText(80), look: promptSafeText(300) }).strict())
+      .max(13)
+      .optional()
+      .catch(undefined),
     /** The lore entries it comes from, when read from the player's lore. */
     lore: z.array(z.string().max(64)).max(20).optional(),
   })
@@ -379,6 +398,8 @@ export const worldBriefSchema = z
           WORLD_BRIEF_LIMITS.allPeopleNames,
         { message: `At most ${WORLD_BRIEF_LIMITS.allPeopleNames} people's names in total` },
       ),
+    /** The world overview the game's setup wrote about this map: the distances it tells between its places are laid on the map. */
+    overview: promptSafeText(3000).optional(),
   })
   .strict();
 

@@ -237,8 +237,11 @@ export function parseInventoryTagBody(body: string): InventoryTagRequest | null 
 
   // A payment or an earning names its coins as an amount ("5 gold"), or as an item and a count.
   const amount =
-    action === "pay" || action === "earn" ? /^(\d{1,9})\s*(\S.*)$/.exec(values.get("amount")?.trim() ?? "") : null;
-  const listed = amount ? amount[2]! : (values.get("items") ?? values.get("item") ?? "");
+    action === "pay" || action === "earn" ? /^(\d{1,9})\s*(\D.*)?$/.exec(values.get("amount")?.trim() ?? "") : null;
+  // (a bare "200" is that many of the game's own coin)
+  const listed = amount
+    ? (amount[2] ?? values.get("items") ?? values.get("item") ?? "coins")
+    : (values.get("items") ?? values.get("item") ?? "");
   const items = listed
     .split(",")
     .map((item) => cleanName(unquote(item)))
@@ -442,7 +445,10 @@ export function readResolvedInventoryTagBody(body: string): ResolvedInventoryTag
     ok: result === "ok",
     ...(result === "ok" && Number.isFinite(now) ? { now } : {}),
     ...(reason && result !== "ok" ? { reason } : {}),
-    ...(price && result === "ok" && (action === "buy" || action === "sell") ? { price } : {}),
+    // (and what one the purse is too light for would have cost)
+    ...(price && (result === "ok" || reason === "cannot-afford") && (action === "buy" || action === "sell")
+      ? { price }
+      : {}),
     // A buy held for a warning keeps its seller too (1.802), for the day's count of them.
     ...(values.get("seller")?.trim() && (result === "ok" || reason === "held")
       ? { seller: values.get("seller")!.trim() }

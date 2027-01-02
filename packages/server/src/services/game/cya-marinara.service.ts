@@ -2,10 +2,13 @@
 // party off its cards as Turn-Based makes it, the foes off the bestiary (the land's, the room's, or the story's read by
 // the game's model), and what the fight earned onto the cards, the bags and the game once it ends.
 import {
+  toldFoeEnemies,
+  type ToldFoe,
   CYA_MARINARA_PROVIDER,
   CYA_PLACE_OPENINGS,
   activeGamePartyCards,
   assignCombatTactics,
+  combatWeatherEffects,
   companySplitFightCards,
   MARINARA_CONSUMABLES,
   MARINARA_DAMAGE_TYPES,
@@ -41,6 +44,7 @@ import {
   type CyaState,
   type MarinaraBestiarySetting,
   type MarinaraEncounterFoe,
+  type MarinaraLevelUp,
   type MarinaraFighter,
   type MarinaraFoeBrief,
   type GameInventoryCoin,
@@ -51,6 +55,7 @@ import {
   marinaraOwnedAmmo,
   marinaraOwnsWoundingAmmo,
   toldAbsent,
+  toldOutInSpace,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
@@ -80,6 +85,8 @@ import { marinaraPickReasons } from "./marinara-director.service.js";
 import { marinaraFightEnd, marinaraFightStart } from "./marinara-fight-start.service.js";
 import { regionFightMenu, regionFightPlan, regionSpawnGame } from "./region-spawns.service.js";
 import { latestStoryFight, storyFightPromptText } from "./story-fight.service.js";
+import { resolveCombatWeather } from "./weather.service.js";
+import { gameFightWeather } from "./world-weather.service.js";
 import { buildPartyNpcId } from "../generation/game-party-utils.js";
 
 // The AI reasons log stays on for every fight (playtesting rule): each pick the Engine makes for a fighter, written out.
@@ -99,6 +106,8 @@ interface MarinaraCyaKept {
   seed: string;
   dungeonFight?: { key: string; area: number } | null;
   walkId?: string;
+  /** Who the story told of and the party's strength left no room for. */
+  stayedOut?: string[];
   /** What has left the bags so far of what the fight spent. */
   paid?: CyaMarinaraSpent;
 }
@@ -195,6 +204,26 @@ export function marinaraCyaCastPrompt(
       ].join("\n\n"),
     },
   ];
+}
+
+/** The foes the setup wrote, held to who and how many the story told. */
+export function marinaraBriefsAsTold(
+  told: readonly ToldFoe[],
+  briefs: readonly MarinaraFoeBrief[],
+): MarinaraFoeBrief[] {
+  const taken = new Set(briefs.map((one) => one.id));
+  return toldFoeEnemies(told, briefs as unknown as Array<Record<string, unknown>>)
+    .slice(0, FOES_MAX)
+    .map((one) => {
+      let id = one.id as string | undefined;
+      for (let at = 1; !id; at++)
+        if (!taken.has(`foe${at}`)) {
+          id = `foe${at}`;
+          taken.add(id);
+        }
+      const { armed: _armed, unarmed: _unarmed, toldHealth: _toldHealth, ...brief } = one;
+      return { ...brief, id } as unknown as MarinaraFoeBrief;
+    });
 }
 
 /** Reads the model's answer against the bestiary menu: a family the setting lacks fights by its tier alone. */
@@ -415,6 +444,7 @@ async function settledFoes(game: CyaGame, setting: MarinaraBestiarySetting) {
     held,
     dungeonFight,
     note,
+    told,
     placeFoes: null,
     menu: listed,
     others: marinaraBestiaryBeyond(setting, level, listed),
@@ -441,6 +471,22 @@ async function partyOf(game: CyaGame) {
   if (player && !cards.some((card) => nameKey(card.name) === nameKey(player)))
     members.unshift({ id: "persona:player", name: player });
   return { members, player };
+}
+
+/** ", now level 2 (HP +2, Skill +1)": what the level brought, as the other styles' spoils say it. */
+function levelTold(ups: readonly MarinaraLevelUp[], level: number): string {
+  if (!ups.length) return "";
+  const grew = new Map<string, number>();
+  const add = (name: string, by: number | undefined) => by && grew.set(name, (grew.get(name) ?? 0) + by);
+  for (const up of ups) {
+    add("HP", up.pools?.hp);
+    add("MP", up.pools?.mp);
+    for (const [stat, by] of Object.entries(up.gains))
+      if (stat !== "hp" || !up.pools?.hp) add(stat === "hp" ? "HP" : `${stat[0]!.toUpperCase()}${stat.slice(1)}`, by);
+  }
+  const said = [...grew].map(([name, by]) => `${name} +${by}`).join(", ");
+  const grown = ups.every((up) => up.classOnly) ? ", and their class grew" : `, now level ${level}`;
+  return `${grown}${said ? ` (${said})` : ""}`;
 }
 
 export const cyaMarinaraRules: CyaRules = {
@@ -481,6 +527,10 @@ export const cyaMarinaraRules: CyaRules = {
         else logger.warn("[game/cya:marinara] chatId=%s: %s", chatId, asked.error);
       }
       if (!cast && settled.placeFoes) cast = { briefs: [], listens: [], openings: [] };
+      // As many as the story told, whatever the setup wrote (two dogs of the story were fought as one: live playtest,
+      // 2027-01-01).
+      else if (cast && settled.told?.length)
+        cast = { ...cast, briefs: marinaraBriefsAsTold(settled.told, cast.briefs) };
     }
     if (!cast)
       throw new CyaRefused("The fight could not be set up: nobody it is against could be made out. Try again.");
@@ -557,7 +607,15 @@ export const cyaMarinaraRules: CyaRules = {
       seed,
       dungeonFight: settled.dungeonFight,
       ...(settled.walkId ? { walkId: settled.walkId } : {}),
+      ...(started.stayedOut.length ? { stayedOut: started.stayedOut } : {}),
     };
+    const sky = await gameFightWeather(db, chatId, meta);
+    const weather = resolveCombatWeather(
+      sky.weather,
+      undefined,
+      toldOutInSpace(cast.scene) ? "exposed" : "sheltered",
+      sky.place,
+    );
     const state = createCyaMarinaraFight({
       id: `${chatId}:${game.anchor}`,
       seed: tacticsSeed,
@@ -566,12 +624,14 @@ export const cyaMarinaraRules: CyaRules = {
       playerRuns: playerRuns.length ? playerRuns : [started.party[0]!.id],
       profiles,
       difficulty: normalizeGameDifficulty(setup.difficulty),
+      ...(weather && combatWeatherEffects(weather).harmPercent ? { weather } : {}),
       place: cast.openings,
       coin: purse.marks,
       rations,
       items: marinaraCyaItems(stacks, cast.items),
       known: Array.isArray(meta.gameCyaKnown) ? (meta.gameCyaKnown as string[]) : [],
       listens: cast.listens,
+      stayedOut: started.stayedOut,
     });
     state.data = { ...state.data, mrpg: kept, ...(settled.look ? { look: settled.look } : {}) };
     // The room it is fought in, and the meeting on the road, are this fight's: fought once.
@@ -718,7 +778,7 @@ async function finishMarinaraCya(tx: DB, chatId: string, state: CyaState): Promi
         },
       });
       for (const grown of end.growth) {
-        const ups = grown.levelUps.length ? `, now level ${grown.level}` : "";
+        const ups = levelTold(grown.levelUps, grown.level);
         if (grown.xp) lines.push(`${grown.name} gains ${Math.round(grown.xp)} XP${ups}.`);
         if (grown.tamed) lines.push(`${grown.name} tamed ${grown.tamed}.`);
         if (grown.fallen) lines.push(`${grown.name} has fallen.`);
@@ -749,6 +809,10 @@ async function finishMarinaraCya(tx: DB, chatId: string, state: CyaState): Promi
     { metadataQueueHeld: true, touchUpdatedAt: false },
   );
 
+  if (kept.stayedOut?.length)
+    lines.push(
+      `Kept their distance and were never in the fight: ${kept.stayedOut.join(", ")}. They are unhurt and still about.`,
+    );
   const { spent, items } = result;
   if (spent.coin) lines.push(`Paid out in bribes: ${spent.coin} marks' worth of coin.`);
   if (spent.rations) lines.push(`Food thrown to the beasts: ${spent.rations}.`);

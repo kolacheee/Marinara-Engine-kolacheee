@@ -4,8 +4,7 @@ import {
   applyGameInventoryOps,
   applyGameInventoryTags,
   dungeonFinds,
-  dungeonSetFor,
-  dungeonSetForPlace,
+  dungeonSetForHandMap,
   gameDungeonBeside,
   gameDungeonMapFromMetadata,
   gameDungeonMapFromPlaceMap,
@@ -14,12 +13,14 @@ import {
   gameDungeonUseLine,
   gameDungeonWalkFromMetadata,
   gameInventoryNameStem,
+  gameStoryFromMetadata,
   gameWorldKitFromMetadata,
   madeDungeonPatch,
   madeDungeonState,
   madeDungeonStateWithTag,
   madeDungeonWithTag,
   openGameDungeonThing,
+  placeMapWithResidents,
   readMadeDungeonTags,
   rollDieSecurely,
   worldCast,
@@ -31,9 +32,11 @@ import {
   type GameDungeonMap,
   type GameDungeonUse,
   type GameDungeonWalk,
+  type GameInventoryRulesetItem,
   type GameWorld,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
+import { trapHarm } from "./game-traps.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameHomeGatherCoins, gameHomeMoney } from "./game-homes.service.js";
@@ -41,7 +44,11 @@ import { commitGameInventoryChange, gameRulesetTurnsNativeItemsOff, loadGameInve
 import { gameTrapSkills } from "./dungeon-spawns.service.js";
 import { resolveChatSkillCheck, SkillCheckUntrainedError } from "./skill-check-resolution.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
+import { gameCompanionNames } from "./game-loyalty.service.js";
+import { gameRepliesBefore } from "./game-market.service.js";
+import { loadGameWorld } from "./game-world.service.js";
 import { partyHeld } from "./party-held.service.js";
+import { storyAhead } from "./story-ahead.service.js";
 
 /** A place's hand-made map as the party finds it now, or null when it has none the game can keep. */
 export function madeDungeonMap(
@@ -50,8 +57,16 @@ export function madeDungeonMap(
   placeId: string,
   at?: { name?: string; set?: DungeonSet; key?: string },
 ): GameDungeonMap | null {
-  const hand = worldPlaceMap(world, placeId);
-  if (!hand) return null;
+  const drawn = worldPlaceMap(world, placeId);
+  if (!drawn) return null;
+  const travelling = new Set(gameCompanionNames(metadata).map((name) => name.toLowerCase()));
+  const residents = (world.edits?.addedPeople ?? []).filter(
+    (person) => person.at === placeId && !travelling.has(person.name.trim().toLowerCase()),
+  );
+  const hand = placeMapWithResidents(
+    drawn,
+    residents.map((person) => person.id),
+  );
   const place = world.world.places.find((each) => each.id === placeId);
   const name = at?.name ?? place?.name ?? placeId;
   const family = worldKitArtFamily(gameWorldKitFromMetadata(metadata) ?? undefined);
@@ -60,7 +75,7 @@ export function madeDungeonMap(
     gameDungeonMapFromPlaceMap(
       hand,
       name,
-      at?.set ?? dungeonSetForPlace({ name, tags: place?.tags }, family) ?? dungeonSetFor(undefined, family),
+      at?.set ?? dungeonSetForHandMap({ name, tags: place?.tags }, family),
       crypto.randomUUID(),
       key,
       (person) => worldCast(world, person.replace(/-e?\d+$/u, "")).find((each) => each.id === person)?.name,
@@ -107,6 +122,37 @@ export function madeDungeonNamed(
   return place ? madeDungeonMap(world, metadata, place.id) : null;
 }
 
+/** Money a maker wrote as a bare number is so many of the world's own everyday coin (Sonnet builder playtest,
+ *  2026-12-31: "40" in a chest became an item named "40"). */
+function coinsWritten(written: string, money: Awaited<ReturnType<typeof gameHomeMoney>>): string {
+  if (!/^\s*\d+\s*$/u.test(written)) return written;
+  const coins = (money?.family ?? []).filter((coin) => !coin.rare);
+  const coin = coins[Math.floor(coins.length / 2)];
+  return coin ? `${written.trim()} ${coin.name}` : written;
+}
+
+/** The ruleset's item a maker's words name, unless it is a plain thing under a name of their own: the "Rime Lantern" a
+ *  quest is about was in the bag as "Lantern" (Sonnet builder playtest, 2027-01-02). */
+export function writtenItem(found: GameInventoryRulesetItem | undefined, written: string) {
+  if (!found || gameInventoryNameStem(found.name) === gameInventoryNameStem(written)) return found;
+  const does = found.slots || found.charges || found.toggle || found.binds || found.stack || DOES.test(written);
+  return does ? found : undefined;
+}
+const DOES =
+  /\b(?:potions?|elixirs?|draughts?|scrolls?|salves?|ointments?|antidotes?|tonics?|bandages?|medicines?|medkits?|kits?|rations?|arrows?|bolts?|bullets?|cartridges?|shells?|ammo|ammunition|bombs?|grenades?|oil|coins?)\b/iu;
+
+/** What the story gives with its next reply, by name: a finished step's reward is the party's already, so its key opens
+ *  (Sonnet builder playtest, 2027-01-01: the cook's key did nothing until one more message was sent). */
+async function storyGifts(db: DB, chatId: string): Promise<string[]> {
+  const chat = await createChatsStorage(db).getById(chatId);
+  const meta = parseMeta(chat?.metadata);
+  const world = meta.gameStory ? await loadGameWorld(db, chatId, meta) : null;
+  const story = gameStoryFromMetadata(meta, world);
+  if (!world || !story) return [];
+  const ahead = await storyAhead(db, chatId, meta, world, story, await gameRepliesBefore(db, chatId));
+  return [...(ahead?.prepend ?? "").matchAll(/\[inventory: action="add" item="([^"]+)"/gu)].map((gift) => gift[1]!);
+}
+
 /** The party opens a door or a chest of the map it is on. `forced` is the story's or the Game Master's say, whatever the
  *  lock and wherever on the map the party stands. */
 export async function useMadeDungeonThing(
@@ -146,9 +192,10 @@ export async function useMadeDungeonThing(
       picked = `${body.how === "pick" ? "picked the lock" : "forced it"} (${check.skill} ${check.total} against DC ${check.dc})`;
     }
   }
-  const [book, money] = await Promise.all([
+  const [book, money, gifts] = await Promise.all([
     loadGameInventoryItemBook(db, { chatId }, "game-master"),
     gameHomeMoney(db, chatId),
+    forced ? [] : storyGifts(db, chatId),
   ]);
   let refused: string | null = null;
   let did: GameDungeonUse | null = null;
@@ -169,21 +216,27 @@ export async function useMadeDungeonThing(
     const use = openGameDungeonThing(
       map,
       body.thing,
-      (key) => stacks.some((stack) => stem(stack.name) === stem(key) || (stack.item && stack.item === key)),
+      (key) =>
+        stacks.some((stack) => stem(stack.name) === stem(key) || (stack.item && stack.item === key)) ||
+        gifts.some((gift) => stem(gift) === stem(key)),
       forced || Boolean(picked),
     );
     did = use;
     if (!use?.ok || use.map === map) return same;
+    const harm = use.trap ? trapHarm(fresh, use.trap) : null;
+    if (harm) use.trap!.said = harm.said;
     let bag = stacks;
     const journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
     const left: string[] = [];
     const add = (written: string, count: number) => {
-      const item = book?.itemOf(written) ?? book?.itemNamed(written);
+      const item = book?.itemOf(written) ?? writtenItem(book?.itemNamed(written), written);
+      // (added by the maker's own name, which the ruleset must not read as its plain item again)
+      const rules = item || !book ? book : { ...book, itemNamed: () => undefined };
       const outcome = applyGameInventoryOps(
         bag,
         [{ op: "add", name: item?.name ?? written, ...(item ? { item: item.item } : {}), count, log: true }],
         undefined,
-        book,
+        rules,
         rollDieSecurely,
       );
       bag = outcome.stacks;
@@ -193,6 +246,7 @@ export async function useMadeDungeonThing(
     };
     for (const each of use.holds ?? []) add(each.item, each.count);
     if (use.money) {
+      use.money = coinsWritten(use.money, money);
       // As a story pays it: by the game's own coins, or as a thing by that name where it has none.
       const paid = applyGameInventoryTags(
         `[inventory: action="earn" amount="${use.money}"]`,
@@ -228,7 +282,12 @@ export async function useMadeDungeonThing(
       stacks: bag,
       journal,
       value: null,
-      metadata: { gameDungeonMap: use.map, gameDungeonWalk: walk, ...madeDungeonPatch(fresh, use.map, map) },
+      metadata: {
+        gameDungeonMap: use.map,
+        gameDungeonWalk: walk,
+        ...madeDungeonPatch(fresh, use.map, map),
+        ...(harm?.cards ? { gameCharacterCards: harm.cards } : {}),
+      },
     };
   });
   if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });

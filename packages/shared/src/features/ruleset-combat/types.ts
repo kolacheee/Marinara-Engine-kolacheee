@@ -1217,6 +1217,8 @@ export interface RulesetCombatAction {
   healsAll?: true;
   /** The kinds of harm it closes on a health track that keeps kinds (1.909). */
   healsKinds?: string[];
+  /** The live track that wears its healing out: a point less for each on the target, and one more there (1.953). */
+  fades?: string;
   /** The pool thrown for what it heals, a point or a level for each success (1.919). */
   healRoll?: { dice: number; target?: number };
   /** Each target won over by a contest of checks instead of a roll or a save (1.565): Telekinesis. */
@@ -2071,6 +2073,8 @@ export interface RulesetCombatContestResult {
   stabilizes?: true;
   /** Winning puts the target to flight, where it can be scared off: only an action a player described has it. */
   routs?: true;
+  /** Winning tells what the target is hard and easy to hurt with: only an action a player described has it. */
+  learns?: true;
   /** Dealt to the target as one plain amount, not a hit (1.862). */
   damage?: { dice?: string; flat?: number; type?: string };
 }
@@ -3784,6 +3788,18 @@ export type RulesetCombatEvent =
   | { type: "letFall"; actorId: string; condition: string; label?: string; labels: string[] }
   /** What a contest won took from its target (1.668), now lying at its winner's feet. */
   | { type: "takenAway"; actorId: string; targetId: string; label: string; labels: string[] }
+  /** What a player's described try found out about its target: how hard it is to hit, and what it fears and shrugs off. */
+  | {
+      type: "studied";
+      actorId: string;
+      targetId: string;
+      defense: number;
+      vulnerable: string[];
+      resist: string[];
+      immune: string[];
+      /** The save it is worst at, where a stat block names several. */
+      weakest?: string;
+    }
   | { type: "pickedUp"; actorId: string; label: string }
   /** The bare roll somebody hard to make out asks before anything aimed at them can land (1.918). */
   | {
@@ -4522,9 +4538,9 @@ export type RulesetCombatEvent =
   | { type: "flew"; actorId: string; from: number; to: number; cost: number; left: number }
   /** A flier taking off or landing where it stands (1.354). */
   | { type: "lift"; actorId: string; up: boolean }
-  /** A strike at somebody leaving this combatant's reach. The attack and the damage that follow are
-   *  their own events, exactly as they are on a turn. */
-  | { type: "opportunity"; actorId: string; targetId: string; label: string; budget: string }
+  /** A strike at somebody leaving this combatant's reach, or with `answer` at whoever did what an ability of its own
+   *  strikes back at. The attack and the damage that follow are their own events, exactly as they are on a turn. */
+  | { type: "opportunity"; actorId: string; targetId: string; label: string; budget: string; answer?: true }
   /** A roll that failed, thrown again for what its maker spent (1.918): what it came to the first time. */
   | { type: "rolledAgain"; actorId: string; targetId: string; label: string; total: number; defense: number }
   /** The fight was held open, and for whom. Everything those combatants then take is its own event,
@@ -5114,6 +5130,7 @@ export interface RulesetCombatOption {
     push?: number;
     snatches?: string;
     scares?: true;
+    learns?: true;
   };
   /** Rolling the sphere its actor is shut in (1.314): `condition` is the sphere's. */
   rollsSealed?: { condition: string; label: string };
@@ -5291,8 +5308,15 @@ export interface RulesetCombatOption {
    *  roll their own. */
   /** `worth` (1.382): in a symbol fight, what a hit is worth in harm with what either side's spends
    *  buy folded in, the misses' share included, so the chance times it is the attack's whole worth. */
-  /** `rollUnder` (1.893): where attacks are rolled at or under skill, the number to roll against the first target. */
-  forecast?: { hitChance?: number; averageDamage?: number; worth?: number; rollUnder?: number };
+  /** `rollUnder` (1.893): where attacks are rolled at or under skill, the number to roll against the first target.
+   *  `rollUnderFrom` is the skill itself, where the range, the target or the moment moved it. */
+  forecast?: {
+    hitChance?: number;
+    averageDamage?: number;
+    worth?: number;
+    rollUnder?: number;
+    rollUnderFrom?: number;
+  };
   /** The initiative styles this attack may be made in, each with what it is expected to do: a style
    *  that takes says how much of the target's number it would take (`shift`), one that spends says
    *  the harm its dice would do. Present only where initiative is a number attacks move. */

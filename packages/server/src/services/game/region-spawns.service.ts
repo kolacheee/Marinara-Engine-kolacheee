@@ -14,6 +14,7 @@ import {
   lastGamePlace,
   marinaraBestiaryMenu,
   marinaraGameBestiarySetting,
+  marinaraToldMost,
   marinaraEnemyFamily,
   marinaraEnemyName,
   marinaraRandom,
@@ -232,7 +233,7 @@ export function regionFightPromptText(spawns: RegionSpawnGame, plan: RegionFight
  * The setup's enemies as the land makes them. For a walk's meeting, the enemies are the rolled foes, one
  * each, keeping what the model wrote for the one in its place (its looks, its words) and naming any extra.
  * Otherwise each unnamed enemy from the table gets a level inside the band, and one from outside the table
- * fights by its tier at the land's level. Named foes and bosses of the story keep the party's measure.
+ * fights by its tier at the land's level, at most one above the party's. Named foes and bosses of the story keep the party's measure.
  */
 export function regionFightEnemies(
   spawns: RegionSpawnGame,
@@ -242,7 +243,15 @@ export function regionFightEnemies(
 ): Array<Record<string, any>> {
   const band = plan.table.band;
   const random = marinaraRandom(`region-fight:${seed}`);
-  const inBand = () => band.low + Math.floor(random() * (band.high - band.low + 1));
+  // What the land itself sends on the road is as strong as the land. What the story puts there is no further above the
+  // party than a creature it may name (two level 23 foes before a crew of level 1, space playtest, 2027-01-01).
+  const inBand = (tier: unknown) =>
+    Math.min(
+      marinaraToldMost(partyLevelOf(spawns.partyLevels), tier),
+      band.low + Math.floor(random() * (band.high - band.low + 1)),
+    );
+  // (live playtest, 2027-01-01: a deserters' lookout in the high mountains stood at level 9 before a hero of level 1)
+  const nearParty = Math.max(1, ...spawns.partyLevels) + 1;
   if (plan.met && enemies.length) {
     const counts = new Map<string, number>();
     const names = plan.met.foes.map((foe) => {
@@ -272,10 +281,11 @@ export function regionFightEnemies(
   return enemies.map((enemy) => {
     if (enemy.boss || enemy.aiHints?.named === true) return enemy;
     const family = typeof enemy.family === "string" ? enemy.family.trim() : "";
-    if (family && table.has(family)) return { ...enemy, regionFoe: { familyId: family, level: inBand() } };
-    // Not something that lives here: it fights as what it is, at the land's level.
+    if (family && table.has(family)) return { ...enemy, regionFoe: { familyId: family, level: inBand(enemy.tier) } };
+    // Not something that lives here: it fights as what it is, at the land's level, but never far above the party. The
+    // story brought these people in, and the wilds round them make nobody a master.
     const { family: _dropped, ...rest } = enemy;
-    return { ...rest, regionFoe: { level: inBand() } };
+    return { ...rest, regionFoe: { level: Math.min(inBand(enemy.tier), nearParty) } };
   });
 }
 

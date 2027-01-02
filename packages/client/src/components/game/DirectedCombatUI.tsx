@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { ApiError } from "../../lib/api-client";
+import { usePlayerShownAs, withPlayerShownAs } from "../../lib/player-shown-as";
 import type {
   Combatant,
   CombatDecisionOption,
@@ -64,15 +65,7 @@ export function DirectedCombatUI(props: Props) {
   const startingTurn = useRef(props.roomTurn);
   // The AI's reasons for its Classic Marinara picks are shown only with Debug on.
   const debugMode = useUIStore((state) => state.debugMode);
-  const {
-    session: s,
-    error,
-    loading,
-    busy,
-    send,
-    refresh,
-    viewedAt,
-  } = useDirectedCombat({
+  const { session, error, loading, busy, send, refresh, viewedAt } = useDirectedCombat({
     chatId: props.chatId,
     anchor: props.anchor,
     style: props.style,
@@ -86,19 +79,23 @@ export function DirectedCombatUI(props: Props) {
     inventory: props.inventoryItems,
     itemEffects: props.combatItemEffects,
   });
+  // A player with no persona is shown by the name the world's maker gave them; the game keeps calling them "Player".
+  const shownAs = usePlayerShownAs();
+  const s = useMemo(() => withPlayerShownAs(session, shownAs), [session, shownAs]);
+  const startingParty = useMemo(() => withPlayerShownAs(props.party, shownAs), [props.party, shownAs]);
   // The fight's HP and MP as the server has them, for the game pane's Party tab beside the battle.
   const onCombatantsChange = props.onCombatantsChange;
   // Keyed on the server's step, not the arrays: while a control or orders switch waits to send, the hook rebuilds
   // the party on every render, and reporting each copy up re-rendered the game surface in a loop.
   useEffect(() => {
-    if (s) onCombatantsChange?.(s.party, s.enemies);
-  }, [s?.instanceId, s?.revision, onCombatantsChange]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (session) onCombatantsChange?.(session.party, session.enemies);
+  }, [session?.instanceId, session?.revision, onCombatantsChange]); // eslint-disable-line react-hooks/exhaustive-deps
   const round = s?.ruleset?.round ?? s?.round ?? 1;
   useEffect(() => usePracticeStore.setState({ round }), [round]);
   const onView = props.onView;
   useEffect(() => {
-    if (s) onView?.(s);
-  }, [s?.instanceId, s?.revision, onView]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (session) onView?.(session);
+  }, [session?.instanceId, session?.revision, onView]); // eslint-disable-line react-hooks/exhaustive-deps
   const definition = props.rulesetDefinition;
   const budgetLabel = useMemo(() => {
     const labels = new Map((definition?.combat?.economy.budgets ?? []).map((budget) => [budget.id, budget.label]));
@@ -203,9 +200,10 @@ export function DirectedCombatUI(props: Props) {
   const finish = () => {
     // A ruleset fight hands over its OWN summary beside the Engine's: the recap is written from the
     // ruleset's pools, its conditions and its rounds, not from a share of a maximum.
-    if (s.summary) {
-      const fought = s.ruleset?.summary;
-      props.onCombatEnd(s.summary.outcome, fought ? { ...s.summary, ruleset: fought } : s.summary, {
+    const summary = session?.summary;
+    if (summary) {
+      const fought = session.ruleset?.summary;
+      props.onCombatEnd(summary.outcome, fought ? { ...summary, ruleset: fought } : summary, {
         anchor: props.anchor,
         instanceId: s.instanceId,
         roomTurn: s.roomTurn ?? startingTurn.current,
@@ -291,7 +289,13 @@ export function DirectedCombatUI(props: Props) {
       />
     ) : null;
   const start = s.outcome ? null : (
-    <FightStart round={round} party={props.party} enemies={props.enemies} away={s.stayedOut?.length} levels={!fight} />
+    <FightStart
+      round={round}
+      party={startingParty}
+      enemies={props.enemies}
+      away={s.stayedOut?.length}
+      levels={!fight}
+    />
   );
   // A fight on a board is its own screen.
   if (board && definition) {

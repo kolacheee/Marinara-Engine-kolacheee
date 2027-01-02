@@ -4,7 +4,7 @@
 // (worldBeyondGround) for the scene's border. Plain JSON, so it can be cached or sent to a worker.
 // ──────────────────────────────────────────────
 import { WORLD_HOLD_KINDS } from "./hold-kinds.js";
-import { worldKitArtFamily } from "./art-family.js";
+import { worldKitArtFamily, worldKitVariant } from "./art-family.js";
 import type { WorldPlace } from "./compile.js";
 import { worldBeyondGround } from "./beyond.js";
 import type { GameWorld } from "./game-world.js";
@@ -40,6 +40,8 @@ export interface WorldOverworld3dData {
   kit: string;
   /** The kit's art family (worldKitArtFamily): the building style. */
   family?: string;
+  /** The kit's look within its family (world-kit WORLD_KIT_VARIANTS), when it has one. */
+  variant?: string;
   seed: number;
   width: number;
   height: number;
@@ -104,6 +106,7 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
   return {
     kit: kit.id ?? "",
     family: worldKitArtFamily(kit),
+    ...(worldKitVariant(kit) ? { variant: worldKitVariant(kit) } : {}),
     seed: world.seed,
     width: world.width,
     height: world.height,
@@ -135,7 +138,9 @@ export function worldOverworld3dData(game: GameWorld): WorldOverworld3dData {
         ? { words: WORLD_HOLD_KINDS[place.hold.kind].model }
         : place.dungeon
           ? { words: `${place.name} ${place.dungeon.kind ?? "dungeon"}` }
-          : {}),
+          : siteLook(place.id) === "open" && place.note
+            ? { words: `${place.name}. ${place.note}` }
+            : {}),
       culture: place.culture,
       ...(hd2d && place.rank !== undefined && !place.hold && !sites.has(place.id)
         ? { town: worldTownHd2dSpec(game, place.id) ?? undefined }

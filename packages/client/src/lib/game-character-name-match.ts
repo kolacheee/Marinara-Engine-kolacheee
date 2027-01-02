@@ -1,1 +1,7 @@
-export { characterNamesMatch, findNamedEntry, findNamedMapValue, hasExactNamedEntry } from "@marinara-engine/shared";
+export {
+  characterNamesMatch,
+  findNamedEntry,
+  findNamedMapValue,
+  hasExactNamedEntry,
+  isShortFormOfCharacterName,
+} from "@marinara-engine/shared";

@@ -92,6 +92,7 @@ export function ExperienceFileImportModal({
                 creatures: summary.creaturePacks,
                 tracks: summary.musicTracks,
               })}
+              {summary.artPacks > 0 && ` ${t("game.experienceFile.holdsArt", { count: summary.artPacks })}`}
               {summary.rulesets > 0 && ` ${t("game.experienceFile.holdsRulesets", { count: summary.rulesets })}`}
             </ReviewRow>
           </section>

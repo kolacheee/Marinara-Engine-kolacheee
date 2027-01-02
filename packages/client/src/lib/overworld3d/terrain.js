@@ -15,6 +15,10 @@ const SQ = new Set(['farmland', 'suburb', 'city', 'industry', 'slums', 'paddies'
 // scorched crater fields, rubble, toxic mud); warped the same way as the woods
 const EDGY = new Set(['craters', 'wasteland', 'ruins', 'toxic_water', 'scrub', 'desert', 'snow', 'marsh', 'grass', 'plains', 'hills'].map((l) => LID[l]));
 const NATURAL = (l) => !SQ.has(l) && l !== LID.sea && l !== LID.lake && l !== LID.mountains;
+// The weather's masks (weather.js) reach the ground through these: rain wets it (darker, with a shine) and snow
+// falling lays a thin fresh cover on flat ground, both only where that weather is. One set for every map, as only
+// one map is shown at a time; weather.js fills it in.
+export const GROUND_WX = { uWxMask: { value: null }, uWxWorld: { value: new THREE.Vector2(1, 1) }, uWxOn: { value: 0 } };
 export function woodLook(W) {
   if (W._lookW) return W._lookW;
   const { NW, NH, look } = W, out = new Uint8Array(look), sd = (W.seed | 0) + 77;
@@ -71,6 +75,12 @@ const LOOK_MAT = { grass: 'grass', plains: 'meadow', farmland: 'wheat', forest: 
   industry: 'farmyard', slums: 'farmyard', space: 'rock_dark', nebula: 'rock_dark', asteroids: 'rock_dark', gravity_well: 'rock_dark' };
 
 // ground by world family where a look means something else (a cyberpunk 'city' is wet asphalt, not a green)
+// and by the kit's look within its family: the overgrown city's paving and lawns gone to grass (tools/tex_ow.py wild*)
+const VARIANT_MAT = { overgrown: { ruins: 'wildslabs', wasteland: 'scrub', city: 'wildasphalt', industry: 'wildasphalt', slums: 'wildslabs', suburb: 'meadow' } };
+VARIANT_MAT.frozen = VARIANT_MAT.overgrown;   // under the forced winter the same ground lies under snow (the @winter layers)
+VARIANT_MAT.flooded = { ...VARIANT_MAT.overgrown, wasteland: 'marsh', suburb: 'marsh' };   // the drowned town: silt and reeds between the streets
+VARIANT_MAT.arabian = { grass: 'scrub', plains: 'scrub', suburb: 'scrub', hills: 'scrub' };   // the Arabian lands: dry scrub round the oasis towns
+VARIANT_MAT.western = { grass: 'scrub', plains: 'scrub', suburb: 'scrub', city: 'scrub', hills: 'scrub', meadow: 'scrub', farmland: 'scrub' };   // the frontier: dry range grass and scrub, not a green meadow
 const FAM_MAT = { scifi: { city: 'wetasphalt', industry: 'cracked', slums: 'cracked', suburb: 'cracked' }, modern: { city: 'sidewalk', industry: 'cracked', suburb: 'lawn', slums: 'cracked' } };
 // Past the sides where land runs on (W.landSides), the ground, its waters and all go into haze, whole this far out (units).
 const HAZE = 34;
@@ -131,7 +141,7 @@ export function buildTerrain(W, G, opts = {}) {
   fieldTex.magFilter = fieldTex.minFilter = THREE.NearestFilter; fieldTex.needsUpdate = true;
   // layer table: look x season -> layer
   const lay = new Float32Array(LOOKS.length * 4);
-  LOOKS.forEach((l, i) => SEASONS.forEach((s, j) => { let m = FAM_MAT[opts.family]?.[l] || LOOK_MAT[l] || 'grass'; if (m === 'paddy' && s === 'winter') m = 'plough';   // paddies drained for the winter: snow in the furrows
+  LOOKS.forEach((l, i) => SEASONS.forEach((s, j) => { let m = VARIANT_MAT[opts.variant]?.[l] || FAM_MAT[opts.family]?.[l] || LOOK_MAT[l] || 'grass'; if (m === 'paddy' && s === 'winter') m = 'plough';   // paddies drained for the winter: snow in the furrows
     lay[i * 4 + j] = G.index[m + '@' + s] ?? G.index[m] ?? 0; }));
   const L = (n) => SEASONS.map((s) => G.index[n + '@' + s] ?? G.index[n] ?? 0);
   const uniforms = {
@@ -139,7 +149,7 @@ export function buildTerrain(W, G, opts = {}) {
     uLay: { value: lay }, uSeason: { value: opts.season ?? 1 },
     uRock: { value: G.index.rock }, uRockD: { value: G.index.rock_dark }, uScree: { value: G.index.scree }, uSnow: { value: G.index.snow }, uRoad: { value: G.index.road },
     uSetts: { value: G.index.setts }, uSand: { value: new THREE.Vector2(G.index.sand, G.index['sand@winter']) }, uShingle: { value: G.index.shingle }, uMud: { value: G.index.mud },
-    uBed: { value: G.index.riverbed }, uGarden: { value: 0 }, uNight: { value: opts.night ? 1 : 0 }, uTownKind: { value: opts.family === 'wasteland' ? 2 : opts.family === 'wuxia' ? 1 : opts.family === 'modern' ? 3 : opts.family === 'scifi' ? 4 : 0 }, uAsph: { value: G.index.asphalt ?? 0 }, uWalk: { value: G.index.sidewalk ?? 0 }, uLawn: { value: new Float32Array(L('lawn')) }, uWet: { value: G.index.wetasphalt ?? 0 }, uGrate: { value: G.index.grate ?? 0 }, uPark: { value: G.index.parking ?? 0 }, uCracked: { value: G.index.cracked ?? 0 }, uYard: { value: G.index.farmyard }, uRuin: { value: ruinCircles(W) }, uRuinN: { value: Math.min(8, (W.settlements || []).filter((q) => q.ruined).length) },
+    uBed: { value: G.index.riverbed }, uGarden: { value: 0 }, uNight: { value: opts.night ? 1 : 0 }, uWild: { value: ['overgrown', 'frozen', 'flooded'].includes(opts.variant) ? 1 : 0 }, uTownKind: { value: ['overgrown', 'frozen', 'flooded'].includes(opts.variant) ? 3 : opts.family === 'wasteland' || opts.variant === 'western' || opts.variant === 'arabian' ? 2 : opts.family === 'wuxia' ? 1 : opts.family === 'modern' ? 3 : opts.family === 'scifi' ? 4 : 0 }, uAsph: { value: (['overgrown', 'frozen', 'flooded'].includes(opts.variant) ? G.index['wildasphalt@' + SEASONS[opts.season ?? 1]] : null) ?? G.index.asphalt ?? 0 }, uWalk: { value: (['overgrown', 'frozen', 'flooded'].includes(opts.variant) ? G.index['wildslabs@' + SEASONS[opts.season ?? 1]] : null) ?? G.index.sidewalk ?? 0 }, uLawn: { value: new Float32Array(L(['overgrown', 'frozen', 'flooded'].includes(opts.variant) ? 'meadow' : 'lawn')) }, uWet: { value: G.index.wetasphalt ?? 0 }, uGrate: { value: G.index.grate ?? 0 }, uPark: { value: (['overgrown', 'frozen', 'flooded'].includes(opts.variant) ? G.index['wildasphalt@' + SEASONS[opts.season ?? 1]] : null) ?? G.index.parking ?? 0 }, uCracked: { value: G.index.cracked ?? 0 }, uYard: { value: G.index.farmyard }, uRuin: { value: ruinCircles(W) }, uRuinN: { value: Math.min(8, (W.settlements || []).filter((q) => q.ruined).length) },
     uFields: { value: new THREE.Vector4(...[L('wheat'), L('greencrop'), L('plough'), L('fallow')].map((a) => 0)) },
     uFieldL: { value: new Float32Array([...L('wheat'), ...L('greencrop'), ...L('plough'), ...L('fallow'), ...L('meadow'), ...L('hillgrass'), ...L('grass')]) },
     uFarm: { value: LOOKS.indexOf('farmland') }, uMtn: { value: LOOKS.indexOf('mountains') }, uHill: { value: LOOKS.indexOf('hills') }, uPaddy: { value: LOOKS.indexOf('paddies') },
@@ -147,7 +157,7 @@ export function buildTerrain(W, G, opts = {}) {
   };
   const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms, G.pack?.uniforms);
+    Object.assign(sh.uniforms, uniforms, G.pack?.uniforms, GROUND_WX);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed,1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -155,7 +165,7 @@ export function buildTerrain(W, G, opts = {}) {
       ${G.pack ? tileSurfaceGLSL : ''}
       varying vec3 vWP; varying vec3 vWN;
       uniform sampler2DArray tGround; uniform sampler2D tMtn; uniform sampler2D tCrat; uniform int uCrat, uSub; uniform float uAsh, uScorch; uniform sampler2D tLook; uniform sampler2D tDist; uniform sampler2D tFields; uniform vec2 uSize;
-      uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uNight; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform vec3 uRuin[8]; uniform int uRuinN; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine;
+      uniform float uLay[${LOOKS.length * 4}]; uniform int uSeason; uniform float uGarden; uniform float uNight; uniform float uWild; uniform float uTownKind, uCracked, uAsph, uWalk, uWet, uGrate, uPark; uniform float uLawn[4]; uniform vec3 uRuin[8]; uniform int uRuinN; uniform float uRock, uRockD, uScree, uSnow, uRoad, uSetts, uShingle, uMud, uBed, uYard, uSnowLine; uniform sampler2D uWxMask; uniform vec2 uWxWorld; uniform float uWxOn;
       uniform vec2 uSand; uniform float uFieldL[28]; uniform int uFarm, uMtn, uHill, uPaddy, uDesert, uSea;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -269,6 +279,15 @@ export function buildTerrain(W, G, opts = {}) {
         vec4 art = tileSurface(look, vWP.xz / ${C}. - ${PAD}.);
         col = mix(col, art.rgb, art.a);
       }` : ''}
+      // weather on the ground: fresh snow settling on flat land while it snows, wet ground under rain
+      float gWet = 0.;
+      if (uWxOn > .5 && vWP.y >= 0.) {
+        vec4 wx = texture2D(uWxMask, vWP.xz / uWxWorld);
+        float sn = smoothstep(.3, .85, wx.b), lie = step(slope, .5) * step(vn(tp * 1.3 + 5.) * .55 + vn(tp * 4.1) * .25 + .12, sn);
+        if (layer != uSnow) col = mix(col, G(uSnow, luv) * vec3(.97, .99, 1.03), lie * .9);
+        gWet = smoothstep(.25, .8, wx.g) * (1. - lie);
+        col *= 1. - gWet * (coast > .4 ? .12 : .3);
+      }
       diffuseColor.rgb *= col;
       // night streets: modern asphalt catches the sodium lamps; cyberpunk kerbs glow neon (cyan / magenta by block)
       // Faint moonlight preserves the route's value even under trees, without washing out the ground textures.
@@ -277,12 +296,13 @@ export function buildTerrain(W, G, opts = {}) {
         if ((road < rw && river > .05) || street < .22) gGlow = vec3(.006, .009, .014) + col * .06;
         else if (coast > .4 && vWP.y >= 0. && vWP.y < .3) gGlow = vec3(.008, .012, .02) + col * .06;
       }
-      if (uNight > .5 && uTownKind > 2.5 && (street < .3 || (road < rw && river > .05))) {
+      if (uNight > .5 && uTownKind > 2.5 && uWild < .5 && (street < .3 || (road < rw && river > .05))) {
         bool kerb = street >= .17 && street < .3;
         if (uTownKind > 3.5) gGlow += kerb ? (h21(floor(tp * .5)) > .5 ? vec3(.0, .13, .17) : vec3(.15, .01, .13)) : col * vec3(.25, .3, .5);
         else gGlow += kerb ? vec3(.05, .04, .025) : col * vec3(.3, .22, .1);
       }
-    `).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n      totalEmissiveRadiance += gGlow;')
+    `).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n      roughnessFactor = mix(roughnessFactor, .38, gWet * .8);')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n      totalEmissiveRadiance += gGlow;')
     landHaze(W, sh);
   };
   // ---- mesh: a grid every 2 samples, in chunks

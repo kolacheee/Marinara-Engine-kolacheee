@@ -233,7 +233,12 @@ export function rulesetSparedLive(
         : dying
           ? [dying.failures, dying.successes]
           : [];
+  // Who comes back from dying is the more wounded for it, spared or not (Pathfinder playtest N34, 2026-12-31).
+  const wounded = dying?.kind === "value" ? dying.wounded : undefined;
+  const wasDying =
+    dying?.kind === "value" && (read(live).tracks.find((track) => track.id === dying.track)?.value ?? 0) > 0;
   for (const track of counted) apply({ op: "track", track, to: 0 });
+  if (wounded && wasDying) apply({ op: "track", track: wounded, by: 1 });
   const out = [dying?.condition, dying?.kind === "saves" ? dying.knockOut?.condition : undefined];
   for (const condition of new Set(out))
     if (condition && read(live).conditions.some((entry) => entry.id === condition && entry.active))
@@ -491,6 +496,9 @@ export function combatSkillsFromSheet(
     }
   }
 
+  const readyBy = (listId: string, columnId: string) =>
+    definition.sheet.lists.find((list) => list.id === listId)?.columns.find((column) => column.id === columnId)
+      ?.default;
   const skills: CombatSkill[] = [];
   const seen = new Set<string>();
   for (const source of battle.skills) {
@@ -502,7 +510,12 @@ export function combatSkillsFromSheet(
       const ref = own(cells, RULESET_CATALOG_ROW_KEY);
       if (typeof ref !== "string" || seen.has(ref)) continue;
       const always = source.alwaysWhen && own(cells, source.alwaysWhen.column) === source.alwaysWhen.equals;
-      if (!always && source.onlyWhen && !rulesetRowSet(own(cells, source.onlyWhen))) continue;
+      if (
+        !always &&
+        source.onlyWhen &&
+        !rulesetRowSet(own(cells, source.onlyWhen) ?? readyBy(source.list, source.onlyWhen))
+      )
+        continue;
       const found = byRef.get(ref);
       if (!found) continue;
       const skill = combatSkillFromEntry(battle, found.entry, ref, found.perCell);

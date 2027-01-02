@@ -1,4 +1,41 @@
-import { companyContext } from "@marinara-engine/shared";
+import {
+  companyContext,
+  normalizeGameInventoryStacks,
+  shipLineOf,
+  shipsContext,
+  shipMutinyFromMetadata,
+  shipMutinyLine,
+  shipWatchesFromMetadata,
+  shipWatchesLine,
+  shipNotorietyFromMetadata,
+  shipNotorietyLine,
+  shipContractsFromMetadata,
+  shipContractsLine,
+  shipNotorietyOn,
+  shipsFromMetadata,
+  shipsSynced,
+  toldSpaceWeather,
+  worldAnimalCompanion,
+  worldPlayerText,
+} from "@marinara-engine/shared";
+import { createChatsStorage } from "../storage/chats.storage.js";
+
+/** The ships the company owns, for the Game Master (ships.ts): what they are, and what shape they are in. */
+function shipsPromptLines(meta: Record<string, unknown>, kit: Parameters<typeof shipLineOf>[0]): string {
+  const ships = shipsSynced(shipsFromMetadata(meta), normalizeGameInventoryStacks(meta.gameInventory), shipLineOf(kit));
+  const mood = shipMutinyLine(shipMutinyFromMetadata(meta));
+  const watches = meta.gameShipWatches ? [shipWatchesLine(shipWatchesFromMetadata(meta))] : [];
+  const day = Math.floor((meta.gameTime as { day?: number } | undefined)?.day ?? 0);
+  const name = shipNotorietyLine(
+    shipNotorietyOn(shipNotorietyFromMetadata(meta), day),
+    shipLineOf(kit),
+    ships.some((ship) => (ship.upgrades?.hidden ?? 0) > 0),
+  );
+  if (name) watches.push(name);
+  const carried = shipContractsLine(shipContractsFromMetadata(meta));
+  if (carried) watches.push(carried);
+  return ships.length ? `\n${[...shipsContext(ships), ...watches, ...(mood ? [mood] : [])].join("\n")}` : "";
+}
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {
   activeGamePartyIds,
@@ -10,6 +47,11 @@ import {
   gameWorldBattlefields,
   MARINARA_CLASSES,
   marinaraClass,
+  marinaraGameItemPlace,
+  marinaraGameUsesMrpgGear,
+  marinaraItemName,
+  marinaraTierForLevel,
+  marinaraWornEquipment,
   normalizeAgentPromptTemplateOptions,
   readMarinaraCardProgression,
   normalizeTextForMatch,
@@ -30,10 +72,11 @@ import {
   resolveGameStoryStyle,
   resolveGameViolenceLevel,
   readCardFields,
+  gameDmSettingsFromMetadata,
 } from "@marinara-engine/shared";
-import { formatGameTime, type GameTime } from "../game/time.service.js";
+import { formatGameTime, gameFirstTime, gameLimitClock, type GameTime } from "../game/time.service.js";
 import type { DB } from "../../db/connection.js";
-import { gameWeatherNow } from "../game/world-weather.service.js";
+import { gameWeatherAhead, gameWeatherNow } from "../game/world-weather.service.js";
 import { buildGmSystemPrompt, type GmPromptContext } from "../game/gm-prompts.js";
 import { listPartySprites } from "../game/sprite.service.js";
 import { generatePerceptionHints, formatPerceptionHints, type PerceptionContext } from "../game/perception.service.js";
@@ -177,7 +220,16 @@ export function gameGmPromptDecisionTexts(chatMetadata: Record<string, unknown>,
   ];
 }
 
-function appendGameCardDetails(parts: string[], card: Record<string, unknown> | undefined): void {
+function appendGameCardDetails(
+  parts: string[],
+  card: Record<string, unknown> | undefined,
+  chatMetadata: Record<string, unknown>,
+  animal?: string,
+): void {
+  if (animal)
+    parts.push(
+      `${/^[aeiou]/u.test(animal) ? "An" : "A"} ${animal} and nothing more: it never speaks and has no dialogue lines of its own, so narrate what it does. It fights as such an animal can, without weapons or armor.`,
+    );
   if (!card) return;
   // MRPG classes: the class they fight as, which the fights and the sheet go by. A
   // class text the story gave them that says something else is kept as their role in the story.
@@ -192,6 +244,21 @@ function appendGameCardDetails(parts: string[], card: Record<string, unknown> | 
     // An MRPG class name there (the upgrade wrote the one they started in) is no role of its own.
     if (story && !MARINARA_CLASSES.some((def) => def.label.toLowerCase() === story.toLowerCase()))
       parts.push(`Role in the story: ${story}`);
+    // A class's own kit lies in no bag, so the story took the sword at her side for lost (Sonnet wuxia playtest, 2027-01-01).
+    const on = marinaraWornEquipment(
+      mrpg.archetype ?? progression.primary,
+      marinaraTierForLevel(progression.level),
+      progression.equipment,
+    );
+    const place = marinaraGameItemPlace(chatMetadata);
+    // (nobody walks about armed there: only what they chose)
+    // (the frontier wears its guns: Pixelforge Wild West test, 2027-01-01)
+    const peaceful = (place.setting === "modern" || place.setting === "jazz_age") && place.kit !== "wild_west";
+    const worn = [peaceful ? progression.equipment?.weapon : on.weapon, on.armor, ...(on.accessories ?? [])].flatMap(
+      (id) => (id ? [marinaraItemName(id, place)] : []),
+    );
+    if (worn.length && !animal && marinaraGameUsesMrpgGear(chatMetadata))
+      parts.push(`Wears and wields: ${worn.join(", ")} (theirs, also where no bag lists it, unless the story took it)`);
   } else if (card.class) parts.push(`Class: ${card.class}`);
   // Beasts they tamed in Classic fights (Tracker): the active one follows them; the rest are kept.
   const tamed = card.marinara as
@@ -297,6 +364,7 @@ export async function injectGameGmPromptRuntime(args: {
 
   const partyCharIds = activeGamePartyIds(args.chatMetadata, args.characterIds);
   const partyNames: string[] = [];
+  const partyAnimals: string[] = [];
   const partyCards: Array<{ name: string; card: string }> = [];
   const partyIdNamePairs: Array<{ id: string; name: string }> = [];
   const gameCharCards = activeGamePartyCards(args.chatMetadata);
@@ -314,7 +382,7 @@ export async function injectGameGmPromptRuntime(args: {
         const { name, parts } = buildLibraryCardParts(pcData);
         partyNames.push(name);
         partyIdNamePairs.push({ id: pcId, name });
-        appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)));
+        appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata);
         partyCards.push({ name, card: parts.join("\n") });
       }
     } catch {
@@ -333,14 +401,25 @@ export async function injectGameGmPromptRuntime(args: {
     if (npc.description) parts.push(`Description: ${npc.description}`);
     if (npc.location) parts.push(`Last Known Location: ${npc.location}`);
     if (npc.notes?.length) parts.push(`Notes: ${npc.notes.join("; ")}`);
-    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)));
+    const animal = worldAnimalCompanion(args.world, name);
+    if (animal) partyAnimals.push(name);
+    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata, animal);
+    // What the world's maker wrote for the Game Master alone is told of a companion too (Sonnet builder playtest,
+    // 2027-01-01: their want and secret were told until they joined the party).
+    const made = args.world?.edits?.addedPeople?.find(
+      (each) => normalizeTextForMatch(each.name) === normalizeTextForMatch(name),
+    );
+    if (made?.wants) parts.push(`Wants: ${made.wants}`);
+    if (made?.secret) parts.push(`Secret the player must find out in play, never told outright: ${made.secret}`);
     partyCards.push({ name, card: parts.join("\n") });
   }
 
   let playerCard: string | null = null;
   const playerPersonaId = (args.chat.personaId || setupConfig?.personaId) as string | null | undefined;
   const roomPersona = roomHostIdentity();
-  if (playerPersonaId || roomPersona) {
+  // A human Dungeon Master is no character in the story, so their persona is no player card.
+  const dm = gameDmSettingsFromMetadata(args.chatMetadata);
+  if ((playerPersonaId || roomPersona) && dm.mode !== "player") {
     try {
       const stored = roomPersona ? null : await args.chars.getPersona(playerPersonaId!, args.chatId);
       const persona = roomPersona ?? (stored ? readCardFields(stored.data) : null);
@@ -356,13 +435,17 @@ export async function injectGameGmPromptRuntime(args: {
         if (appearance) parts.push(`Appearance: ${appearance}`);
         const example = cardPromptText(persona.mesExample);
         if (example) parts.push(`Example dialogue: ${example}`);
-        appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(persona.name)));
+        appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(persona.name)), args.chatMetadata);
         playerCard = parts.join("\n");
       }
     } catch {
       /* ignore */
     }
   }
+
+  // Who the world's maker made the player: all there is of them without a persona, their part in the story with one.
+  const written = dm.mode === "player" ? "" : worldPlayerText(args.world?.edits?.player, playerCard !== null);
+  if (written) playerCard = playerCard ? `${playerCard}\n${written}` : `Name: ${args.personaName}\n${written}`;
 
   for (const participant of currentRoomGeneration()?.participants ?? []) {
     if (participant.isHost) continue;
@@ -372,7 +455,7 @@ export async function injectGameGmPromptRuntime(args: {
       "Human-controlled persona: only this participant may choose their actions or dialogue.",
       participant.persona.description,
     ];
-    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)));
+    appendGameCardDetails(parts, gameCardByName.get(normalizeTextForMatch(name)), args.chatMetadata);
     // Never among the ones the Game Master "also plays" (told so, it
     // gave a seated guest's Guest Hero lines of their own).
     partyIdNamePairs.push({ id: participant.id, name });
@@ -388,8 +471,56 @@ export async function injectGameGmPromptRuntime(args: {
         weatherContext = `Current weather: ${snap.weather}${snap.temperature ? `, ${snap.temperature}` : ""}`;
       // The climate the weather is read from (world-weather.service): the Game Master keeps to it.
       const note = (args.chatMetadata.gameWeather as { note?: unknown } | undefined)?.note;
-      if (weatherContext && typeof note === "string" && note.trim()) weatherContext += `\n${note.trim()}`;
+      if (weatherContext && typeof note === "string" && note.trim()) {
+        // a weather that may turn is told as the moment's, or the Game Master held to it against the player (space
+        // recheck 2027-01-02: "clear at 20°C" three turns running while the player's ship sat in an ion storm)
+        if (note.includes("not a rule"))
+          weatherContext = weatherContext.replace(/^Current weather:/u, "Weather at the moment:");
+        weatherContext += `\n${note.trim()}`;
+      }
       if (snap.time || snap.date) gameTime = [snap.date, snap.time].filter(Boolean).join(", ");
+    }
+    // In a world's game the weather is read again for now: a storm kept from the last reply had run out during a rest,
+    // and the Game Master, told it was still on, retold it and so kept it going (space recheck 2027-01-02).
+    if (
+      args.db &&
+      args.chatMetadata.gameWorld &&
+      (args.chatMetadata.gameWeather as { type?: unknown } | undefined)?.type
+    ) {
+      const location = (snap as { location?: string } | null)?.location ?? "";
+      let fresh = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location });
+      // The player's own line brings a space weather the spot can have ("the ion storm has caught us"): it is there
+      // before the Game Master answers, or the Game Master talked it down for turns (space recheck 2027-01-02).
+      const playerLine = promptMessageText(
+        [...args.mappedMessages].reverse().find((message) => message.role === "user")?.content,
+      );
+      // (a question, "is there an ion storm ahead?", brings nothing)
+      const statements = playerLine.replace(/[^.!?\n]*\?/gu, " ");
+      const asked = fresh.climate?.zone === "space" && statements.trim() ? toldSpaceWeather(statements) : null;
+      if (asked && asked !== fresh.type) {
+        const brought = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location, wanted: asked });
+        if (brought.type === asked) {
+          fresh = brought;
+          await createChatsStorage(args.db)
+            .patchMetadata(args.chatId, { gameWeather: brought })
+            .catch((err: unknown) =>
+              logger.warn(err, "Game Master prompt: could not keep the weather for chat %s", args.chatId),
+            );
+        }
+      }
+      const note = fresh.note?.trim() ?? "";
+      // a told storm ends on its own: say when, or the Game Master told one raging an hour past its end (space recheck
+      // 2027-01-02)
+      const clockNow = args.chatMetadata.gameTime as GameTime | undefined;
+      const leftMin =
+        fresh.forced && fresh.type !== "clear" && clockNow
+          ? fresh.forced.until - ((clockNow.day - 1) * 1440 + clockNow.hour * 60 + clockNow.minute)
+          : null;
+      const ending =
+        leftMin !== null && leftMin > 0 && leftMin <= 24 * 60
+          ? ` It ends by itself in about ${leftMin < 90 ? `${Math.max(5, Math.round(leftMin / 5) * 5)} minutes` : `${Math.round(leftMin / 60)} hours`}: if the story passes that time, it is over, so tell it dying away.`
+          : "";
+      weatherContext = `${note.includes("not a rule") ? "Weather at the moment" : "Current weather"}: ${fresh.type.replace(/_/g, " ")}, ${fresh.temperature}°C.${ending}${note ? `\n${note}` : ""}`;
     }
   } catch {
     /* ignore */
@@ -398,6 +529,9 @@ export async function injectGameGmPromptRuntime(args: {
   // (Sonnet fantasy playtest, 2026-12-24).
   const clock = args.chatMetadata.gameWorld ? (args.chatMetadata.gameTime as GameTime | null | undefined) : null;
   if (clock) gameTime = formatGameTime(clock);
+  // (and before the first reply, the hour its maker had it begin at: the opening was told without one)
+  const world = args.chatMetadata.gameWorld;
+  if (!clock && gameLimitClock(null, world) !== undefined) gameTime = formatGameTime(gameFirstTime(world));
   // Before any weather is kept (the opening), the season and climate alone: the story opened in "thin spring sunlight"
   // on a summer's day (Sonnet cyberpunk playtest, 2026-12-24).
   if (args.db && !weatherContext && args.chatMetadata.gameWorld) {
@@ -405,6 +539,22 @@ export async function injectGameGmPromptRuntime(args: {
       weatherContext = (await gameWeatherNow(args.db, args.chatId, args.chatMetadata)).note;
     } catch (err) {
       logger.warn(err, "Game Master prompt: could not read the season for chat %s", args.chatId);
+    }
+  }
+
+  if (args.db && args.world && args.chatMetadata.gameWorld) {
+    try {
+      const ahead = await gameWeatherAhead(
+        args.db,
+        args.chatId,
+        args.chatMetadata,
+        args.world,
+        promptMessageText([...args.mappedMessages].reverse().find((message) => message.role === "user")?.content),
+        (await args.selectedGameStateSnapshotPromise)?.location ?? "",
+      );
+      if (ahead) weatherContext = [weatherContext, ahead].filter(Boolean).join("\n");
+    } catch (err) {
+      logger.warn(err, "Game Master prompt: could not read the weather ahead for chat %s", args.chatId);
     }
   }
 
@@ -471,15 +621,23 @@ export async function injectGameGmPromptRuntime(args: {
     storyArc,
     plotTwists,
     partyArcs: Array.isArray(args.chatMetadata.gamePartyArcs) ? (args.chatMetadata.gamePartyArcs as PartyArc[]) : null,
+    ...(dm.mode !== "ai" || dm.story ? { dm } : {}),
     map: gameMap,
     npcs: gameNpcs,
     sessionSummaries,
     sessionNumber,
     partyNames,
+    partyAnimals,
     partyCards,
     playerName: args.personaName,
     playerCard,
-    playerIsParty: !playerCard && args.hasPlayerIdentity === false && partyNames.length > 0,
+    // With a human DM there is no player character, whatever persona is set: checks name the party member.
+    // A game with a card for "Player" has one without a persona too (Sonnet builder playtest, 2027-01-01: with a
+    // companion along, the Game Master was told that the player had no character of their own).
+    playerIsParty:
+      !playerCard &&
+      (dm.mode === "player" || (args.hasPlayerIdentity === false && !gameCardByName.has("player"))) &&
+      partyNames.length > 0,
     gmCharacterCard,
     difficulty: (setupConfig?.difficulty as string) || "normal",
     combatStyle: resolvedCombatStyle,
@@ -544,7 +702,8 @@ export async function injectGameGmPromptRuntime(args: {
     buildGmSystemPrompt(gmCtx) +
     reserveLine +
     "\n" +
-    companyContext(args.chatMetadata, (id) => promptWorld?.world.places.find((p) => p.id === id)?.name).join("\n");
+    companyContext(args.chatMetadata, (id) => promptWorld?.world.places.find((p) => p.id === id)?.name).join("\n") +
+    shipsPromptLines(args.chatMetadata, gameWorldKitFromMetadata(args.chatMetadata));
   const customGmPrompt =
     typeof args.chatMetadata.customGmPrompt === "string" ? args.chatMetadata.customGmPrompt.trim() : "";
   let fullGmPrompt = customGmPrompt ? `${builtGmPrompt}\n\n${customGmPrompt}` : builtGmPrompt;

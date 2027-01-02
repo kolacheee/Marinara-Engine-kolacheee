@@ -4,48 +4,64 @@
 // the axis through a gate hall. Same lot as the medieval building, so the town plan does not change under them.
 import { spiral, R, door, plan, props, noStair } from './bkit.js';
 import { planParish } from './church.js';
+import { rngOf } from './interior.js';
 
 // ---- a temple: the gate hall with its two guardian figures, the bell pavilion and the drum pavilion at the front corners,
 // a paved court with the incense cauldron, image halls down both sides of the court, the main hall across the back with the
 // great image; the monks' quarters and their latrine behind the west hall, the kitchen and refectory behind the east (QC r3).
 export function planTemple(opt = {}) {
-  const ref = planParish(opt), Wi = ref.Wi, Di = ref.Di, E = Wi - 1, N = Di - 1, c = Math.floor(Wi / 2), sw = 5, cy = 14, ly = N - 3;
-  const gate = R(0, 'gatehall', c - 4, 0, c + 4, 4, { floor: 'pave' }), bell = R(1, 'bellpav', 0, 0, sw, 4, { floor: 'pave' }), drum = R(2, 'drumpav', E - sw, 0, E, 4, { floor: 'pave' });
-  const court = R(3, 'court', sw + 1, 5, E - sw - 1, cy, { open: 1, floor: 'pave' }), wh = R(4, 'sidehall', 0, 5, sw, cy, { floor: 'pave' }), eh = R(5, 'sidehall', E - sw, 5, E, cy, { floor: 'pave' });
-  const main = R(6, 'mainhall', sw + 1, cy + 1, E - sw - 1, N, { floor: 'tiles' });
-  const monks = R(7, 'monkcells', 0, cy + 1, sw, ly - 1, { floor: 'boards' }), lat = R(8, 'latrine', 0, ly, sw, N, { floor: 'earth' }), kit = R(9, 'kitchen', E - sw, cy + 1, E, N, { floor: 'pave' });
+  // the lot is the parish church's (a village's is long and shallow, a town's deep): the court and the main hall share what depth
+  // there is; a temple is either flanked by image halls down both sides of its court, or has an open court with a garden either side
+  // (eastern panels r8-r20 2026-12-31: every compound had the same court ringed by halls, palace-sized in a village)
+  const ref = planParish(opt), Wi = ref.Wi, Di = ref.Di, E = Wi - 1, N = Di - 1, c = Math.floor(Wi / 2), sw = Di >= 20 ? 5 : 4, gd = Di >= 20 ? 4 : 3;
+  const rs = rngOf((opt.seed || 1) * 389 + 11), open0 = Di < 20 ? rs() < .6 : rs() < .35, wings = Di >= 14 && rs() < .45, open = open0 && !wings;
+  const c0 = gd + 1, cy = Di >= 20 ? 14 : Math.max(c0 + 3, N - 6), cm = Math.floor((c0 + cy) / 2), ly = N - 3, mh = cy + 1;
+  /* a third kind (eastern panels r20-r30 2026-12-31: eleven seeds with the same long north hall over a court and small halls along the south): long wings
+     down both sides from the street to the main hall, a small gate hall between front gardens, the court closed on three sides by halls (a U) */
+  const gw = wings ? 2 : 4;
+  const gate = R(0, 'gatehall', c - gw, 0, c + gw, gd, { floor: 'pave' }), bell = wings ? R(1, 'sidehall', 0, 0, sw, cy, { floor: 'pave' }) : R(1, 'bellpav', 0, 0, sw, gd, { floor: 'pave' }), drum = wings ? R(2, 'sidehall', E - sw, 0, E, cy, { floor: 'pave' }) : R(2, 'drumpav', E - sw, 0, E, gd, { floor: 'pave' });
+  const court = R(3, 'court', sw + 1, c0, E - sw - 1, cy, { open: 1, floor: 'pave' });
+  const wh = wings ? R(4, 'garden', sw + 1, 0, c - gw - 1, gd, { open: 1, floor: 'grass' }) : R(4, open ? 'garden' : 'sidehall', 0, c0, sw, cy, open ? { open: 1, floor: 'grass' } : { floor: 'pave' }), eh = wings ? R(5, 'garden', c + gw + 1, 0, E - sw - 1, gd, { open: 1, floor: 'grass' }) : R(5, open ? 'garden' : 'sidehall', E - sw, c0, E, cy, open ? { open: 1, floor: 'grass' } : { floor: 'pave' });
+  const main = R(6, 'mainhall', sw + 1, mh, E - sw - 1, N, { floor: 'tiles' });
+  const monks = R(7, 'monkcells', 0, mh, sw, ly - 1, { floor: 'boards' }), lat = R(8, 'latrine', 0, ly, sw, N, { floor: 'earth' }), kit = R(9, 'kitchen', E - sw, mh, E, N, { floor: 'pave' });
   const rooms0 = [gate, bell, drum, court, wh, eh, main, monks, lat, kit];
-  const d0 = [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},5`, 0, 3), door(`h,${c - 1},5`, 0, 3), door('h,3,5', 1, 4), door(`h,${E - 3},5`, 2, 5),
-    door(`v,${sw + 1},9`, 4, 3), door(`v,${sw + 1},10`, 4, 3), door(`v,${E - sw},9`, 3, 5), door(`v,${E - sw},10`, 3, 5),
-    door(`h,${c},${cy + 1}`, 3, 6), door(`h,${c - 1},${cy + 1}`, 3, 6), door(`h,${c + 1},${cy + 1}`, 3, 6),
-    door(`h,3,${cy + 1}`, 4, 7), door(`v,${sw + 1},${cy + 3}`, 7, 6), door(`h,2,${ly}`, 7, 8), door(`v,${sw + 1},${ly + 1}`, 6, 8), door(`h,${E - 3},${cy + 1}`, 5, 9), door(`v,${E - sw},${cy + 3}`, 6, 9)];
+  const d0 = wings ? [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},${c0}`, 0, 3), door(`h,${c - 1},${c0}`, 0, 3), door(`h,${sw + 2},${c0}`, 4, 3), door(`h,${E - sw - 2},${c0}`, 5, 3),
+    door(`v,${sw + 1},${cm}`, 1, 3), door(`v,${sw + 1},${cm + 1}`, 1, 3), door(`v,${E - sw},${cm}`, 3, 2), door(`v,${E - sw},${cm + 1}`, 3, 2),
+    door(`h,${c},${mh}`, 3, 6), door(`h,${c - 1},${mh}`, 3, 6), door(`h,${c + 1},${mh}`, 3, 6),
+    door(`h,2,${mh}`, 1, 7), door(`v,${sw + 1},${mh + 1}`, 7, 6), door(`h,2,${ly}`, 7, 8), door(`v,${sw + 1},${ly + 1}`, 6, 8), door(`h,${E - 3},${mh}`, 2, 9), door(`v,${E - sw},${mh + 1}`, 6, 9)]
+  : [door(`h,${c},0`, -1, 0, { street: 1 }), door(`h,${c - 1},0`, -1, 0, { street: 1 }), door(`h,${c},${c0}`, 0, 3), door(`h,${c - 1},${c0}`, 0, 3), door(`h,3,${c0}`, 1, 4), door(`h,${E - 3},${c0}`, 2, 5),
+    door(`v,${sw + 1},${cm}`, 4, 3), door(`v,${sw + 1},${cm + 1}`, 4, 3), door(`v,${E - sw},${cm}`, 3, 5), door(`v,${E - sw},${cm + 1}`, 3, 5),
+    door(`h,${c},${mh}`, 3, 6), door(`h,${c - 1},${mh}`, 3, 6), door(`h,${c + 1},${mh}`, 3, 6),
+    door(`h,2,${mh}`, 4, 7), door(`v,${sw + 1},${mh + 1}`, 7, 6), door(`h,2,${ly}`, 7, 8), door(`v,${sw + 1},${ly + 1}`, 6, 8), door(`h,${E - 3},${mh}`, 5, 9), door(`v,${E - sw},${mh + 1}`, 6, 9)];
   const A = props(rooms0), P = A.P;
   // the gate hall: a guardian either side of the way through
-  P('guardian', c - 4, 1, 1, 2, 1); P('guardian', c + 4, 1, 1, 2, 3); P('candlestand', c - 3, 4, 1, 1, 0); P('candlestand', c + 3, 4, 1, 1, 0);
+  P('guardian', c - gw, 1, 1, 2, 1); P('guardian', c + gw, 1, 1, 2, 3); P('candlestand', c - gw + 1, gd, 1, 1, 0); P('candlestand', c + gw - 1, gd, 1, 1, 0);
   // the pavilions: the great drum on its frame, the bell (its frame on the floor above in the bell pavilion)
-  P('pulpit', E - 3, 2, 2, 1, 0); P('form', E - sw, 4, 2, 1, 0); P('chest', 0, 4, 1, 1, 1);
+  P('pulpit', E - 3, 2, 2, 1, 0); P('form', E - sw, gd, 2, 1, 0); P('chest', 0, gd, 1, 1, 1);
   // the court: the incense cauldron on the axis, lanterns, a pine either side, the well
-  P('font', c, 9, 1, 1, 0); P('candlestand', c - 2, 9, 1, 1, 0); P('candlestand', c + 2, 9, 1, 1, 0); P('garden', sw + 2, 6, 2, 2, 0); P('garden', E - sw - 3, 6, 2, 2, 0); P('well', E - sw - 2, 12, 1, 1, 0);
-  if (E - 2 * sw - 1 >= 16) { P('tomb', sw + 3, 11, 2, 2, 0); P('tomb', E - sw - 4, 10, 2, 2, 0); }   // stelae on their tortoises down a wide court
-  // the image halls: figures along the outer wall facing the court, an altar before them, kneeling cushions
-  for (const y of [6, 8, 11, 13]) { P('image', 0, y, 1, 1, 1); P('image', E, y, 1, 1, 3); }
-  P('altar', 1, 9, 1, 2, 1); P('pew', 3, 8, 1, 2, 1); P('altar', E - 1, 9, 1, 2, 3); P('pew', E - 3, 8, 1, 2, 3);
+  P('font', c, cm, 1, 1, 0); P('candlestand', c - 2, cm, 1, 1, 0); P('candlestand', c + 2, cm, 1, 1, 0); P('garden', sw + 2, c0 + 1, 2, 2, 0); P('garden', E - sw - 3, c0 + 1, 2, 2, 0); P('well', E - sw - 2, cy - 1, 1, 1, 0);
+  if (E - 2 * sw - 1 >= 16 && cy - c0 >= 7) { P('tomb', sw + 3, cy - 3, 2, 2, 0); P('tomb', E - sw - 4, cy - 4, 2, 2, 0); }   // stelae on their tortoises down a wide court
+  // the image halls: figures along the outer wall facing the court, an altar before them, kneeling cushions; or the side gardens' rockery and pines
+  if (!open) { for (let y = c0 + 1; y <= cy; y += 2) { P('image', 0, y, 1, 1, 1); P('image', E, y, 1, 1, 3); }
+    P('altar', 1, cm, 1, 2, 1); P('pew', 3, cm - 1, 1, 2, 1); P('altar', E - 1, cm, 1, 2, 3); P('pew', E - 3, cm - 1, 1, 2, 3); }
+  else { P('garden', 1, c0 + 1, 2, 2, 0); P('garden', E - 2, cy - 2, 2, 2, 0); P('tomb', 2, cy - 1, 1, 1, 0); }
   // the main hall: the great image at the back, lamps either side, cushions in rows, the sutra table and banners
   P('greatimage', c - 1, N - 2, 3, 3, 0); P('candlestand', c - 2, N - 1, 1, 1, 0); P('candlestand', c + 2, N - 1, 1, 1, 0);
-  for (const y of [N - 5, N - 7]) for (let x = sw + 2; x <= E - sw - 3; x += 3) if (Math.abs(x - c) > 1 && Math.abs(x + 1 - c) > 1) P('pew', x, y, 2, 1, 0);
+  for (const y of [N - 5, N - 7]) if (y > mh) for (let x = sw + 2; x <= E - sw - 3; x += 3) if (Math.abs(x - c) > 1 && Math.abs(x + 1 - c) > 1) P('pew', x, y, 2, 1, 0);
   P('image', sw + 1, N, 1, 1, 0); P('image', E - sw - 1, N, 1, 1, 0); P('lectern', c + 3, N - 3, 1, 1, 3); if (E - 2 * sw - 2 > 12) { P('hanging', sw + 2, N, 2, 1, 0); P('hanging', E - sw - 3, N, 2, 1, 0); }
   // the monks' quarters: sleeping mats along both walls, chests at their feet, a small shrine
-  P('pallet', 0, cy + 2, 2, 1, 1); P('pallet', 0, cy + 4, 2, 1, 1); P('pallet', sw - 1, cy + 2, 2, 1, 3); P('pallet', sw - 1, cy + 4, 2, 1, 3); P('chest', 0, ly - 1, 1, 1, 0); P('image', sw, ly - 1, 1, 1, 0);
+  for (const y of [mh + 1, mh + 3]) if (y < ly) { P('pallet', 0, y, 2, 1, 1); P('pallet', sw - 1, y, 2, 1, 3); } P('chest', 0, ly - 1, 1, 1, 0); P('image', sw, ly - 1, 1, 1, 0);
   // the latrine: three commodes along the back wall, a wash bucket
-  P('closestool', 0, N, 1, 1, 0); P('closestool', 2, N, 1, 1, 0); P('closestool', 4, N, 1, 1, 0); P('washstand', sw, ly + 2, 1, 1, 3); P('bucket', 0, ly, 1, 1, 0);
+  P('closestool', 0, N, 1, 1, 0); P('closestool', 2, N, 1, 1, 0); P('washstand', sw, ly + 2, 1, 1, 3); P('bucket', 0, ly, 1, 1, 0);
   // the kitchen and refectory: the stove, the water jar, the rice store, a long table with stools
+  const ty = Math.min(mh + 3, N - 2);
   P('stove', E - 2, N, 2, 1, 0); P('tun', E, N - 2, 1, 1, 3); P('basket', E - sw, N, 1, 1, 0); P('sack', E - sw + 1, N, 1, 1, 0);
-  P('table', E - 3, cy + 4, 2, 1, 0); P('stool', E - 3, cy + 3, 1, 1, 2); P('stool', E - 2, cy + 3, 1, 1, 2); P('stool', E - 3, cy + 5, 1, 1, 0); P('stool', E - 2, cy + 5, 1, 1, 0);
-  const st = [sw, 0], stair = spiral(st, 2, (x, y) => x <= sw && y <= 4);
-  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0), windows: [{ side: 'f', i: c - 3, kind: 'win' }, { side: 'f', i: c + 2, kind: 'win' }, { side: 'b', i: c - 4, kind: 'win' }, { side: 'b', i: c + 3, kind: 'win' }, { side: 'l', i: cy + 3, kind: 'win' }, { side: 'r', i: cy + 3, kind: 'win' }] };
-  const loft = R(0, 'bellloft', 0, 0, sw, 4, { floor: 'boards' }), B = props([loft]); B.P('bellframe', 1, 1, 3, 3, 0);
+  P('table', E - 3, ty, 2, 1, 0); P('stool', E - 3, ty - 1, 1, 1, 2); P('stool', E - 2, ty - 1, 1, 1, 2); P('stool', E - 3, ty + 1, 1, 1, 0); P('stool', E - 2, ty + 1, 1, 1, 0);
+  const st = [sw, 0], stair = spiral(st, 2, (x, y) => x <= sw && y <= gd);
+  const f0 = { f: 0, rooms: rooms0, doors: d0, props: A.list, stair: stair(0), windows: [{ side: 'f', i: c - 3, kind: 'win' }, { side: 'f', i: c + 2, kind: 'win' }, { side: 'b', i: c - 4, kind: 'win' }, { side: 'b', i: c + 3, kind: 'win' }, { side: 'l', i: Math.min(N - 1, mh + 2), kind: 'win' }, { side: 'r', i: Math.min(N - 1, mh + 2), kind: 'win' }] };
+  const loft = R(0, 'bellloft', 0, 0, sw, gd, { floor: 'boards' }), B = props([loft]); B.P('bellframe', 1, 1, 3, Math.min(3, gd), 0);
   const f1 = { f: 1, rooms: [loft], doors: [], props: B.list, stair: stair(1), windows: [{ side: 'f', i: 2, kind: 'win' }, { side: 'l', i: 2, kind: 'win' }] };
-  const names = { gatehall: 'Gate hall', bellpav: 'Bell pavilion', drumpav: 'Drum pavilion', court: 'Temple court', sidehall: 'Image hall', mainhall: 'Main hall', bellloft: 'Bell loft', monkcells: "Monks' quarters", latrine: 'Latrine', kitchen: 'Kitchen and refectory' };
+  const names = { gatehall: 'Gate hall', bellpav: 'Bell pavilion', drumpav: 'Drum pavilion', court: 'Temple court', sidehall: 'Image hall', garden: 'Side garden', mainhall: 'Main hall', bellloft: 'Bell loft', monkcells: "Monks' quarters", latrine: 'Latrine', kitchen: 'Kitchen and refectory' };
   return plan({ kind: 'temple', tier: 'church', Wi, Di, floors: [f0, f1], names, site: ref.site, doorX: c, posts: false, core: { kind: 'spiral', cells: [st] } });
 }
 

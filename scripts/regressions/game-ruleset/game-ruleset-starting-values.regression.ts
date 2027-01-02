@@ -9,10 +9,13 @@ import {
   parseRulesetDefinition,
   readRulesetBuilderState,
   readRulesetLive,
+  rulesetBuilderFollowRemaining,
   rulesetBuilderInitialize,
   rulesetBuilderInitializePreview,
   rulesetBuilderRemaining,
   rulesetBuilderSpendAction,
+  rulesetBuilderStepVisible,
+  rulesetLiveAfterLevel,
   type RulesetDefinition,
   type RulesetSheetBuild,
 } from "../../../packages/shared/src/index.js";
@@ -136,6 +139,21 @@ const again = rulesetBuilderInitialize(definition, build, state, catalogs, "star
 assert.equal(again.build.fields.san_start, 75);
 assert.equal(sanity(spent.live, again.build), 42, "played state is never overwritten");
 
+// Points spent after the starting values were set come off what was left; a field changed since is left alone.
+{
+  const bought = rulesetBuilderSpendAction(definition, build, state, catalogs, "buy", "edge", "buy");
+  const applied = applyRulesetBuilder(definition, build, bought, catalogs);
+  const left = rulesetBuilderInitializePreview(definition, applied.build, applied.state, catalogs, "start")!.rows[1]!
+    .next;
+  assert.ok(typeof left === "number" && left < 7);
+  const followed = rulesetBuilderFollowRemaining(definition, applied.build, applied.state, catalogs);
+  assert.equal(followed.build.fields.xp, left);
+  assert.equal(followed.state.initialized?.start?.xp, left);
+  assert.equal(followed.build.fields.san_start, 60, "only what was left follows");
+  const earned = { ...applied.build, fields: { ...applied.build.fields, xp: 20 } };
+  assert.equal(rulesetBuilderFollowRemaining(definition, earned, applied.state, catalogs).build.fields.xp, 20);
+}
+
 // A character described as it already is never gets written to.
 const described = rulesetBuilderInitialize(
   definition,
@@ -200,3 +218,25 @@ const poolOnly = fixture((doc) => {
 assert.match(gate(157, poolOnly) ?? "", /1\.158/, "a pool that starts at a sheet value counts");
 
 console.log("game-ruleset-starting-values: passed");
+
+// A level earned in play: its least experience is never offered in place of what was earned, and a pool that grew
+// holds what the level brought.
+{
+  const definition = parse(
+    fixture((doc) => {
+      doc.sheet.advancement = { fields: ["xp", "pow"], due: { have: { field: "xp" }, need: { const: 300 } } };
+      doc.sheet.live.pools.push({ id: "slots", label: "Slots", max: { field: "pow" } });
+      doc.sheet.builder.steps[2].writes = [{ field: "xp", value: { const: 300 } }];
+    }),
+  );
+  const step = definition.sheet.builder!.steps[2]!;
+  const at = (xp: number, pow: number): RulesetSheetBuild => {
+    const build = defaultRulesetSheetBuild(definition);
+    return { ...build, fields: { ...build.fields, xp, pow } };
+  };
+  assert.equal(rulesetBuilderStepVisible(definition, step, at(0, 2)), true);
+  assert.equal(rulesetBuilderStepVisible(definition, step, at(412, 2)), false);
+  const after = rulesetLiveAfterLevel(definition, at(412, 2), at(412, 3), { pools: { slots: { value: 1 } } });
+  assert.equal(after?.pools?.slots?.value, 2, "two of three, not one");
+  assert.equal(rulesetLiveAfterLevel(definition, at(412, 2), at(412, 3), {}), null, "a full pool is full");
+}

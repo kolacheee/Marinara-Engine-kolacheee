@@ -101,6 +101,8 @@ export type RulesetItemUseRefusal =
   | "forbidden"
   /** Its user's sheet does not meet what it asks (1.667): a scroll off another class's list. */
   | "needs-unmet"
+  /** All it does is heal, and its user has nothing to heal: it is kept. */
+  | "unhurt"
   /** Its user is dead on their sheet, and it does not bring back the dead. */
   | "dead"
   /** It is drawn as it is used (1.808), and the slots it needs are held by what is not put away for
@@ -193,6 +195,8 @@ type RulesetItemUseInput = {
   more?: number;
   /** How long what it makes lasts (1.760), by its place in `makesItems.lasts` from 1; the first without it. */
   lasts?: number;
+  /** What only heals is kept where nobody is hurt: a player's own button, never what the story told as done. */
+  keepsUnhurt?: boolean;
 };
 
 /**
@@ -405,6 +409,8 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
       total: Math.max(0, rolls.reduce((sum, face) => sum + face, 0) + (dice?.flat ?? 0) + (amount.flat ?? 0)),
     };
   };
+  /** Whether its healing found nothing to heal. */
+  let idle = false;
   if (onUser) {
     const health = definition.combat?.health ?? definition.battle?.health;
     // A pool's own words are only its numbers, so they are said with its name ("Grit 6/11").
@@ -415,12 +421,29 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
     const healed = use.kind === "heal" ? rolled(use.amount) : null;
     // What its holder's sheet adds (1.271): a Staff of Healing's spellcasting modifier.
     const added = healed && use.amountAdd ? sheetValue(use.amountAdd) : 0;
-    const heal = healed ? { ...healed, total: Math.max(0, healed.total + (Number.isFinite(added) ? added : 0)) } : null;
+    // A point less for each time it was used on them before (1.953): a second painkiller.
+    const fades = healed && definition.sheet.live.tracks.find((track) => track.id === use.fades && !track.kinds);
+    const faded = fades
+      ? (readRulesetLive(definition, user.build, live).tracks.find((track) => track.id === fades.id)?.value ??
+          fades.min) - fades.min
+      : 0;
+    const heal = healed
+      ? { ...healed, total: Math.max(0, healed.total + (Number.isFinite(added) ? added : 0) - faded) }
+      : null;
     if (heal && health) {
       // A wound track clears one mark, as a heal in a fight does; a pool, or a plain track that fills
       // up (1.383), takes the amount.
       const plainTrack =
         "track" in health && !definition.sheet.live.tracks.find((track) => track.id === health.track)?.kinds;
+      const healthNow = () => {
+        const { pools, tracks } = readRulesetLive(definition, user.build, live);
+        return "track" in health
+          ? plainTrack
+            ? tracks.find((one) => one.id === health.track)?.value
+            : undefined
+          : pools.find((one) => one.key === health.pool)?.value;
+      };
+      const before = healthNow();
       const now =
         "track" in health
           ? heal.total > 0
@@ -444,7 +467,9 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
             : undefined;
       // Only what landed is said: a heal of nothing, or one the sheet refused, says nothing.
       if (now !== undefined) parts.push({ kind: "heal", amount: heal.total, rolls: heal.rolls, now });
+      idle = now !== undefined && before !== undefined && before === healthNow();
     }
+    if (fades) write({ op: "track", track: fades.id, by: 1 });
     const temporary = rolled(use.temporary);
     if (temporary && health && "pool" in health) {
       const now =
@@ -629,6 +654,9 @@ function useHeldRulesetItem(input: RulesetItemUseInput): RulesetItemUseOutcome {
     }
     againSaid = { save: save?.label ?? again.save.save, ...rolled, harms };
   }
+  // Nobody uses up a salve on somebody unhurt (Genesys playtest N94, 2027-01-01).
+  if (input.keepsUnhurt && idle && parts.length === 1 && !use.makesItems && !use.stabilizes && !gate && !againSaid)
+    return { ok: false, reason: "unhurt" };
   // Where dying is a value, what it did to them may have dropped them, woken them or killed them.
   const settled = settleRulesetSheetDying(
     definition,

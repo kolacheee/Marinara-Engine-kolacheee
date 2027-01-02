@@ -7,7 +7,7 @@ import { S, C } from './worldmap.js';
 import { hash2, vnoise, rng, strSeed } from './noise.js';
 import { Kit, Frame, box, gable, hip, cyl, spire, windows, matFor } from './kit.js';
 import * as decor from './decor.js';
-import { STYLES, styleOf } from './styles.js';
+import { STYLES, styleOf, townStyleOf } from './styles.js';
 import { planOf, fitPlan, PK } from './townplan.js';
 
 const DISTRICT_ROOFS = ['roof_slate', 'roof_thatch', 'roof_brown#a6a2a0', 'roof_terra'];
@@ -70,7 +70,7 @@ function planOne(W, s) {
   let M = s.centre, best = -1;
   for (let j = 0; j < L.h; j += 2) for (let i = 0; i < L.w; i += 2) { const k = j * L.w + i; if (!inside[k]) continue; const x = x0 + (i + .5) / S, z = z0 + (j + .5) / S;
     const v = Math.min(dIn[k], 2.2 + rank * .4) - Math.hypot(x - s.centre[0], z - s.centre[1]) * .25; if (v > best) { best = v; M = [x, z]; } }
-  const ST = STYLES[styleOf(W.data.family)];
+  const ST = STYLES[townStyleOf(W.data)];
   // a town pressed against a bigger walled one doesn't wall itself (two walls side by side read as one broken fort)
   const byIdx = new Map(W.settlements.map((q) => [q.index, q]));
   let crowded = false;
@@ -107,7 +107,7 @@ function planOne(W, s) {
   if (!streets.length) { const ang = R() * 3.14; const r = 1 + rank; streets.push({ pts: [[M[0] - Math.cos(ang) * r, M[1] - Math.sin(ang) * r], M, [M[0] + Math.cos(ang) * r, M[1] + Math.sin(ang) * r]], hw: .2, main: true }); }
   // ---- a harbour street (modern ports): from the centre straight to the waterfront, where the first wharf goes
   let harbourEnd = null;
-  if (ST?.harbour && s.shore && ((s.tags || []).includes('harbor') || (s.tags || []).includes('port'))) {
+  if (ST?.harbour && s.shore && (s.tags || []).some((t) => /^(port|docks)$|harbou?r/.test(t))) {
     const [hx, hz] = s.shore.dir, l = Math.hypot(hx, hz) || 1, ux = hx / l, uz = hz / l; let t = 0;
     while (t < 20 && din(M[0] + ux * (t + .5), M[1] + uz * (t + .5)) > .2) t += .5;
     if (t > 1) { harbourEnd = [M[0] + ux * (t + .3), M[1] + uz * (t + .3)]; streets.push({ pts: [M, harbourEnd], hw: .22, main: true }); } }
@@ -170,7 +170,7 @@ function planOne(W, s) {
     if (inside[k] && !(ST?.lot && sd[k] > 1.0)) W.street[gk] = Math.min(W.street[gk], 3);
     if (rank >= 2) W.street[gk] = Math.min(W.street[gk], d); else W.roadF.d[gk] = Math.min(W.roadF.d[gk], sd[k] + .3 - .02);
     // downtown (modern): paved and parking between the blocks, past the sidewalk
-    if (inside[k] && ST?.zoneOf && W.street[gk] >= .3 && ST.zoneOf(Math.hypot(x0 + (i + .5) / S - M[0], z0 + (j + .5) / S - M[1]), rank) < 2) W.street[gk] = 3.85; }
+    if (inside[k] && ST?.zoneOf && W.street[gk] >= .3 && ST.zoneOf(Math.hypot(x0 + (i + .5) / S - M[0], z0 + (j + .5) / S - M[1]), rank) < 2) W.street[gk] = ST.paveCore === false ? Math.min(W.street[gk], 3) : 3.85; }   // the old towns' inner wards are yards and gardens, not the raw ground (a Korean town stood in rice paddies, 2027-01-01)
   s.plan = { harbourEnd, reserved, L, inside, dIn, din, sd, M, streets, walled, margin, plazaR, mainAng, entries, R, li };
 }
 
@@ -218,7 +218,7 @@ function planTown(W, s, o) {
 export async function build(W, o) {
   const night = !!o.night, group = new THREE.Group(), stats = [];
   // Linear colour gains lift the existing texels without emission or changing shared style materials.
-  const roofGains = STYLES[styleOf(W.data.family)] ? {} : { roof_slate: [2, 2.5, 3], roof_thatch: [3.1, 2.7, 1.7] };
+  const roofGains = STYLES[townStyleOf(W.data)] ? {} : { roof_slate: [2, 2.5, 3], roof_thatch: [3.1, 2.7, 1.7] };
   const roofMaterials = new Map();
   const material = (key) => {
     if (!roofGains[key]) return matFor(key, night);
@@ -238,7 +238,7 @@ export async function build(W, o) {
 }
 
 function buildOne(W, s, K, o) {
-  const P = s.plan, { L, din, sd, M, R } = P, rank = Math.min(4, s.rank), y0 = s.ground, ST = STYLES[styleOf(W.data.family)];
+  const P = s.plan, { L, din, sd, M, R } = P, rank = Math.min(4, s.rank), y0 = s.ground, ST = STYLES[townStyleOf(W.data)];
   const sdAt = (x, z) => { const k = P.li(x, z); return k < 0 ? 9 : sd[k]; };
   // what is built so far: oriented rectangles in a coarse hash, tested by separating axes (exact, so terraces can touch)
   const rects = new Map(), hk = (x, z) => Math.floor(x) + ',' + Math.floor(z);
@@ -271,6 +271,8 @@ function buildOne(W, s, K, o) {
     const u = dx * ca + dz * sa, v = -dx * sa + dz * ca;
     const palette = hash2(Math.floor(u / 3.2), Math.floor(v / 3.2), roofSeed), district = Math.floor(palette * 4);
     const detail = hash2(Math.round(x * 80), Math.round(z * 80), roofSeed + 19);
+    // the haunted country (gothic horror): dark slate and blackened thatch, never cheerful red tile (panel 2027-01-01)
+    if (W.data?.variant === 'haunted') return { district, roof: detail < .75 ? 'roof_slate' : detail < .88 ? 'roof_thatch#b0a488' : 'roof_brown#a09a98', turn: (district % 2 === 0) !== (detail < .18), hip: detail > .72, height: [.9, 1, 1.22, 1.1][district] + detail * .16 };
     return { district, roof: made && hash2(Math.round(x * 40), Math.round(z * 40), roofSeed + 7) < .8 ? made : palette < .6 ? 'roof_terra' : palette < .7 ? 'roof_slate' : palette < .875 ? 'roof_thatch' : 'roof_brown#a6a2a0',
       turn: (district % 2 === 0) !== (detail < .18), hip: detail > .72,
       height: [.82, .9, 1.12, 1][district] + detail * .12 };
@@ -279,7 +281,7 @@ function buildOne(W, s, K, o) {
   let houses = 0;
   // a town the story ruined: each house a burnt shell (broken walls to uneven heights, no roof, a charred beam
   // or two fallen across, rubble round it), in the style's own stone or concrete, darkened by fire
-  const fallen = !!s.ruined, modernish = /modern|cyber|scrap|space/.test(styleOf(W.data.family) || '');
+  const fallen = !!s.ruined, modernish = /modern|cyber|scrap|space|overgrown/.test(townStyleOf(W.data) || '');
   const shellWall = modernish ? 'concrete#9a958f' : 'wallstone#b0a49a', shellRubble = modernish ? 'concrete_dark' : 'rubble';
   const shell = (cx, cz, ang, w, d, storeys) => {
     const F = new Frame(cx, y0, cz, -ang), top = Math.max(.16, storeys * .22);
@@ -397,7 +399,7 @@ function buildOne(W, s, K, o) {
     if (!fallen) decor.inside(W, s, K, { y0, fits, mark, placeNear, R, rank, winter, tags, M, style: ST });
     const soot = (key) => { if (key.includes('!')) return null; const [n, h] = key.split('#'); const c = parseInt(h || 'ffffff', 16), f = (v) => Math.round(v * .68).toString(16).padStart(2, '0'); return n + '#' + f(c >> 16) + f((c >> 8) & 255) + f(c & 255); };
     const KW = fallen ? { push: (key, g) => { if (key.startsWith('roof') || R() < .3) return; const k = soot(key); if (k) K.push(k, g); } } : K;
-    if (P.ring) decor.walls(W, s, KW, { y0, rank, winter, style: ST, ring: P.ring, gatesAt: P.gatesAt });
+    if (P.ring && !ST?.noWalls) decor.walls(W, s, KW, { y0, rank, winter, style: ST, ring: P.ring, gatesAt: P.gatesAt });
     if (!fallen) decor.outside(W, s, K, { y0, R, rank, winter, tags, M, style: ST });
     return houses;
   }

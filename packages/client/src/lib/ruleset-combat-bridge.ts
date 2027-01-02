@@ -110,7 +110,7 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
       numbers && standing(member) === "dying" ? "" : standing(member),
       numbers,
       member.temp > 0 ? `${member.temp} temporary` : "",
-      ...(member.pools ?? []).map((pool) => `${pool.value} of ${pool.max} ${pool.label} left`),
+      ...(member.pools ?? []).map((pool) => `${pool.value} of ${pool.max} ${pool.label.replace(/ left$/iu, "")} left`),
       said(member, member.conditions),
     ].filter(Boolean);
     const suffix = notes.length > 0 ? ` (${notes.join("; ")})` : "";
@@ -195,7 +195,7 @@ export function rulesetCombatRecapLines(definition: RulesetDefinition, summary: 
       ...(ranked.length
         ? [`They fought as: ${ranked.map((enemy) => `${enemy.name}, ${enemy.tier}`).join("; ")}. Reckon by these.`]
         : []),
-      `Experience: this win earns ${earned.label} by the ruleset's own rules, for the beaten and, where those rules count it, for the treasure found. Where the rules share the total among those who fought, divide it before you write it: "by" is one person's own share. Give it in this reply, to each party member who fought, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
+      `Experience: this win earns ${earned.label} by the ruleset's own rules, for the beaten and, where those rules count it, for the treasure found. Where the rules share the total among those who fought, divide it before you write it: "by" is one person's own share. Give it in this reply, to each party member who fought (${members.map((member) => member.name).join(", ")}), one command for each, with [sheet: who="Name" op="advance" field="${earned.label}" by="N"], and say so if it brings somebody to a new level.`,
     );
   // A dying kept as a number goes on once the fight is over, by checks the Game Master runs.
   const fading = members.filter((member) => !member.dead && (member.dyingValue?.dying ?? 0) > 0);

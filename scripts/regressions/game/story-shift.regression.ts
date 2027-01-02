@@ -4,7 +4,10 @@ import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
   storyClockLag,
+  toldBesideRest,
+  storyClockStands,
   storyDayPartLag,
+  storyNightWakes,
   storyHoursAfterDays,
   storyHoursBeforeDays,
   storyHoursMinutes,
@@ -48,6 +51,7 @@ for (const [told, hours] of [
   ['[world: hours="3" result="ok"] The street empties. Two hours later a van pulls up.', 3],
   ['"Two hours later he was dead," she says.', 0],
   ['Ten hours later, dawn. [world: days="1"]', 0],
+  ["Grey light finds the shutters. Eight solid hours have passed.", 8],
   ["She has worked here for six hours.", 0],
   ["You watch for hours. Nothing moves.", 3],
   ["The rain thins. Hours crawl by.", 3],
@@ -55,6 +59,8 @@ for (const [told, hours] of [
 ] as const)
   assert.equal(storyHoursMinutes(told), hours * 60, told);
 assert.equal(storyHoursMinutes('The taxi drops you off. [world: minutes="25" result="ok"]'), 25);
+assert.equal(storyClockLag("Sixteen hours pass. By 19:40, the hold is quiet.", { hour: 3, minute: 40 }), 16 * 60);
+assert.equal(storyClockLag("They leave at 07:14, he says.", { hour: 2, minute: 29 }), 0);
 assert.equal(
   storyHoursMinutes('[world: minutes="40"] [world: hours="10"] [world: hours="10"] [world: hours="19"]'),
   2380,
@@ -94,6 +100,8 @@ for (const [told, fed] of [
   ["The raiders eat by their fire.", false],
   ["You smell three bowls of stew cooling on a sill.", false],
   ['A crate of tins changes hands. [inventory: action="add" item="Canned food" count="3"]', false],
+  ["You tear the pack into quarters and pass the flatbread and salted strips around the table.", true],
+  ["Water washes the salt down, and the worst edge of hunger loosens for a stretch.", true],
 ] as const)
   assert.equal(storyMealTold(told), fed, told);
 // A stretch the player lets go by is told whole, unless the telling says where it stopped.
@@ -109,6 +117,10 @@ for (const [told, asked] of [
 ] as const)
   assert.equal(storyWaitDaysWhole(told, asked), told, told);
 
+assert.deepEqual(
+  [30, 5 * 60, 8 * 60, 12 * 60, 16 * 60].map((told) => toldBesideRest(told, 8 * 60)),
+  [30, 0, 0, 4 * 60, 16 * 60],
+);
 console.log("story-shift: ok");
 for (const [told, clock] of [
   ["Rain and neon: it is night over Lowline, and by morning someone will be dead.", [22, 0]],
@@ -174,7 +186,49 @@ const arrived = '[world: days="2"][place: name="Longling" day="new"] The gate st
 assert.equal(storyNightAfterArrival(arrived), false, "a new day on arrival is the walk's own");
 assert.equal(storyNightMends(arrived), "half", "two nights on the road, nobody said to have slept");
 assert.equal(storyNightMends('[world: days="5" result="ok"] The week goes by.'), "full", "wounds do not wait a week");
+const marched =
+  '[world: hours="11" result="ok"] You carry Kessa through a sleeping land. It is 3:49 in the morning at the gate. [place: name="West Gate" day="new"]';
+assert.equal(storyNightMends(marched), undefined, "a night marched through mends nobody (playtest N50)");
+assert.equal(storyNewDayLag(marched, { day: 2, hour: 16, minute: 49 }, { day: 3, hour: 3, minute: 49 }), 0);
+assert.equal(storyNightMends(marched.replace("You carry", "You wake after you carry")), "full");
+const crawled =
+  'Day two. Two in the morning. [world: hours="15"] The rain eases. Neither of you has slept. [place: name="The Flitch" day="new"]';
+assert.equal(storyNightMends(crawled), undefined, "nobody slept on the wagon (playtest N54)");
+assert.equal(storyNightMends(crawled.replace("Two in the morning", "Late")), undefined);
+// The hour read out is the hour, whatever else is spoken of (playtest N59: a watch until half past ten at night, and the
+// clock stood at eight the next morning).
+const watch =
+  "It's **10:30 at night** when the lantern appears. The river swallowed every step you climbed this morning.";
+assert.equal(storyClockLag(watch, { hour: 21, minute: 0 }), 90);
+assert.equal(storyClockStands(watch, { hour: 22, minute: 30 }), true);
+assert.equal(storyClockStands(watch, { hour: 10, minute: 30 }), false);
+assert.equal(storyDayPartLag(watch, { hour: 22, minute: 30 }), 0);
+// "By midday" the telling has come to midday: the first light before it is over.
+assert.equal(
+  storyDayPartLag(
+    "At first light you pass the sawyers. You climb all day.\n\nBy midday on the fourth day of spring, the winding houses come into view.",
+    { hour: 13, minute: 0 },
+  ),
+  0,
+);
+const bell = "The town bell strikes twice. Day 2. Two in the morning.";
+assert.equal(storyDayPartLag(bell, { hour: 1, minute: 54 }), 6, "two at night is no morning (playtest N57)");
+assert.equal(storyDayPartLag("You stop at nine in the evening.", { hour: 15, minute: 0 }), 360);
+// An hour with no half of the day, read out after the last word for the time of day (live playtest, 2026-12-31).
+const late = "You reach the ridge at dusk. Hours later the lamps of Tallow End show. It's half past eleven.";
+assert.equal(storyDayPartLag(late, { hour: 23, minute: 28 }), 0);
+assert.equal(storyDayPartLag(late, { hour: 22, minute: 40 }), 50);
+assert.equal(storyDayPartLag("The sign says nine o'clock. Dusk falls.", { hour: 19, minute: 0 }), 0);
+assert.equal(storyNewDayLag(crawled, { day: 1, hour: 10, minute: 44 }, { day: 2, hour: 2, minute: 0 }), 0);
+const tended = '[world: minutes="10"] You sleeplessly tend the wound. [place: name="Yellow Clay Bend" day="new"]';
+assert.equal(storyNightMends(tended.replace("sleeplessly", "asleep")), undefined, "ten minutes past midnight");
+assert.equal(storyNewDayLag(tended, { day: 1, hour: 23, minute: 51 }, { day: 2, hour: 0, minute: 1 }), 0);
 assert.equal(storyNightMends('[world: hours="6"] The afternoon goes by.'), undefined);
+assert.equal(
+  storyNightMends('Six hours pass in the med berth while Samira patches your shoulder. [world: hours="6"]'),
+  "half",
+  "hours of care",
+);
 assert.equal(storyNightMends(`${inn}[mend: who="Lin" amount="4"]`), undefined, "the reply said itself who mends");
 assert.equal(storyHoursAfterDays('[world: hours="2"]'), 0);
 const road =
@@ -202,7 +256,17 @@ const slept = '[world: hours="8"][place: name="Shut Row" day="new"] Grey light i
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 15, minute: 32 }, { day: 34, hour: 23, minute: 52 }), 8 + 7 * 60);
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 0, minute: 1 }), 7 * 60 - 1);
 assert.equal(storyNewDayLag(slept, { day: 34, hour: 23, minute: 46 }, { day: 35, hour: 7, minute: 46 }), 0);
+assert.equal(
+  storyNewDayLag(`${slept} [world: hours="8"]`, { day: 34, hour: 20, minute: 25 }, { day: 35, hour: 4, minute: 25 }),
+  0,
+  "eight hours told are eight",
+);
 assert.equal(storyNewDayLag(slept, { day: 35, hour: 7, minute: 0 }, { day: 35, hour: 7, minute: 0 }, true), 0);
+// Arrived late at night with nobody asleep: only just the new day, not its morning.
+const lateIn =
+  '[place: name="Stormhallow" day="new"] It is late at night and the gate is barred. A lantern moves behind it.';
+assert.equal(storyNewDayLag(lateIn, { day: 34, hour: 19, minute: 0 }, { day: 34, hour: 23, minute: 0 }), 70);
+assert.equal(storyNewDayLag(lateIn, { day: 34, hour: 22, minute: 0 }, { day: 35, hour: 0, minute: 30 }), 0);
 assert.equal(storyNewDayLag("Grey light.", { day: 34, hour: 22, minute: 0 }, { day: 34, hour: 23, minute: 0 }), 0);
 
 // The trip the player set out on is as long as they said.
@@ -250,3 +314,24 @@ assert.equal(storyTripDaysHeld(trip, "Four days away, then home."), trip);
   ])
     assert.doesNotMatch(taken(kept), /Shield|Longsword/u, kept);
 }
+
+// CoC whole game: a morning told, then "*Tomorrow evening.* That's tonight." turned the clock back to the night before.
+assert.equal(
+  storyDayPartLag("Tuesday morning. You've slept through the night.\n\n*Tomorrow evening.*\n\nThat's tonight.", {
+    hour: 8,
+    minute: 0,
+  }),
+  0,
+);
+// "days=1" for a night slept is the next morning when it began in the evening.
+const nightTold = "You sleep through the night. Grey morning comes over the harbour.";
+assert.equal(storyNightWakes(nightTold, { hour: 22 }), true);
+assert.equal(storyNightWakes(nightTold, { hour: 9 }), false);
+assert.equal(storyNightWakes("You march all day and make camp.", { hour: 22 }), false);
+// The clock read at the clinic's door is not the morning's, and the scene's own heading is (Genesys playtest N42).
+const clinic =
+  "The wall clock reads 16:20. She sleeps.\n" +
+  '[place: name="Tin Clinic" day="new" result="ok"]\n**Day 2 of spring — 06:00** The lamps come up.';
+assert.equal(storyClockLag(clinic, { hour: 1, minute: 19 }), 281);
+assert.equal(storyClockLag(clinic.replace("— 06:00", ""), { hour: 1, minute: 19 }), 0);
+assert.equal(storyNewDayLag(slept, { day: 1, hour: 15, minute: 40 }, { day: 2, hour: 1, minute: 19 }), 341);

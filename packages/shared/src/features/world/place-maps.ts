@@ -5,13 +5,14 @@
 // where people stand by the hour.
 import { WORLD_MAP_MAX, type WORLD_SITE_LOCKS, type WorldEdits } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
+import { worldOpenGround } from "./open-ground.js";
 import { worldCast } from "./people.js";
 
 export type WorldPlaceMap = NonNullable<WorldEdits["maps"]>[number];
 
-/** The hand-made map of a place, if it has one. */
+/** The hand-made map of a place, if it has one, or the ground laid out for a place in the open inside a town. */
 export function worldPlaceMap(game: GameWorld, placeId: string): WorldPlaceMap | null {
-  return game.edits?.maps?.find((map) => map.place === placeId) ?? null;
+  return game.edits?.maps?.find((map) => map.place === placeId) ?? worldOpenGround(game, placeId);
 }
 
 /** The floor cells a walk reaches from a map's entry, four ways (walls and liquid stop it; props never do). */
@@ -209,4 +210,35 @@ export function worldSiteEditIssues(game: GameWorld, edits: WorldEdits): string[
     seen.add(site.place);
   }
   return issues;
+}
+
+/** A hand-made map with the people its maker put at the place standing in it: on the spots given to nobody first, then
+ *  on free floor (Sonnet builder playtest, 2027-01-01: a drawn house whose three residents were nowhere). */
+export function placeMapWithResidents(map: WorldPlaceMap, residents: readonly string[]): WorldPlaceMap {
+  const placed = new Set((map.spots ?? []).flatMap((spot) => spot.people ?? []));
+  const waiting = residents.filter((person) => !placed.has(person));
+  if (!waiting.length) return map;
+  const spots = (map.spots ?? []).map((spot) => {
+    const person = spot.people?.length ? undefined : waiting.shift();
+    return person ? { ...spot, people: [person] } : spot;
+  });
+  const key = (at: { x: number; y: number }) => at.y * map.width + at.x;
+  const shut = new Set((map.doors ?? []).map(key));
+  const taken = new Set(
+    [...(map.props ?? []), ...(map.chests ?? []), ...(map.traps ?? []), ...(map.foes ?? []), ...spots].map(key),
+  );
+  const free = [...worldPlaceMapReach(map, shut)].filter(
+    (cell) =>
+      !taken.has(cell) && Math.hypot((cell % map.width) - map.entry.x, Math.floor(cell / map.width) - map.entry.y) >= 3,
+  );
+  const ids = new Set(spots.map((spot) => spot.id));
+  const more = waiting.slice(0, Math.min(free.length, 32 - spots.length));
+  more.forEach((person, at) => {
+    const cell = free[Math.floor(((at + 1) * free.length) / (more.length + 1))]!;
+    let n = 1;
+    while (ids.has(`s${n}`)) n++;
+    ids.add(`s${n}`);
+    spots.push({ id: `s${n}`, x: cell % map.width, y: Math.floor(cell / map.width), name: "Here", people: [person] });
+  });
+  return { ...map, spots };
 }

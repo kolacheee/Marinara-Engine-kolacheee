@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  isSettingMarket,
   parseRulesetDefinition,
   rulesetItemBook,
   rulesetMarketPlace,
@@ -52,9 +53,46 @@ const at = (size: string, name: string) => {
   });
   return quote.ok ? "sold" : quote.reason;
 };
+// What the ruleset's list has no word for is sold all the same: a meal, bandages, the party's room.
+{
+  const { marketWithPlainWares } = await import("../../../packages/server/src/services/game/game-market.service.js");
+  const plain = rulesetMarketQuoter(sold, book, market.places[0]!, () => true);
+  const rooms = { price: 9, said: "9 coins", members: 2 };
+  const ask = (item: string, count = 1) => marketWithPlainWares(plain, sold, rooms).quote({ item, count, stacks: [] });
+  const pie = ask("Leek pie", 2);
+  assert.ok(pie.ok && !pie.service && pie.owed >= 2 && pie.item === "" && pie.name === "Leek pie");
+  const salve = ask("Linen bandages");
+  assert.ok(salve.ok && salve.owed > pie.owed / 2);
+  const room = ask("Two rooms for the night", 2);
+  assert.ok(room.ok && room.service && room.owed === 9 && room.price === "9 coins");
+  for (const held of ["Potion of healing", "Bed linen chest key", "Crown of the moon"]) assert.ok(!ask(held).ok, held);
+  // a horse of the setting's own price list (Old-School playtest N101, 2027-01-01)
+  const rides = [{ words: ["horse", "pony"], days: 120 }];
+  const horse = marketWithPlainWares(plain, sold, rooms, undefined, rides);
+  const bay = horse.quote({ item: "Bay horse", count: 1, stacks: [] });
+  assert.ok(bay.ok && !bay.service && bay.owed > pie.owed * 50);
+  assert.ok(!horse.quote({ item: "Seahorse", count: 1, stacks: [] }).ok);
+  const own = marketWithPlainWares(plain, parsed.definition).quote({ item: "Leek pie", count: 1, stacks: [] });
+  assert.ok(!own.ok, "a ruleset's own market sells what it says");
+}
+// A ruleset with no money of its own takes the setting's, and its market is the setting's as well: who sells on the road
+// asks the smallest place's prices (arrows from a carter were refused, live playtest, 2027-01-01).
+{
+  const poor = structuredClone(bare);
+  delete poor.items!.currencies;
+  assert.ok(isSettingMarket(rulesetWithSettingGoods(poor, kit).items!.market) && isSettingMarket(market));
+  assert.ok(!isSettingMarket(parsed.definition.items!.market), "a ruleset's own market keeps to its places");
+}
 const [least, most] = [market.places[0]!.id, market.places.at(-1)!.id];
 assert.equal(at(least, cheap.label), "sold");
 assert.equal(at(least, dear.label), "not-here");
 assert.equal(at(most, dear.label), "sold");
 assert.notEqual(at(least, rare.label), "sold");
+// They buy it back too, for less, also where they do not stock it themselves (Pathfinder playtest N34, 2026-12-31).
+const back = rulesetMarketQuoter(sold, book, rulesetMarketPlace(market, least)!, () => true).sale({
+  item: dear.label,
+  count: 1,
+  stacks: [],
+});
+assert.ok(back.ok && back.worth > 0 && market.buyBack! < 1);
 console.log("ruleset setting market: ok");

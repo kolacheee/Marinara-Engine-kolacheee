@@ -40,6 +40,7 @@ assert.equal(worldHoldKindOf("Shelter 12", undefined), "bunker");
 assert.equal(worldHoldKindOf("Saltdeep", "miners' town carved into the rock"), "human");
 assert.equal(worldHoldKindOf("Millford", "a market town near the old dwarven mines"), null);
 assert.equal(worldHoldKindOf("Hillgate", "trades with the dwarves of the hold"), null);
+assert.equal(worldHoldKindOf("Cinder Falls", "A mill town with a logging road, and old caves in the hills."), null);
 assert.equal(worldHoldKindOf("Anvil", "dwarves who live above ground"), null);
 
 const make = (kitId: string, seed: number, brief: Record<string, unknown>): GameWorld => {
@@ -156,6 +157,17 @@ for (const kitId of ["wuxia_xianxia", "modern_day", "the_1920s", "space_opera"])
   const plain = make(kitId, 3, { premise: "A quiet place." });
   assert.ok(!plain.world.places.some((place) => place.hold) && !plain.hiddenHolds, kitId);
 }
+// A world of only its maker's own places gets none of these.
+{
+  const inputs = { ...waste, edits: { editsVersion: 3 as const, onlyMade: true as const } };
+  const own = withWorldHolds({ ...inputs, world: compileGameWorld(inputs) });
+  assert.deepEqual(
+    own.world.places.filter((place) => place.hold).map((place) => place.name),
+    ["Shelter 12"],
+  );
+  assert.equal(worldHiddenHoldsLine(own, own.world.places[0]!.at), "");
+}
+
 const cozy = make("high_fantasy", 14, { premise: "A cozy slice of life among bakers." });
 assert.ok(!cozy.hiddenHolds?.some((each) => each.kind === "drow"));
 console.log("World holds regression passed.");

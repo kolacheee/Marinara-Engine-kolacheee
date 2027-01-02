@@ -364,6 +364,7 @@ const buy = (tag: string, stacks: GameInventoryStack[], market = quoter()) =>
     coins([["shillings", "shilling", 5]]),
   );
   assert.match(broke.content, /who="Bram"[^\]]*result="ok" now="3"/, broke.content);
+  assert.match(broke.content, /note="Paid with [^"]* of it from the player's purse/, "whose coin it was");
   assert.deepEqual(held(broke.stacks), [
     ["shillings", 4, ""],
     ["Warming tonic", 3, "Bram"],
@@ -658,7 +659,7 @@ const buy = (tag: string, stacks: GameInventoryStack[], market = quoter()) =>
   const lines = text.split("\n");
   assert.equal(
     lines[0],
-    "MARKET: Millbrook, a market town. Prices at fair, the default level (cheap ×0.75, fair ×1, dear ×1.5).",
+    "MARKET: Millbrook, with the goods of a market town. Prices at fair, the default level (cheap ×0.75, fair ×1, dear ×1.5).",
   );
   assert.equal(
     lines[1],
@@ -1231,6 +1232,17 @@ const manifest = (minor: number) => ({
   assert.match(
     dayTags('[inventory: action="sell" item="Lantern-keeper\'s coat"]', [], dayQuoter(dayHamlet)).content,
     /reason="none-held"/,
+  );
+  // Salvage no list prices fetches a little, where the party has it (playtest N40, 2026-12-31).
+  const scrap = dayTags(
+    '[inventory: action="sell" item="Copper fittings" count="3"]',
+    [{ id: "s1", name: "Copper fittings", quantity: 3 }] as never,
+    dayQuoter(dayHamlet),
+  );
+  assert.match(scrap.content, /item="Copper fittings" count="3" seller="[^"]+" result="ok" now="0" price="\d+ /);
+  assert.match(
+    dayTags('[inventory: action="sell" item="Copper fittings"]', [], dayQuoter(dayHamlet)).content,
+    /reason="unknown-item"/,
   );
   assert.match(
     dayTags('[inventory: action="sell" item="Lantern-keeper\'s coat"]', coats(1, "Bram"), dayQuoter(dayHamlet)).content,

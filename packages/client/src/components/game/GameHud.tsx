@@ -2,8 +2,8 @@
 // party's bars, the keys, and the list of places. The story's own window is GameNarration's; it takes `StoryKey` from here.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { StoryTimeLeft } from "@marinara-engine/shared";
-import { CircleCheck, Eye, MapPin, Menu, MessageSquare, ScrollText, X } from "lucide-react";
+import type { StoryTimeLeft, WeatherType } from "@marinara-engine/shared";
+import { CircleCheck, Eye, MapPin, Menu, MessageSquare, Play, ScrollText, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useBackDismiss } from "../../hooks/use-back-dismiss";
 import { stepFocus } from "../../hooks/use-game-keys";
@@ -13,6 +13,7 @@ import type { FigureLook } from "../../lib/figure-look";
 import { personSheet } from "../../lib/person-sheet";
 import { cn } from "../../lib/utils";
 import { useGameMenuStore } from "../../stores/game-menu.store";
+import { loadOverworldWeatherArt, overworldWeatherIcon, type OverworldWeatherArt } from "./overworld-weather";
 import { GAME_OPEN_KEYS_EVENT, GAME_OPEN_PLACES_EVENT, GAME_TOGGLE_NARRATION_EVENT } from "./game-actions";
 import { useReserveSheet, usePartySpriteArt, usePartySpriteKit, usePartySpriteSheets } from "./PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./menu/game-menu-types";
@@ -101,14 +102,48 @@ function placeCardBottom(card: HTMLDivElement | null) {
 }
 
 /** Top left: the place, and its quarter, weather and hour under it. */
+/** The weather's small pixel icon from the overworld weather sheet (round 16), shown before the place window's line.
+ * Space weather has no icon yet, so none is drawn for it. */
+function WeatherIcon({ kind, time }: { kind: string; time: string }) {
+  const [frames, setFrames] = useState<OverworldWeatherArt["frames"] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadOverworldWeatherArt().then((art) => live && setFrames(art?.frames ?? null));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const clock = time.match(/(\d{1,2}):\d{2}\s*(am|pm)?/i);
+  const meridiem = clock?.[2]?.toLowerCase();
+  const hour = !clock ? 12 : meridiem ? (Number(clock[1]) % 12) + (meridiem === "pm" ? 12 : 0) : Number(clock[1]);
+  const frame = frames?.[overworldWeatherIcon(kind as WeatherType, hour)];
+  if (!frame) return null;
+  const [x, y, w, h] = frame;
+  return (
+    <i
+      className="gm-weather-icon"
+      aria-hidden
+      style={{
+        width: w,
+        height: h,
+        backgroundImage: "url(/images/overworld-weather/weather.png)",
+        backgroundPosition: `-${x}px -${y}px`,
+      }}
+    />
+  );
+}
+
 export function GameHudPlace({
   place,
   weather,
   time,
   foes = [],
   fightAt,
+  weatherLeft,
 }: {
   place?: string;
+  /** How long a told storm has left, as the line shows it ("5 hours left"), when the weather has an end. */
+  weatherLeft?: string;
   /** Where a fight told in the story is, which may be out of the town the party's walk stopped in. */
   fightAt?: string;
   weather?: string | null;
@@ -124,11 +159,17 @@ export function GameHudPlace({
   // the 3D view tells the weather where the party stands
   const kind = weather?.trim().toLowerCase().replace(/\s+/g, "_");
   const told = weather && t(`game.combat.weather.type.${kind}`, { defaultValue: weather.replaceAll("_", " ") });
-  const line = [spot ? spot.detail : told, time].filter(Boolean).join(" · ");
+  const line = [spot ? spot.detail : told, weatherLeft, time].filter(Boolean).join(" · ");
+  const iconKind = spot ? spot.weather : kind;
   return (
     <div ref={placeCardBottom} className="gm-window gm-place" data-component="GameHud.Place">
       <b>{name}</b>
-      {line ? <span>{line}</span> : null}
+      {line ? (
+        <span className="gm-place-line">
+          {iconKind ? <WeatherIcon kind={iconKind} time={time} /> : null}
+          <span>{line}</span>
+        </span>
+      ) : null}
       {foes.length ? (
         <ul className="gm-told-foes" aria-label={t("game.hud.enemies")}>
           {foes.map((foe, at) => {
@@ -203,6 +244,7 @@ export function GameHudBar({
   hasPlaces,
   onPicture,
   pictureLabel,
+  onGoOn,
   story,
 }: {
   members: GameMenuMember[];
@@ -211,6 +253,8 @@ export function GameHudBar({
   hasPlaces: boolean;
   onPicture?: () => void;
   pictureLabel: string;
+  /** Lets the story go on, when something of it is set off and waits for the next reply. */
+  onGoOn?: () => void;
   /** What the folded story window holds. */
   story: { choices: boolean; more: boolean; failed: boolean };
 }) {
@@ -230,7 +274,7 @@ export function GameHudBar({
                 type="button"
                 onClick={() => menu.open("status", member.id)}
                 aria-label={[
-                  member.name,
+                  member.shownAs ?? member.name,
                   ...bars.map(
                     (bar) =>
                       `${bar.label ?? t(`game.menu.bar.${bar.kind}`)} ${bar.open ? bar.value : `${bar.value}/${bar.max}`}`,
@@ -239,7 +283,7 @@ export function GameHudBar({
               >
                 <MemberPortrait member={member} sheet={sheets?.[index]} />
                 <span aria-hidden="true">
-                  <b>{member.name}</b>
+                  <b>{member.shownAs ?? member.name}</b>
                   {bars
                     .filter((bar) => !bar.open)
                     .slice(0, 2)
@@ -255,6 +299,9 @@ export function GameHudBar({
         })}
       </ul>
       <div className="gm-hints">
+        {onGoOn && !story.more && !story.failed ? (
+          <StoryKey icon={<Play size={22} aria-hidden="true" />} primary label={t("game.hud.goOn")} onClick={onGoOn} />
+        ) : null}
         <StoryKey
           keyName="H"
           icon={<ScrollText size={22} aria-hidden="true" />}

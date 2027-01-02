@@ -1,5 +1,5 @@
 // A party member's Classic Marinara sheet, between fights: the fight pools on top, then tabs for Status, Classes (both
-// trees as a ladder), Skills (the class's own and the four carried) and Gear. Growth rates stay hidden, as in Fire
+// trees as a ladder), Skills (the class's own and the four carried), Life skills (practised Overworld work) and Gear. Growth rates stay hidden, as in Fire
 // Emblem; with Debug on, each stat shows its exact growth (class growth plus hidden aptitude).
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -7,6 +7,9 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { toastError } from "../../lib/error-text";
 import {
+  applyGameHurts,
+  type GameHurt,
+  type GameLifeSkillPoints,
   MARINARA_ARCHETYPE_ROWS,
   MARINARA_ACCESSORY_SLOTS,
   MARINARA_CARRY_SLOTS,
@@ -51,18 +54,30 @@ import { useUIStore } from "../../stores/ui.store";
 import { Checkbox } from "../ui/Checkbox";
 import { Select } from "../ui/Select";
 import { Tabs } from "../ui/Tabs";
+import { LifeSkillsPanel } from "./LifeSkillsPanel";
 
 const blockKey = (block: string) => block.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
+type Pool = { value: number; max?: number };
 type Props = {
   chatId: string;
   name: string;
   stored: unknown;
+  /** Injuries not yet healed: each lowers the number it is to. */
+  hurts?: readonly GameHurt[];
+  /** Health and magic as they stand; full where nothing says so. */
+  now?: { hp?: Pool; mp?: Pool };
+  /** What weighs on them, in words: injuries, hunger. */
+  states?: readonly string[];
   /** Only these tabs, without the pools on top: the game menu's Status, Skills and Equipment pages. */
   only?: readonly Tab[];
+  /** The practised Overworld skills: given, the sheet has a Life skills tab for them. */
+  lifeSkills?: GameLifeSkillPoints;
+  /** Whether the setting has magic (no enchanting without it). */
+  magic?: boolean;
 };
-type Tab = "status" | "classes" | "skills" | "gear";
-const TABS: readonly Tab[] = ["status", "classes", "skills", "gear"];
+type Tab = "status" | "classes" | "skills" | "life" | "gear";
+const TABS: readonly Tab[] = ["status", "classes", "skills", "life", "gear"];
 type Save = (change: {
   classId?: string;
   carried?: string[];
@@ -95,7 +110,7 @@ function Meter({ label, value, max, color }: { label: string; value: number; max
   );
 }
 
-export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
+export function MarinaraClassSheet({ chatId, name, stored, hurts, now, states, only, lifeSkills, magic }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const debugMode = useUIStore((state) => state.debugMode);
@@ -131,7 +146,7 @@ export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
       <span className="w-24 shrink-0 text-[var(--muted-foreground)]">{t("game.combat.marinara.sheet.primary")}</span>
       <Select
         label={t("game.combat.marinara.sheet.primary")}
-        className="min-h-9 min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2"
+        className="mari-chrome-field mari-chrome-field--compact min-h-9 min-w-0 flex-1"
         value={progression?.primary ?? null}
         placeholder={t("game.combat.marinara.sheet.primaryUnset")}
         disabled={busy}
@@ -154,6 +169,7 @@ export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
   // What they fight with: the body plus gear and passives, so the sheet matches the battle bars
   // (HP on the sheet is the fight's HP, not the stored body value).
   const fighter = marinaraPartyFighter(name, name, progression);
+  if (hurts) applyGameHurts(fighter.stats, hurts);
 
   return (
     <div className="space-y-3 text-xs" data-testid="marinara-class-sheet">
@@ -183,14 +199,14 @@ export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
           <div className="space-y-2">
             <Meter
               label={t("game.combat.marinara.stat.hp")}
-              value={fighter.maxHp}
-              max={fighter.maxHp}
+              value={now?.hp?.value ?? fighter.maxHp}
+              max={now?.hp?.max ?? fighter.maxHp}
               color="#e0566f"
             />
             <Meter
               label={t("game.combat.marinara.sheet.resource.mp")}
-              value={fighter.maxMp}
-              max={fighter.maxMp}
+              value={now?.mp?.value ?? fighter.maxMp}
+              max={now?.mp?.max ?? fighter.maxMp}
               color="#4fb8c9"
             />
             <Meter
@@ -200,6 +216,14 @@ export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
               color="#d9a441"
             />
           </div>
+
+          {states?.length ? (
+            <ul className="space-y-0.5 text-[var(--destructive)]">
+              {states.map((state) => (
+                <li key={state}>{state}</li>
+              ))}
+            </ul>
+          ) : null}
         </>
       )}
       {only?.length === 1 ? null : (
@@ -210,7 +234,10 @@ export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
           label={t("game.combat.marinara.sheet2.tabs")}
           value={tab}
           onChange={setTab}
-          items={(only ?? TABS).map((one) => ({ id: one, label: t(`game.combat.marinara.sheet2.tab.${one}`) }))}
+          items={(only ?? TABS.filter((one) => one !== "life" || lifeSkills)).map((one) => ({
+            id: one,
+            label: t(`game.combat.marinara.sheet2.tab.${one}`),
+          }))}
         />
       )}
 
@@ -228,6 +255,7 @@ export function MarinaraClassSheet({ chatId, name, stored, only }: Props) {
           <ClassesTab progression={progression} busy={busy} save={save} treePicker={treePicker || null} />
         )}
         {tab === "skills" && <SkillsTab progression={progression} busy={busy} save={save} />}
+        {tab === "life" && <LifeSkillsPanel points={lifeSkills} magic={magic} />}
         {tab === "gear" && <GearTab progression={progression} busy={busy} save={save} metadata={chat?.metadata} />}
       </div>
     </div>
@@ -708,7 +736,7 @@ function GearTab({
       <span className="text-[0.6875rem] text-[var(--muted-foreground)]">{label}</span>
       <Select
         label={label}
-        className="min-h-9 min-w-0 rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 text-[0.8125rem]"
+        className="mari-chrome-field mari-chrome-field--compact min-h-9 min-w-0"
         value={value ?? ""}
         disabled={busy || progression.fallen}
         onChange={(next) => pick(next)}

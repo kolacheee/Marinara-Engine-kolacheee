@@ -13,6 +13,7 @@ import * as STY from './styles.js';
 import { squat, stackTower, factory } from './cyber.js';
 import { crash } from './refined.js';
 import { collapsed, foundation } from './refined-new.js';
+import { deadTower, deadHouse, ivy, ruinedCity } from './overgrown.js';
 
 const CON = ['concrete', 'concrete_dark'];
 const HOLO = ['cyber_holo_ad_face', 'cyber_holo_ad_bottle', 'cyber_holo_ad_shoe'];
@@ -84,20 +85,26 @@ export function planDowntown(W) {
       else keep.push(...B.list); }
     fld.shells = keep; }
 }
-export function scrapRuins(W, K, free) {
+export function scrapRuins(W, K, free, winter = false) {
+  const wild = ruinedCity(W.data);
   for (const fld of W.ruinFields || []) for (const [x, z, a, fl, tall] of fld.towers || []) { const r = rng(strSeed(`tw${x.toFixed(2)},${z.toFixed(2)}`));
-    const w = tall ? 1.3 + r() * .5 : 1.05 + r() * .45; skeleton(K, new Frame(x, W.heightAt(x, z) - .05, z, a + (r() - .5) * .06), r, w, w * (.75 + r() * .3), fl, { skin: tall ? .2 + r() * .5 : .75 + r() * .25 }); }
+    const w = tall ? 1.3 + r() * .5 : 1.05 + r() * .45;
+    // the overgrown city: most towers still stand, empty and green; one in four is gutted to its frame, ivy up the stumps
+    if (wild) { const f = new Frame(x, W.heightAt(x, z) - .05, z, a + (r() - .5) * .06), d = w * (.75 + r() * .3);
+      if (r() < .25) { skeleton(K, f, r, w, d, fl, { skin: .5 + r() * .4 }); ivy(K, f, w, d, fl * .27 * .5, r, .8, 0); } else deadTower(K, f, w * .85, d * .85, fl, r); continue; }
+    skeleton(K, new Frame(x, W.heightAt(x, z) - .05, z, a + (r() - .5) * .06), r, w, w * (.75 + r() * .3), fl, { skin: tall ? .2 + r() * .5 : .75 + r() * .25 }); }
   // the suburbs: the ruins look outside the old-town fields, a few razed lots to a cell, thicker in patches
   const RU = LOOKS.indexOf('ruins');
   for (let y = PAD; y < W.GH - PAD; y++) for (let x = PAD; x < W.GW - PAD; x++) { if (W.cl(x, y) !== RU) continue;
     const cx = (x + .5) * C, cz = (y + .5) * C; if ((W.ruinFields || []).some((f) => Math.hypot(f.x - cx, f.z - cz) < f.R + .5)) continue;
     // lots stand in rows along the old (gone) suburb streets, a street angle per district, whole stretches razed bare
-    const r = rng(strSeed(`sb${x},${y}`) ^ W.seed), n = Math.floor(Math.max(0, vnoise(cx * .07, cz * .07, 181) * 2.4 - .75) * 10);
+    const r = rng(strSeed(`sb${x},${y}`) ^ W.seed), n = Math.floor(Math.max(0, vnoise(cx * .07, cz * .07, 181) * 2.4 - (wild ? .45 : .75)) * (wild ? 13 : 10));
     const a0 = Math.round(vnoise(cx * .02, cz * .02, 182) * 4) * Math.PI / 4, ux = Math.cos(a0), uz = Math.sin(a0);
     for (let i = 0; i < n; i++) { const t = (r() - .5) * (C - .6), row = (r() < .5 ? -1 : 1) * (.5 + (r() < .3 ? 1.1 : 0)), px = cx + ux * t - uz * row, pz = cz + uz * t + ux * row, p = r();
       if (!free(px, pz, .55) || ownD(W, px, pz) < 3) continue;
       const f = new Frame(px, W.heightAt(px, pz) - .04, pz, -a0 + (row > 0 ? 0 : Math.PI) + (r() - .5) * .25);
-      if (p < .45) collapsed(K, f, r); else if (p < .6) foundation(K, f, r); else if (p < .78) mound(K, f, r, .7 + r() * .5); else if (p < .92) STY.concreteShell(K, f, r); else STY.wreck(K, f, r);
+      if (wild) { if (p < .62) deadHouse(K, f, .68 + r() * .08, .66 + r() * .06, r, winter); else if (p < .74) collapsed(K, f, r); else if (p < .8) foundation(K, f, r); else if (p < .9) STY.wreck(K, f, r); else mound(K, f, r, .5 + r() * .3); }
+      else if (p < .45) collapsed(K, f, r); else if (p < .6) foundation(K, f, r); else if (p < .78) mound(K, f, r, .7 + r() * .5); else if (p < .92) STY.concreteShell(K, f, r); else STY.wreck(K, f, r);
       W.taken.push([px, pz, .5]); } }
 }
 

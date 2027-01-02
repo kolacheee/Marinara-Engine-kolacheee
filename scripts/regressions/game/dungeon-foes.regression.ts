@@ -21,10 +21,13 @@ import {
   worldEditsCapabilityMinor,
   worldEditsSchema,
   type DungeonFoeMark,
+  marinaraFoeFighters,
+  toldFoeEnemies,
 } from "../../../packages/shared/src/index.js";
 import {
   dungeonFightEndPatch,
   dungeonFoeMarks,
+  dungeonPlacedTold,
   dungeonHeldHere,
   dungeonMetPatch,
   gameDungeonFightOver,
@@ -215,4 +218,74 @@ assert.deepEqual(gameDungeonFoeMoves({ ...meta, ...area }, map), { a2: { x: 9, y
 const told = gameDungeonFoesPromptText(map, map.foes!, marks, true);
 assert.match(told, /f1: 3 × Bandit, level 4, at 9,1, walking to 14,1 and back\./);
 assert.match(told, /f2: Old Fang \(hound\), elite, at 13,5, standing there\./);
+
+// A written setting has no bestiary: the placed group is still people, and fights in its own number and name (live
+// playtest, 2026-12-31: three grey wolves on the map, and a fourth enemy named after their kind).
+const smugglers = { id: "f1", x: 9, y: 1, creature: "Bruiser", name: "Whistle Cave Smugglers", count: 3 };
+const strange = { gameDungeonMap: { ...map, foes: [smugglers] } };
+const strangeSetup = { genre: "coastal_mystery" };
+const drawn = (await dungeonFoeMarks({ ...input(), meta: strange, setup: strangeSetup })).find(({ id }) => id === "f1");
+assert.deepEqual(
+  drawn?.members.map(({ person }) => person),
+  [true, true, true],
+);
+assert.deepEqual(
+  toldFoeEnemies(
+    [dungeonPlacedTold(smugglers)],
+    [1, 2, 3].map((n) => ({ name: `Whistle Cave Smuggler ${n}` })).concat({ name: "Bruiser" }),
+  ).map(({ name }) => name),
+  ["Whistle Cave Smuggler 1", "Whistle Cave Smuggler 2", "Whistle Cave Smuggler 3"],
+);
+const crowd = marinaraFoeFighters({
+  foes: [1, 2, 3].map((n) => ({ id: `s${n}`, name: `Smuggler ${n}` })),
+  partyLevels: [1],
+  partyAverageHp: 30,
+  difficulty: "normal",
+  keepNumber: 3,
+  soften: true,
+});
+assert.equal(crowd.fighters.length, 3);
+assert.ok(crowd.fighters.every((foe) => foe.mods.some((mod) => mod.source === "crowd" && mod.pct! < 0)));
+
+// A boss and the helpers placed beside it fight together, and are gone together.
+const court = [
+  { id: "f1", x: 9, y: 1, creature: "Goblin" },
+  { id: "f2", x: 9, y: 2, creature: "Goblin", count: 2 },
+  { id: "f3", x: 2, y: 1, creature: "Goblin" },
+];
+const throne = { gameDungeonMap: { ...map, foes: court }, gameDungeonMet: { map: map.id, foe: "f1" } };
+const both = dungeonHeldHere({ ...input(), meta: { ...meta, gameDungeonFoes: undefined, ...throne } })!;
+assert.deepEqual(both.fight.with, ["f2"]);
+const after = dungeonFightEndPatch({ ...throne, gameDungeonFight: both.fight }, "victory");
+assert.deepEqual(
+  gameDungeonFoes({ ...throne, ...after }, { ...map, foes: court }).map(({ id }) => id),
+  ["f3"],
+);
+// A story's own fight, where nothing is fitted: who leads is no weaker than those they lead.
+{
+  const brief = (id: string, familyId: string, tier: "elite" | "standard", level: number, maxHp: number) => ({
+    id,
+    name: id,
+    hp: maxHp,
+    maxHp,
+    marinara: { family: { familyId, tier, level } },
+  });
+  for (const level of [1, 3]) {
+    const band = marinaraFoeFighters({
+      foes: [
+        brief("grim", "cutpurse", "elite", 1, 46),
+        brief("one", "cutpurse", "standard", level, 20),
+        brief("two", "cutpurse", "standard", level, 18),
+      ] as never,
+      partyLevels: [1, 1, 1],
+      partyAverageHp: 30,
+      difficulty: "normal",
+      keepAll: true,
+      setting: "high_fantasy",
+    }).fighters;
+    assert.ok(
+      band.length === 3 && band.slice(1).every((foe) => foe.level <= band[0]!.level && foe.maxHp < band[0]!.maxHp),
+    );
+  }
+}
 console.log("dungeon foes: ok");

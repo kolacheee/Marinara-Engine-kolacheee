@@ -150,6 +150,8 @@ export function rulesetSheetAttacks(
     const seen = new Set<string>();
     return (state.combatants[0]?.actions ?? []).flatMap((action) => {
       if (!rulesetIsAttack(action) || action.kind !== "attack" || seen.has(action.label)) return [];
+      // Claws nobody has out are no attack of theirs yet.
+      if (action.whileHolds && !live?.conditions?.includes(action.whileHolds)) return [];
       seen.add(action.label);
       return [
         {
@@ -172,11 +174,15 @@ export function rulesetListRowsShown(definition: RulesetDefinition, listId: stri
   const own = Array.isArray(rows) ? (rows as Array<Record<string, unknown>>) : [];
   const nameOf = (row: Record<string, unknown>, column: string) =>
     typeof row?.[column] === "string" ? (row[column] as string).trim().toLowerCase() : "";
+  const conditions = new Set<unknown>(definition.sheet.live.conditions.map((condition) => condition.id));
   const always = (definition.combat?.attacks ?? []).flatMap((source) => {
     if (source.list !== listId || !source.always?.length) return [];
     const names = new Set(own.map((row) => nameOf(row, source.name)).filter(Boolean));
+    const during = source.during && "column" in source.during ? source.during.column : undefined;
     return source.always.filter((row) => {
       const name = nameOf(row, source.name);
+      // One there only while a state lasts (claws that are out) is nothing everybody has.
+      if (during && conditions.has(row[during])) return false;
       return !!name && !names.has(name);
     });
   });

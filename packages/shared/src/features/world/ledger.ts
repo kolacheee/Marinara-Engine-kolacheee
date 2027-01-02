@@ -56,6 +56,7 @@ import {
   type WorldPending,
 } from "./engine.js";
 import { worldCaravanEnds, worldCaravans } from "./roads.js";
+import { worldCrewNamed, worldCrewStood, worldCrewsAtStart, worldCrewTiesAtStart, worldHasCrews } from "./survivors.js";
 import { worldFrontEnds, worldWarAtStart, worldWarBegins, worldWarEnds, worldWarNow, worldWarTold } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
@@ -115,7 +116,7 @@ export interface WorldLedgerEntry {
   days?: string;
   /** Time passing within a day: how many hours, 1 to 23. The clock takes it; the world's own business does not. */
   hours?: string;
-  /** The same in minutes, 1 to 59: a taxi ride, a wait for a bus. */
+  /** The same in minutes, less than a day: a taxi ride, a wait for a bus. */
   minutes?: string;
   /** Something the Game Master narrates beyond the party, of a kind of change (`kind`). */
   event?: string;
@@ -175,6 +176,9 @@ export interface WorldLedgerEntry {
   clock?: string;
   caravan?: string;
   end?: string;
+  /** What the party did for a survivor group, or against it (survivors.ts): the group's name, and "with" or "against". */
+  crew?: string;
+  stood?: string;
   /** What a settlement's shops ask more for, or less, because the story says so (dearth.ts). */
   dear?: string;
   cheap?: string;
@@ -330,7 +334,7 @@ function worldPersonNamedNow(
 /** `[grudge="Lu Kaifeng" over="..."]` for `[world: grudge="..." over="..."]` (wuxia playtest, 2026-12-25). */
 export const worldTagsWhole = (content: string) =>
   content.replace(
-    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|service|breach|cover|court|office|boon|hold|release|ground)\s*=\s*")/giu,
+    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|crew|duty|service|breach|cover|court|office|boon|hold|release|ground)\s*=\s*")/giu,
     "[world: ",
   );
 
@@ -400,6 +404,8 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "clock",
       "caravan",
       "end",
+      "crew",
+      "stood",
       "dear",
       "cheap",
       "legend",
@@ -466,6 +472,15 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
         entry.grudge = known?.who ?? groupName(entry.grudge) ?? entry.grudge;
         if (known ? !entry.over && !entry.moved && !entry.end : !entry.over) return refuse("unreadable");
       }
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    // What the party did for a survivor group, or against it.
+    if (entry.crew !== undefined) {
+      if (entry.stood !== "with" && entry.stood !== "against") return refuse("unreadable");
+      const crew = worldCrewNamed(present.crews, entry.crew);
+      if (!crew) return refuse("unknown-group");
+      entry.crew = crew.name;
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -660,7 +675,7 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
     if (entry.minutes !== undefined && !entry.deed) {
       const minutes = Math.round(Number(entry.minutes));
       if (!Number.isFinite(minutes) || minutes < 1) return refuse("unreadable");
-      entry.minutes = String(Math.min(59, minutes));
+      entry.minutes = String(Math.min(1439, minutes));
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -832,7 +847,7 @@ function foldPresent(
             .map((place) => [place.id, FORTUNE_OF[place.prosperity!]]),
         ),
         prosperity: {},
-        ruined: [],
+        ruined: game.world.places.filter((place) => place.abandoned).map((place) => place.id),
         keepers: { ...history.keepers },
         leaders: { ...history.leaders },
         relations: { ...history.relations },
@@ -850,6 +865,11 @@ function foldPresent(
         taken: {},
       };
   if (!from && !game.mapId) worldWarAtStart(game, present);
+  if (!from && !game.mapId && worldHasCrews(game)) {
+    present.crews = worldCrewsAtStart(game);
+    const ties = worldCrewTiesAtStart(game, present.crews);
+    if (Object.keys(ties).length) present.crewTies = ties;
+  }
   const placeId = (name: string | undefined) => {
     if (!name) return undefined;
     return (
@@ -1136,6 +1156,12 @@ function foldPresent(
         worldFrontEnds(game, present, war, side === front.by, present.day);
       continue;
     }
+    if (entry.crew !== undefined) {
+      if (entry.stood !== "with" && entry.stood !== "against") continue;
+      const crew = worldCrewStood(present, entry.crew, entry.stood);
+      if (crew) record(game.world.places.find((place) => place.id === crew.placeId)?.name, `The party ${entry.stood === "with" ? "stood by" : "turned on"} ${crew.name}${entry.note ? ` (${entry.note})` : ""}.`);
+      continue;
+    }
     if (entry.caravan !== undefined) {
       const caravan = [0, 0.25, 0.5, 0.75]
         .flatMap((part) => worldCaravans(game, present, present.day + part))
@@ -1267,6 +1293,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
   const toTwo = list(["befriend", "set_against"]);
   const toPlace = list(["improve", "damage", "fall"]);
   const kindsOn = WORLD_CHANGE_KINDS.filter((kind) => game.kit.change.kinds[kind].on);
+  const rides = [...new Set(game.kit.travel.flatMap((way) => way.needs?.slice(0, 1) ?? []))];
   return [
     `When the party changes the world, record the change in your reply so the world remembers it. You can add note="what happened" to any of these tags. A deed is what the party itself did: what others do (a mob's fire, a lord's raid) is an event, never a deed, even when the party was there or tried to stop it:`,
     ...(toGroup ? [`- To a group: [world: deed="..." group="Name"] for ${toGroup}.`] : []),
@@ -1287,8 +1314,14 @@ export function worldLedgerInstructions(game: GameWorld): string {
     ...worldServiceInstructions(),
     `- When food, water, remedies or arms are short or dear in a settlement (hoarding, a blocked road, a sickness, a drought, rationing), also when the story begins that way, say it once and the shops follow: [world: dear="food|water|remedies|arms" place="Name" days="28"]; when food is plentiful, [world: cheap="food" place="Name" days="28"] (days there is how long it lasts, and passes no time). Never name a price in the story that the shops do not ask.`,
     ...worldLegendInstructions(),
-    `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town or a short wait. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. When the player lets a stretch of time go by (three weeks of work) and something breaks in on it, say in the story how far it got ("on the fourth day"), tag only the days that passed, and let them go on with the rest or not. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
+    `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town, a short wait or a talk. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. When the player lets a stretch of time go by (three weeks of work) and something breaks in on it, say in the story how far it got ("on the fourth day"), tag only the days that passed, and let them go on with the rest or not. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
     `- Food or goods the party is paid or given to carry away go into its bags with an [inventory: action="add" ...] tag: told only in words, the party never has them. A meal eaten on the spot needs no tag; say plainly that they eat.`,
+    // (a courier of the stars who began without a ship, and no way to earn one: space playtest, 2027-01-01)
+    ...(rides.length
+      ? [
+          `- Some roads here are open only to whoever has their own ${rides.join(", ")} or the like in their bags. When somebody of the party owns one by their trade or story (a courier's own ship), put it there in your first reply, by a name that says what it is: [inventory: action="add" item="Courier ship" count="1" who="Name"]. One they only hope for, hire or borrow is not theirs.`,
+        ]
+      : []),
     ...(kindsOn.length
       ? [
           `- An event you narrate that the party does not cause: [world: event="what happened" kind="..." place="Name"], kind one of ${kindsOn.join(", ")}.`,

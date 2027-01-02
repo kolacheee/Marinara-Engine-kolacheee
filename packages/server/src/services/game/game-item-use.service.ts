@@ -38,6 +38,9 @@ import {
   type RulesetUseRecover,
   setGameInventoryStackQuantity,
   type RulesetMaterialTaken,
+  rulesetRestMinutes,
+  rulesetRestTooSoon,
+  worldIsFood,
 } from "@marinara-engine/shared";
 import { assertSoloGameSettled, hostsLiveRoom } from "../multiplayer/generation-policy.js";
 import type { DB } from "../../db/connection.js";
@@ -45,6 +48,7 @@ import { resolveVisibleGameStateAnchor } from "../../routes/generate/generate-ro
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { createGameStateStorage, parseStoredRulesetLive } from "../storage/game-state.storage.js";
 import { rollDieSecurely } from "./dice-rng.js";
+import { gameClockMinutes } from "./time.service.js";
 import { applyGameInventoryChangeHeld, loadGameInventoryItemBook } from "./game-inventory.service.js";
 import {
   loadGameRulesetSheetContext,
@@ -146,7 +150,7 @@ function useForCarrier(
   stackId: string,
   live: RulesetLiveStates,
   roll: (sides: number) => number,
-  options: { more?: number; lasts?: number; newId?: () => string },
+  options: { more?: number; lasts?: number; newId?: () => string; keepsUnhurt?: boolean },
 ): { outcome: RulesetItemUseOutcome; live: RulesetLiveStates; revealed?: string } {
   const stack = stacks.find((each) => each.id === stackId);
   const holder = stack?.holder;
@@ -217,6 +221,15 @@ export function gameInventoryItemUser(
   return {
     useItem: (stacks, stackId, newId) => {
       const done = useForCarrier(context, itemOf, stacks, stackId, live, roll, { newId });
+      // A meal has no use the rules work out, and told as used it is eaten.
+      const meal = stacks.find((each) => each.id === stackId);
+      if (!done.outcome.ok && done.outcome.reason === "no-use" && meal && worldIsFood(meal.name))
+        return {
+          ok: true,
+          stacks: setGameInventoryStackQuantity([...stacks], stackId, meal.quantity - 1),
+          journal: [{ item: meal.name, action: "used" as const, quantity: 1 }],
+          line: `${meal.name}: one eaten, ${meal.quantity - 1} left`,
+        };
       if (!done.outcome.ok) return { ok: false, reason: done.outcome.reason };
       live = done.live;
       used = true;
@@ -350,7 +363,7 @@ export async function useGameRulesetItemHeld(
   const committed = await applyGameInventoryChangeHeld(db, chatId, async (stacks, metadata) => {
     // A stale Game screen must not bypass the room's spend-and-submit operation.
     if (!options.room && hostsLiveRoom(metadata)) throw new ItemUseRefused("forbidden");
-    const done = useForCarrier(context, book.itemOf, stacks, stackId, stored, roll, { more, lasts });
+    const done = useForCarrier(context, book.itemOf, stacks, stackId, stored, roll, { more, lasts, keepsUnhurt: true });
     if (!done.outcome.ok) throw new ItemUseRefused(done.outcome.reason, done.outcome.heldBy);
     // Taking up what the use creates and losing what a worn item sustained change this
     // same row. Apply both on top of the use, inside the caller's transaction.
@@ -418,7 +431,15 @@ export async function restGameRulesetCharacter(
     await withChatMetadataPatchQueue(chatId, () =>
       db.transaction(async () => {
         const states = createGameStateStorage(db);
-        const visibleAnchor = resolveVisibleGameStateAnchor(await createChatsStorage(db).listMessages(chatId));
+        const messages = await createChatsStorage(db).listMessages(chatId);
+        const visibleAnchor = resolveVisibleGameStateAnchor(messages);
+        // A new session opens with its recap alone, and that is when the rest between two cases is taken: what grows then
+        // is kept with the recap. (Sonnet Call of Cthulhu playtest, 2027-01-01: the ticks stayed and no skill grew.)
+        const recap = visibleAnchor
+          ? undefined
+          : [...messages].reverse().find((message) => message.role === "narrator");
+        const grownAt =
+          visibleAnchor ?? (recap ? { messageId: recap.id, swipeIndex: recap.activeSwipeIndex ?? 0 } : null);
         const row = await states.getForGeneration(chatId, { preferLatestVisible: true, visibleAnchor });
         // A game that has no state yet rests from a fresh sheet, and the row is made as it is written.
         const stored: RulesetLiveStates = parseStoredRulesetLive(row?.rulesetLive) ?? {};
@@ -438,12 +459,22 @@ export async function restGameRulesetCharacter(
           rulesetSheetDead(context.definition, found.card.build, stored[key], held)
         )
           throw new RestRefused("dead");
+        // The clock as this rest began: for whoever else takes the one the party just took, before that.
+        const chatMeta = parseJsonRecord(chat?.metadata);
+        const clock = gameClockMinutes(chatMeta.gameTime);
+        const last = chatMeta.gameSheetRest as { rest?: unknown; until?: unknown } | null | undefined;
+        const kind = context.definition.rests.find((each) => each.id === rest);
+        const began =
+          clock !== undefined && kind && last?.rest === rest && last.until === clock
+            ? clock - rulesetRestMinutes(kind)
+            : clock;
+        if (rulesetRestTooSoon(context.definition, stored[key], rest, began)) throw new RestRefused("rested-already");
         const rested = applyRulesetSheetOp(
           context.definition,
           found.card.build,
           stored[key],
           // Skills that grow at it (1.882) are kept with the message the player sees, as the Game Master's advances are.
-          { op: "rest", rest, ...(diceFrom ? { diceFrom } : {}), ...(visibleAnchor ? {} : { keepTicks: true }) },
+          { op: "rest", rest, ...(diceFrom ? { diceFrom } : {}), ...(grownAt ? {} : { keepTicks: true }) },
           roll,
           held,
         );
@@ -469,7 +500,10 @@ export async function restGameRulesetCharacter(
         const settled = settleRulesetSheetDying(context.definition, found.card.build, stored[key], rested.live, held, {
           setsWounded: rested.setsWounded,
         });
-        rested.live = settled.live;
+        rested.live =
+          kind?.every !== undefined && began !== undefined
+            ? { ...settled.live, rested: { ...settled.live.rested, [rest]: { at: began } } }
+            : settled.live;
         rested.now = [rested.now, ...settled.said].join("; ");
         let recharged: RulesetItemRecharge[] = [];
         const committed = book
@@ -495,12 +529,12 @@ export async function restGameRulesetCharacter(
         else delete next[key];
         const written = await writeGameRulesetLive(db, chatId, visibleAnchor, next);
         if (!written) throw new ItemUseRefused("no-state");
-        if (grown && visibleAnchor)
+        if (grown && grownAt)
           await saveGameRulesetAdvancement(
             db,
             chatId,
-            visibleAnchor.messageId,
-            visibleAnchor.swipeIndex,
+            grownAt.messageId,
+            grownAt.swipeIndex,
             context.definition,
             { builds: { [key]: grown }, baseBuilds: { [key]: found.card.build } },
             { newMessageInTransaction: true },
@@ -628,6 +662,8 @@ export async function changeGameRulesetSheets(
     live: ReturnType<typeof readRulesetLive>,
     context: GameRulesetSheetContext,
   ) => RulesetSheetOp[] | ((live: ReturnType<typeof readRulesetLive>) => RulesetSheetOp[])[],
+  /** The clock as the rests among them began, and who is told of one that comes too soon after the last. */
+  rests?: { began: number; tooSoon: (name: string) => void },
 ): Promise<Array<{ name: string; now: string }> | null> {
   const context = await loadGameRulesetSheetContext(db, chatId);
   if (!context) return null;
@@ -645,9 +681,16 @@ export async function changeGameRulesetSheets(
         const read = () => readRulesetLive(context.definition, card.build, next[key]);
         for (const step of change(card, read(), context))
           for (const op of typeof step === "function" ? step(read()) : [step]) {
+            const rest = rests && op.op === "rest" ? op.rest : undefined;
+            if (rest !== undefined && rulesetRestTooSoon(context.definition, next[key], rest, rests!.began)) {
+              rests!.tooSoon(card.name);
+              continue;
+            }
             const played = applyRulesetSheetOp(context.definition, card.build, next[key], op);
             if (!played.ok) continue;
             next[key] = played.live as never;
+            if (rest !== undefined && context.definition.rests.some((each) => each.id === rest && each.every))
+              next[key] = { ...played.live, rested: { ...played.live.rested, [rest]: { at: rests!.began } } } as never;
             if (played.now) done.push({ name: card.name, now: played.now });
           }
       }

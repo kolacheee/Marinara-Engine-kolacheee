@@ -9,7 +9,9 @@ import { Forest, clump, trunk, bush, fruittree, treeMats } from './trees.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mat } from './mats.js';
 import * as decor from './decor.js';
+import * as HNT from './haunted.js';
 import * as STY from './styles.js';
+import * as OVG from './overgrown.js';
 import * as SITES from './sites.js';
 import * as WASTES from './wastes.js';
 import * as SUBURBIA from './suburbia.js';
@@ -52,7 +54,8 @@ export function prepare(W) {
   W.ruinFields = STY.styleOf(W.data.family) === 'scrap' ? planRuinFields(W) : [];
   WASTES.planDowntown(W);   // the middle blocks of each field become gutted high-rises (wastes.js)
   // modern supernatural: a cemetery, a derelict manor, a stone circle, the bog's mist; sites reserved before the trees
-  W.haunts = W.data.kit === 'modern_supernatural' ? planHaunts(W) : null;
+  W.haunts = W.data.kit === 'modern_supernatural' || HNT.haunted(W.data) ? planHaunts(W) : null;
+  W.graves = HNT.haunted(W.data) ? planGraves(W) : [];
   SITES.plan(W);   // crypts, ruins, bunkers: planned (ground reserved and levelled) before the woods
   SUBURBIA.plan(W);   // a metropolis's streets, out where its suburbs run on for miles
 }
@@ -109,6 +112,22 @@ function planRuinFields(W) {
     for (let t = 0; t < f.R * 1.6; t++) { const u = Math.round((f.r() - .5) * 2 * n) * f.sp - f.off, v = (f.r() - .5) * 2 * f.R, sw = f.r() < .5, x = f.x + (sw ? u : v) * ca - (sw ? v : u) * sa, z = f.z + (sw ? u : v) * sa + (sw ? v : u) * ca;
       if (Math.hypot(x - f.x, z - f.z) > f.R || !ok(x, z, .3)) continue; f.junk.push([x, z, -f.ang + (sw ? Math.PI / 2 : 0) + (f.r() - .5) * .6, f.r() < .55 ? 'wreck' : 'rubble']); W.taken.push([x, z, .3]); } }
   console.log('ruin fields', out.map((f) => `${(f.x / C - PAD).toFixed(0)},${(f.z / C - PAD).toFixed(0)}:${f.shells.length}`).join(' '));
+  return out;
+}
+// the haunted condition: a walled graveyard just outside each lesser town (the main town has the haunts' cemetery), its
+// gate toward the town, and a gallows beside a way out of each fantasy town; reserved before the woods
+function planGraves(W) {
+  const out = [], modern = W.data.family === 'modern', main = [...W.settlements].sort((a, b) => b.rank - a.rank)[0];
+  const farm = (x, z, q) => { for (let k = 0; k < 9; k++) { const a = k * .785, rr = k === 8 ? 0 : q + .4; if (W.lookName(x + Math.cos(a) * rr, z + Math.sin(a) * rr) === 'farmland') return true; } return false; };   // off the fields and their hedges
+  const ok = (x, z, q) => !W.isWater(x, z) && !W.isTaken(x, z, q) && ownD(W, x, z) > .8 + q && W.riverDist(x, z) > q && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !farm(x, z, q);
+  for (const s of W.settlements) { const r = rng(strSeed(`grave${s.index}`) ^ W.seed), c = s.centre;
+    if (s !== main) { const w = (modern ? 1.3 : 1.1) + s.rank * .2, d = w * .72, q = w * .62;
+      for (let k = 0; k < 60; k++) { const a = r() * 6.28, dist = 1.5 + k * .08, x0 = c[0] + Math.cos(a) * dist, z0 = c[1] + Math.sin(a) * dist;
+        if (!ok(x0, z0, q) || W.roadDist(x0, z0) < q + .25) continue;
+        out.push({ kind: 'graveyard', x: x0, z: z0, rot: Math.atan2(c[0] - x0, c[1] - z0), w, d, big: s.rank >= 1, modern, seed: (r() * 4294967296) >>> 0 }); W.taken.push([x0, z0, q]); break; } }
+    if (!modern) for (let k = 0; k < 60; k++) { const a = r() * 6.28, dist = 1.5 + k * .08, x0 = c[0] + Math.cos(a) * dist, z0 = c[1] + Math.sin(a) * dist, rd = W.roadDist(x0, z0);
+      if (rd < .45 || rd > 1 || !ok(x0, z0, .3)) continue;
+      out.push({ kind: 'gallows', x: x0, z: z0, rot: r() * 6.28 }); W.taken.push([x0, z0, .35]); break; } }
   return out;
 }
 // supernatural sites round the main town: on free ground (no water, ways, town units or other models) and level enough
@@ -237,14 +256,36 @@ export async function build(W, o) {
     F.add('reed', reedGeo, reedMats, x, W.heightAt(x, z) - .02, z, hash2(gx, gz, 114) * 6, .8 + hash2(gx, gz, 115) * .5, .85 + hash2(gx, gz, 116) * .3); }
   // ---- ruins: on the ruins look, and round settlements tagged with an old ruin
   for (const fld of W.ruinFields || []) { const r = fld.r;
-    for (const [x, z, a] of fld.shells) STY.concreteShell(K, new Frame(x, W.heightAt(x, z) - .04, z, a), r);
+    for (const [x, z, a] of fld.shells) { const f = new Frame(x, W.heightAt(x, z) - .04, z, a);
+      if (OVG.ruinedCity(W.data)) OVG.deadTower(K, f, .5 + r() * .3, .4 + r() * .2, 2 + Math.floor(r() * 3), r); else STY.concreteShell(K, f, r); }
     for (const [x, z, a, kind] of fld.junk) { const f = new Frame(x, W.heightAt(x, z) - .02, z, a);
       if (kind === 'wreck') STY.wreck(K, f, r, r() < .15);
       else if (kind === 'stub') { const w = .8 + r() * .4, d = .6 + r() * .2; for (const [x0, z0, L, rot] of [[0, -d / 2, w, 0], [0, d / 2, w, 0], [-w / 2, 0, d, 1], [w / 2, 0, d, 1]]) if (r() < .75) box(K, f, r() < .5 ? 'concrete' : 'concrete_dark', rot ? .07 : L * (.4 + r() * .6), .1 + r() * .25, rot ? d * (.4 + r() * .6) : .07, x0, 0, z0);
         for (let i = 0; i < 4; i++) box(K, f, 'rubble', .1 + r() * .12, .05 + r() * .06, .08 + r() * .1, (r() - .5) * w, 0, (r() - .5) * d, r() * 3); }
       else for (let i = 0; i < 5; i++) box(K, f, r() < .5 ? 'concrete' : 'rubble', .1 + r() * .14, .05 + r() * .08, .08 + r() * .12, (r() - .5) * .5, 0, (r() - .5) * .4, r() * 3); } }
   // the downtown towers and razed suburbs (post-apocalyptic), the dressed wastes between the cities (cyberpunk): wastes.js
-  if (fam === 'scrap') WASTES.scrapRuins(W, K, free);
+  if (fam === 'scrap') WASTES.scrapRuins(W, K, free, winter);
+  // the overgrown city: woods come back through the dead streets, saplings and scrub on every open lot
+  // (frozen: fewer, and the forced winter leaves them bare under snow; flooded: the water took the lots)
+  if (W.data.variant === 'overgrown' || W.data.variant === 'frozen') { const thin = W.data.variant === 'frozen' ? .45 : 1, RU = 'ruins', tm = treeMats('broadleaf', season), bm = treeMats('bush', season); let n = 0;
+    const tGeo = (v) => () => { const parts = [[trunk(.07, .045, .7 + v * .05), 0], [clump(.46 + v * .03, 0, .92 + v * .05, 0, 300 + v), 1], [clump(.3, .24, .72, .1, 310 + v), 1]];
+      const gs = parts.map(([g]) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; });
+      const m = mergeGeometries(gs, true); m.groups.forEach((gr, i) => (gr.materialIndex = parts[i][1])); return m; };
+    for (let gz = 0; gz < W.UH / .7; gz++) for (let gx = 0; gx < W.UW / .7; gx++) {
+      const x = (gx + hash2(gx, gz, 191)) * .7, z = (gz + hash2(gx, gz, 192)) * .7; if (W.lookName(x, z) !== RU || !free(x, z, .35)) continue;
+      const h = hash2(gx, gz, 193), thick = vnoise(x * .15, z * .15, 194), v = Math.floor(hash2(gx, gz, 195) * 4), y = W.heightAt(x, z) - .03, rot = hash2(gx, gz, 196) * 6.28;
+      if (h < (.12 + thick * .3) * thin) F.add('ovt' + v, tGeo(v), tm, x, y, z, rot, .5 * (.7 + hash2(gx, gz, 197) * .5), .85 + hash2(gx, gz, 198) * .3);
+      else if (h < (.3 + thick * .3) * thin) F.add('ovb' + v, () => bush(730 + v), bm, x, y, z, rot, .55 + hash2(gx, gz, 197) * .4, .85);
+      else continue; n++; }
+    console.log('overgrowth', n); }
+  // the drowned world: skiffs tied up along the drowned streets, a few with a sail, floating at the flood's level
+  if (W.data.variant === 'flooded') { const FLOOD = .22; let n = 0;
+    for (let gz = 0; gz < W.UH / .9; gz++) for (let gx = 0; gx < W.UW / .9; gx++) { const x = (gx + hash2(gx, gz, 291)) * .9, z = (gz + hash2(gx, gz, 292)) * .9;
+      if (W.heightAt(x, z) > FLOOD - .05 || hash2(gx, gz, 293) > .035 || !free(x, z, .3)) continue;
+      decor.boat(K, x, z, hash2(gx, gz, 294) * 6.28, .55 + hash2(gx, gz, 295) * .25, hash2(gx, gz, 296) < .25, gx + gz, FLOOD - .05); n++; }
+    }
+  // the haunted condition: the graveyards and gallows planned in prepare
+  for (const g of W.graves || []) { const f = new Frame(g.x, W.heightAt(g.x, g.z) - .02, g.z, g.rot); if (g.kind === 'gallows') HNT.gallows(K, f); else HNT.graveyard(K, f, g.w, g.d, rng(g.seed), g.modern, g.big); }
   if (W.data.kit === 'cyberpunk') WASTES.neonWaste(W, K, free);
   SUBURBIA.build(W, K, free, winter);
   for (let y = 0; y < W.GH; y++) for (let x = 0; x < W.GW; x++) { if (fam === 'scrap' || LOOKS[W.cl(x, y)] !== 'ruins' || hash2(x, y, 121) > .65) continue;
@@ -313,7 +354,7 @@ export async function build(W, o) {
   // ---- herds: sheep on hills and meadows, cattle on grass, near settlements
   const sheepGeo = () => { const b = new THREE.IcosahedronGeometry(.07, 0); b.scale(1.3, .9, 1); b.translate(0, .08, 0); const h = new THREE.BoxGeometry(.035, .04, .04); h.translate(.09, .09, 0);
     const m = mergeGeometries([b.toNonIndexed(), h.toNonIndexed()].map((g) => { g.deleteAttribute('uv'); return g; })); m.clearGroups(); m.addGroup(0, b.attributes.position.count, 0); m.addGroup(b.attributes.position.count, Infinity, 1); return m; };
-  for (const s of W.settlements) { if (s.rank > 2 || R() < .3) continue;
+  for (const s of W.settlements) { if (s.rank > 2 || R() < (W.data?.variant === 'haunted' ? 2 : .3)) continue;   // (no flocks grazing in the haunted country)
     for (let t = 0; t < 40; t++) { const a = R() * 6.28, r = 3 + R() * 5, x = s.centre[0] + Math.cos(a) * r, z = s.centre[1] + Math.sin(a) * r, L = W.lookName(x, z);
       if (!['grass', 'plains', 'hills'].includes(L) || !free(x, z, .8)) continue;
       const cows = L === 'grass' && R() < .4, n = 4 + Math.floor(R() * 5);
@@ -430,12 +471,13 @@ export function meadow(W, F, season, free) {
 function highwayProps(W, K, free, fam) {
   const clear = (x, z, q) => !W.isWater(x, z) && ownD(W, x, z) > 1.5 && !W.urb?.[Math.floor(z) * W.UW + Math.floor(x)] && !W.isTaken(x, z, q) && W.riverDist(x, z) > .5;
   // the old carriageway: broken slabs of dark asphalt, gaps where it has cracked away, a faded centre line
+  const wild = OVG.ruinedCity(W.data), CUT = wild ? .48 : .62, TONES = wild ? ['#66666a', '#5e5e62', '#56565a'] : ['#8f887c', '#878074', '#7f786d'];   // the overgrown city: dark asphalt, more of it gone to grass
   for (const road of W.roads) { if (!road.broken) continue; const P = road.pts; let acc = 0, next = 0, n = 0;
     for (let k = 1; k < P.length; k++) { const [ax, az] = P[k - 1], [bx, bz] = P[k], L = Math.hypot(bx - ax, bz - az); if (!L) continue; const tx = (bx - ax) / L, tz = (bz - az) / L;
       for (; next < acc + L; next += .5) { const t = next - acc, cx = ax + tx * t, cz = az + tz * t, ang = -Math.atan2(tz, tx); n++;
         for (const o of [-.24, .24]) { const x = cx - tz * o, z = cz + tx * o, hsh = hash2(n, Math.round(o * 100), 171), gone = vnoise(x * .9, z * .9, 172);
-          if (W.roadDist(x, z) > .3 || W.riverDist(x, z) < .4 || W.isWater(x, z) || gone > .62 || hsh < .06 || W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0) continue;
-          const f = new Frame(x, W.heightAt(x, z) - .02, z, ang + (hsh - .5) * .16), h2 = hash2(n, Math.round(o * 100), 173), col = hsh > .7 ? '#8f887c' : hsh > .35 ? '#878074' : '#7f786d';
+          if (W.roadDist(x, z) > .3 || W.riverDist(x, z) < .4 || W.isWater(x, z) || gone > CUT || hsh < .06 || W.own[Math.floor(z) * W.UW + Math.floor(x)] >= 0) continue;
+          const f = new Frame(x, W.heightAt(x, z) - .02, z, ang + (hsh - .5) * .16), h2 = hash2(n, Math.round(o * 100), 173), col = TONES[hsh > .7 ? 0 : hsh > .35 ? 1 : 2];
           if (h2 < .45) { box(K, f, col, .2 + hsh * .06, .03, .44 - (gone > .5 ? .14 : 0), -.12, 0, (h2 - .2) * .06); box(K, f, col, .18, .025, .36 - h2 * .2, .11, 0, .04); }   // cracked across
           else box(K, f, col, .36 + hsh * .1, .03, .44 - (gone > .5 ? .14 : 0) - (h2 > .85 ? .12 : 0), (h2 - .6) * .06, 0, h2 > .85 ? .06 : 0);
           if (o > 0 && n % 2 === 0 && hsh > .35) box(K, f, '#d0c49c', .22, .004, .03, 0, .035, -.22); } }

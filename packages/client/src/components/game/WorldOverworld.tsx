@@ -50,6 +50,7 @@ import {
   worldHomeSaid,
   worldTripFare,
   worldMeansWithoutFares,
+  worldTripInShipWeather,
   WORLD_FARE_WAY,
   worldWayVehicle,
   worldRecipes,
@@ -62,11 +63,18 @@ import {
   worldTownWork,
   worldCityQuarter,
   worldSeenBits,
+  worldAdrift,
+  worldOutThere,
   worldPlaceReach,
+  WORLD_GATHER_MINUTES,
+  GAME_GATHER_SKILL,
+  gameLifeSkillLevel,
+  gameLifeSkillPerks,
+  type WorldGatherKind,
   type WeatherType,
   type WorldSeason,
 } from "@marinara-engine/shared";
-import { overworldCellWeather, type OverworldWeatherScene } from "./overworld-weather";
+import { forecastWords, overworldCellWeather, overworldForecast, type OverworldWeatherScene } from "./overworld-weather";
 import {
   gameKeys,
   useDungeonEnter,
@@ -100,6 +108,8 @@ import { GAME_SECTION_CLASS } from "../../lib/chat-widget-colors";
 import { useHd2dPrebuild } from "../../hooks/use-hd2d-prebuild";
 import type { Overworld3dApi } from "../../lib/overworld3d/scene";
 import { Overworld3dView } from "./Overworld3dView";
+import { OverworldWorkBar } from "./OverworldWorkBar";
+import { useOverworldWorkStore } from "../../stores/overworld-work.store";
 
 /** What the game screen can ask of the overworld: send the real time it has passed so far. */
 export type WorldOverworldHandle = OverworldClockHandle;
@@ -114,6 +124,8 @@ interface WorldOverworldProps {
   choosing?: boolean;
   /** The game's clock, as the chat has it. */
   time: { day: number; hour: number; minute: number } | null;
+  /** The hour the sky shows where the light is held, whatever the clock says (always night). */
+  skyHour?: number | null;
   /** The clock runs: the overworld is in front and the game waits on the player. */
   clockRunning: boolean;
   canWalk: boolean;
@@ -125,6 +137,8 @@ interface WorldOverworldProps {
   onEnterTown?: () => void;
   /** The weather where the party is, as the chat has it (a scene may have set it); drawn over its block. */
   partyWeather?: WeatherType | null;
+  /** The party is out in space or in a sealed habitat, where there is no sky. */
+  partyInSpace?: boolean;
   /** Weather drawn on the map (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<WorldOverworldHandle | null>;
@@ -138,6 +152,8 @@ type Point = { x: number; y: number };
 const WALK_CELLS_PER_SECOND = 6;
 const WALK_SHORTEST_MS = 1200;
 const WALK_LONGEST_MS = 6000;
+/** A flight between worlds is seen, however near they lie on the star map. */
+const FLIGHT_SHORTEST_MS = 3500;
 /** The days of the story a second of walking takes by the keys, and when the party walks itself into a town. */
 const ROAM_DAYS_A_SECOND = 0.06;
 const WALK_IN_DAYS_A_SECOND = 0.2;
@@ -167,6 +183,7 @@ export function WorldOverworld({
   turnKey,
   choosing,
   time,
+  skyHour,
   clockRunning,
   canWalk,
   told = null,
@@ -174,6 +191,7 @@ export function WorldOverworld({
   onEnterTown,
   handleRef,
   partyWeather = null,
+  partyInSpace = false,
   weatherEffects = true,
   onSendTurn,
 }: WorldOverworldProps) {
@@ -259,6 +277,7 @@ export function WorldOverworld({
   }, [game, hiddenKey]);
   const sealed = (id: string) => overworld?.locked?.[id] === "sealed";
   // Fast travel only by what the party can take (fork): the server reads what it carries.
+  const shipWeather = overworld?.shipWeather;
   const meansKey = overworld?.means?.join(",");
   const means = useMemo<WorldTravelMeans | null>(
     () => (meansKey === undefined ? null : { ways: new Set(meansKey ? meansKey.split(",") : []), kit: kit.travel }),
@@ -352,6 +371,9 @@ export function WorldOverworld({
   useEffect(() => {
     if (turnSeen.current === turnKey || !turnKey) return;
     if (!goesIn || !inSettlement) return;
+    // Under the ground only where the story goes there: a told town 2 hours from a watchtower opened the gate of the dwarf
+    // hold nearest to it on the map. (Sonnet D&D playtest, 2027-01-01)
+    if (homeAt?.hold && !opening && !district && toldPlace?.id !== homeAt.id) return;
     turnSeen.current = turnKey;
     followedTurns.set(chatId, "map");
     if (homeAt?.hold) enterMutation.mutate({ chatId, place: homeAt.id });
@@ -454,7 +476,11 @@ export function WorldOverworld({
     roamFoodRef.current = daysOfFood(overworld?.supplies);
   }, [overworld?.supplies, time]);
   const met = Boolean(overworld?.walk?.met);
-  const roamHeld = met || !canWalk || walking;
+  // the party stays put while somebody works (OverworldWorkBar)
+  const working = useOverworldWorkStore((state) => !!state.job);
+  const roamHeld = met || !canWalk || walking || working;
+  // work left running stops when the map goes (another chat, a fight's screen)
+  useEffect(() => () => useOverworldWorkStore.getState().stop(), [chatId]);
   useEffect(() => scene3d?.haltRoam(roamHeld), [scene3d, roamHeld]);
   // Exploration: a light fog over the land the party has not seen (the Engine keeps what it has).
   const seen = overworld?.seen ?? null;
@@ -519,6 +545,19 @@ export function WorldOverworld({
       })),
     [caravans, t],
   );
+  // Bands of survivors on the road after the fall (survivors.ts): met like traders, hailed in the story.
+  const roadBands = overworld?.roadBands;
+  const bandNodes = useMemo(
+    () =>
+      (roadBands ?? []).map((each) => ({
+        id: each.id,
+        kind: "band",
+        at: each.at,
+        raiders: each.raiders,
+        item: t("game.overworld3d.band", { size: each.size, from: each.from, to: each.to }),
+      })),
+    [roadBands, t],
+  );
   // The camp of an army before a town's walls, on the side away from the middle of the map's town.
   const campNodes = useMemo(
     () =>
@@ -541,8 +580,8 @@ export function WorldOverworld({
     [game, overworld?.fronts, t],
   );
   const mapNodes = useMemo(
-    () => [...gatherNodes, ...stoneNodes, ...caravanNodes, ...campNodes],
-    [gatherNodes, stoneNodes, caravanNodes, campNodes],
+    () => [...gatherNodes, ...stoneNodes, ...caravanNodes, ...bandNodes, ...campNodes],
+    [gatherNodes, stoneNodes, caravanNodes, bandNodes, campNodes],
   );
   const stonesOpen = useMemo(
     () => worldWaystonesOpen(game, attunedKey ? attunedKey.split(",") : []),
@@ -592,6 +631,12 @@ export function WorldOverworld({
         if (met) onSendTurn?.(t("game.overworld.hailTurn", { from: met.from, to: met.to }));
         return;
       }
+      if (node.kind === "band") {
+        const met = roadBands?.find((each) => each.id === node.id);
+        await flush();
+        if (met) onSendTurn?.(t("game.overworld.bandTurn", { from: met.from, to: met.to }));
+        return;
+      }
       if (node.kind === "army") {
         const front = overworld?.fronts?.find((each) => `army-${each.placeId}` === node.id);
         await flush();
@@ -600,6 +645,23 @@ export function WorldOverworld({
       }
       try {
         await flush();
+        // the work plays out in real time before it is done (Kenshi-style, the owner 2027-01-01)
+        const kind = node.kind as WorldGatherKind | undefined;
+        if (kind && Object.hasOwn(WORLD_GATHER_MINUTES, kind)) {
+          const skill = GAME_GATHER_SKILL[kind];
+          const levelled = workers.map((each) => ({ name: each.name, level: gameLifeSkillLevel(each.skills[skill]) }));
+          const by =
+            levelled.find((each) => each.name === worker) ??
+            levelled.reduce<(typeof levelled)[number] | undefined>(
+              (best, each) => (best && best.level >= each.level ? best : each),
+              undefined,
+            );
+          const minutes = WORLD_GATHER_MINUTES[kind] * gameLifeSkillPerks(by?.level ?? 1).time;
+          const done = await useOverworldWorkStore
+            .getState()
+            .run({ label: t(`game.work.gather.${kind}`), who: by?.name, skill, minutes });
+          if (!done) return;
+        }
         const spot = scene3dRef.current?.partyAt();
         const res = await actMutation.mutateAsync({
           chatId,
@@ -611,9 +673,11 @@ export function WorldOverworld({
         if (snapshot?.chatId === chatId)
           useGameStateStore.getState().setGameState({ ...snapshot, time: res.formatted });
         toast.success(
-          res.found
-            ? t("game.overworld3d.gatheredFound", { count: res.count, item: res.item, found: res.found })
-            : t("game.overworld3d.gathered", { count: res.count, item: res.item }),
+          res.legend
+            ? t("game.overworld3d.gatheredLegend", { count: res.count, item: res.item, legend: res.legend })
+            : res.found
+              ? t("game.overworld3d.gatheredFound", { count: res.count, item: res.item, found: res.found })
+              : t("game.overworld3d.gathered", { count: res.count, item: res.item }),
           res.by ? { description: res.by } : undefined,
         );
         tellLevel(res.levelUp);
@@ -621,7 +685,7 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [actMutation, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, tellLevel],
+    [actMutation, roadBands, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, workers, tellLevel],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
   const stacks = useMemo(() => {
@@ -849,8 +913,11 @@ export function WorldOverworld({
 
   // ── Walking ──
   const route = useMemo(
-    () => (here && selected && selected !== here ? worldTrip(game, here, selected, means) : null),
-    [game, here, means, selected],
+    () =>
+      here && selected && selected !== here
+        ? worldTripInShipWeather(kit, worldTrip(game, here, selected, means), shipWeather)
+        : null,
+    [game, here, kit, means, selected, shipWeather],
   );
   // The fare a trip's public legs cost (worldTripFare, as the Engine charges it), and whether the purses hold it.
   const fares = overworld?.fares;
@@ -860,9 +927,9 @@ export function WorldOverworld({
   const footRoute = useMemo(
     () =>
       route && tripFare > 0 && here && selected
-        ? worldTrip(game, here, selected, worldMeansWithoutFares(kit, means))
+        ? worldTripInShipWeather(kit, worldTrip(game, here, selected, worldMeansWithoutFares(kit, means)), shipWeather)
         : null,
-    [game, here, kit, means, route, selected, tripFare],
+    [game, here, kit, means, route, selected, shipWeather, tripFare],
   );
   // Transport lines for hire (fork): each line with an office here and at the chosen place, its days and fare.
   const hireMutation = useOverworldHire();
@@ -947,7 +1014,10 @@ export function WorldOverworld({
       const total = lengths.reduce((sum, length) => sum + length, 0);
       const duration = Math.min(
         WALK_LONGEST_MS,
-        Math.max(WALK_SHORTEST_MS, (total / OVERWORLD_TILE / WALK_CELLS_PER_SECOND) * 1000),
+        Math.max(
+          kit.scale === "sector" ? FLIGHT_SHORTEST_MS : WALK_SHORTEST_MS,
+          (total / OVERWORLD_TILE / WALK_CELLS_PER_SECOND) * 1000,
+        ),
       );
       const fromDay = time?.day ?? 1;
       const fromMinutes = time ? time.hour * 60 + time.minute : 8 * 60;
@@ -955,7 +1025,8 @@ export function WorldOverworld({
       setWalking(true);
       setSelected(null);
       scene3dRef.current?.follow(true);
-      const started = performance.now();
+      let last = performance.now();
+      let spent = 0;
       // The clock as the walk left it, shown once the party arrives (or the overworld closes first).
       arrivalRef.current = () => {
         arrivalRef.current = null;
@@ -967,7 +1038,10 @@ export function WorldOverworld({
         }
       };
       const frame = (now: number) => {
-        const progress = Math.min(1, (now - started) / duration);
+        // a slow frame holds the party up instead of putting it at its journey's end
+        spent += Math.min(120, Math.max(0, now - last));
+        last = now;
+        const progress = Math.min(1, spent / duration);
         let along = progress * total;
         let at = points[0]!;
         for (let index = 0; index < lengths.length; index++) {
@@ -998,7 +1072,7 @@ export function WorldOverworld({
       };
       frameRef.current = requestAnimationFrame(frame);
     },
-    [byId, canWalk, chatId, flush, placeNamed, scene3d, t, time, walkMutation, world],
+    [byId, canWalk, chatId, flush, kit.scale, placeNamed, scene3d, t, time, walkMutation, world],
   );
 
   const tripText = (days: number) =>
@@ -1040,7 +1114,11 @@ export function WorldOverworld({
     kit.sizes.find((entry) => entry.id === place.size)?.label ?? place.size ?? "";
   const placeWords = (place: WorldPlace) =>
     siteIds.has(place.id)
-      ? t("game.overworld.siteWords")
+      ? sealed(place.id)
+        ? t("game.overworld.siteWordsShut")
+        : worldSiteIsOpen(game, place.id)
+          ? t("game.overworld.siteOpenWords")
+          : t("game.overworld.siteWords")
       : [
           sizeLabel(place),
           ...(ruined.has(place.id) ? [t("game.overworld.ruined")] : []),
@@ -1069,7 +1147,14 @@ export function WorldOverworld({
   const away =
     !!herePlace &&
     !!roamAt &&
-    Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace);
+    (Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace) ||
+      // (the story took them off a place nobody lives at: in the jump lane the window still offered the way into the
+      // derelict they had left, space opera playtest 2027-01-01)
+      // (nor is a colony where the party is once its ship is told to be in a nebula: space weather recheck, 2027-01-02)
+      ((siteIds.has(herePlace.id) || partyInSpace) &&
+        !!overworld?.spot &&
+        overworld.spot.toLowerCase() !== herePlace.name.toLowerCase() &&
+        (partyInSpace ? worldAdrift : worldOutThere)(overworld.spot)));
   const enterSite = (place: string) =>
     enterMutation.mutate(
       { chatId, place },
@@ -1102,17 +1187,32 @@ export function WorldOverworld({
   const spotName = spotTold ?? spotNear ?? herePlace?.name;
   const spotDetail = [
     herePlace && !away ? placeWords(herePlace) : spotTold && spotNear,
-    partyWeather ? t(`game.combat.weather.type.${partyWeather}`) : null,
+    partyWeather
+      ? t(
+          partyInSpace && partyWeather === "clear"
+            ? "game.combat.weather.spaceCalm"
+            : `game.combat.weather.type.${partyWeather}`,
+        )
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
   useEffect(() => {
-    useGameMenuStore.setState({ spot: spotName ? { name: spotName, detail: spotDetail } : null });
+    useGameMenuStore.setState({
+      spot: spotName
+        ? {
+            name: spotName,
+            detail: spotDetail,
+            weather: partyInSpace && partyWeather === "clear" ? null : partyWeather,
+          }
+        : null,
+    });
     return () => useGameMenuStore.setState({ spot: null });
-  }, [spotDetail, spotName]);
+  }, [spotDetail, spotName, partyWeather, partyInSpace]);
 
   return (
     <>
+      <OverworldWorkBar />
       <div
         ref={containerRef}
         className="absolute inset-0 z-0 overflow-clip bg-black"
@@ -1123,7 +1223,7 @@ export function WorldOverworld({
         <Overworld3dView
           game={game}
           tilePack={tilePack}
-          time={time}
+          time={time && skyHour != null ? { ...time, hour: Math.floor(skyHour), minute: (skyHour % 1) * 60 } : time}
           seasons={overworld?.seasons}
           party={roamAt ?? (homeAt ? homeAt.at : null)}
           onApi={setScene3d}
@@ -1498,6 +1598,10 @@ export function WorldOverworld({
             ) : route ? (
               <>
                 <div className="mt-2">{tripText(route.days)}</div>
+                {(() => {
+                  const ahead = overworldForecast(game, chosen, time, route.days);
+                  return ahead ? <div>{t("game.menu.forecast", { weather: forecastWords(t, ahead) })}</div> : null;
+                })()}
                 {/* a trip longer than the food carried says so before setting out: the outOf chip only shows once
                     the food has already run out on the road */}
                 {(() => {
@@ -1529,11 +1633,22 @@ export function WorldOverworld({
                       : t("game.overworld.tripBy", { ways });
                   })()}
                 </div>
+                {shipWeather &&
+                  route?.legs.some((leg) => kit.travel.find((way) => way.id === leg.way)?.needs?.length) && (
+                    <div className="gm-muted" data-component="WorldOverworld.ShipWeather">
+                      {t(shipWeather.jump ? "game.overworld3d.shipWeatherNoJump" : "game.overworld3d.shipWeatherSlow")}
+                    </div>
+                  )}
                 {tripFare > 0 && overworld?.fares && (
                   <div className={tripBroke ? "gm-low" : "gm-muted"} data-component="WorldOverworld.Fare">
                     {t(tripBroke ? "game.overworld3d.tripFareBroke" : "game.overworld3d.tripFare", {
                       fare: worldHomeSaid(tripFare, overworld.fares.family),
                     })}
+                  </div>
+                )}
+                {!canWalk && !(siteIds.has(chosen.id) || chosen.hold) && (
+                  <div className="gm-muted">
+                    {t(fighting ? "game.overworld3d.waitFight" : "game.overworld3d.waitNarration")}
                   </div>
                 )}
                 <button
@@ -1714,28 +1829,34 @@ export function WorldOverworld({
             {t("game.overworld.ambushed")}
           </div>
         )}
-        {!walking && !met && walkedTo && walkTold !== walkKey && (
-          <div className="gm-pill" role="status">
-            {overworld?.walk?.by
-              ? t("game.overworld3d.waystoneTold", { name: walkedTo.name })
-              : overworld?.walk?.at &&
-                  !(
-                    walkedTo.rank !== undefined &&
-                    Math.hypot(walkedTo.at.x - overworld.walk.at.x, walkedTo.at.y - overworld.walk.at.y) <=
-                      worldPlaceReach(walkedTo)
-                  )
-                ? [
-                    overworld.walk.days >= 1 / 24 &&
-                      t("game.overworld3d.roamedFor", { time: tripText(overworld.walk.days) }),
-                    t("game.overworld.roamed", { name: walkedTo.name }),
-                  ]
-                    .filter(Boolean)
-                    .join(" ")
-                : walkedBy
-                  ? t("game.overworld3d.travelledBy", { name: walkedTo.name, ways: walkedBy })
-                  : t("game.overworld.walked", { name: walkedTo.name })}
-          </div>
-        )}
+        {!walking &&
+          !met &&
+          walkedTo &&
+          walkTold !== walkKey &&
+          // a roam that ends inside the town it set out from went nowhere: "Traveled to Aldervain" came up while the
+          // hero walked away from it (D&D region map test, 2026-12-31)
+          !(overworld?.walk?.at && !overworld.walk.by && overworld.walk.from === overworld.walk.to) && (
+            <div className="gm-pill" role="status">
+              {overworld?.walk?.by
+                ? t("game.overworld3d.waystoneTold", { name: walkedTo.name })
+                : overworld?.walk?.at &&
+                    !(
+                      walkedTo.rank !== undefined &&
+                      Math.hypot(walkedTo.at.x - overworld.walk.at.x, walkedTo.at.y - overworld.walk.at.y) <=
+                        worldPlaceReach(walkedTo)
+                    )
+                  ? [
+                      overworld.walk.days >= 1 / 24 &&
+                        t("game.overworld3d.roamedFor", { time: tripText(overworld.walk.days) }),
+                      t("game.overworld.roamed", { name: walkedTo.name }),
+                    ]
+                      .filter(Boolean)
+                      .join(" ")
+                  : walkedBy
+                    ? t("game.overworld3d.travelledBy", { name: walkedTo.name, ways: walkedBy })
+                    : t("game.overworld.walked", { name: walkedTo.name })}
+            </div>
+          )}
       </div>
     </>
   );

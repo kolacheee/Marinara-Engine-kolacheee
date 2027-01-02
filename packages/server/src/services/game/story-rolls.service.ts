@@ -108,7 +108,8 @@ const isWho = (who: string, name: string) =>
 /** A story's health tags as commands on a ruleset's sheets. An injury is only told: a ruleset has its own conditions. */
 export function storyBodySheetTags(body: string, context: GameRulesetSheetContext, live: RulesetLiveStates): string {
   const { definition } = context;
-  const health = definition.combat?.health;
+  const own = definition.cya?.health;
+  const health = definition.combat?.health ?? (own?.how === "pool" ? { pool: own.pool } : undefined);
   if (!health) return "";
   const away = new Set(context.away ?? []);
   const tags: string[] = [];

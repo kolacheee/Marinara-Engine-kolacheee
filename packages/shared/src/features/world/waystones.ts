@@ -16,7 +16,7 @@ import { worldGatherHash } from "./gather.js";
 import { worldGroundCells, worldGroundLooks, type WorldRoute } from "./overworld.js";
 import { worldTrip } from "./sites.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
-import { worldKitArtFamily } from "./art-family.js";
+import { worldKitArtFamily, worldKitWordsFamily } from "./art-family.js";
 import { WORLD_DAYS_PER_CELL } from "./compile.js";
 
 export interface WorldWaystone {
@@ -51,6 +51,9 @@ export function worldWaystoneWords(game: GameWorld): WorldWaystoneWords | null {
   const id = game.kit.id;
   if (/cyber/.test(id)) return null;
   if (family === "scifi") return { town: "transit gate", wild: "ancient gate", went: "stepped through", minutes: 60 };
+  // Samurai Japan and Joseon Korea are lands of the past, whose travelers hire a boat or a palanquin (Sonnet builder
+  // playtest, 2027-01-01: a teleportation array in an Edo castle town).
+  if (["japan", "korea"].includes(worldKitWordsFamily(game.kit) ?? "")) return null;
   if (family === "wuxia")
     return { town: "teleportation array", wild: "teleportation array", went: "stepped through", minutes: 60 };
   if (/supernatural/.test(id)) return { town: "ley stone", wild: "ley stone", went: "stepped through", minutes: 60 };
@@ -80,7 +83,8 @@ export interface WorldTransportLine {
 const HIRED: Array<[RegExp, string, number, boolean]> = [
   // (fares in everyday prices a day: a passage costs a few meals and beds' worth, never less than the walk's own food;
   // at one everyday price a day a hire cost a copper and always beat walking)
-  [/sea|ship|steam|ferry|barge/, "shipping line", 4, true],
+  [/sea|ship|steam|ferry|barge|sloop|dhow|junk/, "shipping line", 4, true],
+  [/(^|_)(?:motor)?boat$/, "boat hire", 3, true],
   [/air|plane/, "air service", 12, false],
   [/aerodyne/, "AV cab company", 5, false],
   [/(^|_)car$|motorcar/, "car hire", 4, false],
@@ -99,6 +103,8 @@ const COACH: Record<string, string> = {
   wuxia: "escort agency",
   jazz_age: "motor coach line",
   wasteland: "caravan company",
+  japan: "palanquin and packhorse service",
+  korea: "palanquin and packhorse service",
 };
 
 /** A one-town map's buses and trains, per family. */
@@ -113,6 +119,11 @@ const BOAT: Record<string, string> = {
   wuxia: "canal boat",
   wasteland: "barge crew",
   jazz_age: "river steamer",
+  norse: "ferry boat",
+  arabian: "felucca",
+  pirate: "longboat",
+  frontier: "river steamer",
+  victorian: "river steamer",
 };
 /** The cab of a one-town map, per family. */
 const TAXI: Record<string, string> = {
@@ -122,8 +133,17 @@ const TAXI: Record<string, string> = {
   jazz_age: "cab",
   wuxia: "sedan chair",
   wasteland: "rickshaw",
+  // a kit's own words (worldKitWordsFamily) before its art family's: no hackney carriage in a Viking town (Pixelforge round 14)
+  norse: "ox cart",
+  arabian: "hired donkey",
+  pirate: "calash",
+  frontier: "buckboard",
+  victorian: "hansom cab",
+  japan: "kago",
+  korea: "gama palanquin",
 };
 
+const crossesLand = (way: { crosses?: string }) => way.crosses !== "water" && way.crosses !== "any";
 const lineCache = new WeakMap<GameWorld["world"], WorldTransportLine[]>();
 
 /** The transport lines a world has for hire: a line for each way the kit gates that a company would run (a ship
@@ -134,6 +154,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
   if (cached) return cached;
   const { world, kit } = game;
   const family = worldKitArtFamily(kit) ?? "fantasy";
+  const words = worldKitWordsFamily(kit) ?? family;
   const top = Math.max(0, kit.sizes.length - 1);
   const least = top <= 1 ? 0 : Math.ceil(top / 2);
   const towns = world.places.filter((place) => place.rank !== undefined);
@@ -143,7 +164,8 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
   const lines: WorldTransportLine[] = [];
   if (kit.scale !== "town")
     for (const way of kit.travel) {
-      if (!way.needs?.length) continue;
+      // (nobody rents out a car or a bicycle among the dead: Sonnet builder playtest, 2027-01-01)
+      if (!way.needs?.length || (family === "wasteland" && crossesLand(way))) continue;
       const hired = HIRED.find(([words]) => words.test(way.id));
       if (!hired) continue;
       const [, word, fare, ports] = hired;
@@ -158,7 +180,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
       // A line carries the party by its own way, and by the public ways to and from its offices.
       lines.push({ id: `line-${way.id}`, word, ways: [way.id, ...open], offices, fare, pace: 1 });
     }
-  const coach = COACH[family];
+  const coach = COACH[words] ?? COACH[family];
   // A coach goes the public ways twice as fast as the party would on foot or by its own cart.
   if (coach && larger.length >= 2)
     lines.push({ id: "coach", word: coach, ways: open, offices: larger, fare: 3, pace: 2 });
@@ -177,7 +199,7 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
     if (quays.length >= 2)
       lines.push({
         id: "boat",
-        word: BOAT[family] ?? "riverboat",
+        word: BOAT[words] ?? BOAT[family] ?? "riverboat",
         ways: [...water.map((w) => w.id), ...open],
         offices: quays,
         fare: 1.5,
@@ -212,7 +234,14 @@ export function worldTransportLines(game: GameWorld): WorldTransportLine[] {
           fare: 0.6,
           pace: 8,
         });
-      lines.push({ id: "taxi", word: TAXI[family] ?? "taxi", ways: open, offices: all, fare: 3, pace: 14 }); // door to door, no stops: the fastest way across town (loop panel r2: a taxi took as long as the bus)
+      lines.push({
+        id: "taxi",
+        word: TAXI[words] ?? TAXI[family] ?? "taxi",
+        ways: open,
+        offices: all,
+        fare: 3,
+        pace: 14,
+      }); // door to door, no stops: the fastest way across town (loop panel r2: a taxi took as long as the bus)
     }
   }
   lineCache.set(game.world, lines);
@@ -407,6 +436,44 @@ export function worldWaystoneAt(game: GameWorld, at: WorldPoint | null | undefin
   return found;
 }
 
+const landsOf = new WeakMap<GameWorld["world"], Int32Array>();
+/** Whether two places stand on the same land: cabs and a metro ran from island to island over the open sea (Sonnet builder
+ *  playtest, 2027-01-01). One that stands in the water itself is on whatever land touches it. */
+function worldSameLand(game: GameWorld, a: WorldPoint, b: WorldPoint): boolean {
+  const { width, height } = game.world;
+  let lands = landsOf.get(game.world);
+  const beside = (cell: number) => {
+    const out: number[] = [];
+    for (let y = Math.floor(cell / width) - 1; y <= Math.floor(cell / width) + 1; y++)
+      for (let x = (cell % width) - 1; x <= (cell % width) + 1; x++)
+        if (x >= 0 && y >= 0 && x < width && y < height) out.push(y * width + x);
+    return out;
+  };
+  if (!lands) {
+    const looks = worldGroundLooks(game);
+    const ground = worldGroundCells(game.world);
+    const dry = (cell: number) => !/^(?:sea|lake|toxic_water)$/u.test(looks[ground[cell]!] ?? "");
+    lands = new Int32Array(width * height);
+    let count = 0;
+    for (let start = 0; start < lands.length; start++) {
+      if (lands[start] || !dry(start)) continue;
+      lands[start] = ++count;
+      const open = [start];
+      for (let cell = open.pop(); cell !== undefined; cell = open.pop())
+        for (const next of beside(cell))
+          if (!lands[next] && dry(next)) {
+            lands[next] = count;
+            open.push(next);
+          }
+    }
+    landsOf.set(game.world, lands);
+  }
+  const touched = (at: WorldPoint) =>
+    new Set(beside(Math.round(at.y) * width + Math.round(at.x)).flatMap((cell) => lands[cell] || []));
+  const [from, to] = [touched(a), touched(b)];
+  return !from.size || !to.size || [...from].some((land) => to.has(land));
+}
+
 /** A trip with a transport line between two of its offices: by the line's own ways only. Null when they are not
  *  both its offices or its ways do not join them. */
 export function worldTransportTrip(
@@ -420,7 +487,7 @@ export function worldTransportTrip(
   if (line.id === "taxi" || line.id.startsWith("city-")) {
     const from = game.world.places.find((place) => place.id === fromId),
       to = game.world.places.find((place) => place.id === toId);
-    if (!from || !to || fromId === toId) return null;
+    if (!from || !to || fromId === toId || !worldSameLand(game, from.at, to.at)) return null;
     const days = Math.max(
       0.01,
       Math.round(

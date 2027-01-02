@@ -2,6 +2,7 @@
 // better at the work they do themselves. Kept with the game by name, never on the library card; they raise no
 // character level and no combat stat. No model call.
 import type { GameInventoryQuality } from "../utils/game-inventory-stacks.js";
+import { worldHasMagic } from "./world/art-family.js";
 import type { WorldGatherKind } from "./world/gather.js";
 
 export const GAME_LIFE_SKILLS = Object.freeze([
@@ -10,12 +11,16 @@ export const GAME_LIFE_SKILLS = Object.freeze([
   "mining",
   "woodcutting",
   "fishing",
+  "hunting",
   "salvaging",
   "cooking",
   "medicine",
   "smithing",
   "woodworking",
+  "leatherworking",
+  "tailoring",
   "tinkering",
+  "research",
   "trading",
   "enchanting",
 ] as const);
@@ -34,6 +39,7 @@ export const GAME_GATHER_SKILL: Readonly<Record<WorldGatherKind, GameLifeSkill>>
   timber: "woodcutting",
   fish: "fishing",
   salvage: "salvaging",
+  game: "hunting",
 });
 
 /** The skill a recipe is made with; one that doesn't say (a ruleset's own) is tinkering of middling difficulty. */
@@ -61,9 +67,10 @@ export const gameLifeSkillKey = (name: string): string => name.normalize("NFKC")
 
 export function gameLifeSkillBook(meta: Record<string, unknown> | null | undefined): GameLifeSkillBook {
   const raw = meta?.gameLifeSkills;
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  return Object.fromEntries(
-    Object.entries(raw).flatMap(([name, skills]) => {
+  const kept: Record<string, unknown> =
+    raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const book: GameLifeSkillBook = Object.fromEntries(
+    Object.entries(kept).flatMap(([name, skills]) => {
       if (!skills || typeof skills !== "object") return [];
       const points = GAME_LIFE_SKILLS.flatMap((skill) => {
         const value = (skills as Record<string, unknown>)[skill];
@@ -72,6 +79,43 @@ export function gameLifeSkillBook(meta: Record<string, unknown> | null | undefin
       return points.length ? [[name, Object.fromEntries(points)]] : [];
     }),
   );
+  // the party as it started: what their cards tell of them, until they have worked (their first work keeps it)
+  const cards = Array.isArray(meta?.gameCharacterCards)
+    ? (meta!.gameCharacterCards as Array<Record<string, unknown>>)
+    : [];
+  const kit = meta?.gameWorldKit as { id?: unknown; family?: unknown; magic?: unknown } | null | undefined;
+  const magic =
+    !!kit && typeof kit.id === "string"
+      ? worldHasMagic({
+          id: kit.id,
+          family: typeof kit.family === "string" ? kit.family : undefined,
+          magic: typeof kit.magic === "boolean" ? kit.magic : undefined,
+        })
+      : true;
+  for (const card of cards) {
+    if (!card || typeof card.name !== "string" || Object.hasOwn(book, gameLifeSkillKey(card.name))) continue;
+    const told = gameCardSkills(card, magic);
+    if (Object.keys(told).length) book[gameLifeSkillKey(card.name)] = told;
+  }
+  return book;
+}
+
+/** What a character who starts in the party already knows from their card: the trades its words tell of, at level 3
+ *  to 5, as for a recruit (the owner 2027-01-01: a character described as good at something gets a few levels). No
+ *  trade told, nothing; nobody guesses. Only read while the book holds nothing for them, and kept from their first
+ *  work on. */
+export function gameCardSkills(
+  card: { name?: unknown; shortDescription?: unknown; class?: unknown; abilities?: unknown; strengths?: unknown },
+  magic: boolean,
+): GameLifeSkillPoints {
+  const name = typeof card.name === "string" ? card.name : "";
+  const words = [card.shortDescription, card.class, card.abilities, card.strengths]
+    .flatMap((each) => (Array.isArray(each) ? each : [each]))
+    .filter((each): each is string => typeof each === "string" && !!each.trim())
+    .join(". ");
+  if (!name.trim() || !words || !TRADES.some(([skill, test]) => (magic || skill !== "enchanting") && test.test(words)))
+    return {};
+  return gameRecruitSkills(name, words, magic);
 }
 
 export function gameLifeSkillsOf(book: GameLifeSkillBook, name: string): GameLifeSkillPoints {
@@ -218,10 +262,17 @@ const TRADES: ReadonlyArray<[GameLifeSkill, RegExp]> = [
   ["woodcutting", /\b(?:woodcut\w*|lumber\w*|logger|forester)\b/iu],
   ["woodworking", /\b(?:carpent\w*|joiner|shipwright|cooper|bowyer|fletcher|cartwright|wheelwright)\b/iu],
   ["smithing", /\b(?:\w*smith|armou?rer|welder|founder|farrier)\b/iu],
-  ["herbalism", /\b(?:herb\w*|forager|botanist|druid|hunter|ranger)\b/iu],
+  ["hunting", /\b(?:hunt(?:s|er|ers|ress|ing|sman|smen)|trapper|poacher|tracker|gamekeeper|ranger)\b/iu],
+  ["herbalism", /\b(?:herb\w*|forager|botanist|druid)\b/iu],
   ["farming", /\b(?:farm\w*|gardener|peasant|shepherd|planter|plough\w*)\b/iu],
   ["medicine", /\b(?:heal\w*|doctor|physician|medic\w*|nurse|surgeon|apothecary|midwife|priest\w*)\b/iu],
   ["cooking", /\b(?:cook\w*|chef|baker|brewer|innkeeper|butcher)\b/iu],
+  ["leatherworking", /\b(?:leather\w*|tann(?:er|ers|ery|ing)|saddler|cobbler|shoemaker|cordwainer|furrier)\b/iu],
+  ["tailoring", /\b(?:tailor\w*|seamstress|sewing|weaver|weaving|dressmaker|clothier|haberdasher|embroider\w*)\b/iu],
+  [
+    "research",
+    /\b(?:scholar\w*|research\w*|scientist|sage|librarian|academic|professor|scribe|archivist|lorekeeper)\b/iu,
+  ],
   ["tinkering", /\b(?:tinker\w*|mechanic|engineer|technician|artificer|clockmaker|hacker|inventor)\b/iu],
   ["salvaging", /\b(?:salvag\w*|scavenger|scrapper|ragpicker|wrecker|thief|smuggler)\b/iu],
   ["trading", /\b(?:trad(?:er|ing)|merchant|pedd?ler|shopkeeper|broker|grocer|clerk)\b/iu],
@@ -243,3 +294,10 @@ export function gameRecruitSkills(name: string, told: string, magic: boolean): G
   const plain = GAME_LIFE_SKILLS.filter((skill) => skill !== "enchanting");
   return { [plain[roll(plain.length)]!]: gameLifeSkillPointsAt(2) };
 }
+
+/** Work plays out in real time (the owner, 2027-01-01, as in Kenshi): a game hour of work takes this many real seconds,
+ *  so a level-10 skill (150 hours of work) asks some 75 minutes of work on top of the walking, not minutes of clicking. */
+export const GAME_WORK_SECONDS_PER_HOUR = 30;
+/** Real milliseconds a piece of work of so many game minutes takes: at least two seconds. */
+export const gameWorkRealMs = (minutes: number): number =>
+  Math.max(2000, Math.round((Math.max(0, minutes) / 60) * GAME_WORK_SECONDS_PER_HOUR * 1000));

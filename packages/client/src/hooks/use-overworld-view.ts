@@ -1,5 +1,6 @@
 // What the overworld and the town views share: the game's clock running in real time as
 // Pixelforge's world does, and a setting family's tiles (its tile pack).
+import { GAME_CHECKPOINT_LOADED_EVENT } from "../lib/game-checkpoint-events";
 import { isAnyLayerOpen } from "../lib/layer-stack";
 import {
   createContext,
@@ -88,6 +89,16 @@ export function useOverworldClock(
     },
     [chatId],
   );
+  // Minutes counted before a checkpoint was loaded belong to what it took back: sent after it, they ran the save's
+  // clock on (D&D playtest N30, 2026-12-31: 08:27 came back as 08:42).
+  useEffect(() => {
+    const undone = () => {
+      pendingRef.current = 0;
+      setPendingMinutes(sentRef.current);
+    };
+    window.addEventListener(GAME_CHECKPOINT_LOADED_EVENT, undone);
+    return () => window.removeEventListener(GAME_CHECKPOINT_LOADED_EVENT, undone);
+  }, []);
   useEffect(() => {
     if (handleRef) handleRef.current = { flush: () => flush() };
     return () => {

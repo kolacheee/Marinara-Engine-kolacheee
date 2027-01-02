@@ -18,10 +18,13 @@ import {
   gameInventoryNameKey,
   type GameInventoryCoin,
   type GameInventoryStack,
+  gameInventoryItemId,
+  gameInventoryItemsNamed,
 } from "../../utils/game-inventory-stacks.js";
 import type { GameInventoryMarket } from "../../utils/game-inventory-tags.js";
 import { rulesetCombatRoller } from "../ruleset-combat/dice.js";
 import type { RulesetItemBook } from "./item-book.js";
+import { RULESET_INVENTED_ITEM_PREFIX } from "./invented-items.js";
 import { rulesetLayeredCurrencies, type RulesetLayerOptions } from "./layers.js";
 import { rollRulesetLootTable, rulesetRolledAmount, type RulesetLootDrop } from "./loot.js";
 import {
@@ -348,6 +351,18 @@ export function rulesetMarketQuoter(
   const inspected = new Set(day?.inspected ?? []);
   // The same check by the same character on the same thing rolls the same all day.
   const roller = (what: string) => rulesetCombatRoller(dayHash(`${spotting?.seed ?? ""}|${day?.key ?? ""}|${what}`), 0);
+  /** What a thing nobody lists is worth new: a handful of the cheapest thing that is sold. */
+  const scrapCost = () => {
+    const worth = (cost: { amount: number; unit: string }) =>
+      cost.amount *
+      (definition.items?.currencies?.flatMap((each) => each.units).find((unit) => unit.id === cost.unit)?.value ?? 1);
+    const costs = (book.entries ?? []).flatMap(({ entry }) =>
+      entry.item?.cost && !entry.item.service && entry.item.cost.amount > 0 ? [entry.item.cost] : [],
+    );
+    if (!costs.length) return undefined;
+    const least = costs.reduce((a, b) => (worth(b) < worth(a) ? b : a));
+    return { ...least, amount: least.amount * 5 };
+  };
   /** A fake's buy held for a warning (1.802): the first in the party, the buyer aside, who notices it,
    *  unless a buy of it from this seller was held today already. */
   const heldFor = (
@@ -470,15 +485,27 @@ export function rulesetMarketQuoter(
       if (!market) return { ok: false, reason: "no-market" };
       if (!place) return { ok: false, reason: "no-place" };
       if (market.buyBack === undefined) return { ok: false, reason: "not-bought" };
-      const found = book.itemNamed(request.item);
-      const item = found?.entry.item;
+      const listed = book.itemNamed(request.item);
+      const plain =
+        !listed ||
+        (listed.item.startsWith(RULESET_INVENTED_ITEM_PREFIX) &&
+          !listed.entry.item?.cost &&
+          !listed.entry.item?.attack &&
+          !Object.keys(listed.entry.item?.stats ?? {}).length);
+      // A thing of the party's own that no list prices (copper fittings, a wooden bird) fetches a little: refused, the
+      // story stopped with the merchant still reckoning (Old-School playtest N40, 2026-12-31).
+      const held = gameInventoryItemsNamed(request.stacks, request.item);
+      const scrap =
+        plain && request.stacks.some((stack) => held.has(gameInventoryItemId(stack))) ? scrapCost() : undefined;
+      const found = scrap ? { item: listed?.item ?? "", name: listed?.name ?? request.item } : listed;
+      const item = scrap ? { ...listed?.entry.item, cost: scrap, service: undefined } : listed?.entry.item;
       if (!found || !item) return { ok: false, reason: "unknown-item" };
       if (!item.cost || item.service) return { ok: false, reason: "not-for-sale" };
       // Somebody here who sells that kind of thing buys it (anybody, without sellers).
       let seller: RulesetMarketSeller | undefined;
       if (market.sellers?.length) {
         seller = rulesetMarketSellersAt(market, place.rank).find(
-          (each) => rulesetSellerSells(each, item) && named(each, request.seller),
+          (each) => (!!scrap || rulesetSellerSells(each, item as never)) && named(each, request.seller),
         );
         if (!seller) return { ok: false, reason: "not-bought" };
       }
@@ -728,7 +755,7 @@ export function rulesetMarketPromptText(
     : [line("Sold here", sold)];
   if (here?.length === 0) sellers.push("- No seller operates in a place of this size.");
   const lines = [
-    `MARKET: ${where}, a ${at.label}. Prices at ${fair.label}, the default level (${levels}).`,
+    `MARKET: ${where}, with the goods of ${/^[aeiou]/iu.test(at.label) ? "an" : "a"} ${at.label}. Prices at ${fair.label}, the default level (${levels}).`,
     ...sellers,
     // A temple's last vial offered at fifty gold pieces, and the buy
     // refused, since no seller there had it.

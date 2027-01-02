@@ -235,6 +235,35 @@ for (const tier of ["boss", "standard"] as const) {
     "and a kind that starts above the party stays one",
   );
   assert.deepEqual(story.stayedOut, []);
+  // Three smugglers stood in the cave and one fought (live playtest, 2026-12-31): those the maker placed all fight,
+  // weaker for a party that could not take them, or at the level the maker gave them.
+  const placed = (how: "foe" | "level") =>
+    marinaraFightStart({
+      gameId: "game",
+      cards: [],
+      party: [unit("p1", "Ayla", "player"), unit("p2", "Bren", "player")],
+      enemies: [],
+      difficulty: "normal",
+      storyFight: false,
+      setting: "the_1920s",
+      placeFoes: Array.from({ length: 3 }, () => ({
+        familyId: "sellsword",
+        name: "Bakehouse Hands",
+        tier: "standard" as const,
+        level: 5,
+        placed: how,
+      })),
+    }).enemies;
+  assert.deepEqual(
+    placed("foe").map((foe) => foe.name),
+    ["Bakehouse Hands A", "Bakehouse Hands B", "Bakehouse Hands C"],
+  );
+  assert.ok(placed("foe").every((foe) => foe.level < 5));
+  assert.ok(placed("foe")[0]!.maxHp < 18, "and softer, as three are too many for two at that level");
+  assert.deepEqual(
+    placed("level").map((foe) => foe.level),
+    [5, 5, 5],
+  );
   // A player the setup wrote no card for gets one at the first fight, so their progression lasts
   // (fork: Codex play 5, blank Party pane HP and skills changing between fights). A summon does not.
   const persona = marinaraFightStart({

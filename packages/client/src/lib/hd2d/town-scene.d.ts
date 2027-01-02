@@ -1,5 +1,8 @@
 // Types for the HD-2D town scene (town-scene.js, plain JavaScript ported from the prototype).
 import type { WorldInterior, WorldTown, WorldTownStreets } from "@marinara-engine/shared";
+/** A door the world or the story names: its key, the words for what it is, and what else the world knows of it: a longer
+ *  description, its name, and whether anything is sold there. */
+export type Hd2dVenueDoor = readonly [string, string, { about?: string; name?: string; sells?: boolean }?];
 export interface Hd2dDoor {
   /** Town-wide key: "b<id>" a planned building, "p<plot>" a house, "gate", "other". */
   key: string;
@@ -24,9 +27,38 @@ export interface Hd2dWhere {
 /** What the party's company has in a town. */
 export interface Hd2dCompany {
   /** Buildings it owns: door key -> what it is and the crafting stations in it. */
-  rooms: Iterable<readonly [string, { kind: string; stations: readonly string[] }]>;
-  /** What it keeps out of doors, one entry each: its carts and stalls on the square, its fields. */
-  pieces: ReadonlyArray<"cart" | "stall" | "field">;
+  rooms: Iterable<
+    readonly [
+      string,
+      {
+        kind: string;
+        stations: readonly string[];
+        business?: string;
+        trade?: string;
+        /** Customers served on its last day open, and hired hands: drawn inside at the tables and counter. */
+        served?: number;
+        hands?: number;
+        /** The company's own people working it: drawn at the counter (serve), the stove or bench (cook), or by the door (guard). */
+        /** A bathhouse's bath rooms (game-business-baths.ts): drawn in its plan. */
+        baths?: readonly string[];
+        /** Each bath's size (small, medium, large) and, with separate baths, who it is for (men, women, mixed). */
+        bathSizes?: Partial<Record<string, string>>;
+        bathFor?: Partial<Record<string, string>>;
+        /** Build mode: the rooms' uses and names the player chose, by "floor:room" (building-layout.ts). */
+        layout?: {
+          rooms?: Record<string, { use?: string; name?: string }>;
+          floors?: Array<{ f: number; props: Array<Record<string, unknown>> }>;
+          walls?: Array<Record<string, unknown>>;
+        };
+        /** Who sleeps here, room by room as the berths have it: each dresses their room or corner to their taste. */
+        sleepers?: ReadonlyArray<ReadonlyArray<{ name: string; about?: string; wears?: { colour?: string; accent?: string; people?: string } }>>;
+        staff?: ReadonlyArray<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
+      },
+    ]
+  >;
+  /** What it keeps out of doors, one entry each: its carts and stalls on the square, its fields, and its animals' pens
+   *  as "pen|sheep,goat" (the pen, then the animals shown in it). */
+  pieces: ReadonlyArray<string>;
 }
 export interface Hd2dTownOptions {
   spec: Record<string, unknown>;
@@ -34,11 +66,15 @@ export interface Hd2dTownOptions {
   /** The game's day number: every seventh is a rest day in town. */
   day?: number;
   season?: string;
+  /** "haunted": the haunted condition's grey dusk, close mist and drained colour (gothic and small-town horror). */
+  mood?: string;
   feast?: boolean;
   /** A statue to the party stands in the square. */
   statue?: boolean;
   /** An army lies before the town: few people are out. */
   siege?: boolean;
+  /** Nobody is out but the people the world names (a world of only what its maker describes or adds). */
+  alone?: boolean;
   /** How many of the town are of each of eight skin tones, palest first (shared demographics.ts); none: an even mix. */
   tones?: readonly number[] | null;
   /** What the town's guards wear: the colours of whoever holds it (none: their setting's own). */
@@ -61,6 +97,8 @@ export interface Hd2dTownOptions {
   arriveAt?: [number, number] | null;
   /** The weather where the party stands (WeatherType), drawn from the first frame. */
   weather?: string | null;
+  /** What an alien sky's rain or snow is made of (acid, ash, methane). */
+  exotic?: string | null;
   /** false: the hour is set by the Engine (setHour), not run by the scene. */
   clock?: boolean;
   focus?: boolean;
@@ -80,14 +118,29 @@ export interface Hd2dTownOptions {
   editor?: { onPick?: (at: Hd2dPicked) => void } | null;
   zoom?: number;
   /** Doors into venues known before the first frame (setVenues gives them later). */
-  venues?: Iterable<readonly [string, string]> | null;
+  venues?: Iterable<Hd2dVenueDoor> | null;
   company?: Hd2dCompany | null;
   onEnter?: (door: Hd2dDoor) => void;
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
   /** A door inside a building: opened, shut, a lock being tried, picked or not. */
-  onDoor?: (ev: { act: "opened" | "shut" | "picking" | "picked" | "failed"; room: string; lock?: "easy" | "fair" | "hard"; tries?: number; building?: Hd2dDoor }) => void;
+  onDoor?: (ev: {
+    act: "opened" | "shut" | "picking" | "picked" | "failed";
+    room: string;
+    lock?: "easy" | "fair" | "hard";
+    tries?: number;
+    building?: Hd2dDoor;
+  }) => void;
   /** The party's best lock-picking bonus (0 = untrained); each point adds 5% to a try. */
   lockSkill?: () => number;
+  /** A building the story keeps shut, by its door's key: nobody goes in. */
+  sealed?: (door: string) => boolean;
+  /** The walking dead of a dead city's streets reached the party; `n` stood close enough to join. Returns whether
+   *  the fight is being set (when not, they let the party be a while). */
+  onCaught?: (n: number) => boolean;
+  /** The survivor groups the world has in this settlement (shared survivors.ts). */
+  crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; members?: string[]; roles?: Record<string, string>; taken?: string[]; told?: boolean }>;
+  /** Walls whose group broke up, standing empty (shared survivors.ts crewEmpty). */
+  emptyHolds?: string[];
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
     /** Somebody of the story, by name. */
@@ -97,6 +150,10 @@ export interface Hd2dTownOptions {
     /** Their work and what they are at just now (rounds.js). */
     job?: string;
     doing?: string;
+    /** How the drawn figure looks, in words: "a woman with black hair, in a blue kimono". */
+    looks?: string;
+    /** In a dead city (zombie towns): which survivor group the person is with, and how that group treats outsiders. */
+    group?: string;
     /** Indoors: they work there, they live there, and what the building is. */
     staff?: boolean;
     lives?: boolean;
@@ -106,6 +163,8 @@ export interface Hd2dTownOptions {
     where: string | null;
   }) => void;
   onExit?: () => void;
+  /** Build mode changed: a piece picked, moved, turned or sold; null when it ends. */
+  onBuild?: (state: Hd2dBuildState | null) => void;
   onWhere?: (where: Hd2dWhere) => void;
   onReady?: () => void;
   onSave?: (at: { tcell: number; hour: number }) => void;
@@ -120,21 +179,89 @@ export interface Hd2dPicked {
   /** Which of the pieces put down is there, or -1. */
   piece: number;
 }
+/** A room of the owned building the party is in, for the Rooms list. */
+export interface Hd2dRoomHere {
+  key: string;
+  kind: string;
+  /** The generated name, and the player's own if they gave one. */
+  name: string;
+  label: string | null;
+  use: string | null;
+  /** The pieces standing in it, by their plan names. */
+  pieces: string[];
+}
+/** Build mode's state, for the panel beside the 3D view. */
+export interface Hd2dBuildState {
+  on: boolean;
+  floor: number;
+  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null } | null;
+  undo: number;
+  redo: number;
+  sold: number;
+  /** New pieces put in since build mode began, paid for at saving. */
+  bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
+  /** Broken pieces mended since build mode began, paid for at saving. */
+  mended: Array<{ type: string; w: number; h: number; made?: string }>;
+  /** Why the last change was refused: room, door, taken, fixed, full or furnished. */
+  why: string | null;
+  /** The room being worked on: the picked piece's, else the one the party stands in. */
+  room: {
+    key: string;
+    name: string;
+    paint: string | null;
+    floor: string | null;
+    cells: number;
+    wants: string[];
+    f: number;
+    id: number;
+    /** Where a wall could split it in two, or null. */
+    split: { axis: "v" | "h"; at: number } | null;
+    /** Rooms it could be joined with by taking the wall down. */
+    joins: Array<{ id: number; name: string }>;
+  } | null;
+}
+export interface Hd2dBuildSave {
+  floors: Array<{ f: number; props: Array<Record<string, unknown>> }>;
+  sold: Array<{ type: string; w: number; h: number; flair?: string; broken?: boolean }>;
+  bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
+  mended: Array<{ type: string; w: number; h: number; made?: string }>;
+  rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null }>;
+}
 export interface Hd2dTownApi {
+  build: {
+    start(): boolean;
+    turn(): boolean;
+    sell(): boolean;
+    mend(): boolean;
+    undo(): boolean;
+    redo(): boolean;
+    stop(save: boolean): Hd2dBuildSave | null;
+    state(): Hd2dBuildState | null;
+    pick(x: number, y: number): boolean;
+    buy(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;
+    furnish(): boolean;
+    carry(dir: 1 | -1): boolean;
+    /** A piece's name as the 3D view labels it. */
+    label(type: string): string;
+    paint(paint: string | null): boolean;
+    floor(floor: string | null): boolean;
+  };
+  roomsHere(): { key: string; floors: Array<{ f: number; rooms: Hd2dRoomHere[] }> } | null;
   /** `day`: the game's day number, for rest days. */
   setHour(hour: number, day?: number): void;
   setSeason(season: string): void;
   setFeast(on: boolean, statue?: boolean): void;
   setSiege(on: boolean): void;
   /** The weather where the party stands (WeatherType): sky, light, fog, what falls, and how many stay in. */
-  setWeather(weather: string | null): void;
+  /** `exotic`: an alien sky's rain or snow (acid, ash, methane), laid over the weather of that kind. */
+  setWeather(weather: string | null, exotic?: string | null): void;
   setHq(on: boolean): void;
   pause(on: boolean): void;
   setPartySheets(sheets: readonly (string | null)[] | null): void;
   /** Those the story has before the party just now, stood beside it; `turn`: the turn that told of them. */
   setGuests(guests: ReadonlyArray<{ name: string; sheet: string }>, turn: string): void;
   /** Doors into venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words. */
-  setVenues(venues: Iterable<readonly [string, string]> | null): void;
+  setVenues(venues: Iterable<Hd2dVenueDoor> | null): void;
   setCompany(company: Hd2dCompany | null): void;
   focus(): void;
   setPieces(pieces: WorldTown["pieces"] | null): void;

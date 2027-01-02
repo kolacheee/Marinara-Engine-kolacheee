@@ -64,6 +64,19 @@ try {
     cyberpunk: "scifi",
     space_opera: "scifi",
     post_apocalyptic: "wasteland",
+    zombie_outbreak: "wasteland",
+    nuclear_winter: "wasteland",
+    drowned_world: "wasteland",
+    gothic_horror: "fantasy",
+    small_town_horror: "modern",
+    wild_west: "jazz_age",
+    feudal_japan: "wuxia",
+    joseon_korea: "wuxia",
+    derelict_space: "scifi",
+    victorian: "jazz_age",
+    norse_saga: "fantasy",
+    arabian_nights: "fantasy",
+    pirate_isles: "fantasy",
   });
   for (const kit of kits) assert.ok(WORLD_ART_FAMILIES.includes(kit.family), kit.id);
   // A kit saved before families still loads: a starter's takes the starter's family, another uses

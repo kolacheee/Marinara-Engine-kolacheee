@@ -212,6 +212,8 @@ export function resolveGameInventoryHolder(
   const members = party.members.filter((member) => normalizeCharacterLookupName(member) === key);
   if (members.length > 1) return { ok: false, reason: "ambiguous-character" };
   if (members.length === 1) return { ok: true, bag: { holder: members[0]! } };
+  // "Player" is the player, whatever their name is (Sonnet builder playtest, 2027-01-01: their pay was refused).
+  if (key === "player") return { ok: true, bag: {} };
   const former = stacks.find((stack) => stack.holder && normalizeCharacterLookupName(stack.holder) === key)?.holder;
   if (former) return { ok: true, bag: { holder: former } };
   // A shorter name only one member answers to, or the name with a nickname written inside it, as a
@@ -237,13 +239,18 @@ export interface GameInventoryTagsOutcome {
   tags: number;
 }
 
-/** What a payment handed over and got back, for the Game Master: "Paid with Crown ×1; Shilling ×2 back." */
+/** What a payment handed over and got back, for the Game Master: "Paid with Crown ×1; Shilling ×2 back." Where
+ *  others of the party had to help out, it says whose coin that was: a pole was paid for from Ysolde's purse while the
+ *  story had just kept it out of it (playtest N98, 2027-01-01). */
 function paymentNote(paid: GameInventoryPayment): string {
   const listed = (coins: GameInventoryPayment["paid"]) => {
     const each = coins.map((coin) => `${coin.name} ×${coin.count}`);
     return each.length > 1 ? `${each.slice(0, -1).join(", ")} and ${each.at(-1)}` : each.join("");
   };
-  return `Paid with ${listed(paid.paid)}${paid.change.length ? `; ${listed(paid.change)} back` : ""}.`;
+  const helped = (paid.helped ?? []).map(
+    (each) => `${listed(each.paid)} of it from ${each.holder ? `${each.holder}'s` : "the player's"} purse`,
+  );
+  return `Paid with ${listed(paid.paid)}${helped.length ? `, ${helped.join(", ")}` : ""}${paid.change.length ? `; ${listed(paid.change)} back` : ""}.`;
 }
 
 function outcomeOf(result: GameInventoryOpResult | undefined): InventoryTagOutcome {
@@ -435,9 +442,21 @@ export function applyGameInventoryTags(
   // `source` was made or found on a roll it lost, and is refused.
   const failedChecks = [...content.matchAll(createSkillCheckTagRegex())].flatMap((match) => {
     const check = parseSkillCheckTagBody(match[1] ?? "");
-    return check?.resolvedResult && !check.resolvedResult.success
-      ? [{ at: match.index ?? 0, bag: inventoryBagKey(check.who) }]
-      : [];
+    if (!check?.resolvedResult || check.resolvedResult.success) return [];
+    // What comes right after it, with the lines written between; once the story has told on past those adds, what is
+    // found then was found some other way (Old-School playtest N40, 2026-12-31: a failed skinning roll took the copper,
+    // the slates and the barrow from a wreck with it).
+    const at = match.index ?? 0;
+    const after = content.slice(at + match[0].length);
+    const first = /\[inventory:[^\]]*\badd\b[^\]]*\]/iu.exec(after);
+    const told = first && /\n\s*\n(?=\s*[^\s[])/u.exec(after.slice(first.index));
+    return [
+      {
+        at,
+        until: told ? at + match[0].length + first.index + told.index : Infinity,
+        bag: inventoryBagKey(check.who),
+      },
+    ];
   });
   const next = content.replace(createInventoryTagRegex(), (_whole, body: string, offset: number) => {
     tags += 1;
@@ -529,7 +548,9 @@ export function applyGameInventoryTags(
         if (
           request.action === "add" &&
           !requests[tagIndex]?.sourced &&
-          failedChecks.some((check) => check.at < offset && check.bag === inventoryBagKey(request.who))
+          failedChecks.some(
+            (check) => check.at < offset && offset < check.until && check.bag === inventoryBagKey(request.who),
+          )
         ) {
           return serializeInventoryTag(shown, { ok: false, reason: "check-failed" });
         }
@@ -537,8 +558,10 @@ export function applyGameInventoryTags(
           // A proposal first makes the item of the ruleset it describes, or finds the one of that name
           // already made, and the answer says what the Engine changed. Without a ruleset to invent in,
           // its parts are ignored and the name is added.
-          const invented =
+          const made =
             request.proposal && rules?.invent ? rules.invent({ name: item, ...request.proposal }, current) : undefined;
+          // What the Experience itself gives always arrives: by its name where the ruleset makes no new items.
+          const invented = made && "refused" in made && requests[tagIndex]?.story ? undefined : made;
           if (invented && "refused" in invented) {
             return serializeInventoryTag(shown, { ok: false, reason: invented.refused });
           }
@@ -1059,7 +1082,7 @@ export const GAME_REWARD_PROMPT_LINE =
 /** What a recap asks only of the Game Master: whole lines, and the end of lines whose start is the player's news too
  *  ("Do not change those numbers again." stood in the Session Log of every ruleset game, Sonnet playtests, 2026-12-26). */
 const RECAP_ASKS =
-  /^(?:WHAT HAPPENED, in order|Round \d+: |The opponents were |Sheets: the |Belongings: |Experience: this win earns |Tell in this reply |Called into the fight, not party members|Battlefield: Seed: |Environment: |Board size: |Outline: |Board: "|Accepted features: |Resolved terrain: |Raised ground: )/u;
+  /^(?:WHAT HAPPENED, in order|Round \d+: |The opponents were |Sheets: the |Belongings: |Experience: this win earns |Tell in this reply |Called into the fight, not party members|Of the party, not in this fight: |Battlefield: Seed: |Environment: |Board size: |Outline: |Board: "|Accepted features: |Resolved terrain: |Raised ground: )/u;
 const RECAP_ASK_ENDS = [
   / Tell whose blow it was\.$/u,
   / Never tell of them as dead\.$/u,

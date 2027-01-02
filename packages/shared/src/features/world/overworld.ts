@@ -3,12 +3,13 @@
 // cheapest route between two settlements, and the walk a game has pending until its next turn tells
 // the Game Master. The overworld runs on the game's clock as Pixelforge's world does: real time passes
 // while it is in front, and a walk passes its days.
+import { SHIP_LINE_INFO, shipHullFromName, shipLineOf } from "../ships/ships.js";
 import { z } from "zod";
 import { answeredGamePlaces } from "../../utils/game-place-tag.js";
 import { WORLD_GROUND_LOOKS, type WORLD_TERRAIN_KINDS, type WorldGroundLook } from "../../schemas/world-kit.schema.js";
 import { WORLD_DAYS_PER_CELL, type CompiledWorld, type WorldLink, type WorldPlace } from "./compile.js";
 import { worldSettlementOf } from "./engine.js";
-import { worldPlaceByName, worldTripDays, type GameWorld } from "./game-world.js";
+import { worldPlaceByName, worldPlaceForTag, worldTripDays, type GameWorld } from "./game-world.js";
 import { WORLD_DAYS_CAP, worldAddedPlace, type WorldPresent } from "./ledger.js";
 import { worldOutSite } from "./roam.js";
 
@@ -190,6 +191,24 @@ export function worldOverworldHere(
 const IN_A_TOWN =
   /\b(?:gate|gates|gatehouse|square|sq|market|marketplace|bazaar|plaza|quays?|docks?|harbou?r|wharf|high street|main street|town hall|city hall|guild ?hall|inn|tavern|station)$/iu;
 
+/** The settlement a told spot of a town belongs to by its own name: "Aldervain Market". A road or a farm that bears a
+ *  town's name lies outside it. */
+export function worldTownNamedIn(game: GameWorld, name: string): WorldPlace | undefined {
+  const spot = name.trim();
+  if (!IN_A_TOWN.test(spot) || worldOutSite(spot) || worldRoadTo(game.world, spot)) return undefined;
+  const words = ` ${spot.toLowerCase()} `;
+  return game.world.places
+    .filter((place) => place.rank !== undefined && words.includes(` ${place.name.toLowerCase()} `))
+    .sort((one, other) => other.name.length - one.name.length)[0];
+}
+
+/** Whether a told place is a spot in some settlement: by the town in its name, or told with the size of
+ *  a settlement, which nothing out on the road has. */
+export const worldToldInTown = (game: GameWorld, place: { name?: string; size?: string }): boolean =>
+  !!place.name &&
+  (!!worldTownNamedIn(game, place.name) ||
+    (!!place.size && !worldOutSite(place.name) && !worldRoadTo(game.world, place.name)));
+
 /** Where the story last put the party somewhere the world lists, for a story that has since named a spot it does not
  *  ("the Dorneth road", "East Market"): the party is still by that place, not back where the world began it.
  *  `since` are the names told from that place on, lower case ("" for a tag that names none), so a spot the party
@@ -199,13 +218,59 @@ export function worldLastListedPlace(
   present: WorldPresent,
   texts: readonly string[],
 ): { name: string | undefined; since: Set<string> } {
-  const names = answeredGamePlaces(texts).map(({ place }) => place.name);
+  const tags = answeredGamePlaces(texts).map(({ place }) => place);
+  const names = tags.map((place) => place.name);
+  // (a size of a ladder that is not the world's own says nothing of its towns)
+  const sizeOf = (place: WorldPlace) => worldPlaceForTag(game, place.name)?.size;
+  const sizes = new Set(game.world.places.flatMap((place) => (place.rank === undefined ? [] : [sizeOf(place)])));
+  const fits = (place: WorldPlace | undefined, size: string | undefined) =>
+    place?.rank !== undefined && (!size || !sizes.has(size) || sizeOf(place) === size);
   let listed = names.length - 1;
   for (; listed >= 0; listed--) {
     const name = names[listed];
     // (a watchtower the story added is out in the land: the spot the party went to for it holds)
     if (name && (worldPlaceByName(game.world, name) ?? (!worldOutSite(name) && worldAddedPlace(game, present, name))))
       break;
+  }
+  // Back in a town from the wild, by a spot of it: the town in its name ("Aldervain Market"), or one of the size it was
+  // told with, the last the story was in or else the nearest (D&D and Pathfinder playtests N36, 2026-12-31: home again,
+  // and the screen stood at the barrow and in the next town).
+  const last = tags.at(-1);
+  if (last?.name && names.length - 1 > listed && worldToldInTown(game, last)) {
+    const at = worldPlaceByName(game.world, names[listed] ?? "");
+    const named = worldTownNamedIn(game, last.name);
+    // A spot told in a town before the party left it is that town's: "Red Cut" with a colony's size, in the capital the
+    // story began in, put the party in the nearest colony (Sonnet Genesys playtest N46, 2026-12-31).
+    const now = last.name.toLowerCase();
+    let back = names.length - 1;
+    while (back > 0 && (names[back - 1] ?? now).toLowerCase() === now) back--;
+    const seen = names.slice(0, back).findIndex((each) => each?.toLowerCase() === now);
+    if (!named && at && at.rank === undefined && seen >= 0 && !tags[seen]!.out) {
+      const from = names
+        .slice(0, seen)
+        .reverse()
+        .find((each) => each && worldPlaceByName(game.world, each));
+      const home = from ? worldPlaceByName(game.world, from) : undefined;
+      // (nowhere told before it, the story was still where it began)
+      if ((!home && !tags.slice(0, seen).some((each) => each.out)) || home?.rank !== undefined)
+        return { name: home?.name, since: new Set([now]) };
+    }
+    const settled = game.world.places.filter((place) => fits(place, last.size));
+    const town =
+      named ??
+      // (in a town already, it is that town's spot, whatever size it was told with)
+      (at?.rank !== undefined
+        ? undefined
+        : (names
+            .slice(0, Math.max(0, listed))
+            .reverse()
+            .flatMap((name) => settled.find((place) => place.name.toLowerCase() === name?.toLowerCase()) ?? [])[0] ??
+          (at ? worldPlaceNearest(settled, at.at) : undefined)));
+    if (town && town !== at) {
+      let from = names.length - 1;
+      while (from - 1 > listed && worldToldInTown(game, tags[from - 1]!)) from--;
+      return { name: town.name, since: new Set(names.slice(from).map((each) => (each ?? "").toLowerCase())) };
+    }
   }
   // Down the road to a town and in at its gate, the party is in that town, though the story never named it again (Sonnet
   // company playtest, 2026-12-25: two days on "The road to Greystane", then "Bridge Gate", and the map kept it in
@@ -225,7 +290,12 @@ export function worldLastListedPlace(
     if (!name) continue;
     const ahead = worldRoadTo(game.world, name)?.name;
     if (ahead) to = ahead;
-    else if (to && to !== names[listed] && (IN_A_TOWN.test(name) || known(name, to)))
+    else if (
+      to &&
+      to !== names[listed] &&
+      fits(worldPlaceByName(game.world, to), tags[index]!.size) &&
+      (IN_A_TOWN.test(name) || known(name, to))
+    )
       return { name: to, since: new Set(names.slice(index).map((each) => (each ?? "").toLowerCase())) };
   }
   // Back at a spot the story was at before it went elsewhere, the party has left wherever it roamed to in between
@@ -289,13 +359,20 @@ export function worldTravelMeans(
 
 /** The held thing that opens a way that needs one (play22 F14: "Go by Sailing boat", not "by sea lane"), if any. */
 export function worldWayVehicle(
-  kit: { travel: ReadonlyArray<{ id: string; needs?: readonly string[] }> },
+  kit: { id?: string; family?: string; travel: ReadonlyArray<{ id: string; needs?: readonly string[] }> },
   wayId: string,
   items: ReadonlyArray<string>,
 ): string | undefined {
   const needs = kit.travel.find((way) => way.id === wayId)?.needs;
   if (!needs?.length) return undefined;
-  return items.find((item) => needs.some((need) => wordsIn(item).includes(wordsIn(need))));
+  const named = items.find((item) => needs.some((need) => wordsIn(item).includes(wordsIn(need))));
+  if (named) return named;
+  // a ship by its hull class ("Brig" sails where a "ship" is needed: ships.ts)
+  const line = shipLineOf(kit);
+  const means = SHIP_LINE_INFO[line].means;
+  return needs.some((need) => need === means || need === "ship" || need === "boat")
+    ? items.find((item) => shipHullFromName(item, line))
+    : undefined;
 }
 
 /** What a closed way needs, said for the player: its first word with its article ("a ship"). */
@@ -363,7 +440,14 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
     // the party's own flier (an airplane, an aerodyne, a flying sword) beats a slower open way (loop panel r3: a
     // bought airplane never flew, every trip still went by rail)
     const flier = means.kit
-      .filter((way) => means.ways.has(way.id) && way.crosses === "any" && way.needs?.length)
+      .filter(
+        (way) =>
+          means.ways.has(way.id) &&
+          way.needs?.length &&
+          // (and a horse of their own beats the road on foot: Old-School playtest N105, 2027-01-02)
+          (way.crosses === "any" ||
+            ((way.crosses ?? "open") === "open" && (own?.crosses ?? "open") === "open" && !own?.needs?.length)),
+      )
       .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
     if (!flier || (flier.speed ?? 1) <= (own?.speed ?? 1)) return link;
     return {
@@ -374,8 +458,14 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
   }
   const crosses = own?.crosses ?? "open";
   const usable = means.kit.filter((way) => means.ways.has(way.id));
+  // A river's or canal's way is none over the sea: a fjord that takes a ship was "by river", on foot (Sonnet builder
+  // playtest, 2027-01-01).
+  const inland = (way: WorldTravelMeans["kit"][number] | undefined) => !!way && /river|canal|barge/i.test(way.id);
+  const overSea = own?.crosses === "water" && !!own.needs?.length && !inland(own);
   const fastest = (kind: string) =>
-    usable.filter((way) => (way.crosses ?? "open") === kind).sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
+    usable
+      .filter((way) => (way.crosses ?? "open") === kind && !(kind === "water" && overSea && inland(way)))
+      .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
   // A way over land laid along the land (its path) is crossed on the ground; any other link by its kind.
   // A way that crosses anything stands in for another only when it is the party's own (a flying sword, an
   // aerodyne): a gate or a mountain pass goes where it goes, never over the sea in a ship's place.
@@ -578,8 +668,16 @@ export function worldWalkJoined(pending: WorldWalk | null, route: WorldRoute, id
   };
 }
 
+/** A night camp set upon where the party already was: kept as a walk for its meeting, with no way behind it. */
+export const worldWalkIsCamp = (walk: WorldWalk): boolean =>
+  walk.id.startsWith("camp-") && !walk.days && !walk.ways.length && !walk.by;
+
 /** What the Game Master is told of the walk its turn tells. `met`: the walk meets foes on the way, told after it. */
 export function worldWalkText(game: GameWorld, walk: WorldWalk, met = false): string {
+  // Set upon at its own fire after no walk at all: told as a roam "across the land" it woke up two days away, in another
+  // place (Sonnet Genesys playtest, 2027-01-01).
+  if (worldWalkIsCamp(walk))
+    return "The party made camp for the night right where the last reply left it, and was set upon there. It has travelled nowhere: tell the camp and the alarm at that same place, keep its name, and write no [place] tag and no time tag. The Engine has already counted the hours of the night until the alarm.";
   const { kit, world } = game;
   const name = (id: string) => world.places.find((place) => place.id === id)?.name ?? id;
   const ways = walk.ways.map((id) => kit.travel.find((way) => way.id === id)?.label ?? id).join(" and ");
@@ -601,7 +699,7 @@ export function worldWalkText(game: GameWorld, walk: WorldWalk, met = false): st
     return `On the overworld, the party has walked about the country around ${name(walk.from)} (${trip}) and is back in ${name(walk.to)}. It set out for no other place. The Engine has already counted that time. Say in a sentence that it is back, go on in ${name(walk.to)}. Do not record that time again.`;
   return walk.from === walk.to
     ? `On the overworld, the party has travelled out from ${name(walk.from)} and back (${trip}). The Engine has already counted that time. Describe how the trip went and what the party finds back in ${name(walk.to)}. Do not record those days again.${nights}`
-    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). The Engine has already counted that time. Describe the end of the journey and the arrival in ${name(walk.to)}. Do not record those days again.${nights}${
+    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). The Engine has already counted that time. The scene of the last reply lies that far back: do not go on with it, answer its offers or tell the trip a second time. Describe the end of the journey and the arrival in ${name(walk.to)}. Do not record those days again.${nights}${
         // The map already has the party there: a roadside place named for the fight would leave the story somewhere
         // else (playtest, 2026-12-22: a walk home met foes in "Drenmar Wood", and the company pane stayed there).
         met
@@ -618,7 +716,7 @@ export function worldWalkTags(game: GameWorld, walk: WorldWalk): string {
   for (let days = Math.round(walk.days); days > 0; days -= WORLD_DAYS_CAP) {
     tags.push(`[world: days="${Math.min(WORLD_DAYS_CAP, days)}"]`);
   }
-  if (to && !worldWalkWild(game, walk)) tags.push(`[place: name="${to.name}"]`);
+  if (to && !worldWalkIsCamp(walk) && !worldWalkWild(game, walk)) tags.push(`[place: name="${to.name}"]`);
   return tags.join("");
 }
 
@@ -673,4 +771,39 @@ export function worldWalkWild(game: GameWorld, walk: WorldWalk): string {
   const label = game.kit.terrain?.find((entry) => entry.id === ground)?.label;
   const walkDays = cells * (WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4);
   return `${worldTripDays(game.kit, walkDays)} on foot ${dir} of ${near.name}${label ? `, in the ${label.toLowerCase()}` : ""}`;
+}
+
+/** What the space weather around it does to a starship's trips: no jump can be made, or every way is slower. */
+export interface WorldShipWeather {
+  /** The weather's id, for the screen's line on it. */
+  type: string;
+  jump?: boolean;
+  travel?: number;
+}
+type ShipWay = { id: string; needs?: readonly string[] };
+const SHIP_WAY = /ship/i;
+
+/** The means without the jump lanes while a storm keeps ships from jumping. */
+export function worldMeansInShipWeather(
+  means: WorldTravelMeans | null,
+  weather: WorldShipWeather | null | undefined,
+): WorldTravelMeans | null {
+  if (!means || !weather?.jump) return means;
+  return { ...means, ways: new Set([...means.ways].filter((id) => !/jump/.test(id))) };
+}
+
+/** A trip's legs by ship take longer through space weather; legs by other ways do not. */
+export function worldTripInShipWeather<Trip extends { days: number; legs: Array<{ way: string; days: number }> }>(
+  kit: { scale?: string; travel: readonly ShipWay[] },
+  trip: Trip | null,
+  weather: WorldShipWeather | null | undefined,
+): Trip | null {
+  const factor = weather?.travel ?? 1;
+  if (!trip || kit.scale !== "sector" || factor <= 1) return trip;
+  const legs = trip.legs.map((leg) =>
+    kit.travel.find((way) => way.id === leg.way)?.needs?.some((need) => SHIP_WAY.test(need))
+      ? { ...leg, days: Math.round(leg.days * factor * 1000) / 1000 }
+      : leg,
+  );
+  return { ...trip, legs, days: Math.round(legs.reduce((sum, leg) => sum + leg.days, 0) * 1000) / 1000 };
 }

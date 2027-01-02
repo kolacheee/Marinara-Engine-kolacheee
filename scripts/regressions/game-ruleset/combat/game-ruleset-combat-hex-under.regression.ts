@@ -330,6 +330,7 @@ const healthOf = (state: RulesetEncounterState, id: string) =>
   const state = fight(dice(), "hero", rules, {}, tiles);
   const sword = rulesetCombatOptions(rules, state, "hero").find((entry) => entry.label === "Sword");
   assert.equal(sword?.forecast?.rollUnder, 8, "skill 11 less 3 for cover");
+  assert.equal(sword?.forecast?.rollUnderFrom, 11, "said beside the skill it came from");
   // 3+3+3 = 9 is under 11 but not under 8.
   const step = strikeIn(rules, state, "hero", "brute", "Sword", 3, 3, 3);
   const attack = eventsOf(step.events, "attack")[0]!;

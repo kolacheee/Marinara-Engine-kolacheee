@@ -10,7 +10,7 @@ import { mulberry32 } from "../tactical-combat/rng.js";
 import type { WorldBrief, WorldBriefPlace, WorldEarth } from "../../schemas/world-brief.schema.js";
 import { worldBriefDeepestLayer } from "../../schemas/world-brief.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { genreArtFamily, worldKitArtFamily } from "./art-family.js";
+import { genreArtFamily, worldKitArtFamily, worldKitVariant } from "./art-family.js";
 import {
   WORLD_EARTH_KM_PER_DAY,
   worldEarthDrainage,
@@ -18,7 +18,9 @@ import {
   worldEarthGround,
   worldEarthSizeRank,
 } from "./earth.js";
+import type { WorldPlaceGood, WorldPlaceFoes } from "./edits.js";
 import { worldEarthEraScale } from "./earth-history.js";
+import { worldBriefDistances } from "./brief-distances.js";
 import type { WorldPlaceHold } from "./hold-kinds.js";
 import type { WorldLandFields, WorldResource, WorldRiver } from "./land.js";
 import {
@@ -72,9 +74,15 @@ export interface WorldPlace {
   size?: string;
   rank?: number;
   prosperity?: WorldProsperity;
+  /** A settlement nobody lives in any more, from the world's first day. */
+  abandoned?: true;
   tags: string[];
   note?: string;
   lore?: string[];
+  /** What it sells, as its maker listed it. */
+  sells?: WorldPlaceGood[];
+  /** Who its maker says holds it, for the rooms the Engine draws there. */
+  foes?: WorldPlaceFoes;
   /** True for a place the brief named; false for one the compile drew. */
   named: boolean;
   /** The names it went by before a hand edit renamed it, still read as it. */
@@ -170,7 +178,7 @@ export const WORLD_GROUND_SIZE = {
   sector: [48, 32],
 } as const;
 /** How many settlements a world of each scale has, at least and at most. */
-const SETTLEMENTS = {
+export const WORLD_SETTLEMENTS = {
   site: [1, 1],
   town: [1, 4],
   region: [8, 14],
@@ -950,6 +958,17 @@ interface Draft {
   pop?: number;
 }
 
+/** A shop, an inn, a school: what stands in a settlement's streets, unless its description puts it out of town. Laid a walk
+ *  out, a village's three shops were missing from its own streets (Sonnet builder playtest, 2026-12-31). */
+const IN_STREETS =
+  /\b(?:\w*shop|store|market|bazaar|bakery|bakehouse|butchery?|grocer(?:y|'?s)?|inn|tavern|pub|bar|cafe|caf\u00e9|teahouse|tea ?house|restaurant|diner|saloon|hotel|hostel|boarding ?house|post ?office|(?:town|guild|village|city) ?hall|guildhall|office|bank|school|library|theat(?:er|re)|cinema|smithy|forge|clinic|hospital|pit ?head|wash ?house|harbou?r|docks?|wharf|quay|mill|chapel|church|pharmacy|apothecary|barber|tailor|bath ?house|police station|courthouse|museum|gallery|gym|arcade|night ?club|casino)s?\b/iu;
+const OUT_OF_TOWN =
+  /\b(?:outside|beyond|miles?|leagues?|hours?|days?|abandoned|ruin(?:s|ed)?|caves?|cliffs?|islands?|in the (?:woods|forest|hills|mountains|desert|wilds?|marsh|swamp)|on the road|roadside|wayside|out in)\b/iu;
+export function worldStandsInStreets(place: { name: string; note?: string }): boolean {
+  const is = place.note?.split(/[.;:!?,]\s|\s(?:that|where|which|who|run|kept|owned|with|known|famous)\s/iu)[0] ?? "";
+  return IN_STREETS.test(`${place.name} ${is}`) && !OUT_OF_TOWN.test(`${place.name} ${place.note ?? ""}`);
+}
+
 /** Picks well-spread cells: of a handful of candidates, the one furthest from those already taken. */
 function spreadCells(
   candidates: number[],
@@ -1080,6 +1099,8 @@ function settleCells(
   site: Float64Array,
   width: number,
   random: () => number,
+  /** What each of them asks of the ground on top of that: a fishing village, the shore. */
+  asks: ReadonlyArray<Float64Array | null> = [],
 ): number[] {
   const chosen = new Array<number>(ranks.length);
   if (candidates.length === 0) return [];
@@ -1106,7 +1127,7 @@ function settleCells(
         if (used.has(cell)) return { cell, score: -Infinity };
         const crowd = Math.min(1, near[position]! / wanted);
         const crowdBig = big ? Math.min(1, nearBig[position]! / wantedBig) : 1;
-        return { cell, score: site[cell]! + 3 * (crowd - 1) + 3 * (crowdBig - 1) };
+        return { cell, score: site[cell]! + (asks[index]?.[cell] ?? 0) + 3 * (crowd - 1) + 3 * (crowdBig - 1) };
       })
       .sort((a, b) => b.score - a.score || a.cell - b.cell);
     const best = scored.slice(0, Math.min(4, scored.length)).filter((entry) => entry.score > -Infinity);
@@ -1116,6 +1137,38 @@ function settleCells(
     set(cell, big);
   }
   return chosen;
+}
+
+/** Words that put a place at the water's edge: "the fishing village", "Dole Head Light", "a sea cave". */
+const SHORE_WORDS =
+  /(?<!space)(?:\b(?:sea|sea-?side|port|ports|harbou?rs?|docks?|quays?|quayside|wharf|wharves|piers?|jetty|beach|cove|bay|coast|coastal|shore|shoreline|sea ?cliffs?|sea ?caves?|fishing|tides?|tidal|surf|moorings?|fishermen|fishers|fisher(?:folk|man)?|ferry|shipyard|light ?house|smugglers?|boat ?house)\b)/iu;
+export const worldAsksShore = (words: ReadonlyArray<string | undefined>) =>
+  SHORE_WORDS.test(words.filter(Boolean).join(". ").replace(/[_-]/gu, " "));
+
+/** How near each cell is to water: 1 beside it, down to 0 from nine cells away; all 0 where there is none. */
+export function worldShoreNear(isWater: (cell: number) => boolean, width: number, height: number): Float64Array {
+  const away = new Int32Array(width * height).fill(-1);
+  let edge: number[] = [];
+  for (let cell = 0; cell < away.length; cell++) if (isWater(cell)) edge.push(cell);
+  for (const cell of edge) away[cell] = 0;
+  for (let step = 1; edge.length && step <= 9; step++) {
+    const next: number[] = [];
+    for (const cell of edge)
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const [x, y] = [(cell % width) + dx, Math.floor(cell / width) + dy];
+        const at = y * width + x;
+        if (x < 0 || y < 0 || x >= width || y >= height || away[at] !== -1) continue;
+        away[at] = step;
+        next.push(at);
+      }
+    edge = next;
+  }
+  return Float64Array.from(away, (step) => (step < 0 ? 0 : Math.max(0, 1 - Math.max(0, step - 1) / 8)));
 }
 
 /** What a settlement's tag needs of the ground around it, read from the tag's words: a port needs water
@@ -1129,6 +1182,15 @@ const TAG_SITUATIONS: Array<[RegExp, "water" | "heights" | "woods" | "fields"]> 
 const SPACE_TAGS = /spaceport|space|orbital|jump|gate/;
 /** Water tags a river town can carry (generator 7): a river port, a ferry; not a sea port or a beach. */
 const RIVER_TAGS = /river|ferry|canal/;
+
+/** The ways the land's roads are laid by: where there are roads, a ride on one's own horse is no road of its own
+ *  (the party rides along the road: worldLinkBy). */
+function worldPublicWays<Way extends { id: string; crosses?: string; needs?: readonly string[] }>(kit: {
+  travel: readonly Way[];
+}): readonly Way[] {
+  if (!kit.travel.some((way) => /(?:^|_)(?:road|highway)$/.test(way.id) && !way.needs?.length)) return kit.travel;
+  return kit.travel.filter((way) => !(way.id === "horseback" && way.needs?.length));
+}
 
 export function worldTagSituation(tag: string) {
   if (SPACE_TAGS.test(tag)) return undefined;
@@ -1228,7 +1290,7 @@ export function compileWorld({
 
   // How many places each layer has: the brief's own, and at least what the scale asks for.
   const counts = worldStream(seed, "counts");
-  const scaleSettlements = between(SETTLEMENTS[kit.scale][0], SETTLEMENTS[kit.scale][1], counts);
+  const scaleSettlements = between(WORLD_SETTLEMENTS[kit.scale][0], WORLD_SETTLEMENTS[kit.scale][1], counts);
   const scaleTop = kit.scale === "world" ? between(3, 6, counts) : 1;
   const ownAt = (depth: number) => briefPlaces.filter((place) => depthOfLayer.get(place.layer) === depth).length;
   const settlementTarget = Math.max(strict ? 1 : scaleSettlements, ownAt(settlementsDepth));
@@ -1548,6 +1610,9 @@ export function compileWorld({
 
   // Where everything is: nested patches of ground, and settlements on open ground
   const allCells = Array.from({ length: width * height }, (_, index) => index);
+  const shore = worldShoreNear((cell) => kindOf(cell) === "water", width, height).map((near) => near * 4);
+  const asksShore = (draft: (typeof drafts)[number]) =>
+    !!draft.brief && worldAsksShore([draft.brief.name, draft.brief.note, ...draft.brief.tags]);
   for (let depth = 0; depth <= (earthGround ? -1 : settlementsDepth); depth++) {
     const random = worldStream(seed, "positions", depth);
     const groups = new Map<number | null, number[]>();
@@ -1567,6 +1632,7 @@ export function compileWorld({
               site,
               width,
               random,
+              members.map((member) => (asksShore(drafts[member]!) ? shore : null)),
             )
           : spreadCells(candidates, members.length, taken, width, random);
       taken.push(...cells);
@@ -1578,6 +1644,62 @@ export function compileWorld({
         });
       } else {
         members.forEach((member, position) => (drafts[member]!.cell = cells[position]!));
+      }
+    }
+  }
+
+  // Places the brief says lie a day's walk (an hour up the river, two days' ride) from another are laid that far off.
+  if (generatorVersion >= 11 && !earthGround && brief) layBriefDistances();
+  function layBriefDistances() {
+    const towns = atDepth(settlementsDepth).filter((entry) => entry.draft.brief && entry.draft.cell !== undefined);
+    const said = worldBriefDistances(
+      brief!.premise,
+      towns.map(({ draft }) => {
+        const size = kit.sizes.find((each) => each.id === draft.brief!.size);
+        return {
+          name: draft.brief!.name,
+          size: size ? `${size.id} ${size.label}`.toLowerCase() : undefined,
+          tags: draft.brief!.tags,
+          note: draft.brief!.note,
+          start: draft.brief!.start,
+        };
+      }),
+    );
+    if (!said.length) return;
+    const perCell = WORLD_DAYS_PER_CELL[kit.scale] ?? 1 / 4;
+    const byName = new Map(towns.map((entry) => [nameKey(entry.draft.brief!.name), entry.draft]));
+    const others = () =>
+      atDepth(settlementsDepth).flatMap((entry) => (entry.draft.cell !== undefined ? [entry.draft] : []));
+    const xy = (cell: number) => [cell % width, Math.floor(cell / width)] as const;
+    const apart = (a: number, b: number) => Math.hypot(xy(a)[0] - xy(b)[0], xy(a)[1] - xy(b)[1]);
+    const fixed = new Set<Draft>();
+    for (const each of said) {
+      const draft = byName.get(nameKey(each.place));
+      const from = byName.get(nameKey(each.from));
+      if (!draft || !from || fixed.has(draft)) continue;
+      fixed.add(from);
+      // (ways wind: a day's road is a little less than a day in a straight line)
+      const want = Math.max(1.5, each.days / perCell / 1.25);
+      const now = apart(draft.cell!, from.cell!);
+      if (Math.abs(now - want) <= Math.max(1, want * 0.35)) {
+        fixed.add(draft);
+        continue;
+      }
+      const near = others().filter((other) => other !== draft);
+      let best: { cell: number; miss: number } | null = null;
+      for (const cell of allCells) {
+        if (kindOf(cell) !== "open") continue;
+        if (near.some((other) => apart(other.cell!, cell) < 2)) continue;
+        const miss = Math.abs(apart(cell, from.cell!) - want) + (asksShore(draft) ? shore[cell]! / 4 : 0);
+        if (!best || miss < best.miss) best = { cell, miss };
+      }
+      if (!best || best.miss >= Math.abs(now - want)) continue;
+      draft.cell = best.cell;
+      fixed.add(draft);
+      // it now lies in whichever outer place holds that ground, unless the brief named the one it is in
+      if (!draft.brief?.parent && settlementsDepth > 0) {
+        const holder = atDepth(settlementsDepth - 1).find((entry) => entry.draft.cells?.includes(best!.cell));
+        if (holder) draft.parent = holder.index;
       }
     }
   }
@@ -1699,8 +1821,10 @@ export function compileWorld({
       // A place the brief puts in one of the settlements goes there; every other is in the main one.
       const named = own[index]?.parent ? briefIndex.get(nameKey(own[index]!.parent!)) : undefined;
       const home = named !== undefined && drafts[named]!.depth === settlementsDepth ? named : main.index;
-      const cell =
+      const free =
         home === main.index ? cells[index]! : spreadCells(near(drafts[home]!.cell!), 1, [], width, random)[0]!;
+      const cell =
+        generatorVersion >= 11 && own[index] && worldStandsInStreets(own[index]!) ? drafts[home]!.cell! : free;
       drafts.push({
         depth: deepest,
         parent: home,
@@ -1774,6 +1898,83 @@ export function compileWorld({
     }
   }
 
+  // The setup's world overview tells distances between the map's own places, by the names they were just given ("a day's
+  // walk down the east road lies Ardevain"): those places are laid that far off too (OSE playtest 2027-01-01: the first
+  // quest's town a day away in the overview, 22 days on the map).
+  if (generatorVersion >= 11 && !earthGround && brief?.overview) layOverviewDistances(brief.overview);
+  function layOverviewDistances(text: string) {
+    const towns = atDepth(settlementsDepth).filter((entry) => entry.draft.cell !== undefined && entry.draft.name);
+    if (towns.length < 2) return;
+    const xy = (cell: number) => [cell % width, Math.floor(cell / width)] as const;
+    const apart = (a: number, b: number) => Math.hypot(xy(a)[0] - xy(b)[0], xy(a)[1] - xy(b)[1]);
+    // the overview is told from where the party starts: the same town the start below picks, and it stays
+    const greatest = towns.reduce((best, entry) => ((entry.draft.size ?? 0) > (best.draft.size ?? 0) ? entry : best));
+    const asked = brief?.startSize ? kit.sizes.findIndex((size) => size.id === brief.startSize) : -1;
+    const rankOff = (draft: Draft) => Math.abs((draft.size ?? 0) - asked);
+    const start =
+      towns.find((entry) => entry.draft.brief?.start)?.draft ??
+      (asked < 0
+        ? greatest.draft
+        : [...towns]
+            .map((entry) => entry.draft)
+            .sort(
+              (a, b) =>
+                rankOff(a) - rankOff(b) || apart(a.cell!, greatest.draft.cell!) - apart(b.cell!, greatest.draft.cell!),
+            )[0]!);
+    const said = worldBriefDistances(
+      text,
+      towns.map(({ draft }) => ({
+        name: draft.name!,
+        size: (() => {
+          const size = draft.size === undefined ? undefined : kit.sizes[draft.size];
+          return size ? `${size.id} ${size.label}`.toLowerCase() : undefined;
+        })(),
+        tags: draft.tags,
+        start: draft === start,
+      })),
+    );
+    if (!said.length) return;
+    const perCell = WORLD_DAYS_PER_CELL[kit.scale] ?? 1 / 4;
+    const byName = new Map(towns.map((entry) => [nameKey(entry.draft.name!), entry.draft]));
+    const fixed = new Set<Draft>([start]);
+    for (const each of said) {
+      const draft = byName.get(nameKey(each.place));
+      const from = byName.get(nameKey(each.from));
+      if (!draft || !from || draft === from) continue;
+      // the start and a place already laid stay; the other one moves
+      const mover = !fixed.has(draft) ? draft : !fixed.has(from) ? from : undefined;
+      if (!mover) continue;
+      const anchor = mover === draft ? from : draft;
+      const want = Math.max(1.5, each.days / perCell / 1.25);
+      const now = apart(draft.cell!, from.cell!);
+      fixed.add(anchor);
+      if (Math.abs(now - want) <= Math.max(1, want * 0.35)) {
+        fixed.add(mover);
+        continue;
+      }
+      // a town of the asked starting size may not come nearer the greatest town than the start, or the start would change
+      const keepsStart = (cell: number) =>
+        asked < 0 ||
+        rankOff(mover) > rankOff(start) ||
+        apart(cell, greatest.draft.cell!) > apart(start.cell!, greatest.draft.cell!);
+      const near = towns.map((entry) => entry.draft).filter((other) => other !== mover);
+      let best: { cell: number; miss: number } | null = null;
+      for (const cell of allCells) {
+        if (kindOf(cell) !== "open") continue;
+        if (near.some((other) => apart(other.cell!, cell) < 2) || !keepsStart(cell)) continue;
+        const miss = Math.abs(apart(cell, anchor.cell!) - want) + (asksShore(mover) ? shore[cell]! / 4 : 0);
+        if (!best || miss < best.miss) best = { cell, miss };
+      }
+      if (!best || best.miss >= Math.abs(now - want)) continue;
+      mover.cell = best.cell;
+      fixed.add(mover);
+      if (!mover.brief?.parent && settlementsDepth > 0) {
+        const holder = atDepth(settlementsDepth - 1).find((entry) => entry.draft.cells?.includes(best!.cell));
+        if (holder) mover.parent = holder.index;
+      }
+    }
+  }
+
   // Generator 4: fields and suburbs only near the settlements, before the ways are laid over the ground.
   // On Earth a real city's built-up ground is as wide as its people make it (about 5.5 km across a
   // million, 34 km for Tokyo's 37), with its fields a few kilometres further.
@@ -1822,6 +2023,8 @@ export function compileWorld({
       at: { x: cell % width, y: Math.floor(cell / width) },
       culture: draft.culture ?? cultures[0]!,
       ...(settlement ? { size: kit.sizes[draft.size!]!.id, rank: draft.size!, prosperity: draft.prosperity! } : {}),
+      // (never where the party begins: it starts among people)
+      ...(settlement && draft.brief?.abandoned && !draft.brief.start ? { abandoned: true as const } : {}),
       tags: draft.tags ?? (draft.brief?.tags ? [...draft.brief.tags] : []),
       ...(draft.brief?.note ? { note: draft.brief.note } : {}),
       ...(draft.brief?.lore?.length ? { lore: [...draft.brief.lore] } : {}),
@@ -1842,7 +2045,7 @@ export function compileWorld({
 
   // Generator 10: ruins where the old world's towns and highways stood.
   if (generatorVersion >= 10) {
-    const fast = [...kit.travel]
+    const fast = worldPublicWays(kit)
       .filter((way) => (way.crosses ?? "open") === "open")
       .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
     worldRuinsLaid(
@@ -1953,40 +2156,72 @@ function settingPlaceNames(seed: number, kit: WorldKit): (culture: string) => st
     /cyber|megacity|arcology/i.test(
       `${kit.id} ${kit.label} ${kit.summary} ${kit.layers.map((layer) => layer.id).join(" ")}`,
     );
+  const variant = worldKitVariant(kit);
   const vocab =
-    family === "wuxia"
+    variant === "korean"
       ? [
-          "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
-          "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
+          "Han Cheong Dong Seo Nam Buk Song Gyeong Jeon Hwa Pyeong Gang An Yang Sin Cheon Geum Baek",
+          "-ri -dong -gol -chon ju won seong san do po gang nae",
         ]
-      : family === "modern" || family === "jazz_age"
+      : variant === "japanese"
         ? [
-            "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
-            "ford ton ham bury wick bridge field haven brook vale",
+            "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
+            "mura machi zawa hara kawa yama saki shima da ta oka hama",
           ]
-        : family === "wasteland"
+        : variant === "norse"
           ? [
-              "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
-              "well yard ridge shelter camp hollow watch reach pit crossing",
+              "Arn Bjorn Eld Falk Grim Hrafn Holm Kald Lund Orm Sig Skar Stein Sol Thor Ulf Vind",
+              "gard stad vik fjord nes dal by heim borg",
             ]
-          : cyber
+          : variant === "arabian"
             ? [
-                "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
-                "Ward Block District Stack Hub Loop Grid Spire",
+                "Qasr Wadi Bir Ain Tell Jabal Dar Ras Bab",
+                "al-Rih al-Nur al-Qamar al-Safa al-Milh al-Zahra al-Nakhl al-Bahr al-Shams al-Fidda al-Warda al-Saqr al-Yasmin",
               ]
-            : family === "scifi"
+            : variant === "pirate"
               ? [
-                  "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
-                  "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                  "Gull Coral Salt Palm Storm Rum Shark Turtle Anchor Gallows Silver Pearl Parrot Cutlass Hangman's Lantern",
+                  "Cay Bay Cove Harbor Reef Point Haven Landing",
                 ]
-              : [
-                  "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
-                  "ador ath enor eth ilor imar ond oris oth uin yth aren",
-                ];
+              : variant === "western"
+                ? [
+                    "Dry Dusty Silver Copper Red Lone Broken Coyote Eagle Bitter Sage Cotton Buffalo Rattlesnake Mesquite Widow's",
+                    "Creek Gulch Springs Flats Bluff Ridge Rock Crossing Wells",
+                  ]
+                : family === "wuxia"
+                  ? [
+                      "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
+                      "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
+                    ]
+                  : family === "modern" || family === "jazz_age"
+                    ? [
+                        "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
+                        "ford ton ham bury wick bridge field haven brook vale",
+                      ]
+                    : family === "wasteland"
+                      ? [
+                          "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
+                          "well yard ridge shelter camp hollow watch reach pit crossing",
+                        ]
+                      : cyber
+                        ? [
+                            "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
+                            "Ward Block District Stack Hub Loop Grid Spire",
+                          ]
+                        : family === "scifi"
+                          ? [
+                              "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
+                              "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                            ]
+                          : [
+                              "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
+                              "ador ath enor eth ilor imar ond oris oth uin yth aren",
+                            ];
   const stems = vocab[0]!.split(" ");
   const ends = vocab[1]!.split(" ");
-  const prefixes = family === "modern" || family === "jazz_age" ? ["", "New ", "Port ", "Saint "] : [""];
-  const joiner = family === "scifi" ? " " : "";
+  const prefixes =
+    (family === "modern" || family === "jazz_age") && variant !== "western" ? ["", "New ", "North ", "East "] : [""];
+  const joiner = family === "scifi" || ["arabian", "pirate", "western"].includes(variant ?? "") ? " " : "";
   const states = new Map<string, { offset: number; next: number }>();
   const capacity = stems.length * ends.length * prefixes.length;
   return (culture) => {
@@ -2157,7 +2392,11 @@ export function compileLinks(
     if (nearest >= 0) add(a, nearest);
   });
 
-  const ways = kit.travel.map((way) => ({ id: way.id, crosses: way.crosses ?? "open", speed: way.speed ?? 1 }));
+  const ways = worldPublicWays(kit).map((way) => ({
+    id: way.id,
+    crosses: way.crosses ?? "open",
+    speed: way.speed ?? 1,
+  }));
   const first = (crosses: string) => ways.find((way) => way.crosses === crosses);
   const fastest = (crosses: string) =>
     ways

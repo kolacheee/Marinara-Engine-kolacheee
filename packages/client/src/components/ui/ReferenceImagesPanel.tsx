@@ -9,6 +9,7 @@ import { ChevronDown, ImagePlus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { MAX_LOREBOOK_ENTRY_IMAGES, type LorebookEntryImage } from "@marinara-engine/shared";
 import { Spinner } from "./Spinner";
+import { scrollBehavior } from "../../lib/reduced-motion";
 import { HelpTooltip } from "./HelpTooltip";
 
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -72,7 +73,7 @@ export function ReferenceImagesPanel({
     if (!openSignal) return;
     setExpanded(true);
     const frame = requestAnimationFrame(() =>
-      sectionRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }),
+      sectionRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() }),
     );
     return () => cancelAnimationFrame(frame);
   }, [openSignal]);
@@ -153,7 +154,7 @@ export function ReferenceImagesPanel({
                       disabled={busy}
                       onChange={(event) => onCaptionChange(image.path, event.target.value)}
                       placeholder={t("ui.lorebooks.expandeddrawer.imageCaptionPlaceholder")}
-                      className="mari-editor-field mt-1 min-h-11 w-full px-2"
+                      className="mari-editor-field mt-1 w-full pointer-coarse:min-h-11"
                     />
                   </label>
                   {renderImageExtra && <div className="basis-full">{renderImageExtra(image)}</div>}
@@ -176,7 +177,7 @@ export function ReferenceImagesPanel({
                 disabled={busy || images.length >= MAX_LOREBOOK_ENTRY_IMAGES}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => inputRef.current?.click()}
-                className="mari-editor-field flex min-h-11 items-center gap-2 px-3 text-xs disabled:opacity-50"
+                className="mari-editor-action pointer-coarse:!min-h-11"
               >
                 {busy ? <Spinner size="md" aria-hidden="true" /> : <ImagePlus size={16} aria-hidden="true" />}
                 {t("ui.lorebooks.expandeddrawer.addImage")}
@@ -194,7 +195,12 @@ export function ReferenceImagesPanel({
         <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-[var(--destructive)]">
           <span>{error}</span>
           {onRetry && (
-            <button type="button" disabled={busy} onClick={onRetry} className="mari-editor-field min-h-11 px-3">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onRetry}
+              className="mari-editor-action pointer-coarse:!min-h-11"
+            >
               {t("lorebook.images.retrySave")}
             </button>
           )}

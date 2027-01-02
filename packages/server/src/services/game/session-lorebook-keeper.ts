@@ -9,6 +9,7 @@ import {
   extractLeadingThinkingBlocks,
 } from "@marinara-engine/shared";
 import { createCharactersStorage } from "../storage/characters.storage.js";
+import { standingMessages } from "./checkpoint.service.js";
 import { isPartyNpcId } from "../generation/game-party-utils.js";
 import { createLorebooksStorage } from "../storage/lorebooks.storage.js";
 import { GAME_LOREBOOK_KEEPER_SOURCE_ID } from "../lorebook/game-lorebook-scope.js";
@@ -183,7 +184,7 @@ function formatGameLorebookKeeperTranscript(messages: GameTranscriptMessage[], m
   const promptMessages = applyGameSegmentEditsForPrompt(messages, meta)
     .filter((message) => message.role !== "system")
     .filter((message) => !isSessionConclusionMessage(message.content));
-  return formatGameTranscript(promptMessages);
+  return formatGameTranscript(promptMessages, { dmNotes: "drop" });
 }
 
 function formatGameLorebookKeeperError(error: unknown): string {
@@ -480,7 +481,7 @@ export async function runGameLorebookKeeperAfterConclusion(args: {
       parameters: generationParameters,
     });
 
-    const messages = await chats.listMessages(args.chatId);
+    const messages = standingMessages(await chats.listMessages(args.chatId));
     const partyNames = await resolveGameLorebookKeeperPartyNames(args.db, chat, meta, setupConfig);
     const existingEntries = (await lorebooksStore.listEntries(lorebook.id)) as Array<{
       name?: string | null;

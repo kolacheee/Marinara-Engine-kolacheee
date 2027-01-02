@@ -25,6 +25,7 @@ import {
   madeDungeonWalk,
   madeDungeonWithTag,
   openGameDungeonThing,
+  placeMapWithResidents,
   readMadeDungeonTags,
   worldEditsCapabilityMinor,
   worldEditsSchema,
@@ -189,3 +190,12 @@ assert.match(madeDungeonKey(hall)!, /^k1[@#]\d$/u, "kept by place and level");
 const revisit = dungeonFinds(hall, { loot, coin: "copper", metadata: kept2 });
 assert.equal(revisit.chests!.find((chest) => chest.id === first.id)!.empty, true, "what was taken stays taken");
 console.log("made-dungeon ok");
+
+// Whoever lives at a place stands on its map though its maker drew no spot for them, and nobody twice.
+{
+  const drawn = { id: "m9", place: "p1", width: 9, height: 5, ground: rows.join(""), entry: { x: 1, y: 2 } } as never;
+  const first = placeMapWithResidents(drawn, ["own-ann"]);
+  assert.match(JSON.stringify(first), /own-ann/);
+  assert.equal(JSON.stringify(placeMapWithResidents(first, ["own-ann"])).split("own-ann").length, 2);
+  assert.deepEqual(placeMapWithResidents(drawn, []), drawn);
+}

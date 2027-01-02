@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { standingMessages } from "./checkpoint.service.js";
+import { isGameMasterReply } from "./game-market.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 // The work behind the combat encounter routes: setting a fight up, a turn of a model-run fight, and its summary.
@@ -27,6 +28,7 @@ import {
   type TacticalBattlefieldBrief,
   WORLD_DEFAULT_BATTLEFIELDS,
   gameWorldBattlefields,
+  toldSpaceWalk,
   worldSceneForPlace,
   normalizeGameDifficulty,
   tacticalBattlefieldSetupSchema,
@@ -70,11 +72,13 @@ import { combatBlueprintCutOff, encounterBlueprintSchema, parseJSON } from "./co
 import {
   buildCharacterContext,
   buildGameStateContext,
+  partyKitContext,
   buildPersonaContext,
   loadSpellbookContext,
   readChatMeta,
   roomPersonaContext,
   withRoomCharacters,
+  withMakersPlayer,
   withStandIn,
 } from "./combat-encounter-context.js";
 import {
@@ -90,6 +94,7 @@ import {
   dungeonFightPromptText,
   rulesetDungeonOpponents,
   dungeonFightAsTold,
+  dungeonPlacedTold,
   dungeonHeldHere,
   toldFightPromptText,
   dungeonSiteReplies,
@@ -231,7 +236,7 @@ export function createCombatEncounters(db: DB) {
       const room = roomCharacterNames(chatMeta);
       const { personaName, personaCtx } = room?.host
         ? roomPersonaContext(room.host, room.others)
-        : withStandIn(identity, chatMeta);
+        : withStandIn(withMakersPlayer(identity, chatMeta), chatMeta);
       // The game's ruleset, read once: it may name the combat styles its games play (1.379), and a fight
       // it resolves gets its brief below.
       const resolvedRuleset =
@@ -256,13 +261,19 @@ export function createCombatEncounters(db: DB) {
           400,
         );
       }
-      const gameStateCtx = await buildGameStateContext(
+      const trackedCtx = await buildGameStateContext(
         gsStorage,
         chatId,
         personaName,
         chatMeta,
         await loadCharacterTrackerFieldsOff(createAgentsStorage(db)),
       );
+      // (a ruleset's own fights read its sheets)
+      const gameStateCtx =
+        trackedCtx +
+        (resolvedRuleset?.status === "ok"
+          ? ""
+          : partyKitContext(chatMeta, personaName, await loadGameWorld(db, chatId, chatMeta)));
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
       const allMessages = await chats.listMessages(chatId);
@@ -373,7 +384,7 @@ export function createCombatEncounters(db: DB) {
       // One in a held area of a site is with whoever stands there, the ruleset's own creatures too, unless the story
       // began it with somebody else.
       const siteHeld =
-        !storyFight && !wildMeeting && chatMeta && gameDungeonMapFromMetadata(chatMeta)
+        !storyFight && !wildMeeting && chatMeta && (gameDungeonMapFromMetadata(chatMeta) || chatMeta.gameTownDead)
           ? dungeonHeldHere({
               meta: chatMeta,
               setup: setupConfig,
@@ -536,6 +547,16 @@ export function createCombatEncounters(db: DB) {
           ...combatState,
           enemies: toldFoeEnemies(toldFoes, (combatState.enemies as Array<Record<string, unknown>>) ?? []),
         };
+      // A placed group fights as its maker made it: its number and its name, whatever else the setup wrote (live
+      // playtest, 2026-12-31: three "Whistle Cave Smugglers" of the kind "Bruiser" became three smugglers and a bruiser).
+      if (siteHeld?.placed && !toldFoes && !fightRuleset)
+        combatState = {
+          ...combatState,
+          enemies: toldFoeEnemies(
+            [siteHeld.placed, ...(siteHeld.with ?? [])].map(dungeonPlacedTold),
+            (combatState.enemies as Array<Record<string, unknown>>) ?? [],
+          ),
+        };
       if (wildOpponents?.length) {
         combatState = {
           ...combatState,
@@ -562,13 +583,33 @@ export function createCombatEncounters(db: DB) {
             each.role === "assistant" || each.role === "narrator" ? [each.content] : [],
           ),
         )?.name;
-        const scene = worldSceneForPlace(
-          gameWorldBattlefields(chatMeta) ?? WORLD_DEFAULT_BATTLEFIELDS,
+        const fields = gameWorldBattlefields(chatMeta) ?? WORLD_DEFAULT_BATTLEFIELDS;
+        // Out on a spacewalk, by what the setup, the place or the reply that began the fight says (space playtest,
+        // 2027-01-02: one beside a wreck was fought on a forest meadow, and nobody wore a suit).
+        const ship = fields.scenes.find((one) => one.like === "spaceship" && one.label !== one.like);
+        const opening = (chatMessages as Array<{ role: string; content: string }>)
+          .filter((each) => each.role === "assistant" || each.role === "narrator")
+          .at(-1)?.content;
+        const walked =
+          !!ship &&
+          [combatState.environment, told, opening?.replace(/\[[^\]]*\]/gu, " ")].some(
+            (words) => typeof words === "string" && toldSpaceWalk(words),
+          );
+        const placed = worldSceneForPlace(
+          fields,
           named,
           // Said nothing of where: the place the story stands in ("Greywood") may name it.
           (typeof combatState.environment === "string" && combatState.environment.trim()) || told,
           told,
         );
+        const scene = walked ? ship.label : placed;
+        if (walked) {
+          const had = combatState.battlefield as { terrainBrief?: TacticalBattlefieldBrief } | undefined;
+          combatState = {
+            ...combatState,
+            battlefield: { ...had, terrainBrief: { ...had?.terrainBrief, exposure: "exposed" } },
+          };
+        }
         if (scene && scene !== named) {
           logger.info("[game/combat:init] chatId=%s scene %s laid out as %s", chatId, named || "(none)", scene);
           combatState = { ...combatState, styleNotes: { ...notes, environmentType: scene } };
@@ -671,10 +712,7 @@ export function createCombatEncounters(db: DB) {
           isActiveGameFighter(chatMeta!, p.name ?? ""),
         );
         // A companion the page that began the fight has somewhere else sits it out; never the player's own character.
-        const absent = toldAbsent(
-          [...chatMessages].reverse().find((one: { role?: unknown }) => one.role === "assistant")?.content as
-            string | undefined,
-        );
+        const absent = toldAbsent([...chatMessages].reverse().find(isGameMasterReply)?.content);
         const there = (combatState.party as Array<{ name?: string }>).filter(
           (p) => p.name?.trim().toLowerCase() === personaName.trim().toLowerCase() || !absent(p.name ?? ""),
         );
@@ -747,7 +785,10 @@ export function createCombatEncounters(db: DB) {
       );
       const characterCtx = await buildCharacterContext(chars, characterIds, chat.id);
       const { personaName, personaCtx } = withStandIn(
-        await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
+        withMakersPlayer(
+          await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
+          readChatMeta(chat.metadata),
+        ),
         readChatMeta(chat.metadata),
       );
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
@@ -854,7 +895,10 @@ export function createCombatEncounters(db: DB) {
       );
       const characterCtx = await buildCharacterContext(chars, characterIds, chat.id);
       const { personaName, personaCtx } = withStandIn(
-        await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
+        withMakersPlayer(
+          await buildPersonaContext(chars, chat.personaId ?? null, chat.mode, chat.personaCharacterId, chat.id),
+          readChatMeta(chat.metadata),
+        ),
         readChatMeta(chat.metadata),
       );
 

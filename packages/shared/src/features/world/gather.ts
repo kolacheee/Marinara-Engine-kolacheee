@@ -9,17 +9,17 @@
 import type { CombatItemEffect } from "../../types/combat-encounter.js";
 import type { GameWorld } from "./game-world.js";
 import type { GameLifeSkill } from "../game-life-skills.js";
-import { WORLD_RECIPE_BOOK } from "./recipe-book.js";
+import { WORLD_KIT_RECIPE_BOOKS, WORLD_RECIPE_BOOK } from "./recipe-book.js";
 import { worldRegionBand } from "./spawns.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook, type WorldSeason } from "./overworld.js";
 import { worldDrawnSeason } from "./climate.js";
 import { worldRoamGrid, type WorldPoint } from "./roam.js";
-import { worldHasMagic, worldKitArtFamily } from "./art-family.js";
+import { worldHasMagic, worldKitArtFamily, worldKitWordsFamily } from "./art-family.js";
 import { WORLD_RICH_SPOTS, worldRichesAt, type WorldRichAmount, type WorldRiches } from "./riches.js";
 import type { RulesetDefinition } from "../../schemas/ruleset.schema.js";
 import { rulesetGatherTable } from "../rulesets/gathering.js";
 
-export const WORLD_GATHER_KINDS = Object.freeze(["herb", "ore", "timber", "salvage", "fish", "crop"] as const);
+export const WORLD_GATHER_KINDS = Object.freeze(["herb", "ore", "timber", "salvage", "fish", "crop", "game"] as const);
 export type WorldGatherKind = (typeof WORLD_GATHER_KINDS)[number];
 
 /** Which node a ground look grows, and how often a cell of it carries one. */
@@ -77,12 +77,30 @@ const CROPS: Partial<Record<WorldGroundLook, number>> = {
   wasteland: 0.012,
 };
 
+/** Ground where wild game leaves a trail to follow (the owner 2027-01-01: hunting as its own skill), and how often. */
+const GAME_TRAILS: Partial<Record<WorldGroundLook, number>> = {
+  forest: 0.03,
+  conifer_forest: 0.03,
+  autumn_forest: 0.03,
+  bamboo: 0.02,
+  jungle: 0.03,
+  grass: 0.03,
+  plains: 0.035,
+  scrub: 0.03,
+  hills: 0.025,
+  marsh: 0.02,
+  snow: 0.015,
+  desert: 0.008,
+  wasteland: 0.012,
+  dead_forest: 0.012,
+};
+
 /** Water a shore fishing spot looks out on. */
 const FISH_WATER = new Set<WorldGroundLook>(["sea", "lake", "toxic_water"]);
 
 /** What a node gives, per art family: [common, rare]. The land holds two common metals, so a region can be rich in
- *  one and poor in the other (riches.ts). */
-const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>> = {
+ *  one and poor in the other (riches.ts). A hunt gives meat, and the hide beside it (`hide`). */
+const YIELDS: Record<string, Record<WorldGatherKind | "ore2" | "hide", [string, string]>> = {
   fantasy: {
     herb: ["Wild herbs", "Silverleaf"],
     ore: ["Iron ore", "Silver nugget"],
@@ -91,6 +109,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Old stonework", "Tarnished coin"],
     fish: ["Trout", "Golden carp"],
     crop: ["Barley", "Saffron"],
+    game: ["Venison", "Stag antlers"],
+    hide: ["Raw hide", "Stag antlers"],
   },
   wuxia: {
     herb: ["Spirit grass", "Lingzhi mushroom"],
@@ -100,6 +120,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Broken tiles", "Old bronze coin"],
     fish: ["River carp", "Jade koi"],
     crop: ["Rice", "Tea leaves"],
+    game: ["Wild boar meat", "Musk pod"],
+    hide: ["Boar hide", "Musk pod"],
   },
   modern: {
     herb: ["Wild herbs", "Wild ginseng"],
@@ -109,6 +131,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Scrap metal", "Working electronics"],
     fish: ["Bass", "Prize trout"],
     crop: ["Potatoes", "Truffles"],
+    game: ["Venison", "Trophy antlers"],
+    hide: ["Deer hide", "Trophy antlers"],
   },
   jazz_age: {
     herb: ["Wild herbs", "Wild ginseng"],
@@ -118,6 +142,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Scrap metal", "Silver pocket watch"],
     fish: ["Bass", "Prize trout"],
     crop: ["Corn", "Tobacco leaf"],
+    game: ["Venison", "Fox pelt"],
+    hide: ["Deer hide", "Fox pelt"],
   },
   wasteland: {
     herb: ["Edible weeds", "Clean seeds"],
@@ -127,6 +153,8 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Salvage", "Sealed ration tin"],
     fish: ["Mutant fish", "Clean-water eel"],
     crop: ["Hardy tubers", "Clean grain"],
+    game: ["Rad-rat meat", "Clean pelt"],
+    hide: ["Mutant hide", "Clean pelt"],
   },
   scifi: {
     herb: ["Bio samples", "Rare spores"],
@@ -136,8 +164,68 @@ const YIELDS: Record<string, Record<WorldGatherKind | "ore2", [string, string]>>
     salvage: ["Scrap parts", "Data chip"],
     fish: ["Gill fauna", "Luminous ray"],
     crop: ["Hydro greens", "Vanilla orchid"],
+    game: ["Xeno meat", "Iridescent scales"],
+    hide: ["Xeno hide", "Iridescent scales"],
   },
 };
+
+/** The legendary find of each kind of spot, per art family (the owner 2027-01-01: level-10 gathers and recipes for
+ *  every skill): only a master (level 10) finds one, at the hardest spots (WORLD_LEGEND_DIFFICULTY), now and then.
+ *  A family leaves out the kinds of spot its maps don't have. The legendary recipes (recipe-book.ts) are made from them. */
+export const WORLD_LEGENDARY_FINDS: Readonly<Record<string, Partial<Record<WorldGatherKind, string>>>> = Object.freeze({
+  fantasy: {
+    herb: "Moonpetal",
+    ore: "Star iron",
+    timber: "Elder heartwood",
+    fish: "Sunscale pike",
+    crop: "Sunwheat",
+    game: "White stag pelt",
+  },
+  wuxia: {
+    herb: "Thousand-year ginseng",
+    ore: "Heaven-fall iron",
+    timber: "Immortal peach wood",
+    fish: "Dragon carp scale",
+    crop: "Celestial rice",
+    game: "Qilin horn",
+  },
+  modern: {
+    herb: "Ghost orchid",
+    ore: "Gold nugget",
+    timber: "Ancient redwood burl",
+    fish: "Record sturgeon",
+    game: "Albino deer hide",
+  },
+  jazz_age: {
+    herb: "Ghost orchid",
+    ore: "Gold nugget",
+    timber: "Old-growth walnut",
+    fish: "Prize sturgeon",
+    crop: "Heirloom tobacco",
+    game: "Silver fox pelt",
+  },
+  wasteland: {
+    herb: "Pure-water lotus",
+    ore: "Pre-war titanium",
+    timber: "Petrified ironwood",
+    salvage: "Intact fusion cell",
+    fish: "Clean-water king salmon",
+    crop: "Untainted heirloom seeds",
+    game: "Alpha mutant hide",
+  },
+  scifi: {
+    herb: "Starbloom spores",
+    ore: "Neutronium shard",
+    salvage: "Precursor core",
+    fish: "Leviathan roe",
+    crop: "Genesis seed pod",
+    game: "Void-beast carapace",
+  },
+});
+/** The least difficulty a spot needs to hold a legendary find. */
+export const WORLD_LEGEND_DIFFICULTY = 9;
+/** How often a master's take at such a spot turns one up. */
+export const WORLD_LEGEND_ODDS = 0.1;
 
 /** What the fields give in spring and in winter ([common, rare]); in summer and autumn it is the setting's own crop
  *  above. Fields under a dome or lamps have no season. */
@@ -172,10 +260,34 @@ export function worldNodeInSeason<T extends Pick<WorldGatherNode, "kind" | "item
   return node.item === item ? node : { ...node, item, rare };
 }
 
-/** The gathering nodes as they stand on a game day, the fields in their season. */
+/** The gathering nodes as they stand on a game day, the fields in their season and any find lying in plain sight. */
 export function worldGatherNodesOn(game: GameWorld, day: number): WorldGatherNode[] {
   const season = worldDrawnSeason(game, day);
-  return worldGatherNodes(game).map((node) => worldNodeInSeason(game, node, season));
+  return worldGatherNodes(game).map((node) => worldNodeShowing(game, worldNodeInSeason(game, node, season), day));
+}
+/** A node as it stands on a game day (what worldGatherNodesOn gives for it). */
+export const worldGatherNodeOn = (game: GameWorld, node: WorldGatherNode, day: number): WorldGatherNode =>
+  worldNodeShowing(game, worldNodeInSeason(game, node, worldDrawnSeason(game, day)), day);
+
+/** Share of nodes that show a rare find in plain sight in each growing spell (WORLD_GATHER_REGROW_DAYS days). */
+export const WORLD_RARE_SHOWING = 0.06;
+/** Share of the hardest spots (WORLD_LEGEND_DIFFICULTY) that show the setting's legendary find in a growing spell. */
+export const WORLD_LEGEND_SHOWING = 0.04;
+/** Whether a rare or legendary find lies at a node in plain sight (the owner 2027-01-01): the same for client and
+ *  server, from the world's seed, the node and the growing spell the day falls in. Taking from it brings the rare
+ *  find for sure, and the legendary one for a master (worldGatherRoll). */
+export function worldNodeShowing(game: GameWorld, node: WorldGatherNode, day: number): WorldGatherNode {
+  const spell = Math.floor(day / WORLD_GATHER_REGROW_DAYS),
+    id = Number(node.id.slice(1)) || 0;
+  const legendary = WORLD_LEGENDARY_FINDS[worldKitArtFamily(game.kit) ?? "fantasy"]?.[node.kind];
+  if (
+    legendary &&
+    worldGatherHash(game.seed, id, spell, 37) < WORLD_LEGEND_SHOWING &&
+    worldGatherDifficulty(game, node) >= WORLD_LEGEND_DIFFICULTY
+  )
+    return { ...node, showing: "legendary", legend: legendary };
+  if (worldGatherHash(game.seed, id, spell, 31) < WORLD_RARE_SHOWING) return { ...node, showing: "rare" };
+  return node;
 }
 
 /** Days a taken node takes to grow back. */
@@ -188,6 +300,7 @@ export const WORLD_GATHER_MINUTES: Record<WorldGatherKind, number> = {
   salvage: 30,
   fish: 40,
   crop: 25,
+  game: 60,
 };
 /** How near (in cells) the party must stand to take from a node. */
 export const WORLD_GATHER_REACH = 1.2;
@@ -204,6 +317,12 @@ export interface WorldGatherNode {
   /** How good the common one is here, where that is not simply common, and how much of it the land has. */
   quality?: WorldRiches["quality"];
   amount: WorldRichAmount;
+  /** What comes with each take beside the common good: a hunt's hides. */
+  also?: string;
+  /** A rare (or legendary) find lying there in plain sight (worldNodeShowing), which the map draws beside the common
+   *  good; taking from the node brings it. `legend` names the legendary find. */
+  showing?: "rare" | "legendary";
+  legend?: string;
 }
 
 /** A small seeded hash (0..1) of integers. */
@@ -223,7 +342,7 @@ const yieldsOf = (game: Pick<GameWorld, "kit">) => YIELDS[worldKitArtFamily(game
 /** What the land gives in a setting, by kind of spot: a common good, and the rare find beside it. */
 export const worldGatherYields = (game: Pick<GameWorld, "kit">) =>
   Object.entries(yieldsOf(game)).map(([slot, [item, rare]]) => ({
-    kind: (slot === "ore2" ? "ore" : slot) as WorldGatherKind,
+    kind: (slot === "ore2" ? "ore" : slot === "hide" ? "game" : slot) as WorldGatherKind,
     item,
     rare,
   }));
@@ -243,7 +362,14 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
       if (worldGatherHash(world.seed, cell, 6) * (one + other) >= one) [item, rare] = yields.ore2;
     }
     const quality = riches.get(item)?.quality;
-    return { kind, item, rare, amount: amount(item), ...(quality ? { quality } : {}) };
+    return {
+      kind,
+      item,
+      rare,
+      amount: amount(item),
+      ...(quality ? { quality } : {}),
+      ...(kind === "game" ? { also: yields.hide[0] } : {}),
+    };
   };
   /** How often a kind of spot turns up here beside the usual. */
   const often = (kind: WorldGatherKind, riches: ReadonlyMap<string, WorldRiches>) => {
@@ -328,6 +454,13 @@ export function worldGatherNodes(game: GameWorld): WorldGatherNode[] {
       if (
         !rule &&
         look &&
+        GAME_TRAILS[look] &&
+        worldGatherHash(world.seed, cell, 10) < GAME_TRAILS[look]! * often("game", riches)
+      )
+        rule = ["game", 1];
+      if (
+        !rule &&
+        look &&
         OUTCROPS[look] &&
         worldGatherHash(world.seed, cell, 9) < OUTCROPS[look]! * often("ore", riches)
       )
@@ -361,6 +494,10 @@ export interface WorldGatherTake {
   /** Whether a rare thing turned up beside it, and what: one of it, on top of the haul. */
   rare: boolean;
   found?: string;
+  /** What came with it (a hunt's hides), and how many. */
+  also?: { item: string; count: number };
+  /** The legendary find a master turned up at one of the hardest spots. */
+  legend?: string;
   minutes: number;
   /** One line for the GM's digest. */
   line: string;
@@ -370,8 +507,16 @@ export interface WorldGatherTake {
  *  far from home. */
 export function worldGatherDifficulty(game: GameWorld, node: WorldGatherNode): number {
   const at = { x: Math.round(node.at.x), y: Math.round(node.at.y) };
-  return Math.min(10, Math.max(1, worldRegionBand(game, at).low));
+  // Far from any settlement the work is harder too, even where the land is safe (2027-01-01: a modern map's regions
+  // top out around 7, which left every gathering skill short of level 10): a level for each WORLD_REMOTE_CELLS.
+  const towns = game.world.places.filter((place) => place.rank !== undefined);
+  const far = towns.length
+    ? Math.min(...towns.map((place) => Math.hypot(place.at.x - node.at.x, place.at.y - node.at.y)))
+    : 0;
+  return Math.min(10, Math.max(1, worldRegionBand(game, at).low, Math.floor(far / WORLD_REMOTE_CELLS)));
 }
+/** Cells from the nearest settlement for each level a node's work is harder by its remoteness alone. */
+export const WORLD_REMOTE_CELLS = 1.6;
 
 /** What a take gives: seeded by the game seed and the action counter, so a take is the same if asked again.
  *  `perks` are the worker's (gameLifeSkillPerks): quicker, and more often a rare find or a piece extra. */
@@ -380,9 +525,12 @@ export function worldGatherRoll(
   node: WorldGatherNode,
   counter: number,
   perks: { time: number; rare: number; extra: number } = { time: 1, rare: 0, extra: 0 },
+  /** The worker's level at the work: a master (10) may turn up the legendary find at the hardest spots. */
+  level = 1,
 ): WorldGatherTake {
   const roll = worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 7);
-  const rare = roll > 0.9 - perks.rare;
+  // a rare find lying in plain sight is taken for sure; elsewhere one turns up now and then
+  const rare = node.showing === "rare" || roll > 0.9 - perks.rare;
   const extra = worldGatherHash(game.seed, counter, 13) < perks.extra ? 1 : 0;
   const count = 1 + Math.floor(worldGatherHash(game.seed, counter, 11) * 3) + extra;
   const item = node.item;
@@ -393,16 +541,33 @@ export function worldGatherRoll(
     salvage: "salvaged",
     fish: "caught",
     crop: "harvested",
+    game: "hunted",
   }[node.kind];
   const quality = node.quality;
+  // one hide for each beast or two brought down
+  const also = node.also ? { item: node.also, count: Math.max(1, Math.ceil(count / 2)) } : undefined;
+  const legendary = WORLD_LEGENDARY_FINDS[worldKitArtFamily(game.kit) ?? "fantasy"]?.[node.kind];
+  // a legendary find in plain sight is a master's for sure, and left where it lies by anyone less
+  const seen = node.showing === "legendary" ? (node.legend ?? legendary) : undefined;
+  const legend =
+    legendary &&
+    level >= 10 &&
+    (seen ||
+      (worldGatherDifficulty(game, node) >= WORLD_LEGEND_DIFFICULTY &&
+        worldGatherHash(game.seed, counter, Number(node.id.slice(1)) || 0, 23) < WORLD_LEGEND_ODDS))
+      ? (seen ?? legendary)
+      : undefined;
+  const left = seen && !legend ? ` (left the ${seen} where it lay: only a master can take it)` : "";
   return {
     item,
     ...(quality ? { quality } : {}),
     count,
     rare,
     ...(rare ? { found: node.rare } : {}),
+    ...(also ? { also } : {}),
+    ...(legend ? { legend } : {}),
     minutes: Math.round(WORLD_GATHER_MINUTES[node.kind] * perks.time),
-    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}`,
+    line: `${verb} ${count} × ${quality ? `${quality} ` : ""}${item}${also ? ` and ${also.count} × ${also.item}` : ""}${rare ? ` and found 1 × ${node.rare} (a rare find)` : ""}${legend ? ` and found 1 × ${legend} (a legendary find)` : ""}${left}`,
   };
 }
 
@@ -435,7 +600,8 @@ export function worldActsDigest(pending: WorldActsPending | null): string {
 
 /** Where a thing is made: at any campfire, or in a settlement, whose workshops have every other station. A company's
  *  own stations (game-company.ts) are what its people work at while the party is away. */
-export type WorldCraftStation = "camp" | "town" | "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting";
+export type WorldCraftStation =
+  "camp" | "town" | "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "dairy" | "smokehouse";
 
 export interface WorldRecipe {
   id: string;
@@ -451,6 +617,8 @@ export interface WorldRecipe {
   source?: "town" | "ruin";
   /** How well it is made matters (crude to masterwork); materials such as planks and ingots are all alike. */
   graded?: true;
+  /** A legendary recipe (level 10, from the legendary finds): a master's piece always comes out masterwork. */
+  legendary?: true;
   /** What one piece does when it is used in a fight; `power` is the share of the target's health it heals or harms.
    *  Without it the item is as useful there as the Game Master says. */
   fight?: Pick<CombatItemEffect, "type" | "target" | "element"> & { power: number };
@@ -462,7 +630,9 @@ export function worldRecipes(game: Pick<GameWorld, "kit">): WorldRecipe[] {
   return everyRecipe(game).filter((recipe) => magic || recipe.skill !== "enchanting");
 }
 const everyRecipe = (game: Pick<GameWorld, "kit">): readonly WorldRecipe[] =>
-  WORLD_RECIPE_BOOK[worldKitArtFamily(game.kit) ?? "fantasy"] ?? WORLD_RECIPE_BOOK.fantasy!;
+  WORLD_KIT_RECIPE_BOOKS[worldKitWordsFamily(game.kit) ?? ""] ??
+  WORLD_RECIPE_BOOK[worldKitArtFamily(game.kit) ?? "fantasy"] ??
+  WORLD_RECIPE_BOOK.fantasy!;
 
 /** Hours a camp rests the party. */
 export const WORLD_CAMP_HOURS = 8;
@@ -488,12 +658,36 @@ export interface WorldJob {
 
 /** What an order pays per piece, in everyday prices, by the work of gathering it: a few pieces fill an hour, so
  *  an order of six herbs pays about a day's plain living, ore and salvage more for the heavier work. */
-const JOB_KIND_PAY: Record<string, number> = { herb: 1, crop: 1, fish: 1.2, timber: 1.2, salvage: 1.4, ore: 1.6 };
+const JOB_KIND_PAY: Record<string, number> = {
+  herb: 1,
+  crop: 1,
+  fish: 1.2,
+  timber: 1.2,
+  salvage: 1.4,
+  ore: 1.6,
+  game: 1.5,
+};
+
+/** Whether nobody lives in a settlement: in a world of only its maker's own, one they gave no people and no shop, and in any
+ *  world one left abandoned (Sonnet
+ *  builder playtest, 2027-01-01: an island with a barrow on it had a shop, a hiring board and dice at the inn). */
+export function worldNobodyLives(game: GameWorld, townId: string): boolean {
+  if (!game.edits?.onlyMade && !game.world.places.find((place) => place.id === townId)?.abandoned) return false;
+  const inTown = (id: string | undefined) => {
+    for (let at = id; at; at = game.world.places.find((place) => place.id === at)?.parentId ?? undefined)
+      if (at === townId) return true;
+    return false;
+  };
+  return !(
+    game.edits?.addedPeople?.some((person) => inTown(person.placeId) || inTown(person.at)) ||
+    game.edits?.added?.some((place) => place.sells && inTown(place.id))
+  );
+}
 
 /** The gathering orders a settlement posts in a week (game day / 7). */
 export function worldTownJobs(game: GameWorld, townId: string, day: number): WorldJob[] {
   const town = game.world.places.find((place) => place.id === townId);
-  if (!town || town.rank === undefined) return [];
+  if (!town || town.rank === undefined || worldNobodyLives(game, townId)) return [];
   const week = Math.floor(Math.max(0, day - 1) / 7);
   const near = worldGatherNodesOn(game, day).filter(
     (node) => Math.hypot(node.at.x - town.at.x, node.at.y - town.at.y) <= 8,
@@ -556,7 +750,7 @@ const WORK_LABELS: Record<string, string> = {
 /** The day's shift a settlement offers, or null where nobody hires (a place with no rank). */
 export function worldTownWork(game: GameWorld, townId: string, day: number): WorldWorkShift | null {
   const town = game.world.places.find((place) => place.id === townId);
-  if (!town || town.rank === undefined) return null;
+  if (!town || town.rank === undefined || worldNobodyLives(game, townId)) return null;
   const family = worldKitArtFamily(game.kit) ?? "fantasy";
   return {
     id: `work:${townId}:${day}`,
@@ -662,8 +856,8 @@ export function worldRulesetGatherTable(
 ): string | undefined {
   if (!definition?.items?.gathering?.length) return undefined;
   for (const habitat of habitats) {
-    // a ruleset's lines know no crops yet: the setting's own come from those
-    if (kind === "crop") return undefined;
+    // a ruleset's lines know no crops or game yet: the setting's own come from those
+    if (kind === "crop" || kind === "game") return undefined;
     const table = rulesetGatherTable(definition, habitat as Parameters<typeof rulesetGatherTable>[1], kind);
     if (table) return table;
   }

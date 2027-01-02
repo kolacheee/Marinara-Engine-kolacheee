@@ -1,7 +1,7 @@
 // Quests as a maker writes them (the owner, 2026-12-26: quests and questlines with or without prerequisites, a main
 // questline, companions' own quests), made into what a story already plays: a flag that counts the quest's steps and one
 // event for its start, each step and its failing. Prerequisites are conditions on other quests' flags.
-import { storyBranchesPlayed } from "./story-branches.js";
+import { STORY_ASKED, storyBranchesPlayed, storyChoiceFlag } from "./story-branches.js";
 import type { StoryCondition, StoryEvent, StoryFlag, StoryScript } from "./story.js";
 
 type StoryQuestWritten = StoryScript["quests"][number];
@@ -65,10 +65,12 @@ export function storyQuestSteps(quest: Pick<StoryQuestWritten, "id" | "steps">):
     return stages.length - 1;
   });
   return quest.steps.map((step, index) => {
-    const stage = stages[Math.min(stageOf[index]!, stages.length - 1)] ?? [0];
+    const at = Math.min(stageOf[index]!, stages.length - 1);
+    const stage = stages[at] ?? [0];
     const flag = storyQuestFlag(quest.id);
     return {
-      open: stage[0]! + 1,
+      // A quest begins at 1, also when an optional step is written before the first needed one.
+      open: at <= 0 ? 1 : stage[0]! + 1,
       optional: !!step.optional,
       ...(step.optional || stage.length > 1 ? { flag: `${flag}-s${index + 1}` } : {}),
       ...(step.times ? { counter: `${flag}-n${index + 1}` } : {}),
@@ -90,7 +92,17 @@ function limitText(limit: NonNullable<StoryQuestWritten["limit"]>): string {
   ].join(" and ");
 }
 
-/** The conditions for a quest to begin: its own, the quests before it done, and its companion along. */
+/** Whether somebody joins the party in the quest itself: it can't wait for them to be in it (Sonnet builder playtest,
+ *  2026-12-31: a companion's quest with the companion as its reward could never begin). */
+const storyQuestBrings = (quest: StoryQuestWritten, person: string): boolean =>
+  [
+    ...(quest.onBegin ?? []),
+    ...(quest.reward ?? []),
+    ...quest.steps.flatMap((step) => step.do ?? []),
+    ...(quest.outcomes ?? []).flatMap((outcome) => outcome.do ?? []),
+  ].some((act) => "recruit" in act && act.recruit === person);
+
+/** The conditions for a quest to begin: its own, the quests before it done, and its companion along unless they join in it. */
 function beginsIf(quest: StoryQuestWritten, byId: ReadonlyMap<string, StoryQuestWritten>): StoryCondition[] {
   return [
     ...storyQuestAfter(quest).flatMap(({ quest: id, is, outcome }): StoryCondition[] => {
@@ -104,7 +116,9 @@ function beginsIf(quest: StoryQuestWritten, byId: ReadonlyMap<string, StoryQuest
       const failed: Single = { flag, is: "=", value: FAILED };
       return [is === "over" ? { any: [done, failed] } : is === "failed" ? failed : done];
     }),
-    ...(quest.companion ? [{ party: quest.companion, is: "in" as const }] : []),
+    ...(quest.companion && !storyQuestBrings(quest, quest.companion)
+      ? [{ party: quest.companion, is: "in" as const }]
+      : []),
     ...(quest.if ?? []),
   ];
 }
@@ -139,8 +153,17 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
         ...(step.flag ? [{ flag: step.flag, is: "=" as const, value: 0 }] : []),
       ];
     };
+    // A quest that ends in a choice has its time until the choice is made: put to the player and left open, the deadline's
+    // own ending never came (Sonnet builder playtest, 2027-01-01).
+    const asks = (quest.reward ?? []).flatMap((action) => ("choose" in action ? [storyChoiceFlag(action.choose)] : []));
+    const limited: StoryCondition[] = asks.length
+      ? [
+          underWay[0]!,
+          { any: [underWay[1] as Single, ...asks.map((id) => ({ flag: id, is: "=" as const, value: STORY_ASKED }))] },
+        ]
+      : underWay;
     const limits: Array<[QuestPart, NonNullable<StoryQuestWritten["limit"]>, StoryCondition[], number?]> = [
-      ...(quest.limit ? [["late", quest.limit, underWay] as [QuestPart, typeof quest.limit, StoryCondition[]]] : []),
+      ...(quest.limit ? [["late", quest.limit, limited] as [QuestPart, typeof quest.limit, StoryCondition[]]] : []),
       ...steps.flatMap((step, index): Array<[QuestPart, typeof step.limit & {}, StoryCondition[], number]> =>
         step.limit ? [[`late-${index + 1}`, step.limit, isOpen(index), index]] : [],
       ),
@@ -317,7 +340,12 @@ export function storyAsPlayed(story: StoryScript, chosen?: readonly unknown[]): 
               { tell: `${up} It was optional, and the quest goes on.${more}` },
               ...(limit.do ?? []),
             ]
-          : failed(`${up} The quest has failed.${more}`, limit.do),
+          : [
+              ...failed(`${up} The quest has failed.${more}`, limit.do),
+              ...(step
+                ? []
+                : asks.map((id) => ({ set: id, value: 0, if: [{ flag: id, is: "=" as const, value: STORY_ASKED }] }))),
+            ],
       );
     }
     quest.fails?.forEach((way, index) =>

@@ -1216,6 +1216,18 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
     ["pickedUp", say({ type: "pickedUp", actorId: "brenna", label: "Mace" })],
     ["drew", say({ type: "drew", actorId: "brenna", label: "Mace", stowed: ["Spear"] })],
     [
+      "studied",
+      say({
+        type: "studied",
+        actorId: "brenna",
+        targetId: "lurker",
+        defense: 12,
+        vulnerable: ["fire"],
+        resist: [],
+        immune: [],
+      }),
+    ],
+    [
       "takenAway",
       say({ type: "takenAway", actorId: "brenna", targetId: "lurker", label: "Telekinesis", labels: ["Mace"] }),
     ],
@@ -1976,6 +1988,18 @@ const line = (definition: RulesetDefinition, state: RulesetEncounterState, event
   assert.equal(printed.get("putAway"), "Brenna puts away Mace.");
   assert.equal(printed.get("pickedUp"), "Brenna picks up Mace.");
   assert.equal(printed.get("drew"), "Brenna draws Mace and puts away Spear.");
+  assert.equal(
+    line(fiveE, state, {
+      type: "opportunity",
+      actorId: "brenna",
+      targetId: "lurker",
+      label: "Mace",
+      budget: "reaction",
+      answer: true,
+    }),
+    "Brenna answers Thorn Lurker with Mace.",
+  );
+  assert.match(printed.get("studied")!, /^Brenna learns about Thorn Lurker: .*12 to hit it; weak to fire\.$/u);
   assert.equal(printed.get("takenAway"), "Brenna takes Mace from Thorn Lurker with Telekinesis.");
   assert.equal(printed.get("averted"), "Brenna averts their eyes from Thorn Lurker.");
   assert.equal(printed.get("sanctuary"), "A sanctuary stops Thorn Lurker from targeting Brenna, and Gore is lost.");

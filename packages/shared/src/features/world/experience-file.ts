@@ -389,6 +389,8 @@ export interface ExperienceFileSummary {
   files: number;
   worlds: number;
   creaturePacks: number;
+  /** Packs of custom models and pictures. */
+  artPacks: number;
   musicTracks: number;
   /** Whole rulesets it brings (1.951). */
   rulesets: number;
@@ -437,6 +439,7 @@ export function readExperienceFileManifest(raw: unknown): ExperienceFileManifest
       files: manifest.files.length,
       worlds: mapPack?.worlds?.length ?? 0,
       creaturePacks: mapPack?.creatures?.length ?? 0,
+      artPacks: mapPack?.art?.length ?? 0,
       musicTracks: mapPack?.music?.tracks.length ?? 0,
       rulesets: mapPack?.rules?.length ?? 0,
     },

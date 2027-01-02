@@ -130,6 +130,15 @@ export function environmentHoldAt(
       if (hold.note && !out.note) out.note = hold.note;
     }
   };
+  const plain = (name: string) => fold(name.replace(/[\p{Dash_Punctuation}:,.·|/]+/gu, " "));
+  const takeNamed = (named: readonly GameEnvironmentHold[]) => {
+    const here = plain(location);
+    for (const hold of named) {
+      const name = plain(hold.place);
+      if (fold(hold.place) !== GAME_ENVIRONMENT_WORLD && here && name && (here.includes(name) || name.includes(here)))
+        take(hold);
+    }
+  };
   const worldHold = holds.find((hold) => fold(hold.place) === GAME_ENVIRONMENT_WORLD);
   if (game) {
     const parents = new Map(game.world.places.map((place) => [place.id, place.parentId]));
@@ -138,14 +147,10 @@ export function environmentHoldAt(
       const id = heldPlaceId(game, hold);
       if (id && id !== "*") byId.set(id, hold);
     }
+    // A spot the map has no place for (a ship's outer hull), by the name of where the party is told to be.
+    takeNamed(holds.filter((hold) => !heldPlaceId(game, hold)));
     for (let at = placeId ?? null, hops = 0; at && hops < 64; at = parents.get(at) ?? null, hops++) take(byId.get(at));
-  } else {
-    const here = fold(location);
-    for (const hold of holds) {
-      const name = fold(hold.place);
-      if (name !== GAME_ENVIRONMENT_WORLD && here && (here.includes(name) || name.includes(here))) take(hold);
-    }
-  }
+  } else takeNamed(holds);
   take(worldHold);
   return out;
 }
@@ -183,7 +188,7 @@ export function environmentHoldNote(hold: Omit<GameEnvironmentHold, "place"> & {
           : "",
   ].filter(Boolean);
   if (!parts.length) return "";
-  return `Held here (${hold.places.join(", ")})${hold.note ? `, by ${hold.note}` : ""}: ${parts.join("; ")}. This holds whatever the climate or the clock until you let it go.`;
+  return `Held here (${hold.places.join(", ")})${hold.note ? `, by ${hold.note.replace(/[.\s]+$/u, "")}` : ""}: ${parts.join("; ")}. This holds whatever the climate or the clock until you let it go.`;
 }
 
 /** What each cell of the world is held at (its nearest place's value, as the held seasons are drawn), row

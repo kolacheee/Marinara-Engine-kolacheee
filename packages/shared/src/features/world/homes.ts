@@ -22,7 +22,9 @@ import { worldOrdersRun } from "./service.js";
 
 export interface WorldHome {
   kind?: "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
-  stations?: Array<"forge" | "workbench" | "still" | "loom" | "stove" | "enchanting">;
+  stations?: Array<
+    "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "dairy" | "smokehouse"
+  >;
   shop?: boolean;
   market?: boolean;
   /** The settlement it stands in. */
@@ -336,7 +338,8 @@ export function worldHomeHouseWords(house: WorldHomeHouse, empty: boolean): stri
 }
 
 /** A 3D town house's key: "p<plot>" (a house), as the scene names it. */
-export const WORLD_HOME_KEY = /^p\d{1,6}$/;
+/** A 3D town's house: its plot, and in a giant city the district it is in ("p12d3"). */
+export const WORLD_HOME_KEY = /^p\d{1,6}(?:d\d{1,2})?$/;
 
 /** The kind of house a district's house is, by its owners' wealth and standing. */
 export function worldHomeStatusOf(dist: WorldHomeHouse["dist"]): WorldHomeStatus {
@@ -419,7 +422,7 @@ export function worldHomeAsk(
 export function coinsNamed(name: string): string {
   return name
     .replace(
-      /^(.*?\b)?(dollar|cent|credit|coin|crown|pound|euro|franc|ruble|token|tael|ducat|florin|shilling|mark|centime|rupee|anna|peso|centavo|guilder|escudo|piastre|kopek)(?= of |$)/iu,
+      /^(.*?\b)?(dollar|cent|credit|coin|crown|pound|euro|franc|ruble|token|tael|ducat|florin|shilling|mark|centime|rupee|anna|peso|centavo|guilder|escudo|piastre|kopek|button|acorn|bead|shell|cap|chip|bit|feather|pearl|seed|piece|note|bill|pin|ring|disc|gem|scale|nut|stamp|plate|crystal|thaler|denier|obol|sovereign|farthing|nickel|dime|quarter)(?= of |$)/iu,
       "$&s",
     )
     .replace(/\bpenny$/iu, "pence");

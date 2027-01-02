@@ -52,6 +52,13 @@ export const MARINARA_BESTIARY_SETTINGS = [
   "cyberpunk",
   "space_opera",
   "post_apocalyptic",
+  "zombie_outbreak",
+  "wild_west",
+  "feudal_japan",
+  "norse_saga",
+  "arabian_nights",
+  "pirate_isles",
+  "joseon_korea",
 ] as const;
 export type MarinaraBestiarySetting = (typeof MARINARA_BESTIARY_SETTINGS)[number];
 
@@ -65,14 +72,28 @@ export const MARINARA_BESTIARY_SETTING_FAMILY: Record<MarinaraBestiarySetting, s
   cyberpunk: "scifi",
   space_opera: "scifi",
   post_apocalyptic: "wasteland",
+  zombie_outbreak: "wasteland",
+  wild_west: "jazz_age",
+  feudal_japan: "wuxia",
+  norse_saga: "fantasy",
+  arabian_nights: "fantasy",
+  pirate_isles: "fantasy",
+  joseon_korea: "wuxia",
 };
 
 /** The setup wizard's genres and the setting each names, most specific first (as world/loot.ts). */
 const GENRE_SETTINGS: Array<[RegExp, MarinaraBestiarySetting]> = [
   [/\bcyberpunk\b/i, "cyberpunk"],
+  [/\bzombie apocalypse\b|\bzombie outbreak\b|\bwalking dead\b/i, "zombie_outbreak"],
   [/\bpost-?apocalyptic\b|\bwasteland\b/i, "post_apocalyptic"],
+  [/\bjoseon\b|\bgoryeo\b|\bhistorical korea\b|\bkorean folklore\b/i, "joseon_korea"],
+  [/\bsamurai\b|\bfeudal japan\b|\bsengoku\b|\bedo\b|\byokai\b/i, "feudal_japan"],
   [/\bwuxia\b|\bxianxia\b|\bcultivation\b|\bmartial arts\b/i, "wuxia_xianxia"],
+  [/\bwild west\b|\bcowboys?\b|\bgunslingers?\b/i, "wild_west"],
   [/\b1920s\b|\bnoir\b|\bjazz age\b|\bprohibition\b/i, "the_1920s"],
+  [/\bvikings?\b|\bnorse\b/i, "norse_saga"],
+  [/\barabian nights\b|\bthousand and one nights\b/i, "arabian_nights"],
+  [/\bpirates? of the caribbean\b|\bbuccaneers?\b|\bage of sail\b|\bgolden age of piracy\b/i, "pirate_isles"],
   [/\bfantasy\b/i, "high_fantasy"],
   [/\bsci-?fi\b|\bscience fiction\b|\bspace\b/i, "space_opera"],
   [/\bhorror\b|\bsupernatural\b|\burban fantasy\b/i, "modern_supernatural"],
@@ -86,6 +107,14 @@ export function marinaraBestiarySetting(
 ): MarinaraBestiarySetting | null {
   if (kitId && (MARINARA_BESTIARY_SETTINGS as readonly string[]).includes(kitId))
     return kitId as MarinaraBestiarySetting;
+  // nuclear winter and the drowned world share the wasteland's foes for now (sub-settings plan)
+  if (kitId === "nuclear_winter" || kitId === "drowned_world") return "post_apocalyptic";
+  // the haunted kits meet the hidden world's restless dead, hauntings, packs and covens
+  if (kitId === "gothic_horror" || kitId === "small_town_horror") return "modern_supernatural";
+  // a derelict station meets the space opera's creatures and rogue machines (sub-settings plan)
+  if (kitId === "derelict_space") return "space_opera";
+  // the Victorian city meets the hidden world's monsters and cults (sub-settings plan)
+  if (kitId === "victorian") return "modern_supernatural";
   if (!genre) return null;
   return GENRE_SETTINGS.find(([pattern]) => pattern.test(genre))?.[1] ?? null;
 }
@@ -965,6 +994,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 24],
     tiers: ["minion", "standard"],
     names: {
+      joseon_korea: n("Paddy Rat", "Grave Rat@9", "Rat of a Thousand Years@17"),
+      norse_saga: n("Barn Rat", "Barrow Rat@9", "Corpse-Gnawer@17"),
+      arabian_nights: n("Granary Rat", "Tomb Rat@9", "Thousand-Tooth Rat@17"),
+      pirate_isles: n("Bilge Rat", "Ship Rat@9", "Plague Rat King@17"),
+      feudal_japan: n("Storehouse Rat", "Tesso Rat@9", "Tesso the Iron Rat@17"),
+      wild_west: n("Packrat", "Prairie Rat Swarm@9"),
       high_fantasy: n("Burrow Rat", "Tunnel Gnawer@9", "Ossuary Gnawer@17"),
       wuxia_xianxia: n("Granary Rat", "Tomb Gnawer@9", "Thousand-Tooth Rat@17"),
       modern_day: n("Alley Rat", "@9"),
@@ -973,6 +1008,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Vent Rat", "Wire Gnawer@9", "Glitch Swarm@17"),
       space_opera: n("Hull Mite", "Cargo Gnawer@9", "Bulkhead Swarm@17"),
       post_apocalyptic: n("Ruin Rat", "Ash Gnawer@9", "Tunnel Brood@17"),
+      zombie_outbreak: n("Plague Rat", "Corpse Rat@9", "Sewer Brood@17"),
     },
   },
   {
@@ -992,6 +1028,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Jindo Hound", "Bulgae Hound@9", "Moon-Eating Bulgae@17", "Heavenly Hound@25"),
+      norse_saga: n("Grey Wolf", "Warg@9", "Fenrir's Whelp@17", "Garm@25"),
+      arabian_nights: n("Desert Jackal", "Striped Hyena@9", "Ghoul-Hound@17", "Hound of Iblis@25"),
+      pirate_isles: n("Feral Dog", "Plantation Mastiff@9", "Hell-Hound of Tortuga@17", "Black Shuck@25"),
+      feudal_japan: n("Mountain Dog", "Okuri-inu@9", "Moon-Howling Wolf@17", "Inugami@25"),
+      wild_west: n("Coyote", "Lobo@8", "Old Lobo of the Canyon@17"),
       high_fantasy: n("Ditch Cur", "Moor Hound@9", "Ashmane Hound@17", "Hearthless Sire@25"),
       wuxia_xianxia: n("Hill Jackal", "Grave-Mound Wolf@9", "Moon-Howling Wolf@17", "Heavenly Dog@25"),
       modern_day: n("Stray Dog", "Guard Dog@6", "Fighting Dog@12", "Police K-9@20"),
@@ -1005,6 +1047,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Gutter Mutt", "Chromejaw@9", "Leashless Hunter@17"),
       space_opera: n("Scrub Lurcher", "Dune Lurcher@9", "Void Lurcher@17", "Lurcher Alpha@25"),
       post_apocalyptic: n("Feral Dog", "Ashland Hound@9", "Scorchfang@17", "Pack-Mother@25"),
+      zombie_outbreak: n("Feral Dog", "Starved Pack Dog@9", "Infected Hound@17", "Pack-Mother@25"),
     },
   },
   {
@@ -1023,12 +1066,19 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Wild Boar", "Stone-Tusk Boar@9", "Hundred-Year Boar@17", "Mountain-Splitting Boar@25"),
+      norse_saga: n("Wild Boar", "Iron-Bristle Boar@9", "Gullinbursti's Kin@17", "Sæhrímnir@25"),
+      arabian_nights: n("Wild Boar", "Tusked Boar@9", "Ash-Boar@17", "Boar of the Empty Quarter@25"),
+      pirate_isles: n("Wild Hog", "Razorback@9", "Island Boar@17", "Great Razorback@25"),
+      feudal_japan: n("Wild Boar", "Stone-Tusk Boar@9", "Hundred-Year Boar@17", "Mountain-Splitting Boar@25"),
+      wild_west: n("Javelina", "Razorback Javelina@9", "Old Tusker of the Brush@17"),
       high_fantasy: n("Bristleback", "Thornhide Boar@9", "Ironbristle@17", "Oldtusk the Unfelled@25"),
       wuxia_xianxia: n("Mountain Boar", "Stone-Tusk Boar@9", "Hundred-Year Boar@17", "Mountain-Splitting Boar@25"),
       modern_day: n("Wild Boar", "@11"),
       modern_supernatural: n("Barrow Boar", "Corpse-Fed Boar@9", "Moonhide Boar@17"),
       space_opera: n("Dust Grazer", "Ridge Tusker@9", "Hullbreaker Tusker@17", "Herd Sovereign@25"),
       post_apocalyptic: n("Scrap Boar", "Gutter Tusk@9", "Furnace Hog@17", "Iron-Hide Patriarch@25"),
+      zombie_outbreak: n("Feral Pig", "Corpse-Fed Boar@9", "Infected Boar@17", "Old Tusker@25"),
     },
   },
   {
@@ -1048,11 +1098,18 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [3, 30],
     tiers: BIG_TIERS,
     names: {
+      joseon_korea: n("Amur Tiger", "Man-Eating Tiger@11", "Mountain Lord Tiger@21"),
+      norse_saga: n("Brown Bear", "Cave Bear@11", "Bear of the Fells@21"),
+      arabian_nights: n("Desert Lion", "Maned Lion@11", "Lion of the Sands@21"),
+      pirate_isles: n("Jaguar", "Black Jaguar@11", "Island Jaguar Lord@21"),
+      feudal_japan: n("Moon Bear", "Hibagon Ape@11", "Shōjō of the Peaks@21"),
+      wild_west: n("Black Bear", "Grizzly@11", "Old Silvertip@21"),
       high_fantasy: n("Barrow Bear", "Cragback@11", "Stonepelt Elder@21"),
       wuxia_xianxia: n("Black Ridge Bear", "Iron-Palm Ape@11", "White Ape of the Peaks@21"),
       modern_day: n("Black Bear", "@14"),
       space_opera: n("Bramble Ox", "Ridge Hulk@11", "Mountain-Back@21"),
       post_apocalyptic: n("Rubble Bear", "Ashback@11", "Cinder Hulk@21"),
+      zombie_outbreak: n("Zoo-Escaped Bear", "Infected Bear@11", "Ravaged Grizzly@21"),
     },
   },
   {
@@ -1073,12 +1130,19 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Eagle-Owl", "Golden Eagle@11", "Three-Legged Crow@21"),
+      norse_saga: n("Raven", "Sea Eagle@11", "Hræsvelgr's Brood@21"),
+      arabian_nights: n("Desert Falcon", "Giant Roc Chick@11", "Roc@21"),
+      pirate_isles: n("Frigatebird", "Great Albatross@11", "Storm Albatross@21"),
+      feudal_japan: n("Black Kite", "Tengu Crow@11", "Great Tengu@21"),
+      wild_west: n("Turkey Buzzard", "Red-Tail Hawk@11", "Golden Eagle of the Peaks@21"),
       high_fantasy: n("Crag Kite", "Stormwing@11", "Thundercrest@21"),
       wuxia_xianxia: n("Red Kite", "Bladefeather Crane@11", "Sunfall Crane@21"),
       modern_day: n("Angry Goose", "Territorial Swan@4", "@9"),
       modern_supernatural: n("Omen Crow", "Pallbearer Crow@11", "Storm-Rook@21"),
       space_opera: n("Skimmer", "Vane Glider@11", "Stormskimmer@21"),
       post_apocalyptic: n("Carrion Buzzard", "Ash Vulture@11", "Firestorm Vulture@21"),
+      zombie_outbreak: n("Carrion Crow", "Corpse Vulture@11", "Murder of Crows@21"),
     },
   },
   {
@@ -1098,6 +1162,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 28],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Giant Hornet", "Giant Centipede@9", "Centipede Spirit@17"),
+      norse_saga: n("Giant Wasp", "Barrow Spider@9", "Mirkwood Spider@17"),
+      arabian_nights: n("Scorpion", "Giant Scorpion@9", "Emperor Scorpion@17"),
+      pirate_isles: n("Giant Centipede", "Reef Scorpion@9", "Jungle Centipede@17"),
+      feudal_japan: n("Giant Hornet", "Ōmukade@9", "Centipede of Mount Mikami@17"),
+      wild_west: n("Bark Scorpion", "Tarantula Hawk@9", "Giant Desert Scorpion@17"),
       high_fantasy: n("Mire Tick", "Bloodwasp@9", "Queen-Guard Wasp@17"),
       wuxia_xianxia: n("Jade Centipede", "Hundred-Leg@9", "Golden Centipede@17"),
       modern_day: n("Hornet Swarm", "@9"),
@@ -1123,6 +1193,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Korean Viper", "Eopsin Serpent@11", "Imugi@21"),
+      norse_saga: n("Adder", "Ormr@11", "Jörmungandr's Spawn@21"),
+      arabian_nights: n("Horned Viper", "Cobra@11", "Serpent of the Seven Seas@21"),
+      pirate_isles: n("Pit Viper", "Sea Snake@11", "Great Sea Serpent@21"),
+      feudal_japan: n("Mamushi Viper", "White Snake of the Shrine@11", "Orochi@21"),
+      wild_west: n("Sidewinder", "Diamondback@11", "Old Rattler of the Mesa@21"),
       high_fantasy: n("Fen Adder", "Mire Python@11", "Old Coil of the Marsh@21"),
       wuxia_xianxia: n("Bamboo Viper", "White Silk Snake@11", "Thousand-Year Python@21"),
       space_opera: n("Sump Eel", "Lash Coil@11", "Deep Coil@21"),
@@ -1178,6 +1254,8 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Paddy Leech", "Well Slime@11", "Marsh Horror@21"),
+      feudal_japan: n("Paddy Leech", "Nuppeppō@11", "Akaname@21"),
       high_fantasy: n("Mire Gel", "Bile Gel@11", "Quickglass Gel@21"),
       wuxia_xianxia: n("Paddy Leech", "Blood Leech@11", "Corpse Leech@21"),
       modern_supernatural: n("Ectoplasm Pool", "Hungry Residue@11", "Weeping Residue@21"),
@@ -1204,11 +1282,14 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Sprout Sprite", "Ginseng Spirit@11", "Thousand-Year Ginseng@21"),
+      feudal_japan: n("Kodama", "Vine Yōkai@11", "Thousand-Year Camphor@21"),
       high_fantasy: n("Brambleling", "Hedgewarden@11", "Old Thornwood@21"),
       wuxia_xianxia: n("Spirit Herb Sprite", "Vine Demon@11", "Thousand-Year Ginseng@21"),
       modern_supernatural: n("Gallows Vine", "Graveyard Briar@11", "Hanging Tree@21"),
       space_opera: n("Snap Pod", "Lure Bloom@11", "Jungle Maw@21"),
       post_apocalyptic: n("Rot Cap", "Spore Shambler@11", "Bloom Mother@21"),
+      zombie_outbreak: n("Spore Host", "Fungal Shambler@11", "Bloom Mother@21"),
     },
   },
   // The dead and the bodiless
@@ -1229,9 +1310,15 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Walking Corpse", "Grave-Mound Skeleton@11", "General's Bones@21"),
+      norse_saga: n("Draugr", "Barrow Draugr@11", "Draugr Lord@21"),
+      arabian_nights: n("Desert Mummy", "Tomb Guardian@11", "Sultan's Mummy@21"),
+      pirate_isles: n("Drowned Sailor", "Skeleton Crewman@11", "Ghost Ship Captain@21"),
+      feudal_japan: n("Wandering Shibito", "Gashadokuro Bones@11", "Gashadokuro@21"),
       high_fantasy: n("Barrow Bones", "Grave Legionary@11", "Ossuary Knight@21"),
       wuxia_xianxia: n("Stiff Corpse", "Iron Corpse@11", "Bronze Armour Corpse@21"),
       modern_supernatural: n("Gravewalker", "Charnel Walker@11", "Mausoleum Knight@21"),
+      zombie_outbreak: n("Walker", "Riot-Gear Walker@11", "Armoured Dead@21"),
     },
   },
   {
@@ -1251,9 +1338,15 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [3, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Grave Ghoul", "Flesh-Eating Gwisin@11", "Mountain Corpse Fiend@21"),
+      norse_saga: n("Nár", "Haugbúi@11", "Corpse-Eater of Náströnd@21"),
+      arabian_nights: n("Ghoul", "Ghul of the Graves@11", "Ghul Queen@21"),
+      pirate_isles: n("Sea Ghoul", "Wreck Ghoul@11", "Ghoul of Davy Jones@21"),
+      feudal_japan: n("Gaki", "Jikininki@11", "Bone-Gnawing Oni@21"),
       high_fantasy: n("Ditch Ghoul", "Crypt Gorger@11", "Mound Glutton@21"),
       wuxia_xianxia: n("Corpse-Eating Ghoul", "Flesh-Hungry Ghost@11", "Bone-Gnawing Fiend@21"),
       modern_supernatural: n("Carrion Thing", "Morgue Eater@11", "Vault Gorger@21"),
+      zombie_outbreak: n("Runner", "Bloater@11", "Screamer@21"),
     },
   },
   {
@@ -1274,6 +1367,11 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Gwisin", "Maiden Ghost@11", "Ghost of the Old Palace@21"),
+      norse_saga: n("Fylgja Shade", "Myling@11", "Valkyrie's Shadow@21"),
+      arabian_nights: n("Restless Shade", "Qarin@11", "Shade of the Old Kings@21"),
+      pirate_isles: n("Drowned Shade", "Lantern Ghost@11", "Ghost of the Flying Ship@21"),
+      feudal_japan: n("Yūrei", "Onryō@11", "Ghost General@21"),
       high_fantasy: n("Marsh Light", "Weeping Shade@11", "Bell-Tolled Wraith@21"),
       wuxia_xianxia: n("Hungry Ghost", "Vengeful Bride@11", "Ghost General@21"),
       modern_supernatural: n("Cold Spot", "Echo Shade@11", "Drowned Bride@21"),
@@ -1296,6 +1394,8 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [5, 30],
     tiers: BIG_TIERS,
     names: {
+      joseon_korea: n("Lingering Blade", "Ghost Hwarang@11", "Unburied General@21"),
+      feudal_japan: n("Lingering Blade", "Ghost Rōnin@11", "Unburied Sword Saint@21"),
       high_fantasy: n("Oathbroken Squire", "Grave Sentinel@11", "Barrow King's Champion@21"),
       wuxia_xianxia: n("Lingering Blade", "Grave Duelist@11", "Unburied Master@21"),
       modern_supernatural: n("Restless Duelist", "Gallows Knight@11", "Midnight Cavalier@21"),
@@ -1320,6 +1420,11 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Dokkaebi Fire", "Fire Dokkaebi@11", "Bulgasari@21"),
+      norse_saga: n("Ember Wight", "Fire Thurs@11", "Surtr's Spark@21"),
+      arabian_nights: n("Fire Sprite", "Ifrit@11", "Great Ifrit@21"),
+      pirate_isles: n("Will-o'-Wisp", "Corposant@11", "St Elmo's Fire@21"),
+      feudal_japan: n("Kitsunebi Wisp", "Onibi@11", "Wanyūdō@21"),
       high_fantasy: n("Ember Mote", "Blaze Spirit@11", "Pyre Colossus@21"),
       wuxia_xianxia: n("Foxfire Wisp", "Fire Crow Spirit@11", "Samadhi Flame@21"),
       modern_supernatural: n("Hearth Sprite", "Arson Spirit@11", "Bonfire Saint@21"),
@@ -1345,6 +1450,11 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Snow Wisp", "Frost Maiden@11", "Winter Mountain Spirit@21"),
+      norse_saga: n("Frost Wight", "Rime-Thurs@11", "Hrimthurs@21"),
+      arabian_nights: n("Night Chill", "Cold Shade of the Peaks@11", "Winter Ifrit@21"),
+      pirate_isles: n("Fog Wraith", "Sea Mist@11", "Fogbank Spirit@21"),
+      feudal_japan: n("Snow Wisp", "Yuki-onna@11", "Winter Sovereign Yuki-onna@21"),
       high_fantasy: n("Rime Mote", "Hoarfrost Spirit@11", "Glacier Colossus@21"),
       wuxia_xianxia: n("Snow Maiden Wisp", "Frost Lotus Spirit@11", "Ninth-Winter Spirit@21"),
       modern_supernatural: n("Window Frost", "Grave-Chill Spirit@11", "Winter's Widow@21"),
@@ -1369,6 +1479,11 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Thunder Sprite", "Thunder Dokkaebi@11", "Storm God's Drum@21"),
+      norse_saga: n("Storm Wight", "Thunder Spirit@11", "Thor's Wrath@21"),
+      arabian_nights: n("Sand Devil", "Dust Djinn@11", "Simoom@21"),
+      pirate_isles: n("Squall Spirit", "Hurricane Spirit@11", "Hurakan's Eye@21"),
+      feudal_japan: n("Raijū", "Thunder Oni@11", "Raijin's Drum@21"),
       high_fantasy: n("Spark Mote", "Thunder Spirit@11", "Tempest Colossus@21"),
       wuxia_xianxia: n("Thunder Sprite", "Lightning Tribulation Spirit@11", "Ninefold Tribulation@21"),
       cyberpunk: n("Live Wire", "Grid Ghost@11", "Blackout Storm@21"),
@@ -1397,6 +1512,8 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Pine Wisp", "Old Pine Spirit@11", "Spirit Tree of the Village@21"),
+      feudal_japan: n("Bamboo Wisp", "Kodama Elder@11", "Old Cedar Kami@21"),
       high_fantasy: n("Sapling Mote", "Briarheart Spirit@11", "Elderbough Colossus@21"),
       wuxia_xianxia: n("Bamboo Wisp", "Thousand-Root Spirit@11", "Spring-Emperor Grove@21"),
       modern_supernatural: n("Ivy Haunt", "Overgrowth Spirit@11", "Greenwood Matron@21"),
@@ -1421,6 +1538,8 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Clay Sprite", "Jangseung Post@11", "Sansin's Stone@21"),
+      feudal_japan: n("Clay Sprite", "Nurikabe@11", "Mountain Kami@21"),
       high_fantasy: n("Pebble Mote", "Bedrock Spirit@11", "Mountain's Heart@21"),
       wuxia_xianxia: n("Clay Sprite", "Yellow Loess Spirit@11", "Five-Peaks Ancestor@21"),
       modern_supernatural: n("Cellar Clod", "Foundation Spirit@11", "Fault-Line Saint@21"),
@@ -1446,6 +1565,11 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Mulgwisin", "River Dragon's Maid@11", "Dragon King's Herald@21"),
+      norse_saga: n("Nix", "Näck@11", "Rán's Daughter@21"),
+      arabian_nights: n("Marid Sprite", "Marid@11", "King of the Marids@21"),
+      pirate_isles: n("Siren", "Sea Siren@11", "Calypso's Herald@21"),
+      feudal_japan: n("Kappa", "Umibōzu@11", "Sea Kami@21"),
       high_fantasy: n("Dew Mote", "Undertow Spirit@11", "Tidewrack Colossus@21"),
       wuxia_xianxia: n("Spring Sprite", "Black River Spirit@11", "Four-Seas Sovereign@21"),
       modern_supernatural: n("Storm-Drain Wisp", "Drowned Spirit@11", "Flood Widow@21"),
@@ -1471,6 +1595,8 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Sword Spirit", "Four Tigers Blade@11", "Spirit of the Royal Sword@21"),
+      feudal_japan: n("Tsukumogami Blade", "Haunted Armour@11", "Sword Kami@21"),
       high_fantasy: n("Filing Mote", "Swordsong Spirit@11", "Anvil Colossus@21"),
       wuxia_xianxia: n("Bronze Bell Sprite", "Thousand-Edge Spirit@11", "White Gold Sovereign@21"),
       cyberpunk: n("Chrome Gremlin", "Razorwire Ghost@11", "Foundry Saint@21"),
@@ -1497,6 +1623,8 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Whirlwind Sprite", "Wind Dokkaebi@11", "Yeongdeung Halmang@21"),
+      feudal_japan: n("Kamaitachi", "Wind Oni@11", "Fūjin's Breath@21"),
       high_fantasy: n("Breeze Mote", "Galeborn Spirit@11", "Skyrend Colossus@21"),
       wuxia_xianxia: n("Willow-Wind Sprite", "Nine-Gale Spirit@11", "Heaven-Sweeping Wind@21"),
       modern_supernatural: n("Draught Haunt", "Rooftop Gale@11", "Hurricane Widow@21"),
@@ -1521,6 +1649,11 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Gumiho Kit", "Gumiho@11", "Thousand-Year Gumiho@21"),
+      norse_saga: n("Troll", "Mountain Troll@11", "Jötunn@21"),
+      arabian_nights: n("Div", "Shaitan@11", "King of the Jinn@21"),
+      pirate_isles: n("Sea Devil", "Duppy@11", "Davy Jones's Fiend@21"),
+      feudal_japan: n("Kitsune", "Nogitsune@11", "Nine-Tailed Fox@21"),
       high_fantasy: n("Ash Imp", "Brimstone Fiend@11", "Sulfur Duke@21"),
       wuxia_xianxia: n("Fox Spirit", "Silver Fox Spirit@11", "Ninefold Fox@21"),
       modern_supernatural: n("Contract Imp", "Bargain Fiend@11", "Crossroads Duke@21"),
@@ -1543,6 +1676,11 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [4, 30],
     tiers: BIG_TIERS,
     names: {
+      joseon_korea: n("Gyo Dragon", "Yong@11", "Dragon King of the East Sea@21"),
+      norse_saga: n("Lindworm", "Fire Drake@11", "Níðhöggr's Kin@21"),
+      arabian_nights: n("Desert Wyrm", "Sand Dragon@11", "Dragon of the Ash Mountains@21"),
+      pirate_isles: n("Sea Drake", "Kraken Spawn@11", "Kraken@21"),
+      feudal_japan: n("River Serpent", "Mizuchi@11", "Dragon of the Inland Sea@21"),
       high_fantasy: n("Hatchling Drake", "Crag Drake@11", "Sky-Tyrant Drake@21"),
       wuxia_xianxia: n("River Serpent", "Flood Jiao@11", "Storm Dragon of the Nine Rivers@21"),
       post_apocalyptic: n("Scorch Lizard", "Kiln Lizard@11", "Crater Wyrm@21"),
@@ -1565,11 +1703,17 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [4, 30],
     tiers: BIG_TIERS,
     names: {
+      joseon_korea: n("Dokkaebi", "Club Dokkaebi@11", "Dokkaebi King@21"),
+      norse_saga: n("Thrall Brute", "Berserker@11", "Úlfheðinn@21"),
+      arabian_nights: n("Bazaar Bruiser", "Palace Eunuch Guard@11", "Giant of the Brass City@21"),
+      pirate_isles: n("Dock Brute", "Pressganger@11", "Bosun Brute@21"),
+      feudal_japan: n("Oni", "Red Oni@11", "Oni Lord of Ōeyama@21"),
       high_fantasy: n("Hill Lout", "Boulder-Thrower@11", "Peak Colossus@21"),
       wuxia_xianxia: n("Bronze-Skin Brute", "Mountain Yaksha@11", "Heaven-Shaking Yaksha@21"),
       modern_supernatural: n("Under-Bridge Lout", "Tunnel Brute@11", "Hill Sleeper@21"),
       space_opera: n("Heavyworlder", "Gravity Brute@11", "Titan-Born@21"),
       post_apocalyptic: n("Lumbering Mutant", "Ruin Brute@11", "Ruin Colossus@21"),
+      zombie_outbreak: n("Swollen Infected", "Hulking Infected@11", "Juggernaut Infected@21"),
     },
   },
   {
@@ -1608,6 +1752,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Mountain Bandit", "Greenwood Thief@11", "Chief of the Greenwood@21"),
+      norse_saga: n("Outlaw", "Skógarmaðr@11", "Wolf-Head of the Wilds@21"),
+      arabian_nights: n("Pickpocket", "Thief of Baghdad@11", "Prince of Thieves@21"),
+      pirate_isles: n("Cutpurse", "Smuggler@11", "Smuggler King@21"),
+      feudal_japan: n("Highway Bandit", "Shinobi Thief@11", "Masked Night-Thief@21"),
+      wild_west: n("Card Sharp", "Road Agent@11", "Night Rider@21"),
       high_fantasy: n("Footpad", "Roadknife@11", "Shadow of the Pass@21"),
       wuxia_xianxia: n("Mountain Bandit", "Black Wind Robber@11", "Masked Night-Thief@21"),
       modern_day: n("Pickpocket", "Mugger@5", "Cat Burglar@12", "Master Thief@20"),
@@ -1616,6 +1766,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Ripcord Kid", "Chopshop Cutter@11", "Ghost Fixer@21"),
       space_opera: n("Dock Thief", "Corsair Cutter@11", "Void Corsair@21"),
       post_apocalyptic: n("Scavenger", "Highway Raider@11", "Dust Marauder@21"),
+      zombie_outbreak: n("Looter", "Road Bandit@11", "Raider Chief@21"),
     },
   },
   {
@@ -1633,6 +1784,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Musa Swordsman", "Hwando Master@11", "Sword Saint of Joseon@21"),
+      norse_saga: n("Raider", "Viking Raider@11", "Sea-King@21"),
+      arabian_nights: n("Mamluk", "Desert Raider@11", "Emir's Champion@21"),
+      pirate_isles: n("Pirate", "Buccaneer@11", "Pirate Captain@21"),
+      feudal_japan: n("Rōnin", "Hired Blade@11", "Sword Demon@21"),
+      wild_west: n("Hired Gun", "Regulator@11", "Range-War Boss@21"),
       high_fantasy: n("Hired Blade", "Red-Debt Mercenary@11", "Warband Chief@21"),
       wuxia_xianxia: n("Wandering Swordsman", "Blood Saber@11", "Saber Tyrant@21"),
       modern_day: n("Brawler", "Street Fighter@6", "Underground Champion@14", "Cage Legend@22"),
@@ -1641,6 +1798,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Chrome Brawler", "Razor Enforcer@11", "Corporate Executioner@21"),
       space_opera: n("Hired Gun", "Boarding Cutter@11", "Warlord's Champion@21"),
       post_apocalyptic: n("Pit Fighter", "Arena Butcher@11", "Warlord@21"),
+      zombie_outbreak: n("Scav Enforcer", "Camp Bruiser@11", "Warlord@21"),
     },
   },
   {
@@ -1659,6 +1817,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Gate Guard", "Palace Guard@11", "Captain of the Royal Guard@21"),
+      norse_saga: n("Shield-Thane", "Húskarl@11", "Shield-Wall Chief@21"),
+      arabian_nights: n("Palace Guard", "Janissary@11", "Captain of the Guard@21"),
+      pirate_isles: n("Marine", "Fort Soldier@11", "Fort Commander@21"),
+      feudal_japan: n("Ashigaru", "Samurai Retainer@11", "Castle Guard Captain@21"),
+      wild_west: n("Deputy", "Town Marshal@9", "U.S. Marshal@17"),
       high_fantasy: n("Town Watch", "Shieldsworn@11", "Gate Captain@21"),
       wuxia_xianxia: n("Escort Agency Guard", "Iron Shirt Monk@11", "Golden Bell Abbot@21"),
       modern_day: n("Security Guard", "Riot Officer@8", "Tactical Officer@16", "Response Team Lead@24"),
@@ -1667,6 +1831,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Corp Security", "Riot Trooper@11", "Tower Guard Captain@21"),
       space_opera: n("Patrol Trooper", "Line Marine@11", "Bulwark Sergeant@21"),
       post_apocalyptic: n("Hold Guard", "Wall Keeper@11", "Gate Captain of the Hold@21"),
+      zombie_outbreak: n("Safe-Zone Guard", "Barricade Keeper@11", "Safe-Zone Marshal@21"),
     },
   },
   {
@@ -1684,6 +1849,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Village Archer", "Horn-Bow Archer@11", "Master of the Gakgung@21"),
+      norse_saga: n("Bowman", "Javelin Thrower@11", "Master Archer@21"),
+      arabian_nights: n("Desert Archer", "Horse Archer@11", "Master Bowman@21"),
+      pirate_isles: n("Musketeer", "Sharp-Eye Gunner@11", "Master Gunner@21"),
+      feudal_japan: n("Ashigaru Archer", "Teppō Gunner@11", "Mounted Archer@21"),
+      wild_west: n("Bushwhacker", "Buffalo Hunter@9", "Dead-Eye Rifleman@17"),
       high_fantasy: n("Poacher", "Longbowman@11", "Crow's-Eye Archer@21"),
       wuxia_xianxia: n("Crossbow Bandit", "Flying Dagger Thrower@11", "Hundred-Step Archer@21"),
       modern_supernatural: n("Hunter Initiate", "Silver Shooter@11", "Order Marksman@21"),
@@ -1691,6 +1862,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Gang Shooter", "Optic-Wired Gunner@11", "Rooftop Ghost@21"),
       space_opera: n("Blaster Trooper", "Rail Gunner@11", "Ghost Sniper@21"),
       post_apocalyptic: n("Junk Shooter", "Watchtower Rifle@11", "Longshot Hermit@21"),
+      zombie_outbreak: n("Rooftop Shooter", "Camp Sniper@11", "Bell-Tower Rifle@21"),
     },
   },
   {
@@ -1708,6 +1880,11 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Mudang Apprentice", "Mudang@11", "Great Mudang@21"),
+      norse_saga: n("Seiðr Adept", "Völva@11", "Galdr Master@21"),
+      arabian_nights: n("Sorcerer", "Magus of the Brass City@11", "Grand Vizier@21"),
+      pirate_isles: n("Hedge Obeah", "Bokor@11", "Sea Witch@21"),
+      feudal_japan: n("Onmyōji Apprentice", "Onmyōji@11", "Court Onmyōji@21"),
       high_fantasy: n("Hedge Mage", "Storm Adept@11", "Tower Magister@21"),
       wuxia_xianxia: n("Talisman Adept", "Thunder Seal Master@11", "Cloud-Riding Elder@21"),
       modern_supernatural: n("Coven Initiate", "Coven Witch@11", "Coven Matriarch@21"),
@@ -1731,12 +1908,18 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Heretic Monk", "Black Sorcerer@11", "Heresiarch of the Mountain@21"),
+      norse_saga: n("Níðing Cultist", "Blood Godi@11", "Loki's Priest@21"),
+      arabian_nights: n("Cultist", "Jinn-Worshipper@11", "High Priest of the Idol@21"),
+      pirate_isles: n("Cultist", "Voodoo Priest@11", "Tide-Cult High Priest@21"),
+      feudal_japan: n("Fallen Priest", "Yamabushi Heretic@11", "Cult Abbot@21"),
       high_fantasy: n("Hooded Acolyte", "Rot Preacher@11", "Choir Hierarch@21"),
       wuxia_xianxia: n("Demonic Sect Disciple", "Blood Sect Elder@11", "Sect Patriarch@21"),
       modern_supernatural: n("Cult Initiate", "Grave Hierophant@11", "Night Court Hierarch@21"),
       cyberpunk: n("Chrome Cultist", "Firmware Preacher@11", "Uplink Prophet@21"),
       space_opera: n("Void Cultist", "Null Preacher@11", "Starless Hierarch@21"),
       post_apocalyptic: n("Ash Cultist", "Cinder Preacher@11", "Last-Fire Prophet@21"),
+      zombie_outbreak: n("Pilgrim of the Dead", "Rot Preacher@11", "Prophet of the Turning@21"),
     },
   },
   {
@@ -1754,6 +1937,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: LOW_TIERS,
     names: {
+      joseon_korea: n("Herb Doctor", "Uinyeo Physician@11", "Royal Physician@21"),
+      norse_saga: n("Herb Woman", "Healer@11", "Wise Woman@21"),
+      arabian_nights: n("Herbalist", "Hakim@11", "Court Physician@21"),
+      pirate_isles: n("Ship's Mate Medic", "Ship's Surgeon@11", "Fleet Surgeon@21"),
+      feudal_japan: n("Herb Doctor", "Temple Physician@11", "Court Physician@21"),
+      wild_west: n("Sawbones", "Army Surgeon@9"),
       high_fantasy: n("Camp Healer", "War Priest@11", "Mercy Abbess@21"),
       wuxia_xianxia: n("Herbalist Disciple", "Sect Physician@11", "Divine Physician@21"),
       modern_supernatural: n("Hedge Healer", "Order Chaplain@11"),
@@ -1762,6 +1951,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Street Medic", "Chop Clinic Surgeon@11", "Black-Clinic Chief@21"),
       space_opera: n("Corpsman", "Combat Medic@11", "Fleet Surgeon@21"),
       post_apocalyptic: n("Patch-Up", "Hold Doctor@11", "Old Mother of the Hold@21"),
+      zombie_outbreak: n("Camp Medic", "Safe-Zone Doctor@11", "Cure-Seeker@21"),
     },
   },
   {
@@ -1779,6 +1969,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [4, 30],
     tiers: BIG_TIERS,
     names: {
+      joseon_korea: n("Drum Bearer", "Military Officer@11", "Provincial Commander@21"),
+      norse_saga: n("Hersir", "Jarl's Champion@11", "Jarl@21"),
+      arabian_nights: n("Sheikh", "Emir@11", "Sultan's General@21"),
+      pirate_isles: n("Quartermaster", "First Mate@11", "Pirate Lord@21"),
+      feudal_japan: n("Drum Bearer", "Samurai Captain@11", "Daimyō's General@21"),
+      wild_west: n("Gang Lieutenant", "Outlaw Chief@9", "Cattle Baron@17"),
       high_fantasy: n("Banner Bearer", "War Drummer@11", "Field Marshal of the March@21"),
       wuxia_xianxia: n("Sect Herald", "Gong Master@11", "Alliance Leader@21"),
       modern_day: n("Crew Boss", "Syndicate Lieutenant@12", "Syndicate Head@22"),
@@ -1786,6 +1982,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Gang Lieutenant", "Crew Boss@11", "Kingpin@21"),
       space_opera: n("Squad Leader", "Deck Officer@11", "Fleet Captain@21"),
       post_apocalyptic: n("Raider Herald", "Road Boss@11", "Warlord's Voice@21"),
+      zombie_outbreak: n("Crew Boss", "Camp Boss@11", "Safe-Zone Governor@21"),
     },
   },
   {
@@ -1803,6 +2000,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [1, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Ssireum Wrestler", "Village Champion@11", "Cheonha Jangsa@21"),
+      norse_saga: n("Wrestler", "Glíma Champion@11", "Berserker Chief@21"),
+      arabian_nights: n("Wrestler", "Pehlwan@11", "Champion Wrestler@21"),
+      pirate_isles: n("Deckhand Brawler", "Tavern Brawler@11", "Bare-Knuckle Champion@21"),
+      feudal_japan: n("Sumō Wrestler", "Ōzeki@11", "Yokozuna@21"),
+      wild_west: n("Saloon Brawler", "Bare-Knuckle Champion@9"),
       wuxia_xianxia: n("Outer Disciple", "Inner Disciple@11", "Sect Elder@21"),
       modern_day: n("Dojo Rival", "Tournament Champion@8", "Grandmaster@18", "Living Legend@26"),
       the_1920s: n("Prize Fighter", "Ring Champion@9"),
@@ -1828,6 +2031,8 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     levels: [2, 30],
     tiers: ALL_TIERS,
     names: {
+      joseon_korea: n("Jangseung Guardian", "Stone Haetae@11", "Haechi of the Palace@21"),
+      feudal_japan: n("Wooden Training Dummy", "Temple Guardian Statue@11", "Niō Guardian@21"),
       high_fantasy: n("Clay Warder", "Bronze Warder@11", "Runeforged Colossus@21"),
       wuxia_xianxia: n("Wooden Sparring Man", "Bronze Arhat@11", "Jade Guardian Lion@21"),
       cyberpunk: n("Lobby Bulkbot", "Riot Mech@11", "Tower Sentinel@21"),
@@ -1857,6 +2062,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       space_opera: n("Picket Mote", "Cutter Drone@11", "Lattice Node@21"),
       post_apocalyptic: n("Junk Rotor", "Old-War Drone@11", "Sky-Warden Relic@21"),
       modern_day: n("Backyard Buzzer", "Watchlist Drone@8", "@17"),
+      zombie_outbreak: n("Stray Police Drone", "Quarantine Drone@11", "Cordon Warden@21"),
     },
   },
   {
@@ -1904,6 +2110,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     windfall: { xp: 12, gold: 1, fleeAfterRounds: 3 },
     damageScale: 0.25,
     names: {
+      joseon_korea: n("Fortune Sprite", "Dokkaebi Club Sprite@11", "Magic Bangmangi@21"),
+      norse_saga: n("Silver Sprite", "Hacksilver Hoard Spirit@11", "Hoard of Andvari@21"),
+      arabian_nights: n("Lamp Sprite", "Lamp Jinn@11", "Jinn of the Golden Lamp@21"),
+      pirate_isles: n("Doubloon Sprite", "Cursed Coin Swarm@11", "Aztec Gold Spirit@21"),
+      feudal_japan: n("Lucky Cat", "Tanuki Trickster@11", "Thousand-Year Tanuki@21"),
+      wild_west: n("Tip-Off Kid", "Telegraph Runner@11", "Pony Express Rider@21"),
       high_fantasy: n("Quicksilver Bead", "Quicksilver Puddle@11", "Quicksilver Pool@21"),
       wuxia_xianxia: n("Qi-Pearl Hopper", "Qi-Pearl Leaper@11", "Thousand-Year Qi Pearl@21"),
       modern_day: n("Sterling Squirrel", "Sterling Hare@11", "Sterling Stag@21"),
@@ -1912,6 +2124,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Data Mite", "Cache Leech@11", "Zero-Day Ghost@21"),
       space_opera: n("Prism Mite", "Prism Skitter@11", "Prism Seraph@21"),
       post_apocalyptic: n("Glow Grub", "Glow Hopper@11", "Glow Matriarch@21"),
+      zombie_outbreak: n("Lucky Stray Cat", "Silver Fox@11", "White Stag of the Ruins@21"),
     },
   },
   {
@@ -1932,6 +2145,12 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
     windfall: { xp: 2, gold: 15, fleeAfterRounds: 3 },
     damageScale: 0.25,
     names: {
+      joseon_korea: n("Gold Toad", "Silver Toad@11", "Golden Toad of Fortune@21"),
+      norse_saga: n("Hoard Rat", "Dwarf's Hoarder@11", "Andvari's Pike@21"),
+      arabian_nights: n("Treasure Scarab", "Golden Scarab@11", "Scarab of Sulaiman@21"),
+      pirate_isles: n("Treasure Crab", "Gold-Shell Crab@11", "Cursed Treasure Crab@21"),
+      feudal_japan: n("Koban Toad", "Gold-Ryō Toad@11", "Golden Toad of Fortune@21"),
+      wild_west: n("Bagman", "Strongbox Courier@11", "Stage Payroll Guard@21"),
       high_fantasy: n("Gilt Gloop", "Gilded Ooze@11", "Crown-Gold Ooze@21"),
       wuxia_xianxia: n("Copper-Cash Toad", "Silver-Ingot Toad@11", "Golden Toad of Fortune@21"),
       modern_day: n("Coin-Hoarding Magpie", "Jackpot Magpie@11", "Kingpin's Magpie@21"),
@@ -1940,6 +2159,7 @@ export const MARINARA_BESTIARY: readonly MarinaraEnemyFamily[] = [
       cyberpunk: n("Cred-Chip Courier", "Black-Card Courier@11", "Vault Key Courier@21"),
       space_opera: n("Ore Tick", "Platinum Tick@11", "Iridium Tick@21"),
       post_apocalyptic: n("Scrap-Gold Beetle", "Brass Beetle@11", "Reactor-Gold Beetle@21"),
+      zombie_outbreak: n("Shiny-Thief Magpie", "Jackpot Magpie@11", "Vault Magpie@21"),
     },
   },
 ];
@@ -1981,9 +2201,32 @@ export function marinaraEnemyFamilyByName(
       .toLowerCase();
   const wanted = plain(name);
   if (!wanted) return undefined;
-  return [...FAMILY_BY_ID.values()].find((family) =>
+  const named = [...FAMILY_BY_ID.values()].find((family) =>
     family.names[setting]?.some((band) => band.name.toLowerCase() === wanted),
   );
+  // "Night watchman" in a 1920s heist stood and fought as a Pickpocket (Sonnet builder playtest, 2027-01-01).
+  if (named || !GUARD_NAME.test(wanted)) return named;
+  // (an "Old-World Sentry" is a machine of another setting, not somebody on watch)
+  const elsewhere = [...FAMILY_BY_ID.values()].find((family) =>
+    Object.values(family.names).some((bands) => bands?.some((band) => band.name.toLowerCase() === wanted)),
+  );
+  const guard = FAMILY_BY_ID.get("shieldbearer");
+  return !elsewhere || elsewhere === guard ? guard : undefined;
+}
+/** Somebody whose work is standing guard, whatever the setting calls its own. */
+const GUARD_NAME =
+  /(?:^|\s)(?:guards?|guards?(?:man|men|woman|women)|watch(?:man|men|woman|women)|night ?watch|bodyguards?|sentry|sentries|constables?|police ?(?:man|men|woman|women|officers?)|patrol ?(?:man|men|woman|women))$/u;
+
+/** What a foe with a name of its own is drawn as: "Bell Wardens" that are Barrow Bones are skeletons (Sonnet builder
+ *  playtest, 2026-12-31: they were dogs on the map and guards in the fight). A person is drawn from their name. */
+export function marinaraDrawnAs(
+  family: MarinaraEnemyFamily | undefined,
+  setting: MarinaraBestiarySetting,
+  level: number,
+): { drawnAs?: string } {
+  if (!family || family.kind === "humanoid") return {};
+  const [low, high] = family.levels;
+  return { drawnAs: marinaraEnemyName(family, setting, Math.max(low, Math.min(high, level))) ?? family.id };
 }
 
 /**
@@ -2340,6 +2583,24 @@ export interface MarinaraEncounterFoe {
   name?: string;
   tier: MarinaraEnemyTier;
   level: number;
+  /** Placed by the world's maker: it is always in the fight, weaker when the party could not take it. With "level"
+   *  the maker chose its level too, and that stays. */
+  placed?: "foe" | "level";
+  /** It leads the others: those around it are sent away first. */
+  lead?: boolean;
+}
+
+/** What one to three fighters are worth against a full party's share each: with nobody to cover, heal or take a turn
+ *  for them they win far less of the same share (measured 2027-01-01 with the combat AI on both sides: a Normal fight
+ *  was won 98% of the time by four, 85% by two and 58% by one; a Hard one by four 60%). */
+const MARINARA_FEW_STRENGTH = [0, 0.65, 1.7, 2.8, 4] as const;
+
+/** How many fighters of a full party this many are worth. */
+export function marinaraPartyStrength(size: number): number {
+  const count = Math.max(1, size);
+  if (count >= 4) return count;
+  const low = Math.floor(count);
+  return MARINARA_FEW_STRENGTH[low]! + (count - low) * (MARINARA_FEW_STRENGTH[low + 1]! - MARINARA_FEW_STRENGTH[low]!);
 }
 
 /** The difficulty a total threat makes for this party: the highest band it reaches, or "beyond" over Deadly. */
@@ -2347,7 +2608,7 @@ export function marinaraEncounterRating(
   threat: number,
   party: MarinaraEncounterParty,
 ): MarinaraEncounterDifficulty | "trivial" | "beyond" {
-  const share = threat / Math.max(1, party.size);
+  const share = threat / marinaraPartyStrength(party.size);
   if (share > MARINARA_ENCOUNTER_BUDGET.deadly * 1.05) return "beyond";
   if (share > (MARINARA_ENCOUNTER_BUDGET.hard + MARINARA_ENCOUNTER_BUDGET.deadly) / 2) return "deadly";
   if (share > (MARINARA_ENCOUNTER_BUDGET.normal + MARINARA_ENCOUNTER_BUDGET.hard) / 2) return "hard";
@@ -2472,7 +2733,7 @@ export function marinaraBuildEncounter(input: {
 }): { foes: MarinaraEncounterFoe[]; threat: number } {
   const { party, random } = input;
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(party.level)));
-  const budget = MARINARA_ENCOUNTER_BUDGET[input.difficulty] * party.size;
+  const budget = MARINARA_ENCOUNTER_BUDGET[input.difficulty] * marinaraPartyStrength(party.size);
   const pool = marinaraBestiaryFor(input.setting, level).filter(
     (family) => !input.pool || input.pool.includes(family.id),
   );
@@ -2693,7 +2954,13 @@ export function marinaraBestiaryMenu(
 }
 
 /** How far above the party the story may still name a kind of creature it is not offered. */
-const TOLD_BEYOND = 6;
+export const MARINARA_TOLD_BEYOND = 6;
+/** How strong a foe of the story may be out in the land: a party of level 1 meets nobody above level 3, and one told as
+ *  fodder is hardly above the party ("one weak scout" came at level 4, space playtest, 2027-01-02). */
+export const marinaraToldMost = (partyLevel: number, tier?: unknown): number => {
+  const level = Math.max(1, partyLevel);
+  return Math.round(level + (tier === "minion" ? 1 : Math.min(MARINARA_TOLD_BEYOND, level + 1)));
+};
 
 /**
  * The setting's other families, for a story that has one the menu leaves out: those that live elsewhere, and those that
@@ -2708,7 +2975,7 @@ export function marinaraBestiaryBeyond(
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(partyLevel)));
   const listed = new Set(menu.map((one) => one.familyId));
   const found: ReturnType<typeof marinaraBestiaryMenu> = [];
-  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + TOLD_BEYOND); at++)
+  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + MARINARA_TOLD_BEYOND); at++)
     for (const one of marinaraBestiaryMenu(setting, at))
       if (!listed.has(one.familyId)) {
         listed.add(one.familyId);
@@ -2798,7 +3065,7 @@ export function marinaraFitEncounter(input: {
       continue;
     }
     perTier[tier] = (perTier[tier] ?? 0) + 1;
-    foes.push({ familyId: family.id, tier, level: foeLevel });
+    foes.push({ familyId: family.id, tier, level: foeLevel, ...(asked.lead ? { lead: true } : {}) });
   }
   const worth = (foe: MarinaraEncounterFoe) => marinaraFoeThreat(foe.familyId, foe.tier, foe.level, level);
   const total = () => marinaraEncounterThreat(foes, level);
@@ -2808,19 +3075,33 @@ export function marinaraFitEncounter(input: {
     Math.max(
       level - marinaraLevelGap(party)[foe.tier === "boss" ? "bossBelow" : "below"],
       FAMILY_BY_ID.get(foe.familyId)!.levels[0],
+      foe.lead ? ledLevel() : 0,
     );
   const lowerTier = (foe: MarinaraEncounterFoe) => {
     const lower = DEMOTE[foe.tier];
     return lower && FAMILY_BY_ID.get(foe.familyId)!.tiers.includes(lower) ? lower : null;
   };
+  // Whoever leads them is no weaker than those they lead (a bandit captain of level 1 came with two thieves of level 3:
+  // live playtest, 2027-01-02).
+  const ledLevel = () => Math.max(0, ...foes.filter((foe) => !foe.lead).map((foe) => foe.level));
+  for (const foe of input.fixedLevels ? [] : foes.filter((each) => each.lead && each.level < ledLevel())) {
+    const raised = Math.min(marinaraEnemySettingCap(FAMILY_BY_ID.get(foe.familyId)!, setting), ledLevel());
+    if (raised <= foe.level || !marinaraEnemyName(FAMILY_BY_ID.get(foe.familyId)!, setting, raised)) continue;
+    const told = input.foes.find((each) => each.lead)!.tier;
+    changes.push(`${foe.familyId}: level ${foe.level} → ${raised}, no lower than those they lead.`);
+    foe.level = raised;
+    // The tier its first level was too low for.
+    if (told === "elite" && foe.tier !== "elite" && raised >= MARINARA_TIER_RULES.elite.minLevel)
+      if (FAMILY_BY_ID.get(foe.familyId)!.tiers.includes("elite")) foe.tier = "elite";
+  }
   const canLower = (foe: MarinaraEncounterFoe) => !!lowerTier(foe) || foe.level > levelFloor(foe);
   for (let guard = 0; guard < 40 && foes.length && over(); guard++) {
     // A place's own foes keep their levels and tiers: the fight shrinks instead, the costliest of the
     // boss's escort first, and the last foe (or a boss) stays however strong it is.
     if (input.fixedLevels) {
-      const escort = foes.filter((foe) => foe.tier !== "boss");
-      if (foes.length <= 1 || !escort.length) break;
-      const top = escort.sort((a, b) => worth(b) - worth(a))[0]!;
+      const escort = foes.filter((foe) => foe.tier !== "boss" && !foe.lead);
+      if (foes.length <= Math.max(1, input.keep ?? 0) || !escort.length) break;
+      const top = escort.reverse().sort((a, b) => worth(b) - worth(a))[0]!;
       foes.splice(foes.indexOf(top), 1);
       changes.push(`Dropped ${top.familyId} to fit a ${input.difficulty} fight.`);
       continue;
@@ -2828,8 +3109,11 @@ export function marinaraFitEncounter(input: {
     // A boss the story asked for stays: those around it give way first (playtest 2026-11-01: the boss
     // was the costliest foe, so it was the one cut, and only 5 of 16 boss fights had one).
     const escort = foes.filter((foe) => foe.tier !== "boss");
-    const top = [...(escort.length ? escort : foes)]
-      .filter((foe) => foes.length > (input.keep ?? 0) || canLower(foe))
+    // So does whoever leads them: those they lead are lowered first.
+    const led = escort.filter((foe) => !foe.lead && canLower(foe));
+    const top = [...(led.length ? led : escort.length ? escort : foes)]
+      // (a captain lowered to her two thugs' tier was worth the most of the three and sent away: 2027-01-01)
+      .filter((foe) => canLower(foe) || (foes.length > (input.keep ?? 0) && (!foe.lead || foes.length === 1)))
       .sort((a, b) => worth(b) - worth(a))[0];
     if (!top) break;
     const index = foes.indexOf(top);
@@ -2841,8 +3125,12 @@ export function marinaraFitEncounter(input: {
       foes[index] = { ...top, level: top.level - 1 };
       changes.push(`${top.familyId}: level ${top.level} → ${top.level - 1} to fit a ${input.difficulty} fight.`);
     } else {
-      foes.splice(index, 1);
-      changes.push(`Dropped ${top.familyId} to fit a ${input.difficulty} fight.`);
+      // Of equals the last told goes: the first is as a rule the one the story is about. (Sonnet D&D playtest, 2027-01-01)
+      const last = [...foes]
+        .reverse()
+        .find((foe) => foe.tier === top.tier && !foe.lead === !top.lead && worth(foe) === worth(top))!;
+      foes.splice(foes.indexOf(last), 1);
+      changes.push(`Dropped ${last.familyId} to fit a ${input.difficulty} fight.`);
     }
   }
   if (foes.length && !foes.some((foe) => FAMILY_BY_ID.get(foe.familyId)!.row === "front"))

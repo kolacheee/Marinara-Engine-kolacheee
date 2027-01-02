@@ -223,8 +223,16 @@ for (const kit of WORLD_STARTER_KITS) {
   );
   assert.ok(out[0]!.regionFoe.level >= quiet.table.band.low && out[0]!.regionFoe.level <= quiet.table.band.high);
   assert.equal(out[1]!.family, undefined, "a family that does not live here fights by its tier");
-  assert.ok(out[1]!.regionFoe, "at the land's level");
+  assert.ok(
+    out[1]!.regionFoe.level <= Math.max(1, ...spawns.partyLevels) + 1,
+    "somebody the story brought in is never far above the party",
+  );
   assert.equal(out[2]!.regionFoe, undefined, "a named story foe stands apart");
+  // What the story puts there is no further above the party than six levels, however wild the land.
+  const wild = { ...quiet, table: { ...quiet.table, band: { ...quiet.table.band, low: 20, high: 26 } } };
+  const levels = spawns.partyLevels;
+  const told = regionFightEnemies(spawns, wild, [{ name: "Local", family: inTable }], "t");
+  assert.equal(told[0]!.regionFoe.level, Math.round(levels.reduce((sum, one) => sum + one, 0) / levels.length) + 6);
 }
 
 // The Game Master's [danger:] tags: read from the replies, latest last, over the creator's and the map's.

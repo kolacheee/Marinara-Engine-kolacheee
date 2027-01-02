@@ -47,6 +47,7 @@ try {
       kind: "roll-against",
       against: "at-most",
       dice: { count: 1, sides: 100 },
+      tens: { max: 2 },
       abilityModifier: { op: "identity" },
       proficiencyTiers: [{ id: "sheet", label: "Sheet", multiplier: 1 }],
       proficiency: { bonus: { const: 100 } },
@@ -202,12 +203,61 @@ try {
   assert.deepEqual([held.build, held.live.ticked], [undefined, ["sure"]], "a sheet that cannot be saved waits");
   assert.ok(!applyRulesetSheetOp(definition, build, {}, { op: "tick", skill: "Lore" }).ok);
 
+  // The Rest button in a session that has only its recap yet: the skill grows on the card, kept with the recap.
+  {
+    const { getDB, closeDB } = await import("../../../packages/server/src/db/connection.js");
+    const { createChatsStorage } = await import("../../../packages/server/src/services/storage/chats.storage.js");
+    const { createGameRulesetsStorage } =
+      await import("../../../packages/server/src/services/storage/game-rulesets.storage.js");
+    const { restGameRulesetCharacter, writeGameRulesetLive } =
+      await import("../../../packages/server/src/services/game/game-item-use.service.js");
+    const db = await getDB();
+    try {
+      await createGameRulesetsStorage(db).put({
+        rulesetId: "local/percentile",
+        version: 1,
+        sourceKind: "local",
+        definition: JSON.stringify(doc()),
+      });
+      const chats = createChatsStorage(db);
+      const chat = (await chats.create({ name: "Two", mode: "game", characterIds: [] }))!;
+      await chats.patchMetadata(chat.id, {
+        gameRuleset: { id: "local/percentile", version: 1, packageId: null, options: {} },
+        gameCharacterCards: [{ name: "Bram", rulesetSheet: { v: 1, build: weak } }],
+      });
+      await chats.createMessage({ chatId: chat.id, role: "narrator", characterId: null, content: "Before this..." });
+      await writeGameRulesetLive(db, chat.id, null, { bram: { ticked: ["sure"] } });
+      const grown = await restGameRulesetCharacter(db, chat.id, "Bram", "week", (sides) => (sides === 100 ? 90 : 6));
+      assert.ok(grown.ok && grown.grown, JSON.stringify(grown));
+      assert.equal(grown.rulesetLive.bram?.ticked, undefined);
+      const meta = (await chats.getById(chat.id))!.metadata as unknown;
+      const cards = (typeof meta === "string" ? JSON.parse(meta) : meta).gameCharacterCards;
+      assert.equal(cards[0].rulesetSheet.build.fields.sure_value, 46);
+    } finally {
+      await closeDB();
+    }
+  }
+
   // The Game Master reads the skills somebody is good at, though every one has the same rank.
   const good = structuredClone(build);
   good.fields.hopeless_value = 35;
   const told = renderRulesetSheetBlock(definition, { name: "Bram", build: good }, { ticked: ["hopeless"] });
   assert.match(told, /Skills: Main: Hopeless 35 \(ticked\)/u);
   assert.doesNotMatch(told, /Sure thing/u, "what everybody has goes without saying");
+
+  // A counter that checks take from goes up and down like a pool; the day's count is no such thing.
+  const back = applyRulesetSheetOp(
+    definition,
+    build,
+    { tracks: { sanity: 90 } },
+    { op: "restore", pool: "Sanity", amount: 4 },
+  );
+  assert.ok(back.ok && back.live.tracks?.sanity === 94, JSON.stringify(back));
+  assert.ok(!applyRulesetSheetOp(definition, build, {}, { op: "restore", pool: "today", amount: 1 }).ok);
+
+  // The sheet's number stands: a situation is a step there, not points on the number.
+  const eased = await roll(`[skill_check: skill="Sure thing" dc="-90"]`);
+  assert.equal(eased.done.live?.bram?.ticked?.[0], "sure", "rolled against 99, not 9");
 
   // ── Dread ──
   const track = (now: RulesetLiveState, id: string) =>

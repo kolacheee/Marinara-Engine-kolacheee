@@ -1,4 +1,5 @@
 import { useFoeTelling, usePartyBeast, usePartySpriteArt, usePartySpriteKit } from "./PartySpriteArt";
+import { inForm } from "../../lib/drawn-as";
 import { CombatWeatherSummary } from "./CombatWeatherSummary";
 import { useUIStore } from "../../stores/ui.store";
 import { CombatAiControls } from "./CombatAiControls";
@@ -225,7 +226,7 @@ const SFX = {
 
 // Animation timing (per event kind)
 
-const NOBODY: ReadonlySet<string> = new Set();
+const NOBODY: ReadonlyMap<string, number> = new Map();
 
 const EVENT_DELAY: Record<string, number> = {
   move: 340,
@@ -411,7 +412,7 @@ export function TacticalCombatUI({
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   /** The 3D board, while it is up, and who stands on it as a 3D figure (their picture is hidden). */
   const stage3d = useRef<Board3dApi | null>(null);
-  const [figures3d, setFigures3d] = useState<ReadonlySet<string>>(NOBODY);
+  const [figures3d, setFigures3d] = useState<ReadonlyMap<string, number>>(NOBODY);
   const figures3dRef = useRef(figures3d);
   figures3dRef.current = figures3d;
   const popupIdRef = useRef(0);
@@ -1362,7 +1363,7 @@ export function TacticalCombatUI({
           x,
           y,
           z: ground3d(x, y),
-          who: {
+          who: inForm(unit, plain && kitId) ?? {
             id: unit.id,
             name: unit.name,
             kit: kitId,
@@ -2090,6 +2091,7 @@ export function TacticalCombatUI({
                       unit={unit}
                       hp={hp}
                       figure={view3d && figures3d.has(unit.id)}
+                      loom={view3d ? figures3d.get(unit.id) : undefined}
                       art={
                         creature
                           ? {
@@ -2459,6 +2461,8 @@ interface UnitTokenProps {
   stand?: string;
   /** Somebody stands right in front on the 3D board: the bars go above the token, where they still show. */
   behind?: boolean;
+  /** How tall its 3D figure stands, in grown people. */
+  loom?: number;
   /** Somebody stands close behind on the 3D board: a tall creature's art is drawn see-through, or it hides them. */
   seeThrough?: boolean;
   hp: number;
@@ -2504,8 +2508,12 @@ function UnitToken({
   art,
   stand,
   behind,
+  loom = 1,
   seeThrough,
 }: UnitTokenProps) {
+  /** the bars of somebody much taller than a person go above their own head, not across their face */
+  const over = (lift: number): CSSProperties | undefined =>
+    behind && loom > 1.15 ? { position: "absolute", bottom: `calc(${loom * 100}% + ${lift}px)` } : undefined;
   const turn3d = useBoard3dTurn(gridW, gridH);
   const [feetX, feetY] = stand ? board3dFeet(turn3d) : [0, 0];
   const left = ((x + 0.5 + feetX) / gridW) * 100;
@@ -2622,6 +2630,7 @@ function UnitToken({
           "h-1.5 w-full shrink-0 overflow-hidden rounded-full bg-black/60",
           behind ? "order-first mb-0.5" : "mt-0.5",
         )}
+        style={over(5)}
       >
         <div className={cn("h-full transition-all duration-300", hpColor)} style={{ width: `${hpPct}%` }} />
       </div>
@@ -2631,6 +2640,7 @@ function UnitToken({
             "h-[3px] w-full shrink-0 overflow-hidden rounded-full bg-black/60",
             behind ? "order-first mb-0.5" : "mt-[1px]",
           )}
+          style={over(0)}
         >
           <div className="h-full bg-sky-400 transition-all duration-300" style={{ width: `${mpPct}%` }} />
         </div>
