@@ -225,8 +225,15 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
   );
   assert.match(
     dungeonSpawnPromptText({ map, site: gang, areas, state: won, setting: "the_1920s", today: 5 }),
-    /safer now/u,
-    "a cleared site's land is calmer, and the GM is told",
+    /fewer foes for a while/u,
+    "beaten raiders leave the roads calmer for a while, and the GM is told",
+  );
+  assert.equal(won.calmFrom, 4, "raiders beaten: the roads are calmer from that day");
+  const nest = { ...gang, holder: "gnawer", leader: "gnawer" };
+  assert.equal(
+    dungeonSiteAfterWin(gameDungeonSiteStateSchema.parse({ band: gang.band }), nest, heart, 4).calmFrom,
+    undefined,
+    "beasts seldom raided the roads: beating them calms nothing",
   );
 
   const den = dungeonSiteFor({

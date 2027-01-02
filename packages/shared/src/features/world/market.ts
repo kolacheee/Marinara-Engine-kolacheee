@@ -186,6 +186,8 @@ export function worldTownTaste(
   townId: string,
   day: number,
   recipes: readonly WorldRecipe[] = worldRecipes(game),
+  /** What a cleared site nearby now sends it (dungeonSiteGoods): had as if its own land gave it. */
+  opened: readonly string[] = [],
 ): WorldTownTaste | null {
   const town = game.world.places.find((place) => place.id === townId);
   if (!town || town.rank === undefined) return null;
@@ -195,7 +197,7 @@ export function worldTownTaste(
   // what its land has little of is no cheaper for being dug up there
   const riches = worldRichesAt(game, town.at);
   const plenty = [
-    ...new Set(near.map((node) => node.item).filter((item) => riches.get(item)?.amount !== "scarce")),
+    ...new Set([...near.map((node) => node.item).filter((item) => riches.get(item)?.amount !== "scarce"), ...opened]),
   ].sort();
   const short = [...goodsToBeHad(game, recipes).keys()].filter((item) => !plenty.includes(item)).sort();
   const season = Math.floor(Math.max(0, day - 1) / TASTE_DAYS);

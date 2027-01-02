@@ -278,6 +278,7 @@ import {
   type WorldTownVisit,
   type WorldWalk,
 } from "@marinara-engine/shared";
+import { dungeonTownOpened } from "./dungeon-spawns.service.js";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
 import { resolveOwnerSpatialProjection } from "../spatial-context/projection.js";
@@ -2911,7 +2912,7 @@ export function createOverworld(db: DB) {
     );
     // what is dear on the shelves is paid for better over the counter too
     if (dearth) for (const [name, worth] of worths) worths.set(name, worth * worldDearthTimes(dearth, name));
-    const taste = worldTownTaste(world, town.id, day, recipes);
+    const taste = worldTownTaste(world, town.id, day, recipes, dungeonTownOpened(world, meta, town.id));
     const read = (stacks: readonly GameInventoryStack[], current: Record<string, unknown>) => {
       const trade = Math.max(
         1,
@@ -3631,7 +3632,7 @@ export function createOverworld(db: DB) {
     const town = world.world.places.find((place) => place.id === here);
     const day = ((meta.gameTime as GameTime) ?? createInitialTime()).day;
     const recipes = await overworldRecipes(chatId, meta, world);
-    const taste = town ? worldTownTaste(world, town.id, day, recipes) : null;
+    const taste = town ? worldTownTaste(world, town.id, day, recipes, dungeonTownOpened(world, meta, town.id)) : null;
     if (!town || !taste) return "";
     const worths = worldShopWorth(
       world,

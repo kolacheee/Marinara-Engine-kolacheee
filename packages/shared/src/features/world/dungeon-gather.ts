@@ -82,3 +82,16 @@ export function dungeonGatherNodes(game: GameWorld, map: GameDungeonMap): WorldG
   }
   return nodes;
 }
+
+/**
+ * What a cave site holds that the land round a settlement lacks (dungeon step 3, owner 2027-01-02: clearing a site can
+ * open a material to the nearest town). A cave gives the region's metals and herbs and, beside them, their rare finds:
+ * those the town's land has none of. Empty for a site that is no cave.
+ */
+export function dungeonSiteGoods(game: GameWorld, set: string | null | undefined, townHas: readonly string[]): string[] {
+  const rule = set ? CAVE_NODES[set] : undefined;
+  if (!rule) return [];
+  const yields = worldGatherYields(game).filter((each) => each.kind === "ore" || (each.kind === "herb" && rule.herb > 0));
+  const items = yields.flatMap((each) => (rule.rareOdds >= 0.1 || each.kind === "ore" ? [each.rare] : []));
+  return [...new Set(items)].filter((item) => item && !townHas.includes(item)).slice(0, 3);
+}

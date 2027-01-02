@@ -283,27 +283,35 @@ export function worldRegionBand(game: WorldBandGame, at: WorldCell, difficulty?:
  *  settlement id. Every band reader takes one; a plain world reads the creator's and the map's bands only. */
 export type WorldBandGame = GameWorld & {
   storyBands?: ReadonlyMap<string, WorldLevelBand>;
-  /** Where the party cleared a site's heart or drove its holders out (dungeon step 3, owner 2027-01-02): the land round
-   *  each is calmer. */
-  calm?: readonly WorldCell[];
+  /** Where the party beat raiders who held a site (dungeon step 3, owner 2027-01-02): the land round each is calmer
+   *  for a while, `odds` the share of the usual chance of meeting foes there now. */
+  calm?: ReadonlyArray<WorldCell & { odds: number }>;
 };
 
-/** How far from a cleared site the land is calmer, in cells. */
+/** How far from a site whose raiders were beaten the land is calmer, in cells. */
 export const WORLD_CALM_REACH = 4;
-/** The chance of meeting the land's foes near a cleared site, as a share of the usual chance. */
+/** The chance of meeting the land's foes there just after, as a share of the usual chance; it climbs back to the
+ *  usual over WORLD_CALM_DAYS days, as others move in. */
 export const WORLD_CALM_ODDS = 0.35;
+export const WORLD_CALM_DAYS = 60;
 const calmAt = (game: WorldBandGame, cell: WorldCell) =>
-  game.calm?.some((one) => Math.hypot(one.x - cell.x, one.y - cell.y) <= WORLD_CALM_REACH) ? WORLD_CALM_ODDS : 1;
+  (game.calm ?? []).reduce(
+    (odds, one) => (Math.hypot(one.x - cell.x, one.y - cell.y) <= WORLD_CALM_REACH ? Math.min(odds, one.odds) : odds),
+    1,
+  );
 
-/** A world with the land calmed round every site whose heart the party cleared or whose holders it drove out. */
+/** A world with the land calmed round every site whose raiders the party beat, fading with the days since. */
 export function worldWithCalm(
   game: WorldBandGame,
-  sites: Readonly<Record<string, { leaderDead?: true; displaced?: true }>>,
+  sites: Readonly<Record<string, { calmFrom?: number }>>,
+  today: number,
 ): WorldBandGame {
   const byId = new Map(game.world.places.map((place) => [place.id, place]));
   const calm = Object.entries(sites).flatMap(([key, state]) => {
-    const place = (state.leaderDead || state.displaced) && byId.get(key);
-    return place ? [{ x: place.at.x, y: place.at.y }] : [];
+    const place = byId.get(key);
+    const days = state.calmFrom === undefined ? Infinity : Math.max(0, today - state.calmFrom);
+    if (!place || days >= WORLD_CALM_DAYS) return [];
+    return [{ x: place.at.x, y: place.at.y, odds: WORLD_CALM_ODDS + (1 - WORLD_CALM_ODDS) * (days / WORLD_CALM_DAYS) }];
   });
   return calm.length ? { ...game, calm } : game;
 }

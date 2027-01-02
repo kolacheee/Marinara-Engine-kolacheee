@@ -181,6 +181,7 @@ import {
   companyBathScented,
   companySaunaPowered,
 } from "@marinara-engine/shared";
+import { dungeonTownOpened } from "./dungeon-spawns.service.js";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
 import { withCombatDirectorLock } from "./combat-director-queue.js";
@@ -756,7 +757,7 @@ function companyJobWorld(
       ...(soil ? { farm: { ...soil, item: crop, rare: rareCrop, difficulty: 3 } } : {}),
       recipes,
       worth,
-      taste: town ? worldTownTaste(world, at.id, day, every) : null,
+      taste: town ? worldTownTaste(world, at.id, day, every, dungeonTownOpened(world, meta, at.id)) : null,
       // What the party pays for a day's provisions in the shop (playtest, 2026-12-22: at the everyday price a space
       // worker's ration cost 40 credits while the dock shop sold a Ration Pack for 5).
       dayFood: food ?? money.everyday,
@@ -1071,6 +1072,7 @@ export function createGameCompany(db: DB) {
                   p.id,
                   Math.floor(companyNow(meta) / 1440),
                   worldRecipes(place.world!),
+                  dungeonTownOpened(place.world!, meta, p.id),
                 );
                 return [
                   {

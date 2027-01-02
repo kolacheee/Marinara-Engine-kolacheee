@@ -7,6 +7,10 @@ import { z } from "zod";
 import {
   gameWorldKitFromMetadata,
   worldKitArtFamily,
+  worldTownTaste,
+  dungeonSetForPlace,
+  dungeonSiteGoods,
+  dungeonHoldersRaid,
   type SiteStyle,
   activeGamePartyCards,
   dungeonAreaFoesNow,
@@ -901,6 +905,8 @@ export function dungeonDisplacedPatch(meta: Record<string, unknown>): Record<str
       ...kept,
       displaced: true,
       ...(area ? { cleared: { ...kept.cleared, [area.key]: gameDay(meta) } } : {}),
+      // raiders driven out leave the roads round the place calmer for a while (dungeon step 3)
+      ...(here && dungeonHoldersRaid(here.site) && kept.calmFrom === undefined ? { calmFrom: gameDay(meta) } : {}),
     }),
   };
 }
@@ -1115,4 +1121,30 @@ export async function dungeonPlanContext(input: {
   const variant = family === "scifi" && kit?.id ? kit.id : undefined;
   const style: SiteStyle | null = family === "wuxia" ? "eastern" : family === "jazz_age" ? "twenties" : family === "modern" ? "modern" : family === "wasteland" ? "wasteland" : null;
   return { ...(fate ? { fate } : {}), ...(terrain ? { terrain } : {}), ...(traps ? { traps } : {}), ...(style ? { style } : {}), ...(variant ? { variant } : {}) };
+}
+
+/** What a site holds that the land round its nearest settlement lacks (dungeonSiteGoods), and that settlement's name:
+ *  opened to that settlement once the site is cleared (dungeon step 3, owner 2027-01-02). */
+export function dungeonSiteGoodsFor(world: GameWorld, placeId: string): { town: string; townId: string; items: string[] } | null {
+  const place = world.world.places.find((each) => each.id === placeId);
+  const town = place && worldSiteAnchor(world, place);
+  if (!place || !town || town.rank === undefined) return null;
+  const set = dungeonSetForPlace(place, worldKitArtFamily(world.kit))?.id;
+  const has = worldTownTaste(world, town.id, 1)?.plenty ?? [];
+  const items = dungeonSiteGoods(world, set, has);
+  return items.length ? { town: town.name, townId: town.id, items } : null;
+}
+
+/** What the cleared sites near a settlement now send it, for its market (worldTownTaste's `opened`). */
+export function dungeonTownOpened(world: GameWorld, meta: Record<string, unknown>, townId: string): string[] {
+  const sites = gameDungeonSitesFromMetadata(meta);
+  return [
+    ...new Set(
+      Object.entries(sites).flatMap(([key, state]) => {
+        if (!state.leaderDead && !state.displaced) return [];
+        const goods = dungeonSiteGoodsFor(world, key);
+        return goods?.townId === townId ? goods.items : [];
+      }),
+    ),
+  ];
 }

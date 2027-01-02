@@ -399,6 +399,7 @@ import {
   dungeonSiteAsTold,
   dungeonSiteHere,
   gameDay,
+  dungeonSiteGoodsFor,
   gamePartyLevel,
   gameTrapSkills,
   dungeonClearedPatch,
@@ -6776,6 +6777,10 @@ export function createGenerationRunner(
                   state: here.state,
                   setting: here.setting,
                   today: gameDay(chatMeta),
+                  ...(() => {
+                    const goods = promptWorld && here.map.place ? dungeonSiteGoodsFor(promptWorld, here.map.place) : null;
+                    return goods ? { goods } : {};
+                  })(),
                   ...(rulesHere ? { cast: rulesetDungeonWords(rulesHere) } : {}),
                   ...(gamePartyLevel(chatMeta) !== undefined ? { partyLevel: gamePartyLevel(chatMeta)! } : {}),
                 })

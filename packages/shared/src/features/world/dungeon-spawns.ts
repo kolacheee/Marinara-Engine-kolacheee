@@ -88,6 +88,8 @@ export interface DungeonArea {
   foes: MarinaraEncounterFoe[];
 }
 
+/** How many in-game days the roads round a site stay calmer after its raiders were beaten. */
+export const DUNGEON_CALM_DAYS = 60;
 /** How many in-game days a cleared area stays empty before squatters move back in. */
 export const DUNGEON_REFILL_DAYS = 3;
 
@@ -599,6 +601,9 @@ export const gameDungeonSiteStateSchema = z
     /** The holders are gone for good (owner 2026-11-13): people who lost their chief, or driven out by the
      *  story. Their posts stand empty or squatters take them, and they never come back. */
     displaced: z.literal(true).optional(),
+    /** The game day raiders who held it were beaten or driven out (dungeon step 3, owner 2027-01-02): the roads round it
+     *  are calmer for a while after. Left out when its holders were no raiders (a dragon, beasts, the dead). */
+    calmFrom: z.number().int().min(0).optional(),
   })
   .strict();
 export type GameDungeonSiteState = z.infer<typeof gameDungeonSiteStateSchema>;
@@ -735,6 +740,12 @@ function plannedAreas(map: GameDungeonMap, site: DungeonSite, setting: MarinaraB
 
 /** Whether a site's holders think and band together (people, cunning spirits): beaten in their heart, they
  *  scatter for good rather than breed back. Beasts, vermin and the mindless come back. */
+/** Whether a site's holders are raiders who prey on the roads round it (bandits, gangs, raiding warbands): people.
+ *  Beating them calms the land for a while; a dragon or a nest of beasts seldom came out to the roads at all. */
+export function dungeonHoldersRaid(site: Pick<DungeonSite, "holder" | "leader">): boolean {
+  return marinaraEnemyFamily(site.holder)?.kind === "humanoid";
+}
+
 export function dungeonHoldersScatter(site: DungeonSite): boolean {
   const mind = marinaraEnemyFamily(site.leader ?? site.holder)?.mind;
   return mind === "cunning" || mind === "tactical" || mind === "genius";
@@ -831,6 +842,7 @@ export function dungeonSiteAfterWin(
     cleared: { ...state.cleared, [area.key]: today },
     ...(state.wander?.area === area.key ? { wander: { ...state.wander, beaten: true as const } } : {}),
     ...(heart ? { leaderDead: true as const } : {}),
+    ...(heart && dungeonHoldersRaid(site) && state.calmFrom === undefined ? { calmFrom: today } : {}),
     ...(heart && dungeonHoldersScatter(site)
       ? { displaced: true as const }
       : state.displaced
@@ -889,6 +901,8 @@ export function dungeonSpawnPromptText(input: {
   setting: MarinaraBestiarySetting;
   today: number;
   partyLevel?: number;
+  /** What the site holds that the land round its nearest settlement lacks (dungeonSiteGoods), and that settlement. */
+  goods?: { town: string; items: readonly string[] };
   /** A ruleset game's own creatures in place of the Engine's (ruleset-dungeon.ts). */
   cast?: {
     holder: string;
@@ -958,15 +972,24 @@ export function dungeonSpawnPromptText(input: {
     lines.push(
       "A fight in an area is fought by that area's foes exactly as listed, with their family ids, tiers and levels; never add, swap or level them, and never spawn a creature a player asks for that is not listed. The player may see foes in other areas on the map from afar; tell only what the party could see or hear from where it stands (sounds, tracks, smells).",
     );
-  // Dungeon step 3 (owner 2027-01-02): the heart is the goal, and clearing it changes the land round the place.
+  // Dungeon step 3 (owner 2027-01-02): the heart is the goal. What clearing it changes depends on who held it: beaten
+  // raiders leave the roads calmer for a while; a site with a material its land lacks opens it to the nearest town.
   const heart = input.areas.find((area) => area.role === "heart");
-  if (input.state.leaderDead || input.state.displaced)
+  const gone = input.state.leaderDead || input.state.displaced;
+  const goods = input.goods?.items.length ? input.goods : null;
+  const opens = goods ? `${goods.town} can now get ${goods.items.join(", ")} from here.` : "";
+  if (gone) {
+    const calm =
+      input.state.calmFrom !== undefined && input.today - input.state.calmFrom < DUNGEON_CALM_DAYS
+        ? ` With these raiders beaten, travellers near ${map.name} meet fewer foes for a while.`
+        : "";
+    const said = `${input.state.leaderDead ? `The leader of ${holderName} is dead.` : `${holderName} are gone.`}${calm}${opens ? ` ${opens}` : ""}`;
+    if (calm || opens) lines.push(`${said} People in the nearest settlement hear of it within a day or two.`);
+  } else if (heart)
     lines.push(
-      `${input.state.leaderDead ? `The leader of ${holderName} is dead.` : `${holderName} are gone.`} The land round ${map.name} is safer now: travellers nearby meet far fewer foes. People in the nearest settlement hear of it within a day or two, and they may thank or reward the party.`,
-    );
-  else if (heart)
-    lines.push(
-      `The party's goal here is area ${heart.area}, the heart, where the leader of ${holderName} is. If the party kills the leader or drives ${holderName} out, the land round ${map.name} becomes safer and the nearest settlement hears of it.`,
+      `The party's goal here is area ${heart.area}, the heart, where the leader of ${holderName} is.${
+        dungeonHoldersRaid(site) ? ` Beating them makes the roads near ${map.name} safer for a while.` : ""
+      }${goods ? ` Clearing this place lets ${goods.town} get ${goods.items.join(", ")} from here.` : ""}`,
     );
   if (!input.state.displaced)
     lines.push(

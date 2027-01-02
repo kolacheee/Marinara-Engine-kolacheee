@@ -52,6 +52,7 @@ import {
   type WorldRulesetEncounter,
   type WorldWildCreature,
 } from "@marinara-engine/shared";
+import { gameDay } from "./dungeon-spawns.service.js";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -96,7 +97,7 @@ export function regionSpawnGame(
     return progression && !progression.fallen ? [progression.level] : [];
   });
   return {
-    game: worldWithCalm(worldWithStoryBands(game, replies), gameDungeonSitesFromMetadata(chatMeta)),
+    game: worldWithCalm(worldWithStoryBands(game, replies), gameDungeonSitesFromMetadata(chatMeta), gameDay(chatMeta ?? {})),
     setting,
     difficulty: normalizeGameDifficulty(setup?.difficulty),
     partyLevels,
@@ -357,7 +358,7 @@ export async function rulesetSpawnGame(
   if (!creatures.length && !told) return null;
   const setup = chatMeta.gameSetupConfig as Record<string, unknown> | undefined;
   return {
-    game: worldWithCalm(worldWithStoryBands(game, replies), gameDungeonSitesFromMetadata(chatMeta)),
+    game: worldWithCalm(worldWithStoryBands(game, replies), gameDungeonSitesFromMetadata(chatMeta), gameDay(chatMeta ?? {})),
     definition: bestiary.definition,
     creatures,
     difficulty: normalizeGameDifficulty(setup?.difficulty),
