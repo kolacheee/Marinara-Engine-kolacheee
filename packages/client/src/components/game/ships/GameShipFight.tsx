@@ -346,7 +346,10 @@ function ShipCard({ ship, line, target }: { ship: ShipFightShipView; line: ShipL
       ) : null}
       {ship.out ? (
         <p>
-          <strong>{t(`game.shipFight.out.${ship.out}`)}</strong>
+          <strong>
+            {/* a ship beaten to no hull is disabled, not surrendered (playtest 2027-01-02) */}
+            {t(`game.shipFight.out.${ship.out === "struck" && ship.hull <= 0 ? "crippled" : ship.out}`)}
+          </strong>
         </p>
       ) : null}
     </div>

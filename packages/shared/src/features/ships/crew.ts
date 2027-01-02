@@ -13,8 +13,9 @@ import { shipHullClass, type GameShip } from "./ships.js";
 
 /** How long hired sailors sign on for, in days. */
 export const SHIP_HANDS_DAYS = 30;
-/** A hired sailor's pay for a day, in days' food. */
-export const SHIP_HAND_WAGE = 1;
+/** A hired sailor's pay for a day, in days' food: food, grog and a wage (6 silver a month against a 391-gold purse
+ *  was too cheap, ship playtest 2027-01-02). */
+export const SHIP_HAND_WAGE = 4;
 /** The skill of a station nobody of the party takes, with enough hands aboard and without. */
 export const SHIP_HANDS_SKILL = { manned: 1, short: -2 } as const;
 

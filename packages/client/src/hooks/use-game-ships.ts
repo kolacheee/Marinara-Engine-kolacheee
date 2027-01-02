@@ -47,6 +47,9 @@ export interface GameShipView {
   /** Hired sailors (ships/crew.ts): how many sail the ship well, how many are aboard, until which day, and what one
    *  costs for 30 days in this port (null away from a port). */
   crewNeed: number;
+  /** The ship that leads, and how many of the party sail aboard it. */
+  lead: boolean;
+  partyAboard: number;
   hands: number;
   handsUntil: number | null;
   hirePerHand: string | null;
