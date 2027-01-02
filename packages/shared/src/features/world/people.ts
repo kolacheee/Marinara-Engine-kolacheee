@@ -372,7 +372,7 @@ export function worldToldPersonNamed(game: GameWorld, name: string): WorldPerson
   );
   // (or one of its loners, who belongs to no group)
   const loner = group ? undefined : game.brief.loners?.find((each) => each.name.trim().toLowerCase() === full);
-  const seat = worldToldSeat(game, group ? group.seat : loner?.seat);
+  const seat = group ? worldToldGroupSeat(game, group) : worldToldSeat(game, loner?.seat);
   return seat && (group || loner)
     ? worldCast(game, seat.id).find((person) => person.name.toLowerCase() === full)
     : undefined;
@@ -380,6 +380,19 @@ export function worldToldPersonNamed(game: GameWorld, name: string): WorldPerson
 
 /** The place the people a group's setting names live in: its seat when that is a settlement or a place in one, else the
  *  biggest settlement in the land it is seated in (a realm's capital). */
+/**
+ * Where a told group's people live: the settlement its base names (the Snake Pit, or the town a base such as
+ * The Quad lies in), else its seat. This matches where survivors.ts draws the group's compound.
+ */
+function worldToldGroupSeat(game: GameWorld, group: { seat?: string; base?: string }): WorldPlace | undefined {
+  const places = game.world.places;
+  const byId = new Map(places.map((place) => [place.id, place]));
+  // ("the Snake Pit" names the place "Snake Pit")
+  let at = worldPlaceNamed(places, group.base) ?? worldPlaceNamed(places, group.base?.replace(/^\s*the\s+/iu, ""));
+  while (at && at.rank === undefined) at = at.parentId ? byId.get(at.parentId) : undefined;
+  return at && !at.abandoned ? at : worldToldSeat(game, group.seat);
+}
+
 function worldToldSeat(game: GameWorld, seat: string | undefined): WorldPlace | undefined {
   const places = game.world.places;
   const named = worldPlaceNamed(places, seat);
@@ -553,7 +566,7 @@ export function worldPeopleTold(
   for (const group of brief.groups) {
     const names = [group.leader, ...(group.members ?? [])].flatMap((name) => (name?.trim() ? [name.trim()] : []));
     if (!names.length) continue;
-    const seat = worldToldSeat(game, group.seat);
+    const seat = worldToldGroupSeat(game, group);
     if (seat?.id !== placeId) continue;
     const house = worldGroupHouse(group);
     const own = house && keeperRole(group, roles);
