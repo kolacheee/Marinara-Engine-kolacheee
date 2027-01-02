@@ -17,7 +17,7 @@ const SHELVES = {
   face: ["style", "eye", "pupil", "brow", "facenose", "mouth", "form", "mark", "mark2", "blush"],
   hair: ["hair", "beard"],
   clothes: ["outfit", "top", "bottom", "hat", "extra"],
-  carried: ["arms", "hands"],
+  carried: ["arms", "hands", "instrument"],
   pose: ["pose"],
   colours: ["body", "cloth"],
 } as const;
@@ -49,6 +49,7 @@ const VIEW: Record<string, StudioView> = {
   extra: "bust",
   outfit: "whole",
   pose: "pose",
+  instrument: "instrument",
   people: "whole",
   shape: "whole",
   arms: "hands",
@@ -86,7 +87,7 @@ const FACE_LIST: Record<string, "eye" | "pupil" | "brow" | "nose" | "mouth" | "m
 };
 const BODY_MEASURES = new Set(["tall", "wide", "headK"]);
 /** Shelves whose pictures carry a name of their own underneath. */
-const NAMED = new Set(["people", "shape", "outfit", "pose"]);
+const NAMED = new Set(["people", "shape", "outfit", "pose", "instrument"]);
 const OUTFITS_PER_SET = 3;
 
 interface Choice {
@@ -174,7 +175,17 @@ function Picture({
 }
 
 /** The person as they are now: drag to turn, walking on request. */
-function LivePreview({ studio, recipe, close }: { studio: Studio; recipe: Recipe; close: boolean }) {
+function LivePreview({
+  studio,
+  recipe,
+  close,
+  plays,
+}: {
+  studio: Studio;
+  recipe: Recipe;
+  close: boolean;
+  plays: boolean;
+}) {
   const { t } = useTranslation();
   const holder = useRef<HTMLCanvasElement>(null);
   const person = useRef<LivePerson | null>(null);
@@ -188,7 +199,7 @@ function LivePreview({ studio, recipe, close }: { studio: Studio; recipe: Recipe
     // sliders send many changes in a row: only the last of a burst is built
     const timer = window.setTimeout(
       () => {
-        const next = studio.live(recipe);
+        const next = studio.live(recipe, { plays });
         person.current?.drop();
         person.current = next;
         dirty.current = true;
@@ -196,7 +207,7 @@ function LivePreview({ studio, recipe, close }: { studio: Studio; recipe: Recipe
       person.current ? 90 : 0,
     );
     return () => window.clearTimeout(timer);
-  }, [studio, recipe]);
+  }, [studio, recipe, plays]);
   useEffect(
     () => () => {
       person.current?.drop();
@@ -311,6 +322,12 @@ function choicesOf(parts: Parts, shelf: string, person: Recipe, outfits: number)
     }));
   if (shelf === "pose")
     return parts.posesFor(person).map((id) => ({ id, recipe: { ...person, pose: id }, chosen: person.pose === id }));
+  if (shelf === "instrument")
+    return [undefined, ...parts.INSTRUMENT_LIST].map((plays) => ({
+      id: plays ?? "none",
+      recipe: { ...person, plays },
+      chosen: person.plays === plays,
+    }));
   if (shelf === "people")
     return ["human", ...parts.RACES.filter((race) => race !== "human")].map((race, i) => ({
       id: race,
@@ -411,7 +428,7 @@ export function PartySpriteCreator({
       ? t(`${KEY}.none`)
       : shelf === "people"
         ? t(`${KEY}.race.${id}`)
-        : shelf === "style" || shelf === "pose" || shelf === "shape"
+        : shelf === "style" || shelf === "pose" || shelf === "shape" || shelf === "instrument"
           ? t(`${KEY}.${shelf}.${id}`)
           : shelf === "outfit"
             ? t(`${KEY}.outfitNumber`, {
@@ -421,7 +438,7 @@ export function PartySpriteCreator({
             : t(`${KEY}.choiceNumber`, { shelf: t(`${KEY}.shelf.${shelf}`), number: index });
   const numbers = choices[0]?.id === "none" ? 0 : 1;
   const pick = (choice: Omit<Choice, "label">) => {
-    if (shelf === "people") setPerson({ ...choice.recipe, fem: person.fem, kid: person.kid, pose: person.pose });
+    if (shelf === "people") setPerson({ ...choice.recipe, fem: person.fem, kid: person.kid, pose: person.pose, plays: person.plays });
     else if (choice.chosen && ["arms", "hands", "extra"].includes(shelf))
       setPerson(parts.toggle(person, `extra:${choice.id}`));
     else setPerson(choice.recipe);
@@ -569,7 +586,7 @@ export function PartySpriteCreator({
       className="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)] md:grid-rows-[auto_1fr]"
       data-testid="party-sprite-creator"
     >
-      <LivePreview studio={studio} recipe={person} close={tab === "face" || tab === "hair"} />
+      <LivePreview studio={studio} recipe={person} close={tab === "face" || tab === "hair"} plays={shelf === "instrument"} />
       <div className="min-w-0 space-y-3 md:row-span-2">
         <div className="flex flex-wrap gap-2" role="group" aria-label={t(`${KEY}.shelves`)}>
           {TABS.map((id) => (

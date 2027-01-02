@@ -1,6 +1,6 @@
 import type { Recipe } from "./recipe.js";
-export type StudioView = "whole" | "face" | "feature" | "head" | "back" | "bust" | "legs" | "hands" | "pose";
-export type FigureView = Exclude<StudioView, "pose"> | "card" | "badge" | "token";
+export type StudioView = "whole" | "face" | "feature" | "head" | "back" | "bust" | "legs" | "hands" | "pose" | "instrument";
+export type FigureView = Exclude<StudioView, "pose" | "instrument"> | "card" | "badge" | "token";
 /** Who a foe is, as a fight's 3D scene is told (board3d/scene.d.ts `who`). */
 export interface FoeLook {
   id: string;
@@ -27,7 +27,8 @@ export interface LivePerson {
 }
 export interface Studio {
   readonly lost: boolean;
-  live(recipe: Recipe): LivePerson;
+  /** plays: they play their instrument, if they have one. */
+  live(recipe: Recipe, how?: { plays?: boolean }): LivePerson;
   thumb(recipe: Recipe, view: StudioView, to: CanvasRenderingContext2D, width: number, height: number): void;
   /** A party member's picture from their walk sheet. False for a drawing that is no 3D person. */
   figure(

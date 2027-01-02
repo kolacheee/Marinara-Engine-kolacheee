@@ -14,7 +14,7 @@ import { plainBeastOf } from '../../plain-beasts';
 import { petSize } from './pet.js';
 import { disarmed } from './unarmed.js';
 import './life.js';
-import { WORK, WORKING, atWork, toolMeshes, workSet } from './work.js';
+import { WORKING, atWork, toolMeshes, workOf, workSet } from './work.js';
 
 const STOCK = /party-sprites\/(\w+)\/([0-3])\.png(?:\?who=([^&#]+)(?:&look=([^&#]+))?)?$/;
 export const isStock = (sheet) => STOCK.test(splitGear(sheet)[0] ?? '');
@@ -71,7 +71,7 @@ export function standIn(sheet, down = false, works = false) {
   /** dx, dz: how far they went since the last step, in the figure's own size */
   /** at work: the tool in hand, what they work on in front of them, turned to be seen side on; null stops */
   let job = null;
-  const work = (skill, bare = false) => { if ((job?.skill ?? null) === skill) return; if (job) { job.stop(); job = null; } if (!skill || !WORK[skill]) return; const W = WORK[skill], set = bare && !W.sits ? new THREE.Group() : workSet(skill); if (!set.userData.dispose) set.userData.dispose = () => {}; root.add(set);
+  const work = (skill, bare = false) => { if ((job?.skill ?? null) === skill) return; if (job) { job.stop(); job = null; } const W = skill && workOf(skill); if (!W || (W.music && !F.who?.parts)) return; const set = W.music || (bare && !W.sits) ? new THREE.Group() : workSet(skill); if (!set.userData.dispose) set.userData.dispose = () => {}; root.add(set);
     if (F instanceof Cast) { const J = F.figure.userData.J, made = [], was = M.held, tools = toolMeshes(W.tool); M.held = 'none';
       // (their weapons are bones of one body: shrunk away, and their hands get joints of their own for the tool)
       const kept = [...KEPT.map((k) => J[k]).filter(Boolean), ...['R', 'L'].map((n) => J['grip' + n]).filter(Boolean)], old = { R: J.gripR, L: J.gripL }; for (const o of kept) o.scale.setScalar(.001);
@@ -87,8 +87,10 @@ export function standIn(sheet, down = false, works = false) {
   I.step = (dt, dx, dz) => { const d = Math.hypot(dx, dz), walks = d > 1e-6 && d < 1; if (dt <= 0) return;
     // I.job: the work of the room they stand in (a company member at the business's counter or stove): a life skill played
     // without props of its own (the room has the stove), or a plain doing such as arms folded by the door
-    if (I.job && !walks && !down) { if (WORK[I.job]) { work(I.job, true); if (job) { job.update(dt); return; } } else { if (M?.keep && M.rest !== I.job) M.keep(I.job); root.rotation.y = I.turn; F.update(dt, 0); return; } }
+    if (I.job && !walks && !down) { if (workOf(I.job)) { work(I.job, true); if (job) { job.update(dt); return; } } else { if (M?.keep && M.rest !== I.job) M.keep(I.job); root.rotation.y = I.turn; F.update(dt, 0); return; } }
     if (works) { const now = WORKING.now, mine = now && now.sheet === sheet && !down && !walks; work(mine ? now.skill : null); if (job) { job.update(dt); return; } }
+    // whoever plays an instrument takes it out when they have stood about for a while, and puts it away to walk on
+    if (F.who?.plays && !busy && !down) { if (walks) { I.rest = 0; if (I.playing) { I.playing = null; work(null); } } else { I.rest = (I.rest ?? 0) + dt; const k = (I.rest - 9) % 75, on = I.rest > 9 && k < 48; if (on !== !!I.playing) { I.playing = on ? F.who.plays : null; work(on ? 'play:' + F.who.plays : null, true); } if (job) { I.turn += Math.atan2(Math.sin(-I.turn), Math.cos(-I.turn)) * Math.min(1, dt * 3); root.rotation.y = I.turn; job.update(dt); return; } } }
     idle(dt, walks); if (walks) { const to = Math.atan2(dx, dz) - I.turn; I.turn += Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 12); }
     I.speed += ((walks ? d / dt : 0) - I.speed) * Math.min(1, dt * 14); root.rotation.y = I.turn; F.update(dt, I.speed); };
   I.drop = () => { job?.stop(); job = null; F.dispose(); };

@@ -15,6 +15,8 @@ export interface Recipe {
   wide: number;
   tall: number;
   headK: number;
+  /** the instrument they play when they have a moment (instrument-names.ts) */
+  plays?: string;
 }
 export interface RollOptions {
   set?: string;
@@ -22,6 +24,7 @@ export interface RollOptions {
   fem?: boolean;
   kid?: boolean;
 }
+export declare const INSTRUMENT_LIST: string[];
 export declare const FEATURES: Record<string, string[]>;
 export declare const GEAR: { arms: string[]; hands: string[] };
 export declare const CLOTHES: Record<"hair" | "beard" | "top" | "bottom" | "hat" | "extra", string[]>;

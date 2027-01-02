@@ -31,6 +31,7 @@ import {
   companyBuildingId,
   type BuildingLayout,
   companyBuildingShape,
+  companyBusinessMusic,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   dungeonSetForPlace,
   worldCityQuarter,
@@ -94,6 +95,8 @@ import type {
   Hd2dWhere,
 } from "../../lib/hd2d/town-scene";
 import type { Hd2dTownIndex } from "../../lib/hd2d/town-index";
+import { instrumentName } from "../../lib/hd2d/folk3d/instrument-names";
+import { createTownMusic } from "../../lib/hd2d/town-music";
 import { setRealCity } from "../../lib/hd2d/real-cities.js";
 import { useChat } from "../../hooks/use-chats";
 import { useSettingWords } from "../../hooks/use-setting-words";
@@ -201,6 +204,7 @@ type BusinessScene = {
   trade: string;
   served?: number;
   hands?: number;
+  music?: "none" | "player" | "stage";
   staff?: Array<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
   baths?: string[];
   bathSizes?: Partial<Record<string, string>>;
@@ -245,6 +249,7 @@ const companyScene = (
                       trade: trade.trade,
                       ...(trade.served ? { served: trade.served } : {}),
                       ...(trade.hands ? { hands: trade.hands } : {}),
+                      ...(trade.music && trade.music !== "none" ? { music: trade.music } : {}),
                       ...(trade.staff?.length ? { staff: trade.staff } : {}),
                       ...(trade.baths?.length ? { baths: trade.baths } : {}),
                       ...(trade.bathSizes ? { bathSizes: trade.bathSizes } : {}),
@@ -349,6 +354,7 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     old: "an elderly local",
     scavenge: "a scavenger",
     grow: "one of the growers",
+    musician: "a musician",
   };
   const doing: Record<string, string> = {
     meal: "having a meal",
@@ -373,11 +379,12 @@ function townsperson(who: Parameters<NonNullable<Hd2dTownOptions["onTalk"]>>[0])
     stranded: "hurt and stranded out in the ruins, calling for help",
   };
   const name = child ? "a child" : ((who.staff || who.kind === "person" ? job[who.job ?? ""] : null) ?? "a local");
+  const plays = who.plays ? `playing the ${instrumentName(who.plays)}` : null;
   // How the figure on screen looks, so the story tells the person the player sees (owner's question 2027-01-01).
   const looks = who.looks ? `(${who.looks})` : null;
   // In a dead city: the survivor group they are with, and how it treats outsiders (owner 2027-01-02).
   const group = who.group ? `of ${who.group}` : null;
-  return [name, looks, group, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
+  return [name, looks, plays, group, who.job === "watch" ? null : doing[who.doing ?? ""], who.lives ? "at home" : null]
     .filter(Boolean)
     .join(" ");
 }
@@ -875,6 +882,7 @@ export function Hd2dTownView({
     let cancelled = false;
     let api: Hd2dTownApi | null = null;
     let goingBack = false;
+    const music = createTownMusic();
     setReady(false);
     setPlaced(false);
     setInside(false);
@@ -1008,6 +1016,7 @@ export function Hd2dTownView({
             return building && town ? worldInteriorByHand(game, town, building) : null;
           },
           onWhere: (next) => setWhere(next),
+          onMusic: (near) => music.near(near),
           onBuild: (next) => setBuilding(next),
           onExit: () => {
             removeStoredValue(withinKey(chatId));
@@ -1329,6 +1338,7 @@ export function Hd2dTownView({
     })();
     return () => {
       cancelled = true;
+      music.stop();
       if (apiRef.current) {
         keepSpot();
         apiRef.current.dispose();
@@ -1416,6 +1426,7 @@ export function Hd2dTownView({
                 trade: b.trade,
                 served: b.lastServed ?? 0,
                 hands: b.hands ?? 0,
+                music: companyBusinessMusic(b, (b.hands ?? 0) > 0 || staff.some((one) => one.job === "serve")),
                 staff,
                 baths: b.baths ?? [],
                 ...(b.bathSizes ? { bathSizes: b.bathSizes } : {}),

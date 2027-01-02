@@ -3514,6 +3514,13 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
     const Y = wxP.kind === 'hail' ? oy + 1 + (y >= .45 ? y - .45 : (.45 - y) * .8) : oy + (leaf ? y * .35 : y), X = ox + x, Z = oz + z;
     a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .6 / fall; a[j++] = Y + .6; a[j++] = Z; } }   // the streak trails up-wind, so a storm's rain slants
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
+/** Who is heard from where the party is: the street's acts, or the musicians of the room. Told about five times a second. */
+let heardT = 0, heardAny = false;
+function hearMusic(dt) { heardT -= dt; if (heardT > 0 || !opts.onMusic) return; heardT = .2; const list = [];
+  if (IN) { const B = IN.band, L = IN.W.lead?.pos; if (B && L) { const d = Math.hypot(B.x - L.x, B.z - L.y); list.push({ id: B.id, style: B.style, act: B.act, seed: B.seed, level: Math.max(.3, Math.min(1, 1.15 - d / 16)) * ((IN.W.f ?? 0) === 0 ? 1 : .45), pan: (B.x - L.x) / 9, indoors: true }); } }
+  else if (world?.lead) { const L = world.lead.pos; for (const A of world.crowd?.acts || []) { if (S.hour < A.from || S.hour >= A.to) continue; const level = Math.min(1, 1.18 - Math.hypot(A.x - L.x, A.y - L.y) / 13); if (level > 0) list.push({ id: A.id, style: A.style, act: A.act, seed: A.seed, level, pan: (A.x - L.x) / 8 }); } }
+  if (!list.length) (IN ? IN.W : world)?.party?.forEach((C, i) => { const k = C.body?.playing; if (k && C.m.visible !== false) list.push({ id: 'party' + i + k, style: MUSIC, act: [k], seed: 40 + i, level: .7, pan: 0, indoors: !!IN, fresh: true }); });
+  if (list.length || heardAny) opts.onMusic(list); heardAny = list.length > 0; }
 function tick(dt, force) {
   if (world && !IN && !ED) promptOutdoors();
   if (MULTI() && !force) { const L0 = world.lead, dx = L0.pos.x < 0 ? -1 : L0.pos.x >= MW ? 1 : 0, dz = L0.pos.y < 0 ? -1 : L0.pos.y >= MH ? 1 : 0; if ((dx || dz) && shiftTo(dx, dz)) return tick(dt, true); }
@@ -3555,7 +3562,7 @@ function tick(dt, force) {
   if (S.day !== (!DERELICT && S.hour >= 6 && S.hour < 20)) turnDay();
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.guests ??= []; if (!IN) tickGuests(W, W, dt);
-  trains.tick(W, clock, S.hour);
+  trains.tick(W, clock, S.hour); if (!ED) hearMusic(dt);
   if (W.dead?.length && dt > 0) walkDead(W.dead, Math.min(dt, .05), { hits: (x, y) => W.hits(x, y, .2), inside: (x, y) => W.hold.inside(Math.floor(x), Math.floor(y)), lead: L.pos, hAt: W.hAt, path: W.path, halted: opts.canTalk && !opts.canTalk(),
     onCatch: (n, near) => { if (opts.onCaught?.(n)) for (const D of near) { D.s.root.visible = false; D.gone = true; } } });
   if (W.dead?.some((D) => D.gone)) { dropDead(W.dead.filter((D) => D.gone)); W.dead = W.dead.filter((D) => !D.gone); }
@@ -3753,8 +3760,8 @@ function enterPlan(pl, o = {}) { if (pl && opts.kit) { pl.roomNames = kitRoomNam
 /** Where music is played in a building of an evening, if it is: most inns and taverns, every club and theater, and the party's own
  *  place when it draws a player (company.rooms' music). A roomy inn gets a low platform or a rug for its players. */
 function musicHere(h, pl, v, hand) { if (!pl || !has3dFolk(FOLK) || S.alone || S.siege || XK?.name === 'fallen' || h.empty || lived.has(doorKey(h))) return null;
-  const sd = [...doorKey(h)].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, (S.seed | 0) + 77), rn = rngOf(sd), r = rn(), pick = rn(), chance = rn(), own = h.owned ? company.rooms.get(doorKey(h)) : null;
-  const late = v?.kind === 'club' || (v?.kind === 'gaming' && !!v.casino), show = late || (v?.kind === 'cinema' && !!v.live), drinks = h.owned ? own?.music === 'player' || own?.music === 'stage' : h.inn || !!v?.bar || (v?.kind === 'cafe' && chance < .35);
+  const sd = [...doorKey(h)].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, (S.seed | 0) + 77), rn = rngOf(Math.imul(sd, 2654435761) >>> 0), r = rn(), pick = rn(), chance = rn(), own = h.owned ? company.rooms.get(doorKey(h)) : null;
+  const late = v?.kind === 'club' || (v?.kind === 'gaming' && !!v.casino), show = late || (v?.kind === 'cinema' && !!v.live), drinks = h.owned ? own?.music === 'player' || own?.music === 'stage' : h.inn || h.ale || h.planner === 'courtinn' || !!v?.bar || (v?.kind === 'cafe' && chance < .35);
   if (h.owned ? !drinks : !show && !(drinks && chance < .75)) return null;
   const M = bandPlace(pl, { drinks: drinks || late, r, platform: !h.owned && !hand, most: own?.music === 'player' ? 1 : 4, style: MUSIC }); if (!M) return null;
   if (!h.owned) { const F = pl.floors.find((q) => q.f === 0), z = M.zone; F.props = F.props.filter((p) => !M.hides.includes(p)); if (z && M.kind === 'tavern' && !hand && z.w > 1) F.props.push(M.raised ? { type: 'stage', x: z.x, y: z.y, w: z.w, h: z.h, rot: 0 } : { type: 'rug', x: z.x, y: z.y, w: z.w, h: z.h, rot: 0, walk: 1 }); }
@@ -3821,7 +3828,7 @@ function leaveHouse() { if (BM) { restore(IN.pl, BM.start); BM = null; buildTell
   opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
-  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickStaff(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
+  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickStaff(dt); hearMusic(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);

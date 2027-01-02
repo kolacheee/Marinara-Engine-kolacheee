@@ -3,6 +3,7 @@
 // whoever does it plays a loop with the tool of their trade in hand, and what they work on stands in front of them (a rock,
 // a trunk, an anvil, a pot). Each life skill has one line in WORK. The townsfolk's loops from life.js are reused where they
 // fit; the rest are here. The numbers mean what they mean in motion.js (hands from the hips, feet on the ground).
+import { INSTRUMENTS, playing, withInstrument } from './instruments.js';
 import * as THREE from 'three';
 import { MOVES, stance } from './motion.js';
 import { SEAT } from './life.js';
@@ -202,8 +203,12 @@ for (const [name, make] of Object.entries(TOOLS)) if (!OLD[name]) EXTRA['work' +
 /** the part name of a tool: the townsfolk's own where they have it (the bow's string draws back), else ours */
 export const toolPart = (tool) => (tool ? (OLD[tool] ? 'extra:' + OLD[tool] : TOOLS[tool] ? 'extra:work' + tool : null) : null);
 const HELD = new Set([...GEAR.arms, ...GEAR.hands, 'offdirk', 'staff', 'orbstaff', 'quiver', 'spear', 'tome', 'sewing', 'openbook', 'rod', 'spoon', 'quill', 'tray', 'cloth', 'tobaccopipe', 'meal', 'bread']);
+/** What a skill looks like: a life skill's work (WORK), or 'play:' and an instrument. */
+export const workOf = (skill) => WORK[skill] ?? (skill?.startsWith('play:') && INSTRUMENTS[skill.slice(5)] ? { doing: playing(skill.slice(5)).name, music: true } : null);
+/** somebody made of parts with their hands free for an instrument, and playing it */
+export function atPlay(who, k) { const d = playing(k); return withInstrument({ ...who, held: 'none', carry: false, sheathes: false, pose: undefined, still: undefined, parts: [...who.parts.filter((x) => !(x.startsWith('extra:') && HELD.has(x.slice(6)))), ...[d.tool, d.also].filter(Boolean)] }, k); }
 /** somebody made of parts as they stand to work: whatever they hold put away, the tool of the trade in hand */
-export function atWork(who, skill) { const W = WORK[skill]; if (!W) return null; const tool = toolPart(W.tool);
+export function atWork(who, skill) { if (skill?.startsWith('play:')) return atPlay(who, skill.slice(5)); const W = WORK[skill]; if (!W) return null; const tool = toolPart(W.tool);
   return { ...who, held: W.tool === 'bow' ? 'bow' : 'none', carry: false, sheathes: false, pose: undefined, still: undefined, parts: [...who.parts.filter((x) => !(x.startsWith('extra:') && HELD.has(x.slice(6)))), ...(tool && !who.parts.includes(tool) ? [tool] : [])] }; }
 
 const COLOURS = { wood: '#7a5638', metal: '#a4aab4', leather: '#5a3e2c', linen: '#e8dcc0', accent: '#8c3434', trim: '#c9a24c', glow: '#a8eaff' };

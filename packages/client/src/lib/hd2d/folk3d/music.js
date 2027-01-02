@@ -28,6 +28,8 @@ export const ACTS = {
 };
 /** settings from before the piano: what stands in its place there is a harp or a zither */
 const OLD = (style) => !['western', 'twenties', 'modern', 'cyber', 'space', 'victorian'].includes(style);
+/** Somebody who plays alone, by the setting their clothes are of: their own instrument, or one of the setting that is easily carried. */
+export function soloFor(set, own, name = '') { const style = ACTS[set] ? set : /cyber|neon/.test(set ?? '') ? 'cyber' : /space|star|scifi/.test(set ?? '') ? 'space' : /modern/.test(set ?? '') ? 'modern' : 'medieval', light = ACTS[style].street.filter((a) => a.length === 1 && !WIDE[a[0]]).map((a) => a[0]); let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return { style, k: own ?? light[h % light.length] ?? 'lute' }; }
 /** how much floor a player takes up from side to side; those who sit at something large stand at the back */
 const WIDE = { drumkit: 1.45, buckets: 1.1, taiko: 1.0, barrelorgan: 0.9, keyboard: 1.05, padrig: 1.0, doublebass: 0.95, guqin: 1.2, guzheng: 1.35, gayageum: 1.3, geomungo: 1.3, koto: 1.4, qanun: 1.05, lightharp: 0.9, greatharp: 0.9, theremin: 0.95, cello: 0.9, viol: 0.9, steelpan: 0.85, tanggu: 0.8, trombone: 0.85 };
 export const widthOf = (k) => WIDE[k] ?? 0.75;
@@ -53,6 +55,7 @@ export function bandPlace(pl, { drinks = false, r = 0.5, platform = true, most =
   const old = OLD(style);
   const F = (pl?.floors || []).find((q) => q.f === 0); if (!F?.rooms) return null; const props = F.props || [], of = (...t) => props.find((p) => t.includes(p.type)), piano = of('piano') ?? null, booth = of('djbooth') ?? null, stage = of('stage'), band = of('band');
   if (stage) return { kind: 'stage', zone: { x: stage.x, y: stage.y, w: stage.w, h: stage.h, up: 0.325, turn: stage.rot, on: 1 }, piano: null, booth: null, hides: [] };
+  if (booth && ['twenties', 'western', 'victorian'].includes(style)) return { kind: 'piano', piano: booth, hides: [] };   // before there were decks, a piano stands there
   if (booth) return { kind: 'booth', booth, piano: null, hides: [] };
   if (band) { const d = FRONT[band.rot] ?? FRONT[0], x = band.x + Math.min(0, d[0]), y = band.y + Math.min(0, d[1]); return { kind: 'stage', zone: { x, y, w: band.w + Math.abs(d[0]), h: band.h + Math.abs(d[1]), up: 0, turn: band.rot }, piano, booth: null, hides: old && piano ? [band, piano] : [band] }; }
   if (!drinks) return piano && !old ? { kind: 'piano', piano, hides: [] } : null;
@@ -63,11 +66,13 @@ export function bandPlace(pl, { drinks = false, r = 0.5, platform = true, most =
   for (const d of F.doors || []) { const [way, x, y] = String(d.e || '').split(',').map((v, i) => (i ? +v : v)); if (way === 'h') for (const c of [[x, y], [x, y - 1]]) doorway.add(key(...c)); else if (way === 'v') for (const c of [[x, y], [x - 1, y]]) doorway.add(key(...c)); }
   for (const q of Array.isArray(pl.doorX) ? pl.doorX : [pl.doorX]) if (q !== undefined) for (const dy of [0, 1]) doorway.add(key(q, dy));
   const inR = (x, y) => x >= R.x0 && x <= R.x1 && y >= R.y0 && y <= R.y1, free = (x, y) => inR(x, y) && !shut.has(key(x, y)), cells = []; for (let y = R.y0; y <= R.y1; y++) for (let x = R.x0; x <= R.x1; x++) if (free(x, y)) cells.push([x, y]);
-  /** everything still reached from everything else with these cells shut */
-  const whole = (gone) => { const left = cells.filter(([x, y]) => !gone.has(key(x, y))); if (left.length < 6) return false; const seen = new Set([key(...left[0])]), q = [left[0]]; for (let i = 0; i < q.length; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = q[i][0] + dx, y = q[i][1] + dy, k = key(x, y); if (free(x, y) && !gone.has(k) && !seen.has(k)) { seen.add(k); q.push([x, y]); } } return seen.size === left.length; };
+  /** the floor still hangs together with these cells shut: at most a nook of three cells is cut off, and no doorway */
+  const whole = (gone) => { const left = cells.filter(([x, y]) => !gone.has(key(x, y))); if (left.length < 6) return false; const seen = new Set(), parts = [];
+    for (const c of left) { if (seen.has(key(...c))) continue; seen.add(key(...c)); const q = [c]; for (let i = 0; i < q.length; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = q[i][0] + dx, y = q[i][1] + dy, k = key(x, y); if (free(x, y) && !gone.has(k) && !seen.has(k)) { seen.add(k); q.push([x, y]); } } parts.push(q); }
+    parts.sort((a, b) => b.length - a.length); const nooks = parts.slice(1).flat(); return nooks.length <= 3 && !nooks.some((c) => doorway.has(key(...c))); };
   const spot = (w, h) => { let best = null, bs = -1; for (let y = R.y0; y + h - 1 <= R.y1; y++) for (let x = R.x0; x + w - 1 <= R.x1; x++) { let ok = true; const gone = new Set(); for (let j = 0; j < h && ok; j++) for (let i = 0; i < w && ok; i++) { const k = key(x + i, y + j); if (!free(x + i, y + j) || doorway.has(k)) ok = false; gone.add(k); } if (!ok) continue;
       // against the back wall first, in a corner next, with somebody able to stand in front of it, away from the street door
-      let front = 0; for (let i = 0; i < w; i++) if (free(x + i, y - 1)) front++; if (!front) continue; const s = (y + h - 1 === R.y1 ? 3 : 0) + (x === R.x0 || x + w - 1 === R.x1 ? 1.5 : 0) + front / w + Math.min(3, y * 0.4) + ((x * 7 + y * 3) % 5) * 0.1; if (s > bs && whole(gone)) { bs = s; best = { x, y, w, h, up: 0, turn: 0 }; } } return best; };
+      let front = 0; for (let i = 0; i < w; i++) if (free(x + i, y - 1)) front++; if (!front) continue; const s = (y + h - 1 === R.y1 ? 3 : 0) + (x === R.x0 || x + w - 1 === R.x1 ? 1.5 : 0) + front / w + Math.min(3, y * 0.4) + ((x * 7 + y * 3) % 5) * 0.1 - (Array.from({ length: w }, (_, i) => doorway.has(key(x + i, y + h)) || doorway.has(key(x + i, y + h + 1))).some(Boolean) ? 2.5 : 0); if (s > bs && whole(gone)) { bs = s; best = { x, y, w, h, up: 0, turn: 0 }; } } return best; };
   const roomy = cells.length; let zone = null, raised = false;
   if (roomy >= 26) { zone = spot(3, 2); raised = !!zone && platform && r < 0.6; } if (!zone && roomy >= 16) zone = spot(2, 2) ?? spot(2, 1); if (!zone && roomy >= 9) zone = spot(1, 1);
   if (most === 1 && roomy >= 9) { zone = spot(1, 1); raised = false; }
@@ -78,9 +83,9 @@ export function bandPlace(pl, { drinks = false, r = 0.5, platform = true, most =
 export function bandIn(place, style, r) { if (!place) return []; const out = [], { piano, booth, zone } = place;
   const old = OLD(style), noPiano = !piano || old ? ['grandpiano'] : [];
   const sitAt = (p) => { const d = FRONT[p.rot] ?? FRONT[0]; return { k: 'grandpiano', x: p.x + p.w / 2 + d[0] * 0.56, y: p.y + p.h / 2 + d[1] * 0.56, up: 0, turn: (p.rot + 2) % 4, seat: 0.5 }; };
-  if (booth) { const d = FRONT[booth.rot] ?? FRONT[0]; return [{ k: 'djdeck', x: booth.x + booth.w / 2 - d[0] * 0.4, y: booth.y + booth.h / 2 - d[1] * 0.4, up: 0, turn: booth.rot }]; }
+  if (booth) { const d = FRONT[booth.rot] ?? FRONT[0]; return [{ k: 'djdeck', x: booth.x + booth.w / 2 - d[0] * 0.4, y: booth.y + booth.h / 2 - d[1] * 0.4, up: 0.3, turn: booth.rot }]; }
   if (place.kind === 'piano') return old ? [] : [sitAt(piano)];
-  const across = zone.turn % 2 === 0, W = across ? zone.w : zone.h, D = across ? zone.h : zone.w, act = actFor(style, place.kind === 'stage' || W >= 3 ? 'stage' : 'tavern', r, { most: W >= 3 || place.kind === 'stage' ? 4 : W >= 2 ? 2 : 1, width: D >= 2 ? W * 1.7 : W + 0.25, skip: noPiano }); if (!act) return piano && !old ? [sitAt(piano)] : [];
+  const across = zone.turn % 2 === 0, W = across ? zone.w : zone.h, D = across ? zone.h : zone.w, act = actFor(style, place.kind === 'stage' || W >= 3 ? 'stage' : 'tavern', r, { most: place.kind === 'stage' || W >= 4 ? 4 : W >= 3 ? 3 : W >= 2 ? 2 : 1, width: D >= 2 ? W * 1.7 : W + 0.25, skip: noPiano }); if (!act) return piano && !old ? [sitAt(piano)] : [];
   if (act.includes('grandpiano')) out.push(sitAt(piano)); const d = FRONT[zone.turn] ?? FRONT[0], side = [-d[1], d[0]], cx = zone.x + zone.w / 2, cy = zone.y + zone.h / 2;
   for (const q of lineUp(act.filter((k) => k !== 'grandpiano'), W - 0.2)) { const f = D >= 2 ? (q.back === 0.5 ? 0 : q.back ? -0.42 : 0.45) : 0; out.push({ k: q.k, x: cx + side[0] * q.x + d[0] * f, y: cy + side[1] * q.x + d[1] * f, up: zone.up || 0, turn: zone.turn }); }
   return out; }
