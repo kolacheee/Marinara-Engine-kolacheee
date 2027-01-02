@@ -30,12 +30,26 @@ export function subSetting(setting, variant) {
   return sub ? { setting: sub[0], variant: variant || sub[1] } : { setting, variant: variant || null };
 }
 
+const OWN_SURFACES = {   // (textures are warm already: the tints take the red out, or the warm lamps and bloom turn them orange)
+  western: { wall: 'm/wood_v', floor: 'm/board', wallTint: 0xc4c6c8, floorTint: 0xc8c6c2, cap: 0x3a3028 },
+  victorian: { wall: 'm/brick_a', floor: 'm/setts', wallTint: 0x9c9a9a, floorTint: 0x9a9894, cap: 0x222020 },
+  norse: { wall: 'm/wood_v', floor: 'm/dirt', wallTint: 0x9a9c9c, floorTint: 0xb4aca0, cap: 0x2c2620, stone: { wall: 'm/stone_big', wallTint: 0x98a4aa } },
+  arabian: { wall: 'm/plaster_ochre', floor: 'm/pave', wallTint: 0xf2eadc, floorTint: 0xf0e0c8, cap: 0x7a6248 },
+  pirate: { wall: 'm/board', floor: 'm/floor_wood', wallTint: 0xb8bcc0, floorTint: 0xbcbcbc, cap: 0x302820 },
+};
+
 const mix = (a, b, t) => (a === undefined ? a : new THREE.Color(a).lerp(new THREE.Color(b), t).getHex());
 const tint = (look, wall, floor, tw, tf = tw) => ({ ...look, wallTint: mix(look.wallTint ?? 0xffffff, wall, tw), floorTint: mix(look.floorTint ?? 0xffffff, floor, tf) });
 
 /** A look's colours and light under a sub-setting's layer. */
-export function variantLook(look, variant) {
+export function variantLook(look, variant, tex, setId = '') {
+  const stoneSet = /crypt|temple|catacomb/.test(setId);
   if (!variant) return look;
+  // a built place of its own kind gets its own walls and floor, not the family's with a tint: plank walls in the Wild
+  // West, soot-dark brick in a Victorian cellar, timber and turf in a Norse hall, plastered sandstone in an Arabian one, a
+  // ship's boards in a pirate hold (caves and stations keep their rock and hull)
+  const own0 = !look.cave && !look.station && !look.land && tex && OWN_SURFACES[variant], own = own0 && (own0.stone && stoneSet ? { ...own0, ...own0.stone } : own0);   /* a Norse barrow or temple is stone, its halls timber */
+  if (own) look = { ...look, wall: () => tex(own.wall), floor: () => tex(own.floor), wallTint: own.wallTint, floorTint: own.floorTint, ...(own.cap ? { cap: own.cap } : {}) };
   const amb = (c, k = 1) => [c, look.amb?.[1] ?? 0x201a14, (look.amb?.[2] ?? 1) * k];
   switch (variant) {
     case 'overgrown': return { ...tint(look, 0x7e9468, 0x6e8058, .28, .32), amb: amb(mix(look.amb?.[0] ?? 0xa0a090, 0xa8c890, .4)), fog: 0x050905 };
@@ -43,11 +57,11 @@ export function variantLook(look, variant) {
     case 'flooded': return { ...tint(look, 0x5a7068, 0x3a4c48, .3, .5), amb: amb(0x90b0b0, .95), fog: 0x040a0a, liquid: 0x2a4a44 };
     case 'haunted': return { ...tint(look, 0x8a8a9c, 0x7a7a88, .3), amb: amb(0x9aa0c8, .85), lamp: 0xb8d0ff, fog: 0x0a0a12 };
     case 'derelict': return { ...tint(look, 0x6a6a70, 0x5a5a60, .25), amb: amb(0x8a7070, .6), lamp: 0xff4030, strips: 0x602018, derelict: true };
-    case 'western': return { ...tint(look, 0xc89a6a, 0xa07a50, .4), amb: amb(0xd0b090), lamp: 0xffa860 };
-    case 'victorian': return { ...tint(look, 0x8a5e4c, 0x5a4a40, .3), amb: amb(0xb0a090, .9), lamp: 0xffd8a0, fog: 0x0a0806 };
-    case 'norse': return { ...tint(look, 0x8a6a4a, 0x6a5a48, .35), amb: amb(0xb09878), lamp: 0xffa050 };
-    case 'arabian': return { ...tint(look, 0xe8c890, 0xd8b080, .4), amb: amb(0xd8c0a0, 1.05), lamp: 0xffb060 };
-    case 'pirate': return { ...tint(look, 0x7a5a3a, 0x6a5034, .3), amb: amb(0xa0a890), liquid: 0x1a5a6a };
+    case 'western': return { ...(own ? look : tint(look, 0xc89a6a, 0xa07a50, .4)), amb: amb(0xc4c0b4), lamp: 0xffb878 };
+    case 'victorian': return { ...(own ? look : tint(look, 0x8a5e4c, 0x5a4a40, .3)), amb: amb(0xb0a090, .9), lamp: 0xffd8a0, fog: 0x0a0806 };
+    case 'norse': return { ...(own ? look : tint(look, 0x8a6a4a, 0x6a5a48, .35)), amb: amb(0xa8a49c), lamp: 0xffa860 };
+    case 'arabian': return { ...(own ? look : tint(look, 0xe8c890, 0xd8b080, .4)), amb: amb(0xd0c8b8, 1.05), lamp: 0xffc080 };
+    case 'pirate': return { ...(own ? look : tint(look, 0x7a5a3a, 0x6a5034, .3)), amb: amb(0xa0a890), liquid: 0x1a5a6a };
     case 'japanese': return { ...tint(look, 0xd8c8a8, 0x9a8468, .2), lamp: 0xffc890 };
     case 'korean': return { ...tint(look, 0xe0d0b8, 0xa08a70, .2), lamp: 0xffc890 };
     default: return look;
@@ -170,6 +184,24 @@ export function dressVariant(ctx) {
         const f = new THREE.Mesh(new THREE.SphereGeometry(.025, 6, 4), flame); f.scale.y = 1.8; f.position.set(.5, .2, .5); f.userData.noShadow = true; add(f, x, y);
         addLight?.(x + .5, .5, y + .5, .8, 3, 0x8ab4ff, 1);
       }
+    }
+  } else if (variant === 'western' && (ctx.cave || /^cave_/.test(map.set || ''))) {
+    // a Wild West cave is a worked mine: ore carts, lantern posts, stacked pit props and crates of blasting powder
+    const wood = mat(0x6a4a2e), dark = mat(0x3a2818), iron = mat(0x3a3a3c, { rough: .6 }), ore = mat(0x8a6a50), red = mat(0x8a2a20), glass = mat(0xffd8a0, { emissive: 0xffb060, glow: 1.5 });
+    const pieces = [
+      (g) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.7, .34, .46), iron); b.position.y = .32; g.add(b); const o = new THREE.Mesh(new THREE.DodecahedronGeometry(.2, 0), ore); o.position.y = .5; o.scale.set(1.4, .6, 1); g.add(o);   // an ore cart
+        for (const [wx, wz] of [[-.24, -.24], [.24, -.24], [-.24, .24], [.24, .24]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .05, 10), dark); w.rotation.x = Math.PI / 2; w.position.set(wx, .1, wz); g.add(w); } },
+      (g, x, y) => { const p = new THREE.Mesh(new THREE.BoxGeometry(.1, 1.5, .1), wood); p.position.y = .75; g.add(p); const arm = new THREE.Mesh(new THREE.BoxGeometry(.3, .06, .06), wood); arm.position.set(.12, 1.42, 0); g.add(arm);   // a lantern post
+        const l = new THREE.Mesh(new THREE.BoxGeometry(.1, .14, .1), glass); l.position.set(.24, 1.3, 0); g.add(l); addLight?.(x + .74, 1.3, y + .5, 1.2, 4, 0xffb060, 1); },
+      (g) => { for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .9, 6), wood); t.rotation.z = Math.PI / 2; t.position.set(0, .06 + Math.floor(k / 3) * .11, -.13 + (k % 3) * .13 + (k >= 3 ? .06 : 0)); g.add(t); } },   // stacked pit props
+      (g) => { const c = new THREE.Mesh(new THREE.BoxGeometry(.46, .3, .34), wood); c.position.y = .15; g.add(c); const band = new THREE.Mesh(new THREE.BoxGeometry(.48, .07, .36), red); band.position.y = .22; g.add(band); },   // blasting powder
+    ];
+    let n = 0;
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
+      if (!floor(x, y) || P(x, y) >= 0 || hash(x, y, 701) > .06) continue;
+      if (!(solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1))) continue;   // against a wall, out of the way
+      const g = new THREE.Group(); pieces[n++ % pieces.length](g, x, y); g.position.set(.5, 0, .5); g.rotation.y = Math.floor(hash(x, y, 702) * 4) * Math.PI / 2;
+      g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); add(g, x, y);
     }
   } else if (variant === 'derelict') {
     const cable = mat(0x1a1a1c), red = mat(0x601010, { emissive: 0xff2010, glow: 1.6 });

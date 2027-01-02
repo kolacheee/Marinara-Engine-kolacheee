@@ -155,7 +155,7 @@ export async function mountDungeon3d(host, opts) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
   await preloadGLB(['barrel', 'chest', 'brazier', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
   const sub = subSetting(opts.setting, opts.map?.variant || opts.variant); opts = { ...opts, setting: sub.setting };   /* a sub-setting's kit (a zombie city, the Wild West) draws from its family's sets, under its own layer (variant.js) */
-  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = variantLook((map.look && landLook(map.look, { season: opts.season, hour: opts.hour, words: map.words }, { tex, owTex, ground: groundLayer })) || lookOf(map.set, opts.setting, map.style, map, opts.site), map.look ? null : sub.variant), rnd = rngOf(map.seed || 1);
+  const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = variantLook((map.look && landLook(map.look, { season: opts.season, hour: opts.hour, words: map.words }, { tex, owTex, ground: groundLayer })) || lookOf(map.set, opts.setting, map.style, map, opts.site), map.look ? null : sub.variant, tex, map.set), rnd = rngOf(map.seed || 1);
   const house = look.house, links = opts.site?.links || [], linkAt = new Map(links.map((l) => [l.y * MW + l.x, l]));
   if (house) await preloadGLB(houseModels(map.set, house.kit));
   const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
@@ -703,7 +703,7 @@ export async function mountDungeon3d(host, opts) {
   else if (high.length) { const built = applyCut; applyCut = (cut, at) => { built(cut, at); for (const h of high) squash(h, squashes(h, cut) && (!at || Math.abs(h.x - at.x) <= 3)); }; }
 
   // ---------- light ----------
-  const { hangers } = dressVariant({ scene, map, G, solid, P, hash, addLight, variant: map.look ? null : sub.variant, wh: look.wh || WH }); if (typeof window !== "undefined") window.__hangers = hangers;
+  const { hangers } = dressVariant({ scene, map, G, solid, P, hash, addLight, variant: map.look ? null : sub.variant, wh: look.wh || WH, cave: !!look.cave }); if (typeof window !== "undefined") window.__hangers = hangers;
   scene.add(new THREE.HemisphereLight(look.amb[0], look.amb[1], look.amb[2] * (map.drawnProps && !look.land ? 3.6 : 2.4)));
   scene.add(new THREE.AmbientLight(look.amb[0], look.amb[2] * .8));
   const key = new THREE.DirectionalLight(look.sun ? look.sun[0] : look.station ? 0xe0ecff : 0x9aa8e0, look.sun ? look.sun[1] : look.station ? 1.1 : look.cave ? .9 : .55); key.castShadow = !low; key.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
