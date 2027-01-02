@@ -877,7 +877,7 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   if (arcs.length > 0) {
     sections.push(
       `<companion_stories_secret>`,
-      `What each companion carries with them. Let it colour what they notice, want and avoid, and let it meet the main story now and then; they tell it a piece at a time, to someone they trust.`,
+      `Each companion's personal story. Let it shape what they notice, want and avoid, and let it connect to the main story now and then. A companion reveals their story a piece at a time, and only to someone they trust.`,
       ...arcs.map((arc) => `${arc.name}: ${[arc.arc, arc.goal ? `Wants: ${arc.goal}` : ""].filter(Boolean).join(" ")}`),
       `</companion_stories_secret>`,
     );
@@ -887,7 +887,7 @@ export function buildGmSystemPrompt(ctx: GmPromptContext): string {
   if (campaignPlanLines.length > 0) {
     sections.push(
       `<campaign_plan_secret>`,
-      `The shape of the campaign: draw jobs, trouble and people from it before inventing new ones, and let its groups act on what they want whether the party watches or not. Leave clocks and seeds alone only when the game is meant to stay chill, domestic, or low-pressure.`,
+      `The campaign plan. Take jobs, trouble and people from it before inventing new ones, and let its groups act on their goals whether or not the party is watching. Ignore its clocks and seeds only when the game is meant to stay relaxed, domestic or low-pressure.`,
       ...campaignPlanLines,
       `</campaign_plan_secret>`,
     );
@@ -3169,7 +3169,7 @@ export function setupStoryPromptText(world: GameWorld | null | undefined, writte
   );
   return [
     `<written_story>`,
-    `This world comes with its own story, already written. The game plays it by itself, scene by scene, and gives you each part when it is due.`,
+    `This world has a story that is already written. The Engine runs it scene by scene and gives you each part when it is due.`,
     ...(opening.length ? [`How it begins:`, ...told(opening, 2000)] : []),
     ...(quests.length
       ? [

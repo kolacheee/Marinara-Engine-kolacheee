@@ -440,7 +440,7 @@ export function createGameShips(db: DB) {
     if (action.action === "trader" || action.action === "recall")
       return trade(chatId, meta, world, ship, action.action);
     if (ship.trader && action.action !== "rename" && action.action !== "character")
-      return new GameRouteRefusal(409, { error: "It sails for the company's trade. Take it back first." });
+      return new GameRouteRefusal(409, { error: "This ship is carrying the company's trade. Take the ship back first." });
     if (action.action === "rename") {
       const name = shipNameClean(action.name);
       await chats.patchMetadata(chatId, (current) => ({
@@ -895,23 +895,23 @@ export function createGameShips(db: DB) {
     const cart = (company.carts ?? []).find((each) => each.ship?.id === ship.id);
     let line: string;
     if (what === "trader") {
-      if (ship.trader) return new GameRouteRefusal(409, { error: "It already sails for the company's trade." });
+      if (ship.trader) return new GameRouteRefusal(409, { error: "This ship already carries the company's trade." });
       const { port } = await where(chatId, meta, world);
       if (!port) return new GameRouteRefusal(409, { error: "A ship can be handed to the trade only in a port." });
       if (shipContractsFromMetadata(meta).length)
         return new GameRouteRefusal(409, { error: "Deliver or drop the contracts aboard first." });
       if (shipState(ship) === "crippled")
-        return new GameRouteRefusal(409, { error: "It can't sail until it is repaired." });
+        return new GameRouteRefusal(409, { error: "This ship can't sail until it is repaired." });
       company.carts = [
         ...(company.carts ?? []).filter((each) => each.ship?.id !== ship.id),
         shipTradeCart(ship, port.id),
       ];
       line = `handed the ${shipCalled(ship)} to the company's trade in ${port.name}; it carries goods for the company in lieu of a cart`;
     } else {
-      if (!ship.trader) return new GameRouteRefusal(409, { error: "It already sails with the party." });
-      if (cart?.trip) return new GameRouteRefusal(409, { error: `It is at sea on the way to ${cart.trip.toName}.` });
+      if (!ship.trader) return new GameRouteRefusal(409, { error: "This ship already sails with the party." });
+      if (cart?.trip) return new GameRouteRefusal(409, { error: `This ship is at sea on the way to ${cart.trip.toName}.` });
       if (cart && place?.id !== cart.placeId)
-        return new GameRouteRefusal(409, { error: "The party must be where the ship lies to take it back." });
+        return new GameRouteRefusal(409, { error: "The party must be where the ship is docked to take it back." });
       company.carts = (company.carts ?? []).filter((each) => each.ship?.id !== ship.id);
       line = `took the ${shipCalled(ship)} back from the company's trade`;
     }
@@ -1027,7 +1027,7 @@ export function createGameShips(db: DB) {
       await chats.patchMetadata(chatId, { gameShipContracts: rest, gameActsPending: told(line) });
       return { line };
     }
-    if (port?.id !== one.to) return new GameRouteRefusal(409, { error: `Deliver it at ${one.toName}.` });
+    if (port?.id !== one.to) return new GameRouteRefusal(409, { error: `Deliver this contract at ${one.toName}.` });
     const money = await gameHomeMoney(db, chatId);
     if (!money) return new GameRouteRefusal(409, { error: "This game has no money to be paid in." });
     const earned = shipContractPay(one, dayOf(meta));
