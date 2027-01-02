@@ -323,7 +323,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   /* an eastern temple's wall stands clear: a house lot that runs up to its court is left as yard (eastern panel r12 2027-01-02: a street house broke through the temple's south wall, the temple way ran into its back) */
   if (XK?.paper && P.gen2 && P.apr) { const wid = new Set(G2B.filter((b) => b.role === 'worship' || b.type === 'temple').map((b) => b.id)), hit = new Set();
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.g[i] !== 'lot' || lotId[i] < 0) continue; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (inG(X, Y) && P.g[I(X, Y)] === 'yardC' && wid.has(P.apr[I(X, Y)])) hit.add(lotId[i]); } }
-    for (const id of hit) dropLot.add(id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && hit.has(lotId[i])) P.g[i] = 'yard'; }
+    for (const id of hit) dropLot.add(id); for (let i = 0; i < MW * MH; i++) if (P.g[i] === 'lot' && hit.has(lotId[i])) P.g[i] = 'out'; }   /* open ground, not a walled pen (eastern panel r13) */
   if (XK?.paper && (P.rank | 0) === 0 && P.gen2 && P.apr) for (const b of G2B) { if (!b.apron || b.apron === 'market' || b.apron === 'tenter') continue;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = I(x, y); if (P.apr[i] !== b.id || P.g[i] !== 'yardC') continue; const dx = Math.max(b.x0 - x, x - (b.x0 + b.W - 1), 0), dy = Math.max(b.y0 - y, y - (b.y0 + b.H - 1), 0); if (Math.max(dx, dy) > 1) { P.g[i] = 'yard'; P.apr[i] = -1; } } }
   // a lane that leads nowhere goes back to grass (modern panels r12-r14 2026-12-31: lanes and paved strips ending in open grass): a way cell with one way
