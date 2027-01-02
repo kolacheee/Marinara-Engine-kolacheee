@@ -2006,7 +2006,10 @@ const capabilityPackageManifestBaseSchema = z
 // 1.956: a world says when its games begin (`edits.begins`: the day of the year and the hour).
 // 1.957: `raised` on the `invoke` of `cya` (rows that better an invocation, each once a fight).
 // 1.958: `blows` on `combat.attackRoll.aims` (a way to attack only up close, or only with what shoots).
-export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 958 } as const);
+// 1.959: a settlement nobody lives in any more (`abandoned` on `edits.places` and `edits.added`).
+// 1.960: the look "park" of a map made by hand (WORLD_PLACE_LOOKS).
+// 1.961: a `figure` can be an animal and nothing more, "beast:dog" (WORLD_BEAST_FIGURES).
+export const supportedCapabilityApi = Object.freeze({ major: 1, minor: 961 } as const);
 
 const capabilityApiVersionSchema = z
   .object({

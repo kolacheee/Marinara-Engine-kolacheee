@@ -111,6 +111,9 @@ const LOOK_CLIMATE: Partial<Record<WorldGroundLook, { t: number; wet: number }>>
 };
 const WATER_LOOKS = new Set<WorldGroundLook>(["sea", "lake", "toxic_water"]);
 const BUILT_LOOKS = new Set<WorldGroundLook>(["suburb", "city", "industry", "slums", "ruins"]);
+/** Words for a place with a hull round it. */
+const ABOARD =
+  /\b(?:(?:colony|generation|sleeper|seed|ark|world|star|space) ?ships?|starships?|spaceships?|(?:space|orbital|deep[- ]space|relay) stations?|orbital habitats?|lower decks?|(?:decks?|levels?) of (?:a|the) ship)\b/iu;
 const SPACE_LOOKS = new Set<WorldGroundLook>(["space", "nebula", "asteroids", "gravity_well"]);
 const SANDY_LOOKS = new Set<WorldGroundLook>(["desert", "scrub", "wasteland", "plains", "craters"]);
 const LOOK_METRES: Partial<Record<WorldGroundLook, number>> = { mountains: 2600, hills: 700 };
@@ -342,7 +345,12 @@ function climateAt(game: GameWorld, cell: number): WorldClimate {
     // A colony stands on its planet's ground, under its planet's sky (owner, 2027-01-01); a habitat, a gas giant's
     // floating town and a dome on an airless rock are sealed in, and space goes on round them.
     const world = game.world.places.find((place) => place.layer === "world" && place.at.x === x && place.at.y === y);
-    const planet = world && worldPlanetTypes(game.world.places, game.world.seed).get(world.id);
+    // A ship or a station is sealed in as well, whatever size its maker gave it (Sonnet builder playtest, 2027-01-01: a
+    // colony ship had the mild, wet spring of a planet).
+    const aboard =
+      (world && ABOARD.test(`${world.name}. ${world.note ?? ""}`)) ||
+      (game.edits?.onlyMade && ABOARD.test(game.brief.premise));
+    const planet = !aboard && world && worldPlanetTypes(game.world.places, game.world.seed).get(world.id);
     const sky = planet ? WORLD_PLANET_CLIMATE[planet] : null;
     if (sky) return { ...base, ...sky, coast: planet === "ocean", km };
     const star = game.world.places.some(

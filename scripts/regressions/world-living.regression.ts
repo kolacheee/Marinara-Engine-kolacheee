@@ -118,7 +118,7 @@ for (const kit of kits) {
       assert.ok(war.day - warning.day >= WORLD_PLAY_BUILD_UP * WORLD_STEP_DAYS, `${what}: a season of tension first`);
     }
     // the fingerprint pins the original kits; the sub-setting kits (zombie, frozen, flooded, haunted) come after it
-    if (!["zombie_outbreak", "nuclear_winter", "drowned_world", "gothic_horror", "small_town_horror", "wild_west", "feudal_japan", "derelict_space", "victorian", "norse_saga", "arabian_nights", "pirate_isles"].includes(kit.id))
+    if (!["zombie_outbreak", "nuclear_winter", "drowned_world", "gothic_horror", "small_town_horror", "wild_west", "feudal_japan", "joseon_korea", "derelict_space", "victorian", "norse_saga", "arabian_nights", "pirate_isles"].includes(kit.id))
     fingerprint.update(
       JSON.stringify([
         what,
@@ -135,7 +135,7 @@ for (const kit of kits) {
 assert.ok(wars > 0, "turbulent worlds do come to blows");
 assert.equal(
   fingerprint.digest("hex"),
-  "d10d5695209c8b73b953429a970b7da706769e1916f8e50a9223758b8c375bf6",
+  "59674461598517c98f59717d8a91a632a3eb8a29cb273eb2034e9a2dde058268",
   "the living world is deterministic; regenerate this only for an intended engine change (and bump the generator version)",
 );
 

@@ -6,11 +6,11 @@
 // there), from the place's own stream, so they are the same people on every read.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
-import { worldAnimalFigure, worldAnimalPeople } from "./animal-figures.js";
+import { WORLD_ANIMAL_FIGURES, worldAnimalFigure, worldAnimalPeople, worldBeastFigure } from "./animal-figures.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed, type WorldEdits } from "./edits.js";
 import { WORLD_HOLD_KINDS, WORLD_HOLD_NAMES } from "./hold-kinds.js";
-import { worldSpareNames } from "./person-names.js";
+import { worldSpareNames, worldTitleSex } from "./person-names.js";
 import {
   worldCastFates,
   worldEventWoe,
@@ -286,9 +286,10 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
   const from = worldStream(draw.seed, "from", draw.id);
   const arrivals = worldTownChronicle(game, settlement.id)?.arrivals ?? [];
   const newcomers = new Map<string, WorldNewcomer>();
-  const count = edits?.onlyMade
-    ? 0
-    : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
+  const count =
+    edits?.onlyMade || settlement.abandoned
+      ? 0
+      : Math.max(worldCastSize(place, settlement), place === settlement && place.hold ? 9 : 0);
   for (let index = 0; index < count; index++) {
     // Most are of the place's own people; some came from elsewhere, mostly from near by.
     const newcomer = place.hold ? undefined : worldNewcomer(game, settlement, arrivals, from);
@@ -381,9 +382,16 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     if (added.placeId !== place.id) continue;
     const drawn = worldStream(seed, "cast-by-hand", added.id);
     const said = [added.name, added.role, added.look, added.manner].filter(Boolean).join(" ");
-    const sex = added.sex ?? sexTold(said);
+    const sex =
+      added.sex ?? worldTitleSex(added.name) ?? sexTold(said) ?? sexSpoken([added.manner, added.wants, added.secret]);
     const age = pick(words.ages, drawn);
-    const species = added.species?.trim();
+    // (a puppy whose maker gave it the job "puppy" and the figure of a dog was told as a middle-aged woman with a shaved
+    // head: Sonnet builder playtest, 2027-01-02)
+    const drawnAs = worldBeastFigure(added.figure) ?? added.figure;
+    const species =
+      added.species?.trim() ||
+      (worldAnimalFigure(added.role) ? added.role!.trim() : undefined) ||
+      (drawnAs && WORLD_ANIMAL_FIGURES.includes(drawnAs) ? drawnAs : undefined);
     people.push({
       byHand: true,
       ...(sex ? { sex } : {}),
@@ -430,7 +438,16 @@ const TOLD_WOMAN =
   /\b(?:wom[ae]n|girl|widow|wife|mother|grandmother|sister|daughter|aunt|niece|lady|queen|princess|duchess|countess|baroness|priestess|mistress|madam|mrs|miss|ms|she|her|hers)\b/iu;
 const TOLD_MAN =
   /\b(?:m[ae]n|boy|widower|husband|father|grandfather|brother|son|uncle|nephew|lord|king|prince|duke|count|baron|mr|sir|he|him|his)\b/iu;
-function sexTold(text: string): WorldSex | undefined {
+/** Somebody else of theirs says nothing of them but by whose they are: "gives his wife flowers" is a man. */
+const OF_THEIRS =
+  /\b(his|her|my|their|your)\s+(?:\p{L}+\s+)?(?:wife|husband|mother|father|sister|brother|daughter|son|aunt|uncle|niece|nephew|grandmother|grandfather|lady|lord|queen|king|man|woman|girl|boy)\b/giu;
+/** Who a maker's sentences about somebody begin with: "He unlocks the basement at night." */
+function sexSpoken(texts: ReadonlyArray<string | undefined>): WorldSex | undefined {
+  const first = texts.flatMap((text) => text?.match(/(?:^|[.!?]\s+)(he|she)\b/iu)?.[1]?.toLowerCase() ?? [])[0];
+  return first ? (first === "he" ? "man" : "woman") : undefined;
+}
+function sexTold(told: string): WorldSex | undefined {
+  const text = told.replace(OF_THEIRS, "$1");
   const [woman, man] = [TOLD_WOMAN.test(text), TOLD_MAN.test(text)];
   return woman === man ? undefined : woman ? "woman" : "man";
 }
@@ -440,12 +457,15 @@ const CHILD_TOLD =
   /^(?:(?!\b(?:with|has|of|her|his|their|to|for|who)\b).)*\b(?:kid|child|schoolboy|schoolgirl|little (?:girl|boy)|urchin|orphan)\b/iu;
 /** The kit's word for the age those words give, when they give one and the kit has it. */
 function ageTold(text: string, ages: readonly string[]): string | undefined {
-  const told = /\bmiddle[- ]aged\b/iu.test(text)
-    ? "middle-aged"
-    : /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(text)
-      ? "old"
-      : CHILD_TOLD.test(text) || /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
-        ? "young"
+  const told = /\b(?:old|elderly|aged|ancient|grandmother|grandfather)\b/iu.test(
+    text.replace(/\bmiddle[- ]aged\b/giu, ""),
+  )
+    ? "old"
+    : CHILD_TOLD.test(text) || /\b(?:young|youth|teen\w*|girl|boy)\b/iu.test(text)
+      ? "young"
+      : // (a widow or a veteran nobody calls old or young)
+        /\b(?:middle[- ]aged|widow|widower|veteran)\b/iu.test(text)
+        ? "middle-aged"
         : undefined;
   return told && ages.includes(told) ? told : undefined;
 }
@@ -468,6 +488,8 @@ function settle(
   const sex = person.sex ?? drawn;
   const years = worldYearsOf(person.age, random);
   person.sex = sex;
+  // (Sonnet builder playtest, 2027-01-01: "Doi Kihei, shrine maiden")
+  if (sex !== "woman" && !person.byHand) person.role = person.role.replace(/\bmaiden\b/iu, "attendant");
   if (years !== undefined) person.years = years;
   if (!person.kind) {
     const home = newcomer?.place ?? settlement;
@@ -679,6 +701,8 @@ function worldArrived(
 
 /** One line telling a person apart: role, one trait, and how they look. */
 export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
+  // (whom the maker wrote is told of no people the maker never chose: a palace's court was "peoples of the borderlands",
+  // Sonnet builder playtest, 2027-01-01)
   const culture = kit.cultures.find((each) => each.id === person.culture)?.label ?? person.culture;
   return [
     person.role,
@@ -699,7 +723,11 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
             .join(", "),
         ]),
     person.family ?? "",
-    person.origin ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}` : culture,
+    person.origin
+      ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}`
+      : person.byHand
+        ? ""
+        : culture,
     person.succeeds ? worldFateText(person.succeeds) : "",
     worldPersonDrive(person),
   ]

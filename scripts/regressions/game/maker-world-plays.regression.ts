@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import {
   WORLD_GENERATOR_VERSION,
   WORLD_STARTER_KITS,
+  applyStoryTags,
   checkStoryScript,
   checkWorldBrief,
   compileGameWorld,
@@ -31,11 +32,23 @@ import {
   worldEditsSchema,
   worldKitStarted,
   worldTrip,
+  worldTownWork,
+  worldLinkBy,
+  storyChoiceQuestion,
+  storyChoiceShown,
+  storyState,
+  readStoryLedger as ledgerOf,
+  worldBuildingHasRooms,
+  worldFestivalsOn,
+  worldNobodyLives,
+  worldWaystoneWords,
   type GameWorld,
   type StoryTurnWorld,
 } from "../../../packages/shared/src/index.js";
 import { setupCardsWithPlayer } from "../../../packages/server/src/services/game/game-setup.service.js";
 import { withQuestItemsSourced } from "../../../packages/server/src/services/game/story-gifts.js";
+import { resolveGameInventoryHolder } from "../../../packages/shared/src/index.js";
+import { worldSpareNames } from "../../../packages/shared/src/features/world/person-names.js";
 import { partyKitContext } from "../../../packages/server/src/services/game/combat-encounter-context.js";
 import { storyOpeningClock } from "../../../packages/server/src/services/game/story-shift.js";
 
@@ -385,3 +398,336 @@ assert.notEqual(homeOf(1), homeOf(2));
 const hours = worldTownHoursText(streets, 15, 1, ["Nell Ruddock"]);
 assert.match(hours, /Mr\. Pettifer: the home of Mr\. Pettifer/u);
 assert.doesNotMatch(hours, /Nell Ruddock:/u);
+
+// Round 11: a quest that ends in a choice keeps its deadline while the choice stands open, and the deadline's ending comes.
+const audience = checkStoryScript(titled, {
+  storyVersion: 1,
+  quests: [
+    {
+      id: "audience",
+      title: "The audience",
+      summary: "Name the poisoner.",
+      main: true,
+      limit: { turns: 3, do: [{ ending: "late" }] },
+      steps: [{ text: "Tell the court.", done: { on: "gm" } }],
+      reward: [{ choose: "whom" }],
+    },
+  ],
+  choices: [
+    {
+      id: "whom",
+      text: "Whom do you name?",
+      options: [
+        { id: "a", text: "Name Wei", if: [{ item: "Sealed Receipt", is: ">=", count: 1 }], do: [{ ending: "named" }] },
+        { id: "b", text: "Name Lian", do: [{ ending: "named" }] },
+      ],
+    },
+  ],
+  endings: [
+    { id: "late", title: "An Empty Seal", epilogue: "Nobody was named." },
+    { id: "named", title: "Named", epilogue: "Somebody was named." },
+  ],
+});
+assert.ok(audience.ok, JSON.stringify(audience));
+const court = gameStoryFromMetadata({ gameStory: audience.story }, titled)!;
+const said: string[] = [];
+const courtTurn = (reply: string) => {
+  const turn = storyTurn(court, {
+    game: titled,
+    replies: [...said],
+    latest: said.at(-1) ?? null,
+    repliesBefore: said.length,
+    told: [],
+    day: 1,
+    party: [],
+    player: "",
+  } as unknown as StoryTurnWorld);
+  said.push(turn.prepend + applyStoryTags(reply, court, titled, turn.state, turn.tripped));
+  return turn;
+};
+courtTurn("The court waits.");
+courtTurn('[story: event="quest-audience-1"] You step forward.');
+const offered = courtTurn("You bow and say nothing.");
+assert.match(storyTurnPromptText(court, offered), /Not open to them, .*"Name Wei"/u);
+assert.equal(offered.state.ended ?? null, null);
+let last = offered;
+for (let n = 0; n < 4 && !last.state.ended; n++) last = courtTurn("You wait.");
+assert.equal(last.state.ended, "late");
+
+// Pay for "Player" is the player's, whatever they are called.
+assert.deepEqual(resolveGameInventoryHolder("Player", { player: "Clem Dawson", members: ["Ruth"] }), {
+  ok: true,
+  bag: {},
+});
+
+// Round 12: the day a clock has reached starts its event, however the nights were counted.
+const finale12 = checkStoryScript(titled, {
+  storyVersion: 1,
+  endings: [{ id: "finale", title: "Curtain", epilogue: "The curtain falls." }],
+  events: [{ id: "finale", when: { on: "day", day: 22 }, do: [{ ending: "finale" }] }],
+});
+assert.ok(finale12.ok, JSON.stringify(finale12));
+const curtain12 = gameStoryFromMetadata({ gameStory: finale12.story }, titled)!;
+const on = (clock: number) =>
+  storyTurn(curtain12, {
+    game: titled,
+    replies: ["The theater is quiet."],
+    latest: "The theater is quiet.",
+    repliesBefore: 1,
+    told: [],
+    day: 3,
+    clock,
+    party: [],
+    player: "",
+  } as unknown as StoryTurnWorld).state.ended ?? null;
+assert.equal(on(21 * 1440), null);
+assert.equal(on(22 * 1440 + 60), "finale");
+
+// A festival at the harbor of a town is that town's, and a harbor has no rooms.
+const harbor = { ...place("Millbrook"), id: "harbor", name: "Millbrook Harbor", parentId: place("Millbrook").id };
+const festive = {
+  ...titled,
+  brief: {
+    ...titled.brief,
+    festivals: [{ name: "Harbor Night", season: "spring", day: 5, place: "Millbrook Harbor" }],
+  },
+  world: { ...titled.world, places: [...titled.world.places, harbor] },
+} as unknown as GameWorld;
+const night = (at?: string) => worldFestivalsOn(festive, 5, at).find((feast) => feast.name === "Harbor Night");
+assert.equal(night(place("Millbrook").id)?.away, undefined);
+assert.ok(night(place("Millbrook").id));
+assert.equal(night()?.away, "Millbrook Harbor");
+for (const [name, rooms] of [
+  ["Millbrook Harbor", false],
+  ["Harbor Inn", true],
+  ["Lantern Stairs", false],
+] as const)
+  assert.equal(
+    worldBuildingHasRooms(festive, { kind: "place", placeId: "harbor", name } as Parameters<
+      typeof worldBuildingHasRooms
+    >[1]),
+    rooms,
+    name,
+  );
+
+// Round 13: a link that takes a ship is no river to walk along, a river is, and one with a ship sails.
+const nordic = WORLD_STARTER_KITS.find((each) => each.travel.some((way) => way.id === "longship"))!;
+const crossing = { from: "a", to: "b", way: "longship", days: 1 };
+const by = (ways: string[]) => worldLinkBy(crossing, { ways: new Set(ways), kit: nordic.travel })?.way ?? null;
+assert.equal(by(["river"]), null);
+assert.equal(by(["river", "longship"]), "longship");
+assert.equal(
+  worldLinkBy({ ...crossing, way: "river" }, { ways: new Set(["river"]), kit: nordic.travel })?.way,
+  "river",
+);
+
+// What a search finds is told with the step it belongs to, and a choice waits for the check that comes with it.
+const fog = checkStoryScript(titled, {
+  storyVersion: 1,
+  quests: [
+    {
+      id: "fog",
+      title: "The fog",
+      summary: "Find who did it.",
+      main: true,
+      steps: [
+        { text: "Search the stairs.", done: { on: "gm" }, tell: "A cold wick and a ferrule lie there." },
+        { text: "Face them.", done: { on: "gm" }, do: [{ check: "read" }] },
+      ],
+      reward: [{ choose: "who" }],
+    },
+  ],
+  checks: [{ id: "read", skill: "Insight", difficulty: 15, pass: { do: [] }, fail: { do: [] } }],
+  choices: [
+    {
+      id: "who",
+      text: "Whom do you name?",
+      options: [
+        { id: "a", text: "The doctor", do: [] },
+        { id: "b", text: "The landlady", do: [] },
+      ],
+    },
+  ],
+});
+assert.ok(fog.ok, JSON.stringify(fog));
+const fogStory = gameStoryFromMetadata({ gameStory: fog.story }, titled)!;
+const fogSaid: string[] = [];
+const fogTurn = (reply: string, mark?: string) => {
+  const turn = storyTurn(fogStory, {
+    game: titled,
+    replies: [...fogSaid],
+    latest: fogSaid.at(-1) ?? null,
+    repliesBefore: fogSaid.length,
+    told: [],
+    day: 1,
+    party: [],
+    player: "",
+    roll: () => ({ passed: true, said: "15" }),
+  } as unknown as StoryTurnWorld);
+  const tag = mark ? `[story: event="${mark}"] ` : "";
+  fogSaid.push(turn.prepend + applyStoryTags(tag + reply, fogStory, titled, turn.state, turn.tripped));
+  return { text: storyTurnPromptText(fogStory, turn), after: storyState(fogStory, ledgerOf(fogSaid)) };
+};
+fogTurn("Fog.");
+assert.match(fogTurn("You search.", "quest-fog-1").text, /not to give away before: A cold wick/u);
+const faced = fogTurn("You face them.", "quest-fog-2");
+assert.doesNotMatch(faced.text, /A cold wick and a ferrule lie there\..*not to give away/u);
+assert.deepEqual(storyChoiceShown(fogStory, faced.after), []);
+const told13 = fogTurn("They flinch.");
+assert.match(told13.text, /rolled the Insight check/u);
+assert.deepEqual(storyChoiceShown(fogStory, told13.after), ["The doctor", "The landlady"]);
+assert.equal(storyChoiceQuestion(fogStory, told13.after), "Whom do you name?");
+
+// A settlement its maker left empty has no work or orders; one with somebody in it does.
+const lonely = { ...titled, edits: { ...titled.edits, onlyMade: true as const } } as GameWorld;
+const other = lonely.world.places.find((each) => each.rank !== undefined && each.name !== "Millbrook")!;
+assert.equal(worldTownWork(lonely, other.id, 1), null);
+assert.ok(worldTownWork(lonely, place("Millbrook").id, 1));
+assert.ok(worldTownWork(titled, other.id, 1));
+
+// Round 14: who somebody is by a maker's words, and names in a setting's own sound.
+const people14 = (added: Array<Record<string, string>>) => {
+  const edited = {
+    ...titled,
+    edits: {
+      editsVersion: 1,
+      addedPeople: added.map((each, n) => ({
+        id: `${place("Millbrook").id}-e${n + 1}`,
+        placeId: place("Millbrook").id,
+        ...each,
+      })),
+    },
+  } as unknown as GameWorld;
+  return worldCast(edited, place("Millbrook").id)
+    .slice(-added.length)
+    .map((each) => each.sex);
+};
+assert.deepEqual(
+  people14([
+    { name: "Xo Pruitt", role: "night janitor", manner: "Talks of his wife and never finishes a sentence." },
+    { name: "Xo Hale", role: "keeper", secret: "She drove past the night he vanished. He waved." },
+    { name: "Umm Salma", role: "spice merchant" },
+    { name: "Walt Pruitt", role: "night janitor" },
+  ]),
+  ["man", "woman", "woman", "man"],
+);
+const names14 = (id: string) => worldSpareNames(WORLD_STARTER_KITS.find((each) => each.id === id)!).given;
+assert.ok(names14("arabian_nights").includes("Layla") && names14("norse_saga").includes("Sigrid"));
+
+// Round 15: a settlement its maker calls abandoned stands empty, whoever generated the rest.
+const fallen = {
+  ...titled,
+  edits: undefined,
+  world: {
+    ...titled.world,
+    places: titled.world.places.map((each) =>
+      each.name === "Millbrook" ? { ...each, abandoned: true as const } : each,
+    ),
+  },
+} as unknown as GameWorld;
+assert.ok(worldNobodyLives(fallen, place("Millbrook").id));
+assert.deepEqual(worldCast(fallen, place("Millbrook").id), []);
+assert.ok(!worldNobodyLives(fallen, place("Ashford").id) && worldCast(fallen, place("Ashford").id).length > 0);
+
+// A meeting announced for later isn't one; somebody who says where they will wait is there.
+const metBy = (reply: string) => {
+  const met = checkStoryScript(titled, {
+    storyVersion: 1,
+    quests: [
+      {
+        id: "duel",
+        title: "The duel",
+        summary: "Tom Ruddock has called somebody out.",
+        main: true,
+        begins: { on: "start" },
+        steps: [
+          { text: "Meet Tom Ruddock.", done: { on: "meet", person: `${place("Millbrook").id}-e3` } },
+          { text: "Talk it over.", done: { on: "meet", person: `${place("Millbrook").id}-e2` } },
+        ],
+      },
+    ],
+  });
+  assert.ok(met.ok, JSON.stringify(met));
+  const story = gameStoryFromMetadata({ gameStory: met.story }, titled)!;
+  const said: string[] = [];
+  const turnOf = (next: string) => {
+    const turn = storyTurn(story, {
+      game: titled,
+      replies: [...said],
+      latest: said.at(-1) ?? null,
+      repliesBefore: said.length,
+      told: [],
+      day: 1,
+      party: [],
+      player: "",
+    } as unknown as StoryTurnWorld);
+    said.push(`${turn.prepend}${next}`);
+    return turn.state;
+  };
+  turnOf(reply);
+  const state = turnOf("It goes on.");
+  return Number(state.flags["quest-duel"]) > 1;
+};
+assert.equal(metBy("The notice reads: Tom Ruddock will wait at the bridge, seven days hence."), false);
+assert.equal(metBy("Tom Ruddock looks up from his nets and nods to you."), true);
+assert.equal(metBy('"I will wait here," says Tom Ruddock, and sits down on the wall.'), true);
+
+// Lands of the past keep their own feasts and have no portals.
+for (const id of ["feudal_japan", "joseon_korea"]) {
+  const land = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === id)!);
+  assert.ok(land.ok);
+  const there = { ...titled, kit: land.kit, edits: undefined } as unknown as GameWorld;
+  assert.equal(worldWaystoneWords(there), null);
+  assert.ok(Array.from({ length: 360 }, (_, day) => worldFestivalsOn(there, day + 1)).flat().length > 0);
+}
+
+// Round 17: going up to somebody is meeting them, and a fight that was lost is begun again where the party comes back to it.
+const riverside = { ...titled, world: { ...titled.world, startId: place("Millbrook").id } } as GameWorld;
+const upstream = titled;
+const bridge = { ruddock: `${place("Millbrook").id}-e3` };
+const brawl = checkStoryScript(riverside, {
+  storyVersion: 1,
+  fights: [{ id: "brawl", name: "Ruddock's men", creatures: [{ creature: "Bandit", count: 2 }] }],
+  quests: [
+    {
+      id: "toll",
+      title: "The toll",
+      summary: "Get past Ruddock.",
+      main: true,
+      begins: { on: "start" },
+      steps: [
+        { text: "Beat Ruddock's men.", done: { on: "fight", outcome: "victory", fight: "brawl" } },
+        { text: "Go home.", done: { on: "gm" } },
+      ],
+    },
+  ],
+  events: [{ id: "ambush", when: { on: "meet", person: bridge.ruddock }, do: [{ fight: "brawl" }] }],
+});
+assert.ok(brawl.ok, JSON.stringify(brawl));
+const brawlStory = gameStoryFromMetadata({ gameStory: brawl.story }, riverside)!;
+const brawlSaid: string[] = [];
+const brawlTurn = (player: string, fight?: "defeat" | "victory", game = riverside) => {
+  const turn = storyTurn(brawlStory, {
+    game,
+    replies: [...brawlSaid],
+    latest: brawlSaid.at(-1) ?? null,
+    repliesBefore: brawlSaid.length,
+    told: [],
+    day: 1,
+    party: [],
+    player,
+    ...(fight ? { fight } : {}),
+  } as unknown as StoryTurnWorld);
+  brawlSaid.push(turn.prepend + applyStoryTags("It goes on.", brawlStory, game, turn.state, turn.tripped));
+  return turn.tripped.includes("ambush");
+};
+brawlTurn("");
+assert.equal(brawlTurn("I look at the river."), false);
+// (words for somebody in another town are no meeting)
+assert.equal(brawlTurn("I go up to Tom Ruddock.", undefined, upstream), false);
+assert.equal(brawlTurn("I go up to Tom Ruddock."), true);
+brawlTurn("", "defeat");
+assert.equal(brawlTurn("I rest."), false);
+assert.equal(brawlTurn("I go up to Tom Ruddock."), true);
+brawlTurn("", "victory");
+assert.equal(brawlTurn("I go up to Tom Ruddock."), false);

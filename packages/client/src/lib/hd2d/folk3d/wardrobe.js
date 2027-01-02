@@ -118,7 +118,7 @@ Object.assign(EXTRA, {
 });
 HAIR.buzz = (p) => cap(p, .036, (x) => .79 - 1.3 * x * x, .2, CAP, 2);
 HAIR.messybun = (p) => { HAIR.bun(p); hair(p, [[[[.33, .8, .05], [.31, .5, .1], [.32, .16, .09]], .045], [[[.67, .8, .05], [.69, .5, .1], [.68, .16, .09]], .045]]); };
-const SKIRTS = ['pleats', 'midi', 'kneeskirt', 'pencil', 'techskirt', 'ragskirt'], TUCKED = ['sweater', 'turtleneck', 'striped', 'tee', 'hoodie', 'techjacket', 'meshvest', 'bodysuit', 'puffer', 'layered', 'ragvest'], PRESSED = ['ballcap', 'beanie', 'fedora', 'flatcap', 'cloche', 'douli', 'scraphelm'];
+const SKIRTS = ['pleats', 'midi', 'kneeskirt', 'pencil', 'techskirt', 'ragskirt', 'chima'], TUCKED = ['jeogori', 'sweater', 'turtleneck', 'striped', 'tee', 'hoodie', 'techjacket', 'meshvest', 'bodysuit', 'puffer', 'layered', 'ragvest'], PRESSED = ['ballcap', 'beanie', 'fedora', 'flatcap', 'cloche', 'douli', 'scraphelm'];
 const dress = (d) => ({ still: undefined, ...d, parts: [...(d.hair ? [`hair:${d.hair}${PRESSED.includes(d.hat) ? '~hat' : ''}`] : []), `top:${d.top}${SKIRTS.includes(d.bottom) && TUCKED.includes(d.top) ? '~tuck' : ''}`, `bottom:${d.bottom}`, ...(d.extra ?? []).filter(Boolean).map((x) => 'extra:' + x), ...(d.hat ? ['hat:' + d.hat] : []), ...(d.beard ? ['beard:' + d.beard] : [])] });
 const beardOf = (w, k = .3) => (!w.fem && !w.kid && w.r() < (w.old ? .55 : k) ? w.pick(w.old ? ['full', 'tache', 'long'] : ['full', 'goatee', 'tache']) : null);
 const loud = (w, dyes, k) => (w.r() < k ? { hair: w.pick(dyes), tip: w.pick(dyes) } : {});
@@ -193,6 +193,10 @@ Object.assign(HAIR, {
   coiled: (p) => { cap(p, .05, (x) => .77 - Math.abs(x) * .55, .13); pulled(p, .7); FR.parted(p); for (const s of [-1, 1]) { H(p, ball(.15, .16, .14), HM, { at: [s * .21 * p.hs, 1.02 * p.hs, -.1 * p.hs], rot: [0, 0, s * -.3] }); H(p, band(-.02, .115, .115, .115, .03, .05), m('accent', 'plain'), { at: [s * .175 * p.hs, .93 * p.hs, -.08 * p.hs], rot: [0, 0, s * -.35] }); } H(p, tube([[-.3, .98, .06], [.3, 1.02, .06]], [.012, .018], { n: 3, seg: 5 }), m('metal', 'plain')); H(p, ball(.03, .06, .02), m('metal', 'plain'), { at: [.32 * p.hs, .93 * p.hs, .06 * p.hs] }); },
 });
 Object.assign(EXTRA, {
+  // the samurai's daisho: the long katana and the short wakizashi thrust through the sash at the left hip, hilts forward, black lacquer scabbards, a round guard
+  katana: (p) => { for (const [L, z, a] of [[.52, -.02, 1.12], [.36, .04, 1.22]]) { const o = { rigid: 1, at: [.165, .06, z], rot: [a, 0, .12] };
+    p.add('body', loft([[-L, .01, .008], [-L + .02, .016, .01], [.0, .017, .011], [.01, .018, .012]], { n: 2.4 }), m('wood', 'plain'), o); p.add('body', loft([[.012, .032, .032], [.022, .032, .032]], { n: 8 }), m('metal', 'plain'), o);
+    p.add('body', tube([[0, .02, 0], [0, L * .3, 0]], [.011, .012], { n: 3, seg: 6 }), m('accent', 'wrap'), o); } },
   jian: (p) => { const o = { rigid: 1, at: [.155, .03, -.03], rot: [.55, 0, .1] }; p.add('body', loft([[-.56, .008, .006], [-.54, .016, .008], [.0, .019, .01], [.015, .02, .011]], { n: 2.4 }), m('leather', 'plain'), o); p.add('body', loft([[.012, .036, .014], [.028, .03, .012]], { n: 3 }), m('metal', 'plain'), o); p.add('body', tube([[0, .02, 0], [0, .125, 0]], [.009, .01], { n: 3, seg: 6 }), m('accent', 'wrap'), o); p.add('body', ball(.014, .014, .012), m('metal', 'plain'), o); },
   gauze: (p) => p.add('body', tube([[-.2, -.02, .06], [-.19, .2, .02], [-.13, .36, -.07], [0, .4, -.115], [.13, .36, -.07], [.19, .2, .02], [.21, -.04, .06], [.2, -.3, .1]], [.014, .02, .022, .022, .022, .02, .016, .008], { n: 24, seg: 6, flat: .35 }), m('accent')),
 });
@@ -201,6 +205,173 @@ OUTFITS.eastern = (w) => { const { r, pick, fem, kid } = w, fighter = !kid && r(
   if (w.role === 'guard') return { eyes: ['black', 'black', 'umber', 'umber', 'brown', 'chestnut', 'hazel', 'grey'], ...dress({ hair: 'under', top: 'lamellar', bottom: 'loose', hat: 'helm', extra: ['spear'], beard: beardOf(w, .5) }), still: 'stillG', col: { ...hc, top: '#8a3a3c', accent: '#b8402e', leather: '#5e5a62', metal: '#c89a4a', bottom: '#3c3c4e', linen: '#d8cdb8', wood: '#7a4a38', shoe: '#2c2830' } };
   let hat = null, hr = fem ? pick(['coiled', 'wuxialong', 'bun', 'coiled', 'plait']) : pick(['topknot', 'wuxialong', 'topknot']); if (kid) hr = pick(['bun', 'topknot', 'braids', 'coiled']); if (!kid && r() < .16) { hat = 'douli'; hr = pick(['plait', 'crop', 'tied']); } else if (!fem && !kid && hr === 'topknot' && r() < .3) hat = 'guan';
   return { ...dress({ hair: hr, top, bottom, hat, beard: beardOf(w, .25), extra: [fighter && 'jian', top === 'ruqun' && r() < .35 && 'gauze', w.role !== 'keeper' && top === 'shortjacket' && r() < .2 && 'satchel'] }), skirted, eyes: ['black', 'black', 'umber', 'umber', 'brown', 'chestnut', 'hazel', 'grey'], still: top === 'ruqun' ? pick(['still0', 'still2', 'still2']) : undefined, col: { ...hc, top: cloth, linen: pick(top === 'ruqun' ? ['#f0e8d8', '#c8dcd0', '#c8d6e4', '#ecccc8'] : ['#f0e8d8', '#e4d8c8', '#dce4dc', '#ecd8d0']), trim: pick(top === 'ruqun' ? ['#8a3a40', '#34404e', '#2f5a54', '#5a3a5e', '#a8762e'] : ['#e8dcc0', '#34404e', '#c8a050', '#8a3a40', '#e4d0c8']), bottom: pick(skirted ? ['#4a6a88', '#6a8f86', '#a8606a', '#8ab0b0', '#c89088', '#6c5c80'] : ['#4a4652', '#5e5248', '#3c4a5a']), accent: pick(['#3f8474', '#c8a050', '#b85040', '#6a8fc0', '#8a4a6a']), leather: pick(['#4a3a34', '#644e3a']), metal: pick(['#d8b050', '#c4ccd0']), shoe: pick(['#33303a', '#4a3a34', '#e4dccc']) } }; };
+
+// ---------------------------------------------------------------- Joseon Korea (hanbok)
+// the jeogori's crossed collar (git) in the trim colour with its white paper-stiff inner band (dongjeong) along it, and the
+// two long ribbons (goreum) tied in a bow on the right breast
+const git = (p, lift = 0) => { const edge = m('trim', 'plain'), white = m('linen', 'plain'), flat = { n: 14, seg: 8, flat: .28 };
+  const L = [[-.05, .475, -.03], [-.066, .455, .02], [-.05, .4, .074], [-.012, .335, .102]], R = [[.05, .475, -.03], [.066, .455, .02], [.05, .4, .078], [.005, .325, .108], [-.05, .262 + lift, .107]];
+  p.add('body', tube(L, [.02, .018], flat), edge); p.add('body', tube(R, [.02, .022], flat), edge); p.add('body', tube([[-.05, .475, -.03], [0, .48, -.052], [.05, .475, -.03]], [.017, .017], flat), edge);
+  p.add('body', tube([[-.052, .478, -.026], [-.068, .458, .024], [-.044, .412, .078]], [.008, .008], flat), white); p.add('body', tube([[.052, .478, -.026], [.068, .458, .024], [.046, .412, .082]], [.008, .008], flat), white); };
+const goreum = (p, y = .25, len = .2) => { const tie = m('accent', 'plain'), flat = { n: 14, seg: 8, flat: .28 };
+  for (const [x, end, w] of [[.03, -len, .015], [.01, -len * .7, .014]]) p.add('body', tube([[x + .01, y, .124], [x * 1.4 + .012, y - .1, .13], [x * 1.8 + .014, y - .2, .14], [x * 2.2 + .016, y + end, .14]], [w * .7, w], flat), tie);
+  p.add('body', ball(.026, .016, .012), tie, { at: [.04, y, .126], rot: [0, 0, -.4] }); };
+Object.assign(TOP, {
+  // a short jacket: for men to the hip over the baji, for women cut to the breast over a high chima (the chima's band hides the rest)
+  jeogori: (p) => { torso(p, m('top', 'plain', 'trim'), { g: .008 }); hem(p, m('top', 'hemline'), -.12, 1.06); arms(p, m('top'), m('top'), SK, { b: 1.06 });
+    sleeve(p, m('top'), -.2, .058, m('top', 'hemline', 'trim')); git(p); goreum(p); },
+  // the durumagi: a long overcoat to the shin with slits at the sides, the same collar and ribbons, worn out of doors
+  durumagi: (p) => { torso(p, m('top', 'plain', 'trim'), { g: .018 }); arms(p, m('top'), m('top'), SK, { b: 1.12 }); sleeve(p, m('top'), -.22, .08, m('top', 'hemline', 'trim'));
+    drape(p, 'coat', hemOf([[-.62, .22, .19, .215], [-.3, .178, .148, .165], [.03, .142, .11, .118]]), m('top', 'hemline'), null, { arc: [-.47, .47], seg: 38, fold: (u, v) => 1 + Math.sin(u * 30) * .02 * (1 - v) });
+    git(p); goreum(p, .25, .24); },
+});
+Object.assign(BOTTOM, {
+  // full trousers gathered at the ankle by ties (daenim), soft shoes
+  baji: (p) => { shoes(p); wide(p, m('bottom', 'plain'), -.64, 1.22); p.both((n) => p.add('shin' + n, loft([[-.4, .046, .048, .05], [-.36, .05, .052, .054], [-.33, .046, .048, .05]], { cap: 0 }), m('linen', 'wrap'))); },
+  // the chima: a full wrap skirt tied high under the arms, falling in a bell to the ground, a band (malgi) at its top
+  chima: (p) => { shoes(p); drape(p, 'coat', [[-.78, .25, .235, .25], [-.45, .212, .19, .205], [-.15, .176, .152, .162], [.08, .15, .126, .13], [.24, .145, .12, .118], [.3, .14, .114, .108]], m('bottom', 'plain'), null, { seg: 60, fold: (u, v) => 1 + Math.sin(u * S6 * 11) * .03 * (1 - v) });
+    p.add('body', loft([[.27, .145, .12, .112], [.3, .143, .117, .109], [.315, .14, .113, .105]], { cap: 0, seg: 32 }), m('linen', 'plain')); },
+});
+Object.assign(HAT, {
+  // the gat: a broad, flat brim and a tall round crown of black horsehair and bamboo, tied under the chin
+  gat: (p) => { H(p, loft([[.8, 1.12, 1.12, 1.12], [.815, 1.12, 1.12, 1.12], [.83, .4, .4, .4]], { cap: 0, seg: 40, lin: 1 }), m('wood', 'plain'));
+    H(p, loft([[.82, .33, .33, .32], [1.22, .3, .3, .29], [1.24, .28, .28, .27], [1.25, .01, .01, .01]], { cap: 0, seg: 28, lin: 1 }), m('wood', 'plain'));
+    for (const s of [-1, 1]) H(p, tube([[s * .36, .84, .02], [s * .42, .6, .06], [s * .3, .2, .16], [0, .02, .22]], [.01, .01], { n: 6, seg: 4 }), m('wood', 'plain')); },
+});
+OUTFITS.korean = (w) => { const { r, pick, fem, kid } = w; let top, bottom, hat = null, skirted = !!fem;
+  const hc = w.old ? {} : { hair: pick(['#221e24', '#2a2426', '#1e1a1e']), tip: pick(['#3a3236', '#342c30']) };
+  if (w.role === 'guard') return { eyes: ['black', 'black', 'umber', 'umber', 'brown'], ...dress({ hair: 'topknot', top: 'durumagi', bottom: 'baji', hat: 'gat', extra: ['spear'], beard: beardOf(w, .5) }), still: 'stillG', col: { ...hc, top: '#2a3046', trim: '#2a3046', accent: '#a83a2e', linen: '#e8e2d2', bottom: '#e8e2d2', wood: '#1c1a1c', leather: '#3a2e2a', metal: '#b8a070', shoe: '#2a2624' } };
+  // white was the people's colour; dyes for holidays, the young and the well-off
+  const white = pick(['#ece6d6', '#e4dccb', '#f0ebe0', '#d8d0bc']);
+  if (fem) { top = 'jeogori'; bottom = 'chima'; }
+  else if (!kid && r() < .3) { top = 'durumagi'; bottom = 'baji'; hat = r() < .8 ? 'gat' : null; }
+  else { top = 'jeogori'; bottom = 'baji'; if (!kid && r() < .2) hat = 'gat'; }
+  const dyed = fem ? r() < .7 : r() < .2, cloth = dyed ? pick(fem ? ['#f2e6a8', '#e8c8c8', '#c8dcc0', '#f0ece0', '#d8e0e8', '#f2d8a8'] : ['#8aa0b8', '#b8b0a0', '#a8b8a0', '#6a7888']) : white;
+  const skirt = pick(fem ? (dyed ? ['#b8303a', '#2e3e7a', '#3a5a9a', '#8a2a4a', '#c04848', '#4a6a8a'] : ['#ece6d6', '#5a6a8a', '#8a8070']) : ['#ece6d6', '#e4dccb', '#c8c0ac', '#8a8474']);
+  const hr = kid ? pick(fem ? ['plait', 'plait', 'braids'] : ['plait', 'topknot']) : fem ? (w.old || r() < .6 ? 'lowbun' : 'plait') : 'topknot';
+  return { ...dress({ hair: hr, top, bottom, hat, beard: beardOf(w, .35), extra: [w.role !== 'keeper' && !fem && r() < .12 && 'satchel'] }), skirted, eyes: ['black', 'black', 'umber', 'umber', 'brown', 'brown'], still: fem ? pick(['still0', 'still2']) : undefined,
+    col: { ...hc, top: cloth, trim: fem ? pick(['#6a2a4a', '#2e3e6a', '#8a3a3a', cloth]) : pick([cloth, '#5a5a62', cloth]), linen: '#f4f0e6', bottom: skirt, accent: fem ? pick(['#a8283a', '#6a2a6a', '#2e3e7a', '#b8403a']) : pick([cloth, '#8a8070']), wood: '#1c1a1e', leather: pick(['#4a3a34', '#644e3a']), metal: '#c8a050', shoe: pick(['#e8e2d2', '#4a3a34', '#2e2a2a']) } }; };
+
+// ---------------------------------------------------------------- East Asian dress by class (wuxia, Samurai Japan, Joseon)
+const FLAT = { n: 14, seg: 8, flat: .28 };
+/** a square badge of rank on the breast and back (Ming and Joseon officials) */
+const badge = (p, y = .3) => { for (const z of [.118, -.112]) { p.add('body', tube([[-.055, y, z], [.055, y, z]], [.05, .05], FLAT), m('accent', 'plain')); p.add('body', tube([[-.04, y, z * 1.03], [.04, y, z * 1.03]], [.034, .034], FLAT), m('metal', 'plain')); } };
+/** a round-collared official's robe to the ankle: wide sleeves, a stiff belt of plaques standing off the waist */
+const roundRobe = (p, o = {}) => { torso(p, m('top', 'plain'), { g: .014 }); arms(p, m('top'), m('top'), SK, { b: 1.14 }); sleeve(p, m('top'), -.235, o.sleeve ?? .1, m('top', 'hemline'));
+  drape(p, 'coat', hemOf([[-.74, .23, .21, .225], [-.4, .19, .165, .18], [-.1, .152, .122, .13], [.03, .142, .11, .118]]), m('top', 'plain'), null, { seg: 44, fold: (u, v) => 1 + Math.sin(u * 26) * .02 * (1 - v) });
+  p.add('body', band(.47, .07, .064, .062, .012, .016), m('trim', 'plain'));   // the round collar
+  p.add('body', band(.07, .158, .13, .132, .01, .014), m(o.belt ?? 'metal', 'plain')); if (o.badge !== false) badge(p); };
+/** a sash worn from the left shoulder across the body: the kasaya / kesa of a Buddhist monk */
+const kasaya = (p) => { p.add('body', tube([[.1, .47, -.06], [.13, .44, .09], [.02, .3, .125], [-.1, .14, .13], [-.16, .02, .12]], [.045, .05], FLAT), m('accent', 'plain')); p.add('body', tube([[.1, .47, -.06], [.12, .42, -.11], [.0, .28, -.125], [-.12, .12, -.13], [-.16, .02, -.12]], [.045, .05], FLAT), m('accent', 'plain')); p.add('body', ball(.022, .022, .014), m('metal', 'plain'), { at: [.12, .42, .1] }); };
+/** a Japanese obi: a broad band at the waist, a tied knot behind */
+const obi = (p, big = false) => { p.add('body', band(.08, .145, .118, .118, .012, big ? .07 : .045), m('accent', 'plain')); p.add('body', ball(big ? .09 : .05, big ? .06 : .035, .035), m('accent', 'plain'), { at: [0, .1, -.14] }); if (big) for (const s of [-1, 1]) p.add('body', ball(.06, .04, .025), m('accent', 'plain'), { at: [s * .07, .1, -.14], rot: [0, 0, s * .4] }); };
+Object.assign(TOP, {
+  // Japan: the kosode, everyone's wrapped robe (with kimono or hakama below), sleeves hanging square below the arm
+  kosode: (p) => { torso(p, m('top', 'plain'), { g: .008 }); arms(p, m('top'), m('top'), SK, { b: 1.06 }); sleeve(p, m('top'), -.2, .085, m('top', 'hemline')); git(p); },
+  // the haori: a hip-length coat worn open over the kosode, tied at the chest by a cord
+  haori: (p) => { TOP.kosode(p); drape(p, 'coat', hemOf([[-.34, .19, .17, .18], [-.1, .16, .13, .14], [.03, .146, .114, .122]]), m('trim', 'plain'), null, { arc: [-.44, .44], seg: 34 }); p.add('body', ball(.018, .018, .014), m('accent', 'plain'), { at: [0, .24, .13] }); },
+  // the kamishimo: a stiff sleeveless jacket (kataginu) with winged shoulders over the kosode, worn by samurai on duty
+  kamishimo: (p) => { TOP.kosode(p); for (const s of [-1, 1]) p.add('body', tube([[s * .04, .47, .0], [s * .2, .47, .0], [s * .33, .46, -.01]], [.05, .05], { n: 8, seg: 6, flat: .16 }), m('bottom', 'plain'));
+    for (const s of [-1, 1]) p.add('body', tube([[s * .07, .45, .1], [s * .08, .3, .12], [s * .07, .1, .122]], [.04, .03], FLAT), m('bottom', 'plain')); },
+  // lamellar armour in the Japanese cut: a lacquered cuirass laced in coloured cord, broad square shoulder guards, a skirt of plates
+  yoroi: (p) => { torso(p, m('leather', 'scales', 'accent'), { g: .02 }); arms(p, m('top'), m('top'), SK, { b: 1.12, grip: 'R' });
+    p.both((n, s) => p.add('arm' + n, tube([[0, .02, .07], [0, -.14, .085]], [.075, .085], { n: 6, seg: 6, flat: .22 }), m('leather', 'scales', 'accent'), { rot: [0, s * .25, 0] }));
+    drape(p, 'coat', [[-.36, .2, .18, .19], [-.12, .16, .13, .14], [.02, .14, .11, .115]], m('leather', 'scales', 'accent'), null, { seg: 30, kind: 2 }); p.add('body', band(.44, .08, .07, .066, .01, .02), m('accent', 'plain')); },
+  // the uchikake: a noblewoman's long padded over-robe, open, trailing, wide-sleeved
+  uchikake: (p) => { TOP.kosode(p); sleeve(p, m('trim'), -.24, .11, m('trim', 'hemline')); drape(p, 'coat', hemOf([[-.8, .26, .25, .27], [-.4, .2, .18, .19], [-.08, .16, .13, .14], [.04, .15, .118, .125]]), m('trim', 'plain'), null, { arc: [-.42, .42], seg: 44 }); },
+  // a monk's robe: cross-collared, wide-sleeved, the kasaya sash over the left shoulder
+  monkrobe: (p) => { torso(p, m('top', 'plain'), { g: .012 }); arms(p, m('top'), m('top'), SK, { b: 1.12 }); sleeve(p, m('top'), -.235, .1, m('top', 'hemline')); git(p); kasaya(p); },
+  // officials: the Joseon dallyeong and the Ming guanfu, both round-collared with a square of rank; the Joseon military cheollik, a coat with a pleated skirt and a sash
+  dallyeong: (p) => roundRobe(p), guanfu: (p) => roundRobe(p, { sleeve: .12 }),
+  cheollik: (p) => { torso(p, m('top', 'plain'), { g: .012 }); arms(p, m('top'), m('top'), SK, { b: 1.08 }); sleeve(p, m('top'), -.2, .06, m('top', 'hemline')); git(p);
+    drape(p, 'coat', hemOf([[-.6, .23, .21, .22], [-.3, .19, .17, .18], [.02, .15, .12, .125]]), m('top', 'plain'), null, { seg: 56, fold: (u, v) => 1 + Math.sin(u * S6 * 16) * .04 * (1 - v) }); p.add('body', band(.1, .15, .124, .124, .01, .03), m('accent', 'plain'));
+    p.add('body', tube([[.06, .1, .13], [.08, -.05, .14], [.08, -.25, .16]], [.012, .016], FLAT), m('accent', 'plain')); },
+  // the dangui: a Joseon court lady's jacket with long curved front and back panels to the thigh, gold-stamped
+  dangui: (p) => { TOP.jeogori(p); drape(p, 'coat', [[-.36, .16, .14, .15], [-.14, .15, .125, .13], [.1, .14, .118, .12]], m('top', 'robe', 'metal'), null, { arc: [-.42, .42], seg: 32 }); drape(p, 'coat', [[-.36, .16, .14, .15], [-.14, .15, .125, .13], [.1, .14, .118, .12]], m('top', 'robe', 'metal'), null, { arc: [.58, 1.42], seg: 32 }); },
+  // the wuxia fighter's fitted jacket: narrow sleeves bound at the wrist with leather guards, a broad cloth belt
+  jinzhuang: (p) => { torso(p, m('top', 'cross', 'trim'), { g: .008 }); hem(p, m('top', 'hemline'), -.2, 1.08); arms(p, m('top'), m('top'), SK, { b: 1.04 }); p.both((n) => p.add('fore' + n, loft([[-.21, .036, .038], [-.19, .042, .044], [-.08, .046, .048], [-.06, .042, .044]], { cap: 0 }), m('leather', 'wrap'))); p.add('body', band(.06, .15, .122, .126, .01, .035), m('accent', 'plain')); },
+  // the beizi: a long open over-robe with contrasting edges, worn over the ruqun by well-off women
+  beizi: (p) => { TOP.ruqun(p); drape(p, 'coat', hemOf([[-.62, .22, .2, .22], [-.3, .18, .155, .17], [.02, .15, .12, .125]]), m('trim', 'plain'), null, { arc: [-.43, .43], seg: 38 }); for (const s of [-1, 1]) p.add('body', tube([[s * .06, .47, .0], [s * .09, .3, .125], [s * .16, -.2, .17], [s * .2, -.6, .2]], [.016, .02], FLAT), m('accent', 'plain')); },
+});
+Object.assign(BOTTOM, {
+  // a full-length kimono below the kosode, wrapped, straight-hanging, the obi tied over it (a big bow behind for women)
+  kimono: (p) => { shoes(p); drape(p, 'coat', [[-.78, .17, .16, .165], [-.4, .165, .142, .15], [-.1, .152, .122, .13], [.06, .142, .11, .115]], m('top', 'plain'), null, { seg: 40 }); p.add('coat', tube([[.05, -.78, .16], [.02, -.4, .15], [.0, -.05, .13]], [.006, .006], { n: 6, seg: 4 }), m('trim', 'plain')); obi(p, BUILD.shape && !MEN.includes(BUILD.shape)); },
+  // hakama: broad pleated trousers to the ankle, tied high over the kosode
+  hakama: (p) => { shoes(p); wide(p, m('bottom', 'fluted'), -.76, 1.55); drape(p, 'coat', [[-.2, .2, .17, .18], [-.02, .16, .13, .135], [.12, .146, .114, .118]], m('bottom', 'fluted'), null, { seg: 40 }); p.add('body', band(.12, .15, .118, .118, .008, .014), m('bottom', 'plain')); },
+});
+Object.assign(HAT, {
+  // Japan: the tall black eboshi of court and shrine; the flat lacquered jingasa of foot soldiers and town police
+  eboshi: (p) => H(p, loft([[.86, .5, .5, .52], [1.2, .42, .36, .46], [1.5, .3, .22, .32], [1.58, .1, .08, .12]], { cap: 1, seg: 28 }), m('wood', 'plain'), { at: [0, 0, -.05 * p.hs], rot: [-.15, 0, 0] }),
+  jingasa: (p) => H(p, loft([[.8, 1.05, 1.05, 1.05], [.83, 1.05, 1.05, 1.05], [1.0, .5, .5, .5], [1.08, .06, .06, .06]], { cap: 0, seg: 36, lin: 1 }), m('wood', 'plain')),
+  // the kabuto: a ribbed bowl, a flared neck guard, turned-back wings at the temples and a gilt crest of two horns
+  kabuto: (p) => { H(p, loft([[.7, .54, .52, .56], [.95, .5, .48, .52], [1.15, .3, .28, .32], [1.22, .06, .06, .06]], { cap: 0, seg: 32 }), m('leather', 'scales', 'metal'));
+    H(p, loft([[.32, .9, .85, .95], [.5, .75, .7, .8], [.72, .55, .53, .57]], { cap: 0, seg: 32, arc: [.2, .8] }), m('leather', 'scales', 'accent'));
+    for (const s of [-1, 1]) { H(p, tube([[s * .5, .78, .3], [s * .68, .82, .36]], [.1, .1], { n: 4, seg: 4, flat: .2 }), m('leather', 'plain')); H(p, tube([[s * .06, .98, .5], [s * .22, 1.3, .56], [s * .3, 1.62, .5]], [.035, .02], { n: 8, seg: 5, flat: .3 }), m('metal', 'plain')); } },
+  // the Joseon official's samo (short oval wings) and the Ming official's wushamao (long straight wings): black gauze caps
+  samo: (p) => { H(p, loft([[.8, .56, .56, .6], [1.0, .5, .5, .54], [1.02, .3, .3, .34], [1.26, .3, .28, .32], [1.28, .04, .04, .04]], { cap: 0, seg: 30 }), m('wood', 'plain')); for (const s of [-1, 1]) H(p, tube([[s * .25, 1.1, -.36], [s * .55, 1.12, -.36]], [.13, .13], { n: 4, seg: 5, flat: .1 }), m('wood', 'plain')); },
+  wushamao: (p) => { H(p, loft([[.8, .56, .56, .6], [1.02, .5, .5, .54], [1.04, .32, .32, .36], [1.3, .32, .3, .34], [1.32, .04, .04, .04]], { cap: 0, seg: 30 }), m('wood', 'plain')); for (const s of [-1, 1]) H(p, tube([[s * .28, 1.12, -.38], [s * 1.05, 1.13, -.38]], [.06, .06], { n: 4, seg: 5, flat: .12 }), m('wood', 'plain')); },
+  // the jeonrip: the Joseon soldier's felt hat, a gat's shape with a peacock feather and a red tassel
+  jeonrip: (p) => { HAT.gat(p); H(p, ball(.08, .07, .08), m('accent', 'plain'), { at: [0, 1.28 * p.hs, 0] }); H(p, tube([[.05, 1.24, -.1], [.25, 1.5, -.35], [.35, 1.6, -.55]], [.03, .015], { n: 6, seg: 4, flat: .25 }), m('trim', 'plain')); },
+});
+Object.assign(HAIR, {
+  // the samurai's chonmage: the pate shaved, the hair oiled into a short folded queue laid forward along the crown
+  chonmage: (p) => { cap(p, .03, (x) => .72 - Math.abs(x) * .6, .3); H(p, loft([[.9, .32, .3, .34], [.96, .3, .28, .3], [1.0, .2, .2, .2]], { cap: 1, seg: 24 }), SK, { at: [0, .0, .04 * p.hs] }); H(p, tube([[0, 1.0, -.32], [0, 1.08, -.1], [0, 1.08, .12]], [.045, .035], { n: 6, seg: 6 }), HM); },
+  // shaven heads for monks
+  shaven: () => {},
+  // the gisaeng's gache: a great ring of braided hair piled over the head
+  gache: (p) => { H(p, pulledGeo(.06, (x) => .78 - Math.abs(x) * .5, .12, [1.0, -.08], 4), HM); H(p, tube(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * S6; return [Math.cos(a) * .42, 1.12 + Math.sin(a * 2) * .02, Math.sin(a) * .36 - .06]; }), [.13, .13], { n: 24, seg: 10 }), HM); },
+});
+
+// who wears what: w.rank is the household's standing (noble, servant, merchant, common, poor), w.job the day's work
+// (clerk = an office or temple, market, worker, keeper, tavern, carer); a few in every town are monks or fighters
+const EYES_E = ['black', 'black', 'umber', 'umber', 'brown', 'brown', 'chestnut'];
+const inkHair = (w) => (w.old ? {} : { hair: w.pick(['#221e24', '#2a2426', '#1e1a1e']), tip: w.pick(['#3a3236', '#342c30']) });
+OUTFITS.japanese = (w) => { const { r, pick, fem, kid } = w, rank = w.rank ?? 'common', hc = inkHair(w), roll = r();
+  const base = { eyes: EYES_E, skirted: false };
+  const C = (o) => ({ ...hc, linen: '#f0ece2', wood: '#1c1a1e', leather: '#2a2426', metal: '#c8a050', shoe: '#ece6da', ...o });
+  if (w.role === 'guard') return { ...base, ...dress({ hair: 'chonmage', top: 'haori', bottom: 'hakama', hat: 'jingasa', extra: ['katana'] }), still: 'stillG', col: C({ top: '#3a3e4a', trim: '#24262e', bottom: '#4a4e5a', accent: '#8a2a2a' }) };
+  if (!kid && roll < .05) return { ...base, ...dress({ hair: 'shaven', top: 'monkrobe', bottom: 'robeskirt' }), skirted: true, col: C({ top: '#242428', trim: '#f0ece2', accent: pick(['#8a6a3a', '#6a4a2a', '#4a4a30']), bottom: '#242428' }) };
+  if (fem) { const rich = rank === 'noble' || rank === 'merchant' && r() < .4;
+    const kimono = pick(rich ? ['#8a2a3a', '#2e3e6a', '#5a2a5a', '#2a5a4a', '#a8603a'] : ['#4a5a6a', '#6a5a4a', '#5a6a5a', '#3a4a5a', '#7a6a58', '#8a7a68']);
+    return { ...base, ...dress({ hair: pick(kid ? ['plait', 'bob'] : ['lowbun', 'bun', 'coiled']), top: rank === 'noble' && !kid && r() < .5 ? 'uchikake' : 'kosode', bottom: 'kimono' }), skirted: true,
+      col: C({ top: kimono, trim: rich ? pick(['#c8a050', '#d8c8a8', '#a83a3a', '#2a2a3a']) : kimono, accent: pick(rich ? ['#c8a050', '#e8d8b8', '#2a2a3a', '#a83a3a'] : ['#2a2a3a', '#8a6a4a', '#4a3a5a']), bottom: kimono }) }; }
+  if (kid) return { ...base, ...dress({ hair: pick(['topknot', 'crop']), top: 'kosode', bottom: 'kimono' }), skirted: true, col: C({ top: pick(['#4a5a6a', '#6a5a4a', '#5a6a5a']), trim: '#3a3a44', accent: '#2a2a3a', bottom: '#4a5a6a' }) };
+  // samurai: the nobles and those working in offices; townsmen in kosode and haori; labourers in a short coat and leggings
+  if (rank === 'noble' || w.job === 'clerk' && r() < .6) { const kami = r() < .5, c = pick(['#3a3e4a', '#4a3a3a', '#2e3a34', '#3a3a30']);
+    return { ...base, ...dress({ hair: 'chonmage', top: kami ? 'kamishimo' : 'haori', bottom: 'hakama', extra: ['katana'], beard: beardOf(w, .15) }), col: C({ top: kami ? '#e8e2d4' : pick(['#5a6a7a', '#6a5a4a', '#e8e2d4']), trim: c, bottom: c, accent: '#2a2a3a' }) }; }
+  if (!kid && roll < .1) return { ...base, ...dress({ hair: 'chonmage', top: 'yoroi', bottom: 'hakama', hat: r() < .5 ? 'kabuto' : null, extra: ['katana'] }), still: 'stillG', col: C({ top: '#3a3a44', leather: '#2a2426', accent: pick(['#a83a2a', '#2e3e7a', '#3a6a4a']), bottom: '#3a3a44', metal: '#c8a050' }) };
+  if (w.job === 'worker' || rank === 'poor') return { ...base, ...dress({ hair: pick(['chonmage', 'crop']), top: 'shortjacket', bottom: 'loose', hat: r() < .25 ? 'douli' : null, beard: beardOf(w, .25) }), col: C({ top: pick(['#3a4a6a', '#5a5a4a', '#6a5a48']), trim: '#e8e2d2', bottom: pick(['#3a3a44', '#4a4a3a']), accent: '#e8e2d2', wood: '#a89060' }) };
+  const k = pick(['#4a5a6a', '#6a5a4a', '#5a6a5a', '#3a4a5a', '#7a6a58']);
+  return { ...base, ...dress({ hair: 'chonmage', top: r() < .4 ? 'haori' : 'kosode', bottom: 'kimono', beard: beardOf(w, .2) }), skirted: true, col: C({ top: k, trim: pick(['#2a2a34', '#3a3a30', '#4a3a3a']), accent: '#2a2a34', bottom: k }) };
+};
+// Joseon by class, over the basic hanbok: yangban in the durumagi and gat, officials in the dallyeong and samo, soldiers in the
+// cheollik and jeonrip, court ladies in the dangui, monks in grey, a gisaeng now and then
+const koreanBasic = OUTFITS.korean;
+OUTFITS.korean = (w) => { const { r, pick, fem, kid } = w, rank = w.rank ?? 'common', hc = inkHair(w), roll = r();
+  const C = (o) => ({ ...hc, linen: '#f4f0e6', wood: '#1c1a1e', leather: '#3a2e2a', metal: '#c8a050', shoe: '#2e2a2a', ...o });
+  if (w.role === 'guard') return { eyes: EYES_E, ...dress({ hair: 'topknot', top: 'cheollik', bottom: 'baji', hat: 'jeonrip', extra: ['spear'], beard: beardOf(w, .5) }), still: 'stillG', col: C({ top: '#2a3046', trim: '#2a3046', accent: '#a83a2e', bottom: '#e8e2d2' }) };
+  if (kid) return koreanBasic(w);
+  if (roll < .04) return { eyes: EYES_E, ...dress({ hair: 'shaven', top: 'monkrobe', bottom: 'baji', hat: r() < .4 ? 'douli' : null }), col: C({ top: '#8a8a88', trim: '#6a6a68', accent: '#8a3a2a', bottom: '#8a8a88', wood: '#a89060' }) };
+  if (fem) {
+    if (roll < .08) return { eyes: EYES_E, ...dress({ hair: 'gache', top: 'jeogori', bottom: 'chima' }), skirted: true, col: C({ top: pick(['#f2e6a8', '#e8c8c8', '#c8dcc0']), trim: '#6a2a4a', accent: '#a8283a', bottom: pick(['#b8303a', '#2e3e7a', '#6a2a6a']) }) };
+    if (rank === 'noble' && r() < .5) return { eyes: EYES_E, ...dress({ hair: 'lowbun', top: 'dangui', bottom: 'chima' }), skirted: true, col: C({ top: pick(['#3a6a4a', '#7a2a4a', '#c8a848']), trim: '#8a2a3a', accent: '#8a2a3a', metal: '#d8b050', bottom: pick(['#2e3e7a', '#b8303a']) }) };
+    return koreanBasic(w); }
+  if (w.job === 'clerk' && r() < .7 || rank === 'noble' && r() < .3) { const mil = r() < .3;
+    return { eyes: EYES_E, ...dress({ hair: 'topknot', top: mil ? 'cheollik' : 'dallyeong', bottom: 'baji', hat: mil ? 'jeonrip' : 'samo', beard: beardOf(w, .5) }), col: C({ top: mil ? '#2a3a5a' : pick(['#2a4a7a', '#7a2a3a', '#3a5a4a']), trim: mil ? '#2a3a5a' : '#1c1a1e', accent: mil ? '#a83a2e' : '#2a3a6a', metal: '#d8c078', bottom: '#e8e2d2' }) }; }
+  const d = koreanBasic(w); if (rank === 'noble' && !d.parts.includes('top:durumagi')) { d.parts = d.parts.map((x) => (x === 'top:jeogori' ? 'top:durumagi' : x)); if (!d.parts.some((x) => x.startsWith('hat:'))) d.parts.push('hat:gat'); }
+  if ((rank === 'poor' || w.job === 'worker') && r() < .5) d.parts = d.parts.map((x) => (x === 'hat:gat' ? 'hat:douli' : x === 'top:durumagi' ? 'top:jeogori' : x));
+  return d; };
+// the jianghu by class: officials in the round-collared guanfu and winged wushamao, scholars and Daoists in hanfu and guan, monks in
+// ochre, martial artists in fitted jackets, well-off women in the beizi over the ruqun
+const easternBasic = OUTFITS.eastern;
+OUTFITS.eastern = (w) => { const { r, pick, fem, kid } = w, rank = w.rank ?? 'common', roll = r();
+  if (kid || w.role === 'guard') return easternBasic(w);
+  const hc = inkHair(w), C = (o) => ({ ...hc, linen: '#f0e8d8', wood: '#1c1a1e', leather: '#4a3a34', metal: '#d8b050', shoe: '#33303a', ...o });
+  if (roll < .04) return { eyes: EYES_E, ...dress({ hair: 'shaven', top: 'monkrobe', bottom: 'robeskirt' }), skirted: true, col: C({ top: '#c88a3a', trim: '#8a3a2a', accent: '#a83a2a', bottom: '#c88a3a' }) };
+  if (!fem && roll < .12) return { eyes: EYES_E, ...dress({ hair: pick(['topknot', 'wuxialong']), top: 'jinzhuang', bottom: 'loose', extra: [pick(['jian', 'jian', 'spear', 'staff', null])], beard: beardOf(w, .2) }), col: C({ top: pick(['#2a2e3a', '#3a2a2a', '#e8e2d4', '#2a3a34']), trim: '#c8b890', accent: pick(['#a83a2a', '#2a2a2a', '#c8a050']), bottom: '#2a2a30' }) };
+  if (!fem && (w.job === 'clerk' && r() < .6 || rank === 'noble' && r() < .35)) return { eyes: EYES_E, ...dress({ hair: 'topknot', top: 'guanfu', bottom: 'robeskirt', hat: 'wushamao', beard: beardOf(w, .5) }), skirted: true, col: C({ top: pick(['#8a2a2a', '#2a3a6a', '#3a5a3a']), trim: '#1c1a1e', accent: '#2a3a6a', bottom: '#2a2a30' }) };
+  if (fem && (rank === 'noble' || rank === 'merchant' && r() < .4)) { const d = easternBasic(w); return { ...d, ...dress({ hair: pick(['coiled', 'bun', 'wuxialong']), top: 'beizi', bottom: 'qun', extra: [r() < .3 && 'gauze'] }), skirted: true, col: { ...d.col, trim: pick(['#2a4a6a', '#6a2a3a', '#3a5a4a', '#c8a050']), accent: pick(['#c8a050', '#e8d8b8', '#8a3a40']) } }; }
+  return easternBasic(w); };
 
 // ---------------------------------------------------------------- neon streets
 const strip = (p, j, pts, r = .005) => p.add(j, tube(pts, [r, r], { n: Math.max(4, pts.length * 3), seg: 4 }), m('accent', 'plain'), GLOW);

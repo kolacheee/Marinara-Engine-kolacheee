@@ -185,6 +185,7 @@ import {
 import {
   createOverworld,
   marinaraShopPlace,
+  overworldMeans,
   OVERWORLD_RESTED,
   OVERWORLD_WORKED,
   overworldRestedMinutes,
@@ -478,6 +479,7 @@ import {
   gameCombatStyleInPlay,
   storyScenesAhead,
   storyTurn,
+  storyChoiceQuestion,
   storyChoiceShown,
   stripChoicesTags,
   storyTurnParty,
@@ -485,6 +487,7 @@ import {
   storyQuestTripsText,
   storyPerson,
   worldOverworldSpot,
+  worldTrip,
   storyTurnPromptText,
   gameIntroFor,
   gameIntroGuidanceText,
@@ -1125,6 +1128,7 @@ import {
   gameLimitClock,
   gameStoryClock,
   toldDaysMinutes,
+  toldTripMinutes,
   type GameTime,
 } from "../game/time.service.js";
 import { runTurnGameBotTurns } from "../turn-games/turn-game-bot-runner.service.js";
@@ -6861,7 +6865,7 @@ export function createGenerationRunner(
                 const hd2dTown = hd2dPlace ? worldTown(promptWorld, hd2dPlace.id, present) : null;
                 const layoutLine =
                   hd2dBrief && hd2dPlace
-                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay, canonicalGamePartyNames) : undefined)}\n`
+                    ? `${worldTownHd2dBriefText(hd2dBrief, hd2dPlace.name, hd2dTown ? worldTownHoursText(hd2dTown, turnHour, turnDay, canonicalGamePartyNames) : undefined, hd2dPlace.abandoned)}\n`
                     : "";
                 // Homes bought or rented at a door since the last turn (fork): the Game Master narrates them.
                 const homesTold = (await turnHomesPromise).length
@@ -6947,6 +6951,7 @@ export function createGenerationRunner(
                       promptWorld,
                       worldOverworldSpot(promptWorld, present, before?.name)?.id,
                       chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
+                      overworldMeans(promptWorld, chatMeta),
                     )
                   : "";
                 const walked =
@@ -13160,13 +13165,16 @@ export function createGenerationRunner(
               // A choice the story puts to the player (1.889) is shown as the game's own are, in place of any the Game
               // Master wrote: until it is taken, and only with what is open to them.
               if (storyTurnTold && fullResponse.trim()) {
-                const options = storyChoiceShown(
+                const choosing = [
                   storyTurnTold.story,
                   storyState(storyTurnTold.story, readStoryLedger([...replies.all, fullResponse])),
                   storyTurnParty(storyTurnTold.turn),
-                );
+                ] as const;
+                const options = storyChoiceShown(...choosing);
                 if (options.length) {
-                  fullResponse = `${stripChoicesTags(fullResponse).trimEnd()}\n\n[choices: ${options.map((option) => `"${option}"`).join("|")}]`;
+                  const question = storyChoiceQuestion(...choosing);
+                  const asked = question && !fullResponse.includes(question) ? `\n\n${question}` : "";
+                  fullResponse = `${stripChoicesTags(fullResponse).trimEnd()}${asked}\n\n[choices: ${options.map((option) => `"${option}"`).join("|")}]`;
                   contentReplaced = true;
                 }
               }
@@ -13701,7 +13709,11 @@ export function createGenerationRunner(
             if (unslept > 0) return unslept;
             if (!(turnClockDays > 0 || turnHoursMinutes >= 12 * 60 || (turnToldWalk?.days ?? 0) >= 0.5))
               return storyMorningLag(fullResponse, clock);
-            const lag = storyDayPartLag(fullResponse, clock, turnToldWalk && !turnClockDays ? 0 : undefined);
+            const lag = storyDayPartLag(
+              fullResponse,
+              clock,
+              (turnToldWalk && !turnClockDays) || turnTripMinutes() ? 0 : undefined,
+            );
             // the morning a new day began in is never turned back into the night before it
             if (lag < 0 && clock.hour * 60 + clock.minute + lag < 0 && turnNightSlept()) return 0;
             return passed + lag < 0 ? 0 : lag;
@@ -13714,10 +13726,25 @@ export function createGenerationRunner(
             const area = map ? readGameDungeonAreaTag(fullResponse, map) : 0;
             return map && area && gameDungeonMapInArea(map, area) !== map ? 10 : 0;
           };
+          // The map's own time for a trip the reply told from one place to another.
+          const turnTripMinutes = () => {
+            if (!turnWorld || turnToldWalk || !turnPlace?.name || turnPlace.name === turnPlaceBefore?.name) return null;
+            const present = worldPresent(turnWorld, turnReplies?.ledger ?? []);
+            const [from, to] = [turnPlaceBefore?.name, turnPlace.name].map(
+              (name) => worldOverworldSpot(turnWorld!, present, name)?.id,
+            );
+            return from && to && from !== to
+              ? toldTripMinutes(
+                  turnClockDays,
+                  worldTrip(turnWorld, from, to, overworldMeans(turnWorld, chatMeta))?.days,
+                )
+              : null;
+          };
           // The days told, else the hours of a rest told without them (the walk's own days are already on the clock).
           const turnPassed = () =>
             turnClockDays > 0
-              ? storyTripMinutes(fullResponse, input.userMessage ?? "") ||
+              ? turnTripMinutes() ||
+                storyTripMinutes(fullResponse, input.userMessage ?? "") ||
                 storyHoursBeforeDays(fullResponse) +
                   toldDaysMinutes(
                     addMinutes(
@@ -14378,10 +14405,15 @@ export function createGenerationRunner(
               // One the scene has listed by name alone is told of now.
               let filled = false;
               const told = npcs.map((npc) => {
-                const person =
-                  !npc.worldId && !npc.description?.trim()
-                    ? named.find((each) => each.name.trim().toLowerCase() === npc.name.trim().toLowerCase())
-                    : undefined;
+                // (and somebody the maker wrote is theirs, whatever the setup's model wrote under that name: their
+                // portrait never showed, Sonnet builder playtest, 2027-01-01)
+                const person = !npc.worldId
+                  ? named.find(
+                      (each) =>
+                        (each.byHand || !npc.description?.trim()) &&
+                        each.name.trim().toLowerCase() === npc.name.trim().toLowerCase(),
+                    )
+                  : undefined;
                 if (!person) return npc;
                 filled = true;
                 const {
@@ -14390,7 +14422,15 @@ export function createGenerationRunner(
                   descriptionSource,
                   ...known
                 } = experienceDressedNpc(worldPersonNpc(namedWorld, person), people);
-                return { ...known, ...npc, description, descriptionSource, worldId: person.id, role: known.role };
+                return {
+                  ...known,
+                  ...npc,
+                  description,
+                  descriptionSource,
+                  worldId: person.id,
+                  role: known.role,
+                  ...((npc.avatarUrl ?? known.avatarUrl) ? { avatarUrl: npc.avatarUrl ?? known.avatarUrl } : {}),
+                };
               });
               return added.length > 0 || filled ? { gameNpcs: [...told, ...added] } : {};
             });

@@ -10,7 +10,7 @@ import { mulberry32 } from "../tactical-combat/rng.js";
 import type { WorldBrief, WorldBriefPlace, WorldEarth } from "../../schemas/world-brief.schema.js";
 import { worldBriefDeepestLayer } from "../../schemas/world-brief.schema.js";
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
-import { genreArtFamily, worldKitArtFamily } from "./art-family.js";
+import { genreArtFamily, worldKitArtFamily, worldKitVariant } from "./art-family.js";
 import {
   WORLD_EARTH_KM_PER_DAY,
   worldEarthDrainage,
@@ -74,6 +74,8 @@ export interface WorldPlace {
   size?: string;
   rank?: number;
   prosperity?: WorldProsperity;
+  /** A settlement nobody lives in any more, from the world's first day. */
+  abandoned?: true;
   tags: string[];
   note?: string;
   lore?: string[];
@@ -2012,6 +2014,8 @@ export function compileWorld({
       at: { x: cell % width, y: Math.floor(cell / width) },
       culture: draft.culture ?? cultures[0]!,
       ...(settlement ? { size: kit.sizes[draft.size!]!.id, rank: draft.size!, prosperity: draft.prosperity! } : {}),
+      // (never where the party begins: it starts among people)
+      ...(settlement && draft.brief?.abandoned && !draft.brief.start ? { abandoned: true as const } : {}),
       tags: draft.tags ?? (draft.brief?.tags ? [...draft.brief.tags] : []),
       ...(draft.brief?.note ? { note: draft.brief.note } : {}),
       ...(draft.brief?.lore?.length ? { lore: [...draft.brief.lore] } : {}),
@@ -2143,45 +2147,72 @@ function settingPlaceNames(seed: number, kit: WorldKit): (culture: string) => st
     /cyber|megacity|arcology/i.test(
       `${kit.id} ${kit.label} ${kit.summary} ${kit.layers.map((layer) => layer.id).join(" ")}`,
     );
+  const variant = worldKitVariant(kit);
   const vocab =
-    kit.variant === "japanese"
+    variant === "korean"
       ? [
-          "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
-          "mura machi zawa hara kawa yama saki shima da ta oka hama",
+          "Han Cheong Dong Seo Nam Buk Song Gyeong Jeon Hwa Pyeong Gang An Yang Sin Cheon Geum Baek",
+          "-ri -dong -gol -chon ju won seong san do po gang nae",
         ]
-      : family === "wuxia"
-      ? [
-          "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
-          "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
-        ]
-      : family === "modern" || family === "jazz_age"
+      : variant === "japanese"
         ? [
-            "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
-            "ford ton ham bury wick bridge field haven brook vale",
+            "Aki Fuji Hana Kawa Kita Matsu Mori Naka Nishi Oka Sakura Shira Taka Yama Yoshi Kuro Hiro Tsuru",
+            "mura machi zawa hara kawa yama saki shima da ta oka hama",
           ]
-        : family === "wasteland"
+        : variant === "norse"
           ? [
-              "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
-              "well yard ridge shelter camp hollow watch reach pit crossing",
+              "Arn Bjorn Eld Falk Grim Hrafn Holm Kald Lund Orm Sig Skar Stein Sol Thor Ulf Vind",
+              "gard stad vik fjord nes dal by heim borg",
             ]
-          : cyber
+          : variant === "arabian"
             ? [
-                "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
-                "Ward Block District Stack Hub Loop Grid Spire",
+                "Qasr Wadi Bir Ain Tell Jabal Dar Ras Bab",
+                "al-Rih al-Nur al-Qamar al-Safa al-Milh al-Zahra al-Nakhl al-Bahr al-Shams al-Fidda al-Warda al-Saqr al-Yasmin",
               ]
-            : family === "scifi"
+            : variant === "pirate"
               ? [
-                  "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
-                  "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                  "Gull Coral Salt Palm Storm Rum Shark Turtle Anchor Gallows Silver Pearl Parrot Cutlass Hangman's Lantern",
+                  "Cay Bay Cove Harbor Reef Point Haven Landing",
                 ]
-              : [
-                  "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
-                  "ador ath enor eth ilor imar ond oris oth uin yth aren",
-                ];
+              : variant === "western"
+                ? [
+                    "Dry Dusty Silver Copper Red Lone Broken Coyote Eagle Bitter Sage Cotton Buffalo Rattlesnake Mesquite Widow's",
+                    "Creek Gulch Springs Flats Bluff Ridge Rock Crossing Wells",
+                  ]
+                : family === "wuxia"
+                  ? [
+                      "Qing Yun Bai Jin Long Shan Hai Yue Feng Tian Lin Nan Bei Dong Xi He",
+                      "an zhou shan cheng ning yang guan ping ling kou yuan xiang",
+                    ]
+                  : family === "modern" || family === "jazz_age"
+                    ? [
+                        "Ash Alder Brook Bracken Elm Hart Hazel Kings Mill Oak Reed Rose West Whit Willow Wood",
+                        "ford ton ham bury wick bridge field haven brook vale",
+                      ]
+                    : family === "wasteland"
+                      ? [
+                          "Ash Rust Dust Cinder Scrap Salt Flint Iron Bone Red Dry Broken Last Scorch Soot Dead",
+                          "well yard ridge shelter camp hollow watch reach pit crossing",
+                        ]
+                      : cyber
+                        ? [
+                            "Chrome Neon Cobalt Circuit Copper Helix Vector Prism Relay Static Quartz Ion Flux Signal Delta Vertex",
+                            "Ward Block District Stack Hub Loop Grid Spire",
+                          ]
+                        : family === "scifi"
+                          ? [
+                              "Aster Kepler Vela Rigel Carina Lyra Cygnus Altair Nadir Zenith Apogee Meridian Helix Vega Pulsar Quasar",
+                              "Station Colony Anchorage Outpost Relay Haven Array Reach",
+                            ]
+                          : [
+                              "Ael Bel Cor Dor El Fen Gal Har Is Kel Lor Mor Nor Or Pel Quin Ril Syl Tal Val Wyn Yll",
+                              "ador ath enor eth ilor imar ond oris oth uin yth aren",
+                            ];
   const stems = vocab[0]!.split(" ");
   const ends = vocab[1]!.split(" ");
-  const prefixes = family === "modern" || family === "jazz_age" ? ["", "New ", "Port ", "Saint "] : [""];
-  const joiner = family === "scifi" ? " " : "";
+  const prefixes =
+    (family === "modern" || family === "jazz_age") && variant !== "western" ? ["", "New ", "North ", "East "] : [""];
+  const joiner = family === "scifi" || ["arabian", "pirate", "western"].includes(variant ?? "") ? " " : "";
   const states = new Map<string, { offset: number; next: number }>();
   const capacity = stems.length * ends.length * prefixes.length;
   return (culture) => {

@@ -81,6 +81,7 @@ import {
   worldBesideOnStarMap,
   worldWildSpot,
   answeredGamePlaces,
+  worldNobodyLives,
   worldPlaceReach,
   WORLD_ROAM_MAX_STEPS,
   WORLD_SEEN_RADIUS,
@@ -134,6 +135,7 @@ import {
   worldSites,
   worldKitArtFamily,
   worldKitWords,
+  worldIsRoadFood,
   worldSupplies,
   worldSupplyFeeds,
   worldSecondMeals,
@@ -342,7 +344,8 @@ export const storeAtHomeSchema = z
 export const readHomeStoreSchema = z.object({ home: z.string().trim().min(1).max(120) });
 export const visitTownSchema = z.object({
   to: z.string().min(1).max(16),
-  label: z.string().trim().min(1).max(120).optional(),
+  // room for the words of how the person looks (a walk-up to a townsperson: "a trader, a woman with black hair, in a blue kimono, ...")
+  label: z.string().trim().min(1).max(320).optional(),
   walked: z.number().min(0).max(20000).optional(),
   /** The last leg went by train (fork): on top of the walk to the station. */
   rode: worldTownRideSchema.optional(),
@@ -1336,7 +1339,15 @@ export function createOverworld(db: DB) {
 
   async function overworldSupplyList(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const definition = await overworldRulesetDefinition(meta);
-    if (!definition?.items) return worldSupplies(world);
+    if (!definition?.items) {
+      // Bread the story sold under a name of its own is food for the road too, but never a thing a quest waits for (live
+      // playtest, 2027-01-01: two loaves bought for the way were still in the bag after two days on foot).
+      const wanted = JSON.stringify(gameStoryFromMetadata(meta, world) ?? "").toLowerCase();
+      const held = normalizeGameInventoryStacks(meta.gameInventory)
+        .map((stack) => stack.name)
+        .filter((name) => worldIsRoadFood(name) && !wanted.includes(name.toLowerCase()));
+      return worldSupplies(world, null, undefined, held);
+    }
     const book = await loadGameInventoryItemBook(db, { chatId }, "player");
     if (!definition.items.supplies?.length)
       return worldSupplies(
@@ -1425,7 +1436,7 @@ export function createOverworld(db: DB) {
     const { here, walk, at: stoodAt, present } = await overworldPlace(chatId, meta, world);
     const town = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? town?.at;
-    if (!town || town.rank === undefined || !stood) return null;
+    if (!town || town.rank === undefined || !stood || worldNobodyLives(world, town.id)) return null;
     if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town)) return null;
     const pricer = await overworldPricer(chatId, meta, world);
     if (!pricer) return null;
@@ -1629,15 +1640,6 @@ export function createOverworld(db: DB) {
         // how many each use takes (a day's food for the whole party), for the map to warn a walk longer than the food
         ...(members ? { perUse: (supply.per === "member" ? Math.max(1, members) : 1) * supply.count } : {}),
       }));
-  }
-
-  function overworldHeld(stacks: readonly GameInventoryStack[]) {
-    return (name: string) => {
-      const want = name.toLowerCase();
-      return stacks
-        .filter((stack) => stack.name.toLowerCase() === want || stack.nickname?.toLowerCase() === want)
-        .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
-    };
   }
 
   function overworldHabitatShare(world: GameWorld, cells: readonly number[]) {
@@ -2099,27 +2101,6 @@ export function createOverworld(db: DB) {
     return (
       worldRulesetRecipes(definition, (ref) => book?.entries.find((entry) => entry.item === ref)?.name) ??
       worldRecipes(world)
-    );
-  }
-
-  function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
-    const stacks = normalizeGameInventoryStacks(meta.gameInventory);
-    const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
-    // A ship opens the ways its kind of ship does, by its condition (ships.ts): a brig sails the sea lanes a "ship"
-    // opens, a ship that only limps keeps to the short runs, a crippled one goes nowhere.
-    const ships = shipsSynced(shipsFromMetadata(meta), stacks, shipLineOf(world.kit));
-    const shipItems = new Set(ships.map((ship) => ship.item.toLowerCase()));
-    names.splice(
-      0,
-      names.length,
-      ...names.filter((name) => !shipItems.has(name.toLowerCase())),
-      ...shipMeansNames(ships),
-    );
-    // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
-    const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
-    return worldTravelMeans(
-      world.kit,
-      names.filter((name) => !standing.has(name)),
     );
   }
 
@@ -2734,7 +2715,8 @@ export function createOverworld(db: DB) {
   /** Online shopping where the party stands: the whole catalogue at any hour, and the parcels on their way or come.
    *  Null in a setting without it, and away from a settlement. */
   async function overworldOnlineShop(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
-    const minutes = worldOnlineDelivery(world.kit);
+    // (a world of only its maker's own, such as a ship between the stars, has no deliveries nobody wrote)
+    const minutes = world.edits?.onlyMade ? null : worldOnlineDelivery(world.kit);
     const shop = minutes === null ? null : await overworldSupplyShop(chatId, meta, world, true);
     if (minutes === null || !shop) return null;
     // the ride costs what an everyday good does, whatever is in the parcel
@@ -4461,6 +4443,38 @@ export function createOverworld(db: DB) {
     overworldStoryDearth,
     overworldWorkers,
   };
+}
+
+/** How many of a thing the party's stacks hold, by its name or nickname. */
+function overworldHeld(stacks: readonly GameInventoryStack[]) {
+  return (name: string) => {
+    const want = name.toLowerCase();
+    return stacks
+      .filter((stack) => stack.name.toLowerCase() === want || stack.nickname?.toLowerCase() === want)
+      .reduce((sum, stack) => sum + (stack.quantity ?? 1), 0);
+  };
+}
+
+/** The ways the party can travel with what is in its bags. */
+export function overworldMeans(world: GameWorld, meta: Record<string, unknown>, supplies?: readonly WorldSupply[]) {
+  const stacks = normalizeGameInventoryStacks(meta.gameInventory);
+  const names = stacks.flatMap((stack) => (stack.nickname ? [stack.name, stack.nickname] : [stack.name]));
+  // A ship opens the ways its kind of ship does, by its condition (ships.ts): a brig sails the sea lanes a "ship"
+  // opens, a ship that only limps keeps to the short runs, a crippled one goes nowhere.
+  const ships = shipsSynced(shipsFromMetadata(meta), stacks, shipLineOf(world.kit));
+  const shipItems = new Set(ships.map((ship) => ship.item.toLowerCase()));
+  names.splice(
+    0,
+    names.length,
+    ...names.filter((name) => !shipItems.has(name.toLowerCase())),
+    ...shipMeansNames(ships),
+  );
+  // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
+  const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
+  return worldTravelMeans(
+    world.kit,
+    names.filter((name) => !standing.has(name)),
+  );
 }
 
 /** A spot out in the land the story put a name on: where it lies and the place it lies by. */

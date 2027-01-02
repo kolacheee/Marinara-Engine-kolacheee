@@ -223,7 +223,10 @@ for (const kit of WORLD_STARTER_KITS) {
   );
   assert.ok(out[0]!.regionFoe.level >= quiet.table.band.low && out[0]!.regionFoe.level <= quiet.table.band.high);
   assert.equal(out[1]!.family, undefined, "a family that does not live here fights by its tier");
-  assert.ok(out[1]!.regionFoe, "at the land's level");
+  assert.ok(
+    out[1]!.regionFoe.level <= Math.max(1, ...spawns.partyLevels) + 1,
+    "somebody the story brought in is never far above the party",
+  );
   assert.equal(out[2]!.regionFoe, undefined, "a named story foe stands apart");
   // What the story puts there is no further above the party than six levels, however wild the land.
   const wild = { ...quiet, table: { ...quiet.table, band: { ...quiet.table.band, low: 20, high: 26 } } };

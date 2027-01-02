@@ -33,6 +33,8 @@ import {
   worldElementId,
   worldElementSet,
   worldAnimalFigure,
+  worldAddedPersonNamed,
+  worldPlainAnimal,
   worldAnimalPeople,
   worldColorsWorn,
   worldSexSaid,
@@ -10285,10 +10287,16 @@ function GameSurfaceComponent({
     );
     if (written?.noFigure) return { none: true };
     if (written) {
-      const { sex, years, look = "", species, figure } = written;
+      const { years, look = "", species, figure } = written;
+      // (one whose maker said neither is what the Game Master is told: a "he" had a woman's face, Sonnet builder
+      // playtest, 2027-01-02)
+      const sex = written.sex ?? (gameWorld ? worldAddedPersonNamed(gameWorld, written.name)?.sex : undefined);
       const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${look}`;
       return inColors(
-        { ...withFigure(told(figureLook(words, femOfWords(sex))), figure), folk: true },
+        {
+          ...withFigure(told(figureLook(words, femOfWords(sex))), figure, worldPlainAnimal(gameWorld!, written)),
+          folk: true,
+        },
         name,
         npc?.description,
       )!;
@@ -10319,7 +10327,8 @@ function GameSurfaceComponent({
       const written = gameWorld?.edits?.addedPeople?.find((each) => each.name.trim().toLowerCase() === name);
       const own = member.id === "persona:default" ? gameWorld?.edits?.player : written;
       const chosen = own?.figure ?? worldAnimalFigure(own?.species);
-      const look = withAnimal(withFigure(told[i]!, chosen), member.name, animals);
+      const plain = own && gameWorld ? worldPlainAnimal(gameWorld, own) : undefined;
+      const look = withAnimal(withFigure(told[i]!, plain ? undefined : chosen, plain), member.name, animals);
       return { ...member, look: inCompanyGear(look, meta, member.name) };
     });
   }, [animals, cardMembers, gameWorld, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
@@ -14203,7 +14212,8 @@ function GameSurfaceComponent({
       ? latestAssistantMsg.id
       : null;
   useEffect(() => {
-    if (!storyEndsSession) return;
+    // (never over the health bars of a fight)
+    if (!storyEndsSession || combatUiActive) return;
     const id = `session-end:${storyEndsSession}`;
     toast(localizeUi("game.sessionEnd.story"), {
       id,
@@ -14214,7 +14224,7 @@ function GameSurfaceComponent({
     });
     return () => void toast.dismiss(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each such reply
-  }, [storyEndsSession]);
+  }, [storyEndsSession, combatUiActive]);
 
   const handleConfirmEndSession = useCallback(() => {
     if (concludeSession.isPending) return;
@@ -16669,6 +16679,7 @@ function GameSurfaceComponent({
   const storyHud = overhaulActive
     ? {
         writing: !sessionInteractive || hostedRoom || pendingMapMove !== null,
+        where: dungeonShown ? keptDungeonMap?.id : undefined,
         onPicture: togglePicture,
         pictureLabel,
         looks: looksOf,
@@ -17126,6 +17137,8 @@ function GameSurfaceComponent({
                           (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
                           "ice",
                         weatherEffects: weatherEffectsEnabled,
+                        // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
+                        skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
                       };
                       return (
                         <Suspense
@@ -17163,6 +17176,10 @@ function GameSurfaceComponent({
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
+                              onCaught={() => {
+                                if (!combatSeamRef.current.combatUiActive && !combatGenerationInFlightRef.current)
+                                  startCombatGeneration(true);
+                              }}
                             />
                           ) : (
                             <WorldOverworld

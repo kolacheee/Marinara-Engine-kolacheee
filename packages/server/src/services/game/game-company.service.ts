@@ -628,6 +628,9 @@ function companyRaidersNear(
         wasteland: "raiders",
         scifi: "pirates",
         wuxia: "bandits",
+        norse: "raiders from over the sea",
+        arabian: "desert bandits",
+        pirate: "a rival crew",
       }[worldKitWordsFamily(world.kit) ?? family] ?? "bandits",
     peril: 1,
   };

@@ -154,7 +154,9 @@ Hedgewarden | =bush
 Kodama Elder, Old Pine Spirit, Thousand-Root Spirit | =woodhulk
 Lure Bloom, Jungle Maw, Bloom Mother | =bloom skin=#a83c6c accent=#f0b0a0 fur=#4a6a3c size=medium
 Rot Cap | =mushroom
-Walking Corpse, Stiff Corpse | brigand:revenant off=dao,facecloth
+Walking Corpse | hanbokcorpse:revenant
+Wandering Shibito | kimonocorpse:revenant
+Stiff Corpse | jiangshi:revenant skin=#9aa8a4
 Iron Corpse | imperial:revenant skin=#7a8288 metal=#6a7078 off=spear
 Bronze Armour Corpse | imperial:revenant skin=#8a9a7c metal=#a8783c
 Grave-Mound Skeleton | brigand:undead off=facecloth
@@ -343,11 +345,11 @@ Mastiff | =dog skin=#b08a5c fur=#8a6844 inner=#e0d0b8 wide=1.15
 Hedge Healer, Order Chaplain, First Aider, Paramedic, Trauma Surgeon, Camp Medic, Safe-Zone Doctor, Cure-Seeker | medic
 Walker | deadcoat:revenant
 Runner, Screamer | deadtee:revenant skin=#a8a490
-Bloater, Swollen Infected | deadtee:revenant skin=#8a9a6a wide=1.55 tall=1.06
-Hulking Infected, Juggernaut Infected | deadwork:revenant skin=#8a9272 wide=1.5 tall=1.25
-Riot-Gear Walker, Armoured Dead | deadriot
+Bloater, Swollen Infected | deadbloat:revenant skin=#a3ad72 wide=1.6 tall=1.06
+Hulking Infected, Juggernaut Infected | deadhulk:revenant skin=#8a9272 wide=1.5 tall=1.25
+Riot-Gear Walker, Armoured Dead | deadriot:revenant
 Cat Burglar | robber
-Rot Preacher, Prophet of the Turning, Pilgrim of the Dead | deadhood
+Rot Preacher, Prophet of the Turning, Pilgrim of the Dead | deadpreacher
 Mugger, Looter, Purse-Snatcher | punk
 Brawler, Street Fighter, Hired Muscle, Camp Bruiser | enforcer off=pistol
 Night Watchman, Order Warden, Security Guard, Safe-Zone Guard, Safe-Zone Marshal | gunner
@@ -381,7 +383,9 @@ Ash Cultist, Cinder Preacher, Last-Fire Prophet | waster
 Escort Agency Guard | imperial
 Mountain Bandit, Highway Bandit, Black Wind Robber, Greenwood Thief, Chief of the Greenwood | brigand
 Shinobi Thief, Masked Night-Thief | blackninja
-Rōnin, Hired Blade, Musa Swordsman, Hwando Master, Sword Saint of Joseon, Sword Demon, Blood Saber, Saber Tyrant | swordmaster
+Hired Blade, Blood Saber, Saber Tyrant | swordmaster
+Rōnin, Sword Demon | ronin
+Musa Swordsman, Hwando Master, Sword Saint of Joseon | musa
 Ashigaru, Gate Guard, Village Archer | ashigaru
 Samurai Retainer, Castle Guard Captain, Samurai Captain, Daimyō's General | samurai
 Palace Guard, Captain of the Royal Guard, Military Officer, Provincial Commander | imperial

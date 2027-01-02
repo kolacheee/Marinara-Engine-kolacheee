@@ -620,8 +620,13 @@ export function buildInterior(pl, opt = {}) {
   if (opt.kit === 'scrap') pl = inScrap(pl);
   if (opt.kit === 'modern' && kitPeriod() === 'twenties') pl = inTwenties(pl);
   if (opt.kit === 'space') pl = inSpace(pl);
-  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
-  if (!K) { if (opt.palette === false) return buildInterior0(pl, opt); const P = medievalPalette(pl), I = inPalette(P, () => buildInterior0(pl, opt)); I.palette = P; return I; }
+  const K = opt.kit ? makeKit(opt.kit, { box, cyl, flame, build, fitTo, SZ, look: opt.look, pal: opt.palette === false ? null : kitPalette(opt.kit, pl) }) : null;
+  if (!K) { if (opt.palette === false) return buildInterior0(pl, opt);
+    // the fantasy variants' houses inside as their streets are outside (Pixelforge round 14: timber-framed rooms in an Arabian town): whitewashed
+    // mud brick with no posts in Arabia and the Caribbean, dark upright planks in a Viking hall
+    const LOOK = { arabian: { wall: 0xeee6d4, wallLow: 0xc8a878, beam: 0x5a3e28 }, pirate: { wall: 0xf0ead8, wallLow: 0x5a8a9a, beam: 0x4a3424 }, norse: { wall: 0x6e5440, wallLow: 0x50392a, beam: 0x2e2218 } }[opt.look];
+    if (LOOK) pl = { ...pl, posts: opt.look === 'norse' ? pl.posts : false };
+    const P = LOOK ? { ...medievalPalette(pl), ...LOOK } : medievalPalette(pl), I = inPalette(P, () => buildInterior0(pl, opt)); I.palette = P; return I; }
   return inKit(K, () => buildInterior0(K.posts ? pl : { ...pl, posts: false }, { ...(K.stair && !opt.stair ? { ...opt, stair: K.stair } : opt), ladder: K.ladder || null, dress: K }));
 }
 /** Run `fn` with a building's palette on the medieval finishes: wall wash, timber, floor planks and cloth. */
@@ -916,7 +921,7 @@ function buildInteriorCore(pl, opt = {}) {
       doorLeaves(L.faces, F);
       for (const f of L.faces) if (f.kind === 'window') { if (f.top > 1.5) f.kind = 'other'; else dress.windowIn(f, day); }
       dress.walls(L.faces, pl, hs + F.f * 101, !day);
-      if (pl.byHand) dress.rugs(F.rugs || [], hs, (y) => Di - off - y, g); else dress.floors(F.rooms, pl, (y) => Di - off - y, (x, y) => { const v = topAt.get(x + ',' + y); return v === undefined ? 0 : v < 0 || v >= 9 ? 2 : 1; }, hs + F.f * 57, g);
+      if (opt.look === 'korean' || opt.look === 'japanese') { /* no rugs on ondol paper or tatami (Korean interiors review 2027-01-01: red rugs in a hanok) */ } else if (pl.byHand) dress.rugs(F.rugs || [], hs, (y) => Di - off - y, g); else dress.floors(F.rooms, pl, (y) => Di - off - y, (x, y) => { const v = topAt.get(x + ',' + y); return v === undefined ? 0 : v < 0 || v >= 9 ? 2 : 1; }, hs + F.f * 57, g);
       g.updateMatrixWorld(true); for (const f of L.faces) if (f.g.userData.candle) { const v = new THREE.Vector3(...f.g.userData.candle).applyMatrix4(f.g.matrixWorld); L.lights.push({ x: v.x, z: v.z, y: v.y, candle: true, far: true }); }
       if (day && kind !== 'cellar') for (const p of L.pools) dress.lightPool(g, ...p); }
     // the street outside the front door, to walk back out onto (the cellar's own street steps too)

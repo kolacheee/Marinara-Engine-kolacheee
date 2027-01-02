@@ -269,7 +269,10 @@ export function createCombatEncounters(db: DB) {
       );
       // (a ruleset's own fights read its sheets)
       const gameStateCtx =
-        trackedCtx + (resolvedRuleset?.status === "ok" ? "" : partyKitContext(chatMeta, personaName));
+        trackedCtx +
+        (resolvedRuleset?.status === "ok"
+          ? ""
+          : partyKitContext(chatMeta, personaName, await loadGameWorld(db, chatId, chatMeta)));
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
       const allMessages = await chats.listMessages(chatId);
@@ -380,7 +383,7 @@ export function createCombatEncounters(db: DB) {
       // One in a held area of a site is with whoever stands there, the ruleset's own creatures too, unless the story
       // began it with somebody else.
       const siteHeld =
-        !storyFight && !wildMeeting && chatMeta && gameDungeonMapFromMetadata(chatMeta)
+        !storyFight && !wildMeeting && chatMeta && (gameDungeonMapFromMetadata(chatMeta) || chatMeta.gameTownDead)
           ? dungeonHeldHere({
               meta: chatMeta,
               setup: setupConfig,
@@ -549,7 +552,7 @@ export function createCombatEncounters(db: DB) {
         combatState = {
           ...combatState,
           enemies: toldFoeEnemies(
-            [dungeonPlacedTold(siteHeld.placed)],
+            [siteHeld.placed, ...(siteHeld.with ?? [])].map(dungeonPlacedTold),
             (combatState.enemies as Array<Record<string, unknown>>) ?? [],
           ),
         };

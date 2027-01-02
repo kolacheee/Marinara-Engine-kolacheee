@@ -12,7 +12,7 @@ import { worldPlaceNamed } from "./edits.js";
 import { worldAddedPersonNamed, worldCast, worldPersonLook, type WorldPerson } from "./people.js";
 import { worldPlaceMap, worldPlaceMapReach } from "./place-maps.js";
 import { WORLD_TOWN_SPOT_MAX, worldTown } from "./town.js";
-import { WORLD_SEASONS, worldSeason, type WorldSeason } from "./overworld.js";
+import { WORLD_SEASONS, worldSeason, type WorldSeason, type WorldTravelMeans } from "./overworld.js";
 import { storyAsPlayed, storyQuestIssueText, storyQuestIssues } from "./story-quests.js";
 import {
   STORY_ASKED,
@@ -2246,6 +2246,9 @@ export function storyFightBroken(playerMessage: string | null | undefined): stri
 const QUEST_STEP_EVENT = /^quest-.+-(?!begins$)[a-z\d-]+$/u;
 const ANIMAL =
   /\b(?:rat|mite|tick|beetle|spider|bat|wolf|hound|dog|boar|bear|snake|viper|adder|serpent|leech|centipede|scorpion|crow|raven|hawk|owl|lynx|ooze|slime|jelly|toad|frog|crab|eel|wasp|fly|worm|ant|gnawer|swarm)e?s?$/iu;
+/** The player's words for going up to somebody, with who it is after them. */
+const WENT_UP_TO =
+  /\b(?:(?:go|walk|step|head|come)(?:s|es)?\s+(?:up|over|back)?\s*to|(?:talk|speak|chat)(?:s|ing)?\s+(?:to|with)|approach(?:es)?|greet(?:s)?|(?:sit|sits)\s+down\s+(?:with|beside|next to)|turn(?:s)?\s+to)\s+(?:the\s+|old\s+|young\s+)?(\p{Lu}(?:\p{L}{1,3}\.\s)?[^\n.,!?;:]*)/gu;
 /** Whether a won fight was only with animals that happened on the party, where its quest waits for a fight with those who
  *  hold its place: three ticks in the nave were not the raiders' guard (Sonnet builder playtest, 2027-01-01). */
 function strayFight(story: StoryScript, event: StoryEvent, world: Pick<StoryTurnWorld, "game" | "player">): boolean {
@@ -2356,9 +2359,20 @@ export function storyOptionsOpen(
 
 /** The options the player is shown after a reply (1.889): the first open choice's, one choice at a time. */
 export function storyChoiceShown(story: StoryScript, state: StoryState, party?: StoryParty): string[] {
-  if (state.ended) return [];
+  // A skill check asked for with it is rolled and told first (Sonnet builder playtest, 2027-01-01: the accusation had to
+  // be made before the check of who lied was known).
+  if (state.ended || story.flags.some((flag) => flag.check && state.flags[flag.id] === STORY_ASKED)) return [];
   const open = storyOptionsOpen(story, state.flags, party);
   return open.filter((option) => option.choice === open[0]!.choice).map((option) => option.text);
+}
+
+/** The question the shown choice asks, where its maker wrote one: the player only saw its answers (Sonnet builder playtest,
+ *  2027-01-01). */
+export function storyChoiceQuestion(story: StoryScript, state: StoryState, party?: StoryParty): string | undefined {
+  if (!storyChoiceShown(story, state, party).length) return undefined;
+  const first = storyOptionsOpen(story, state.flags, party)[0]!.choice;
+  const text = story.flags.find((flag) => flag.id === first)?.choice?.text?.trim();
+  return text?.endsWith("?") ? text : undefined;
 }
 
 export interface StoryTurn {
@@ -3005,6 +3019,10 @@ const SPOKEN_OF_ONLY = new RegExp(
   [
     String.raw`(?:\bnot|n['’]t|\bnever)\s+(?:yet\s+|been\s+|even\s+)*(?:c[ao]me|arrived?|appear(?:ed)?|shown?|returned?|seen|here|there|in\b|home|among|present|down|back)`,
     String.raw`\bno (?:sign|trace|word|sight) of\b|\bnowhere to be (?:seen|found)\b|\b(?:is|are|was|were|remains?) (?:away|absent|missing|gone|elsewhere|expected)\b`,
+    // what is still to come ("Kagami will wait at Fox Bridge, seven days hence" on a notice met nobody: Sonnet builder
+    // playtest, 2027-01-01)
+    String.raw`\b(?:will|shall) (?:be )?(?:wait(?:ing)?|meet|stand|come|arrive|return|fight|face|there|here)\b`,
+    String.raw`\b(?:hours?|days?|nights?|weeks?) (?:hence|from now)\b`,
     String.raw`\bword (?:is|has it|in the)\b|\brumou?rs?\b|\b(?:they|people|locals|villagers|folk) say\b|\b(?:is|are) said to\b`,
   ].join("|"),
   "iu",
@@ -3221,6 +3239,15 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     }
   }
 
+  // (said right after it is lost, so the story leaves a way back to it)
+  if (world.fight === "defeat" || world.fight === "flee") {
+    const lost = storyFightIn(story, world.latest);
+    if (lost && story.events.some((event) => event.do.some((action) => "fight" in action && action.fight === lost.id)))
+      tells.push(
+        `The party hasn't won "${lost.name}". If a quest needs it won, leave its enemies where they are: the party can come back and fight them again.`,
+      );
+  }
+
   /** An event's scenes, asks and deeds: by the Engine this turn, or as the Game Master marked it last
    *  reply, whose deeds went with its tag and whose beats it was told to narrate as it marked it. */
   const fights = new Map(story.fights.map((fight) => [fight.id, fight]));
@@ -3430,6 +3457,37 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         (other.id.startsWith("quest-") || other.do.some((act) => !("tell" in act) && !("show" in act))),
     );
   };
+  /** A step open now that waits for this fight to be won. */
+  const toWin = (fight: string) =>
+    story.events.some(
+      (other) =>
+        !fired[other.id] &&
+        other.when.on === "fight" &&
+        other.when.outcome === "victory" &&
+        !other.when.foe &&
+        (other.when.fight === fight || (!other.when.fight && /^quest-.+-\d+$/u.test(other.id))) &&
+        storyConditionsHold(other.if, flags, party),
+    );
+  /** One that began a fight a step still has to win: it begins it again when the party comes back. Lost once, the quest
+   *  stood still for good (Sonnet builder playtest, 2027-01-02). */
+  const refight = (event: StoryEvent) =>
+    !world.fight && event.do.some((action) => "fight" in action && toWin(action.fight));
+  /** The party went up to them this turn, by the map's own "Talk to" or in the player's words: they have met before the
+   *  reply tells it, so a check or a scene of the meeting comes with it and not a turn late (the same playtest). */
+  const wentUpTo = (personId: string) => {
+    const person = storyPerson(game, personId);
+    if (!person?.named || !world.player || world.fight) return false;
+    const first = person.name.split(/\s+/u)[0]!;
+    // (words for somebody in another town are no meeting)
+    if (at && !inside(at, person.placeId) && !inside(person.placeId, at)) return false;
+    return [...world.player.matchAll(WENT_UP_TO)].some(([, who]) => {
+      const words = who!.toLowerCase();
+      return (
+        words.startsWith(person.name.toLowerCase()) ||
+        (first.length > 2 && words.split(/[^\p{L}'’-]+/u)[0] === first.toLowerCase())
+      );
+    });
+  };
   const matches = (event: StoryEvent): boolean => {
     const times = fired[event.id] ?? 0;
     const when = event.when;
@@ -3439,19 +3497,24 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
       case "turn":
         return turnNumber >= when.turn && times === 0;
       case "day":
-        return world.day >= when.day && times === 0;
+        // (the game's clock counts the days: nights slept and days skipped are no days of a walk, and a finale on day 21 never
+        // came, Sonnet builder playtest, 2027-01-01)
+        return Math.max(world.day, Math.floor((world.clock ?? 0) / 1440)) >= when.day && times === 0;
       case "arrive":
         // The party is there now, or went in and out again since the last turn (a vault looked into on the way to the shop
         // had been entered, and its quest step was lost); again only once it has come in since it last happened.
         return (
           (inside(at, when.place) || cameIn.get(when.place) === now) &&
           (times === 0 ||
-            (event.repeat === true && (cameIn.get(when.place) ?? -2) > (lastHappened.get(event.id) ?? now)))
+            ((event.repeat === true || refight(event)) &&
+              (cameIn.get(when.place) ?? -2) > (lastHappened.get(event.id) ?? now)))
         );
       case "meet":
         return times === 0
-          ? metIn(when.person, repliesFor(event))
-          : event.repeat === true && metIn(when.person, world.latest ? [world.latest] : []);
+          ? metIn(when.person, repliesFor(event)) || (!event.repeat && wentUpTo(when.person))
+          : event.repeat === true
+            ? metIn(when.person, world.latest ? [world.latest] : [])
+            : wentUpTo(when.person) && refight(event);
       case "deed":
         return times === 0
           ? repliesFor(event).some((reply) =>
@@ -3923,7 +3986,7 @@ export function storyScriptPromptText(story: StoryScript): string {
           ]
         : flag?.check
           ? [
-              `  The Engine then rolls a ${flag.check.skill} check${flag.check.what ? ` (${flag.check.what})` : ""}: end your reply as it is tried, before anyone knows how it goes.`,
+              `  The Engine then rolls ${/^[aeiou]/iu.test(flag.check.skill) ? "an" : "a"} ${flag.check.skill} check${flag.check.what ? ` (${flag.check.what})` : ""}: end your reply as it is tried, before anyone knows how it goes.`,
             ]
           : [];
     });
@@ -3984,6 +4047,8 @@ export function storyQuestTripsText(
   hereId: string | undefined,
   /** Where the party stands when it walked out into the land (map cells). */
   at?: { x: number; y: number } | null,
+  /** What the party can travel by. */
+  means?: WorldTravelMeans | null,
 ): string {
   if (!hereId || turn.state.ended) return "";
   const here = game.world.places.find((each) => each.id === hereId);
@@ -4006,7 +4071,7 @@ export function storyQuestTripsText(
   const crosses = new Map(game.kit.travel.map((way) => [way.id, way]));
   const ways = [...ids].flatMap((id) => {
     const place = game.world.places.find((each) => each.id === id);
-    const trip = place && worldTrip(game, hereId, id);
+    const trip = place && worldTrip(game, hereId, id, means);
     if (!place || !trip?.days) return [];
     const town = place.rank === undefined && game.world.places.find((each) => each.id === place.parentId);
     // By boat to another island: "over land" was told of it (Sonnet builder playtest, 2027-01-01).
@@ -4052,6 +4117,21 @@ function storyGiftsAhead(story: StoryScript, state: StoryState, flag: string): s
   );
   return gifts.size
     ? ` The Engine itself puts ${[...gifts].map((item) => `"${item}"`).join(", ")} in the party's inventory at its moment of this quest: never give it yourself, nor the same thing by another name.`
+    : "";
+}
+
+/** What the quest's open steps bring to light once they are done. Told only after it, the Game Master had already made up
+ *  what a search found (Sonnet builder playtest, 2027-01-01). */
+function storyStepsAhead(story: StoryScript, turn: StoryTurn, flag: string, party: StoryParty): string {
+  const ahead = story.events.flatMap((event) => {
+    const step = new RegExp(`^${flag}-\\d+$`, "u").test(event.id);
+    if (!step || turn.state.fired[event.id] || !storyConditionsHold(event.if, turn.state.flags, party)) return [];
+    const first = event.do.find((action) => "tell" in action);
+    // (the first of a step with no message of its maker's is the Engine's own)
+    return first && "tell" in first && !first.tell.startsWith('In the quest "') ? [first.tell.trim()] : [];
+  });
+  return ahead.length
+    ? ` What comes of this step once they have done it, for you to tell then and not to give away before: ${ahead.join(" / ")}`
     : "";
 }
 
@@ -4105,7 +4185,7 @@ export function storyTurnPromptText(
       "Quests of the story the party is on. The Engine keeps them in the quest log and says when a step is done, so never open a plot thread for them and never tell one as finished before that; keep the way to each step open:",
       ...quests.map(
         (quest) =>
-          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}).${quest.from && nameOf(quest.from) ? ` ${nameOf(quest.from)} gives the party this quest.` : ""} Now: ${storyGoalsText(quest)}${storyGiftsAhead(story, turn.state, quest.flag)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
+          `- ${quest.main ? "Main quest " : ""}"${quest.title}" (${quest.summary}).${quest.from && nameOf(quest.from) ? ` ${nameOf(quest.from)} gives the party this quest.` : ""} Now: ${storyGoalsText(quest)}${storyStepsAhead(story, turn, quest.flag, party)}${storyGiftsAhead(story, turn.state, quest.flag)}${quest.left ? ` Time left: ${storyLeftText(quest.left)}. Let the party feel it, and let time pass at its true pace; the Engine says when it is up.` : ""}`,
       ),
     );
   // What is over stays over: a companion who walked out for good was offered to the party again the next turn (Sonnet
@@ -4172,6 +4252,18 @@ export function storyTurnPromptText(
     lines.push(
       `The player has a choice to make${about ? `: ${about}` : ""}. The Engine shows it under your reply, so lead the scene to it, end where they have to choose, and never write a [choices:] tag or choose for them:`,
       ...shownNow.map((option) => `- ${option.text}`),
+      ...(() => {
+        // One that isn't open was asked for and nothing said why not (Sonnet builder playtest, 2027-01-01).
+        const flag = story.flags.find((each) => each.id === shownNow[0]!.choice);
+        const shut = (flag?.choice?.options ?? []).filter(
+          (option) => !shownNow.some((open) => open.event === `${flag!.id}-${option.id}`),
+        );
+        return shut.length
+          ? [
+              `Not open to them, because the party lacks something it takes (proof, an item, an ally): ${shut.map((option) => `"${option.text}"`).join(", ")}. Never name these yourself. If the player tries one, let the people there ask for what is missing, in a general way.`,
+            ]
+          : [];
+      })(),
       `Only when the player's message already does one of these in their own words, mark it with [story: event="<id>"] and tell what they do: ${shownNow.map((option) => `${option.event} (${option.text})`).join(", ")}.`,
     );
   }

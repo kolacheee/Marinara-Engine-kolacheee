@@ -160,7 +160,7 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
         F3.place(i, q.x, 0, q.z, dt, look, act); if (!(sat && at.kind === 'bed')) { M.makeScale(1.5 * tall, 1, 1.2 * tall); M.setPosition(q.x + act.sx, .014, q.z + act.sz); shade.setMatrixAt(shade.count++, M); } }
       shade.instanceMatrix.needsUpdate = true; F3.end(); },
     /** whoever stands or sits nearest a spot on the party's floor */
-    nearest(x, z, r = 1.35) { let best = null, bd = r; for (let i = 0; i < all.length; i++) { const q = S[i]; if (!q || q.f !== W.f) continue; const on = q.spot && q.k > .5 && seatOf(q) ? q.spot : q, d = Math.hypot(on.x - x, on.z - z); if (d < bd) { bd = d; best = { person: all[i], asleep: q.doing === 'sleep' && !q.way.length }; } } return best; },
+    nearest(x, z, r = 1.35) { let best = null, bd = r; for (let i = 0; i < all.length; i++) { const q = S[i]; if (!q || q.f !== W.f) continue; const on = q.spot && q.k > .5 && seatOf(q) ? q.spot : q, d = Math.hypot(on.x - x, on.z - z); if (d < bd) { bd = d; best = { person: all[i], look: F3.who(i), asleep: q.doing === 'sleep' && !q.way.length }; } } return best; },
     inUse, spots, can: canReach,
     dispose() { F3.drop?.(); shade.geometry.dispose(); shade.material.dispose(); },
   };

@@ -451,8 +451,14 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
   }
   const crosses = own?.crosses ?? "open";
   const usable = means.kit.filter((way) => means.ways.has(way.id));
+  // A river's or canal's way is none over the sea: a fjord that takes a ship was "by river", on foot (Sonnet builder
+  // playtest, 2027-01-01).
+  const inland = (way: WorldTravelMeans["kit"][number] | undefined) => !!way && /river|canal|barge/i.test(way.id);
+  const overSea = own?.crosses === "water" && !!own.needs?.length && !inland(own);
   const fastest = (kind: string) =>
-    usable.filter((way) => (way.crosses ?? "open") === kind).sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
+    usable
+      .filter((way) => (way.crosses ?? "open") === kind && !(kind === "water" && overSea && inland(way)))
+      .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
   // A way over land laid along the land (its path) is crossed on the ground; any other link by its kind.
   // A way that crosses anything stands in for another only when it is the party's own (a flying sword, an
   // aerodyne): a gate or a mountain pass goes where it goes, never over the sea in a ship's place.

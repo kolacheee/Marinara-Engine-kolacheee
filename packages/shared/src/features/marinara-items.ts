@@ -76,6 +76,7 @@ export const MARINARA_KIT_SETTINGS: Readonly<Record<string, MarinaraItemSetting>
   small_town_horror: "modern",
   wild_west: "jazz_age",
   feudal_japan: "wuxia",
+  joseon_korea: "wuxia",
   derelict_space: "scifi",
   victorian: "jazz_age",
   norse_saga: "fantasy",
@@ -1817,33 +1818,104 @@ export function marinaraItemInPlace(id: string, place: MarinaraItemPlace): boole
 
 /** Kits that share the 1920s' items but not their decade (worldKitWordsFamily): their own grade words and the names of the
  *  things 1878 or 1888 never had (Pixelforge Wild West test, 2027-01-01: "Pawnshop" guns, a drum-fed carbine). */
-const KIT_ITEM_WORDS: Readonly<Record<string, { grades: readonly string[]; rename: Readonly<Record<string, string>> }>> = {
+const KIT_ITEM_WORDS: Readonly<
+  Record<string, { grades: readonly string[]; rename: Readonly<Record<string, string>> }>
+> = {
   wild_west: {
     grades: ["Rusty", "Trade", "Gunsmith's", "Engraved", "Silver-Mounted", "Legendary"],
     rename: {
-      "Highland Claymore": "Cavalry Saber", "Dueling Foil": "Officer's Sword", "Ice Pick": "Railroad Spike", "Bargepole Hook": "Hay Hook", "Billy Club": "Hickory Club",
-      "Drum-fed Carbine": "Repeating Rifle", "Steel Vest": "Boiler-Plate Vest", "Padded Greatcoat": "Buffalo Coat", "Tailored Suit": "Sunday Suit", "Manhole Cover": "Stove-Lid Shield",
-      "Icebox Salts": "Cooling Salts", "Battery Clamps": "Galvanic Coil", "Tracer Rounds": "Phosphor Rounds", "Icebox Rounds": "Frost Rounds", "Live-Wire Rounds": "Lightning Rounds",
-      "Bootleg Moonshine": "Rotgut Whiskey", "Correspondence Course": "Farmer's Almanac", "Cup of Joe": "Cowboy Coffee", "Ham Sandwich": "Biscuits and Gravy", "Doctor on Call": "Sawbones on Call",
-      "Pep Pills": "Kola Tonic", "Rooftop Carbine": "Rooftop Rifle", "Icebox": "Frost", "Absinthe": "Tequila", "Spa Water": "Spring Water",
+      "Highland Claymore": "Cavalry Saber",
+      "Dueling Foil": "Officer's Sword",
+      "Ice Pick": "Railroad Spike",
+      "Bargepole Hook": "Hay Hook",
+      "Billy Club": "Hickory Club",
+      "Drum-fed Carbine": "Repeating Rifle",
+      "Steel Vest": "Boiler-Plate Vest",
+      "Padded Greatcoat": "Buffalo Coat",
+      "Tailored Suit": "Sunday Suit",
+      "Manhole Cover": "Stove-Lid Shield",
+      "Icebox Salts": "Cooling Salts",
+      "Battery Clamps": "Galvanic Coil",
+      "Tracer Rounds": "Phosphor Rounds",
+      "Icebox Rounds": "Frost Rounds",
+      "Live-Wire Rounds": "Lightning Rounds",
+      "Bootleg Moonshine": "Rotgut Whiskey",
+      "Correspondence Course": "Farmer's Almanac",
+      "Cup of Joe": "Cowboy Coffee",
+      "Ham Sandwich": "Biscuits and Gravy",
+      "Doctor on Call": "Sawbones on Call",
+      "Pep Pills": "Kola Tonic",
+      "Rooftop Carbine": "Rooftop Rifle",
+      Icebox: "Frost",
+      Absinthe: "Tequila",
+      "Spa Water": "Spring Water",
     },
   },
   feudal_japan: {
     grades: ["Village-forged", "Clan-issued", "Tamahagane", "Spirit-tempered", "Master-folded", "Legendary Smith's"],
     rename: {
-      "Zhanmadao": "Nodachi", "Butterfly Swords": "Paired Wakizashi", "Emei Piercers": "Kunai", "Red-Tassel Spear": "Yari", "Iron Rod": "Kanabō", "Meteor Hammer": "Kusarigama",
-      "Fly-whisk": "Shakujō Staff", "Talisman Brush": "Ofuda Brush", "Recurve Bow": "Yumi", "Repeating Crossbow": "Tanegashima Matchlock", "Pellet Bow": "Hankyū Bow", "Lamellar Armour": "Ō-yoroi",
-      "Scale Coat": "Dō-maru", "Wrapped Silk Garb": "Shinobi Garb", "Daoist Robes": "Shugenja Robes", "Jade Pendant": "Magatama", "Rattan Shield": "Tate Shield", "Fortune Coin": "Omamori",
-      "Thunder Talisman": "Thunder Ofuda", "Yang Talisman": "Sun Ofuda", "Yin Talisman": "Moon Ofuda", "Fate-Severing Talisman": "Fate-Severing Ofuda", "Golden Bell Talisman": "Temple-Bell Ofuda",
-      "Steamed Buns": "Onigiri", "Marrow-Washing Pill": "Mountain Ascetic's Pill", "Qi-Gathering Pill": "Ki-Gathering Pill", "Meridian-Opening Pill": "Pressure-Point Pill", "Nine-Turn Golden Pill": "Golden Elixir",
-      "Jian": "Katana", "Dao": "Tachi", "Ji": "Naginata", "Moon-Drinking Dao": "Moon-Drinking Tachi", "Clan-Banner Spear": "Clan-Banner Yari", "Three-Furnace Whisk": "Three-Furnace Shakujō", "Starless Night Whisk": "Starless Night Shakujō",
+      Zhanmadao: "Nodachi",
+      "Butterfly Swords": "Paired Wakizashi",
+      "Emei Piercers": "Kunai",
+      "Red-Tassel Spear": "Yari",
+      "Iron Rod": "Kanabō",
+      "Meteor Hammer": "Kusarigama",
+      "Fly-whisk": "Shakujō Staff",
+      "Talisman Brush": "Ofuda Brush",
+      "Recurve Bow": "Yumi",
+      "Repeating Crossbow": "Tanegashima Matchlock",
+      "Pellet Bow": "Hankyū Bow",
+      "Lamellar Armour": "Ō-yoroi",
+      "Scale Coat": "Dō-maru",
+      "Wrapped Silk Garb": "Shinobi Garb",
+      "Daoist Robes": "Shugenja Robes",
+      "Jade Pendant": "Magatama",
+      "Rattan Shield": "Tate Shield",
+      "Fortune Coin": "Omamori",
+      "Thunder Talisman": "Thunder Ofuda",
+      "Yang Talisman": "Sun Ofuda",
+      "Yin Talisman": "Moon Ofuda",
+      "Fate-Severing Talisman": "Fate-Severing Ofuda",
+      "Golden Bell Talisman": "Temple-Bell Ofuda",
+      "Steamed Buns": "Onigiri",
+      "Marrow-Washing Pill": "Mountain Ascetic's Pill",
+      "Qi-Gathering Pill": "Ki-Gathering Pill",
+      "Meridian-Opening Pill": "Pressure-Point Pill",
+      "Nine-Turn Golden Pill": "Golden Elixir",
+      Jian: "Katana",
+      Dao: "Tachi",
+      Ji: "Naginata",
+      "Moon-Drinking Dao": "Moon-Drinking Tachi",
+      "Clan-Banner Spear": "Clan-Banner Yari",
+      "Three-Furnace Whisk": "Three-Furnace Shakujō",
+      "Starless Night Whisk": "Starless Night Shakujō",
+    },
+  },
+  joseon_korea: {
+    grades: ["Village-forged", "Magistrate-issued", "Folded-steel", "Spirit-tempered", "Royal Smith's", "Legendary"],
+    rename: {
+      "Zhanmadao": "Ssangsudo", "Butterfly Swords": "Paired Knives", "Red-Tassel Spear": "Changchang Spear", "Iron Rod": "Cudgel", "Meteor Hammer": "Pyeongon Flail",
+      "Fly-whisk": "Shaman's Rattle", "Talisman Brush": "Bujeok Brush", "Recurve Bow": "Gakgung", "Repeating Crossbow": "Seungja Handgun", "Pellet Bow": "Pyeonjeon Bow", "Lamellar Armour": "Dujeong Armour",
+      "Scale Coat": "Scale Armour", "Wrapped Silk Garb": "Night Garb", "Daoist Robes": "Shaman Robes", "Jade Pendant": "Norigae Pendant", "Rattan Shield": "Wicker Shield", "Fortune Coin": "Lucky Pouch",
+      "Thunder Talisman": "Thunder Bujeok", "Yang Talisman": "Sun Bujeok", "Yin Talisman": "Moon Bujeok", "Fate-Severing Talisman": "Fate-Severing Bujeok", "Golden Bell Talisman": "Temple-Bell Bujeok",
+      "Steamed Buns": "Rice Cakes", "Marrow-Washing Pill": "Mountain Sage's Pill", "Qi-Gathering Pill": "Gi-Gathering Pill", "Nine-Turn Golden Pill": "Gongjindan Elixir",
+      "Jian": "Geom", "Dao": "Hwando", "Ji": "Woldo", "Moon-Drinking Dao": "Moon-Drinking Hwando", "Three-Furnace Whisk": "Three-Furnace Rattle", "Starless Night Whisk": "Starless Night Rattle",
     },
   },
   victorian: {
     grades: ["Secondhand", "Ironmonger's", "Sheffield", "Engraved", "Bespoke", "Heirloom"],
     rename: {
-      "Drum-fed Carbine": "Service Carbine", "Tracer Rounds": "Phosphor Rounds", "Live-Wire Rounds": "Galvanic Rounds", "Battery Clamps": "Galvanic Clamps", "Bootleg Moonshine": "Mother's Ruin Gin",
-      "Correspondence Course": "Self-Help Primer", "Cup of Joe": "Cup of Tea", "Ham Sandwich": "Pork Pie", "Pep Pills": "Kola Lozenges", "Rooftop Carbine": "Rooftop Rifle", "Icebox Salts": "Cooling Salts",
+      "Drum-fed Carbine": "Service Carbine",
+      "Tracer Rounds": "Phosphor Rounds",
+      "Live-Wire Rounds": "Galvanic Rounds",
+      "Battery Clamps": "Galvanic Clamps",
+      "Bootleg Moonshine": "Mother's Ruin Gin",
+      "Correspondence Course": "Self-Help Primer",
+      "Cup of Joe": "Cup of Tea",
+      "Ham Sandwich": "Pork Pie",
+      "Pep Pills": "Kola Lozenges",
+      "Rooftop Carbine": "Rooftop Rifle",
+      "Icebox Salts": "Cooling Salts",
     },
   },
 };
@@ -1852,7 +1924,19 @@ function kitItemWords(name: string, kit: string | null | undefined): string {
   const w = kit ? KIT_ITEM_WORDS[kit] : undefined;
   if (!w) return name;
   let re = kitWordsRe.get(kit!);
-  if (!re) kitWordsRe.set(kit!, (re = new RegExp("\\b(?:" + Object.keys(w.rename).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b", "g")));
+  if (!re)
+    kitWordsRe.set(
+      kit!,
+      (re = new RegExp(
+        "\\b(?:" +
+          Object.keys(w.rename)
+            .sort((a, b) => b.length - a.length)
+            .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+            .join("|") +
+          ")\\b",
+        "g",
+      )),
+    );
   return name.replace(re, (m) => w.rename[m] ?? m);
 }
 
@@ -1867,7 +1951,8 @@ export function marinaraItemName(id: string, place: MarinaraItemPlace): string {
   if (item.consumable) return kitItemWords(item.consumable.names[key], kit);
   const family =
     item.kind === "weapon" ? marinaraWeaponFamily(item.family!)!.names : marinaraArmourFamily(item.family!)!.names;
-  const grades = ((key === "jazz_age" || key === "wuxia") && kit && KIT_ITEM_WORDS[kit]?.grades) || MARINARA_GRADES[key];
+  const grades =
+    ((key === "jazz_age" || key === "wuxia") && kit && KIT_ITEM_WORDS[kit]?.grades) || MARINARA_GRADES[key];
   return kitItemWords(`${grades[item.tier - 1]} ${family[key]}`, kit);
 }
 
@@ -2732,7 +2817,11 @@ const STORY_ACCESSORY_WORDS = [
 ];
 
 /** Words that make a name something other than gear, whatever else it says ("Leather Pouch", "Sword Manual"). */
+const PLAIN_CLUBS = ["club", "cudgel"];
+const CLUB_METAL = /^(?:iron|steel|bronze|silver|spiked|studded|banded|shod|war|magic|enchanted|runed|blessed)$/;
 const STORY_NOT_GEAR_WORDS = [
+  "timber",
+  "prop",
   "pouch",
   "bag",
   "sack",
@@ -2849,6 +2938,10 @@ export function marinaraStoryGearFor(
       };
   }
   const words = wordsOf(bare);
+  // A cheap cudgel or a club cut from a branch is a stick of wood, not a smith's mace (live playtest, 2027-01-01: the
+  // cheapest cudgel was offered at the price of a mail shirt).
+  if (words.some((word) => PLAIN_CLUBS.includes(word)) && !words.some((word) => CLUB_METAL.test(word)))
+    return undefined;
   const noted = wordsOf(name);
   if (words.some((word) => STORY_NOT_GEAR_WORDS.includes(word))) return undefined;
   // Armour first when it is what the name is: "Fire-resistant Ring Mail" is mail, whatever its rings are
