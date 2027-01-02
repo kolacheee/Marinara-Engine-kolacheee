@@ -3516,23 +3516,28 @@ function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(
   const own = IN.h?.owned ? company.rooms.get(doorKey(IN.h)) : null, staff = own?.trade && OWN_BUSY(S.hour) > 0 ? (own.staff || []).filter((m) => m?.sheet && !guests.list.some((g) => g.name === m.name)).slice(0, 6) : [];
   const list = (world.crowd?.inside?.(IN.h) ?? ownCustomers(IN.h)) || (staff.length ? { here: [], due: [] } : null); if (!list || !(list.here.length + list.due.length + staff.length)) return;
   IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones, keep: staff.map((m) => m.job) });
-  placeStaff(staff, IN.folk.kept || []); }
+  placeStaff(staff, IN.folk.kept || [], own?.trade); }
 /** The company's own people working the business: drawn as their own figures at the counter, the stove or the door, where
  *  E speaks to them like anyone the story names. Whoever finds no such spot stands on some free bit of floor. */
-function placeStaff(staff, kept) { IN.staff = []; const W = IN.W, free = (IN.folk?.spots || []).filter((s) => s.f === 0 && s.kind === 'floor' && s.busy < 0);
+/** what a company member does at their post, by the business's trade: a life skill's work loop (work.js) or a plain doing */
+const CRAFT_AT = { tavern: 'cooking', food: 'cooking', bathhouse: 'cooking', brewery: 'cooking', apothecary: 'medicine', smithy: 'smithing', outfitter: 'tailoring', enchanter: 'enchanting' };
+const staffJob = (job, trade, at) => (job === 'guard' ? 'armsfold' : job === 'cook' && at?.kind !== 'floor' ? CRAFT_AT[trade] ?? 'trading' : 'trading');
+function placeStaff(staff, kept, trade) { IN.staff = []; const W = IN.W, free = (IN.folk?.spots || []).filter((s) => s.f === 0 && s.kind === 'floor' && s.busy < 0);
   staff.forEach((m, k) => { const at = kept[k] ?? free.shift(); if (!at) return; if (!kept[k]) at.busy = 1e9;
-    const C = Object.assign(W.figure(), { name: m.name, staffAt: at }); setFigureSheet(C, m.sheet); C.pos.set(at.x, at.z); C.last.copy(C.pos); C.f = at.f; IN.staff.push(C);
+    const C = Object.assign(W.figure(), { name: m.name, staffAt: at }); setFigureSheet(C, m.sheet); C.pos.set(at.x, at.z); C.last.copy(C.pos); C.f = at.f; IN.staff.push(C); if (C.body) C.body.job = staffJob(m.job, trade, at);
     const turn = m.job === 'guard' ? 0 : at.turn; turnGuest(C, { x: at.x + Math.sin(turn) * 9, y: at.z + Math.cos(turn) * 9 }, 1); }); }   // a guard watches the street door
 function dropStaff(C) { IN.staff.splice(IN.staff.indexOf(C), 1); if (C.staffAt) C.staffAt.busy = -1; C.m.removeFromParent(); C.sh.removeFromParent(); dropFigure(C); C.m.geometry.dispose(); C.m.material.dispose(); C.sh.geometry.dispose(); C.sh.material.dispose(); }
 function tickStaff(dt) { const W = IN.W; (IN.staff || []).forEach((C, i) => { C.m.visible = C.sh.visible = C.f === W.f;
   C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 11), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); }); }
 /** Who is in one of the party's own businesses at this hour: a share of the customers it served on its last day open,
  *  most at midday and in the evening, none in the small hours; its hired hands while it is open. */
+/** what customers of a trade come in to do, where it isn't eating and drinking or shopping (indoors.js wants) */
+const CUSTOMER_DOING = { bathhouse: 'bathe', gaming: 'gaming', stable: 'stable' };
 const EATERIES = new Set(['tavern', 'food', 'brewery', 'bathhouse', 'gaming', 'escort']);
 const OWN_BUSY = (h) => (h < 7 || h >= 23 ? 0 : (h >= 11.5 && h < 14) || (h >= 18 && h < 22) ? .4 : .15);
 function ownCustomers(h) { const own = h?.owned ? company.rooms.get(doorKey(h)) : null; if (!own?.trade) return null;
   const busy = OWN_BUSY(S.hour), open = busy > 0, count = Math.min(18, Math.round((own.served || 0) * busy));
-  return world.crowd?.visitors?.(h, count, EATERIES.has(own.trade) ? 'tavern' : 'shopping', open ? Math.min(3, own.hands || 0) : 0) ?? null; }
+  return world.crowd?.visitors?.(h, count, CUSTOMER_DOING[own.trade] ?? (EATERIES.has(own.trade) ? 'tavern' : 'shopping'), open ? Math.min(3, own.hands || 0) : 0) ?? null; }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)
