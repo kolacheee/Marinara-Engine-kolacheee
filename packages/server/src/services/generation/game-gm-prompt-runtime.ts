@@ -419,7 +419,12 @@ export async function injectGameGmPromptRuntime(args: {
         weatherContext = `Current weather: ${snap.weather}${snap.temperature ? `, ${snap.temperature}` : ""}`;
       // The climate the weather is read from (world-weather.service): the Game Master keeps to it.
       const note = (args.chatMetadata.gameWeather as { note?: unknown } | undefined)?.note;
-      if (weatherContext && typeof note === "string" && note.trim()) weatherContext += `\n${note.trim()}`;
+      if (weatherContext && typeof note === "string" && note.trim()) {
+        // a weather that may turn is told as the moment's, or the Game Master held to it against the player (space
+        // recheck 2027-01-02: "clear at 20°C" three turns running while the player's ship sat in an ion storm)
+        if (note.includes("not a rule")) weatherContext = weatherContext.replace(/^Current weather:/u, "Weather at the moment:");
+        weatherContext += `\n${note.trim()}`;
+      }
       if (snap.time || snap.date) gameTime = [snap.date, snap.time].filter(Boolean).join(", ");
     }
   } catch {

@@ -2662,6 +2662,13 @@ interface FightToTell {
 /** The lost fights that wait for the player's word, by chat. */
 const untoldDefeats = new Map<string, FightToTell>();
 
+/** A reply as the weather reads it: a retried reply keeps its id but not its words (space recheck 2027-01-02: a retry
+ *  that told an ion storm never reached the place window). */
+function weatherReplyKey(message: { id: string; content?: string | null }): string {
+  const text = message.content ?? "";
+  return `${message.id}:${text.length}:${text.slice(-48)}`;
+}
+
 function GameSurfaceComponent({
   activeChatId,
   chat,
@@ -5320,7 +5327,7 @@ function GameSurfaceComponent({
       isRestoredRef.current = true;
       endedDirectedFightRef.current = null;
       sceneReadyMsgIdRef.current = latestAssistantMsg?.id;
-      weatherMsgRef.current = latestAssistantMsg?.id ?? null;
+      weatherMsgRef.current = latestAssistantMsg ? weatherReplyKey(latestAssistantMsg) : null;
     }
     seenCheckpointRef.current = { scope: sceneRuntimeScopeKey, id: loadedCheckpointId };
   }
@@ -5330,7 +5337,7 @@ function GameSurfaceComponent({
       // Returning to an existing game — mark scene as ready and skip weather/intro
       isRestoredRef.current = true;
       sceneReadyMsgIdRef.current = latestAssistantMsg.id;
-      weatherMsgRef.current = latestAssistantMsg.id;
+      weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     } else {
       sceneReadyMsgIdRef.current = "__none__";
       weatherMsgRef.current = null;
@@ -5944,10 +5951,10 @@ function GameSurfaceComponent({
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
     if (latestAssistantDirectAddressMode) return;
-    if (hostedRoom || weatherMsgRef.current === latestAssistantMsg.id) return;
+    if (hostedRoom || weatherMsgRef.current === weatherReplyKey(latestAssistantMsg)) return;
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
-    weatherMsgRef.current = latestAssistantMsg.id;
+    weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
     // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
     const told = toldSpaceWeather(latestAssistantMsg.content);
