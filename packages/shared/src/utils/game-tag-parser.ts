@@ -1120,7 +1120,7 @@ export function toldSpaceWeather(
       "radiation",
     ],
     [
-      /\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b|\b(?:starlight|the stars?) (?:bends?|warps?|smears?) (?:around|round|into)\b/g,
+      /\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b|\b(?:starlight|(?:the )?stars?) (?:bends?|warps?|smears?) (?:around|round|into)\b|\bthe lensing (?:trace|field|effect|distortion)\b/g,
       "gravity_lensing",
     ],
   ];
