@@ -13,6 +13,7 @@ import { worldFullName } from "./people.js";
 import { worldSpareNames } from "./person-names.js";
 import { worldPeopleOf } from "./world-rules.js";
 import { worldTownHd2dSpec } from "./town-hd2d.js";
+import { worldRoute, worldRoutePoints } from "./overworld.js";
 
 /** How a group meets outsiders. */
 export const WORLD_CREW_TEMPERS = ["friendly", "wary", "hostile", "raiders"] as const;
@@ -283,6 +284,40 @@ export function worldCrewTiesAtStart(game: GameWorld, crews: readonly WorldCrew[
   return ties;
 }
 
+const roadCache = new WeakMap<object, Map<string, { days: number; points: Array<{ x: number; y: number }> } | null>>();
+function roadOf(game: GameWorld, from: string, to: string) {
+  let known = roadCache.get(game.world);
+  if (!known) roadCache.set(game.world, (known = new Map()));
+  const key = `${from}|${to}`;
+  if (!known.has(key)) {
+    const route = worldRoute(game.world, from, to);
+    const points = route ? worldRoutePoints(game.world, route) : [];
+    known.set(key, route && points.length >= 2 ? { days: route.days, points } : null);
+  }
+  return known.get(key) ?? undefined;
+}
+
+/** The bands on the road at a moment, and where each is. */
+export function worldCrewBands(game: GameWorld, state: Pick<WorldCrewState, "crewRoads">, day: number): Array<WorldCrewBand & { at: { x: number; y: number } }> {
+  return (state.crewRoads ?? []).flatMap((band) => {
+    if (day < band.left || day >= band.due) return [];
+    const road = roadOf(game, band.from, band.to);
+    if (!road) return [];
+    const spot = ((day - band.left) / (band.due - band.left)) * (road.points.length - 1);
+    const [a, b] = [road.points[Math.floor(spot)]!, road.points[Math.min(road.points.length - 1, Math.ceil(spot))]!];
+    const part = spot - Math.floor(spot);
+    return [{ ...band, at: { x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part } }];
+  });
+}
+
+/** For the Game Master: the band beside the party on the road. */
+export function worldCrewBandLine(game: GameWorld, band: WorldCrewBand, day: number): string {
+  const nameOf = (id: string) => placeOf(game, id)?.name ?? id;
+  const left = Math.max(1, Math.round(band.due - day));
+  const going = band.temper === "raiders" ? "raiders on the move, looking for easier pickings" : `survivors on the move with what they can carry, wary of strangers${band.temper === "friendly" ? " but glad of company" : ""}`;
+  return `Beside the party on the road: a band of about ${band.size} ${going}, led by ${band.leader}, out of ${nameOf(band.from)} and making for ${nameOf(band.to)}, about ${left} ${left === 1 ? "day" : "days"} off. They have news of ${nameOf(band.from)} and its groups${band.temper === "raiders" ? "; they may try the party if it looks weak" : ", and may trade a little or ask for help with the dead on the way"}.`;
+}
+
 /** The groups of one settlement, biggest first. */
 export function worldCrewsAt(crews: readonly WorldCrew[] | undefined, placeId: string): WorldCrew[] {
   return (crews ?? []).filter((crew) => crew.placeId === placeId).sort((a, b) => b.size - a.size);
@@ -293,6 +328,21 @@ export function worldCrewsAt(crews: readonly WorldCrew[] | undefined, placeId: s
 const tieKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** What the weekly step reads and writes. */
+/** A band of survivors on the road between two settlements, seen and met on the way (the overworld draws it). */
+export interface WorldCrewBand {
+  id: string;
+  /** The group it goes to join or raise, or left. */
+  name: string;
+  from: string;
+  to: string;
+  size: number;
+  temper: WorldCrewTemper;
+  leader: string;
+  /** The day it set out, and the day it comes in. */
+  left: number;
+  due: number;
+}
+
 export interface WorldCrewState {
   day: number;
   crews?: WorldCrew[];
@@ -306,6 +356,8 @@ export interface WorldCrewState {
   crewDead?: string[];
   /** Holds a group left empty when it broke up, by settlement (the last three): gates open, the dead wander in. */
   crewEmpty?: Record<string, string[]>;
+  /** Bands on the roads between settlements: people leaving a broken group, newcomers making for a town (the last few). */
+  crewRoads?: WorldCrewBand[];
   news: Array<{ day: number; kind: WorldChangeKind; text: string; placeId?: string; severe?: true }>;
 }
 
@@ -341,6 +393,13 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
   const bend = (a: WorldCrew, b: WorldCrew, by: number) => { ties[tieKey(a.id, b.id)] = clampTo(tie(a, b) + by, -100, 100); };
   const nameOf = (id: string) => placeOf(game, id)?.name ?? id;
   state.crewsRaised ??= state.crews.length;
+  // Bands still on the road stay a little; the rest are forgotten.
+  if (state.crewRoads) { state.crewRoads = state.crewRoads.filter((band) => band.due >= day - 1).slice(-8); if (!state.crewRoads.length) delete state.crewRoads; }
+  const onRoad = (from: string, to: string, size: number, temper: WorldCrewTemper, leader: string, name: string) => {
+    const days = roadOf(game, from, to)?.days;
+    if (!days || days > 10) return;
+    (state.crewRoads ??= []).push({ id: `b${day}-${(state.crewRoads?.length ?? 0) + 1}`, name, from, to, size, temper, leader, left: day, due: day + Math.max(1, Math.round(days)) });
+  };
   const people = new Set([...state.crews.flatMap((crew) => [crew.leader, ...crew.members]), ...(state.crewDead ?? [])]);
 
   // Each settlement's groups, kept as groups come and go: filtering every group for every settlement each week was the cost.
@@ -480,7 +539,11 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
       if (list.length >= capOf(placeId)) continue;
       const formed = raise(placeId, 5 + Math.floor(random() * 14), pick(["wary", "friendly", "hostile", "raiders"] as const, random));
       formed.since = day;
-      say("lives", `A band of ${formed.size} survivors came to ${nameOf(placeId)} from outside; they call themselves ${formed.name}.`, placeId);
+      // Half come along the road from a neighbouring settlement, and can be met on it; the rest from past the map's edge.
+      const link = random() < 0.5 ? game.world.links.filter((each) => each.from === placeId || each.to === placeId).sort((a, b) => a.days - b.days)[0] : undefined;
+      const from = link ? (link.from === placeId ? link.to : link.from) : undefined;
+      if (from && placeOf(game, from)?.rank !== undefined) onRoad(from, placeId, formed.size, formed.temper, formed.leader, formed.name);
+      say("lives", `A band of ${formed.size} survivors came to ${nameOf(placeId)} ${from && placeOf(game, from)?.rank !== undefined ? `along the road from ${nameOf(from)}` : "from outside"}; they call themselves ${formed.name}.`, placeId);
       continue;
     }
     if (roll < 0.88) {
@@ -563,6 +626,7 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
     if (goTo && left >= 5) {
       const n = Math.floor(left * 0.6);
       left -= n;
+      onRoad(crew.placeId, goTo, n, crew.temper === "raiders" ? "raiders" : "wary", named[0] ?? crew.leader, crew.name);
       const there = at(goTo).find((each) => each.temper !== "raiders" && each.temper !== "hostile");
       if (there) { there.size += n; parts.push(`${n} left for ${nameOf(goTo)} and joined ${there.name}`); }
       else if (at(goTo).length < capOf(goTo)) { const formed = raise(goTo, n, "wary", named[0]); parts.push(`${n} left for ${nameOf(goTo)} under ${formed.leader}, as ${formed.name}`); }

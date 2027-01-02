@@ -536,6 +536,19 @@ export function WorldOverworld({
       })),
     [caravans, t],
   );
+  // Bands of survivors on the road after the fall (survivors.ts): met like traders, hailed in the story.
+  const roadBands = overworld?.roadBands;
+  const bandNodes = useMemo(
+    () =>
+      (roadBands ?? []).map((each) => ({
+        id: each.id,
+        kind: "band",
+        at: each.at,
+        raiders: each.raiders,
+        item: t("game.overworld3d.band", { size: each.size, from: each.from, to: each.to }),
+      })),
+    [roadBands, t],
+  );
   // The camp of an army before a town's walls, on the side away from the middle of the map's town.
   const campNodes = useMemo(
     () =>
@@ -558,8 +571,8 @@ export function WorldOverworld({
     [game, overworld?.fronts, t],
   );
   const mapNodes = useMemo(
-    () => [...gatherNodes, ...stoneNodes, ...caravanNodes, ...campNodes],
-    [gatherNodes, stoneNodes, caravanNodes, campNodes],
+    () => [...gatherNodes, ...stoneNodes, ...caravanNodes, ...bandNodes, ...campNodes],
+    [gatherNodes, stoneNodes, caravanNodes, bandNodes, campNodes],
   );
   const stonesOpen = useMemo(
     () => worldWaystonesOpen(game, attunedKey ? attunedKey.split(",") : []),
@@ -607,6 +620,12 @@ export function WorldOverworld({
         const met = caravans?.find((each) => each.id === node.id);
         await flush();
         if (met) onSendTurn?.(t("game.overworld.hailTurn", { from: met.from, to: met.to }));
+        return;
+      }
+      if (node.kind === "band") {
+        const met = roadBands?.find((each) => each.id === node.id);
+        await flush();
+        if (met) onSendTurn?.(t("game.overworld.bandTurn", { from: met.from, to: met.to }));
         return;
       }
       if (node.kind === "army") {
@@ -657,7 +676,7 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [actMutation, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, workers, tellLevel],
+    [actMutation, roadBands, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, workers, tellLevel],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
   const stacks = useMemo(() => {

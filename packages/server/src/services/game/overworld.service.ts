@@ -165,6 +165,8 @@ import {
   worldTownJobs,
   worldCaravanLine,
   worldCaravans,
+  worldCrewBandLine,
+  worldCrewBands,
   worldDearthLine,
   worldDearthTimes,
   worldSeasonGoods,
@@ -3456,7 +3458,12 @@ export function createOverworld(db: DB) {
     const beside = worldCaravans(world, present, day)
       .map((each) => ({ each, far: Math.hypot(each.at.x - stood.x, each.at.y - stood.y) }))
       .sort((a, b) => a.far - b.far)[0];
-    return beside && beside.far <= CARAVAN_REACH ? worldCaravanLine(world, beside.each, day) : "";
+    if (beside && beside.far <= CARAVAN_REACH) return worldCaravanLine(world, beside.each, day);
+    // after the fall: a band of survivors on the road (survivors.ts)
+    const band = worldCrewBands(world, present, day)
+      .map((each) => ({ each, far: Math.hypot(each.at.x - stood.x, each.at.y - stood.y) }))
+      .sort((a, b) => a.far - b.far)[0];
+    return band && band.far <= CARAVAN_REACH ? worldCrewBandLine(world, band.each, day) : "";
   };
   /** What the settlement wants and has plenty of, and what its shops pay for the goods the party carries, so a sale
    *  told in the story asks the prices the map does (market.ts). */
@@ -3750,7 +3757,10 @@ export function createOverworld(db: DB) {
           const caravans = worldCaravans(world, present, roadDay(present, walk))
             .filter((each) => seen[Math.round(each.at.y) * world.world.width + Math.round(each.at.x)] === 1)
             .map((each) => ({ id: each.id, at: each.at, from: nameOf(each.from), to: nameOf(each.to) }));
-          return caravans.length ? { caravans } : {};
+          const roadBands = worldCrewBands(world, present, roadDay(present, walk))
+            .filter((each) => seen[Math.round(each.at.y) * world.world.width + Math.round(each.at.x)] === 1)
+            .map((each) => ({ id: each.id, at: each.at, from: nameOf(each.from), to: nameOf(each.to), name: each.name, size: each.size, raiders: each.temper === "raiders" }));
+          return { ...(caravans.length ? { caravans } : {}), ...(roadBands.length ? { roadBands } : {}) };
         })(),
         // Only when the story keeps a site closed: an overworld without any reads as it always did.
         ...(Object.keys(locked).length ? { locked } : {}),

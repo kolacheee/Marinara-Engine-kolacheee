@@ -20,6 +20,7 @@ const FAM = {
   game: { spark: 0xffc8a0 },
   waystone: { spark: 0x9ad0ff },
   caravan: { spark: 0xffd27a },
+  band: { spark: 0xffd27a },
   army: { spark: 0xff8a5a },
 };
 
@@ -45,6 +46,21 @@ function caravan(g, fam) {
       const B = M([0x5a4030, 0x8a6a4a][i]); box(g, B, .09, .05, .04, x - .17, .05, z); box(g, B, .035, .045, .03, x - .23, .085, z); for (const [a, b] of [[-.2, -.013], [-.2, .013], [-.14, -.013], [-.14, .013]]) box(g, B, .012, .05, .012, x + a, 0, z + b); }
     for (const [a, b] of [[-.065, -.06], [-.065, .06], [.065, -.06], [.065, .06]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(motor ? .026 : .036, motor ? .026 : .036, .012, 10), T); w.rotation.x = Math.PI / 2; w.position.set(x + a, motor ? .026 : .036, z + b); g.add(w); }
   });
+}
+
+// A band of survivors on the road (shared survivors.ts): a few walkers in drab coats with packs and a rifle or two, one
+// pushing a loaded shopping cart; raiders carry red rags.
+function band(g, fam, raiders) {
+  const coats = [0x4a4a3a, 0x5a4a3a, 0x3a4450, 0x6a5a44, 0x44503a], skin = M(0xc8a07a), P = M(0x6a5a40), G = M(0x2a2a2a), R = M(0x9a2a22);
+  [[-.12, -.04], [-.03, .06], [.06, -.05], [.14, .04], [-.2, .07]].forEach(([x, z], i) => {
+    const c = M(coats[i]); box(g, M(0x2e2e30), .022, .06, .03, x - .012, 0, z); box(g, M(0x2e2e30), .022, .06, .03, x + .012, 0, z);
+    box(g, c, .055, .075, .04, x, .06, z); box(g, skin, .034, .034, .034, x, .135, z); box(g, i % 2 ? P : M(0x3a4a3a), .045, .05, .03, x, .075, z - .035);
+    if (i === 1 || i === 3) box(g, G, .008, .09, .008, x + .03, .09, z + .02).rotation.z = .4;
+    if (raiders && i % 2 === 0) box(g, R, .058, .014, .044, x, .12, z);
+  });
+  const cx = .26, cz = -.02, I = M(0x9aa0a4, { metal: .6, rough: .4 });   // the cart
+  box(g, I, .09, .05, .06, cx, .04, cz); box(g, M(0x7a6a50), .08, .03, .05, cx, .09, cz); box(g, I, .008, .05, .06, cx - .05, .07, cz);
+  for (const [a, b] of [[-.035, -.025], [-.035, .025], [.035, -.025], [.035, .025]]) box(g, G, .012, .012, .012, cx + a, 0, cz + b);
 }
 
 // A waystone (shared waystones.ts): a standing stone with a rune strip, an eastern array platform, a ring gate in
@@ -254,6 +270,7 @@ function model(kind, fam, taken, r, lit, color, n = {}, ground) {
   if (nodeLook(g, kind, fam, n, ground, taken, r)) return g;   // what it gives and the ground it lies on
   if (kind === 'army') { army(g, fam, color); return g; }
   if (kind === 'caravan') { caravan(g, fam); return g; }
+  if (kind === 'band') { band(g, fam, n.raiders); return g; }
   if (kind === 'waystone') { waystone(g, fam, lit); return g; }
   if (kind === 'crop') { crop(g, fam, taken, r); return g; }
   if (kind === 'game') { game(g, fam, taken, r); return g; }
@@ -339,7 +356,7 @@ export function buildNodes(W, nodes, cellToWorld, fam) {
   return {
     group,
     set(list) { const keep = new Set(list.map((n) => n.id)); for (const [id, e] of byId) if (!keep.has(id)) { group.remove(e.obj); scrap(e.obj); if (e.sp) spark.remove(e.sp); byId.delete(id); }
-      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || e.n.color !== n.color || e.n.item !== n.item || e.n.showing !== n.showing || (n.kind === 'caravan' && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
+      for (const n of list) { const e = byId.get(n.id); if (!e || !!e.n.taken !== !!n.taken || !!e.n.lit !== !!n.lit || e.n.color !== n.color || e.n.item !== n.item || e.n.showing !== n.showing || ((n.kind === 'caravan' || n.kind === 'band') && (e.n.at.x !== n.at.x || e.n.at.y !== n.at.y))) draw(n); else e.n = n; } },
     // the node the party stands by (within reach, in cells), not taken
     near(cx, cy, reach) { let best = null, bd = reach; for (const e of byId.values()) { if (e.n.taken) continue; const d = Math.hypot(e.n.at.x - cx, e.n.at.y - cy); if (d <= bd) { bd = d; best = e.n; } } return best; },
     list() { return [...byId.values()].map((e) => ({ id: e.n.id, at: e.n.at, taken: !!e.n.taken })); },
