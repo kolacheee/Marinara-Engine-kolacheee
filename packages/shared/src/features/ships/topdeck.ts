@@ -6,6 +6,7 @@
 import type { WorldFurniture, WorldInterior } from "../world/interior.js";
 import { shipBelongings, type ShipBelonging } from "./belongings.js";
 import { shipHullClass, type GameShip } from "./ships.js";
+import { shipUpgradeBonus } from "./upgrades.js";
 
 /** What a hand does at a fitting: steers, works the sails, pulls an oar, keeps watch, serves the guns, works the
  *  anchor, minds the engine, watches the scopes, keeps the radio, or commands. */
@@ -265,10 +266,15 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
     } else if (kind === "sail") {
       const guns = size * 2;
       for (let x = 5, n = 0; x < bowX - 1 && n < guns; x += 2, n++) gunColumns.push(x);
-      for (const x of gunColumns) {
+      // as many cannon as the Engine gives the ship (its mounts and any more built in), spread down both sides, the
+      // far side first (playtest 2027-01-02: a brig with 2 guns drew 4)
+      const mounts = Math.max(0, hull.mounts + (shipUpgradeBonus(ship).mounts ?? 0));
+      const spread = (n: number) =>
+        n <= 0 ? [] : Array.from({ length: n }, (_, i) => gunColumns[Math.floor(((i + 0.5) * gunColumns.length) / n)]!);
+      for (const x of spread(Math.min(gunColumns.length, Math.ceil(mounts / 2))))
         fit(x, first, "cannon", { post: "guns", face: "n", stand: { x, y: first + 1 } });
+      for (const x of spread(Math.min(gunColumns.length, Math.floor(mounts / 2))))
         fit(x, last, "cannon", { post: "guns", face: "s", stand: { x, y: last - 1 } });
-      }
       // the wheel at the stern (a junk and a dhow steer by a tiller), its helmsman behind it, the compass before it;
       // stern lanterns at the rail
       if (hull.line === "eastern" || hull.line === "dhow")
