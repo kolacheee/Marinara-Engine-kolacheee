@@ -148,6 +148,11 @@ import {
   COMPANY_BATH_SPLIT_STANDING,
   companyBathAsk,
   buildingLayoutWith,
+  buildingPieceClean,
+  buildingPieceRefund,
+  BUILDING_PIECES_MOST,
+  BUILDING_SOLD_MOST,
+  BUILDING_FLAIR_SOLD_MORALE,
   BUILDING_ROOM_USES,
   BUILDING_ROOM_KEY,
   BUILDING_ROOM_NAME_MOST,
@@ -252,6 +257,25 @@ export const companyActionSchema = z.discriminatedUnion("action", [
         .max(BUILDING_ROOM_NAME_MOST * 2)
         .nullable()
         .optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("layout"),
+      buildingId: z.string(),
+      floors: z
+        .array(z.object({ f: z.number().int().min(-3).max(12), props: z.array(z.unknown()).max(BUILDING_PIECES_MOST) }))
+        .max(16),
+      sold: z
+        .array(
+          z.object({
+            type: z.string().max(40),
+            w: z.number().int().min(1).max(16),
+            h: z.number().int().min(1).max(16),
+            flair: z.string().max(200).optional(),
+          }),
+        )
+        .max(BUILDING_SOLD_MOST),
     })
     .strict(),
   z
@@ -1667,6 +1691,33 @@ export function createGameCompany(db: DB) {
               line = chosen?.name
                 ? `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now called "${chosen.name}"${chosen.use ? ` and used as a ${chosen.use}` : ""}.`
                 : `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now used as a ${chosen?.use ?? "room"}.`;
+            } else if (action.action === "layout") {
+              // build mode: the pieces of every floor as the player left them, and what they sold (half its worth, into
+              // the stash here); a piece a member chose, sold, costs that member a little morale (moving it costs nothing)
+              if (!building || building.lapsed) throw refused("needs-building");
+              const floors = action.floors.map((floor) => ({
+                f: floor.f,
+                props: floor.props.map(buildingPieceClean).filter((p): p is NonNullable<typeof p> => !!p),
+              }));
+              if (floors.reduce((n, floor) => n + floor.props.length, 0) > BUILDING_PIECES_MOST)
+                throw refused("too-many-pieces");
+              // ponytail: the first save's fit-out is drawn by the client, so the server can't check what was sold
+              // against it; later saves can (pieces kept before, less those now). Ceiling: a cheat at the first save.
+              const before = building.layout?.floors?.reduce((n, floor) => n + floor.props.length, 0);
+              const after = floors.reduce((n, floor) => n + floor.props.length, 0);
+              const sold = before === undefined ? action.sold : action.sold.slice(0, Math.max(0, before - after));
+              const refund = sold.reduce((n, p) => n + buildingPieceRefund(p.type, p.w, p.h, money.everyday), 0);
+              building.layout = { ...(building.layout ?? {}), floors };
+              if (refund) companyStash(company, place.id).money += refund;
+              for (const p of sold) {
+                if (!p.flair) continue;
+                const r = reserves.find((each) => each.name.toLowerCase() === p.flair!.toLowerCase());
+                const m = r && company.members[r.id];
+                if (m) m.morale = Math.max(0, (m.morale ?? 50) - BUILDING_FLAIR_SOLD_MORALE);
+              }
+              line = sold.length
+                ? `Rearranged ${building.tradeName || companyThe(building.words)} in ${place.name} and sold ${sold.length} piece${sold.length === 1 ? "" : "s"} of furniture for ${worldHomeSaid(refund, money.family)}, kept in the store there.`
+                : `Rearranged the furniture at ${building.tradeName || companyThe(building.words)} in ${place.name}.`;
             } else if (action.action === "bathsize") {
               if (!building) throw refused("needs-building");
               const why = companyBathSizeReason(building, action.pool, action.size);

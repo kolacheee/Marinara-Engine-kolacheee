@@ -690,6 +690,29 @@ export function worldSupplyTick(
       }
     }
   }
+  // Whoever makes camp hungry with food in the bags eats it there, and does not wait for the day to turn (space playtest,
+  // 2027-01-02: a ration pack lay in the bags while the party starved). Less than everybody's share holds the worst off.
+  if (at.rest)
+    for (const supply of supplies) {
+      const short = state.short[supply.id] ?? 0;
+      if (supply.use !== "day" || supply.kept || !short) continue;
+      const share = Math.max(1, Math.ceil((supply.per === "member" ? members : 1) * supply.count));
+      let left = share;
+      for (const name of supply.names) {
+        const n = Math.min(left, count(name));
+        if (n <= 0) continue;
+        take.push({ name, count: n });
+        have.set(name, count(name) - n);
+        left -= n;
+      }
+      if (left === share) continue;
+      lines.push(`ate ${share - left} × ${supply.label.toLowerCase()} after going hungry`);
+      if (left > 0) state.short[supply.id] = Math.min(short, Math.max(1, supply.out.after));
+      else {
+        delete state.short[supply.id];
+        state.away = 0;
+      }
+    }
   // A rest out with no food: nothing restored.
   if (at.rest) {
     for (const supply of supplies) {

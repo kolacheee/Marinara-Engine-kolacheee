@@ -75,9 +75,12 @@ import { ApiError } from "../../lib/api-client";
 import { useEndHome } from "../../hooks/use-end-home";
 import { useGameCompany } from "../../hooks/use-game-company";
 import { Hd2dRoomsPanel } from "./Hd2dRoomsPanel";
+import { Hd2dBuildPanel } from "./Hd2dBuildPanel";
+import { readRecipe } from "../../lib/hd2d/folk3d/recipe.js";
 import { useGameBerths } from "../../hooks/use-game-berths";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartyWalkers } from "./PartySpriteArt";
+import type { Hd2dBuildState } from "../../lib/hd2d/town-scene";
 import type { FigureLook } from "../../lib/figure-look";
 import { weakDevice } from "../../lib/weak-device";
 import type {
@@ -464,6 +467,8 @@ export function Hd2dTownView({
   /** The door key of the building the party owns and stands in, for the Rooms list; and whether the list is open. */
   const [ownedDoor, setOwnedDoor] = useState<string | null>(null);
   const [roomsOpen, setRoomsOpen] = useState(false);
+  /** Build mode's state while the player moves furniture, else null. */
+  const [building, setBuilding] = useState<Hd2dBuildState | null>(null);
   /** Which of the town's buildings that is, and the turn it was gone into at. */
   const [within, setWithin] = useState<{ id: string; turnKey: string | null } | null>(null);
   const turnKeyRef = useRef(turnKey);
@@ -972,6 +977,7 @@ export function Hd2dTownView({
             return building && town ? worldInteriorByHand(game, town, building) : null;
           },
           onWhere: (next) => setWhere(next),
+          onBuild: (next) => setBuilding(next),
           onExit: () => {
             removeStoredValue(withinKey(chatId));
             keepSpot();
@@ -1398,7 +1404,15 @@ export function Hd2dTownView({
   const layoutKey = JSON.stringify([...layoutRef.current]);
   // who sleeps in each building the company has, room by room (the berths), with the words of their card for their tastes
   const { data: berths } = useGameBerths(chatId);
-  const sleeperRef = useRef<Map<string, Array<Array<{ name: string; about?: string }>>>>(new Map());
+  const sleeperRef = useRef<
+    Map<string, Array<Array<{ name: string; about?: string; wears?: { colour?: string; accent?: string; people?: string } }>>>
+  >(new Map());
+  // the colours the player chose for a member's clothes and armour and the people they are (a made figure keeps both),
+  // for their room's palette and a keepsake of their own people
+  const wearsOf = (name: string) => {
+    const made = readRecipe(sheetOf(name));
+    return made ? { colour: made.col?.top, accent: made.col?.trim || made.col?.accent, people: made.race ?? undefined } : undefined;
+  };
   sleeperRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) => {
       const slug = b.words
@@ -1419,7 +1433,7 @@ export function Hd2dTownView({
       };
       const rooms = (space?.rooms ?? [])
         .filter((room) => room.sleepers.length)
-        .map((room) => room.sleepers.map((name) => ({ name, about: aboutOf(name) })));
+        .map((room) => room.sleepers.map((name) => ({ name, about: aboutOf(name), wears: wearsOf(name) })));
       return rooms.length ? [[b.words, rooms] as const] : [];
     }),
   );
@@ -1856,7 +1870,34 @@ export function Hd2dTownView({
           </button>
         </div>
       )}
-      {ownedDoor && !roomsOpen && (
+      {ownedDoor && !roomsOpen && !building && (
+        <button
+          type="button"
+          className="gm-skin gm-button is-small hd2d-roomsbutton hd2d-buildbutton"
+          data-component="Hd2dTownView.BuildButton"
+          onClick={() => apiRef.current?.build.start()}
+        >
+          {t("game.town3d.build.open")}
+        </button>
+      )}
+      {ownedDoor && building && (
+        <Hd2dBuildPanel
+          state={building}
+          busy={companyChange.isPending}
+          onTurn={() => apiRef.current?.build.turn()}
+          onSell={() => apiRef.current?.build.sell()}
+          onUndo={() => apiRef.current?.build.undo()}
+          onRedo={() => apiRef.current?.build.redo()}
+          onCancel={() => apiRef.current?.build.stop(false)}
+          onSave={() => {
+            const words = homeWordsRef.current.get(ownedDoor);
+            const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
+            const saved = apiRef.current?.build.stop(true);
+            if (b && saved) companyChange.mutate({ action: "layout", buildingId: companyBuildingId(b), ...saved });
+          }}
+        />
+      )}
+      {ownedDoor && !roomsOpen && !building && (
         <button
           type="button"
           className="gm-skin gm-button is-small hd2d-roomsbutton"
