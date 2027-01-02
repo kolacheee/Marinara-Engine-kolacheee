@@ -181,7 +181,7 @@ export async function mountDungeon3d(host, opts) {
   // (a map made by hand calls its props what they are: the model of that, where there is one)
   const east = /^wuxia/.test(opts.setting || '') && !house ? EAST_PROPS[map.set] : /^(?:the_1920s|modern)/.test(opts.setting || '') && !house ? PERIOD_PROPS[map.set] : /^(?:post_apo|cyber|space)/.test(opts.setting || '') && !house && map.set === 'dungeon_sewer' ? PERIOD_PROPS.dungeon_sewer : null;   // eastern or period pieces for medieval ones
   const own0 = SET_PROPS[map.set] || SET_PROPS.cave_rock, own = east ? own0.map((each, slot) => (slot === 3 && map.set === 'dungeon_sewer' && /^the_1920s/.test(opts.setting || '') ? null : east[slot]) || each) : own0, builders = map.drawnProps ? own.map((each, slot) => namedProp(map.words?.props?.[slot], SET_PROPS) || each) : own;
-  const tags = [], holes = new Set(), props = [], lights = [], lateBox = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
+  const tags = [], fixes = [], holes = new Set(), props = [], lights = [], lateBox = [], solids = [], sparks = [], smoke = [], cutDoors = [], high = [];
   const addLight = (x, y, z, power, dist, color, prio = 1) => lights.push({ x, y, z, power, dist, color, prio });
   // a prop faces away from the wall it stands against (or the room, when free)
   const facing = (x, y) => solid(x, y - 1) ? 0 : solid(x - 1, y) ? Math.PI / 2 : solid(x + 1, y) ? -Math.PI / 2 : solid(x, y + 1) ? Math.PI : 0;
@@ -501,7 +501,7 @@ export async function mountDungeon3d(host, opts) {
       for (const [x, y] of walls) for (const [dx, dy, rot] of [[0, 1, 0], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2], [0, -1, Math.PI]]) {
         if (!open(x + dx, y + dy)) continue;
         const g = new THREE.Group(), along = dx ? y : x;
-        g.position.set(x + .5 + dx * .5, 0, y + .5 + dy * .5); g.rotation.y = rot; scene.add(g); onWall(x, y, g); g.userData.fix = dy;
+        g.position.set(x + .5 + dx * .5, 0, y + .5 + dy * .5); g.rotation.y = rot; scene.add(g); onWall(x, y, g); if (dy === 1) fixes.push(g);
         if (look.eastern) templeBay(g, along % 3 === 0);
         else if (look.bays) {
           box(1, .18, .08, frameMat, 0, .09, .03, g);
@@ -623,7 +623,7 @@ export async function mountDungeon3d(host, opts) {
         box(1, .05, .05, vent, 0, 1.62, .04, g); box(1, .04, .04, vent, 0, 1.5, .04, g);
         const h = hash(x, y, 93); if (h < .22) { box(.34, .42, .14, plain(0x6a7078, { metal: .5, rough: .5 }), 0, 1.15, .07, g); box(.2, .1, .01, warn, 0, 1.26, .145, g); }
         else if (h < .4) { for (let i = 0; i < 5; i++) box(.12, .16, .01, i % 2 ? dark : warn, -.24 + i * .12, .42, .012, g); } }
-      if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g); g.userData.fix = 1;
+      if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g); fixes.push(g);
         if (house?.derelict && hash(x, y, 64) < .45) {   // tags sprayed over the stains (round-2 panel: decay, graffiti)
           const rr = rngOf(I(x, y) + 31), word = sprayTag(rr), m = new THREE.Mesh(new THREE.PlaneGeometry(.95, .48), new THREE.MeshStandardMaterial({ map: word, transparent: true, roughness: .8, depthWrite: false }));
           m.position.set((rr() - .5) * .15, .75 + rr() * .7, .02); m.rotation.z = (rr() - .5) * .25; g.add(m); tags.push([m, x, y]);
@@ -874,7 +874,7 @@ export async function mountDungeon3d(host, opts) {
   for (const g of lateBox) { const b = boxOf(g); if (!b.isEmpty() && b.max.y > .15) propBox.push([b.min.x, b.min.z, b.max.x, b.max.z, b.max.y]); }   /* (room centrepieces, court pieces and columns count too: round-56 panels, desks and columns touching members) */
   let partyAt = [];
   place(opts.at);
-  for (const [m, tx, ty] of tags) if (partyAt.some(([mx, mz]) => Math.abs(tx + .5 - mx) < 1 && mz > ty + 1 && mz < ty + 3.6)) m.visible = false;   for (const list of deco.values()) for (const o of list) if (o.userData.fix === 1 && partyAt.some(([mx, mz]) => Math.abs(o.position.x - mx) < .8 && mz - o.position.z > 0 && mz - o.position.z < 1.2)) { o.userData.head = true; o.visible = false; }   /* (no wall fixture, torch, pipe stub or plaque on the wall right behind a head: round-77 to 79 panels) */   /* (no sprayed word right behind a head: round-78 to 87 panels, NOT HERE behind member 3) */
+  for (const [m, tx, ty] of tags) if (partyAt.some(([mx, mz]) => Math.abs(tx + .5 - mx) < 1 && mz > ty + 1 && mz < ty + 3.6)) m.visible = false;   for (const o of fixes) if (partyAt.some(([mx, mz]) => Math.abs(o.position.x - mx) < .8 && mz - o.position.z > 0 && mz - o.position.z < 1.2)) { o.userData.head = true; o.visible = false; }   /* (no wall fixture, torch, pipe stub or plaque on the wall right behind a head: round-77 to 79 panels) */   /* (no sprayed word right behind a head: round-78 to 87 panels, NOT HERE behind member 3) */
 
   // ---------- camera and post ----------
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 100); if (typeof window !== 'undefined') window.__cam = cam;
