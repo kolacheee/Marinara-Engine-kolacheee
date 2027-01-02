@@ -485,6 +485,8 @@ export function companyBusinessDay(args: {
   tagsOf?: (name: string) => readonly CompanyTasteTag[];
   /** A seed for the day's customers (with a menu). */
   seed?: number;
+  /** Customers times this (a bathhouse's extra rooms, game-business-baths.ts). */
+  draw?: number;
 }): CompanyBusinessDay {
   const spec = COMPANY_TRADE_SPECS[args.trade];
   const menu = args.menu;
@@ -499,6 +501,7 @@ export function companyBusinessDay(args: {
   const inStock = (name: string) =>
     args.items.some((s) => !s.holder && s.quantity > 0 && s.name.toLowerCase() === name);
   let customers = companyBusinessCustomers(args);
+  if (args.draw && args.draw !== 1) customers = Math.min(2 * args.seats, Math.round(customers * args.draw));
   if (menu) {
     // the house's signature draws visitors; a special that suits the season one more
     // (a share of one customer is a chance of one, so a small house gains as much as a large one on average)

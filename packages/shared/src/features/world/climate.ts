@@ -1087,7 +1087,8 @@ export function worldWeatherNote(weather: Pick<WorldWeather, "zone" | "seasonLab
   // In space the short list is what can happen; on a planet the space weathers go without saying.
   if (weather.zone === "space") {
     const can = SPACE_WEATHER_TYPES.filter((type) => !weather.impossible.includes(type));
-    return `${label} Only space weather happens here${can.length ? `: ${words(can)}` : " (none at this spot)"}. It harms only people out in the open (on a hull or spacewalking), never anyone inside a ship or station.`;
+    // (recheck 2027-01-02: told only "Current weather: clear", the Game Master refused every storm the player asked for)
+    return `${label} Only space weather happens here${can.length ? `: ${words(can)}` : " (none at this spot)"}.${can.length ? " The current weather is where things stand, not a rule: when the story or the player calls for one of these, it can arrive, so say so plainly (\"an ion storm rolls in\")." : ""} It harms only people out in the open (on a hull or spacewalking), never anyone inside a ship or station.`;
   }
   const cannot = weather.impossible.filter((type) => type !== "clear" && !SPACE_WEATHER_TYPES.includes(type as never));
   return `${label}${cannot.length ? ` Not possible here now: ${words(cannot)}.` : ""}`;
