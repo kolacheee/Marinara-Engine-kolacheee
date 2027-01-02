@@ -342,15 +342,21 @@ export function shipOfHullMeter(meta: Record<string, unknown>, line: ShipLine): 
       (meta.gameSetupConfig as { setting?: unknown } | undefined)?.setting,
     ]).replace(/\\?["“”‘’*]/gu, "");
     const said = name.replace(/["“”‘’*]/gu, "").replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-    const word = shipHullClasses(line)
+    const words = shipHullClasses(line)
       .flatMap((each) => each.words)
-      .sort((a, b) => b.length - a.length)
-      .find((each) =>
-        new RegExp(
-          `\\b${each},?\\s+(?:(?:called|named|the)\\s+)*${said}\\b|\\b${said},?\\s+(?:is\\s+)?an?\\s+(?:[\\w-]+,?\\s+){0,3}${each}\\b`,
-          "iu",
-        ).test(story),
+      .sort((a, b) => b.length - a.length);
+    const find = (pattern: (each: string) => string) =>
+      words.find(
+        (each) =>
+          !/^(?:star|space)?\s?(?:ship|vessel|boat)$/iu.test(each) && new RegExp(pattern(each), "iu").test(story),
       );
+    const word =
+      find(
+        (each) =>
+          `\\b${each},?\\s+(?:(?:called|named|the)\\s+)*${said}\\b|\\b${said},?\\s+(?:is\\s+)?an?\\s+(?:[\\w-]+,?\\s+){0,3}${each}\\b`,
+      ) ??
+      // ("The Lark is yours, a squat salvage tug")
+      find((each) => `\\b${said}\\s+(?:is|was)\\b[^.!?]{0,40}?,\\s+an?\\s+(?:[\\w-]+,?\\s+){0,3}${each}\\b`);
     const kind = word ?? (line === "space" ? "courier ship" : "ship");
     const item = `${kind[0]!.toUpperCase()}${kind.slice(1)} ${name}`;
     if (shipHullFromName(item, line)) return item;

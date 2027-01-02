@@ -1103,6 +1103,18 @@ export function WorldOverworld({
     days < 1
       ? t("game.overworld.tripHours", { count: Math.max(1, Math.round(days * 24)) })
       : t("game.overworld.tripDays", { count: Math.ceil(days * 2 - 0.1) / 2 });
+  /** Says before a trip that the food carried does not last for it; `said` when the card's own trip already says so. */
+  const foodShort = (days: number, said = false) => {
+    const food = overworld?.supplies?.find((supply) => supply.use === "day" && supply.perUse);
+    if (!food?.perUse) return null;
+    const fed = Math.floor(food.held / food.perUse);
+    if (fed >= Math.ceil(days) || (said && route && fed < Math.ceil(route.days))) return null;
+    return (
+      <div className="gm-low" data-component="WorldOverworld.FoodShort">
+        {t("game.overworld3d.foodShortTrip", { count: fed, food: food.label, trip: tripText(days) })}
+      </div>
+    );
+  };
   /** Where a waystone leads, nearest first, each with its time and toll (a step costs hours by the distance and a toll). */
   const stoneRows = () => {
     const from =
@@ -1634,21 +1646,7 @@ export function WorldOverworld({
                 })()}
                 {/* a trip longer than the food carried says so before setting out: the outOf chip only shows once
                     the food has already run out on the road */}
-                {(() => {
-                  const food = overworld?.supplies?.find((supply) => supply.use === "day" && supply.perUse);
-                  if (!food?.perUse) return null;
-                  const fed = Math.floor(food.held / food.perUse);
-                  if (fed >= Math.ceil(route.days)) return null;
-                  return (
-                    <div className="gm-low" data-component="WorldOverworld.FoodShort">
-                      {t("game.overworld3d.foodShortTrip", {
-                        count: fed,
-                        food: food.label,
-                        trip: tripText(route.days),
-                      })}
-                    </div>
-                  );
-                })()}
+                {foodShort(route.days)}
                 <div className="gm-muted">
                   {(() => {
                     const ways = [
@@ -1748,6 +1746,8 @@ export function WorldOverworld({
                     </span>
                   </button>
                 ))}
+                {/* a passage feeds nobody: a hired ship ran a party out of food without a word (ship playtest, 2027-01-02) */}
+                {foodShort(Math.max(...hireOptions.map(({ days }) => days)), true)}
                 {/* Why pay for a slower ride (Codex playtest 21): nothing on the road meets a party in a line's care. */}
                 <div className="gm-muted">{t("game.overworld3d.hireSafe")}</div>
               </div>

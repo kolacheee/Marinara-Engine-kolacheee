@@ -533,7 +533,8 @@ export async function injectGameGmPromptRuntime(args: {
           : fresh.climate?.exotic
             ? toldAlienWeather(statements)
             : null;
-      if (asked && asked !== fresh.type) {
+      // (also when the spot's own weather already is that kind: told, it holds its hours, recheck 2027-01-02)
+      if (asked && (asked !== fresh.type || !fresh.forced)) {
         const brought = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, {
           location,
           wanted: asked,

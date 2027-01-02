@@ -262,17 +262,21 @@ export const rulesetValueRefSchema = z
     if (present.length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `A value reference names exactly one of: ${VALUE_REF_KEYS.join(", ")}`,
+        message: `A value reference must name exactly one of: ${VALUE_REF_KEYS.join(", ")}`,
       });
     }
     if (ref.read !== undefined && ref.liveTrack === undefined) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["read"], message: "read goes only beside liveTrack" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["read"],
+        message: "read can only be used together with liveTrack",
+      });
     }
     if (ref.itemStat && ref.itemStat.pick !== "count" && ref.itemStat.stat === undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["itemStat", "stat"],
-        message: "An itemStat names the stat it reads, unless it only counts items",
+        message: "An itemStat must name the stat it reads, unless it only counts items",
       });
     }
   });
@@ -336,7 +340,7 @@ const hideWhenSchema = z
     if (HIDE_WHEN_COMPARISONS.filter((key) => hide[key] !== undefined).length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `hideWhen names exactly one of: ${HIDE_WHEN_COMPARISONS.join(", ")}`,
+        message: `hideWhen must name exactly one of: ${HIDE_WHEN_COMPARISONS.join(", ")}`,
       });
     }
   });
@@ -358,7 +362,7 @@ const derivedHideWhenSchema = z
     if (HIDE_WHEN_COMPARISONS.filter((key) => hide[key] !== undefined).length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `hideWhen names exactly one of: ${HIDE_WHEN_COMPARISONS.join(", ")}`,
+        message: `hideWhen must name exactly one of: ${HIDE_WHEN_COMPARISONS.join(", ")}`,
       });
     }
   });
@@ -432,7 +436,10 @@ const resolutionSpendSchema = z
   .strict()
   .superRefine((spend, ctx) => {
     if (spend.successes === undefined && spend.dice === undefined && spend.reroll === undefined) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A spend buys successes, dice, a re-throw, or several" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "A spend must buy successes, dice, a re-roll, or several of these",
+      });
     }
   });
 
@@ -487,23 +494,23 @@ const outcomesSchema = z
     read.forEach(({ tier, index }, at) => {
       const last = at === read.length - 1;
       if (last && tier.atLeast !== undefined) {
-        issue(["tiers", index, "atLeast"], "The last band catches everything below the others, so it has no atLeast");
+        issue(["tiers", index, "atLeast"], "The last band covers everything below the others, so remove its atLeast");
       }
       if (!last && tier.atLeast === undefined) {
         issue(["tiers", index, "atLeast"], "Every band but the last needs atLeast");
       }
       const before = read[at - 1]?.tier.atLeast;
       if (!last && at > 0 && before !== undefined && tier.atLeast !== undefined && tier.atLeast >= before) {
-        issue(["tiers", index, "atLeast"], "Bands go best first, so each atLeast is below the one before it");
+        issue(
+          ["tiers", index, "atLeast"],
+          "Bands go from best to worst, so each atLeast must be lower than the one before it",
+        );
       }
     });
     outcomes.tiers.forEach((tier, index) => {
       if (!tier.on) return;
       if (tier.atLeast !== undefined) {
-        issue(
-          ["tiers", index, "atLeast"],
-          "A band on a critical is reached by the critical alone, so it has no atLeast",
-        );
+        issue(["tiers", index, "atLeast"], "A band on a critical is reached only by a critical, so remove its atLeast");
       }
       if (tier.success !== (tier.on === "critical-success")) {
         issue(
@@ -515,12 +522,14 @@ const outcomesSchema = z
         issue(["tiers", index, "on"], `Only one band may be on a ${tier.on}`);
       }
     });
-    if (read.length < 2) issue(["tiers"], "At least two bands are read from the measure");
+    if (read.length < 2) issue(["tiers"], "At least two bands must read from the measure");
     if (new Set(outcomes.tiers.map((tier) => tier.id)).size !== outcomes.tiers.length) {
-      issue(["tiers"], "Two bands share an id");
+      issue(["tiers"], "Two bands have the same id");
     }
-    if (!read.some(({ tier }) => tier.success)) issue(["tiers"], "No band is a success, so no check could succeed");
-    if (read.every(({ tier }) => tier.success)) issue(["tiers"], "Every band is a success, so no check could fail");
+    if (!read.some(({ tier }) => tier.success))
+      issue(["tiers"], "No band is a success, so no check could succeed. Make at least one band a success");
+    if (read.every(({ tier }) => tier.success))
+      issue(["tiers"], "Every band is a success, so no check could fail. Make at least one band a failure");
   });
 
 /** Checks that roll their own way (1.140): the skills, saves and abilities named roll with the
@@ -726,7 +735,7 @@ const poolFaceRuleSchema = z
   .strict()
   .superRefine((rule, ctx) => {
     if (rule.from === undefined && rule.min === undefined) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Give from, min or both" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Set from, min or both" });
     }
   });
 
@@ -1280,12 +1289,12 @@ export const rulesetDerivedSchema = z.discriminatedUnion("op", [
         .object({ field: sheetId.optional(), liveState: sheetId.optional() })
         .strict()
         .refine((from) => (from.field === undefined) !== (from.liveState === undefined), {
-          message: "An enum table reads exactly one of: field, liveState",
+          message: "An enum table must read exactly one of: field, liveState",
         }),
       table: z
         .record(z.string(), z.number().finite())
         .refine((table) => Object.keys(table).length >= 1 && Object.keys(table).length <= 40, {
-          message: "An enum table names from 1 to 40 values",
+          message: "An enum table must name 1 to 40 values",
         }),
       default: z.number().finite().default(0),
     })
@@ -1301,10 +1310,10 @@ export const rulesetDerivedSchema = z.discriminatedUnion("op", [
       table: z
         .record(z.string(), z.number().finite())
         .refine((table) => Object.keys(table).length >= 1 && Object.keys(table).length <= 40, {
-          message: "A words table names from 1 to 40 words",
+          message: "A words table must name 1 to 40 words",
         })
         .refine((table) => Object.keys(table).every((key) => key.trim().length >= 1 && key.length <= 40), {
-          message: "A words table's words are 1 to 40 characters",
+          message: "Each word in a words table must be 1 to 40 characters long",
         }),
       default: z.number().finite().default(0),
     })
@@ -1352,7 +1361,9 @@ const contextualCheckSchema = z
     best: z.literal(true).optional(),
   })
   .strict()
-  .refine((check) => Object.keys(check).length > 0, { message: "A check effect does something, or is left out" });
+  .refine((check) => Object.keys(check).length > 0, {
+    message: "A check effect must do something. Remove it if it does nothing",
+  });
 export type RulesetContextualCheck = z.infer<typeof contextualCheckSchema>;
 
 /** A list whose rows the player writes and the Game Master applies to a roll by name with `apply=`
@@ -1375,7 +1386,7 @@ const listContextualSchema = z
   })
   .strict()
   .refine((entry) => entry.bonus !== undefined || entry.dice !== undefined || entry.check !== undefined, {
-    message: "A row applied to a roll changes it: bonus, dice or check",
+    message: "A row applied to a roll must change it with a bonus, dice or a check",
   });
 
 const listSchema = z
@@ -1627,7 +1638,7 @@ const liveStateSchema = z
     values: z
       .array(
         promptSafeText(80).refine((value) => !value.includes('"'), {
-          message: "A state's value cannot contain a double quote: the sheet command quotes it",
+          message: "A state's value can't contain a double quote, because the sheet command puts the value in quotes",
         }),
       )
       .min(2)
@@ -1734,7 +1745,7 @@ const sheetMigrationStepSchema = z.union([
                 .max(32),
             )
             .refine((where) => Object.keys(where).length >= 1 && Object.keys(where).length <= 8, {
-              message: "Name between 1 and 8 columns to match rows by",
+              message: "Name 1 to 8 columns to match rows by",
             }),
           column: sheetId,
           to: z.union([z.number().finite(), z.string().max(200), z.boolean()]),
@@ -1777,7 +1788,7 @@ const builderPointBuySchema = z
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               path: [index],
-              message: "Costs go up one score at a time, and never cost less than the score below",
+              message: "Costs must go up one score at a time, and a score can't cost less than the score below it",
             });
           }
         });
@@ -1876,7 +1887,7 @@ const creationDiceSchema = z
   })
   .strict()
   .refine((dice) => dice.keep === undefined || dice.keep <= dice.count, {
-    message: "A roll keeps at most the dice it throws",
+    message: "A roll can't keep more dice than it throws",
   });
 export type RulesetCreationDice = z.infer<typeof creationDiceSchema>;
 
@@ -2131,7 +2142,7 @@ const builderStepSchema = z.discriminatedUnion("kind", [
       stamp: z
         .record(sheetId, z.union([sheetScalar, z.object({ fromWithin: sheetId }).strict()]))
         .refine((stamp) => Object.keys(stamp).length >= 1 && Object.keys(stamp).length <= 4, {
-          message: "A step stamps 1 to 4 columns",
+          message: "A step must stamp 1 to 4 columns",
         })
         .optional(),
       /** Fixed values of the catalog's filters: only entries that match are offered. A list (Capability
@@ -2213,7 +2224,7 @@ const builderStepSchema = z.discriminatedUnion("kind", [
               keep: z.number().int().min(1).max(10),
             })
             .strict()
-            .refine((roll) => roll.keep <= roll.count, { message: "A roll keeps at most the dice it throws" })
+            .refine((roll) => roll.keep <= roll.count, { message: "A roll can't keep more dice than it throws" })
             .optional(),
           /** Each score rolled in turn with its own group's dice, never moved (Capability API 1.162):
            *  OSE's 3d6 in order, CoC's 3d6x5 beside (2d6+6)x5. */
@@ -2229,12 +2240,14 @@ const builderStepSchema = z.discriminatedUnion("kind", [
               z
                 .object({ min: z.number().int().min(-100), max: z.number().int().max(1000) })
                 .strict()
-                .refine((bounds) => bounds.min <= bounds.max, { message: "Manual bounds have min at most max" }),
+                .refine((bounds) => bounds.min <= bounds.max, {
+                  message: "Manual bounds need a min that isn't higher than the max",
+                }),
             ])
             .optional(),
         })
         .strict()
-        .refine((methods) => Object.keys(methods).length > 0, { message: "An abilities step offers a method" }),
+        .refine((methods) => Object.keys(methods).length > 0, { message: "An abilities step must offer a method" }),
       /** The method a new character starts on, until the player picks another (Capability API 1.87). */
       default: z.enum(["pointBuy", "standardArray", "roll", "rolls", "manual"]).optional(),
     })
@@ -2347,7 +2360,7 @@ const builderStepSchema = z.discriminatedUnion("kind", [
       where: z
         .record(sheetId, z.union([sheetScalar, z.object({ atLeast: z.number().finite() }).strict()]))
         .refine((where) => Object.keys(where).length >= 1 && Object.keys(where).length <= 4, {
-          message: "A mark step filters on 1 to 4 columns",
+          message: "A mark step must filter on 1 to 4 columns",
         })
         .optional(),
       /** How many rows the player marks: a fixed number, or a sheet value (`countFrom`), exactly one. */
@@ -2375,7 +2388,7 @@ const builderStepSchema = z.discriminatedUnion("kind", [
             })
             .strict()
             .refine((write) => (write.value === undefined) !== (write.remaining === undefined), {
-              message: "A write has value or remaining, not both",
+              message: "A write must have value or remaining, not both",
             }),
         )
         .min(1)
@@ -2549,12 +2562,12 @@ const builderConstraintSchema = z
     if (kinds.length !== 1)
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A rule reads exactly one of: value, rows, distinct, approved",
+        message: "A rule must read exactly one of: value, rows, distinct, approved",
       });
     if ((rule.value || rule.rows) && rule.min === undefined && rule.max === undefined)
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A value or rows rule names a min or a max" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A value or rows rule must name a min or a max" });
     if ((rule.distinct || rule.approved) && (rule.min !== undefined || rule.max !== undefined))
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A distinct or approved rule takes no min or max" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A distinct or approved rule can't have a min or max" });
   });
 export type RulesetBuilderConstraint = z.infer<typeof builderConstraintSchema>;
 
@@ -2869,7 +2882,7 @@ const restRestoreSchema = z
     if (targets.length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A restore step names exactly one of: pool, poolGroup, listPools, track, state",
+        message: "A restore step must name exactly one of: pool, poolGroup, listPools, track, state",
       });
     }
     if ([op.to, op.by, op.as].filter((one) => one !== undefined).length !== 1) {
@@ -3137,7 +3150,7 @@ const itemRechargeSchema: z.ZodType<RulesetItemRechargeRule, unknown> = z
           .object(catalogAmountShape)
           .strict()
           .refine((hours) => hours.dice !== undefined || (hours.flat ?? 0) > 0, {
-            message: "A wait in hours names dice or a flat number above 0",
+            message: "A wait in hours must name dice or a flat number above 0",
           })
           .optional(),
         /** The wait starts once the creature its use called has left, not at the use (Capability API
@@ -3290,7 +3303,7 @@ const conditionHarmsSchema: z.ZodType<RulesetConditionHarms, unknown> = z
   })
   .strict()
   .refine((harm) => harm.dice !== undefined || harm.flat !== undefined, {
-    message: "What it harms with names dice, a flat amount, or both",
+    message: "Its harm must name dice, a flat amount, or both",
   })
   .refine((harm) => (harm.at === "casts") === (harm.catalogs !== undefined), {
     message: 'A harm as its holder casts names the "catalogs" cast from, and only then',
@@ -3343,7 +3356,7 @@ export const rerollsFaceSchema: z.ZodType<RulesetRerollsFace, unknown> = z
       .array(z.enum(["attacks", "saves", "checks"]))
       .min(1)
       .max(3)
-      .refine((rolls) => new Set(rolls).size === rolls.length, { message: "A kind of roll is named once" })
+      .refine((rolls) => new Set(rolls).size === rolls.length, { message: "Each kind of roll can be named only once" })
       .optional(),
   })
   .strict();
@@ -3377,7 +3390,7 @@ export const regenerationSchema: z.ZodType<RulesetRegeneration, unknown> = z
   })
   .strict()
   .refine((given) => given.dice !== undefined || given.flat !== undefined || given.add !== undefined, {
-    message: "What it regains names dice, a flat amount, a value to add, or some of them",
+    message: "What it regains must name dice, a flat amount, a value to add, or some of these",
   })
   .refine((given) => !(given.keepsUp && given.notAtZero), {
     message: '"keepsUp" regenerates at 0, so it goes without "notAtZero"',
@@ -3488,7 +3501,7 @@ const conditionTemporarySchema: z.ZodType<RulesetConditionTemporary, unknown> = 
   })
   .strict()
   .refine((given) => given.dice !== undefined || given.flat !== undefined || given.value === true, {
-    message: "What it gives names dice, a flat amount, the value it was put on with, or some of them",
+    message: "What it gives must name dice, a flat amount, the value it was applied with, or some of these",
   });
 
 /** Damage a condition deals as it ends (1.245), unless its holder is what `unless` names. */
@@ -3518,7 +3531,7 @@ const conditionEndHarmSchema: z.ZodType<RulesetConditionEndHarm, unknown> = z
   })
   .strict()
   .refine((harm) => harm.dice !== undefined || harm.flat !== undefined, {
-    message: "What it harms with names dice, a flat amount, or both",
+    message: "Its harm must name dice, a flat amount, or both",
   });
 
 /** The senses that see through an obscuring zone or past a condition that hides (1.178). */
@@ -3540,7 +3553,7 @@ const seenThroughSchema: z.ZodType<RulesetSeenThrough, unknown> = z
       .array(sheetId)
       .min(1)
       .max(8)
-      .refine((senses) => new Set(senses).size === senses.length, { message: "Each sense is named once" })
+      .refine((senses) => new Set(senses).size === senses.length, { message: "Each sense name must be unique" })
       .optional(),
     /** Only lightly obscured (Capability API 1.286): nobody is hidden by it, though the fight
      *  knows who is seen only through it: 5e's dim light, a Cape of the Mountebank's smoke. */
@@ -3598,9 +3611,9 @@ const lightRadiusSchema: z.ZodType<RulesetLightRadius, unknown> = z
     shade: z.literal(true).optional(),
   })
   .strict()
-  .refine((light) => light.bright + light.dim > 0, { message: "A light reaches somewhere" })
+  .refine((light) => light.bright + light.dim > 0, { message: "A light must have a reach" })
   .refine((light) => !light.shade || (light.bright === 0 && !light.reveals && !light.sunlight), {
-    message: "A shade sheds no bright light: its reach is all dim",
+    message: "A shade gives no bright light, so its whole reach must be dim",
   });
 
 const senseRangesSchema: z.ZodType<Record<string, RulesetSenseGrant>, unknown> = z.record(
@@ -3648,7 +3661,7 @@ const uniqueIds = (max: number) =>
     .array(sheetId)
     .min(1)
     .max(max)
-    .refine((ids) => new Set(ids).size === ids.length, { message: "Each is named once" });
+    .refine((ids) => new Set(ids).size === ids.length, { message: "Each name must be unique" });
 const componentIdsSchema: z.ZodType<string[], unknown> = uniqueIds(6);
 export interface RulesetCombatComponent {
   id: string;
@@ -3683,7 +3696,7 @@ const zoneInsideSchema: z.ZodType<RulesetZoneInside, unknown> = z
   })
   .strict()
   .refine((inside) => inside.conditions !== undefined || inside.immune !== undefined, {
-    message: "Say what standing inside does: conditions, immune or both",
+    message: "Say what standing inside the area does: conditions, immune or both",
   });
 export interface RulesetForbids {
   components?: string[];
@@ -3738,7 +3751,7 @@ const conditionForbidsSchema: z.ZodType<RulesetConditionForbids, unknown> = z
       .array(sheetId)
       .min(1)
       .max(8)
-      .refine((catalogs) => new Set(catalogs).size === catalogs.length, { message: "A catalog is named once" })
+      .refine((catalogs) => new Set(catalogs).size === catalogs.length, { message: "Each catalog name must be unique" })
       .optional(),
     /** Nothing needing concentration while it holds, and what its holder concentrates on ends as it
      *  comes on (Capability API 1.438). */
@@ -3756,7 +3769,7 @@ const conditionForbidsSchema: z.ZodType<RulesetConditionForbids, unknown> = z
       .array(z.string().regex(/^[a-z][a-z0-9_-]*\/[a-z0-9][a-z0-9_-]*$/))
       .min(1)
       .max(24)
-      .refine((entries) => new Set(entries).size === entries.length, { message: "An entry is named once" })
+      .refine((entries) => new Set(entries).size === entries.length, { message: "Each entry name must be unique" })
       .optional(),
   })
   .strict()
@@ -3794,7 +3807,7 @@ const zoneWardsSchema: z.ZodType<RulesetZoneWards, unknown> = z
       .array(z.string().regex(/^[a-z][a-z0-9_-]*\/[a-z0-9][a-z0-9_-]*$/))
       .min(1)
       .max(24)
-      .refine((entries) => new Set(entries).size === entries.length, { message: "An entry is named once" })
+      .refine((entries) => new Set(entries).size === entries.length, { message: "Each entry name must be unique" })
       .optional(),
   })
   .strict();
@@ -3963,12 +3976,14 @@ const zoneSectionsSchema: z.ZodType<RulesetZoneSections, unknown> = z
           .array(z.enum(["enter", "turn-start", "turn-end"]))
           .min(1)
           .max(3)
-          .refine((triggers) => new Set(triggers).size === triggers.length, { message: "A trigger is named once" }),
+          .refine((triggers) => new Set(triggers).size === triggers.length, {
+            message: "Each trigger name must be unique",
+          }),
         amount: z
           .object(catalogAmountShape)
           .strict()
           .refine((amount) => amount.dice !== undefined || amount.flat !== undefined, {
-            message: "What a broken section deals names dice or a flat number",
+            message: "A broken section's damage must name dice or a flat number",
           }),
         damageType: promptSafeText(40).optional(),
         save: sheetId.optional(),
@@ -4098,7 +4113,7 @@ const zoneStagesSchema: z.ZodType<RulesetZoneStage[], unknown> = z
           .object(catalogAmountShape)
           .strict()
           .refine((amount) => amount.dice !== undefined || amount.flat !== undefined, {
-            message: "A stage's amount names dice, a flat amount, or both",
+            message: "A stage's amount must name dice, a flat amount, or both",
           })
           .optional(),
         damageType: promptSafeText(40).optional(),
@@ -4127,7 +4142,7 @@ const zoneStagesSchema: z.ZodType<RulesetZoneStage[], unknown> = z
   .min(1)
   .max(10)
   .refine((stages) => stages.every((stage, at) => at === 0 || stage.from > stages[at - 1]!.from), {
-    message: "Stages run in order: each starts on a later turn than the one before",
+    message: "Stages run in order, so each stage must start on a later turn than the one before",
   });
 
 /** One layer of a layered wall (Capability API 1.490): 5e's Prismatic Wall's red, orange and the rest. */
@@ -4196,7 +4211,7 @@ const zoneLayersSchema: z.ZodType<RulesetZoneLayers, unknown> = z
               .array(z.enum(["ranged-nonmagical", "ranged-magical", "spells"]))
               .min(1)
               .max(3)
-              .refine((blocks) => new Set(blocks).size === blocks.length, { message: "Each is named once" })
+              .refine((blocks) => new Set(blocks).size === blocks.length, { message: "Each name must be unique" })
               .optional(),
           })
           .strict(),
@@ -4204,7 +4219,7 @@ const zoneLayersSchema: z.ZodType<RulesetZoneLayers, unknown> = z
       .min(1)
       .max(12)
       .refine((rows) => new Set(rows.map((row) => row.id)).size === rows.length, {
-        message: "Each layer's id is its own",
+        message: "Each layer needs a unique id",
       }),
     /** Who crosses it, and stands near it, unharmed: its caster, or their whole side; or (Capability
      *  API 1.492) its caster and up to `chosen` creatures its caster picks as it is cast, 5e's "you and
@@ -4227,7 +4242,9 @@ const zoneLayersSchema: z.ZodType<RulesetZoneLayers, unknown> = z
           .array(z.enum(["appears", "enter", "turn-start"]))
           .min(1)
           .max(3)
-          .refine((triggers) => new Set(triggers).size === triggers.length, { message: "A trigger is named once" }),
+          .refine((triggers) => new Set(triggers).size === triggers.length, {
+            message: "Each trigger name must be unique",
+          }),
       })
       .strict()
       .optional(),
@@ -4262,7 +4279,7 @@ const creatureGroundSchema: z.ZodType<RulesetCreatureGround, unknown> = z
   })
   .strict()
   .refine((change) => Object.keys(change).some((key) => key !== "occupants" && key !== "tell"), {
-    message: "A change to the ground changes something",
+    message: "A ground change must change something",
   })
   .refine((change) => change.occupants === undefined || change.terrain !== undefined, {
     message: '"occupants" says what becomes of whoever stands where the terrain changes, so it needs a "terrain"',
@@ -4314,7 +4331,9 @@ const catalogZoneSchema: z.ZodType<RulesetCatalogZone, unknown> = z
     triggers: z
       .array(z.enum(["enter", "turn-start", "turn-end"]))
       .max(3)
-      .refine((triggers) => new Set(triggers).size === triggers.length, { message: "A trigger is named once" }),
+      .refine((triggers) => new Set(triggers).size === triggers.length, {
+        message: "Each trigger name must be unique",
+      }),
     atCast: z.boolean().optional(),
     /** Its `enter` catches only a creature that moves into it by its own movement or by being moved
      *  (Capability API 1.764), never one the zone comes onto: carried with its caster, moved by them,
@@ -4371,7 +4390,7 @@ const catalogZoneSchema: z.ZodType<RulesetCatalogZone, unknown> = z
               })
               .strict()
               .refine((holding) => holding.adds !== undefined || holding.advantage || holding.distanceBy, {
-                message: "Holding it does something: adds, advantage or distanceBy",
+                message: "Holding this item must do something: adds, advantage or distanceBy",
               })
               .optional(),
           })
@@ -4438,7 +4457,7 @@ const catalogZoneSchema: z.ZodType<RulesetCatalogZone, unknown> = z
               .min(1)
               .max(3)
               .refine((triggers) => new Set(triggers).size === triggers.length, {
-                message: "A trigger is named once",
+                message: "Each trigger name must be unique",
               }),
             lights: lightRadiusSchema.optional(),
           })
@@ -4616,7 +4635,7 @@ const catalogZoneSchema: z.ZodType<RulesetCatalogZone, unknown> = z
         setsAsideCalled: z.literal(true).optional(),
       })
       .strict()
-      .refine((hush) => hush.catalogs || hush.tags, { message: "Say what it suppresses: catalogs, tags or both" })
+      .refine((hush) => hush.catalogs || hush.tags, { message: "Say what this suppresses: catalogs, tags or both" })
       .refine((hush) => !hush.setsAsideCalled || hush.catalogs, {
         message: '"setsAsideCalled" sets aside what entries of its "catalogs" called, so it names them',
         path: ["setsAsideCalled"],
@@ -4650,7 +4669,7 @@ const catalogZoneSchema: z.ZodType<RulesetCatalogZone, unknown> = z
       .array(z.enum(["move", "sight", "spells", "ranged"]))
       .min(1)
       .max(4)
-      .refine((blocks) => new Set(blocks).size === blocks.length, { message: "Each is named once" })
+      .refine((blocks) => new Set(blocks).size === blocks.length, { message: "Each name must be unique" })
       .optional(),
     /** What a wall that blocks sight is made of, and how thick it is in inches (Capability API 1.759),
      *  for a sense that sees through only so much of it (a sense's `throughWalls`): 5e's Wall of Stone,
@@ -4697,7 +4716,9 @@ const catalogZoneSchema: z.ZodType<RulesetCatalogZone, unknown> = z
           .array(z.enum(["enter", "turn-start", "turn-end"]))
           .min(1)
           .max(3)
-          .refine((triggers) => new Set(triggers).size === triggers.length, { message: "A trigger is named once" }),
+          .refine((triggers) => new Set(triggers).size === triggers.length, {
+            message: "Each trigger name must be unique",
+          }),
       })
       .strict()
       .optional(),
@@ -4774,9 +4795,11 @@ const conditionWeaponSchema: z.ZodType<RulesetConditionWeapon, unknown> = z
       rule.abilityFrom !== undefined ||
       rule.die !== undefined ||
       rule.qualities !== undefined,
-    { message: "weapon changes something: toHit, damage, ability, abilityFrom, die or qualities" },
+    { message: "weapon must change something: toHit, damage, ability, abilityFrom, die or qualities" },
   )
-  .refine((rule) => !(rule.ability && rule.abilityFrom), { message: "weapon takes ability or abilityFrom, not both" });
+  .refine((rule) => !(rule.ability && rule.abilityFrom), {
+    message: "weapon can have ability or abilityFrom, not both",
+  });
 
 /** An item use's `raises` (1.516): see the item use's own. */
 export type RulesetItemRaises = Record<string, { by: number; max?: number }>;
@@ -4814,7 +4837,7 @@ const conditionDerivedChangesSchema: z.ZodType<RulesetConditionDerivedChanges, u
     })
     .strict()
     .refine((change) => change.times !== undefined || change.add !== undefined, {
-      message: "A derived value's change multiplies it, adds to it, or both",
+      message: "A change to a derived value must multiply it, add to it, or both",
     }),
 );
 
@@ -4841,7 +4864,7 @@ const conditionEndsWhenHolderSchema: z.ZodType<RulesetConditionEndsWhenHolder, u
       .array(sheetId)
       .min(1)
       .max(8)
-      .refine((catalogs) => new Set(catalogs).size === catalogs.length, { message: "A catalog is named once" })
+      .refine((catalogs) => new Set(catalogs).size === catalogs.length, { message: "Each catalog name must be unique" })
       .optional(),
     castsAtFoes: z.literal(true).optional(),
     /** Its holder going down or out of the fight (Capability API 1.438): 5e's Rage. */
@@ -4889,7 +4912,7 @@ const conditionStopsTimeSchema: z.ZodType<RulesetConditionStopsTime, unknown> = 
   .object(catalogAmountShape)
   .strict()
   .refine((rule) => rule.dice !== undefined || rule.flat !== undefined, {
-    message: "stopsTime says how many turns: dice, flat or both",
+    message: "stopsTime must say how many turns: dice, flat or both",
   });
 export interface RulesetConditionBlinks {
   sides?: number;
@@ -4899,7 +4922,7 @@ const conditionBlinksSchema: z.ZodType<RulesetConditionBlinks, unknown> = z
   .object({ sides: z.number().int().min(2).max(100).optional(), atLeast: z.number().int().min(1).max(100) })
   .strict()
   .refine((rule) => rule.atLeast <= (rule.sides ?? 20), {
-    message: "blinks atLeast is a face of its die",
+    message: "blinks atLeast must be a face of its die",
     path: ["atLeast"],
   });
 
@@ -4918,7 +4941,7 @@ const conditionJumpsSchema: z.ZodType<RulesetConditionJumps, unknown> = z
   })
   .strict()
   .refine((rule) => rule.times !== undefined || rule.plus !== undefined, {
-    message: "jumps says how much further: times or plus",
+    message: "jumps must say how much further: times or plus",
   });
 
 /** Walking through solid ground (1.495), and what ending a turn inside it deals. */
@@ -4957,7 +4980,7 @@ const catalogRaysSchema: z.ZodType<RulesetCatalogRays, unknown> = z
             ctx.addIssue({
               code: z.ZodIssueCode.custom,
               path: [index, "atMost"],
-              message: "Rows run strictly up",
+              message: "Rows must be in ascending order with no repeats",
             });
           }
         }
@@ -5083,7 +5106,7 @@ const blowOnlyOnHit = (
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: [...path, "sourceIs"],
-      message: `A "${moment.on}" moment has nobody else behind it for "sourceIs" to test`,
+      message: `A "${moment.on}" moment has no other creature for "sourceIs" to test`,
     });
   }
   for (const key of ["by", "weapon", "names", "budget"] as const) {
@@ -5091,7 +5114,7 @@ const blowOnlyOnHit = (
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: [...path, key],
-        message: `"${key}" narrows a hit, so it is on a "hit" moment`,
+        message: `"${key}" narrows a hit, so it must be on a "hit" moment`,
       });
     }
   }
@@ -5204,7 +5227,7 @@ const rulesetReactionMomentBase = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: [...(index === 0 ? [] : ["also", index - 1]), key],
-          message: `A "falls" reaction has no source entry, so it cannot carry "${key}"`,
+          message: `A "falls" reaction has no source entry, so it can't have "${key}"`,
         });
       }
     });
@@ -5323,14 +5346,14 @@ const targetIsSchema: z.ZodType<RulesetTargetIs, unknown> = z
     except: z
       .object(targetIsShape)
       .strict()
-      .refine(namesSomething, { message: "What a target test excepts names types, tags or both, or a size" })
+      .refine(namesSomething, { message: "A target test's exceptions must name types, tags or both, or a size" })
       .optional(),
     anyOf: z
       .array(
         z
           .object(targetIsShape)
           .strict()
-          .refine(namesSomething, { message: "Each of anyOf names types, tags, a size, flying or holding" }),
+          .refine(namesSomething, { message: "Each anyOf item must name types, tags, a size, flying or holding" }),
       )
       .min(2)
       .max(4)
@@ -5338,7 +5361,7 @@ const targetIsSchema: z.ZodType<RulesetTargetIs, unknown> = z
   })
   .strict()
   .refine((test) => namesSomething(test) || test.except !== undefined || test.anyOf !== undefined, {
-    message: "A target test names types, tags or both, or a size",
+    message: "A target test must name types, tags or both, or a size",
   });
 
 /** Nobody within `within` hides from its holder, unless they have one of `lostWith` (1.292). Only
@@ -5374,7 +5397,7 @@ const catalogPlusClauseSchema = z
   .strict()
   .superRefine((clause, ctx) => {
     if (clause.dice === undefined && clause.flat === undefined) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A clause names dice, a flat amount, or both" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A clause must name dice, a flat amount, or both" });
     }
   });
 
@@ -5390,10 +5413,10 @@ function sheetBoundsSchema(key: string, never: string) {
     })
     .strict()
     .refine((when) => when.atLeast !== undefined || when.atMost !== undefined, {
-      message: `"${key}" says at least one of "atLeast" and "atMost"`,
+      message: `"${key}" must set "atLeast", "atMost" or both`,
     })
     .refine((when) => when.atLeast === undefined || when.atMost === undefined || when.atLeast <= when.atMost, {
-      message: `"atLeast" is above "atMost", so it is never ${never}`,
+      message: `"atLeast" is higher than "atMost", so it can never be ${never}`,
       path: ["atMost"],
     });
 }
@@ -5693,7 +5716,7 @@ const hidingTraitFields = {
 const hidingTraitsSchema = z
   .object(hidingTraitFields)
   .strict()
-  .refine((traits) => Object.keys(traits).length > 0, { message: "hiding names at least one way of hiding" })
+  .refine((traits) => Object.keys(traits).length > 0, { message: "hiding must name at least one way of hiding" })
   .refine((traits) => !traits.stillWhile || traits.still !== undefined, {
     message: '"stillWhile" goes with "still"',
     path: ["stillWhile"],
@@ -5710,7 +5733,7 @@ const creatureHidingTraitsSchema = z
     surprises: z.literal(true).optional(),
   })
   .strict()
-  .refine((traits) => Object.keys(traits).length > 0, { message: "hiding names at least one way of hiding" })
+  .refine((traits) => Object.keys(traits).length > 0, { message: "hiding must name at least one way of hiding" })
   .refine((traits) => !traits.stillWhile || traits.still !== undefined, {
     message: '"stillWhile" goes with "still"',
     path: ["stillWhile"],
@@ -5801,7 +5824,7 @@ const holderEndingSchema: z.ZodType<RulesetHolderEnding, unknown> = z
       .array(sheetId)
       .min(1)
       .max(8)
-      .refine((catalogs) => new Set(catalogs).size === catalogs.length, { message: "A catalog is named once" })
+      .refine((catalogs) => new Set(catalogs).size === catalogs.length, { message: "Each catalog name must be unique" })
       .optional(),
     /** Only a cast of those that reaches one of its holder's foes ends it (Capability API 1.425): one
      *  aimed at a foe, or an area or a harm that catches one. 5e's Sanctuary ends on a spell that
@@ -5820,7 +5843,7 @@ const holderEndingSchema: z.ZodType<RulesetHolderEnding, unknown> = z
       .array(z.union([catalogEntryRef, sheetId]))
       .min(1)
       .max(8)
-      .refine((uses) => new Set(uses).size === uses.length, { message: "An action is named once" })
+      .refine((uses) => new Set(uses).size === uses.length, { message: "Each action name must be unique" })
       .optional(),
     /** Its holder going down or out of the fight (Capability API 1.438): 5e's Rage, "if you are
      *  knocked unconscious". */
@@ -5884,7 +5907,7 @@ const saveExtrasShape = {
     })
     .strict()
     .refine((against) => against.conditions || against.damage || against.qualities, {
-      message: "Against names conditions, damage or qualities",
+      message: "Against must name conditions, damage or qualities",
     })
     .optional(),
   /** Who succeeds on it without rolling (Capability API 1.181): a target immune to one of these
@@ -5898,7 +5921,7 @@ const saveExtrasShape = {
     })
     .strict()
     .refine((succeeds) => succeeds.immune || succeeds.conditionImmune || succeeds.is, {
-      message: "Say who succeeds: immune to damage, to a condition, or what they are",
+      message: "Say who succeeds automatically: those immune to damage, immune to a condition, or of a certain kind",
     })
     .optional(),
   /** A target that is this rolls it twice, keeping the better or the worse (Capability API 1.185):
@@ -6099,10 +6122,10 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
       })
       .strict()
       .refine((steps) => steps.atLeast !== undefined || steps.atMost !== undefined, {
-        message: "paidSteps says atLeast, atMost or both",
+        message: "paidSteps must set atLeast, atMost or both",
       })
       .refine((steps) => steps.atLeast === undefined || steps.atMost === undefined || steps.atLeast <= steps.atMost, {
-        message: "paidSteps atLeast is no more than atMost",
+        message: "paidSteps atLeast can't be higher than atMost",
       })
       .optional(),
     /** `at: "damaged"` rolls only on damage above zero, never on a turn (Capability API 1.129):
@@ -6131,7 +6154,7 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
           })
           .strict()
           .refine((harm) => harm.dice !== undefined || harm.flat !== undefined, {
-            message: "What it harms with names dice, a flat amount, or both",
+            message: "Its harm must name dice, a flat amount, or both",
           })
           .optional(),
         /** After this many failures it `becomes` another condition, put on in its place with no
@@ -6225,7 +6248,7 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
       .array(sheetId)
       .min(1)
       .max(4)
-      .refine((checks) => new Set(checks).size === checks.length, { message: "A check is named once" })
+      .refine((checks) => new Set(checks).size === checks.length, { message: "Each check name must be unique" })
       .optional(),
     /** It goes on only while a value off the sheet of whoever applies it stands within these bounds,
      *  read as it applies (Capability API 1.167); one that does not is skipped. 5e's Rage puts on a
@@ -6336,7 +6359,7 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
       .array(sheetId)
       .min(1)
       .max(8)
-      .refine((ends) => new Set(ends).size === ends.length, { message: "A condition is named once" })
+      .refine((ends) => new Set(ends).size === ends.length, { message: "Each condition name must be unique" })
       .optional(),
     /** What a creature that tries to pull its holder out takes, win or lose, from whoever applied it
      *  (Capability API 1.407), with a contest that `pulls`: a gelatinous cube's 10 (3d6) acid. */
@@ -6348,7 +6371,7 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
       })
       .strict()
       .refine((harm) => harm.dice !== undefined || harm.flat !== undefined, {
-        message: "What it harms with names dice, a flat amount, or both",
+        message: "Its harm must name dice, a flat amount, or both",
       })
       .optional(),
   })
@@ -6365,14 +6388,15 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["endsOnTarget"],
-        message: "A condition does not end itself as it goes on",
+        message:
+          "A condition can't end itself when it is applied. Remove its name from endsOnTarget, or remove endsOnTarget if nothing else is listed",
       });
     }
     if (applies.endsWith !== undefined && applies.endsWith === applies.condition) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["endsWith"],
-        message: "A condition ends with another one, not with itself",
+        message: "A condition can end with another condition, but not with itself",
       });
     }
     if (applies.duration === "until-save" && !applies.saveEnds) {
@@ -6472,7 +6496,7 @@ const riderAmountIssue = (rider: { amount: { dice?: string; flat?: number } }, c
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["amount"],
-      message: "A rider names dice, a flat amount, or both",
+      message: "A rider must name dice, a flat amount, or both",
     });
   }
 };
@@ -6595,23 +6619,23 @@ const catalogAreaSchema: z.ZodType<RulesetCatalogArea, unknown> = z
     path: ["startsAtPoint"],
   })
   .refine((area) => !area.around || (area.shape === "burst" && area.copies === undefined), {
-    message: "Only a single burst is centred on its user",
+    message: "Only a single burst can be centred on its user",
     path: ["around"],
   })
   .refine((area) => !area.throughWalls || area.around, {
-    message: "Only a burst centred on its user goes through walls",
+    message: "Only a burst centred on its user can go through walls",
     path: ["throughWalls"],
   })
   .refine((area) => area.sizePerCostStep === undefined || area.shape !== "wall", {
-    message: "A wall does not grow with its cost",
+    message: "A wall can't use sizePerCostStep",
     path: ["sizePerCostStep"],
   })
   .refine((area) => area.width === undefined || area.shape === "line" || area.shape === "wall", {
-    message: "Only a line or a wall may carry width",
+    message: "Only a line or a wall can have a width",
     path: ["width"],
   })
   .refine((area) => area.ring === undefined || area.shape === "wall", {
-    message: "Only a wall is a ring",
+    message: "Only a wall can be a ring",
     path: ["ring"],
   })
   .refine((area) => !area.ringOnly || area.ring !== undefined, {
@@ -6619,7 +6643,7 @@ const catalogAreaSchema: z.ZodType<RulesetCatalogArea, unknown> = z
     path: ["ringOnly"],
   })
   .refine((area) => area.copies === undefined || area.shape === "burst" || area.shape === "box", {
-    message: "Only a burst or a box is set down several times",
+    message: "Only a burst or a box can be placed several times",
     path: ["copies"],
   })
   .refine((area) => area.copiesWithin === undefined || area.copies !== undefined, {
@@ -6630,7 +6654,7 @@ const catalogAreaSchema: z.ZodType<RulesetCatalogArea, unknown> = z
     (area) =>
       !area.oneCell ||
       (area.shape === "burst" && !area.around && area.copies === undefined && area.sizePerCostStep === undefined),
-    { message: "Only a single burst held at a point is one cell", path: ["oneCell"] },
+    { message: "Only a single burst held at a point can be one cell", path: ["oneCell"] },
   );
 
 /** What an entry DOES, from here down: the vocabulary is closed and strict, so a typo is refused
@@ -6752,7 +6776,11 @@ const catalogAltersSchema: z.ZodType<RulesetCatalogAlters, unknown> = z
       });
     for (const key of ["sparesWhole", "sparesByLevel"] as const) {
       if (alters[key] && alters.spares === undefined)
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: `"${key}" changes "spares", so it has one` });
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [key],
+          message: `"${key}" changes "spares", so add "spares"`,
+        });
     }
   });
 
@@ -6884,7 +6912,10 @@ const catalogCheckSchema: z.ZodType<
       check.explode === undefined &&
       check.double === undefined
     ) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A check effect does something, or is left out" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "A check effect must do something. Remove it if it does nothing",
+      });
     }
   });
 
@@ -6898,7 +6929,7 @@ const catalogEndsSchema: z.ZodType<
       .array(sheetId)
       .min(1)
       .max(16)
-      .refine((ids) => new Set(ids).size === ids.length, { message: "A condition is named once" }),
+      .refine((ids) => new Set(ids).size === ids.length, { message: "Each condition name must be unique" }),
     count: z.number().int().min(1).max(16).optional(),
     /** Only what a creature that is this put on (Capability API 1.236): Dispel Evil and Good's Break
      *  Enchantment ends a charm, a fright or a possession by a celestial, an elemental, a fey, a
@@ -6921,14 +6952,14 @@ const catalogTracksSchema: z.ZodType<Array<{ track: string; by: number }>, unkno
           .int()
           .min(-20)
           .max(20)
-          .refine((by) => by !== 0, { message: "A track is moved by at least one level" }),
+          .refine((by) => by !== 0, { message: "A track must move by at least one level" }),
       })
       .strict(),
   )
   .min(1)
   .max(4)
   .refine((tracks) => new Set(tracks.map((one) => one.track)).size === tracks.length, {
-    message: "A track is named once",
+    message: "Each track name must be unique",
   });
 
 /** What an entry's summons spends and how long it stays. Typed, to keep the mechanics' type small. */
@@ -6954,7 +6985,7 @@ const catalogSummonsSchema: z.ZodType<
     path: ["budget"],
   })
   .refine((summons) => summons.rounds <= 100 || summons.strikesAtTurnStart, {
-    message: "A summons its user commands stays up to 100 rounds",
+    message: "A summons its user commands can last at most 100 rounds",
     path: ["rounds"],
   });
 
@@ -7082,7 +7113,7 @@ const teleportSchema: z.ZodType<RulesetTeleportRule, unknown> = z
           })
           .strict()
           .refine((row) => row.mishap + (row.similar ?? 0) + (row.off ?? 0) <= 100, {
-            message: "A row's chances come to no more than 100",
+            message: "A row's chances can't add up to more than 100",
           }),
       )
       .min(1)
@@ -7112,7 +7143,7 @@ const teleportSchema: z.ZodType<RulesetTeleportRule, unknown> = z
   .refine(
     (teleport) =>
       new Set((teleport.familiarity ?? []).map((row) => row.id)).size === (teleport.familiarity ?? []).length,
-    { message: "Each familiarity has its own id", path: ["familiarity"] },
+    { message: "Each familiarity needs a unique id", path: ["familiarity"] },
   )
   .refine((teleport) => teleport.carriesWithin === undefined || teleport.carries !== undefined, {
     message: '"carriesWithin" is how near those it "carries" stand, so it goes with "carries"',
@@ -7171,7 +7202,7 @@ export const shapeFormsSchema = z
       )
       .min(1)
       .max(64)
-      .refine((into) => new Set(into).size === into.length, { message: "A form is listed once" })
+      .refine((into) => new Set(into).size === into.length, { message: "Each form can be listed only once" })
       .optional(),
     /** Every entry of a bestiary catalog that matches (Capability API 1.401), besides any `into`
      *  names: `filters` each entry must match (any of a list), `notFilters` none it may. 5e's Wild
@@ -7222,7 +7253,7 @@ const calledCount = z
   .object(catalogAmountShape)
   .strict()
   .refine((count) => count.dice !== undefined || (count.flat ?? 0) >= 1, {
-    message: "A call brings at least one creature",
+    message: "A call must bring at least one creature",
   });
 
 /** Where a call may be made (1.614): not in one of `notLight` where its caller stands, only outdoors
@@ -7277,7 +7308,7 @@ const callArrivesSchema: z.ZodType<{ dice?: string; flat?: number }, unknown> = 
   .object(catalogAmountShape)
   .strict()
   .refine((count) => count.dice !== undefined || (count.flat ?? 0) >= 1, {
-    message: "They arrive after one turn at least",
+    message: "They must arrive after at least one turn",
   });
 
 /** One of the creatures a call picks among (1.394), typed by hand so the definition's type stays
@@ -7505,7 +7536,7 @@ export const catalogCallsSchema = z
         message: '"pastLifetime" comes past the call\'s "lifetimeUses"',
       });
     if (calls.options && calls.options.filter((option) => !option.pastLifetime).length < 1)
-      ctx.addIssue({ code: "custom", path: ["options"], message: "A rolled call has an option to roll" });
+      ctx.addIssue({ code: "custom", path: ["options"], message: "A rolled call needs at least one option to roll" });
     calls.options?.forEach((option, index) => {
       if (calls.rolled && option.from)
         ctx.addIssue({
@@ -7893,7 +7924,7 @@ const catalogMechanicsObject = z
           .array(z.enum(["sunlight", "bright", "dim", "dark"]))
           .min(1)
           .max(4)
-          .refine((lights) => new Set(lights).size === lights.length, { message: "A light is named once" }),
+          .refine((lights) => new Set(lights).size === lights.length, { message: "Each light name must be unique" }),
       })
       .strict()
       .optional(),
@@ -7976,7 +8007,7 @@ const catalogMechanicsObject = z
           .min(1)
           .max(8)
           .refine((lasts) => lasts.length === 1 || lasts.every((one) => one.label), {
-            message: "Each of several lasts is picked by its label",
+            message: "When there are several lasts, each one needs a label to choose it by",
           })
           .optional(),
       })
@@ -8558,7 +8589,7 @@ function zoneIssue(mechanics: {
   concentration?: unknown;
 }): string | undefined {
   const zone = mechanics.zone;
-  if (!zone) return mechanics.area?.shape === "wall" ? "A wall only ever stays, so it needs a zone" : undefined;
+  if (!zone) return mechanics.area?.shape === "wall" ? "A wall always stays in place, so it needs a zone" : undefined;
   const wall = mechanics.area?.shape === "wall";
   // Spells and shots from afar are blocked by any zone (1.602, 1.659); a body or a look only by a wall.
   const walled = (kind: string) => kind !== "spells" && kind !== "ranged";
@@ -8572,7 +8603,8 @@ function zoneIssue(mechanics: {
   if (zone.stages?.some((stage) => stage.save) && !mechanics.save) {
     return "A stage's save is rolled against the entry's own difficulty, so it has a save";
   }
-  if (wall && (zone.anchor === "caster" || zone.move || zone.drift)) return "A wall stays where it is cast";
+  if (wall && (zone.anchor === "caster" || zone.move || zone.drift))
+    return "A wall stays where it is cast, so its zone can't follow the caster, move or drift";
   if ((mechanics.area as { copies?: number } | undefined)?.copies && (zone.anchor === "caster" || zone.drift)) {
     return "A zone set down several times stays where it is cast, or is moved all together";
   }
@@ -8671,7 +8703,8 @@ const catalogMechanicsSchema: z.ZodType<
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["teleport", "strike"],
-      message: "A teleport's strike is one of a creature's own actions, so only a creature's teleport names one",
+      message:
+        "A teleport's strike must be one of a creature's own actions, so only a creature's teleport can name one",
     });
   }
   // Made again only while held by concentration (1.310).
@@ -8689,7 +8722,7 @@ const catalogMechanicsSchema: z.ZodType<
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["pull"],
-      message: "An entry pushes or pulls whoever it lands on, not both",
+      message: "An entry can push or pull its target, but not both",
     });
   }
   if (mechanics.oncePerTarget?.whenSaved && !mechanics.save) {
@@ -8718,7 +8751,7 @@ const catalogMechanicsSchema: z.ZodType<
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["teleport"],
-      message: "A teleport goes where its user picks, so it is not an area or a reaction",
+      message: "A teleport goes where its user chooses, so it can't have an area or be a reaction",
     });
   }
   const cureParts =
@@ -8869,7 +8902,7 @@ const catalogMechanicsSchema: z.ZodType<
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["dismisses", "while"],
-      message: `Away while it holds "${away.while}", so the entry puts it on`,
+      message: `It is away while it has "${away.while}", so the entry must apply "${away.while}"`,
     });
   }
   if (mechanics.dropsOnFailedSave && !mechanics.save) {
@@ -8891,7 +8924,7 @@ const catalogMechanicsSchema: z.ZodType<
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["area", "around"],
-      message: "A burst centred on its user lands at once, so it leaves no zone",
+      message: "A burst centred on its user takes effect at once, so remove its zone",
     });
   }
   // What it regains is what it dealt (1.281), so it deals something.
@@ -8899,14 +8932,14 @@ const catalogMechanicsSchema: z.ZodType<
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["drain"],
-      message: "A drain gives back what the blow dealt, so it deals damage",
+      message: "A drain returns the damage an attack dealt, so the action must deal damage",
     });
   }
   if ((mechanics.reducesMax || mechanics.leavesAtLeast !== undefined) && !mechanics.amount) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: [mechanics.reducesMax ? "reducesMax" : "leavesAtLeast"],
-      message: "It works on the entry's damage, so it has an amount",
+      message: "This works on the entry's damage, so give the entry an amount",
     });
   }
   if (mechanics.alters) {
@@ -8945,7 +8978,7 @@ const catalogMechanicsSchema: z.ZodType<
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: [key],
-        message: `"${key}" is on an entry pointed at creatures, not an area or its user`,
+        message: `"${key}" only works on an entry that targets creatures, not an area or its user`,
       });
     }
   }
@@ -9008,14 +9041,14 @@ const catalogMechanicsSchema: z.ZodType<
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["restore", "amount"],
-        message: "A restore says how much it gives back",
+        message: "A restore must say how much it gives back",
       });
     }
     if (mechanics.kind !== "heal" && mechanics.kind !== "buff") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["restore"],
-        message: "A restore is on an entry that helps, a heal or a buff",
+        message: "A restore only works on an entry that helps, such as a heal or a buff",
       });
     }
   }
@@ -9040,7 +9073,7 @@ const catalogMechanicsSchema: z.ZodType<
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["rays", "rows", index, "damageType"],
-          message: "A ray's \"damageType\" is for the entry's own amount, so it has one",
+          message: "A ray's \"damageType\" applies to the entry's own amount, so give the entry an amount",
         });
       }
       row.applies?.forEach((condition, at) => {
@@ -9048,7 +9081,7 @@ const catalogMechanicsSchema: z.ZodType<
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["rays", "rows", index, "applies", at],
-            message: `A ray puts on only what the entry "applies": "${condition}" is not there`,
+            message: `A ray can only apply what the entry "applies", and "${condition}" isn't in that list`,
           });
         }
       });
@@ -9076,7 +9109,7 @@ const catalogMechanicsSchema: z.ZodType<
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["zone", "layers", "rows", index, "damageType"],
-          message: "A layer's \"damageType\" is for the entry's own amount, so it has one",
+          message: "A layer's \"damageType\" applies to the entry's own amount, so give the entry an amount",
         });
       }
       row.applies?.forEach((condition, at) => {
@@ -9084,7 +9117,7 @@ const catalogMechanicsSchema: z.ZodType<
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["zone", "layers", "rows", index, "applies", at],
-            message: `A layer puts on only what the entry "applies": "${condition}" is not there`,
+            message: `A layer can only apply what the entry "applies", and "${condition}" isn't in that list`,
           });
         }
       });
@@ -9357,7 +9390,7 @@ const catalogMechanicsSchema: z.ZodType<
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: [key],
-          message: "A rider is passive: nobody takes it, so it carries nothing that would be taken",
+          message: "A rider is passive and is never taken as an action, so remove anything that only an action uses",
         });
       }
     }
@@ -9365,12 +9398,12 @@ const catalogMechanicsSchema: z.ZodType<
   // A second amount needs a first one to ride: a blow made of nothing but clauses would be an
   // amount written in the one place nothing reads it.
   if (mechanics.plus && !mechanics.amount) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plus"], message: "A clause needs an amount beside it" });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plus"], message: "A clause needs an amount next to it" });
   }
   // An `amount` that MENDS is health given back, and there is nothing for a second damage clause
   // to be typed against or saved out of.
   if (mechanics.plus && mechanics.kind === "heal") {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plus"], message: "A heal carries no damage clauses" });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["plus"], message: "A heal can't have damage clauses" });
   }
   // Free of the economy, or spending one named budget of it. Both at once says two things about
   // the same use and the menu would have to pick one.
@@ -9378,7 +9411,7 @@ const catalogMechanicsSchema: z.ZodType<
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["free"],
-      message: "Something free spends no budget, so it names none",
+      message: "A free action spends no budget, so remove its budget",
     });
   }
   if (mechanics.free && mechanics.actions !== undefined) {
@@ -9457,7 +9490,7 @@ const catalogScaledColumnSchema = z
       .min(1)
       .max(30)
       .refine((steps) => steps.every((step, index) => index === 0 || step[0] > steps[index - 1]![0]), {
-        message: "Each step of texts starts above the one before it",
+        message: "Each step of texts must start higher than the one before it",
       })
       .optional(),
   })
@@ -9470,7 +9503,10 @@ const catalogScaledSchema = z.record(z.string(), catalogScaledColumnSchema).supe
   const keys = Object.keys(scaled);
   // An empty map says nothing, and would still make the row the entry's only one for its list.
   if (keys.length === 0) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "scaled names at least one column, or is left out" });
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "scaled must name at least one column. Remove it if it names none",
+    });
   }
   if (keys.length > RULESET_SCALED_MAX_COLUMNS) {
     ctx.addIssue({
@@ -9531,7 +9567,7 @@ const creatureDamageAlternativeSchema = z
   .strict()
   .superRefine((alternative, ctx) => {
     if (alternative.dice === undefined && alternative.flat === undefined) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "An alternative names dice, a flat amount, or both" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "An alternative must name dice, a flat amount, or both" });
     }
   });
 
@@ -9558,7 +9594,7 @@ const creatureDamageSchema = z
   .strict()
   .superRefine((damage, ctx) => {
     if (damage.dice === undefined && damage.flat === undefined) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Damage names dice, a flat amount, or both" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Damage must name dice, a flat amount, or both" });
     }
   });
 
@@ -9643,7 +9679,7 @@ const creatureRangeSchema = z
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["long"],
-            message: "The long distance is at least the ordinary one",
+            message: "The long distance can't be shorter than the normal distance",
           });
         }
       }),
@@ -9658,7 +9694,7 @@ const creatureUsesSchema = z
 const componentOverrideSchema = z
   .array(sheetId)
   .max(8)
-  .refine((ids) => new Set(ids).size === ids.length, { message: "A component is named once" });
+  .refine((ids) => new Set(ids).size === ids.length, { message: "Each component name must be unique" });
 
 const creatureSpellcastingSchema = z
   .object({
@@ -9692,7 +9728,7 @@ const creatureSpellcastingSchema = z
      *  shared by every member of the coven: 5e's "1st level (4 slots)". */
     slots: z
       .record(z.string().regex(/^[1-9]$/, "A slot level is 1 to 9"), z.number().int().min(1).max(20))
-      .refine((slots) => Object.keys(slots).length > 0, { message: "slots names at least one level" })
+      .refine((slots) => Object.keys(slots).length > 0, { message: "slots must name at least one level" })
       .optional(),
     coven: z
       .object({ id: sheetId, size: z.number().int().min(2).max(6), within: z.number().finite().positive() })
@@ -9800,7 +9836,7 @@ const creatureActionFullSchema = z
       .object(catalogAmountShape)
       .strict()
       .refine((amount) => amount.dice !== undefined || amount.flat !== undefined, {
-        message: "perCallerStep names dice, a flat amount, or both",
+        message: "perCallerStep must name dice, a flat amount, or both",
       })
       .optional(),
     /** The creature regains health by the damage it dealt, or a share of it (Capability API 1.281):
@@ -9861,11 +9897,11 @@ const creatureActionFullSchema = z
         path: ["aroundProp"],
       })
       .refine((area) => area.width === undefined || area.shape === "line" || area.shape === "wall", {
-        message: "Only a line or a wall may carry width",
+        message: "Only a line or a wall can have a width",
         path: ["width"],
       })
       .refine((area) => area.ring === undefined || area.shape === "wall", {
-        message: "Only a wall is a ring",
+        message: "Only a wall can be a ring",
         path: ["ring"],
       })
       .refine((area) => !area.ringOnly || area.ring !== undefined, {
@@ -9873,11 +9909,11 @@ const creatureActionFullSchema = z
         path: ["ringOnly"],
       })
       .refine((area) => !area.around || area.shape === "burst", {
-        message: "Only a single burst is centred on its user",
+        message: "Only a single burst can be centred on its user",
         path: ["around"],
       })
       .refine((area) => !area.throughWalls || area.around, {
-        message: "Only a burst centred on its user goes through walls",
+        message: "Only a burst centred on its user can go through walls",
         path: ["throughWalls"],
       })
       .optional(),
@@ -10145,7 +10181,7 @@ const creatureActionFullSchema = z
           .object(catalogAmountShape)
           .strict()
           .refine((count) => count.dice !== undefined || (count.flat ?? 0) >= 1, {
-            message: "A call brings at least one creature",
+            message: "A call must bring at least one creature",
           })
           .optional(),
         options: calledOptionsSchema.optional(),
@@ -10218,7 +10254,7 @@ const creatureActionFullSchema = z
           ctx.addIssue({
             code: "custom",
             path: ["atCorpse"],
-            message: "A call raised from a corpse names one creature",
+            message: "A call raised from a corpse must name exactly one creature",
           });
         if ((calls.creature === undefined) === (calls.options === undefined))
           ctx.addIssue({
@@ -10314,7 +10350,7 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: [key],
-          message: `A creature action's "${key}" is where its "area" is aimed, so it has one`,
+          message: `A creature action's "${key}" sets where its "area" is aimed, so give the action an "area"`,
         });
       }
     }
@@ -10324,16 +10360,20 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["area", "shape"],
-          message: "A wall only ever stays, so it needs a zone",
+          message: "A wall always stays in place, so it needs a zone",
         });
       } else if (action.zone.anchor === "caster" || action.zone.move || action.zone.drift) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["zone"], message: "A wall stays where it is cast" });
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["zone"],
+          message: "A wall stays where it is cast, so its zone can't follow the caster, move or drift",
+        });
       }
       if (action.zone?.sections?.broken?.save && !action.save && action.saveDifficulty === undefined) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["zone", "sections", "broken", "save"],
-          message: "A broken section's save is rolled against the action's own difficulty, so it has one",
+          message: "A broken section's save uses the action's difficulty, so give the action a difficulty",
         });
       }
     }
@@ -10341,7 +10381,7 @@ const creatureActionFullSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["pull"],
-        message: "An action pushes or pulls whoever it lands on, not both",
+        message: "An action can push or pull its target, but not both",
       });
     }
     // Something after the blow for a target test to narrow (1.698).
@@ -10392,7 +10432,7 @@ const creatureActionFullSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["dismisses", "while"],
-        message: `Away while it holds "${away.while}", so the action puts it on`,
+        message: `It is away while it has "${away.while}", so the action must apply "${away.while}"`,
       });
     }
     if (away && away !== true && away.possesses && action.self) {
@@ -10475,7 +10515,7 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["sheds"],
-          message: `Lighting or putting out its light is all it does, so it carries no ${extras.join(", ")}`,
+          message: `This action only lights or puts out its light, so remove ${extras.join(", ")}`,
         });
       }
     }
@@ -10504,7 +10544,7 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["search"],
-          message: `A search is the looking, so it carries no ${extras.join(", ")}`,
+          message: `A search only looks, so remove ${extras.join(", ")}`,
         });
       }
     }
@@ -10514,7 +10554,7 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["casting"],
-          message: "A cast is bought with points between turns, so it carries a signature",
+          message: "A cast is bought with points between turns, so add a signature to it",
         });
       }
       const extras = (
@@ -10539,7 +10579,7 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["casting"],
-          message: `A cast is the spell it casts, so it carries no ${extras.join(", ")}`,
+          message: `A cast only casts its spell, so remove ${extras.join(", ")}`,
         });
       }
     }
@@ -10569,7 +10609,7 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["move"],
-          message: `A move follows what its action does, so it carries no ${extras.join(", ")}`,
+          message: `A move follows its action, so remove ${extras.join(", ")}`,
         });
       }
     }
@@ -10578,7 +10618,7 @@ const creatureActionFullSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["teleport"],
-        message: "A teleport goes where its user picks, so it is not an area, a reaction or a sequence",
+        message: "A teleport goes where its user chooses, so it can't have an area, be a reaction or be a sequence",
       });
     }
     if (action.heal) {
@@ -10586,7 +10626,7 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["heal"],
-          message: "A heal needs dice, a flat amount, or both",
+          message: "A heal must name dice, a flat amount, or both",
         });
       }
       // Healing gives points back without a blow or a save, to the targets somebody picked.
@@ -10595,7 +10635,7 @@ const creatureActionFullSchema = z
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [key],
-            message: "A healing action carries no damage, attack roll, save or area",
+            message: "A healing action can't have damage, an attack roll, a save or an area",
           });
         }
       }
@@ -10629,7 +10669,7 @@ const creatureActionFullSchema = z
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [key],
-            message: "A sequence resolves the actions it names, so it carries nothing of its own",
+            message: "A sequence only runs the actions it names, so remove its own effects",
           });
         }
       }
@@ -10641,7 +10681,7 @@ const creatureActionFullSchema = z
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [key],
-            message: "An action that lands on the creature itself takes no other target",
+            message: "An action that targets the creature itself can't have another target",
           });
         }
       }
@@ -10652,7 +10692,7 @@ const creatureActionFullSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["signature"],
-        message: "A reaction is taken at its moment, so it is not bought between turns as well",
+        message: "A reaction happens at its trigger, so it can't also be bought between turns",
       });
     }
     // A price (1.856) is of a budget: a free action spends none, a signature action is bought with points
@@ -10677,14 +10717,14 @@ const creatureActionFullSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["lair"],
-        message: "A lair action is taken on its own count, so it is neither a reaction nor bought with points",
+        message: "A lair action happens on its own count, so it can't be a reaction or be bought with points",
       });
     }
     if (action.save && action.saveDifficulty !== undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["saveDifficulty"],
-        message: "This action has a save of its own, and that save's difficulty is what a save-ends uses",
+        message: "This action has its own save, and a save-ends condition uses that save's difficulty",
       });
     }
     // A recharge nothing on its dice can reach is an action that is used once and never again, which
@@ -10693,7 +10733,7 @@ const creatureActionFullSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["recharge", "from"],
-        message: `These dice roll ${action.recharge.dice.count * action.recharge.dice.sides} at most, so the action would never come back`,
+        message: `These dice roll ${action.recharge.dice.count * action.recharge.dice.sides} at most, so the action would never recharge. Lower the recharge number or use more dice`,
       });
     }
     // A charge rides one blow at one target (1.186), and asks a save only where the blow asks none.
@@ -10702,14 +10742,15 @@ const creatureActionFullSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["charge"],
-          message: "A charge rides a blow at one target: an action that rolls to hit or simply lands, with no area",
+          message:
+            "A charge only works with an attack on one target: an action that rolls to hit or always hits, with no area",
         });
       }
       if (action.charge.save && action.save) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["charge", "save"],
-          message: "The action asks a save already, so its charge cannot ask another",
+          message: "The action already asks for a save, so its charge can't ask for another",
         });
       }
     }
@@ -10719,7 +10760,7 @@ const creatureActionFullSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["saveDifficulty"],
-        message: "A condition that ends on a save needs a difficulty for that save to be rolled against",
+        message: "A condition that ends on a save needs a difficulty for that save",
       });
     }
   });
@@ -10825,7 +10866,7 @@ const combatBehaviorSchema = z
       .array(z.enum(RULESET_TARGET_PREFERENCES))
       .min(1)
       .max(4)
-      .refine((targets) => new Set(targets).size === targets.length, { message: "Name each once" })
+      .refine((targets) => new Set(targets).size === targets.length, { message: "Name each one only once" })
       .optional(),
     opens: z.array(sheetId).min(1).max(4).optional(),
     pack: z.literal(true).optional(),
@@ -10834,7 +10875,7 @@ const combatBehaviorSchema = z
       .array(z.enum(RULESET_GUARDED_KINDS))
       .min(1)
       .max(3)
-      .refine((kinds) => new Set(kinds).size === kinds.length, { message: "Name each once" })
+      .refine((kinds) => new Set(kinds).size === kinds.length, { message: "Name each one only once" })
       .optional(),
     shifts: z
       .array(z.object({ on: z.enum(COMBAT_SHIFT_TRIGGERS), to: z.enum(COMBAT_TEMPERAMENTS) }).strict())
@@ -10849,7 +10890,7 @@ const combatBehaviorSchema = z
     territory: z.number().int().min(1).max(40).optional(),
   })
   .strict()
-  .refine((behavior) => Object.keys(behavior).length > 0, { message: "Say something about how it fights" });
+  .refine((behavior) => Object.keys(behavior).length > 0, { message: "Describe how this creature fights" });
 export type RulesetCombatBehavior = z.infer<typeof combatBehaviorSchema>;
 
 /** The lands of the Engine's world map a creature may live in (Capability API 1.863): the same names
@@ -10884,7 +10925,7 @@ const creatureFields = {
       burrow: z.number().finite().gt(0).max(10000).optional(),
     })
     .strict()
-    .refine((speeds) => Object.keys(speeds).length > 0, { message: "speeds names at least one way of moving" })
+    .refine((speeds) => Object.keys(speeds).length > 0, { message: "speeds must name at least one way of moving" })
     .optional(),
   /** It flies without needing to keep moving (Capability API 1.113): what knocks a flier out of the
    *  air does not knock it out. Needs a `fly` speed. */
@@ -11153,7 +11194,7 @@ const creatureFields = {
     .array(z.enum(RULESET_WILD_HABITATS))
     .min(1)
     .max(RULESET_WILD_HABITATS.length)
-    .refine((habitats) => new Set(habitats).size === habitats.length, { message: "Name each once" })
+    .refine((habitats) => new Set(habitats).size === habitats.length, { message: "Name each one only once" })
     .optional(),
   /** The settings it belongs to, by world kit id (Capability API 1.885), for a ruleset played in more than one: no
    *  robot in a medieval forest. All of them without it. */
@@ -11238,7 +11279,7 @@ const creatureFields = {
     })
     .strict()
     .refine((heads) => heads.max === undefined || heads.max >= heads.count, {
-      message: "A creature's most heads are at least the heads it starts with",
+      message: "A creature's maximum number of heads can't be lower than the number it starts with",
     })
     .optional(),
   /** When it drops a creature to 0 with a melee attack on its own turn, it spends `budget` (if it
@@ -11337,14 +11378,14 @@ function creatureSignatureIssues(
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["lairInitiative"],
-      message: "A lair's count is for its lair actions, so the creature has one",
+      message: "A lair count is only used by lair actions, so give the creature at least one lair action",
     });
   }
   if (creature.signaturePoints === undefined && creature.actions.some((action) => action.signature)) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["signaturePoints"],
-      message: "An action bought with points needs signaturePoints for it to be bought from",
+      message: "An action bought with points needs the creature to have signaturePoints",
     });
   }
   // The points only ever come back to their maximum, so a price above it is never affordable.
@@ -11357,7 +11398,7 @@ function creatureSignatureIssues(
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["actions", index, "signature", "cost"],
-        message: `This costs ${action.signature.cost} and the creature only ever has ${creature.signaturePoints}`,
+        message: `This costs ${action.signature.cost}, but the creature's signaturePoints is only ${creature.signaturePoints}`,
       });
     }
   });
@@ -11412,7 +11453,7 @@ const rulesetProposedCreatureBaseSchema = z.preprocess(
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["actions"],
-          message: "A creature without a sheet needs at least one action, or it has nothing to do",
+          message: "A creature without a sheet needs at least one action",
         });
       }
     }),
@@ -11442,7 +11483,7 @@ const creatureInventoryLineSchema = z
     if ((line.item === undefined) === (line.table === undefined)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A line of what a creature has on it names an item or a loot table, one of them",
+        message: "A line of a creature's gear must name either an item or a loot table, not both",
       });
     }
   });
@@ -11475,7 +11516,7 @@ const rulesetCreatureBaseSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: [key],
-          message: `A creature with a sheet takes its ${key} from the sheet, so it does not also give it here`,
+          message: `A creature with a sheet takes its ${key} from the sheet, so remove ${key} here`,
         });
       }
       return;
@@ -11493,7 +11534,7 @@ const rulesetCreatureBaseSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["actions"],
-        message: "A creature without a sheet needs at least one action, or it has nothing to do",
+        message: "A creature without a sheet needs at least one action",
       });
     }
   });
@@ -11577,14 +11618,14 @@ const lootEntrySchema = z
     if ([entry.item, entry.filter, entry.coins, entry.worth].filter((kind) => kind !== undefined).length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A loot line names an item, a filter, coins or a worth, one of them",
+        message: "A loot line must name exactly one of: an item, a filter, coins or a worth",
       });
     }
     if (entry.filter && Object.keys(entry.filter).length === 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["filter"],
-        message: "A filter names a rarity, a category or a tag",
+        message: "A filter must name a rarity, a category or a tag",
       });
     }
   });
@@ -11636,19 +11677,19 @@ const startingGearLineSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["coins"],
-        message: "Only coins are rolled or read off the sheet",
+        message: "Only coins can be rolled or read from the sheet",
       });
     if (line.roll !== undefined && line.countFrom !== undefined)
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["roll"],
-        message: "Coins are rolled or read off the sheet, not both",
+        message: "Coins must be rolled or read from the sheet, not both",
       });
     if (line.times !== undefined && line.roll === undefined && line.countFrom === undefined)
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["times"],
-        message: "times multiplies a rolled or read amount",
+        message: "times can only multiply a rolled or read amount",
       });
     if (line.equip && line.item === undefined && line.oneOf === undefined) {
       ctx.addIssue({
@@ -11661,7 +11702,7 @@ const startingGearLineSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message:
-          "A starting gear line names an item, coins, a worth, a list to pick one from or a plain item, one of them",
+          "A starting gear line must name exactly one of: an item, coins, a worth, a list to choose from, or a plain item",
       });
     }
   });
@@ -11709,7 +11750,7 @@ const startingGearSchema = z
   .strict()
   .superRefine((gear, ctx) => {
     if (gear.lines.length === 0 && gear.choices.length === 0) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Starting gear gives something: lines or choices" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Starting gear must give something: lines or choices" });
     }
   });
 
@@ -12153,7 +12194,7 @@ export const itemPlusClauseSchema: z.ZodType<RulesetItemPlusClause, unknown> = z
   .strict()
   .superRefine((clause, ctx) => {
     if (clause.dice === undefined && clause.flat === undefined) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A clause names dice, a flat amount, or both" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A clause must name dice, a flat amount, or both" });
     }
   });
 
@@ -12252,7 +12293,7 @@ const itemAttackModeSchema: z.ZodType<RulesetItemAttackMode, unknown> = z
       })
       .strict()
       .refine((line) => line.dice !== undefined || line.flat !== undefined, {
-        message: "A line deals dice, a flat amount, or both",
+        message: "A line must deal dice, a flat amount, or both",
       })
       .optional(),
     /** The item's own charges one attack in this mode spends (Capability API 1.190); with
@@ -12390,11 +12431,11 @@ const itemAttackSpendSchema: z.ZodType<RulesetItemAttackSpend, unknown> = z
   })
   .strict()
   .refine((spend) => !spend.amount || spend.amount.dice !== undefined || spend.amount.flat !== undefined, {
-    message: "What spending charges on a hit adds is dice, a flat amount, or both",
+    message: "Spending charges on a hit must add dice, a flat amount, or both",
     path: ["amount"],
   })
   .refine((spend) => spend.amount !== undefined || (spend.onHit?.length ?? 0) > 0, {
-    message: "What it does on a hit is an amount, conditions or both",
+    message: "Its effect on a hit must be an amount, conditions or both",
     path: ["amount"],
   })
   .refine((spend) => (spend.charges === undefined) !== (spend.uses === undefined), {
@@ -12402,17 +12443,17 @@ const itemAttackSpendSchema: z.ZodType<RulesetItemAttackSpend, unknown> = z
     path: ["uses"],
   })
   .refine((spend) => !spend.chargeStep || spend.charges !== undefined, {
-    message: "A charge more is the item's charges, so it spends some",
+    message: "An extra charge uses the item's charges, so set how many it spends",
     path: ["chargeStep"],
   })
   .refine((spend) => (!spend.save && !spend.drain) || spend.amount !== undefined, {
-    message: "A save against it or a drain is of its amount, so it has one",
+    message: "A save against this entry or a drain uses the entry's amount, so give the entry an amount",
     path: ["amount"],
   })
   .refine(
     (spend) =>
       !spend.chargeStep || spend.chargeStep.amount.dice !== undefined || spend.chargeStep.amount.flat !== undefined,
-    { message: "A charge more adds dice, a flat amount, or both", path: ["chargeStep", "amount"] },
+    { message: "An extra charge must add dice, a flat amount, or both", path: ["chargeStep", "amount"] },
   );
 
 /** A condition a weapon's hit puts on the one it hit (1.169), typed by hand to keep the item
@@ -12662,7 +12703,7 @@ const itemLastChargeSchema: z.ZodType<RulesetItemLastCharge, unknown> = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["atMost"],
-        message: "A break is at most the die's own faces",
+        message: "A break value can't be higher than the die's number of faces",
       });
     }
     if (breaks.atMost === undefined && !breaks.regains) {
@@ -12680,14 +12721,14 @@ const itemLastChargeSchema: z.ZodType<RulesetItemLastCharge, unknown> = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["regains", "atLeast"],
-        message: "Charges come back on faces the die has, above any that break it",
+        message: "Charges must come back on faces the die has, above any face that breaks the item",
       });
     }
     if (regains && regains.amount.dice === undefined && regains.amount.flat === undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["regains", "amount"],
-        message: "Charges given back say how many",
+        message: "Returned charges must say how many come back",
       });
     }
   });
@@ -12791,15 +12832,15 @@ export const rulesetItemUseSchema = catalogMechanicsObject
       })
       .strict()
       .refine((area) => !area.around || (area.shape === "burst" && area.copies === undefined), {
-        message: "Only a single burst is centred on its user",
+        message: "Only a single burst can be centred on its user",
         path: ["around"],
       })
       .refine((area) => !area.oneCell || (area.shape === "burst" && !area.around && area.copies === undefined), {
-        message: "Only a single burst held at a point is one cell",
+        message: "Only a single burst held at a point can be one cell",
         path: ["oneCell"],
       })
       .refine((area) => !area.throughWalls || area.around, {
-        message: "Only a burst centred on its user goes through walls",
+        message: "Only a burst centred on its user can go through walls",
         path: ["throughWalls"],
       })
       .refine((area) => area.copiesWithin === undefined || area.copies !== undefined, {
@@ -12807,15 +12848,15 @@ export const rulesetItemUseSchema = catalogMechanicsObject
         path: ["copiesWithin"],
       })
       .refine((area) => area.copies === undefined || area.shape === "burst" || area.shape === "box", {
-        message: "Only a burst or a box is set down several times",
+        message: "Only a burst or a box can be placed several times",
         path: ["copies"],
       })
       .refine((area) => area.width === undefined || area.shape === "wall" || area.shape === "line", {
-        message: "Only a line or a wall carries width on an item's use",
+        message: "Only a line or a wall can have a width on an item's use",
         path: ["width"],
       })
       .refine((area) => area.ring === undefined || area.shape === "wall", {
-        message: "Only a wall is a ring",
+        message: "Only a wall can be a ring",
         path: ["ring"],
       })
       .refine((area) => !area.ringOnly || area.ring !== undefined, {
@@ -12901,8 +12942,8 @@ export const rulesetItemUseSchema = catalogMechanicsObject
   .superRefine((use, ctx) => {
     const issue = (path: string, message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
-    if (use.plus && !use.amount) issue("plus", "A clause needs an amount beside it");
-    if (use.plus && use.kind === "heal") issue("plus", "A heal carries no damage clauses");
+    if (use.plus && !use.amount) issue("plus", "A clause needs an amount next to it");
+    if (use.plus && use.kind === "heal") issue("plus", "A heal can't have damage clauses");
     if (use.sparesWounded && use.kind !== "heal") {
       issue("sparesWounded", '"sparesWounded" is on a heal, which is what brings somebody up from dying');
     }
@@ -12910,7 +12951,7 @@ export const rulesetItemUseSchema = catalogMechanicsObject
     if (use.halfOnMiss && (!use.attackRoll || !use.amount || use.kind === "heal")) {
       issue("halfOnMiss", '"halfOnMiss" is on a use that rolls to hit ("attackRoll") and deals an "amount"');
     }
-    if (use.free && use.budget !== undefined) issue("free", "Something free spends no budget, so it names none");
+    if (use.free && use.budget !== undefined) issue("free", "A free action spends no budget, so remove its budget");
     if (use.free && use.actions !== undefined)
       issue("actions", 'Something free spends no budget, so it has no price: write "actions" or "free", not both');
     if (use.actions !== undefined && use.rescue && use.rescue.budget === undefined) issue("actions", PRICED_RESCUE);
@@ -12930,7 +12971,7 @@ export const rulesetItemUseSchema = catalogMechanicsObject
     if (use.teleport?.strike)
       issue(
         "teleport",
-        "A teleport's strike is one of a creature's own actions, so only a creature's teleport names one",
+        "A teleport's strike must be one of a creature's own actions, so only a creature's teleport can name one",
       );
     // A kind named as it is used (Capability API 1.274), as a spell names one (1.270): a scroll of
     // Antipathy/Sympathy.
@@ -12959,9 +13000,9 @@ export const rulesetItemUseSchema = catalogMechanicsObject
     ) {
       issue("chargeStep", "A charge more adds an amount, targets, a push, or some of them");
     }
-    if (use.amountAdd && !use.amount) issue("amountAdd", "amountAdd adds to an amount: give the amount too");
+    if (use.amountAdd && !use.amount) issue("amountAdd", "amountAdd adds to an amount, so set the amount too");
     if (use.restore && use.restore.amount.dice === undefined && use.restore.amount.flat === undefined) {
-      issue("restore", "A restore says how much it gives back");
+      issue("restore", "A restore must say how much it gives back");
     }
     // Giving back is help: a use aimed to harm restores nobody's pool.
     if (use.restore && use.kind !== "heal" && use.kind !== "buff") {
@@ -13202,7 +13243,7 @@ const catalogItemObjectSchema = z
             add: z
               .record(z.string(), z.number().finite())
               .refine((add) => Object.keys(add).length >= 1 && Object.keys(add).length <= 12, {
-                message: "A line adds to 1 to 12 stats",
+                message: "A line must add to 1 to 12 stats",
               }),
           })
           .strict(),
@@ -13228,7 +13269,7 @@ const catalogItemObjectSchema = z
           })
           .strict()
           .refine((line) => line.dice !== undefined || line.flat !== undefined, {
-            message: "What it deals names dice, a flat amount, or both",
+            message: "Its damage must name dice, a flat amount, or both",
           })
           .refine((line) => !line.needsAny || line.needs !== undefined, {
             message: '"needsAny" says how "needs" is met, so it needs "needs"',
@@ -13571,16 +13612,24 @@ const catalogEntrySchema = z
         message: '"aliases" names an item: it goes with "item"',
       });
     if (entry.variants && new Set(entry.variants).size !== entry.variants.length) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["variants"], message: "A variant is listed once" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["variants"],
+        message: "Each variant can be listed only once",
+      });
     }
     if (entry.variants?.includes(entry.id) || entry.variantOf === entry.id) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["variants"], message: "An entry is no variant of itself" });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["variants"],
+        message: "An entry can't be a variant of itself",
+      });
     }
     if (entry.variants && entry.variantOf !== undefined) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["variants"],
-        message: "A variant has no variants of its own",
+        message: "A variant can't have variants of its own",
       });
     }
     if (entry.exclusiveDefault && entry.exclusive === undefined) {
@@ -13601,21 +13650,21 @@ const catalogEntrySchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["grants"],
-        message: "Only an entry for a sheet grants anything; a creature or an item is never picked onto one",
+        message: "Only a sheet entry can grant things, because a creature or an item is never chosen onto a sheet",
       });
     }
     if (entry.creature && entry.mechanics) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["mechanics"],
-        message: "A creature says what it does in its own actions, so it carries no mechanics",
+        message: "A creature's abilities go in its own actions, so remove its mechanics",
       });
     }
     if (entry.item && entry.mechanics) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["mechanics"],
-        message: "An item is written only in its item block, so it carries no mechanics",
+        message: "An item is defined only in its item block, so remove its mechanics",
       });
     }
   });
@@ -13705,7 +13754,7 @@ const catalogSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["feeds"],
-          message: `A catalog of ${catalog.holds} writes no rows, so it feeds no list`,
+          message: `A catalog of ${catalog.holds} has no rows, so it can't supply a list`,
         });
       }
     } else if (
@@ -13957,7 +14006,7 @@ const combatAttackSourceSchema = z
     abilityChoices: z
       .record(z.string().trim().min(1).max(40), z.array(sheetId).min(2).max(6))
       .refine((values) => Object.keys(values).length >= 1 && Object.keys(values).length <= 10, {
-        message: "A list names 1 to 10 ability choices",
+        message: "A list must name 1 to 10 ability choices",
       })
       .optional(),
     toHit: z
@@ -14059,7 +14108,7 @@ const combatAbilitySourceSchema = battleSkillsSchema.extend({
               .strict(),
           )
           .refine((values) => Object.keys(values).length >= 1 && Object.keys(values).length <= 20, {
-            message: "A column selects 1 to 20 spellcasting entries",
+            message: "A column must select 1 to 20 spellcasting entries",
           }),
       })
       .strict() as z.ZodType<
@@ -14609,7 +14658,7 @@ const conditionValueSchema: z.ZodType<RulesetConditionValue, unknown> = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["decreases", "by"],
-        message: `"by" is at most the value's "max" of ${value.max}`,
+        message: `"by" can't be higher than the value's "max" of ${value.max}`,
       });
     }
   });
@@ -14776,7 +14825,7 @@ const combatLevelSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["track"],
-        message: "A level reads a live track or a derived value: one of them",
+        message: "A level needs exactly one source: a live track or a derived value",
       });
     }
     entry.effects.forEach((effect, index) => {
@@ -14784,7 +14833,7 @@ const combatLevelSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["effects", index],
-          message: `A level cannot have "${effect}": nobody put it on, and it ends only when what it reads goes down`,
+          message: `A level can't have "${effect}", because nothing applied the level and it ends only when the value it reads goes down`,
         });
       }
     });
@@ -14829,7 +14878,8 @@ const combatConditionDelaysBase = z
       .object({ sides: z.number().int().min(2).max(100), atLeast: z.number().int().min(1).max(100) })
       .strict()
       .refine((chance) => chance.atLeast <= chance.sides, {
-        message: "A delay that needs more than its die can show never happens",
+        message:
+          "This delay needs a higher roll than its die can show, so it would never happen. Lower the number or use a bigger die",
       }),
   })
   .strict();
@@ -14862,7 +14912,7 @@ const fallsSafelySchema: z.ZodType<RulesetFallsSafely, unknown> = z.union([
         .array(sheetId)
         .min(1)
         .max(8)
-        .refine((ids) => new Set(ids).size === ids.length, { message: "Each condition is named once" })
+        .refine((ids) => new Set(ids).size === ids.length, { message: "Each condition name must be unique" })
         .optional(),
     })
     .strict(),
@@ -14906,7 +14956,7 @@ const combatSenseSchema: z.ZodType<RulesetCombatSense, unknown> = z
         z
           .record(sheetId, z.number().int().min(1).max(1200))
           .refine((most) => Object.keys(most).length >= 1 && Object.keys(most).length <= 16, {
-            message: "A sense sees through 1 to 16 materials",
+            message: "A sense must see through 1 to 16 materials",
           }),
       ])
       .optional(),
@@ -14950,7 +15000,7 @@ const combatSightSchema: z.ZodType<RulesetCombatSight, unknown> = z
             budget: sheetId.optional(),
           })
           .strict()
-          .refine((light) => light.bright + light.dim > 0, { message: "A light reaches somewhere" })
+          .refine((light) => light.bright + light.dim > 0, { message: "A light must have a reach" })
           .optional(),
       })
       .strict()
@@ -14993,7 +15043,7 @@ const conditionOnEndSchema: z.ZodType<RulesetConditionOnEnd, unknown> = z
     applies: z
       .array(
         catalogAppliesSchema.refine((applied) => typeof applied.duration === "object", {
-          message: "What a condition leaves behind lasts some rounds",
+          message: "What a condition leaves behind must have a duration in rounds",
           path: ["duration"],
         }),
       )
@@ -15066,7 +15116,7 @@ const conditionBehaviorSchema: z.ZodType<RulesetConditionBehavior, unknown> = z
     only: z
       .array(z.enum(RULESET_BEHAVIOR_ONLY))
       .max(8)
-      .refine((only) => new Set(only).size === only.length, { message: "Name each once" })
+      .refine((only) => new Set(only).size === only.length, { message: "Name each one only once" })
       .optional(),
     /** Standard actions it may take only while there is nowhere it may walk to: Turn Undead's Dodge.
      *  `"any"` (Capability API 1.266): a turn that starts with nowhere to walk is its holder's own,
@@ -15077,7 +15127,7 @@ const conditionBehaviorSchema: z.ZodType<RulesetConditionBehavior, unknown> = z
           .array(z.enum(RULESET_COMBAT_STANDARD_ACTIONS))
           .min(1)
           .max(6)
-          .refine((only) => new Set(only).size === only.length, { message: "Name each once" }),
+          .refine((only) => new Set(only).size === only.length, { message: "Name each one only once" }),
         z.literal("any"),
       ])
       .optional(),
@@ -15148,7 +15198,7 @@ const conditionBehaviorSchema: z.ZodType<RulesetConditionBehavior, unknown> = z
                 ctx.addIssue({
                   code: z.ZodIssueCode.custom,
                   path: [index, "atMost"],
-                  message: "Rows run strictly up",
+                  message: "Rows must be in ascending order with no repeats",
                 });
               }
             }
@@ -15283,7 +15333,7 @@ const conditionAuraSchema: z.ZodType<RulesetConditionAura, unknown> = z
       })
       .strict()
       .refine((harm) => harm.dice !== undefined || harm.flat !== undefined, {
-        message: "What it harms with names dice, a flat amount, or both",
+        message: "Its harm must name dice, a flat amount, or both",
       })
       .optional(),
     /** A save everybody it reaches makes as their own turn starts (Capability API 1.265), against
@@ -15328,14 +15378,14 @@ const conditionAuraSchema: z.ZodType<RulesetConditionAura, unknown> = z
   })
   .strict()
   .refine((aura) => !!aura.conditions || !!aura.harms || !!aura.save || !!aura.feeds, {
-    message: "An aura spreads conditions, harms, asks for a save, or feeds",
+    message: "An aura must spread conditions, cause harm, ask for a save, or feed",
   })
   .refine((aura) => !aura.grows || aura.grows.upTo > aura.distance, {
-    message: "An aura grows to more than its distance",
+    message: "An aura's grows.upTo must be greater than its distance",
     path: ["grows", "upTo"],
   })
   .refine((aura) => !aura.lingers || !!aura.conditions, {
-    message: "Only what an aura spreads lingers",
+    message: "Only what an aura spreads can linger",
     path: ["lingers"],
   });
 
@@ -15391,7 +15441,7 @@ const conditionOnDamagedSchema: z.ZodType<RulesetConditionOnDamaged, unknown> = 
     applies: z
       .array(
         catalogAppliesSchema.refine((applied) => typeof applied.duration === "object", {
-          message: "What damage puts on lasts some rounds",
+          message: "A condition applied by damage must have a duration in rounds",
           path: ["duration"],
         }),
       )
@@ -15447,7 +15497,7 @@ const conditionWhenHitSchema: z.ZodType<RulesetConditionWhenHit, unknown> = z
       .object({ ...catalogAmountShape, damageType: promptSafeText(40).optional() })
       .strict()
       .refine((harm) => harm.dice !== undefined || harm.flat !== undefined, {
-        message: "whenHit harms says how much: dice, flat or both",
+        message: "whenHit harms must say how much: dice, flat or both",
       })
       .optional(),
     within: z.number().finite().gt(0).max(10000).optional(),
@@ -15461,9 +15511,9 @@ const conditionWhenHitSchema: z.ZodType<RulesetConditionWhenHit, unknown> = z
     message: 'A touch is made in reach: "touches" goes with no "blow" or "blow": "melee"',
     path: ["touches"],
   })
-  .refine((rule) => rule.applies || rule.harms, { message: "whenHit does something: applies, harms or both" })
+  .refine((rule) => rule.applies || rule.harms, { message: "whenHit must do something: applies, harms or both" })
   .refine((rule) => !rule.save || rule.applies, {
-    message: "A whenHit save is against what it applies, so it goes with applies",
+    message: "A whenHit save is against what it applies, so add applies next to it",
   });
 
 /** What its holder's own hits put on whoever they hit (Capability API 1.503): only a weapon's blow with
@@ -15495,7 +15545,7 @@ const conditionOnHitSchema: z.ZodType<RulesetConditionOnHit, unknown> = z
       })
       .strict()
       .refine((damage) => damage.dice || damage.flat !== undefined, {
-        message: "The damage names dice, a flat amount, or both",
+        message: "The damage must name dice, a flat amount, or both",
       })
       .optional(),
     /** A save the one hit makes first (Capability API 1.683): made, `damage` is halved or not dealt
@@ -15512,7 +15562,7 @@ const conditionOnHitSchema: z.ZodType<RulesetConditionOnHit, unknown> = z
       .optional(),
   })
   .strict()
-  .refine((rule) => rule.applies || rule.damage, { message: "onHit applies something, deals damage, or both" })
+  .refine((rule) => rule.applies || rule.damage, { message: "onHit must apply something, deal damage, or both" })
   .refine((rule) => !rule.failedBy || rule.save, {
     message: '"failedBy" reads onHit\'s own save, so it has one',
     path: ["failedBy"],
@@ -15534,7 +15584,7 @@ const conditionEnteringSchema: z.ZodType<RulesetConditionEntering, unknown> = z
     applies: z.array(catalogAppliesSchema).min(1).max(4).optional(),
   })
   .strict()
-  .refine((rule) => rule.harm || rule.applies, { message: "entering does something: harm or applies" });
+  .refine((rule) => rule.harm || rule.applies, { message: "entering must do something: harm or applies" });
 
 /** Whoever aims an attack or a harmful entry at its holder first makes this save (Capability API
  *  1.423); see the condition's `sanctuary`. */
@@ -15561,7 +15611,9 @@ const conditionSanctuarySchema: z.ZodType<RulesetConditionSanctuary, unknown> = 
           .array(sheetId)
           .min(1)
           .max(8)
-          .refine((catalogs) => new Set(catalogs).size === catalogs.length, { message: "A catalog is named once" })
+          .refine((catalogs) => new Set(catalogs).size === catalogs.length, {
+            message: "Each catalog name must be unique",
+          })
           .optional(),
       })
       .strict()
@@ -15599,16 +15651,16 @@ const conditionDuplicatesSchema: z.ZodType<RulesetConditionDuplicates, unknown> 
       .array(sheetId)
       .min(1)
       .max(8)
-      .refine((senses) => new Set(senses).size === senses.length, { message: "Each sense is named once" })
+      .refine((senses) => new Set(senses).size === senses.length, { message: "Each sense name must be unique" })
       .optional(),
   })
   .strict()
   .refine((rule) => rule.thresholds.length === rule.count, {
-    message: "duplicates has one threshold for each number of duplicates left, from one up to count",
+    message: "duplicates needs one threshold for each number of duplicates left, from 1 up to count",
     path: ["thresholds"],
   })
   .refine((rule) => rule.thresholds.every((one) => one <= (rule.sides ?? 20)), {
-    message: "A duplicates threshold is a face of its die",
+    message: "A duplicates threshold must be a face of its die",
     path: ["thresholds"],
   });
 
@@ -16318,7 +16370,7 @@ const combatConditionSchema = z
       .array(sheetId)
       .min(1)
       .max(8)
-      .refine((ids) => new Set(ids).size === ids.length, { message: "Each condition is named once" })
+      .refine((ids) => new Set(ids).size === ids.length, { message: "Each condition name must be unique" })
       .optional(),
     /** Catalog entries its holder may use while it holds (Capability API 1.236), paying nothing for
      *  them but the budget each spends, with their own numbers as their spells': 5e's Dispel Evil and
@@ -16569,7 +16621,7 @@ const combatConditionSchema = z
     onFirstSeen: z
       .object({
         applies: catalogAppliesSchema.refine((applied) => typeof applied.duration === "object", {
-          message: "What it gives way to lasts some rounds",
+          message: "The condition it applies must have a duration in rounds",
           path: ["duration"],
         }),
       })
@@ -16584,7 +16636,7 @@ const combatConditionSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["suppresses"],
-        message: "A condition holds off others, not itself",
+        message: "A condition can block other conditions, but not itself",
       });
     }
     if (entry.attaches?.endsAfterHarm !== undefined && !entry.harms) {
@@ -16605,11 +16657,11 @@ const combatConditionSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["grants"],
-        message: "A grant says what its budget may be spent on: standard actions, attacks or items",
+        message: "A grant must say what its budget can be spent on: standard actions, attacks or items",
       });
     }
     if (entry.exclusive && entry.exclusive[0] === entry.exclusive[1]) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["exclusive"], message: "Two different budgets" });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["exclusive"], message: "Name two different budgets" });
     }
     if (entry.value !== undefined) {
       for (const key of ["stacks", "oneAtATime"] as const) {
@@ -16617,7 +16669,7 @@ const combatConditionSchema = z
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [key],
-            message: `A condition that holds a "value" is one number, so it goes without "${key}"`,
+            message: `A condition with a "value" holds one number, so remove "${key}"`,
           });
       }
     } else {
@@ -16642,7 +16694,7 @@ const combatConditionSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["stacks"],
-        message: "Stacks multiply what a condition harms with, so it names harms",
+        message: "Stacks multiply a condition's harm, so the condition needs harms",
       });
     }
     // A command broken at a cost (1.644) commands something.
@@ -16713,14 +16765,14 @@ export const rulesetContextualSchema = z
     if (!entry.effects && !entry.modifiers && !entry.check)
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "An applied effect does something: effects, modifiers or check",
+        message: "An applied effect must do something: effects, modifiers or a check",
       });
     entry.modifiers?.forEach((modifier, index) => {
       if (modifier.to !== "checks" && modifier.to !== "saves")
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["modifiers", index, "to"],
-          message: "An applied effect changes checks or saves",
+          message: "An applied effect must change checks or saves",
         });
     });
   });
@@ -16828,7 +16880,7 @@ const rulesetItemEffectObjectSchema = z
           .array(catalogEntryRef)
           .min(1)
           .max(12)
-          .refine((refs) => new Set(refs).size === refs.length, { message: "An entry is named once" }),
+          .refine((refs) => new Set(refs).size === refs.length, { message: "Each entry name must be unique" }),
         untilHarmed: z.literal(true).optional(),
       })
       .strict()
@@ -16840,7 +16892,7 @@ const rulesetItemEffectObjectSchema = z
       .int()
       .min(-6)
       .max(6)
-      .refine((value) => value !== 0, "Adding 0 changes nothing")
+      .refine((value) => value !== 0, "Adding 0 changes nothing. Use another number or remove it")
       .optional(),
     /** Worn by its holder's mount instead (Capability API 1.717): what it `keepsOn` goes on the
      *  creature its holder rides, for as long as they ride it, and nothing of it on its holder. 5e's
@@ -16898,7 +16950,7 @@ const rulesetItemEffectObjectSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["abilities"],
-        message: "An item changes at most 12 abilities",
+        message: "An item can change at most 12 abilities",
       });
     }
     for (const [id, change] of abilities) {
@@ -16906,7 +16958,7 @@ const rulesetItemEffectObjectSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["abilities", id, "add"],
-          message: "Adding 0 changes nothing",
+          message: "Adding 0 changes nothing. Use another number or remove it",
         });
       }
     }
@@ -16933,7 +16985,7 @@ export const rulesetItemRequirementSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["otherwise", "abilities"],
-        message: "An unmet requirement cannot change an ability, since what it asks may read one",
+        message: "An unmet requirement can't change an ability, because the requirement may read that ability",
       });
     }
   });
@@ -17048,7 +17100,7 @@ const contestResultSchema = z
       })
       .strict()
       .refine((damage) => damage.dice !== undefined || damage.flat !== undefined, {
-        message: "A contest's damage names dice, a flat amount, or both",
+        message: "A contest's damage must name dice, a flat amount, or both",
       })
       .optional(),
   })
@@ -17065,7 +17117,7 @@ const contestResultSchema = z
         result.damage
       ),
     {
-      message: "A contest's result applies, ends, pushes or stabilizes something, or deals damage",
+      message: "A contest's result must apply, end, push or stabilize something, or deal damage",
     },
   );
 
@@ -17259,7 +17311,8 @@ const combatSizesSchema: z.ZodType<RulesetCombatSizes, unknown> = z
       })
       .strict()
       .refine((passing) => passing.apart !== undefined || passing.crowded !== undefined, {
-        message: "passing says how far apart in size a foe may be walked through, or what a crowded cell costs",
+        message:
+          "passing must say how much smaller or larger a foe can be and still be walked through, or what a crowded cell costs",
       })
       .optional(),
     /** Squeezing (Capability API 1.681): somebody whose whole space does not fit between walls moves
@@ -17404,7 +17457,7 @@ const combatUnderwaterSchema: z.ZodType<RulesetCombatUnderwater, unknown> = z
       })
       .strict()
       .refine((ranged) => ranged.pastNormal || ranged.mode, {
-        message: "ranged says what under water does to a shot: pastNormal or mode",
+        message: "ranged must say what being under water does to a shot: pastNormal or mode",
       })
       .optional(),
     resist: z.array(promptSafeText(40)).min(1).max(8).optional(),
@@ -17429,7 +17482,7 @@ const combatUnderwaterSchema: z.ZodType<RulesetCombatUnderwater, unknown> = z
   })
   .strict()
   .refine((rule) => rule.melee || rule.ranged || rule.resist || rule.breath, {
-    message: "underwater says what being under water does: melee, ranged, resist or breath",
+    message: "underwater must say what being under water does: melee, ranged, resist or breath",
   });
 
 /** Jumping (Capability API 1.499). A long jump goes `long` far and a high jump clears `high`, each an
@@ -17672,14 +17725,14 @@ const combatThreatBudgetSchema = z
       .min(1)
       .max(100)
       .refine((rows) => rows.every((row, i) => i === 0 || row.level > rows[i - 1]!.level), {
-        message: "Each level is above the one before it",
+        message: "Each level must be higher than the one before it",
       }),
     crowd: z
       .array(z.object({ from: z.number().int().min(0).max(1000), times: z.number().min(0).max(100) }).strict())
       .min(1)
       .max(20)
       .refine((rows) => rows.every((row, i) => i === 0 || row.from > rows[i - 1]!.from), {
-        message: "Each row starts above the one before it",
+        message: "Each row must start higher than the one before it",
       })
       .optional(),
     smallParty: z.number().int().min(1).max(100).optional(),
@@ -17708,7 +17761,7 @@ const combatInitiativeStyleSchema = z
   })
   .strict()
   .refine((style) => (style.takes === undefined) !== (style.spends === undefined), {
-    message: "A style either takes or spends",
+    message: "A style must either take or spend, not both",
   });
 
 /** Initiative as a number attacks move: what a spending attack resets it to, the ways an attack may be
@@ -18898,7 +18951,7 @@ const combatObjectSchema = z
          *  to 20. 5e: `[1, 20]`. */
         wildLevels: z
           .tuple([z.number().int().min(0).max(1000), z.number().int().min(0).max(1000)])
-          .refine(([low, high]) => low <= high, { message: "The lowest is above the highest" })
+          .refine(([low, high]) => low <= high, { message: "The lowest value is higher than the highest. Swap them" })
           .optional(),
       })
       .strict()
@@ -18920,7 +18973,7 @@ const combatObjectSchema = z
           .min(1)
           .max(5)
           .refine((tiers) => tiers.every((tier, i) => i === 0 || tier.atLeast > tiers[i - 1]!.atLeast), {
-            message: "Each tier starts above the one before it",
+            message: "Each tier must start higher than the one before it",
           }),
       })
       .strict()
@@ -18955,13 +19008,13 @@ const combatObjectSchema = z
           .array(z.enum(RULESET_MORALE_TRIGGERS))
           .min(1)
           .max(RULESET_MORALE_TRIGGERS.length)
-          .refine((on) => new Set(on).size === on.length, { message: "Name each once" }),
+          .refine((on) => new Set(on).size === on.length, { message: "Name each one only once" }),
         hurtBelow: z.number().min(0.05).max(0.95).optional(),
         surrenders: z
           .array(z.enum(COMBAT_MINDS))
           .min(1)
           .max(COMBAT_MINDS.length)
-          .refine((minds) => new Set(minds).size === minds.length, { message: "Name each once" })
+          .refine((minds) => new Set(minds).size === minds.length, { message: "Name each one only once" })
           .optional(),
         unlessImmune: sheetId.optional(),
         halfDownUnanswered: z.literal(true).optional(),
@@ -18974,7 +19027,7 @@ const combatObjectSchema = z
           .array(sheetId)
           .min(1)
           .max(20)
-          .refine((types) => new Set(types).size === types.length, { message: "Name each once" })
+          .refine((types) => new Set(types).size === types.length, { message: "Name each one only once" })
           .optional(),
       })
       .strict()
@@ -19115,7 +19168,7 @@ const layerCatalogHideSchema = z
     if (present.length !== 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "A hide rule names exactly one of: above, below, equals, notIn",
+        message: "A hide rule must name exactly one of: above, below, equals, notIn",
       });
     }
   });
@@ -19156,7 +19209,7 @@ const layerItemsSchema = z
       })
       .strict()
       .refine((market) => market.removeSellers || market.unsold, {
-        message: "A layer's market takes out sellers (removeSellers) or wares (unsold)",
+        message: "A layer's market must remove sellers (removeSellers) or goods (unsold)",
       })
       .optional(),
     /** Each REPLACES the ruleset's loot table of its id, so a creature, a threat tier or a seller's
@@ -19166,7 +19219,7 @@ const layerItemsSchema = z
   })
   .strict()
   .refine((items) => items.market || items.lootTables, {
-    message: "A layer's items change the market, the loot tables or both",
+    message: "A layer's items must change the market, the loot tables or both",
   });
 
 /** A variant of this ruleset the player turns on when a game is created (Low magic, Hard winter),
@@ -19198,7 +19251,7 @@ const rulesetLayerSchema = z
       })
       .strict()
       .refine((currencies) => currencies.removeUnits || currencies.removeFamilies, {
-        message: "A layer's currencies take out coins (removeUnits) or families (removeFamilies)",
+        message: "A layer's currencies must remove coins (removeUnits) or currency families (removeFamilies)",
       })
       .optional(),
     /** Where items are sold and what loot drops (Capability API 1.813). */
@@ -19509,7 +19562,7 @@ function refineRulesetDefinition(
       abilities: new Set(sheet.abilities.map((entry) => entry.id)),
     };
     if (!override.skills && !override.saves && !override.abilities) {
-      issue(path, "An override names the skills, saves or abilities it changes");
+      issue(path, "An override must name the skills, saves or abilities it changes");
     }
     for (const key of ["skills", "saves", "abilities"] as const) {
       override[key]?.forEach((id, at) => {
@@ -19624,7 +19677,7 @@ function refineRulesetDefinition(
       if (check.ability !== undefined && !sheet.abilities.some((ability) => ability.id === check.ability))
         issue([...at, "ability"], `Unknown ability "${check.ability}"`);
       if (list.checks!.length > 1 && !check.label)
-        issue([...at, "label"], "Two checks on one list are told apart by their labels");
+        issue([...at, "label"], "Two checks on one list need different labels");
       if (
         check.stance !== undefined &&
         !(resolution.kind === "dice-pool" && resolution.stances?.some((stance) => stance.id === check.stance))
@@ -19762,7 +19815,7 @@ function refineRulesetDefinition(
         if (!current[kind].has(step.else)) issue([...path, "else"], `Unknown ${kind} "${step.else}"`);
         // A wound track keeps marks and a plain one a number: the targets are all of one shape.
         if (kind === "track" && new Set([...step.cases, step.else].map(isWound)).size > 1) {
-          issue([...path, "cases"], "The tracks a value goes to are all wound tracks or all plain tracks");
+          issue([...path, "cases"], "The tracks a value goes to must be all wound tracks or all plain tracks");
         }
       }
     });
@@ -19784,12 +19837,12 @@ function refineRulesetDefinition(
     const path = ["sheet", "live", "tracks", index];
     const woundOnly = (["fill", "onFull", "extra"] as const).filter((key) => track[key] !== undefined);
     if (!track.levels && !track.boxes) {
-      if (track.kinds) issue([...path, "kinds"], "kinds needs levels or boxes beside it: there is nothing to mark");
+      if (track.kinds) issue([...path, "kinds"], "kinds needs levels or boxes next to it, or there is nothing to mark");
       woundOnly.forEach((key) => issue([...path, key], `${key} is for a wound track, which has levels or boxes`));
       return;
     }
     woundTracks.add(track.id);
-    if (track.levels && track.boxes) issue([...path, "boxes"], "A wound track has levels or boxes, not both");
+    if (track.levels && track.boxes) issue([...path, "boxes"], "A wound track must have levels or boxes, not both");
     if (!track.kinds) {
       issue(
         [...path, track.levels ? "levels" : "boxes"],
@@ -19801,10 +19854,11 @@ function refineRulesetDefinition(
     if (track.fill === "indexed" && track.onFull !== "refuse") {
       issue([...path, "onFull"], 'An indexed track refuses a mark it has no box for, so its onFull is "refuse"');
     }
-    if (track.min !== 0) issue([...path, "min"], "A wound track starts unmarked, so its min is 0");
+    if (track.min !== 0) issue([...path, "min"], "A wound track starts unmarked, so its min must be 0");
     if (track.boxes) {
       // A box track is as long as its own max, which may be a value the sheet works out.
-      if (track.extra) issue([...path, "extra"], "A box track's length is its max; extra levels are for named levels");
+      if (track.extra)
+        issue([...path, "extra"], "A box track's length is set by its max. Use levels only for named levels");
       if (typeof track.max === "number" && (track.max < 0 || track.max > RULESET_WOUND_LEVELS_MAX)) {
         issue([...path, "max"], `A box track has from 0 to ${RULESET_WOUND_LEVELS_MAX} boxes`);
       }
@@ -19828,9 +19882,9 @@ function refineRulesetDefinition(
     // Rolls read its penalty and fights read it as health whatever the sheet shows, so a wound track
     // cannot be taken off the sheet by a field.
     if (track.hideWhen)
-      issue([...path, "hideWhen"], "A wound track is read by rolls and fights, so it cannot be hidden");
+      issue([...path, "hideWhen"], "A wound track is used by rolls and fights, so it can't be hidden");
     if (track.default !== undefined && track.default !== 0) {
-      issue([...path, "default"], "A wound track starts unmarked, so it declares no default");
+      issue([...path, "default"], "A wound track starts unmarked, so remove its default");
     }
     // Best first, worst last, which is the order the boxes are marked in and the order that makes
     // "the penalty on the lowest marked level" the worst one in force. A ladder that gets better as
@@ -19840,7 +19894,7 @@ function refineRulesetDefinition(
       if (before && level.penalty > before.penalty) {
         issue(
           [...path, "levels", levelIndex, "penalty"],
-          "A wound track's levels run best first, so a level is never kinder than the one above it",
+          "A wound track's levels go from best to worst, so a level can't be better than the one above it",
         );
       }
     });
@@ -19874,7 +19928,7 @@ function refineRulesetDefinition(
     }
   });
   if (resolution.spend && new Set(resolution.spend.map((spend) => spend.pool)).size !== resolution.spend.length) {
-    issue(["resolution", "spend"], "Two spends on one pool: a check could not say which it meant");
+    issue(["resolution", "spend"], "Two spends use the same pool, so a check couldn't tell which one it means");
   }
 
   // What a check marks and what may be bought on it (1.881): counters of this sheet, and rolls it has.
@@ -19920,21 +19974,22 @@ function refineRulesetDefinition(
     if (buy.bonus !== undefined && throwsPool)
       issue([...path, "bonus"], `A ${resolution.kind} check is not read as a sum, so nothing can be added to it`);
     if (buy.reroll && resolution.kind === "dice-sum" && resolution.dice.count === 0 && !elsewhere(buy))
-      issue([...path, "reroll"], "A check with no dice has nothing to throw again");
+      issue([...path, "reroll"], "A check with no dice can't be re-rolled");
     if (buy.asked && !sheet.live.states.some((s) => s.id === buy.asked!.state && s.values.includes(buy.asked!.is)))
-      issue([...path, "asked"], "It names no state of the sheet with such a value");
+      issue([...path, "asked"], "The named state doesn't exist or doesn't allow this value");
   });
   if (resolution.buys && new Set(resolution.buys.map((buy) => buy.id)).size !== resolution.buys.length) {
-    issue(["resolution", "buys"], "Two buys with one id: a check could not say which it meant");
+    issue(["resolution", "buys"], "Two buys have the same id, so a check couldn't tell which one it means");
   }
   sheet.live.tracks.forEach((track, index) => {
     (["atMax", "atMin"] as const).forEach((end) => {
       const rule = track[end];
       if (!rule) return;
       const path = ["sheet", "live", "tracks", index, end];
-      if (woundTracks.has(track.id)) return issue(path, "Only a plain track has an end that does something");
+      if (woundTracks.has(track.id)) return issue(path, "Only a plain track can have an end that does something");
       rule.marks?.forEach((mark, at) => {
-        if (mark.track === track.id) issue([...path, "marks", at, "track"], "A track does not mark itself: use resets");
+        if (mark.track === track.id)
+          issue([...path, "marks", at, "track"], "A track can't mark itself. Use resets instead");
         else plainTrack(mark.track, [...path, "marks", at, "track"]);
       });
       if (rule.state) {
@@ -19957,7 +20012,7 @@ function refineRulesetDefinition(
   }
 
   sheet.abilities.forEach((ability, index) => {
-    if (ability.min > ability.max) issue(["sheet", "abilities", index, "min"], "min is above max");
+    if (ability.min > ability.max) issue(["sheet", "abilities", index, "min"], "min is higher than max");
     if (ability.default < ability.min || ability.default > ability.max) {
       issue(["sheet", "abilities", index, "default"], "default is outside min..max");
     }
@@ -19975,7 +20030,7 @@ function refineRulesetDefinition(
       if (!tiers.has(tier)) issue(["sheet", key, index], `Unknown proficiency tier "${tier}"`);
     });
   }
-  if (sheet.bonusRange.min > sheet.bonusRange.max) issue(["sheet", "bonusRange", "min"], "min is above max");
+  if (sheet.bonusRange.min > sheet.bonusRange.max) issue(["sheet", "bonusRange", "min"], "min is higher than max");
 
   const fieldById = new Map(sheet.fields.map((field) => [field.id, field]));
   const checkTyped = (
@@ -19986,7 +20041,7 @@ function refineRulesetDefinition(
     path: (string | number)[],
   ) => {
     if (item.type === "number") {
-      if (item.min > item.max) issue([...path, "min"], "min is above max");
+      if (item.min > item.max) issue([...path, "min"], "min is higher than max");
       if (item.default !== undefined && (item.default < item.min || item.default > item.max)) {
         issue([...path, "default"], "default is outside min..max");
       }
@@ -20075,7 +20130,7 @@ function refineRulesetDefinition(
     party.fields.forEach((field, index) => {
       const path = ["party", "fields", index];
       checkTyped(field, path);
-      if (field.section) issue([...path, "section"], "Party sheets have no sections");
+      if (field.section) issue([...path, "section"], "Party sheets can't have sections");
       checkHideWhen(field.hideWhen, path, partyFields);
     });
     party.pools.forEach((pool, index) => {
@@ -20084,7 +20139,7 @@ function refineRulesetDefinition(
         pool.max.const === undefined &&
         (pool.max.field === undefined || partyFields.get(pool.max.field)?.type !== "number")
       )
-        issue([...path, "max"], "A party pool maximum reads a constant or a numeric party field");
+        issue([...path, "max"], "A party pool maximum must read a constant or a number party field");
       checkHideWhen(pool.hideWhen, path, partyFields);
       if (pool.party) issue([...path, "party"], "A pool of the party sheet is the party's already");
     });
@@ -20097,7 +20152,7 @@ function refineRulesetDefinition(
     party.summary?.fields.forEach((id, index) => {
       if (!partyFields.has(id)) issue(["party", "summary", "fields", index], `Unknown party field "${id}"`);
     });
-    if (party.summary?.derived.length) issue(["party", "summary"], "Party sheets have no derived values");
+    if (party.summary?.derived.length) issue(["party", "summary"], "Party sheets can't have derived values");
     party.summary?.lists.forEach((entry, index) => {
       if (!party.lists?.some((list) => list.id === entry.list))
         issue(["party", "summary", "lists", index], `Unknown party list "${entry.list}"`);
@@ -20111,7 +20166,7 @@ function refineRulesetDefinition(
       if (partyFields.get(from.field)?.type !== "number")
         issue([...path, "field"], `No number party field "${from.field}"`);
       if ((from.count === undefined) === (from.sum === undefined))
-        issue(path, "A party field is filled with count or sum, not both");
+        issue(path, "A party field must use count or sum, not both");
       if (from.sum !== undefined && sheet.fields.find((field) => field.id === from.sum)?.type !== "number")
         issue([...path, "sum"], `No number field "${from.sum}" on a character's sheet`);
     });
@@ -20121,7 +20176,7 @@ function refineRulesetDefinition(
       try {
         partyDefinition = rulesetPartyDefinition(def as RulesetDefinition);
       } catch {
-        issue(["party"], "The party sheet does not make a sheet of its own");
+        issue(["party"], "The party sheet can't create a sheet of its own");
       }
       if (partyDefinition) {
         const checked = (layersApplied ? rulesetEffectiveDefinitionSchema : rulesetDefinitionSchema).safeParse(
@@ -20245,7 +20300,7 @@ function refineRulesetDefinition(
     checkRef(resolution.proficiency.bonus, ["resolution", "proficiency", "bonus"], derivedIds, false);
     const bonus = resolution.proficiency.bonus;
     if (bonus.skillMod !== undefined || bonus.saveMod !== undefined) {
-      issue(["resolution", "proficiency", "bonus"], "The proficiency bonus cannot read a skill or save modifier");
+      issue(["resolution", "proficiency", "bonus"], "The proficiency bonus can't read a skill or save modifier");
     }
     if (bonus.derived !== undefined) {
       const end = sheet.derived.findIndex((derived) => derived.id === bonus.derived);
@@ -20263,7 +20318,7 @@ function refineRulesetDefinition(
       if (tier.multiplier !== 0) {
         issue(
           ["resolution", "proficiencyTiers", index, "multiplier"],
-          "A multiplier needs resolution.proficiency.bonus to multiply; use flat for a fixed bonus",
+          "A multiplier needs resolution.proficiency.bonus. Use flat for a fixed bonus",
         );
       }
     });
@@ -20275,14 +20330,16 @@ function refineRulesetDefinition(
     if (resolution.kind === "dice-sum") {
       ladder.forEach((step, index) => {
         if (!("dc" in step)) issue([...path, index], 'This ruleset sums dice, so a ladder step names "dc"');
-        else if ("divide" in step) issue([...path, index, "divide"], "Only a roll-against ladder divides the target");
+        else if ("divide" in step)
+          issue([...path, index, "divide"], "Only a roll-against ladder can divide the target");
       });
       return;
     }
     if (resolution.kind === "symbol-pool") {
       ladder.forEach((step, index) => {
         if (!("dc" in step)) issue([...path, index], 'A symbol pool ladder names "dc" difficulty dice');
-        else if ("divide" in step) issue([...path, index, "divide"], "Only a roll-against ladder divides the target");
+        else if ("divide" in step)
+          issue([...path, index, "divide"], "Only a roll-against ladder can divide the target");
         else if (step.dc < 0 || step.dc > resolution.difficulty.max)
           issue([...path, index, "dc"], `Difficulty dice are from 0 to ${resolution.difficulty.max}`);
       });
@@ -20302,7 +20359,8 @@ function refineRulesetDefinition(
       const most = resolution.keep * resolution.die.sides;
       ladder.forEach((step, index) => {
         if (!("dc" in step)) issue([...path, index], 'This ruleset reads the highest die, so a ladder step names "dc"');
-        else if ("divide" in step) issue([...path, index, "divide"], "Only a roll-against ladder divides the target");
+        else if ("divide" in step)
+          issue([...path, index, "divide"], "Only a roll-against ladder can divide the target");
         else if (step.dc < 1 || step.dc > most) issue([...path, index, "dc"], `The kept dice show 1 to ${most}`);
       });
       return;
@@ -20320,7 +20378,7 @@ function refineRulesetDefinition(
       }
       if (step.target === undefined) return;
       const at = [...path, index, "target"];
-      if (!adjustable) issue(at, "A step names a target only where target.min is below target.max");
+      if (!adjustable) issue(at, "A step can name a target only when target.min is below target.max");
       else if (step.target < target.min || step.target > target.max) {
         issue(at, `A step's target is inside ${target.min} to ${target.max}`);
       }
@@ -20332,27 +20390,30 @@ function refineRulesetDefinition(
   // On a pool the bands say what a critical is, so `exceptional` beside them would be a second answer.
   if (resolution.outcomes?.naturals === "shift") {
     if (resolution.kind !== "dice-sum" || resolution.dice.count !== 1) {
-      issue(["resolution", "outcomes", "naturals"], "A natural shifts a band only where one die is rolled");
+      issue(["resolution", "outcomes", "naturals"], "A natural result can shift a band only when one die is rolled");
     } else if (resolution.naturals.check !== "none" || resolution.naturals.save !== "none") {
       issue(
         ["resolution", "outcomes", "naturals"],
-        "Shifting bands on a natural replaces resolution.naturals, so set both of those to none",
+        "Shifting bands on a natural result replaces resolution.naturals, so set both of them to none",
       );
     }
   }
   // A fraction of the target (1.139) is a roll-against reading, and each band's atLeast a divisor.
   if (resolution.outcomes?.by === "fraction") {
     if (resolution.kind !== "roll-against") {
-      issue(["resolution", "outcomes", "by"], "Only a roll-against ruleset reads a fraction of its target");
+      issue(["resolution", "outcomes", "by"], "Only a roll-against ruleset can read a fraction of its target");
     }
     resolution.outcomes.tiers.forEach((tier, index) => {
       if (tier.atLeast !== undefined && tier.atLeast < 1) {
-        issue(["resolution", "outcomes", "tiers", index, "atLeast"], "A fraction band divides the target by 1 or more");
+        issue(
+          ["resolution", "outcomes", "tiers", index, "atLeast"],
+          "A fraction band must divide the target by 1 or more",
+        );
       }
     });
   }
   if (resolution.outcomes && resolution.kind === "dice-pool" && resolution.exceptional) {
-    issue(["resolution", "exceptional"], "The outcome bands say what a critical success is, so leave exceptional out");
+    issue(["resolution", "exceptional"], "The outcome bands define a critical success, so remove exceptional");
   }
 
   if (resolution.kind === "dice-sum") {
@@ -20362,13 +20423,14 @@ function refineRulesetDefinition(
     // A check with no dice (1.825) has no die to read: every one of these keys is about a face.
     if (resolution.dice.count === 0) {
       const { dice, advantage, openEnded, unmodified, duality, plotDie, naturalTotal } = resolution;
-      if (advantage) issue(["resolution", "advantage"], "A check with no dice has nothing to roll twice");
+      if (advantage) issue(["resolution", "advantage"], "A check with no dice can't be rolled twice");
       if (openEnded) issue(["resolution", "openEnded"], "An open-ended roll needs a die");
-      if (unmodified) issue(["resolution", "unmodified"], "An unmodified face is a die's");
-      if (dice.faces) issue(["resolution", "dice", "faces"], "A check with no dice has no faces");
+      if (unmodified) issue(["resolution", "unmodified"], "An unmodified face needs a die");
+      if (dice.faces) issue(["resolution", "dice", "faces"], "A check with no dice can't have faces");
       if (duality) issue(["resolution", "duality"], "Two named dice need dice.count 2");
-      if (plotDie) issue(["resolution", "plotDie"], "A plot die is a die thrown beside the check's own");
-      if (naturalTotal) issue(["resolution", "naturalTotal"], "A natural total needs dice to show it");
+      if (plotDie)
+        issue(["resolution", "plotDie"], "A plot die is rolled next to the check's own dice, so it needs a die");
+      if (naturalTotal) issue(["resolution", "naturalTotal"], "A natural total needs dice");
       if (resolution.naturals.check !== "none" || resolution.naturals.save !== "none") {
         issue(["resolution", "naturals"], "Natural results need a single die; a check with no dice has none");
       }
@@ -20381,22 +20443,25 @@ function refineRulesetDefinition(
     if (openEnded) {
       if (dice.count !== 1) issue(["resolution", "openEnded"], "An open-ended roll needs a single die");
       if (dice.faces)
-        issue(["resolution", "openEnded"], "An open-ended roll adds its die's own numbers, so it has no faces");
+        issue(["resolution", "openEnded"], "An open-ended roll adds the numbers its die shows, so remove faces");
       if (openEnded.high === undefined && openEnded.low === undefined) {
-        issue(["resolution", "openEnded"], "Give high, low or both");
+        issue(["resolution", "openEnded"], "Set high, low or both");
       }
       if (openEnded.high !== undefined && (openEnded.high < 2 || openEnded.high > dice.sides)) {
         issue(["resolution", "openEnded", "high"], `A face of this die is from 2 to ${dice.sides}`);
       }
       if (openEnded.low !== undefined && openEnded.low >= (openEnded.high ?? dice.sides + 1)) {
-        issue(["resolution", "openEnded", "low"], "low is at or above high, so a face would roll both ways");
+        issue(
+          ["resolution", "openEnded", "low"],
+          "low is at or above high, so a face would count as both. Change one of them",
+        );
       }
       if (openEnded.low !== undefined && openEnded.low >= dice.sides) {
         issue(["resolution", "openEnded", "low"], `A face of this die is from 1 to ${dice.sides - 1}`);
       }
     }
     if (unmodified) {
-      if (dice.count !== 1) issue(["resolution", "unmodified"], "An unmodified face is a single die's");
+      if (dice.count !== 1) issue(["resolution", "unmodified"], "An unmodified face needs a single die");
       unmodified.forEach((face, index) => {
         if (face > dice.sides)
           issue(["resolution", "unmodified", index], `A face of this die is from 1 to ${dice.sides}`);
@@ -20409,7 +20474,7 @@ function refineRulesetDefinition(
         issue(["resolution", "duality"], "Two named dice need dice.count 2, plain faces and no open-ended roll");
       }
       if (resolution.advantage)
-        issue(["resolution", "duality"], "Two named dice are read as thrown, so advantage is false");
+        issue(["resolution", "duality"], "Two named dice are read as rolled, so advantage must be false");
       if (duality.dice[0].id === duality.dice[1].id)
         issue(["resolution", "duality", "dice"], "The two dice share an id");
       // The record names the leading die by its label, and says "tie" when neither leads. Labels are
@@ -20420,7 +20485,7 @@ function refineRulesetDefinition(
           .trim()
           .toLowerCase(),
       );
-      if (!first || !second) issue(["resolution", "duality", "dice"], "A die needs a label the record can write");
+      if (!first || !second) issue(["resolution", "duality", "dice"], "A die needs a label for the roll record");
       if (first === second) issue(["resolution", "duality", "dice"], "The two dice share a label");
       if (first === "tie" || second === "tie")
         issue(["resolution", "duality", "dice"], 'A die cannot be labelled "tie": the record uses it for equal faces');
@@ -20439,7 +20504,7 @@ function refineRulesetDefinition(
       const low = dice.count * (dice.faces ? Math.min(...dice.faces) : 1);
       const high = dice.count * (dice.faces ? Math.max(...dice.faces) : dice.sides);
       if (naturalTotal.atLeast === undefined && naturalTotal.atMost === undefined)
-        issue(["resolution", "naturalTotal"], "Give atLeast, atMost or both");
+        issue(["resolution", "naturalTotal"], "Set atLeast, atMost or both");
       for (const key of ["atLeast", "atMost"] as const) {
         const at = naturalTotal[key];
         if (at !== undefined && (at < low || at > high))
@@ -20450,7 +20515,10 @@ function refineRulesetDefinition(
         naturalTotal.atMost !== undefined &&
         naturalTotal.atMost >= naturalTotal.atLeast
       )
-        issue(["resolution", "naturalTotal", "atMost"], "atMost is at or above atLeast, so a roll would be both");
+        issue(
+          ["resolution", "naturalTotal", "atMost"],
+          "atMost is at or above atLeast, so a roll would match both. Change one of them",
+        );
     }
     if (tierShift && !resolution.outcomes) issue(["resolution", "tierShift"], "Shifting a band needs outcomes");
   } else if (resolution.kind === "symbol-pool") {
@@ -20467,14 +20535,16 @@ function refineRulesetDefinition(
         if (!id) continue;
         const path = ["resolution", "symbols", index, key];
         if (!symbols.has(id)) issue(path, `Unknown symbol "${id}"`);
-        if (id === symbol.id) issue(path, "A symbol cannot count or cancel itself");
-        if (key === "counts" && byId.get(id)?.counts) issue(path, "counts must name a symbol without counts");
+        if (id === symbol.id) issue(path, "A symbol can't count or cancel itself");
+        if (key === "counts" && byId.get(id)?.counts)
+          issue(path, "counts must name a symbol that has no counts of its own");
         if (key === "cancels") {
           for (const [first, second] of [
             [symbol.id, id],
             [id, symbol.id],
           ]) {
-            if (paired.has(first!) && paired.get(first!) !== second) issue(path, "A symbol cancels only one partner");
+            if (paired.has(first!) && paired.get(first!) !== second)
+              issue(path, "A symbol can cancel only one other symbol");
             paired.set(first!, second!);
           }
         }
@@ -20503,17 +20573,20 @@ function refineRulesetDefinition(
     const { dice, tens, against } = resolution;
     const most = dice.count * dice.sides;
     if (tens && (dice.count !== 1 || dice.sides !== 100)) {
-      issue(["resolution", "tens"], "Tens dice are thrown on a single d100");
+      issue(["resolution", "tens"], "Tens dice need a single d100");
     }
     for (const key of ["criticalSuccess", "criticalFailure"] as const) {
       resolution[key]?.forEach((rule, index) => {
         const at = ["resolution", key, index];
         const byFace = rule.from !== undefined || rule.to !== undefined;
         if (byFace === (rule.pastTarget !== undefined)) {
-          issue(at, "A critical names faces (from, to) or pastTarget, one of the two");
+          issue(at, "A critical must name either faces (from, to) or pastTarget, not both");
         }
         if (rule.pastTarget !== undefined && key === "criticalSuccess") {
-          issue([...at, "pastTarget"], "pastTarget is how far a roll failed, so it names a critical failure");
+          issue(
+            [...at, "pastTarget"],
+            "pastTarget measures how far a roll failed, so it can only name a critical failure",
+          );
         }
         for (const end of ["from", "to"] as const) {
           const face = rule[end];
@@ -20522,17 +20595,17 @@ function refineRulesetDefinition(
           }
         }
         if (rule.from !== undefined && rule.to !== undefined && rule.from > rule.to) {
-          issue([...at, "from"], "from is above to");
+          issue([...at, "from"], "from is higher than to");
         }
       });
     }
     if (resolution.outcomes?.by === "fraction" && against !== "at-most") {
-      issue(["resolution", "outcomes", "by"], "A fraction of the target is read on a roll at most the target");
+      issue(["resolution", "outcomes", "by"], "A fraction of the target only applies to a roll at or below the target");
     }
   } else if (resolution.kind === "dice-highest") {
     // Keep-the-highest dice (1.138).
     const { die, pool, critical, keep } = resolution;
-    if (pool.min > pool.max) issue(["resolution", "pool", "min"], "pool.min is above pool.max");
+    if (pool.min > pool.max) issue(["resolution", "pool", "min"], "pool.min is higher than pool.max");
     if (critical?.face !== undefined && critical.face > die.sides) {
       issue(["resolution", "critical", "face"], `A face of this die is from 2 to ${die.sides}`);
     }
@@ -20543,12 +20616,12 @@ function refineRulesetDefinition(
           (resolution.situationalDice?.max ?? 0) +
           (resolution.dark?.outcome === "light" ? 0 : (resolution.dark?.max ?? 0))
     ) {
-      issue(["resolution", "critical", "count"], "No roll throws that many dice, so the critical could never happen");
+      issue(["resolution", "critical", "count"], "No roll uses that many dice, so the critical could never happen");
     }
     if (keep > 1 && resolution.zeroDice === "lowest-of-two" && pool.min === 0) {
       issue(
         ["resolution", "zeroDice"],
-        "Two dice kept lowest is one die, so it cannot be read with keep above 1; use fail",
+        "Keeping the lowest of two dice leaves one die, so keep can't be above 1. Use fail instead",
       );
     }
   } else {
@@ -20558,11 +20631,11 @@ function refineRulesetDefinition(
     const faceIssue = (value: number, path: (string | number)[]) => {
       if (value < 2 || value > die.sides) issue(path, `A face of this die is from 2 to ${die.sides}`);
     };
-    if (pool.min > pool.max) issue(["resolution", "pool", "min"], "min is above max");
+    if (pool.min > pool.max) issue(["resolution", "pool", "min"], "min is higher than max");
     faceIssue(target.min, ["resolution", "target", "min"]);
     faceIssue(target.max, ["resolution", "target", "max"]);
     faceIssue(target.default, ["resolution", "target", "default"]);
-    if (target.min > target.max) issue(["resolution", "target", "min"], "min is above max");
+    if (target.min > target.max) issue(["resolution", "target", "min"], "min is higher than max");
     if (target.default < target.min || target.default > target.max) {
       issue(["resolution", "target", "default"], "default is outside min..max");
     }
@@ -20619,7 +20692,7 @@ function refineRulesetDefinition(
         );
       }
       if (resolution.double || resolution.stances) {
-        issue(["resolution", "pairs"], "Pairs count the faces that succeed once each, so leave double and stances out");
+        issue(["resolution", "pairs"], "Pairs count each successful face once, so remove double and stances");
       }
     }
     // Hunger dice (1.824) are dice of the pool, so there are never more of them than the pool holds.
@@ -20635,27 +20708,27 @@ function refineRulesetDefinition(
         if (resolution.groups!.findIndex((other) => other.from === group.from) !== index)
           issue(["resolution", "groups", index, "from"], `Two groups take their dice from ${group.from}`);
         if (resolution.groups!.findIndex((other) => other.label.trim() === group.label.trim()) !== index)
-          issue(["resolution", "groups", index, "label"], "Two groups share a label");
+          issue(["resolution", "groups", index, "label"], "Two groups have the same label");
       });
       if (!resolution.groups.some((group) => group.from === "skill"))
-        issue(["resolution", "groups"], "A group from skill holds the dice no other group does");
+        issue(["resolution", "groups"], "A group from skill must hold the dice that no other group holds");
     }
     // A push (1.826) reads "did not succeed" as at or above the target, and starts from the dice of an
     // earlier roll, so nothing else may count them another way, add to them or hold some back.
     if (resolution.push && resolution.stances) {
       issue(
         ["resolution", "push"],
-        "A push throws again the dice that did not succeed, read at or above the target, so leave stances out",
+        "A push re-rolls the dice that didn't succeed, counting at or above the target, so remove stances",
       );
     }
     if ((resolution.push || resolution.groups) && resolution.explode) {
       issue(
         ["resolution", resolution.push ? "push" : "groups"],
-        "Dice groups and a push count the dice first thrown, so leave explode out",
+        "Dice groups and a push count the first roll, so remove explode",
       );
     }
     if (resolution.push && resolution.hunger)
-      issue(["resolution", "push"], "Special dice are never thrown again, so leave push or hunger out");
+      issue(["resolution", "push"], "Special dice are never re-rolled, so remove push or hunger");
     // A number above what the largest roll can count could never be reached at the table.
     const reachable = rulesetPoolMaxSuccesses(resolution);
     if (resolution.exceptional && resolution.exceptional.successes > reachable) {
@@ -20681,14 +20754,14 @@ function refineRulesetDefinition(
         else if (other.type === "enum") {
           const unread = other.values.filter((value) => rulesetDieSides(value) === null);
           if (unread.length) issue(at, `"${unread[0]}" does not read as a die (d6, 8)`);
-        } else if (other.type !== "number") issue(at, "Sides read a number column or an enum of dice");
+        } else if (other.type !== "number") issue(at, "Sides must read a number column or an enum of dice");
       } else checkRef(sides, at, derivedIds, false);
     });
     // A worked-out column (1.210) adds up other number columns of the row that are typed, not worked out.
     list.columns.forEach((column, columnIndex) => {
       if (column.type !== "number" || !column.sum) return;
       const at = [...path, "columns", columnIndex, "sum"];
-      if (column.roll) issue(at, "A worked-out column is not rolled");
+      if (column.roll) issue(at, "A worked-out column can't be rolled");
       column.sum.forEach((id, idIndex) => {
         const other = list.columns.find((each) => each.id === id);
         if (!other || other.id === column.id || other.type !== "number")
@@ -20783,7 +20856,7 @@ function refineRulesetDefinition(
       const path = ["sheet", key, index, "cap"];
       checkRef(entry.cap, path, derivedIds);
       if (entry.cap.skillMod !== undefined || entry.cap.saveMod !== undefined) {
-        issue(path, "A cap cannot read a skill or save modifier");
+        issue(path, "A cap can't read a skill or save modifier");
       }
       if (entry.cap.derived === undefined) return;
       const end = sheet.derived.findIndex((derived) => derived.id === entry.cap!.derived);
@@ -20882,9 +20955,9 @@ function refineRulesetDefinition(
     const path = ["sheet", "live", "tracks", index];
     checkHideWhen(track.hideWhen, path);
     if (track.showWhenSet && (track.levels || track.boxes))
-      issue([...path, "showWhenSet"], "A wound track is read by rolls and fights, so it cannot be hidden");
+      issue([...path, "showWhenSet"], "A wound track is used by rolls and fights, so it can't be hidden");
     if (track.startFrom) {
-      if (track.levels || track.boxes) issue([...path, "startFrom"], "A wound track starts unmarked");
+      if (track.levels || track.boxes) issue([...path, "startFrom"], "A wound track must start unmarked");
       else checkRef(track.startFrom, [...path, "startFrom"], derivedIds, false);
     }
     if (typeof track.max !== "number") {
@@ -20894,7 +20967,7 @@ function refineRulesetDefinition(
       if (track.default !== undefined && track.default < track.min) issue([...path, "default"], "default is below min");
       return;
     }
-    if (track.min > track.max) issue([...path, "min"], "min is above max");
+    if (track.min > track.max) issue([...path, "min"], "min is higher than max");
     if (track.default !== undefined && (track.default < track.min || track.default > track.max)) {
       issue([...path, "default"], "default is outside min..max");
     }
@@ -20947,7 +21020,7 @@ function refineRulesetDefinition(
   ) {
     issue(
       ["combat", "styles"],
-      "List turn-based or tactical too (or narrated), for a client that has none of the other styles",
+      "Also list turn-based or tactical (or narrated), for a client that has none of the other styles",
     );
   }
 
@@ -21210,7 +21283,7 @@ function refineRulesetDefinition(
    *  words, and says at least one of them. */
   const checkItemFilter = (filter: { rarity?: string; category?: string; tag?: string }, path: PropertyKey[]) => {
     if (!itemWords) return;
-    if (Object.keys(filter).length === 0) issue(path, "A filter names a rarity, a category or a tag");
+    if (Object.keys(filter).length === 0) issue(path, "A filter must name a rarity, a category or a tag");
     for (const key of ["rarity", "category", "tag"] as const) {
       const id = filter[key];
       if (id !== undefined && !itemWords[key].some((word) => word.id === id)) {
@@ -21288,7 +21361,7 @@ function refineRulesetDefinition(
       // Every value counts the family's smallest coin, so the smallest coin counts itself.
       if (!values.has(1)) issue([...path, "units"], `The smallest unit of "${family.id}" is worth 1`);
       if (family.perWeight !== undefined && !items.carry) {
-        issue([...path, "perWeight"], "Coins weigh something only when the items block has a carry block");
+        issue([...path, "perWeight"], "Coins can only have weight when the items block has a carry block");
       }
     });
     unique(items.lootTables ?? [], at("lootTables"), "loot table");
@@ -21392,7 +21465,10 @@ function refineRulesetDefinition(
         issue([...path, "coins"], `Unknown currency unit "${line.coins}"`);
       }
       if (line.name !== undefined && items.freeform === "refuse") {
-        issue([...path, "name"], "This ruleset refuses plain items, so starting gear names its own");
+        issue(
+          [...path, "name"],
+          "This ruleset doesn't allow plain items, so starting gear must name the ruleset's own items",
+        );
       }
     };
     items.startingGear?.forEach((gear, gearIndex) => {
@@ -21479,11 +21555,11 @@ function refineRulesetDefinition(
     // A creature is written in the numbers a fight reads, and those numbers are the `combat` block's
     // own: its budgets, its saves, its damage types and its threat scale.
     if (catalog.holds === "creatures" && !def.combat) {
-      issue([...path, "holds"], "A catalog of creatures needs a combat block for its creatures to be written in");
+      issue([...path, "holds"], "A catalog of creatures needs a combat block in the ruleset");
     }
     // An item names its category, rarity, stats and slots, and those are the `items` block's.
     if (catalog.holds === "items" && !def.items) {
-      issue([...path, "holds"], "A catalog of items needs an items block for its items to be written in");
+      issue([...path, "holds"], "A catalog of items needs an items block in the ruleset");
     }
     (catalog.feeds ?? []).forEach((listId, feedIndex) => {
       if (!listById.has(listId)) issue([...path, "feeds", feedIndex], `Unknown list "${listId}"`);
@@ -21510,7 +21586,7 @@ function refineRulesetDefinition(
       ability.value?.forEach((ref, refIndex) => {
         const at = ["sheet", "abilities", index, "value", refIndex];
         checkRef(ref, at, derivedIds, false);
-        if (readsValued(ref)) issue(at, "A worked-out score cannot read another worked-out score");
+        if (readsValued(ref)) issue(at, "A worked-out score can't read another worked-out score");
       }),
     );
     sheet.builder?.steps.forEach((step, index) => {
@@ -21539,7 +21615,7 @@ function refineRulesetDefinition(
     sheet.builder.ratingTiers?.forEach((mapping, index) => {
       const path = ["sheet", "builder", "ratingTiers", index];
       const key = rulesetBuilderRatingKey(mapping.target);
-      if (tierTargets.has(key)) issue(path, "A rating target has one tier map");
+      if (tierTargets.has(key)) issue(path, "A rating target can have only one tier map");
       tierTargets.add(key);
       const what = "skill" in mapping.target ? "skills" : "saves";
       const id = "skill" in mapping.target ? mapping.target.skill : mapping.target.save;
@@ -21549,7 +21625,10 @@ function refineRulesetDefinition(
       mapping.tiers.forEach((id, tierIndex) => {
         const at = resolution.proficiencyTiers.findIndex((tier) => tier.id === id);
         if (at <= previous || (tierIndex === 0 && at !== 0) || (offered && !offered.includes(id)))
-          issue([...path, "tiers", tierIndex], "A rating map starts at untrained and uses increasing offered tiers");
+          issue(
+            [...path, "tiers", tierIndex],
+            "A rating map must start at untrained and use offered tiers in increasing order",
+          );
         previous = at;
       });
     });
@@ -21577,7 +21656,7 @@ function refineRulesetDefinition(
     // Priced picks and rows (1.159) name a pool and a price together.
     const pricedIssues = (step: { pool?: string; cost?: unknown }, path: (string | number)[]) => {
       if ((step.pool === undefined) !== (step.cost === undefined))
-        issue([...path, step.pool === undefined ? "cost" : "pool"], "A priced step has pool and cost together");
+        issue([...path, step.pool === undefined ? "cost" : "pool"], "A priced step needs both pool and cost");
       if (step.pool !== undefined && !sheet.builder!.pools?.some((pool) => pool.id === step.pool))
         issue([...path, "pool"], `Unknown builder pool "${step.pool}"`);
     };
@@ -21635,7 +21714,7 @@ function refineRulesetDefinition(
             }
           }
         }
-        if (step.min > step.max) issue([...path, "min"], "A step asks for at most its max");
+        if (step.min > step.max) issue([...path, "min"], "A step can't ask for more than its max");
         if (step.field !== undefined) {
           const field = fieldById.get(step.field);
           if (!field || (field.type !== "text" && field.type !== "enum")) {
@@ -21717,7 +21796,7 @@ function refineRulesetDefinition(
         step.rolls.forEach((roll, rollIndex) => {
           const at = [...path, "rolls", rollIndex];
           if ((roll.field === undefined) === (roll.ability === undefined))
-            issue(at, "A roll writes a field or an ability, exactly one");
+            issue(at, "A roll must write either a field or an ability, not both");
           else if (roll.field !== undefined) {
             if (fieldById.get(roll.field)?.type !== "number")
               issue([...at, "field"], `No number field "${roll.field}"`);
@@ -21729,7 +21808,7 @@ function refineRulesetDefinition(
               issue([...at, "ability"], `"${roll.ability}" is rolled twice`);
           }
           if (typeof roll.floor === "object") checkRef(roll.floor, [...at, "floor"], derivedIds, false);
-          if (roll.gain && roll.best) issue([...at, "best"], "An improvement check is rolled once");
+          if (roll.gain && roll.best) issue([...at, "best"], "An improvement check can be rolled only once");
         });
       } else if (step.kind === "initialize") {
         step.writes.forEach((write, writeIndex) => {
@@ -21775,15 +21854,18 @@ function refineRulesetDefinition(
         if (step.max !== undefined && list && step.max > list.maxItems)
           issue([...path, "max"], `"${step.list}" holds at most ${list.maxItems} rows`);
         if (step.min !== undefined && step.min > (step.max ?? list?.maxItems ?? 20))
-          issue([...path, "min"], "The step asks for more rows than it lets the player add");
+          issue(
+            [...path, "min"],
+            "The step asks for more rows than it lets the player add. Raise the max or lower the minimum",
+          );
         if (step.countFrom) checkRef(step.countFrom, [...path, "countFrom"], derivedIds, false);
         pricedIssues(step, path);
         if (typeof step.cost === "object") {
           const cost = step.cost;
           if (cost.column === undefined && cost.add === undefined && !cost.overrides)
-            issue([...path, "cost"], "A row price names a column, an amount or overrides");
+            issue([...path, "cost"], "A row price must name a column, an amount or overrides");
           if (cost.times !== undefined && cost.column === undefined)
-            issue([...path, "cost", "times"], "times scales a column");
+            issue([...path, "cost", "times"], "times can only scale a column");
           if (cost.column !== undefined) {
             const column = list?.columns.find((each) => each.id === cost.column);
             if (list && column?.type !== "number")
@@ -21793,9 +21875,12 @@ function refineRulesetDefinition(
           }
           cost.overrides?.forEach((override, overrideIndex) => {
             if ((override.cost === undefined) === (override.times === undefined))
-              issue([...path, "cost", "overrides", overrideIndex], "An override gives a cost or a rate, exactly one");
+              issue(
+                [...path, "cost", "overrides", overrideIndex],
+                "An override must give either a cost or a rate, not both",
+              );
             else if (override.times !== undefined && cost.column === undefined)
-              issue([...path, "cost", "overrides", overrideIndex, "times"], "times scales a column");
+              issue([...path, "cost", "overrides", overrideIndex, "times"], "times can only scale a column");
             const at = [...path, "cost", "overrides", overrideIndex, "derived"];
             const cell = list?.columns.find((each) => each.id === override.derived.cell);
             if (list && !cell) issue([...at, "cell"], `"${step.list}" has no column "${override.derived.cell}"`);
@@ -21824,13 +21909,13 @@ function refineRulesetDefinition(
             const column = list.columns.find((each) => each.id === id);
             if (!column) issue([...path, "where", id], `Unknown column "${id}"`);
             else if (typeof value === "object" && column.type !== "number")
-              issue([...path, "where", id], "Only a number column is filtered by atLeast");
+              issue([...path, "where", id], "Only a number column can be filtered by atLeast");
           }
           if (step.max !== undefined && step.max > list.maxItems)
             issue([...path, "max"], `"${step.list}" holds at most ${list.maxItems} rows`);
         }
         if ((step.max === undefined) === (step.countFrom === undefined))
-          issue([...path, "max"], "A mark step says max or countFrom, exactly one");
+          issue([...path, "max"], "A mark step must set either max or countFrom, not both");
         if (step.countFrom) checkRef(step.countFrom, [...path, "countFrom"], derivedIds, false);
       } else if (step.kind === "abilities") {
         abilitySteps += 1;
@@ -21866,11 +21951,14 @@ function refineRulesetDefinition(
             issue([...path, "methods", "pointBuy", "costs", index], `${score} is outside a score's bounds`);
         });
         if (pointBuy && pointBuy.budget > pointBuy.costs[pointBuy.costs.length - 1]![1] * set.length) {
-          issue([...path, "methods", "pointBuy", "budget"], "The budget is more than buying every score up can spend");
+          issue(
+            [...path, "methods", "pointBuy", "budget"],
+            "The budget is more than buying every score to its maximum can spend",
+          );
         }
         const roll = step.methods.roll;
         if (roll && !(fits(roll.keep) && fits(roll.keep * roll.sides))) {
-          issue([...path, "methods", "roll"], "A roll can come to a number outside a score's bounds");
+          issue([...path, "methods", "roll"], "This roll can give a number outside the score's bounds");
         }
         if (step.methods.rolls) {
           const grouped = step.methods.rolls.flatMap((group) => group.abilities);
@@ -21906,7 +21994,7 @@ function refineRulesetDefinition(
           const owned = offer.effect === "ownership";
           const exchange = offer.exchange;
           if (offer.direction === "decrease" && offer.baseline === undefined)
-            issue(at, "A reduction declares the baseline it lowers from");
+            issue(at, "A reduction must declare the baseline it lowers from");
           if (
             offer.baseline !== undefined &&
             !twoWay &&
@@ -21914,26 +22002,27 @@ function refineRulesetDefinition(
             offer.direction !== "increase" &&
             (!offer.credit || offer.baseline !== offer.max)
           )
-            issue(at, "A signed reduction declares credit and its maximum as baseline");
+            issue(at, "A signed reduction must declare credit and use its maximum as the baseline");
           if (offer.baseline !== undefined && (offer.baseline < offer.min || offer.baseline > offer.max))
-            issue([...at, "baseline"], "The baseline is inside the offer's bounds");
+            issue([...at, "baseline"], "The baseline must be inside the offer's bounds");
           if (twoWay || owned || exchange) {
             if (offer.credit) issue([...at, "credit"], "This offer earns no declared credit");
-            if (offer.allowedRatings) issue([...at, "allowedRatings"], "This offer steps one rating at a time");
+            if (offer.allowedRatings)
+              issue([...at, "allowedRatings"], "This offer can't list allowedRatings. Remove allowedRatings");
           }
           if (owned && (offer.direction === "both" || offer.direction === "decrease" || exchange))
-            issue([...at, "effect"], "An owned level is only ever bought up");
+            issue([...at, "effect"], "An owned level can only be raised");
           if (exchange) {
             builderRatingTargetIssues(def, exchange.from, [...at, "exchange", "from"], issue);
             if (rulesetBuilderRatingKey(exchange.from) === rulesetBuilderRatingKey(offer.target))
-              issue([...at, "exchange", "from"], "An exchange trades out of another rating");
+              issue([...at, "exchange", "from"], "An exchange must trade from another rating");
             const [fromLow, fromHigh] = rulesetBuilderRatingBounds(def, exchange.from);
             if (exchange.floor < fromLow || exchange.floor > fromHigh)
-              issue([...at, "exchange", "floor"], "The floor fits the traded rating's bounds");
+              issue([...at, "exchange", "floor"], "The floor must fit the traded rating's bounds");
             if (offer.direction && offer.direction !== "increase")
-              issue([...at, "direction"], "An exchange raises its target");
+              issue([...at, "direction"], "An exchange must raise its target");
             if (!("flat" in offer.cost) || offer.cost.flat !== 0 || offer.overrides)
-              issue([...at, "cost"], "An exchange costs the pool nothing; leave cost out");
+              issue([...at, "cost"], "An exchange costs nothing from the pool, so remove cost and overrides");
           } else if ("flat" in offer.cost && offer.cost.flat === 0)
             issue([...at, "cost"], "A spend offer needs a cost");
           if (
@@ -21942,7 +22031,7 @@ function refineRulesetDefinition(
               (other) => rulesetBuilderRatingKey(other.target) === rulesetBuilderRatingKey(offer.target),
             ).length > 1
           )
-            issue(at, "A two-way target has one offer, preventing buy/credit cycles");
+            issue(at, "A two-way target can have only one offer, to prevent buy and credit loops");
           for (const key of ["when", "minFrom", "maxFrom"] as const)
             if (offer[key]) checkRef(offer[key]!, [...at, key], derivedIds, false);
           offer.allowedRatings?.forEach((rating, ratingIndex) => {
@@ -21954,7 +22043,10 @@ function refineRulesetDefinition(
             if (offer.allowedRatings!.indexOf(rating) !== ratingIndex) issue(where, `${rating} is named twice`);
           });
           if (offer.allowedRatings && offer.baseline !== undefined)
-            issue([...at, "allowedRatings"], "A reduction from a baseline steps one rating at a time");
+            issue(
+              [...at, "allowedRatings"],
+              "An offer with a baseline can't list allowedRatings. Remove allowedRatings",
+            );
           if (offer.credit && !pool?.creditLimit) issue(at, "Credit offers need a positive pool creditLimit");
           if (
             offer.credit &&
@@ -21962,12 +22054,12 @@ function refineRulesetDefinition(
               (other) => rulesetBuilderRatingKey(other.target) === rulesetBuilderRatingKey(offer.target),
             ).length > 1
           )
-            issue(at, "A credit target has one offer, preventing buy/credit cycles");
+            issue(at, "A credit target can have only one offer, to prevent buy and credit loops");
           const costs = exchange ? [] : [offer.cost, ...(offer.overrides ?? []).map((entry) => entry.cost)];
           for (const cost of costs) {
             const descending = !!offer.credit && offer.baseline === undefined;
             if ("flat" in cost && (descending ? cost.flat >= 0 : cost.flat <= 0))
-              issue(at, "Only declared trait credits have negative prices");
+              issue(at, "Only declared trait credits can have negative prices");
             if ("perRank" in cost && (descending || offer.min < 0))
               issue(at, "Per-rank prices need nonnegative ratings and positive marginal prices");
             if ("table" in cost) {
@@ -21989,7 +22081,7 @@ function refineRulesetDefinition(
                 !cost.table.some(([rating]) => rating === offer.min) ||
                 !cost.table.some(([rating]) => rating === offer.max)
               )
-                issue(at, "A cost table includes both offer bounds");
+                issue(at, "A cost table must include both offer bounds");
             }
           }
           offer.overrides?.forEach((override, overrideIndex) =>
@@ -22064,7 +22156,7 @@ function refineRulesetDefinition(
       }
     });
     builderChoicesIssues(def, issue, refReadsSheet);
-    if (abilitySteps > 1) issue(["sheet", "builder", "steps"], "A builder sets the scores in one step");
+    if (abilitySteps > 1) issue(["sheet", "builder", "steps"], "A builder must set all scores in one step");
     // Creation rules (1.155) read the sheet as it stands and sit on a step's badge.
     unique(sheet.builder.constraints ?? [], ["sheet", "builder", "constraints"], "builder rule");
     sheet.builder.constraints?.forEach((rule, index) => {
@@ -22092,12 +22184,12 @@ function refineRulesetDefinition(
         const filter = rule.rows.filter;
         const column = listColumn(rule.rows.list, filter?.column, [...path, "rows", "filter"]);
         if (filter && (filter.below !== undefined || filter.above !== undefined) && column && column.type !== "number")
-          issue([...path, "rows", "filter"], "Only a number column is filtered by below or above");
+          issue([...path, "rows", "filter"], "Only a number column can be filtered by below or above");
         if (filter && filter.equals === undefined && filter.below === undefined && filter.above === undefined)
-          issue([...path, "rows", "filter"], "A filter names equals, below or above");
+          issue([...path, "rows", "filter"], "A filter must name equals, below or above");
         if (rule.rows.sum !== undefined) {
           const sum = listColumn(rule.rows.list, rule.rows.sum, [...path, "rows", "sum"]);
-          if (sum && sum.type !== "number") issue([...path, "rows", "sum"], "Only a number column is added up");
+          if (sum && sum.type !== "number") issue([...path, "rows", "sum"], "Only a number column can be added up");
         }
       }
       if (rule.distinct) listColumn(rule.distinct.list, rule.distinct.column, [...path, "distinct"]);
@@ -22142,7 +22234,7 @@ function refineRulesetDefinition(
     // `alwaysWhen` is the exception to `onlyWhen`. Alone it would gate nothing, which reads like
     // a filter and lets every row through.
     if (source.alwaysWhen && !source.onlyWhen) {
-      issue([...path, "alwaysWhen"], "alwaysWhen is the exception to onlyWhen, so it needs onlyWhen beside it");
+      issue([...path, "alwaysWhen"], "alwaysWhen is an exception to onlyWhen, so add onlyWhen next to it");
     }
     if (source.alwaysWhen) {
       const column = list.columns.find((entry) => entry.id === source.alwaysWhen!.column);
@@ -22210,7 +22302,7 @@ function refineRulesetDefinition(
       // Health is not spendable as energy: the Engine drains hit points as damage and spends the
       // energy pool as a cost, and one pool cannot be both.
       if (battle.energy.pool === battleHealthId) {
-        issue(["battle", "energy", "pool"], "The energy pool cannot also be the health pool");
+        issue(["battle", "energy", "pool"], "The energy pool can't also be the health pool");
       }
     }
     const slotLevels = new Set<number>();
@@ -22258,7 +22350,7 @@ function refineRulesetDefinition(
       if (initiative.dice || initiative.pool || !initiative.modifier || initiative.each || initiative.side)
         issue(at("initiative", "fixed"), "Initiative that is not thrown is its modifier alone, for the whole fight");
     } else if ((initiative.dice === undefined) === (initiative.pool === undefined)) {
-      issue(at("initiative"), "Initiative is thrown as dice or as a pool: one of the two");
+      issue(at("initiative"), "Initiative must be rolled as dice or as a pool, not both");
     }
     for (const [index, tag] of (initiative.last ?? []).entries())
       if (!def.items?.tags?.some((one) => one.id === tag))
@@ -22268,7 +22360,7 @@ function refineRulesetDefinition(
     if (initiative.modifier) {
       checkRef(initiative.modifier, at("initiative", "modifier"), derivedIds);
       if (!initiative.dice && !initiative.fixed)
-        issue(at("initiative", "modifier"), "A modifier is added to initiative dice, and there are none");
+        issue(at("initiative", "modifier"), "This initiative has no dice, so a modifier has nothing to add to");
     }
     if (initiative.pool) checkRef(initiative.pool, at("initiative", "pool"), derivedIds);
     // A check made with one of the sheet's abilities (1.240), and a check thrown twice is dice.
@@ -22277,11 +22369,11 @@ function refineRulesetDefinition(
         issue(at("initiative", "checkAbility"), `Unknown ability "${initiative.checkAbility}"`);
       }
       if (!initiative.dice) {
-        issue(at("initiative", "checkAbility"), "Initiative thrown twice is thrown dice, and there are none");
+        issue(at("initiative", "checkAbility"), "Initiative rolled twice needs dice, and there are none");
       }
     }
     if (initiative.plus !== undefined && !initiative.pool) {
-      issue(at("initiative", "plus"), "plus is added to a pool's successes, and initiative is not a pool");
+      issue(at("initiative", "plus"), "plus is added to a pool's successes, and this initiative isn't a pool");
     }
     if (combat.kind !== "dice-pool") {
       // A symbol pool's initiative is its successes (1.382), so it may be thrown as a pool too.
@@ -22294,25 +22386,31 @@ function refineRulesetDefinition(
       const resource = initiative.resource;
       // The number is a pool's successes, so it is thrown as one; summed dice are an order, not a number of dice.
       if (!initiative.pool) {
-        issue(at("initiative", "resource"), "A number attacks move opens as a thrown pool, so initiative needs pool");
+        issue(
+          at("initiative", "resource"),
+          "A number moved by attacks starts as a rolled pool, so initiative needs pool",
+        );
       }
       if (initiative.each !== undefined) {
         issue(
           at("initiative", "each"),
-          "A number attacks move is kept, never thrown again, and orders every round by itself",
+          "A number moved by attacks is kept and never rolled again, and it sets the order every round on its own",
         );
       }
       unique(resource.styles, at("initiative", "resource", "styles"), "style");
       // Whoever has crashed, and every action made of several, attacks in a style that takes.
       if (!resource.styles.some((style) => style.takes)) {
-        issue(at("initiative", "resource", "styles"), "At least one style takes: a crashed combatant attacks in one");
+        issue(
+          at("initiative", "resource", "styles"),
+          "At least one style must take, because a crashed combatant attacks in it",
+        );
       }
       resource.styles.forEach((style, index) => {
         style.spends?.onMiss?.forEach(([, lose], stepIndex) => {
           if (lose < 0) {
             issue(
               at("initiative", "resource", "styles", index, "spends", "onMiss", stepIndex, 1),
-              "A miss costs nothing or more",
+              "A miss can't have a negative cost",
             );
           }
         });
@@ -22371,7 +22469,7 @@ function refineRulesetDefinition(
           }
         }
       }
-      if (soak && !soak.all && !soak.byKind) issue(at("symbols", "soak"), "Soak soaks something: all, byKind or both");
+      if (soak && !soak.all && !soak.byKind) issue(at("symbols", "soak"), "Soak must set all, byKind or both");
       const guard = combat.symbols.guard;
       if (guard) {
         for (const key of ["melee", "ranged", "upgrades"] as const) {
@@ -22402,13 +22500,13 @@ function refineRulesetDefinition(
         if (!symbolIds.has(spend.symbol)) issue(path("symbol"), `Unknown symbol "${spend.symbol}"`);
         // Successes are what land a hit and what its harm counts; a spend buys with the others.
         else if (spend.symbol === resolution.success.symbol) {
-          issue(path("symbol"), "Successes land the hit and add its harm, so a spend buys with another symbol");
+          issue(path("symbol"), "Successes already land the hit and add its harm, so a spend must use another symbol");
         }
         if ((spend.damage !== undefined || spend.critical) && spend.when !== "hit") {
           issue(path("when"), 'Harm and a critical land with a hit, so the spend is bought "when": "hit"');
         }
         if ((spend.damage !== undefined || spend.critical) && spend.by !== "attacker") {
-          issue(path("by"), "Harm and a critical are the attacker's to add, so the spend is theirs");
+          issue(path("by"), "Only the attacker can add harm and a critical, so the spend must be the attacker's");
         }
         // One side spends a symbol, so the two never reach for the same one.
         const other = combat.symbols!.spends!.find((one) => one.symbol === spend.symbol && one.by !== spend.by);
@@ -22420,9 +22518,9 @@ function refineRulesetDefinition(
           const declared = sheet.live.tracks.find((track) => track.id === spend.track!.id);
           if (!declared) issue(path("track", "id"), `Unknown track "${spend.track.id}"`);
           else if (declared.kinds || declared.id === healthTrackId) {
-            issue(path("track", "id"), "Harm is a spend's damage; the track it moves is a plain one");
+            issue(path("track", "id"), "Harm is a spend's damage, so the track it moves must be a plain track");
           }
-          if (spend.track.by === 0) issue(path("track", "by"), "A track a spend moves moves by something");
+          if (spend.track.by === 0) issue(path("track", "by"), "A track that a spend moves must move by at least one");
         }
         if (
           spend.damage === undefined &&
@@ -22437,7 +22535,7 @@ function refineRulesetDefinition(
         ) {
           issue(
             path(),
-            "A spend buys something: damage, critical, condition, track, pool, boost, setback, strikes or gives",
+            "A spend must buy something: damage, critical, condition, track, pool, boost, setback, strikes or gives",
           );
         }
         // Another strike and a budget are the attacker's (1.919).
@@ -22481,7 +22579,10 @@ function refineRulesetDefinition(
         // A condition and a critical land once however many copies are bought, so one is all a throw buys. A critical
         // again counts where the ruleset's injuries say so (1.919).
         if ((spend.condition || (spend.critical && !combat.injuries?.again)) && spend.max > 1) {
-          issue(path("max"), "A condition or a critical lands once, so a spend that gives one is bought at most once");
+          issue(
+            path("max"),
+            "A condition or a critical applies only once, so a spend that gives one can be bought at most once",
+          );
         }
         if (spend.boost && !resolution.boost) issue(path("boost"), "The ruleset's symbol pool has no boost dice");
         if (spend.setback && !resolution.setback)
@@ -22503,7 +22604,7 @@ function refineRulesetDefinition(
       checkRef(combat.damage.minimum, at("damage", "minimum"), derivedIds);
       if (!pooled) issue(at("damage", "minimum"), 'Minimum damage dice need a "dice-pool" fight');
       if (combat.damage.minimum.const !== undefined && combat.damage.minimum.const < 0) {
-        issue(at("damage", "minimum"), "Minimum damage dice cannot be negative");
+        issue(at("damage", "minimum"), "Minimum damage dice can't be negative");
       }
     }
     combat.provoked?.forEach((test, index) => {
@@ -22582,10 +22683,7 @@ function refineRulesetDefinition(
         );
       }
       if (combat.attackRoll.criticalFrom) {
-        issue(
-          outcomesAt,
-          "Reading the outcome bands leaves no critical range (criticalFrom): the bands say what a critical is",
-        );
+        issue(outcomesAt, "The outcome bands define what a critical is, so remove criticalFrom");
       }
     }
     // Rolled at or under skill (1.893): its own criticals, and the rest only with it.
@@ -22645,7 +22743,7 @@ function refineRulesetDefinition(
     if (multiple && (pooled || symbolic)) {
       issue(
         at("attackRoll", "multipleAttack"),
-        "A penalty on later attacks is added to a summed attack roll, which a dice-pool or symbol-pool fight does not throw: leave multipleAttack out",
+        "A penalty on later attacks is added to a summed attack roll, and a dice-pool or symbol-pool fight has none. Remove multipleAttack",
       );
     }
     if (combat.kind !== "attack-vs-defense")
@@ -22714,7 +22812,7 @@ function refineRulesetDefinition(
           }
         }
       }
-      if (soak && !soak.all && !soak.byKind) issue(at("pool", "soak"), "Soak soaks something: all, byKind or both");
+      if (soak && !soak.all && !soak.byKind) issue(at("pool", "soak"), "Soak must set all, byKind or both");
       if (combat.pool.hardness) {
         checkRef(combat.pool.hardness, at("pool", "hardness"), derivedIds);
         if (!rulesetSpendsInitiative(combat)) issue(at("pool", "hardness"), HARDNESS_NEEDS_SPENDING);
@@ -22949,7 +23047,7 @@ function refineRulesetDefinition(
     if (combat.initiative.upgrades) checkRef(combat.initiative.upgrades, at("initiative", "upgrades"), derivedIds);
     unique(combat.contests ?? [], at("contests"), "contest");
     if (combat.standard?.includes("search") && !combat.hiding)
-      issue(at("standard"), "Search looks for whoever is hiding, so it needs combat.hiding");
+      issue(at("standard"), "Search finds hidden creatures, so it needs combat.hiding");
     // The conditions the art reads as hiding their holder (1.786) are the sheet's own.
     combat.poses?.hidden?.forEach((id, index) => {
       if (!conditions.has(id)) issue(at("poses", "hidden", index), `Unknown condition "${id}"`);
@@ -23006,7 +23104,7 @@ function refineRulesetDefinition(
       if (afterBonus.budget === afterBonus.only.budget)
         issue(
           at("casting", "afterBonusSpell", "only", "budget"),
-          "What the rule still allows is cast with another budget than the one it follows",
+          "What the rule still allows must be cast with a different budget from the one it follows",
         );
     }
     // Jumping (1.499): the abilities it reads, and the check and condition of a hard landing.
@@ -23082,14 +23180,14 @@ function refineRulesetDefinition(
         issue([...path, "targetHolds"], `"${contest.targetHolds}" keeps nobody inside a creature to be pulled out of`);
       }
       if (contest.pulls && resolution.kind === "dice-pool") {
-        issue([...path, "pulls"], "A pool fight counts successes, so it has no escape DC to pull against");
+        issue(
+          [...path, "pulls"],
+          "A pool fight counts successes, so a contest can't pull against an escape DC. Remove pulls",
+        );
       }
       // A fixed number is met on the fight's own dice, which a pool fight does not add up (1.193).
       if (contest.difficulty !== undefined && resolution.kind === "dice-pool") {
-        issue(
-          [...path, "difficulty"],
-          "A pool fight counts successes, so a contest there is rolled against a defender",
-        );
+        issue([...path, "difficulty"], "A pool fight counts successes, so a contest must be rolled against a defender");
       }
       if (contest.maxSizeAbove !== undefined && !combat.sizes) {
         issue([...path, "maxSizeAbove"], '"maxSizeAbove" reads sizes, so the block declares "sizes" too');
@@ -23101,10 +23199,7 @@ function refineRulesetDefinition(
         if ("save" in dc && !saves.has(dc.save)) issue([...path, "defenderDc", "save"], `Unknown save "${dc.save}"`);
         if ("check" in dc) checkId(dc.check, [...path, "defenderDc", "check"]);
         if (resolution.kind === "dice-pool" || resolution.kind === "symbol-pool")
-          issue(
-            [...path, "defenderDc"],
-            "A pool fight counts successes, so it has no total to meet the target's own DC with",
-          );
+          issue([...path, "defenderDc"], "A pool fight counts successes, so remove the target's own DC");
         if (contest.pulls)
           issue(
             [...path, "defenderDc"],
@@ -23122,10 +23217,10 @@ function refineRulesetDefinition(
         if (contest.pulls || contest.from)
           issue(
             recoveryAt,
-            "A contest that breaks free or pulls is rolled against its hold's escape DC, not a recovery DC",
+            "A contest that breaks free or pulls is rolled against its hold's escape DC, so remove the recovery DC",
           );
         if (resolution.kind === "dice-pool" || resolution.kind === "symbol-pool")
-          issue(recoveryAt, "A pool fight counts successes, so it has no total to meet a recovery DC with");
+          issue(recoveryAt, "A pool fight counts successes, so remove the recovery DC");
       }
       if (contest.onCriticalLoss?.raisesDying !== undefined) {
         const raisesAt = [...path, "onCriticalLoss", "raisesDying"];
@@ -23143,7 +23238,7 @@ function refineRulesetDefinition(
             'A critical result needs a fight that reads four results (combat.attackRoll.outcomes "resolution")',
           );
         else if (contest.pulls || contest.from)
-          issue([...path, key], "A contest that breaks free or pulls has no critical result");
+          issue([...path, key], "A contest that breaks free or pulls can't have a critical result");
         else if (contest.defender)
           issue(
             [...path, key],
@@ -23279,14 +23374,14 @@ function refineRulesetDefinition(
         // A number written down can be read now. One that comes off a sheet is the player's, and a
         // row that says less than one strike is read as the one strike every spend already buys.
         if (source.strikes.const !== undefined && source.strikes.const < 1) {
-          issue([...path, "strikes", "const"], "One spend buys at least one strike");
+          issue([...path, "strikes", "const"], "One spend must buy at least one strike");
         }
       } else if (source.strikesCappedBy) {
         // A list that buys one strike a spend already holds every row to one, so a cap there is an
         // author saying something the fight could never read.
         issue(
           [...path, "strikesCappedBy"],
-          "strikesCappedBy holds a row to one strike, and this list buys one strike a spend anyway",
+          "strikesCappedBy limits a row to one strike, but this list already buys one strike per spend. Remove strikesCappedBy",
         );
       }
       const list = listById.get(source.list);
@@ -23315,7 +23410,7 @@ function refineRulesetDefinition(
         }
         const name = row[source.name];
         if (typeof name !== "string" || !name.trim()) {
-          issue([...path, "always", rowIndex, source.name], "A row every sheet has is named");
+          issue([...path, "always", rowIndex, source.name], "A row that every sheet has needs a name");
         }
       });
       // An ability column is an enum of ability ids; a value that is not one adds nothing, exactly
@@ -23379,7 +23474,8 @@ function refineRulesetDefinition(
           const found = id === undefined ? undefined : list.columns.find((one) => one.id === id);
           return found ? [found] : [];
         });
-        if (!columns.length) issue(where, "Ability choices are values of an ability column, and this list names none");
+        if (!columns.length)
+          issue(where, "Ability choices must be values of an ability column, and this list has none");
         const abilityIds = new Set(sheet.abilities.map((ability) => ability.id));
         for (const [value, abilities] of Object.entries(source.abilityChoices)) {
           if (abilityIds.has(value)) issue([...where, value], `"${value}" is an ability, not a choice of them`);
@@ -23406,7 +23502,7 @@ function refineRulesetDefinition(
       const normal = source.range?.normal;
       const long = source.range?.long;
       if (normal && long && "const" in normal && "const" in long && long.const < normal.const) {
-        issue([...path, "range", "long"], "The long distance is at least the ordinary one");
+        issue([...path, "range", "long"], "The long distance can't be shorter than the normal distance");
       }
       const typeColumn = source.damage.type?.column;
       if (typeColumn !== undefined) {
@@ -23437,7 +23533,8 @@ function refineRulesetDefinition(
         const priced = listById.get(source.list)?.columns.find((one) => one.id === source.actions!.column);
         const where = [...path, "actions", "column"];
         if (!priced) issue(where, `Unknown column "${source.actions.column}"`);
-        else if (priced.type !== "number") issue(where, "The price of a use is read from a number column of this list");
+        else if (priced.type !== "number")
+          issue(where, "The price of a use must come from a number column of this list");
       }
       if (source.byColumn) {
         if (
@@ -23484,7 +23581,7 @@ function refineRulesetDefinition(
     // cannot be rolled with advantage.
     if (combat.standardEffects?.dodge) {
       if (!standard.has("dodge")) {
-        issue(at("standardEffects", "dodge"), "This ruleset has no dodge for these saves to belong to");
+        issue(at("standardEffects", "dodge"), "This ruleset has no dodge, so these saves have nothing to belong to");
       }
       combat.standardEffects.dodge.saves.forEach((save, index) => {
         if (!saves.has(save)) issue(at("standardEffects", "dodge", "saves", index), `Unknown save "${save}"`);
@@ -23494,7 +23591,7 @@ function refineRulesetDefinition(
       issue(at("standardEffects", "disengage"), "This ruleset has no disengage for this to belong to");
     }
     if (combat.standardEffects?.help && !standard.has("help")) {
-      issue(at("standardEffects", "help"), "This ruleset has no help for this to belong to");
+      issue(at("standardEffects", "help"), "This ruleset has no help, so this has nothing to belong to");
     }
     combat.cover?.saves?.forEach((save, index) => {
       if (!saves.has(save)) issue(at("cover", "saves", index), `Unknown save "${save}"`);
@@ -23528,7 +23625,7 @@ function refineRulesetDefinition(
       if (!list) issue([...path, "list"], `Unknown list "${source.list}"`);
       const column = list?.columns.find((entry) => entry.id === source.column);
       if (!column || (column.type !== "text" && column.type !== "enum")) {
-        issue([...path, "column"], "A sheet hide reads a text or enum column of its list");
+        issue([...path, "column"], "A sheet hide must read a text or enum column of its list");
       } else if (source.kind === "conditionImmunities" && column.type === "enum") {
         column.values.forEach((value) => {
           if (!conditions.has(value.trim().toLowerCase())) issue([...path, "column"], `Unknown condition "${value}"`);
@@ -23539,7 +23636,7 @@ function refineRulesetDefinition(
     // Points as a foe drops (1.412): a buffer on hit points, read off the sheet.
     const fellsGrantIssues = (grant: { temporary: RulesetValueRef }, path: (string | number)[]) => {
       if ("track" in combat.health)
-        issue([...path, "temporary"], "Temporary points need health in points, not a wound track");
+        issue([...path, "temporary"], "Temporary points need health kept in points, not a wound track");
       checkRef(grant.temporary, [...path, "temporary"], derivedIds);
     };
     // A floor under checks (1.418): a value the sheet reads, abilities and skills it has.
@@ -23593,16 +23690,16 @@ function refineRulesetDefinition(
       if (entry.onRest?.save && !def.sheet.saves.some((one) => one.id === entry.onRest!.save!.save))
         issue([...path, "onRest", "save", "save"], `Unknown save "${entry.onRest.save.save}"`);
       if (entry.onRest?.save && def.resolution.kind !== "dice-sum")
-        issue([...path, "onRest", "save"], "A save on a rest is rolled only where checks are a dice sum");
+        issue([...path, "onRest", "save"], "A save on a rest only works when checks are a dice sum");
       if (entry.onRest && "track" in combat.health) {
-        issue([...path, "onRest"], "Only health kept in points has a maximum to lower");
+        issue([...path, "onRest"], "Only health kept in points has a maximum that can be lowered");
       }
       effectNameIssues(entry, skills, saves, abilityIds, def, path, issue);
       hideIssues(def, entry, path, issue);
       if (entry.hangsOn) hangsOnIssues(def, entry.hangsOn, [...path, "hangsOn"], issue);
       // What it chokes with (1.651) is the fight's breath, and what keeps its save off are conditions.
       if (entry.suffocates && !combat.underwater?.breath)
-        issue([...path, "suffocates"], "suffocates needs combat.underwater.breath to say how long breath is held");
+        issue([...path, "suffocates"], "suffocates needs combat.underwater.breath to set how long breath can be held");
       entry.savesUnless?.forEach((id, index) => {
         if (!def.sheet.live.conditions.some((one) => one.id === id))
           issue([...path, "savesUnless", index], `Unknown condition "${id}"`);
@@ -23627,7 +23724,8 @@ function refineRulesetDefinition(
       if (changed.length > 12) issue([...path, "abilities"], "A condition changes at most 12 abilities");
       for (const [id, change] of changed) {
         if (!abilityIds.has(id)) issue([...path, "abilities", id], `Unknown ability "${id}"`);
-        if ("add" in change && change.add === 0) issue([...path, "abilities", id, "add"], "Adding 0 changes nothing");
+        if ("add" in change && change.add === 0)
+          issue([...path, "abilities", id, "add"], "Adding 0 changes nothing. Use another number or remove it");
       }
       // The abilities a jump adds (1.499) and a weapon is made with (1.501), and the field naming one.
       const jumpAbility = entry.jumps?.plus?.ability;
@@ -23694,13 +23792,13 @@ function refineRulesetDefinition(
       }
       // What it counts as (1.585): other conditions of the ruleset's, never itself.
       entry.countsAs?.forEach((id, at) => {
-        if (id === entry.condition) issue([...path, "countsAs", at], "A condition does not count as itself");
+        if (id === entry.condition) issue([...path, "countsAs", at], "A condition can't count as itself");
         else if (!def.sheet.live.conditions.some((one) => one.id === id))
           issue([...path, "countsAs", at], `Unknown condition "${id}"`);
       });
       // What it puts on as well (1.765): other conditions of the ruleset's, never itself.
       entry.alsoApplies?.forEach((id, at) => {
-        if (id === entry.condition) issue([...path, "alsoApplies", at], "A condition does not put itself on");
+        if (id === entry.condition) issue([...path, "alsoApplies", at], "A condition can't apply itself");
         else if (!def.sheet.live.conditions.some((one) => one.id === id))
           issue([...path, "alsoApplies", at], `Unknown condition "${id}"`);
       });
@@ -23767,7 +23865,7 @@ function refineRulesetDefinition(
             'Let out prone needs a combat condition with the "half-move-to-stand" effect to lay them in',
           );
         if (entry.inside.corpse && !combat.distance)
-          issue([...path, "inside", "corpse"], "Climbing out costs movement, so the fight has a distance");
+          issue([...path, "inside", "corpse"], "Climbing out costs movement, so the fight needs a distance");
       }
       rerollsFaceIssues(def, entry.rerollsFace, [...path, "rerollsFace"], issue);
       if (entry.fellsGrant) fellsGrantIssues(entry.fellsGrant, [...path, "fellsGrant"]);
@@ -23790,7 +23888,7 @@ function refineRulesetDefinition(
       // What its holder casts to end it (1.426) is cast from the ruleset's own catalogs.
       gainsIssues(def, entry.endsWhenHolder?.gains, [...path, "endsWhenHolder", "gains"], issue);
       if (entry.endsWhenHolder?.gains?.includes(entry.condition))
-        issue([...path, "endsWhenHolder", "gains"], "A condition is never ended by gaining itself");
+        issue([...path, "endsWhenHolder", "gains"], "A condition can't end when it is gained again");
       if (entry.endsWhenHolder?.casts) {
         castsIssues(def, entry.endsWhenHolder.casts, [...path, "endsWhenHolder", "casts"], issue);
       }
@@ -23825,7 +23923,7 @@ function refineRulesetDefinition(
       if (entry.unseen) sightIssues(def, entry.unseen.pierced, [...path, "unseen"], issue);
       senseRangeIssues(def, entry.senses, path, issue);
       if (entry.light && !combat.sight?.darkness)
-        issue([...path, "light"], "Light is read where combat.sight.darkness makes the dark real");
+        issue([...path, "light"], "Light only works with combat.sight.darkness");
       componentIssues(def, entry.forbids?.components, [...path, "forbids", "components"], issue);
       castsIssues(def, entry.forbids?.casts, [...path, "forbids", "casts"], issue);
       // Entries stopped by name, and catalogs cast from that harm (1.646), are the ruleset's own.
@@ -23843,7 +23941,7 @@ function refineRulesetDefinition(
       if (entry.presence) {
         targetIsIssues(def, entry.presence.of, [...path, "presence", "of"], issue);
         if (!combat.creatureTypes && (entry.presence.of.types || entry.presence.of.tags))
-          issue([...path, "presence", "of"], "Sensing kinds of creature reads combat.creatureTypes");
+          issue([...path, "presence", "of"], "Sensing kinds of creature needs combat.creatureTypes");
       }
       rowsWhereIssues(def, entry, [...path, "rowsWhere"], issue);
       if (typeof entry.endsIdle === "object") {
@@ -23892,7 +23990,10 @@ function refineRulesetDefinition(
         const track = def.sheet.live.tracks.find((one) => one.id === moved.track);
         if (!track) issue([...path, "onEnd", "tracks", movedIndex, "track"], `Unknown track "${moved.track}"`);
         else if (track.kinds) {
-          issue([...path, "onEnd", "tracks", movedIndex, "track"], "A wound track is marked, not moved by levels");
+          issue(
+            [...path, "onEnd", "tracks", movedIndex, "track"],
+            "A wound track is marked, so it can't move by levels",
+          );
         }
       });
       entry.auras?.forEach((aura, auraIndex) => {
@@ -23900,9 +24001,9 @@ function refineRulesetDefinition(
         aura.conditions?.forEach((spread, spreadIndex) => {
           if (!conditions.has(spread)) issue([...at, "conditions", spreadIndex], `Unknown condition "${spread}"`);
           else if (spread === entry.condition)
-            issue([...at, "conditions", spreadIndex], "A condition does not spread itself");
+            issue([...at, "conditions", spreadIndex], "A condition can't spread itself");
           else if (combat.conditions?.some((other) => other.condition === spread && other.auras))
-            issue([...at, "conditions", spreadIndex], "What an aura spreads has no aura of its own");
+            issue([...at, "conditions", spreadIndex], "What an aura spreads can't have an aura of its own");
         });
         if (aura.self && aura.side === "enemies")
           issue([...at, "self"], 'Its holder is no enemy of their own: "self" goes with "allies" or "all"');
@@ -23976,7 +24077,7 @@ function refineRulesetDefinition(
         if (!conditions.has(entry.expires.becomes))
           issue([...path, "expires", "becomes"], `Unknown condition "${entry.expires.becomes}"`);
         else if (entry.expires.becomes === entry.condition)
-          issue([...path, "expires", "becomes"], "A condition does not turn into itself");
+          issue([...path, "expires", "becomes"], "A condition can't turn into itself");
       }
       entry.curedOnlyBy?.catalogs?.forEach((catalogId, catalogIndex) => {
         if (!def.catalogs?.some((catalog) => catalog.id === catalogId))
@@ -23985,8 +24086,7 @@ function refineRulesetDefinition(
       entry.onDamaged?.applies.forEach((applied, appliedIndex) => {
         const at = [...path, "onDamaged", "applies", appliedIndex];
         if (!conditions.has(applied.condition)) issue([...at, "condition"], `Unknown condition "${applied.condition}"`);
-        else if (applied.condition === entry.condition)
-          issue([...at, "condition"], "A condition does not put itself on");
+        else if (applied.condition === entry.condition) issue([...at, "condition"], "A condition can't apply itself");
         if (applied.when) issue([...at, "when"], 'What damage puts on has no sheet to read "when" off');
       });
       entry.onEnd?.applies?.forEach((applied, appliedIndex) => {
@@ -24007,7 +24107,7 @@ function refineRulesetDefinition(
         if (!conditions.has(sighted.condition))
           issue([...path, "onFirstSeen", "applies", "condition"], `Unknown condition "${sighted.condition}"`);
         else if (sighted.condition === entry.condition)
-          issue([...path, "onFirstSeen", "applies", "condition"], "A condition does not give way to itself");
+          issue([...path, "onFirstSeen", "applies", "condition"], "A condition can't turn into itself");
         if (sighted.when)
           issue([...path, "onFirstSeen", "applies", "when"], 'What it gives way to has no sheet to read "when" off');
       }
@@ -24080,10 +24180,10 @@ function refineRulesetDefinition(
         }
       });
       if (entry.absorbs?.charges) {
-        issue([...path, "absorbs", "charges"], "Only an item's worn effect moves its charges");
+        issue([...path, "absorbs", "charges"], "Only an item's worn effect can change its charges");
       }
       if (entry.absorbs?.lifetime !== undefined) {
-        issue([...path, "absorbs", "lifetime"], "Only an item's worn effect counts what it ever took in");
+        issue([...path, "absorbs", "lifetime"], "Only an item's worn effect can count what it has taken in");
       }
       // What taking it in costs (1.570) is one of the economy's budgets.
       if (entry.absorbs?.spends && !def.combat?.economy.budgets.some((one) => one.id === entry.absorbs!.spends)) {
@@ -24095,7 +24195,7 @@ function refineRulesetDefinition(
         }
       });
       if (entry.wards?.maxLevelPerCostStep !== undefined) {
-        issue([...path, "wards", "maxLevelPerCostStep"], "A condition's ward is not cast, so it rises by no steps");
+        issue([...path, "wards", "maxLevelPerCostStep"], "A condition's ward isn't cast, so it can't rise by steps");
       }
       if (entry.size && !combat.sizes) {
         issue([...path, "size"], "A condition that changes size needs combat.sizes");
@@ -24112,7 +24212,10 @@ function refineRulesetDefinition(
         if (!conditions.has(held)) {
           issue([...path, "heldOffWhile", "conditions", heldIndex], `Unknown condition "${held}"`);
         } else if (held === entry.condition) {
-          issue([...path, "heldOffWhile", "conditions", heldIndex], "A condition is held off by others, not itself");
+          issue(
+            [...path, "heldOffWhile", "conditions", heldIndex],
+            "A condition can be blocked by other conditions, but not by itself",
+          );
         }
       });
       // A shape (1.392): its revert's budget, and the saves it keeps, are the ruleset's own.
@@ -24204,7 +24307,7 @@ function refineRulesetDefinition(
             issue(at("dying", key), `"${id}" is counted by the dying rule, so its min is 0 and it starts at 0`);
           }
         }
-        if (seen.has(id)) issue(at("dying", key), "Dying, wounded and doomed are counted on different tracks");
+        if (seen.has(id)) issue(at("dying", key), "Dying, wounded and doomed must be counted on different tracks");
         seen.add(id);
       }
       if (typeof dying.diesAt !== "number") checkRef(dying.diesAt, at("dying", "diesAt"), derivedIds);
@@ -24291,7 +24394,7 @@ function refineRulesetDefinition(
         }
       }
       if (dying.successes === dying.failures) {
-        issue(at("dying", "failures"), "Successes and failures are counted on two different tracks");
+        issue(at("dying", "failures"), "Successes and failures must be counted on two different tracks");
       }
       if (dying.condition !== undefined && !conditions.has(dying.condition)) {
         issue(at("dying", "condition"), `Unknown condition "${dying.condition}"`);
@@ -24371,7 +24474,7 @@ function refineRulesetDefinition(
       combat.threat.tiers.forEach((tier, index) => {
         for (const key of ["health", "damagePerRound"] as const) {
           if (tier[key][0] > tier[key][1])
-            issue(at("threat", "tiers", index, key, 0), "The lowest is above the highest");
+            issue(at("threat", "tiers", index, key, 0), "The lowest value is higher than the highest. Swap them");
         }
         tier.like?.forEach((ref, place) => {
           const [catalogId, entryId] = ref.split("/");
@@ -24399,7 +24502,7 @@ function refineRulesetDefinition(
         for (const [game, step] of Object.entries(budget.forGame ?? {}))
           if (!stepIds.has(step)) issue(at("threat", "budget", "forGame", game), `Unknown budget step "${step}"`);
         if (!combat.threat.tiers.some((tier) => tier.worth !== undefined))
-          issue(at("threat", "budget"), "A budget needs a worth on the threat tiers to spend it on");
+          issue(at("threat", "budget"), "A budget needs a worth on the threat tiers to spend");
       }
     }
   }
@@ -24427,7 +24530,7 @@ function refineRulesetDefinition(
     const path = ["layers", index];
     layer.conflicts?.forEach((other, conflictIndex) => {
       const at = [...path, "conflicts", conflictIndex];
-      if (other === layer.id) issue(at, "A layer cannot conflict with itself");
+      if (other === layer.id) issue(at, "A layer can't conflict with itself");
       else if (!layerIds.has(other)) issue(at, `Unknown layer "${other}"`);
     });
 
@@ -24523,7 +24626,7 @@ function refineRulesetDefinition(
           });
           // A market without sellers lets anybody sell everything, the opposite of taking sellers out.
           if (removed.size > 0 && sellers.every((seller) => removed.has(seller.id))) {
-            issue([...at, "market", "removeSellers"], "A layer leaves the market at least one seller");
+            issue([...at, "market", "removeSellers"], "A layer must leave the market at least one seller");
           }
           layer.items.market.unsold?.forEach((filter, filterIndex) =>
             checkItemFilter(filter, [...at, "market", "unsold", filterIndex]),
@@ -24919,7 +25022,7 @@ function rerollsFaceIssues(
   if (!rerolls) return;
   const dice = definition.combat?.attackRoll?.dice;
   if (!dice) {
-    add(at, "A face is rolled again on the fight's own attack dice, which this fight does not roll");
+    add(at, "This fight doesn't roll attack dice, so there is no face to roll again");
   } else if (rerolls.face > dice.sides) {
     add([...at, "face"], `The fight's d${dice.sides} never shows ${rerolls.face}`);
   }
@@ -25083,14 +25186,14 @@ function builderChoiceIssues(
 ): void {
   if (choice.replacementFrom) {
     if (choice.onDuplicate !== "replace")
-      add([...path, "replacementFrom"], "Only a choice that replaces duplicates names what replaces them");
+      add([...path, "replacementFrom"], "Only a choice that replaces duplicates can name what replaces them");
     const known = new Set(definition.sheet[choice.what ?? "skills"].map((entry) => entry.id));
     choice.replacementFrom.forEach((id, index) => {
       if (!known.has(id))
         add([...path, "replacementFrom", index], `Unknown ${choice.what === "saves" ? "save" : "skill"} "${id}"`);
     });
   }
-  if (choice.countFrom && choice.max === undefined) add([...path, "max"], "A counted choice declares its maximum");
+  if (choice.countFrom && choice.max === undefined) add([...path, "max"], "A counted choice must declare its maximum");
   if (choice.max !== undefined && choice.count > choice.max) add([...path, "count"], "Count exceeds the maximum");
   if (choice.countFrom) {
     const names = rulesetSheetNames(definition.sheet, definition.items);
@@ -25286,15 +25389,18 @@ function contextualCheckIssues(
     if (face === undefined) continue;
     const min = resolution[key]?.min;
     if (min === undefined)
-      found.push({ path: [key], message: `This ruleset gives resolution.${key} no min, so no check may move it` });
+      found.push({ path: [key], message: `This ruleset gives resolution.${key} no min, so no check can change it` });
     else if (face < min || face > resolution.die.sides)
       found.push({
         path: [key],
-        message: `This ruleset lets a check move ${key} from ${min} to ${resolution.die.sides}`,
+        message: `This ruleset only lets a check change ${key} from ${min} to ${resolution.die.sides}`,
       });
   }
   if (check.cancel === false && !resolution.cancel)
-    found.push({ path: ["cancel"], message: "This ruleset has no resolution.cancel to switch off" });
+    found.push({
+      path: ["cancel"],
+      message: "This ruleset has no resolution.cancel, so there is nothing to switch off",
+    });
   return found;
 }
 
@@ -25502,7 +25608,7 @@ export function rulesetCatalogEntryIssues(
     // What it becomes on its last charge (1.272) is another item, where it can be read now.
     const becomes = entry.item?.charges?.breaksOn?.becomes;
     if (becomes !== undefined && becomes === `${catalog.id}/${entry.id}`) {
-      add([index, "item", "charges", "breaksOn", "becomes"], "An item becomes another item");
+      add([index, "item", "charges", "breaksOn", "becomes"], "An item can only change into another item");
     } else if (becomes !== undefined && readable(becomes) && !itemsByRef.has(becomes)) {
       add([index, "item", "charges", "breaksOn", "becomes"], `Unknown item "${becomes}"`);
     }
@@ -25524,9 +25630,9 @@ export function rulesetCatalogEntryIssues(
     // What it changes into (1.575) are other items, none of which changes form itself.
     entry.item?.forms?.into.forEach((form, formIndex) => {
       const at = [index, "item", "forms", "into", formIndex, "item"];
-      if (form.item === `${catalog.id}/${entry.id}`) add(at, "An item changes into other items");
+      if (form.item === `${catalog.id}/${entry.id}`) add(at, "An item can only change into other items");
       else if (readable(form.item) && !itemsByRef.has(form.item)) add(at, `Unknown item "${form.item}"`);
-      else if (itemsByRef.get(form.item)?.forms) add(at, "A form is an item that does not change form itself");
+      else if (itemsByRef.get(form.item)?.forms) add(at, "A form must be an item that doesn't change form itself");
     });
     // Any one of what it asks (1.691) is said of something it asks.
     if (entry.item?.binds?.needsAny && !entry.item.binds.needs)
@@ -25537,7 +25643,7 @@ export function rulesetCatalogEntryIssues(
     entry.item?.binds?.needsWorn?.forEach((group, groupIndex) =>
       group.anyOf.forEach((ref, refIndex) => {
         const at = [index, "item", "binds", "needsWorn", groupIndex, "anyOf", refIndex];
-        if (ref === `${catalog.id}/${entry.id}`) add(at, "An item's binding needs other items worn, not itself");
+        if (ref === `${catalog.id}/${entry.id}`) add(at, "An item's binding must need other worn items, not itself");
         else if (readable(ref) && !itemsByRef.has(ref)) add(at, `Unknown item "${ref}"`);
       }),
     );
@@ -25681,7 +25787,10 @@ export function rulesetCatalogEntryIssues(
         }
       }
       if (typeof chance.atMost === "number" && chance.atMost > chance.sides)
-        add([index, "mechanics", "chance", "atMost"], "A chance of more than its die can show always works");
+        add(
+          [index, "mechanics", "chance", "atMost"],
+          "This chance is higher than its die can show, so it would always succeed. Lower the number or use a bigger die",
+        );
     }
     entry.mechanics?.attackRows?.forEach((rule, ruleIndex) => {
       for (const [key, ref] of [
@@ -25940,7 +26049,7 @@ export function rulesetCatalogEntryIssues(
       const pool = definition.sheet.live.pools.find((entry) => entry.id === mechanics.restore!.pool);
       const health = definition.combat?.health ?? definition.battle?.health;
       if (pool && health && "pool" in health && health.pool === pool.id) {
-        add([index, "mechanics", "restore", "pool"], "Health comes back with a heal, not a restore");
+        add([index, "mechanics", "restore", "pool"], "Use a heal to restore health, not a restore");
       }
     }
     mechanics?.cost?.forEach((cost, costIndex) => {
@@ -25973,7 +26082,7 @@ export function rulesetCatalogEntryIssues(
       if (!mechanics.area)
         add([index, "mechanics", "dividedAmong"], '"dividedAmong" splits among those an "area" catches');
       if (mechanics.attackRoll || mechanics.save)
-        add([index, "mechanics", "dividedAmong"], "A split amount is rolled with no attack roll or save");
+        add([index, "mechanics", "dividedAmong"], "A split amount can't have an attack roll or save");
     }
     // What a failure by a margin puts on (1.592), the sheet's conditions too.
     mechanics?.save?.failedBy?.applies.forEach((applies, appliesIndex) => {
@@ -26088,9 +26197,9 @@ export function rulesetCatalogEntryIssues(
           if (face === undefined) continue;
           const min = resolution[key]?.min;
           if (min === undefined) {
-            add([...path, key], `This ruleset gives resolution.${key} no min, so no check may move it`);
+            add([...path, key], `This ruleset gives resolution.${key} no min, so no check can change it`);
           } else if (face < min || face > resolution.die.sides) {
-            add([...path, key], `This ruleset lets a check move ${key} from ${min} to ${resolution.die.sides}`);
+            add([...path, key], `This ruleset only lets a check change ${key} from ${min} to ${resolution.die.sides}`);
           }
         }
       }
@@ -26594,7 +26703,8 @@ export function rulesetCatalogEntryIssues(
       }
     }
     if (mechanics?.amountAdd) {
-      if (!mechanics.amount) add([index, "mechanics", "amountAdd"], "amountAdd adds to an amount: give the amount too");
+      if (!mechanics.amount)
+        add([index, "mechanics", "amountAdd"], "amountAdd adds to an amount, so set the amount too");
       for (const refIssue of rulesetValueRefIssues(mechanics.amountAdd, names, names.derived, false)) {
         add([index, "mechanics", "amountAdd", refIssue.key], refIssue.message);
       }

@@ -243,7 +243,7 @@ export function builderChoicesIssues(
         const [catalogIndex, index] = placeOf.get(top.entry) ?? [-1, -1];
         add(
           ["catalogs", catalogIndex, "entries", index, "grants", "entries", "add", edge.addIndex, "stacks"],
-          "A stacked grant whose entries give back the entry that gives them never ends",
+          "These stacked grants give back the entry that gives them, so they would never end",
         );
       } else if (!walked.has(edge.next)) {
         walked.set(edge.next, "open");
@@ -374,7 +374,7 @@ export function builderChoicesIssues(
               ),
           )
       ) {
-        add(at, "A choice count cannot depend on unread later catalog files");
+        add(at, "A choice count can't depend on catalog files that are read later");
       }
       for (const writes of changes.slice(index)) {
         for (const key of Object.keys(reads) as (keyof typeof reads)[])
@@ -400,7 +400,7 @@ export function builderChoicesIssues(
           if (other.kind !== "spend") return;
           for (const key of Object.keys(reads) as (keyof typeof reads)[])
             if ([...reads[key]].some((id) => changes[otherIndex]![key].has(id)))
-              add(at, "Spending budgets and conditions cannot read purchased targets");
+              add(at, "Spending budgets and conditions can't read purchased targets");
         });
       };
       checkSpendRead(definition.sheet.builder?.pools?.find((pool) => pool.id === step.pool)?.budget, [...path, "pool"]);

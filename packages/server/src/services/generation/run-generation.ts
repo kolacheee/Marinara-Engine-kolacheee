@@ -13997,10 +13997,15 @@ export function createGenerationRunner(
                   baseSnapshot: latest,
                 });
               if (!tx) sendSseEvent(reply, { type: "game_state_patch", data: patch });
-            } else if (!tx && onlyItsMinutes)
+            } else if (!tx && onlyItsMinutes && latestRow) {
               // No row to write, but the clock on the screen still moves (playtest N111, 2027-01-02: it stood 15 minutes
               // behind until the page was loaded again).
-              sendSseEvent(reply, { type: "game_state_patch", data: { time: formatGameTime(rowClock) } });
+              const patch = applyTrackerFieldLocksToGameStatePatch(
+                { time: formatGameTime(rowClock) },
+                parseGameStateRow(latestRow as Record<string, unknown>),
+              );
+              if (patch.time) sendSseEvent(reply, { type: "game_state_patch", data: patch });
+            }
             if (!tx && passed > 0) {
               const ownLive = async () =>
                 parseStoredRulesetLive(
