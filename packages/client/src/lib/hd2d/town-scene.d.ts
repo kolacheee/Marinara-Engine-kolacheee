@@ -194,7 +194,7 @@ export interface Hd2dRoomHere {
 export interface Hd2dBuildState {
   on: boolean;
   floor: number;
-  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null; tint: string | null } | null;
+  selected: { type: string; label: string; w: number; h: number; flair: string | null; broken: boolean; made: string | null; tint: string | Partial<Record<"frame" | "fabric" | "fabric2" | "trim", string>> | null } | null;
   undo: number;
   redo: number;
   sold: number;
@@ -271,7 +271,8 @@ export interface Hd2dTownApi {
     floor(floor: string | null): boolean;
     wall(finish: string | null): boolean;
     floorTint(hex: string | null): boolean;
-    tint(hex: string | null): boolean;
+    tint(channel: "frame" | "fabric" | "fabric2" | "trim", hex: string | null): boolean;
+    channels(type: string): Array<"frame" | "fabric" | "fabric2" | "trim">;
   };
   roomsHere(): { key: string; floors: Array<{ f: number; rooms: Hd2dRoomHere[] }> } | null;
   /** `day`: the game's day number, for rest days. */

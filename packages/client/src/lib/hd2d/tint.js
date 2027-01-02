@@ -6,21 +6,72 @@ import * as THREE from 'three';
 const made = new Map();
 const hsl = { h: 0, s: 0, l: 0 }, want = { h: 0, s: 0, l: 0 };
 
-/** The material recoloured to `hex` ("#rrggbb"), made once per material and colour. */
-export function tinted(mat, hex) {
-  if (!mat || !hex || (mat.metalness ?? 0) > .35 || ((mat.emissiveIntensity ?? 0) > .4 && mat.emissive?.getHex?.())) return mat;
-  const key = mat.uuid + hex; let out = made.get(key); if (out) return out;
-  out = mat.clone(); new THREE.Color(hex).getHSL(want); mat.color.getHSL(hsl);
-  // a textured face is multiplied by its colour, so it takes the hue light enough for the grain to show through
-  const l = mat.map ? Math.min(.92, .38 + want.l * .62) : Math.min(.95, hsl.l * .35 + want.l * .65);
-  out.color.setHSL(want.h, want.s, l); made.set(key, out); return out;
+/** The colour channels a piece's parts fall into (owner 2027-01-02: a recoloured bed must not turn one dark square):
+ *  `frame` the wood, stone or body, `fabric` the main cloth (a coverlet, a seat), `fabric2` the pale cloth beside it
+ *  (pillows, sheets, linen), `trim` metal fittings and gilt or painted stripes. Lamps and glowing parts
+ *  belong to none and keep their colour. */
+export const CHANNELS = ['frame', 'fabric', 'fabric2', 'trim'];
+const FABRIC = /cloth|linen|sack|silk|felt|fur|carpet|rug|wool|leather|straw|rush/i, FRAME = /wood|board|beam|plank|oak|stone|ashlar|brick|plaster|clay|pave|wall/i;
+export function channelOf(mat) {
+  if (!mat) return null;
+  if ((mat.emissiveIntensity ?? 0) > .4 && mat.emissive?.getHex?.()) return null;
+  if ((mat.metalness ?? 0) > .35) return 'trim';
+  if (mat.opacity < .9) return null;   // glass
+  const name = mat.map?.__name || mat.map?.name || '';
+  mat.color.getHSL(hsl);
+  const pale = hsl.s < .35 && hsl.l > .55;
+  if (FABRIC.test(name)) return pale || /linen/.test(name) && hsl.s < .2 ? 'fabric2' : 'fabric';
+  if (FRAME.test(name)) return 'frame';
+  // untextured parts: browns and near-blacks are the frame, pale cloth is the second fabric, gold and bright yellow
+  // stripes are trim, anything else coloured is the main cloth
+  if (hsl.h > .1 && hsl.h < .17 && hsl.s > .5 && hsl.l > .4) return 'trim';
+  if (hsl.l < .14 || (hsl.h > .02 && hsl.h < .14 && hsl.s < .8 && hsl.l < .62)) return 'frame';
+  return pale ? 'fabric2' : 'fabric';
 }
 
-/** Recolours every part of a model (a group) to `hex`. */
-export function tintModel(m, hex) {
-  if (!m || !hex) return m;
-  m.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map((q) => tinted(q, hex)) : tinted(o.material, hex); });
+/** A texture's grain as light greys around one brightness, so a colour multiplied over it comes out as itself (a brown
+ *  wood texture times white stays brown, times blue goes near black: owner 2027-01-02, "one dark blue square"). */
+const GREY = new Map();
+function greyMap(tex) {
+  const img = tex?.image; if (!img || !img.width) return null;
+  let g = GREY.get(tex.uuid); if (g) return g;
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), px = d.data; let sum = 0; const n = px.length / 4;
+  for (let i = 0; i < px.length; i += 4) sum += px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11;
+  const avg = Math.max(1, sum / n);
+  for (let i = 0; i < px.length; i += 4) { const v = Math.max(0, Math.min(255, Math.round(((px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11) / avg) * 215))); px[i] = px[i + 1] = px[i + 2] = v; }
+  x.putImageData(d, 0, 0);
+  g = new THREE.CanvasTexture(c); for (const k of ['wrapS', 'wrapT', 'magFilter', 'minFilter', 'colorSpace', 'generateMipmaps', 'flipY']) g[k] = tex[k]; g.repeat.copy(tex.repeat); g.offset.copy(tex.offset); g.__name = tex.__name;
+  GREY.set(tex.uuid, g); return g;
+}
+
+/** The material recoloured to `hex` ("#rrggbb"), made once per material and colour. */
+export function tinted(mat, hex) {
+  if (!mat || !hex) return mat;
+  const key = mat.uuid + hex; let out = made.get(key); if (out) return out;
+  out = mat.clone(); new THREE.Color(hex).getHSL(want); mat.color.getHSL(hsl);
+  // a textured face gets its grain in greys and the picked colour itself over it; a plain part keeps a little of its
+  // own lightness so parts of one colour stay told apart
+  const grey = mat.map ? greyMap(mat.map) : null;
+  if (grey) { out.map = grey; out.color.setHSL(want.h, want.s, Math.min(.98, want.l * 1.15 + .05)); }
+  else out.color.setHSL(want.h, want.s, Math.min(.95, hsl.l * .25 + want.l * .75));
+  made.set(key, out); return out;
+}
+
+/** Recolours a model (a group). `tint` is { frame, fabric, trim } colours by channel; an old single colour
+ *  ("#rrggbb") stands for the frame and fabric both. */
+export function tintModel(m, tint) {
+  if (!m || !tint) return m;
+  const by = typeof tint === 'string' ? { frame: tint, fabric: tint, fabric2: tint } : tint;
+  const one = (q) => { const ch = channelOf(q); return ch && by[ch] ? tinted(q, by[ch]) : q; };
+  m.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); });
   return m;
+}
+
+/** Which channels a model has parts in, in CHANNELS order. */
+export function channelsIn(m) {
+  const got = new Set(); m?.traverse((o) => { if (o.isMesh) for (const q of [o.material].flat()) { const ch = channelOf(q); if (ch) got.add(ch); } });
+  return CHANNELS.filter((c) => got.has(c));
 }
 
 /** A wall finish's picture: light greys a colour multiplies, drawn in the game's pixel size (32 to a cell). */

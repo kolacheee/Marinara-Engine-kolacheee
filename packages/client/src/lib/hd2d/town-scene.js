@@ -26,6 +26,8 @@ import { whyNot as whyNotPiece, pieceAt, movePiece, sellPiece, snapshot, restore
 import { buildingCataloguePiece, buildingPieceMovable } from '@marinara-engine/shared';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM, PROP } from './interior.js';
 import { buildInterior, makeWalk, furniturePiece } from './interior3d.js';
+import { CHANNELS, channelsIn } from './tint.js';
+const CHAN = new Map();
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
 import { planGuild, planKeep } from './civic.js';
@@ -3932,7 +3934,10 @@ const api = {
     /** The floor's colour ("#rrggbb"; null: its own). */
     floorTint(hex) { const r = BM && buildRoom(); if (!r) return false; return buildDo(() => { r.floorTint = hex || null; return null; }); },
     /** The selected piece's colour ("#rrggbb"; null: its own). Free, like moving it. */
-    tint(hex) { const sel = BM?.sel; if (!sel) return false; return buildDo(() => { if (hex) sel.tint = hex; else delete sel.tint; return null; }); },
+    tint(channel, hex) { const sel = BM?.sel; if (!sel || !CHANNELS.includes(channel)) return false;
+      return buildDo(() => { const was = typeof sel.tint === 'string' ? { frame: sel.tint, fabric: sel.tint, fabric2: sel.tint } : { ...(sel.tint || {}) }; if (hex) was[channel] = hex; else delete was[channel]; if (Object.keys(was).length) sel.tint = was; else delete sel.tint; return null; }); },
+    /** The colour channels a catalogue or placed piece has parts in (frame, fabric, trim). */
+    channels(type) { if (CHAN.has(type)) return CHAN.get(type); let m = null; try { const c = buildingCataloguePiece(type); m = furniturePiece(opts.kit || null, type, c?.w || 1, c?.h || 1); } catch { m = null; } const out = m ? channelsIn(m) : []; CHAN.set(type, out); return out; },
     label: (type) => PROP[type]?.label || FLAIR_LABELS[type] || type,
     /** Carries the picked piece up or down the stairs (dir 1 or -1): to the same spot on that floor, else where it first
      *  fits in the room above or below, else anywhere on that floor. */
