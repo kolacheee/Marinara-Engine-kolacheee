@@ -1204,6 +1204,7 @@ export function makeWalk(I, tex, opt = {}) {
     if (Ld.moving) { if (!W.trail.length || Math.hypot(W.trail[0][0] - Ld.pos.x, W.trail[0][1] - Ld.pos.y) > .05) W.trail.unshift([Ld.pos.x, Ld.pos.y]); if (W.trail.length > 200) W.trail.length = 200; }
     W.party.slice(1).forEach((C, i) => { const want = (i + 1) * .9; let acc = 0, prev = [Ld.pos.x, Ld.pos.y], tgt = null;
       for (const p of W.trail) { acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; if (acc >= want) { tgt = p; break; } }
+      if (W.rest) tgt = W.rest[i] ?? tgt;   // in a row beside the leader, to perform (town-scene.js)
       const px = C.pos.x, pz = C.pos.y; if (tgt) { const gx = tgt[0] - px, gz = tgt[1] - pz, dd = Math.hypot(gx, gz), st = Math.min(dd, SPEED * 1.25 * dt); if (dd > .02) { C.pos.x += gx / dd * st; C.pos.y += gz / dd * st; if (Math.abs(gx) > .01) C.m.scale.x = gx < 0 ? -1 : 1; } }
       C.moving = C.pos.x !== px || C.pos.y !== pz; });
     W.party.forEach((C, i) => { const up = opt.rise ? opt.rise(C.pos.x, C.pos.y) : 0;   /* a floor that is not level (a ship's raised decks, ship-deck.js): how high it stands here */ C.m.position.set(C.pos.x, up + C.h / 2 - 1 / 32 + stepFigure(C, dt, W.clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, up + .012, C.pos.y + .07); C.m.visible = C.sh.visible = true; });

@@ -3594,8 +3594,12 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
 let heardT = 0, heardAny = false;
 /** The party performs (Hd2dTownApi.perform): { players: [{ i, k }], id } while it does. They stand where they are until it is over. */
 let GIG = null, gigNo = 0;
-function perform(players, crowd) { PLAYING.evening = false; if (!players?.length || !partySheets) { if (GIG) { world?.crowd?.gather?.(null); IN?.folk?.hear?.(null); } GIG = null; setPlaying(null); return false; }
+function perform(players, crowd) { PLAYING.evening = false; if (!players?.length || !partySheets) { if (GIG) { world?.crowd?.gather?.(null); IN?.folk?.hear?.(null); const W = IN ? IN.W : world; if (W) { W.rest = null; W.stood = 0; } } GIG = null; setPlaying(null); return false; }
   const W = IN ? IN.W : world, L = W?.lead; if (!L) return false; GIG = { players, id: 'perform' + ++gigNo }; keys.clear(); L.queue = []; setPlaying(players.map((q) => ({ sheet: partySheets[q.i], k: q.k })));
+  // those who play stand in a row beside the leader, the others behind it
+  { const { x, y } = L.pos, free = (px, py) => !W.hits(px, py, .25) && (IN || Math.abs(W.hAt(px, py) - W.hAt(x, y)) < .3), plays = new Set(players.map((q) => q.i)), taken = [];
+    W.rest = W.party.slice(1).map((C, k) => { const spots = plays.has(k + 1) ? [[1, .1], [-1, .1], [1.9, .25], [-1.9, .25], [.6, -.7], [-.6, -.7]] : [[.6, -.9], [-.6, -.9], [1.6, -.8], [-1.6, -.8], [0, -1.5]];
+      for (const [dx, dy] of spots) { const to = [x + dx, y + dy]; if (taken.some((t) => Math.hypot(t[0] - to[0], t[1] - to[1]) < .7) || !free(...to) || !free(x + dx / 2, y + dy / 2)) continue; taken.push(to); return to; } return null; }); W.stood = 9; }
   if (IN) IN.folk?.hear?.({ x: L.pos.x, z: L.pos.y }); else world.crowd?.gather?.({ x: L.pos.x, y: L.pos.y }, Math.max(2, Math.min(16, crowd || 8))); heardT = 0; return true; }
 function hearMusic(dt) { heardT -= dt; if (heardT > 0) return; heardT = .2; PLAYING.evening = !!IN?.h?.owned && !IN.band && (S.hour >= 18 || S.hour < 2); if (!opts.onMusic) return; const list = [];
   if (GIG) { opts.onMusic([{ id: GIG.id, place: 'party', party: GIG.players[0].i, style: MUSIC, act: GIG.players.map((q) => q.k), seed: 7 + gigNo, level: .95, pan: 0, indoors: !!IN, fresh: true }]); heardAny = true; return; }
