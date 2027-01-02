@@ -342,6 +342,8 @@ export const companyActionSchema = z.discriminatedUnion("action", [
             cells: z.number().int().min(1).max(400),
             paint: z.string().max(20).nullable().optional(),
             floor: z.string().max(20).nullable().optional(),
+            floorTint: z.string().max(20).nullable().optional(),
+            wall: z.string().max(20).nullable().optional(),
           }),
         )
         .max(64)
@@ -1877,11 +1879,16 @@ export function createGameCompany(db: DB) {
               for (const r of action.rooms ?? []) {
                 const was = layout.rooms?.[r.room];
                 // ponytail: the room's size comes from the client's plan (the server has no plan); capped at 400 cells
-                if (r.paint !== undefined && r.paint !== (was?.paint ?? null))
-                  cost += r.paint ? Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday) : 0;
+                // new paint or a new wall finish (or both) costs one painting of the room
+                const painted = r.paint !== undefined && r.paint !== (was?.paint ?? null) ? r.paint : undefined;
+                const walled = r.wall !== undefined && r.wall !== (was?.wall ?? null) ? r.wall : undefined;
+                if (painted || walled) cost += Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday);
                 if (r.floor !== undefined && r.floor !== (was?.floor ?? null))
                   cost += r.floor ? Math.ceil(r.cells * BUILDING_FLOOR_DAYS_PER_CELL * money.everyday) : 0;
-                layout = buildingLayoutWith(layout, r.room, { paint: r.paint, floor: r.floor });
+                // recolouring a floor that stays costs what painting the walls does (my call)
+                else if (r.floorTint !== undefined && r.floorTint !== (was?.floorTint ?? null))
+                  cost += r.floorTint ? Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday) : 0;
+                layout = buildingLayoutWith(layout, r.room, { paint: r.paint, floor: r.floor, floorTint: r.floorTint, wall: r.wall });
               }
               if (cost) pay(cost);
               if (action.yard) layout = { ...layout, yard: [...action.yard] };
