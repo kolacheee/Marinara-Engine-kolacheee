@@ -6,6 +6,8 @@ import {
   SHIP_UPGRADES,
   SHIP_UPGRADE_RESEARCH_AHEAD,
   shipDeck,
+  shipTopDeck,
+  shipLaidOut,
   shipSlotsFree,
   shipUpgradeBuild,
   shipUpgradeName,
@@ -37,6 +39,26 @@ import {
   type GameShip,
   type GameWorld,
   type ShipLine,
+  shipSpaceWeather,
+  shipWeatherDown,
+  shipWeatherWear,
+  shipRooms,
+  companyHomeShip,
+  gameLoyaltyBook,
+  gameReservesFromMetadata,
+  shipAnswer,
+  shipCrewMood,
+  shipMutinyFromMetadata,
+  shipRefusers,
+  SHIP_ANSWERS,
+  shipWatchesFromMetadata,
+  shipWatchOf,
+  SHIP_ANSWER_COST,
+  type ShipAnswer,
+  shipDeckRoomAt,
+  buildingLayoutWith,
+  BUILDING_ROOM_KEY,
+  BUILDING_ROOM_USES,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
@@ -46,6 +68,7 @@ import { GameRouteRefusal } from "./game-request-results.js";
 import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { createOverworld, overworldLabour } from "./overworld.service.js";
+import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameHomeGatherCoins, gameHomeMoney, gameHomePay, gameHomePlayerName } from "./game-homes.service.js";
 import {
   commitGameInventoryChange,
@@ -54,7 +77,7 @@ import {
 } from "./game-inventory.service.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
-import { addMinutes, createInitialTime, formatGameTime, type GameTime } from "./time.service.js";
+import { addMinutes, createInitialTime, formatGameTime, gameTimeMinutes, type GameTime } from "./time.service.js";
 
 export const shipActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("rename"), shipId: z.string().min(1).max(120), name: z.string().max(200) }).strict(),
@@ -76,6 +99,20 @@ export const shipActionSchema = z.discriminatedUnion("action", [
       shipId: z.string().min(1).max(120),
       upgrade: z.enum(SHIP_UPGRADE_IDS),
       by: z.string().max(200).optional(),
+    })
+    .strict(),
+  // mutiny and discipline (ships/mutiny.ts): the captain answers the crew aboard
+  z.object({ action: z.literal("answer"), answer: z.enum(SHIP_ANSWERS) }).strict(),
+  // the watches the crew stand (ships/watches.ts)
+  z.object({ action: z.literal("watches"), count: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
+  // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
+  z
+    .object({
+      action: z.literal("room"),
+      shipId: z.string().min(1).max(120),
+      room: z.string().regex(BUILDING_ROOM_KEY),
+      use: z.enum(BUILDING_ROOM_USES).nullable().optional(),
+      name: z.string().max(200).nullable().optional(),
     })
     .strict(),
 ]);
@@ -111,7 +148,29 @@ export function createGameShips(db: DB) {
     const saved = shipsFromMetadata(meta);
     const ships = shipsSynced(saved, normalizeGameInventoryStacks(meta.gameInventory), line, day);
     if (JSON.stringify(ships) !== JSON.stringify(saved)) await chats.patchMetadata(chatId, { gameShips: ships });
-    return ships;
+    return weathered(chatId, meta, ships);
+  }
+
+  /** The ships after the space weather they have sat in since the last look (shared ships/space-weather.ts): hull worn
+   *  by a debris shower for each hour of it, settled when the company next looks, starts a fight or the weather
+   *  changes. The mark is the weather and the game time it was last settled at. */
+  async function weathered(chatId: string, meta: Record<string, unknown>, ships: GameShip[]) {
+    const weather = shipSpaceWeather(meta);
+    const mark = meta.gameShipWeather as { type: string; at: number } | undefined;
+    const now = gameTimeMinutes((meta.gameTime as GameTime | undefined) ?? createInitialTime());
+    if (!weather) {
+      if (mark) await chats.patchMetadata(chatId, { gameShipWeather: null });
+      return ships;
+    }
+    const hours = mark && mark.type === weather.type ? Math.max(0, (now - mark.at) / 60) : 0;
+    const worn = ships.map((ship) => shipWeatherWear(ship, weather.effects, hours).ship);
+    const changed = worn.some((ship, index) => ship.hull !== ships[index]!.hull);
+    if (changed || !mark || mark.type !== weather.type || mark.at !== now)
+      await chats.patchMetadata(chatId, {
+        gameShipWeather: { type: weather.type, at: now },
+        ...(changed ? { gameShips: worn } : {}),
+      });
+    return worn;
   }
 
   async function where(chatId: string, meta: Record<string, unknown>, world: GameWorld | null) {
@@ -141,6 +200,7 @@ export function createGameShips(db: DB) {
     return {
       port,
       ...(reason ? { reason } : {}),
+      crewMood: await crewMood(chatId, meta, world, !!port),
       // every upgrade the company can research or has, in the setting's words
       research: SHIP_UPGRADE_IDS.map((id) => ({
         id,
@@ -167,6 +227,11 @@ export function createGameShips(db: DB) {
           maxHull: shipMaxHull(ship),
           state: shipState(ship),
           down: (ship.down ?? []).map((system) => shipSystemWords(system, hull.line)),
+          // what the space weather has out while it lasts (no repair: it comes back when the weather passes)
+          weatherDown: shipWeatherDown(ship, shipSpaceWeather(meta)?.effects ?? null).map((system) =>
+            shipSystemWords(system, hull.line),
+          ),
+          ...(shipSpaceWeather(meta) ? { weather: shipSpaceWeather(meta)!.type } : {}),
           mounts: hull.mounts,
           gun: SHIP_LINE_INFO[hull.line].gun,
           crew: hull.crew,
@@ -177,8 +242,28 @@ export function createGameShips(db: DB) {
           ...(sell !== null && money ? { sell, sellSaid: worldHomeSaid(sell, money.family) } : {}),
           ...(yard !== null && money ? { yard, yardSaid: worldHomeSaid(yard, money.family) } : {}),
           slotsFree: shipSlotsFree(ship),
-          // the deck below, walked like a building's rooms (shared ships/interior.ts)
-          deck: shipDeck(ship),
+          // the deck below and the top deck, walked like a building's rooms (shared ships/interior.ts, topdeck.ts), each
+          // room called what the player named it
+          deck: shipLaidOut(ship, shipDeck(ship), "room"),
+          top: shipLaidOut(ship, shipTopDeck(ship), "top"),
+          // every room aboard for build mode's Rooms list: its layout key, the fit-out's name and the player's, its use,
+          // and the pieces standing in it
+          roomsAboard: [
+            { f: 0, deck: shipDeck(ship), prefix: "room" },
+            { f: 1, deck: shipTopDeck(ship), prefix: "top" },
+          ].map(({ f, deck, prefix }) => ({
+            f,
+            rooms: shipRooms(ship, deck, prefix).map((room, index) => ({
+              key: room.key,
+              kind: room.use,
+              name: room.fitted,
+              label: room.named ? room.name : null,
+              use: room.chosen ? room.use : null,
+              pieces: [...deck.furniture, ...(deck.fittings ?? [])]
+                .filter((piece) => shipDeckRoomAt(deck, piece.x, piece.y) === index)
+                .map((piece) => piece.kind),
+            })),
+          })),
           upgrades: SHIP_UPGRADE_IDS.map((id) => {
             const plan = shipUpgradeBuild(ship, id, researched);
             return {
@@ -208,6 +293,11 @@ export function createGameShips(db: DB) {
     const world = await loadGameWorld(db, chatId, meta);
     const ships = await synced(chatId, meta, world);
     if (action.action === "research") return research(chatId, meta, world, action.upgrade, action.by);
+    if (action.action === "answer") return answer(chatId, meta, world, action.answer);
+    if (action.action === "watches") {
+      await chats.patchMetadata(chatId, { gameShipWatches: { count: action.count } });
+      return { saved: true, count: action.count };
+    }
     const ship = ships.find((each) => each.id === action.shipId);
     if (!ship) return new GameRouteRefusal(404, { error: "The company has no such ship." });
     if (action.action === "rename") {
@@ -216,6 +306,17 @@ export function createGameShips(db: DB) {
         gameShips: shipsFromMetadata(current).map((each) => (each.id === ship.id ? { ...each, name } : each)),
       }));
       return { saved: true, name };
+    }
+    if (action.action === "room") {
+      let layout = ship.layout;
+      await chats.patchMetadata(chatId, (current) => ({
+        gameShips: shipsFromMetadata(current).map((each) => {
+          if (each.id !== ship.id) return each;
+          layout = buildingLayoutWith(each.layout, action.room, { use: action.use, name: action.name });
+          return { ...each, layout };
+        }),
+      }));
+      return { saved: true, layout };
     }
     if (action.action === "repair") return repair(chatId, meta, world, ship, action.by);
     const { port, reason } = await where(chatId, meta, world);
@@ -540,6 +641,108 @@ export function createGameShips(db: DB) {
     if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
     if (refused) return new GameRouteRefusal(409, { error: refused });
     return { line, inventory: committed.stacks };
+  }
+
+  /** The crew living aboard (everyone in the company not posted to a place), when the company has a ship. */
+  const crewAboard = (meta: Record<string, unknown>, player: string | null) => {
+    if (!companyHomeShip(meta)) return [];
+    const posted = new Set(
+      gameReservesFromMetadata(meta)
+        .filter((r) => r.post.kind === "place")
+        .map((r) => r.name),
+    );
+    return gameCompanionNames(meta, player).filter((name) => !posted.has(name));
+  };
+  const dayOf = (meta: Record<string, unknown>) =>
+    Math.floor(((meta.gameTime as GameTime | undefined) ?? createInitialTime()).day ?? 0);
+
+  /** The crew's mood for the Ships tab: how they stand, who leads the grumbling, and what the captain can answer. */
+  async function crewMood(chatId: string, meta: Record<string, unknown>, world: GameWorld | null, port: boolean) {
+    const crew = crewAboard(meta, await gameHomePlayerName(db, chatId));
+    if (!crew.length) return null;
+    const held = shipMutinyFromMetadata(meta);
+    const book = gameLoyaltyBook(meta);
+    const mood = shipCrewMood(book, crew);
+    const money = await gameHomeMoney(db, chatId);
+    const dayFood =
+      world && money
+        ? ((await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday)
+        : null;
+    const day = dayOf(meta);
+    const watches = shipWatchesFromMetadata(meta);
+    return {
+      watches: watches.count,
+      // who stands which watch, in turn down the crew
+      watch: Object.fromEntries(crew.map((name) => [name, shipWatchOf(watches, crew, name)])),
+      mood: held.mood,
+      mean: mood.mean,
+      ringleader: mood.ringleader,
+      refusing: [...shipRefusers(meta, book, crew, day)],
+      answered: held.answered === day,
+      answers: SHIP_ANSWERS.map((id) => {
+        const cost = SHIP_ANSWER_COST[id];
+        const price = cost.food && dayFood && money ? Math.max(1, Math.round(cost.food * dayFood * crew.length)) : 0;
+        return {
+          id,
+          ...(price && money ? { price: worldHomeSaid(price, money.family) } : {}),
+          ...(cost.port && !port ? { refused: "port" as const } : {}),
+        };
+      }),
+    };
+  }
+
+  async function answer(chatId: string, meta: Record<string, unknown>, world: GameWorld | null, answered: ShipAnswer) {
+    if (await gameFightOn(db, chatId, meta)) return new GameRouteRefusal(409, { error: "Finish the fight first." });
+    const player = await gameHomePlayerName(db, chatId);
+    const crew = crewAboard(meta, player);
+    if (!crew.length) return new GameRouteRefusal(409, { error: "Nobody lives aboard the company's ship." });
+    const day = dayOf(meta);
+    const held = shipMutinyFromMetadata(meta);
+    if (held.answered === day) return new GameRouteRefusal(409, { error: "You have already answered the crew today." });
+    const cost = SHIP_ANSWER_COST[answered];
+    if (cost.port && !(await where(chatId, meta, world)).port)
+      return new GameRouteRefusal(409, { error: "Shore leave needs a port." });
+    const money = cost.food ? await gameHomeMoney(db, chatId) : null;
+    if (cost.food && !money) return new GameRouteRefusal(409, { error: "This game has no money to pay for that." });
+    const dayFood =
+      money && world
+        ? ((await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday)
+        : 0;
+    const price = money ? Math.max(1, Math.round(cost.food * dayFood * crew.length)) : 0;
+    const roll =
+      ([...`${chatId}:${day}`].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7) % 1000) / 1000;
+    const navy = /\b(navy|naval|admiralty|patrol|coast ?guard|fleet)\b/i.test(
+      JSON.stringify((meta.gameSetupConfig as Record<string, unknown> | undefined) ?? {}),
+    );
+    const done = shipAnswer(held, gameLoyaltyBook(meta), crew, answered, day, { roll, navy });
+    let refused: string | null = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      let next = stacks;
+      const journal: Array<{ item: string; action: "used"; quantity: number }> = [];
+      if (price && money) {
+        const paid = gameHomePay(stacks, money, price);
+        if (!paid.ok) {
+          refused = `That costs ${worldHomeSaid(price, money.family)}, and the party can't pay it.`;
+          return { stacks, journal: [], value: null };
+        }
+        next = paid.stacks;
+        for (const each of paid.paid) journal.push({ item: each.name, action: "used", quantity: each.count });
+      }
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks: next,
+        journal,
+        value: null,
+        metadata: {
+          gameLoyalty: done.book,
+          gameShipMutiny: done.held,
+          gameActsPending: { ...pending, lines: [...pending.lines, done.line].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    return { line: done.line, worked: done.worked, mood: done.held.mood };
   }
 
   return { view, act };

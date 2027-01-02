@@ -176,6 +176,7 @@ import {
   storyNightMends,
   storyNightWakes,
   hoursBesideWalk,
+  toldBesideRest,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -187,6 +188,7 @@ import {
   overworldMeans,
   OVERWORLD_RESTED,
   OVERWORLD_WORKED,
+  overworldRestedMinutes,
 } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
@@ -13775,9 +13777,7 @@ export function createGenerationRunner(
                   // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
                   // (a few minutes told are what came after it: the walk to town, Pathfinder playtest N53)
                   turnToldActs?.lines.some((line) => OVERWORLD_RESTED.test(line))
-                  ? turnHoursTold < 4 * 60
-                    ? turnHoursTold
-                    : 0
+                  ? toldBesideRest(turnHoursTold, overworldRestedMinutes(turnToldActs.lines))
                   : turnHoursMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
                     ? turnHoursMinutes
                     : turnShiftMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
@@ -14361,8 +14361,6 @@ export function createGenerationRunner(
           if (!roomGame && savedMsg?.id) {
             try {
               await saveTurnClock(chats, savedMsg.id, savedSwipeIndex ?? 0);
-              if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
-                await createOverworld(db).overworldFedByStory(input.chatId);
               if (chatMode === "game" && turnWorld && turnPlaceTold)
                 await createOverworld(db).overworldTownTold(
                   input.chatId,
@@ -14963,6 +14961,15 @@ export function createGenerationRunner(
                   );
                 }
               }
+            }
+          }
+
+          // (once the reply's own finds are in the bags: the pack it found is the pack it ate)
+          if (!roomGame && savedMsg?.id && chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse)) {
+            try {
+              await createOverworld(db).overworldFedByStory(input.chatId, fullResponse);
+            } catch (err) {
+              logger.error(err, "[generate] Could not keep a told meal for chat %s", input.chatId);
             }
           }
 

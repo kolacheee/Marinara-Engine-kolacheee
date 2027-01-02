@@ -14,4 +14,8 @@ if (import.meta.env?.DEV && typeof performance !== "undefined" && typeof perform
     }
   }) as typeof performance.measure;
 }
+// React compares every changed prop of every render for its "Components" timing track, whether anybody records or not. At
+// the start of a game's next session, with seven hundred chats in the list and thirty tabs open, those comparisons took
+// 14 GB and the page crashed (N104, 2027-01-02). Without console.timeStamp React keeps no such track.
+if (import.meta.env?.DEV && typeof console !== "undefined") (console as { timeStamp?: unknown }).timeStamp = undefined;
 export {};

@@ -66,6 +66,8 @@ const LOOKS = {
   mansion: { tint: 0xd8ccc0, ground: H('m/floor_wood'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x8a8680, wall: H('m/plaster_cream'), wallTint: 0xd8cebe, water: 0x2a5a78, growth: 'column', side: H('stone_block'), indoor: true },
   dungeon: { ground: H('m/floor_worn'), ruin: H('m/floor_hall'), rock: O('limestone'), rockTint: 0x7a7670, wall: H('ashlar'), wallTint: 0x9a928a, water: 0x2a5a60, growth: 'crystal', side: H('crypt_stone'), indoor: true, dark: true },
   cave: { ground: G('rock_dark'), tint: 0xecd4b4, ruin: G('scree'), rock: O('limestone'), rockTint: 0x7a8090, wall: O('space/rock_a'), water: 0x2a5a78, growth: 'crystal', side: O('space/rock_a'), indoor: true, dark: true },
+  // the open deck of a ship on the water
+  afloat: { ground: H('m/floor_wood'), tint: new THREE.Color(2.3, 2.5, 2.6), ruin: H('m/floor_wood'), rock: H('m/floor_wood'), wall: H('m/floor_wood'), wallTint: 0xb08c60, water: 0x1f5f86, growth: null, side: H('m/floor_wood') },
   spaceship: { ground: () => extTex('space/deck'), groundTint: 0xc8ccd4, ruin: () => extTex('space/panel_steel'), rock: O('space/hull_b'), wall: O('space/hull_a'), water: 0x40c8e0, growth: 'console', side: O('space/hull_b'), indoor: true },
 };
 /** The green outdoor battlefields a wasteland setting draws as its own: dry, dead and cracked. */
@@ -79,6 +81,7 @@ const COVER = {
   dungeon: { light: ['crate', 'barrel', 'crate_sacks', 'brazier'], heavy: ['rubble', 'bones', 'tomb'], solid: ['column'] },
   ruins: { light: null, heavy: null, solid: ['column', 'statue'] },
   spaceship: { light: null, heavy: ['crate', 'pallet'], solid: null },
+  afloat: { light: ['barrel', 'crate_sacks', 'crate'], heavy: ['crate', 'barrel'], solid: ['barrel'] },
   town: { light: ['hay', 'barrel', 'crate_sacks', 'planter', 'woodpile'], heavy: ['crate', 'barrel', 'crate_sacks'], solid: null },
 };
 /** A dungeon set's own prop slots used as cover, by set: light cover, heavy cover, solid (slot 5, the way out,
@@ -236,6 +239,7 @@ export async function mountBoard3d(host, opts = {}) {
     // 2027-01-02: a storehouse in Joseon was a half-timbered hall with dining chairs)
     const roomOf = { building_manor: 'mansion', building_temple: 'castle' }[b.place?.dungeonSet];
     if (roomOf && ROOMS[roomOf]?.[b.place?.kit ?? interiorKitFor(b.place?.family, b.place?.kitId)]) b = { ...b, environment: roomOf, place: { ...b.place, dungeonSet: null } };
+    if (b.place?.afloat && !b.place.dungeonSet) b = { ...b, environment: 'afloat', place: { ...b.place, town: false } };
     const D = b.place?.dungeonSet ? dungeonLook(b.place.dungeonSet, b.place.kitId, b.place.dungeonStyle ? { id: b.place.dungeonStyle } : undefined) : null, UG = D && belowOf(D, b.place.dungeonSet);
     const town = !D && (b.environment === 'city' || (b.place?.town && (b.environment !== 'water' || b.open) && !['castle', 'mansion', 'dungeon', 'cave', 'spaceship', 'forest', 'swamp', 'mountains', 'volcanic'].includes(b.environment)));   // (a fight in the town's mansion is in its hall, not in the street; one in the woods beside the last town is in the woods)
     setKitPeriod(b.place?.family === 'jazz_age' ? 'twenties' : null);
@@ -272,7 +276,9 @@ export async function mountBoard3d(host, opts = {}) {
     // mountains and ruins it is rock (drawn as dim floor it read as a square to stand on)
     // out on a ship's hull (space playtest, 2027-01-01): plating under the stars, no walls round it and nothing above
     const hull = !D && b.environment === 'spaceship' && b.weather?.exposure === 'exposed';
-    const offMap = (c) => !c.outside ? c : town || hull ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
+    // aboard a ship at sea (playtest, 2027-01-02: boarders were fought off on a meadow): planks inside a rail, and the sea
+    const afloat = b.environment === 'afloat';
+    const offMap = (c) => !c.outside ? c : town || hull || afloat ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
       : D?.cave || ['cave', 'mountains', 'snow', 'ruins', 'volcanic', 'desert', 'wasteland'].includes(b.environment) ? { ...c, terrain: 'rock', solid: true, outside: false, off: true, height: 0 } : null;
     const { cx, cy, hcx, hcy } = cellCenters(HX, W, H, R3);   // cell centres in board space
     const top = (c) => c ? (c.terrain === 'water' ? -.2 : c.height * BOARD3D_LIFT) : 0;
@@ -768,7 +774,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         const l = new THREE.PointLight(0xff7a30, 3.2, 3.6, 1.5); l.position.set(hcx(c), hcy(c), .5); g.add(l); } }
     // ---------- the place round the board: its ground carried on past the edge and darkening away, with what stands
     // there (a wood's edge, the room's walls, the street's houses), so the board is a patch of a place, not a slab in the dark
-    { const A = hull ? 1.6 : 5, X0 = -W / 2 - A, X1 = W / 2 + A, Y0 = -H / 2 - A, Y1 = H / 2 + A;
+    { const A = hull ? 1.6 : afloat ? .5 : 5, X0 = -W / 2 - A, X1 = W / 2 + A, Y0 = -H / 2 - A, Y1 = H / 2 + A;
       const ap = new THREE.PlaneGeometry(X1 - X0, Y1 - Y0, (W + 2 * A) * 2, (H + 2 * A) * 2); ap.translate(0, 0, 0);
       const p = ap.attributes.position, uv = ap.attributes.uv, col = new Float32Array(p.count * 3);
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k); uv.setXY(k, (x + UO[0]) / (look.span || 4), (y + UO[1]) / (look.span || 4));
@@ -786,6 +792,14 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         if (sides) for (let y = 0; y < H; y += step) for (const x of [-1, -2, W, W + 1]) { const c = out(x + (jit ? (x < 0 ? -1 : 1) * j(x, y, 3) * .3 : 0), y + (j(x, y, 4) - .5) * .8); c.ix = x; c.iy = y; fn(c, x * 13 + y * 3); } };
       const indoor = !!D || look.indoor;
       if (hull) { /* nothing stands off the plating */ }
+      else if (afloat) {
+        const seaM = new THREE.MeshStandardMaterial({ color: 0x1f5f86, roughness: .55, metalness: .1 }), sea = new THREE.Mesh(new THREE.PlaneGeometry(W + 60, H + 60), seaM); sea.position.z = -.9; g.add(sea);
+        const railM = mat(look.ground(), { color: 0x8a6238 }), dry = (c) => c && !c.outside && c.terrain !== 'water';
+        const beam = (x, y, w, d, z, h) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), railM); o.position.set(x, y, z + h / 2); o.castShadow = o.receiveShadow = true; g.add(o); };
+        // the rail runs round the planks, not before the front row, where it would hide who stands there
+        for (const c of b.cells) { if (!dry(c)) continue; const x = hcx(c), y = hcy(c), off = b.open ? .5 : .9;
+          const north = C(c.x, c.y - 1); if (!north || (b.open && !dry(north))) { beam(x, y + off, 1.02, .1, .42, .08); beam(x, y + off, 1.02, .05, 0, .3); beam(x - .4, y + off, .09, .09, 0, .44); }
+          if (!b.open) for (const s of [-1, 1]) if (!C(c.x + s, c.y)) { beam(x + s * .9, y, .1, 1.02, .42, .08); beam(x + s * .9, y, .05, 1.02, 0, .3); beam(x + s * .9, y, .09, .09, 0, .44); } } }
       else if (town) {
         // Three-cell facades share the cars' scale. Their nearest edge stays outside the board;
         // on-board cover remains in its original cells, with no changes to layout or picking.
@@ -936,7 +950,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     // the mood: what the board fades into, the grade, what drifts in the air over it
     const moodKey = town ? 'city' : D ? (D.cave ? 'cave' : D.station ? 'spaceship' : 'dungeon') : b.environment;
     tilts.forEach((t) => { t.uniforms.amount.value = b.open ? 0 : 1.5; });   // (scenery is sharp to its edges: figures and cards stand all over it)
-    const mood = hull ? { bg: 0x020308, lo: [.84, .92, 1.14], hi: [1.02, 1.02, 1.04], air: null } : MOOD[townKit === 'cyber' ? 'cyber' : haunt ? 'haunted' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
+    const mood = afloat ? { ...MOOD.default, bg: 0x17455f, air: null } : hull ? { bg: 0x020308, lo: [.84, .92, 1.14], hi: [1.02, 1.02, 1.04], air: null } : MOOD[townKit === 'cyber' ? 'cyber' : haunt ? 'haunted' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
     if (grade) { grade.uniforms.lo.value.set(...mood.lo); grade.uniforms.hi.value.set(...mood.hi); }
     { const wt = !D && !look.indoor && b.weather?.exposure !== 'sheltered' ? b.weather?.type : null;
       const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : wintry ? (frozen ? 'snow' : MOOD.default.air) : mood.air, A2 = AIR[kind], n = !A2 || opts.low || (b.open && ['snow', 'blizzard', 'sandstorm'].includes(wt)) ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : wt === 'snow' ? 2 : 1)), flakes = wt === 'snow' || wt === 'blizzard';

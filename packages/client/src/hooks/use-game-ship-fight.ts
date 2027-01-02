@@ -33,6 +33,8 @@ export interface ShipFightAnswer {
   /** The turn's ship fight was fought and closed. */
   done?: boolean;
   offer: { messageId: string; ship: string; vessels: string } | null;
+  /** The kind of ship the company fights in, for words that fit it (space has no sea). */
+  line?: string | null;
   crew: Array<{ name: string; skills: Record<string, number> }>;
 }
 

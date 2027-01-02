@@ -619,34 +619,57 @@ const TAB_KIND_KEYS: Partial<Record<OverhaulTab["kind"], string>> = {
 };
 
 // Every shown tab's plain label (and the label with its kind), so a tab can tell when another one reads the same.
-type PublishedTabLabel = { label: string; withKind: string; order: string; count: number };
+const NO_CHATS: Chat[] = [];
+const ownChats = new WeakMap<Chat, Chat[]>();
+/** What a tab of the strip is drawn from: its own chat alone, the same list for as long as that chat is the same. The
+ *  whole list drew every tab anew whenever any chat changed (a second session's start stopped the page, 2027-01-02). */
+export function chatsOfTab(tab: OverhaulTab, chats: Chat[]): Chat[] {
+  const chat = tab.kind === "chat" ? chats.find((entry) => entry.id === tab.id) : undefined;
+  if (!chat) return NO_CHATS;
+  let own = ownChats.get(chat);
+  if (!own) ownChats.set(chat, (own = [chat]));
+  return own;
+}
+
+type PublishedTabLabel = { same: string; label: string; withKind: string; order: string; count: number };
 const tabLabels = new Map<string, PublishedTabLabel>();
 const tabLabelListeners = new Set<() => void>();
 function subscribeTabLabels(listener: () => void) {
   tabLabelListeners.add(listener);
   return () => tabLabelListeners.delete(listener);
 }
+// (once for all the tabs of one render: told one by one, each of thirty tabs asked all thirty again for every other)
+let tabLabelsChanged = false;
+function tellTabLabels() {
+  if (tabLabelsChanged) return;
+  tabLabelsChanged = true;
+  queueMicrotask(() => {
+    tabLabelsChanged = false;
+    tabLabelListeners.forEach((listener) => listener());
+  });
+}
+const sameLabel = (label: string) => label.trim().toLowerCase();
 function publishTabLabel(key: string, label: string, withKind: string, order: string) {
   const entry = tabLabels.get(key);
   if (entry && entry.label === label && entry.withKind === withKind && entry.order === order) entry.count += 1;
-  else tabLabels.set(key, { label, withKind, order, count: 1 });
-  tabLabelListeners.forEach((listener) => listener());
+  else tabLabels.set(key, { same: sameLabel(withKind), label, withKind, order, count: 1 });
+  tellTabLabels();
   return () => {
     const current = tabLabels.get(key);
     if (!current) return;
     current.count -= 1;
     if (current.count <= 0) tabLabels.delete(key);
-    tabLabelListeners.forEach((listener) => listener());
+    tellTabLabels();
   };
 }
 /** 0: no other tab reads the same. 1: show the kind. 2+: the kind clashes too, so this is its number by order. */
 function tabLabelClash(key: string, label: string, withKind: string, order: string): number {
-  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
   if (!label.trim()) return 0;
+  const same = sameLabel(withKind);
   let before = 0;
   let twin = false;
   for (const [otherKey, entry] of tabLabels) {
-    if (otherKey === key || !same(entry.withKind, withKind)) continue;
+    if (otherKey === key || entry.same !== same) continue;
     twin = true;
     if (entry.order < order || (entry.order === order && otherKey < key)) before += 1;
   }

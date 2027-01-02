@@ -21,6 +21,8 @@ import {
   COMPANY_STANDING_START,
   COMPANY_TRADE_SPECS,
   companyBusinessDay,
+  companyBusinessMusic,
+  COMPANY_MUSIC_DRAW,
   companyBusinessSeats,
   companyServeCapacity,
   companyDrinkLaw,
@@ -32,6 +34,13 @@ import {
   companyMenuStation,
 } from "./game-business.js";
 import { companyHerdTend } from "./game-livestock.js";
+import {
+  companyBathDay,
+  companyBathExtras,
+  companyBathFuel,
+  companyBathScented,
+  companySaunaPowered,
+} from "./game-business-baths.js";
 import {
   COMPANY_USE_TASTES,
   companyGoodTags,
@@ -777,7 +786,13 @@ export function companyJobDay(args: {
       menu.special && items.includes(menu.special.toLowerCase())
         ? menu.special.toLowerCase()
         : companySpecialToday(items, stocked, diners, tagsOf);
+    // a bathhouse's extra rooms: more customers and places to bathe; a sauna burns firewood where there is no power
+    const bathing = business.trade === "bathhouse";
+    const bathFuel = stash.items.find((s) => !s.holder && s.quantity > 0 && companyBathFuel(s.name));
+    const bath = bathing ? companyBathDay(business, { family: world.family, fuel: !!bathFuel }) : null;
     const result = companyBusinessDay({
+      // live music on a day someone serves (owner 2027-01-02): more customers
+      ...((bath?.draw ?? 1) * COMPANY_MUSIC_DRAW[companyBusinessMusic(business)] !== 1 ? { draw: (bath?.draw ?? 1) * COMPANY_MUSIC_DRAW[companyBusinessMusic(business)] } : {}),
       ...(menued
         ? {
             menu: {
@@ -804,7 +819,8 @@ export function companyJobDay(args: {
       // builders in the house take half the room
       seats: Math.round(
         (companyBusinessSeats(business.kind, business.upgrades?.comfort ?? 0) +
-          companyRoomsGive(companyBuildingShape(business)).seats) *
+          companyRoomsGive(companyBuildingShape(business)).seats +
+          (bath?.seats ?? 0)) *
           (business.works ? 0.5 : 1),
       ),
       // drink kept in a cellar ages into something better
@@ -826,6 +842,27 @@ export function companyJobDay(args: {
     });
     business.standing = result.standing;
     business.lastServed = result.served;
+    if (bath) {
+      if (bath.sauna && bathFuel && !companySaunaPowered(world.family)) takeFrom(stash, bathFuel.name, 1);
+      // scented and private baths: dearer baths among the day's, each scented one using a scented good from the store
+      const scents = stash.items.filter((s) => !s.holder && s.quantity > 0 && companyBathScented(s.name));
+      const extra = companyBathExtras(business, {
+        services: result.services,
+        worth: (spec.service?.worth ?? 0.3) * (1 + 0.1 * Math.max(0, (service ?? 1) - 1)) * place.dayFood,
+        scentedStock: scents.reduce((sum, s) => sum + s.quantity, 0),
+        rank: place.rank ?? 0,
+        roll: roll(1, 41),
+      });
+      let use = extra.scented;
+      for (const s of scents) {
+        if (use <= 0) break;
+        const n = Math.min(use, s.quantity);
+        takeFrom(stash, s.name, n);
+        use -= n;
+      }
+      result.earned += Math.round(extra.earned);
+      business.bathDay = { scented: extra.scented, private: extra.private, sauna: bath.sauna };
+    }
     if (menued) companyMenuAfter(menu, day, result, spec.bored ?? 1, items, spec.each);
     // the hands are paid for the day whatever it brought, and a raid's fine is paid from the till
     const wages = Math.round(hands * COMPANY_HAND_WAGE * place.dayFood);

@@ -16,7 +16,7 @@ const seeded = (text) => { let h = 2166136261; for (const c of text) h = Math.im
 const INDOOR = ['castle', 'mansion', 'dungeon', 'spaceship'];
 /** Where the ground meets the back wall, the houses or the wood's edge, down from the picture's top: in squares for
  *  what has a height of its own (so it fills the picture above), in shares of the picture for open country. */
-const LINE = { room: { squares: 2 }, town: { squares: 2.2 }, wild: { share: 0.2 }, hull: { share: 0.2 } };
+const LINE = { room: { squares: 2 }, town: { squares: 2.2 }, wild: { share: 0.2 }, hull: { share: 0.2 }, afloat: { share: 0.24 } };
 
 /** What stands behind the fighters out of doors, front to back. near: the first rows; far: the rows behind them, each a
  *  chance per square; rise: how many rows a step up takes (0: level ground); side: what stands left and right. */
@@ -37,7 +37,7 @@ const WILDS = {
 const pick = (list, roll) => { for (const [terrain, share] of list) { if (roll < share) return terrain; roll -= share; } return 'plains'; };
 
 /** What kind of place it is: a room with walls, a street, a ship's hull under the stars, or open country (a cave too: rock all round). */
-export const sceneryKind = ({ environment, place, weather }) => { const set = place?.dungeonSet; if (!set && environment === 'spaceship' && weather?.exposure === 'exposed') return 'hull'; if (environment === 'cave' || /^cave_/.test(set ?? '')) return 'wild'; return set || INDOOR.includes(environment) ? 'room' : (place?.town && !['forest', 'swamp', 'mountains', 'volcanic'].includes(environment)) || environment === 'city' ? 'town' : 'wild'; };
+export const sceneryKind = ({ environment, place, weather }) => { const set = place?.dungeonSet; if (!set && place?.afloat) return 'afloat'; if (!set && environment === 'spaceship' && weather?.exposure === 'exposed') return 'hull'; if (environment === 'cave' || /^cave_/.test(set ?? '')) return 'wild'; return set || INDOOR.includes(environment) ? 'room' : (place?.town && !['forest', 'swamp', 'mountains', 'volcanic'].includes(environment)) || environment === 'city' ? 'town' : 'wild'; };
 
 /** The ground of a fight: open where the fighters stand, with what the place is made of behind them and at the sides.
  *  back: how many rows lie behind the fighters; seen: how many squares of a row the picture shows. */
@@ -48,6 +48,7 @@ export function sceneryCells(W, H, back, seen, { environment, place, weather, se
     const c = { x, y, terrain: 'plains', height: 0, solid: false }, edge = Math.abs(x + 0.5 - mid) / (seen / 2);   // 1: the picture's own edge
     if (kind === 'room') { if (y === 0 && x % 4 !== 1) c.terrain = pick([['forest', 0.36], ['ruin', 0.24]], r()); else if (y === 1 && x % 6 === 4 && environment !== 'spaceship' && !/station|ship/.test(place?.dungeonSet ?? '')) c.terrain = 'mountain'; else if (y > 0 && edge > 0.82) c.terrain = pick([['forest', 0.2], ['ruin', 0.12]], r()); }
     else if (kind === 'hull') { if (y < back - 1 || edge > 0.9) c.terrain = pick([['ruin', 0.07]], r()); }   // bare plating with a hatch or a mast here and there
+    else if (kind === 'afloat') { if (y < back) c.terrain = 'water'; else if (edge > 0.86) c.terrain = pick([['forest', 0.22], ['ruin', 0.14]], r()); }   // the rail, and the sea behind it
     else if (kind === 'town') { if (environment === 'water' && y > 0 && y < Math.max(2, back + 0.7 * Math.sin(x * 0.3 + sway))) c.terrain = 'water';   // a city's river: the houses stand on its far bank
       else if (y === 0) c.terrain = pick([['forest', 0.3], ['ruin', 0.18]], r()); else if (edge > 0.82) c.terrain = pick([['forest', 0.18], ['ruin', 0.12]], r()); }
     else {
@@ -58,7 +59,7 @@ export function sceneryCells(W, H, back, seen, { environment, place, weather, se
       if (c.terrain === 'water') c.height = 0;
     }
     // a fight on a bridge: its planks run across the picture under the fighters, and the river goes by on both sides; a dock's planks reach to the front
-    if (deck && kind !== 'room' && y > 0 && y >= back - 1) { c.height = 0; if (y >= back + 1 && (deck === 'dock' || y < back + 5)) { c.terrain = 'plains'; c.mark = 'bridge'; } else c.terrain = 'water'; }
+    if (deck && kind !== 'room' && kind !== 'afloat' && y > 0 && y >= back - 1) { c.height = 0; if (y >= back + 1 && (deck === 'dock' || y < back + 5)) { c.terrain = 'plains'; c.mark = 'bridge'; } else c.terrain = 'water'; }
     if (c.terrain === 'mountain' || c.terrain === 'wall') c.solid = true;
     cells.push(c);
   }

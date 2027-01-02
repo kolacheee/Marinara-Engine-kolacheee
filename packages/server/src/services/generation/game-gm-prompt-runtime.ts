@@ -3,16 +3,24 @@ import {
   normalizeGameInventoryStacks,
   shipLineOf,
   shipsContext,
+  shipMutinyFromMetadata,
+  shipMutinyLine,
+  shipWatchesFromMetadata,
+  shipWatchesLine,
   shipsFromMetadata,
   shipsSynced,
+  toldSpaceWeather,
   worldAnimalCompanion,
   worldPlayerText,
 } from "@marinara-engine/shared";
+import { createChatsStorage } from "../storage/chats.storage.js";
 
 /** The ships the company owns, for the Game Master (ships.ts): what they are, and what shape they are in. */
 function shipsPromptLines(meta: Record<string, unknown>, kit: Parameters<typeof shipLineOf>[0]): string {
   const ships = shipsSynced(shipsFromMetadata(meta), normalizeGameInventoryStacks(meta.gameInventory), shipLineOf(kit));
-  return ships.length ? `\n${shipsContext(ships).join("\n")}` : "";
+  const mood = shipMutinyLine(shipMutinyFromMetadata(meta));
+  const watches = meta.gameShipWatches ? [shipWatchesLine(shipWatchesFromMetadata(meta))] : [];
+  return ships.length ? `\n${[...shipsContext(ships), ...watches, ...(mood ? [mood] : [])].join("\n")}` : "";
 }
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {
@@ -54,7 +62,7 @@ import {
 } from "@marinara-engine/shared";
 import { formatGameTime, gameFirstTime, gameLimitClock, type GameTime } from "../game/time.service.js";
 import type { DB } from "../../db/connection.js";
-import { gameWeatherNow } from "../game/world-weather.service.js";
+import { gameWeatherAhead, gameWeatherNow } from "../game/world-weather.service.js";
 import { buildGmSystemPrompt, type GmPromptContext } from "../game/gm-prompts.js";
 import { listPartySprites } from "../game/sprite.service.js";
 import { generatePerceptionHints, formatPerceptionHints, type PerceptionContext } from "../game/perception.service.js";
@@ -449,8 +457,56 @@ export async function injectGameGmPromptRuntime(args: {
         weatherContext = `Current weather: ${snap.weather}${snap.temperature ? `, ${snap.temperature}` : ""}`;
       // The climate the weather is read from (world-weather.service): the Game Master keeps to it.
       const note = (args.chatMetadata.gameWeather as { note?: unknown } | undefined)?.note;
-      if (weatherContext && typeof note === "string" && note.trim()) weatherContext += `\n${note.trim()}`;
+      if (weatherContext && typeof note === "string" && note.trim()) {
+        // a weather that may turn is told as the moment's, or the Game Master held to it against the player (space
+        // recheck 2027-01-02: "clear at 20°C" three turns running while the player's ship sat in an ion storm)
+        if (note.includes("not a rule"))
+          weatherContext = weatherContext.replace(/^Current weather:/u, "Weather at the moment:");
+        weatherContext += `\n${note.trim()}`;
+      }
       if (snap.time || snap.date) gameTime = [snap.date, snap.time].filter(Boolean).join(", ");
+    }
+    // In a world's game the weather is read again for now: a storm kept from the last reply had run out during a rest,
+    // and the Game Master, told it was still on, retold it and so kept it going (space recheck 2027-01-02).
+    if (
+      args.db &&
+      args.chatMetadata.gameWorld &&
+      (args.chatMetadata.gameWeather as { type?: unknown } | undefined)?.type
+    ) {
+      const location = (snap as { location?: string } | null)?.location ?? "";
+      let fresh = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location });
+      // The player's own line brings a space weather the spot can have ("the ion storm has caught us"): it is there
+      // before the Game Master answers, or the Game Master talked it down for turns (space recheck 2027-01-02).
+      const playerLine = promptMessageText(
+        [...args.mappedMessages].reverse().find((message) => message.role === "user")?.content,
+      );
+      // (a question, "is there an ion storm ahead?", brings nothing)
+      const statements = playerLine.replace(/[^.!?\n]*\?/gu, " ");
+      const asked = fresh.climate?.zone === "space" && statements.trim() ? toldSpaceWeather(statements) : null;
+      if (asked && asked !== fresh.type) {
+        const brought = await gameWeatherNow(args.db, args.chatId, args.chatMetadata, { location, wanted: asked });
+        if (brought.type === asked) {
+          fresh = brought;
+          await createChatsStorage(args.db)
+            .patchMetadata(args.chatId, { gameWeather: brought })
+            .catch((err: unknown) =>
+              logger.warn(err, "Game Master prompt: could not keep the weather for chat %s", args.chatId),
+            );
+        }
+      }
+      const note = fresh.note?.trim() ?? "";
+      // a told storm ends on its own: say when, or the Game Master told one raging an hour past its end (space recheck
+      // 2027-01-02)
+      const clockNow = args.chatMetadata.gameTime as GameTime | undefined;
+      const leftMin =
+        fresh.forced && fresh.type !== "clear" && clockNow
+          ? fresh.forced.until - ((clockNow.day - 1) * 1440 + clockNow.hour * 60 + clockNow.minute)
+          : null;
+      const ending =
+        leftMin !== null && leftMin > 0 && leftMin <= 24 * 60
+          ? ` It ends by itself in about ${leftMin < 90 ? `${Math.max(5, Math.round(leftMin / 5) * 5)} minutes` : `${Math.round(leftMin / 60)} hours`}: if the story passes that time, it is over, so tell it dying away.`
+          : "";
+      weatherContext = `${note.includes("not a rule") ? "Weather at the moment" : "Current weather"}: ${fresh.type.replace(/_/g, " ")}, ${fresh.temperature}°C.${ending}${note ? `\n${note}` : ""}`;
     }
   } catch {
     /* ignore */
@@ -469,6 +525,22 @@ export async function injectGameGmPromptRuntime(args: {
       weatherContext = (await gameWeatherNow(args.db, args.chatId, args.chatMetadata)).note;
     } catch (err) {
       logger.warn(err, "Game Master prompt: could not read the season for chat %s", args.chatId);
+    }
+  }
+
+  if (args.db && args.world && args.chatMetadata.gameWorld) {
+    try {
+      const ahead = await gameWeatherAhead(
+        args.db,
+        args.chatId,
+        args.chatMetadata,
+        args.world,
+        promptMessageText([...args.mappedMessages].reverse().find((message) => message.role === "user")?.content),
+        (await args.selectedGameStateSnapshotPromise)?.location ?? "",
+      );
+      if (ahead) weatherContext = [weatherContext, ahead].filter(Boolean).join("\n");
+    } catch (err) {
+      logger.warn(err, "Game Master prompt: could not read the weather ahead for chat %s", args.chatId);
     }
   }
 

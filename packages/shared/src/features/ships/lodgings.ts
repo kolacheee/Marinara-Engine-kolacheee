@@ -2,7 +2,15 @@
 // camp aboard, and the buildings at each place, with those posted there. The nights' loyalty is worked out here too,
 // for the server's daily loyalty (game-loyalty.service.ts).
 import { activeGamePartyCards, GAME_CAMP_RESERVES, gameReservesFromMetadata } from "../game-companion-roster.js";
-import { companyBuildingBeds, companyFromMetadata } from "../game-company.js";
+import {
+  companyAway,
+  companyBuildingBeds,
+  companyBuildingComfort,
+  companyFromMetadata,
+  companyLaidUp,
+} from "../game-company.js";
+import { gameShipFightFromMetadata } from "./fight.js";
+import { buildingLayoutSleepRooms } from "../building-layout.js";
 import { gameBondBook } from "../game-bonds.js";
 import { gameLoyaltyMove, type GameLoyaltyBook } from "../game-loyalty.js";
 import {
@@ -17,6 +25,19 @@ import {
   type NightSlept,
 } from "./berths.js";
 import { shipState, shipsFromMetadata, type GameShip } from "./ships.js";
+import { shipDeck, shipRooms } from "./interior.js";
+
+/** A ship's sleeping rooms called what the player named them in build mode. */
+function shipNamedSleepSpace(ship: GameShip) {
+  const space = shipSleepSpace(ship);
+  if (!ship.layout) return space;
+  const named = new Map(
+    shipRooms(ship, shipDeck(ship))
+      .filter((room) => room.named)
+      .map((room) => [room.id, room.name]),
+  );
+  return { ...space, rooms: space.rooms.map((room) => ({ ...room, label: named.get(room.id) ?? room.label })) };
+}
 
 /** The ship the company lives on: its first that can sail, else its first. */
 export function companyHomeShip(meta: Record<string, unknown>): GameShip | undefined {
@@ -44,7 +65,7 @@ export function companyLodgings(meta: Record<string, unknown>, player?: string |
         ...free.filter((r) => r.post.kind === "camp").map((r) => r.name),
       ]),
     ];
-    out.push({ id: `ship:${ship.id}`, label: ship.name || ship.item, spaces: [shipSleepSpace(ship)], people });
+    out.push({ id: `ship:${ship.id}`, label: ship.name || ship.item, spaces: [shipNamedSleepSpace(ship)], people });
   }
   const company = companyFromMetadata(meta);
   const places = new Map<string, Lodging>();
@@ -65,7 +86,8 @@ export function companyLodgings(meta: Record<string, unknown>, player?: string |
           .slice(0, 40)}`,
         label: b.tradeName || b.words,
         beds,
-        comfort: b.upgrades?.comfort ?? 0,
+        comfort: companyBuildingComfort(b),
+        rooms: buildingLayoutSleepRooms(b.layout),
       }),
     );
     places.set(b.placeId, lodging);
@@ -126,4 +148,20 @@ export function lodgingsNights(
     }
   }
   return { book: next, slept };
+}
+
+/** The company's people living aboard its ship (those in camp, when it has one) who fight on deck when it is boarded:
+ *  only while `lastReply`, the story's last reply, is the turn the Engine wrote to start that deck fight. */
+export function shipCrewAboard(meta: Record<string, unknown>, lastReply: string | undefined) {
+  const held = gameShipFightFromMetadata(meta);
+  if (!held?.deckTurn || !lastReply || held.deckTurn.trim() !== lastReply.trim() || !companyHomeShip(meta)) return [];
+  const company = companyFromMetadata(meta);
+  return gameReservesFromMetadata(meta).filter(
+    (r) =>
+      !!r.card &&
+      r.post.kind === "camp" &&
+      !company.members[r.id]?.captive &&
+      !companyLaidUp(r) &&
+      !companyAway(company, r.id),
+  );
 }

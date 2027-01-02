@@ -2,7 +2,7 @@
 // The people of a town as 3D figures: who they are, which way they turn, how far along their step they are.
 import * as THREE from 'three';
 import { Crowd, OUTFITS, TAILOR, person } from './folk.js';
-import './wardrobe.js';
+import { bathed } from './wardrobe.js';
 import './foes.js';
 import { TOOLS } from './pastimes.js';
 import { CYCLE } from './motion.js';
@@ -37,7 +37,7 @@ function toned(list, tones, seed) { const homes = new Map(), all = tones.reduce(
 /** list: [{ seed, kid, role, home }]. place() them between begin() and end(), each by its number in the list. */
 export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, tones } = {}) {
   if (tones?.length) list = toned(list, tones, seed);
-  const race = peopling(list, set, people, seed), all = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))), who = unarmedWorld() ? all.map(disarmed) : all, C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
+  const race = peopling(list, set, people, seed), all = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))).map((w, i) => (list[i].bath ? bathed(w, seed + i * 31) : w)), who = unarmedWorld() ? all.map(disarmed) : all, C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
   const x = new Float32Array(n).fill(NaN), z = new Float32Array(n), turn = new Float32Array(n), step = new Float32Array(n), go = new Float32Array(n), pace = new Float32Array(n);
   const box = new THREE.Frustum(), M = new THREE.Matrix4(), at = new THREE.Sphere(new THREE.Vector3(), 1.6); let seen = null;
   who.forEach((_, i) => { turn[i] = list[i].turn ?? Math.sin(i * 7.3) * 1.3; step[i] = (i * .377) % 1; });
@@ -45,6 +45,8 @@ export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, t
     group: C.group,
     tall: (i) => who[i].tall,
     who: (i) => who[i],
+    /** the people they belong to ('dwarf', 'foxfolk'), null for a human */
+    race: (i) => race[i] ?? null,
     get shown() { return C.shown; },
     begin(cam) { C.begin(); seen = null; if (cam && C.group.parent) { cam.updateMatrixWorld(); C.group.updateWorldMatrix(true, false); box.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(C.group.matrixWorld)); seen = box; } },
     /** look: a point they turn to while they stand; act: what they do there and the seat they do it on (pastimes.js) */
@@ -54,7 +56,7 @@ export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, t
       if (walks) { turn[i] = near(turn[i], Math.atan2(dx, dz), Math.min(1, dt * 9)); pace[i] += (d / dt / who[i].tall - pace[i]) * Math.min(1, dt * 6); step[i] += d / who[i].tall / ((pace[i] > 2.1 ? CYCLE.run : CYCLE.walk) * (who[i].skirted ? .62 : 1)); }
       else { step[i] += dt * .3; if (look) turn[i] = near(turn[i], Math.atan2(look.x - px, look.y - pz), Math.min(1, dt * 4)); }
       if (act?.seat) { px += act.sx; pz += act.sz; y += act.up; } at.center.set(px, y + .8, pz); if (seen && !seen.intersectsSphere(at)) return;
-      C.put(i, px, y, pz, turn[i], step[i], go[i] > .5 ? (pace[i] > 2.1 ? 2 : 1) : 0, act?.doing); },
+      C.put(i, px, y, pz, turn[i], step[i], go[i] > .5 ? (pace[i] > 2.1 ? 2 : 1) : 0, act?.doing, act?.load); },
     end() { C.end(); },
     /** lets go of the figures (a room's people, when the party leaves it) */
     drop() { C.group.removeFromParent(); C.drop(); C.pal?.dispose?.(); },

@@ -144,6 +144,42 @@ import {
   worldRoamGrid,
   worldTaxingTown,
   type CompanyLandTax,
+  COMPANY_BATH_ROOMS,
+  COMPANY_BATH_SPLIT_STANDING,
+  companyBathAsk,
+  buildingLayoutWith,
+  buildingPieceClean,
+  buildingPieceRefund,
+  buildingPieceMendPrice,
+  buildingLayoutBroken,
+  BUILDING_PIECES_MOST,
+  BUILDING_SOLD_MOST,
+  BUILDING_FLAIR_SOLD_MORALE,
+  BUILDING_PIECE_QUALITIES,
+  BUILDING_PIECE_QUALITY_SPECS,
+  BUILDING_PAINT_DAYS_PER_CELL,
+  BUILDING_FLOOR_DAYS_PER_CELL,
+  buildingCataloguePiece,
+  buildingPiecePrice,
+  BUILDING_WALL_SPECS,
+  BUILDING_WALLS_MOST,
+  type BuildingLayout,
+  BUILDING_ROOM_USES,
+  BUILDING_ROOM_KEY,
+  BUILDING_ROOM_NAME_MOST,
+  companyBathSizeAsk,
+  companyBathSizeReason,
+  companyBathSizeOf,
+  companyBathForOf,
+  companyBathHasSecond,
+  companyBathSeparated,
+  COMPANY_BATH_POOLS,
+  COMPANY_BATH_SIZES,
+  COMPANY_BATH_FOR,
+  companyBathReason,
+  companyBathFuel,
+  companyBathScented,
+  companySaunaPowered,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats.storage.js";
@@ -219,6 +255,102 @@ export const companyActionSchema = z.discriminatedUnion("action", [
     })
     .strict(),
   z.object({ action: z.literal("licence"), buildingId: z.string() }).strict(),
+  /** A bath room for a bathhouse: separate baths, a scented bath, private baths, a second great bath or a sauna. */
+  z.object({ action: z.literal("bath"), buildingId: z.string(), room: z.enum(COMPANY_BATH_ROOMS) }).strict(),
+  z
+    .object({
+      action: z.literal("room"),
+      buildingId: z.string(),
+      room: z.string().regex(BUILDING_ROOM_KEY),
+      use: z.enum(BUILDING_ROOM_USES).nullable().optional(),
+      name: z
+        .string()
+        .max(BUILDING_ROOM_NAME_MOST * 2)
+        .nullable()
+        .optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("walls"),
+      buildingId: z.string(),
+      changes: z
+        .array(
+          z.union([
+            z.object({
+              f: z.number().int().min(-3).max(12),
+              op: z.literal("split"),
+              room: z.number().int().min(0).max(200),
+              axis: z.enum(["v", "h"]),
+              at: z.number().int().min(1).max(120),
+            }),
+            z.object({
+              f: z.number().int().min(-3).max(12),
+              op: z.literal("merge"),
+              a: z.number().int().min(0).max(200),
+              b: z.number().int().min(0).max(200),
+            }),
+          ]),
+        )
+        .min(1)
+        .max(8),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("layout"),
+      buildingId: z.string(),
+      floors: z
+        .array(z.object({ f: z.number().int().min(-3).max(12), props: z.array(z.unknown()).max(BUILDING_PIECES_MOST) }))
+        .max(16),
+      sold: z
+        .array(
+          z.object({
+            type: z.string().max(40),
+            w: z.number().int().min(1).max(16),
+            h: z.number().int().min(1).max(16),
+            flair: z.string().max(200).optional(),
+            broken: z.boolean().optional(),
+          }),
+        )
+        .max(BUILDING_SOLD_MOST),
+      bought: z
+        .array(z.object({ type: z.string().max(40), quality: z.enum(BUILDING_PIECE_QUALITIES) }))
+        .max(BUILDING_SOLD_MOST)
+        .optional(),
+      mended: z
+        .array(z.object({ type: z.string().max(40), w: z.number().int().min(1).max(16), h: z.number().int().min(1).max(16), made: z.string().max(20).optional() }))
+        .max(BUILDING_SOLD_MOST)
+        .optional(),
+      rooms: z
+        .array(
+          z.object({
+            room: z.string().regex(BUILDING_ROOM_KEY),
+            cells: z.number().int().min(1).max(400),
+            paint: z.string().max(20).nullable().optional(),
+            floor: z.string().max(20).nullable().optional(),
+          }),
+        )
+        .max(64)
+        .optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("bathsize"),
+      buildingId: z.string(),
+      pool: z.enum(COMPANY_BATH_POOLS),
+      size: z.enum(COMPANY_BATH_SIZES),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("bathfor"),
+      buildingId: z.string(),
+      pool: z.enum(COMPANY_BATH_POOLS),
+      for: z.enum(COMPANY_BATH_FOR),
+    })
+    .strict(),
   /** A business's menu: items kept on it, today's special and the house's signature (lower-case good names). */
   z
     .object({
@@ -356,8 +488,18 @@ async function hydrateCompany(
   // Land tax (owner 2026-12-22, like Kenshi): owned land pays the settlement it stands in, or the nearest one within
   // a day's walk.
   const reach = 1 / Math.max(1 / 64, worldRoamGrid(world).perCell);
+  const shipNames = shipsFromMetadata(meta)
+    .flatMap((ship) => [ship.name, ship.item])
+    .map((name) => name.trim().toLowerCase())
+    .filter((name) => name.length >= 3);
+  const shipNamed = (words: string) =>
+    shipNames.some((name) =>
+      new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "iu").test(words),
+    );
   const taxOf = (home: (typeof present.homes & object)[number], worth: number, prior?: CompanyLandTax) => {
     if (worldHomeIsTenancy(home) || !money) return undefined;
+    // a ship the story calls the company's home is no land: it pays no land tax (playtest 2027-01-02)
+    if (shipNamed(home.words)) return undefined;
     const town = worldTaxingTown(world.world.places, home.placeId, reach);
     if (!town) return undefined;
     const first = home.day + WORLD_LAND_TAX_DAYS;
@@ -990,8 +1132,61 @@ export function createGameCompany(db: DB) {
               drink: companyDrinkLaw(place.world ? worldKitWordsFamily(place.world.kit) : undefined),
               licence: Math.round(COMPANY_LICENCE_DAYS * money.everyday),
             },
+            // build mode: a day's food here (furniture, paint and floors are priced from it) and the best woodworker
+            // posted here (fine pieces need 4, masterwork 7)
+            furnish: {
+              dayFood: money.everyday,
+              woodworking: Math.max(
+                0,
+                ...gameReservesFromMetadata(meta)
+                  .filter((r) => r.post.kind === "place" && r.post.placeId === place.id)
+                  .map((r) => gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(meta), r.name).woodworking)),
+              ),
+            },
           }
         : {}),
+      // each bathhouse's bath rooms: what each costs and why it can't be built yet, and what the store holds for them
+      baths:
+        place.world && money
+          ? companyBuildingsHere(company, place.id)
+              .filter((b) => b.trade === "bathhouse")
+              .map((b) => {
+                const rank = place.world!.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+                const items = (company.stashes[place.id]?.items ?? []).filter((s) => !s.holder && s.quantity > 0);
+                return {
+                  buildingId: companyBuildingId(b),
+                  rooms: COMPANY_BATH_ROOMS.map((room) => ({
+                    room,
+                    price: companyBathAsk(room, rank, money.everyday),
+                    built: !!b.baths?.includes(room),
+                    ...(companyBathReason(b, room) && !b.baths?.includes(room)
+                      ? { reason: companyBathReason(b, room) }
+                      : {}),
+                  })),
+                  // each pool: its size and the price of each other size, and who it is for once the baths are separate
+                  pools: COMPANY_BATH_POOLS.filter((pool) => pool === "main" || companyBathHasSecond(b)).map(
+                    (pool) => ({
+                      pool,
+                      size: companyBathSizeOf(b, pool),
+                      for: companyBathForOf(b, pool),
+                      sizes: COMPANY_BATH_SIZES.map((size) => ({
+                        size,
+                        price: companyBathSizeAsk(size, rank, money.everyday),
+                        ...(companyBathSizeReason(b, pool, size)
+                          ? { reason: companyBathSizeReason(b, pool, size) }
+                          : {}),
+                      })),
+                    }),
+                  ),
+                  separate: !!b.baths?.includes("split"),
+                  separated: companyBathSeparated(b),
+                  firewood: items.filter((s) => companyBathFuel(s.name)).reduce((n, s) => n + s.quantity, 0),
+                  scents: items.filter((s) => companyBathScented(s.name)).reduce((n, s) => n + s.quantity, 0),
+                  powered: companySaunaPowered(worldKitArtFamily(place.world!.kit)),
+                  ...(b.bathDay ? { lastDay: b.bathDay } : {}),
+                };
+              })
+          : [],
       // the businesses a building here can run, in the setting's words, and why one can't yet
       trades: companyBuildingsHere(company, place.id).flatMap((b) =>
         COMPANY_TRADES.map((trade) => ({
@@ -1542,6 +1737,144 @@ export function createGameCompany(db: DB) {
               line = action.count
                 ? `${house} in ${place.name} has ${action.count} hired hand${action.count === 1 ? "" : "s"}, paid ${worldHomeSaid(Math.round(action.count * COMPANY_HAND_WAGE * money.everyday), money.family)} a day.`
                 : `${house} in ${place.name} let its hired hands go.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "bath") {
+              if (!building) throw refused("needs-building");
+              const why = companyBathReason(building, action.room);
+              if (why) throw refused(why);
+              const rank = place.world.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+              const price = companyBathAsk(action.room, rank, money.everyday);
+              pay(price);
+              building.baths = [...(building.baths ?? []), action.room];
+              if (action.room === "split")
+                building.standing = Math.min(
+                  100,
+                  (building.standing ?? COMPANY_STANDING_START) + COMPANY_BATH_SPLIT_STANDING,
+                );
+              const said = {
+                split: "separate men's and women's baths",
+                scented: "a scented bath",
+                private: "private baths",
+                second: "a second great bath",
+                sauna: "a sauna",
+              }[action.room];
+              line = `Built ${said} at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "room") {
+              // build mode: a room's use and name (any building the party has, rented ones too: furniture and names
+              // are the tenant's; walls are not touched here)
+              if (!building || building.lapsed) throw refused("needs-building");
+              building.layout = buildingLayoutWith(building.layout, action.room, {
+                ...(action.use !== undefined ? { use: action.use } : {}),
+                ...(action.name !== undefined ? { name: action.name } : {}),
+              });
+              const chosen = building.layout.rooms?.[action.room];
+              line = chosen?.name
+                ? `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now called "${chosen.name}"${chosen.use ? ` and used as a ${chosen.use}` : ""}.`
+                : `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now used as a ${chosen?.use ?? "room"}.`;
+            } else if (action.action === "walls") {
+              // build mode, step 5: inner walls go up or come down after the builders' days (owner 2027-01-02)
+              if (!building || building.lapsed) throw refused("needs-building");
+              const layout: BuildingLayout = { ...(building.layout ?? {}) };
+              if (
+                (layout.walls?.length ?? 0) + (layout.wallsPending?.length ?? 0) + action.changes.length >
+                BUILDING_WALLS_MOST
+              )
+                throw refused("too-many-walls");
+              // ponytail: the rooms are the client's plan (the server has none); a change that no longer fits is skipped on entry
+              let cost = 0;
+              let ready = Math.max(Math.floor(now / 1440), ...(layout.wallsPending ?? []).map((w) => w.ready));
+              const pending = [...(layout.wallsPending ?? [])];
+              for (const ch of action.changes) {
+                const spec = BUILDING_WALL_SPECS[ch.op];
+                cost += Math.ceil(spec.days * money.everyday);
+                ready += spec.building;
+                pending.push({ ...ch, ready });
+              }
+              pay(cost);
+              building.layout = { ...layout, wallsPending: pending };
+              line = `Builders started on ${action.changes.length} wall${action.changes.length === 1 ? "" : "s"} at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}; done in ${ready - Math.floor(now / 1440)} days.`;
+            } else if (action.action === "layout") {
+              // build mode: the pieces of every floor as the player left them, and what they sold (half its worth, into
+              // the stash here); a piece a member chose, sold, costs that member a little morale (moving it costs nothing)
+              if (!building || building.lapsed) throw refused("needs-building");
+              const floors = action.floors.map((floor) => ({
+                f: floor.f,
+                props: floor.props.map(buildingPieceClean).filter((p): p is NonNullable<typeof p> => !!p),
+              }));
+              if (floors.reduce((n, floor) => n + floor.props.length, 0) > BUILDING_PIECES_MOST)
+                throw refused("too-many-pieces");
+              // ponytail: the first save's fit-out is drawn by the client, so the server can't check what was sold
+              // against it; later saves can (pieces kept before, less those now). Ceiling: a cheat at the first save.
+              const before = building.layout?.floors?.reduce((n, floor) => n + floor.props.length, 0);
+              const after = floors.reduce((n, floor) => n + floor.props.length, 0);
+              const sold = before === undefined ? action.sold : action.sold.slice(0, Math.max(0, before - after));
+              const refund = sold.reduce((n, p) => n + (p.broken ? 0 : buildingPieceRefund(p.type, p.w, p.h, money.everyday)), 0);   // a broken piece sells for nothing
+              // step 3: new pieces (fine and masterwork need a woodworker that good posted here), paint and floors
+              const wood = Math.max(
+                0,
+                ...reserves
+                  .filter((r) => r.post.kind === "place" && r.post.placeId === place.id)
+                  .map((r) => gameLifeSkillLevel(gameLifeSkillsOf(gameLifeSkillBook(meta), r.name).woodworking)),
+              );
+              let cost = 0;
+              for (const b of action.bought ?? []) {
+                const piece = buildingCataloguePiece(b.type);
+                if (!piece) throw refused("unknown-piece");
+                if (wood < BUILDING_PIECE_QUALITY_SPECS[b.quality].woodworking) throw refused("needs-woodworker");
+                cost += buildingPiecePrice(piece.type, piece.w, piece.h, b.quality, money.everyday);
+              }
+              // damage and loss: a broken piece is mended for a quarter of its price; the save can't mend more than it pays for
+              const mended = action.mended ?? [];
+              if (buildingLayoutBroken({ floors }) < buildingLayoutBroken(building.layout) - mended.length - sold.length)
+                throw refused("unpaid-mending");
+              for (const m of mended) cost += buildingPieceMendPrice(m.type, m.w, m.h, m.made, money.everyday);
+              let layout: BuildingLayout = { ...(building.layout ?? {}), floors };
+              for (const r of action.rooms ?? []) {
+                const was = layout.rooms?.[r.room];
+                // ponytail: the room's size comes from the client's plan (the server has no plan); capped at 400 cells
+                if (r.paint !== undefined && r.paint !== (was?.paint ?? null))
+                  cost += r.paint ? Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday) : 0;
+                if (r.floor !== undefined && r.floor !== (was?.floor ?? null))
+                  cost += r.floor ? Math.ceil(r.cells * BUILDING_FLOOR_DAYS_PER_CELL * money.everyday) : 0;
+                layout = buildingLayoutWith(layout, r.room, { paint: r.paint, floor: r.floor });
+              }
+              if (cost) pay(cost);
+              building.layout = layout;
+              if (refund) companyStash(company, place.id).money += refund;
+              for (const p of sold) {
+                if (!p.flair) continue;
+                const r = reserves.find((each) => each.name.toLowerCase() === p.flair!.toLowerCase());
+                const m = r && company.members[r.id];
+                if (m) m.morale = Math.max(0, (m.morale ?? 50) - BUILDING_FLAIR_SOLD_MORALE);
+              }
+              const bought = action.bought?.length ?? 0;
+              line = mended.length && !bought
+                ? `Mended ${mended.length} piece${mended.length === 1 ? "" : "s"} of furniture at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
+                : bought
+                ? `Furnished ${building.tradeName || companyThe(building.words)} in ${place.name}: ${bought} new piece${bought === 1 ? "" : "s"} for ${worldHomeSaid(cost, money.family)}${sold.length ? `, ${sold.length} sold` : ""}.`
+                : cost
+                  ? `Redecorated ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
+                  : sold.length
+                    ? `Rearranged ${building.tradeName || companyThe(building.words)} in ${place.name} and sold ${sold.length} piece${sold.length === 1 ? "" : "s"} of furniture for ${worldHomeSaid(refund, money.family)}, kept in the store there.`
+                    : `Rearranged the furniture at ${building.tradeName || companyThe(building.words)} in ${place.name}.`;
+            } else if (action.action === "bathsize") {
+              if (!building) throw refused("needs-building");
+              const why = companyBathSizeReason(building, action.pool, action.size);
+              if (why) throw refused(why);
+              const rank = place.world.world.places.find((p) => p.id === place.id)?.rank ?? 0;
+              const price = companyBathSizeAsk(action.size, rank, money.everyday);
+              pay(price);
+              building.bathSizes = { ...(building.bathSizes ?? {}), [action.pool]: action.size };
+              line = `Rebuilt the ${action.pool === "main" ? "first" : "second"} bath at ${building.tradeName || companyThe(building.words)} in ${place.name} as a ${action.size} bath for ${worldHomeSaid(price, money.family)}.`;
+              pending = pendingWith(meta, tagFor(building, place.name));
+            } else if (action.action === "bathfor") {
+              if (!building) throw refused("needs-building");
+              if (building.trade !== "bathhouse") throw refused("needs-bathhouse");
+              if (!building.baths?.includes("split")) throw refused("needs-separate-baths");
+              building.bathFor = { ...(building.bathFor ?? {}), [action.pool]: action.for };
+              const who = { men: "men", women: "women", mixed: "everyone" }[action.for];
+              line = `The ${action.pool === "main" ? "first" : "second"} bath at ${building.tradeName || companyThe(building.words)} in ${place.name} is now for ${who}.`;
               pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "licence") {
               if (!building?.trade) throw refused("needs-business");

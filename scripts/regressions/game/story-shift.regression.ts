@@ -4,6 +4,7 @@ import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
   storyClockLag,
+  toldBesideRest,
   storyClockStands,
   storyDayPartLag,
   storyNightWakes,
@@ -58,6 +59,8 @@ for (const [told, hours] of [
 ] as const)
   assert.equal(storyHoursMinutes(told), hours * 60, told);
 assert.equal(storyHoursMinutes('The taxi drops you off. [world: minutes="25" result="ok"]'), 25);
+assert.equal(storyClockLag("Sixteen hours pass. By 19:40, the hold is quiet.", { hour: 3, minute: 40 }), 16 * 60);
+assert.equal(storyClockLag("They leave at 07:14, he says.", { hour: 2, minute: 29 }), 0);
 assert.equal(
   storyHoursMinutes('[world: minutes="40"] [world: hours="10"] [world: hours="10"] [world: hours="19"]'),
   2380,
@@ -97,6 +100,8 @@ for (const [told, fed] of [
   ["The raiders eat by their fire.", false],
   ["You smell three bowls of stew cooling on a sill.", false],
   ['A crate of tins changes hands. [inventory: action="add" item="Canned food" count="3"]', false],
+  ["You tear the pack into quarters and pass the flatbread and salted strips around the table.", true],
+  ["Water washes the salt down, and the worst edge of hunger loosens for a stretch.", true],
 ] as const)
   assert.equal(storyMealTold(told), fed, told);
 // A stretch the player lets go by is told whole, unless the telling says where it stopped.
@@ -112,6 +117,10 @@ for (const [told, asked] of [
 ] as const)
   assert.equal(storyWaitDaysWhole(told, asked), told, told);
 
+assert.deepEqual(
+  [30, 5 * 60, 8 * 60, 12 * 60, 16 * 60].map((told) => toldBesideRest(told, 8 * 60)),
+  [30, 0, 0, 4 * 60, 16 * 60],
+);
 console.log("story-shift: ok");
 for (const [told, clock] of [
   ["Rain and neon: it is night over Lowline, and by morning someone will be dead.", [22, 0]],

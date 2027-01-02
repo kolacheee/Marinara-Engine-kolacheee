@@ -391,4 +391,8 @@ assert.deepEqual(
   ["soberdress", "#2a2a30"],
 );
 
+// A companion called Rook is nobody's bird (whole space game, 2027-01-02); who is told as one still is.
+assert.equal(cardLook("Rook, a tall spacer with a crooked nose. Rook.", undefined, "Rook Saye").race, undefined);
+assert.equal(cardLook("Badger, an old badger in a waistcoat.", undefined, "Badger").animal, "badger");
+
 console.log("figure-look: ok");

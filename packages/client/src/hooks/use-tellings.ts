@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { namesTold, tell, type Telling } from "../lib/told-look";
+import { namesTold, tell, withoutAnimalName, type Telling } from "../lib/told-look";
 import { readStoredJson, writeStoredJson } from "../lib/stored-settings";
 
 const keyOf = (chatId: string) => `marinara-game-told-people:${chatId}`;
@@ -29,6 +29,7 @@ export function useTellings(
   chatId: string | null | undefined,
   story: readonly string[],
   everybody: readonly string[] = [],
+  animalWorld = false,
 ) {
   const names = JSON.stringify(everybody);
   const state = useRef<{
@@ -54,16 +55,19 @@ export function useTellings(
       if (now.story !== story) Object.assign(now, { story, read: new Set() });
       const key = name.trim().toLowerCase();
       const kept = now.kept.get(key);
-      if (kept && now.read.has(key)) return kept;
+      // (a companion called Rook was told as "Rook, ..." and stood there with a beak: whole space game N103, 2027-01-02)
+      const called = (telling: Telling): Telling =>
+        animalWorld ? telling : { ...telling, words: telling.words.map((words) => withoutAnimalName(words, name)) };
+      if (kept && now.read.has(key)) return called(kept);
       now.read.add(key);
       const telling = tell(name, story, kept, party, JSON.parse(names) as string[]);
       if (JSON.stringify(telling) !== JSON.stringify(kept)) {
         now.kept.set(key, telling);
         if (telling.firm || telling.loose || telling.words.length) changed.current = true;
       }
-      return telling;
+      return called(telling);
     },
-    [chatId, names, story],
+    [animalWorld, chatId, names, story],
   );
 }
 

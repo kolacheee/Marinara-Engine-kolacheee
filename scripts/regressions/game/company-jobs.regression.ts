@@ -1,6 +1,15 @@
 // Phase 9 step C: a reserve posted at a company place works a day at a time as the clock passes.
 import assert from "node:assert/strict";
 import {
+  companyBathAsk,
+  companyBathDay,
+  companyBathReason,
+  companyBathSizeReason,
+  buildingLayoutWith,
+  buildingRoomMissing,
+  buildingRoomUseOf,
+  buildingLayoutWords,
+  companyBathSizeAsk,
   companyJobDay,
   companyBusinessCustomers,
   companyBusinessDay,
@@ -1349,4 +1358,94 @@ console.info(
   assert.ok(store.find((x) => x.name === "Egg")!.quantity >= 8, JSON.stringify(store));
   assert.ok(store.find((x) => x.name === "Barley")!.quantity < 40, "the hens ate from the store");
   assert.ok((run.skills.ada?.farming ?? 0) > 0, "tending trains farming");
+}
+
+// A bathhouse's bath rooms (owner 2027-01-02: separate baths, scented, private, a second great bath, a sauna): they bring
+// more customers and dearer baths, a scented bath uses a scented good and a sauna a firewood a day
+{
+  assert.equal(companyBathReason({ trade: "tavern" }, "sauna"), "needs-bathhouse");
+  assert.equal(companyBathReason({ trade: "bathhouse", how: "rented" }, "sauna"), "needs-owned");
+  assert.equal(companyBathReason({ trade: "bathhouse", baths: ["sauna"] }, "sauna"), "upgraded");
+  assert.equal(companyBathReason({ trade: "bathhouse" }, "sauna"), undefined);
+  assert.ok(companyBathAsk("second", 2, 10) > companyBathAsk("second", 0, 10));
+  // separate baths matter more where mixed bathing puts people off; a cold sauna draws nobody
+  assert.ok(
+    companyBathDay({ baths: ["split"] }, { family: "wuxia" }).draw >
+      companyBathDay({ baths: ["split"] }, { family: "modern" }).draw,
+  );
+  assert.equal(companyBathDay({ baths: ["sauna"] }, { family: "fantasy", fuel: false }).draw, 1);
+  assert.ok(
+    companyBathDay({ baths: ["sauna"] }, { family: "modern", fuel: false }).sauna,
+    "an electric sauna needs no wood",
+  );
+  // each bath can be rebuilt small, medium or large: more places to bathe the larger it is; separate baths bring their
+  // customers only when one room is for men and the other for women (owner 2027-01-02)
+  assert.equal(companyBathSizeReason({ trade: "bathhouse" }, "main", "medium"), "same-size");
+  assert.equal(companyBathSizeReason({ trade: "bathhouse" }, "second", "large"), "needs-second-bath");
+  assert.equal(companyBathSizeReason({ trade: "bathhouse", baths: ["split"] }, "second", "large"), undefined);
+  assert.ok(companyBathSizeAsk("large", 0, 10) > companyBathSizeAsk("small", 0, 10));
+  assert.ok(
+    companyBathDay({ bathSizes: { main: "large" } }, {}).seats > companyBathDay({}, {}).seats &&
+      companyBathDay({ bathSizes: { main: "small" } }, {}).seats < companyBathDay({}, {}).seats,
+  );
+  assert.ok(
+    companyBathDay({ baths: ["split"] }, { family: "wuxia" }).draw >
+      companyBathDay({ baths: ["split"], bathFor: { main: "mixed" } }, { family: "wuxia" }).draw,
+    "a mixed room takes away what separate baths bring",
+  );
+  const bathhouse = (baths: string[]): GameCompany => ({
+    ...fresh([
+      { id: "oil", name: "Lavender oil", quantity: 30 },
+      { id: "wood", name: "Firewood", quantity: 5 },
+    ]),
+    buildings: [{ ...building, kind: "storefront", stations: ["stove"], trade: "bathhouse", standing: 60, baths }],
+    members: { "npc:ada": { since: 0, wagePerDay: 0, morale: 50, job: { kind: "serve" } } },
+  });
+  const day = (company: GameCompany) =>
+    companyJobDay({
+      company,
+      reserve: ada,
+      job: { kind: "serve" },
+      inventory: [],
+      world: jobs,
+      day: 3,
+      market: {},
+      reserves: [ada],
+    });
+  const plain = bathhouse([]);
+  const full = bathhouse(["split", "scented", "private", "second", "sauna"]);
+  const a = day(plain);
+  const b = day(full);
+  assert.ok(
+    b.day.business!.customers > a.day.business!.customers,
+    `${a.day.business!.customers} ${b.day.business!.customers}`,
+  );
+  assert.ok(b.day.earned > a.day.earned, `${a.day.earned} ${b.day.earned}`);
+  const left = (c: GameCompany, name: string) => c.stashes.town!.items.find((s) => s.name === name)?.quantity ?? 0;
+  assert.equal(left(plain, "Firewood"), 5, "no sauna, no wood burnt");
+  assert.equal(left(full, "Firewood"), 4, "the sauna burns one firewood");
+  const bathDay = full.buildings[0]!.bathDay!;
+  assert.ok(bathDay.scented > 0 && bathDay.sauna, JSON.stringify(bathDay));
+  assert.equal(left(full, "Lavender oil"), 30 - bathDay.scented, "each scented bath uses one scented good");
+}
+
+// Build mode step 1 (owner 2027-01-02): a room's use and name are kept per room; an empty name gives the generated one
+// back; a use says what the room still needs; the Game Master hears the names
+{
+  let layout = buildingLayoutWith(undefined, "0:2", { use: "bedroom", name: '  The "Blue"   Room  ' });
+  assert.deepEqual(layout.rooms?.["0:2"], { use: "bedroom", name: "The Blue Room" });
+  layout = buildingLayoutWith(layout, "0:2", { name: "" });
+  assert.deepEqual(layout.rooms?.["0:2"], { use: "bedroom" });
+  layout = buildingLayoutWith(layout, "0:2", { use: null });
+  assert.equal(layout.rooms?.["0:2"], undefined, "a room with nothing chosen leaves the record");
+  assert.equal(buildingRoomUseOf("chamber"), "bedroom");
+  assert.equal(buildingRoomUseOf("kitchen"), "kitchen");
+  assert.equal(buildingRoomUseOf("bathA"), "bath");
+  assert.deepEqual(buildingRoomMissing("bedroom", ["chest", "chair"]), ["bed"]);
+  assert.deepEqual(buildingRoomMissing("bedroom", ["bed"]), []);
+  assert.deepEqual(buildingRoomMissing("dining", ["longtable"]), ["seats"]);
+  assert.equal(
+    buildingLayoutWords(buildingLayoutWith(undefined, "1:0", { use: "office", name: "Counting room" })),
+    "Counting room (office)",
+  );
 }

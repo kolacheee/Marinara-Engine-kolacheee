@@ -274,8 +274,8 @@ export class Crowd { constructor(folk, { q = .4, max = 400, tools = {}, shape } 
   begin() { for (const k in this.mesh) this.mesh[k].count = 0; this.shown = 0; this.tris = 0; }
   /** who, where, facing, phase 0..1, going? (1 walks, 2 runs), and what they do while they stand: { name, t: 0..1 round
    *  it, k: how far into it from standing still, tool: a part held for it } */
-  put(i, x, y, z, ry, ph, moving, doing) {
-    const f = this.folk[i], round = (n) => Math.floor((((ph % 1) + 1) % 1) * n), still = (SETS[f.still] ?? SETS.stillG) + round(STILL), M = Crowd.M.makeRotationY(ry); let row = moving ? SETS[goes(moving > 1 ? 'run' : 'walk', f.skirted, crowdHold(f))] + round(WALK) : still, next = 0, tool = null, eyes = 0;
+  put(i, x, y, z, ry, ph, moving, doing, load) {
+    const f = this.folk[i], round = (n) => Math.floor((((ph % 1) + 1) % 1) * n), still = (SETS[f.still] ?? SETS.stillG) + round(STILL), M = Crowd.M.makeRotationY(ry); let row = moving ? SETS[goes(moving > 1 ? 'run' : 'walk', f.skirted, load && !f.held ? 'carry' : crowdHold(f))] + round(WALK) : still, next = 0, tool = moving && load && !f.held ? 'extra:sack' : null, eyes = 0;   // load: a sack of finds over the shoulder on the way back
     // between two pictures of what they do, or on the way there from standing still
     if (doing && !moving) { const at = SETS['do:' + doing.name], t = doing.t * DOING, n = Math.floor(t) % DOING; if (doing.k < 1) { row = still + Math.min(.99, doing.k); next = at + n; } else { row = at + n + Math.min(.99, t - Math.floor(t)); next = at + (n + 1) % DOING; } if (doing.k > .4) { tool = doing.tool; eyes = EYES[doing.name][n]; } }
     // now and then everybody blinks, each in their own time

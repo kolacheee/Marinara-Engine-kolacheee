@@ -22,13 +22,21 @@ import {
   shipState,
   shipsFromMetadata,
   shipsFromVesselsTag,
+  shipRefusers,
+  shipWatchesFromMetadata,
+  shipWatchSkill,
+  gameLoyaltyBook,
+  SHIP_BOARDING_SHARE,
   worldHomeSaid,
   SHIP_LINE_INFO,
   SHIP_STATIONS,
   gameLifeSkillBook,
   gameLifeSkillLevel,
   gameLifeSkillsOf,
+  shipSpaceWeather,
+  shipWeatherDown,
   type GameShip,
+  type ShipSystem,
   type ShipFightOutcome,
   type ShipLine,
   type ShipPost,
@@ -96,8 +104,9 @@ export function createGameShipFight(db: DB) {
     return { chat, meta: parseMeta(chat.metadata) };
   }
 
-  /** The party's ship that fights: the first one that is not crippled. */
-  const fightingShip = (ships: readonly GameShip[]) => ships.find((ship) => shipState(ship) !== "crippled");
+  /** The party's ship that fights: the first one that is not crippled, else a crippled one (dead in the water, it is
+   *  boarded at once rather than the ships turning into people on dry land). */
+  const fightingShip = (ships: readonly GameShip[]) => ships.find((ship) => shipState(ship) !== "crippled") ?? ships[0];
 
   /** What the story turn asks: a fight between vessels, when the company has a ship to fight it with. */
   async function offered(chatId: string, messageId: string) {
@@ -116,13 +125,21 @@ export function createGameShipFight(db: DB) {
     const loaded = await load(chatId);
     if (!loaded) return new GameRouteRefusal(404, { error: "Game not found" });
     const held = gameShipFightFromMetadata(loaded.meta);
-    const party = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    // those refusing orders or in the brig man no station (ships/mutiny.ts)
+    const day = Math.floor((loaded.meta.gameTime as { day?: number } | undefined)?.day ?? 0);
+    const workers = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    const refusing = shipRefusers(loaded.meta, gameLoyaltyBook(loaded.meta), workers, day);
+    const party = workers.filter((name) => !refusing.has(name));
     const offer = messageId && (!held || held.anchor !== messageId) ? await offered(chatId, messageId) : null;
     return {
       fight: held && !held.closed ? shown(held) : null,
       // the turn's ship fight is over and closed: nothing to start, nothing to hand back
       done: !!held?.closed && held.anchor === messageId,
       offer: offer ? { messageId, ship: shipCalled(offer.ship), vessels: offer.tag } : null,
+      line: (() => {
+        const ship = fightingShip(shipsFromMetadata(loaded.meta));
+        return ship ? (shipHullClass(ship.hullClass)?.line ?? null) : null;
+      })(),
       crew: party.map((name) => ({
         name,
         skills: Object.fromEntries(SHIP_STATIONS.map((station) => [station, postSkill(loaded.meta, name, station)])),
@@ -159,10 +176,19 @@ export function createGameShipFight(db: DB) {
       return { closed: true };
     }
     if (held.fight.outcome) return new GameRouteRefusal(409, { error: "The ship fight is over." });
-    const posts: ShipPost[] = action.posts.map((post) => ({
-      ...post,
-      skill: postSkill(loaded.meta, post.name, post.station),
-    }));
+    // the watches (ships/watches.ts): a single watch is tired; at night those off duty are asleep for the first round
+    const watches = shipWatchesFromMetadata(loaded.meta);
+    const crew = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    const hour = Number((loaded.meta.gameTime as { hour?: number } | undefined)?.hour ?? 12);
+    const posts: ShipPost[] = action.posts
+      .map((post) => ({
+        ...post,
+        skill: shipWatchSkill(postSkill(loaded.meta, post.name, post.station), watches, crew, post.name, {
+          hour,
+          round: held.fight.round + 1,
+        }),
+      }))
+      .filter((post) => post.skill >= 0);
     const fight = shipFightRound(held.fight, action.orders, posts, { posts: shipFoePosts(held.level) });
     const next: GameShipFight = {
       ...held,
@@ -183,11 +209,36 @@ export function createGameShipFight(db: DB) {
       return new GameRouteRefusal(409, { error: "Another ship fight is going on." });
     const world = await loadGameWorld(db, chatId, offer.meta);
     const line: ShipLine = shipLineOf(world?.kit ?? null);
-    const foes = shipFoesFromTag(shipsFromVesselsTag(offer.tag, line));
+    const own = shipsFromMetadata(offer.meta).map((ship) => ship.name);
+    const foes = shipFoesFromTag(shipsFromVesselsTag(offer.tag, line, own));
     if (!foes.length) return new GameRouteRefusal(409, { error: "The turn names no ships." });
     const level = Math.max(1, Math.round(gamePartyLevel(offer.meta) ?? 3));
     const seed = [...messageId].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
-    const fight = shipFightStart(line, shipFighterOf(offer.ship, "party"), foes, seed);
+    // space weather out there knocks the same systems out on every ship in it while it lasts (ships/space-weather.ts)
+    const weather = shipSpaceWeather(offer.meta)?.effects ?? null;
+    const weathered = <F extends { down: ShipSystem[] }>(fighter: F, ship: Pick<GameShip, "hullClass">): F => ({
+      ...fighter,
+      down: [...new Set([...fighter.down, ...shipWeatherDown(ship, weather)])],
+    });
+    const party = weathered(shipFighterOf(offer.ship, "party"), offer.ship);
+    const fight = shipFightStart(
+      line,
+      party,
+      foes.map((foe) => weathered(foe, foe)),
+      seed,
+    );
+    // a ship already dead in the water cannot fight: the first foe comes alongside and boards
+    if (shipState(offer.ship) === "crippled") {
+      const boarder = fight.ships.find((ship) => ship.side === "foe")!;
+      fight.ships[0] = { ...fight.ships[0]!, hull: 0, out: "crippled" };
+      fight.events = [{ kind: "crippled", ship: fight.ships[0]!.id }];
+      fight.outcome = {
+        kind: "crippled",
+        ship: boarder.id,
+        boarders: Math.ceil(boarder.crew * SHIP_BOARDING_SHARE),
+        ...(boarder.role ? { role: boarder.role } : {}),
+      };
+    }
     const made: GameShipFight = {
       anchor: messageId,
       shipId: offer.ship.id,
@@ -196,6 +247,7 @@ export function createGameShipFight(db: DB) {
       log: [`The ${shipCalled(offer.ship)} against ${foes.map((foe) => foe.name).join(", ")}.`],
     };
     await chats.patchMetadata(chatId, { gameShipFight: made });
+    if (fight.outcome) return { fight: shown(await settle(chatId, made)) };
     return { fight: shown(made) };
   }
 
@@ -288,12 +340,13 @@ export function createGameShipFight(db: DB) {
         outcome.kind === "boarding" && outcome.by === "party"
           ? `The party goes across onto the deck of the ${foe}. ${boarders} of its ${who}crew stand to meet them.`
           : `The ${foe} comes alongside the ${called}, and ${boarders} ${who}boarders swarm over the rail onto its deck.`;
-      await chats.createMessage({
-        chatId,
-        role: "assistant",
-        characterId: null,
-        content: `${onDeck}\n\n[foes: ${boarders} ${who}boarders]\n[state: combat]`,
-      });
+      // while this turn is the last reply, the crew living aboard fight beside the party (lodgings.ts shipCrewAboard)
+      const deckTurn = `${onDeck}\n\n[foes: ${boarders} ${who}boarders]\n[state: combat]`;
+      await chats.patchMetadata(chatId, (current) => ({
+        gameShipFight: { ...(gameShipFightFromMetadata(current) ?? held), settled: true, deckTurn },
+      }));
+      await chats.createMessage({ chatId, role: "assistant", characterId: null, content: deckTurn });
+      return { ...held, settled: true, deckTurn };
     }
     return { ...held, settled: true };
   }

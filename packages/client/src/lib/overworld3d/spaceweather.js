@@ -49,6 +49,7 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
           // capes rather than the straight sides of its map block (recheck 2027-01-02: a long slanted edge by Veldrassol)
           vec2 sw = tp + (vec2(vn(tp * .21), vn(tp * .21 + 41.)) - .5) * 3.4 + (vec2(vn(tp * .06 + 7.), vn(tp * .06 + 83.)) - .5) * 9.;
           float m = texture2D(uMask, sw / uWorld).${channel};
+          vec2 bd = smoothstep(vec2(0.), vec2(9.), sw) * smoothstep(vec2(0.), vec2(9.), uWorld - sw); m *= bd.x * bd.y;   // thin out toward the map's border, as the nebula does, not a straight cut there
           if (m < .02) discard;
           vec2 q = tp * ${scale.toFixed(3)} + vec2(uTime * ${speed.toFixed(3)}, uTime * ${(speed * .4).toFixed(3)}) + ${seed.toFixed(1)};
           float w = fbm(q * .5), d = fbm(q + vec2(w * 2.1, -w * 1.6));

@@ -21,7 +21,9 @@ import { companyPiece, COMPANY_PIECES, PEN_KINDS, penAnimals } from './company-p
 import { mergeStill } from './merge-static.js';
 import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
-import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS } from './interior.js';
+import { styleBedrooms, FLAIR_LABELS } from './room-flair.js';
+import { whyNot as whyNotPiece, pieceAt, movePiece, sellPiece, snapshot, restore, decorRooms, placeNew, roomWants, roomOf, applyWalls, splitAt, joinable } from './build-mode.js';
+import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM, PROP } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
@@ -769,7 +771,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     lbox('stone', -.02, -.05, 0, W + .02, D + .02, .16, 32, 32, 'b');
     { const [xa, za] = toW(0, -jet), [xb, zb] = toW(W, D); const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); quad('floor', V(x0, .3, z1), V(x1, .3, z1), V(x1, .3, z0), V(x0, .3, z0), 128, 128); }
     // windows: front on every storey, back and open sides on upper storeys; glass, frame, sill, shutters
-    const litWin = () => { const v = r() < .55; return !day && v && fate !== 'empty'; };   // always draws, so night builds the same town as day
+    const litWin = () => { const v = r() < (XK?.name === 'fallen' ? .22 : .55); return !day && v && fate !== 'empty'; };   // after the fall: a candle or a stove in a few windows, no power   // always draws, so night builds the same town as day
     const win = (face, a, y0, w, h, jj, quiet) => { // face: front/back; quiet: draw from a side stream so the town's random sequence is unchanged
       const out = face === 'f' ? -jj : D, s = face === 'f' ? -1 : 1, o = out + s * .002;
       const dO = (v) => out + s * v; // depth outward from the wall
@@ -1931,6 +1933,26 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else { geo(paint, new THREE.BoxGeometry(L, .6, Wd), at3(0, .74, 0)); for (let k = 0; k < 5; k++) for (const sz of [-1, 1]) geo('dark', new THREE.BoxGeometry(.38, .26, .02), at3(-L / 2 + .35 + k * .55, .84, sz * (Wd / 2 + .005))); geo(rust, new THREE.BoxGeometry(L * .7, .05, Wd * .8), at3(-.2, 1.06, 0)); }
       solids.push([cx - L / 2 - .1, cz - L / 2 - .1, cx + L / 2 + .1, cz + L / 2 + .1]);
       if (rw() < .6) { const tx = cx + (rw() < .5 ? -1 : 1) * (L / 2 + .3), tz = cz + (rw() - .5) * .6; for (let k = 0; k < 1 + Math.floor(rw() * 2); k++) geo('dark', new THREE.TorusGeometry(.2, .08, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, .08 + k * .16, tz)); } } }
+  // what the scavengers of a scrap town go out to pick through beyond its walls (the owner 2027-01-02, weak spot: they stood in
+  // bare desert): heaps of the old world's junk, a hulk, rusted sheets, tyres and crates, each with room to stand beside it
+  const SCAV = [];
+  if (XK?.name === 'scrap' && P.walls && !P.walls.old) { const rj = rngOf(seed * 419 + 5), cand = [];
+    for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) if (!P.walls.ins[I(x, y)] && at(x, y) === 'out' && [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => !['water', 'main', 'street', 'field'].includes(at(x + dx, y + dy)))) && rj() < .5) cand.push([x, y]);   // piled against the rampart's outside is fine, never on a road; it leans off the ditch (below)
+    while (cand.length && SCAV.length < 24) { const [x, y] = cand.splice(Math.floor(rj() * cand.length), 1)[0], off = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => at(x + dx, y + dy) === 'ditch'), cx = x + .5 - off.reduce((a, q) => a + q[0], 0) * .45, cz = y + .5 - off.reduce((a, q) => a + q[1], 0) * .45;
+      if (SCAV.some(([a, b, hx, hy]) => Math.hypot(hx - cx, hy - cz) < 4) || nearDoor(cx, cz, 2) || (P.gates || []).some((g) => Math.hypot(g.cx - cx, g.cy - cz) < 4) ||   /* never in front of a gate: it blocked the way out */ solids.some((b) => cx + 1.2 > b[0] && cx - 1.2 < b[2] && cz + 1.2 > b[1] && cz - 1.2 < b[3]) || [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !['out', 'field', 'road', 'lane', 'yard', 'lot'].includes(at(x + dx, y + dy))).length > 1) continue;
+      const g0 = hAt(cx, cz), ry = rj() * Math.PI, R = (dx, dy, dz, rot = 0, tilt = 0) => new THREE.Matrix4().makeTranslation(cx, g0, cz).multiply(new THREE.Matrix4().makeRotationY(ry + rot)).multiply(new THREE.Matrix4().makeTranslation(dx, dy, dz)).multiply(new THREE.Matrix4().makeRotationZ(tilt));
+      geo('soil', new THREE.SphereGeometry(1.05, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .24, 1), R(0, -.02, 0));   // a mound of rubble and dirt the junk is piled on
+      for (let k = 0; k < 14; k++) { const a = rj() * 6.28, d = .25 + rj() * .7; geo(['roof_terra', 'stone', 'iron', 'roof_terra', 'wood', 'plaster_white'][k % 6], new THREE.BoxGeometry(.2 + rj() * .35, .06 + rj() * .16, .14 + rj() * .3), R(Math.cos(a) * d, .22 - d * .15, Math.sin(a) * d, rj() * 3, (rj() - .5) * .9)); }   // broken block and scrap over it
+      const car = 'roof_terra';
+      geo(car, new THREE.BoxGeometry(1.5, .38, .74), R(.05, .4, 0, 0, (rj() < .5 ? -1 : 1) * (.18 + rj() * .12)));   // a hulk dumped nose-down on top
+      geo(car, new THREE.BoxGeometry(.7, .28, .68), R(-.1, .72, 0, 0, (rj() - .5) * .3));
+      geo('dark', new THREE.BoxGeometry(.5, .2, .7), R(-.1, .74, 0, 0, (rj() - .5) * .3));
+      geo('plaster_white', new THREE.BoxGeometry(.4, .7, .36), R(.75, .42, -.35, .3, -.35));   // a dumped fridge on its side
+      for (let k = 0; k < 3; k++) geo(rj() < .5 ? 'roof_terra' : 'iron', new THREE.BoxGeometry(.9, .03, .6), R(.5 + rj() * .3, .08 + k * .07, .55 + rj() * .2, rj(), (rj() - .5) * .9));   // rusted sheets leant and dropped
+      for (let k = 0; k < 2 + Math.floor(rj() * 3); k++) geo('dark', new THREE.TorusGeometry(.19, .08, 6, 12).rotateX(Math.PI / 2), R(-.7 - rj() * .3, .08 + k * .16, -.5 + rj() * .2));   // a stack of tyres
+      for (let k = 0; k < 2; k++) geo('wood', new THREE.BoxGeometry(.34, .3, .34), R(.2 + k * .38, .15, -.6, rj() * .4));   // crates, one pried open
+      solids.push([cx - .7, cz - .7, cx + .7, cz + .7]);   // pickers stand round it, on each open side
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]].filter(([dx, dy]) => ['out', 'field', 'road', 'lane', 'yard', 'lot'].includes(at(x + dx * 2, y + dy * 2)) && !['wall', 'ditch'].includes(at(x + dx, y + dy)) && at(x + dx * 2, y + dy * 2) !== 'ditch')) SCAV.push([cx + dx * 1.7, cz + dy * 1.7, cx, cz]); } }
   // the survivors' walls (the owner 2027-01-02: groups scattered through a dead city, each walled off from the dead and from
   // other groups): round each compound, on the open ground of its edge, a wall in that group's own make (containers / bus hulks
   // / sandbags under wire), the buildings on the line standing in for wall, a gate where its best street crosses (two at most)
@@ -1976,7 +1998,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       geo('lamp', new THREE.CylinderGeometry(.2, .2, .04, 10), new THREE.Matrix4().makeTranslation(px, g0 + .64, pz));
       for (let f = 0; f < 3; f++) geo('lamp', new THREE.ConeGeometry(.07 - f * .012, .22 + f * .05, 5), new THREE.Matrix4().makeTranslation(px + (f - 1) * .07, g0 + .76 + f * .03, pz + (f % 2 ? .05 : -.04)));
       solids.push([px - .26, pz - .26, px + .26, pz + .26]);
-      if (!day || opts.mood === 'frozen') addLight(px, 1, pz, day ? 1.2 : 2.4, 5, 0xff8a3a, 1); } }
+      if (opts.mood === 'frozen') geo('soil', new THREE.CircleGeometry(.85, 14).rotateX(-Math.PI / 2), new THREE.Matrix4().makeTranslation(px, g0 + .015, pz));   // the snow melted to slush round it, a dark ring that reads from above
+      if (!day) addLight(px, 1, pz, 2.4, 5, 0xff8a3a, 1); } }   // by night only: a day light on snow burned out into white blotches
   { const G = P.gates.find((G) => G.dir === 's'); if (G && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.8))) && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.2)))) place('cart', G.u + 5.2, G.line + 3.8, .3, 1); }   // parked on the verge outside the gate, never across a lane of the road
   yield;
   // ---------- the chronicle outside the walls (fork): a refugee camp by a gate, the burial ground of the latest plague ----------
@@ -2098,7 +2121,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
               const d = Math.hypot(x + 1 - cx0, y + 1 - cy0); if (d < bd && d < 9) { bd = d; best = [x, y]; } }
             if (best) bb = { ...b, x0: best[0], y0: best[1], W: 2, H: 2 }; }
           if (!(XK?.name === 'eastern' && sqFeat?.[2] === 'vcross')) buildCross(XK?.name === 'eastern' ? { ...bb, sd: seed } : bb, X); }   // (eastern panel r7 2027-01-01: two old trees in one village square: the green's own centrepiece is the one)
-        else { const pl = planOf(b.planner, { seed, ...(b.opt || {}) }), S3 = buildShell(b, pl, X); if (XK?.patch && b.W * b.H >= 24) { const rp = rngOf(seed * 59 + b.id * 37), X0 = b.x0 + .3, X1 = b.x0 + b.W - .3, Z0 = b.y0 + .3, Z1 = b.y0 + b.H - .3;   // a salvaged hall is lived in (scrap panel r9 2026-12-31: two untouched warehouses): patched sheets, a lean-to shed, drums by it
+        else { const pl = planOf(b.planner, { seed, ...(b.opt || {}) }), S3 = buildShell(b, pl, XK?.name === 'fallen' ? { ...X, day: true, addLight: () => {} } : X); /* after the fall no hall has power: no rows of lit windows or lamps, in the walls or out among the dead */ if (XK?.patch && b.W * b.H >= 24) { const rp = rngOf(seed * 59 + b.id * 37), X0 = b.x0 + .3, X1 = b.x0 + b.W - .3, Z0 = b.y0 + .3, Z1 = b.y0 + b.H - .3;   // a salvaged hall is lived in (scrap panel r9 2026-12-31: two untouched warehouses): patched sheets, a lean-to shed, drums by it
             for (let k = 0; k < 5; k++) { const side = Math.floor(rp() * 4), t = rp(), y0 = .2 + rp() * 1.6, h = .5 + rp() * .8, w = .6 + rp() * .9, kk = ['roof_terra', 'iron', 'wood', 'boat_b'][Math.floor(rp() * 4)];
               if (side < 2) { const z = side ? Z1 : Z0, x = X0 + t * Math.max(.1, X1 - X0 - w); cube(kk, x, y0, z + (side ? -.02 : -.04), x + w, y0 + h, z + (side ? .04 : .02), 16, 16, ''); } else { const x = side === 3 ? X1 : X0, z = Z0 + t * Math.max(.1, Z1 - Z0 - w); cube(kk, x + (side === 3 ? -.02 : -.04), y0, z, x + (side === 3 ? .04 : .02), y0 + h, z + w, 16, 16, ''); } }
             const lw = 1.2, side = rp() < .5 ? 'e' : 'w', lx0 = side === 'e' ? X1 + .02 : X0 - lw - .02, lz0 = Z0 + rp() * Math.max(.1, Z1 - Z0 - 2.2);
@@ -2571,7 +2594,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   const sun = new THREE.DirectionalLight(day ? (HAUNT ? 0xd8d6cc : 0xffe6c0) : DUSK ? 0xffa274 : 0x8aa0f0, day ? (HAUNT ? 2.1 : 3.4) : DUSK ? 1.9 : HAUNT ? .9 : 1.25);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun); scene.add(sun.target);
-  scene.add(new THREE.HemisphereLight(day ? 0xcfe0f8 : DUSK ? 0x9a88c0 : 0x6c7898, day ? 0x5a4a38 : DUSK ? 0x40303c : 0x1c2238, day ? 1.25 : XK ? 2.6 : DUSK ? 1.9 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
+  scene.add(scene.userData.hemi = new THREE.HemisphereLight(day ? 0xcfe0f8 : DUSK ? 0x9a88c0 : 0x6c7898, day ? 0x5a4a38 : DUSK ? 0x40303c : 0x1c2238, day ? 1.25 : XK ? 2.6 : DUSK ? 1.9 : 1.35));   // (a setting's dark flat roofs fill the view by a north door: at the old light nothing but black showed, Sonnet cyberpunk playtest, 2026-12-24)
   scene.add(new THREE.AmbientLight(day ? 0x8a8478 : 0x4a5068, day ? .35 : XK ? 1.5 : DUSK ? .9 : .6));
   U.inner.value = day ? .62 : .22;
   const rim = new THREE.DirectionalLight(day ? 0xa8b8e8 : 0x8090d0, day ? .45 : .2); scene.add(rim); scene.add(rim.target);
@@ -2673,8 +2696,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const RUINED = !!HOLD || XK?.name === 'scrap';
     if (RUINED) { const rr = rngOf(seed * 911 + 1), cand = [], outWall = (x, y) => (HOLD ? !HOLD.inside(x, y) : P.walls && !P.walls.old && !P.walls.ins[I(x, y)]);
       if (HOLD) { for (const h of houseInfo) if (h.door && h.empty && outWall(h.door[0], h.door[1])) cand.push([h.door[0], h.door[1]]); }
-      else for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (inG(x, y) && outWall(x, y) && free[I(x, y)] && ['out', 'lot', 'yard', 'road'].includes(at(x, y)) && rr() < .08) cand.push([x + .5, y + .5]);
-      const took = []; while (cand.length && took.length < 18) { const [x, y] = cand.splice(Math.floor(rr() * cand.length), 1)[0]; if (took.some(([a, b]) => Math.hypot(a - x, b - y) < 4)) continue; took.push([x, y]); addP(x, y, 'ruin'); }
+      else cand.push(...SCAV);   // the junk heaps drawn beyond the walls
+      const took = []; while (cand.length && took.length < 24) { const [x, y, fx, fy] = cand.splice(Math.floor(rr() * cand.length), 1)[0]; if (took.some(([a, b]) => Math.hypot(a - x, b - y) < (HOLD ? 4 : 2))) continue; took.push([x, y]); const k = addP(x, y, 'ruin'); if (k >= 0) PL[k].work = fx != null ? [fx, fy, 1.45] : [x, y, .8]; }   // what they pick through: the heap (pickers circle it) or the empty house's doorway
       const plots = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'field' && free[I(x, y)] && !outWall(x, y)) plots.push([x + .5, y + .5]);
       for (let k = 0; k < 8 && plots.length; k++) { const [x, y] = plots.splice(Math.floor(rr() * plots.length), 1)[0]; addP(x, y, 'plot'); } }
     const sqCells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((at(x, y) === 'square' || at(x, y) === 'quay') && free[I(x, y)] && (!HOLD || HOLD.inside(x, y))) sqCells.push([x, y]);
@@ -2728,16 +2751,16 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // after the fall the work is different: a group sends its able out to scavenge by day, tends whatever grows inside the
     // walls, and keeps more of its people on watch; one scavenging party a day is caught out in the ruins (owner 2027-01-02)
     const mix01 = (k) => { let a = Math.imul(k ^ 0x5bd1e995, 2654435761); a ^= a >>> 15; a = Math.imul(a, 0x85ebca6b); a ^= a >>> 13; return (a >>> 0) / 4294967296; };
-    let TROUBLE = -1; if (RUINED) { const ruins = idx('ruin').length, plots = idx('plot').length; let watch = Math.round(n / 12);
+    let TROUBLE = -1; if (RUINED) { const ruins = idx('ruin').length, plots = idx('plot').length; let watch = Math.round(n / 12), scav = 0;   // no more out than the heaps they can reach have room for, three to a side
       for (let i = 0; i < n; i++) { if (P_job[i] !== 'worker' && P_job[i] !== 'carer') continue; const u = mix01(i * 7 + seed);
-        if (watch > 0 && u < .12) { P_job[i] = 'watch'; P_work[i] = -1; watch--; } else if (ruins && u < .52 && reach(P_home[i], idx('ruin')[0])) { P_job[i] = 'scavenge'; P_work[i] = -1; } else if (plots && u < .66) { P_job[i] = 'grow'; P_work[i] = -1; } }
+        if (watch > 0 && u < .12) { P_job[i] = 'watch'; P_work[i] = -1; watch--; } else if (ruins && u < (XK?.name === 'scrap' ? .3 : .4) && scav < 3 * idx('ruin').filter((r) => reach(P_home[i], r)).length) { scav++; P_job[i] = 'scavenge'; P_work[i] = -1; } else if (plots && u < .55) { P_job[i] = 'grow'; P_work[i] = -1; } }
       const sc = []; for (let i = 0; i < n; i++) if (P_job[i] === 'scavenge') sc.push(i); if (sc.length) TROUBLE = P_home[sc[Math.floor(mix01((S.dayNo ?? 0) * 13 + seed) * sc.length)]]; }
     // nobody's shop, inn, church or school stands without hands: whoever lives nearest and has no fixed place of work takes it on
     for (const p of [...inns, ...publics, ...shops]) { let has = 0; for (let i = 0; i < n; i++) if (P_work[i] === p) has++; for (let need = (PL[p].kind === 'inn' ? 3 : PL[p].kind === 'shop' ? 1 : 2) - has; need > 0; need--) { let best = -1, bd = 60; for (let i = 0; i < n; i++) if (P_job[i] === 'carer' || (P_job[i] === 'worker' && PL[P_work[i]]?.kind === 'home')) { const d = Math.hypot(PL[P_home[i]].x - PL[p].x, PL[P_home[i]].y - PL[p].y) + (P_job[i] === 'carer' ? 9 : 0); if (d < bd && reach(P_home[i], p)) { bd = d; best = i; } } if (best < 0) break; P_work[best] = p; P_role[best] = PL[p].kind === 'inn' ? 3 : 0; P_job[best] = PL[p].kind === 'inn' ? 'tavern' : PL[p].kind === 'shop' ? 'keeper' : 'clerk'; } }
     const LATE = XK?.neon ? 27 : XK ? 23 : 21;   // when the evening crowd goes home: the stacks' night market runs till three, the newer settings till eleven
     // the few nearest places of a kind to a home that can be walked to; each person has their own order of them
     const nearby = new Map(), POOL = { ruin: idx('ruin'), plot: idx('plot'), shop: shops, inn: inns, home: homes, gate: gates, temple: publics.filter((p) => PL[p].kind === 'temple'), school: publics.filter((p) => PL[p].kind === 'school'), civic: publics.filter((p) => PL[p].kind === 'civic'), square: squares.filter((p) => !PL[p].seat), seat: squares.filter((p) => PL[p].seat) };
-    const nearOf = (hm, kind) => { const k = hm + kind; let l = nearby.get(k); if (!l) { const H = PL[hm], most = kind === 'square' ? 14 : kind === 'ruin' ? 6 : kind === 'seat' ? 8 : kind === 'home' ? 7 : kind === 'shop' ? 6 : 3; l = (POOL[kind] || []).map((p) => [Math.hypot(PL[p].x - H.x, PL[p].y - H.y), p]).filter(([, p]) => p !== hm).sort((u, v) => u[0] - v[0]).slice(0, most * 2).filter(([, p]) => reach(hm, p)).slice(0, most).map(([, p]) => p); nearby.set(k, l); } return l; };
+    const nearOf = (hm, kind) => { const k = hm + kind; let l = nearby.get(k); if (!l) { const H = PL[hm], most = kind === 'square' ? 14 : kind === 'ruin' ? 10 : kind === 'seat' ? 8 : kind === 'home' ? 7 : kind === 'shop' ? 6 : 3; l = (POOL[kind] || []).map((p) => [Math.hypot(PL[p].x - H.x, PL[p].y - H.y), p]).filter(([, p]) => p !== hm).sort((u, v) => u[0] - v[0]).slice(0, most * 2).filter(([, p]) => reach(hm, p)).slice(0, most).map(([, p]) => p); nearby.set(k, l); } return l; };
     const days = new Array(n).fill(null); let dayNo = S.dayNo ?? 0;
     // a house's scavengers keep together: the same ruins, in the same order, changing with the day
     const dayOf = (i) => (days[i] ??= roundOf(i + seed * 13, { job: P_job[i], home: P_home[i], work: P_work[i] }, (kind, k) => { const l = nearOf(P_home[i], kind); return !l.length ? -1 : kind === 'ruin' ? l[(k * 3 + P_home[i] * 7 + dayNo * 5) % l.length] : l[(k * 5 + i * 3 + (i >> 3)) % l.length]; }, { late: LATE, day: dayNo, rest: dayNo > 0 && dayNo % 7 === 0, lit: !!XK?.neon, ruined: RUINED, trouble: P_job[i] === 'scavenge' && P_home[i] === TROUBLE, stranded: !(HOLD && !opts.mood) }));
@@ -2748,22 +2771,24 @@ function* raiseWorld(spec, day, season, arriveAt) {
     yield;
     const ST_IN = 0, ST_WALK = 1, ST_STAND = 2;
     const st = new Uint8Array(n), at0 = new Int32Array(n), dest = new Int32Array(n), until = new Float32Array(n), errand = new Uint8Array(n);
-    const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n);
+    const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n), wk = new Uint8Array(n), hauled = new Uint8Array(n), wt = new Int32Array(n), wx = new Float32Array(n), wy = new Float32Array(n);
     const row = new Uint8Array(n);   // which side of them shows: front, side, back
     const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp' || PL[p].kind === 'gate' || PL[p].kind === 'ruin' || PL[p].kind === 'plot');
     // a spot out of doors holds four at most, a seat two: whoever finds it full takes the nearest with room, or goes in at
     // home (Sonnet post-apocalyptic playtest, 2026-12-25: eight people stood on one spot of a small square)
     const load = new Int16Array(PL.length), planned = new Int32Array(n).fill(-1), given = new Int32Array(n).fill(-1);
-    const hasRoom = (p) => (PL[p].kind !== 'square' && PL[p].kind !== 'gate') || load[p] < (PL[p].seat ? 2 : PL[p].kind === 'gate' ? 3 : 4);   // a gate too: six people packed the arch round the party (playtest, 2026-12-25)
-    const spotOf = (i, p, fresh) => { if (p < 0 || (PL[p].kind !== 'square' && PL[p].kind !== 'gate')) { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
-      planned[i] = p; given[i] = (!fresh && at0[i] === p) || hasRoom(p) ? p : nearOf(P_home[i], 'square').find(hasRoom) ?? squares.find((q) => !PL[q].seat && hasRoom(q) && reach(P_home[i], q)) ?? P_home[i]; load[given[i]]++; return given[i]; };
+    const hasRoom = (p) => (PL[p].kind !== 'square' && PL[p].kind !== 'gate' && PL[p].kind !== 'ruin') || load[p] < (PL[p].seat ? 2 : PL[p].kind === 'gate' || PL[p].kind === 'ruin' ? 3 : 4);   // a heap's side three pickers at most: the rest try the next heap   // a gate too: six people packed the arch round the party (playtest, 2026-12-25)
+    const spotOf = (i, p, fresh) => { if (p < 0 || (PL[p].kind !== 'square' && PL[p].kind !== 'gate' && PL[p].kind !== 'ruin')) { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
+      planned[i] = p; given[i] = (!fresh && at0[i] === p) || hasRoom(p) ? p : PL[p].kind === 'ruin' ? nearOf(P_home[i], 'ruin').find((q) => hasRoom(q) && reach(P_home[i], q)) ?? p : nearOf(P_home[i], 'square').find(hasRoom) ?? squares.find((q) => !PL[q].seat && hasRoom(q) && reach(P_home[i], q)) ?? P_home[i]; load[given[i]]++; return given[i]; };
     // one at a time through a door (Sonnet company playtest, 2026-12-25: some twenty people in a heap on a doorstep)
     const held = new Float32Array(n), cameOut = new Float32Array(PL.length).fill(-9), doorBusy = (i) => st[i] === ST_IN && clockC - cameOut[at0[i]] < .9;
     const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; cameOut[at0[i]] = clockC; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
     // nobody stands in a stall, a bench or a barrel: a spot of theirs that lies in one moves to the nearest side of it
     // (Sonnet wuxia playtest, 2026-12-23: shoppers stood inside the market stalls)
     const clearOf = (i) => { if (PL[at0[i]]?.seat || !hits(ax[i], ay[i], .24)) return; for (let r = .2; r < 2; r += .2) for (let k = 0; k < 12; k++) { const x = ax[i] + Math.cos(ph[i] + k * Math.PI / 6) * r, y = ay[i] + Math.sin(ph[i] + k * Math.PI / 6) * r; if (free[I(Math.floor(x), Math.floor(y))] && !hits(x, y, .24)) { ax[i] = x; ay[i] = y; return; } } };
-    const arrive = (i, p) => { at0[i] = p; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(wantStop(i, plan[i] ?? blockAt(dayOf(i), S.hour)), rc()); if (st[i] === ST_STAND) clearOf(i); };
+    const arrive = (i, p) => { at0[i] = p; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(wantStop(i, plan[i] ?? blockAt(dayOf(i), S.hour)), rc()); hauled[i] = PL[p]?.kind === 'ruin' ? 1 : 0;   // what they found at a heap goes with them in a sack, to the next heap or home
+      if (st[i] === ST_STAND && PL[p]?.kind === 'ruin') { const r = .5 + ((i * 37) % 7) / 8, x = ax[i] + Math.cos(ph[i] * 3) * r, y = ay[i] + Math.sin(ph[i] * 3) * r; if (free[I(Math.floor(x), Math.floor(y))] && !hits(x, y, .24)) { ax[i] = x; ay[i] = y; } }   /* pickers spread out over the heap's side, not shoulder to shoulder */
+      if (st[i] === ST_STAND) clearOf(i); };
     // those with one thing to do all day: hands in the fields, anglers at the water's edge, someone who plays on the square
     const extras = []; if (has3dFolk(FOLK)) { const take = (list, k) => { const out = []; for (let i = 0; i < k && list.length; i++) out.push(...list.splice(Math.floor(rc() * list.length), 1)); return out; }, fieldsC = [], edge = [], WET = new Set(['river', 'sea', 'stream']);
       for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!free[I(x, y)] || (HOLD && !HOLD.inside(x, y))) continue; const k = at(x, y); if (k === 'field') fieldsC.push([x, y]); else if (k === 'quay' || k === 'pier') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (WET.has(at(x + dx, y + dy))) { edge.push([x, y, dx, dy]); break; } }
@@ -2827,13 +2852,22 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (st[i] === ST_STAND) { let vx = 0, vy = 0; const cx = Math.floor(ax[i]), cy = Math.floor(ay[i]);
           for (let yy = cy - 1; yy <= cy + 1; yy++) for (let xx = cx - 1; xx <= cx + 1; xx++) { if (xx < 0 || yy < 0 || xx >= MW || yy >= MH) continue; for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) { if (j === i) continue; const qx = ax[i] - ax[j], qy = ay[i] - ay[j], dd = Math.hypot(qx, qy); if (dd < .7) { if (dd < 1e-3) { vx += Math.cos(ph[i]); vy += Math.sin(ph[i]); } else { vx += qx / dd * (.7 - dd); vy += qy / dd * (.7 - dd); } } } }
           for (const p of partyPos) { const qx = ax[i] - p.x, qy = ay[i] - p.y, dd = Math.hypot(qx, qy); if (dd < 1.1 && dd > 1e-3) { vx += qx / dd * (1.1 - dd) * 3; vy += qy / dd * (1.1 - dd) * 3; } }   // they make way for the party
-          if (vx || vy) { const d = Math.hypot(vx, vy), sp = Math.min(d, .6 * dt) / d, nx = ax[i] + vx * sp, ny = ay[i] + vy * sp; if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } } }   // a group on a spot spreads into a loose ring instead of stacking
+          if (vx || vy) { const d = Math.hypot(vx, vy), sp = Math.min(d, .6 * dt) / d, nx = ax[i] + vx * sp, ny = ay[i] + vy * sp; if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } }   // a group on a spot spreads into a loose ring instead of stacking
+          // scavengers work round the heap: every few seconds each moves to another place on it and sets to again (the owner 2027-01-02:
+          // "do they actually search and interact with things")
+          wk[i] = 0; const W0 = PL[at0[i]]?.work; if (W0) { const turn = Math.floor((clockC + ph[i] * 9) / 8);
+            const taken = (c) => { for (let j = 0; j < n; j++) if (j !== i && at0[j] === at0[i] && Math.hypot(wx[j] - c[0], wy[j] - c[1]) < .6) return true; return false; };
+            if (wt[i] !== turn + 1) { wt[i] = turn + 1; const a0 = ph[i] * 5 + turn * 1.9 + (i % 5) * 1.3; wx[i] = ax[i]; wy[i] = ay[i];   // a new place on the heap: the first open one round from here with nobody on it
+              const RING = W0[3] ??= (() => { const l = []; for (let q = -2; q <= 2; q++) for (let r2 = -2; r2 <= 2; r2++) { const d = Math.max(Math.abs(q), Math.abs(r2)); if (d === 0 || (W0[2] < 1 && d > 1)) continue; const x = Math.floor(W0[0]) + r2 + .5, y = Math.floor(W0[1]) + q + .5; if (free[cellOf(x, y)] && !hits(x, y, .2)) l.push([x, y, d]); } return l; })();
+              for (let k = 0; k < RING.length * 2; k++) { const [x, y, d] = RING[(Math.floor(a0 * 7) + k * 5) % RING.length]; if (d !== (k < RING.length ? 1 : 2)) continue; /* the heap's foot first, then a step back */ if (!free[cellOf(x, y)] || hits(x, y, .2)) continue; let clear = true; for (let q = 1; q <= 8 && clear; q++) { const lx = ax[i] + (x - ax[i]) * q / 8, ly = ay[i] + (y - ay[i]) * q / 8; if (!free[cellOf(lx, ly)] || hits(lx, ly, .14)) clear = false; } if (!clear) continue; if (!taken([x, y])) { wx[i] = x; wy[i] = y; break; } } }
+            const tx = wx[i], ty = wy[i], dx = tx - ax[i], dy = ty - ay[i], dd = Math.hypot(dx, dy);
+            if (dd > .18 && dd < 5) { const sp = Math.min(dd, .55 * dt) / dd, nx = ax[i] + dx * sp, ny = ay[i] + dy * sp; if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; wk[i] = 1; face[i] = dx < 0 ? -1 : 1; } } } }
         if (st[i] === ST_IN) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         outside++;
         if (F3) { const gy = hAt(ax[i], ay[i]), s = F3.tall(i); let look = null; for (const p of partyPos) if (Math.hypot(ax[i] - p.x, ay[i] - p.y) < 1.4) { look = p; break; }   // they look at whoever steps up to them
           close.length = 0; if (st[i] === ST_STAND && PT.P[i].wait <= dt) { const cx = Math.floor(ax[i]), cy = Math.floor(ay[i]); for (let yy = Math.max(0, cy - 2); yy <= Math.min(MH - 1, cy + 2); yy++) for (let xx = Math.max(0, cx - 2); xx <= Math.min(MW - 1, cx + 2); xx++) for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) if (j !== i && st[j] === ST_STAND) close.push(j); }
-          ask.x = ax[i]; ask.z = ay[i]; ask.going = st[i] !== ST_STAND; ask.place = PL[at0[i]].seat; ask.party = look; ask.evening = hour >= 18; ask.music = playing && Math.hypot(ax[i] - stage[0], ay[i] - stage[1]) < 4.5 ? stage : null;
-          const act = PT.of(i, dt, ask); F3.place(i, ax[i], gy, ay[i], dt, act.look ?? look, act); Pv.set(ax[i] + act.sx, .012 + gy, ay[i] + act.sz); Sv.set(1.5 * s, 1, 1.2 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); continue; }
+          ask.x = ax[i]; ask.z = ay[i]; ask.going = st[i] !== ST_STAND || wk[i] === 1; ask.work = st[i] === ST_STAND ? PL[at0[i]]?.work ?? null : null; ask.place = PL[at0[i]].seat; ask.party = look; ask.evening = hour >= 18; ask.music = playing && Math.hypot(ax[i] - stage[0], ay[i] - stage[1]) < 4.5 ? stage : null;
+          const act = PT.of(i, dt, ask); act.load = st[i] === ST_WALK && hauled[i] === 1; F3.place(i, ax[i], gy, ay[i], dt, act.look ?? look, act); Pv.set(ax[i] + act.sx, .012 + gy, ay[i] + act.sz); Sv.set(1.5 * s, 1, 1.2 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); continue; }
         FK.pose(i, moving ? 3 + Math.floor(clockC * 6.5 * P_spd[i] + ph[i]) % 4 : (clockC * .9 + ph[i] * 3) % 4 < .16 ? 2 : Math.floor(clockC * 1.3 + ph[i]) % 2, row[i], row[i] === 1 && face[i] < 0 ? 1 : 0);
         if (hiddenAt(ax[i], ay[i])) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         const s = P_sc[i];
@@ -2854,6 +2888,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const pl = PL.find((q) => q.hid === id); for (const q of [...here, ...due]) if (q.brief) q.doing = pl?.kind === 'shop' ? 'shopping' : pl?.kind === 'inn' ? 'tavern' : pl?.kind === 'temple' ? 'pray' : 'visit';
       if (pl?.kind === 'school' || pl?.kind === 'temple') { const pupils = here.filter((q) => q.doing === 'lessons'), clerk = here.find((q) => q.staff); if (clerk && pupils.length) clerk.doing = 'lessons'; }
       return { here, due }; };
+    // whose furniture stands in a building: the household's own people, the keeper's in a shop or an inn, and in a hall of
+    // the whole town the people most of it is
+    const peopleOf = (h) => { if (!F3 || !h) return null; const id = placeId(h), lives = [], runs = []; for (let i = 0; i < n; i++) { if (PL[P_home[i]]?.hid === id) lives.push(i); if (PL[P_work[i]]?.hid === id && (P_job[i] === 'keeper' || P_job[i] === 'tavern' || P_job[i] === 'clerk')) runs.push(i); }
+      const of = runs.length ? runs : lives; if (of.length) return F3.race(of[0]);
+      const all = opts.people?.races; return all?.length && (opts.people.share ?? 0) > .5 ? all[[...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0) % all.length] : null; };
     // the customers of one of the party's own businesses (they keep no rounds of their own there): townsfolk who are out
     // and about, the same ones each visit of a day, with the business's hired hands behind the counter
     const visitors = (h, count, doing, hands = 0) => { if (!F3 || !(count + hands)) return null; const key = [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0), here = [], used = new Set();
@@ -2862,7 +2901,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (let k = 0; k < count; k++) { const i = pickOne(hands + k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: P_job[i], doing, staff: false, lives: false, brief: false }); }
       return { here, due: [] }; };
     const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
-    return { troubleAt, inside, visitors, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
+    return { troubleAt, inside, visitors, peopleOf, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
   })();
   // a scavenging party pinned down in the ruins: a few of the dead close round it, between it and whoever comes to help
   if (HOLD && !ED && !opts.mood && crowd.troubleAt) { const [tx, ty] = crowd.troubleAt, r2 = rngOf(seed * 613 + (S.dayNo ?? 0));
@@ -2931,12 +2970,14 @@ const venueAt = (h) => h.owned || h.empty ? null : venues.get(doorKey(h)) ?? nul
 // What the party's company has here: rooms (door key -> { kind, stations }) for the buildings it owns, and the pieces it
 // keeps out of doors (its carts and stalls on the square, its fields on open ground).
 let company = { rooms: new Map(), pieces: [] }, fieldMap = null, penMap = new Map();   // penMap: the map each pen went on (by its place in the list), the first with room for it   // fieldMap: the map of a large town its fields are on
+/** Build mode: each room of a building the party owns takes the use and name the player chose (building-layout.ts). */
+function nameRooms(pl, layout) { for (const F of pl?.floors || []) for (const r of F.rooms || []) { const ch = layout?.rooms?.[`${F.f}:${r.id}`]; r.label = ch?.name || null; r.use = ch?.use || null; r.paint = ch?.paint || null; r.floor = ch?.floor || null; } }
 const readCompany = (c) => { fieldMap = null; penMap = new Map(); company = { rooms: new Map(c?.rooms || []), pieces: [...(c?.pieces || [])].filter((k) => COMPANY_PIECES[k.split('|')[0]]).slice(0, 16) }; };   // a pen's piece is 'pen|sheep,goat': the pen, then the animals shown in it
 readCompany(opts.company);
 const ROOMS = { storefront: { kind: 'shopfloor', room: 'Shop floor' }, workshop: { kind: 'workshop' }, warehouse: { kind: 'depot' } };
 // a business the company runs there is furnished as that trade's house in this setting (a bar, a bakery, a garage), where a venue plan has one
 // the trade's words where the setting's own name for it has a plan of its own elsewhere (a medieval "Tavern" is an inn's word), else a plain word that has one
-const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? companyTradeRoom(c.trade, opts.kit || null, kitPeriod()) : null; return trade ? { ...trade, stations: c.stations || [] } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
+const roomsAt = (h) => { const c = h.owned ? company.rooms.get(doorKey(h)) : null; if (!c) return null; const trade = c.business ? venueOf(c.business, opts.kit || null) ?? companyTradeRoom(c.trade, opts.kit || null, kitPeriod()) : null; return trade ? { ...trade, stations: c.stations || [], ...(c.trade === 'bathhouse' ? { bought: c.baths || [], sizes: c.bathSizes || {}, bathFor: c.bathFor || {} } : {}) } : ROOMS[c.kind] ? { ...ROOMS[c.kind], stations: c.stations || [] } : null; };
 // Those the story has before the party (the ones its last turn had speak): they stand by the leader once the party has
 // come to rest, face it while it is near, and stay there until the story goes on. (Sonnet wuxia playtest, 2026-12-25: the
 // people the player was talking to were nowhere to be seen in the town.)
@@ -3302,7 +3343,7 @@ function fill() { opts.onLabel?.(world ? world.P.label : ''); }
 
 const keys = new Set();
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
-on(window, 'keydown', (e) => { if (!owns(e)) return; if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && world && !ED) { if (useHere()) { e.preventDefault(); return; } if (IN) return; }
+on(window, 'keydown', (e) => { if (!owns(e)) return; if (BM && !e.repeat && buildKey(e)) { e.preventDefault(); return; } if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && world && !ED) { if (useHere()) { e.preventDefault(); return; } if (IN) return; }
   // wherever focus drifted (the city map, the seed box, the page itself), a movement key hands it back to the game view so held letters never open the accent picker
   if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement) && !(e.code.startsWith('Arrow') && document.querySelector('[data-gm-choices]'))) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
 on(window, 'keyup', (e) => keys.delete(e.code));
@@ -3315,6 +3356,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   if (!world || ED) return; const rc = renderer.domElement.getBoundingClientRect();
   const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
   const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
+  if (IN && BM) { buildClick(Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)); return; }
   if (IN) { IN.W.walkTo(Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)); return; }
   // a door pressed (its leaf stands up to two cells high, so the press is read at a few heights): walk there and go in
   world.goIn = null;
@@ -3360,16 +3402,23 @@ const WXT = {
   nebula_surge: { space: true, dim: .98, sun: .85, fogN: .55, fogF: .7, tint: 0xc048d8, tm: .35, band: [200, 80, 220], indoors: .15 },
   gravity_lensing: { space: true, dim: 1, sun: 1, fogN: 1, fogF: 1, tint: 0xc0b8ff, tm: .08, indoors: .05 },
 };
+// alien skies (owner 2027-01-02): a toxic world's rain is acid (sickly yellow-green), a lava world's storms drop ash,
+// an ice world's snow is frozen methane (pale blue); laid over the plain weather of the same kind
+const WXX = {
+  acid: { rain: { tint: 0x9cae4a, tm: .72, pc: 0xd8ee66 }, heavy_rain: { tint: 0x8ea042, tm: .78, pc: 0xd8ee66 }, storm: { tint: 0x5e6a2c, tm: .86, pc: 0xc8e05a } },
+  ash: { rain: { p: 'ash', n: 3000, fall: 1.5, tint: 0x8a7a6a, tm: .75 }, heavy_rain: { p: 'ash', n: 4600, fall: 1.9, tint: 0x76685c, tm: .8 }, storm: { p: 'ash', n: 5600, fall: 2.4, wind: 6, tint: 0x5e5248, tm: .86 } },
+  methane: { snow: { tint: 0x8eb2e6, tm: .9, pc: 0xcfe6ff }, blizzard: { tint: 0x9cbcec, tm: .95, pc: 0xcfe6ff } },
+};
 let WX = WXT.clear, wxKind = '', wxP = null, wxFlash = 0, wxNext = 3, wxLamp = 1, wxAlert = 0, wxSpike = false, wxDip = 0, wxDipNext = 1, wxShake = 0, wxShakeNext = 4;
 const wxPulse = new THREE.Color();
 const wxSky = new THREE.Color(), wxTint = new THREE.Color();
-function setWeather(kind) { const k = WXT[kind] ? kind : 'clear'; if (k === wxKind) return; wxKind = k; WX = WXT[k]; S.weather = k;
+function setWeather(kind, exotic) { const k = WXT[kind] ? kind : 'clear', key = k + '|' + (exotic || ''); if (key === wxKind) return; wxKind = key; WX = { ...WXT[k], ...(WXX[exotic]?.[k] || {}) }; S.weather = k; S.exotic = exotic || null;
   if (wxP) { MS.remove(wxP.obj); wxP.obj.geometry.dispose(); wxP.obj.material.dispose(); wxP = null; } if (WX.p) wxP = wxMake(WX.p, WX.n); }
 function wxMake(kind, n) { const box = [28, 12, 24], line = kind === 'rain', base = new Float32Array(n * 3), pos = new Float32Array(n * (line ? 6 : 3));
   for (let i = 0; i < n * 3; i += 3) { base[i] = Math.random() * box[0]; base[i + 1] = Math.random() * box[1]; base[i + 2] = Math.random() * box[2]; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
-    : new THREE.Points(g, new THREE.PointsMaterial({ color: { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0xc0a044, grit: 0xd0a878 }[kind], size: { snow: .15, hail: .1, dust: .1, leaf: .2, grit: .09 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' ? .85 : .92, depthWrite: false }));
+  const obj = line ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: WX.pc ?? 0xd4dcea, transparent: true, opacity: .62, depthWrite: false }))
+    : new THREE.Points(g, new THREE.PointsMaterial({ color: WX.pc ?? { snow: 0xffffff, hail: 0xe6edf4, dust: 0xa88252, leaf: 0xc0a044, grit: 0xd0a878, ash: 0xb4aca2 }[kind], size: { snow: .15, hail: .1, dust: .1, leaf: .2, grit: .09, ash: .16 }[kind], transparent: true, opacity: kind === 'dust' ? .62 : kind === 'grit' || kind === 'ash' ? .85 : .92, depthWrite: false }));
   obj.frustumCulled = false; obj.renderOrder = 5; MS.add(obj); return { kind, n, obj, base, box, line }; }
 // lightning: a jagged pixel bolt from the sky to the ground somewhere ahead of the party with each storm flash
 let wxBolt = null, wxBoltHold = false;
@@ -3437,7 +3486,8 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   wxAlert = WX.pulse ? alert : 0;
   // space weather lights the deck itself: the sun's colour turns toward the storm's tint and swells with an alert
   if (!W.sun.userData.c0) W.sun.userData.c0 = W.sun.color.clone();
-  W.sun.color.copy(W.sun.userData.c0); if (WX.space) { if (WX.tint) W.sun.color.lerp(wxTint.setHex(WX.tint), WX.tm); if (WX.pulse) W.sun.color.lerp(wxPulse, alert * .12); }
+  { const hemi = W.scene.userData.hemi; if (hemi) { if (!hemi.userData.c0) hemi.userData.c0 = hemi.color.clone(); hemi.color.copy(hemi.userData.c0); if (S.exotic && WXX[S.exotic]?.[S.weather] && WX.tint) hemi.color.lerp(wxTint.setHex(WX.tint), WX.tm * .75); } }   // an alien sky's cast reaches the whole street, not only the sky
+  W.sun.color.copy(W.sun.userData.c0); if (WX.space || (S.exotic && WXX[S.exotic]?.[S.weather])) { if (WX.tint) W.sun.color.lerp(wxTint.setHex(WX.tint), WX.space ? WX.tm : WX.tm * .6); if (WX.pulse) W.sun.color.lerp(wxPulse, alert * .12); }
   // an ion storm: the lamps dip for a moment now and then, the light with them
   wxLamp = 1;
   if (WX.flicker) { wxDipNext -= dt; if (wxDipNext <= 0) { wxDip = .08 + Math.random() * .14; wxDipNext = .6 + Math.random() * 3; } wxSpike = false; if (wxDip > 0) { wxDip -= dt; if (Math.random() < .5) { wxLamp = .15; ex *= .9; } else wxSpike = true; } }
@@ -3449,7 +3499,7 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   if (!wxP) return; const { n, base, box, line } = wxP, a = wxP.obj.geometry.attributes.position.array, fall = WX.fall, wind = WX.wind || 0;
   const ox = L.pos.x - box[0] / 2, oy = W.camY - 1, oz = L.pos.y - box[2] + 6, t = clock, leaf = wxP.kind === 'leaf';
   for (let i = 0, j = 0; i < n * 3; i += 3) { const ph = base[i] * 1.7 + base[i + 2];
-    const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
+    const y = ((base[i + 1] - fall * t) % box[1] + box[1]) % box[1], x = ((base[i] + wind * t + (leaf || wxP.kind === 'snow' || wxP.kind === 'ash' ? Math.sin(t * 1.3 + ph) * .35 : 0)) % box[0] + box[0]) % box[0], z = base[i + 2];
     // hail lands on the ground (about the party's height) and bounces up once before it goes
     const Y = wxP.kind === 'hail' ? oy + 1 + (y >= .45 ? y - .45 : (.45 - y) * .8) : oy + (leaf ? y * .35 : y), X = ox + x, Z = oz + z;
     a[j++] = X; a[j++] = Y; a[j++] = Z; if (line) { a[j++] = X - wind * .6 / fall; a[j++] = Y + .6; a[j++] = Z; } }   // the streak trails up-wind, so a storm's rain slants
@@ -3691,8 +3741,14 @@ function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
+  if (pl && h.owned) applyWalls(pl, company.rooms.get(doorKey(h))?.layout?.walls);   // step 5: the inner walls built so far
+  if (pl && h.owned) nameRooms(pl, company.rooms.get(doorKey(h))?.layout);   // build mode: the rooms' uses and names the player chose
+  { const kept = h.owned && !hand ? company.rooms.get(doorKey(h))?.layout?.floors : null;   // build mode: the pieces as the player left them
+    if (pl && kept?.length) restore(pl, kept); else if (pl && h.owned && !hand) styleBedrooms(pl, company.rooms.get(doorKey(h))?.sleepers);
+    if (pl && h.owned) { applyWalls(pl, []); decorRooms(pl); } }   // members' own rooms, dressed to their taste (room-flair.js)
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   if (pl && !hand && XK?.name === 'fallen') lootPlan(pl, [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1));   // a fallen town's rooms are picked over
+  if (pl && !hand) { pl.people = world.crowd?.peopleOf?.(h) ?? null; pl.seed ??= [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) >>> 1; }   // a dwarf's home has dwarven furniture (peoples-pieces.js)
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
   // picked and a door left open stay so while the town is loaded
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set(); DOOR_STATE.set(dk, unlocked);
@@ -3700,7 +3756,36 @@ function enterHouse(h, o = {}) {
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
-function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
+// ---------- build mode, step 2 (owner 2027-01-02): move, turn and sell the pieces of a building the party owns ----------
+let BM = null;
+const buildTell = () => opts.onBuild?.(BM ? buildState() : null);
+function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null, broken: !!p.broken, made: p.made || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), mended: (BM?.mended || []).map((b) => ({ ...b })), why: BM?.why || null, room: buildRoomState() }; }
+function buildRoomState() { const r = IN && buildRoom(); return r ? { key: `${IN.W.f ?? 0}:${r.id}`, name: r.label || r.name || ROOM[r.t]?.name || r.t, paint: r.paint || null, floor: r.floor || null, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), wants: roomWants(floorNow(), r), f: IN.W.f ?? 0, id: r.id, split: splitAt(r), joins: joinable(floorNow(), r).map((o) => ({ id: o.id, name: o.label || o.name || ROOM[o.t]?.name || o.t })) } : null; }
+/** The room being worked on: the picked piece's, else the one the party stands in. */
+function buildRoom() { const F = floorNow(); if (!F) return null; if (BM?.sel) return (F.rooms || []).find((q) => q.id === BM.sel.room) || null; const at = IN.W.lead.pos; return roomOf(F, Math.floor(at.x), Math.floor(IN.I.Di - at.y)); }
+/** The interior drawn again from its plan, the party where it stood, nobody else in it while building. */
+function rebuildInside(people = false) { if (!IN) return; const { h, pl } = IN; decorRooms(pl); const f = IN.W.f, at = IN.W.lead.pos.clone();
+  for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); IN.folk = null; IN.W.dispose();
+  const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set();
+  const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: true, stair: window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
+  const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
+  W.enter(); W.placeAt?.(f, [Math.floor(at.x), Math.floor(I.Di - at.y)]); for (const C of W.party) { C.pos.copy(at); C.last?.copy?.(at); }
+  IN = { ...IN, I, W, guests: [], staff: [] }; if (people) fillRoom(); makeComposer(I.scene); inTick(0, true); buildMark(); }
+function buildMark() { if (BM?.mark) { BM.mark.parent?.remove(BM.mark); BM.mark.geometry.dispose(); BM.mark = null; } const p = BM?.sel; if (!p || !IN) return;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(p.w - .06, .04, p.h - .06), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: .45, depthWrite: false }));
+  m.position.set(p.x + p.w / 2, .03, IN.I.Di - p.y - p.h / 2); m.renderOrder = 9; IN.I.scene.add(m); BM.mark = m; }
+const buildRoomsNow = () => IN.pl.floors.flatMap((F) => (F.rooms || []).map((r) => [`${F.f}:${r.id}`, r.paint || null, r.floor || null]));
+const buildRoomsSet = (list) => { for (const [k, paint, floor] of list || []) { const [f, id] = k.split(':').map(Number), r = IN.pl.floors.find((F) => F.f === f)?.rooms?.find((q) => q.id === id); if (r) Object.assign(r, { paint, floor }); } };
+const floorNow = () => IN.pl.floors.find((F) => F.f === (IN.W.f ?? 0));
+function buildDo(fn) { const before = snapshot(IN.pl), counts = { sold: BM.sold.length, bought: BM.bought.length, mended: BM.mended.length, rooms: buildRoomsNow() }, why = fn(); if (why) { BM.why = why; buildTell(); return false; } BM.undo.push({ snap: before, ...counts }); BM.redo = []; BM.why = null; rebuildInside(); buildTell(); return true; }
+function buildClick(x, y) { const F = floorNow(); if (!F) return; const p = pieceAt(F, x, y);
+  if (!BM.sel || p === BM.sel) { BM.sel = p && p !== BM.sel ? p : null; BM.why = null; buildMark(); buildTell(); return; }
+  if (p && !p.walk && p !== BM.sel && !BM.sel.walk) { BM.sel = p; BM.why = null; buildMark(); buildTell(); return; }   // another piece pressed: that one is picked
+  const sel = BM.sel; buildDo(() => movePiece(F, sel, x, y)); }
+function buildKey(e) { if (e.code === 'KeyR') return api.build.turn(), true; if (e.code === 'Delete' || e.code === 'Backspace') return api.build.sell(), true; if (e.code === 'Escape') { BM.sel = null; buildMark(); buildTell(); return true; }
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') return (e.shiftKey ? api.build.redo() : api.build.undo()), true; if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') return api.build.redo(), true; return false; }
+function leaveHouse() { if (BM) { restore(IN.pl, BM.start); BM = null; buildTell(); }   // walking out drops unsaved building
+  const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
   L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; setBeside(ax / n * .3, ay / n * .3);
@@ -3721,7 +3806,7 @@ setWeather(S.weather || 'clear');
 
 Object.assign(S, opts.spec || {}, { hour: opts.hour ?? S.hour, dayNo: opts.day ?? 0, season: opts.season || S.season, feast: !!opts.feast, statue: !!opts.statue, siege: !!opts.siege, alone: !!opts.alone, below: opts.below || null, hq: opts.hq ?? S.hq });
 S.day = dayAt(S.hour); S.gen = 2; S.place = 'town'; S.rank = Math.min(2, +S.rank || 0); if (opts.tcell != null) S.tcell = opts.tcell;
-setWeather(opts.weather || 'clear');
+setWeather(opts.weather || 'clear', opts.exotic);
 await readPieces();
 if (opts.zoom) S.zoom = opts.zoom;
 load(opts.arriveAt || null);
@@ -3733,7 +3818,7 @@ const api = {
   setFeast(on, statue) { if (!!on !== S.feast || !!statue !== S.statue) { S.feast = !!on; S.statue = !!statue; if (world && !IN) load(world.lead.cell); } },
   setSiege(on) { S.siege = !!on; },
   setSeason(s) { if (s && s !== S.season && world) { S.season = s; load(world.lead.cell); } },
-  setWeather(w) { setWeather(w || 'clear'); },
+  setWeather(w, exotic) { setWeather(w || 'clear', exotic); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },
   pause(v) { paused = !!v; keys.clear(); },
   /** The town's streets, for the tunnels under it. */
@@ -3745,7 +3830,44 @@ const api = {
   /** Which doors lead into venues the story names: door key -> the building's words. */
   setVenues(m) { readVenues(m); for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressVenues(W); },
   /** What the party's company has here: { rooms: door key -> { kind, stations }, pieces: 'cart' | 'stall' | 'field' each }. */
-  setCompany(c) { readCompany(c); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
+  /** Build mode in the owned building the party is in: start, turn or sell the picked piece, undo and redo, and stop
+   *  (save: what to keep and what was sold; otherwise everything goes back as it was). */
+  build: {
+    start() { if (!IN?.h?.owned || BM) return false; BM = { start: snapshot(IN.pl), startRooms: buildRoomsNow(), undo: [], redo: [], sold: [], bought: [], mended: [], sel: null, why: null }; rebuildInside(); buildTell(); return true; },
+    /** Mends the picked broken piece (damage and loss): paid for at saving, a quarter of its price new. */
+    mend() { const sel = BM?.sel; if (!sel?.broken) return false; return buildDo(() => { delete sel.broken; BM.mended.push({ type: sel.type, w: sel.w, h: sel.h, ...(sel.made ? { made: sel.made } : {}) }); return null; }); },
+    turn() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; return buildDo(() => movePiece(F, sel, 0, 0, true)); },
+    sell() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; const ok = buildDo(() => { const why = sellPiece(F, sel); if (why) return why; const i = sel.fresh ? BM.bought.findIndex((b) => b.type === sel.type && b.quality === (sel.made || 'plain')) : -1; if (i >= 0) BM.bought.splice(i, 1); else BM.sold.push({ type: sel.type, w: sel.w, h: sel.h, ...(sel.flair ? { flair: sel.flair } : {}), ...(sel.broken ? { broken: true } : {}) }); return null; }); if (ok) { BM.sel = null; buildMark(); buildTell(); } return ok; },
+    undo() { const u = BM?.undo.pop(); if (!u) return false; BM.redo.push({ snap: snapshot(IN.pl), sold: BM.sold.slice(), bought: BM.bought.slice(), mended: BM.mended.slice(), rooms: buildRoomsNow() }); restore(IN.pl, u.snap); BM.sold = BM.sold.slice(0, u.sold); BM.bought = BM.bought.slice(0, u.bought); BM.mended = BM.mended.slice(0, u.mended ?? BM.mended.length); buildRoomsSet(u.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
+    redo() { const r = BM?.redo.pop(); if (!r) return false; BM.undo.push({ snap: snapshot(IN.pl), sold: BM.sold.length, bought: BM.bought.length, mended: BM.mended.length, rooms: buildRoomsNow() }); restore(IN.pl, r.snap); BM.sold = r.sold; BM.bought = r.bought; BM.mended = r.mended || []; buildRoomsSet(r.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
+    stop(save) { if (!BM) return null; const was = new Map(BM.startRooms.map(([k, p, f]) => [k, [p, f]]));
+      const out = save ? { floors: snapshot(IN.pl), sold: BM.sold, bought: BM.bought, mended: BM.mended, rooms: IN.pl.floors.flatMap((F) => (F.rooms || []).flatMap((r) => { const k = `${F.f}:${r.id}`, [p, f] = was.get(k) || [null, null]; return (r.paint || null) !== p || (r.floor || null) !== f ? [{ room: k, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), paint: r.paint || null, floor: r.floor || null }] : []; })) } : null;
+      if (!save) { restore(IN.pl, BM.start); buildRoomsSet(BM.startRooms); } BM.mark?.parent?.remove(BM.mark); BM = null; rebuildInside(true); buildTell(); return out; },
+    /** Buys a piece (plain, fine or masterwork) into the room being worked on, where it first fits; it's paid for at saving. */
+    buy(type, quality = 'plain') { const F = BM && floorNow(), r = F && buildRoom(); if (!r) return false; let made = null;
+      const ok = buildDo(() => { const got = placeNew(F, r, type, { fresh: 1, ...(quality !== 'plain' ? { made: quality } : {}) }); if (got.why) return got.why; made = got.piece; BM.bought.push({ type, quality }); return null; });
+      if (ok && made) { BM.sel = made; buildMark(); buildTell(); } return ok; },
+    /** Buys what the room being worked on still needs for its use, plain, each where it first fits. */
+    furnish() { const F = BM && floorNow(), r = F && buildRoom(); if (!r) return false; const wants = roomWants(F, r); if (!wants.length) { BM.why = 'furnished'; buildTell(); return false; }
+      return buildDo(() => { let any = false; for (const type of wants) { const got = placeNew(F, r, type, { fresh: 1 }); if (!got.why) { BM.bought.push({ type, quality: 'plain' }); any = true; } } return any ? null : 'full'; }); },
+    /** The room's wall paint and floor (null takes it away); paid for at saving. */
+    paint(paint) { const r = BM && buildRoom(); if (!r) return false; return buildDo(() => { r.paint = paint || null; return null; }); },
+    floor(floor) { const r = BM && buildRoom(); if (!r) return false; return buildDo(() => { r.floor = floor || null; return null; }); },
+    label: (type) => PROP[type]?.label || FLAIR_LABELS[type] || type,
+    /** Carries the picked piece up or down the stairs (dir 1 or -1): to the same spot on that floor, else where it first
+     *  fits in the room above or below, else anywhere on that floor. */
+    carry(dir) { const from = BM?.sel && floorNow(); if (!from) return false; const to = IN.pl.floors.find((F) => F.f === (IN.W.f ?? 0) + dir); if (!to) { BM.why = 'nofloor'; buildTell(); return false; }
+      const sel = BM.sel, ok = buildDo(() => { const p = { ...sel }, spots = [[sel.x, sel.y], ...(to.rooms || []).flatMap((r) => { const o = []; for (let y = r.y1; y >= r.y0; y--) for (let x = r.x0; x <= r.x1; x++) o.push([x, y]); return o; })];
+        const at = spots.find(([x, y]) => !whyNotPiece(to, p, x, y)); if (!at) return 'full'; from.props = from.props.filter((q) => q !== sel); Object.assign(p, { x: at[0], y: at[1], room: roomOf(to, at[0], at[1])?.id }); to.props.push(p); return null; });
+      if (ok) { BM.sel = null; buildMark(); buildTell(); } return ok; },
+    /** A press on a floor cell, as a click does it (for tests and the dev chat). */
+    pick(x, y) { if (!BM) return false; buildClick(x, y); return true; },
+    state: () => (BM ? buildState() : null),
+  },
+  /** The rooms of the owned building the party is in, floor by floor, for the Rooms list; null anywhere else. */
+  roomsHere() { if (!IN?.h?.owned || !IN.pl) return null; const names = IN.pl.roomNames || {};
+    return { key: doorKey(IN.h), floors: IN.pl.floors.map((F) => ({ f: F.f, rooms: (F.rooms || []).filter((r) => r.t !== 'passage' && r.t !== 'lobby' && r.t !== 'yard').map((r) => ({ key: `${F.f}:${r.id}`, kind: r.t, name: String(names[r.t] || ROOM[r.t]?.name || r.name || r.t), label: r.label || null, use: r.use || null, pieces: (F.props || []).filter((q) => q.room === r.id && !/^room(?:paint|floor)$/.test(q.type)).map((q) => q.type) })) })) }; },
+  setCompany(c) { readCompany(c); if (IN?.h?.owned && IN.pl) nameRooms(IN.pl, company.rooms.get(doorKey(IN.h))?.layout); for (const W of new Set([world, ...worlds.values()])) if (W?.root) { dressVenues(W); dressCompany(W); } },
   /** The pieces a maker put down, drawn anew. */
   setPieces(list) { pieces = [...(list || [])]; const draw = () => { for (const W of new Set([world, ...worlds.values()])) if (W?.root) dressPieces(W); }; draw(); void readPieces().then((more) => { if (more && !disposed) draw(); }); },
   /** For a maker (opts.editor): the building framed (its door key), and names over buildings ([{ key, name }]). */
@@ -3781,6 +3903,6 @@ const api = {
     ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
     composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); alertGlow.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
-if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
+if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { props: (f) => IN?.pl?.floors?.find((F) => F.f === f)?.props ?? null, floor: (f, x, y) => { if (!IN) return false; IN.W.placeAt?.(f, [x, y]); for (const C of IN.W.party) { C.pos.copy(IN.W.lead.pos); } return true; }, list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, go: (x, z) => { if (!IN) return false; for (const C of IN.W.party) { C.pos.set(x, z); C.last?.copy?.(C.pos); } return true; }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
 return api;
 }

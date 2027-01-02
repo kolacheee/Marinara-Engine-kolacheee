@@ -1,5 +1,6 @@
+import type { Hd2dRoomHere } from "../lib/hd2d/town-scene";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ShipDeck } from "@marinara-engine/shared";
+import type { ShipDeck, ShipTopDeck } from "@marinara-engine/shared";
 import { api } from "../lib/api-client";
 
 /** One ship the company owns, as the server shows it (server game-ships.service.ts). */
@@ -15,6 +16,9 @@ export interface GameShipView {
   maxHull: number;
   state: "sound" | "damaged" | "limping" | "crippled";
   down: string[];
+  /** What the space weather has out while it lasts (it comes back by itself when the weather passes). */
+  weatherDown?: string[];
+  weather?: string;
   mounts: number;
   gun: string;
   crew: number;
@@ -34,6 +38,9 @@ export interface GameShipView {
   slotsFree: number;
   /** The deck below, walked like a building's rooms. */
   deck: ShipDeck;
+  top: ShipTopDeck;
+  /** Build mode's Rooms list per deck (f 0 below, 1 the top deck), shaped like a building's. */
+  roomsAboard?: Array<{ f: number; rooms: Hd2dRoomHere[] }>;
   /** Every upgrade, with what building the next rank takes, or why it can't be built. */
   upgrades: Array<{
     id: string;
@@ -51,6 +58,17 @@ export interface GameShipsView {
   reason?: string;
   research: Array<{ id: string; name: string; gives: string; level: number; known: boolean }>;
   ships: GameShipView[];
+  /** The crew aboard and their one mood (ships/mutiny.ts), with what the captain can answer. */
+  crewMood?: {
+    watches: 1 | 2 | 3;
+    watch: Record<string, number>;
+    mood: "calm" | "grumbling" | "refusing" | "mutiny";
+    mean: number;
+    ringleader: string | null;
+    refusing: string[];
+    answered: boolean;
+    answers: Array<{ id: "rations" | "leave" | "talk" | "brig" | "punish"; price?: string; refused?: "port" }>;
+  } | null;
 }
 
 export function useGameShips(chatId: string | null | undefined) {

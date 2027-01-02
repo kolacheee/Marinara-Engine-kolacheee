@@ -1,6 +1,6 @@
 import {
   defaultRulesetSheetBuild,
-  evaluateRulesetSheet,
+  evaluateRulesetSheetLive,
   normalizeCharacterLookupName,
   normalizeGameInventoryStacks,
   rulesetCardItems,
@@ -89,7 +89,7 @@ function useRulesetReader(): {
       const kept = lives?.[normalizeCharacterLookupName(typeof stored?.name === "string" ? stored.name : "")];
       const items = typeof stored?.name === "string" ? worn?.(stored.name.trim()) : undefined;
       const live = readRulesetLive(definition, build, kept, items);
-      const evaluated = evaluateRulesetSheet(definition, build, items ? { ...live, items } : live);
+      const evaluated = evaluateRulesetSheetLive(definition, build, kept, items);
       const cya = definition.cya?.health;
       const from =
         definition.combat?.health ??

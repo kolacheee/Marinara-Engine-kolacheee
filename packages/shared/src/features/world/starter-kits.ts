@@ -149,6 +149,7 @@ const highFantasy: WorldKitInput = {
     ["sea lane", "water", 2.5, ["ship", "boat", "passage"]],
     ["mountain pass", "any", 0.5],
     ["forest track", "open", 0.75],
+    ["horseback", "open", 2.5, ["horse", "pony"]],
   ),
   terrain: ground(
     ["grassland", "open", 30],
@@ -351,6 +352,7 @@ const wuxia: WorldKitInput = {
     ["mountain path", "any", 0.5],
     ["qinggong over the rooftops", "open", 1],
     ["flying sword", "any", 8, ["flying sword", "spirit sword", "cloud"]],
+    ["horseback", "open", 2.5, ["horse", "pony"]],
   ),
   terrain: ground(
     ["rice paddies", "open", 20],
@@ -1451,6 +1453,7 @@ const postApocalyptic: WorldKitInput = {
     ["caravan trail", "open", 1.5],
     ["old highway", "open", 2],
     ["river barge", "water", 1.5],
+    ["horseback", "open", 2.5, ["horse", "pony"]],
   ),
   terrain: ground(
     ["wasteland", "open", 30],
@@ -1966,6 +1969,7 @@ const gothicHorror: WorldKitInput = {
     ["coach", "open", 3],
     ["river", "water", 1.5],
     ["mountain pass", "any", 0.5],
+    ["horseback", "open", 2.5, ["horse", "pony"]],
   ),
   terrain: ground(
     ["moors", "open", 25],
@@ -2867,6 +2871,7 @@ const pirateIsles: WorldKitInput = {
     ["sloop", "water", 3, ["ship", "boat", "passage"]],
     ["rowboat", "water", 1],
     ["mountain pass", "any", 0.5],
+    ["horseback", "open", 2.5, ["horse", "pony"]],
   ),
   terrain: ground(
     ["beach", "open", 10],

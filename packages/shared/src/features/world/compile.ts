@@ -1183,6 +1183,15 @@ const SPACE_TAGS = /spaceport|space|orbital|jump|gate/;
 /** Water tags a river town can carry (generator 7): a river port, a ferry; not a sea port or a beach. */
 const RIVER_TAGS = /river|ferry|canal/;
 
+/** The ways the land's roads are laid by: where there are roads, a ride on one's own horse is no road of its own
+ *  (the party rides along the road: worldLinkBy). */
+function worldPublicWays<Way extends { id: string; crosses?: string; needs?: readonly string[] }>(kit: {
+  travel: readonly Way[];
+}): readonly Way[] {
+  if (!kit.travel.some((way) => /(?:^|_)(?:road|highway)$/.test(way.id) && !way.needs?.length)) return kit.travel;
+  return kit.travel.filter((way) => !(way.id === "horseback" && way.needs?.length));
+}
+
 export function worldTagSituation(tag: string) {
   if (SPACE_TAGS.test(tag)) return undefined;
   return TAG_SITUATIONS.find(([words]) => words.test(tag))?.[1];
@@ -2036,7 +2045,7 @@ export function compileWorld({
 
   // Generator 10: ruins where the old world's towns and highways stood.
   if (generatorVersion >= 10) {
-    const fast = [...kit.travel]
+    const fast = worldPublicWays(kit)
       .filter((way) => (way.crosses ?? "open") === "open")
       .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
     worldRuinsLaid(
@@ -2383,7 +2392,11 @@ export function compileLinks(
     if (nearest >= 0) add(a, nearest);
   });
 
-  const ways = kit.travel.map((way) => ({ id: way.id, crosses: way.crosses ?? "open", speed: way.speed ?? 1 }));
+  const ways = worldPublicWays(kit).map((way) => ({
+    id: way.id,
+    crosses: way.crosses ?? "open",
+    speed: way.speed ?? 1,
+  }));
   const first = (crosses: string) => ways.find((way) => way.crosses === crosses);
   const fastest = (crosses: string) =>
     ways

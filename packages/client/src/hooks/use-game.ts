@@ -75,6 +75,7 @@ import type {
   WorldRecipe,
   GameLightHold,
   WeatherType,
+  WorldShipWeather,
 } from "@marinara-engine/shared";
 import { isJsonRecord } from "@marinara-engine/shared";
 import { translate } from "../localization/i18n";
@@ -1155,8 +1156,14 @@ export function useAdvanceTime() {
 export function useUpdateWeather() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; action: string; location?: string; season?: string; type?: string; spaceTold?: string }) =>
-      api.post<{ changed: boolean; weather: { type: string; temperature: number } }>("/game/weather/update", data),
+    mutationFn: (data: {
+      chatId: string;
+      action: string;
+      location?: string;
+      season?: string;
+      type?: string;
+      spaceTold?: string;
+    }) => api.post<{ changed: boolean; weather: { type: string; temperature: number } }>("/game/weather/update", data),
     onSuccess: (res, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
       // Sync weather into the game state snapshot store so WeatherEffects updates immediately
@@ -1226,6 +1233,8 @@ export interface OverworldState {
   waystones?: string[];
   /** Fast travel only by what the party can take: the kit's way ids open to it (none: every way). */
   means?: string[];
+  /** What the space weather around the party does to a starship's trips (none: nothing). */
+  shipWeather?: WorldShipWeather;
   /** Supplies (supplies.ts, fork): what the party holds of each and how many uses each has gone short. */
   /** perUse: how many one use takes (a day's food for the party), when the read counted the party. */
   supplies?: Array<{
@@ -1796,7 +1805,9 @@ export function useTownDistrict() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: { chatId: string; settlementId: string; key: string }) =>
-      api.post<{ ok: true }>(`/game/${data.chatId}/town/hd2d`, { district: { settlementId: data.settlementId, key: data.key } }),
+      api.post<{ ok: true }>(`/game/${data.chatId}/town/hd2d`, {
+        district: { settlementId: data.settlementId, key: data.key },
+      }),
     onSuccess: (_d, variables) => {
       qc.invalidateQueries({ queryKey: gameKeys.town(variables.chatId) });
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
@@ -1864,7 +1875,10 @@ export function useTownDead() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: { chatId: string; n: number; place?: string }) =>
-      api.post<{ n: number }>(`/game/${data.chatId}/town/dead`, { n: data.n, ...(data.place ? { place: data.place } : {}) }),
+      api.post<{ n: number }>(`/game/${data.chatId}/town/dead`, {
+        n: data.n,
+        ...(data.place ? { place: data.place } : {}),
+      }),
     onSettled: (_res, _error, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
     },

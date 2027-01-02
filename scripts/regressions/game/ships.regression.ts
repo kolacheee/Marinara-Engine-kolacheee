@@ -3,8 +3,27 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  shipRooms,
+  shipLaidOut,
+  shipBelongingPiece,
+  shipPieceBelonging,
+  buildingLayoutWith,
+  companyLodgings,
+  shipSpaceWeather,
+  shipWeatherDown,
+  shipWeatherWear,
+  shipMaxHull,
+  VOYAGE_EVENTS,
+  voyageEventChance,
+  voyageEventFor,
+  voyageDerelict,
+  derelictTrapRoll,
+  voyageLine,
+  voyageRoll,
+  voyageShipAfter,
   SHIP_LINES,
   shipDeck,
+  shipTopDeck,
   shipHullClasses,
   worldInteriorOpen,
   companyLodgings,
@@ -145,9 +164,12 @@ assert.match(said, /"The Gull", a brig/);
 assert.match(said, /damaged \(hull 30\/80\)/);
 assert.match(said, /out of action: cannon/);
 assert.match(said, /only by repair/);
-// and, with a ship that can fight, how to start a fight between ships; a crippled ship alone gets no such rule
+// and how to start a fight between ships, even for a crippled ship (it is boarded at once), never naming its own
 assert.match(said, /\[vessels: pirate brig Black Gull; 2 navy cutters\]\) right before \[state: combat\]/);
-assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[vessels:/);
+assert.match(said, /Never list the company's own ship/);
+assert.match(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[vessels:/);
+// the hull is always told as the Engine keeps it, so the story never makes up its own
+assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hull 80\/80\)/);
 
 // Repair (the owner 2027-01-01): nothing mends on its own; work under Tinkering mends it, systems first, with materials.
 {
@@ -436,12 +458,270 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
       );
       for (const room of sleep.rooms) assert.ok(deck.berths.includes(room.id), `${hull.id}: ${room.id} has a cabin`);
       assert.equal(deck.names.length, deck.rooms.length);
-      assert.ok(deck.width <= 32, `${hull.id}: ${deck.width} wide`);
+      // the biggest hulls (a galleon, a cruiser) run longest, with their sick bay, mess, chart room and heads
+      assert.ok(deck.width <= 40, `${hull.id}: ${deck.width} wide`);
+      // below deck there is a stove to cook at and the works to run the ship, each a post; a mess from a middling ship up
+      const posts = new Set((deck.fittings ?? []).map((f) => f.post).filter(Boolean));
+      assert.ok(posts.has("cook") && posts.has("repair"), `${hull.id}: a galley stove and a bench below`);
+      assert.ok(
+        posts.has(
+          line === "space"
+            ? "lifesupport"
+            : line === "sail" || line === "longship" || line === "dhow" || line === "eastern"
+              ? "pumps"
+              : "engine",
+        ),
+        `${hull.id}: the works below`,
+      );
+      assert.ok(!deck.furniture.some((p) => p.kind === "hearth"), `${hull.id}: no stone hearth aboard`);
+      if (hull.size >= 2)
+        assert.ok(deck.rooms.length >= 6 && deck.names.some((n) => /Mess|lounge/.test(n)), `${hull.id}: a mess`);
+      assert.equal(
+        deck.era,
+        line === "space" ? "space" : ["steam", "motor", "scrap"].includes(line) ? "engine" : "sea",
+      );
     }
   // extra berths built in add bunks below
   const brig: GameShip = { id: "b", item: "Brig", name: "", hullClass: "sail.brig", hull: 80 };
   const count = (ship: GameShip) => shipDeck(ship).furniture.filter((p) => p.kind.startsWith("bed")).length;
   assert.ok(count({ ...brig, upgrades: { berths: 1 } }) > count(brig));
+}
+
+// the top deck (the owner 2027-01-02): every hull class has one the party can walk from the gangway to the hatch,
+// and every post (the wheel, a gun, a station) can be reached
+{
+  for (const line of SHIP_LINES)
+    for (const hull of shipHullClasses(line)) {
+      const ship: GameShip = { id: "t", item: hull.label, name: "", hullClass: hull.id, hull: hull.hull };
+      const top = shipTopDeck(ship);
+      assert.ok(worldInteriorOpen(top), `${hull.id}: every deck cell is reached`);
+      assert.equal(top.names.length, top.rooms.length);
+      assert.equal(top.open.length, top.rooms.length);
+      const blocked = new Set(top.fittings.filter((f) => f.kind !== "hatch").map((f) => f.y * top.width + f.x));
+      for (const f of top.fittings)
+        assert.notEqual(top.ground[f.y * top.width + f.x], "#", `${hull.id}: ${f.kind} on the deck`);
+      const walk = (cell: number) =>
+        cell >= 0 && cell < top.ground.length && top.ground[cell] !== "#" && !blocked.has(cell);
+      const seen = new Set([top.door.y * top.width + top.door.x]);
+      for (const queue = [...seen]; queue.length;) {
+        const cell = queue.pop()!;
+        for (const next of [cell - 1, cell + 1, cell - top.width, cell + top.width])
+          if (!seen.has(next) && walk(next)) {
+            seen.add(next);
+            queue.push(next);
+          }
+      }
+      assert.ok(seen.has(top.hatch.y * top.width + top.hatch.x), `${hull.id}: the hatch is reached`);
+      for (const f of top.fittings.filter((one) => one.post)) {
+        const cell = f.y * top.width + f.x;
+        assert.ok(
+          [cell - 1, cell + 1, cell - top.width, cell + top.width].some((next) => seen.has(next)),
+          `${hull.id}: the ${f.kind} (${f.post}) can be reached`,
+        );
+      }
+      assert.ok(
+        top.fittings.some((f) => f.post === "helm"),
+        `${hull.id}: someone can steer`,
+      );
+    }
+}
+
+// voyage events (the owner 2027-01-02, life aboard): seeded by the walk, more likely the longer the crossing, never
+// sinking the ship, and told to the Game Master once
+{
+  assert.equal(voyageEventFor("w1", 3, "sail")?.id, voyageEventFor("w1", 3, "sail")?.id);
+  assert.equal(voyageEventChance(0), 0);
+  assert.ok(voyageEventChance(1) > 0.3 && voyageEventChance(7) <= 0.85);
+  let met = 0;
+  const seen = new Set<string>();
+  for (let n = 0; n < 300; n++) {
+    const event = voyageEventFor(`walk-${n}`, 2, "space");
+    if (!event) continue;
+    met++;
+    seen.add(event.id);
+  }
+  assert.ok(met > 100 && met < 250, `${met} of 300 two-day crossings met something`);
+  assert.ok(seen.size >= 6, [...seen].join(","));
+  for (const event of VOYAGE_EVENTS)
+    assert.ok(
+      event.choices.some((choice) => !choice.skill),
+      `${event.id} has a sure way`,
+    );
+  const storm = VOYAGE_EVENTS.find((event) => event.id === "storm")!;
+  const through = storm.choices.find((choice) => choice.id === "through")!;
+  assert.equal(voyageRoll("w", through, 20).passed, true);
+  assert.equal(voyageRoll("w", through, -20).passed, false);
+  const sloop: GameShip = { id: "s", item: "Sloop", name: "", hullClass: "sail.sloop", hull: 5 };
+  assert.equal(voyageShipAfter(sloop, { hull: -50 }, 40).hull, 1, "an event never sinks the ship");
+  // derelicts: a wreck of the setting's own line, the same for the same walk, something in most rooms
+  for (const line of ["sail", "steam", "space"] as const) {
+    const wreck = voyageDerelict("wreck-1", line);
+    assert.deepEqual(wreck, voyageDerelict("wreck-1", line));
+    assert.ok(wreck.hullClass.startsWith(`${line}.`), wreck.hullClass);
+    assert.equal(wreck.rooms.length, wreck.deck.rooms.length);
+    assert.equal(wreck.rooms[0]!.kind, "empty");
+    // a wreck: debris where things were torn loose, and every floor cell still reached
+    assert.ok(
+      wreck.deck.belongings.some((b) => b.kind === "debris"),
+      `${line}: a wreck has debris`,
+    );
+    assert.ok(worldInteriorOpen(wreck.deck), `${line}: a wreck can still be walked`);
+  }
+  // no two wrecks alike: the rooms along the top run in different orders
+  const orders = new Set(
+    Array.from({ length: 12 }, (_, n) => voyageDerelict(`wreck-${n}`, "sail").deck.names.join("|")),
+  );
+  assert.ok(orders.size >= 4, `derelicts vary (${orders.size} layouts in 12)`);
+  const kinds = new Set(
+    Array.from({ length: 30 }, (_, n) => voyageDerelict(`wreck-${n}`, "sail").rooms.map((room) => room.kind)).flat(),
+  );
+  assert.deepEqual([...kinds].sort(), ["empty", "loot", "trap"]);
+  const trap = { kind: "trap" as const, skill: "tinkering" as const, difficulty: 3 };
+  assert.equal(derelictTrapRoll("w", 2, trap, 20).passed, true);
+  assert.equal(derelictTrapRoll("w", 2, trap, -20).passed, false);
+  const told = voyageLine(storm, through, false, "sail", "Mara", "Gull");
+  assert.match(told, /storm.*Mara.*went badly.*damage/);
+  const patrol = VOYAGE_EVENTS.find((event) => event.id === "patrol")!;
+  assert.match(
+    voyageLine(
+      patrol,
+      patrol.choices.find((c) => c.id === "run")!,
+      false,
+      "space",
+      "Kit",
+      "Gull",
+    ),
+    /navy ships.*fight between ships/,
+  );
+}
+
+// Space weather on starships: an ion storm jams sensors, a flare takes the shields too, a debris shower wears the hull
+// each hour (armour cuts it) but never wrecks the ship; none of it touches a sailing ship or counts outside space
+{
+  const star = { id: "s", item: "Cutter", name: "Kite", hullClass: "space.cutter", hull: 0 };
+  star.hull = shipMaxHull(star);
+  const inSpace = (type: string) => ({ gameWeather: { type, climate: { zone: "space" } } });
+  assert.equal(
+    shipSpaceWeather({ gameWeather: { type: "ion_storm", climate: { zone: "temperate" } } }),
+    null,
+    "space weather counts only in space",
+  );
+  assert.deepEqual(
+    shipWeatherDown(star, shipSpaceWeather(inSpace("ion_storm"))!.effects),
+    ["sensors"],
+    "an ion storm jams the sensors",
+  );
+  assert.ok(
+    shipWeatherDown(star, shipSpaceWeather(inSpace("solar_flare"))!.effects).includes("defence"),
+    "a flare drains the shields",
+  );
+  assert.deepEqual(
+    shipWeatherDown({ hullClass: "sail.brig" }, shipSpaceWeather(inSpace("ion_storm"))!.effects),
+    [],
+    "a sailing ship is untouched",
+  );
+  const debris = shipSpaceWeather(inSpace("debris_shower"))!.effects;
+  const worn = shipWeatherWear(star, debris, 5);
+  assert.ok(worn.lost > 0 && worn.ship.hull === star.hull - worn.lost, "debris wears the hull by the hour");
+  const armoured = shipWeatherWear({ ...star, upgrades: { armour: 2 } }, debris, 5);
+  assert.ok(armoured.lost < worn.lost, "armour takes some of the wear");
+  assert.equal(shipWeatherWear(star, debris, 10_000).ship.hull, 1, "weather never wrecks a ship");
+}
+
+{
+  // build mode aboard: rooms chosen and renamed through the shared layout record
+  const ship = { id: "bm", item: "Brig", name: "Gull", hullClass: "sail.brig", hull: 1 } as GameShip;
+  ship.hull = shipMaxHull(ship);
+  const deck = shipDeck(ship);
+  const rooms = shipRooms(ship, deck);
+  assert.ok(
+    rooms.some((room) => room.use === "bedroom") && rooms.some((room) => room.use === "kitchen"),
+    "fit-out uses read as build mode's",
+  );
+  const bed = rooms.find((room) => room.use === "bedroom")!;
+  const galley = rooms.find((room) => room.use === "kitchen")!;
+  let layout = buildingLayoutWith(undefined, bed.key, { name: "The Snug" });
+  layout = buildingLayoutWith(layout, galley.key, { use: "dining" });
+  const laid = { ...ship, layout };
+  const after = shipRooms(laid, deck);
+  assert.equal(after.find((room) => room.key === bed.key)!.name, "The Snug", "a room aboard takes its new name");
+  assert.equal(after.find((room) => room.key === galley.key)!.use, "dining", "a room aboard takes its new use");
+  assert.ok(shipLaidOut(laid, deck).names.includes("The Snug"), "the deck walk shows the new name");
+  assert.ok(
+    shipRooms(laid, shipTopDeck(laid), "top").every((room) => room.key.startsWith("1:")),
+    "the top deck is floor 1",
+  );
+  const item = deck.belongings[0]!;
+  assert.deepEqual(
+    { ...shipPieceBelonging(shipBelongingPiece(item)), own: item.own ?? true },
+    { ...item, own: item.own ?? true },
+    "belongings survive as pieces",
+  );
+  const lodging = companyLodgings({ gameShips: [laid] });
+  const berthName = shipSleepSpace(laid).rooms.find((room) => room.id === bed.id)?.label;
+  assert.ok(
+    !berthName || lodging[0]!.spaces[0]!.rooms.some((room) => room.label === "The Snug"),
+    "the Beds tab calls the room by its new name",
+  );
+}
+
+{
+  // mutiny and discipline: the crew's mood grows a step at a time, and the captain's answers ease it
+  const { shipMutinyDays, shipAnswer, shipRefusers } = await import("../../../packages/shared/src/index.js");
+  const crew = ["Ann", "Bo", "Cy"];
+  let book = { ann: { value: 10 }, bo: { value: 18 }, cy: { value: 20 } };
+  let held = { mood: "calm" as const, since: 0 } as {
+    mood: "calm" | "grumbling" | "refusing" | "mutiny";
+    since: number;
+  };
+  const moods: string[] = [];
+  let left: string[] = [];
+  for (let day = 1; day <= 12 && !left.length; day++) {
+    const ran = shipMutinyDays(held as never, book, crew, day);
+    held = ran.held as typeof held;
+    moods.push(held.mood);
+    left = ran.leaves;
+  }
+  assert.equal(moods[0], "grumbling", "the captain hears the first grumble at once");
+  assert.ok(moods.includes("refusing") && moods.includes("mutiny"), moods.join(" "));
+  assert.deepEqual(left.sort(), ["Ann", "Bo", "Cy"], "an unanswered mutiny ends with the mutineers leaving");
+  assert.equal(moods.indexOf("mutiny") - moods.indexOf("refusing") >= 2, true, "each step holds before the next");
+  const refusing = { mood: "refusing", since: 3 } as never;
+  assert.deepEqual(
+    [...shipRefusers({ gameShipMutiny: refusing }, book, crew, 4)].sort(),
+    ["Ann", "Bo", "Cy"],
+    "the unhappy man no station while the crew refuses orders",
+  );
+  const leave = shipAnswer(refusing, book, crew, "leave", 4, { roll: 0.5 });
+  assert.equal(leave.held.mood, "grumbling", "shore leave eases the unrest a step");
+  assert.ok(leave.book.ann!.value > book.ann.value, "and everyone is happier");
+  const brig = shipAnswer(refusing, book, crew, "brig", 4, { roll: 0.5 });
+  assert.equal(brig.held.brig?.Ann, 7, "the ringleader sits in the brig three days");
+  assert.ok(shipRefusers({ gameShipMutiny: { ...brig.held, mood: "calm" } }, brig.book, crew, 5).has("Ann"));
+  const talkWell = shipAnswer(refusing, book, crew, "talk", 4, { roll: 0 });
+  const talkBadly = shipAnswer(refusing, book, crew, "talk", 4, { roll: 0.99 });
+  assert.ok(
+    talkWell.worked && !talkBadly.worked && talkBadly.book.bo!.value < book.bo.value,
+    "a talk can go either way",
+  );
+  const navy = shipAnswer(refusing, book, crew, "punish", 4, { roll: 0.5, navy: true });
+  const pirate = shipAnswer(refusing, book, crew, "punish", 4, { roll: 0.5 });
+  assert.ok(navy.book.bo!.value > pirate.book.bo!.value, "a navy crew takes punishment less hard");
+  // a content crew settles back to calm
+  book = { ann: { value: 70 }, bo: { value: 70 }, cy: { value: 70 } };
+  assert.equal(shipMutinyDays({ mood: "grumbling", since: 1 }, book, crew, 5).held.mood, "calm");
+}
+
+{
+  // watches: a single watch is tired; a night attack finds those off duty asleep, then groggy
+  const { shipWatchSkill, shipWatchOnDuty } = await import("../../../packages/shared/src/index.js");
+  const crew = ["Ann", "Bo"];
+  assert.equal(shipWatchSkill(5, { count: 1 }, crew, "Ann", { hour: 12, round: 1 }), 4, "one watch is tired");
+  assert.equal(shipWatchOnDuty({ count: 2 }, 23), 1);
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Bo", { hour: 23, round: 1 }), 5, "the night watch is awake");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 23, round: 1 }), -1, "the rest are asleep");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 23, round: 2 }), 3, "then groggy");
+  assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 12, round: 1 }), 5, "by day all are awake");
 }
 
 console.log("ships regression passed");

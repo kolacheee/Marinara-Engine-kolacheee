@@ -1095,20 +1095,48 @@ export function resolveMessageWeatherAction(state: string, content: string): "tr
 export function toldSpaceWeather(content: string): "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing" | null {
   const text = stripGmTagsKeepReadables(content).toLowerCase();
   const kinds: Array<[RegExp, "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing"]> = [
-    [/\bion(?:ic)? (?:storm|squall|tempest|front)s?\b/g, "ion_storm"],
-    [/\b(?:solar|stellar) (?:flare|storm)s?\b|\bcoronal mass ejection\b/g, "solar_flare"],
-    [/\bnebula(?:r)? (?:surge|storm|squall)s?\b/g, "nebula_surge"],
-    [/\bdebris (?:shower|storm|rain|swarm)s?\b|\bmeteor (?:shower|storm)s?\b|\bmicrometeor(?:ite|oid)s?\b/g, "debris_shower"],
-    [/\bradiation (?:belt|storm|surge|wash|spike)s?\b/g, "radiation"],
-    [/\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b/g, "gravity_lensing"],
+    [/\bion(?:ic)? (?:storm|squall|tempest|front|wave|surge|gale)s?\b|\b(?:plasma|static|charged[- ]particle) storms?\b|\b(?:forked |violet |crackling )+arcs? (?:of [a-z]+ )?(?:slam|lash|crawl|jump|rake|spit|fork|dance)/g, "ion_storm"],
+    [/\b(?:solar|stellar) (?:flares?|storms?|wind surges?|eruptions?)\b|\bflare (?:wave|front|burst)s?\b|\bproton storms?\b|\bcoronal mass ejection\b|\bcme\b/g, "solar_flare"],
+    [/\bnebula(?:r)? (?:surge|storm|squall|swell|bloom|front)s?\b|\bthe nebula (?:thickens|surges|swells|blooms)\b|\bgas (?:surge|front|bloom)s?\b/g, "nebula_surge"],
+    [/\bdebris (?:shower|storm|rain|swarm|spray|hail)s?\b|\bmeteor(?:oid)? (?:shower|storm|swarm)s?\b|\bmicrometeor(?:ite|oid)s?\b|\b(?:rock|grit|gravel) (?:spray|hail|shower)s?\b|\b(?:rocks?|grit|gravel|pebbles) (?:pelt|pelts|hammer|hammers|rattle|rattles|drum|drums|pepper|peppers)[a-z]* (?:the|our|against the) hull\b/g, "debris_shower"],
+    [/\bradiation (?:belt|storm|surge|wash|spike|wave|burst|front)s?\b|\brad(?:iation)? storms?\b|\bdosimeters? (?:spike|spikes|scream|screams|climb|climbs)\b|\bgeiger counters? (?:roar|roars|chatter|chatters|scream|screams)\b/g, "radiation"],
+    [/\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b|\b(?:starlight|the stars?) (?:bends?|warps?|smears?) (?:around|round|into)\b/g, "gravity_lensing"],
   ];
+  const passing =
+    /\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the|spent itself|spends itself|blew over|blown over|died down|dies down|dying down|ended|broke up|breaks up|eased off|eases off|subsided|subsides|gone quiet)\b/;
   let best: { at: number; kind: (typeof kinds)[number][1] } | null = null;
   for (const [pattern, kind] of kinds)
     for (const hit of text.matchAll(pattern)) {
       const around = text.slice(Math.max(0, hit.index - 60), hit.index + hit[0].length + 60);
-      if (/\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the)\b/.test(around)) continue;
+      if (passing.test(around)) continue;
       if (!best || hit.index > best.at) best = { at: hit.index, kind };
     }
+  // told and then told over ("an ion storm rolls through... that storm spent itself while we slept"): no new storm
+  // (space recheck 2027-01-02)
+  if (best && new RegExp(`\\b(?:storm|squall|flare|surge|shower|it)\\b[^.!?]{0,40}${passing.source}`).test(text.slice(best.at + 8)))
+    return null;
+  return best?.kind ?? null;
+}
+
+/**
+ * The rain or snow of an alien sky that a reply tells ("methane snow drifts down", "acid rain hisses on the dome"), as the
+ * plain weather it is laid over, or null (owner 2027-01-02: acid rain, methane snow). Counted only on a world whose sky
+ * is that kind (the server checks), so the words mean nothing elsewhere.
+ */
+export function toldAlienWeather(content: string): "rain" | "heavy_rain" | "storm" | "snow" | "blizzard" | null {
+  const text = stripGmTagsKeepReadables(content).toLowerCase();
+  const kinds: Array<[RegExp, "rain" | "heavy_rain" | "storm" | "snow" | "blizzard"]> = [
+    [/\bmethane (?:snow|frost|flurr(?:y|ies)|snowfall)\b/g, "snow"],
+    [/\bmethane (?:blizzard|whiteout|squall)s?\b/g, "blizzard"],
+    [/\bacid(?:ic)? (?:rain|drizzle|showers?)\b/g, "rain"],
+    [/\bacid(?:ic)? (?:downpour|deluge)s?\b/g, "heavy_rain"],
+    [/\bacid(?:ic)? storms?\b/g, "storm"],
+    [/\bash ?(?:fall|falling|flakes|drifts)\b|\bfalling ash\b/g, "rain"],
+    [/\bash ?storms?\b|\bash clouds? (?:roll|rolls|pour|pours)\b/g, "storm"],
+  ];
+  let best: { at: number; kind: (typeof kinds)[number][1] } | null = null;
+  for (const [pattern, kind] of kinds)
+    for (const hit of text.matchAll(pattern)) if (!best || hit.index > best.at) best = { at: hit.index, kind };
   return best?.kind ?? null;
 }
 

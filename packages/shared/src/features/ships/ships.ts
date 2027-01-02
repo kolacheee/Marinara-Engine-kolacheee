@@ -311,6 +311,10 @@ export interface GameShip {
   paid?: number;
   /** The game day it joined the company. */
   since?: number;
+  /** What the player made of the ship (build mode, the owner 2027-01-02): the shared building layout record
+   *  (building-layout.ts), its rooms keyed "f:room" with f 0 below deck and 1 the top deck. Read only through
+   *  interior.ts shipRooms and shipLaidOut. */
+  layout?: import("../building-layout.js").BuildingLayout;
 }
 
 export const SHIP_NAME_MAX = 40;
@@ -458,14 +462,16 @@ export function shipsContext(ships: readonly GameShip[]): string[] {
     const info = SHIP_LINE_INFO[hull.line];
     const called = ship.name ? `"${ship.name}", a ${hull.label.toLowerCase()}` : `the ${ship.item}`;
     const state = shipState(ship);
+    // the hull always as the Engine keeps it, so the story never tells another number (playtest 2027-01-02)
+    const hullNow = `hull ${ship.hull}/${shipMaxHull(ship)}`;
     const condition =
       state === "sound"
-        ? ""
+        ? `, sound (${hullNow})`
         : state === "damaged"
-          ? `, damaged (hull ${ship.hull}/${shipMaxHull(ship)}), slower`
+          ? `, damaged (${hullNow}), slower`
           : state === "limping"
-            ? `, badly damaged (hull ${ship.hull}/${shipMaxHull(ship)}), can only limp to port`
-            : ", crippled: it cannot move until repaired";
+            ? `, badly damaged (${hullNow}), can only limp to port`
+            : `, crippled (${hullNow}): it cannot move until repaired`;
     const down = ship.down?.length
       ? `; out of action: ${ship.down.map((s) => shipSystemWords(s, hull.line)).join(", ")}`
       : "";
@@ -473,11 +479,15 @@ export function shipsContext(ships: readonly GameShip[]): string[] {
     const bonus = shipUpgradeBonus(ship);
     return `- The company owns ${called} (${hull.mounts + bonus.mounts} ${info.gun}, crew of ${hull.crew}, ${hull.beds + bonus.beds} berths${built ? `; upgrades: ${built}` : ""})${condition}${down}. It mends only by repair, never by rest.`;
   });
+  if (lines.length)
+    lines.push(
+      "- The Engine keeps each ship's hull, guns and damage: tell them as written here, never other numbers, other guns or a hull table of your own. The Engine changes them in ship fights and repairs.",
+    );
   // Fights between ships (fight.ts): the Engine plays them, so the Game Master names the ships instead of boarders.
   // Only games with a ship that can fight are told, so no other game's prompt changes.
-  if (ships.some((ship) => shipState(ship) !== "crippled"))
+  if (ships.length)
     lines.push(
-      "- When other ships attack the company's ship, or the company's ship attacks them, the fight is between ships: this comes before the rule that names only who boards. Write [vessels: ...] with each ship, how many of each, its kind and who sails it (such as [vessels: pirate brig Black Gull; 2 navy cutters]) right before [state: combat], and no [foes: ...]. The Engine plays the fight at sea; when it comes to boarding, the Engine writes the turn that starts the fight on deck.",
+      "- When other ships attack the company's ship, or the company's ship attacks them, the fight is between ships: this comes before the rule that names only who boards. Write [vessels: ...] with each of the other ships, how many of each, its kind and who sails it (such as [vessels: pirate brig Black Gull; 2 navy cutters]) right before [state: combat], and no [foes: ...]. Never list the company's own ship there. The Engine plays the fight between the ships; when it comes to boarding, the Engine writes the turn that starts the fight on deck.",
     );
   return lines;
 }

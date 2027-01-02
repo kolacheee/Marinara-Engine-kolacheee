@@ -1,3 +1,4 @@
+import { gameToldRemovals } from "./story-shift.js";
 import { gameNoncombatants, gamePartySize, storyPartyNames, storyWorldFacts } from "./experience-companions.service.js";
 import { gameMapMetaAfterTravel } from "./map-position.service.js";
 import {
@@ -73,6 +74,9 @@ import {
   worldRoadTo,
   worldLandEntered,
   worldLandNamed,
+  worldAdrift,
+  worldRoamOpen,
+  worldSeaSpot,
   worldOutDays,
   worldOutSite,
   worldToldInTown,
@@ -239,6 +243,10 @@ import {
   worldShipMendsGoods,
   shipLineOf,
   shipMeansNames,
+  shipSpaceWeather,
+  worldMeansInShipWeather,
+  worldTripInShipWeather,
+  type WorldShipWeather,
   shipsFromMetadata,
   shipsSynced,
   worldToolShopGoods,
@@ -520,6 +528,11 @@ export function overworldLeavesDungeon(meta: Record<string, unknown>): Record<st
 /** A rest taken on the map, as its line for the Game Master reads: the clock already moved for it, so a turn that tells
  *  it again (a [mend:] and "a solid stretch of rest") must not move the clock a second time. */
 export const OVERWORLD_RESTED = /\(a long rest\)|slept rough/;
+/** The minutes those rests took, as their lines say ("rested aboard 8 h"). */
+export const overworldRestedMinutes = (lines: readonly string[]): number =>
+  lines
+    .filter((line) => OVERWORLD_RESTED.test(line))
+    .reduce((sum, line) => sum + Number(/(\d+(?:\.\d+)?) h\b/.exec(line)?.[1] ?? 8) * 60, 0);
 /** The same for a shift worked on the map. */
 export const OVERWORLD_WORKED = /worked \d+ hours in /;
 
@@ -561,6 +574,8 @@ export function createOverworld(db: DB) {
       : null;
   };
 
+  const adriftAt = (world: GameWorld, name: string | null | undefined): boolean =>
+    world.kit.scale === "sector" && !!name && worldAdrift(name) && !worldPlaceByName(world.world, name);
   const overworldPlace = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
     const replies = await gameRepliesBefore(db, chatId);
     // Homes bought at a door count from the moment they are paid for, before a reply tells them (fork).
@@ -591,7 +606,11 @@ export function createOverworld(db: DB) {
     const listed = worldLastListedPlace(world, present, replies.scoped);
     // (or where the reply said it lies outside the town that lists it: Pathfinder playtest N56, 2026-12-31)
     const outAt = !!told?.out && !!roam?.place && roam.place === told.name;
-    const at = roam && (outAt || listed.since.has((roam.place ?? "").toLowerCase())) ? { x: roam.x, y: roam.y } : null;
+    // (or a made-up stretch of space, which the story's map had put under the colony the ship last left: space weather
+    // recheck, 2027-01-02)
+    const adrift = adriftAt(world, told?.name);
+    const at =
+      roam && (outAt || adrift || listed.since.has((roam.place ?? "").toLowerCase())) ? { x: roam.x, y: roam.y } : null;
     // Told as outside the settlement and not on the map: near the town, and in none of its beds.
     const toldAt = told?.out && told.name ? worldPlaceByName(world.world, told.name) : undefined;
     const out =
@@ -1836,6 +1855,38 @@ export function createOverworld(db: DB) {
     const to = land ? undefined : worldRoadTo(world.world, road);
     const { here, walk, at, present } = await overworldPlace(chatId, meta, world);
     if (walk) return;
+    // Out at sea, or out on the hull or adrift off the world it is at: the ship is there, and out of the town's streets
+    // (playtest N106, 2027-01-02: the station's town stayed on the screen around a spacewalk).
+    const left = world.world.places.find((place) => place.id === here);
+    const stands = at ?? left?.at;
+    const roamedAt = roamFromMetadata(meta);
+    const afloat =
+      !land && stands
+        ? world.kit.scale === "sector"
+          ? (toldOut || adriftAt(world, placeName)) && !roamedAt
+            ? stands
+            : null
+          : worldSeaSpot(world, stands, placeName, days, toldOut)
+        : null;
+    if (afloat && left) {
+      // already out there, it stays where it is under the new name
+      const spot = {
+        ...(roamedAt && !worldRoamOpen(world, roamedAt) ? { x: roamedAt.x, y: roamedAt.y } : afloat),
+        near: left.id,
+        place: placeName,
+      };
+      await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
+        gameWorldAt: spot,
+        gameOutSpots: keepOutSpot(fresh.gameOutSpots, spot),
+        gameWorldView: fresh.gameWorldView === "town" ? "overworld" : fresh.gameWorldView,
+        ...(typeof fresh.gameSeen === "string"
+          ? {
+              gameSeen: worldSeenMark(fresh.gameSeen, world.world.width, world.world.height, [spot], WORLD_SEEN_RADIUS),
+            }
+          : {}),
+      }));
+      return;
+    }
     // Into a land of the world, from wherever the story last was before it named that land.
     const entered = (() => {
       if (!land) return null;
@@ -1929,7 +1980,8 @@ export function createOverworld(db: DB) {
   }
 
   /** A meal the story served a hungry party: the hunger ends, and the next day's food is due a day from now. */
-  async function overworldFedByStory(chatId: string): Promise<void> {
+  /** `story`: the reply that told the meal. Food of the party's own that it names and did not take itself is eaten. */
+  async function overworldFedByStory(chatId: string, story = ""): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return;
     const meta = parseMeta(chat.metadata);
@@ -1939,10 +1991,31 @@ export function createOverworld(db: DB) {
     const supplies = await overworldSupplyList(chatId, meta, world);
     if (!(overworldFoodShort(supplies, worldSupplyState(meta.gameSupplies)) > 0)) return;
     const food = overworldFood(supplies)!;
-    await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
-      const state = worldSupplyState(fresh.gameSupplies);
+    const members = await overworldMembers(chatId, meta);
+    const told = story.toLowerCase();
+    const taken = gameToldRemovals(story).some(({ name }) =>
+      food.names.some((each) => each.toLowerCase() === name.toLowerCase()),
+    );
+    const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const state = worldSupplyState(current.gameSupplies);
       delete state.short[food.id];
-      return { gameSupplies: { ...state, away: 0 } };
+      const held = overworldHeld(stacks);
+      let left = taken ? 0 : Math.ceil(members * food.count);
+      const ops = food.names.flatMap((name) => {
+        const count = told.includes(name.toLowerCase()) ? Math.min(left, held(name)) : 0;
+        left -= count;
+        return count > 0 ? [{ op: "take" as const, name, count, as: "used" as const }] : [];
+      });
+      const applied = ops.length
+        ? applyGameInventoryOps(stacks, ops, undefined, rules, rollDieSecurely)
+        : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
+      return {
+        stacks: applied.stacks,
+        journal: applied.journal,
+        value: null,
+        metadata: { gameSupplies: { ...state, away: 0 } },
+      };
     });
     const back = await starveGameRulesetParty(db, chatId, { fed: true });
     if (back.length)
@@ -2326,7 +2399,8 @@ export function createOverworld(db: DB) {
         (card) =>
           (readRulesetBuilderState((card as { rulesetSheet?: unknown }).rulesetSheet).startingGear ?? []).length,
       ) &&
-      (!!(await overworldRulesetDefinition(meta))?.items?.currencies?.length ||
+      // (asked of the ruleset alone: in a setting it is given that setting's coins, N103, 2027-01-02)
+      (!!(await overworldRulesetDefinition({ ...meta, gameWorldKit: null }))?.items?.currencies?.length ||
         (!!money && gameHomePayers(stored).some((holder) => gameInventoryCoinWorth(stored, holder, money.family) > 0)));
     const worth =
       money && !kitted
@@ -3668,7 +3742,7 @@ export function createOverworld(db: DB) {
         told?.name &&
         (worldLandNamed(world, told.name) ||
           (!worldPlaceByName(world.world, told.name) &&
-            (worldOutSite(told.name) || !worldAddedPlace(world, present, told.name))))
+            (adriftAt(world, told.name) || worldOutSite(told.name) || !worldAddedPlace(world, present, told.name))))
           ? { spot: told.name }
           : {}),
         // Who can be asked to do the work, with what each has practised (life skills, phase 9).
@@ -3704,6 +3778,7 @@ export function createOverworld(db: DB) {
           // Supplies (supplies.ts): what the party holds of each, and which have run short.
           return {
             ...(means ? { means: [...means.ways] } : {}),
+            shipWeather: overworldShipWeather(world, meta) ?? undefined,
             // a vehicle's upkeep only for a vehicle the party has
             supplies: overworldSupplyChips(supplies, meta, await overworldMembers(chatId, meta)),
             sight: await overworldSight(chatId, meta, world),
@@ -3859,7 +3934,9 @@ export function createOverworld(db: DB) {
     if (locks.has(to)) return new GameRouteRefusal(400, { error: "The party cannot enter that place yet." });
     const ownMeans = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
     const means = onFoot ? worldMeansWithoutFares(world.kit, ownMeans) : ownMeans;
-    const route = here ? worldTrip(world, here, to, means) : null;
+    const route = here
+      ? worldTripInShipWeather(world.kit, worldTrip(world, here, to, means), overworldShipWeather(world, meta))
+      : null;
     if (!route) {
       const open = here && means ? worldTrip(world, here, to) : null;
       const closed = open && means ? open.legs.find((leg) => !worldLinkBy(leg, means)) : undefined;
@@ -4011,17 +4088,27 @@ export function createOverworld(db: DB) {
     if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
       return new GameRouteRefusal(409, { error: "The party has moved in the meantime. Try again." });
     const owned = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
-    const pace = Math.max(
-      1,
-      ...world.kit.travel
-        .filter(
-          (way) =>
-            way.needs?.length &&
-            (owned ? owned.ways.has(way.id) : false) &&
-            (way.crosses === "any" || world.kit.scale === "sector"),
-        )
-        .map((way) => way.speed ?? 1),
-    );
+    // A wrecked ship stays where it is: with a hull of 0 it still crossed the stars (playtest N106, 2027-01-02).
+    if (world.kit.scale === "sector") {
+      const ships = shipsFromMetadata(meta);
+      const flies = world.kit.travel.some((way) => way.needs?.length && owned?.ways.has(way.id));
+      if (ships.length && !shipMeansNames(ships).length && !flies)
+        return new GameRouteRefusal(400, {
+          error: "The ship cannot fly until it is repaired. Repair it under Company, or ask for a tow in the story.",
+        });
+    }
+    const pace =
+      Math.max(
+        1,
+        ...world.kit.travel
+          .filter(
+            (way) =>
+              way.needs?.length &&
+              (owned ? owned.ways.has(way.id) : false) &&
+              (way.crosses === "any" || world.kit.scale === "sector"),
+          )
+          .map((way) => way.speed ?? 1),
+      ) / (overworldShipWeather(world, meta)?.travel ?? 1);
     // The answer to a batch of steps comes after the next is walked, so a key held for two seconds went past the night
     // it should have stopped at (Sonnet fantasy playtest, 2026-12-24): the stop is made here, to the minute.
     const setOut = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
@@ -4435,10 +4522,24 @@ export function overworldMeans(world: GameWorld, meta: Record<string, unknown>, 
   );
   // A vehicle with no fodder, fuel or charge left stands (supplies.ts): it opens no way.
   const standing = worldSupplyStandingVehicles(supplies ?? worldSupplies(world), overworldHeld(stacks), names);
-  return worldTravelMeans(
-    world.kit,
-    names.filter((name) => !standing.has(name)),
+  return worldMeansInShipWeather(
+    worldTravelMeans(
+      world.kit,
+      names.filter((name) => !standing.has(name)),
+    ),
+    overworldShipWeather(world, meta),
   );
+}
+
+/** What the space weather around the party does to a starship's trips (ships/space-weather.ts), if anything. */
+function overworldShipWeather(world: GameWorld, meta: Record<string, unknown>): WorldShipWeather | null {
+  const weather = world.kit.scale === "sector" ? shipSpaceWeather(meta) : null;
+  if (!weather) return null;
+  const jump = weather.effects.jump === "blocked";
+  const travel = weather.effects.travel;
+  return jump || travel > 1
+    ? { type: weather.type, ...(jump ? { jump } : {}), ...(travel > 1 ? { travel } : {}) }
+    : null;
 }
 
 /** A spot out in the land the story put a name on: where it lies and the place it lies by. */

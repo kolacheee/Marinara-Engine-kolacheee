@@ -21,6 +21,7 @@ import {
   type TownTold,
 } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { EXOTIC_WEATHER_KINDS } from "./overworld-weather";
 import { ArrowDownToLine, Dices, DoorOpen, Lock, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces, usePersonSheets } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
@@ -28,6 +29,7 @@ import { toast } from "sonner";
 import {
   WORLD_TOWN_SPOT,
   companyBuildingId,
+  type BuildingLayout,
   companyBuildingShape,
   WORLD_TOWN_HD2D_CELLS_PER_MINUTE,
   dungeonSetForPlace,
@@ -75,8 +77,13 @@ import {
 import { ApiError } from "../../lib/api-client";
 import { useEndHome } from "../../hooks/use-end-home";
 import { useGameCompany } from "../../hooks/use-game-company";
+import { Hd2dRoomsPanel } from "./Hd2dRoomsPanel";
+import { Hd2dBuildPanel } from "./Hd2dBuildPanel";
+import { readRecipe } from "../../lib/hd2d/folk3d/recipe.js";
+import { useGameBerths } from "../../hooks/use-game-berths";
 import { useOverworldClock, type OverworldClockHandle } from "../../hooks/use-overworld-view";
 import { usePartyWalkers } from "./PartySpriteArt";
+import type { Hd2dBuildState } from "../../lib/hd2d/town-scene";
 import type { FigureLook } from "../../lib/figure-look";
 import { weakDevice } from "../../lib/weak-device";
 import type {
@@ -127,6 +134,8 @@ interface Hd2dTownViewProps {
   partyInSpace?: boolean;
   /** The party is on an ice world (an ice-cap climate): its ground lies under snow all year. */
   partyIceWorld?: boolean;
+  /** (fork) What an alien sky's rain or snow is made of here: acid, ash or methane (world climate `exotic`). */
+  partyExotic?: "acid" | "ash" | "methane" | null;
   /** Weather drawn in the town (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<OverworldClockHandle | null>;
@@ -194,6 +203,9 @@ type BusinessScene = {
   served?: number;
   hands?: number;
   staff?: Array<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
+  baths?: string[];
+  bathSizes?: Partial<Record<string, string>>;
+  bathFor?: Partial<Record<string, string>>;
 };
 const companyScene = (
   town: TownState | null | undefined,
@@ -208,6 +220,10 @@ const companyScene = (
     string,
     { pens: Partial<Record<string, number>>; herds: ReadonlyArray<{ kind: string; count: number }> }
   > = new Map(),
+  /** Build mode: each building's room uses and names, by its words. */
+  layouts: ReadonlyMap<string, BuildingLayout> = new Map(),
+  /** Who sleeps in each building, room by room, by its words. */
+  sleepers: ReadonlyMap<string, Array<Array<{ name: string; about?: string }>>> = new Map(),
 ): Hd2dCompany => {
   const homes = town?.homes ?? [];
   const byWords = new Map(housed(homes, at, count).map((home) => [home.words, home]));
@@ -222,6 +238,8 @@ const companyScene = (
               {
                 kind: home.kind ?? "home",
                 stations: home.stations ?? [],
+                ...(layouts.get(words) ? { layout: layouts.get(words) } : {}),
+                ...(sleepers.get(words)?.length ? { sleepers: sleepers.get(words) } : {}),
                 ...(trade
                   ? {
                       business: trade.words,
@@ -229,6 +247,9 @@ const companyScene = (
                       ...(trade.served ? { served: trade.served } : {}),
                       ...(trade.hands ? { hands: trade.hands } : {}),
                       ...(trade.staff?.length ? { staff: trade.staff } : {}),
+                      ...(trade.baths?.length ? { baths: trade.baths } : {}),
+                      ...(trade.bathSizes ? { bathSizes: trade.bathSizes } : {}),
+                      ...(trade.bathFor ? { bathFor: trade.bathFor } : {}),
                     }
                   : {}),
               },
@@ -411,6 +432,7 @@ export function Hd2dTownView({
   partyWeather = null,
   partyInSpace = false,
   partyIceWorld = false,
+  partyExotic = null,
   weatherEffects = true,
   handleRef,
   onLeave,
@@ -466,6 +488,11 @@ export function Hd2dTownView({
   // say so), offered while the party stands in its door, as the 2D town offered it on the building's card.
   /** Whether the party is inside a building of the town. */
   const [inside, setInside] = useState(false);
+  /** The door key of the building the party owns and stands in, for the Rooms list; and whether the list is open. */
+  const [ownedDoor, setOwnedDoor] = useState<string | null>(null);
+  const [roomsOpen, setRoomsOpen] = useState(false);
+  /** Build mode's state while the player moves furniture, else null. */
+  const [building, setBuilding] = useState<Hd2dBuildState | null>(null);
   /** Which of the town's buildings that is, and the turn it was gone into at. */
   const [within, setWithin] = useState<{ id: string; turnKey: string | null } | null>(null);
   const turnKeyRef = useRef(turnKey);
@@ -541,7 +568,7 @@ export function Hd2dTownView({
     housed(town?.homes, districtAt, districts.length).map((home) => [home.words, home.key ?? "", home.status ?? ""]),
   );
   // the company's buildings the party has grown: storeys added, a cellar dug, bays built on (drawn on the house outside)
-  const { data: companyView } = useGameCompany(chatId);
+  const { data: companyView, change: companyChange } = useGameCompany(chatId);
   const grownRef = useRef<Map<string, { up: number; cellar: number; annex: number }>>(new Map());
   grownRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) => {
@@ -607,6 +634,7 @@ export function Hd2dTownView({
     town,
     spots,
     sceneWeather,
+    partyExotic,
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
@@ -626,6 +654,7 @@ export function Hd2dTownView({
     town,
     spots,
     sceneWeather,
+    partyExotic,
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
@@ -943,6 +972,7 @@ export function Hd2dTownView({
           below: under?.way ?? null,
           onBelow: (way) => goBelow.current(way),
           weather: live.current.sceneWeather,
+          exotic: live.current.partyExotic,
           clock: false,
           hq: !weakDevice(),
           kit: plainKit,
@@ -961,6 +991,8 @@ export function Hd2dTownView({
             districtAtRef.current,
             districtCountRef.current,
             farmRef.current,
+            layoutRef.current,
+            sleeperRef.current,
           ),
           busyText: t("game.town3d.building"),
           promptText: (id, name) => townPrompt(t, id, id === "below" ? (under?.name ?? null) : name),
@@ -978,10 +1010,13 @@ export function Hd2dTownView({
             return building && town ? worldInteriorByHand(game, town, building) : null;
           },
           onWhere: (next) => setWhere(next),
+          onBuild: (next) => setBuilding(next),
           onExit: () => {
             removeStoredValue(withinKey(chatId));
             keepSpot();
             setInside(false);
+            setOwnedDoor(null);
+            setRoomsOpen(false);
             setWithin(null);
             setCounter(null);
             setTavern(null);
@@ -992,6 +1027,7 @@ export function Hd2dTownView({
           },
           onEnter: (door) => {
             setInside(true);
+            setOwnedDoor(door.owned ? door.key : null);
             const building = placingRef.current?.byKey.get(door.key);
             // (where the story itself went in, those it told of are there too)
             setWithin(
@@ -1319,8 +1355,8 @@ export function Hd2dTownView({
     apiRef.current?.setSiege(siege);
   }, [siege]);
   useEffect(() => {
-    apiRef.current?.setWeather(sceneWeather);
-  }, [sceneWeather]);
+    apiRef.current?.setWeather(sceneWeather, partyExotic);
+  }, [sceneWeather, partyExotic]);
   useEffect(() => {
     apiRef.current?.setPartySheets(partySheets);
   }, [partySheets, ready]);
@@ -1374,7 +1410,21 @@ export function Hd2dTownView({
         return as && sheet ? [{ name: r.name, sheet, job: as }] : [];
       });
       return words && b.trade
-        ? [[b.words, { words, trade: b.trade, served: b.lastServed ?? 0, hands: b.hands ?? 0, staff }] as const]
+        ? [
+            [
+              b.words,
+              {
+                words,
+                trade: b.trade,
+                served: b.lastServed ?? 0,
+                hands: b.hands ?? 0,
+                staff,
+                baths: b.baths ?? [],
+                ...(b.bathSizes ? { bathSizes: b.bathSizes } : {}),
+                ...(b.bathFor ? { bathFor: b.bathFor } : {}),
+              },
+            ] as const,
+          ]
         : [];
     }),
   );
@@ -1391,6 +1441,52 @@ export function Hd2dTownView({
     }),
   );
   const farmKey = JSON.stringify([...farmRef.current]);
+  // build mode: the room uses and names chosen for each building, by its words
+  const layoutRef = useRef<Map<string, BuildingLayout>>(new Map());
+  layoutRef.current = new Map(
+    (companyView?.company.buildings ?? []).flatMap((b) =>
+      (b.layout?.rooms && Object.keys(b.layout.rooms).length) || b.layout?.floors?.length || b.layout?.walls?.length
+        ? [[b.words, b.layout] as const]
+        : [],
+    ),
+  );
+  const layoutKey = JSON.stringify([...layoutRef.current]);
+  // who sleeps in each building the company has, room by room (the berths), with the words of their card for their tastes
+  const { data: berths } = useGameBerths(chatId);
+  const sleeperRef = useRef<
+    Map<string, Array<Array<{ name: string; about?: string; wears?: { colour?: string; accent?: string; people?: string } }>>>
+  >(new Map());
+  // the colours the player chose for a member's clothes and armour and the people they are (a made figure keeps both),
+  // for their room's palette and a keepsake of their own people
+  const wearsOf = (name: string) => {
+    const made = readRecipe(sheetOf(name));
+    return made ? { colour: made.col?.top, accent: made.col?.trim || made.col?.accent, people: made.race ?? undefined } : undefined;
+  };
+  sleeperRef.current = new Map(
+    (companyView?.company.buildings ?? []).flatMap((b) => {
+      const slug = b.words
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .slice(0, 40);
+      const space = berths?.lodgings
+        .flatMap((lodging) => lodging.spaces)
+        .find((each) => each.id === `building:${b.placeId}:${slug}`);
+      const aboutOf = (name: string) => {
+        const card = companyView?.reserves.find((r) => r.name === name)?.card;
+        return card
+          ? Object.values(card)
+              .filter((v): v is string => typeof v === "string")
+              .join(" ")
+              .slice(0, 2000)
+          : "";
+      };
+      const rooms = (space?.rooms ?? [])
+        .filter((room) => room.sleepers.length)
+        .map((room) => room.sleepers.map((name) => ({ name, about: aboutOf(name), wears: wearsOf(name) })));
+      return rooms.length ? [[b.words, rooms] as const] : [];
+    }),
+  );
+  const sleeperKey = JSON.stringify([...sleeperRef.current]);
   const companyKey = JSON.stringify([
     town?.carts ?? 0,
     (town?.homes ?? []).map((home) => [home.words, home.kind ?? "", home.stations ?? []]),
@@ -1405,9 +1501,11 @@ export function Hd2dTownView({
           districtAtRef.current,
           districtCountRef.current,
           farmRef.current,
+          layoutRef.current,
+          sleeperRef.current,
         ),
       );
-  }, [companyKey, businessKey, farmKey, ready]);
+  }, [companyKey, businessKey, farmKey, layoutKey, sleeperKey, ready]);
 
   // The narration box lies over the bottom of the view: the town is told how much it covers, so the party is kept in
   // the middle of what is left to see (playtest, 2026-12-23: the party stood half hidden behind the box's top edge).
@@ -1634,7 +1732,13 @@ export function Hd2dTownView({
       ? `⚔ ${t(besieged.streets ? "game.overworld.foughtForBy" : "game.overworld.besiegedBy", { side: besieged.by })}`
       : null,
     weather && !inside
-      ? t(partyInSpace && weather === "clear" ? "game.combat.weather.spaceCalm" : `game.combat.weather.type.${weather}`)
+      ? t(
+          partyInSpace && weather === "clear"
+            ? "game.combat.weather.spaceCalm"
+            : partyExotic && EXOTIC_WEATHER_KINDS[partyExotic]?.includes(weather)
+              ? `game.combat.weather.exotic.${partyExotic}.${weather}`
+              : `game.combat.weather.type.${weather}`,
+        )
       : null,
   ]
     .filter(Boolean)
@@ -1820,6 +1924,64 @@ export function Hd2dTownView({
             {t("game.town.goDown")}
           </button>
         </div>
+      )}
+      {ownedDoor && !roomsOpen && !building && (
+        <button
+          type="button"
+          className="gm-skin gm-button is-small hd2d-roomsbutton hd2d-buildbutton"
+          data-component="Hd2dTownView.BuildButton"
+          onClick={() => apiRef.current?.build.start()}
+        >
+          {t("game.town3d.build.open")}
+        </button>
+      )}
+      {ownedDoor && building && (
+        <Hd2dBuildPanel
+          state={building}
+          busy={companyChange.isPending}
+          build={apiRef.current?.build}
+          furnish={companyView?.furnish}
+          currency={companyView?.company.currency ?? []}
+          onSave={() => {
+            const words = homeWordsRef.current.get(ownedDoor);
+            const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
+            const saved = apiRef.current?.build.stop(true);
+            if (b && saved) companyChange.mutate({ action: "layout", buildingId: companyBuildingId(b), ...saved });
+          }}
+          pending={
+            companyView?.company.buildings.find((each) => each.words === homeWordsRef.current.get(ownedDoor) && !each.lapsed)
+              ?.layout?.wallsPending?.length ?? 0
+          }
+          onWalls={(change) => {
+            const words = homeWordsRef.current.get(ownedDoor);
+            const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
+            if (b) companyChange.mutate({ action: "walls", buildingId: companyBuildingId(b), changes: [change] });
+          }}
+        />
+      )}
+      {ownedDoor && !roomsOpen && !building && (
+        <button
+          type="button"
+          className="gm-skin gm-button is-small hd2d-roomsbutton"
+          data-component="Hd2dTownView.RoomsButton"
+          onClick={() => setRoomsOpen(true)}
+        >
+          {t("game.town3d.rooms.open")}
+        </button>
+      )}
+      {ownedDoor && roomsOpen && (
+        <Hd2dRoomsPanel
+          rooms={() => apiRef.current?.roomsHere() ?? null}
+          buildingId={(() => {
+            const words = homeWordsRef.current.get(ownedDoor);
+            const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
+            return b ? companyBuildingId(b) : null;
+          })()}
+          layoutKey={layoutKey}
+          busy={companyChange.isPending}
+          send={(action) => companyChange.mutate(action)}
+          onClose={() => setRoomsOpen(false)}
+        />
       )}
       {atHome && (
         <div
