@@ -78,7 +78,20 @@ export function shipSleepSpace(ship: GameShip): SleepSpace {
 }
 
 /** A building's beds, two to a room, plain; a building made comfortable has fine beds. */
-export function buildingSleepSpace(building: { id: string; label: string; beds: number; comfort: number }): SleepSpace {
+export function buildingSleepSpace(building: {
+  id: string;
+  label: string;
+  beds: number;
+  comfort: number;
+  /** Build mode: an arranged building's rooms with the beds that stand in them. */
+  rooms?: SleepRoom[] | null;
+}): SleepSpace {
+  if (building.rooms)
+    return {
+      id: `building:${building.id}`,
+      label: building.label,
+      rooms: building.rooms.map((r) => ({ ...r, quality: building.comfort >= 2 ? "fine" : r.quality })),
+    };
   const rooms: SleepRoom[] = [];
   for (let left = building.beds, n = 1; left > 0; left -= 2, n++)
     rooms.push({

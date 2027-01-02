@@ -4,7 +4,8 @@
 // Tastes are read from the member's card (a scholar brings books, a soldier arms); colours from their name.
 import * as THREE from 'three';
 import { PROP } from './interior.js';
-import { buildingRoomUseOf } from '@marinara-engine/shared';
+import { buildingRoomUseOf, buildingPieceMovable } from '@marinara-engine/shared';
+import { whyNot } from './build-mode.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 /** Colours people like: each member has a main one and an accent. */
@@ -61,18 +62,33 @@ export function styleBedrooms(pl, rooms) {
   const out = []; if (!pl?.floors || !rooms?.length) return out;
   const bedrooms = [];
   for (const F of pl.floors) for (const r of F.rooms || []) { const beds = (F.props || []).filter((q) => q.room === r.id && SLEEPS(q.type)); if (isBedroom(r, beds)) bedrooms.push({ F, r, beds }); }
-  bedrooms.sort((a, b) => b.beds.length - a.beds.length || a.F.f - b.F.f || a.r.id - b.r.id);
+  // real bedrooms first (a pallet in the goods room is a last resort), then the ones that sleep the most
+  const proper = (r) => (r.use ? r.use === 'bedroom' : buildingRoomUseOf(r.t) === 'bedroom') ? 1 : 0, sleeps = (beds) => beds.reduce((n, b) => n + (PROP[b.type]?.sleeps || 1), 0);
+  bedrooms.sort((a, b) => proper(b.r) - proper(a.r) || sleeps(b.beds) - sleeps(a.beds) || a.F.f - b.F.f || a.r.id - b.r.id);
   if (!bedrooms.length) return out;
   rooms.forEach((group, i) => { const at = bedrooms[i % bedrooms.length]; (at.people ??= []).push(...group); });
   for (const room of bedrooms) { if (!room.people?.length) continue;
     const { F, r } = room, people = room.people, free = freeCells(F, r);
     // a thing of theirs goes against a wall near their bed, never in the walk at the bed's foot; a rug may lie anywhere free
     const foot = (c) => room.beds.some((b) => c[0] >= b.x - 0 && c[0] < b.x + b.w && c[1] >= b.y - 1 && c[1] <= b.y + b.h);
-    const take = (near, wall) => { let best = null, bd = 1e9; for (const c of free) { if (wall && (!c[2] || foot(c))) continue; const d = near ? Math.abs(c[0] - near[0]) + Math.abs(c[1] - near[1]) : 0; if (d < bd) { bd = d; best = c; } } if (best) free.splice(free.indexOf(best), 1); return best; };
+    const pick = (near, wall) => { let best = null, bd = 1e9; for (const c of free) { if (wall && (!c[2] || foot(c))) continue; const d = near ? Math.abs(c[0] - near[0]) + Math.abs(c[1] - near[1]) : 0; if (d < bd) { bd = d; best = c; } } return best; };
+    // owner 2027-01-02: members rearrange what was there before them, and move an old piece out to another room to make
+    // space rather than go without; their own beds, fixtures and others' things stay put
+    const keeps = (q) => (/^(?:chest|coffer)$/.test(q.type) ? 1 : 0);
+    const evict = (near) => { const cand = (F.props || []).filter((q) => q.room === r.id && !q.walk && !q.flair && !q.fresh && !SLEEPS(q.type) && buildingPieceMovable(q.type) && (q.w || 1) * (q.h || 1) <= 2 && (q.x === r.x0 || q.x + (q.w || 1) - 1 === r.x1 || q.y + (q.h || 1) - 1 === r.y1))
+        .sort((a, b) => keeps(a) - keeps(b) || (Math.abs(b.x - near[0]) + Math.abs(b.y - near[1])) - (Math.abs(a.x - near[0]) + Math.abs(a.y - near[1])));   // a chest by the bed is theirs to keep; the farthest old piece goes first
+      for (const q of cand) { const to = elsewhere(F, r, q); if (!to) continue; const was = []; for (let x = q.x; x < q.x + (q.w || 1); x++) for (let y = q.y; y < q.y + (q.h || 1); y++) was.push([x, y, x === r.x0 || x === r.x1 || y === r.y1]);
+        Object.assign(q, to); free.push(...was.filter((c) => !foot(c))); moved.push({ type: q.type, to: to.room }); return true; }
+      return false; };
+    const take = (near, wall) => { let best = pick(near, wall); if (!best && wall && near && evict(near)) best = pick(near, wall); if (best) free.splice(free.indexOf(best), 1); return best; };
+    // a chest or coffer across the room is carried over to a wall beside their bed
+    const tidy = (bed, by) => { if (!bed) return; const box = (F.props || []).find((q) => q.room === r.id && !q.flair && /^(?:chest|coffer)$/.test(q.type) && Math.abs(q.x - by[0]) + Math.abs(q.y - by[1]) > 3); if (!box) return;
+      const c = pick(by, true); if (!c || Math.abs(c[0] - by[0]) + Math.abs(c[1] - by[1]) >= Math.abs(box.x - by[0]) + Math.abs(box.y - by[1])) return; free.splice(free.indexOf(c), 1); free.push([box.x, box.y, box.x === r.x0 || box.x === r.x1 || box.y === r.y1]); box.x = c[0]; box.y = c[1]; moved.push({ type: box.type, to: r.id }); };
+    const moved = [];
     const solo = people.length === 1;
     people.forEach((who, k) => { const fl = flairOf(who.name, who.about, who.wears), bed = room.beds[k % room.beds.length];
       if (bed && (k < room.beds.length)) bed.cover = fl.colour;
-      const by = bed ? [bed.x + Math.floor(bed.w / 2), bed.y + Math.floor(bed.h / 2)] : [r.x0, r.y0];
+      const by = bed ? [bed.x + Math.floor(bed.w / 2), bed.y + Math.floor(bed.h / 2)] : [r.x0, r.y0]; if (k < room.beds.length) tidy(bed, by);
       if (!solo) { const c = take(by, false); if (c) F.props.push({ type: 'flairrug', room: r.id, x: c[0], y: c[1], w: 1, h: 1, rot: 0, colour: fl.colour, accent: fl.accent, walk: 1, flair: who.name }); }
       const t = take(by, true); if (t) F.props.push({ type: TASTE_PIECE[fl.taste], room: r.id, x: t[0], y: t[1], w: 1, h: 1, rot: turnOf(t, r), colour: fl.colour, accent: fl.accent, flair: who.name });
       if (fl.culture) { const c = take(by, true); if (c) F.props.push({ type: CULTURE_PIECE[fl.culture][(hash(who.name) >>> 12) % CULTURE_PIECE[fl.culture].length], room: r.id, x: c[0], y: c[1], w: 1, h: 1, rot: turnOf(c, r), colour: fl.colour, accent: fl.accent, flair: who.name }); }
@@ -81,7 +97,7 @@ export function styleBedrooms(pl, rooms) {
         F.props.push({ type: 'flairpaint', room: r.id, x: r.x0, y: r.y0, w: r.x1 - r.x0 + 1, h: r.y1 - r.y0 + 1, rot: 0, colour: fl.colour, walk: 1, flair: who.name, gaps: doorGaps(F, r) });
         const w = Math.max(1, Math.min(3, r.x1 - r.x0 - 1)), h = Math.max(1, Math.min(2, r.y1 - r.y0 - 1));
         F.props.push({ type: 'flairrug', room: r.id, x: Math.floor((r.x0 + r.x1 + 1 - w) / 2), y: Math.floor((r.y0 + r.y1 + 1 - h) / 2), w, h, rot: 0, colour: fl.accent, accent: fl.colour, walk: 1, flair: who.name }); }
-      out.push({ name: who.name, room: r.id, floor: F.f, taste: fl.taste, culture: fl.culture, shared: !solo }); }); }
+      out.push({ name: who.name, room: r.id, floor: F.f, taste: fl.taste, culture: fl.culture, moved: moved.slice(), shared: !solo }); }); }
   return out;
 }
 
@@ -97,6 +113,13 @@ export function doorGaps(F, r) {
 
 /** Pieces keep facing the camera even against a side wall: turned, the camera sees only their edge (checked 2027-01-02). */
 const turnOf = () => 0;
+
+/** Where an old piece can go in another room of the floor: against a wall of the nearest room it fits in, or null. */
+function elsewhere(F, from, q) {
+  const rooms = (F.rooms || []).filter((o) => o !== from && !/passage|lobby|yard/.test(o.t || '')).sort((a, b) => Math.abs(a.x0 - from.x0) + Math.abs(a.y0 - from.y0) - (Math.abs(b.x0 - from.x0) + Math.abs(b.y0 - from.y0)));
+  for (const o of rooms) for (let y = o.y1; y >= o.y0; y--) for (let x = o.x0; x <= o.x1; x++) { const wall = x === o.x0 || x + (q.w || 1) - 1 === o.x1 || y + (q.h || 1) - 1 === o.y1; if (wall && !whyNot(F, q, x, y)) return { x, y, room: o.id }; }
+  return null;
+}
 
 /** The room's cells no piece stands on and no door opens onto: [x, y, beside a wall]. */
 function freeCells(F, r) {
