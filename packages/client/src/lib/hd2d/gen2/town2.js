@@ -531,8 +531,10 @@ export function generate(spec) {
       const id = P.plots.length, hd = Math.min(dep, ri(pc.house[0], pc.house[1])), vacant = r() < pc.gap; if (!vacant) housed += (B0 && B0.hhPerHouse || gm.hhPerHouse)[cls] || 1;
       let xs = [], ys = [];
       const sideC = detach && cols.length >= 2 ? cols[cols.length - 1] : -1;
-      for (const c of cols) { let x = c % W, y = (c / W) | 0; for (let j = 0; j < dep; j++) { const ii = I(x, y); k[ii] = vacant ? K.GREEN : j < hd && c !== sideC ? K.HOUSE : K.GARDEN; G.pid[ii] = id; xs.push(x); ys.push(y); if (j === dep - 1 && dep === D) { const tx = x - fx, ty = y - fy; if (G.in(tx, ty) && land(I(tx, ty))) tailCand.add(I(tx, ty)); } x -= fx; y -= fy; } }
-      const hx = [], hy = []; for (const c of cols) { if (c === sideC) continue; let x = c % W, y = (c / W) | 0; for (let j = 0; j < hd; j++) { hx.push(x); hy.push(y); x -= fx; y -= fy; } }
+      /* and where the plot's other end meets a hall, a barn or a forge, a yard cell stands between them too (fantasy panels r8-r11 2027-01-01: village houses touching the red-tiled buildings) */
+      const step = fy ? 1 : W, c0 = cols[0], before = c0 - step * Math.sign(cols.length > 1 ? cols[1] - c0 : 1), sideA = detach && (!pf.setting || pf.setting === 'fantasy') && cols.length >= 3 && before >= 0 && before < G.n && k[before] === K.BLD ? c0 : -1;
+      for (const c of cols) { let x = c % W, y = (c / W) | 0; for (let j = 0; j < dep; j++) { const ii = I(x, y); k[ii] = vacant ? K.GREEN : j < hd && c !== sideC && c !== sideA ? K.HOUSE : K.GARDEN; G.pid[ii] = id; xs.push(x); ys.push(y); if (j === dep - 1 && dep === D) { const tx = x - fx, ty = y - fy; if (G.in(tx, ty) && land(I(tx, ty))) tailCand.add(I(tx, ty)); } x -= fx; y -= fy; } }
+      const hx = [], hy = []; for (const c of cols) { if (c === sideC || c === sideA) continue; let x = c % W, y = (c / W) | 0; for (let j = 0; j < hd; j++) { hx.push(x); hy.push(y); x -= fx; y -= fy; } }
       P.plots.push({ id, cls, dist: gm.district(F.mkt[cols[0]], F.water[cols[0]] <= 3, !inTown(cols[0])), f: s, x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs) + 1, d: Math.max(...ys) - Math.min(...ys) + 1, street: run[0].wk, vacant,
         house: vacant ? null : { x: Math.min(...hx), y: Math.min(...hy), w: Math.max(...hx) - Math.min(...hx) + 1, d: Math.max(...hy) - Math.min(...hy) + 1 } });
       a += w; n++; }
