@@ -129,7 +129,8 @@ export function partyDefeatLine(options: {
 }
 
 /** Whether a recap's line is the defeat's, which the player is not shown. */
-export const isPartyDefeatLine = (line: string) => line.trim().startsWith(`${START}losing changes the story`);
+export const isPartyDefeatLine = (line: string) =>
+  /^Defeat: losing (?:the fight )?changes the story/u.test(line.trim());
 
 /** How many fights these messages tell as lost. */
 export const lostFightsIn = (contents: Iterable<string>): number => {

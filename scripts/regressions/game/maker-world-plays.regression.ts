@@ -47,6 +47,15 @@ import {
   type GameWorld,
   type StoryTurnWorld,
 } from "../../../packages/shared/src/index.js";
+import {
+  storyScriptPromptText,
+  worldCampOf,
+  worldGroundLooks,
+  worldPlaceNearest,
+  worldTentKind,
+  worldTransportLines,
+  worldTransportTrip,
+} from "../../../packages/shared/src/index.js";
 import { setupCardsWithPlayer } from "../../../packages/server/src/services/game/game-setup.service.js";
 import { withQuestItemsSourced, withoutGiftsAgain } from "../../../packages/server/src/services/game/story-gifts.js";
 import { resolveGameInventoryHolder } from "../../../packages/shared/src/index.js";
@@ -795,3 +804,56 @@ assert.equal(waits("plain"), false);
 const paid = '[inventory: action="earn" amount="40 silver"]';
 assert.equal(withoutGiftsAgain(`Here. [inventory: action="earn" item="silver" count="40"]`, paid).trim(), "Here.");
 assert.match(withoutGiftsAgain(`Here. [inventory: action="earn" amount="5 silver"]`, paid), /5 silver/u);
+
+// Round 20: a past night is not the hour the opening begins at.
+assert.equal(storyOpeningClock("Nobody has spoken of the night the royal bell was lost."), null);
+
+// Before a quest begins, the Game Master knows who offers it and what it asks.
+const bellQuest = checkStoryScript(made, {
+  storyVersion: 1,
+  quests: [
+    {
+      id: "bell",
+      title: "The Drowned Bell",
+      summary: "Bring the bell up from the keep.",
+      from: josie.id,
+      begins: { on: "gm" },
+      steps: [{ text: "Find the bell.", done: { on: "gm" } }],
+    },
+  ],
+});
+assert.ok(bellQuest.ok, JSON.stringify(bellQuest));
+const asksFor = storyScriptPromptText(gameStoryFromMetadata({ gameStory: bellQuest.story }, made)!, (id) =>
+  id === josie.id ? "Josie" : undefined,
+);
+assert.match(asksFor, /Josie offers this quest\. What it asks: .*Bring the bell up/u);
+
+// Cabs stay on their land; where water lies between two places a ferry goes.
+const water = worldGroundLooks(game).indexOf("sea");
+const island = {
+  ...game,
+  kit: { ...kit, scale: "town" as const },
+  world: { ...game.world, ground: [...game.world.ground].map(() => water.toString(36)).join("") },
+} as GameWorld;
+assert.ok(water >= 0);
+const rides = worldTransportLines(island);
+const ferry = rides.find((each) => each.id === "ferry")!;
+const [ash, mill] = [place("Ashford").id, place("Millbrook").id];
+assert.ok(worldTransportTrip(island, ferry, ash, mill));
+const cab = rides.find((each) => each.id === "taxi");
+if (cab) assert.equal(worldTransportTrip(island, cab, ash, mill), null);
+
+// A circus is tents and wagons, and a town called after one is not.
+assert.equal(worldCampOf("Cirque Lumière"), "circus");
+assert.equal(worldCampOf("Millbrook"), undefined);
+assert.equal(worldTentKind("The Big Top"), "bigtop");
+assert.equal(worldTentKind("The Ticket Booth"), "booth");
+assert.equal(worldTentKind("Old Mill"), undefined);
+
+// Beside a mill with the village twice as far off, the party is at the mill.
+const spots = [
+  { id: "village", at: { x: 10, y: 10 }, rank: 0 },
+  { id: "mill", at: { x: 11.4, y: 10 } },
+];
+const nearest = (x: number) => worldPlaceNearest(spots, { x, y: 10.7 })?.id;
+assert.deepEqual([nearest(11.4), nearest(10.6)], ["mill", "village"]);
