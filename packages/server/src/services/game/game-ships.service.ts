@@ -7,7 +7,7 @@ import {
   SHIP_UPGRADE_RESEARCH_AHEAD,
   shipDeck,
   shipTopDeck,
-  shipRooms,
+  shipLaidOut,
   shipSlotsFree,
   shipUpgradeBuild,
   shipUpgradeName,
@@ -103,15 +103,6 @@ export function shipPortAt(world: GameWorld, placeId: string): boolean {
   return world.world.links.some((link) => (link.from === placeId || link.to === placeId) && ways.has(link.way));
 }
 
-/** A deck with its rooms called what the player named them (shared ships/interior.ts shipRooms). */
-function named<D extends Parameters<typeof shipRooms>[1] & { names: string[] }>(
-  ship: GameShip,
-  deck: D,
-  prefix: string,
-): D {
-  return { ...deck, names: shipRooms(ship, deck, prefix).map((room) => room.name) };
-}
-
 export function createGameShips(db: DB) {
   const chats = createChatsStorage(db);
 
@@ -190,8 +181,8 @@ export function createGameShips(db: DB) {
           slotsFree: shipSlotsFree(ship),
           // the deck below and the top deck, walked like a building's rooms (shared ships/interior.ts, topdeck.ts), each
           // room called what the player named it
-          deck: named(ship, shipDeck(ship), "room"),
-          top: named(ship, shipTopDeck(ship), "top"),
+          deck: shipLaidOut(ship, shipDeck(ship), "room"),
+          top: shipLaidOut(ship, shipTopDeck(ship), "top"),
           upgrades: SHIP_UPGRADE_IDS.map((id) => {
             const plan = shipUpgradeBuild(ship, id, researched);
             return {

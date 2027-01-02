@@ -538,6 +538,7 @@ export * from "./features/ships/berths.js";
 export * from "./features/ships/lodgings.js";
 export * from "./features/ships/interior.js";
 export * from "./features/ships/topdeck.js";
+export * from "./features/ships/belongings.js";
 export * from "./features/ships/voyage.js";
 export * from "./features/game-livestock.js";
 export * from "./features/game-building-growth.js";

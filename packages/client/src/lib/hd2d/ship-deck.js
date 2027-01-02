@@ -4,7 +4,7 @@
 // makeWalk): WASD or a click to walk, the near walls cut low, and out by the ladder at the foot of the passage.
 import * as THREE from 'three';
 import { buildInterior, makeWalk } from './interior3d.js';
-import { addFittings } from './ship-fittings.js';
+import { addFittings, addClutter, fadeTalls } from './ship-fittings.js';
 import { planByHand } from './rooms-by-hand.js';
 import { kitModels } from './kits.js';
 import { preloadGLB, GLB_NAMES, HASGLB, hd2dAsset } from './models.js';
@@ -48,13 +48,16 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
     return new THREE.CanvasTexture(c); })();
   const tex = ['knight', 'mage', 'rogue', 'cleric'].map((name) => { const t = new THREE.TextureLoader().load(hd2dAsset('cx/spr/' + name + '.png')); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; });
   // the fittings on the top deck, and the sea round the hull; none can be walked through but the hatch
-  let hatchAt = null;
+  let hatchAt = null, talls = [];
+  { const cell = (x, y) => [x - x0 + .5, I.Di - (bottom - y) - .5], L = I.levels.get(0);
+    for (const [x, y] of addClutter(I.scene, deck, { cell, era: plan.aboard }).blocks) L.block.add(`${x - x0},${bottom - y}`); }
   if (top) { const cell = (x, y) => [x - x0 + .5, I.Di - (bottom - y) - .5], cells = [];
     for (let y = 0; y < deck.height; y++) for (let x = 0; x < deck.width; x++) if (deck.ground[y * deck.width + x] !== '#') cells.push(cell(x, y));
-    const made = addFittings(I.scene, deck, { cell, cells, era: plan.aboard }); const L = I.levels.get(0);
+    const made = addFittings(I.scene, deck, { cell, cells, era: plan.aboard }); const L = I.levels.get(0); talls = made.talls;
     for (const [x, y] of made.blocks) L.block.add(`${x - x0},${bottom - y}`); hatchAt = [deck.hatch.x - x0, bottom - deck.hatch.y]; }
   const W = makeWalk(I, tex, { blob, sheets, day: !dark });
   W.enter();
+  host.__deckWalk = { walkTo: (x, y) => W.walkTo(x, y), hatch: () => hatchAt };   // for the browser checks (scripts drive the walk)
 
   const renderer = new THREE.WebGLRenderer({ antialias: false });
   renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -85,6 +88,7 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
     W.tick(dt, [vx, vy]);
     const at = roomAt(Math.floor(W.lead.pos.x), Math.floor(I.Di - W.lead.pos.y)); if (at !== room) { room = at; onRoom?.(at); }
     if (hatchAt && !gone && Math.floor(W.lead.pos.x) === hatchAt[0] && Math.floor(I.Di - W.lead.pos.y) === hatchAt[1]) { gone = true; onHatch?.(); return; }
+    if (talls.length) fadeTalls(talls, W.lead.pos.x, W.lead.pos.y);
     cam.position.lerp(W.camGoal(zEff), first ? 1 : Math.min(1, dt * 5)); first = false; W.lookAt(cam, zEff);
     renderer.render(I.scene, cam);
     if (W.exited) { gone = true; onExit?.(); } };

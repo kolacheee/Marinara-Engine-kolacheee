@@ -313,7 +313,15 @@ export interface GameShip {
   since?: number;
   /** What the player made of its rooms (build mode, the owner 2027-01-02): a room's use and name by its id
    *  (interior.ts shipRoomId), over the fit-out it came with. Read only through interior.ts shipRooms. */
-  layout?: { rooms: Array<{ id: string; use: string; name?: string }> };
+  layout?: {
+    rooms: Array<{
+      id: string;
+      use: string;
+      name?: string;
+      /** The belongings a company member styled the room with, in place of the fit-out's (belongings.ts). */
+      belongings?: import("./belongings.js").ShipBelonging[];
+    }>;
+  };
 }
 
 export const SHIP_NAME_MAX = 40;

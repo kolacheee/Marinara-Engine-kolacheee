@@ -4,6 +4,7 @@
 // builds and walks it the same way. Each fitting a hand can work is a post (the watches use them). Pure: the same ship
 // gives the same deck.
 import type { WorldFurniture, WorldInterior } from "../world/interior.js";
+import { shipBelongings, type ShipBelonging } from "./belongings.js";
 import { shipHullClass, type GameShip } from "./ships.js";
 
 /** What a hand does at a fitting: steers, works the sails, keeps watch, serves the guns, works the anchor, minds the
@@ -24,7 +25,22 @@ export type ShipFittingKind =
   | "helm_console"
   | "station"
   | "captain_chair"
-  | "perch";
+  | "perch"
+  // what the crew lives with on deck: the compass by the wheel, the bell, the drinking cask, a bench, the hen coop, stern
+  // lanterns, pin rails at the masts, lifebuoys and deck chairs on a steamer, a brazier and a tarp on a scrap craft, a
+  // drinks station on a bridge
+  | "binnacle"
+  | "bell"
+  | "scuttlebutt"
+  | "bench"
+  | "coop"
+  | "lantern"
+  | "pinrail"
+  | "lifebuoy"
+  | "deckchair"
+  | "brazier"
+  | "tarp"
+  | "coffee";
 
 export interface ShipFitting {
   x: number;
@@ -33,6 +49,10 @@ export interface ShipFitting {
   /** The side a gun points out of, or a console faces: "n" the far side, "s" the near side, "e" the bow. */
   face?: "n" | "s" | "e";
   post?: ShipWorkPost;
+  /** Where the hand working the post stands: kept clear of everything else. */
+  stand?: { x: number; y: number };
+  /** How many cells along the deck it takes (a ship's boat, a bench): it lies east from x. */
+  long?: number;
 }
 
 export interface ShipTopDeck extends WorldInterior {
@@ -45,6 +65,7 @@ export interface ShipTopDeck extends WorldInterior {
   era: "sea" | "engine" | "space";
   /** What the ship is at its bow: the deck narrows to it, the bow at the east. */
   kind: "sail" | "steam" | "scrap" | "space";
+  belongings: ShipBelonging[];
 }
 
 const SAIL_LINES = new Set(["sail", "longship", "dhow", "eastern"]);
@@ -61,10 +82,11 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
         : "steam";
   const era = kind === "sail" ? "sea" : kind === "space" ? "space" : "engine";
   const size = hull.size;
-  // the deck runs west (stern) to east (bow), the near side its front row; a back wall two rows deep as below
+  // the deck runs west (stern) to east (bow), the near side its front row; a back wall two rows deep as below. Wide
+  // enough that the hands at the guns, the wheel and the masts have room to work, with a way along each side
   const TOP = 2;
-  const beam = size >= 3 ? 7 : 5;
-  const length = (kind === "space" ? 9 : 11) + size * 3;
+  const beam = kind === "space" ? (size >= 3 ? 7 : 5) : size >= 3 ? 9 : 7;
+  const length = (kind === "space" ? 9 : 13) + size * 3;
   const width = length + 2;
   const height = TOP + beam + 2;
   const ground = Array.from({ length: width * height }, () => "#");
@@ -87,134 +109,272 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
       deckCells.push(at(x, y));
     }
   }
+  const bowX = length - taper; // the first column the bow narrows in
   const fittings: ShipFitting[] = [];
   const furniture: WorldInterior["furniture"] = [];
-  const fit = (x: number, y: number, what: ShipFittingKind, post?: ShipWorkPost, face?: ShipFitting["face"]) =>
-    fittings.push({ x, y, kind: what, ...(post ? { post } : {}), ...(face ? { face } : {}) });
   const put = (x: number, y: number, what: WorldFurniture) => furniture.push({ x, y, kind: what });
   const taken = new Set<number>();
-  const free = (x: number, y: number) => ground[at(x, y)] === "." && !taken.has(at(x, y));
+  const free = (x: number, y: number) => x >= 1 && x <= length && ground[at(x, y)] === "." && !taken.has(at(x, y));
   const take = (x: number, y: number) => taken.add(at(x, y));
-  // the gangway: a gap in the near bulwark amidships (the way ashore, or the airlock)
+  /** A fitting, if its cells (and where its hand stands) are free; false if not. */
+  const fit = (
+    x: number,
+    y: number,
+    what: ShipFittingKind,
+    more: { post?: ShipWorkPost; face?: ShipFitting["face"]; stand?: { x: number; y: number }; long?: number } = {},
+  ) => {
+    const cells = Array.from({ length: more.long ?? 1 }, (_, i) => [x + i, y] as const);
+    if (!cells.every(([cx, cy]) => free(cx, cy)) || (more.stand && !free(more.stand.x, more.stand.y))) return false;
+    for (const [cx, cy] of cells) take(cx, cy);
+    if (more.stand) take(more.stand.x, more.stand.y);
+    fittings.push({ x, y, kind: what, ...more });
+    return true;
+  };
+  /** The first of `spots` a fitting goes in. */
+  const fitFirst = (spots: Array<[number, number]>, what: ShipFittingKind, more: Parameters<typeof fit>[3] = {}) =>
+    spots.some(([x, y]) => fit(x, y, what, typeof more === "function" ? more : more));
+  // the gangway: a gap in the near bulwark amidships (the way ashore, or the airlock); the way in from it kept clear
   const doorX = Math.floor(length / 2) - 1;
   ground[at(doorX, height - 1)] = "D";
-  for (let y = last + 1; y < height - 1; y++) ground[at(doorX, y)] = ".";
-  for (let y = last + 1; y < height - 1; y++) deckCells.push(at(doorX, y));
+  for (let y = last + 1; y < height - 1; y++) {
+    ground[at(doorX, y)] = ".";
+    deckCells.push(at(doorX, y));
+  }
   take(doorX, last);
+  take(doorX, last - 1);
   const hatch = { x: Math.floor(length / 2) + 1, y: mid + 1 };
+  fittings.push({ x: hatch.x, y: hatch.y, kind: "hatch" });
+  take(hatch.x, hatch.y);
+  take(hatch.x, hatch.y + 1);
 
   const rooms: ShipTopDeck["rooms"] = [];
   const names: string[] = [];
   const open: boolean[] = [];
 
   if (kind === "space") {
-    // the bridge: the helm forward under the viewports, the captain's chair behind it, a station each side
+    // the bridge: the helm forward under the viewports, the captain's chair behind it, a station each side; a drinks
+    // station and a bench aft, where the watch off duty sits
     rooms.push({ x: 1, y: first, w: length, h: beam + (height - 1 - last - 1), use: "main", cells: deckCells });
     names.push("Bridge");
     open.push(false);
-    const bow = length - taper - 1;
-    fit(bow, mid, "helm_console", "helm", "e");
-    fit(bow - 2, mid, "captain_chair", "command", "e");
-    fit(bow - 2, first, "station", "sensors", "n");
-    fit(bow - 4, first, "station", "comms", "n");
-    fit(bow - 2, last, "station", "guns", "s");
-    fit(bow - 4, last, "station", "engine", "s");
-    fit(hatch.x, hatch.y, "hatch");
-    put(1, first, "crate");
-    put(2, first, "crate");
-    put(1, last, "rack");
+    const bow = bowX - 1;
+    fit(bow, mid, "helm_console", { post: "helm", face: "e", stand: { x: bow - 1, y: mid } });
+    fit(bow - 3, mid, "captain_chair", { post: "command", face: "e" });
+    fit(bow - 2, first, "station", { post: "sensors", face: "n", stand: { x: bow - 2, y: first + 1 } });
+    fit(bow - 4, first, "station", { post: "comms", face: "n", stand: { x: bow - 4, y: first + 1 } });
+    fit(bow - 2, last, "station", { post: "guns", face: "s", stand: { x: bow - 2, y: last - 1 } });
+    fit(bow - 4, last, "station", { post: "engine", face: "s", stand: { x: bow - 4, y: last - 1 } });
+    fit(1, first, "coffee", { face: "n" });
+    fit(2, first, "bench", { face: "n", long: 2 });
+    put(1, last, "crate");
   } else {
     rooms.push({ x: 1, y: first, w: length, h: beam + (height - 1 - last - 1), use: "main", cells: deckCells });
     names.push("Top deck");
     open.push(true);
-    fit(hatch.x, hatch.y, "hatch");
-    take(hatch.x, hatch.y);
+    // guns down both sides (a gunner's room inboard of each), in every other column between the stern and the bow
+    const gunColumns: number[] = [];
     if (kind === "sail") {
-      // the wheel at the stern, the masts along the middle, the capstan before the mainmast, guns down both sides
-      fit(2, mid, "wheel", "helm", "e");
-      take(2, mid);
+      const guns = size * 2;
+      for (let x = 5, n = 0; x < bowX - 1 && n < guns; x += 2, n++) gunColumns.push(x);
+      for (const x of gunColumns) {
+        fit(x, first, "cannon", { post: "guns", face: "n", stand: { x, y: first + 1 } });
+        fit(x, last, "cannon", { post: "guns", face: "s", stand: { x, y: last - 1 } });
+      }
+      // the wheel at the stern, its helmsman behind it, the compass before it; stern lanterns at the rail
+      fit(2, mid, "wheel", { post: "helm", face: "e", stand: { x: 1, y: mid } });
+      fit(3, mid, "binnacle");
+      fit(1, first, "lantern");
+      fit(1, last, "lantern");
+      // the masts down the middle, each with room round its foot for the hands on the lines and a pin rail by it
       const masts = size === 1 ? 1 : size <= 3 ? 2 : 3;
-      const span = length - 6;
+      const span = bowX - 7;
       for (let n = 0; n < masts; n++) {
-        const x = 4 + Math.round(((n + 1) * span) / (masts + 1));
-        fit(x, mid, "mast", n === masts - 1 ? "lookout" : "sails");
-        take(x, mid);
+        const x = 5 + Math.round(((n + 1) * span) / (masts + 1));
+        const sx = [x, x + 1, x - 1].find((cx) => free(cx, mid) && free(cx, mid - 1)) ?? x;
+        fit(sx, mid, "mast", { post: n === masts - 1 ? "lookout" : "sails", stand: { x: sx, y: mid - 1 } });
+        take(sx, mid + 1);
+        fitFirst(
+          [
+            [sx, mid - 2],
+            [sx + 1, mid - 2],
+            [sx - 1, mid - 2],
+          ],
+          "pinrail",
+          { face: "n" },
+        );
       }
-      const capX = [hatch.x + 2, hatch.x + 3, hatch.x - 2, hatch.x + 4].find((x) => free(x, mid) && x < length - taper);
-      if (capX) {
-        fit(capX, mid, "capstan", "anchor");
-        take(capX, mid);
-      }
-      const guns = Math.min(length - 6, size * 2);
-      for (let n = 0, x = 4; n < guns && x < length - taper - 1; x += 2) {
-        for (const [y, face] of [
-          [first, "n"],
-          [last, "s"],
-        ] as const)
-          if (free(x, y)) {
-            fit(x, y, "cannon", "guns", face);
-            take(x, y);
-          }
-        n++;
-      }
-      if (size >= 2 && free(3, first + 1)) fit(3, first + 1, "boat");
+      // the capstan before the hatch, the ring round it clear for the hands at its bars
+      const capX = [hatch.x + 3, hatch.x + 4, hatch.x - 3].find(
+        (x) => x < bowX - 1 && free(x, mid) && free(x - 1, mid) && free(x + 1, mid),
+      );
+      if (capX && fit(capX, mid, "capstan", { post: "anchor", stand: { x: capX - 1, y: mid } })) take(capX + 1, mid);
+      // the ship's boat aft on its chocks, the bell at the bow, the drinking cask and a bench where the watch below sits,
+      // the hen coop by the stern
+      fitFirst(
+        [
+          [3, mid - 2],
+          [3, mid + 2],
+        ],
+        "boat",
+        { long: 2 },
+      );
+      fitFirst(
+        [
+          [bowX - 1, mid],
+          [bowX - 2, mid],
+        ],
+        "bell",
+      );
+      fitFirst(
+        [
+          [doorX + 1, mid + 2],
+          [doorX - 1, mid + 2],
+          [doorX + 2, mid + 2],
+        ],
+        "scuttlebutt",
+      );
+      fitFirst(
+        [
+          [doorX - 3, mid + 2],
+          [doorX - 4, mid + 2],
+          [doorX + 3, mid + 2],
+        ],
+        "bench",
+        { long: 2, face: "s" },
+      );
+      fitFirst(
+        [
+          [3, mid + 2],
+          [4, mid + 2],
+        ],
+        "coop",
+      );
     } else {
-      // the wheelhouse aft (a roofed room with the wheel and the engine telegraph), the funnel before it on a
-      // steamer, a gun at the bow; a scrap craft has a lookout's perch and drums of fuel instead of the wheelhouse
+      // the wheelhouse aft, in from both rails so the way along each side stays open: the wheel and the engine
+      // telegraph inside, windows all round, its door to the bow
       if (kind === "steam") {
-        const wh = { x: 2, y: first + 1, w: 3, h: beam - 2 };
+        const wh = { x: 2, y: first + 2, w: 3, h: beam - 4 };
         const cells: number[] = [];
         for (let y = wh.y; y < wh.y + wh.h; y++) for (let x = wh.x; x < wh.x + wh.w; x++) cells.push(at(x, y));
-        // the wheelhouse's walls are the cells round it; its door faces the bow
-        for (let y = wh.y - 1; y <= wh.y + wh.h; y++) for (let x = wh.x - 1; x <= wh.x + wh.w; x++) take(x, y);
         rooms.push({ x: wh.x, y: wh.y, w: wh.w, h: wh.h, use: "back", cells });
         names.push("Wheelhouse");
         open.push(false);
-        fit(wh.x + 1, mid, "wheel", "helm", "e");
-        fit(wh.x + 2, mid - 1, "telegraph", "engine", "e");
+        for (let y = wh.y - 1; y <= wh.y + wh.h; y++)
+          for (let x = wh.x - 1; x <= wh.x + wh.w; x++) {
+            take(x, y);
+            const inside = x >= wh.x && x < wh.x + wh.w && y >= wh.y && y < wh.y + wh.h;
+            if (!inside && x > 1) ground[at(x, y)] = "#";
+          }
+        // the walls stand in from the rails: the rows between stay deck
+        for (let x = 1; x <= wh.x + wh.w; x++)
+          for (const y of [first, last]) {
+            ground[at(x, y)] = ".";
+            taken.delete(at(x, y));
+          }
+        ground[at(wh.x + wh.w, mid)] = "d";
+        taken.delete(at(wh.x + wh.w + 1, mid));
+        fittings.push({ x: wh.x + 1, y: mid, kind: "wheel", post: "helm", face: "e", stand: { x: wh.x, y: mid } });
+        fittings.push({ x: wh.x + 2, y: mid - 1, kind: "telegraph", post: "engine", face: "e" });
         if (size >= 2) {
-          fit(wh.x + wh.w + 2, mid, "funnel");
-          take(wh.x + wh.w + 2, mid);
+          const fx = wh.x + wh.w + 3;
+          fit(fx, mid, "funnel");
+          take(fx, mid - 1);
+          take(fx, mid + 1);
         }
+        // lifebuoys on the rails, deck chairs and a bench for passengers and the watch below, the bell by the wheelhouse
+        for (const x of [wh.x + wh.w + 2, Math.floor(length / 2) + 3, bowX - 3]) {
+          fit(x, first, "lifebuoy", { face: "n" });
+          fit(x + 1, last, "lifebuoy", { face: "s" });
+        }
+        fitFirst(
+          [
+            [wh.x + wh.w + 1, mid - 2],
+            [wh.x + wh.w + 2, mid - 2],
+          ],
+          "bell",
+        );
+        for (const x of [doorX + 2, doorX + 3]) fit(x, first + 1, "deckchair", { face: "s" });
+        fitFirst(
+          [
+            [doorX - 2, last - 1],
+            [doorX + 2, last - 1],
+          ],
+          "bench",
+          { long: 2, face: "n" },
+        );
+        if (size >= 2)
+          fitFirst(
+            [
+              [Math.floor(length / 2) - 1, first + 1],
+              [Math.floor(length / 2) - 2, first + 1],
+            ],
+            "boat",
+            { long: 2 },
+          );
       } else {
-        fit(2, mid, "wheel", "helm", "e");
-        take(2, mid);
-        fit(4, first, "perch", "lookout");
-        take(4, first);
-        put(5, first, "barrel");
+        // a scrap craft: a wheel in the open, a lookout's perch, a brazier and a tarp rigged over a bench
+        fit(2, mid, "wheel", { post: "helm", face: "e", stand: { x: 1, y: mid } });
+        fit(5, first + 1, "perch", { post: "lookout", stand: { x: 5, y: first + 2 } });
+        fitFirst(
+          [
+            [doorX - 2, mid],
+            [doorX - 3, mid],
+          ],
+          "brazier",
+        );
+        fitFirst(
+          [
+            [doorX - 3, last - 1],
+            [doorX - 4, last - 1],
+          ],
+          "bench",
+          { long: 2, face: "n" },
+        );
+        fitFirst(
+          [
+            [doorX - 3, last - 2],
+            [doorX - 4, last - 2],
+          ],
+          "tarp",
+        );
         put(6, first, "barrel");
+        put(7, first, "barrel");
       }
-      const gunX = length - taper - 2;
-      fit(gunX, mid, "deckgun", "guns", "e");
-      take(gunX, mid);
-      if (size >= 3) {
-        fit(Math.floor(length / 2) + 3, first, "deckgun", "guns", "n");
-        take(Math.floor(length / 2) + 3, first);
-      }
-      if (size >= 2 && kind === "steam") fit(Math.floor(length / 2) - 2, first, "boat");
-      fit(Math.floor(length / 2) + 4, mid, "perch", "lookout");
+      const gunX = bowX - 2;
+      fit(gunX, mid, "deckgun", { post: "guns", face: "e", stand: { x: gunX - 1, y: mid } });
+      if (size >= 3)
+        fit(Math.floor(length / 2) + 4, first, "deckgun", {
+          post: "guns",
+          face: "n",
+          stand: { x: Math.floor(length / 2) + 4, y: first + 1 },
+        });
+      if (kind === "steam")
+        fitFirst(
+          [
+            [Math.floor(length / 2) + 5, mid - 1],
+            [Math.floor(length / 2) + 6, mid - 1],
+          ],
+          "perch",
+          { post: "lookout" },
+        );
     }
-    // stores lashed by the bow bulwark
-    for (const x of [length - taper - 4, length - taper - 3])
-      if (free(x, last)) put(x, last, x % 2 ? "barrel" : "crate");
+    // stores lashed by the bow bulwark, clear of the guns
+    for (const x of [bowX - 3, bowX - 2])
+      if (free(x, last - 1) && !gunColumns.includes(x)) {
+        put(x, last - 1, x % 2 ? "barrel" : "crate");
+        take(x, last - 1);
+      }
   }
 
   // the wheelhouse is a room inside the deck: the deck's own cells are those no other room claims
   if (rooms.length > 1) {
     const claimed = new Set(rooms.slice(1).flatMap((room) => room.cells ?? []));
-    rooms[0] = { ...rooms[0]!, cells: rooms[0]!.cells!.filter((cell) => !claimed.has(cell)) };
-    // its walls stand on cells round it, and its door opens toward the bow
-    const wh = rooms[1]!;
-    for (let y = wh.y - 1; y <= wh.y + wh.h; y++)
-      for (let x = wh.x - 1; x <= wh.x + wh.w; x++) {
-        const inside = x >= wh.x && x < wh.x + wh.w && y >= wh.y && y < wh.y + wh.h;
-        if (!inside && ground[at(x, y)] === "." && (x === wh.x - 1 ? false : true)) ground[at(x, y)] = "#";
-      }
-    ground[at(wh.x + wh.w, mid)] = "d";
-    rooms[0] = { ...rooms[0]!, cells: rooms[0]!.cells!.filter((cell) => ground[cell] === ".") };
+    rooms[0] = { ...rooms[0]!, cells: rooms[0]!.cells!.filter((cell) => !claimed.has(cell) && ground[cell] === ".") };
   }
+  // the hands' stands go on the fittings' list only where they are deck
+  for (const f of fittings) if (f.stand && ground[at(f.stand.x, f.stand.y)] === "#") delete f.stand;
 
-  return {
+  const laid: Omit<ShipTopDeck, "belongings"> = {
     buildingId: `ship-top:${ship.id}`,
     use: "home",
     width,
@@ -233,4 +393,5 @@ export function shipTopDeck(ship: GameShip): ShipTopDeck {
     era,
     kind,
   };
+  return { ...laid, belongings: shipBelongings(laid, era) };
 }

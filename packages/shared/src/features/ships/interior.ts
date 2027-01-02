@@ -5,6 +5,7 @@
 // as many beds as the ship sleeps; a galley and a hold beside them, and a passage between with the way up on deck.
 // Pure: the same ship gives the same deck.
 import type { WorldFurniture, WorldInterior, WorldInteriorRoom } from "../world/interior.js";
+import { shipBelongings, type ShipBelonging } from "./belongings.js";
 import { shipSleepSpace } from "./berths.js";
 import { shipHullClass, type GameShip, type ShipLine } from "./ships.js";
 
@@ -15,6 +16,8 @@ export interface ShipDeck extends WorldInterior {
   berths: Array<string | null>;
   /** Timber below deck, or steel (a steamer's, a motor ship's, a starship's). */
   era: "sea" | "engine" | "space";
+  /** The crew's belongings about it (belongings.ts): the fit-out's, or, in a room a member styled, theirs. */
+  belongings: ShipBelonging[];
 }
 
 const OLD_LINES: readonly ShipLine[] = ["sail", "longship", "dhow", "eastern"];
@@ -143,7 +146,7 @@ export function shipDeck(ship: GameShip): ShipDeck {
     put(holdX + dx, BOTTOM + 4, dx % 3 === 1 ? "barrel" : "crate");
   }
 
-  return {
+  const laid: Omit<ShipDeck, "belongings"> = {
     buildingId: `ship:${ship.id}`,
     use: "home",
     width,
@@ -159,6 +162,7 @@ export function shipDeck(ship: GameShip): ShipDeck {
     berths,
     era,
   };
+  return { ...laid, belongings: shipBelongings(laid, era) };
 }
 
 /** The room of a deck a cell is in (index into `rooms`), or -1. */
@@ -195,4 +199,26 @@ export function shipRooms(
     const set = own.get(id);
     return { id, use: set?.use ?? room.use ?? "main", name: set?.name?.trim() || deck.names[index] || "" };
   });
+}
+
+/** A deck as the player laid it out (build mode, ship.layout): each room called what they named it, and in each room
+ *  a member styled, their belongings in place of the fit-out's. */
+export function shipLaidOut<
+  D extends {
+    names: string[];
+    rooms: ShipDeck["rooms"];
+    berths?: Array<string | null>;
+    belongings: ShipBelonging[];
+    width: number;
+  },
+>(ship: Pick<GameShip, "layout">, deck: D, prefix = "room"): D {
+  const rooms = shipRooms(ship, deck, prefix);
+  const styled = new Set((ship.layout?.rooms ?? []).filter((room) => room.belongings).map((room) => room.id));
+  if (!styled.size) return { ...deck, names: rooms.map((room) => room.name) };
+  const own = (ship.layout?.rooms ?? []).flatMap((room) => (styled.has(room.id) ? (room.belongings ?? []) : []));
+  const kept = deck.belongings.filter((item) => {
+    const index = shipDeckRoomAt(deck, item.x, item.y);
+    return index < 0 || !styled.has(rooms[index]!.id);
+  });
+  return { ...deck, names: rooms.map((room) => room.name), belongings: [...kept, ...own] };
 }
