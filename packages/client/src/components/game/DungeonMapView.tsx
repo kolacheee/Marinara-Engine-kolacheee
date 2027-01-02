@@ -3,7 +3,20 @@
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FAMILY_SETTING } from "../../lib/dungeon3d/variant.js";
-import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, Hammer, KeyRound, MessageCircle, PackageOpen, Pickaxe, Sprout } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpToLine,
+  Coins,
+  DoorOpen,
+  Hammer,
+  KeyRound,
+  MessageCircle,
+  PackageOpen,
+  Pickaxe,
+  RotateCcw,
+  RotateCw,
+  Sprout,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toastError } from "../../lib/error-text";
@@ -279,6 +292,8 @@ export function DungeonMapView({
   const [size, setSize] = useState({ width: 0, height: 0 });
   const walkingRef = useRef(false);
   const [walking, setWalking] = useState(false);
+  // The 3D view turned a quarter at a time (owner 2027-01-02): Q turns it left, R right.
+  const [turn, setTurn] = useState(0);
   const scale = Math.max(2, Math.min(4, Math.floor(Math.min(size.width / 360, size.height / 260))));
 
   // The map, drawn once: ground, the liquid's edges, then the props from the back row to the front
@@ -1226,6 +1241,9 @@ export function DungeonMapView({
     if (event.key.toLowerCase() === "e" && !event.repeat && ways[0] && canWalk && !walking) {
       event.preventDefault();
       void ways[0].go();
+    } else if (view3d && !event.repeat && (event.key.toLowerCase() === "q" || event.key.toLowerCase() === "r")) {
+      event.preventDefault();
+      setTurn((was) => (was + (event.key.toLowerCase() === "q" ? 3 : 1)) % 4);
     } else onKeyDown(event);
   };
   const onKeyDown = (event: KeyboardEvent) => {
@@ -1246,7 +1264,10 @@ export function DungeonMapView({
     )[key];
     if (!step) return;
     event.preventDefault();
-    void walkTo({ x: kept.at.x + step[0]!, y: kept.at.y + step[1]! });
+    // Up on the screen, whichever way the 3D view is turned.
+    let [dx, dy] = step;
+    for (let i = 0; i < (view3d ? turn : 0); i++) [dx, dy] = [dy, -dx];
+    void walkTo({ x: kept.at.x + dx, y: kept.at.y + dy });
   };
 
   return (
@@ -1282,6 +1303,7 @@ export function DungeonMapView({
             onApi={(api) => {
               api3d.current = api;
             }}
+            turn={turn}
             onPick={(x, y) => void walkTo({ x, y })}
           />
         ) : (
@@ -1311,6 +1333,30 @@ export function DungeonMapView({
               </li>
             ))}
           </ol>
+        )}
+        {view3d && (
+          <div className="flex justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setTurn((was) => (was + 3) % 4)}
+              className="gm-chip min-h-11"
+              aria-label={t("game.dungeon.turnLeft")}
+              title={t("game.dungeon.turnLeft")}
+            >
+              <Key name="Q" />
+              <RotateCcw size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setTurn((was) => (was + 1) % 4)}
+              className="gm-chip min-h-11"
+              aria-label={t("game.dungeon.turnRight")}
+              title={t("game.dungeon.turnRight")}
+            >
+              <Key name="R" />
+              <RotateCw size={16} aria-hidden="true" />
+            </button>
+          </div>
         )}
         {ways.map((way, index) => (
           <button

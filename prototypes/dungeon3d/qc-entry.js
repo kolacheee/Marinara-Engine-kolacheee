@@ -6,6 +6,7 @@
 //  window.__qc = { map (DungeonMap), plan (level list), text (ASCII plan) }
 import * as S from '@marinara-engine/shared';
 import { mountDungeon3d } from '../../packages/client/src/lib/dungeon3d/scene.js';
+import { mountDungeon3dTurned } from '../../packages/client/src/lib/dungeon3d/turn.js';
 globalThis.__d3still = true; { let t = 20270102; Math.random = () => { t = (t + 0x6D2B79F5) | 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }   /* seeded, so blinks and idle phases repeat shot to shot */
 globalThis.HD2D_ASSETS = '/packages/client/public/hd2d/assets/';
 globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
@@ -67,7 +68,7 @@ if (/^cave_/.test(map.set)) for (let y = 1; y < map.height - 1 && gather.length 
   if (gather.some((g) => Math.hypot(g.at.x - x, g.at.y - y) < 3)) continue;
   const k = gather.length; gather.push({ id: `d${100 + k}`, kind: k === 1 ? 'herb' : 'ore', at: { x, y }, item: ['copper ore', 'cave herb', 'silver ore', 'copper ore'][k], rare: k === 2 ? 'silver ore' : 'gem', ...(k === 3 ? { taken: true } : {}), ...(k === 0 ? { quality: 'fine' } : {}) });
 }
-const api = await mountDungeon3d(document.getElementById('host'), { map, at, things: [...doors.map(({ id, x, y, open }) => ({ id, kind: 'door', x, y, open: !!open })), ...finds.map(({ id, x, y, empty, locked }) => ({ id, kind: 'chest', x, y, open: !!empty, locked: !!locked }))], stay: atQ === 'heart' || /^room\d+$/.test(atQ), stayRoom: atQ === 'heart' ? map.rooms[Math.max(0, names.findIndex((r) => r.heart))] : /^room\d+$/.test(atQ) ? map.rooms[+atQ.slice(4) - 1] : undefined, setting: Q.get('setting') || undefined, site, gather, hoard: Q.get('hoard') === '1', low: Q.get('low') === '1', full: true,
-  partySheets: [0, 1, 2, 3].map((i) => `/packages/client/public/party-sprites/high_fantasy/${i}.png`), zoom: Q.has('zoom') ? 1.69 / Math.max(.5, n('zoom', 1.3)) : 1.3 /* zoom= is a magnification (2.4 = close-up); the scene's zoom is a camera distance: round-19 to 26 panels, zoom shots were wide */, lift: n('lift', 1.6), onPick: (x, y) => api.walk([{ x, y }], 600) });
+const api = await mountDungeon3dTurned(mountDungeon3d, document.getElementById('host'), { map, at, things: [...doors.map(({ id, x, y, open }) => ({ id, kind: 'door', x, y, open: !!open })), ...finds.map(({ id, x, y, empty, locked }) => ({ id, kind: 'chest', x, y, open: !!empty, locked: !!locked }))], stay: atQ === 'heart' || /^room\d+$/.test(atQ), stayRoom: atQ === 'heart' ? map.rooms[Math.max(0, names.findIndex((r) => r.heart))] : /^room\d+$/.test(atQ) ? map.rooms[+atQ.slice(4) - 1] : undefined, setting: Q.get('setting') || undefined, site, gather, hoard: Q.get('hoard') === '1', low: Q.get('low') === '1', full: true,
+  partySheets: [0, 1, 2, 3].map((i) => `/packages/client/public/party-sprites/high_fantasy/${i}.png`), zoom: Q.has('zoom') ? 1.69 / Math.max(.5, n('zoom', 1.3)) : 1.3 /* zoom= is a magnification (2.4 = close-up); the scene's zoom is a camera distance: round-19 to 26 panels, zoom shots were wide */, lift: n('lift', 1.6), onPick: (x, y) => api.walk([{ x, y }], 600) }, n('turn', 0));
 window.__qc = { map, kept, finds, doors, text, rooms: map.rooms.length, at, api };
 setTimeout(() => (document.body.dataset.ready = '1'), 300);

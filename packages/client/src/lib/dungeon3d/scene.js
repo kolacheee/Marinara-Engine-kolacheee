@@ -37,7 +37,10 @@ import { splitPet } from '../hd2d/folk3d/pet.js';
 
 const WH = 2.3, STUB = .42, EXIT = 5;
 const rngOf = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const hash = (x, y, k = 0) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+/* A turned view (turn.js) draws the map turned; its random dressing is drawn from each cell's place on the unturned map, so
+   a room keeps its clutter after a turn. Set per mount. */
+let cellOrigin = null;
+const hash = (x, y, k = 0) => { if (cellOrigin) [x, y] = cellOrigin(x, y); const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const vnoise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sm = (t) => t * t * (3 - 2 * t);
   const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1); return (a * (1 - sm(fx)) + b * sm(fx)) * (1 - sm(fy)) + (c * (1 - sm(fx)) + d * sm(fx)) * sm(fy); };
 
@@ -155,10 +158,11 @@ export async function mountDungeon3d(host, opts) {
   globalThis.HD2D_ASSETS = globalThis.HD2D_ASSETS || '/hd2d/assets/';
   await preloadGLB(['barrel', 'chest', 'brazier', 'crate_sacks', 'tree_1', 'tree_2', 'tree_3']);
   const sub = subSetting(opts.setting, opts.map?.variant || opts.variant); opts = { ...opts, setting: sub.setting };   /* a sub-setting's kit (a zombie city, the Wild West) draws from its family's sets, under its own layer (variant.js) */
+  cellOrigin = opts.cellOrigin || null;
   const map = opts.map, MW = map.width, MH = map.height, low = !!opts.low, look = variantLook((map.look && landLook(map.look, { season: opts.season, hour: opts.hour, words: map.words }, { tex, owTex, ground: groundLayer })) || lookOf(map.set, opts.setting, map.style, map, opts.site), map.look ? null : sub.variant, tex, map.set), rnd = rngOf(map.seed || 1);
   const house = look.house, links = opts.site?.links || [], linkAt = new Map(links.map((l) => [l.y * MW + l.x, l]));
   if (house) await preloadGLB(houseModels(map.set, house.kit));
-  const I = (x, y) => y * MW + x, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
+  const I = (x, y) => y * MW + x, I0 = (x, y) => { if (!cellOrigin) return I(x, y); const [a, b] = cellOrigin(x, y); return b * (opts.originWidth || MW) + a; }, inside = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
   const G = (x, y) => inside(x, y) ? map.ground[I(x, y)] : 'rock', P = (x, y) => inside(x, y) ? map.props[I(x, y)] : -1;
   const open = (x, y) => G(x, y) === 'floor' || G(x, y) === 'liquid', solid = (x, y) => !open(x, y);
   // a wall with nothing open north of it is an outer wall: only there can a window be (temples' glass)
@@ -205,7 +209,7 @@ export async function mountDungeon3d(host, opts) {
   const propBox = [], nearBox = (px, py, m) => propBox.some(([a, b, c, d]) => px > a - m && px < c + m && py > b - m && py < d + m), tallBehind = (x, y) => propBox.some(([a, b, c, d, h]) => h > .9 && x + .5 > a - .05 && x + .5 < c + .05 && d > y - 1.5 && d <= y + .3), tallBefore = (x, y) => propBox.some(([a, b, c, d, h]) => h > 1.3 && x + .5 > a - .1 && x + .5 < c + .1 && d > y + 1 && b < y + 3);   /* (a tall piece up to two cells before a member hides them: round-60 panels, the reactor core) */
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const link = linkAt.get(I(x, y)), slot = P(x, y), trap = trapAt.has(I(x, y)); if (!link && !trap && (slot < 0 || !builders[slot])) continue;
-    const g = new THREE.Group(), r = rngOf(map.seed * 31 + I(x, y) * 7 + slot);
+    const g = new THREE.Group(), r = rngOf(map.seed * 31 + I0(x, y) * 7 + slot);
     const barred = across(x, y);
     const fp = (link ? siteLink(g, r, look, link.kind, link.level < opts.site.level) : trap && slot < 0 ? foundTrap(g, r) : map.set === 'dungeon_crypt' && slot === 6 && opts.site && barred !== null ? portcullis(g, look)
       : (look.eastern && templeProp(g, slot)) || (house && roomBuilder(x, y, slot) || builders[slot])(g, r, { look, x, y, wall: solid(x, y - 1) || solid(x - 1, y) || solid(x + 1, y) || solid(x, y + 1) })) || { w: .6, d: .6 };
@@ -238,7 +242,7 @@ export async function mountDungeon3d(host, opts) {
     const plaster = plain(0xd8d2c4, { rough: 1 }), paper = plain(0xe8e4d8, { rough: 1 }), glass = plain(0x6a8a6a, { rough: .2, metal: .1 }), can = plain(0x8a8e94, { metal: .6, rough: .4 });
     for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
       if (G(x, y) !== 'floor' || P(x, y) >= 0 || linkAt.has(I(x, y)) || hash(x, y, 65) > .16) continue;
-      const rr = rngOf(I(x, y) * 7 + 3);
+      const rr = rngOf(I0(x, y) * 7 + 3);
       for (let k = 0, n = 2 + Math.floor(rr() * 5); k < n; k++) {
         const kind = rr(), m = kind < .45 ? new THREE.Mesh(new THREE.DodecahedronGeometry(.04 + rr() * .07, 0), plaster) : kind < .75 ? new THREE.Mesh(new THREE.PlaneGeometry(.14, .2), paper) : kind < .9 ? new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .2, 6), glass) : new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .09, 8), can);
         m.position.set(x + .1 + rr() * .8, .02, y + .1 + rr() * .8);
@@ -629,11 +633,11 @@ export async function mountDungeon3d(host, opts) {
         else if (h < .4) { for (let i = 0; i < 5; i++) box(.12, .16, .01, i % 2 ? dark : warn, -.24 + i * .12, .42, .012, g); } }
       if (!under) for (const [x, y] of walls) { if (!open(x, y + 1) || P(x, y + 1) >= 0 || hash(x, y, 21) > .3) continue; const g = new THREE.Group(); g.position.set(x + .5, 0, y + 1); scene.add(g); onWall(x, y, g); fixes.push(g);
         if (house?.derelict && hash(x, y, 64) < .45) {   // tags sprayed over the stains (round-2 panel: decay, graffiti)
-          const rr = rngOf(I(x, y) + 31), word = sprayTag(rr), m = new THREE.Mesh(new THREE.PlaneGeometry(.95, .48), new THREE.MeshStandardMaterial({ map: word, transparent: true, roughness: .8, depthWrite: false }));
+          const rr = rngOf(I0(x, y) + 31), word = sprayTag(rr), m = new THREE.Mesh(new THREE.PlaneGeometry(.95, .48), new THREE.MeshStandardMaterial({ map: word, transparent: true, roughness: .8, depthWrite: false }));
           m.position.set((rr() - .5) * .15, .75 + rr() * .7, .02); m.rotation.z = (rr() - .5) * .25; g.add(m); tags.push([m, x, y]);
           continue;
         }
-        if (house) { if (!house.below) houseWallItem(g, house.plain || house.kind === 'temple' && house.kit !== 'eastern' && !outerWall(x, y) ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
+        if (house) { if (!house.below) houseWallItem(g, house.plain || house.kind === 'temple' && house.kit !== 'eastern' && !outerWall(x, y) ? { ...house, kind: 'keep' } : house, hash(x, y, 22), rngOf(I0(x, y) + 5)); }   // a medieval hall hangs cloths and shields, not framed pictures
         else if (crypt && east === PERIOD_PROPS.dungeon_crypt) for (const yy of [.5, 1.2]) { box(.5, .6, .04, plain(0xe6e4de, { rough: .35 }), 0, yy, .015, g); box(.2, .07, .02, plain(hash(x, yy, 22) < .3 ? 0x4f8a78 : 0x6e5a2e, { metal: .6, rough: .4 }), 0, yy, .045, g); }   // marble crypt fronts with bronze plaques
         else if (crypt && east) { if (hash(x, y, 26) < .4 && !(placed[y + 1] || []).includes(x)) {   /* (no plaque beside a wall torch: eastern round-64 to 67 panels, the flame sat on the gilt) */ const R = plain(0x9a2a1e, { rough: .45 }), GL = new THREE.MeshStandardMaterial({ color: 0xd8b048, metalness: .5, roughness: .35, emissive: new THREE.Color(0x6a4a10), emissiveIntensity: .15 }); box(.4, .9, .03, R, 0, 1.75, .012, g); box(.48, .07, .06, R, 0, 2.22, .03, g); box(.3, .76, .03, plain(0x141010, { rough: .4 }), 0, 1.74, .03, g); box(.24, .08, .01, GL, 0, 2.05, .05, g); for (const gx of [-.06, .06]) { let yy = 1.96; for (let k = 0; k < 4 && yy > 1.42; k++) { const L = .06 + hash(x + k, y + gx * 50, 27) * .12; box(.018, L, .008, GL, gx, yy - L / 2, .05, g); yy -= L + .03; } } box(.46, .05, .16, R, 0, 1.28, .08, g); }   /* (glyphs as two columns of strokes of varied length, no candle to wash the plaque out: eastern round-64 panel, the grid read as a keypad) */ }   /* one tall ancestral plaque, gilt on black in a red frame over a small ledge, on fewer than half the wall faces (eastern round-61/62 panels: the small tablets over a dark box read as vents) */
         else if (crypt && /^wuxia/.test(opts.setting || '')) { if (hash(x, y, 26) < .45) { box(.34, .92, .03, plain(0x9a2a1e, { rough: .45 }), 0, 1.02, .012, g); box(.24, .78, .03, plain(0x141010, { rough: .4 }), 0, 1.04, .03, g); box(.08, .6, .01, new THREE.MeshStandardMaterial({ color: 0xd8b048, metalness: .5, roughness: .35, emissive: new THREE.Color(0x6a4a10), emissiveIntensity: .6 }), 0, 1.06, .05, g); box(.44, .05, .14, plain(0x9a2a1e, { rough: .45 }), 0, .55, .07, g); } }   /* one tall ancestral plaque, gilt on black in a red frame, over a small ledge, on fewer than half the wall faces (eastern round-61 panel: the tablets read as vents) */   /* ancestral tablets in red lacquer frames, not skull niches (eastern round-60 panel) */

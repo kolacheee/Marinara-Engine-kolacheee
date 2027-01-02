@@ -24,6 +24,7 @@ export function Dungeon3dView({
   gather,
   season,
   hour,
+  turn = 0,
   onApi,
   onPick,
 }: {
@@ -48,6 +49,8 @@ export function Dungeon3dView({
   hoard?: boolean;
   /** A cave's gathering nodes. */
   gather?: readonly Dungeon3dNode[];
+  /** Quarter turns of the view (turn.js): the map is drawn turned, every cell in and out stays in the map's own. */
+  turn?: number;
   onApi?: (api: Dungeon3dApi | null) => void;
   onPick?: (x: number, y: number) => void;
 }) {
@@ -78,10 +81,13 @@ export function Dungeon3dView({
     setState("building");
     void (async () => {
       try {
-        const { mountDungeon3d } = await import("../../lib/dungeon3d/scene.js");
+        const [{ mountDungeon3d }, { mountDungeon3dTurned }] = await Promise.all([
+          import("../../lib/dungeon3d/scene.js"),
+          import("../../lib/dungeon3d/turn.js"),
+        ]);
         if (cancelled) return;
         const weak = weakDevice();
-        api = await mountDungeon3d(host, {
+        api = await mountDungeon3dTurned(mountDungeon3d, host, {
           map,
           setting,
           variant,
@@ -100,7 +106,7 @@ export function Dungeon3dView({
           zoom: 1.3,
           lift: 1.6,
           onPick: (x, y) => live.current.onPick?.(x, y),
-        });
+        }, turn);
         if (!api) return;
         if (cancelled) {
           api.dispose();
@@ -125,7 +131,7 @@ export function Dungeon3dView({
       live.current.onApi?.(null);
       api?.dispose();
     };
-  }, [map, setting, variant, tilePack, site, season, hour, hoard]);
+  }, [map, setting, variant, tilePack, site, season, hour, hoard, turn]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#07060a]" data-dungeon3d={state}>

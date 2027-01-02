@@ -7921,6 +7921,8 @@
   "game.dungeon.trade": "Buy and sell",
   "game.dungeon.trapSprung": "The party set off a hidden trap.",
   "game.dungeon.trapSprungWhat": "A hidden trap! {{what}}",
+  "game.dungeon.turnLeft": "Turn view left",
+  "game.dungeon.turnRight": "Turn view right",
   "game.dungeon.unlocked": "Unlocked: {{rooms}}",
   "game.dungeon.up": "Go up to floor {{floor}}",
   "game.dungeon.walkFailed": "The party could not walk there.",
