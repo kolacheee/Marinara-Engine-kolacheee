@@ -648,6 +648,16 @@ export function generate(spec) {
   for (const p of P.plots) { const h = p.house; if (!h) continue; let ok = false;
     for (let y = h.y - 1; y <= h.y + h.d && !ok; y++) for (let x = h.x - 1; x <= h.x + h.w && !ok; x++) { if (!G.in(x, y) || (x < h.x || x >= h.x + h.w) === (y < h.y || y >= h.y + h.d)) continue; const kk = k[I(x, y)]; if (isWay(kk) && kk !== K.BEACH || kk === K.APRON || kk === K.GATE) ok = true; }
     if (!ok) { for (let y = h.y; y < h.y + h.d; y++) for (let x = h.x; x < h.x + h.w; x++) if (k[I(x, y)] === K.HOUSE && G.pid[I(x, y)] === p.id) k[I(x, y)] = K.GARDEN; p.house = null; } }
+  /* a village house built against a hall, barn or forge placed after it steps back a cell from it, corners too (fantasy panels r11-r13 2027-01-02: a house running into the barn's end, a cottage against the red building) */
+  if (!B0 && pf.rank === 0 && (!pf.setting || pf.setting === 'fantasy')) for (const p of P.plots) { const h = p.house; if (!h) continue;
+    const hit = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (G.in(x, y) && k[I(x, y)] === K.BLD) return true; return false; };
+    const clear = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (G.in(x, y) && k[I(x, y)] === K.HOUSE && G.pid[I(x, y)] === p.id) k[I(x, y)] = K.GARDEN; };
+    if (h.w >= 3 && hit(h.x - 1, h.y - 1, h.x - 1, h.y + h.d)) { clear(h.x, h.y, h.x, h.y + h.d - 1); h.x++; h.w--; }
+    if (h.w >= 3 && hit(h.x + h.w, h.y - 1, h.x + h.w, h.y + h.d)) { clear(h.x + h.w - 1, h.y, h.x + h.w - 1, h.y + h.d - 1); h.w--; }
+    if (h.d >= 3 && hit(h.x - 1, h.y - 1, h.x + h.w, h.y - 1)) { clear(h.x, h.y, h.x + h.w - 1, h.y); h.y++; h.d--; }
+    if (h.d >= 3 && hit(h.x - 1, h.y + h.d, h.x + h.w, h.y + h.d)) { clear(h.x, h.y + h.d - 1, h.x + h.w - 1, h.y + h.d - 1); h.d--; }
+    /* a small house still against one (corners too) is not built: its plot stays a garden */
+    if (hit(h.x - 1, h.y - 1, h.x + h.w, h.y + h.d)) { clear(h.x, h.y, h.x + h.w - 1, h.y + h.d - 1); p.house = null; } }
   // ---------------- households, start, report ----------------
   const hh = P.plots.reduce((a, p) => a + (p.house ? (B0 && B0.hhPerHouse || gm.hhPerHouse)[p.cls] || 1 : 0), 0);
   P.households = { want: pf.households, got: Math.round(hh), houses: P.plots.filter((p) => p.house).length, cut: Math.round(housed) };
