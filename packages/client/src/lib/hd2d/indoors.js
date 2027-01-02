@@ -86,7 +86,8 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
       case 'serve': if (rnd() < .55) w('till', () => true, 'tray'); w('floor', (s) => s.t === 'tap' || living(s), rnd() < .6 || broom() ? 'tray' : 'sweep_floor'); w('cook', () => true, 'stir'); w('till', () => true, 'offer'); break;
       case 'work': if (staffed) { if (p.job === 'keeper') w('till', () => true, 'offer'); w('trade', () => true, null); w('till', () => true, 'offer'); w('seat', (s) => s.table === 'desk', 'writing'); w('goods', () => true, 'offer'); w('seat', (s) => s.table, 'writing'); if (!broom()) w('floor', (s) => s.t !== 'yard' && !QUIET.has(s.t), 'sweep_floor'); } break;
       case 'shopping': w('buy', () => true, rnd() < .5 ? 'talk' : 'listen'); w('goods', shopfloor, 'look'); w('floor', shopfloor, 'look'); return n;
-      case 'tavern': w('seat', (s) => s.table && (s.t === 'tap' || living(s)), 'sitdrink'); w('seat', (s) => living(s) || s.t === 'open', 'sitdrink'); w('floor', (s) => s.t === 'tap' || living(s), 'talk'); break;
+      // a café's or bar's guest room is plain "room": its tables first, never the kitchen's (business customers, 2027-01-02)
+      case 'tavern': w('seat', (s) => s.table && (s.t === 'tap' || s.t === 'room' || (living(s) && s.t !== 'kitchen')), 'sitdrink'); w('seat', (s) => s.table && (s.t === 'tap' || living(s)), 'sitdrink'); w('seat', (s) => living(s) || s.t === 'open', 'sitdrink'); w('floor', (s) => s.t === 'tap' || s.t === 'room' || (living(s) && s.t !== 'kitchen'), 'talk'); break;
       case 'beat': w('floor', (s) => s.f === 0, 'armsfold'); break;
       case 'chores': case 'sweep': if (rnd() < .5) w('cook', () => true, 'stir'); if (!broom()) w('floor', (s) => s.t !== 'yard' && !QUIET.has(s.t), 'sweep_floor'); break;
       case 'meal': w('seat', (s) => s.table && living(s), can('siteat', 'sitdrink')); w('board', living, can('eat', 'offer')); break; }

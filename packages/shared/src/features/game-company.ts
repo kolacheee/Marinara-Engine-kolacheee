@@ -161,6 +161,8 @@ export interface CompanyBuilding extends WorldHome {
   licence?: boolean;
   /** The last day the hired hands' days were settled. */
   handsDay?: number;
+  /** Customers served on its last day open: how many the 3D rooms show at the tables. */
+  lastServed?: number;
   /** Its menu, specials, signature and what its regulars have tired of (game-business-menu.ts). */
   menu?: CompanyMenu;
   /** Ingredients it keeps in stock by buying them each morning (game-business-supply.ts), and the last day bought. */
@@ -582,6 +584,7 @@ export const COMPANY_BUILDING_KEPT = [
   "hands",
   "licence",
   "handsDay",
+  "lastServed",
   "menu",
   "orders",
   "suppliedDay",
