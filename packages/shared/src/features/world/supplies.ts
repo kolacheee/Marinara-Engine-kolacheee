@@ -308,6 +308,8 @@ export function worldVehicleShopGoods(kit: {
         ship: true,
         ...(opened[0]?.id ? { way: opened[0].id } : {}),
         ways: opened.flatMap((each) => (each.id ? [each.id] : [])),
+        days: hull.price,
+        words: [hull.label.toLowerCase(), ...(hull.words ?? [])],
       });
     }
   }
