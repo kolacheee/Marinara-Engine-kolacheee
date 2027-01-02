@@ -133,6 +133,7 @@ import { createSceneWrap } from "../services/game/scene-wrap.service.js";
 import { registerSequentialGameTasks, retainSequentialGameTask } from "../services/game/sequential-tasks.js";
 import { selectSessionForNextStart } from "../services/game/session.service.js";
 import { createWorldWriting } from "../services/game/world-writing.service.js";
+import { rereadWorldLorePeople } from "../services/game/world-lore-people.service.js";
 import { type CreateGameRequest } from "../services/multiplayer/game-runtime.js";
 import { createGameSceneMusic } from "../services/spotify/game-spotify-music.service.js";
 import { createChatsStorage } from "../services/storage/chats.storage.js";
@@ -492,9 +493,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
   app.post("/state/transition", async (req) => transitionGameState(gameRouteStateTransitionSchema.parse(req.body)));
 
-  const { writeWorldKit, writeWorldBrief, writeWorldPart, readWorldCanon, rereadWorldLorePeople } = createWorldWriting(
-    app.db,
-  );
+  const { writeWorldKit, writeWorldBrief, writeWorldPart, readWorldCanon } = createWorldWriting(app.db);
 
   app.post("/world-kit", async (req, reply) => {
     const input = gameRouteWorldKitWriteSchema.parse(req.body);
@@ -537,7 +536,7 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       reply,
       "game/world-lore-people",
       "the lore reader",
-      rereadWorldLorePeople(req.params.chatId, (timeoutMs, label) =>
+      rereadWorldLorePeople(app.db, req.params.chatId, (timeoutMs, label) =>
         createResponseAbortSignal(reply, timeoutMs, label),
       ),
     ),
