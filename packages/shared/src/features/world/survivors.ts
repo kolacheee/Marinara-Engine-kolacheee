@@ -318,6 +318,23 @@ export function worldCrewBandLine(game: GameWorld, band: WorldCrewBand, day: num
   return `Beside the party on the road: a band of about ${band.size} ${going}, led by ${band.leader}, out of ${nameOf(band.from)} and making for ${nameOf(band.to)}, about ${left} ${left === 1 ? "day" : "days"} off. They have news of ${nameOf(band.from)} and its groups${band.temper === "raiders" ? "; they may try the party if it looks weak" : ", and may trade a little or ask for help with the dead on the way"}.`;
 }
 
+/** What the party did for a group, or against it (a ledger `[world: crew="…" stood="with|against"]`): its standing with
+ *  the party moves, and so do its stores. Help counts in its next fight. Returns the group, or none by that name. */
+export function worldCrewStood(state: WorldCrewState, name: string, stood: "with" | "against"): WorldCrew | undefined {
+  const crew = worldCrewNamed(state.crews, name);
+  if (!crew) return undefined;
+  const standing = (state.crewStanding ??= {});
+  standing[crew.id] = clampTo((standing[crew.id] ?? 0) + (stood === "with" ? 20 : -25), -100, 100);
+  crew.supplies = clampTo(crew.supplies + (stood === "with" ? 5 : -5), 0, 100);
+  return crew;
+}
+
+/** A group by its name, any case, with or without "the". */
+export function worldCrewNamed(crews: readonly WorldCrew[] | undefined, name: string): WorldCrew | undefined {
+  const bare = (each: string) => each.trim().toLowerCase().replace(/^the\s+/u, "");
+  return (crews ?? []).find((crew) => bare(crew.name) === bare(name));
+}
+
 /** The groups of one settlement, biggest first. */
 export function worldCrewsAt(crews: readonly WorldCrew[] | undefined, placeId: string): WorldCrew[] {
   return (crews ?? []).filter((crew) => crew.placeId === placeId).sort((a, b) => b.size - a.size);
@@ -326,6 +343,7 @@ export function worldCrewsAt(crews: readonly WorldCrew[] | undefined, placeId: s
 // ── The weekly step ──
 // Between groups of one settlement, a tie from -100 (blood feud) to 100 (sworn allies), keyed by the two ids in order.
 const tieKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+const tieKeyOf = tieKey;
 
 /** What the weekly step reads and writes. */
 /** A band of survivors on the road between two settlements, seen and met on the way (the overworld draws it). */
@@ -358,6 +376,8 @@ export interface WorldCrewState {
   crewEmpty?: Record<string, string[]>;
   /** Bands on the roads between settlements: people leaving a broken group, newcomers making for a town (the last few). */
   crewRoads?: WorldCrewBand[];
+  /** How each group stands with the party, -100 to 100, by group id: moved by what the party does for it or against it. */
+  crewStanding?: Record<string, number>;
   news: Array<{ day: number; kind: WorldChangeKind; text: string; placeId?: string; severe?: true }>;
 }
 
@@ -392,6 +412,8 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
   const tie = (a: WorldCrew, b: WorldCrew) => ties[tieKey(a.id, b.id)] ?? (a.temper === "raiders" || b.temper === "raiders" ? -30 : a.temper === "hostile" || b.temper === "hostile" ? -10 : 10);
   const bend = (a: WorldCrew, b: WorldCrew, by: number) => { ties[tieKey(a.id, b.id)] = clampTo(tie(a, b) + by, -100, 100); };
   const nameOf = (id: string) => placeOf(game, id)?.name ?? id;
+  // A group the party stands with fights as if half again as many; one it has turned on, a little weaker.
+  const helped = (crew: WorldCrew) => { const standing = state.crewStanding?.[crew.id] ?? 0; return standing >= 30 ? 1.5 : standing <= -30 ? 0.85 : 1; };
   state.crewsRaised ??= state.crews.length;
   // Bands still on the road stay a little; the rest are forgotten.
   if (state.crewRoads) { state.crewRoads = state.crewRoads.filter((band) => band.due >= day - 1).slice(-8); if (!state.crewRoads.length) delete state.crewRoads; }
@@ -460,7 +482,7 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
       if (raider.temper !== "raiders" && raider.supplies > 30) continue;
       const target = list.filter((crew) => crew !== raider && crew.pays !== raider.id).sort((a, b) => a.size - b.size)[0];
       if (!target) continue;
-      const won = random() < raider.size / (raider.size + target.size * 1.3);
+      const won = random() < (raider.size * helped(raider)) / (raider.size * helped(raider) + target.size * 1.3 * helped(target));
       const lost = Math.max(1, Math.round((won ? target : raider).size * (0.03 + random() * 0.05)));
       bend(raider, target, -35);
       if (won) {
@@ -482,7 +504,8 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
       const pairs = list.flatMap((a) => list.filter((b) => a.id < b.id && tie(a, b) <= -60).map((b) => [a, b] as const));
       if (!pairs.length || quiet) continue;
       const [a, b] = pick(pairs, random);
-      const winner = random() < a.size / (a.size + b.size) ? a : b;
+      // the party's help counts in the fight, as on a war front (the owner's call, 2027-01-02)
+      const winner = random() < (a.size * helped(a)) / (a.size * helped(a) + b.size * helped(b)) ? a : b;
       const loser = winner === a ? b : a;
       const fell = Math.max(2, Math.round(loser.size * (0.15 + random() * 0.2)));
       loser.size -= fell;
@@ -648,7 +671,7 @@ const TIER_WORDS: Record<WorldCrewTier, string> = { band: "a band", group: "a gr
 
 /** The lines the Game Master gets about a settlement's survivor groups: who holds what, how they meet strangers, who leads
  *  them and how they stand with each other. Empty where there are none. */
-export function worldCrewLines(state: Pick<WorldCrewState, "crews" | "crewTies" | "crewEmpty">, placeId: string): string[] {
+export function worldCrewLines(state: Pick<WorldCrewState, "crews" | "crewTies" | "crewEmpty" | "crewStanding">, placeId: string): string[] {
   const here = worldCrewsAt(state.crews, placeId);
   const empty = state.crewEmpty?.[placeId] ?? [];
   if (!here.length) return empty.length ? [`- Nobody holds it now. Walls stand empty at ${empty.join(", ")}, their gates open to the dead.`] : [];
@@ -675,5 +698,31 @@ export function worldCrewLines(state: Pick<WorldCrewState, "crews" | "crewTies" 
   }
   if (ties.length) lines.push(`- Between them: ${ties.join("; ")}.`);
   if (empty.length) lines.push(`- Walls stand empty at ${empty.join(", ")}, the group that held them gone, the gates open to the dead.`);
+  // How they stand with the party: who would take it in, who would turn it away.
+  const stands: string[] = [];
+  for (const crew of here) {
+    const standing = state.crewStanding?.[crew.id] ?? 0;
+    if (standing >= 40) stands.push(`${crew.name} trust the party and would take it in for the night, trade fairly and fight beside it`);
+    else if (standing >= 15) stands.push(`${crew.name} remember the party kindly`);
+    else if (standing <= -40) stands.push(`${crew.name} hold the party their enemy: they turn it away at the gate, or shoot`);
+    else if (standing <= -15) stands.push(`${crew.name} don't trust the party`);
+  }
+  if (stands.length) lines.push(`- With the party: ${stands.join("; ")}.`);
+  // Work each group might offer, from where it stands now.
+  const jobs = here.slice(0, 4).map((crew) => {
+    const rival = here.find((other) => other !== crew && (state.crewTies?.[tieKeyOf(crew.id, other.id)] ?? 0) <= -60);
+    const lord = crew.pays ? here.find((each) => each.id === crew.pays) : undefined;
+    const job =
+      crew.temper === "raiders" ? `hired guns for a raid${rival ? ` on ${rival.name}` : ""}, or a cut for looking the other way`
+      : crew.supplies < 25 ? "an escort for a scavenging run into the dead streets, their stores nearly gone"
+      : crew.taken?.length ? `help holding ${crew.taken[0]} against anyone who wants it back`
+      : rival ? `help against ${rival.name}, or someone to broker a truce with them`
+      : lord ? `carrying their share to ${lord.name}, or getting them out from under it`
+      : empty.length ? `clearing the dead out of ${empty[0]} so they can move in`
+      : "finding a scavenging party of theirs that never came back";
+    return `${crew.name}: ${job}`;
+  });
+  lines.push(`- Work the groups might offer the party: ${jobs.join("; ")}.`);
+  lines.push(`- When the party does a group a real good turn (rescues its people, fights beside it, brings it food) record [world: crew="its name" stood="with" note="how"]; when it fights, robs or betrays one, stood="against". A group's standing decides whether it takes the party in, and the party's help counts in its next fight.`);
   return lines;
 }

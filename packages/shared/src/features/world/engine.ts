@@ -67,6 +67,7 @@ export interface WorldEngineState {
   crewDead?: string[];
   crewEmpty?: Record<string, string[]>;
   crewRoads?: import("./survivors.js").WorldCrewBand[];
+  crewStanding?: Record<string, number>;
   pending: WorldPending[];
   /** The wars of the world's powers, the last one last (war.ts), and the settlements they took, by who holds them now.
    *  Missing from a fold made before them. */
