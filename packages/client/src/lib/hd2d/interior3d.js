@@ -150,6 +150,19 @@ function heap(w, d, cols, H, sz, key) { const g = new THREE.Group(), ms = cols.m
 const coverOf = (o) => (o?.p?.cover != null ? plain(o.p.cover, { rough: 1 }) : null);
 /** A fine piece gets polish and brass studs at its top corners; a masterwork a deeper polish, a gilt band round its top
  *  and gilt finials (build mode, owner 2027-01-02: well-made pieces must look better than plain ones). */
+/** A broken piece: darkened, knocked askew and sunk a little on one corner, with splinters at its foot. */
+function brokenLook(m) {
+  const dim = (mt) => { const c = mt.clone(); if (c.color) c.color.multiplyScalar(.5); if (c.emissive) c.emissive.setRGB(0, 0, 0); return c; };
+  m.traverse((o) => { if (!o.isMesh || !o.material) return; o.material = Array.isArray(o.material) ? o.material.map(dim) : dim(o.material); });
+  m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m); if (b.isEmpty()) return;
+  const inner = new THREE.Group(); while (m.children.length) inner.add(m.children[0]); m.add(inner);
+  // textured wood ignores a colour change, so the damage is shapes: a black split across the top and down the front
+  const crack = plain(0x140e0a), wood = plain(0x5a4030), W = b.max.x - b.min.x, D = b.max.z - b.min.z, H = b.max.y - b.min.y;
+  const top = new THREE.Mesh(new THREE.BoxGeometry(Math.min(W, D) * .8, .02, .035), crack); top.position.set((b.min.x + b.max.x) / 2, b.max.y + .004, (b.min.z + b.max.z) / 2); top.rotation.y = .7; if (H > .35) inner.add(top);   // a low pallet or mat doesn't split, it sags
+  const front = new THREE.Mesh(new THREE.BoxGeometry(.035, H * .6, .02), crack); front.position.set(b.min.x + W * .6, b.min.y + H * .55, b.max.z + .006); front.rotation.z = .35; inner.add(front);
+  inner.rotation.z = .2; inner.rotation.x = -.08; inner.position.y = -.02;
+  for (let i = 0; i < 4; i++) { const q = new THREE.Mesh(new THREE.BoxGeometry(.14 - i * .02, .025, .035), wood); q.position.set(b.max.x - .05 - i * .07, .015, b.max.z + .04 + (i % 2) * .05); q.rotation.y = i * 1.1; m.add(q); }
+}
 const BOXY = /^(chest|coffer|cupboard|dresser|sideboard|desk|wardrobe|strongbox|shelf|bookcase|counter)$/;
 function madeFinish(m, made, flat, boxy) {
   const master = made === 'masterwork';
@@ -927,7 +940,8 @@ function buildInteriorCore(pl, opt = {}) {
     const TUCK = tuckSeats(F.props);
     for (const p of F.props) { const fn = (p.people && FOLKS.kitFor(p.people, p.style ?? pl.seed ?? 1, KITN)?.build[p.type]) || BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
       const m = pl.venue === 'tradeshop' && p.goods && KITN && KITN !== 'medieval' && (p.type === 'shelf' || p.type === 'table') ? GOODS_ON[p.type](fw, fd, { goods: p.goods, forms: false }) : standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
-      if ((p.made === 'fine' || p.made === 'masterwork')) madeFinish(m, p.made, !!p.walk, BOXY.test(p.type));   // build mode: a well-made piece shows it
+      if (p.made === 'fine' || p.made === 'masterwork') madeFinish(m, p.made, !!p.walk, BOXY.test(p.type));
+      if (p.broken) brokenLook(m);   // damage and loss: knocked askew, scorched and splintered   // build mode: a well-made piece shows it
       const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
       m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][tk && (p.w === 1 && p.h === 1) ? tk.rot : p.rot] || 0;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(m);
