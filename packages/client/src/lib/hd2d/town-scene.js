@@ -467,7 +467,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = at(nx, ny); if (WATERK.has(nk) && nk !== 'ditch') continue; const deep = nk === 'ditch' ? .42 : .02;
       const c0 = dx > 0 ? [x + 1, y] : dx < 0 ? [x, y] : dy > 0 ? [x, y + 1] : [x, y], c1 = dx > 0 ? [x + 1, y + 1] : dx < 0 ? [x, y + 1] : dy > 0 ? [x + 1, y + 1] : [x + 1, y];
       const a0 = cornerOf(x, y, c0[0], c0[1]), a1 = cornerOf(x, y, c1[0], c1[1]), b0 = cornerOf(nx, ny, c0[0], c0[1]), b1 = cornerOf(nx, ny, c1[0], c1[1]);
-      if (a0 < b0 - 1e-3 || a1 < b1 - 1e-3 || Math.max(a0 - b0, a1 - b1) < .03) continue;
+      if (a0 < b0 - 1e-3 || a1 < b1 - 1e-3 || Math.max(a0 - b0, a1 - b1) < .004) continue;   /* even a sliver of a step gets its face, or the sky shows through the seam (fantasy panels r10-r11 2027-01-02: a white outline round a churchyard plot) */
       const p0 = V(c0[0], b0 - deep, c0[1]), p1 = V(c1[0], b1 - deep, c1[1]), p2 = V(c1[0], a1, c1[1]), p3 = V(c0[0], a0, c0[1]), out = V(nx + .5, (a0 + b0) / 2, ny + .5);
       const n = new THREE.Vector3().subVectors(p1, p0).cross(new THREE.Vector3().subVectors(p3, p0)), m = p0.clone().add(p1).add(p2).add(p3).multiplyScalar(.25);
       if (n.dot(new THREE.Vector3().subVectors(out, m)) < 0) quad('ashlar', p1, p0, p3, p2, 64, 64); else quad('ashlar', p0, p1, p2, p3, 64, 64);
