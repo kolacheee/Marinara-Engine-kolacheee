@@ -52,6 +52,8 @@ export interface GameWeatherState extends WeatherState {
   /** `where`: the place it was asked for; it holds only there (space playtest 2027-01-01: a debris shower followed the
    *  party to the next habitat). */
   forced?: { type: WeatherType; asked: WeatherType; until: number; where?: string };
+  /** (fork) The map cell the weather was read at; a made-up spot with nothing in its name to go by stays there. */
+  spot?: { x: number; y: number };
   /** Always night, dusk or day where the party is, by a hold (environment.ts). */
   light?: GameLightHold;
   /** The holds over where the party is, part by part, and the places holding them. */
@@ -88,6 +90,7 @@ async function climateHere(
   held: WorldSeason | null;
   hold: GameEnvironmentHoldHere;
   where: string;
+  spot?: { x: number; y: number };
 }> {
   const indoorsByName = inferBiome(location) === "underground";
   const replies = await gameRepliesBefore(db, chatId).catch(() => null);
@@ -123,6 +126,7 @@ async function climateHere(
         held: season?.held ? season.season : null,
         hold: environmentHoldAt(holds, world, placeId, location),
         where: placeId ?? location,
+        spot: at,
       };
     }
   } catch (err) {
@@ -167,6 +171,13 @@ function toldSpotAt(world: GameWorld, location: string, meta: Record<string, unk
     world.world.places.find((each) => each.id === walk?.to)?.at ??
     world.world.places.find((each) => each.id === world.world.startId)?.at;
   const kind = SPOT_KINDS.find(([, words]) => words.test(location))?.[0];
+  // nothing in the name to go by ("Ashen Gyre"): the spot the weather was last read at, out in space round it when that
+  // was a planet (recheck 2027-01-02: such a spot fell back to the start place's asteroid field)
+  const last = (meta.gameWeather as GameWeatherState | undefined)?.spot;
+  if (!kind && last && location.trim())
+    return worldClimateAt(world, last.y * world.world.width + last.x).zone === "space" || world.kit.scale !== "sector"
+      ? last
+      : (nearestSpace(world, last, null, 4) ?? last);
   if (!from || !kind || worldClimateAt(world, from.y * world.world.width + from.x).zone !== "space" && world.kit.scale !== "sector")
     return null;
   return nearestSpace(world, from, kind, 24);
@@ -236,7 +247,7 @@ export async function gameWeatherNow(
 ): Promise<GameWeatherState> {
   const time = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
   const minutes = minutesOf(time);
-  const { climate, seed, held, hold, where } = await climateHere(db, chatId, meta, options.location ?? "", time.day);
+  const { climate, seed, held, hold, where, spot } = await climateHere(db, chatId, meta, options.location ?? "", time.day);
   const input = {
     seed,
     climate,
@@ -244,7 +255,8 @@ export async function gameWeatherNow(
     hour: time.hour + time.minute / 60,
     heldSeason: hold.season ?? held,
   };
-  if (hold.weather) return stateOf(worldWeatherFit(input, hold.weather, true), seed, minutes, hold);
+  const at = spot ? { spot } : {};
+  if (hold.weather) return { ...stateOf(worldWeatherFit(input, hold.weather, true), seed, minutes, hold), ...at };
   const previous = meta.gameWeather as GameWeatherState | undefined;
   const standing =
     !options.wanted &&
@@ -255,13 +267,14 @@ export async function gameWeatherNow(
       ? previous.forced
       : null;
   const wanted = options.wanted ?? standing?.asked ?? null;
-  if (!wanted) return stateOf(worldWeatherAt(input), seed, minutes, hold);
+  if (!wanted) return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
   const fitted = worldWeatherFit(input, wanted);
   // out in space a kind the spot can't have is not held as its stand-in: a debris shower told in a nebula was kept as a
   // forced "clear", and the ion storm told next was refused (recheck 2027-01-02)
-  if (climate.zone === "space" && fitted.type !== wanted) return stateOf(worldWeatherAt(input), seed, minutes, hold);
+  if (climate.zone === "space" && fitted.type !== wanted) return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
   return {
     ...stateOf(fitted, seed, minutes, hold),
+    ...at,
     forced: {
       type: fitted.type,
       asked: wanted,
