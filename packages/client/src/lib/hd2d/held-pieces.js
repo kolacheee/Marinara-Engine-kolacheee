@@ -6,6 +6,9 @@
 import * as THREE from 'three';
 
 const DEAD = /\b(infected|zombies?|walkers?|biters?|shamblers?|dead|undead|ghouls?|corpses?)\b/i;
+const CAGED = new Set();
+/** Moves the caged dead one frame: a slow shuffle on the spot, turning now and then toward the bars. */
+export function tickHeld(dt) { for (const one of CAGED) { one.t += dt; one.s.update(dt, .35); one.s.root.rotation.y = Math.sin(one.t * .4) * .6; } }
 const DEAD_KINDS = ['deadtee', 'deadhood', 'deadoffice', 'deadwork', 'deadcoat'];
 
 /** The creature in a cage: an infected from the zombie streets' figures, else the bestiary's creature of that name. */
@@ -14,7 +17,9 @@ function caged(what, seed, kit) {
   if (DEAD.test(what || '')) {
     Promise.all([import('./folk3d/folk.js'), import('./folk3d/foes.js'), import('./folk3d/wardrobe.js')]).then(([{ Solo }, { foe }]) => {
       const s = new Solo(foe(DEAD_KINDS[seed % DEAD_KINDS.length], seed * 13 + 5), { q: .5 }); s.root.castShadow = true;
-      s.update(.4 + (seed % 5) * .2, 0); s.root.rotation.y = (seed % 3 - 1) * .5; g.add(s.root); g.userData.dispose = () => s.dispose();
+      s.update(.4 + (seed % 5) * .2, 0); s.root.rotation.y = (seed % 3 - 1) * .5; g.add(s.root);
+      // (it shuffles in place with its arms out, as the dead walk, so it doesn't read as a survivor standing in a cage)
+      const one = { s, t: seed % 7 }; CAGED.add(one); g.userData.dispose = () => { CAGED.delete(one); s.dispose(); };
     }).catch((e) => console.error('[held]', e));
     return g;
   }

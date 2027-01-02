@@ -530,6 +530,7 @@ function layOutTown(
     [/^(?:mechanic|smith)\b/, "workshop", /\b(?:workshops?|garages?|forges?|smith(?:y|ies))\b/i],
     [/^quartermaster\b/, "storeroom", /\b(?:store ?rooms?|armou?r(?:y|ies)|suppl(?:y|ies) (?:room|depot)s?)\b/i],
     [/^radio operator\b/, "radio room", /\bradio\b/i],
+    [/^(?:cook|chef)\b/, "mess hall", /\b(?:mess ?halls?|canteens?|cafeterias?|kitchens?|dining halls?)\b/i],
   ];
   for (const person of people) {
     // (a prisoner works no trade: they are kept where they are held)

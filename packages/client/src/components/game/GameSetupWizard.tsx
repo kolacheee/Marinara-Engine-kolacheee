@@ -2170,7 +2170,12 @@ function GameSetupWizardInner({
       ...(experienceArtStylePrompt && !importedArtStyleSettingsRef.current?.artStylePrompt
         ? { artStylePrompt: experienceArtStylePrompt }
         : {}),
-      activeLorebookIds: activeLorebookIds.length > 0 ? activeLorebookIds : undefined,
+      // The lorebooks the world was read from are the game's too, so the Game Master gets their entries and
+      // "Update people from lorebooks" can read them again (laptop test, 2027-01-02).
+      activeLorebookIds: (() => {
+        const ids = [...new Set([...activeLorebookIds, ...(overworldChosen ? (worldDraft?.lorebookIds ?? []) : [])])];
+        return ids.length > 0 ? ids : undefined;
+      })(),
       ...(selectedEntryIds.length ? { activeLorebookEntryIds: selectedEntryIds } : {}),
       enableCustomWidgets,
       customHudWidgets:

@@ -35,6 +35,9 @@ import {
   worldTown,
   worldTownWhere,
   type GameWorld,
+  gameWorldFromSnapshot,
+  worldSnapshot,
+  worldSnapshotWithBrief,
 } from "../../../packages/shared/src/index.js";
 
 const RULER = "Queen Maren Ostrava";
@@ -439,14 +442,71 @@ for (const input of WORLD_STARTER_KITS) {
     edited.brief.loners?.some((each) => each.name === "TSgt Daisy Blake"),
     `${what}: loners not read are kept`,
   );
+  // A second reading names people by a short form of their name, rewords a line, and shortens where a prisoner is
+  // held: nobody is added twice, and nothing the world had is lost (the laptop test, 2027-01-02).
+  const crown = world.brief.groups.find((group) => group.name === "The Crown of Aldmark")!;
+  const reread = worldBriefWithLorePeople(world.brief, {
+    groups: [
+      {
+        ...crown,
+        members: ["Quill", COUNSEL],
+        looks: [
+          { name: "Dr. Quill", look: "a wiry woman, the crown's biomedical scientist", aka: ["Dr. Elna Quill"] },
+          { name: COUNSEL, look: "a gaunt old lord", held: "palace cells" },
+        ],
+      },
+    ],
+  });
+  const crownNow = reread.brief.groups.find((group) => group.name === "The Crown of Aldmark")!;
+  assert.deepEqual(crownNow.members, crown.members, `${what}: a short name adds no second member`);
+  assert.equal(crownNow.looks?.length, crown.looks?.length, `${what}: a short name adds no second look`);
+  assert.equal(
+    crownNow.looks?.find((each) => each.name === COUNSEL)?.held,
+    "a prisoner in the palace cells",
+    `${what}: a shorter line keeps the longer one`,
+  );
+  assert.ok(!reread.changed.includes(COUNSEL), `${what}: a prisoner told the same way has not changed`);
   const reworld = { ...world, brief: edited.brief } as GameWorld;
   const pastorNow = worldToldPersonNamed(reworld, PASTOR);
+  // A game kept as a snapshot shows the new reading too, not the people it froze when it was made.
+  if (kits === 0) {
+    const frozen = gameWorldFromSnapshot(worldSnapshotWithBrief(worldSnapshot(world), edited.brief));
+    assert.ok(
+      worldToldPersonNamed(frozen, PASTOR)?.look?.includes("white beard"),
+      `${what}: the snapshot's people are drawn again`,
+    );
+    assert.ok(worldToldPersonNamed(frozen, "Old Hessa"), `${what}: a new loner reaches a snapshot game`);
+  }
   assert.ok(pastorNow?.look?.includes("white beard"), `${what}: the new look reaches the person`);
   assert.equal(
     worldBriefWithLorePeople(edited.brief, { groups: [churchNow] }).changed.length,
     0,
     `${what}: reading the same lore again changes nothing`,
   );
+  // Kin the lore orders by age keep that order, and kin words say a man or a woman (the laptop test, 2027-01-02).
+  if (kits === 0) {
+    const kinWorld = {
+      ...world,
+      brief: {
+        ...world.brief,
+        groups: world.brief.groups.map((group) =>
+          group.name !== "The Rusty Anchor"
+            ? group
+            : {
+                ...group,
+                looks: [
+                  { name: OWNER, look: "a stout woman in her twenties" },
+                  { name: HAND, look: "a skinny figure with ink-stained hands", kin: "younger brother of " + OWNER },
+                ],
+              },
+        ),
+      },
+    } as GameWorld;
+    const [owner, hand] = [worldToldPersonNamed(kinWorld, OWNER)!, worldToldPersonNamed(kinWorld, HAND)!];
+    const ages = ["young", "in their prime", "middle-aged", "old"];
+    assert.ok(ages.indexOf(hand.age) <= ages.indexOf(owner.age), `${what}: a younger brother is not older`);
+    assert.equal(hand.sex, "man", `${what}: "brother" says a man`);
+  }
   // A group's base wins over its seat: its people live in the town it is based in, where its compound is drawn.
   const based = {
     ...world,

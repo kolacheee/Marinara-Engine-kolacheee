@@ -15,6 +15,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitModels, setKitPeriod, kitPeriod } from './kits.js';
 import { venueOf, planVenue, fitStations, fitHeld, companyTradeRoom } from './venues.js';
+import { tickHeld } from './held-pieces.js';
 import { isDwelling } from './dwellings.js';
 import { venueFront } from './venue-fronts.js';
 import { companyPiece, COMPANY_PIECES, PEN_KINDS, penAnimals } from './company-pieces.js';
@@ -3896,7 +3897,7 @@ function leaveHouse() { if (BM) { restore(IN.pl, BM.start); ghostDrop(); BM = nu
   opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
-  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickStaff(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
+  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickHeld(dt); tickStaff(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);

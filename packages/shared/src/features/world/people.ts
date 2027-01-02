@@ -726,7 +726,13 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       else delete person.group;
       if (said.at) person.at = said.at;
       // (as the setting describes them: their age, whether a man or a woman, and their looks told in place of drawn ones)
-      const sex = worldTitleSex(said.name) ?? sexTold(`${said.name} ${said.look ?? ""}`);
+      const toldOf = worldTemperTold(brief, said.name);
+      // (or, where the look doesn't say, their kin or how the lore speaks of them: "younger brother of Cobra", "He ...")
+      const sex =
+        worldTitleSex(said.name) ??
+        sexTold(`${said.name} ${said.look ?? ""}`) ??
+        sexTold(toldOf?.kin ?? "") ??
+        sexSpoken([toldOf?.manner, toldOf?.wants, toldOf?.secret, said.habits]);
       if (sex) person.sex = sex;
       if (said.look) {
         person.look = said.look;
@@ -839,6 +845,20 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       hair: pick(words.hair, drawn),
       mark: pick(words.marks, drawn),
     });
+  }
+  // Kin the setting orders by age ("younger brother of Cobra") keep that order when the lore gives neither age.
+  for (const person of people) {
+    const order = /\b(younger|older|elder|big|little)\s+\w+\s+of\s+([^,;.]+)/iu.exec(
+      person.told ? (person.family ?? "") : "",
+    );
+    if (!order || ageTold(person.look ?? "", words.ages)) continue;
+    const name = order[2]!.trim().toLowerCase();
+    const other = people.find(
+      (each) => each.named && (each.name.toLowerCase() === name || each.aka?.some((one) => one.toLowerCase() === name)),
+    );
+    const [mine, theirs] = [words.ages.indexOf(person.age), words.ages.indexOf(other?.age ?? "")];
+    if (!other || mine < 0 || theirs < 0) continue;
+    if (/younger|little/iu.test(order[1]!) ? mine > theirs : mine < theirs) person.age = other.age;
   }
   // A person the maker made something other than human (a fox, a spirit) gets no human's age, hair or family.
   for (const person of people)

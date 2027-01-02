@@ -77,6 +77,27 @@ export function worldSnapshot(game: GameWorld): WorldSnapshot {
   };
 }
 
+/**
+ * A snapshot with a changed brief, such as the people its lorebooks tell read again in play. The world and its past
+ * stay as they were. A place whose told people changed gets its people drawn again, so the town shows the new reading.
+ * Every other place keeps the people it had.
+ */
+export function worldSnapshotWithBrief(snapshot: WorldSnapshot, brief: GameWorld["brief"]): WorldSnapshot {
+  const game: GameWorld = { ...gameWorldFromSnapshot(snapshot), brief, frozen: undefined };
+  const toldOf = (cast: readonly WorldPerson[] | undefined) =>
+    JSON.stringify((cast ?? []).filter((person) => person.told));
+  const casts = { ...snapshot.casts };
+  for (const place of game.world.places) {
+    const was = snapshot.casts[place.id];
+    if (!was?.some((person) => person.told) && !brief.groups.length && !brief.loners?.length) continue;
+    const now = worldCast(game, place.id);
+    if (toldOf(now) === toldOf(was)) continue;
+    if (now.length) casts[place.id] = now;
+    else delete casts[place.id];
+  }
+  return { ...snapshot, brief, casts };
+}
+
 /** Whether this Engine's generator made the world, so it may be edited or shared as a recipe: a world
  *  from an earlier generator plays on as it was made, but a recipe of it would make another world. */
 export function worldMadeByThisGenerator(game: GameWorld): boolean {

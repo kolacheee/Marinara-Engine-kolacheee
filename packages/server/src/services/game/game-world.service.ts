@@ -19,6 +19,7 @@ import {
   worldEditsSchema,
   worldGeneratorReads,
   worldSnapshot,
+  worldSnapshotWithBrief,
   worldTownEditIssues,
   type GameStyle,
   type GameWorld,
@@ -70,7 +71,8 @@ export async function saveGameWorldSnapshot(
 export async function saveGameWorldBrief(db: DB, chatId: string, brief: GameWorld["brief"]): Promise<void> {
   const snapshots = createGameWorldSnapshotsStorage(db);
   const snapshot = await snapshots.get(chatId);
-  if (snapshot) await snapshots.put(chatId, { ...snapshot, brief });
+  // (the people of a place whose told people changed are drawn again, so the town is not left with the old reading)
+  if (snapshot) await snapshots.put(chatId, worldSnapshotWithBrief(snapshot, brief));
 }
 
 /** Why a sent edit layer does not fit a world, or nothing: it reads, and it fits. */
