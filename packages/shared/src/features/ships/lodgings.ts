@@ -26,6 +26,7 @@ import {
 } from "./berths.js";
 import { shipState, shipsFromMetadata, type GameShip } from "./ships.js";
 import { shipDeck, shipRooms } from "./interior.js";
+import { shipEscortWhyNot, shipHandsOn } from "./crew.js";
 
 /** A ship's sleeping rooms called what the player named them in build mode. */
 function shipNamedSleepSpace(ship: GameShip) {
@@ -198,6 +199,20 @@ export function shipFactsLines(meta: Record<string, unknown>): string[] {
       `- Living aboard the ${home.name || home.item}: ${aboard.length ? aboard.join(", ") : "only the player"}, and no other crew of the company. Below deck: ${rooms.join(", ")}.`,
     );
   }
+  // hired sailors and escorts (crew.ts): nameless hands, not members of the company
+  const day = Math.floor((meta.gameTime as { day?: number } | undefined)?.day ?? 0);
+  for (const ship of ships.filter((each) => !each.trader)) {
+    const hands = shipHandsOn(ship, day);
+    if (hands)
+      lines.push(
+        `- The ${ship.name || ship.item} has ${hands} hired sailor${hands === 1 ? "" : "s"} aboard, signed on until day ${ship.hands!.until}. They work the ship and fight for it, but they are not members of the company.`,
+      );
+  }
+  const escorts = ships.filter((each) => each.escort && !each.trader && !shipEscortWhyNot(each, day));
+  if (escorts.length)
+    lines.push(
+      `- Sailing with the party as escort${escorts.length === 1 ? "" : "s"}: ${escorts.map((each) => `the ${each.name || each.item}`).join(", ")}, crewed by hired sailors. An escort follows the party's ship and joins its fights.`,
+    );
   const carts = companyFromMetadata(meta).carts ?? [];
   for (const ship of ships.filter((each) => each.trader)) {
     const cart = carts.find((each) => each.ship?.id === ship.id);

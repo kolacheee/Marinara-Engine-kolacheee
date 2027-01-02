@@ -44,6 +44,11 @@ export interface ShipFighter {
   bonus?: { armour: number; mounts: number; speed: number; aim: number };
   /** Out of the fight: it struck its colours (or was disabled), fled, or got away. */
   out?: "struck" | "fled" | "crippled";
+  /** A second ship of the company sailing with the party (crew.ts): its hired sailors fire at the party's target and
+   *  fix its damage; nobody of the party takes its stations. */
+  escort?: boolean;
+  /** The skill of a station nobody of the party takes: its hands serve it (crew.ts). -2 when left out. */
+  unmanned?: number;
 }
 
 /** One person at a station, with the bonus their stats give there (0 untrained to about 10). */
@@ -113,6 +118,9 @@ const HIT_AT: Record<ShipRange, number> = { long: 0.4, medium: 0.6, close: 0.8, 
 const SHOT_BY_SIZE = [0, 7, 8, 9, 10] as const;
 /** A shot aimed at a system hits less often and does less to the hull, but knocks the system out when it lands. */
 const AIM_SYSTEM_PENALTY = 0.2;
+/** An aimed shot that lands knocks its system out only this often: every hit did, and three sloops aiming at a
+ *  frigate's guns kept them silent for a whole fight (ship screenshots 2027-01-02). */
+const AIMED_KNOCK_CHANCE = 0.5;
 /** A hit on the hull that rolls under this also knocks a random system out. */
 const HULL_SYSTEM_CHANCE = 0.08;
 /** Below this share of hull a foe may strike when the party demands it, and gives up more easily. */
@@ -174,13 +182,20 @@ export function shipFoeFighter(hull: ShipHullClass, id: string, name: string, ro
   };
 }
 
-export function shipFightStart(line: ShipLine, party: ShipFighter, foes: ShipFighter[], seed: number): ShipFight {
+export function shipFightStart(
+  line: ShipLine,
+  party: ShipFighter,
+  foes: ShipFighter[],
+  seed: number,
+  escorts: ShipFighter[] = [],
+): ShipFight {
   return {
     round: 0,
     seed: seed >>> 0,
     line,
     ships: [
       { ...party, side: "party" },
+      ...escorts.map((escort) => ({ ...escort, side: "party" as const, escort: true, range: "long" as const })),
       ...foes.map((foe) => ({ ...foe, side: "foe" as const, range: foe.range ?? "long" })),
     ],
     events: [],
@@ -189,7 +204,9 @@ export function shipFightStart(line: ShipLine, party: ShipFighter, foes: ShipFig
 
 const hullOf = (ship: ShipFighter) => shipHullClass(ship.hullClass)!;
 const live = (ship: ShipFighter) => !ship.out;
-const partyShip = (fight: ShipFight) => fight.ships.find((ship) => ship.side === "party")!;
+const partyShip = (fight: ShipFight) => fight.ships.find((ship) => ship.side === "party" && !ship.escort)!;
+const escortsOf = (fight: ShipFight) =>
+  fight.ships.filter((ship) => ship.side === "party" && ship.escort && live(ship));
 const foesOf = (fight: ShipFight) => fight.ships.filter((ship) => ship.side === "foe" && live(ship));
 
 /** The ship's speed this round: a drive knocked out leaves it drifting. */
@@ -264,7 +281,8 @@ export function shipFightRound(
   // a rally lifts every station this round
   const rally =
     orders.command === "rally" && manned(posts, "command") ? 1 + Math.floor(skillAt(posts, "command") / 4) : 0;
-  const partySkill = (station: ShipStation) => (manned(posts, station) ? skillAt(posts, station) + rally : -2);
+  const partySkill = (station: ShipStation) =>
+    manned(posts, station) ? skillAt(posts, station) + rally : (party.unmanned ?? -2);
   const lifeLoss = (ship: ShipFighter) => (ship.down.includes("life") ? 2 : 0);
 
   // Helm: each foe ship's distance moves by a contest of speed and helm skill.
@@ -301,6 +319,26 @@ export function shipFightRound(
     return next;
   }
 
+  // Engineering: get a system working again, before the guns fire, so a mended gun fires this round (a gun fixed
+  // after the volley was knocked out again before it could fire, ship screenshots 2027-01-02).
+  const fixOne = (ship: ShipFighter, ordersOf: ShipOrders, skill: number, posted: boolean) => {
+    if (ordersOf.engineering !== "fix" || !posted || !ship.down.length || ship.out) return;
+    // with no system named, the guns come first: a ship that can't fire can't end the fight
+    const system =
+      ordersOf.fix && ship.down.includes(ordersOf.fix)
+        ? ordersOf.fix
+        : ship.down.includes("weapons")
+          ? "weapons"
+          : ship.down[0]!;
+    if (roll() < clamp(0.4 + skill * 0.06, 0.1, 0.95)) {
+      ship.down = ship.down.filter((one) => one !== system);
+      events.push({ kind: "fixed", ship: ship.id, system });
+    } else events.push({ kind: "fix-failed", ship: ship.id, system });
+  };
+  fixOne(party, orders, partySkill("engineering"), manned(posts, "engineering"));
+  for (const escort of escortsOf(next)) fixOne(escort, { engineering: "fix" }, escort.unmanned ?? 1, true);
+  for (const ship of foes) fixOne(ship, foeOrders.get(ship.id)!, skillAt(foePosts, "engineering"), true);
+
   // Guns: every mount fires at its ship's target.
   const fire = (from: ShipFighter, at: ShipFighter, aim: ShipAim, skill: number, brace: boolean) => {
     if (from.down.includes("weapons") || at.out) return;
@@ -325,7 +363,9 @@ export function shipFightRound(
         damage = Math.max(1, (aimed ? Math.ceil(shot / 2) : shot) - armourOf(at, brace));
         at.hull = Math.max(0, at.hull - damage);
         const system = aimed
-          ? (aim as ShipSystem)
+          ? roll() < AIMED_KNOCK_CHANCE
+            ? (aim as ShipSystem)
+            : undefined
           : roll() < HULL_SYSTEM_CHANCE
             ? SHIP_SYSTEMS[Math.floor(roll() * SHIP_SYSTEMS.length)]
             : undefined;
@@ -342,13 +382,25 @@ export function shipFightRound(
   const partyBrace = orders.engineering === "brace" && manned(posts, "engineering");
   // the ship's own hands serve the guns when nobody of the party is posted there, only worse (playtest 2027-01-02: a
   // crew with nobody posted never fired a shot)
-  const volley = () => fire(party, target, orders.aim ?? "hull", partySkill("guns"), false);
-  const theirVolleys = () => {
-    for (const ship of foes) {
-      if (ship.out) continue;
-      const theirs = foeOrders.get(ship.id)!;
-      fire(ship, party, theirs.aim ?? "hull", skillAt(foePosts, "guns") - lifeLoss(ship), partyBrace);
+  // escorts fire at the party's target, or the nearest foe still fighting once it is out
+  const escorts = escortsOf(next);
+  const volley = () => {
+    fire(party, target, orders.aim ?? "hull", partySkill("guns"), false);
+    for (const escort of escorts) {
+      const at = target.out ? foesOf(next)[0] : target;
+      if (at) fire(escort, at, "hull", (escort.unmanned ?? 1) - lifeLoss(escort), false);
     }
+  };
+  // the foes share their fire between the party's ships, one ship each in turn
+  const fleet = [party, ...escorts];
+  const theirVolleys = () => {
+    foes.forEach((ship, n) => {
+      if (ship.out) return;
+      const theirs = foeOrders.get(ship.id)!;
+      const standing = fleet.filter((one) => !one.out);
+      const at = standing[n % Math.max(1, standing.length)] ?? party;
+      fire(ship, at, theirs.aim ?? "hull", skillAt(foePosts, "guns") - lifeLoss(ship), at === party && partyBrace);
+    });
   };
   if (partyFirst) {
     volley();
@@ -372,24 +424,6 @@ export function shipFightRound(
     };
     return next;
   }
-
-  // Engineering: get a system working again.
-  const fixOne = (ship: ShipFighter, ordersOf: ShipOrders, skill: number, posted: boolean) => {
-    if (ordersOf.engineering !== "fix" || !posted || !ship.down.length || ship.out) return;
-    // with no system named, the guns come first: a ship that can't fire can't end the fight
-    const system =
-      ordersOf.fix && ship.down.includes(ordersOf.fix)
-        ? ordersOf.fix
-        : ship.down.includes("weapons")
-          ? "weapons"
-          : ship.down[0]!;
-    if (roll() < clamp(0.4 + skill * 0.06, 0.1, 0.95)) {
-      ship.down = ship.down.filter((one) => one !== system);
-      events.push({ kind: "fixed", ship: ship.id, system });
-    } else events.push({ kind: "fix-failed", ship: ship.id, system });
-  };
-  fixOne(party, orders, partySkill("engineering"), manned(posts, "engineering"));
-  for (const ship of foes) fixOne(ship, foeOrders.get(ship.id)!, skillAt(foePosts, "engineering"), true);
 
   // Command: strike the party's own colours, board a ship alongside, or demand a beaten one strikes.
   if (orders.command === "yield") {

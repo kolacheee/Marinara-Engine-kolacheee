@@ -30,6 +30,9 @@ export function GameShips({ chatId }: { chatId: string }) {
           onBelow={() => setBelow(ship.id)}
           onCharacter={(change_) => change.mutate({ action: "character", shipId: ship.id, ...change_ })}
           onTrade={(what) => change.mutate({ action: what, shipId: ship.id })}
+          onHire={(count) => change.mutate({ action: "hire", shipId: ship.id, count })}
+          onEscort={(on) => change.mutate({ action: "escort", shipId: ship.id, on })}
+          many={data.ships.length > 1}
           fighting={data.reason === "combat"}
         />
       ))}
@@ -265,6 +268,9 @@ function Ship({
   onBelow,
   onCharacter,
   onTrade,
+  onHire,
+  onEscort,
+  many,
   fighting,
 }: {
   ship: GameShipView;
@@ -278,6 +284,10 @@ function Ship({
   onBelow: () => void;
   onCharacter: (change: { figurehead?: string; mascot?: string }) => void;
   onTrade: (what: "trader" | "recall") => void;
+  onHire: (count: number) => void;
+  onEscort: (on: boolean) => void;
+  /** The company has more than one ship, so one can escort another. */
+  many: boolean;
   fighting: boolean;
 }) {
   const { t } = useTranslation();
@@ -327,6 +337,9 @@ function Ship({
         <strong>{t(`game.ships.state.${ship.state}`)}</strong>
       </p>
       {ship.down.length ? <p>{t("game.ships.down", { systems: ship.down.join(", ") })}</p> : null}
+      {!ship.trader ? (
+        <Sailors ship={ship} port={!!port} busy={busy || fighting} many={many} onHire={onHire} onEscort={onEscort} />
+      ) : null}
       {ship.weatherDown?.length ? (
         <p>
           {t("game.ships.weatherDown", {
@@ -469,6 +482,75 @@ function Ship({
           </button>
         )
       ) : null}
+    </div>
+  );
+}
+
+/** Hired sailors and escort duty (ships/crew.ts). */
+function Sailors({
+  ship,
+  port,
+  busy,
+  many,
+  onHire,
+  onEscort,
+}: {
+  ship: GameShipView;
+  port: boolean;
+  busy: boolean;
+  many: boolean;
+  onHire: (count: number) => void;
+  onEscort: (on: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const [count, setCount] = useState(Math.max(ship.hands, ship.crewNeed));
+  return (
+    <div className="flex flex-col gap-1">
+      <p>
+        {ship.hands
+          ? t("game.ships.sailors.aboard", { count: ship.hands, need: ship.crewNeed, day: ship.handsUntil })
+          : t("game.ships.sailors.none", { need: ship.crewNeed })}
+      </p>
+      {port ? (
+        <p className="gm-proprow">
+          <label>
+            {t("game.ships.sailors.count")}{" "}
+            <input
+              type="number"
+              className="w-16"
+              min={1}
+              max={ship.crewNeed}
+              value={count}
+              onChange={(event) => setCount(Math.max(1, Math.min(ship.crewNeed, Number(event.target.value) || 1)))}
+            />
+          </label>
+          <button type="button" className="gm-button is-small" disabled={busy} onClick={() => onHire(count)}>
+            {t("game.ships.sailors.hire")}
+          </button>
+          {ship.hands ? (
+            <button type="button" className="gm-button is-small" disabled={busy} onClick={() => onHire(0)}>
+              {t("game.ships.sailors.payOff")}
+            </button>
+          ) : null}
+        </p>
+      ) : null}
+      {port && ship.hirePerHand ? (
+        <small className="gm-muted">{t("game.ships.sailors.price", { price: ship.hirePerHand })}</small>
+      ) : !port ? (
+        <small className="gm-muted">{t("game.ships.sailors.inPort")}</small>
+      ) : null}
+      {many ? (
+        <label className="gm-proprow">
+          <input
+            type="checkbox"
+            checked={ship.escort}
+            disabled={busy || (!ship.escort && !!ship.escortWhyNot)}
+            onChange={(event) => onEscort(event.target.checked)}
+          />{" "}
+          {t("game.ships.sailors.escort")}
+        </label>
+      ) : null}
+      {many && !ship.escort && ship.escortWhyNot ? <small className="gm-muted">{ship.escortWhyNot}</small> : null}
     </div>
   );
 }

@@ -4,6 +4,17 @@
 import assert from "node:assert/strict";
 import {
   shipHullWidgetUpdates,
+  shipHandsOn,
+  shipCrewInFight,
+  shipUnmannedSkill,
+  shipHireWhyNot,
+  shipHireCost,
+  shipEscortWhyNot,
+  shipEscorts,
+  shipFightStart,
+  shipFightRound,
+  shipFighterOf,
+  shipFoeFighter,
   shipRooms,
   shipAboard,
   shipHullClass,
@@ -979,6 +990,53 @@ assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.c
   ]);
   assert.deepEqual(shipHullWidgetUpdates([bar("Gull Hull", 5)], [lark]), []);
   assert.deepEqual(shipHullWidgetUpdates([bar("Ship Hull", 5)], [lark, { ...lark, id: "m", item: "Sloop" }]), []);
+}
+
+// Hired sailors and escorts (crew.ts).
+{
+  const frigate: GameShip = { id: "f", item: "Frigate", name: "Kestrel", hullClass: "sail.frigate", hull: 140 };
+  const hired = { ...frigate, hands: { count: 8, until: 40 } };
+  assert.equal(shipHandsOn(hired, 39), 8);
+  assert.equal(shipHandsOn(hired, 40), 0, "sailors leave when their 30 days are up");
+  assert.equal(shipCrewInFight(frigate, 2, 10), 9, "without sailors the ship keeps three quarters of its crew");
+  assert.equal(shipCrewInFight(hired, 2, 10), 10);
+  assert.equal(shipCrewInFight({ ...frigate, hands: { count: 12, until: 40 } }, 2, 10), 12, "never above the class");
+  assert.equal(shipUnmannedSkill(frigate, 2, 10), -2);
+  assert.equal(shipUnmannedSkill(hired, 2, 10), 1);
+  assert.equal(shipHireWhyNot(frigate, 12), null);
+  assert.match(shipHireWhyNot(frigate, 13) ?? "", /room for 12/);
+  assert.equal(shipHireCost(2), 60);
+  const sloop: GameShip = { id: "s", item: "Sloop", name: "Tern", hullClass: "sail.sloop", hull: 40, escort: true };
+  assert.match(shipEscortWhyNot(sloop, 10) ?? "", /needs at least 1 hired sailor/);
+  const crewed = { ...sloop, hands: { count: 1, until: 40 } };
+  assert.equal(shipEscortWhyNot(crewed, 10), null);
+  assert.deepEqual(
+    shipEscorts([frigate, crewed], "f", 10).map((one) => one.id),
+    ["s"],
+  );
+  assert.deepEqual(shipEscorts([frigate, crewed], "s", 10), [], "the ship that leads is no escort");
+  assert.deepEqual(shipEscorts([frigate, { ...crewed, trader: true }], "f", 10), []);
+
+  // an escort fires at the party's target and the foes share their fire
+  const foes = [0, 1, 2].map((n) => shipFoeFighter(shipHullClass("sail.sloop")!, `foe-${n}`, `Pirate ${n}`));
+  let fight = shipFightStart("sail", shipFighterOf(frigate, "party", { unmanned: 1 }), foes, 7, [
+    shipFighterOf(crewed, "party", { unmanned: 1 }),
+  ]);
+  assert.equal(fight.ships[1]!.escort, true);
+  const shots: Array<{ ship: string; at: string }> = [];
+  for (let n = 0; n < 6 && !fight.outcome; n += 1) {
+    fight = shipFightRound(fight, { target: "foe-0", helm: "close", aim: "hull", engineering: "fix" }, []);
+    for (const event of fight.events) if (event.kind === "shot") shots.push(event);
+  }
+  assert.ok(
+    shots.some((one) => one.ship === "s"),
+    "the escort fires",
+  );
+  assert.ok(
+    shots.some((one) => one.at === "s"),
+    "foes fire at the escort too",
+  );
+  assert.ok(shots.some((one) => one.ship.startsWith("foe") && one.at === "f"));
 }
 
 console.log("ships regression passed");
