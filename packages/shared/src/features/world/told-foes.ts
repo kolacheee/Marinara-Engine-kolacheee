@@ -263,6 +263,9 @@ export function readToldFoeList(list: string): ToldFoe[] {
       words.length < 4 ||
       !out.some((other) => {
         const short = toldFoeWords(other.name);
+        // ("second collector" is the one beside him, and had put "Grey Coat, baton-wielding collector" out of the
+        // fight: whole V20 game N104, 2027-01-02)
+        if (/^(?:second|third|fourth|fifth|other|another|last)\s/iu.test(other.name)) return false;
         return other !== foe && short.length > 0 && short.length <= 2 && short.every((word) => words.includes(word));
       })
     );

@@ -14520,7 +14520,10 @@ function GameSurfaceComponent({
         const begun = fought
           ? (fought.ruleset.turns ?? 0) > 1
           : summary.enemies.some((enemy) => enemy.defeated || enemy.hp < enemy.maxHp) ||
-            summary.party.some((one) => one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp));
+            // (two fell before the first command, and the party's own numbers had followed them down: playtest N103, 2027-01-02)
+            summary.party.some(
+              (one) => one.hp <= 0 || one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp),
+            );
         const roundsPhrase =
           outcome === "flee" && rounds <= 1
             ? begun
@@ -17059,9 +17062,11 @@ function GameSurfaceComponent({
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
                         // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
                         partyInSpace:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "space",
                         partyIceWorld:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "ice",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "ice",
                         weatherEffects: weatherEffectsEnabled,
                       };
                       return (

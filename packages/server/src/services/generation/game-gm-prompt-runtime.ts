@@ -53,7 +53,7 @@ import {
 } from "@marinara-engine/shared";
 import { formatGameTime, gameFirstTime, gameLimitClock, type GameTime } from "../game/time.service.js";
 import type { DB } from "../../db/connection.js";
-import { gameWeatherNow } from "../game/world-weather.service.js";
+import { gameWeatherAhead, gameWeatherNow } from "../game/world-weather.service.js";
 import { buildGmSystemPrompt, type GmPromptContext } from "../game/gm-prompts.js";
 import { listPartySprites } from "../game/sprite.service.js";
 import { generatePerceptionHints, formatPerceptionHints, type PerceptionContext } from "../game/perception.service.js";
@@ -453,6 +453,22 @@ export async function injectGameGmPromptRuntime(args: {
       weatherContext = (await gameWeatherNow(args.db, args.chatId, args.chatMetadata)).note;
     } catch (err) {
       logger.warn(err, "Game Master prompt: could not read the season for chat %s", args.chatId);
+    }
+  }
+
+  if (args.db && args.world && args.chatMetadata.gameWorld) {
+    try {
+      const ahead = await gameWeatherAhead(
+        args.db,
+        args.chatId,
+        args.chatMetadata,
+        args.world,
+        promptMessageText([...args.mappedMessages].reverse().find((message) => message.role === "user")?.content),
+        (await args.selectedGameStateSnapshotPromise)?.location ?? "",
+      );
+      if (ahead) weatherContext = [weatherContext, ahead].filter(Boolean).join("\n");
+    } catch (err) {
+      logger.warn(err, "Game Master prompt: could not read the weather ahead for chat %s", args.chatId);
     }
   }
 

@@ -244,4 +244,9 @@ assert.equal(
 assert.equal(readToldFoes("[foes: Wolf, a guard]").length, 2);
 assert.equal(readToldFoes("[foes: Risen Pilgrim, a level 0 zombie]").length, 1);
 assert.equal(readToldFoes("[foes: Brask; 2 robbers; indoors in a dark pumphouse with an iron cover]").length, 2);
+assert.equal(
+  readToldFoes("[foes: Grey Coat, baton-wielding collector; second collector]").length,
+  2,
+  "and the one beside",
+);
 console.log("told foes: ok");
