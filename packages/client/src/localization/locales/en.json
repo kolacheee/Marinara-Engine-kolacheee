@@ -8678,6 +8678,8 @@
   "game.overworld3d.roamedFor": "Walked {{time}} since the last turn.",
   "game.overworld3d.roamFoodGone": "That was the last of the food. Press a movement key again to keep walking hungry.",
   "game.overworld3d.roamNight": "Night falls. Make camp, or press a movement key again to keep walking in the dark.",
+  "game.overworld3d.shipWeatherNoJump": "No jumps until the ion storm passes",
+  "game.overworld3d.shipWeatherSlow": "Space weather slows the ship",
   "game.overworld3d.shopFull": "The shops here won't buy anything more today.",
   "game.overworld3d.shopLeft_one": "The shops here will buy {{count}} more item today. Each sale of the same kind lowers its price for a while.",
   "game.overworld3d.shopLeft_other": "The shops here will buy {{count}} more items today. Each sale of the same kind lowers its price for a while.",

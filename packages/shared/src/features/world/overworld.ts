@@ -772,3 +772,38 @@ export function worldWalkWild(game: GameWorld, walk: WorldWalk): string {
   const walkDays = cells * (WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4);
   return `${worldTripDays(game.kit, walkDays)} on foot ${dir} of ${near.name}${label ? `, in the ${label.toLowerCase()}` : ""}`;
 }
+
+/** What the space weather around it does to a starship's trips: no jump can be made, or every way is slower. */
+export interface WorldShipWeather {
+  /** The weather's id, for the screen's line on it. */
+  type: string;
+  jump?: boolean;
+  travel?: number;
+}
+type ShipWay = { id: string; needs?: readonly string[] };
+const SHIP_WAY = /ship/i;
+
+/** The means without the jump lanes while a storm keeps ships from jumping. */
+export function worldMeansInShipWeather(
+  means: WorldTravelMeans | null,
+  weather: WorldShipWeather | null | undefined,
+): WorldTravelMeans | null {
+  if (!means || !weather?.jump) return means;
+  return { ...means, ways: new Set([...means.ways].filter((id) => !/jump/.test(id))) };
+}
+
+/** A trip's legs by ship take longer through space weather; legs by other ways do not. */
+export function worldTripInShipWeather<Trip extends { days: number; legs: Array<{ way: string; days: number }> }>(
+  kit: { scale?: string; travel: readonly ShipWay[] },
+  trip: Trip | null,
+  weather: WorldShipWeather | null | undefined,
+): Trip | null {
+  const factor = weather?.travel ?? 1;
+  if (!trip || kit.scale !== "sector" || factor <= 1) return trip;
+  const legs = trip.legs.map((leg) =>
+    kit.travel.find((way) => way.id === leg.way)?.needs?.some((need) => SHIP_WAY.test(need))
+      ? { ...leg, days: Math.round(leg.days * factor * 1000) / 1000 }
+      : leg,
+  );
+  return { ...trip, legs, days: Math.round(legs.reduce((sum, leg) => sum + leg.days, 0) * 1000) / 1000 };
+}
