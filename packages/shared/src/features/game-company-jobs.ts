@@ -21,6 +21,8 @@ import {
   COMPANY_STANDING_START,
   COMPANY_TRADE_SPECS,
   companyBusinessDay,
+  companyBusinessMusic,
+  COMPANY_MUSIC_DRAW,
   companyBusinessSeats,
   companyServeCapacity,
   companyDrinkLaw,
@@ -789,7 +791,8 @@ export function companyJobDay(args: {
     const bathFuel = stash.items.find((s) => !s.holder && s.quantity > 0 && companyBathFuel(s.name));
     const bath = bathing ? companyBathDay(business, { family: world.family, fuel: !!bathFuel }) : null;
     const result = companyBusinessDay({
-      ...(bath && bath.draw !== 1 ? { draw: bath.draw } : {}),
+      // live music on a day someone serves (owner 2027-01-02): more customers
+      ...((bath?.draw ?? 1) * COMPANY_MUSIC_DRAW[companyBusinessMusic(business)] !== 1 ? { draw: (bath?.draw ?? 1) * COMPANY_MUSIC_DRAW[companyBusinessMusic(business)] } : {}),
       ...(menued
         ? {
             menu: {
