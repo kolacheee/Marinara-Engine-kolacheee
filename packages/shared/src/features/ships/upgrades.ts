@@ -5,7 +5,7 @@
 import type { GameLifeSkill } from "../game-life-skills.js";
 import { SHIP_LINE_INFO, shipHullClass, type GameShip, type ShipLine } from "./ships.js";
 
-export const SHIP_UPGRADE_IDS = ["hull", "armour", "guns", "drive", "sensors", "berths", "cargo"] as const;
+export const SHIP_UPGRADE_IDS = ["hull", "armour", "guns", "drive", "sensors", "berths", "cargo", "hidden"] as const;
 export type ShipUpgradeId = (typeof SHIP_UPGRADE_IDS)[number];
 
 export interface ShipUpgrade {
@@ -30,6 +30,8 @@ export const SHIP_UPGRADES: Readonly<Record<ShipUpgradeId, ShipUpgrade>> = Objec
   sensors: { id: "sensors", max: 2, level: 1, hours: 4, materials: 1, gives: "guns hit more often" },
   berths: { id: "berths", max: 3, level: 0, hours: 4, materials: 2, gives: "more beds aboard" },
   cargo: { id: "cargo", max: 3, level: 0, hours: 4, materials: 2, gives: "+25% cargo" },
+  // smuggling (life aboard 7.5): customs and patrol searches miss what is stowed in them
+  hidden: { id: "hidden", max: 1, level: 2, hours: 6, materials: 2, gives: "hidden compartments that searches miss" },
 });
 
 /** An upgrade's name in a line's own words ("Extra cannon", "Shield generator"). */
@@ -45,6 +47,7 @@ export function shipUpgradeName(id: ShipUpgradeId, line: ShipLine): string {
     sensors: space ? "Sensor suite" : modern ? "Rangefinder" : "Crow's nest and spyglass",
     berths: space ? "Bunk module" : "Extra berths",
     cargo: space ? "Cargo pods" : "Bigger hold",
+    hidden: space ? "Shielded smuggling compartments" : "Hidden compartments",
   };
   return names[id];
 }

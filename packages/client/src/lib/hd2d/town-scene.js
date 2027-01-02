@@ -3030,7 +3030,10 @@ function dressVenues(W) {
 function dressCompany(W) {
   if (W.goods) { W.goods.traverse((o) => o.geometry?.dispose?.()); W.goods.removeFromParent(); W.goods = null; for (const b of W.goodsBox) { const i = W.solids.indexOf(b); if (i >= 0) W.solids.splice(i, 1); } for (const c of W.goodsCell) W.blockedCell.delete(c); }
   if (W.herds) { W.herds.traverse((o) => o.geometry?.dispose?.()); W.herds.removeFromParent(); W.herds = null; }
-  W.goodsAt = []; W.goodsBox = []; W.goodsCell = []; if (!company.pieces.length) return;
+  W.goodsAt = []; W.goodsBox = []; W.goodsCell = [];
+  // build mode yards: each owned house on this map sets out its yard's pieces by its door
+  const yardsHere = [...(W.P.HOUSES || []), ...(W.P.BENTRY || [])].filter((h) => h?.owned && h.door && company.rooms.get(doorKey(h))?.layout?.yard?.length);
+  if (!company.pieces.length && !yardsHere.length) return;
   // in a town of several maps the carts and stalls stand on the market's own; fields too, else on the first map found with open ground
   const T = MULTI() ? townNow() : null, core = !T || cellAtG(W.gx, W.gy) === T.core, key = wkey(W.gx, W.gy);
   const g = W.P.g, at = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH ? null : g[W.I(x, y)]), stalls = W.stalls || [], doors = [...(W.P.HOUSES || []), ...(W.P.BENTRY || []), W.P.CHURCH, W.P.GUILD].filter((h) => h?.door).map((h) => h.door), trees = new Set((W.treeCells || []).map(([x, y]) => W.I(x, y)));
@@ -3050,6 +3053,10 @@ function dressCompany(W) {
     if (pen && kept) { const h = penAnimals(kind, kept.split(','), ((W.gx || 0) * 31 + (W.gy || 0) * 7 + penN++ * 17 + 3) | 0); h.position.set(x, y, z); herds.add(h); }
     // a cart or stall is solid, and folk walk round it; a field may be walked into
     if (kind !== 'field') { const b = pen ? [x - w / 2 + .1, z - d / 2 + .1, x + w / 2 - .1, z + d / 2 - .1] : [x - 1.1, z - .65, x + 1.1, z + .6]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } } }
+  for (const h of yardsHere) for (const kind of company.rooms.get(doorKey(h)).layout.yard.slice(0, 8)) { const sz = COMPANY_PIECES[kind]; if (!sz) continue; const [w, d] = sz;
+    const at3 = spot(['yard', 'out', 'green', 'lot'], w, d, .3, .6, h.door, 1) ?? spot(['yard', 'out', 'green', 'lot', 'field'], w, d, .1, .3, h.door); if (!at3) continue;
+    const [x, z, y] = at3, q = companyPiece(kind, { kit: opts.kit || null, townKit: opts.townKit || null, day: S.day }); q.position.set(x, y, z); all.add(q); W.goodsAt.push({ kind, x, z, w, d, yard: doorKey(h) });
+    const b = [x - w / 2 + .1, z - d / 2 + .1, x + w / 2 - .1, z + d / 2 - .1]; W.solids.push(b); W.goodsBox.push(b); for (let cy = Math.floor(b[1]); cy <= Math.floor(b[3]); cy++) for (let cx = Math.floor(b[0]); cx <= Math.floor(b[2]); cx++) { const c = W.I(cx, cy); if (!W.blockedCell.has(c)) { W.blockedCell.add(c); W.goodsCell.push(c); } } }
   W.goods = new THREE.Group(); mergeStill(all, W.goods); const glass = []; all.traverse((o) => { if (o.isMesh) glass.push(o); }); for (const o of glass) W.goods.attach(o);   // the dome's glass is not joined
   if (opts.debug) { (window.__goodsBy ??= {})[key] = W.goodsAt.map((q) => ({ ...q, X: (W.gx ?? AC.x) * MW + q.x, Y: (W.gy ?? AC.y) * MH + q.z })); window.__goods = Object.values(window.__goodsBy).flat(); }   // review stills: where the company's pieces went
   W.root.add(W.goods); if (herds.children.length) { W.herds = herds; W.root.add(herds); } }
@@ -3791,7 +3798,7 @@ function enterHouse(h, o = {}) {
 // ---------- build mode, step 2 (owner 2027-01-02): move, turn and sell the pieces of a building the party owns ----------
 let BM = null;
 const buildTell = () => opts.onBuild?.(BM ? buildState() : null);
-function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null, broken: !!p.broken, made: p.made || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), mended: (BM?.mended || []).map((b) => ({ ...b })), why: BM?.why || null, room: buildRoomState() }; }
+function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null, broken: !!p.broken, made: p.made || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), mended: (BM?.mended || []).map((b) => ({ ...b })), yard: [...(BM?.yard || [])], why: BM?.why || null, room: buildRoomState() }; }
 function buildRoomState() { const r = IN && buildRoom(); return r ? { key: `${IN.W.f ?? 0}:${r.id}`, name: r.label || r.name || ROOM[r.t]?.name || r.t, paint: r.paint || null, floor: r.floor || null, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), wants: roomWants(floorNow(), r), f: IN.W.f ?? 0, id: r.id, split: splitAt(r), joins: joinable(floorNow(), r).map((o) => ({ id: o.id, name: o.label || o.name || ROOM[o.t]?.name || o.t })) } : null; }
 /** The room being worked on: the picked piece's, else the one the party stands in. */
 function buildRoom() { const F = floorNow(); if (!F) return null; if (BM?.sel) return (F.rooms || []).find((q) => q.id === BM.sel.room) || null; const at = IN.W.lead.pos; return roomOf(F, Math.floor(at.x), Math.floor(IN.I.Di - at.y)); }
@@ -3865,7 +3872,10 @@ const api = {
   /** Build mode in the owned building the party is in: start, turn or sell the picked piece, undo and redo, and stop
    *  (save: what to keep and what was sold; otherwise everything goes back as it was). */
   build: {
-    start() { if (!IN?.h?.owned || BM) return false; BM = { start: snapshot(IN.pl), startRooms: buildRoomsNow(), undo: [], redo: [], sold: [], bought: [], mended: [], sel: null, why: null }; rebuildInside(); buildTell(); return true; },
+    start() { if (!IN?.h?.owned || BM) return false; BM = { start: snapshot(IN.pl), startRooms: buildRoomsNow(), undo: [], redo: [], sold: [], bought: [], mended: [], yard: [...(company.rooms.get(doorKey(IN.h))?.layout?.yard || [])], sel: null, why: null }; BM.yardStart = BM.yard.join(); rebuildInside(); buildTell(); return true; },
+    /** Yards: adds a piece to the yard outside (laid out by the door once saved) or takes one away; paid at saving. */
+    yardAdd(type) { if (!BM || BM.yard.length >= 8) return false; BM.yard.push(type); buildTell(); return true; },
+    yardDrop(i) { if (!BM || !(i >= 0 && i < BM.yard.length)) return false; BM.yard.splice(i, 1); buildTell(); return true; },
     /** Mends the picked broken piece (damage and loss): paid for at saving, a quarter of its price new. */
     mend() { const sel = BM?.sel; if (!sel?.broken) return false; return buildDo(() => { delete sel.broken; BM.mended.push({ type: sel.type, w: sel.w, h: sel.h, ...(sel.made ? { made: sel.made } : {}) }); return null; }); },
     turn() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; return buildDo(() => movePiece(F, sel, 0, 0, true)); },
@@ -3873,7 +3883,7 @@ const api = {
     undo() { const u = BM?.undo.pop(); if (!u) return false; BM.redo.push({ snap: snapshot(IN.pl), sold: BM.sold.slice(), bought: BM.bought.slice(), mended: BM.mended.slice(), rooms: buildRoomsNow() }); restore(IN.pl, u.snap); BM.sold = BM.sold.slice(0, u.sold); BM.bought = BM.bought.slice(0, u.bought); BM.mended = BM.mended.slice(0, u.mended ?? BM.mended.length); buildRoomsSet(u.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
     redo() { const r = BM?.redo.pop(); if (!r) return false; BM.undo.push({ snap: snapshot(IN.pl), sold: BM.sold.length, bought: BM.bought.length, mended: BM.mended.length, rooms: buildRoomsNow() }); restore(IN.pl, r.snap); BM.sold = r.sold; BM.bought = r.bought; BM.mended = r.mended || []; buildRoomsSet(r.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
     stop(save) { if (!BM) return null; const was = new Map(BM.startRooms.map(([k, p, f]) => [k, [p, f]]));
-      const out = save ? { floors: snapshot(IN.pl), sold: BM.sold, bought: BM.bought, mended: BM.mended, rooms: IN.pl.floors.flatMap((F) => (F.rooms || []).flatMap((r) => { const k = `${F.f}:${r.id}`, [p, f] = was.get(k) || [null, null]; return (r.paint || null) !== p || (r.floor || null) !== f ? [{ room: k, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), paint: r.paint || null, floor: r.floor || null }] : []; })) } : null;
+      const out = save ? { floors: snapshot(IN.pl), sold: BM.sold, bought: BM.bought, mended: BM.mended, ...(BM.yard.join() !== BM.yardStart ? { yard: BM.yard } : {}), rooms: IN.pl.floors.flatMap((F) => (F.rooms || []).flatMap((r) => { const k = `${F.f}:${r.id}`, [p, f] = was.get(k) || [null, null]; return (r.paint || null) !== p || (r.floor || null) !== f ? [{ room: k, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), paint: r.paint || null, floor: r.floor || null }] : []; })) } : null;
       if (!save) { restore(IN.pl, BM.start); buildRoomsSet(BM.startRooms); } BM.mark?.parent?.remove(BM.mark); BM = null; rebuildInside(true); buildTell(); return out; },
     /** Buys a piece (plain, fine or masterwork) into the room being worked on, where it first fits; it's paid for at saving. */
     buy(type, quality = 'plain') { const F = BM && floorNow(), r = F && buildRoom(); if (!r) return false; let made = null;
@@ -3935,6 +3945,6 @@ const api = {
     ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
     composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); alertGlow.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
-if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { props: (f) => IN?.pl?.floors?.find((F) => F.f === f)?.props ?? null, floor: (f, x, y) => { if (!IN) return false; IN.W.placeAt?.(f, [x, y]); for (const C of IN.W.party) { C.pos.copy(IN.W.lead.pos); } return true; }, list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, go: (x, z) => { if (!IN) return false; for (const C of IN.W.party) { C.pos.set(x, z); C.last?.copy?.(C.pos); } return true; }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
+if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { out: (x, z) => { const W = world; if (IN || !W?.party) return false; for (const C of W.party) { C.pos.set(x, z); C.last?.copy?.(C.pos); } return true; }, props: (f) => IN?.pl?.floors?.find((F) => F.f === f)?.props ?? null, floor: (f, x, y) => { if (!IN) return false; IN.W.placeAt?.(f, [x, y]); for (const C of IN.W.party) { C.pos.copy(IN.W.lead.pos); } return true; }, list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, go: (x, z) => { if (!IN) return false; for (const C of IN.W.party) { C.pos.set(x, z); C.last?.copy?.(C.pos); } return true; }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
 return api;
 }

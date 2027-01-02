@@ -261,4 +261,31 @@ assert.deepEqual(
   gameDungeonFoes({ ...throne, ...after }, { ...map, foes: court }).map(({ id }) => id),
   ["f3"],
 );
+// A story's own fight, where nothing is fitted: who leads is no weaker than those they lead.
+{
+  const brief = (id: string, familyId: string, tier: "elite" | "standard", level: number, maxHp: number) => ({
+    id,
+    name: id,
+    hp: maxHp,
+    maxHp,
+    marinara: { family: { familyId, tier, level } },
+  });
+  for (const level of [1, 3]) {
+    const band = marinaraFoeFighters({
+      foes: [
+        brief("grim", "cutpurse", "elite", 1, 46),
+        brief("one", "cutpurse", "standard", level, 20),
+        brief("two", "cutpurse", "standard", level, 18),
+      ] as never,
+      partyLevels: [1, 1, 1],
+      partyAverageHp: 30,
+      difficulty: "normal",
+      keepAll: true,
+      setting: "high_fantasy",
+    }).fighters;
+    assert.ok(
+      band.length === 3 && band.slice(1).every((foe) => foe.level <= band[0]!.level && foe.maxHp < band[0]!.maxHp),
+    );
+  }
+}
 console.log("dungeon foes: ok");

@@ -3075,11 +3075,25 @@ export function marinaraFitEncounter(input: {
     Math.max(
       level - marinaraLevelGap(party)[foe.tier === "boss" ? "bossBelow" : "below"],
       FAMILY_BY_ID.get(foe.familyId)!.levels[0],
+      foe.lead ? ledLevel() : 0,
     );
   const lowerTier = (foe: MarinaraEncounterFoe) => {
     const lower = DEMOTE[foe.tier];
     return lower && FAMILY_BY_ID.get(foe.familyId)!.tiers.includes(lower) ? lower : null;
   };
+  // Whoever leads them is no weaker than those they lead (a bandit captain of level 1 came with two thieves of level 3:
+  // live playtest, 2027-01-02).
+  const ledLevel = () => Math.max(0, ...foes.filter((foe) => !foe.lead).map((foe) => foe.level));
+  for (const foe of input.fixedLevels ? [] : foes.filter((each) => each.lead && each.level < ledLevel())) {
+    const raised = Math.min(marinaraEnemySettingCap(FAMILY_BY_ID.get(foe.familyId)!, setting), ledLevel());
+    if (raised <= foe.level || !marinaraEnemyName(FAMILY_BY_ID.get(foe.familyId)!, setting, raised)) continue;
+    const told = input.foes.find((each) => each.lead)!.tier;
+    changes.push(`${foe.familyId}: level ${foe.level} → ${raised}, no lower than those they lead.`);
+    foe.level = raised;
+    // The tier its first level was too low for.
+    if (told === "elite" && foe.tier !== "elite" && raised >= MARINARA_TIER_RULES.elite.minLevel)
+      if (FAMILY_BY_ID.get(foe.familyId)!.tiers.includes("elite")) foe.tier = "elite";
+  }
   const canLower = (foe: MarinaraEncounterFoe) => !!lowerTier(foe) || foe.level > levelFloor(foe);
   for (let guard = 0; guard < 40 && foes.length && over(); guard++) {
     // A place's own foes keep their levels and tiers: the fight shrinks instead, the costliest of the
@@ -3095,7 +3109,9 @@ export function marinaraFitEncounter(input: {
     // A boss the story asked for stays: those around it give way first (playtest 2026-11-01: the boss
     // was the costliest foe, so it was the one cut, and only 5 of 16 boss fights had one).
     const escort = foes.filter((foe) => foe.tier !== "boss");
-    const top = [...(escort.length ? escort : foes)]
+    // So does whoever leads them: those they lead are lowered first.
+    const led = escort.filter((foe) => !foe.lead && canLower(foe));
+    const top = [...(led.length ? led : escort.length ? escort : foes)]
       // (a captain lowered to her two thugs' tier was worth the most of the three and sent away: 2027-01-01)
       .filter((foe) => canLower(foe) || (foes.length > (input.keep ?? 0) && (!foe.lead || foes.length === 1)))
       .sort((a, b) => worth(b) - worth(a))[0];

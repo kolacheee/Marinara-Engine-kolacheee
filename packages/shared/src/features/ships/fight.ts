@@ -618,6 +618,8 @@ export interface GameShipFight {
   /** The turn the Engine wrote to start the fight on deck after a boarding: while it is the story's last reply, the
    *  crew living aboard fight beside the party (lodgings.ts shipCrewAboard). */
   deckTurn?: string;
+  /** Set once the chase before the first round is settled (chase.ts). */
+  chased?: boolean;
 }
 
 export function gameShipFightFromMetadata(meta: Record<string, unknown>): GameShipFight | null {

@@ -159,7 +159,12 @@ export const SHIP_LINE_INFO: Readonly<Record<ShipLine, LineInfo>> = Object.freez
     classes: hullsOf(
       300,
       ["Steam launch", "Steamer", "Gunboat", "Cruiser"],
-      [["launch", "boat"], ["steamship", "ship", "packet"], ["warship"], ["battleship", "dreadnought"]],
+      [
+        ["launch", "boat", "tug", "tugboat"],
+        ["steamship", "ship", "packet"],
+        ["warship"],
+        ["battleship", "dreadnought"],
+      ],
       { speed: 1.1 },
     ),
   },
@@ -175,7 +180,7 @@ export const SHIP_LINE_INFO: Readonly<Record<ShipLine, LineInfo>> = Object.freez
       [
         ["speedboat", "boat", "dinghy"],
         ["cruiser yacht", "cabin cruiser"],
-        ["cutter", "gunboat"],
+        ["cutter", "gunboat", "tug", "tugboat"],
         ["freighter", "trawler", "ship"],
       ],
       { speed: 1.2 },
@@ -204,9 +209,25 @@ export const SHIP_LINE_INFO: Readonly<Record<ShipLine, LineInfo>> = Object.freez
       500,
       ["Shuttle", "Cutter", "Freighter", "Frigate"],
       [
-        ["runabout", "lander", "dropship"],
-        ["ship", "starship", "spaceship", "courier", "scout", "corvette", "gunship", "smuggler", "yacht"],
-        ["hauler", "transport", "trader", "merchant"],
+        ["runabout", "lander", "dropship", "skiff"],
+        [
+          "ship",
+          "starship",
+          "spaceship",
+          "courier",
+          "scout",
+          "corvette",
+          "gunship",
+          "smuggler",
+          "yacht",
+          "tug",
+          "tugboat",
+          "salvager",
+          "clipper",
+          "salvage vessel",
+          "space vessel",
+        ],
+        ["hauler", "transport", "trader", "merchant", "barge", "tanker", "starliner", "star liner"],
         ["cruiser", "warship", "destroyer", "battleship", "carrier", "capital ship"],
       ],
     ),
@@ -275,7 +296,7 @@ const holds = (name: string, word: string) => wordsIn(name).includes(wordsIn(wor
 
 /** Names that only speak of a ship (a deed, a berth, a ticket): not a ship the party owns. */
 const NOT_A_SHIP =
-  /\b(?:ticket|passage|berth|fare|pass|model|toy|bottle|figurine|painting|map|chart|plans?|blueprints?|deed to a|parts?|kit|fuel|oil|rations?|manifest|log)\b/iu;
+  /\b(?:tug of war|pole|ticket|passage|berth|fare|pass|model|toy|bottle|figurine|painting|map|chart|plans?|blueprints?|deed to a|parts?|kit|fuel|oil|rations?|manifest|log)\b/iu;
 
 /** The hull class an item's name is of, in a setting's line: the largest class a word of its name names (a "Pirate
  *  frigate" is a frigate), or undefined when the name is no ship of this line. A "Ship's deed" or "Courier ship" is a
@@ -315,6 +336,8 @@ export interface GameShip {
    *  (building-layout.ts), its rooms keyed "f:room" with f 0 below deck and 1 the top deck. Read only through
    *  interior.ts shipRooms and shipLaidOut. */
   layout?: import("../building-layout.js").BuildingLayout;
+  /** Its figurehead (or ship's AI) and animal, in the player's words (character.ts). */
+  character?: import("./character.js").ShipCharacter;
 }
 
 export const SHIP_NAME_MAX = 40;

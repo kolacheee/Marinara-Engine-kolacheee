@@ -51,6 +51,25 @@ import {
   shipMutinyFromMetadata,
   shipRefusers,
   SHIP_ANSWERS,
+  SHIP_CHARACTER_MAX,
+  shipCharacterOf,
+  shipFigureheadWord,
+  shipLogFromMetadata,
+  shipLogWith,
+  shipCargoTaken,
+  shipContractOffers,
+  shipContractPay,
+  shipContractsFromMetadata,
+  shipPassengersAboard,
+  shipUpgradeBonus,
+  worldRoamGrid,
+  type ShipContract,
+  SHIP_FLAGS,
+  shipNotorietyFromMetadata,
+  shipNotorietyOn,
+  shipRank,
+  shipRoleWords,
+  shipWantedBand,
   shipWatchesFromMetadata,
   shipWatchOf,
   SHIP_ANSWER_COST,
@@ -103,6 +122,21 @@ export const shipActionSchema = z.discriminatedUnion("action", [
     .strict(),
   // mutiny and discipline (ships/mutiny.ts): the captain answers the crew aboard
   z.object({ action: z.literal("answer"), answer: z.enum(SHIP_ANSWERS) }).strict(),
+  // the flag the company sails under (ships/notoriety.ts)
+  z.object({ action: z.literal("flag"), flag: z.enum(SHIP_FLAGS), serves: z.string().max(80).optional() }).strict(),
+  // trade runs and passengers (ships/contracts.ts): take a port's contract, deliver one at its port, or drop one
+  z.object({ action: z.literal("contract"), id: z.string().min(1).max(200) }).strict(),
+  z.object({ action: z.literal("deliver"), id: z.string().min(1).max(200) }).strict(),
+  z.object({ action: z.literal("drop"), id: z.string().min(1).max(200) }).strict(),
+  // the ship as a character (ships/character.ts): its figurehead or AI, and its animal
+  z
+    .object({
+      action: z.literal("character"),
+      shipId: z.string().min(1).max(120),
+      figurehead: z.string().max(SHIP_CHARACTER_MAX).optional(),
+      mascot: z.string().max(SHIP_CHARACTER_MAX).optional(),
+    })
+    .strict(),
   // the watches the crew stand (ships/watches.ts)
   z.object({ action: z.literal("watches"), count: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
   // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
@@ -201,6 +235,16 @@ export function createGameShips(db: DB) {
       port,
       ...(reason ? { reason } : {}),
       crewMood: await crewMood(chatId, meta, world, !!port),
+      contracts: await contractsView(chatId, meta, world, ships, port),
+      notoriety: (() => {
+        const held = shipNotorietyOn(shipNotorietyFromMetadata(meta), dayOf(meta));
+        return {
+          ...held,
+          band: shipWantedBand(held.wanted),
+          rank: held.flag === "service" ? shipRank(held) : null,
+          navy: shipRoleWords(line, "navy"),
+        };
+      })(),
       // every upgrade the company can research or has, in the setting's words
       research: SHIP_UPGRADE_IDS.map((id) => ({
         id,
@@ -277,6 +321,9 @@ export function createGameShips(db: DB) {
                 : { refused: plan.reason }),
             };
           }),
+          character: shipCharacterOf(ship),
+          figureheadWord: shipFigureheadWord(hull.line),
+          log: (shipLogFromMetadata(meta)[ship.id] ?? []).slice(-10),
           mends,
           mendsHeld: stacks
             .filter((stack) => gameInventoryNameKey(stack.name) === gameInventoryNameKey(mends))
@@ -294,6 +341,34 @@ export function createGameShips(db: DB) {
     const ships = await synced(chatId, meta, world);
     if (action.action === "research") return research(chatId, meta, world, action.upgrade, action.by);
     if (action.action === "answer") return answer(chatId, meta, world, action.answer);
+    if (action.action === "flag") {
+      // changing sides: a crew leaving a service loses its standing; outlaws who turn honest stay wanted a while
+      const day = dayOf(meta);
+      const was = shipNotorietyOn(shipNotorietyFromMetadata(meta), day);
+      const next = {
+        ...was,
+        flag: action.flag,
+        ...(action.flag === "service" ? { serves: action.serves?.trim() || was.serves } : {}),
+        standing: action.flag === was.flag ? was.standing : 0,
+      };
+      if (next.flag !== "service") delete next.serves;
+      const pending = (meta.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      const said =
+        action.flag === "service"
+          ? `entered the service of ${next.serves ?? "the law"}`
+          : action.flag === "outlaw"
+            ? "raised its own flag as outlaws"
+            : "now sails under no flag, as traders";
+      await chats.patchMetadata(chatId, {
+        gameShipNotoriety: next,
+        ...(action.flag !== was.flag
+          ? { gameActsPending: { ...pending, lines: [...pending.lines, `the company ${said}`].slice(-60) } }
+          : {}),
+      });
+      return { saved: true, notoriety: next };
+    }
+    if (action.action === "contract" || action.action === "deliver" || action.action === "drop")
+      return contract(chatId, meta, world, ships, action);
     if (action.action === "watches") {
       await chats.patchMetadata(chatId, { gameShipWatches: { count: action.count } });
       return { saved: true, count: action.count };
@@ -306,6 +381,17 @@ export function createGameShips(db: DB) {
         gameShips: shipsFromMetadata(current).map((each) => (each.id === ship.id ? { ...each, name } : each)),
       }));
       return { saved: true, name };
+    }
+    if (action.action === "character") {
+      const character = {
+        ...ship.character,
+        ...(action.figurehead !== undefined ? { figurehead: action.figurehead.trim() } : {}),
+        ...(action.mascot !== undefined ? { mascot: action.mascot.trim() } : {}),
+      };
+      await chats.patchMetadata(chatId, (current) => ({
+        gameShips: shipsFromMetadata(current).map((each) => (each.id === ship.id ? { ...each, character } : each)),
+      }));
+      return { saved: true, character: shipCharacterOf({ ...ship, character }) };
     }
     if (action.action === "room") {
       let layout = ship.layout;
@@ -643,6 +729,150 @@ export function createGameShips(db: DB) {
     return { line, inventory: committed.stacks };
   }
 
+  /** The other ports a ship sails to from here, with how many days away each is. */
+  function portsFrom(world: GameWorld, here: string) {
+    const at = world.world.places.find((place) => place.id === here)?.at;
+    const perCell = worldRoamGrid(world).perCell;
+    return world.world.places
+      .filter((place) => place.id !== here && place.at && shipPortAt(world, place.id))
+      .map((place) => ({
+        id: place.id,
+        name: place.name,
+        days: at ? Math.max(1, Math.round((Math.hypot(place.at!.x - at.x, place.at!.y - at.y) * perCell) / 2)) : 3,
+      }));
+  }
+
+  /** What the company's ship can still take: cargo room and free berths, less what the contracts aboard take. */
+  function roomLeft(meta: Record<string, unknown>, ships: readonly GameShip[], crew: number) {
+    const ship = companyHomeShip({ ...meta, gameShips: ships });
+    if (!ship) return { cargo: 0, berths: 0 };
+    const hull = shipHullClass(ship.hullClass)!;
+    const bonus = shipUpgradeBonus(ship);
+    const held = shipContractsFromMetadata(meta);
+    return {
+      cargo: Math.max(0, hull.cargo + bonus.cargo - shipCargoTaken(held)),
+      berths: Math.max(0, hull.beds + bonus.beds - crew - shipPassengersAboard(held)),
+    };
+  }
+
+  async function offersHere(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ships: readonly GameShip[],
+    port: { id: string; name: string } | null,
+  ) {
+    const money = await gameHomeMoney(db, chatId);
+    if (!port || !world || !money) return [];
+    const dayFood = (await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday;
+    const crew = crewAboard(meta, await gameHomePlayerName(db, chatId)).length + 1;
+    const left = roomLeft(meta, ships, crew);
+    const taken = new Set(shipContractsFromMetadata(meta).map((one) => one.id));
+    return shipContractOffers({
+      here: port,
+      ports: portsFrom(world, port.id),
+      day: dayOf(meta),
+      line: shipLineOf(world.kit),
+      cargoRoom: left.cargo,
+      berthsFree: left.berths,
+      dayFood,
+    }).filter((one) => !taken.has(one.id) && (one.kind === "cargo" ? one.size <= left.cargo : one.size <= left.berths));
+  }
+
+  async function contractsView(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ships: readonly GameShip[],
+    port: { id: string; name: string } | null,
+  ) {
+    if (!ships.length) return null;
+    const money = await gameHomeMoney(db, chatId);
+    const said = (pay: number) => (money ? worldHomeSaid(pay, money.family) : String(pay));
+    const day = dayOf(meta);
+    const shown = ({ trouble: _secret, ...one }: ShipContract) => ({ ...one, paySaid: said(one.pay) });
+    return {
+      aboard: shipContractsFromMetadata(meta).map((one) => ({
+        ...shown(one),
+        here: port?.id === one.to,
+        late: day > one.due,
+        nowSaid: said(shipContractPay(one, day)),
+      })),
+      offers: (await offersHere(chatId, meta, world, ships, port)).map(shown),
+    };
+  }
+
+  async function contract(
+    chatId: string,
+    meta: Record<string, unknown>,
+    world: GameWorld | null,
+    ships: readonly GameShip[],
+    action: { action: "contract" | "deliver" | "drop"; id: string },
+  ) {
+    if (await gameFightOn(db, chatId, meta)) return new GameRouteRefusal(409, { error: "Finish the fight first." });
+    const { port } = await where(chatId, meta, world);
+    const held = shipContractsFromMetadata(meta);
+    const pending = (meta.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+    const told = (line: string) => ({ ...pending, lines: [...pending.lines, line].slice(-60) });
+    const what = (one: ShipContract) =>
+      one.kind === "cargo"
+        ? `${one.size} loads of ${one.goods ?? "cargo"}`
+        : `${one.size} passenger${one.size === 1 ? "" : "s"}`;
+    if (action.action === "contract") {
+      const offer = (await offersHere(chatId, meta, world, ships, port)).find((one) => one.id === action.id);
+      if (!offer) return new GameRouteRefusal(409, { error: "That contract is no longer offered here." });
+      const line = `took on ${what(offer)} at ${offer.fromName} for ${offer.toName}, due by day ${offer.due}`;
+      await chats.patchMetadata(chatId, { gameShipContracts: [...held, offer], gameActsPending: told(line) });
+      return { line };
+    }
+    const one = held.find((each) => each.id === action.id);
+    if (!one) return new GameRouteRefusal(404, { error: "There is no such contract aboard." });
+    const rest = held.filter((each) => each.id !== one.id);
+    if (action.action === "drop") {
+      const line = `broke the contract to carry ${what(one)} to ${one.toName}`;
+      await chats.patchMetadata(chatId, { gameShipContracts: rest, gameActsPending: told(line) });
+      return { line };
+    }
+    if (port?.id !== one.to) return new GameRouteRefusal(409, { error: `Deliver it at ${one.toName}.` });
+    const money = await gameHomeMoney(db, chatId);
+    if (!money) return new GameRouteRefusal(409, { error: "This game has no money to be paid in." });
+    const earned = shipContractPay(one, dayOf(meta));
+    const line = `delivered ${what(one)} to ${one.toName} and was paid ${worldHomeSaid(earned, money.family)}${earned < one.pay ? ", half the price, for being late" : ""}`;
+    const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = [];
+      let left = earned;
+      for (const coin of [...money.family].sort((a, b) => b.value - a.value)) {
+        const count = Math.floor(left / coin.value);
+        if (count > 0) ops.push({ op: "add", name: coin.name, item: coin.item, count, log: true });
+        left -= count * coin.value;
+      }
+      const outcome = applyGameInventoryOps(stacks, ops, undefined, book ?? undefined, rollDieSecurely);
+      const before = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks: gameHomeGatherCoins(outcome.stacks, money),
+        journal: outcome.journal,
+        value: null,
+        metadata: {
+          gameShipContracts: shipContractsFromMetadata(current).filter((each) => each.id !== one.id),
+          ...(companyHomeShip(current)
+            ? {
+                gameShipLog: shipLogWith(
+                  shipLogFromMetadata(current),
+                  companyHomeShip(current)!.id,
+                  dayOf(current),
+                  line.charAt(0).toUpperCase() + line.slice(1),
+                ),
+              }
+            : {}),
+          gameActsPending: { ...before, lines: [...before.lines, line].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    return { line, inventory: committed.stacks };
+  }
+
   /** The crew living aboard (everyone in the company not posted to a place), when the company has a ship. */
   const crewAboard = (meta: Record<string, unknown>, player: string | null) => {
     if (!companyHomeShip(meta)) return [];
@@ -736,6 +966,16 @@ export function createGameShips(db: DB) {
         metadata: {
           gameLoyalty: done.book,
           gameShipMutiny: done.held,
+          ...(companyHomeShip(current) && (answered === "brig" || answered === "punish" || answered === "leave")
+            ? {
+                gameShipLog: shipLogWith(
+                  shipLogFromMetadata(current),
+                  companyHomeShip(current)!.id,
+                  day,
+                  `The captain ${done.line}.`,
+                ),
+              }
+            : {}),
           gameActsPending: { ...pending, lines: [...pending.lines, done.line].slice(-60) },
         },
       };

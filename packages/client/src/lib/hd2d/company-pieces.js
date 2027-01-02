@@ -5,7 +5,7 @@
 // origin, its counter to +z; cells w x d are what it blocks.
 import * as THREE from 'three';
 
-export const COMPANY_PIECES = { cart: [3, 2], stall: [3, 2], field: [4, 3], coop: [3, 3], pen: [4, 3], byre: [4, 3], apiary: [3, 2], silkhouse: [3, 3], tank: [3, 3] };
+export const COMPANY_PIECES = { cart: [3, 2], stall: [3, 2], field: [4, 3], coop: [3, 3], pen: [4, 3], byre: [4, 3], apiary: [3, 2], silkhouse: [3, 3], tank: [3, 3], yardgarden: [3, 2], yardbench: [2, 1], yardtable: [3, 2], woodpile: [2, 1] };
 export const PEN_KINDS = new Set(['coop', 'pen', 'byre', 'apiary', 'silkhouse', 'tank']);
 /** Where the animals of a pen stand, in its own measure (x across, z toward its gate), and how many it shows. */
 export const PEN_SPOTS = {
@@ -69,13 +69,26 @@ export function companyPiece(kind, o = {}) {
     box(2.1, .72, .5, is('cyber') ? plain(0x23252f, 0, .4) : is('space') ? plain(0xe4e8ea, 0, .5) : wood, 0, .36, .3); box(2.2, .06, .6, is('cyber', 'space') ? plain(0x8a94a0, 0, .35, .3) : dark, 0, .75, .3); box(1.5, .3, .02, blue, 0, .4, .56); box(1.5, .03, .03, gold, 0, .56, .565); wares(-.98, .98, .78, .32); awning(2.3, 0, 2.0, -.66, 1.66, .72, 9); if (is('cyber', 'space')) box(2.3, .03, .03, glow(0x3a9cff, 1, 2), 0, 1.55, .74);
     crest(0, 2.24, .1, 1.2); for (const s of [-1, 1]) box(.03, .36, .03, post, s * .18, 1.98, .08); lampOn(-.8, 1.42, .5); lampOn(.8, 1.42, .5); box(2.0, .04, .3, wood, 0, 1.05, -.5); for (let i = 0; i < 5; i++) box(.26, .2 + i % 2 * .06, .2, plain([0x8a5a34, 0x3a6a8a, 0xc8a050, 0x6f8a4a, 0x8a3a34][i]), -.78 + i * .39, 1.18, -.5); crate(-.7, -.4); crate(-.3, -.42, .28); sacks(.45, -.4);
   } else if (kind in PEN_LOOKS) { PEN_LOOKS[kind]({ g, kit, is, night, box, cyl, ball, rod, glow, plain, wood, dark, iron, crest, lampOn, o });
-  } else { // a field: rows in turned earth behind a low fence, the crest on its gate post (a growing dome in space)
+  } else if (kind === 'field') { // a field: rows in turned earth behind a low fence, the crest on its gate post (a growing dome in space)
     const soil = plain(is('scrap') ? 0x6a4a30 : 0x4f3522, 0, 1), W = 3.8, D = 2.8; if (is('space')) { box(W, .1, D, plain(0xaab4bc, 0, .5, .2), 0, .05, 0); for (const z of [-.8, 0, .8]) { box(W - .5, .3, .44, plain(0xe4e8ea, 0, .5), 0, .22, z); box(W - .56, .04, .38, soil, 0, .37, z); } const m = new THREE.MeshStandardMaterial({ color: 0xbfe4f0, roughness: .1, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false }), s = new THREE.Mesh(new THREE.CylinderGeometry(D / 2, D / 2, W, 16, 1, true, PI / 2, PI), m); s.rotation.z = PI / 2; s.position.y = .1; g.add(s); for (let i = 0; i < 5; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(D / 2, .035, 5, 18, PI), plain(0xd4dade, 0, .4, .3)); r.rotation.y = PI / 2; r.position.set(-W / 2 + i * W / 4, .1, 0); r.castShadow = true; g.add(r); } box(W, .05, .05, plain(0xd4dade), 0, D / 2 + .1, 0); box(W - .4, .04, .06, glow(0xe0a0ff, .8, 2), 0, 1.2, 0); }
     else { box(W, .06, D, soil, 0, .02, 0); for (let r = 0; r < 5; r++) box(W - .3, .1, .3, plain(is('scrap') ? 0x7a5636 : 0x5f4129, 0, 1), 0, .07, -1.12 + r * .56);
       const f = is('medieval', 'eastern', 'scrap') ? dark : is('cyber') ? iron : plain(0xe8e4da); const run = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / .6); for (let i = 0; i <= n; i++) box(.06, .42, .06, f, x0 + (x1 - x0) * i / n, .21, z0 + (z1 - z0) * i / n); for (const y of [.18, .34]) box(x1 === x0 ? .03 : L, .04, x1 === x0 ? L : .03, f, (x0 + x1) / 2, y, (z0 + z1) / 2); }; run(-1.95, -1.45, 1.95, -1.45); run(-1.95, -1.45, -1.95, 1.45); run(1.95, -1.45, 1.95, 1.45); run(-1.95, 1.45, -.45, 1.45); run(.45, 1.45, 1.95, 1.45); }
     const rows = is('space') ? [-.8, 0, .8] : [-1.12, -.56, 0, .56, 1.12], y0 = is('space') ? .38 : .1; rows.forEach((z, r) => { for (let i = 0; i < 11; i++) { const x = -1.55 + i * .31, k = (r + (is('space') ? 1 : 0)) % 3, j = ((i * 7 + r * 3) % 5) * .012; if (k === 0) { ball(.11 + j, plain(0x5f9a48), x, y0 + .08, z, g, .75); ball(.06, plain(0x8cc060), x, y0 + .14, z); } else if (k === 1) { for (const [a, b] of [[-.05, .03], [.04, -.03], [0, .05]]) box(.022, .4 + j * 3, .022, plain(is('scrap') ? 0xb8953a : 0xcaa844), x + a, y0 + .2, z + b); box(.07, .13, .05, plain(0xe0c060), x, y0 + .42 + j * 2, z); } else { box(.02, .3, .02, plain(0x6a4a2a), x, y0 + .15, z); ball(.09, plain(0x4a8a3c), x, y0 + .2, z); if (i % 2) ball(.045, plain(0xd04030), x + .06, y0 + .2, z + .07); } } });
     if (!is('space')) { box(.05, .9, .05, dark, .55, .45, 1.45); crest(.55, .98, 1.47, .8); // a scarecrow keeps the rows
       box(.04, 1.1, .04, dark, -1.1, .6, -.28); box(.62, .04, .04, dark, -1.1, .86, -.28); box(.26, .36, .14, plain(0x7a4a6a, 0, 1), -1.1, .76, -.28); ball(.11, plain(0xd8c08a, 0, 1), -1.1, 1.12, -.28); cyl(.05, .17, .1, plain(0xb89a50, 0, 1), -1.1, 1.24, -.28); } else crest(0, .9, D / 2 + .02, 1); }
+  // build mode yards (owner 2027-01-02): a vegetable garden, outdoor seats, a woodpile, in the setting's own materials
+  if (kind === 'yardgarden') { const W = 2.7, D = 1.7, edge = is('cyber', 'space') ? plain(0x8a9098, 0, .5, .3) : is('modern', 'twenties') ? plain(0xa8a098, 0, .9) : wood, soil = plain(0x4a3424, 0, 1);
+    box(W, .16, D, soil, 0, .08, 0); for (const z of [-D / 2, D / 2]) box(W + .06, .22, .06, edge, 0, .11, z); for (const x of [-W / 2, W / 2]) box(.06, .22, D, edge, x, .11, 0);
+    const greens = [0x4f8a34, 0x6aa040, 0x3c7a30, 0x88a848]; for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) { const x = -1.1 + i * .44, z = -.5 + r * .5, k = (r * 7 + i * 3) % 4;
+      if (r === 1 && i % 2) ball(.1, plain(0xd8602a, 0, .9), x, .24, z); else ball(.13 + (k % 2) * .03, plain(greens[k], 0, 1), x, .26, z, g, .8); }
+    if (is('medieval', 'eastern', 'scrap', 'twenties')) { box(.05, .5, .05, dark, W / 2 - .12, .35, D / 2 - .1); cyl(.09, .07, .16, iron, W / 2 - .35, .24, D / 2 - .14); } }   // a stake and a watering can
+  if (kind === 'yardbench' || kind === 'yardtable') { const seat = is('cyber', 'space') ? plain(0xd8dce0, 0, .5) : wood, leg = is('cyber', 'space', 'modern') ? iron : dark;
+    const bench = (x, z, L) => { box(L, .06, .34, seat, x, .44, z); for (const s of [-1, 1]) box(.06, .42, .3, leg, x + s * (L / 2 - .1), .21, z); };
+    if (kind === 'yardbench') { bench(0, 0, 1.7); box(1.7, .3, .05, seat, 0, .66, -.16); }
+    else { box(2.1, .06, .8, seat, 0, .74, 0); for (const s of [-1, 1]) box(.08, .72, .7, leg, s * .9, .36, 0); bench(0, -.72, 2.1); bench(0, .72, 2.1); if (!is('space', 'cyber')) { cyl(.1, .08, .18, plain(0xc8a050, 0, .6, .4), -.5, .86, .1); cyl(.1, .08, .18, plain(0xc8a050, 0, .6, .4), .4, .86, -.12); } } }
+  if (kind === 'woodpile') { if (is('cyber', 'space')) { for (let i = 0; i < 3; i++) box(.5, .5, .5, plain([0x5a646e, 0x3a8cff, 0x6a7078][i], i === 1 ? .3 : 0, .5, .3), -.6 + i * .6, .25, 0); }
+    else { box(1.8, .05, .7, dark, 0, .03, 0); for (let r = 0; r < 3; r++) for (let i = 0; i < 6 - r; i++) { const c = cyl(.11, .11, .64, plain([0x8a6038, 0x7a5230, 0x9a6a40][(i + r) % 3], 0, 1), -.7 + i * .25 + r * .12, .16 + r * .19, 0, g, 8); c.rotation.x = Math.PI / 2; }
+      box(.05, .9, .05, dark, -.86, .45, -.3); box(.05, .9, .05, dark, .86, .45, -.3); const roof = box(1.9, .04, .8, dark, 0, .92, -.02); roof.rotation.x = .12; } }
   return g;
 }
 

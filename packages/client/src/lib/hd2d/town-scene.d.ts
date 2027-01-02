@@ -219,6 +219,8 @@ export interface Hd2dBuildState {
   bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
   /** Broken pieces mended since build mode began, paid for at saving. */
   mended: Array<{ type: string; w: number; h: number; made?: string }>;
+  /** The yard's pieces as they will be saved. */
+  yard: string[];
   /** Why the last change was refused: room, door, taken, fixed, full or furnished. */
   why: string | null;
   /** The room being worked on: the picked piece's, else the one the party stands in. */
@@ -242,6 +244,8 @@ export interface Hd2dBuildSave {
   sold: Array<{ type: string; w: number; h: number; flair?: string; broken?: boolean }>;
   bought: Array<{ type: string; quality: "plain" | "fine" | "masterwork" }>;
   mended: Array<{ type: string; w: number; h: number; made?: string }>;
+  /** Set only when the yard changed. */
+  yard?: string[];
   rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null }>;
 }
 export interface Hd2dTownApi {
@@ -250,6 +254,8 @@ export interface Hd2dTownApi {
     turn(): boolean;
     sell(): boolean;
     mend(): boolean;
+    yardAdd(type: string): boolean;
+    yardDrop(index: number): boolean;
     undo(): boolean;
     redo(): boolean;
     stop(save: boolean): Hd2dBuildSave | null;

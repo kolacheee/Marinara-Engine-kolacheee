@@ -1163,6 +1163,7 @@ export function useUpdateWeather() {
       season?: string;
       type?: string;
       spaceTold?: string;
+      story?: string;
     }) => api.post<{ changed: boolean; weather: { type: string; temperature: number } }>("/game/weather/update", data),
     onSuccess: (res, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
