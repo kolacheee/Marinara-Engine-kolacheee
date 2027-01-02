@@ -280,8 +280,9 @@ function CompanyBusinessBook({
     business?.menu ? ("menu" as const) : null,
     business && (business.orders.length || business.sellers.some((s) => s.goods.length)) ? ("supply" as const) : null,
     here && (here.owned || here.herds.length) ? ("animals" as const) : null,
-  ].filter((tab): tab is "menu" | "supply" | "animals" => !!tab);
-  const [picked, setPicked] = useState<"menu" | "supply" | "animals">("menu");
+    view.baths?.some((each) => each.buildingId === buildingId) ? ("baths" as const) : null,
+  ].filter((tab): tab is "menu" | "supply" | "animals" | "baths" => !!tab);
+  const [picked, setPicked] = useState<"menu" | "supply" | "animals" | "baths">("menu");
   if (!tabs.length) return null;
   const tab = tabs.includes(picked) ? picked : tabs[0]!;
   return (
@@ -308,8 +309,60 @@ function CompanyBusinessBook({
         {tab === "animals" ? (
           <CompanyAnimals buildingId={buildingId} view={view} busy={busy} beyond={beyond} send={send} />
         ) : null}
+        {tab === "baths" ? (
+          <CompanyBathRooms buildingId={buildingId} view={view} busy={busy} beyond={beyond} send={send} />
+        ) : null}
       </div>
     </section>
+  );
+}
+/** A bathhouse's bath rooms: what each does, its price, and a button to build it; what the store holds that they use. */
+function CompanyBathRooms({
+  buildingId,
+  view,
+  busy,
+  beyond,
+  send,
+}: {
+  buildingId: string;
+  view: CompanyView;
+  busy: boolean;
+  beyond: (price: number) => boolean;
+  send: Send;
+}) {
+  const { t } = useSettingWords();
+  const here = view.baths?.find((each) => each.buildingId === buildingId);
+  if (!here) return null;
+  const built = (room: string) => here.rooms.some((each) => each.room === room && each.built);
+  return (
+    <div className="gm-bizbaths">
+      <ul className="gm-penlist">
+        {here.rooms.map((each) => (
+          <li key={each.room} className="gm-pencard">
+            <strong>{t(`game.company.baths.${each.room}.name`)}</strong>
+            <p>{t(`game.company.baths.${each.room}.does`)}</p>
+            {each.built ? (
+              <p>{t("game.company.baths.built")}</p>
+            ) : (
+              <button
+                type="button"
+                className="gm-button is-small"
+                disabled={busy || !!each.reason || beyond(each.price)}
+                title={each.reason ? companyReasonWords(t, view, each.reason) : undefined}
+                onClick={() => send({ action: "bath", buildingId, room: each.room })}
+              >
+                {t("game.company.baths.build", { price: worldHomeSaid(each.price, view.company.currency) })}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {built("scented") ? <p>{t("game.company.baths.scents", { count: here.scents })}</p> : null}
+      {built("sauna") && !here.powered ? <p>{t("game.company.baths.firewood", { count: here.firewood })}</p> : null}
+      {here.lastDay && (here.lastDay.scented || here.lastDay.private) ? (
+        <p>{t("game.company.baths.lastDay", { scented: here.lastDay.scented, private: here.lastDay.private })}</p>
+      ) : null}
+    </div>
   );
 }
 /** A business's menu: each dish as a card with its stock, sales, tastes and how interested regulars still are;

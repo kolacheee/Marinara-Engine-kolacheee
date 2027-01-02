@@ -165,6 +165,10 @@ export interface CompanyBuilding extends WorldHome {
   handsDay?: number;
   /** Customers served on its last day open: how many the 3D rooms show at the tables. */
   lastServed?: number;
+  /** Bath rooms bought for a bathhouse (game-business-baths.ts). */
+  baths?: string[];
+  /** What those rooms did on its last day open, for the business panel. */
+  bathDay?: { scented: number; private: number; sauna: boolean };
   /** Its menu, specials, signature and what its regulars have tired of (game-business-menu.ts). */
   menu?: CompanyMenu;
   /** Ingredients it keeps in stock by buying them each morning (game-business-supply.ts), and the last day bought. */
@@ -578,6 +582,8 @@ export const companyBuildingId = worldHomeStoreKey;
 /** What the company keeps of a building beyond the home record: its business, growth, lights and animals. */
 export const COMPANY_BUILDING_KEPT = [
   "trade",
+  "baths",
+  "bathDay",
   "tradeName",
   "standing",
   "buyIn",
