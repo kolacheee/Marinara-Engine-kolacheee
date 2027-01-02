@@ -449,7 +449,24 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
       );
       for (const room of sleep.rooms) assert.ok(deck.berths.includes(room.id), `${hull.id}: ${room.id} has a cabin`);
       assert.equal(deck.names.length, deck.rooms.length);
-      assert.ok(deck.width <= 32, `${hull.id}: ${deck.width} wide`);
+      // the biggest hulls (a galleon, a cruiser) run longest, with their sick bay, mess, chart room and heads
+      assert.ok(deck.width <= 40, `${hull.id}: ${deck.width} wide`);
+      // below deck there is a stove to cook at and the works to run the ship, each a post; a mess from a middling ship up
+      const posts = new Set((deck.fittings ?? []).map((f) => f.post).filter(Boolean));
+      assert.ok(posts.has("cook") && posts.has("repair"), `${hull.id}: a galley stove and a bench below`);
+      assert.ok(
+        posts.has(
+          line === "space"
+            ? "lifesupport"
+            : line === "sail" || line === "longship" || line === "dhow" || line === "eastern"
+              ? "pumps"
+              : "engine",
+        ),
+        `${hull.id}: the works below`,
+      );
+      assert.ok(!deck.furniture.some((p) => p.kind === "hearth"), `${hull.id}: no stone hearth aboard`);
+      if (hull.size >= 2)
+        assert.ok(deck.rooms.length >= 6 && deck.names.some((n) => /Mess|lounge/.test(n)), `${hull.id}: a mess`);
       assert.equal(
         deck.era,
         line === "space" ? "space" : ["steam", "motor", "scrap"].includes(line) ? "engine" : "sea",

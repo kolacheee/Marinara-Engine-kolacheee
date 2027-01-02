@@ -27,11 +27,47 @@ export interface ShipDeck extends WorldInterior {
 const OLD_LINES: readonly ShipLine[] = ["sail", "longship", "dhow", "eastern"];
 const WORDS: Record<
   "sea" | "engine" | "space",
-  { passage: string; galley: string; hold: string; works: string; sick: string }
+  {
+    passage: string;
+    galley: string;
+    hold: string;
+    works: string;
+    sick: string;
+    mess: string;
+    chart: string;
+    heads: string;
+  }
 > = {
-  sea: { passage: "Lower deck", galley: "Galley", hold: "Hold", works: "Magazine and pumps", sick: "Sick bay" },
-  engine: { passage: "Passage", galley: "Galley", hold: "Hold", works: "Engine room", sick: "Sick bay" },
-  space: { passage: "Corridor", galley: "Galley", hold: "Cargo bay", works: "Engineering", sick: "Medbay" },
+  sea: {
+    passage: "Lower deck",
+    galley: "Galley",
+    hold: "Hold",
+    works: "Magazine and pumps",
+    sick: "Sick bay",
+    mess: "Mess",
+    chart: "Chart room",
+    heads: "Heads",
+  },
+  engine: {
+    passage: "Passage",
+    galley: "Galley",
+    hold: "Hold",
+    works: "Engine room",
+    sick: "Sick bay",
+    mess: "Mess",
+    chart: "Chart room",
+    heads: "Washroom",
+  },
+  space: {
+    passage: "Corridor",
+    galley: "Galley",
+    hold: "Cargo bay",
+    works: "Engineering",
+    sick: "Medbay",
+    mess: "Crew lounge",
+    chart: "Briefing room",
+    heads: "Washroom",
+  },
 };
 
 /** The deck below of a company's ship. */
@@ -55,14 +91,22 @@ export function shipDeck(ship: GameShip): ShipDeck {
     // a big ship has a sick bay: the surgeon's cot and chest
     ...(hull.size >= 3 ? [{ w: 3, name: words.sick, berth: null, use: "back" as const, beds: 0 }] : []),
     { w: 4 + Math.floor(hull.size / 2), name: words.galley, berth: null, use: "back", beds: 0 },
+    // life aboard (the owner 2027-01-02 asked for a mess and leisure room and agreed the rest): a mess from a middling
+    // ship up (with a shrine in its corner on the biggest), a chart room on a big one; the heads go beside the works
+    // below, and the hold is the stores. Build mode can give any of them another use
+    ...(hull.size >= 2
+      ? [{ w: hull.size >= 4 ? 5 : 4, name: words.mess, berth: null, use: "main" as const, beds: 0 }]
+      : []),
+    ...(hull.size >= 3 ? [{ w: 3, name: words.chart, berth: null, use: "main" as const, beds: 0 }] : []),
   ];
+  const headsW = hull.size >= 3 ? 2 : 0;
   // the works below the waterline: the pumps and the magazine on a wooden ship, the engine room on a steamer or a
   // motor ship, engineering on a starship
   const worksW = 4 + Math.floor(hull.size / 2);
   const crewW = crewBeds ? Math.max(3, Math.ceil(bunks / 2) + 1) : 0;
   const holdW = 3 + hull.size;
   const topW = top.reduce((sum, room) => sum + room.w, 0) + top.length - 1;
-  const bottomW = (crewW ? crewW + 1 : 0) + 1 + 1 + holdW + 1 + worksW;
+  const bottomW = (crewW ? crewW + 1 : 0) + 1 + 1 + holdW + 1 + worksW + (headsW ? headsW + 1 : 0);
   const inner = Math.max(topW, bottomW);
   // the last room of the shorter row takes up the rest
   if (topW < inner) top[top.length - 1]!.w += inner - topW;
@@ -102,7 +146,26 @@ export function shipDeck(ship: GameShip): ShipDeck {
     berths.push(room.berth);
     const door = x + 1;
     ground[at(door, PASSAGE - 1)] = "d";
-    if (room.name === words.sick) {
+    if (room.name === words.mess) {
+      // benches along the back wall and a long table, a shelf of cups and the crew's games
+      put(x + 1, TOP, "bench");
+      put(x + 2, TOP, "bench");
+      put(x + 1, TOP + 1, "longtable");
+      put(x + 2, TOP + 1, "longtable");
+      put(x + 3, TOP, "shelf");
+      put(x + 3, TOP + 1, "chair");
+      if (room.w >= 5) {
+        // the shrine in the far corner: an altar and its lamp
+        put(x + 4, TOP, "altar");
+        put(x + 4, TOP + 1, "lamp");
+      }
+    } else if (room.name === words.chart) {
+      put(x, TOP, "bookshelf");
+      put(x + 1, TOP, "desk");
+      put(x + 1, TOP + 1, "chair");
+      put(x + 2, TOP, "drawers");
+      fittings.push({ x: x + 2, y: TOP + 1, kind: "charttable", post: "command", face: "s" });
+    } else if (room.name === words.sick) {
       // the surgeon's cot (no one's bed: it is not counted among the berths) and chest
       fittings.push({ x, y: TOP, kind: "sickbed", face: "s", long: 2 });
       fittings.push({ x: x + 2, y: TOP, kind: "medchest", post: "medic", face: "s", stand: { x: x + 2, y: TOP + 1 } });
@@ -217,6 +280,19 @@ export function shipDeck(ship: GameShip): ShipDeck {
       stand: { x: wx + W - 2, y: B + 1 },
     });
     fix({ x: wx, y: B + 4, kind: "workbench", post: "repair", face: "n", stand: { x: wx, y: B + 3 } });
+  }
+
+  // the heads past the works: two seats and a washstand
+  if (headsW) {
+    const hx = wx + W + 1;
+    floor(hx, B, headsW, 5);
+    rooms.push({ x: hx, y: B, w: headsW, h: 5, use: "back" });
+    names.push(words.heads);
+    berths.push(null);
+    ground[at(hx, B - 1)] = "d";
+    fix({ x: hx + 1, y: B + 1, kind: "privy", face: "e" });
+    fix({ x: hx + 1, y: B + 3, kind: "privy", face: "e" });
+    fix({ x: hx, y: B + 4, kind: "washstand", face: "n" });
   }
 
   const laid: Omit<ShipDeck, "belongings"> = {

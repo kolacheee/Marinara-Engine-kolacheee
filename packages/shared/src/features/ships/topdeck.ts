@@ -63,6 +63,10 @@ export type ShipFittingKind =
   | "lifesupport"
   | "medchest"
   | "sickbed"
+  // life aboard: the chart table, the heads' seats and the washstand
+  | "charttable"
+  | "privy"
+  | "washstand"
   // what the crew lives with on deck: the compass by the wheel, the bell, the drinking cask, a bench, the hen coop, stern
   // lanterns, pin rails at the masts, lifebuoys and deck chairs on a steamer, a brazier and a tarp on a scrap craft, a
   // drinks station on a bridge
