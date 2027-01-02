@@ -99,6 +99,8 @@ export interface Dungeon3dOptions {
   hoard?: boolean;
   /** Rooms (by index) that are pitch dark: no lit fitting in them (dungeon step 7). */
   dark?: readonly number[];
+  /** Rooms (by index) full of bad air, drawn with a low haze (dungeon step 7). */
+  gas?: readonly number[];
   gather?: readonly Dungeon3dNode[];
   low?: boolean;
   /** Draw everything whatever the machine: for films and pictures. */

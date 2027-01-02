@@ -721,6 +721,9 @@ export async function mountDungeon3d(host, opts) {
   else if (high.length) { const built = applyCut; applyCut = (cut, at) => { built(cut, at); for (const h of high) squash(h, squashes(h, cut) && (!at || Math.abs(h.x - at.x) <= 3)); }; }
 
   // ---------- light ----------
+  /* dungeon step 7: bad air hangs in its room as a low greenish haze, thicker near the floor */
+  for (const i of opts.gas || []) { const r = map.rooms?.[i]; if (!r) continue; for (const [h, o] of [[.3, .13], [.7, .09], [1.1, .06]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w - .1, r.h - .1), new THREE.MeshBasicMaterial({ color: 0x7e9c4a, transparent: true, opacity: o, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(r.x + r.w / 2, h, r.y + r.h / 2); m.renderOrder = 3; m.userData.noShadow = true; m.userData.noCut = true; scene.add(m); }
+    for (let k = 0; k < Math.min(14, r.w * r.h); k++) { const p = new THREE.Mesh(new THREE.SphereGeometry(.35 + hash(i, k, 971) * .3, 8, 6), new THREE.MeshBasicMaterial({ color: 0x8aa858, transparent: true, opacity: .16, depthWrite: false })); p.scale.y = .45; p.position.set(r.x + .4 + hash(k, i, 972) * (r.w - .8), .3 + hash(i, k, 973) * .6, r.y + .4 + hash(k, i, 974) * (r.h - .8)); p.userData.noShadow = true; p.userData.noCut = true; scene.add(p); } }
   const { hangers } = dressVariant({ scene, map, G, solid, P, hash, addLight, variant: map.look ? null : sub.variant, wh: look.wh || WH, cave: !!look.cave }); if (typeof window !== "undefined") window.__hangers = hangers;
   scene.add(new THREE.HemisphereLight(look.amb[0], look.amb[1], look.amb[2] * (map.drawnProps && !look.land ? 3.6 : 2.4)));
   scene.add(new THREE.AmbientLight(look.amb[0], look.amb[2] * .8));

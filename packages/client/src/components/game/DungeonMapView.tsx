@@ -1364,6 +1364,7 @@ export function DungeonMapView({
             things={things3d}
             hoard={data?.hoard}
             dark={kept.hazards?.filter((hazard) => hazard.kind === "dark" && !hazard.gone).map((hazard) => hazard.room)}
+            gas={kept.hazards?.filter((hazard) => hazard.kind === "gas" && !hazard.gone).map((hazard) => hazard.room)}
             gather={data?.gather}
             onApi={(api) => {
               api3d.current = api;
