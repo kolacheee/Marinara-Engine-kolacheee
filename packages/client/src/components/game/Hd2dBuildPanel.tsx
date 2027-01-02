@@ -14,6 +14,10 @@ import {
   buildingCataloguePiece,
   buildingPiecePrice,
   buildingPieceMendPrice,
+  BUILDING_YARD,
+  BUILDING_YARD_MOST,
+  buildingYardPrice,
+  type BuildingYardPiece,
   worldHomeSaid,
   type BuildingCatalogueGroup,
   type BuildingPieceQuality,
@@ -50,6 +54,7 @@ export function Hd2dBuildPanel({
   const [group, setGroup] = useState<BuildingCatalogueGroup>("beds");
   const [type, setType] = useState("bed");
   const [quality, setQuality] = useState<BuildingPieceQuality>("plain");
+  const [yardKind, setYardKind] = useState<BuildingYardPiece>("yardbench");
   const picked = state.selected;
   const room = state.room;
   const food = furnish?.dayFood ?? 0;
@@ -253,6 +258,40 @@ export function Hd2dBuildPanel({
           {pending ? <p className="gm-muted">{t("game.town3d.build.building", { count: pending })}</p> : null}
         </>
       ) : null}
+
+      <h4>{t("game.town3d.build.yardTitle")}</h4>
+      <p className="gm-muted">{t("game.town3d.build.yardHelp")}</p>
+      <div style={row}>
+        {state.yard.map((kind, i) => (
+          <button key={`${kind}-${i}`} type="button" className="gm-button is-small" disabled={busy} onClick={() => build?.yardDrop(i)}>
+            {t("game.town3d.build.yardDrop", { name: t(`game.town3d.build.yards.${kind}`) })}
+          </button>
+        ))}
+        {!state.yard.length ? <span className="gm-muted">{t("game.town3d.build.yardNone")}</span> : null}
+      </div>
+      <div style={row}>
+        <select
+          className="gm-select"
+          aria-label={t("game.town3d.build.yardTitle")}
+          value={yardKind}
+          onChange={(e) => setYardKind(e.target.value as BuildingYardPiece)}
+        >
+          {(Object.keys(BUILDING_YARD) as BuildingYardPiece[]).map((k) => (
+            <option key={k} value={k}>
+              {t(`game.town3d.build.yards.${k}`)}
+              {food ? ` (${said(buildingYardPrice(k, food))})` : ""}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="gm-button is-small"
+          disabled={busy || state.yard.length >= BUILDING_YARD_MOST}
+          onClick={() => build?.yardAdd(yardKind)}
+        >
+          {t("game.town3d.build.yardAdd")}
+        </button>
+      </div>
 
       {state.bought.length ? (
         <p className="gm-muted">{t("game.town3d.build.bill", { count: state.bought.length, price: said(bill) })}</p>
