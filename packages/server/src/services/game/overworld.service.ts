@@ -73,6 +73,7 @@ import {
   worldRoadTo,
   worldLandEntered,
   worldLandNamed,
+  worldAdrift,
   worldOutDays,
   worldOutSite,
   worldToldInTown,
@@ -563,6 +564,8 @@ export function createOverworld(db: DB) {
       : null;
   };
 
+  const adriftAt = (world: GameWorld, name: string | null | undefined): boolean =>
+    world.kit.scale === "sector" && !!name && worldAdrift(name) && !worldPlaceByName(world.world, name);
   const overworldPlace = async (chatId: string, meta: Record<string, unknown>, world: GameWorld) => {
     const replies = await gameRepliesBefore(db, chatId);
     // Homes bought at a door count from the moment they are paid for, before a reply tells them (fork).
@@ -593,7 +596,11 @@ export function createOverworld(db: DB) {
     const listed = worldLastListedPlace(world, present, replies.scoped);
     // (or where the reply said it lies outside the town that lists it: Pathfinder playtest N56, 2026-12-31)
     const outAt = !!told?.out && !!roam?.place && roam.place === told.name;
-    const at = roam && (outAt || listed.since.has((roam.place ?? "").toLowerCase())) ? { x: roam.x, y: roam.y } : null;
+    // (or a made-up stretch of space, which the story's map had put under the colony the ship last left: space weather
+    // recheck, 2027-01-02)
+    const adrift = adriftAt(world, told?.name);
+    const at =
+      roam && (outAt || adrift || listed.since.has((roam.place ?? "").toLowerCase())) ? { x: roam.x, y: roam.y } : null;
     // Told as outside the settlement and not on the map: near the town, and in none of its beds.
     const toldAt = told?.out && told.name ? worldPlaceByName(world.world, told.name) : undefined;
     const out =
@@ -3692,7 +3699,7 @@ export function createOverworld(db: DB) {
         told?.name &&
         (worldLandNamed(world, told.name) ||
           (!worldPlaceByName(world.world, told.name) &&
-            (worldOutSite(told.name) || !worldAddedPlace(world, present, told.name))))
+            (adriftAt(world, told.name) || worldOutSite(told.name) || !worldAddedPlace(world, present, told.name))))
           ? { spot: told.name }
           : {}),
         // Who can be asked to do the work, with what each has practised (life skills, phase 9).
