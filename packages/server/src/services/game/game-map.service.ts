@@ -123,7 +123,7 @@ import {
   gameRadiationAfter,
   gameRadiationNow,
   gameRadiationStage,
-  gameToldOutside,
+  gamePartyOutside,
   gameWeatherNow,
 } from "./world-weather.service.js";
 
@@ -441,6 +441,9 @@ export function createGamePlaces(db: DB) {
     if (action === "arrive" || action === "time") {
       const latest = (await createGameStateStorage(db).getLatest(chatId)) as { location?: string | null } | null;
       if (latest?.location) location = latest.location;
+      // a trip is made aboard: nobody is still out on the hull
+      if (action === "arrive" && parseMeta(chat.metadata).gameOutside)
+        await chats.patchMetadata(chatId, { gameOutside: false });
     }
 
     const meta = parseMeta(chat.metadata);
@@ -464,7 +467,16 @@ export function createGamePlaces(db: DB) {
       weather = await gameWeatherNow(db, chatId, meta, { location, wanted, story });
     }
     // a reply that had the party outside in a flare or a radiation belt adds to its dose (owner 2027-01-02)
-    const dose = story ? gameRadiationAfter(meta, weather.type, gameToldOutside(story)) : null;
+    // (out is read from the player's line and the reply, and stays until they come back in)
+    let dose: ReturnType<typeof gameRadiationAfter> = null;
+    if (story) {
+      const said = (await chats.listMessages(chatId).catch(() => []))
+        .filter((message) => message.role === "user")
+        .at(-1)?.content;
+      const outside = gamePartyOutside(typeof said === "string" ? said : "", story, meta.gameOutside === true);
+      if (outside !== (meta.gameOutside === true)) await chats.patchMetadata(chatId, { gameOutside: outside });
+      dose = gameRadiationAfter(meta, weather.type, outside);
+    }
     let radiation: { stage: number; rose: boolean } | undefined;
     if (dose) {
       const before = gameRadiationStage(gameRadiationNow(meta));
