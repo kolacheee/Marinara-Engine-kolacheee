@@ -6,6 +6,7 @@
 // Pure: the same ship gives the same deck.
 import type { WorldFurniture, WorldInterior, WorldInteriorRoom } from "../world/interior.js";
 import { shipBelongings, type ShipBelonging } from "./belongings.js";
+import type { ShipFitting } from "./topdeck.js";
 import { shipSleepSpace } from "./berths.js";
 import { shipHullClass, type GameShip, type ShipLine } from "./ships.js";
 
@@ -18,13 +19,19 @@ export interface ShipDeck extends WorldInterior {
   era: "sea" | "engine" | "space";
   /** The crew's belongings about it (belongings.ts): the fit-out's, or, in a room a member styled, theirs. */
   belongings: ShipBelonging[];
+  /** What the ship runs on, below deck (the owner 2027-01-02: believable fittings the crew work at): the galley's
+   *  stove, the pumps and the magazine, the engine room or the power core, the sick bay. Each a work post. */
+  fittings: ShipFitting[];
 }
 
 const OLD_LINES: readonly ShipLine[] = ["sail", "longship", "dhow", "eastern"];
-const WORDS: Record<"sea" | "engine" | "space", { passage: string; galley: string; hold: string }> = {
-  sea: { passage: "Lower deck", galley: "Galley", hold: "Hold" },
-  engine: { passage: "Passage", galley: "Galley", hold: "Hold" },
-  space: { passage: "Corridor", galley: "Galley", hold: "Cargo bay" },
+const WORDS: Record<
+  "sea" | "engine" | "space",
+  { passage: string; galley: string; hold: string; works: string; sick: string }
+> = {
+  sea: { passage: "Lower deck", galley: "Galley", hold: "Hold", works: "Magazine and pumps", sick: "Sick bay" },
+  engine: { passage: "Passage", galley: "Galley", hold: "Hold", works: "Engine room", sick: "Sick bay" },
+  space: { passage: "Corridor", galley: "Galley", hold: "Cargo bay", works: "Engineering", sick: "Medbay" },
 };
 
 /** The deck below of a company's ship. */
@@ -45,16 +52,22 @@ export function shipDeck(ship: GameShip): ShipDeck {
   const height = BOTTOM + 6;
   const top: Array<{ w: number; name: string; berth: string | null; use: WorldInteriorRoom; beds: number }> = [
     ...cabins.map((room) => ({ w: 3, name: room.label, berth: room.id, use: "sleep" as const, beds: room.beds })),
+    // a big ship has a sick bay: the surgeon's cot and chest
+    ...(hull.size >= 3 ? [{ w: 3, name: words.sick, berth: null, use: "back" as const, beds: 0 }] : []),
     { w: 4 + Math.floor(hull.size / 2), name: words.galley, berth: null, use: "back", beds: 0 },
   ];
+  // the works below the waterline: the pumps and the magazine on a wooden ship, the engine room on a steamer or a
+  // motor ship, engineering on a starship
+  const worksW = 4 + Math.floor(hull.size / 2);
   const crewW = crewBeds ? Math.max(3, Math.ceil(bunks / 2) + 1) : 0;
   const holdW = 3 + hull.size;
   const topW = top.reduce((sum, room) => sum + room.w, 0) + top.length - 1;
-  const bottomW = (crewW ? crewW + 1 : 0) + 1 + 1 + holdW;
+  const bottomW = (crewW ? crewW + 1 : 0) + 1 + 1 + holdW + 1 + worksW;
   const inner = Math.max(topW, bottomW);
   // the last room of the shorter row takes up the rest
   if (topW < inner) top[top.length - 1]!.w += inner - topW;
   const hold = holdW + (inner - bottomW > 0 ? inner - bottomW : 0);
+  const fittings: ShipFitting[] = [];
   const width = inner + 2;
 
   const ground = Array.from({ length: width * height }, () => "#");
@@ -89,7 +102,11 @@ export function shipDeck(ship: GameShip): ShipDeck {
     berths.push(room.berth);
     const door = x + 1;
     ground[at(door, PASSAGE - 1)] = "d";
-    if (room.use === "sleep") {
+    if (room.name === words.sick) {
+      // the surgeon's cot (no one's bed: it is not counted among the berths) and chest
+      fittings.push({ x, y: TOP, kind: "sickbed", face: "s", long: 2 });
+      fittings.push({ x: x + 2, y: TOP, kind: "medchest", post: "medic", face: "s", stand: { x: x + 2, y: TOP + 1 } });
+    } else if (room.use === "sleep") {
       // a bed against each side wall, head to the back wall; a lone bed leaves room for a desk and a chair
       put(x, TOP, "bed");
       put(x, TOP + 1, "bed");
@@ -101,10 +118,17 @@ export function shipDeck(ship: GameShip): ShipDeck {
         put(x + 2, TOP + 1, "chair");
       }
     } else {
-      // the galley: its stove (a hearth on old ships) and shelves against the back wall, a table to eat at
-      const cook: WorldFurniture = era === "sea" ? "hearth" : "counter";
-      put(x + 2, TOP, cook);
-      put(x + 3, TOP, cook);
+      // the galley: the ship's stove (an iron range, a galley unit aboard a starship; never a stone hearth), the cook's
+      // room before it, shelves against the back wall, a table to eat at
+      fittings.push({
+        x: x + 2,
+        y: TOP,
+        kind: "stove",
+        post: "cook",
+        face: "s",
+        long: 2,
+        stand: { x: x + 2, y: TOP + 1 },
+      });
       if (room.w > 4) put(x + room.w - 1, TOP, "shelf");
       put(x + 2, TOP + 2, "longtable");
       put(x + 3, TOP + 2, "longtable");
@@ -146,6 +170,55 @@ export function shipDeck(ship: GameShip): ShipDeck {
     put(holdX + dx, BOTTOM + 4, dx % 3 === 1 ? "barrel" : "crate");
   }
 
+  // the works, past the hold: each fitting against a wall, the way in from the door kept clear
+  const wx = holdX + hold + 1;
+  const W = worksW;
+  const B = BOTTOM;
+  floor(wx, B, W, 5);
+  rooms.push({ x: wx, y: B, w: W, h: 5, use: "back" });
+  names.push(words.works);
+  berths.push(null);
+  ground[at(wx + 1, B - 1)] = "d";
+  const fix = (f: ShipFitting) => fittings.push(f);
+  if (era === "sea") {
+    fix({ x: wx, y: B + 3, kind: "pump", post: "pumps", face: "e", stand: { x: wx + 1, y: B + 3 } });
+    for (const [px, py] of [
+      [wx + W - 1, B],
+      [wx + W - 1, B + 1],
+      [wx + W - 2, B],
+    ] as const)
+      fix({ x: px, y: py, kind: "powder" });
+    fix({ x: wx + W - 1, y: B + 4, kind: "shotrack" });
+    fix({ x: wx + W - 3, y: B + 4, kind: "workbench", post: "repair", face: "n", stand: { x: wx + W - 3, y: B + 3 } });
+  } else if (era === "engine") {
+    const steam = hull.line === "steam";
+    fix({
+      x: wx + 1,
+      y: B + 2,
+      kind: steam ? "boiler" : "engine",
+      post: "engine",
+      face: "s",
+      long: 2,
+      stand: { x: wx + 1, y: B + 3 },
+    });
+    if (steam && W >= 5)
+      fix({ x: wx + 3, y: B + 2, kind: "engine", post: "engine", face: "s", long: 2, stand: { x: wx + 3, y: B + 3 } });
+    for (const py of [B, B + 1]) fix({ x: wx + W - 1, y: py, kind: steam ? "coal" : "fueldrum" });
+    fix({ x: wx, y: B + 4, kind: "workbench", post: "repair", face: "n", stand: { x: wx, y: B + 3 } });
+    fix({ x: wx + W - 1, y: B + 4, kind: "pump", post: "pumps", face: "n" });
+  } else {
+    fix({ x: wx + 2, y: B + 2, kind: "core", post: "engine", stand: { x: wx + 1, y: B + 2 } });
+    fix({
+      x: wx + W - 1,
+      y: B + 1,
+      kind: "lifesupport",
+      post: "lifesupport",
+      face: "e",
+      stand: { x: wx + W - 2, y: B + 1 },
+    });
+    fix({ x: wx, y: B + 4, kind: "workbench", post: "repair", face: "n", stand: { x: wx, y: B + 3 } });
+  }
+
   const laid: Omit<ShipDeck, "belongings"> = {
     buildingId: `ship:${ship.id}`,
     use: "home",
@@ -161,6 +234,7 @@ export function shipDeck(ship: GameShip): ShipDeck {
     names,
     berths,
     era,
+    fittings,
   };
   return { ...laid, belongings: shipBelongings(laid, era) };
 }

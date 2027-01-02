@@ -31,7 +31,7 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
   // and every room decked (plank or plate, interior3d.js inShip)
   plan.aboard = deck.era || 'sea';
   plan.noGangplank = true;   // the way ashore is a rope ladder down to the ship's boat (ship-fittings.js addHull)
-  const top = !!deck.fittings;
+  const top = !!deck.open;
   if (top) {
     // the top deck (topdeck.ts): the weather deck open to the sky inside its bulwarks; a wheelhouse or a bridge roofed,
     // windowed on the open air
@@ -66,10 +66,10 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
   if (rise) I.levels.get(0).segs.push(...deckBreaks(deck, { cell: cellW }));
   { const cell = (x, y) => [x - x0 + .5, I.Di - (bottom - y) - .5], L = I.levels.get(0);
     for (const [x, y] of addClutter(I.scene, flaired.size ? { ...deck, belongings: (deck.belongings || []).filter((b) => b.own || !flaired.has(roomAt(b.x - x0, bottom - b.y))) } : deck, { cell, era: plan.aboard, lift }).blocks) L.block.add(`${x - x0},${bottom - y}`); }
-  if (top) { const cell = (x, y) => [x - x0 + .5, I.Di - (bottom - y) - .5], cells = [];
+  if (deck.fittings?.length) { const cell = (x, y) => [x - x0 + .5, I.Di - (bottom - y) - .5], cells = [];
     for (let y = 0; y < deck.height; y++) for (let x = 0; x < deck.width; x++) if (deck.ground[y * deck.width + x] !== '#') cells.push(cell(x, y));
     const made = addFittings(I.scene, deck, { cell, cells, era: plan.aboard, lift }); const L = I.levels.get(0); talls = made.talls;
-    for (const [x, y] of made.blocks) L.block.add(`${x - x0},${bottom - y}`); hatchAt = [deck.hatch.x - x0, bottom - deck.hatch.y]; }
+    for (const [x, y] of made.blocks) L.block.add(`${x - x0},${bottom - y}`); if (top) hatchAt = [deck.hatch.x - x0, bottom - deck.hatch.y]; }
   const W = makeWalk(I, tex, { blob, sheets, day: !dark, ...(rise && { rise }) });
   W.enter();
   host.__deckWalk = { walkTo: (x, y) => W.walkTo(x, y), hatch: () => hatchAt, zoom: (z) => { zEff = z; } };   // for the browser checks (scripts drive the walk)

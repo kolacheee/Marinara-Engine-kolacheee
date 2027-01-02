@@ -10,7 +10,23 @@ import { shipHullClass, type GameShip } from "./ships.js";
 /** What a hand does at a fitting: steers, works the sails, pulls an oar, keeps watch, serves the guns, works the
  *  anchor, minds the engine, watches the scopes, keeps the radio, or commands. */
 export type ShipWorkPost =
-  "helm" | "sails" | "oars" | "lookout" | "guns" | "anchor" | "engine" | "sensors" | "comms" | "command";
+  | "helm"
+  | "sails"
+  | "oars"
+  | "lookout"
+  | "guns"
+  | "anchor"
+  | "engine"
+  | "sensors"
+  | "comms"
+  | "command"
+  // below deck (interior.ts): the cook at the stove, the pumps, the carpenter's or engineer's bench, the sick bay, the
+  // air plant
+  | "cook"
+  | "pumps"
+  | "repair"
+  | "medic"
+  | "lifesupport";
 
 export type ShipFittingKind =
   | "mast"
@@ -31,6 +47,22 @@ export type ShipFittingKind =
   | "steeringoar"
   | "tiller"
   | "oarbench"
+  // below deck (interior.ts): the galley's stove, the bilge pump, the magazine's powder and shot, the carpenter's or
+  // engineer's bench, a steamer's boiler and engine and coal bunker, a motor ship's engine and fuel, a starship's power
+  // core and air plant, the surgeon's chest
+  | "stove"
+  | "pump"
+  | "powder"
+  | "shotrack"
+  | "workbench"
+  | "boiler"
+  | "engine"
+  | "coal"
+  | "fueldrum"
+  | "core"
+  | "lifesupport"
+  | "medchest"
+  | "sickbed"
   // what the crew lives with on deck: the compass by the wheel, the bell, the drinking cask, a bench, the hen coop, stern
   // lanterns, pin rails at the masts, lifebuoys and deck chairs on a steamer, a brazier and a tarp on a scrap craft, a
   // drinks station on a bridge
