@@ -537,16 +537,22 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // town's trades within the compounds.
   const HOLD = XK?.name === 'fallen' ? (() => { const rh = rngOf(seed * 733 + 5), rk = P.rank | 0;
     const cx0 = Math.round(P.mx > 0 && P.mx < MW ? P.mx + 1 : MW / 2), cy0 = Math.round(P.ey > 0 && P.ey < MH ? P.ey : MH / 2);
-    const comps = [{ cx: cx0, cy: cy0, r: 4 + Math.min(2, rk) }], want = 1 + Math.min(2, rk);
+    // the world's own groups where the story has them (survivors.ts, opts.crews): the market's compound is the biggest group
+    // that trades, the rest by size; a large group's walls take in far more of the streets, a band's few houses
+    const CR = (opts.crews || []).slice().sort((a, b) => b.size - a.size), tr = CR.findIndex((c) => c.temper === 'friendly' || c.temper === 'wary');
+    if (tr > 0) CR.unshift(CR.splice(tr, 1)[0]);
+    const rOf = (c) => (c.size >= 80 ? 6 : c.size >= 50 ? 5 : c.size >= 20 ? 4 : 3);
+    const walled = CR.filter((c, i) => i === 0 || c.size >= 12);   // a band of a handful holds a boarded house, not a walled compound
+    const comps = [{ cx: cx0, cy: cy0, r: CR[0] ? Math.max(4, rOf(CR[0])) : 4 + Math.min(2, rk) }], want = walled.length ? Math.min(walled.length, 2 + Math.min(2, rk)) : 1 + Math.min(2, rk);
     const cand = lots.filter((L) => !dropLot.has(L.id)).map((L) => [Math.round(L.x + L.w / 2), Math.round(L.y + L.d / 2), rh()]).sort((a, b) => a[2] - b[2]);
-    for (const [x, y] of cand) { if (comps.length >= want) break; const r = 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
+    for (const [x, y] of cand) { if (comps.length >= want) break; const r = walled[comps.length] ? rOf(walled[comps.length]) : 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
       if (comps.some((c) => Math.max(Math.abs(c.cx - x), Math.abs(c.cy - y)) < c.r + r + 6)) continue; comps.push({ cx: x, cy: y, r }); }
     const st0 = Math.floor(rh() * 3); comps.forEach((c, i) => { c.style = (st0 + i) % 3; });   // 0 containers, 1 bus hulks, 2 sandbags and wire: no two groups alike
     // each group its own name and temper (the owner 2027-01-02: some hostile to outsiders, some friendly, some who raid the others);
     // the market's group trades, so it lets strangers in; the story is told which group the person the party walks up to is with
     const NAMES = ['the Depot crew', 'the Mall folk', 'the Saint Jude\'s people', 'the Rail Yard', 'the Red Hands', 'the Tower lot', 'the School camp', 'the Dogs', 'the Garden', 'the Fire Hall'];
     const TEMPER = { friendly: 'who take in strangers and trade with anyone', wary: 'who let strangers in only after questions and a search', hostile: 'who turn outsiders away at gunpoint', raiders: 'who raid other survivors for food and fuel' };
-    const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; c.words = c.name + ', ' + TEMPER[c.temper]; });
+    const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; const W = walled[i]; if (W) { c.name = W.name; c.temper = TEMPER[W.temper] ? W.temper : c.temper; c.crew = W; } c.words = c.name + ', ' + TEMPER[c.temper] + (W?.leader ? `, led by ${W.leader}` : ''); });
     const groupAt = (x, y) => comps.find((c) => Math.abs(Math.floor(x) - c.cx) <= c.r + 1 && Math.abs(Math.floor(y) - c.cy) <= c.r + 1)?.words ?? null;
     const inside = (x, y) => comps.some((c) => Math.abs(Math.floor(x) - c.cx) <= c.r && Math.abs(Math.floor(y) - c.cy) <= c.r);
     const lotIn = (L) => inside(L.x + L.w / 2, L.y + L.d / 2);
@@ -554,6 +560,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const band = new Set(out.filter((L) => L.w >= 2).slice(0, 2 + rk).map((L) => L.id));
     const loner = new Set(out.filter((L) => !band.has(L.id) && ['common', 'rich', 'ware', 'craft'].includes(L.dist) && (L.street === 'main' || L.street === 'street' || L.street === 'square')).slice(0, 1 + (rk >= 1)).map((L) => L.id));
     return { comps, inside, lotIn, band, loner, gates: [], groupAt }; })() : null;
+  if (HOLD && opts.debug && typeof window !== 'undefined') window.__HOLD = HOLD.comps.map((c) => ({ name: c.name, temper: c.temper, r: c.r, cx: c.cx, cy: c.cy, words: c.words }));
   if (HOLD) { const f0 = lotFate; lotFate = (L) => { const f = f0(L); if (f === 'burnt' || HOLD.lotIn(L) || HOLD.band.has(L.id) || HOLD.loner.has(L.id)) return f; return 'empty'; }; }
   const campTents = [];
   // a burned house: a low stone footing, the charred posts of its frame standing to uneven heights, its stone chimney stack still up,
