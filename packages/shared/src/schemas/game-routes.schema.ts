@@ -824,6 +824,8 @@ export const gameRouteWeatherUpdateBodySchema = z.object({
   /** (fork) A space weather the reply's prose tells ("an ion storm rolls in"): it wins over `action` only where the
    *  party is out in space once the reply has moved it, so the first reply at a new spot counts too. */
   spaceTold: z.string().max(100).optional(),
+  /** (fork) The end of the reply, where words like "spacewalk" put the party outside the ship. */
+  story: z.string().max(4000).optional(),
 });
 
 export const gameRouteEncounterRollBodySchema = z.object({

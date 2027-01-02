@@ -237,3 +237,22 @@ export function worldSiteLocksText(game: GameWorld, locks: ReadonlyMap<string, W
   if (!names.length) return "";
   return `Closed to the party until you reveal them with [map: reveal name="..."]: ${names.join(", ")}.`;
 }
+
+/**
+ * The map cell a place's weather is read at. On a star map a colony's district or building stands on its planet, so
+ * it reads the planet's cell, where its sky is; a site of its own out in space (a derelict, a wreck, a buoy) reads its
+ * own cell, not the planet it is listed under (space recheck 2027-01-02: a derelict in orbit got the hot desert's clear
+ * sky). The server's weather and the client's forecast both read it here, so they agree.
+ */
+export function worldWeatherCellOf(
+  game: GameWorld,
+  place: { id?: string; at: { x: number; y: number }; layer?: string; parentId?: string | null },
+): { x: number; y: number } {
+  if (game.kit.scale !== "sector" || place.layer === "world" || (place.id && worldIsSite(game, place.id))) return place.at;
+  let up: { at: { x: number; y: number }; layer?: string; parentId?: string | null } | undefined = place;
+  for (let i = 0; up && up.layer !== "world" && up.parentId && i < 8; i++) {
+    const id: string = up.parentId;
+    up = game.world.places.find((each) => each.id === id);
+  }
+  return up?.layer === "world" ? up.at : place.at;
+}
