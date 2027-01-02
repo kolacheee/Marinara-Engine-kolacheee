@@ -1751,30 +1751,8 @@ const nuclearWinter: WorldKitInput = {
     { id: "quarter", label: "quarter" },
   ],
   sizes: named("bolt-hole", "bunker", "stove camp", "frozen town", "vault"),
-  groupKinds: named(
-    "survivor group",
-    "family",
-    "salvage crew",
-    "militia",
-    "raiders",
-    "cult of the long night",
-    "vault council",
-    "fuel traders",
-    "clinic",
-    "remnant army unit",
-  ),
-  placeTags: named(
-    "fallout shelter",
-    "frozen hospital",
-    "power plant",
-    "fuel depot",
-    "radio mast",
-    "ice road",
-    "military bunker",
-    "greenhouse",
-    "market",
-    "crater",
-  ),
+  groupKinds: named("survivor group", "family", "salvage crew", "militia", "raiders", "cult of the long night", "vault council", "fuel traders", "clinic", "remnant army unit"),
+  placeTags: named("fallout shelter", "frozen hospital", "power plant", "fuel depot", "radio mast", "ice road", "military bunker", "greenhouse", "market", "crater"),
   travel: ways(
     ["on foot", "open", 1],
     ["skis", "open", 4, ["skis", "snowshoes"]],
@@ -1804,20 +1782,8 @@ const nuclearWinter: WorldKitInput = {
       ["trapper", []],
       ["scout", []],
     ),
-    hair: [
-      "hair hidden under a fur hat",
-      "a frost-white beard",
-      "a shaved head under a hood",
-      "hair matted under a balaclava",
-      "a braid tucked into a collar",
-    ],
-    marks: [
-      "frostbitten fingertips",
-      "a black-tipped ear",
-      "radiation sores on the hands",
-      "cracked, wind-burnt cheeks",
-      "a missing toe that makes a limp",
-    ],
+    hair: ["hair hidden under a fur hat", "a frost-white beard", "a shaved head under a hood", "hair matted under a balaclava", "a braid tucked into a collar"],
+    marks: ["frostbitten fingertips", "a black-tipped ear", "radiation sores on the hands", "cracked, wind-burnt cheeks", "a missing toe that makes a limp"],
   },
   loot: {
     common: ["Tinned Food", "Candles", "Firewood", "Bandages", "Matches", "Wool Socks"],
@@ -1856,14 +1822,7 @@ const nuclearWinter: WorldKitInput = {
     { label: "Ice road", like: "snow" as const },
     { label: "Dead power plant", like: "ruins" as const },
   ],
-  tiles: {
-    plains: "Snowfield",
-    forest: "Frozen woods",
-    mountain: "Drift",
-    ruin: "Frozen wreckage",
-    water: "Ice",
-    wall: "Barricade",
-  },
+  tiles: { plains: "Snowfield", forest: "Frozen woods", mountain: "Drift", ruin: "Frozen wreckage", water: "Ice", wall: "Barricade" },
   calendar: { year: "year of the long winter", day: "day" },
   change: {
     kinds: {
@@ -1879,11 +1838,7 @@ const nuclearWinter: WorldKitInput = {
     pace: "quick",
   },
   cultures: [
-    {
-      id: "survivors",
-      label: "survivors",
-      naming: "Ordinary names of today from the region the game is set in, with nicknames earned in the cold.",
-    },
+    { id: "survivors", label: "survivors", naming: "Ordinary names of today from the region the game is set in, with nicknames earned in the cold." },
   ],
 };
 
@@ -1903,30 +1858,8 @@ const drownedWorld: WorldKitInput = {
     { id: "quarter", label: "quarter" },
   ],
   sizes: named("raft camp", "rooftop camp", "stilt village", "tower town", "high-ground city"),
-  groupKinds: named(
-    "boat clan",
-    "family",
-    "salvage divers",
-    "militia",
-    "pirates",
-    "drowned-church cult",
-    "tower council",
-    "traders",
-    "clinic",
-    "harbour guild",
-  ),
-  placeTags: named(
-    "drowned tower",
-    "rooftop market",
-    "flooded mall",
-    "lighthouse",
-    "dry hilltop",
-    "sunken highway",
-    "stilt village",
-    "boatyard",
-    "water plant",
-    "reef of cars",
-  ),
+  groupKinds: named("boat clan", "family", "salvage divers", "militia", "pirates", "drowned-church cult", "tower council", "traders", "clinic", "harbour guild"),
+  placeTags: named("drowned tower", "rooftop market", "flooded mall", "lighthouse", "dry hilltop", "sunken highway", "stilt village", "boatyard", "water plant", "reef of cars"),
   travel: ways(
     ["on foot", "open", 1],
     ["boat", "water", 10, ["boat", "skiff", "canoe"]],
@@ -1952,20 +1885,8 @@ const drownedWorld: WorldKitInput = {
       ["lookout", []],
       ["medic", []],
     ),
-    hair: [
-      "hair bleached by salt and sun",
-      "a knotted headscarf",
-      "hair cropped for diving",
-      "sun-streaked braids",
-      "a salt-stiff ponytail",
-    ],
-    marks: [
-      "rope-burnt palms",
-      "a fishhook scar",
-      "sun-cracked lips",
-      "a diver's ear that won't pop",
-      "a tattoo of a drowned city",
-    ],
+    hair: ["hair bleached by salt and sun", "a knotted headscarf", "hair cropped for diving", "sun-streaked braids", "a salt-stiff ponytail"],
+    marks: ["rope-burnt palms", "a fishhook scar", "sun-cracked lips", "a diver's ear that won't pop", "a tattoo of a drowned city"],
   },
   loot: {
     common: ["Dried Fish", "Fresh Water", "Rope", "Bandages", "Fishhooks", "Matches"],
@@ -2004,14 +1925,7 @@ const drownedWorld: WorldKitInput = {
     { label: "Dry hilltop", like: "plains" as const },
     { label: "Marsh", like: "swamp" as const },
   ],
-  tiles: {
-    plains: "Dry ground",
-    forest: "Woods",
-    mountain: "Hill",
-    ruin: "Drowned wreckage",
-    water: "Water",
-    wall: "Sea wall",
-  },
+  tiles: { plains: "Dry ground", forest: "Woods", mountain: "Hill", ruin: "Drowned wreckage", water: "Water", wall: "Sea wall" },
   calendar: { year: "year after the flood", day: "day" },
   change: {
     kinds: {
@@ -2027,11 +1941,7 @@ const drownedWorld: WorldKitInput = {
     pace: "quick",
   },
   cultures: [
-    {
-      id: "survivors",
-      label: "survivors",
-      naming: "Ordinary names of today from the region the game is set in, with boat names and sea nicknames.",
-    },
+    { id: "survivors", label: "survivors", naming: "Ordinary names of today from the region the game is set in, with boat names and sea nicknames." },
   ],
 };
 
@@ -2052,32 +1962,8 @@ const gothicHorror: WorldKitInput = {
     { id: "quarter", label: "quarter" },
   ],
   sizes: named("hamlet", "village", "market town", "walled town", "old city"),
-  groupKinds: named(
-    "family",
-    "parish",
-    "noble house",
-    "hunters' lodge",
-    "coven",
-    "night watch",
-    "guild",
-    "monastery",
-    "travelling folk",
-    "secret society",
-  ),
-  placeTags: named(
-    "graveyard",
-    "crumbling manor",
-    "gallows hill",
-    "old chapel",
-    "dead woods",
-    "crypt",
-    "mill",
-    "inn",
-    "asylum",
-    "bog",
-    "ruined abbey",
-    "crossroads shrine",
-  ),
+  groupKinds: named("family", "parish", "noble house", "hunters' lodge", "coven", "night watch", "guild", "monastery", "travelling folk", "secret society"),
+  placeTags: named("graveyard", "crumbling manor", "gallows hill", "old chapel", "dead woods", "crypt", "mill", "inn", "asylum", "bog", "ruined abbey", "crossroads shrine"),
   travel: ways(
     ["road", "open", 1],
     ["coach", "open", 3],
@@ -2108,21 +1994,8 @@ const gothicHorror: WorldKitInput = {
       ["coachman", []],
       ["woodcutter", ["dead_woods"]],
     ),
-    hair: [
-      "lank black hair",
-      "hair gone white overnight",
-      "a powdered wig",
-      "hair pinned under a dark bonnet",
-      "a widow's veil",
-      "wild grey hair",
-    ],
-    marks: [
-      "a bite scar on the neck",
-      "a silver holy charm",
-      "hollow sleepless eyes",
-      "a scarred hand from a wolf",
-      "a mourning ring",
-    ],
+    hair: ["lank black hair", "hair gone white overnight", "a powdered wig", "hair pinned under a dark bonnet", "a widow's veil", "wild grey hair"],
+    marks: ["a bite scar on the neck", "a silver holy charm", "hollow sleepless eyes", "a scarred hand from a wolf", "a mourning ring"],
   },
   loot: {
     common: ["Bread", "Candles", "Garlic", "Lamp Oil", "Bandages", "Holy Water"],
@@ -2171,14 +2044,7 @@ const gothicHorror: WorldKitInput = {
     { label: "Bog", like: "swamp" as const },
     { label: "Ruined abbey", like: "castle" as const },
   ],
-  tiles: {
-    plains: "Moor",
-    forest: "Dead woods",
-    mountain: "Crag",
-    ruin: "Gravestones",
-    water: "Black water",
-    wall: "Wall",
-  },
+  tiles: { plains: "Moor", forest: "Dead woods", mountain: "Crag", ruin: "Gravestones", water: "Black water", wall: "Wall" },
   calendar: { year: "year of our lord", day: "day", months },
   change: {
     kinds: {
@@ -2194,12 +2060,7 @@ const gothicHorror: WorldKitInput = {
     pace: "steady",
   },
   cultures: [
-    {
-      id: "country_folk",
-      label: "country folk",
-      naming:
-        "Old European country names from the region the game is set in, with village by-names and a few old Latin saints' names.",
-    },
+    { id: "country_folk", label: "country folk", naming: "Old European country names from the region the game is set in, with village by-names and a few old Latin saints' names." },
   ],
 };
 
@@ -2220,34 +2081,13 @@ const smallTownHorror: WorldKitInput = {
     { id: "neighborhood", label: "neighborhood" },
   ],
   sizes: named("crossroads", "village", "small town", "town", "county seat"),
-  groupKinds: named(
-    "family",
-    "household",
-    "shop",
-    "sheriff's department",
-    "church",
-    "school",
-    "diner regulars",
-    "historical society",
-    "cult",
-    "search party",
-    "mill company",
+  groupKinds: named("family", "household", "shop", "sheriff's department", "church", "school", "diner regulars", "historical society", "cult", "search party", "mill company"),
+  placeTags: named("diner", "motel", "cemetery", "old church", "lake", "closed mill", "school", "sheriff's office", "radio station", "woods at the edge of town", "abandoned hospital", "gas station"),
+  travel: ways(
+    ["walking", "open", 1],
+    ["bus", "open", 20],
+    ["car", "open", 40, ["car", "truck", "van", "jeep"]],
   ),
-  placeTags: named(
-    "diner",
-    "motel",
-    "cemetery",
-    "old church",
-    "lake",
-    "closed mill",
-    "school",
-    "sheriff's office",
-    "radio station",
-    "woods at the edge of town",
-    "abandoned hospital",
-    "gas station",
-  ),
-  travel: ways(["walking", "open", 1], ["bus", "open", 20], ["car", "open", 40, ["car", "truck", "van", "jeep"]]),
   terrain: ground(
     ["woods", "open", 35],
     ["fields", "open", 20],
@@ -2271,21 +2111,8 @@ const smallTownHorror: WorldKitInput = {
       ["hunter", ["woods_at_the_edge_of_town"]],
       ["drifter", []],
     ),
-    hair: [
-      "a faded ball cap",
-      "greasy hair tied back",
-      "a neat church-going perm",
-      "a buzz cut",
-      "hair bleached and growing out",
-      "long unwashed hair",
-    ],
-    marks: [
-      "dark circles from no sleep",
-      "a cast on one arm",
-      "a scratch from something in the woods",
-      "a nervous tic",
-      "a faded county-fair tattoo",
-    ],
+    hair: ["a faded ball cap", "greasy hair tied back", "a neat church-going perm", "a buzz cut", "hair bleached and growing out", "long unwashed hair"],
+    marks: ["dark circles from no sleep", "a cast on one arm", "a scratch from something in the woods", "a nervous tic", "a faded county-fair tattoo"],
   },
   loot: {
     common: ["Flashlight", "Batteries", "Canned Food", "Bandages", "Coffee", "Road Flare"],
@@ -2325,14 +2152,7 @@ const smallTownHorror: WorldKitInput = {
     { label: "Lake shore", like: "plains" as const },
     { label: "Basement", like: "dungeon" as const },
   ],
-  tiles: {
-    plains: "Open ground",
-    forest: "Woods",
-    mountain: "Building",
-    ruin: "Gravestones",
-    water: "Lake",
-    wall: "Wall",
-  },
+  tiles: { plains: "Open ground", forest: "Woods", mountain: "Building", ruin: "Gravestones", water: "Lake", wall: "Wall" },
   calendar: { year: "year", day: "day", months },
   change: {
     kinds: {
@@ -2348,12 +2168,7 @@ const smallTownHorror: WorldKitInput = {
     pace: "steady",
   },
   cultures: [
-    {
-      id: "locals",
-      label: "locals",
-      naming:
-        "Ordinary names of today from the region the game is set in, old family surnames repeating across the town.",
-    },
+    { id: "locals", label: "locals", naming: "Ordinary names of today from the region the game is set in, old family surnames repeating across the town." },
   ],
 };
 
@@ -2373,34 +2188,8 @@ const wildWest: WorldKitInput = {
     { id: "street", label: "street" },
   ],
   sizes: named("homestead", "trading post", "frontier town", "boomtown", "railroad city"),
-  groupKinds: named(
-    "family",
-    "ranch",
-    "saloon",
-    "sheriff's office",
-    "outlaw gang",
-    "railroad company",
-    "mining company",
-    "church",
-    "cattle outfit",
-    "stagecoach line",
-    "tribal band",
-    "vigilance committee",
-  ),
-  placeTags: named(
-    "saloon",
-    "sheriff's office",
-    "livery stable",
-    "general store",
-    "rail depot",
-    "silver mine",
-    "ranch",
-    "church",
-    "bank",
-    "trading post",
-    "fort",
-    "boot hill",
-  ),
+  groupKinds: named("family", "ranch", "saloon", "sheriff's office", "outlaw gang", "railroad company", "mining company", "church", "cattle outfit", "stagecoach line", "tribal band", "vigilance committee"),
+  placeTags: named("saloon", "sheriff's office", "livery stable", "general store", "rail depot", "silver mine", "ranch", "church", "bank", "trading post", "fort", "boot hill"),
   travel: ways(
     ["on foot", "open", 1],
     ["horseback", "open", 6, ["horse", "pony", "mule"]],
@@ -2437,21 +2226,8 @@ const wildWest: WorldKitInput = {
       ["gambler", ["saloon"]],
       ["drifter", []],
     ),
-    hair: [
-      "a sweat-stained hat over short hair",
-      "long hair tied back with a thong",
-      "a bushy moustache",
-      "hair pinned up under a bonnet",
-      "a grey beard gone wild",
-      "braids down the back",
-    ],
-    marks: [
-      "a sunburnt neck",
-      "a rope-burnt palm",
-      "a bullet scar on the shoulder",
-      "bowed legs from years in the saddle",
-      "a missing fingertip",
-    ],
+    hair: ["a sweat-stained hat over short hair", "long hair tied back with a thong", "a bushy moustache", "hair pinned up under a bonnet", "a grey beard gone wild", "braids down the back"],
+    marks: ["a sunburnt neck", "a rope-burnt palm", "a bullet scar on the shoulder", "bowed legs from years in the saddle", "a missing fingertip"],
   },
   loot: {
     common: ["Beans", "Jerky", "Coffee", "Canteen", "Bandages", "Cartridges"],
@@ -2460,13 +2236,7 @@ const wildWest: WorldKitInput = {
     epic: ["Fast Horse", "Silver-Plated Revolver", "Claim Deed"],
     legendary: ["Map to the Lost Mine", "Railroad Land Grant", "The Outlaw's Hidden Gold"],
   },
-  money: {
-    label: "money",
-    units: [
-      { label: "cent", value: 1 },
-      { label: "dollar", value: 100 },
-    ],
-  },
+  money: { label: "money", units: [{ label: "cent", value: 1 }, { label: "dollar", value: 100 }] },
   shop: [
     { name: "Beans", price: 10, from: 0 },
     { name: "Jerky", price: 15, from: 0 },
@@ -2487,13 +2257,7 @@ const wildWest: WorldKitInput = {
     { label: "Poison", emoji: "🐍", color: "#6a8a2a" },
   ],
   reactions: [
-    {
-      on: "Poison",
-      with: "Fire",
-      label: "Cauterize",
-      times: 1.2,
-      note: "The fire burns the venom out, and the flesh with it",
-    },
+    { on: "Poison", with: "Fire", label: "Cauterize", times: 1.2, note: "The fire burns the venom out, and the flesh with it" },
   ],
   scenes: [
     { label: "Main Street", like: "city" as const },
@@ -2520,12 +2284,7 @@ const wildWest: WorldKitInput = {
     pace: "quick",
   },
   cultures: [
-    {
-      id: "settlers",
-      label: "settlers",
-      naming:
-        "American frontier names of the 1870s and 80s: Anglo, Irish, German, Mexican and Chinese settlers, with nicknames earned on the trail.",
-    },
+    { id: "settlers", label: "settlers", naming: "American frontier names of the 1870s and 80s: Anglo, Irish, German, Mexican and Chinese settlers, with nicknames earned on the trail." },
   ],
 };
 
@@ -2547,35 +2306,8 @@ const feudalJapan: WorldKitInput = {
     { id: "machi", label: "machi" },
   ],
   sizes: named("farming hamlet", "fishing village", "post station", "temple town", "castle town"),
-  groupKinds: named(
-    "samurai house",
-    "clan",
-    "temple",
-    "shrine",
-    "merchant house",
-    "ninja clan",
-    "ronin band",
-    "guild",
-    "village headmen",
-    "bandit gang",
-    "pirate fleet",
-    "shogunate office",
-  ),
-  placeTags: named(
-    "castle",
-    "shrine",
-    "temple",
-    "inn",
-    "teahouse",
-    "bathhouse",
-    "rice terraces",
-    "post station",
-    "dojo",
-    "sake brewery",
-    "market",
-    "checkpoint",
-    "harbour",
-  ),
+  groupKinds: named("samurai house", "clan", "temple", "shrine", "merchant house", "ninja clan", "ronin band", "guild", "village headmen", "bandit gang", "pirate fleet", "shogunate office"),
+  placeTags: named("castle", "shrine", "temple", "inn", "teahouse", "bathhouse", "rice terraces", "post station", "dojo", "sake brewery", "market", "checkpoint", "harbour"),
   travel: ways(
     ["on foot", "open", 1],
     ["palanquin", "open", 1.5],
@@ -2610,22 +2342,8 @@ const feudalJapan: WorldKitInput = {
       ["peddler", []],
       ["pilgrim", []],
     ),
-    hair: [
-      "a shaven pate with a topknot",
-      "long hair tied back",
-      "hair in an elaborate bun with combs",
-      "a shaved head",
-      "hair cut short and ragged",
-      "grey hair under a straw hat",
-    ],
-    marks: [
-      "a sword scar across the brow",
-      "a tattoo hidden under the sleeve",
-      "calloused hands from the plough",
-      "a missing little finger",
-      "blackened teeth",
-      "a burn from a forge",
-    ],
+    hair: ["a shaven pate with a topknot", "long hair tied back", "hair in an elaborate bun with combs", "a shaved head", "hair cut short and ragged", "grey hair under a straw hat"],
+    marks: ["a sword scar across the brow", "a tattoo hidden under the sleeve", "calloused hands from the plough", "a missing little finger", "blackened teeth", "a burn from a forge"],
   },
   loot: {
     common: ["Rice Balls", "Straw Sandals", "Bandages", "Dried Fish", "Copper Mon", "Tabi Socks"],
@@ -2662,13 +2380,7 @@ const feudalJapan: WorldKitInput = {
     { label: "Spirit", emoji: "👻", color: "#a0b0e0" },
   ],
   reactions: [
-    {
-      on: "Water",
-      with: "Lightning",
-      label: "Storm Strike",
-      times: 1.4,
-      note: "The lightning runs through the soaked target",
-    },
+    { on: "Water", with: "Lightning", label: "Storm Strike", times: 1.4, note: "The lightning runs through the soaked target" },
   ],
   scenes: [
     { label: "Castle town", like: "city" as const },
@@ -2679,14 +2391,7 @@ const feudalJapan: WorldKitInput = {
     { label: "Mountain pass", like: "mountains" as const },
     { label: "Ruined shrine", like: "ruins" as const },
   ],
-  tiles: {
-    plains: "Rice terraces",
-    forest: "Cedar forest",
-    mountain: "Mountains",
-    ruin: "Ruined shrine",
-    water: "River",
-    wall: "Castle wall",
-  },
+  tiles: { plains: "Rice terraces", forest: "Cedar forest", mountain: "Mountains", ruin: "Ruined shrine", water: "River", wall: "Castle wall" },
   calendar: { year: "year", day: "day", months: lunarMonths },
   change: {
     kinds: {
@@ -2702,12 +2407,7 @@ const feudalJapan: WorldKitInput = {
     pace: "steady",
   },
   cultures: [
-    {
-      id: "islanders",
-      label: "islanders",
-      naming:
-        "Japanese names of the Sengoku and Edo periods: family name first, given names like Nobu-, Hide-, -emon and -suke for men, O- names for women, temple names for priests.",
-    },
+    { id: "islanders", label: "islanders", naming: "Japanese names of the Sengoku and Edo periods: family name first, given names like Nobu-, Hide-, -emon and -suke for men, O- names for women, temple names for priests." },
   ],
 };
 
@@ -2751,20 +2451,7 @@ const victorian: WorldKitInput = {
   summary:
     "Cities of brick and soot in the age of steam: mill towns under their chimneys, gaslit streets and fog, hansom cabs and railways, music halls and gin palaces, workhouses and mansions, detectives, anarchists and things in the fog that science cannot explain.",
   sizes: named("village", "market town", "mill town", "city", "metropolis"),
-  placeTags: named(
-    "railway station",
-    "gin palace",
-    "docks",
-    "music hall",
-    "university",
-    "textile mill",
-    "mansion",
-    "workhouse",
-    "harbour",
-    "farmland",
-    "lodging house",
-    "town hall",
-  ),
+  placeTags: named("railway station", "gin palace", "docks", "music hall", "university", "textile mill", "mansion", "workhouse", "harbour", "farmland", "lodging house", "town hall"),
   travel: ways(
     ["walking", "open", 1],
     ["hansom cab", "open", 5],
@@ -2774,21 +2461,8 @@ const victorian: WorldKitInput = {
     ["steamship", "water", 15],
   ),
   people: {
-    hair: [
-      "mutton-chop whiskers",
-      "hair parted in the middle and oiled",
-      "a tight bun under a bonnet",
-      "ringlets",
-      "a soot-streaked cap over cropped hair",
-      "a waxed moustache",
-    ],
-    marks: [
-      "a cough from the mills",
-      "ink-stained fingers",
-      "a pockmarked face",
-      "a missing finger from the looms",
-      "a duelling scar",
-    ],
+    hair: ["mutton-chop whiskers", "hair parted in the middle and oiled", "a tight bun under a bonnet", "ringlets", "a soot-streaked cap over cropped hair", "a waxed moustache"],
+    marks: ["a cough from the mills", "ink-stained fingers", "a pockmarked face", "a missing finger from the looms", "a duelling scar"],
     roles: roles(
       ["porter", ["railway_station"]],
       ["publican", ["gin_palace"]],
@@ -2860,12 +2534,7 @@ const victorian: WorldKitInput = {
     pace: "steady",
   },
   cultures: [
-    {
-      id: "locals",
-      label: "people of the place",
-      naming:
-        "Names as people of the place were named in the 1840s to 1890s, by class and background; never as stereotypes.",
-    },
+    { id: "locals", label: "people of the place", naming: "Names as people of the place were named in the 1840s to 1890s, by class and background; never as stereotypes." },
   ],
 };
 
@@ -2888,35 +2557,8 @@ const joseonKorea: WorldKitInput = {
     { id: "dong", label: "dong" },
   ],
   sizes: named("farming village", "fishing village", "market town", "county seat", "provincial capital"),
-  groupKinds: named(
-    "yangban clan",
-    "Confucian academy",
-    "temple",
-    "shaman lineage",
-    "merchant guild",
-    "peddlers' guild",
-    "government office",
-    "royal inspectors",
-    "bandit gang",
-    "righteous army",
-    "pirate fleet",
-  ),
-  placeTags: named(
-    "palace",
-    "magistrate's office",
-    "hyanggyo",
-    "seowon",
-    "temple",
-    "shaman shrine",
-    "inn",
-    "tavern",
-    "market",
-    "rice paddies",
-    "ginseng fields",
-    "fortress",
-    "harbour",
-    "bathhouse",
-  ),
+  groupKinds: named("yangban clan", "Confucian academy", "temple", "shaman lineage", "merchant guild", "peddlers' guild", "government office", "royal inspectors", "bandit gang", "righteous army", "pirate fleet"),
+  placeTags: named("palace", "magistrate's office", "hyanggyo", "seowon", "temple", "shaman shrine", "inn", "tavern", "market", "rice paddies", "ginseng fields", "fortress", "harbour", "bathhouse"),
   travel: ways(
     ["on foot", "open", 1],
     ["palanquin", "open", 1.5],
@@ -2951,22 +2593,8 @@ const joseonKorea: WorldKitInput = {
       ["secret royal inspector", []],
       ["wandering swordsman", []],
     ),
-    hair: [
-      "a topknot under a black horsehair gat",
-      "a long braid down the back (unmarried)",
-      "hair in a low bun held with a binyeo pin",
-      "a shaved head",
-      "a topknot under a headband",
-      "grey hair under a straw hat",
-    ],
-    marks: [
-      "a scholar's ink-stained fingers",
-      "a tiger-claw scar on the arm",
-      "hands rough from the paddies",
-      "a brand from the magistrate's court",
-      "a burn from the kiln",
-      "a jade ring of rank",
-    ],
+    hair: ["a topknot under a black horsehair gat", "a long braid down the back (unmarried)", "hair in a low bun held with a binyeo pin", "a shaved head", "a topknot under a headband", "grey hair under a straw hat"],
+    marks: ["a scholar's ink-stained fingers", "a tiger-claw scar on the arm", "hands rough from the paddies", "a brand from the magistrate's court", "a burn from the kiln", "a jade ring of rank"],
   },
   loot: {
     common: ["Rice Cakes", "Straw Sandals", "Bandages", "Dried Fish", "Copper Coins", "Kimchi Jar"],
@@ -3003,13 +2631,7 @@ const joseonKorea: WorldKitInput = {
     { label: "Spirit", emoji: "👻", color: "#a0b0e0" },
   ],
   reactions: [
-    {
-      on: "Water",
-      with: "Lightning",
-      label: "Storm Strike",
-      times: 1.4,
-      note: "The lightning runs through the soaked target",
-    },
+    { on: "Water", with: "Lightning", label: "Storm Strike", times: 1.4, note: "The lightning runs through the soaked target" },
   ],
   scenes: [
     { label: "Walled town", like: "city" as const },
@@ -3020,14 +2642,7 @@ const joseonKorea: WorldKitInput = {
     { label: "Mountain pass", like: "mountains" as const },
     { label: "Ruined fortress", like: "ruins" as const },
   ],
-  tiles: {
-    plains: "Rice paddies",
-    forest: "Pine forest",
-    mountain: "Granite mountains",
-    ruin: "Ruined fortress",
-    water: "River",
-    wall: "Town wall",
-  },
+  tiles: { plains: "Rice paddies", forest: "Pine forest", mountain: "Granite mountains", ruin: "Ruined fortress", water: "River", wall: "Town wall" },
   calendar: { year: "year", day: "day", months: lunarMonths },
   change: {
     kinds: {
@@ -3043,12 +2658,7 @@ const joseonKorea: WorldKitInput = {
     pace: "steady",
   },
   cultures: [
-    {
-      id: "peninsula",
-      label: "peninsula folk",
-      naming:
-        "Korean names of the Joseon period: family name first (Kim, Yi, Park, Choi, Jeong, Kang, Yun, Jang, Han, Seo), two-syllable given names like Min-jun, Seo-yeon, Jae-hyun, Ha-eun; servants and commoners often by a single name or a nickname; monks by dharma names.",
-    },
+    { id: "peninsula", label: "peninsula folk", naming: "Korean names of the Joseon period: family name first (Kim, Yi, Park, Choi, Jeong, Kang, Yun, Jang, Han, Seo), two-syllable given names like Min-jun, Seo-yeon, Jae-hyun, Ha-eun; servants and commoners often by a single name or a nickname; monks by dharma names." },
   ],
 };
 
@@ -3060,32 +2670,8 @@ const norseSaga: WorldKitInput = {
   summary:
     "Fjords and long winters: turf-roofed longhouses and farmsteads, a jarl's hall inside a palisade, the thing where free men settle feuds, longships going out raiding and trading in the spring, skalds, runes, oaths, and gods and giants who are not only in the stories.",
   sizes: named("farmstead", "village", "market town", "jarl's seat", "king's seat"),
-  groupKinds: named(
-    "household",
-    "kin",
-    "jarl's hird",
-    "ship's crew",
-    "thing",
-    "temple",
-    "trading venture",
-    "outlaw band",
-    "sworn brotherhood",
-    "seers' circle",
-  ),
-  placeTags: named(
-    "fjord",
-    "farmstead",
-    "mead hall",
-    "longship harbour",
-    "thing field",
-    "temple grove",
-    "burial mound",
-    "smithy",
-    "fishing camp",
-    "mountain pasture",
-    "trading post",
-    "runestone",
-  ),
+  groupKinds: named("household", "kin", "jarl's hird", "ship's crew", "thing", "temple", "trading venture", "outlaw band", "sworn brotherhood", "seers' circle"),
+  placeTags: named("fjord", "farmstead", "mead hall", "longship harbour", "thing field", "temple grove", "burial mound", "smithy", "fishing camp", "mountain pasture", "trading post", "runestone"),
   travel: ways(
     ["road", "open", 1],
     ["horse", "open", 2.5],
@@ -3121,51 +2707,17 @@ const norseSaga: WorldKitInput = {
       ["huntsman", []],
       ["outlaw", []],
     ),
-    hair: [
-      "long braided hair",
-      "a braided beard",
-      "shaved sides and a long top",
-      "flaxen hair",
-      "red hair",
-      "a shaven head",
-      "grey braids",
-      "a forked beard",
-    ],
-    marks: [
-      "a raid scar",
-      "tattooed arms",
-      "a missing eye",
-      "frostbitten fingers",
-      "filed teeth",
-      "a broken nose",
-      "a burn from the forge",
-      "a tattooed scalp",
-    ],
+    hair: ["long braided hair", "a braided beard", "shaved sides and a long top", "flaxen hair", "red hair", "a shaven head", "grey braids", "a forked beard"],
+    marks: ["a raid scar", "tattooed arms", "a missing eye", "frostbitten fingers", "filed teeth", "a broken nose", "a burn from the forge", "a tattooed scalp"],
   },
   loot: {
-    common: [
-      "Seax",
-      "Hand Axe",
-      "Linden Shield",
-      "Dried Fish",
-      "Pine Torch",
-      "Walrus-hide Rope",
-      "Healing Herbs",
-      "Whetstone",
-    ],
+    common: ["Seax", "Hand Axe", "Linden Shield", "Dried Fish", "Pine Torch", "Walrus-hide Rope", "Healing Herbs", "Whetstone"],
     uncommon: ["Bearded Axe", "Spear", "Yew Bow", "Mail Shirt", "Silver Arm-ring", "Mead Horn", "Rune Stick"],
     rare: ["Dane Axe", "Pattern-welded Sword", "Iron Helm", "Hack-silver Hoard", "Amber Amulet", "Seer's Staff"],
     epic: ["Troll-forged Blade", "Raven Banner", "Cloak of the Bear", "Rune-carved Shield"],
     legendary: ["Sword from a Barrow", "Ring of the Dwarves", "Horn of the Gods", "Mail of the First King"],
   },
-  money: {
-    label: "silver",
-    units: [
-      { label: "bit of hack-silver", value: 1 },
-      { label: "øre", value: 8 },
-      { label: "mark", value: 64 },
-    ],
-  },
+  money: { label: "silver", units: [{ label: "bit of hack-silver", value: 1 }, { label: "øre", value: 8 }, { label: "mark", value: 64 }] },
   shop: [
     { name: "Dried fish and flatbread", price: 1, from: 0 },
     { name: "Horn of mead", price: 1, from: 0 },
@@ -3200,17 +2752,8 @@ const norseSaga: WorldKitInput = {
     pace: "steady",
   },
   cultures: [
-    {
-      id: "norse",
-      label: "the northmen",
-      naming:
-        "Old Norse names: a given name and a father's name (Thorvald Eriksson, Gudrun Haraldsdottir), and often a byname (the Red, Fork-beard).",
-    },
-    {
-      id: "far_peoples",
-      label: "far peoples",
-      naming: "Each people the northmen trade with or raid has its own naming custom, kept consistent.",
-    },
+    { id: "norse", label: "the northmen", naming: "Old Norse names: a given name and a father's name (Thorvald Eriksson, Gudrun Haraldsdottir), and often a byname (the Red, Fork-beard)." },
+    { id: "far_peoples", label: "far peoples", naming: "Each people the northmen trade with or raid has its own naming custom, kept consistent." },
   ],
 };
 
@@ -3223,32 +2766,8 @@ const arabianNights: WorldKitInput = {
   summary:
     "White cities of domes and minarets around oases, souks and caravanserais, sultans and scheming viziers, thieves and merchants and sailors with tales to tell, djinn bound in lamps and rings, sorcerers, ghouls in the ruins and the deep desert beyond.",
   sizes: named("oasis camp", "village", "caravan town", "city", "great city"),
-  groupKinds: named(
-    "household",
-    "merchant house",
-    "caravan",
-    "guild",
-    "the sultan's court",
-    "the vizier's men",
-    "thieves' band",
-    "Sufi order",
-    "desert tribe",
-    "sorcerers' circle",
-  ),
-  placeTags: named(
-    "souk",
-    "caravanserai",
-    "oasis",
-    "palace",
-    "mosque",
-    "bathhouse",
-    "harbour",
-    "date grove",
-    "desert ruin",
-    "madrasa",
-    "well",
-    "bazaar",
-  ),
+  groupKinds: named("household", "merchant house", "caravan", "guild", "the sultan's court", "the vizier's men", "thieves' band", "Sufi order", "desert tribe", "sorcerers' circle"),
+  placeTags: named("souk", "caravanserai", "oasis", "palace", "mosque", "bathhouse", "harbour", "date grove", "desert ruin", "madrasa", "well", "bazaar"),
   travel: ways(
     ["road", "open", 1],
     ["camel caravan", "open", 2],
@@ -3284,26 +2803,8 @@ const arabianNights: WorldKitInput = {
       ["coffee seller", []],
       ["physician", []],
     ),
-    hair: [
-      "black hair under a turban",
-      "a long black beard",
-      "hennaed hair",
-      "a veil over dark hair",
-      "a shaven head",
-      "oiled curls",
-      "a grey beard",
-      "kohl-lined eyes",
-    ],
-    marks: [
-      "henna on the hands",
-      "a sun-darkened face",
-      "a brand from a slave market",
-      "a scar from a scimitar",
-      "a gold nose ring",
-      "sand-reddened eyes",
-      "tattooed chin",
-      "a missing hand",
-    ],
+    hair: ["black hair under a turban", "a long black beard", "hennaed hair", "a veil over dark hair", "a shaven head", "oiled curls", "a grey beard", "kohl-lined eyes"],
+    marks: ["henna on the hands", "a sun-darkened face", "a brand from a slave market", "a scar from a scimitar", "a gold nose ring", "sand-reddened eyes", "tattooed chin", "a missing hand"],
   },
   loot: {
     common: ["Dagger", "Waterskin", "Dates", "Rope", "Lamp Oil", "Healing Salve", "Headscarf"],
@@ -3312,14 +2813,7 @@ const arabianNights: WorldKitInput = {
     epic: ["Ring of Command", "Flying Carpet", "Sorcerer's Seal", "Mirror of Truth"],
     legendary: ["The Lamp of the Djinn", "The Seal of Sulayman", "The Treasure of the Forty"],
   },
-  money: {
-    label: "coin",
-    units: [
-      { label: "fals", value: 1 },
-      { label: "dirham", value: 20 },
-      { label: "dinar", value: 400 },
-    ],
-  },
+  money: { label: "coin", units: [{ label: "fals", value: 1 }, { label: "dirham", value: 20 }, { label: "dinar", value: 400 }] },
   shop: [
     { name: "Bread and dates", price: 2, from: 0 },
     { name: "Cup of coffee", price: 1, from: 0 },
@@ -3355,17 +2849,8 @@ const arabianNights: WorldKitInput = {
     pace: "steady",
   },
   cultures: [
-    {
-      id: "city_folk",
-      label: "city folk",
-      naming:
-        "Arabic and Persian names of the classical age: a given name, a father's name (ibn/bint), and often a name of origin or trade (al-Baghdadi, the Porter).",
-    },
-    {
-      id: "desert_tribes",
-      label: "desert tribes",
-      naming: "Arabic names with the tribe's name, kept consistent for each tribe.",
-    },
+    { id: "city_folk", label: "city folk", naming: "Arabic and Persian names of the classical age: a given name, a father's name (ibn/bint), and often a name of origin or trade (al-Baghdadi, the Porter)." },
+    { id: "desert_tribes", label: "desert tribes", naming: "Arabic names with the tribe's name, kept consistent for each tribe." },
   ],
 };
 
@@ -3378,32 +2863,8 @@ const pirateIsles: WorldKitInput = {
   summary:
     "Warm seas and green islands in the age of sail: colonial ports of bright plaster and red tile under their forts, taverns full of sailors, navies hunting the pirates who own the coves, merchantmen loaded with silver, buried treasure, marooned men, voodoo and sea curses.",
   sizes: named("cove", "fishing village", "port town", "colonial port", "capital port"),
-  groupKinds: named(
-    "household",
-    "ship's crew",
-    "merchant company",
-    "the navy",
-    "the governor's men",
-    "brethren of the coast",
-    "smugglers",
-    "plantation",
-    "church",
-    "cult of the sea",
-  ),
-  placeTags: named(
-    "harbour",
-    "fort",
-    "tavern",
-    "plantation",
-    "hidden cove",
-    "shipyard",
-    "governor's house",
-    "market",
-    "beach",
-    "jungle",
-    "wreck",
-    "lighthouse",
-  ),
+  groupKinds: named("household", "ship's crew", "merchant company", "the navy", "the governor's men", "brethren of the coast", "smugglers", "plantation", "church", "cult of the sea"),
+  placeTags: named("harbour", "fort", "tavern", "plantation", "hidden cove", "shipyard", "governor's house", "market", "beach", "jungle", "wreck", "lighthouse"),
   travel: ways(
     ["road", "open", 1],
     ["jungle path", "open", 0.6],
@@ -3439,26 +2900,8 @@ const pirateIsles: WorldKitInput = {
       ["priest", []],
       ["surgeon", []],
     ),
-    hair: [
-      "a tarred pigtail",
-      "a bandana over long hair",
-      "a powdered wig",
-      "sun-bleached hair",
-      "dreadlocks",
-      "a braided beard",
-      "a shaven head",
-      "grey hair tied back",
-    ],
-    marks: [
-      "a wooden leg",
-      "an eye patch",
-      "a hook for a hand",
-      "a flogging scar",
-      "a tattoo of a ship",
-      "gold earrings",
-      "a powder burn",
-      "a missing ear",
-    ],
+    hair: ["a tarred pigtail", "a bandana over long hair", "a powdered wig", "sun-bleached hair", "dreadlocks", "a braided beard", "a shaven head", "grey hair tied back"],
+    marks: ["a wooden leg", "an eye patch", "a hook for a hand", "a flogging scar", "a tattoo of a ship", "gold earrings", "a powder burn", "a missing ear"],
   },
   loot: {
     common: ["Cutlass", "Belaying Pin", "Rum Bottle", "Ship's Biscuit", "Rope", "Bandages", "Lantern"],
@@ -3467,14 +2910,7 @@ const pirateIsles: WorldKitInput = {
     epic: ["Cursed Medallion", "Voodoo Doll", "Map to the Treasure", "Compass that Points Elsewhere"],
     legendary: ["The Admiral's Sword", "The Heart of the Sea", "The Lost Galleon's Treasure"],
   },
-  money: {
-    label: "money",
-    units: [
-      { label: "real", value: 1 },
-      { label: "piece of eight", value: 8 },
-      { label: "doubloon", value: 32 },
-    ],
-  },
+  money: { label: "money", units: [{ label: "real", value: 1 }, { label: "piece of eight", value: 8 }, { label: "doubloon", value: 32 }] },
   shop: [
     { name: "Salt pork and biscuit", price: 1, from: 0 },
     { name: "Tot of rum", price: 1, from: 0 },
@@ -3509,18 +2945,8 @@ const pirateIsles: WorldKitInput = {
     pace: "steady",
   },
   cultures: [
-    {
-      id: "colonials",
-      label: "colonial folk",
-      naming:
-        "English, Spanish, French and Dutch names of the late 1600s and early 1700s, kept to the colony's own power.",
-    },
-    {
-      id: "islanders",
-      label: "islanders",
-      naming:
-        "Names of the islands' own peoples and of those brought there from Africa, each kept consistent and never as stereotypes.",
-    },
+    { id: "colonials", label: "colonial folk", naming: "English, Spanish, French and Dutch names of the late 1600s and early 1700s, kept to the colony's own power." },
+    { id: "islanders", label: "islanders", naming: "Names of the islands' own peoples and of those brought there from Africa, each kept consistent and never as stereotypes." },
   ],
 };
 
