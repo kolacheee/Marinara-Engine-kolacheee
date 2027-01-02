@@ -1060,7 +1060,7 @@ export function Hd2dTownView({
             if (!live.current.canWalk) return;
             const label =
               (who.name
-                ? who.name
+                ? who.name + (who.kind === "guest" && who.group ? `, ${who.group}` : "")
                 : who.kind === "indoors" || who.kind === "person" || who.kind === "child"
                   ? townsperson(who)
                   : who.kind === "company"

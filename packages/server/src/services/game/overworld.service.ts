@@ -2906,7 +2906,7 @@ export function createOverworld(db: DB) {
                 crews: found.present.crews
                   .filter((crew) => crew.placeId === id && crewHere(crew.id))
                   .sort((a, b) => b.size - a.size)
-                  .map(({ name, temper, size, hold, leader, taken, told }) => ({ name, temper, size, hold, leader, ...(taken?.length ? { taken } : {}), ...(told ? { told } : {}) })),
+                  .map(({ name, temper, size, hold, leader, members, taken, told }) => ({ name, temper, size, hold, leader, ...(members?.length ? { members: members.slice(0, 2) } : {}), ...(taken?.length ? { taken } : {}), ...(told ? { told } : {}) })),
               }
             : {}),
           ...(found.present.crewEmpty?.[id]?.some(crewHere) ? { emptyHolds: found.present.crewEmpty[id]!.filter(crewHere) } : {}),
