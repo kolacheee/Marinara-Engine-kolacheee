@@ -130,13 +130,13 @@ export function companyTalk(input: CompanyTalkInput, random: () => number): Comp
 export function companyTalkText(talk: CompanyTalk, place: string, player: string): string {
   const [first, ...rest] = talk.who;
   return [
-    `The player asked to sit down with the company ${place}. This reply is that scene and nothing else.`,
+    `The player asked to sit down and talk with the company ${place}. This reply is only that scene.`,
     rest.length
       ? `${[first, ...rest].join(", ").replace(/, ([^,]*)$/u, " and $1")} talk among themselves about ${talk.about}.`
       : `${first} talks with ${player} about ${talk.about}.`,
     `Write it mostly as their own dialogue, eight to fourteen lines, each in their own voice, answering and interrupting one another; ${player} is there and hears it, and does not speak unless the player writes it.`,
-    "Let them disagree, joke or fall silent; settle nothing for good. No danger, no stranger, no news, no new job, no going over the plot, and nothing they could not know.",
-    "End where the player can join in, take a side, ask something or let it be, and offer those as choices.",
+    "Let them disagree, joke or fall silent, and leave every question open. Do not add danger, strangers, news or a new job, do not recap the plot, and do not let them mention anything they could not know.",
+    "End at a point where the player can join in, take a side, ask something or leave it, and offer those as choices.",
     'Add [world: minutes="30"], and [bond: ...] or [plot: companion="Name" step="touched"] only if the talk changed something.',
   ].join(" ");
 }

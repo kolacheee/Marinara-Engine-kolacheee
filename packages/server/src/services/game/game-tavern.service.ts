@@ -131,21 +131,21 @@ export function createGameTavern(db: DB) {
       if (!game) return new GameRouteRefusal(404, { error: "Game not found." });
       const { today, money } = game;
       const refuse = (error: string) => new GameRouteRefusal(409, { error });
-      if (game.meta.gameActiveState === "combat") return refuse("Not in the middle of a fight.");
+      if (game.meta.gameActiveState === "combat") return refuse("You can't do this during a fight.");
       if (!game.at.settlement) return refuse("There is no inn here.");
 
       let next: KeptTavern;
       let pay = 0;
       if (move.kind === "start") {
         if (today.game && !tavernGameOver(today.game.state)) return refuse("Finish the game on the table first.");
-        if (!tavernOpen(game.clock.hour)) return refuse("Nobody plays before noon.");
-        if (move.with && !game.companions.includes(move.with)) return refuse("They are not here.");
+        if (!tavernOpen(game.clock.hour)) return refuse("Games start at noon.");
+        if (move.with && !game.companions.includes(move.with)) return refuse("That companion isn't here.");
         const seen = view(game);
         if (!move.with) {
           const stake = seen.stakes.find((each) => each.stake === move.stake);
-          if (!stake) return refuse("Nobody plays for that.");
-          if (seen.dry) return refuse("Nobody here plays for coin any more today.");
-          if (!stake.can) return refuse("The party can't cover that.");
+          if (!stake) return refuse("Nobody here will play for that stake.");
+          if (seen.dry) return refuse("Nobody here will play for money again today.");
+          if (!stake.can) return refuse("The party can't afford that stake.");
           pay = -stake.stake;
         }
         const state = move.game === "dice" ? startSixDice(rollDieSecurely) : startTwentyOne(rollDieSecurely);
@@ -168,7 +168,7 @@ export function createGameTavern(db: DB) {
             : move.kind === "cards" && on.state.kind === "cards"
               ? playTwentyOne(on.state, move.then, rollDieSecurely)
               : null;
-        if (!state) return refuse("That can't be played.");
+        if (!state) return refuse("That move isn't allowed.");
         next = { ...today, game: { ...on, state } };
       }
 
@@ -265,8 +265,8 @@ export function createGameTavern(db: DB) {
         };
       });
       if (!committed) return new GameRouteRefusal(404, { error: "Game not found." });
-      if (moved) return refuse("The game has moved on.");
-      if (short) return refuse("The party can't cover that.");
+      if (moved) return refuse("The game has changed since then. Try again.");
+      if (short) return refuse("The party can't afford that stake.");
       if (time) {
         await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(time) });
         await passGameInventoryTime(db, chatId, minutes);

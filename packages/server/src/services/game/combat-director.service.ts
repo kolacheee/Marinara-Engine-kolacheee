@@ -1001,7 +1001,7 @@ export function createCombatDirector(input: {
     // (Codex playtest 21: three vipers in the story and one on the board, with no word of the others.)
     if (input.stayedOut?.length) {
       s.stayedOut = input.stayedOut;
-      log(s, `These enemies keep their distance and stay out of this fight: ${input.stayedOut.join(", ")}.`, "status");
+      log(s, `Not taking part in this fight: ${input.stayedOut.join(", ")}.`, "status");
     }
     if (input.partyApart?.length) log(s, `Of the party, not in this fight: ${input.partyApart.join(", ")}.`, "status");
     // Why somebody quick still waits, or the foes strike first (Sonnet playtest, 2027-01-01: no line said so).

@@ -84,7 +84,7 @@ export function createGameBerths(db: DB) {
     const loaded = await load(chatId);
     if (!loaded) return new GameRouteRefusal(404, { error: "Game not found" });
     const lodging = companyLodgings(loaded.meta, loaded.player).find((each) => each.id === action.lodging);
-    if (!lodging) return new GameRouteRefusal(404, { error: "The company doesn't sleep there." });
+    if (!lodging) return new GameRouteRefusal(404, { error: "The company has no beds there." });
     let berths: Record<string, Record<string, string[]>>;
     if (action.action === "auto") berths = lodgingAutoBerths(lodging, gameBondBook(loaded.meta));
     else {

@@ -14253,7 +14253,7 @@ function runRulesetCommand(
       return settled(definition, state);
     }
     if (!held && declaredTurn(fight, acting.id))
-      return refuse("This character is about to do what they declared.", "ruleset_combat_not-your-turn");
+      return refuse("This character will take the action they declared.", "ruleset_combat_not-your-turn");
     const step = applyChoice(definition, state, fight, choice);
     if (step.refused && step.refused.type === "refused") {
       return refuse(rulesetRefusalMessage(step.refused.reason), `ruleset_combat_${step.refused.reason}`);
