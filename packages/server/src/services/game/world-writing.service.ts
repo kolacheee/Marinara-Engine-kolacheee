@@ -446,7 +446,13 @@ export function createWorldWriting(db: DB) {
     return brief;
   };
 
-  return { writeWorldKit, writeWorldBrief, writeWorldPart, readWorldCanon, ensureWorldPlaceNames };
+  return {
+    writeWorldKit,
+    writeWorldBrief,
+    writeWorldPart,
+    readWorldCanon,
+    ensureWorldPlaceNames,
+  };
 }
 
 import {
