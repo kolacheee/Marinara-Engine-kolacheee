@@ -211,6 +211,11 @@ console.log("interior variety: ok");
   assert.equal(wallPiece?.colour, 0x3366cc, "a picked wall colour is drawn");
   assert.equal(wallPiece?.finish, "stripes", "the wall finish is drawn");
   assert.equal(floorPiece?.tint, "#884422", "the floor colour is drawn");
+  {
+    const { buildingPieceClean } = await import("../../../packages/shared/src/index.js");
+    const kept = buildingPieceClean({ type: "bed", x: 1, y: 1, w: 2, h: 2, rot: 0, tint: { frame: "#F4EFE4", fabric2: "#c8847a", glow: "#ffffff", fabric: "red" } });
+    assert.deepEqual(kept?.tint, { frame: "#f4efe4", fabric2: "#c8847a" }, "a piece's part colors are kept when a layout is saved (playtest 2027-01-02)");
+  }
   // step 4: the company's rules read an arranged building's pieces
   const sh = await import("../../../packages/shared/src/index.js");
   const arranged = {

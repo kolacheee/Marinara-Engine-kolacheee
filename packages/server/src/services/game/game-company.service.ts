@@ -150,6 +150,7 @@ import {
   companyBathAsk,
   buildingLayoutWith,
   buildingPieceClean,
+  buildingRoomChangePrice,
   buildingPieceRefund,
   buildingPieceMendPrice,
   buildingYardPiece,
@@ -162,8 +163,6 @@ import {
   BUILDING_FLAIR_SOLD_MORALE,
   BUILDING_PIECE_QUALITIES,
   BUILDING_PIECE_QUALITY_SPECS,
-  BUILDING_PAINT_DAYS_PER_CELL,
-  BUILDING_FLOOR_DAYS_PER_CELL,
   buildingCataloguePiece,
   buildingPiecePrice,
   BUILDING_WALL_SPECS,
@@ -1867,6 +1866,13 @@ export function createGameCompany(db: DB) {
                 if (wood < BUILDING_PIECE_QUALITY_SPECS[b.quality].woodworking) throw refused("needs-woodworker");
                 cost += buildingPiecePrice(piece.type, piece.w, piece.h, b.quality, money.everyday);
               }
+              // a stove bought in build mode is the building's cooking station, priced as one (playtest 2027-01-02: a
+              // stove placed there didn't count for a tavern or a food place)
+              if (
+                (action.bought ?? []).some((b) => b.type === "stove") &&
+                !companyCanInstall(building, "stove", companyStations(place.world, money.everyday).map((o) => o.kind))
+              )
+                building.stations.push("stove");
               // damage and loss: a broken piece is mended for a quarter of its price; the save can't mend more than it pays for
               const mended = action.mended ?? [];
               if (
@@ -1896,15 +1902,7 @@ export function createGameCompany(db: DB) {
               for (const r of action.rooms ?? []) {
                 const was = layout.rooms?.[r.room];
                 // ponytail: the room's size comes from the client's plan (the server has no plan); capped at 400 cells
-                // new paint or a new wall finish (or both) costs one painting of the room
-                const painted = r.paint !== undefined && r.paint !== (was?.paint ?? null) ? r.paint : undefined;
-                const walled = r.wall !== undefined && r.wall !== (was?.wall ?? null) ? r.wall : undefined;
-                if (painted || walled) cost += Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday);
-                if (r.floor !== undefined && r.floor !== (was?.floor ?? null))
-                  cost += r.floor ? Math.ceil(r.cells * BUILDING_FLOOR_DAYS_PER_CELL * money.everyday) : 0;
-                // recolouring a floor that stays costs what painting the walls does (my call)
-                else if (r.floorTint !== undefined && r.floorTint !== (was?.floorTint ?? null))
-                  cost += r.floorTint ? Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * money.everyday) : 0;
+                cost += buildingRoomChangePrice(was, r, money.everyday);
                 layout = buildingLayoutWith(layout, r.room, {
                   paint: r.paint,
                   floor: r.floor,
@@ -1963,6 +1961,14 @@ export function createGameCompany(db: DB) {
               pending = pendingWith(meta, tagFor(building, place.name));
             } else if (action.action === "trade") {
               if (!building) throw refused("needs-building");
+              // a new trade (or closing one) refits the rooms: pieces, room names and inner walls laid out for the old
+              // rooms don't fit the new ones, so they start over from the fit-out (the yard stays). The panel warns first.
+              if ((building.trade ?? null) !== action.trade && building.layout) {
+                // walls the builders are still paid to put up would land in the wrong rooms: wait for them
+                if (building.layout.wallsPending?.length) throw refused("walls-building");
+                const { floors: _f, rooms: _r, walls: _w, wallsPending: _p, ...kept } = building.layout;
+                building.layout = kept;
+              }
               if (action.trade === null) {
                 const was = building.tradeName || (building.trade ? companyTradeWords(building.trade) : "");
                 delete building.trade;

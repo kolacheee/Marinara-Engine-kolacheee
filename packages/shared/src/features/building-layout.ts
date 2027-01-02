@@ -111,7 +111,8 @@ export const BUILDING_FLAIR_SOLD_MORALE = 3;
 /** Pieces that are the building's stations: sold only from the company panel, where the station goes with them. */
 const STATION_PIECE = /forge|anvil|loom|still|lathe|kiln|tannery|mashtun|workbench|stove|oven|enchant|dairy|smoker|churn|cheesepress|tenter|dyevat/i;
 const BED_PIECE = /bed|bunk|pallet|cot\b|hammock|futon|berth|capsule/i;
-const FIXED_PIECE = /^(?:stack|trap|hatch|well|privy|pool|bathtub|copper|hearth|fireplace|hoodhearth|stair|lift|door)/i;
+// (a pool table is furniture, not the bath's pool: playtest 2027-01-02)
+const FIXED_PIECE = /^(?:stack|trap|hatch|well|privy|pool(?!table)|bathtub|copper|hearth|fireplace|hoodhearth|stair|lift|door)/i;
 /** Whether build mode can sell a piece (stations, hearths, pools and fixtures stay). */
 export const buildingPieceSellable = (type: string) => !STATION_PIECE.test(type) && !FIXED_PIECE.test(type);
 /** Whether build mode can move a piece (fixtures built into the house stay where they are). */
@@ -123,6 +124,9 @@ export function buildingPieceDays(type: string, w: number, h: number): number {
 }
 export const buildingPieceRefund = (type: string, w: number, h: number, dayFood: number) =>
   buildingPieceSellable(type) ? Math.max(0, Math.round((buildingPieceDays(type, w, h) * dayFood) / 2)) : 0;
+
+/** The parts of a piece that take their own color in build mode. */
+export const BUILDING_TINT_PARTS = ["frame", "fabric", "fabric2", "trim"] as const;
 
 /** A piece kept as plain data, or null when it isn't one (a save from the client is checked with this). */
 export function buildingPieceClean(raw: unknown): BuildingPiece | null {
@@ -140,6 +144,15 @@ export function buildingPieceClean(raw: unknown): BuildingPiece | null {
     else if (typeof v === "boolean") out[k] = v;
     else if (typeof v === "string" && v.length <= 80) out[k] = v;
     else if (Array.isArray(v) && v.length <= 12 && v.every((e) => typeof e === "string" && e.length <= 40)) out[k] = [...v];
+    // a piece's colors by part ({ frame, fabric, fabric2, trim }: "#rrggbb" each)
+    else if (k === "tint" && v && typeof v === "object") {
+      const t: Record<string, string> = {};
+      for (const [ch, hex] of Object.entries(v as Record<string, unknown>)) {
+        const c = buildingColour(hex);
+        if (BUILDING_TINT_PARTS.includes(ch as (typeof BUILDING_TINT_PARTS)[number]) && c) t[ch] = c;
+      }
+      if (Object.keys(t).length) out[k] = t;
+    }
   }
   return out;
 }
@@ -242,12 +255,12 @@ export const BUILDING_CATALOGUE: readonly BuildingCataloguePiece[] = Object.free
     [
       ["pallet", "beds", 1, 2], ["bed", "beds", 1, 2], ["bunk", "beds", 1, 2], ["greatbed", "beds", 2, 2], ["kingbed", "beds", 2, 2], ["cradle", "beds", 1, 1],
       ["stool", "seats", 1, 1], ["chair", "seats", 1, 1], ["settle", "seats", 2, 1], ["form", "seats", 2, 1],
-      ["table", "tables", 2, 1], ["longtable", "tables", 3, 1], ["desk", "tables", 1, 1], ["sideboard", "tables", 2, 1],
-      ["chest", "storage", 1, 1], ["coffer", "storage", 1, 1], ["cupboard", "storage", 1, 1], ["shelf", "storage", 1, 1], ["dresser", "storage", 2, 1], ["barrel", "storage", 1, 1], ["crate", "storage", 1, 1], ["clothshelf", "storage", 2, 1],
+      ["table", "tables", 2, 1], ["longtable", "tables", 3, 1], ["desk", "tables", 1, 1], ["sideboard", "tables", 2, 1], ["counter", "tables", 3, 1],
+      ["chest", "storage", 1, 1], ["coffer", "storage", 1, 1], ["cupboard", "storage", 1, 1], ["shelf", "storage", 1, 1], ["dresser", "storage", 2, 1], ["barrel", "storage", 1, 1], ["stillage", "storage", 2, 1], ["crate", "storage", 1, 1], ["clothshelf", "storage", 2, 1],
       ["candlestand", "light", 1, 1], ["brazier", "light", 1, 1],
       ["washstand", "comfort", 1, 1], ["closestool", "comfort", 1, 1], ["washtub", "comfort", 1, 1],
       ["flairrug", "decor", 2, 1], ["flairplant", "decor", 1, 1], ["flairbooks", "decor", 1, 1], ["hanging", "decor", 3, 1], ["stage", "decor", 3, 2],
-      ["stove", "kitchen", 2, 1],
+      ["stove", "kitchen", 2, 1], ["oven", "kitchen", 2, 2],
     ] as Array<[string, BuildingCatalogueGroup, number, number]>
   ).map(([type, group, w, h]) => ({ type, group, w, h })),
 );
@@ -260,7 +273,13 @@ export const BUILDING_PIECE_QUALITY_SPECS: Readonly<Record<BuildingPieceQuality,
   Object.freeze({ plain: { price: 1, woodworking: 0 }, fine: { price: 1.6, woodworking: 4 }, masterwork: { price: 2.5, woodworking: 7 } });
 /** A new piece's price in the place's money (whole coins), by its size and how well it's made. */
 export const buildingPiecePrice = (type: string, w: number, h: number, quality: BuildingPieceQuality, dayFood: number) =>
-  Math.max(1, Math.round(buildingPieceDays(type, w, h) * BUILDING_PIECE_QUALITY_SPECS[quality].price * dayFood));
+  Math.max(
+    1,
+    Math.round(Math.max(buildingPieceDays(type, w, h), BUILDING_STATION_PIECE_DAYS[type] ?? 0) * BUILDING_PIECE_QUALITY_SPECS[quality].price * dayFood),
+  );
+/** Catalogue pieces that are a building's station once saved, priced as the company prices installing one
+ *  (companyStations: 20 days of food for a stove). */
+export const BUILDING_STATION_PIECE_DAYS: Readonly<Record<string, number>> = Object.freeze({ stove: 20 });
 
 /** The first catalogue piece that answers a room's need, for furnishing it. */
 export function buildingPieceFor(need: BuildingRoomNeed): BuildingCataloguePiece | undefined {
@@ -285,6 +304,24 @@ export type BuildingFloor = (typeof BUILDING_FLOORS)[number];
 /** Days of food per cell of a room to paint it or lay a floor. */
 export const BUILDING_PAINT_DAYS_PER_CELL = 0.04;
 export const BUILDING_FLOOR_DAYS_PER_CELL = 0.12;
+
+/** What one room's new look costs at saving: new paint or a new wall finish (or both) is one painting, a new floor is
+ *  a floor, and recoloring a floor that stays costs a painting. `was` is how the room stood before. */
+export function buildingRoomChangePrice(
+  was: { paint?: string | null; floor?: string | null; wall?: string | null; floorTint?: string | null } | undefined,
+  r: { cells: number; paint?: string | null; floor?: string | null; wall?: string | null; floorTint?: string | null },
+  everyday: number,
+): number {
+  let cost = 0;
+  const painted = r.paint !== undefined && r.paint !== (was?.paint ?? null) ? r.paint : undefined;
+  const walled = r.wall !== undefined && r.wall !== (was?.wall ?? null) ? r.wall : undefined;
+  if (painted || walled) cost += Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * everyday);
+  if (r.floor !== undefined && r.floor !== (was?.floor ?? null))
+    cost += r.floor ? Math.ceil(r.cells * BUILDING_FLOOR_DAYS_PER_CELL * everyday) : 0;
+  else if (r.floorTint !== undefined && r.floorTint !== (was?.floorTint ?? null))
+    cost += r.floorTint ? Math.ceil(r.cells * BUILDING_PAINT_DAYS_PER_CELL * everyday) : 0;
+  return cost;
+}
 
 // ---------- build mode, step 4 (owner 2027-01-02): once the player has arranged a building, the company's rules read
 // its pieces: beds are the beds standing in it, storage adds room in the store, candle stands and braziers are lamps,

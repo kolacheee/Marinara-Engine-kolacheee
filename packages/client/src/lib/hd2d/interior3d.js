@@ -621,6 +621,13 @@ const BUILD = {
     box(w * .9, .8, d * .7, st, 0, 2.0, -d * .2, g); box(.4, .25, .35, plain(0x6a4a30), w * .4, .65, d * .25, g); flame(g, 0, .82, -.05, .9); g.userData.fire = [0, 1, 0]; return g; },
   oven: (w, d) => { const g = new THREE.Group(); box(w * .9, .7, d * .9, mat.stone(), 0, .35, 0, g); const dm = new THREE.Mesh(new THREE.SphereGeometry(Math.min(w, d) * .44, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), plain(0xc89a78, { rough: 1 })); dm.position.y = .7; dm.castShadow = true; g.add(dm);
     box(.4, .3, .1, mat.soot(), 0, .85, d * .44, g); return g; },
+  // a brick cooking range with an iron top, the fire mouth at the front and a pot on it (build mode sells it; playtest
+  // 2027-01-02: it had no model outside the eastern and modern kits)
+  stove: (w, d) => { const g = new THREE.Group(), st = mat.stone(), iron = plain(0x34302c, { rough: .55 }), D = d * .72, z = -d * .08;
+    box(w * .92, .74, D, st, 0, .37, z, g); box(w * .95, .05, D + .04, iron, 0, .765, z, g);
+    for (const sx of [-1, 1]) { box(.3, .2, .02, plain(0x1a120c, { rough: 1 }), sx * w * .22, .28, z + D / 2 + .005, g); box(.22, .07, .02, plain(0xff9a48, { emissive: 0xff7a28, ei: .9 }), sx * w * .22, .22, z + D / 2 + .012, g); }
+    cyl(.15, .13, .2, iron, -w * .2, .89, z, g, 12); cyl(.11, .11, .12, plain(0x8a5a3a, { rough: .8 }), w * .22, .85, z, g, 10);
+    box(.16, .9, .16, st, w * .36, 1.2, z - D / 2 + .1, g); return g; },
   anvil: (w, d) => { const g = new THREE.Group(); cyl(.3, .34, .45, [T('bark', { rough: 1, color: 0xa08068 }), plain(0xd0b088, { rough: 1 }), plain(0xd0b088, { rough: 1 })], 0, .22, 0, g, 10); const a = fitTo(build('anvil'), w * .75, d * .75, 1.6); a.position.y = .45; g.add(a); return g; },   // the anvil set on a log stump
   cradle: (w, d) => { const g = new THREE.Group(), wd = mat.wood(), dk = mat.dark(); const L = .8, W = .44;
     box(W, .3, L, wd, 0, .3, 0, g); box(W - .08, .06, L - .08, mat.linen(), 0, .4, .04, g); box(W - .1, .05, L * .45, mat.teal(), 0, .44, .12, g);

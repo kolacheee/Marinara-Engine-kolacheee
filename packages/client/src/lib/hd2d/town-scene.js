@@ -24,10 +24,11 @@ import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
 import { styleBedrooms, FLAIR_LABELS } from './room-flair.js';
 import { whyNot as whyNotPiece, pieceAt, movePiece, sellPiece, snapshot, restore, decorRooms, placeNew, roomWants, roomOf, applyWalls, splitAt, joinable, spotFor, newPiece, roomUse } from './build-mode.js';
-import { buildingCataloguePiece, buildingPieceMovable } from '@marinara-engine/shared';
+import { buildingCataloguePiece, buildingPieceMovable, buildingRoomChangePrice } from '@marinara-engine/shared';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM, PROP } from './interior.js';
 import { buildInterior, makeWalk, furniturePiece } from './interior3d.js';
 import { CHANNELS, channelsIn, surfacePicture } from './tint.js';
+import { kitPieceLabel, plainPieceLabel } from './build-labels.js';
 const CHAN = new Map();
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
@@ -3459,6 +3460,12 @@ function fill() { opts.onLabel?.(world ? world.P.label : ''); }
 
 const keys = new Set();
 const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+// Esc belongs to build mode while it's open, wherever the focus is (a panel button, a tab, the color box): it closes
+// the color popover, else stops placing, else drops the selection, and never reaches the game menu (playtest 2027-01-02).
+on(window, 'keydown', (e) => { if (!BM || paused || e.code !== 'Escape' || e.defaultPrevented) return; e.preventDefault(); e.stopImmediatePropagation();
+  const on = document.activeElement; if (on && on !== document.body && on !== renderer.domElement) on.blur?.();
+  const ask = new CustomEvent('hd2d-build-escape', { cancelable: true }); window.dispatchEvent(ask); if (ask.defaultPrevented) return;
+  if (holdStop()) return; BM.sel = null; buildMark(); buildTell(); }, true);
 on(window, 'keydown', (e) => { if (!owns(e)) return; if (BM && !e.repeat && buildKey(e)) { e.preventDefault(); return; } if (IN && !e.repeat && IN.W.press(e.code)) { e.preventDefault(); return; } if (e.code === 'KeyE' && !e.repeat && world && !ED) { if (useHere()) { e.preventDefault(); return; } if (IN) return; }
   // wherever focus drifted (the city map, the seed box, the page itself), a movement key hands it back to the game view so held letters never open the accent picker
   if (DIRS[e.code] && !(document.activeElement instanceof HTMLSelectElement) && !(e.code.startsWith('Arrow') && document.querySelector('[data-gm-choices]'))) { keys.add(e.code); world && (world.lead.queue = []); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
@@ -3467,12 +3474,12 @@ on(window, 'blur', () => { keys.clear(); });
 
 
 renderer.domElement.addEventListener('pointerdown', () => { renderer.domElement.focus({ preventScroll: true }); $('tap').classList.add('off'); });
-renderer.domElement.addEventListener('wheel', (e) => { S.zoom = Math.min(ED ? 4 : 2.4, Math.max(.7, S.zoom * (e.deltaY > 0 ? 1.08 : 1 / 1.08))); e.preventDefault(); }, { passive: false });
+renderer.domElement.addEventListener('wheel', (e) => { if (IN && BM) { IN.zEff = Math.min(2.6, Math.max(.85, IN.zEff * (e.deltaY > 0 ? 1.08 : 1 / 1.08))); e.preventDefault(); return; } S.zoom = Math.min(ED ? 4 : 2.4, Math.max(.7, S.zoom * (e.deltaY > 0 ? 1.08 : 1 / 1.08))); e.preventDefault(); }, { passive: false });
 renderer.domElement.addEventListener('pointerdown', (e) => {
   if (!world || ED) return; const rc = renderer.domElement.getBoundingClientRect();
   const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
   const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
-  if (IN && BM) { if (e.button === 0) { const x = Math.floor(hit.x), y = Math.floor(IN.I.Di - hit.z), F = floorNow(); BM.down = { x, y, px: e.clientX, py: e.clientY, piece: BM.hold || !F ? null : pieceAt(F, x, y) }; } return; }
+  if (IN && BM) { if (e.button === 1 || e.button === 2) { BM.panDrag = { x: e.clientX, y: e.clientY, moved: false }; renderer.domElement.setPointerCapture?.(e.pointerId); return; } if (e.button === 0) { const x = Math.floor(hit.x), y = Math.floor(IN.I.Di - hit.z), F = floorNow(); BM.down = { x, y, px: e.clientX, py: e.clientY, piece: BM.hold || !F ? null : pieceAt(F, x, y) }; } return; }
   if (IN) { IN.W.walkTo(Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)); return; }
   // a door pressed (its leaf stands up to two cells high, so the press is read at a few heights): walk there and go in
   world.goIn = null;
@@ -3924,11 +3931,15 @@ function enterHouse(h, o = {}) {
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
 // ---------- build mode, step 2 (owner 2027-01-02): move, turn and sell the pieces of a building the party owns ----------
 let BM = null;
+/** A piece's name in build mode: the setting's own word, else its plan label, else a plain one. */
+const pieceLabel = (type) => kitPieceLabel(opts.kit || null, type) || PROP[type]?.label || FLAIR_LABELS[type] || plainPieceLabel(type);
 const buildTell = () => opts.onBuild?.(BM ? buildState() : null);
-function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null, broken: !!p.broken, made: p.made || null, tint: p.tint || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), mended: (BM?.mended || []).map((b) => ({ ...b })), yard: [...(BM?.yard || [])], yardStart: BM?.yardStart ? BM.yardStart.split(',').filter(Boolean) : [], why: BM?.why || null, room: buildRoomState(), holding: BM?.hold ? { type: BM.hold.type, label: PROP[BM.hold.type]?.label || FLAIR_LABELS[BM.hold.type] || BM.hold.type, quality: BM.hold.quality || null, move: !!BM.hold.move } : null, ghostWhy: BM?.hold ? BM.ghostWhy || null : null, selAt: BM?.sel && !BM.hold ? (BM.selAt = buildSelAt()) : null }; }
+function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, floors: (IN?.pl?.floors || []).map((F) => F.f).sort((a, b) => a - b), selected: p ? { type: p.type, label: pieceLabel(p.type), w: p.w, h: p.h, flair: p.flair || null, broken: !!p.broken, made: p.made || null, tint: p.tint || null, fresh: !!p.fresh } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), mended: (BM?.mended || []).map((b) => ({ ...b })), yard: [...(BM?.yard || [])], yardStart: BM?.yardStart ? BM.yardStart.split(',').filter(Boolean) : [], why: BM?.why || null, room: buildRoomState(), holding: BM?.hold ? { type: BM.hold.type, label: pieceLabel(BM.hold.type), quality: BM.hold.quality || null, move: !!BM.hold.move } : null, ghostWhy: BM?.hold ? BM.ghostWhy || null : null, selAt: BM?.sel && !BM.hold ? (BM.selAt = buildSelAt()) : null }; }
 function buildRoomState() { const r = IN && buildRoom(); return r ? { key: `${IN.W.f ?? 0}:${r.id}`, name: r.label || r.name || ROOM[r.t]?.name || r.t, paint: r.paint || null, floor: r.floor || null, wall: r.wall || null, floorTint: r.floorTint || null, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), wants: roomWants(floorNow(), r), use: roomUse(r), f: IN.W.f ?? 0, id: r.id, split: splitAt(r), joins: joinable(floorNow(), r).map((o) => ({ id: o.id, name: o.label || o.name || ROOM[o.t]?.name || o.t })) } : null; }
 /** The room being worked on: the picked piece's, else the one the party stands in. */
-function buildRoom() { const F = floorNow(); if (!F) return null; if (BM?.sel) return (F.rooms || []).find((q) => q.id === BM.sel.room) || null; const at = IN.W.lead.pos; return roomOf(F, Math.floor(at.x), Math.floor(IN.I.Di - at.y)); }
+function buildRoom() { const F = floorNow(); if (!F) return null; if (BM?.sel) return (F.rooms || []).find((q) => q.id === BM.sel.room) || null;
+  // the room last clicked on this floor (a click on bare floor picks its room), else the one the party stands in
+  if (BM?.room && BM.room.f === (IN.W.f ?? 0)) { const r = (F.rooms || []).find((q) => q.id === BM.room.id); if (r) return r; } const at = IN.W.lead.pos; return roomOf(F, Math.floor(at.x), Math.floor(IN.I.Di - at.y)); }
 /** The interior drawn again from its plan, the party where it stood, nobody else in it while building. */
 function rebuildInside(people = false) { if (!IN) return; const { h, pl } = IN; decorRooms(pl); const f = IN.W.f, at = IN.W.lead.pos.clone();
   for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); IN.folk = null; IN.W.dispose();
@@ -3937,7 +3948,14 @@ function rebuildInside(people = false) { if (!IN) return; const { h, pl } = IN; 
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   W.enter(); W.placeAt?.(f, [Math.floor(at.x), Math.floor(I.Di - at.y)]); for (const C of W.party) { C.pos.copy(at); C.last?.copy?.(at); }
   IN = { ...IN, I, W, guests: [], staff: [] }; if (people) fillRoom(); makeComposer(I.scene); inTick(0, true); buildMark(); if (BM?.ghost) I.scene.add(BM.ghost); }
-function buildMark() { if (BM?.mark) { BM.mark.parent?.remove(BM.mark); BM.mark.geometry.dispose(); BM.mark = null; } const p = BM?.sel; if (!p || !IN) return;
+/** A pale frame on the floor around the room being worked on, so the player sees which room paint and the room card
+ *  are about (playtest 2027-01-02). */
+const ROOM_EDGE = new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: .9, depthWrite: false, depthTest: false });
+function buildRoomMark() { if (BM?.roomMark) { BM.roomMark.parent?.remove(BM.roomMark); BM.roomMark.traverse((o) => o.geometry?.dispose()); BM.roomMark = null; } const r = BM && IN && buildRoom(); if (!r) return;
+  const g = new THREE.Group(), W = r.x1 - r.x0 + 1, D = r.y1 - r.y0 + 1, cx = r.x0 + W / 2, cz = IN.I.Di - r.y0 - D / 2, t = .07;
+  for (const [w, d, x, z] of [[W, t, cx, cz - D / 2 + t / 2], [W, t, cx, cz + D / 2 - t / 2], [t, D, cx - W / 2 + t / 2, cz], [t, D, cx + W / 2 - t / 2, cz]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, .02, d), ROOM_EDGE); m.position.set(x, .05, z); m.renderOrder = 8; g.add(m); }
+  IN.I.scene.add(g); BM.roomMark = g; }
+function buildMark() { buildRoomMark(); if (BM?.mark) { BM.mark.parent?.remove(BM.mark); BM.mark.geometry.dispose(); BM.mark = null; } const p = BM?.sel; if (!p || !IN) return;
   const m = new THREE.Mesh(new THREE.BoxGeometry(p.w - .06, .04, p.h - .06), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: .45, depthWrite: false }));
   m.position.set(p.x + p.w / 2, .03, IN.I.Di - p.y - p.h / 2); m.renderOrder = 9; IN.I.scene.add(m); BM.mark = m; }
 const buildRoomsNow = () => IN.pl.floors.flatMap((F) => (F.rooms || []).map((r) => [`${F.f}:${r.id}`, r.paint || null, r.floor || null, r.wall || null, r.floorTint || null]));
@@ -3947,7 +3965,7 @@ function buildDo(fn) { const before = snapshot(IN.pl), counts = { sold: BM.sold.
 // Sims-like build mode (owner 2027-01-02): a click picks a piece (or clears the pick on bare floor); a piece from the
 // catalogue, or a placed one being moved, is held under the pointer as a green or red ghost and set down with a click.
 function buildClick(x, y) { const F = floorNow(); if (!F) return; if (BM.hold) { ghostAt(x, y); holdPlace(); return; }
-  BM.sel = pieceAt(F, x, y) || null; BM.why = null; buildMark(); buildTell(); }
+  BM.sel = pieceAt(F, x, y) || null; const r = roomOf(F, x, y); if (r) BM.room = { f: IN.W.f ?? 0, id: r.id }; BM.why = null; buildMark(); buildTell(); }
 const GHOST = { ok: new THREE.MeshBasicMaterial({ color: 0x62d07e, transparent: true, opacity: .5, depthWrite: false }), no: new THREE.MeshBasicMaterial({ color: 0xe8604c, transparent: true, opacity: .5, depthWrite: false }) };
 /** The held piece's sides as it is turned now. */
 function holdDims() { const H = BM.hold; if (H.move) return (H.rot - H.rot0) % 2 ? [H.move.h, H.move.w] : [H.move.w, H.move.h]; const c = buildingCataloguePiece(H.type); return H.rot % 2 ? [c.h, c.w] : [c.w, c.h]; }
@@ -3975,12 +3993,16 @@ function buildSelAt() { const p = BM?.sel; if (!p || !IN) return null; const v =
 const buildCellOf = (e) => { const rc = renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
   const hit = new THREE.Vector3(); return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit) ? [Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)] : null; };
 // a press on a piece and a drag away from it picks the piece up and carries it; letting go sets it down
-on(renderer.domElement, 'pointermove', (e) => { if (!IN || !BM) return; const c = buildCellOf(e); if (!c) return;
+// build mode's camera (playtest 2027-01-02: it couldn't zoom or pan): the wheel zooms, a right or middle drag slides the view
+on(renderer.domElement, 'pointermove', (e) => { const P = BM?.panDrag; if (!IN || !P) return; const dx = e.clientX - P.x, dy = e.clientY - P.y; if (!P.moved && Math.hypot(dx, dy) < 5) return; P.moved = true; P.x = e.clientX; P.y = e.clientY;
+  const k = .018 * IN.zEff; BM.pan = (BM.pan || new THREE.Vector3()).add(new THREE.Vector3(-dx * k, 0, -dy * k)); BM.pan.x = Math.max(-14, Math.min(14, BM.pan.x)); BM.pan.z = Math.max(-14, Math.min(14, BM.pan.z)); });
+on(window, 'pointerup', () => { if (BM?.panDrag) setTimeout(() => { if (BM) BM.panDrag = null; }, 0); });
+on(renderer.domElement, 'pointermove', (e) => { if (!IN || !BM || BM.panDrag) return; const c = buildCellOf(e); if (!c) return;
   const d = BM.down; if (d && !BM.hold && d.piece && (c[0] !== d.x || c[1] !== d.y) && Math.hypot(e.clientX - d.px, e.clientY - d.py) > 6 && buildingPieceMovable(d.piece.type)) { BM.sel = d.piece; buildMark(); api.build.lift(); }
   if (BM.hold) ghostAt(c[0], c[1]); });
 on(renderer.domElement, 'pointerup', (e) => { if (!IN || !BM) return; const d = BM.down; BM.down = null; if (!d || e.button) return; const c = buildCellOf(e); if (c) buildClick(c[0], c[1]); });
 on(renderer.domElement, 'pointerleave', () => { if (BM?.ghost) BM.ghost.visible = false; });
-on(renderer.domElement, 'contextmenu', (e) => { if (BM) { e.preventDefault(); holdStop(); } });
+on(renderer.domElement, 'contextmenu', (e) => { if (BM) { e.preventDefault(); if (!BM.panDrag?.moved) holdStop(); } });
 function buildKey(e) { if (e.code === 'KeyR') return api.build.turn(), true; if (e.code === 'Delete' || e.code === 'Backspace') return api.build.sell(), true; if (e.code === 'Escape') { if (holdStop()) return true; BM.sel = null; buildMark(); buildTell(); return true; }
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') return (e.shiftKey ? api.build.redo() : api.build.undo()), true; if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') return api.build.redo(), true; return false; }
 function leaveHouse() { if (BM) { restore(IN.pl, BM.start); ghostDrop(); BM = null; buildTell(); }   // walking out drops unsaved building
@@ -3998,7 +4020,9 @@ function inTick(dt, force) { const { W } = IN; if (GIG) { keys.clear(); if (W.le
   W.tick(dt, [vx, vy]); takeChairs(W, dt); tickGuests(IN, W, dt); tickHeld(dt); tickStaff(dt); hearMusic(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
+  if (IN.panOn) cam.position.sub(IN.panOn);
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
+  { const want = BM?.pan; IN.panOn = want ? (IN.panOn || new THREE.Vector3()).lerp(want, Math.min(1, dt * 8)) : null; if (IN.panOn) cam.position.add(IN.panOn); }   // build mode's slid view
   if (BM?.sel && !BM.hold) { const a = buildSelAt(); if (a && (!BM.selAt || Math.abs(a.x - BM.selAt.x) + Math.abs(a.y - BM.selAt.y) > 3)) buildTell(); }
   if (W.exited) leaveHouse(); }
 const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, talkIndoors, fillRoom, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
@@ -4052,9 +4076,22 @@ const api = {
     sell() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; const ok = buildDo(() => { const why = sellPiece(F, sel); if (why) return why; const i = sel.fresh ? BM.bought.findIndex((b) => b.type === sel.type && b.quality === (sel.made || 'plain')) : -1; if (i >= 0) BM.bought.splice(i, 1); else BM.sold.push({ type: sel.type, w: sel.w, h: sel.h, ...(sel.flair ? { flair: sel.flair } : {}), ...(sel.broken ? { broken: true } : {}) }); return null; }); if (ok) { BM.sel = null; buildMark(); buildTell(); } return ok; },
     undo() { const u = BM?.undo.pop(); if (!u) return false; BM.redo.push({ snap: snapshot(IN.pl), sold: BM.sold.slice(), bought: BM.bought.slice(), mended: BM.mended.slice(), rooms: buildRoomsNow() }); restore(IN.pl, u.snap); BM.sold = BM.sold.slice(0, u.sold); BM.bought = BM.bought.slice(0, u.bought); BM.mended = BM.mended.slice(0, u.mended ?? BM.mended.length); buildRoomsSet(u.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
     redo() { const r = BM?.redo.pop(); if (!r) return false; BM.undo.push({ snap: snapshot(IN.pl), sold: BM.sold.length, bought: BM.bought.length, mended: BM.mended.length, rooms: buildRoomsNow() }); restore(IN.pl, r.snap); BM.sold = r.sold; BM.bought = r.bought; BM.mended = r.mended || []; buildRoomsSet(r.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
-    stop(save) { if (!BM) return null; const was = new Map(BM.startRooms.map(([k, p, f, wl, ft]) => [k, [p, f, wl ?? null, ft ?? null]]));
-      const out = save ? { floors: snapshot(IN.pl), sold: BM.sold, bought: BM.bought, mended: BM.mended, ...(BM.yard.join() !== BM.yardStart ? { yard: BM.yard } : {}), rooms: IN.pl.floors.flatMap((F) => (F.rooms || []).flatMap((r) => { const k = `${F.f}:${r.id}`, [p, f, wl, ft] = was.get(k) || [null, null, null, null]; return (r.paint || null) !== p || (r.floor || null) !== f || (r.wall || null) !== wl || (r.floorTint || null) !== ft ? [{ room: k, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), paint: r.paint || null, floor: r.floor || null, wall: r.wall || null, floorTint: r.floorTint || null }] : []; })) } : null;
-      if (!save) { restore(IN.pl, BM.start); buildRoomsSet(BM.startRooms); } BM.mark?.parent?.remove(BM.mark); ghostDrop(); BM = null; rebuildInside(true); buildTell(); return out; },
+    stop(save) { if (!BM) return null; const out = save ? api.build.draft() : null;
+      if (!save) { restore(IN.pl, BM.start); buildRoomsSet(BM.startRooms); } BM.mark?.parent?.remove(BM.mark); BM.roomMark?.parent?.remove(BM.roomMark); ghostDrop(); BM = null; IN.zEff = 1.28; rebuildInside(true); buildTell(); return out; },
+    /** What saving now would send, with build mode left open (the panel sends it and closes only once the company took it). */
+    /** Takes the view to the floor above or below (dir 1 or -1), the party standing in a free spot there (playtest
+     *  2027-01-02: bedrooms upstairs couldn't be reached in build mode). */
+    goFloor(dir) { if (!BM || !IN) return false; const to = IN.pl.floors.find((F) => F.f === (IN.W.f ?? 0) + dir); if (!to) { BM.why = 'nofloor'; buildTell(); return false; }
+      let at = null; for (const r of to.rooms || []) { for (let y = r.y0; y <= r.y1 && !at; y++) for (let x = r.x0; x <= r.x1 && !at; x++) if (!pieceAt(to, x, y)) at = [x, y]; if (at) break; }
+      if (!at) return false; ghostDrop(); BM.hold = null; BM.sel = null; BM.room = null; BM.pan = null; IN.W.placeAt?.(to.f, at); for (const C of IN.W.party) C.pos.copy(IN.W.lead.pos); rebuildInside(); buildTell(); return true; },
+    /** The pieces sold since build mode opened (refunded at half their worth when saving). */
+    soldPieces: () => (BM ? BM.sold.slice() : []),
+    draft() { if (!BM) return null; return { floors: snapshot(IN.pl), sold: BM.sold, bought: BM.bought, mended: BM.mended, ...(BM.yard.join() !== BM.yardStart ? { yard: BM.yard } : {}), rooms: api.build.roomChanges() }; },
+    /** What the rooms' new paint, walls and floors will cost at saving, at a day's food of `everyday` (as the company prices it). */
+    roomCost(everyday) { if (!BM || !everyday) return 0; const was = new Map(BM.startRooms.map(([k, p, f, wl, ft]) => [k, { paint: p ?? null, floor: f ?? null, wall: wl ?? null, floorTint: ft ?? null }]));
+      return api.build.roomChanges().reduce((n, r) => n + buildingRoomChangePrice(was.get(r.room), r, everyday), 0); },
+    /** The rooms whose paint, wall finish, floor or floor color changed since build mode opened (each paid at saving). */
+    roomChanges() { if (!BM) return []; const was = new Map(BM.startRooms.map(([k, p, f, wl, ft]) => [k, [p, f, wl ?? null, ft ?? null]])); return IN.pl.floors.flatMap((F) => (F.rooms || []).flatMap((r) => { const k = `${F.f}:${r.id}`, [p, f, wl, ft] = was.get(k) || [null, null, null, null]; return (r.paint || null) !== p || (r.floor || null) !== f || (r.wall || null) !== wl || (r.floorTint || null) !== ft ? [{ room: k, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), paint: r.paint || null, floor: r.floor || null, wall: r.wall || null, floorTint: r.floorTint || null }] : []; })); },
     /** Buys a piece (plain, fine or masterwork) into the room being worked on, where it first fits; it's paid for at saving. */
     buy(type, quality = 'plain') { const F = BM && floorNow(), r = F && buildRoom(); if (!r) return false; let made = null;
       const ok = buildDo(() => { const got = placeNew(F, r, type, { fresh: 1, ...(quality !== 'plain' ? { made: quality } : {}) }); if (got.why) return got.why; made = got.piece; BM.bought.push({ type, quality }); return null; });
@@ -4074,7 +4111,7 @@ const api = {
       return buildDo(() => { const was = typeof sel.tint === 'string' ? { frame: sel.tint, fabric: sel.tint, fabric2: sel.tint } : { ...(sel.tint || {}) }; if (hex) was[channel] = hex; else delete was[channel]; if (Object.keys(was).length) sel.tint = was; else delete sel.tint; return null; }); },
     /** The colour channels a catalogue or placed piece has parts in (frame, fabric, trim). */
     channels(type) { if (CHAN.has(type)) return CHAN.get(type); let m = null; try { const c = buildingCataloguePiece(type); m = furniturePiece(opts.kit || null, type, c?.w || 1, c?.h || 1); } catch { m = null; } const out = m ? channelsIn(m) : []; CHAN.set(type, out); return out; },
-    label: (type) => PROP[type]?.label || FLAIR_LABELS[type] || type,
+    label: (type) => pieceLabel(type),
     /** Carries the picked piece up or down the stairs (dir 1 or -1): to the same spot on that floor, else where it first
      *  fits in the room above or below, else anywhere on that floor. */
     carry(dir) { const from = BM?.sel && floorNow(); if (!from) return false; const to = IN.pl.floors.find((F) => F.f === (IN.W.f ?? 0) + dir); if (!to) { BM.why = 'nofloor'; buildTell(); return false; }

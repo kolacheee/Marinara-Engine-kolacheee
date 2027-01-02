@@ -2054,7 +2054,7 @@ export function Hd2dTownView({
           ) : null}
         </div>
       )}
-      {inside && (
+      {inside && !building && (   // hidden in build mode, which has its own bar (playtest 2027-01-02)
         <div data-chat-window-top-obstacle className="gm-skin gm-hudright">
           {hasShop ? (
             <button
@@ -2155,8 +2155,24 @@ export function Hd2dTownView({
           onSave={() => {
             const words = homeWordsRef.current.get(ownedDoor);
             const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
-            const saved = apiRef.current?.build.stop(true);
-            if (b && saved) companyChange.mutate({ action: "layout", buildingId: companyBuildingId(b), ...saved });
+            // build mode stays open until the company takes the save: a refused save (not enough money) keeps every change
+            const saved = apiRef.current?.build.draft();
+            if (!b || !saved) return;
+            companyChange.mutate(
+              { action: "layout", buildingId: companyBuildingId(b), ...saved },
+              {
+                onSuccess: () => {
+                  apiRef.current?.build.stop(true);
+                  toast.success(t("game.town3d.build.saved"));
+                },
+                onError: (error) =>
+                  toast.error(
+                    error instanceof Error && /money/i.test(error.message)
+                      ? t("game.town3d.build.saveNoMoney")
+                      : t("game.town3d.build.saveFailed", { why: error instanceof Error ? error.message : "" }),
+                  ),
+              },
+            );
           }}
           pending={
             companyView?.company.buildings.find(
@@ -2194,7 +2210,7 @@ export function Hd2dTownView({
           onClose={() => setRoomsOpen(false)}
         />
       )}
-      {atHome && (
+      {atHome && !building && (
         <div
           className="gm-skin gm-window gm-card gm-doorcard"
           data-component="Hd2dTownView.Home"

@@ -121,6 +121,12 @@ export function doorGaps(F, r) {
   return out;
 }
 
+/** The cells of a room's back and side walls that hold a window, in doorGaps' terms (b<n>, l<n>, r<n>). */
+export function windowGaps(F, r, pl) {
+  const rows = pl?.Di ?? 0, Wi = pl?.Wi ?? 0;
+  return doorGaps({ doors: (F.windows || []).map((w) => ({ e: w.e ? w.e : w.side === 'f' ? `h,${w.i},0` : w.side === 'b' ? `h,${w.i},${rows}` : w.side === 'l' ? `v,0,${w.i}` : `v,${Wi},${w.i}` })) }, r);
+}
+
 /** Pieces keep facing the camera even against a side wall: turned, the camera sees only their edge (checked 2027-01-02). */
 const turnOf = () => 0;
 
@@ -151,9 +157,16 @@ export function flairPieces({ box, cyl, plain }) {
     _flairpaint: (w, d, o) => { const g = G(), m = C(o), H = 1.1, t = .03, n = .11;   // a painted dado on the room's back and side walls, inside the wall faces, below the line the camera keeps
       const rail = plain(0xf0e6d0, { rough: .8 });
       // a wall finish the player chose (plaster, wallpaper, panelling, brick, tiles) is drawn on it in the paint's colour
-      const fin = wallFinish(o?.p?.finish), M = (L) => { if (!fin) return m; const tx = fin.clone(); tx.needsUpdate = true; tx.repeat.set(L, H); const q = m.clone(); q.map = tx; return q; };
+      const fin = wallFinish(o?.p?.finish), M = (L, h = H) => { if (!fin) return m; const tx = fin.clone(); tx.needsUpdate = true; tx.repeat.set(L, h); const q = m.clone(); q.map = tx; return q; };
       // each wall is painted in runs between its doorways (gaps: b<n> back, l<n>/r<n> sides, cells from the left or back)
       const gaps = new Set(o?.p?.gaps || []), runs = (side, n0, len) => { const out = []; let at = null; for (let i = 0; i <= len; i++) { const open = i < len && !gaps.has(side + i); if (open && at === null) at = i; if (!open && at !== null) { out.push([at, i]); at = null; } } return out.map(([a, b]) => [a === 0 ? n0 : a, b === len ? len - n0 : b]); };
+      // a room the player painted is covered up to the ceiling, below its windows only up to the sill (playtest
+      // 2027-01-02: a chosen wallpaper showed only as a low strip); a member's own paint stays a dado with a rail
+      if (o?.p?.full) { const HF = 2.24, SILL = .86, win = new Set(o.p.win || []);
+        const pieces = (side, a, b) => { const out = []; let s0 = a; for (let i = Math.floor(a); i < Math.ceil(b); i++) { const lo = Math.max(a, i), hi = Math.min(b, i + 1), wi = win.has(side + i); if (!wi) continue; if (lo > s0) out.push([s0, lo, HF]); out.push([lo, hi, SILL]); s0 = hi; } if (b > s0) out.push([s0, b, HF]); return out; };
+        for (const [a0, b0] of runs('b', n, w)) for (const [a, b, h] of pieces('b', a0, b0)) { const L = b - a; box(L, h, t, M(L, h), -w / 2 + (a + b) / 2, h / 2 + .02, -d / 2 + n, g); }
+        for (const sx of [-1, 1]) for (const [a0, b0] of runs(sx < 0 ? 'l' : 'r', n, d)) for (const [a, b, h] of pieces(sx < 0 ? 'l' : 'r', a0, b0)) { const L = b - a; box(t, h, L, M(L, h), sx * (w / 2 - n), h / 2 + .02, -d / 2 + (a + b) / 2, g); }
+        return g; }
       for (const [a, b] of runs('b', n, w)) { const L = b - a, cx = -w / 2 + (a + b) / 2; box(L, H, t, M(L), cx, H / 2 + .02, -d / 2 + n, g); box(L, .05, t * 1.8, rail, cx, H + .04, -d / 2 + n + .01, g); }
       for (const sx of [-1, 1]) for (const [a, b] of runs(sx < 0 ? 'l' : 'r', n, d)) { const L = b - a, cz = -d / 2 + (a + b) / 2; box(t, H, L, M(L), sx * (w / 2 - n), H / 2 + .02, cz, g); box(t * 1.8, .05, L, rail, sx * (w / 2 - n - .01), H + .04, cz, g); }
       return g; },

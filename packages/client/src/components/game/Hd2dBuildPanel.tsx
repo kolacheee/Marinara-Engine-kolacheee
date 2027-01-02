@@ -1,7 +1,7 @@
 // Build mode (owner 2027-01-02, redone Sims-style the same day): a catalogue bar along the bottom of the 3D view, a top
 // bar with the cost and Undo, Cancel and Save, a card for the room being worked on, and buttons floating over the piece
 // that is selected. The 3D town does the picking, the held piece's green or red ghost and the placing.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, Coins, Hammer, Heart, Move, Palette as PaletteIcon, RotateCw } from "lucide-react";
 import {
   BUILDING_CATALOGUE,
@@ -15,6 +15,9 @@ import {
   buildingCataloguePiece,
   buildingPiecePrice,
   buildingPieceMendPrice,
+  buildingPieceMovable,
+  buildingPieceRefund,
+  buildingPieceSellable,
   BUILDING_YARD,
   BUILDING_YARD_MOST,
   buildingYardPrice,
@@ -115,6 +118,16 @@ export function Hd2dBuildPanel({
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [colouring, setColouring] = useState(false);
   // what the Color button colours on the paint tab: the walls or the floor, whichever row was used last
+  // Esc in build mode closes the color popover first (the town view sends it; see town-scene.js)
+  useEffect(() => {
+    const onEsc = (e: Event) => {
+      if (!colouring) return;
+      e.preventDefault();
+      setColouring(false);
+    };
+    window.addEventListener("hd2d-build-escape", onEsc);
+    return () => window.removeEventListener("hd2d-build-escape", onEsc);
+  }, [colouring]);
   const [paintTarget, setPaintTarget] = useState<"wall" | "floor">("wall");
   const [channel, setChannel] = useState<TintChannel>("fabric");
   // the party bar and key hints along the bottom are hidden while building, for more room to see (owner 2027-01-02)
@@ -153,14 +166,20 @@ export function Hd2dBuildPanel({
   const mendBill = food
     ? state.mended.reduce((n, m) => n + buildingPieceMendPrice(m.type, m.w, m.h, m.made, food), 0)
     : 0;
-  const paintBill = 0; // paint and floors are priced by the server per room; shown on each card
+  // paint, wall finishes and floors, priced per room the way the company charges them (playtest 2027-01-02: left out)
+  const paintBill = build?.roomCost(food) ?? 0;
   const total = bill + yardBill + mendBill + paintBill;
+  // what the pieces sold so far bring back (into the company's stash, at saving)
+  const refund = food
+    ? (build?.soldPieces() ?? []).reduce((n, p) => n + (p.broken ? 0 : buildingPieceRefund(p.type, p.w, p.h, food)), 0)
+    : 0;
   const changed = state.undo > 0 || state.yard.join() !== state.yardStart.join();
   const inGroup = BUILDING_CATALOGUE.filter((p) => p.group === group);
   const days = (n: number) => t("game.town3d.build.days", { count: n });
   const wallHex = room?.paint && room.paint.startsWith("#") ? room.paint : null;
   const colourTarget: "piece" | "wall" | "floor" | null =
-    picked && !holding ? "piece" : tab === "paint" && room ? (paintTarget === "floor" && room.floor ? "floor" : "wall") : null;
+    // on the Paint tab the Color button colors the room (playtest 2027-01-02: it colored the picked chair instead)
+    tab === "paint" && room ? (paintTarget === "floor" && room.floor ? "floor" : "wall") : picked && !holding ? "piece" : null;
   const colourTitle =
     colourTarget === "piece"
       ? t("game.town3d.build.colourOf", { name: picked?.label ?? "" })
@@ -169,7 +188,11 @@ export function Hd2dBuildPanel({
         : t("game.town3d.build.wallColour");
   // the palette closes when what it would colour changes (another piece, or the walls instead of the floor)
   const colourKey = colourTarget === "piece" ? `piece:${picked?.type}:${state.selAt ? 1 : 0}` : colourTarget;
-  useEffect(() => setColouring(false), [colourKey]);
+  const openNext = useRef(false);
+  useEffect(() => {
+    setColouring(openNext.current);
+    openNext.current = false;
+  }, [colourKey]);
   // a piece is coloured one channel at a time: its frame, its fabric or its metal trim, as far as it has them
   const channels = colourTarget === "piece" && picked ? (build?.channels(picked.type) ?? []) : [];
   const ch: TintChannel | null = channels.includes(channel) ? channel : (channels[0] ?? null);
@@ -189,8 +212,35 @@ export function Hd2dBuildPanel({
         <strong className="hd2d-build-title">{t("game.town3d.build.title")}</strong>
         <span className="hd2d-build-cost">
           {total ? t("game.town3d.build.cost", { price: said(total) }) : t("game.town3d.build.noCost")}
-          {state.sold ? ` · ${t("game.town3d.build.sold", { count: state.sold })}` : ""}
+          {state.sold ? ` · ${t("game.town3d.build.soldFor", { count: state.sold, price: said(refund) })}` : ""}
         </span>
+        {(state.floors?.length ?? 0) > 1 ? (
+          <span className="hd2d-build-floors" role="group" aria-label={t("game.town3d.build.floorPick")}>
+            <button
+              type="button"
+              className="gm-button is-small"
+              disabled={busy || state.floor <= (state.floors?.[0] ?? 0)}
+              onClick={then(() => build?.goFloor(-1))}
+            >
+              {t("game.town3d.build.floorDown")}
+            </button>
+            <span>
+              {state.floor === 0
+                ? t("game.town3d.build.floorGround")
+                : state.floor < 0
+                  ? t("game.town3d.build.floorBasement")
+                  : t("game.town3d.build.floorUpper", { n: state.floor })}
+            </span>
+            <button
+              type="button"
+              className="gm-button is-small"
+              disabled={busy || state.floor >= (state.floors?.at(-1) ?? 0)}
+              onClick={then(() => build?.goFloor(1))}
+            >
+              {t("game.town3d.build.floorUp")}
+            </button>
+          </span>
+        ) : null}
         <button type="button" className="gm-button is-small" disabled={!state.undo || busy} onClick={() => build?.undo()}>
           {t("game.town3d.build.undo")}
         </button>
@@ -245,10 +295,22 @@ export function Hd2dBuildPanel({
             <IconButton label={t("game.town3d.build.rotate")} disabled={busy} onClick={then(() => build?.turn())}>
               <RotateCw size={16} aria-hidden="true" />
             </IconButton>
-            <IconButton label={t("game.town3d.build.move")} disabled={busy} onClick={then(() => build?.lift())}>
-              <Move size={16} aria-hidden="true" />
-            </IconButton>
-            <IconButton label={t("game.town3d.build.colour")} pressed={colouring} disabled={busy} onClick={() => setColouring((on) => !on)}>
+            {buildingPieceMovable(picked.type) ? (
+              <IconButton label={t("game.town3d.build.move")} disabled={busy} onClick={then(() => build?.lift())}>
+                <Move size={16} aria-hidden="true" />
+              </IconButton>
+            ) : null}
+            <IconButton
+              label={t("game.town3d.build.colour")}
+              pressed={colouring && colourTarget === "piece"}
+              disabled={busy}
+              onClick={() => {
+                if (tab === "paint") {
+                  openNext.current = true;
+                  setTab("furniture");
+                } else setColouring((on) => !on);
+              }}
+            >
               <PaletteIcon size={16} aria-hidden="true" />
             </IconButton>
             <IconButton label={t("game.town3d.build.upstairs")} disabled={busy} onClick={then(() => build?.carry(1))}>
@@ -268,9 +330,20 @@ export function Hd2dBuildPanel({
                 <Hammer size={16} aria-hidden="true" />
               </IconButton>
             ) : null}
-            <IconButton label={t("game.town3d.build.sell")} className="hd2d-build-sell" disabled={busy} onClick={then(() => build?.sell())}>
-              <Coins size={16} aria-hidden="true" />
-            </IconButton>
+            {buildingPieceSellable(picked.type) ? (
+              <IconButton
+                label={
+                  picked.fresh
+                    ? t("game.town3d.build.sellNew")
+                    : t("game.town3d.build.sellFor", { price: said(picked.broken || !food ? 0 : buildingPieceRefund(picked.type, picked.w, picked.h, food)) })
+                }
+                className="hd2d-build-sell"
+                disabled={busy}
+                onClick={then(() => build?.sell())}
+              >
+                <Coins size={16} aria-hidden="true" />
+              </IconButton>
+            ) : null}
           </div>
         </div>
       ) : null}
