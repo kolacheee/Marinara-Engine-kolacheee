@@ -245,4 +245,17 @@ console.log("interior variety: ok");
   assert.ok(sh.buildingWallsDue(due, 6));
   assert.equal((due.walls as unknown[]).length, 1);
   assert.equal((due.wallsPending as unknown[]).length, 1);
+  // damage and loss: thieves force the coffer first; a broken piece gives nothing until mended (a quarter of its price)
+  const hurt = { floors: [{ f: 0, props: [
+    { type: "bed", x: 0, y: 0, w: 1, h: 2, rot: 0, room: 0 }, { type: "coffer", x: 2, y: 0, w: 1, h: 1, rot: 0, room: 0 },
+    { type: "rug", x: 3, y: 0, w: 2, h: 2, rot: 0, room: 0, walk: 1 }, { type: "hearth", x: 6, y: 0, w: 2, h: 1, rot: 0, room: 0 },
+  ] }] };
+  assert.deepEqual(sh.buildingLayoutBreak(hurt, 1, () => 0.9, /coffer/), ["coffer"]);
+  assert.ok(!sh.buildingLayoutHasSafe(hurt), "a forced coffer keeps nothing");
+  assert.deepEqual(sh.buildingLayoutBreak(hurt, 3, () => 0.5), ["bed"], "rugs and fixtures don't break");
+  assert.equal(sh.buildingLayoutBeds(hurt), 0);
+  assert.equal(sh.buildingLayoutBroken(hurt), 2);
+  assert.deepEqual(sh.buildingLayoutBreak({}, 2, () => 0), [], "never arranged: nothing on record to break");
+  assert.equal(sh.buildingPieceMendPrice("bed", 1, 2, undefined, 20), Math.round(sh.buildingPiecePrice("bed", 1, 2, "plain", 20) / 4));
+  assert.ok(sh.buildingPieceMendPrice("bed", 1, 2, "masterwork", 20) > sh.buildingPieceMendPrice("bed", 1, 2, "plain", 20));
 }

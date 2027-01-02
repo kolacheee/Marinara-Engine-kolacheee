@@ -150,6 +150,8 @@ import {
   buildingLayoutWith,
   buildingPieceClean,
   buildingPieceRefund,
+  buildingPieceMendPrice,
+  buildingLayoutBroken,
   BUILDING_PIECES_MOST,
   BUILDING_SOLD_MOST,
   BUILDING_FLAIR_SOLD_MORALE,
@@ -308,11 +310,16 @@ export const companyActionSchema = z.discriminatedUnion("action", [
             w: z.number().int().min(1).max(16),
             h: z.number().int().min(1).max(16),
             flair: z.string().max(200).optional(),
+            broken: z.boolean().optional(),
           }),
         )
         .max(BUILDING_SOLD_MOST),
       bought: z
         .array(z.object({ type: z.string().max(40), quality: z.enum(BUILDING_PIECE_QUALITIES) }))
+        .max(BUILDING_SOLD_MOST)
+        .optional(),
+      mended: z
+        .array(z.object({ type: z.string().max(40), w: z.number().int().min(1).max(16), h: z.number().int().min(1).max(16), made: z.string().max(20).optional() }))
         .max(BUILDING_SOLD_MOST)
         .optional(),
       rooms: z
@@ -1802,7 +1809,7 @@ export function createGameCompany(db: DB) {
               const before = building.layout?.floors?.reduce((n, floor) => n + floor.props.length, 0);
               const after = floors.reduce((n, floor) => n + floor.props.length, 0);
               const sold = before === undefined ? action.sold : action.sold.slice(0, Math.max(0, before - after));
-              const refund = sold.reduce((n, p) => n + buildingPieceRefund(p.type, p.w, p.h, money.everyday), 0);
+              const refund = sold.reduce((n, p) => n + (p.broken ? 0 : buildingPieceRefund(p.type, p.w, p.h, money.everyday)), 0);   // a broken piece sells for nothing
               // step 3: new pieces (fine and masterwork need a woodworker that good posted here), paint and floors
               const wood = Math.max(
                 0,
@@ -1817,6 +1824,11 @@ export function createGameCompany(db: DB) {
                 if (wood < BUILDING_PIECE_QUALITY_SPECS[b.quality].woodworking) throw refused("needs-woodworker");
                 cost += buildingPiecePrice(piece.type, piece.w, piece.h, b.quality, money.everyday);
               }
+              // damage and loss: a broken piece is mended for a quarter of its price; the save can't mend more than it pays for
+              const mended = action.mended ?? [];
+              if (buildingLayoutBroken({ floors }) < buildingLayoutBroken(building.layout) - mended.length - sold.length)
+                throw refused("unpaid-mending");
+              for (const m of mended) cost += buildingPieceMendPrice(m.type, m.w, m.h, m.made, money.everyday);
               let layout: BuildingLayout = { ...(building.layout ?? {}), floors };
               for (const r of action.rooms ?? []) {
                 const was = layout.rooms?.[r.room];
@@ -1837,7 +1849,9 @@ export function createGameCompany(db: DB) {
                 if (m) m.morale = Math.max(0, (m.morale ?? 50) - BUILDING_FLAIR_SOLD_MORALE);
               }
               const bought = action.bought?.length ?? 0;
-              line = bought
+              line = mended.length && !bought
+                ? `Mended ${mended.length} piece${mended.length === 1 ? "" : "s"} of furniture at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
+                : bought
                 ? `Furnished ${building.tradeName || companyThe(building.words)} in ${place.name}: ${bought} new piece${bought === 1 ? "" : "s"} for ${worldHomeSaid(cost, money.family)}${sold.length ? `, ${sold.length} sold` : ""}.`
                 : cost
                   ? `Redecorated ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`

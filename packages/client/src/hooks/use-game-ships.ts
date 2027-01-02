@@ -60,6 +60,8 @@ export interface GameShipsView {
   ships: GameShipView[];
   /** The crew aboard and their one mood (ships/mutiny.ts), with what the captain can answer. */
   crewMood?: {
+    watches: 1 | 2 | 3;
+    watch: Record<string, number>;
     mood: "calm" | "grumbling" | "refusing" | "mutiny";
     mean: number;
     ringleader: string | null;

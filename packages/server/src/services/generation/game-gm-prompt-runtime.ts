@@ -5,6 +5,8 @@ import {
   shipsContext,
   shipMutinyFromMetadata,
   shipMutinyLine,
+  shipWatchesFromMetadata,
+  shipWatchesLine,
   shipsFromMetadata,
   shipsSynced,
   toldSpaceWeather,
@@ -17,7 +19,8 @@ import { createChatsStorage } from "../storage/chats.storage.js";
 function shipsPromptLines(meta: Record<string, unknown>, kit: Parameters<typeof shipLineOf>[0]): string {
   const ships = shipsSynced(shipsFromMetadata(meta), normalizeGameInventoryStacks(meta.gameInventory), shipLineOf(kit));
   const mood = shipMutinyLine(shipMutinyFromMetadata(meta));
-  return ships.length ? `\n${[...shipsContext(ships), ...(mood ? [mood] : [])].join("\n")}` : "";
+  const watches = meta.gameShipWatches ? [shipWatchesLine(shipWatchesFromMetadata(meta))] : [];
+  return ships.length ? `\n${[...shipsContext(ships), ...watches, ...(mood ? [mood] : [])].join("\n")}` : "";
 }
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
 import {

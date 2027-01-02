@@ -13,6 +13,7 @@ import {
   BUILDING_PIECE_QUALITY_SPECS,
   buildingCataloguePiece,
   buildingPiecePrice,
+  buildingPieceMendPrice,
   worldHomeSaid,
   type BuildingCatalogueGroup,
   type BuildingPieceQuality,
@@ -58,6 +59,7 @@ export function Hd2dBuildPanel({
   };
   const said = (n: number) => worldHomeSaid(n, currency);
   const bill = state.bought.reduce((n, b) => n + priceOf(b.type, b.quality), 0);
+  const mendBill = food ? state.mended.reduce((n, m) => n + buildingPieceMendPrice(m.type, m.w, m.h, m.made, food), 0) : 0;
   const inGroup = BUILDING_CATALOGUE.filter((p) => p.group === group);
   const row = { display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" } as const;
   return (
@@ -72,6 +74,7 @@ export function Hd2dBuildPanel({
       <p>
         {picked ? t("game.town3d.build.picked", { name: picked.label }) : t("game.town3d.build.nothing")}
         {picked?.flair ? ` ${t("game.town3d.build.flair", { name: picked.flair })}` : ""}
+        {picked?.broken ? ` ${t("game.town3d.build.broken")}` : ""}
       </p>
       {state.why ? <p className="gm-muted">{t(`game.town3d.build.why.${state.why}`)}</p> : null}
       <div style={row}>
@@ -81,6 +84,13 @@ export function Hd2dBuildPanel({
         <button type="button" className="gm-button is-small" disabled={!picked || busy} onClick={() => build?.sell()}>
           {t("game.town3d.build.sell")}
         </button>
+        {picked?.broken ? (
+          <button type="button" className="gm-button is-small" disabled={busy} onClick={() => build?.mend()}>
+            {t("game.town3d.build.mend", {
+              price: said(food ? buildingPieceMendPrice(picked.type, picked.w, picked.h, picked.made ?? undefined, food) : 0),
+            })}
+          </button>
+        ) : null}
         <button type="button" className="gm-button is-small" disabled={!picked || busy} onClick={() => build?.carry(1)}>
           {t("game.town3d.build.upstairs")}
         </button>
@@ -246,6 +256,9 @@ export function Hd2dBuildPanel({
 
       {state.bought.length ? (
         <p className="gm-muted">{t("game.town3d.build.bill", { count: state.bought.length, price: said(bill) })}</p>
+      ) : null}
+      {state.mended.length ? (
+        <p className="gm-muted">{t("game.town3d.build.mendBill", { count: state.mended.length, price: said(mendBill) })}</p>
       ) : null}
       {state.sold ? <p className="gm-muted">{t("game.town3d.build.sold", { count: state.sold })}</p> : null}
       <div style={row}>

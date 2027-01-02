@@ -36,6 +36,29 @@ export function GameShips({ chatId }: { chatId: string }) {
         <div className="gm-propcard">
           <h3>{t("game.ships.crew.title")}</h3>
           <p>{t(`game.ships.crew.mood.${data.crewMood.mood}`)}</p>
+          <label className="gm-proprow">
+            <span>{t("game.ships.crew.watches")}</span>
+            <select
+              value={data.crewMood.watches}
+              disabled={change.isPending}
+              onChange={(event) => change.mutate({ action: "watches", count: Number(event.target.value) })}
+            >
+              {[1, 2, 3].map((count) => (
+                <option key={count} value={count}>
+                  {t("game.ships.crew.watchCount", { count })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="gm-muted">
+            {data.crewMood.watches === 1
+              ? t("game.ships.crew.watchOne")
+              : t("game.ships.crew.watchMany", {
+                  list: Object.entries(data.crewMood.watch)
+                    .map(([name, watch]) => t("game.ships.crew.watchOf", { name, watch: watch + 1 }))
+                    .join(", "),
+                })}
+          </p>
           {data.crewMood.ringleader && data.crewMood.mood !== "calm" ? (
             <p className="gm-muted">{t("game.ships.crew.ringleader", { name: data.crewMood.ringleader })}</p>
           ) : null}
