@@ -2,7 +2,8 @@
 // camp aboard, and the buildings at each place, with those posted there. The nights' loyalty is worked out here too,
 // for the server's daily loyalty (game-loyalty.service.ts).
 import { activeGamePartyCards, GAME_CAMP_RESERVES, gameReservesFromMetadata } from "../game-companion-roster.js";
-import { companyBuildingBeds, companyFromMetadata } from "../game-company.js";
+import { companyBuildingBeds, companyBuildingComfort, companyFromMetadata } from "../game-company.js";
+import { buildingLayoutSleepRooms } from "../building-layout.js";
 import { gameBondBook } from "../game-bonds.js";
 import { gameLoyaltyMove, type GameLoyaltyBook } from "../game-loyalty.js";
 import {
@@ -65,7 +66,8 @@ export function companyLodgings(meta: Record<string, unknown>, player?: string |
           .slice(0, 40)}`,
         label: b.tradeName || b.words,
         beds,
-        comfort: b.upgrades?.comfort ?? 0,
+        comfort: companyBuildingComfort(b),
+        rooms: buildingLayoutSleepRooms(b.layout),
       }),
     );
     places.set(b.placeId, lodging);
