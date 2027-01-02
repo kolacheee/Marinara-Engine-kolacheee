@@ -510,6 +510,10 @@ export function storyMealTold(content: string): boolean {
 /** The words that put the party far from any port although the map has it at the dock: days told out there are eaten from
  *  the bags ("a week from any station", two days told, and nobody was hungry: space playtest N111, 2027-01-02). */
 export function storyFarOut(content: string): string | undefined {
+  // (or its own place tag says so: "Open sea, adrift", told two days with no food, pirate playtest N113, 2027-01-02)
+  const spot = [...content.matchAll(/\[place:[^\]]*\bname="([^"]*)"/giu)].at(-1)?.[1];
+  if (spot && /\b(?:adrift|becalmed|open (?:sea|ocean|water|space)|high seas|mid-?ocean|deep space)\b/iu.test(spot))
+    return spot;
   const prose = content.replace(/\[[^\]]*\]/g, " ");
   return /\b(?:hours?|days?|weeks?|months?|far|light-?years?) (?:away )?from (?:any|the nearest|every) (?:\w+ )?(?:station|port|dock|harbou?r|settlement|colony|town|village|land|shore|coast)\b|\b(?:drift(?:s|ing)?|adrift|becalmed)\b[^.!?\n]{0,40}\b(?:in|through|on|upon) (?:the )?(?:deep|open|empty|outer)\b/iu.exec(
     prose,
