@@ -312,6 +312,9 @@ const HATS: ReadonlyArray<readonly [RegExp, string]> = [
     /\bcowl\b|\bhood\b(?! (?:is )?(?:down|lowered|(?:pushed|thrown|tossed|folded) back))|\bhooded\b(?! (?:[\w-]+ )?(?:sweatshirt|sweater|jumper|jacket|top|parka|anorak|rain ?coat))/,
     "hood",
   ],
+  // a ruler's crown, or a thin band of it (never the crown of somebody's head)
+  [/\b(?:crown|diadem)\b(?! of (?:his|her|their|the|its) (?:head|skull))/, "crown"],
+  [/\b(?:circlet|tiara|coronet)\b/, "circlet"],
   // cut to the setting too
   [/\b(?:gr[ae]y|black|brown|white|green|blue|red|felt|wide-brimmed|old|battered) hats?\b/, "hat"],
   [/\bkettle (?:hat|helm(?:et)?)\b/, "kettle"],
@@ -374,6 +377,7 @@ const CLOAK = /\b(?:cloak|cape|mantle)\b/;
 const WRAP = /\bshawl\b/;
 const EXTRAS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\b(?:glasses|spectacles)\b/, "glasses"],
+  [/\b(?:eye ?patch|patch over (?:one|an|his|her|their|the) (?:left |right )?eye)\b/, "eyepatch"],
   [/\bscarf\b/, "scarf"],
   [/\bbow[- ]?tie\b/, "bowtie"],
   [/\bpearls?\b(?! (?:grip|handle|button|teeth))/, "pearls"],
@@ -725,6 +729,11 @@ export function figureLook(about: string | null | undefined, fem?: boolean): Fig
   if (hat) {
     look.hat = hat[1];
     look.hatColor = coloured(clauses, hat[0], CLOTH);
+    // (a crown is gold unless told silver or iron)
+    if (/^(?:crown|circlet)$/.test(hat[1]))
+      look.hatColor = /\b(?:silver|silvered|platinum|iron|steel)\b[^,.;]{0,12}\b(?:crown|diadem|circlet|tiara|coronet)\b/.test(said)
+        ? "#c8ccd4"
+        : "#d8b050";
   }
   // the cap that goes with it
   else if (look.top === "uniform" && !/\b(?:bare-?headed|hatless|no (?:hat|cap))\b/.test(text)) {

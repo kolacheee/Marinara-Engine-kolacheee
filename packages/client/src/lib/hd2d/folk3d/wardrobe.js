@@ -100,6 +100,8 @@ Object.assign(HAT, {
 });
 Object.assign(EXTRA, {
   backpack: (p) => pack(p, m('accent'), m('leather', 'plain')), glasses: (p) => lens(p, { mat: m('leather', 'plain') }),
+  // a black patch over one eye on a thin strap round the head (the owner, 2027-01-02: lore people look as described)
+  eyepatch: (p) => { const B = m('dark', 'plain'), K = { kind: 4 }; H(p, ball(.078, .066, .024), B, { at: [.17 * p.hs, .405 * p.hs, .372 * p.hs], rot: [0, .38, 0], ...K }); H(p, tube([[.24, .44, .34], [.4, .5, .2], [.47, .55, -.05], [.38, .6, -.34], [.1, .64, -.5], [-.2, .68, -.46], [-.42, .72, -.2], [-.44, .72, .12], [-.3, .66, .36], [-.05, .56, .44], [.1, .47, .4]], [.011, .011], { n: 40, seg: 5 }), B, K); },
   headphones: (p) => { p.both((n, s) => H(p, ball(.055, .12, .105), m('accent', 'plain'), { at: [s * .425 * p.hs, .42 * p.hs, 0] })); H(p, tube([[-.44, .46, 0], [-.4, .9, 0], [0, 1.12, 0], [.4, .9, 0], [.44, .46, 0]], [.026, .026], { n: 14, seg: 5 }), m('metal', 'plain')); },
   bowtie: (p) => { const M = m('accent', 'plain'); p.both((n, s) => p.add('body', loft([[0, .006, .007], [.02, .013, .011], [.04, .018, .011], [.048, .015, .006]], { seg: 12 }), M, { at: [s * .003, .428, .094], rot: [-.15, 0, -s * 1.57] })); p.add('body', ball(.009, .011, .01), M, { at: [0, .428, .098] }); },
   // a shawl laid over whatever is worn, longest at the back and before the breast
