@@ -23,7 +23,7 @@ const GROUNDS: ReadonlyArray<[RegExp, WorldPlaceLook, Layout]> = [
     "trees",
   ],
   [
-    /\b(?:\w*yards?|lots?|car ?parks?|squares?|plazas?|market ?places?|cloisters?|promenades?|crossroads|piers?|docks?|dockside|wharf|wharves|quays?|quaysides?|jett(?:y|ies)|moorings?|landings?)\b/iu,
+    /\b(?:\w*yards?|lots?|car ?parks?|squares?|plazas?|market ?places?|cloisters?|promenades?|crossroads|piers?|docks?|dockside|wharf|wharves|quays?|quaysides?|jett(?:y|ies)|moorings?|landings?|wells?|fountains?)\b/iu,
     "park",
     "paved",
   ],

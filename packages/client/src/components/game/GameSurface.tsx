@@ -33,6 +33,7 @@ import {
   worldElementId,
   worldElementSet,
   worldAnimalFigure,
+  worldAddedPersonNamed,
   worldPlainAnimal,
   worldAnimalPeople,
   worldColorsWorn,
@@ -10248,7 +10249,10 @@ function GameSurfaceComponent({
     );
     if (written?.noFigure) return { none: true };
     if (written) {
-      const { sex, years, look = "", species, figure } = written;
+      const { years, look = "", species, figure } = written;
+      // (one whose maker said neither is what the Game Master is told: a "he" had a woman's face, Sonnet builder
+      // playtest, 2027-01-02)
+      const sex = written.sex ?? (gameWorld ? worldAddedPersonNamed(gameWorld, written.name)?.sex : undefined);
       const words = `a ${sex ? worldSexSaid(sex, years) : "person"}, ${species ? `${species}, ` : ""}${years ? `${years} years old, ` : ""}${look}`;
       return inColors(
         {
@@ -14150,7 +14154,8 @@ function GameSurfaceComponent({
       ? latestAssistantMsg.id
       : null;
   useEffect(() => {
-    if (!storyEndsSession) return;
+    // (never over the health bars of a fight)
+    if (!storyEndsSession || combatUiActive) return;
     const id = `session-end:${storyEndsSession}`;
     toast(localizeUi("game.sessionEnd.story"), {
       id,
@@ -14161,7 +14166,7 @@ function GameSurfaceComponent({
     });
     return () => void toast.dismiss(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each such reply
-  }, [storyEndsSession]);
+  }, [storyEndsSession, combatUiActive]);
 
   const handleConfirmEndSession = useCallback(() => {
     if (concludeSession.isPending) return;
@@ -16613,6 +16618,7 @@ function GameSurfaceComponent({
   const storyHud = overhaulActive
     ? {
         writing: !sessionInteractive || hostedRoom || pendingMapMove !== null,
+        where: dungeonShown ? keptDungeonMap?.id : undefined,
         onPicture: togglePicture,
         pictureLabel,
         looks: looksOf,

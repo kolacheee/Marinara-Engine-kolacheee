@@ -208,8 +208,9 @@ export function worldPlainAnimal(
 ): string | undefined {
   const chosen = worldBeastFigure(person.figure);
   if (chosen) return chosen;
-  if (person.figure || !person.species) return undefined;
-  const animal = worldAnimalFigure(person.species);
+  if (person.figure) return undefined;
+  // (the whole of somebody's job can be the animal they are: "puppy")
+  const animal = worldAnimalFigure(person.species ?? person.role);
   if (!animal) return undefined;
   // ("the miller's dog" is no miller)
   const like = [person.species, person.look, person.role]

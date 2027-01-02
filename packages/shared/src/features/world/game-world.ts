@@ -375,10 +375,11 @@ export function worldPlaceUnasked(game: Pick<GameWorld, "kit" | "edits">, place:
   );
 }
 
-function describe(kit: WorldKit, place: WorldPlace, present?: WorldPresent): string {
+function describe({ kit, edits }: GameWorld, place: WorldPlace, present?: WorldPresent): string {
   // A place renamed by hand says what it was called, so earlier narration still reads; never as a fact of the world,
   // for most were renamed while the world was made (Sonnet builder playtest, 2027-01-01).
-  const once = place.aliases?.length ? `; older messages may say ${place.aliases.join(", ")}` : "";
+  // In a world of only what its maker wrote, the old names were nobody's.
+  const once = place.aliases?.length && !edits?.onlyMade ? `; older messages may say ${place.aliases.join(", ")}` : "";
   const layer = labelOf(kit.layers, place.layer);
   if (place.size === undefined) return `${place.name} (${layer}${once})`;
   const state = place.abandoned
@@ -418,8 +419,8 @@ export function worldOverviewPromptText(game: GameWorld): string {
       : []),
     `- Now: ${brief.premise}`,
     ...(game.edits?.cozy ? [WORLD_COZY_TEXT] : []),
-    ...(outer.length ? [`- ${outer.map((place) => describe(kit, place)).join("; ")}.`] : []),
-    `- Biggest places: ${biggest.map((place) => describe(kit, place)).join("; ")}.`,
+    ...(outer.length ? [`- ${outer.map((place) => describe(game, place)).join("; ")}.`] : []),
+    `- Biggest places: ${biggest.map((place) => describe(game, place)).join("; ")}.`,
     // Another of the world's maps (a journey off the first): the first is still there to go back to.
     ...(game.mapId
       ? [
@@ -607,8 +608,8 @@ export function worldWhereYouAreText(
   }
   const around = added ? [place, ...chain] : chain;
   lines.push(
-    `The party is in ${added ? added.place.name : describe(kit, place, present)}${
-      around.length ? `, in ${around.map((each) => describe(kit, each, present)).join(", ")}` : ""
+    `The party is in ${added ? added.place.name : describe(game, place, present)}${
+      around.length ? `, in ${around.map((each) => describe(game, each, present)).join(", ")}` : ""
     }.`,
   );
   // (Sonnet wasteland playtest, 2026-12-23: asked for work in a shop, the party was put back on the highway to another
@@ -756,7 +757,7 @@ export function worldWhereYouAreText(
         `- From here: ${routes
           .map(
             ({ other, by: link }) =>
-              `${describe(kit, other, present)}, ${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`,
+              `${describe(game, other, present)}, ${worldTripDays(kit, link.days)} by ${labelOf(kit.travel, link.way)}`,
           )
           .join("; ")}.`,
       );

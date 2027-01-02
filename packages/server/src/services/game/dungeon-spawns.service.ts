@@ -517,21 +517,27 @@ function placedFoes(foe: GameDungeonFoe, setting: MarinaraBestiarySetting, level
  */
 export function placedFoesDanger(
   setting: MarinaraBestiarySetting,
-  foes: readonly Pick<GameDungeonFoe, "creature" | "count" | "level" | "tier">[],
+  foes: readonly Pick<GameDungeonFoe, "creature" | "name" | "count" | "level" | "tier">[],
 ): {
   level: number;
   exact: boolean;
+  /** What each creature the Engine doesn't know by name fights and looks as. */
+  closest?: Array<{ creature: string; as: string }>;
   least?: Array<{ creature: string; level: number }>;
   ratings: Array<ReturnType<typeof marinaraEncounterRating>>;
 } | null {
   const given = foes.find((foe) => foe.level)?.level;
-  let exact = true;
+  const closest: Array<{ creature: string; as: string }> = [];
   const found = foes.flatMap((foe) => {
     const placed = { ...foe, id: "", x: 0, y: 0 } as GameDungeonFoe;
     const family = placedFamily(placed, setting, foe.level ?? given ?? 1);
     if (!family) return [];
     const named = marinaraEnemyFamilyByName(foe.creature, setting);
-    if (named?.id !== family.id) exact = false;
+    if (named?.id !== family.id)
+      closest.push({
+        creature: foe.creature.trim(),
+        as: marinaraEnemyName(family, setting, Math.max(family.levels[0], foe.level ?? given ?? 1)) ?? family.id,
+      });
     // With no level given, the first one this creature is met at under that name.
     const bands = family.names[setting] ?? [];
     const band = bands.find((each) => each.name?.toLowerCase() === foe.creature.trim().toLowerCase());
@@ -553,7 +559,8 @@ export function placedFoesDanger(
   );
   return {
     level,
-    exact,
+    exact: !closest.length,
+    ...(closest.length ? { closest } : {}),
     // Kinds that are never as low as they were set: they fight at their own first level.
     ...(raised.length ? { least: raised } : {}),
     ratings: [1, 2, 3, 4, 5, 6].map((size) => marinaraEncounterRating(threat, { level, size })),
@@ -568,6 +575,9 @@ function placedAs(foe: GameDungeonFoe, setting: MarinaraBestiarySetting | null):
   return named ?? placedFamily(foe, "high_fantasy", foe.level ?? 1);
 }
 
+/** A snowman is no thief: what is made of snow or ice is the setting's own thing of the cold (Sonnet builder playtest,
+ *  2027-01-02). */
+const COLD = /\b(?:snow\p{L}*|ice|icy|frost\p{L}*|frozen|yetis?|blizzards?|icicles?|glaci\p{L}+|wendigos?)\b/iu;
 function placedFamily(
   foe: GameDungeonFoe,
   setting: MarinaraBestiarySetting,
@@ -577,6 +587,8 @@ function placedFamily(
   const named = marinaraEnemyFamily(id) ?? marinaraEnemyFamilyByName(foe.creature, setting);
   if (named?.names[setting]) return named;
   const living = marinaraBestiaryFor(setting, Math.max(1, Math.min(30, level)));
+  const cold = COLD.test(foe.creature) ? marinaraEnemyFamily("rime-spirit") : undefined;
+  if (cold?.names[setting]) return cold;
   // One whose own words speak of it (a "sewer rat" among the gnawers), then any person of the setting.
   const said = foe.creature
     .toLowerCase()

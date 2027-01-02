@@ -14,7 +14,9 @@ import {
   worldBuildingHasRooms,
   worldEditsCapabilityMinor,
   worldEditsSchema,
+  worldAddedPersonNamed,
   worldOpenAir,
+  worldPersonLook,
   worldClimateAt,
   worldPlaceMap,
   worldPlainAnimal,
@@ -24,6 +26,7 @@ import {
   type WorldEdits,
 } from "../../../packages/shared/src/index.js";
 import { writtenItem } from "../../../packages/server/src/services/game/made-dungeon.service.js";
+import { placedFoesDanger } from "../../../packages/server/src/services/game/dungeon-spawns.service.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === "high_fantasy")!);
 assert.ok(parsed.ok);
@@ -86,6 +89,20 @@ const kennel = { ...game, edits: { ...edits, addedPeople: [hound] } } as GameWor
 assert.equal(worldAnimalCompanion(kennel, "sooty"), "dog");
 const chosen = worldEditsSchema.parse({ editsVersion: 1, addedPeople: [{ ...hound, figure: "beast:dog" }] });
 assert.equal(worldEditsCapabilityMinor(chosen), 961);
+
+// (round 18: the job "puppy" with no species, drawn as a dog, is no middle-aged woman)
+const pup = { id: `${home.id}-e1`, placeId: home.id, name: "Bramble", role: "puppy" };
+const litter = (more: object) => ({ ...game, edits: { ...edits, addedPeople: [{ ...pup, ...more }] } }) as GameWorld;
+assert.equal(worldAnimalCompanion(litter({}), "Bramble"), "dog");
+for (const more of [{}, { figure: "dog" }, { figure: "beast:dog", role: "friend" }])
+  assert.doesNotMatch(worldPersonLook(worldAddedPersonNamed(litter(more), "Bramble")!), /woman|\bman\b|hair|head/iu);
+
+// A snowman is a thing of the cold, never a thief, and the editor is told what it becomes.
+const snow = placedFoesDanger("high_fantasy", [{ creature: "snowman", name: "Frost Gobbler" }])!;
+assert.deepEqual([snow.exact, snow.closest], [false, [{ creature: "snowman", as: "Rime Mote" }]]);
+
+// A well is outdoors.
+assert.ok(worldOpenAir("Lower Town Well") && !worldOpenAir("The Wishing Well Inn"));
 
 // A pier is outdoors, whatever number it has.
 assert.ok(worldOpenAir("Pier Nine") && worldOpenAir("Dock 12") && !worldOpenAir("Dockers' Hall"));

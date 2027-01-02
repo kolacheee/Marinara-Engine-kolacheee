@@ -668,6 +668,7 @@ export async function gameWorldsRoutes(app: FastifyInstance) {
           .array(
             z.object({
               creature: z.string().min(1).max(200),
+              name: z.string().max(200).optional(),
               count: z.number().int().min(1).max(99).optional(),
               level: z.number().int().min(1).max(40).optional(),
               tier: z.enum(["minion", "standard", "elite", "boss"]).optional(),
