@@ -128,6 +128,7 @@ const highFantasy: WorldKitInput = {
     "merchant company",
     "mercenary band",
     "monastery",
+    "inn",
   ),
   placeTags: named(
     "port",
@@ -330,6 +331,8 @@ const wuxia: WorldKitInput = {
     "teahouse",
     "family",
     "cultivation sect",
+    "temple",
+    "shop",
   ),
   placeTags: named(
     "sect gate",
@@ -562,6 +565,8 @@ const modernDay: WorldKitInput = {
     "neighborhood association",
     "community center",
     "local council",
+    "bar",
+    "church",
   ),
   placeTags: named(
     "train station",
@@ -735,6 +740,7 @@ const modernSupernatural: WorldKitInput = {
     "occult shop",
     "secret society",
     "church",
+    "bar",
   ),
   placeTags: named(
     "haunted house",
@@ -926,6 +932,7 @@ const twenties: WorldKitInput = {
     "department store",
     "political machine",
     "social club",
+    "shop",
   ),
   placeTags: named(
     "rail depot",
@@ -1103,6 +1110,8 @@ const cyberpunk: WorldKitInput = {
     "food stall",
     "household",
     "union",
+    "bar",
+    "street church",
   ),
   placeTags: named(
     "night market",
@@ -1261,6 +1270,9 @@ const spaceOpera: WorldKitInput = {
     "embassy",
     "household",
     "mining consortium",
+    "temple",
+    "cantina",
+    "shop",
   ),
   placeTags: named(
     "spaceport",
@@ -1435,6 +1447,8 @@ const postApocalyptic: WorldKitInput = {
     "family",
     "school",
     "clinic",
+    "chapel",
+    "bar",
   ),
   placeTags: named(
     "water source",
@@ -1600,6 +1614,8 @@ const zombieOutbreak: WorldKitInput = {
     "clinic",
     "school",
     "remnant army unit",
+    "bar",
+    "church",
   ),
   placeTags: named(
     "abandoned mall",
@@ -1751,7 +1767,7 @@ const nuclearWinter: WorldKitInput = {
     { id: "quarter", label: "quarter" },
   ],
   sizes: named("bolt-hole", "bunker", "stove camp", "frozen town", "vault"),
-  groupKinds: named("survivor group", "family", "salvage crew", "militia", "raiders", "cult of the long night", "vault council", "fuel traders", "clinic", "remnant army unit"),
+  groupKinds: named("survivor group", "family", "salvage crew", "militia", "raiders", "cult of the long night", "vault council", "fuel traders", "clinic", "remnant army unit", "bar", "church"),
   placeTags: named("fallout shelter", "frozen hospital", "power plant", "fuel depot", "radio mast", "ice road", "military bunker", "greenhouse", "market", "crater"),
   travel: ways(
     ["on foot", "open", 1],
@@ -1858,7 +1874,7 @@ const drownedWorld: WorldKitInput = {
     { id: "quarter", label: "quarter" },
   ],
   sizes: named("raft camp", "rooftop camp", "stilt village", "tower town", "high-ground city"),
-  groupKinds: named("boat clan", "family", "salvage divers", "militia", "pirates", "drowned-church cult", "tower council", "traders", "clinic", "harbour guild"),
+  groupKinds: named("boat clan", "family", "salvage divers", "militia", "pirates", "drowned-church cult", "tower council", "traders", "clinic", "harbour guild", "chapel", "bar"),
   placeTags: named("drowned tower", "rooftop market", "flooded mall", "lighthouse", "dry hilltop", "sunken highway", "stilt village", "boatyard", "water plant", "reef of cars"),
   travel: ways(
     ["on foot", "open", 1],
@@ -1962,7 +1978,7 @@ const gothicHorror: WorldKitInput = {
     { id: "quarter", label: "quarter" },
   ],
   sizes: named("hamlet", "village", "market town", "walled town", "old city"),
-  groupKinds: named("family", "parish", "noble house", "hunters' lodge", "coven", "night watch", "guild", "monastery", "travelling folk", "secret society"),
+  groupKinds: named("family", "parish", "noble house", "hunters' lodge", "coven", "night watch", "guild", "monastery", "travelling folk", "secret society", "inn", "shop"),
   placeTags: named("graveyard", "crumbling manor", "gallows hill", "old chapel", "dead woods", "crypt", "mill", "inn", "asylum", "bog", "ruined abbey", "crossroads shrine"),
   travel: ways(
     ["road", "open", 1],
@@ -2081,7 +2097,7 @@ const smallTownHorror: WorldKitInput = {
     { id: "neighborhood", label: "neighborhood" },
   ],
   sizes: named("crossroads", "village", "small town", "town", "county seat"),
-  groupKinds: named("family", "household", "shop", "sheriff's department", "church", "school", "diner regulars", "historical society", "cult", "search party", "mill company"),
+  groupKinds: named("family", "household", "shop", "sheriff's department", "church", "school", "diner regulars", "historical society", "cult", "search party", "mill company", "bar"),
   placeTags: named("diner", "motel", "cemetery", "old church", "lake", "closed mill", "school", "sheriff's office", "radio station", "woods at the edge of town", "abandoned hospital", "gas station"),
   travel: ways(
     ["walking", "open", 1],
@@ -2188,7 +2204,7 @@ const wildWest: WorldKitInput = {
     { id: "street", label: "street" },
   ],
   sizes: named("homestead", "trading post", "frontier town", "boomtown", "railroad city"),
-  groupKinds: named("family", "ranch", "saloon", "sheriff's office", "outlaw gang", "railroad company", "mining company", "church", "cattle outfit", "stagecoach line", "tribal band", "vigilance committee"),
+  groupKinds: named("family", "ranch", "saloon", "sheriff's office", "outlaw gang", "railroad company", "mining company", "church", "cattle outfit", "stagecoach line", "tribal band", "vigilance committee", "general store"),
   placeTags: named("saloon", "sheriff's office", "livery stable", "general store", "rail depot", "silver mine", "ranch", "church", "bank", "trading post", "fort", "boot hill"),
   travel: ways(
     ["on foot", "open", 1],
@@ -2306,7 +2322,7 @@ const feudalJapan: WorldKitInput = {
     { id: "machi", label: "machi" },
   ],
   sizes: named("farming hamlet", "fishing village", "post station", "temple town", "castle town"),
-  groupKinds: named("samurai house", "clan", "temple", "shrine", "merchant house", "ninja clan", "ronin band", "guild", "village headmen", "bandit gang", "pirate fleet", "shogunate office"),
+  groupKinds: named("samurai house", "clan", "temple", "shrine", "merchant house", "ninja clan", "ronin band", "guild", "village headmen", "bandit gang", "pirate fleet", "shogunate office", "inn", "shop"),
   placeTags: named("castle", "shrine", "temple", "inn", "teahouse", "bathhouse", "rice terraces", "post station", "dojo", "sake brewery", "market", "checkpoint", "harbour"),
   travel: ways(
     ["on foot", "open", 1],
@@ -2450,6 +2466,8 @@ const victorian: WorldKitInput = {
   variant: "victorian",
   summary:
     "Cities of brick and soot in the age of steam: mill towns under their chimneys, gaslit streets and fog, hansom cabs and railways, music halls and gin palaces, workhouses and mansions, detectives, anarchists and things in the fog that science cannot explain.",
+  // (its own bodies, not the 1920s' speakeasies and jazz bands)
+  groupKinds: named("family", "public house", "newspaper", "constabulary", "criminal gang", "trade union", "church", "music hall", "university college", "department store", "vestry", "gentlemen's club", "shop", "mill company"),
   sizes: named("village", "market town", "mill town", "city", "metropolis"),
   placeTags: named("railway station", "gin palace", "docks", "music hall", "university", "textile mill", "mansion", "workhouse", "harbour", "farmland", "lodging house", "town hall"),
   travel: ways(
@@ -2557,7 +2575,7 @@ const joseonKorea: WorldKitInput = {
     { id: "dong", label: "dong" },
   ],
   sizes: named("farming village", "fishing village", "market town", "county seat", "provincial capital"),
-  groupKinds: named("yangban clan", "Confucian academy", "temple", "shaman lineage", "merchant guild", "peddlers' guild", "government office", "royal inspectors", "bandit gang", "righteous army", "pirate fleet"),
+  groupKinds: named("yangban clan", "Confucian academy", "temple", "shaman lineage", "merchant guild", "peddlers' guild", "government office", "royal inspectors", "bandit gang", "righteous army", "pirate fleet", "tavern", "shop"),
   placeTags: named("palace", "magistrate's office", "hyanggyo", "seowon", "temple", "shaman shrine", "inn", "tavern", "market", "rice paddies", "ginseng fields", "fortress", "harbour", "bathhouse"),
   travel: ways(
     ["on foot", "open", 1],
@@ -2670,7 +2688,7 @@ const norseSaga: WorldKitInput = {
   summary:
     "Fjords and long winters: turf-roofed longhouses and farmsteads, a jarl's hall inside a palisade, the thing where free men settle feuds, longships going out raiding and trading in the spring, skalds, runes, oaths, and gods and giants who are not only in the stories.",
   sizes: named("farmstead", "village", "market town", "jarl's seat", "king's seat"),
-  groupKinds: named("household", "kin", "jarl's hird", "ship's crew", "thing", "temple", "trading venture", "outlaw band", "sworn brotherhood", "seers' circle"),
+  groupKinds: named("household", "kin", "jarl's hird", "ship's crew", "thing", "temple", "trading venture", "outlaw band", "sworn brotherhood", "seers' circle", "ale house"),
   placeTags: named("fjord", "farmstead", "mead hall", "longship harbour", "thing field", "temple grove", "burial mound", "smithy", "fishing camp", "mountain pasture", "trading post", "runestone"),
   travel: ways(
     ["road", "open", 1],
@@ -2766,7 +2784,7 @@ const arabianNights: WorldKitInput = {
   summary:
     "White cities of domes and minarets around oases, souks and caravanserais, sultans and scheming viziers, thieves and merchants and sailors with tales to tell, djinn bound in lamps and rings, sorcerers, ghouls in the ruins and the deep desert beyond.",
   sizes: named("oasis camp", "village", "caravan town", "city", "great city"),
-  groupKinds: named("household", "merchant house", "caravan", "guild", "the sultan's court", "the vizier's men", "thieves' band", "Sufi order", "desert tribe", "sorcerers' circle"),
+  groupKinds: named("household", "merchant house", "caravan", "guild", "the sultan's court", "the vizier's men", "thieves' band", "Sufi order", "desert tribe", "sorcerers' circle", "mosque", "coffee house", "shop"),
   placeTags: named("souk", "caravanserai", "oasis", "palace", "mosque", "bathhouse", "harbour", "date grove", "desert ruin", "madrasa", "well", "bazaar"),
   travel: ways(
     ["road", "open", 1],
@@ -2863,7 +2881,7 @@ const pirateIsles: WorldKitInput = {
   summary:
     "Warm seas and green islands in the age of sail: colonial ports of bright plaster and red tile under their forts, taverns full of sailors, navies hunting the pirates who own the coves, merchantmen loaded with silver, buried treasure, marooned men, voodoo and sea curses.",
   sizes: named("cove", "fishing village", "port town", "colonial port", "capital port"),
-  groupKinds: named("household", "ship's crew", "merchant company", "the navy", "the governor's men", "brethren of the coast", "smugglers", "plantation", "church", "cult of the sea"),
+  groupKinds: named("household", "ship's crew", "merchant company", "the navy", "the governor's men", "brethren of the coast", "smugglers", "plantation", "church", "cult of the sea", "tavern", "shop"),
   placeTags: named("harbour", "fort", "tavern", "plantation", "hidden cove", "shipyard", "governor's house", "market", "beach", "jungle", "wreck", "lighthouse"),
   travel: ways(
     ["road", "open", 1],

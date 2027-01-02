@@ -430,22 +430,23 @@ export function worldOverviewPromptText(game: GameWorld): string {
       : []),
     // The land past the map's edges, so the world does not end there.
     ...[worldBeyondText(game)].filter(Boolean),
-    ...brief.groups
-      .slice(0, 8)
-      .map((group) =>
-        [
-          `- ${group.name} (${labelOf(kit.groupKinds, group.kind)}${group.seat ? `, at ${worldPlaceNamed(world.places, group.seat)?.name ?? group.seat}` : ""}${
-            history.leaders[group.name]?.name ? `, led by ${history.leaders[group.name]!.name}` : ""
-          })`,
-          group.note ? `: ${group.note}` : ".",
-          ...[worldGroupColors(game, group.name)].map((colors) =>
-            colors ? ` ${WORN_AS[colors.wear]} ${colors.words}.` : "",
-          ),
-          group.hidden ? " Ordinary people do not know it exists." : "",
-          group.allies.length ? ` Allies: ${group.allies.join(", ")}.` : "",
-          group.rivals.length ? ` Rivals: ${group.rivals.join(", ")}.` : "",
-        ].join(""),
-      ),
+    ...brief.groups.slice(0, 8).map((group) =>
+      [
+        `- ${group.name} (${labelOf(kit.groupKinds, group.kind)}${group.seat ? `, at ${worldPlaceNamed(world.places, group.seat)?.name ?? group.seat}` : ""}${
+          history.leaders[group.name]?.name ? `, led by ${history.leaders[group.name]!.name}` : ""
+        })`,
+        group.note ? `: ${group.note}` : ".",
+        ...[worldGroupColors(game, group.name)].map((colors) =>
+          colors ? ` ${WORN_AS[colors.wear]} ${colors.words}.` : "",
+        ),
+        group.hidden ? " Ordinary people do not know it exists." : "",
+        // (the setting's own people of it, and the ground it holds: the owner, 2027-01-02)
+        group.members?.length ? ` Its people include ${group.members.slice(0, 6).join(", ")}.` : "",
+        group.base ? ` It holds ${group.base}.` : "",
+        group.allies.length ? ` Allies: ${group.allies.join(", ")}.` : "",
+        group.rivals.length ? ` Rivals: ${group.rivals.join(", ")}.` : "",
+      ].join(""),
+    ),
     ...(() => {
       // An Earth world's real past is told in its own towns only: the Game Master knows the rest.
       const past = worldNotablePast({ ...history, events: history.events.filter((event) => !event.real) });

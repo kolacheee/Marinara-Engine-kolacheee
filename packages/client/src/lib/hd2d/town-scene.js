@@ -549,21 +549,25 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const CR = (opts.crews || []).slice().sort((a, b) => b.size - a.size), tr = CR.findIndex((c) => c.temper === 'friendly' || c.temper === 'wary');
     if (tr > 0) CR.unshift(CR.splice(tr, 1)[0]);
     const rOf = (c) => (c.size >= 80 ? 6 : c.size >= 50 ? 5 : c.size >= 20 ? 4 : 3);
-    const own = CR.filter((c, i) => i === 0 || c.size >= 12).slice(0, 2 + Math.min(2, rk));   // a band of a handful holds a boarded house, not a walled compound
+    // the setting's own groups (its lore) always get their walls, then the biggest of the rest; a band of a handful holds a
+    // boarded house, not a walled compound
+    const told0 = CR.slice(1).filter((c) => c.told), rest0 = CR.slice(1).filter((c) => !c.told && c.size >= 12);
+    const own = [...CR.slice(0, 1), ...told0, ...rest0].slice(0, Math.max(1 + told0.length, 2 + Math.min(2, rk)));
     // walls a group took from another by force stand under its name too, smaller, and walls whose group broke up stand empty, the gate open
     const walled = [...own, ...own.flatMap((c) => (c.taken || []).map((hold) => ({ name: hold, temper: c.temper, size: Math.max(12, Math.round(c.size / 3)), takenBy: c }))).slice(0, 2),
-      ...(opts.emptyHolds || []).slice(0, 2).map((hold) => ({ name: hold, temper: 'wary', size: 20, empty: true }))];
-    const comps = [{ cx: cx0, cy: cy0, r: CR[0] ? Math.max(4, rOf(CR[0])) : 4 + Math.min(2, rk) }], want = walled.length ? walled.length : 1 + Math.min(2, rk);
+      ...(opts.emptyHolds || []).slice(0, 2).map((hold) => ({ name: hold, temper: 'wary', size: 12, empty: true }))];   // an empty hold drawn small, so it fits beside the living groups
+    const comps = [{ cx: cx0, cy: cy0, r: CR[0] ? Math.max(4, rOf(CR[0])) : 4 + Math.min(2, rk) }], want = walled.length ? walled.length : opts.crews ? 1 : 1 + Math.min(2, rk);   // the world's groups, never made-up ones beside them
     const cand = lots.filter((L) => !dropLot.has(L.id)).map((L) => [Math.round(L.x + L.w / 2), Math.round(L.y + L.d / 2), rh()]).sort((a, b) => a[2] - b[2]);
-    for (const [x, y] of cand) { if (comps.length >= want) break; const r = walled[comps.length] ? rOf(walled[comps.length]) : 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
-      if (comps.some((c) => Math.max(Math.abs(c.cx - x), Math.abs(c.cy - y)) < c.r + r + 6)) continue; comps.push({ cx: x, cy: y, r }); }
+    for (const gap of [6, 3, 1]) for (const [x, y] of cand) { if (comps.length >= want) break; const r = walled[comps.length] ? rOf(walled[comps.length]) : 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
+      if (comps.some((c) => Math.max(Math.abs(c.cx - x), Math.abs(c.cy - y)) < c.r + r + gap)) continue; comps.push({ cx: x, cy: y, r }); }   // a crowded town packs its compounds closer
     const st0 = Math.floor(rh() * 3); comps.forEach((c, i) => { c.style = (st0 + i) % 3; const W = walled[i]; if (W?.takenBy) { const k = walled.indexOf(W.takenBy); if (comps[k]) c.style = comps[k].style; } });   // taken walls rebuilt the winner's way   // 0 containers, 1 bus hulks, 2 sandbags and wire: no two groups alike
     // each group its own name and temper (the owner 2027-01-02: some hostile to outsiders, some friendly, some who raid the others);
     // the market's group trades, so it lets strangers in; the story is told which group the person the party walks up to is with
     const NAMES = ['the Depot crew', 'the Mall folk', 'the Saint Jude\'s people', 'the Rail Yard', 'the Red Hands', 'the Tower lot', 'the School camp', 'the Dogs', 'the Garden', 'the Fire Hall'];
     const TEMPER = { friendly: 'who take in strangers and trade with anyone', wary: 'who let strangers in only after questions and a search', hostile: 'who turn outsiders away at gunpoint', raiders: 'who raid other survivors for food and fuel' };
     const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; const W = walled[i]; if (W) { c.name = W.name; c.temper = TEMPER[W.temper] ? W.temper : c.temper; c.crew = W; c.empty = !!W.empty; c.takenBy = W.takenBy?.name; }
-      c.words = c.empty ? `${c.name}, its walls standing empty since its people broke up, the gate open to the dead` : c.takenBy ? `${c.name}, taken by force by ${c.takenBy}, ${TEMPER[c.temper]}` : c.name + ', ' + TEMPER[c.temper] + (W?.leader ? `, led by ${W.leader}` : ''); });
+      else if (opts.crews && !CR.length && i === 0) { c.name = 'the drifters\' camp'; c.temper = 'wary'; c.drifters = true; }   // a district of a great city no group holds: loners camp together by the market
+      c.words = c.drifters ? 'a camp of drifters and loners who belong to no group' : c.empty ? `${c.name}, an abandoned compound: the group that lived here broke up, and its gate is open to the zombies` : c.takenBy ? `${c.name}, a compound that ${c.takenBy} took by force; ${c.takenBy} are a group ${TEMPER[c.temper]}` : c.name + ', ' + TEMPER[c.temper] + (W?.leader ? `, led by ${W.leader}` : ''); });
     const groupAt = (x, y) => comps.find((c) => Math.abs(Math.floor(x) - c.cx) <= c.r + 1 && Math.abs(Math.floor(y) - c.cy) <= c.r + 1)?.words ?? null;
     const inside = (x, y) => comps.some((c) => !c.empty && Math.abs(Math.floor(x) - c.cx) <= c.r && Math.abs(Math.floor(y) - c.cy) <= c.r);
     const lotIn = (L) => inside(L.x + L.w / 2, L.y + L.d / 2);
@@ -2023,7 +2027,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   if (HOLD) for (const c of HOLD.comps.filter((c) => !c.empty)) { const rb = rngOf(seed * 313 + c.cx * 7 + c.cy), put = [], want = opts.mood === 'frozen' ? 2 : 1;
     for (let k = 0; k < 60 && put.length < want; k++) { const x = c.cx + Math.round((rb() - .5) * 2 * (c.r - 1)), y = c.cy + Math.round((rb() - .5) * 2 * (c.r - 1)), px = x + .5, pz = y + .5;
       if (!inG(x, y) || !['street', 'main', 'road', 'lane', 'square', 'yard', 'yardC', 'out'].includes(at(x, y)) || nearDoor(px, pz, 1.2) || solids.some((b) => px + .5 > b[0] && px - .5 < b[2] && pz + .5 > b[1] && pz - .5 < b[3]) || stallSpots.some(([sx, sz]) => Math.hypot(sx - px, sz - pz) < 2) || put.some(([a, b]) => Math.hypot(a - px, b - pz) < 3) || Math.hypot(px - ((P.mx ?? -9) + 1.5), pz - ((P.my ?? -9) + 1.5)) < 2.5) continue;
-      put.push([px, pz]); const g0 = hAt(px, pz);
+      put.push([px, pz]); c.fire ??= [px, pz]; const g0 = hAt(px, pz);
       geo('roof_terra', new THREE.CylinderGeometry(.24, .22, .7, 12, 1, true), new THREE.Matrix4().makeTranslation(px, g0 + .35, pz));
       for (const hy of [.2, .5]) geo('iron', new THREE.TorusGeometry(.235, .02, 4, 14).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(px, g0 + hy, pz));
       geo('lamp', new THREE.CylinderGeometry(.2, .2, .04, 10), new THREE.Matrix4().makeTranslation(px, g0 + .64, pz));
@@ -2690,6 +2694,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
       standing(FOLK, seed * 31 + folk.length * 7, role === 'guard' ? 'guard' : null).then((t) => { if (C.gone) return t.dispose(); C.tex = t; C.m.material.map = C.m.material.emissiveMap = C.m.customDepthMaterial.map = t; C.m.material.needsUpdate = C.m.customDepthMaterial.needsUpdate = true; C.away = false; }).catch(() => {}); };
     // a merchant behind each stall, guards either side of the gate: they stand
     for (const g of HOLD?.gates || []) for (const e of [-.75, .75]) stand([Math.floor(g.x + (g.hz ? e : 0)), Math.floor(g.z + (g.hz ? 0 : e))], g.x + (g.hz ? e : 0), g.z + (g.hz ? 0 : e), 'guard');   // each group keeps a watch inside its gate
+    // a group's leader and its named people by the fire in the middle of their walls, to be walked up to by name (the owner 2027-01-02)
+    if (HOLD) for (const c of HOLD.comps) { const W = c.crew; if (!W || c.empty || c.takenBy || !c.fire) continue; const who = [W.leader && [W.leader, W.roles?.[W.leader] || `leader of ${c.name}`], ...(W.members || []).slice(0, 2).map((m) => [m, W.roles?.[m] || `of ${c.name}`])].filter(Boolean), [fx, fz] = c.fire;
+      who.forEach(([name, part], k) => { for (let t = 0; t < 30; t++) { const a = k * 2.1 + t * .9, d = .95 + Math.floor(t / 6) * .3, x = fx + Math.cos(a) * d, z = fz + Math.sin(a) * d;
+        if (!cellFree(Math.floor(x), Math.floor(z)) || folk.some((q) => Math.hypot(q.pos.x - x, q.pos.y - z) < .7)) continue; stand([Math.floor(x), Math.floor(z)], x, z, 'named'); Object.assign(folk[folk.length - 1], { name, part, face: [fx, fz] }); break; } }); }
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
     for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
@@ -3722,7 +3730,7 @@ function promptOutdoors() { const c = flapNear(.55); if (c) return showPrompt([[
   if (wayDownNear()) return showPrompt([['below', null, 'KeyE']]);
   if (talkTurn()) promptTalk(talkNear()); }
 function talkNear() { const W = world; if (!W || !W.lead) return null; const met = guestNear(W, W); const L = W.lead.pos; let best = null, bd = 1.3; const here = () => { try { return NM(W.where(Math.floor(L.x), Math.floor(L.y))) || null; } catch { return null; } };
-  for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
+  for (const C of W.folk || []) { if (C.stall && C.shut) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C.named ? { kind: 'guest', name: C.name, group: C.part, where: here() } : { kind: C.stall ? 'stall' : C.guard ? 'guard' : 'person', where: here() }; } }
   for (const [sx, sz] of W.stalls || []) { const shut = (W.folk || []).some((C) => C.stall && C.shut && Math.hypot(C.pos.x - sx, C.pos.y - sz) < 1.4);   // for the night: it says so
     const d = Math.hypot(sx - L.x, sz - L.y); if (d < bd) { bd = d; best = { kind: 'stall', where: here(), ...(shut && { shut }) }; } }
   for (const q of W.goodsAt || []) { const d = Math.max(0, Math.hypot(Math.max(0, Math.abs(q.x - L.x) - q.w / 2), Math.max(0, Math.abs(q.z - L.y) - q.d / 2))); if (d < bd) { bd = d; best = { kind: 'company', what: q.kind, where: here() }; } }   // the company's own cart, stall or field

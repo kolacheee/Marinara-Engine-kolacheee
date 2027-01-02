@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 
 import {
   WORLD_CREW_CAP,
+  applyWorldTags,
   WORLD_STARTER_KITS,
   checkWorldBrief,
   compileGameWorld,
@@ -233,7 +234,7 @@ console.log("world-crews brief: ok");
   const big = kit.sizes[kit.sizes.length - 1]!.id;
   const kindOf = (want: string) => kit.groupKinds.find((kind) => kind.label === want || kind.id.includes(want))?.id ?? kit.groupKinds[0]!.id;
   const groups: WorldBrief["groups"] = [
-    { name: "Haven", kind: kindOf("survivor"), seat: "Seattle", note: "an established community walled in at the university", leader: "CPT Andrés Hartley", members: ["Dr. Hong", "SN Ortiz", "Daniela Lopes", "Kenji Arima"], size: 25, base: "The Quad", allies: [], rivals: ["SERPENTES"] },
+    { name: "Haven", kind: kindOf("survivor"), seat: "Seattle", note: "an established community walled in at the university; not outwardly hostile to outsiders", leader: "CPT Andrés Hartley", members: ["Dr. Hong", "SN Ortiz", "Daniela Lopes", "Kenji Arima"], size: 25, base: "The Quad", allies: [], rivals: ["SERPENTES"] },
     { name: "Vanguard", kind: kindOf("militia"), seat: "Seattle", note: "cordial with outside groups, likes to barter and trade", leader: "MSGT Bradley", members: ["Dr. Laska", "Sgt. Durant", "Jay Graves", "1Lt Jacobsen"], size: 12, base: "the West Precinct", allies: [], rivals: [] },
     { name: "SERPENTES", kind: kindOf("raiders"), seat: "Seattle", note: "they kill and pillage freely", leader: "Marcus \"Cobra\" Ranta", members: ["Python", "Viper", "Boa"], base: "the Snake Pit", allies: [], rivals: ["Haven"] },
   ];
@@ -255,6 +256,7 @@ console.log("world-crews brief: ok");
   }
   assert.equal(here.find((each) => each.name === "SERPENTES")!.temper, "raiders", "SERPENTES raid");
   assert.equal(here.find((each) => each.name === "Vanguard")!.temper, "friendly", "Vanguard trade");
+  assert.equal(here.find((each) => each.name === "Haven")!.temper, "wary", "\"not outwardly hostile\" is not hostile");
   assert.ok(here.length > groups.length && here.length <= WORLD_CREW_CAP.city, `the world fills in Seattle's other groups (${here.length})`);
   const drawn = here.filter((each) => !each.told);
   assert.ok(drawn.every((crew) => !groups.some((told) => told.name === crew.name)), "drawn groups never take a told group's name");
@@ -298,3 +300,25 @@ console.log("world-crews lore: ok");
   assert.ok(seenBands > 0 && told, "bands travel the roads");
 }
 console.log("world-crews roads: ok");
+
+// ── The party's effect (Build 7) ──
+//   - The story records what the party did for a group or against it; its standing moves, the brief says who would take the
+//     party in and who would turn it away, the party's help counts in the group's fights, and each group has work to offer.
+{
+  const world = game("zombie_outbreak", 4242);
+  const present0 = worldPresent(world, []);
+  const place = world.world.places.find((each) => worldCrewsAt(present0.crews, each.id).length >= 2)!;
+  const [a, b] = worldCrewsAt(present0.crews, place.id);
+  const tagged = applyWorldTags(`We fought off the dead at their gate. [world: crew="${a!.name.replace(/^the /, "")}" stood="with" note="held the gate"] [world: crew="${b!.name}" stood="against"] [world: crew="the Nobodies" stood="with"] [world: crew="${a!.name}" stood="maybe"]`, world, []);
+  const results = [...tagged.matchAll(/result="(\w+)"(?: reason="([\w-]+)")?/g)].map((m) => m[2] ?? m[1]);
+  assert.deepEqual(results, ["ok", "ok", "unknown-group", "unreadable"], `tags: ${tagged}`);
+  const ledger = readWorldLedger([tagged, tagged.replace(/stood="against"/, 'stood="with"')]);
+  const present = worldPresent(world, ledger);
+  assert.equal(present.crewStanding?.[a!.id], 40, "two good turns");
+  assert.ok((present.crewStanding?.[b!.id] ?? 0) < 0 || present.crewStanding?.[b!.id] === -5, "against, then with");
+  const text = worldWhereYouAreText(world, { place, present });
+  assert.ok(text.includes(`${a!.name} trust the party and would take it in`), "the brief says who takes the party in");
+  assert.ok(text.includes("Work the groups might offer the party:") && text.includes('stood="with"'), "work and the tag are told");
+  console.log(`party effect: ${a!.name} ${present.crewStanding?.[a!.id]}, ${b!.name} ${present.crewStanding?.[b!.id]}`);
+}
+console.log("world-crews party: ok");

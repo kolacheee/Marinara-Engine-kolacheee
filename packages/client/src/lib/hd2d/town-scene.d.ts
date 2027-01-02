@@ -140,7 +140,7 @@ export interface Hd2dTownOptions {
    *  the fight is being set (when not, they let the party be a while). */
   onCaught?: (n: number) => boolean;
   /** The survivor groups the world has in this settlement (shared survivors.ts). */
-  crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; taken?: string[] }>;
+  crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; members?: string[]; roles?: Record<string, string>; taken?: string[]; told?: boolean }>;
   /** Walls whose group broke up, standing empty (shared survivors.ts crewEmpty). */
   emptyHolds?: string[];
   onTalk?: (who: {
