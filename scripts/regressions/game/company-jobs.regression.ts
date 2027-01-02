@@ -4,6 +4,8 @@ import {
   companyBathAsk,
   companyBathDay,
   companyBathReason,
+  companyBathSizeReason,
+  companyBathSizeAsk,
   companyJobDay,
   companyBusinessCustomers,
   companyBusinessDay,
@@ -1371,6 +1373,21 @@ console.info(
   assert.ok(
     companyBathDay({ baths: ["sauna"] }, { family: "modern", fuel: false }).sauna,
     "an electric sauna needs no wood",
+  );
+  // each bath can be rebuilt small, medium or large: more places to bathe the larger it is; separate baths bring their
+  // customers only when one room is for men and the other for women (owner 2027-01-02)
+  assert.equal(companyBathSizeReason({ trade: "bathhouse" }, "main", "medium"), "same-size");
+  assert.equal(companyBathSizeReason({ trade: "bathhouse" }, "second", "large"), "needs-second-bath");
+  assert.equal(companyBathSizeReason({ trade: "bathhouse", baths: ["split"] }, "second", "large"), undefined);
+  assert.ok(companyBathSizeAsk("large", 0, 10) > companyBathSizeAsk("small", 0, 10));
+  assert.ok(
+    companyBathDay({ bathSizes: { main: "large" } }, {}).seats > companyBathDay({}, {}).seats &&
+      companyBathDay({ bathSizes: { main: "small" } }, {}).seats < companyBathDay({}, {}).seats,
+  );
+  assert.ok(
+    companyBathDay({ baths: ["split"] }, { family: "wuxia" }).draw >
+      companyBathDay({ baths: ["split"], bathFor: { main: "mixed" } }, { family: "wuxia" }).draw,
+    "a mixed room takes away what separate baths bring",
   );
   const bathhouse = (baths: string[]): GameCompany => ({
     ...fresh([
