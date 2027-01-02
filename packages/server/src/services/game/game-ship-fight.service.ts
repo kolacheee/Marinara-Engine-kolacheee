@@ -13,6 +13,7 @@ import {
   shipFightRound,
   shipFightStart,
   shipFighterOf,
+  shipToldRange,
   shipCrewInFight,
   shipEscorts,
   shipUnmannedSkill,
@@ -141,7 +142,7 @@ export function createGameShipFight(db: DB) {
     if (gameShipFightFromMetadata(loaded.meta)?.anchor === messageId) return null;
     const tag = shipVesselsTag(message.content);
     const ship = fightingShip(shipsFromMetadata(loaded.meta));
-    return tag && ship ? { ...loaded, tag, ship } : null;
+    return tag && ship ? { ...loaded, tag, ship, told: message.content ?? "" } : null;
   }
 
   async function view(chatId: string, messageId?: string) {
@@ -289,10 +290,13 @@ export function createGameShipFight(db: DB) {
         escort,
       ),
     );
+    // the story's own distance: grapnels on the rail or a ship alongside starts the fight at close range (playtest
+    // 2027-01-02: the story had grapnels flying and the fight opened at long range)
+    const range = shipToldRange(offer.told.replace(/\[[^\]]*\]/g, " "));
     const fight = shipFightStart(
       line,
       party,
-      foes.map((foe) => weathered(foe, foe)),
+      foes.map((foe) => ({ ...weathered(foe, foe), ...(range ? { range } : {}) })),
       seed,
       escorts,
     );
@@ -312,6 +316,8 @@ export function createGameShipFight(db: DB) {
       anchor: messageId,
       shipId: offer.ship.id,
       level,
+      // grapnels already on the rail leave no chase to run
+      ...(range === "close" ? { chased: true } : {}),
       fight,
       log: [
         `The ${shipCalled(offer.ship)}${escorts.length ? ` with ${escorts.map((escort) => `the ${escort.name}`).join(" and ")}` : ""} against ${foes.map((foe) => foe.name).join(", ")}.`,
@@ -432,7 +438,14 @@ export function createGameShipFight(db: DB) {
           ? `The party goes across onto the deck of the ${foe}. ${boarders} of its ${who}crew stand to meet them.`
           : `The ${foe} comes alongside the ${called}, and ${boarders} ${who}boarders swarm over the rail onto its deck.`;
       // while this turn is the last reply, the crew living aboard fight beside the party (lodgings.ts shipCrewAboard)
-      const deckTurn = `${onDeck}\n\n[foes: ${boarders} ${who}boarders]\n[state: combat]`;
+      // each boarder by a name of its own: "2 raider boarders" came out as "boarders" and "boarders 2" (playtest
+      // 2027-01-02)
+      const one = `${role ? `${role[0]!.toUpperCase()}${role.slice(1)} ` : "Enemy "}boarder`;
+      const list =
+        boarders <= 8
+          ? Array.from({ length: boarders }, (_, n) => (boarders === 1 ? one : `${one} ${n + 1}`)).join("; ")
+          : `${boarders} ${who}boarders`;
+      const deckTurn = `${onDeck}\n\n[foes: ${list}]\n[state: combat]`;
       await chats.patchMetadata(chatId, (current) => ({
         gameShipFight: { ...(gameShipFightFromMetadata(current) ?? held), settled: true, deckTurn },
       }));

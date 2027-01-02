@@ -89,7 +89,7 @@ try {
   }
   if (outcome!.kind === "boarding" || outcome!.kind === "crippled") {
     const last = (await chats.listMessages(chatId)).at(-1)!;
-    assert.match(last.content, /\[foes: \d+ pirate boarders\]\n\[state: combat\]/);
+    assert.match(last.content, /\[foes: Pirate boarder( \d+)?(; Pirate boarder \d+)*\]\n\[state: combat\]/);
   }
 
   // Yielding costs money, never a life, and the fight closes.
@@ -186,7 +186,7 @@ try {
   };
   assert.equal(sunk.fight.outcome?.kind, "crippled");
   const deckTurn = (await chats.listMessages(third)).at(-1)!.content;
-  assert.match(deckTurn, /\[foes: \d+ pirate boarders\]/);
+  assert.match(deckTurn, /\[foes: Pirate boarder( \d+)?(; Pirate boarder \d+)*\]/);
   const { shipCrewAboard } = await import("../../../packages/shared/src/index.js");
   assert.deepEqual(
     shipCrewAboard(await meta(third), deckTurn).map((one) => one.name),

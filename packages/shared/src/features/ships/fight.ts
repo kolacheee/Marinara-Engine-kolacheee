@@ -673,3 +673,17 @@ export const gameShipFightOn = (meta: Record<string, unknown>): boolean => {
   // its screen stays in front until the player closes it, won or lost: nothing behind it moves until then
   return !!held && !held.closed;
 };
+
+/** The distance the story told before a ship fight: grapnels, boarding planks or a ship alongside are close range, a
+ *  ship within hail or in musket shot medium; anything else leaves the usual long range (null). */
+export function shipToldRange(text: string): ShipRange | null {
+  if (
+    /\b(grapnels?|grappl(?:e|es|ed|ing)|boarding (?:planks?|hooks?|lines?)|alongside|lashed together|hull to hull|rail to rail|docking clamps?|tractor beams?)\b/i.test(
+      text,
+    )
+  )
+    return "close";
+  if (/\b(within hail|hailing distance|musket shot|pistol shot|in range of (?:our|your|their) guns)\b/i.test(text))
+    return "medium";
+  return null;
+}

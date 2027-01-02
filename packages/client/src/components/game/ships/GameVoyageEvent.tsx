@@ -53,6 +53,8 @@ export function GameVoyageEvent({ chatId, walkId }: { chatId: string; walkId: st
         className="flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-2xl bg-[var(--background)] p-4 shadow-2xl ring-1 ring-[var(--border)]"
       >
         <h2 className="text-lg font-semibold">{title}</h2>
+        {/* the card opens once the trip is over, after the arrival notice: say when it happened (playtest 2027-01-02) */}
+        <p className="text-sm opacity-80">{t("game.voyage.during")}</p>
         <p>{t(`game.voyage.${voyage.event}.${voyage.era}`, { ship: voyage.ship })}</p>
         {change.error ? <p role="alert">{change.error.message}</p> : null}
         {derelict && !derelict.left ? (
@@ -74,9 +76,11 @@ export function GameVoyageEvent({ chatId, walkId }: { chatId: string; walkId: st
             </p>
             {derelict ? (
               <p>{t("game.voyage.wreck.done", { count: Object.keys(derelict.searched).length })}</p>
-            ) : (
+            ) : // a choice with no roll has no check to pass ("No roll needed" said "The check succeeded", playtest
+            // 2027-01-02)
+            voyage.choices.find((choice) => choice.id === voyage.chosen)?.skill ? (
               <p>{t(voyage.passed ? "game.voyage.passed" : "game.voyage.failed")}</p>
-            )}
+            ) : null}
             {(() => {
               const e = voyage.effect ?? {};
               const bits = [
