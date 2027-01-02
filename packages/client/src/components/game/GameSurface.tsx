@@ -10194,7 +10194,11 @@ function GameSurfaceComponent({
       );
       const beast = tamedBeast(stored);
       // (a card made for the game says who they are where the library's says nothing: "female, Bram's sister")
-      const known = cardLook(member.about, card as Parameters<typeof cardLook>[1]);
+      const known = cardLook(
+        member.about,
+        card as Parameters<typeof cardLook>[1],
+        gameWorld && worldAnimalPeople(gameWorld) ? "" : member.name,
+      );
       return { ...member, known, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
   }, [
@@ -10203,7 +10207,7 @@ function GameSurfaceComponent({
     characters,
     characterMap,
     gameState,
-    gameWorld?.edits?.player,
+    gameWorld,
     npcs,
     peopleKit,
     personaInfo,
@@ -10221,7 +10225,7 @@ function GameSurfaceComponent({
     () => [...npcs, ...cardMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name),
     [cardMembers, chatMeta, npcs],
   );
-  const tellingOf = useTellings(activeChatId, toldStory, everybody);
+  const tellingOf = useTellings(activeChatId, toldStory, everybody, !!gameWorld && !!worldAnimalPeople(gameWorld));
   const namesOf = useToldNames(activeChatId, toldStory);
   /** The colors of the group whose member somebody is, by their name or what the story says of them. */
   const inColors = (look: FigureLook | undefined, name: string, said?: string): FigureLook | undefined => {

@@ -678,3 +678,9 @@ export function hoursBesideWalk(told: number, walkDays: number): number {
   const more = told - walkDays * 24 * 60;
   return more >= 4 * 60 ? Math.round(more) : 0;
 }
+
+/** The minutes a reply tells beside a rest already on the clock. A few are what came after it, as many as were slept are
+ *  the rest told again, twice as many came after it too (sixteen hours to the next evening, after eight in a bunk: whole
+ *  space game N103, 2027-01-02), and some more than it are the rest and what came after. */
+export const toldBesideRest = (told: number, rested: number): number =>
+  told < 4 * 60 || told >= 2 * rested ? told : told > rested + 90 ? told - rested : 0;

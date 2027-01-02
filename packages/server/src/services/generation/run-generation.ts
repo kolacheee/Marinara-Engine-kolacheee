@@ -176,12 +176,19 @@ import {
   storyNightMends,
   storyNightWakes,
   hoursBesideWalk,
+  toldBesideRest,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
   storyShiftMinutes,
 } from "../game/story-shift.js";
-import { createOverworld, marinaraShopPlace, OVERWORLD_RESTED, OVERWORLD_WORKED } from "../game/overworld.service.js";
+import {
+  createOverworld,
+  marinaraShopPlace,
+  OVERWORLD_RESTED,
+  OVERWORLD_WORKED,
+  overworldRestedMinutes,
+} from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
   gameNoncombatants,
@@ -13728,9 +13735,7 @@ export function createGenerationRunner(
                   // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
                   // (a few minutes told are what came after it: the walk to town, Pathfinder playtest N53)
                   turnToldActs?.lines.some((line) => OVERWORLD_RESTED.test(line))
-                  ? turnHoursTold < 4 * 60
-                    ? turnHoursTold
-                    : 0
+                  ? toldBesideRest(turnHoursTold, overworldRestedMinutes(turnToldActs.lines))
                   : turnHoursMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
                     ? turnHoursMinutes
                     : turnShiftMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
