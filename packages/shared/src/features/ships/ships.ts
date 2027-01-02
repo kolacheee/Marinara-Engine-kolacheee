@@ -311,17 +311,10 @@ export interface GameShip {
   paid?: number;
   /** The game day it joined the company. */
   since?: number;
-  /** What the player made of its rooms (build mode, the owner 2027-01-02): a room's use and name by its id
-   *  (interior.ts shipRoomId), over the fit-out it came with. Read only through interior.ts shipRooms. */
-  layout?: {
-    rooms: Array<{
-      id: string;
-      use: string;
-      name?: string;
-      /** The belongings a company member styled the room with, in place of the fit-out's (belongings.ts). */
-      belongings?: import("./belongings.js").ShipBelonging[];
-    }>;
-  };
+  /** What the player made of the ship (build mode, the owner 2027-01-02): the shared building layout record
+   *  (building-layout.ts), its rooms keyed "f:room" with f 0 below deck and 1 the top deck. Read only through
+   *  interior.ts shipRooms and shipLaidOut. */
+  layout?: import("../building-layout.js").BuildingLayout;
 }
 
 export const SHIP_NAME_MAX = 40;

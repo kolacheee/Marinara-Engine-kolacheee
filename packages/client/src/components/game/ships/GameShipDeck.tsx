@@ -5,7 +5,8 @@ import { worldKitArtFamily, type ShipDeck, type ShipTopDeck } from "@marinara-en
 import { useChat } from "../../../hooks/use-chats";
 import { useGameBerths } from "../../../hooks/use-game-berths";
 import { useGameCompany } from "../../../hooks/use-game-company";
-import type { GameShipView } from "../../../hooks/use-game-ships";
+import { useGameShips, type GameShipView } from "../../../hooks/use-game-ships";
+import { Hd2dRoomsPanel } from "../Hd2dRoomsPanel";
 import { usePartyWalkers } from "../PartySpriteArt";
 
 const ASSETS = "/hd2d/assets/";
@@ -23,6 +24,7 @@ export function GameDeckWalk({
   dark = false,
   note,
   sleepers,
+  tools,
   onRoom,
   onHatch,
   onClose,
@@ -35,6 +37,8 @@ export function GameDeckWalk({
   note?: (room: number) => ReactNode;
   /** Who sleeps in each room, by the deck's room order: their rooms are dressed to their taste (room-flair.js). */
   sleepers?: Array<Array<{ name: string; about?: string }>>;
+  /** More buttons beside the way off (the Rooms list aboard a company ship). */
+  tools?: ReactNode;
   onRoom?: (room: number) => void;
   onHatch?: () => void;
   onClose: () => void;
@@ -54,6 +58,10 @@ export function GameDeckWalk({
   const kit = (chat?.metadata as Record<string, unknown> | undefined)?.gameWorldKit as
     { id: string; family?: string } | undefined;
   const kitKey = kit ? `${kit.id}:${kit.family ?? ""}` : "";
+  // the room names are read live, so renaming a room does not build the deck again
+  const liveNames = useRef<string[]>([]);
+  liveNames.current.splice(0, liveNames.current.length, ...deck.names);
+  const deckKey = JSON.stringify({ ...deck, names: [] });
 
   useEffect(() => {
     const host = hostRef.current;
@@ -70,7 +78,7 @@ export function GameDeckWalk({
         ]);
         if (gone) return;
         const made = await mountShipDeck(host, {
-          deck,
+          deck: { ...deck, names: liveNames.current },
           kit: interiorKitFor(worldKitArtFamily(kit), kit?.id),
           sheets,
           dark,
@@ -98,7 +106,7 @@ export function GameDeckWalk({
     };
     // the deck is built once for the ship and the setting; the party's sheets are read when it is built
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(deck), JSON.stringify(sleepers ?? []), kitKey, dark]);
+  }, [deckKey, JSON.stringify(sleepers ?? []), kitKey, dark]);
 
   // Escape leaves the deck, before the game menu hears it
   useEffect(() => {
@@ -122,7 +130,8 @@ export function GameDeckWalk({
         {state === "loading" ? <p role="status">{t("game.ships.deck.loading")}</p> : null}
         {state === "failed" ? <p role="alert">{t("game.ships.deck.failed")}</p> : null}
       </div>
-      <div className="gm-skin absolute right-3 top-3">
+      <div className="gm-skin absolute right-3 top-3 flex gap-2">
+        {tools}
         <button type="button" className="gm-button" onClick={onClose}>
           {leave}
         </button>
@@ -139,7 +148,30 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
   const { t } = useTranslation();
   const { data: beds } = useGameBerths(chatId);
   const [below, setBelow] = useState(false);
+  const [roomsOpen, setRoomsOpen] = useState(false);
+  const { change } = useGameShips(chatId);
   const { data: company } = useGameCompany(chatId);
+  // build mode's Rooms list for the deck the party is on: each room's use and name (building-layout.ts), saved on the ship
+  const floorHere = ship.roomsAboard?.find((floor) => floor.f === (below ? 0 : 1));
+  const tools = (
+    <button type="button" className="gm-button" aria-pressed={roomsOpen} onClick={() => setRoomsOpen((open) => !open)}>
+      {t("game.town3d.rooms.title")}
+    </button>
+  );
+  const roomsPanel = roomsOpen ? (
+    <div className="fixed right-3 top-16 z-[81] max-h-[80vh] overflow-auto">
+      <Hd2dRoomsPanel
+        rooms={() => (floorHere ? { key: ship.id, floors: [floorHere] } : null)}
+        buildingId={ship.id}
+        layoutKey={JSON.stringify(floorHere ?? null)}
+        busy={change.isPending}
+        send={(action) =>
+          change.mutate({ action: "room", shipId: ship.id, room: action.room, use: action.use, name: action.name })
+        }
+        onClose={() => setRoomsOpen(false)}
+      />
+    </div>
+  ) : null;
   const namesIn = (room: number) => {
     const berth = ship.deck.berths[room];
     if (!berth) return [];
@@ -170,7 +202,7 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
       </p>
     );
   };
-  return below ? (
+  const walk = below ? (
     <GameDeckWalk
       key="below"
       chatId={chatId}
@@ -179,6 +211,7 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
       leave={t("game.ships.deck.up")}
       note={sleepersIn}
       sleepers={sleepers}
+      tools={tools}
       onClose={() => setBelow(false)}
     />
   ) : (
@@ -189,7 +222,14 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
       title={t("game.ships.deck.topTitle", { ship: ship.called })}
       leave={t("game.ships.deck.ashore")}
       onHatch={() => setBelow(true)}
+      tools={tools}
       onClose={onClose}
     />
+  );
+  return (
+    <>
+      {walk}
+      {roomsPanel ? createPortal(roomsPanel, document.body) : null}
+    </>
   );
 }

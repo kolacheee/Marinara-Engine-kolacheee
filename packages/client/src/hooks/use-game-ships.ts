@@ -1,3 +1,4 @@
+import type { Hd2dRoomHere } from "../lib/hd2d/town-scene";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ShipDeck, ShipTopDeck } from "@marinara-engine/shared";
 import { api } from "../lib/api-client";
@@ -38,6 +39,8 @@ export interface GameShipView {
   /** The deck below, walked like a building's rooms. */
   deck: ShipDeck;
   top: ShipTopDeck;
+  /** Build mode's Rooms list per deck (f 0 below, 1 the top deck), shaped like a building's. */
+  roomsAboard?: Array<{ f: number; rooms: Hd2dRoomHere[] }>;
   /** Every upgrade, with what building the next rank takes, or why it can't be built. */
   upgrades: Array<{
     id: string;

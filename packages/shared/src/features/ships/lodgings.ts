@@ -18,6 +18,19 @@ import {
   type NightSlept,
 } from "./berths.js";
 import { shipState, shipsFromMetadata, type GameShip } from "./ships.js";
+import { shipDeck, shipRooms } from "./interior.js";
+
+/** A ship's sleeping rooms called what the player named them in build mode. */
+function shipNamedSleepSpace(ship: GameShip) {
+  const space = shipSleepSpace(ship);
+  if (!ship.layout) return space;
+  const named = new Map(
+    shipRooms(ship, shipDeck(ship))
+      .filter((room) => room.named)
+      .map((room) => [room.id, room.name]),
+  );
+  return { ...space, rooms: space.rooms.map((room) => ({ ...room, label: named.get(room.id) ?? room.label })) };
+}
 
 /** The ship the company lives on: its first that can sail, else its first. */
 export function companyHomeShip(meta: Record<string, unknown>): GameShip | undefined {
@@ -45,7 +58,7 @@ export function companyLodgings(meta: Record<string, unknown>, player?: string |
         ...free.filter((r) => r.post.kind === "camp").map((r) => r.name),
       ]),
     ];
-    out.push({ id: `ship:${ship.id}`, label: ship.name || ship.item, spaces: [shipSleepSpace(ship)], people });
+    out.push({ id: `ship:${ship.id}`, label: ship.name || ship.item, spaces: [shipNamedSleepSpace(ship)], people });
   }
   const company = companyFromMetadata(meta);
   const places = new Map<string, Lodging>();

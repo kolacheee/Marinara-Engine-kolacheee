@@ -42,6 +42,11 @@ import {
   shipSpaceWeather,
   shipWeatherDown,
   shipWeatherWear,
+  shipRooms,
+  shipDeckRoomAt,
+  buildingLayoutWith,
+  BUILDING_ROOM_KEY,
+  BUILDING_ROOM_USES,
 } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
@@ -81,6 +86,16 @@ export const shipActionSchema = z.discriminatedUnion("action", [
       shipId: z.string().min(1).max(120),
       upgrade: z.enum(SHIP_UPGRADE_IDS),
       by: z.string().max(200).optional(),
+    })
+    .strict(),
+  // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
+  z
+    .object({
+      action: z.literal("room"),
+      shipId: z.string().min(1).max(120),
+      room: z.string().regex(BUILDING_ROOM_KEY),
+      use: z.enum(BUILDING_ROOM_USES).nullable().optional(),
+      name: z.string().max(200).nullable().optional(),
     })
     .strict(),
 ]);
@@ -213,6 +228,24 @@ export function createGameShips(db: DB) {
           // room called what the player named it
           deck: shipLaidOut(ship, shipDeck(ship), "room"),
           top: shipLaidOut(ship, shipTopDeck(ship), "top"),
+          // every room aboard for build mode's Rooms list: its layout key, the fit-out's name and the player's, its use,
+          // and the pieces standing in it
+          roomsAboard: [
+            { f: 0, deck: shipDeck(ship), prefix: "room" },
+            { f: 1, deck: shipTopDeck(ship), prefix: "top" },
+          ].map(({ f, deck, prefix }) => ({
+            f,
+            rooms: shipRooms(ship, deck, prefix).map((room, index) => ({
+              key: room.key,
+              kind: room.use,
+              name: room.fitted,
+              label: room.named ? room.name : null,
+              use: room.chosen ? room.use : null,
+              pieces: [...deck.furniture, ...(deck.fittings ?? [])]
+                .filter((piece) => shipDeckRoomAt(deck, piece.x, piece.y) === index)
+                .map((piece) => piece.kind),
+            })),
+          })),
           upgrades: SHIP_UPGRADE_IDS.map((id) => {
             const plan = shipUpgradeBuild(ship, id, researched);
             return {
@@ -250,6 +283,17 @@ export function createGameShips(db: DB) {
         gameShips: shipsFromMetadata(current).map((each) => (each.id === ship.id ? { ...each, name } : each)),
       }));
       return { saved: true, name };
+    }
+    if (action.action === "room") {
+      let layout = ship.layout;
+      await chats.patchMetadata(chatId, (current) => ({
+        gameShips: shipsFromMetadata(current).map((each) => {
+          if (each.id !== ship.id) return each;
+          layout = buildingLayoutWith(each.layout, action.room, { use: action.use, name: action.name });
+          return { ...each, layout };
+        }),
+      }));
+      return { saved: true, layout };
     }
     if (action.action === "repair") return repair(chatId, meta, world, ship, action.by);
     const { port, reason } = await where(chatId, meta, world);
