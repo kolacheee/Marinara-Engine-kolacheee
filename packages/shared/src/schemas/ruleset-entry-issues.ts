@@ -1978,7 +1978,7 @@ export function itemIssues(
   });
   item.moreUses?.forEach((more, index) => {
     if (more.use.label !== undefined)
-      add([...at, "moreUses", index, "use", "label"], "A further use needs its own label");
+      add([...at, "moreUses", index, "use", "label"], "Remove use.label from this further use. Its label goes on the moreUses entry");
     // Its own uses are what it spends (1.519), never the item's charges as well.
     if (more.uses && more.use.charges !== undefined)
       add([...at, "moreUses", index, "uses"], "A use with its own uses spends those, so it can't also spend the item's charges");

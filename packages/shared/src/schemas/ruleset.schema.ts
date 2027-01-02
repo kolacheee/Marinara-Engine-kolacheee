@@ -6388,7 +6388,7 @@ const catalogAppliesSchema: z.ZodType<RulesetCatalogApplies, unknown> = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["endsOnTarget"],
-        message: "A condition can't end itself over time. Remove it from its own endings",
+        message: "A condition can't end itself when it is applied. Remove its name from endsOnTarget",
       });
     }
     if (applies.endsWith !== undefined && applies.endsWith === applies.condition) {
@@ -14824,7 +14824,7 @@ const combatLevelSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["track"],
-        message: "A level must read either a live track or a derived value, not both",
+        message: "A level needs exactly one source: a live track or a derived value",
       });
     }
     entry.effects.forEach((effect, index) => {
@@ -19975,7 +19975,7 @@ function refineRulesetDefinition(
     if (buy.reroll && resolution.kind === "dice-sum" && resolution.dice.count === 0 && !elsewhere(buy))
       issue([...path, "reroll"], "A check with no dice can't be re-rolled");
     if (buy.asked && !sheet.live.states.some((s) => s.id === buy.asked!.state && s.values.includes(buy.asked!.is)))
-      issue([...path, "asked"], "No state on the sheet has this value");
+      issue([...path, "asked"], "The named state doesn't exist or doesn't allow this value");
   });
   if (resolution.buys && new Set(resolution.buys.map((buy) => buy.id)).size !== resolution.buys.length) {
     issue(["resolution", "buys"], "Two buys have the same id, so a check couldn't tell which one it means");
@@ -22006,7 +22006,8 @@ function refineRulesetDefinition(
             issue([...at, "baseline"], "The baseline must be inside the offer's bounds");
           if (twoWay || owned || exchange) {
             if (offer.credit) issue([...at, "credit"], "This offer earns no declared credit");
-            if (offer.allowedRatings) issue([...at, "allowedRatings"], "This offer must go up one rating at a time");
+            if (offer.allowedRatings)
+              issue([...at, "allowedRatings"], "This offer can't list allowedRatings. Remove allowedRatings");
           }
           if (owned && (offer.direction === "both" || offer.direction === "decrease" || exchange))
             issue([...at, "effect"], "An owned level can only be raised");
@@ -22020,7 +22021,7 @@ function refineRulesetDefinition(
             if (offer.direction && offer.direction !== "increase")
               issue([...at, "direction"], "An exchange must raise its target");
             if (!("flat" in offer.cost) || offer.cost.flat !== 0 || offer.overrides)
-              issue([...at, "cost"], "An exchange costs nothing from the pool, so remove cost");
+              issue([...at, "cost"], "An exchange costs nothing from the pool, so remove cost and overrides");
           } else if ("flat" in offer.cost && offer.cost.flat === 0)
             issue([...at, "cost"], "A spend offer needs a cost");
           if (
@@ -22041,7 +22042,10 @@ function refineRulesetDefinition(
             if (offer.allowedRatings!.indexOf(rating) !== ratingIndex) issue(where, `${rating} is named twice`);
           });
           if (offer.allowedRatings && offer.baseline !== undefined)
-            issue([...at, "allowedRatings"], "A reduction from a baseline must go down one rating at a time");
+            issue(
+              [...at, "allowedRatings"],
+              "A reduction from a baseline can't list allowedRatings. Remove allowedRatings",
+            );
           if (offer.credit && !pool?.creditLimit) issue(at, "Credit offers need a positive pool creditLimit");
           if (
             offer.credit &&
