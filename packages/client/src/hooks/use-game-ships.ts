@@ -53,11 +53,26 @@ export interface GameShipView {
     refused?: "not-researched" | "maxed" | "no-slot" | "too-small";
   }>;
 }
+export interface GameShipContractView {
+  id: string;
+  kind: "cargo" | "passengers";
+  fromName: string;
+  toName: string;
+  size: number;
+  goods?: string;
+  due: number;
+  paySaid: string;
+}
 export interface GameShipsView {
   port: { id: string; name: string } | null;
   reason?: string;
   research: Array<{ id: string; name: string; gives: string; level: number; known: boolean }>;
   ships: GameShipView[];
+  /** Trade runs and passengers (ships/contracts.ts): what is aboard under contract, and what this port offers. */
+  contracts?: {
+    aboard: Array<GameShipContractView & { here: boolean; late: boolean; nowSaid: string }>;
+    offers: GameShipContractView[];
+  } | null;
   /** The side of the law the company sails on (ships/notoriety.ts). */
   notoriety?: {
     flag: "free" | "outlaw" | "service";
