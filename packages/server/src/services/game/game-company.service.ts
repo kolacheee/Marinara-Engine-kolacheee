@@ -151,6 +151,10 @@ import {
   buildingPieceClean,
   buildingPieceRefund,
   buildingPieceMendPrice,
+  buildingYardPiece,
+  buildingYardPrice,
+  BUILDING_YARD_MOST,
+  type BuildingYardPiece,
   buildingLayoutBroken,
   BUILDING_PIECES_MOST,
   BUILDING_SOLD_MOST,
@@ -318,6 +322,7 @@ export const companyActionSchema = z.discriminatedUnion("action", [
         .array(z.object({ type: z.string().max(40), quality: z.enum(BUILDING_PIECE_QUALITIES) }))
         .max(BUILDING_SOLD_MOST)
         .optional(),
+      yard: z.array(z.string().max(24)).max(BUILDING_YARD_MOST).optional(),
       mended: z
         .array(z.object({ type: z.string().max(40), w: z.number().int().min(1).max(16), h: z.number().int().min(1).max(16), made: z.string().max(20).optional() }))
         .max(BUILDING_SOLD_MOST)
@@ -1829,6 +1834,20 @@ export function createGameCompany(db: DB) {
               if (buildingLayoutBroken({ floors }) < buildingLayoutBroken(building.layout) - mended.length - sold.length)
                 throw refused("unpaid-mending");
               for (const m of mended) cost += buildingPieceMendPrice(m.type, m.w, m.h, m.made, money.everyday);
+              // yards: pieces added are paid for, pieces taken away give half back (into the stash, with the furniture)
+              let yardBack = 0;
+              if (action.yard) {
+                const kinds = action.yard.map((k) => buildingYardPiece(k));
+                if (kinds.some((k) => !k)) throw refused("unknown-piece");
+                const left = [...(building.layout?.yard ?? [])];
+                for (const k of kinds as BuildingYardPiece[]) {
+                  const i = left.indexOf(k);
+                  if (i >= 0) left.splice(i, 1);
+                  else cost += buildingYardPrice(k, money.everyday);
+                }
+                for (const k of left) { const y = buildingYardPiece(k); if (y) yardBack += Math.round(buildingYardPrice(y, money.everyday) / 2); }
+              }
+
               let layout: BuildingLayout = { ...(building.layout ?? {}), floors };
               for (const r of action.rooms ?? []) {
                 const was = layout.rooms?.[r.room];
@@ -1840,7 +1859,9 @@ export function createGameCompany(db: DB) {
                 layout = buildingLayoutWith(layout, r.room, { paint: r.paint, floor: r.floor });
               }
               if (cost) pay(cost);
+              if (action.yard) layout = { ...layout, yard: [...action.yard] };
               building.layout = layout;
+              if (yardBack) companyStash(company, place.id).money += yardBack;
               if (refund) companyStash(company, place.id).money += refund;
               for (const p of sold) {
                 if (!p.flair) continue;
