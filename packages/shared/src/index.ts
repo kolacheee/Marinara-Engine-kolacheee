@@ -494,6 +494,7 @@ export * from "./features/rulesets/sheet-builder.js";
 export * from "./features/rulesets/sheet-draft.js";
 export * from "./features/rulesets/advancement-buys.js";
 export * from "./features/ruleset-combat/index.js";
+export * from "./features/game-memories.js";
 
 export * from "./constants/request-timeouts.js";
 export * from "./constants/phone-switches.js";

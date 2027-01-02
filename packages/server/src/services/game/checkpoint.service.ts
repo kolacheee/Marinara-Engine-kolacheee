@@ -323,6 +323,9 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameBonds",
   "gameFriends",
   "gameRomanceNever",
+  // What everyone remembers from earlier sessions, and the player's edits to it (game-memories.ts).
+  "gameMemories",
+  "gameMemoryEdits",
 ] as const;
 
 /**

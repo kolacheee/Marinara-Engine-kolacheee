@@ -285,12 +285,14 @@ export async function applyRoomGameTurn(
       ? validateTransition(previousState, tags.stateChange as GameActiveState)
       : previousState;
   const npcs = Array.isArray(metadata.gameNpcs) ? (metadata.gameNpcs as GameNpc[]) : [];
-  const bonds = tags.reputationActions.map((action) => ({
+  const reputationChanges = tags.reputationActions.map((action) => ({
     npcId: action.id ?? action.npcName,
     npcName: action.npcName,
     action: action.action,
+    impact: action.impact,
+    reason: action.reason,
   }));
-  const reputation = processReputationActions(npcs, bonds, {
+  const reputation = processReputationActions(npcs, reputationChanges, {
     excludedNames: [...gamePartyNames(metadata), ...players.map((player) => player.name)],
   });
   if (reputation.added.length) logger.info(`[game/reputation] New NPCs tracked: ${reputation.added.join(", ")}`);
@@ -353,7 +355,7 @@ export async function applyRoomGameTurn(
     ...rosterPatch,
     gameActiveState: nextState,
     ...(pending && { multiplayerGamePending: null }),
-    ...loyaltyBondPatch(metadata, bonds),
+    ...loyaltyBondPatch(metadata, reputationChanges),
     gameNpcs: reputation.npcs,
     gameWidgetState: widgets,
     gamePartyCharacterIds: partyIds,

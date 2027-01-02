@@ -1129,8 +1129,10 @@ import {
   gameStoryClock,
   toldDaysMinutes,
   toldTripMinutes,
+  gameTurnMinutes,
   type GameTime,
 } from "../game/time.service.js";
+import { GAME_DAY_EXTRA } from "../game/game-memories.service.js";
 import { runTurnGameBotTurns } from "../turn-games/turn-game-bot-runner.service.js";
 import { getTurnGameContextBuilder } from "../turn-games/turn-game-runner.service.js";
 import { getCapabilityService } from "../capability-packages/capability-service-registry.service.js";
@@ -6399,6 +6401,8 @@ export function createGenerationRunner(
               chats,
               selectedGameStateSnapshotPromise,
               mappedMessages,
+              replacingMessageId: input.regenerateMessageId ?? null,
+              continuingMessageId: input.continueMessageId ?? null,
               personaName,
               hasPlayerIdentity: persona != null,
               resolvePromptMacros,
@@ -7167,6 +7171,7 @@ export function createGenerationRunner(
             ...(gmCtx.foesLikely ? { foesLikely: gmCtx.foesLikely } : {}),
             sessionNumber,
             gameTime,
+            ...(gmCtx.gameWhere ? { gameWhere: gmCtx.gameWhere } : {}),
             map: gameMap,
             partyNames: gmCtx.partyNames,
             playerName: gmCtx.playerName,
@@ -13677,6 +13682,21 @@ export function createGenerationRunner(
             return projectGameSnapshotLocation(current, await ownerSpatialProjectionPromise);
           };
 
+          // Every Game Master turn out of a fight takes time (the owner's call, 2027-01-02): the kind its [time:] tag
+          // names, or a talk's. A walk, told days or the Overworld's own actions already move the clock, and a regeneration or a continuation
+          // does not move it again.
+          const turnClockMinutes =
+            chatMode === "game" &&
+            !input.impersonate &&
+            !input.regenerateMessageId &&
+            !input.continueMessageId &&
+            chatMeta.gameActiveState !== "combat" &&
+            !turnToldWalk &&
+            !(turnClockDays > 0) &&
+            !turnToldActs &&
+            fullResponse.trim()
+              ? gameTurnMinutes(fullResponse)
+              : 0;
           // Whether the days told end in a morning: a new day begun, or "days=1" for a night slept from 22:00.
           const turnNightSlept = () =>
             (fullResponse.match(createPlaceTagRegex()) ?? []).some(gamePlaceTagBeginsDay) ||
@@ -13767,11 +13787,13 @@ export function createGenerationRunner(
                     ? turnHoursMinutes
                     : turnShiftMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
                       ? turnShiftMinutes
-                      : turnRestMinutes || turnRoomMinutes();
+                      : turnRestMinutes || turnRoomMinutes() || turnClockMinutes;
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
           let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
+            // The day a reply that adds memories was told on, kept with it (game-memories.ts).
+            const remembers = chatMode === "game" && /\[remember:/iu.test(fullResponse);
             const livesByNight = !chatMeta.gameTime && (await gameLivesByNight(chatMeta));
             const start = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
             const minutesPassed = (from = start) =>
@@ -13791,7 +13813,8 @@ export function createGenerationRunner(
               !turnToldHomes.length &&
               !turnToldActs &&
               turnWorldDay0 === undefined &&
-              !(minutesPassed() > 0)
+              !(minutesPassed() > 0) &&
+              !remembers
             )
               return;
             // Cleared first, so a failed write never leaves a told walk pending to be told twice.
@@ -13836,12 +13859,14 @@ export function createGenerationRunner(
               }),
               { metadataQueueHeld: !!tx },
             );
-            if (turnToldWalk || turnToldVisit || turnToldHomes.length || turnToldActs) {
+            const toldDay = remembers ? (clock ?? (chatMeta.gameTime as GameTime | undefined))?.day : undefined;
+            if (turnToldWalk || turnToldVisit || turnToldHomes.length || turnToldActs || typeof toldDay === "number") {
               await store.updateMessageExtra(messageId, {
                 ...(turnToldWalk ? { worldWalk: turnToldWalk } : {}),
                 ...(turnToldVisit ? { worldTownVisit: turnToldVisit } : {}),
                 ...(turnToldHomes.length ? { worldHomesTold: turnToldHomes } : {}),
                 ...(turnToldActs ? { worldActsTold: turnToldActs } : {}),
+                ...(typeof toldDay === "number" ? { [GAME_DAY_EXTRA]: toldDay } : {}),
               });
             }
 

@@ -38,13 +38,13 @@ export function gameCompanionNames(meta: Record<string, unknown>, player?: strin
  *  people named is a companion. */
 export function loyaltyBondPatch(
   meta: Record<string, unknown>,
-  actions: ReadonlyArray<{ npcId: string; action: string; modifier?: number }>,
+  actions: ReadonlyArray<{ npcId: string; action?: string; impact?: string; modifier?: number }>,
 ): Record<string, unknown> {
   const people = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as GameNpc[]) : [];
   const companions = gameCompanionNames(meta);
   const before = gameLoyaltyBook(meta);
   let book = before;
-  for (const { npcId, action, modifier } of actions) {
+  for (const { npcId, action, impact, modifier } of actions) {
     const called = people.find((npc) => npc.id === npcId)?.name ?? npcId;
     const name =
       companions.find((each) => each.toLowerCase() === called.toLowerCase()) ??
@@ -55,7 +55,7 @@ export function loyaltyBondPatch(
       if (book[name.toLowerCase()]?.matter === "raised") book = gameLoyaltyAfter(book, name, "settled").book;
       continue;
     }
-    const by = gameLoyaltyFromBond(modifier ?? reputationModifier(action));
+    const by = gameLoyaltyFromBond(modifier ?? reputationModifier({ action, impact }));
     if (by) book = gameLoyaltyMove(book, name, by).book;
   }
   return book === before ? {} : { gameLoyalty: book };

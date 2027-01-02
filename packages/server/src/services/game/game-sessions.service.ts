@@ -76,6 +76,8 @@ import {
 import { loadGameInventoryItemBook } from "./game-inventory.service.js";
 import { withoutSessionAdvancedMemory } from "../advanced-memory.js";
 import { isGameMasterReply, gameRepliesBefore } from "./game-market.service.js";
+import { carriedGameBonds } from "./game-bonds.service.js";
+import { readGameMemories } from "./game-memories.service.js";
 import {
   resolveConnection,
   createGameMainProvider,
@@ -276,6 +278,11 @@ export function createGameSessions(
           latestSessionMessages.filter(isGameMasterReply).map((message) => message.content),
           playerName,
         ),
+        // (the bonds again, with the party's own turns read too: storyCarry reads only the Game Master's replies)
+        gameBonds: await carriedGameBonds(db, latestSession.id, prevMeta, latestSessionMessages),
+        // What everyone remembers, with the player's edits folded in: the new session's edits start empty.
+        gameMemories: readGameMemories(prevMeta, latestSessionMessages),
+        gameMemoryEdits: {},
         gameDialogueChatId: null,
         gameCombatChatId: null,
         gameSceneBackground: null,

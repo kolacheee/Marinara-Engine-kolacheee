@@ -44,6 +44,7 @@ import { GameCalendar } from "./GameCalendar";
 import { QuestLog } from "./QuestLog";
 import { api } from "../../lib/api-client";
 import { toastError } from "../../lib/error-text";
+import { formatNumber } from "../../lib/format";
 import { translate } from "../../localization/i18n";
 import { downloadJsonFile } from "../../lib/download-json";
 import { useWorldJournal } from "../../hooks/use-game";
@@ -59,7 +60,14 @@ import { GameVoicePicker } from "./GameVoicePicker";
 import { useUpdateChatMetadata } from "../../hooks/use-chats";
 import { GameRulesetUpdate } from "./GameRulesetUpdate";
 
-import type { GameNpc, GameNpcVoice, WorldFile, WorldJournal } from "@marinara-engine/shared";
+import type {
+  GameBondPair,
+  GameMemoryPerson,
+  GameNpc,
+  GameNpcVoice,
+  WorldFile,
+  WorldJournal,
+} from "@marinara-engine/shared";
 import { useTranslation as useUiTranslation } from "react-i18next";
 import { MarinaraLegacyUpgrade } from "./MarinaraLegacyUpgrade";
 import { Spinner } from "../ui/Spinner";
@@ -275,6 +283,8 @@ export function GameJournal({
   const overworldEnabled = useOverworldGamesEnabled();
   const { t: localizeUi } = useUiTranslation();
   const [journal, setJournal] = useState<Journal | null>(null);
+  const [bonds, setBonds] = useState<GameBondPair[]>([]);
+  const [memories, setMemories] = useState<GameMemoryPerson[]>([]);
   const [activeTab, setActiveTab] = useState<TabId>("quests");
   const [playerNotes, setPlayerNotes] = useState("");
   const [notesSaved, setNotesSaved] = useState(true);
@@ -293,15 +303,42 @@ export function GameJournal({
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestNotesRef = useRef("");
 
+  // Only the newest read of the bonds is shown: a slow first read never puts back bonds a turn has moved since.
+  const bondsReadRef = useRef(0);
+
   useEffect(() => {
+    const read = ++bondsReadRef.current;
     api
-      .get<{ journal: Journal; playerNotes?: string }>(`/game/${chatId}/journal`)
+      .get<{ journal: Journal; playerNotes?: string; bonds?: GameBondPair[]; memories?: GameMemoryPerson[] }>(
+        `/game/${chatId}/journal`,
+      )
       .then((res) => {
         setJournal(res.journal);
+        if (read === bondsReadRef.current) {
+          setBonds(Array.isArray(res.bonds) ? res.bonds : []);
+          setMemories(Array.isArray(res.memories) ? res.memories : []);
+        }
         if (res.playerNotes) setPlayerNotes(res.playerNotes);
       })
       .catch((error) => toastError(error, translate("ui.game.gamejournal.loadFailed")));
   }, [chatId]);
+
+  // A turn can move a bond: read the bonds again after each one, leaving the entries and notes being edited alone.
+  // The first read above already has the bonds of the turn the Journal opens on.
+  const openedOnTurnRef = useRef(worldTurnKey);
+  useEffect(() => {
+    if (!worldTurnKey || worldTurnKey === openedOnTurnRef.current) return;
+    openedOnTurnRef.current = worldTurnKey;
+    const read = ++bondsReadRef.current;
+    api
+      .get<{ bonds?: GameBondPair[]; memories?: GameMemoryPerson[] }>(`/game/${chatId}/journal`)
+      .then((res) => {
+        if (read !== bondsReadRef.current) return;
+        setBonds(Array.isArray(res.bonds) ? res.bonds : []);
+        setMemories(Array.isArray(res.memories) ? res.memories : []);
+      })
+      .catch(() => undefined);
+  }, [chatId, worldTurnKey]);
 
   const saveNotes = useCallback(
     (text: string) => {
@@ -541,6 +578,10 @@ export function GameJournal({
             allEntries={journal.entries}
           />
         )}
+        {activeTab === "npcs" && bonds.length > 0 && <BondsView bonds={bonds} />}
+        {activeTab === "npcs" && memories.length > 0 && (
+          <MemoriesView chatId={chatId} people={memories} onChange={setMemories} />
+        )}
         {activeTab === "npcs" && (
           <NpcsView
             npcLog={journal.npcLog}
@@ -749,6 +790,160 @@ function reputationLabel(rep: number): { text: string; color: string } {
   if (rep >= -50) return { text: translate("ui.game.gamejournal.reputationUnfriendly"), color: "text-amber-400" };
   if (rep >= -80) return { text: translate("ui.game.gamejournal.reputationHostile"), color: "text-orange-400" };
   return { text: translate("ui.game.gamejournal.reputationEnemy"), color: "text-red-400" };
+}
+
+// How the party and the player get on (game-bonds.ts), above the people met.
+const BOND_BAND_STYLE: Record<GameBondPair["band"], string> = {
+  devoted: "text-emerald-300",
+  close: "text-emerald-400",
+  friendly: "text-green-400",
+  new: "text-gray-400",
+  wary: "text-amber-400",
+  odds: "text-orange-400",
+  feuding: "text-red-400",
+};
+
+function BondsView({ bonds }: { bonds: GameBondPair[] }) {
+  const { t: localizeUi } = useUiTranslation();
+  return (
+    <div className="mb-3 flex flex-col gap-1.5">
+      <div className="text-[0.65rem] font-semibold uppercase tracking-wide text-white/50">
+        {localizeUi("ui.game.gamejournal.bondsTitle")}
+      </div>
+      {bonds.map((bond) => (
+        <div key={`${bond.a}|${bond.b}`} className="rounded-lg border border-white/5 bg-white/3 px-3 py-1.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-white/85">
+              {bond.a} &amp; {bond.b}
+              {bond.word ? <span className="text-white/50"> · {bond.word}</span> : null}
+            </span>
+            <span className={cn("shrink-0 text-[0.65rem]", BOND_BAND_STYLE[bond.band])}>
+              {localizeUi(`ui.game.gamejournal.bond.${bond.band}`)} ({bond.value > 0 ? "+" : ""}
+              {formatNumber(bond.value)})
+            </span>
+          </div>
+          {bond.why ? <div className="mt-0.5 text-[0.65rem] text-white/45">{bond.why}</div> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// What each person remembers (game-memories.ts), newest first. The player can correct a memory or delete it.
+function MemoriesView({
+  chatId,
+  people,
+  onChange,
+}: {
+  chatId: string;
+  people: GameMemoryPerson[];
+  onChange: Dispatch<SetStateAction<GameMemoryPerson[]>>;
+}) {
+  const { t: localizeUi } = useUiTranslation();
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const save = (id: string, text: string | null) => {
+    setSavingId(id);
+    api
+      .put(`/game/${chatId}/memories`, { id, text })
+      .then(() => {
+        onChange((current) =>
+          current
+            .map((person) => ({
+              ...person,
+              memories: person.memories.flatMap((memory) =>
+                memory.id !== id ? [memory] : text ? [{ ...memory, text }] : [],
+              ),
+            }))
+            .filter((person) => person.memories.length > 0),
+        );
+        setEditing(null);
+      })
+      .catch((error) => toastError(error, translate("ui.game.gamejournal.memorySaveFailed")))
+      .finally(() => setSavingId(null));
+  };
+  return (
+    <div className="mb-3 flex flex-col gap-1.5">
+      <div className="text-[0.65rem] font-semibold uppercase tracking-wide text-white/50">
+        {localizeUi("ui.game.gamejournal.memoriesTitle")}
+      </div>
+      {people.map((person) => (
+        <div key={person.name} className="rounded-lg border border-white/5 bg-white/3 px-3 py-1.5 text-xs">
+          <div className="text-white/85">{person.name}</div>
+          <ul className="mt-1 flex flex-col gap-1">
+            {person.memories.map((memory) => (
+              <li key={memory.id} className="group flex items-start gap-1.5 text-[0.65rem] text-white/60">
+                {editing?.id === memory.id ? (
+                  <form
+                    className="flex min-w-0 flex-1 items-center gap-1"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (editing.text.trim()) save(memory.id, editing.text.trim());
+                    }}
+                  >
+                    <input
+                      value={editing.text}
+                      maxLength={240}
+                      autoFocus
+                      aria-label={localizeUi("ui.game.gamejournal.editMemory")}
+                      onChange={(event) => setEditing({ id: memory.id, text: event.target.value })}
+                      className="min-w-0 flex-1 rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-white/85"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingId === memory.id || !editing.text.trim()}
+                      className="rounded px-1.5 py-0.5 text-white/80 hover:bg-white/10 disabled:opacity-40"
+                    >
+                      {localizeUi("ui.game.gamejournal.saveEntry")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(null)}
+                      className="rounded px-1.5 py-0.5 text-white/50 hover:bg-white/10"
+                    >
+                      {localizeUi("ui.game.gamejournal.cancelEntryEdit")}
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <span className="min-w-0 flex-1">
+                      {memory.day !== undefined ? (
+                        <span className="text-white/40">
+                          {localizeUi("ui.game.gamejournal.memoryDay", { day: formatNumber(memory.day) })}{" "}
+                        </span>
+                      ) : null}
+                      {memory.text}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-0.5 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+                      <button
+                        type="button"
+                        onClick={() => setEditing({ id: memory.id, text: memory.text })}
+                        title={localizeUi("ui.game.gamejournal.editMemory")}
+                        aria-label={localizeUi("ui.game.gamejournal.editMemory")}
+                        className="flex h-5 w-5 items-center justify-center rounded-md text-white/45 hover:bg-white/10 hover:text-white"
+                      >
+                        <PenLine size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => save(memory.id, null)}
+                        disabled={savingId === memory.id}
+                        title={localizeUi("ui.game.gamejournal.deleteMemory")}
+                        aria-label={localizeUi("ui.game.gamejournal.deleteMemory")}
+                        className="flex h-5 w-5 items-center justify-center rounded-md text-[var(--destructive)]/70 hover:bg-[var(--destructive)]/10 hover:text-[var(--destructive)] disabled:opacity-40"
+                      >
+                        {savingId === memory.id ? <Spinner size="sm" /> : <Trash2 size={11} />}
+                      </button>
+                    </span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function NpcsView({
