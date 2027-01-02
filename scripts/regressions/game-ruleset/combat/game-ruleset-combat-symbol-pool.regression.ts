@@ -321,7 +321,7 @@ try {
     refuses(
       (document) =>
         (document.combat.symbols.spends[1] = { id: "rally", label: "Rally", by: "attacker", symbol: "a", cost: 1 }),
-      /A spend must buy something: damage, critical, condition, track, boost/,
+      /A spend must buy something: damage, critical, condition, track, pool, boost/,
       "a spend of nothing",
     );
     refuses((document) => delete document.resolution.boost, /has no boost dice/, "a boost spend with no boost dice");

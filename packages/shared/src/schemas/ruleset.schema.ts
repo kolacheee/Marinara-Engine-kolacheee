@@ -22534,7 +22534,7 @@ function refineRulesetDefinition(
         ) {
           issue(
             path(),
-            "A spend buys something: damage, critical, condition, track, pool, boost, setback, strikes or gives",
+            "A spend must buy something: damage, critical, condition, track, pool, boost, setback, strikes or gives",
           );
         }
         // Another strike and a budget are the attacker's (1.919).
