@@ -997,7 +997,7 @@ export async function mountDungeon3d(host, opts) {
     party.forEach((C, i) => {
       const dx = C.pos.x - C.last.x, dy = C.pos.y - C.last.y; C.moving = Math.hypot(dx, dy) > 1e-6;
       if (C.moving) C.facing = creatureFacingToward(dx, dy, C.facing);
-      if (C.body) stepBody(C, dt, clock, i, C.pos.x - C.last.x, C.pos.y - C.last.y);
+      if (C.body) stepBody(C, globalThis.__d3still ? 0 : dt, clock, i, C.pos.x - C.last.x, C.pos.y - C.last.y);
       C.last.copy(C.pos); C.step = C.moving ? C.step + dt : 0;
       if (C.sheet) { const frame = C.moving ? [0, 1, 2, 1][Math.floor(C.step / .15) % 4] : 1;
         C.texture.offset.set(frame / 3, (3 - CREATURE_FACINGS.indexOf(C.facing)) / 4); }

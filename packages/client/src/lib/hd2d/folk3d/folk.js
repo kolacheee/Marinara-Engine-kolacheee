@@ -267,7 +267,7 @@ export class Crowd { constructor(folk, { q = .4, max = 400, tools = {}, shape } 
     // between two pictures of what they do, or on the way there from standing still
     if (doing && !moving) { const at = SETS['do:' + doing.name], t = doing.t * DOING, n = Math.floor(t) % DOING; if (doing.k < 1) { row = still + Math.min(.99, doing.k); next = at + n; } else { row = at + n + Math.min(.99, t - Math.floor(t)); next = at + (n + 1) % DOING; } if (doing.k > .4) { tool = doing.tool; eyes = EYES[doing.name][n]; } }
     // now and then everybody blinks, each in their own time
-    if (!eyes && (performance.now() / 1000 + i * 1.37) % (3.1 + (i % 7) * .43) < .13) eyes = .45;
+    if (!eyes && ((globalThis.__d3still ? 5000 : performance.now()) / 1000 + i * 1.37) % (3.1 + (i % 7) * .43) < .13) eyes = .45;
     M.scale(Crowd.V.set(f.tall, f.tall, f.tall)); M.setPosition(x, y, z); this.shown++;
     const draw = (p) => { const m = this.mesh[p], j = m.count; if (j >= m.userData.k) return; m.setMatrixAt(j, M); m.geometry.attributes.iA.setXYZW(j, row, i + eyes, f.wide, headSize(f)); m.geometry.attributes.iB.setXYZW(j, this.bend[i], moving ? moving : doing?.sits && doing.k > .5 ? -1 : .06, ph, next); m.count++; this.tris += m.userData.tris; };
     for (const p of f.parts) if (!(doing?.k > .4 && FREE.test(p))) draw(p); if (tool && this.mesh[tool]) draw(tool); }

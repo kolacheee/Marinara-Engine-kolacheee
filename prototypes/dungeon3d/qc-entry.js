@@ -6,7 +6,7 @@
 //  window.__qc = { map (DungeonMap), plan (level list), text (ASCII plan) }
 import * as S from '@marinara-engine/shared';
 import { mountDungeon3d } from '../../packages/client/src/lib/dungeon3d/scene.js';
-globalThis.__d3still = true;
+globalThis.__d3still = true; { let t = 20270102; Math.random = () => { t = (t + 0x6D2B79F5) | 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }   /* seeded, so blinks and idle phases repeat shot to shot */
 globalThis.HD2D_ASSETS = '/packages/client/public/hd2d/assets/';
 globalThis.OW3D_ASSETS = '/packages/client/public/overworld3d/';
 const Q = new URLSearchParams(location.search), n = (k, d) => (Q.has(k) ? +Q.get(k) : d);
