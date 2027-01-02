@@ -1129,6 +1129,7 @@ import {
   gameStoryClock,
   toldDaysMinutes,
   toldTripMinutes,
+  gameTimeFromLabel,
   gameTurnMinutes,
   type GameTime,
 } from "../game/time.service.js";
@@ -13795,7 +13796,10 @@ export function createGenerationRunner(
             // The day a reply that adds memories was told on, kept with it (game-memories.ts).
             const remembers = chatMode === "game" && /\[remember:/iu.test(fullResponse);
             const livesByNight = !chatMeta.gameTime && (await gameLivesByNight(chatMeta));
-            const start = (chatMeta.gameTime as GameTime | undefined) ?? createInitialTime();
+            const start =
+              (chatMeta.gameTime as GameTime | undefined) ??
+              gameTimeFromLabel(baseGameStateSnapshot?.time) ??
+              createInitialTime();
             const minutesPassed = (from = start) =>
               turnPassed() + turnClockLag(addMinutes(from, turnPassed()), turnPassed());
             let passed = 0;
@@ -13851,7 +13855,10 @@ export function createGenerationRunner(
                   : minutesPassed(fresh.gameTime as GameTime | undefined) > 0
                     ? {
                         gameTime: (clock = addMinutes(
-                          (fresh.gameTime as GameTime) ?? createInitialTime(),
+                          // (a game whose clock was never set starts from the tracker's hour, not from 08:00)
+                          (fresh.gameTime as GameTime) ??
+                            gameTimeFromLabel(baseGameStateSnapshot?.time) ??
+                            createInitialTime(),
                           (passed = minutesPassed(fresh.gameTime as GameTime | undefined)),
                         )),
                       }
@@ -13875,17 +13882,31 @@ export function createGenerationRunner(
             // On this reply's own row: written to the last reply's, the row the scene's new place then made still held the
             // hour the turn began at (Sonnet space playtest, 2026-12-23: seventeen hours told, and the header stayed at
             // 22:32 over a town in daylight).
-            const latest =
-              (await state.getByChatAndMessage(input.chatId, messageId, swipeIndex)) ??
-              (tx ? await turnBase(tx) : await state.getLatest(input.chatId));
+            const own = await state.getByChatAndMessage(input.chatId, messageId, swipeIndex);
+            const latestRow = own ?? (tx ? await turnBase(tx) : await state.getLatest(input.chatId));
+            // A turn that only took its own minutes ([time:], or a talk's 15) makes no row of its own: it writes on the
+            // reply's row, or on a row no earlier reply owns, and else only the clock moves (the header reads it).
+            const onlyItsMinutes =
+              !opening &&
+              !turnToldWalk &&
+              !turnToldVisit &&
+              !turnToldHomes.length &&
+              !turnToldActs &&
+              !(turnClockDays > 0) &&
+              passed > 0 &&
+              passed === turnClockMinutes;
+            const unowned = !!latestRow && (!latestRow.messageId || latestRow.messageId === messageId);
+            const latest = !onlyItsMinutes || own || unowned ? latestRow : null;
             if (latest) {
               const patch = applyTrackerFieldLocksToGameStatePatch(
                 { time: formatGameTime(clock) },
                 parseGameStateRow(latest as Record<string, unknown>),
               );
-              await state.updateByMessage(messageId, swipeIndex, input.chatId, patch, undefined, {
-                baseSnapshot: latest,
-              });
+              if (onlyItsMinutes && !own && !tx) await state.updateLatest(input.chatId, patch);
+              else
+                await state.updateByMessage(messageId, swipeIndex, input.chatId, patch, undefined, {
+                  baseSnapshot: latest,
+                });
               if (!tx) sendSseEvent(reply, { type: "game_state_patch", data: patch });
             }
             if (!tx && passed > 0) {
