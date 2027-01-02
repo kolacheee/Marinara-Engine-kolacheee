@@ -10286,9 +10286,11 @@ function GameSurfaceComponent({
       gameWorld
         ? [
             ...new Set(
-              gameWorld.brief.groups
-                .flatMap((group) => [group.leader, ...(group.members ?? [])])
-                .flatMap((one) => (one?.trim() ? [one.trim()] : [])),
+              [
+                ...gameWorld.brief.groups.flatMap((group) => [group.leader, ...(group.members ?? [])]),
+                // (and the setting's loners, in no group)
+                ...(gameWorld.brief.loners ?? []).map((loner) => loner.name),
+              ].flatMap((one) => (one?.trim() ? [one.trim()] : [])),
             ),
           ].flatMap((name) => {
             const person = worldToldPersonNamed(gameWorld, name);

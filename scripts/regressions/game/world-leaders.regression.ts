@@ -146,6 +146,16 @@ for (const input of WORLD_STARTER_KITS) {
         ],
       },
     ],
+    loners: [
+      {
+        name: "TSgt Daisy Blake",
+        seat: "Wending",
+        look: "a tall, athletic woman with short blonde hair and blue eyes",
+        manner: "independent, disciplined, jaded",
+        wants: "refuses to join any group; insists on being called Blake",
+        aka: ["Blake"],
+      },
+    ],
     placeNames: [
       {
         culture: kit.cultures[0]!.id,
@@ -260,6 +270,15 @@ for (const input of WORLD_STARTER_KITS) {
         court.workOf[counsel.id] ?? court.homeOf[counsel.id] ?? "square",
         `${what}: a prisoner stays put at ${hour}`,
       );
+
+  // A loner the setting names lives in the town, in no group, as it describes her.
+  const blake = worldToldPersonNamed(world, "Blake");
+  assert.equal(blake?.name, "TSgt Daisy Blake", `${what}: the loner is found by her other name`);
+  assert.equal(blake.placeId, place("Wending").id, `${what}: the loner lives in Wending`);
+  assert.equal(blake.group, undefined, `${what}: the loner is in no group`);
+  assert.equal(blake.role, "sergeant", `${what}: her title gives her role`);
+  assert.equal(blake.sex, "woman", `${what}: she is told as a woman`);
+  assert.ok(worldPersonSheet(kit, blake).includes("refuses to join any group"), `${what}: the Game Master hears it`);
 
   // What the Game Master hears.
   const overview = worldOverviewPromptText(world);

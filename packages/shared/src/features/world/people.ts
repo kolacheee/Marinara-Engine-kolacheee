@@ -308,31 +308,27 @@ export function worldGroupHouse(group: { name: string; kind: string }): "worship
         : undefined;
 }
 
-/** How the setting describes one of its named people (a group's `looks`), when it does. */
-export function worldLookTold(brief: Pick<GameWorld["brief"], "groups">, name: string): string | undefined {
+/** How the setting tells of one of its named people: a group's `looks` entry, or one of its loners. */
+function toldEntryOf(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string) {
   const key = name.trim().toLowerCase();
   for (const group of brief.groups)
-    for (const each of group.looks ?? [])
-      if (each.name.trim().toLowerCase() === key && each.look.trim()) return each.look.trim();
-  return undefined;
+    for (const each of group.looks ?? []) if (each.name.trim().toLowerCase() === key) return each;
+  return brief.loners?.find((each) => each.name.trim().toLowerCase() === key);
+}
+
+/** How the setting describes one of its named people (a group's `looks`, or a loner), when it does. */
+export function worldLookTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string): string | undefined {
+  return toldEntryOf(brief, name)?.look.trim() || undefined;
 }
 
 /** The day the setting gives one of its named people (a group's `looks` habits), when it does. */
-export function worldHabitsTold(brief: Pick<GameWorld["brief"], "groups">, name: string): string | undefined {
-  const key = name.trim().toLowerCase();
-  for (const group of brief.groups)
-    for (const each of group.looks ?? [])
-      if (each.name.trim().toLowerCase() === key && each.habits?.trim()) return each.habits.trim();
-  return undefined;
+export function worldHabitsTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string): string | undefined {
+  return toldEntryOf(brief, name)?.habits?.trim() || undefined;
 }
 
 /** How the setting says one of its named people behaves and what they want (a group's `looks` manner and wants). */
-export function worldTemperTold(brief: Pick<GameWorld["brief"], "groups">, name: string) {
-  const key = name.trim().toLowerCase();
-  for (const group of brief.groups)
-    for (const each of group.looks ?? [])
-      if (each.name.trim().toLowerCase() === key) return each;
-  return undefined;
+export function worldTemperTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string) {
+  return toldEntryOf(brief, name);
 }
 
 /** Somebody the setting itself names (a group's leader or named member), as the world has them: where they live, whether a
@@ -341,16 +337,19 @@ export function worldToldPersonNamed(game: GameWorld, name: string): WorldPerson
   const key = name.trim().toLowerCase();
   // (by any name the setting gives them: "Cobra" is Marcus Ranta)
   const full =
-    game.brief.groups
-      .flatMap((each) => each.looks ?? [])
+    [...game.brief.groups.flatMap((each) => each.looks ?? []), ...(game.brief.loners ?? [])]
       .find((each) => each.aka?.some((one) => one.trim().toLowerCase() === key))
       ?.name.trim()
       .toLowerCase() ?? key;
   const group = game.brief.groups.find((each) =>
     [each.leader, ...(each.members ?? [])].some((one) => one?.trim().toLowerCase() === full),
   );
-  const seat = group && worldToldSeat(game, group.seat);
-  return seat ? worldCast(game, seat.id).find((person) => person.name.toLowerCase() === full) : undefined;
+  // (or one of its loners, who belongs to no group)
+  const loner = group ? undefined : game.brief.loners?.find((each) => each.name.trim().toLowerCase() === full);
+  const seat = worldToldSeat(game, group ? group.seat : loner?.seat);
+  return seat && (group || loner)
+    ? worldCast(game, seat.id).find((person) => person.name.toLowerCase() === full)
+    : undefined;
 }
 
 /** The place the people a group's setting names live in: its seat when that is a settlement or a place in one, else the
@@ -388,7 +387,7 @@ const TITLE_ROLES: Array<[RegExp, string]> = [
   [/^(?:sn|seaman|po[123]|petty officer|cpo|chief petty officer)\b\.?\s/i, "sailor"],
   [/^(?:spc|specialist|lcpl|pfc)\b\.?\s/i, "soldier"],
   [/^(?:ens|ensign|cmdr|commander|lcdr|adm|admiral)\b\.?\s/i, "officer"],
-  [/^(?:msgt|msg|ssgt|sfc|1sg|gysgt|master sergeant|staff sergeant)\b\.?/i, "sergeant"],
+  [/^(?:msgt|msg|ssgt|tsgt|smsgt|cmsgt|sfc|1sg|gysgt|master sergeant|staff sergeant|technical sergeant)\b\.?/i, "sergeant"],
   [/^(?:sgt|sergeant)\b\.?/i, "sergeant"],
   [/^(?:cpl|corporal)\b\.?/i, "corporal"],
   [/^(?:maj|major)\b\.?\s/i, "major"],
@@ -449,10 +448,10 @@ export function worldRoleHinted(name: string, look: string | undefined, roles: s
 export function worldPeopleTold(
   game: GameWorld,
   placeId: string,
-): Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string; habits?: string }> {
+): Array<{ name: string; role: string; group?: string; leads: boolean; at?: string; look?: string; habits?: string }> {
   const { brief, world, kit } = game;
   const roles = peopleWords(kit).roles.map((role) => role.label);
-  const out: Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string; habits?: string }> =
+  const out: Array<{ name: string; role: string; group?: string; leads: boolean; at?: string; look?: string; habits?: string }> =
     [];
   const seen = new Set<string>();
   // (a house's keeper word is the head's; a member hinted to be the same keeps the plain "works at")
@@ -493,6 +492,19 @@ export function worldPeopleTold(
         leads,
         ...(at ? { at: at.id } : {}),
       });
+    });
+  }
+  // The setting's loners, in no group: a job their title or lore hints at, else "loner".
+  for (const loner of brief.loners ?? []) {
+    const name = loner.name.trim();
+    if (!name || seen.has(name.toLowerCase()) || worldToldSeat(game, loner.seat)?.id !== placeId) continue;
+    seen.add(name.toLowerCase());
+    out.push({
+      ...(loner.look.trim() ? { look: loner.look.trim() } : {}),
+      ...(loner.habits?.trim() ? { habits: loner.habits.trim() } : {}),
+      name,
+      role: worldRoleHinted(name, loner.look, roles) ?? "loner",
+      leads: false,
     });
   }
   return out;
@@ -604,7 +616,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     const said = told[index];
     if (said) {
       const person = people.at(-1)!;
-      Object.assign(person, { name: said.name, named: true, role: said.role, group: said.group });
+      Object.assign(person, { name: said.name, named: true, role: said.role });
+      if (said.group) person.group = said.group;
+      else delete person.group;
       if (said.at) person.at = said.at;
       // (as the setting describes them: their age, whether a man or a woman, and their looks told in place of drawn ones)
       const sex = worldTitleSex(said.name) ?? sexTold(`${said.name} ${said.look ?? ""}`);
