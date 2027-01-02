@@ -481,8 +481,18 @@ async function hydrateCompany(
   // Land tax (owner 2026-12-22, like Kenshi): owned land pays the settlement it stands in, or the nearest one within
   // a day's walk.
   const reach = 1 / Math.max(1 / 64, worldRoamGrid(world).perCell);
+  const shipNames = shipsFromMetadata(meta)
+    .flatMap((ship) => [ship.name, ship.item])
+    .map((name) => name.trim().toLowerCase())
+    .filter((name) => name.length >= 3);
+  const shipNamed = (words: string) =>
+    shipNames.some((name) =>
+      new RegExp(`(^|[^\\p{L}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "iu").test(words),
+    );
   const taxOf = (home: (typeof present.homes & object)[number], worth: number, prior?: CompanyLandTax) => {
     if (worldHomeIsTenancy(home) || !money) return undefined;
+    // a ship the story calls the company's home is no land: it pays no land tax (playtest 2027-01-02)
+    if (shipNamed(home.words)) return undefined;
     const town = worldTaxingTown(world.world.places, home.placeId, reach);
     if (!town) return undefined;
     const first = home.day + WORLD_LAND_TAX_DAYS;
@@ -1759,7 +1769,10 @@ export function createGameCompany(db: DB) {
               // build mode, step 5: inner walls go up or come down after the builders' days (owner 2027-01-02)
               if (!building || building.lapsed) throw refused("needs-building");
               const layout: BuildingLayout = { ...(building.layout ?? {}) };
-              if ((layout.walls?.length ?? 0) + (layout.wallsPending?.length ?? 0) + action.changes.length > BUILDING_WALLS_MOST)
+              if (
+                (layout.walls?.length ?? 0) + (layout.wallsPending?.length ?? 0) + action.changes.length >
+                BUILDING_WALLS_MOST
+              )
                 throw refused("too-many-walls");
               // ponytail: the rooms are the client's plan (the server has none); a change that no longer fits is skipped on entry
               let cost = 0;
@@ -1829,8 +1842,8 @@ export function createGameCompany(db: DB) {
                 : cost
                   ? `Redecorated ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}.`
                   : sold.length
-                ? `Rearranged ${building.tradeName || companyThe(building.words)} in ${place.name} and sold ${sold.length} piece${sold.length === 1 ? "" : "s"} of furniture for ${worldHomeSaid(refund, money.family)}, kept in the store there.`
-                : `Rearranged the furniture at ${building.tradeName || companyThe(building.words)} in ${place.name}.`;
+                    ? `Rearranged ${building.tradeName || companyThe(building.words)} in ${place.name} and sold ${sold.length} piece${sold.length === 1 ? "" : "s"} of furniture for ${worldHomeSaid(refund, money.family)}, kept in the store there.`
+                    : `Rearranged the furniture at ${building.tradeName || companyThe(building.words)} in ${place.name}.`;
             } else if (action.action === "bathsize") {
               if (!building) throw refused("needs-building");
               const why = companyBathSizeReason(building, action.pool, action.size);

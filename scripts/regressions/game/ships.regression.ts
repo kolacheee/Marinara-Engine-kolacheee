@@ -164,9 +164,12 @@ assert.match(said, /"The Gull", a brig/);
 assert.match(said, /damaged \(hull 30\/80\)/);
 assert.match(said, /out of action: cannon/);
 assert.match(said, /only by repair/);
-// and, with a ship that can fight, how to start a fight between ships; a crippled ship alone gets no such rule
+// and how to start a fight between ships, even for a crippled ship (it is boarded at once), never naming its own
 assert.match(said, /\[vessels: pirate brig Black Gull; 2 navy cutters\]\) right before \[state: combat\]/);
-assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[vessels:/);
+assert.match(said, /Never list the company's own ship/);
+assert.match(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[vessels:/);
+// the hull is always told as the Engine keeps it, so the story never makes up its own
+assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hull 80\/80\)/);
 
 // Repair (the owner 2027-01-01): nothing mends on its own; work under Tinkering mends it, systems first, with materials.
 {

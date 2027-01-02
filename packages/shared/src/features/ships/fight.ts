@@ -119,6 +119,8 @@ const HULL_SYSTEM_CHANCE = 0.08;
 const STRIKE_AT = 0.3;
 /** The share of a ship's crew that goes across in a boarding. */
 const BOARDING_SHARE = 0.6;
+/** The share of a ship's crew that boards. */
+export const SHIP_BOARDING_SHARE = BOARDING_SHARE;
 
 // ── rng ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -517,11 +519,20 @@ const NUMBER_WORDS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, thre
  * The ships in a [vessels: ...] tag, such as "pirate brig Black Gull; 2 cutters". An entry whose words name no hull
  * of the line is a middling ship of it, so a fight is never lost to a word the list doesn't know.
  */
-export function shipsFromVesselsTag(body: string, line: ShipLine): ShipTagEntry[] {
+export function shipsFromVesselsTag(body: string, line: ShipLine, own: readonly string[] = []): ShipTagEntry[] {
+  // the Game Master often lists the company's own ship first ("player-owned brig Heron's Wake"): it is never a foe
+  // the whole name, not part of a longer one ("Gull" is not the pirates' "Black Gull")
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const owned = own
+    .map((name) => name.trim())
+    .filter((name) => name.length >= 3)
+    .map((name) => new RegExp(`(^|[^\\p{L}'’-])(?<!\\p{Lu}\\p{L}*\\s)${escape(name)}(?!\\s\\p{Lu})($|[^\\p{L}])`, "u"));
+  const ours = (part: string) =>
+    /\b(player[- ]owned|player's|party's|company's|our|your)\b/i.test(part) || owned.some((name) => name.test(part));
   return body
     .split(/[;\n]/)
     .map((part) => part.trim())
-    .filter(Boolean)
+    .filter((part) => part && !ours(part))
     .slice(0, 6)
     .map((part) => {
       const counted = /^(\d+|a|an|one|two|three|four|five|six)\s+(.+)$/i.exec(part);
@@ -577,7 +588,8 @@ export function shipFightLogLines(fight: ShipFight): string[] {
     else if (event.kind === "fix-failed")
       lines.push(`${name(event.ship)} can't get its ${system(event.system)} working yet.`);
     else if (event.kind === "struck") lines.push(`${name(event.ship)} strikes its colours.`);
-    else if (event.kind === "crippled") lines.push(`${name(event.ship)} lies dead in the water.`);
+    else if (event.kind === "crippled")
+      lines.push(`${name(event.ship)} ${fight.line === "space" ? "drifts dead in space" : "lies dead in the water"}.`);
     else if (event.kind === "fled") lines.push(`${name(event.ship)} gets away.`);
     else if (event.kind === "refused") lines.push(`${name(event.ship)} refuses to strike.`);
     else if (event.kind === "boarding")
@@ -603,6 +615,9 @@ export interface GameShipFight {
   settled?: boolean;
   /** Set when the player closed its screen: the same turn never starts it again. */
   closed?: boolean;
+  /** The turn the Engine wrote to start the fight on deck after a boarding: while it is the story's last reply, the
+   *  crew living aboard fight beside the party (lodgings.ts shipCrewAboard). */
+  deckTurn?: string;
 }
 
 export function gameShipFightFromMetadata(meta: Record<string, unknown>): GameShipFight | null {
@@ -613,5 +628,6 @@ export function gameShipFightFromMetadata(meta: Record<string, unknown>): GameSh
 /** Whether a ship fight is still being fought: rests, trade and travel wait for it (game-roster-place gameFightOn). */
 export const gameShipFightOn = (meta: Record<string, unknown>): boolean => {
   const held = gameShipFightFromMetadata(meta);
-  return !!held && !held.fight.outcome;
+  // its screen stays in front until the player closes it, won or lost: nothing behind it moves until then
+  return !!held && !held.closed;
 };

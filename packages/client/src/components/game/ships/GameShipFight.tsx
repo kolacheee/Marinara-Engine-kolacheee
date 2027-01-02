@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { registerModalOverlay } from "../../../lib/layer-stack";
 import { shipSystemWords, type ShipLine, type ShipSystem } from "@marinara-engine/shared";
 import { useGameShipFight, type ShipFightShipView } from "../../../hooks/use-game-ship-fight";
 
@@ -29,6 +30,9 @@ export function GameShipFight({
 }) {
   const { t } = useTranslation();
   const { data, isPending, error, change } = useGameShipFight(chatId, messageId);
+  const title = t(
+    data?.fight?.line === "space" || data?.line === "space" ? "game.shipFight.title.space" : "game.shipFight.title",
+  );
   const started = useRef(false);
   const [posts, setPosts] = useState<Record<Station, string>>({ helm: "", guns: "", engineering: "", command: "" });
   const [helm, setHelm] = useState<(typeof HELM)[number]>("close");
@@ -82,9 +86,9 @@ export function GameShipFight({
     logRef.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
   }, [fight?.log.length]);
 
-  if (isPending) return <Frame title={t("game.shipFight.title")}>{t("game.shipFight.loading")}</Frame>;
-  if (error) return <Frame title={t("game.shipFight.title")}>{t("game.shipFight.failed")}</Frame>;
-  if (!fight || !party) return <Frame title={t("game.shipFight.title")}>{t("game.shipFight.loading")}</Frame>;
+  if (isPending) return <Frame title={title}>{t("game.shipFight.loading")}</Frame>;
+  if (error) return <Frame title={title}>{t("game.shipFight.failed")}</Frame>;
+  if (!fight || !party) return <Frame title={title}>{t("game.shipFight.loading")}</Frame>;
 
   const outcome = fight.outcome;
   const deck = outcome?.kind === "boarding" || outcome?.kind === "crippled";
@@ -103,7 +107,7 @@ export function GameShipFight({
     });
 
   return (
-    <Frame title={t("game.shipFight.title")}>
+    <Frame title={title}>
       <p className="text-sm opacity-70">{t("game.shipFight.round", { round: fight.round })}</p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <ShipCard ship={party} line={fight.line as ShipLine} />
@@ -230,9 +234,26 @@ export function GameShipFight({
 }
 
 function Frame({ title, children }: { title: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  // The fight window is a dialog: the game's keys behind it sleep while it is open (they ask the layer stack), and a
+  // key pressed outside it goes nowhere, so nothing behind it (travel, resting, the menu) can move while ships fight.
+  useEffect(() => {
+    const layer = registerModalOverlay(() => ref.current);
+    const onKey = (event: KeyboardEvent) => {
+      if (ref.current && event.target instanceof Node && ref.current.contains(event.target)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      layer.release();
+    };
+  }, []);
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm">
       <section
+        ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}
