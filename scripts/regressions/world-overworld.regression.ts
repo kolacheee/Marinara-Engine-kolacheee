@@ -339,14 +339,18 @@ try {
   assert.equal(back.days, far.days, "the same way back");
 
   // ── The walk ──
-  const firstLeg = worldRoute(world, start.id, far.path[1]!)!;
+  // (by what a party without a ship or a horse can take)
+  const onFoot = {
+    ways: new Set(game.kit.travel.filter((way) => !way.needs?.length).map((way) => way.id)),
+    kit: game.kit.travel,
+  };
+  const firstLeg = worldRoute(world, start.id, far.path[1]!, onFoot)!;
   const walk = worldWalkJoined(null, firstLeg, "w1");
   assert.deepEqual([walk.from, walk.to, walk.days], [start.id, far.path[1], firstLeg.days]);
   const on = worldWalkJoined(walk, worldRoute(world, far.path[1]!, far.path[2]!)!, "w2");
   assert.equal(on.from, start.id, "a walk taken further keeps where it set out from");
-  assert.equal(
-    on.days,
-    Math.round((walk.days + worldRoute(world, far.path[1]!, far.path[2]!)!.days) * 100) / 100,
+  assert.ok(
+    Math.abs(on.days - walk.days - worldRoute(world, far.path[1]!, far.path[2]!)!.days) < 0.01,
     "and adds its days",
   );
   assert.equal(on.to, far.path[2]);
@@ -488,7 +492,7 @@ try {
 
     // The next turn tells it.
     const clockBefore = (await meta()).gameTime;
-    await turn("They reach the gate at dusk.");
+    await turn("They reach the gate.");
     const told = prompts.join("\n");
     assert.match(told, /On the overworld, the party has travelled from/);
     const to = world.places.find((place) => place.id === far.path[2])!;

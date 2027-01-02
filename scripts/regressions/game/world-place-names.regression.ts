@@ -239,7 +239,7 @@ try {
     {
       name: "all kit families and scales have deterministic unique fallback names, without moving terrain",
       run() {
-        assert.equal(WORLD_GENERATOR_VERSION, 11);
+        assert.equal(WORLD_GENERATOR_VERSION, 12);
         const exhausted = compiled({ ...empty(), placeNames: [{ culture: kit.cultures[0]!.id, names: ["Vellisar"] }] });
         assert.ok(exhausted.places.some((place) => place.name === "Vellisar"));
         assert.equal(new Set(exhausted.places.map((place) => place.name.toLowerCase())).size, exhausted.places.length);

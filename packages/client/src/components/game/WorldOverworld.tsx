@@ -694,7 +694,20 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [actMutation, roadBands, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, workers, tellLevel],
+    [
+      actMutation,
+      roadBands,
+      caravans,
+      chatId,
+      flush,
+      onSendTurn,
+      overworld?.fronts,
+      t,
+      stoneAct,
+      worker,
+      workers,
+      tellLevel,
+    ],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
   const stacks = useMemo(() => {
@@ -998,14 +1011,12 @@ export function WorldOverworld({
         const place = byId.get(id);
         if (!place) return;
         const before = index > 0 ? result.route.path[index - 1] : undefined;
-        const link = before
-          ? world.links.find(
-              (each) => (each.from === before && each.to === id) || (each.from === id && each.to === before),
-            )
-          : undefined;
-        if (link?.path) {
-          const cells = link.from === id ? [...link.path].reverse() : link.path;
-          for (const cell of cells.slice(1, -1))
+        const link = before ? result.route.legs[index - 1] : undefined;
+        const along = link?.path ?? link?.sea;
+        if (link && along) {
+          const cells = link.from === id ? [...along].reverse() : along;
+          // (a road's first and last cells are the towns, a sea lane's are water)
+          for (const cell of link.path ? cells.slice(1, -1) : cells)
             points.push({
               x: (cell % world.width) * OVERWORLD_TILE + OVERWORLD_TILE / 2,
               y: Math.floor(cell / world.width) * OVERWORLD_TILE + OVERWORLD_TILE / 2,

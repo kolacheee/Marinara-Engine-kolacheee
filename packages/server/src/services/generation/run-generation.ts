@@ -181,6 +181,7 @@ import {
   hoursBesideWalk,
   toldBesideRest,
   storyHoursMinutes,
+  ownFoodEaten,
   storyMealTold,
   storyOpeningClock,
   storyShiftMinutes,
@@ -15122,7 +15123,13 @@ export function createGenerationRunner(
             }
           }
           // (once the reply's own finds are in the bags: the pack it found is the pack it ate)
-          if (!roomGame && savedMsg?.id && chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse)) {
+          if (
+            !roomGame &&
+            savedMsg?.id &&
+            chatMode === "game" &&
+            chatMeta.gameWorld &&
+            (storyMealTold(fullResponse) || ownFoodEaten(fullResponse, input.userMessage))
+          ) {
             try {
               await createOverworld(db).overworldFedByStory(input.chatId, fullResponse);
             } catch (err) {

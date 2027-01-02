@@ -917,7 +917,7 @@ export function GameSetupWorldChooser({
                   const to = preview.places.find((place) => place.id === link.to)!;
                   return (
                     <line
-                      key={`${link.from}-${link.to}`}
+                      key={`${link.from}-${link.to}-${link.way}`}
                       x1={(from.at.x + 0.5) * CELL}
                       y1={(from.at.y + 0.5) * CELL}
                       x2={(to.at.x + 0.5) * CELL}

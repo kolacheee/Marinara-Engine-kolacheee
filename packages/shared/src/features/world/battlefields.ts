@@ -102,7 +102,7 @@ const ENCLOSED: ReadonlySet<TacticalEnvironment> = new Set(["cave", "dungeon", "
 
 /** Words that say a place is open ground after all. */
 const OPEN_GROUND =
-  /\b(plains?|fields?|meadows?|grasslands?|prairies?|steppes?|outside|outdoors?|open air|open-air)\b/u;
+  /\b(plains?|fields?|meadows?|grasslands?|prairies?|steppes?|outside|outdoors?|open air|open-air|roads?|roadsides?|highways?|hedges?|ditch(?:es)?)\b/u;
 
 /** Words for the edge of a river or the sea. */
 const WATERSIDE =
