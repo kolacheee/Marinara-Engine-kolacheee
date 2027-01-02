@@ -280,11 +280,14 @@ export function worldSeaSpot(
 
 const BESIDE =
   /^(.+?)(?:['’]s)? (?:high |low )?(?:orbit|approach|space|outskirts)$|\b(?:off|above|around|outside|near|beside|over|orbiting|orbit of) (.+)$/iu;
+const LANE = /^(.+?)(?:['’]s)? (?:jump |shipping |trade |space |star )?(?:lanes?|run|route|corridor)$/iu;
 /** The settlement a spot on a star map is told beside: "Orembraveth orbit", "Nebula off Orembraveth". The ship is there,
  *  whatever place it was at before (space playtest, 2027-01-02: told in orbit, and its marker stayed in the lane). */
-export function worldBesideOnStarMap(game: GameWorld, name: string): WorldPlace | undefined {
+export function worldBesideOnStarMap(game: GameWorld, name: string, days = 0): WorldPlace | undefined {
   if (game.kit.scale !== "sector") return undefined;
-  const said = BESIDE.exec(name.trim());
+  // A lane named for a world is flown to its end once a day or more was told: six days out on "The Xanthmere lane", and the
+  // map had the ship at the port it had left (space playtest, 2027-01-02).
+  const said = BESIDE.exec(name.trim()) ?? (days >= 1 ? LANE.exec(name.trim()) : null);
   const place = said ? worldPlaceByName(game.world, (said[1] ?? said[2])!.replace(/^the /iu, "")) : undefined;
   return place?.rank !== undefined ? place : undefined;
 }
