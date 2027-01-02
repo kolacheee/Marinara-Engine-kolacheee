@@ -7,6 +7,7 @@ import { townFolk } from './folk3d/town-folk.js';
 import { DOINGS, SEAT, SITS } from './folk3d/life.js';
 import { lasts } from './folk3d/motion.js';
 import { NEEDS } from './folk3d/tools.js';
+import { playing } from './folk3d/instruments.js';
 import { tuckSeats } from './interior.js';
 
 const TURN = [0, Math.PI / 2, Math.PI, -Math.PI / 2], BACK = [[0, 1], [-1, 0], [0, -1], [1, 0]];   // by a prop's rot: the way it faces in the world, the plan cell behind it
@@ -27,8 +28,9 @@ const LIVING = { has: (t) => /^(hall|kitchen|parlour|tap|great|open|bedsit|bossh
  * I: the built interior; W: the party's walk in it. people: [{ who (as townFolk drew them), seed, kid, job, doing, staff, lives:
  * they live here, brief: they came for a moment }]; waiting: the same, for whoever may come in later. most: how many at once.
  */
-export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most = 26, evening = false, tones, keep = [] } = {}) {
-  const { levels, Wi, Di, pl } = I, all = [...people, ...waiting]; if (!all.length) return null;
+export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most = 26, evening = false, tones, keep = [], band = [] } = {}) {
+  // the musicians (music.js bandIn) come last in the list: they keep to their places and have no part in the rest
+  const { levels, Wi, Di, pl } = I, guests = people.length + waiting.length, all = [...people, ...waiting, ...band.map((q, k) => ({ seed: seed * 57 + k * 19 + 5, kid: false, job: 'musician', plays: q.k, doing: 'perform', staff: true, lives: false }))]; if (!all.length) return null;
   const F3 = townFolk(all.map((p) => ({ ...p, turn: 0, bath: p.doing === 'bathe' && !p.kid })), { set, seed, tools: 6, tones }); F3.group.userData.shared = true; I.scene.add(F3.group);
   const shade = new THREE.InstancedMesh(new THREE.CircleGeometry(.24, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .28, depthWrite: false }), all.length); shade.frustumCulled = false; I.scene.add(shade);
   let a = (seed * 2654435761) | 0; const rnd = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, pick = (l) => l[Math.floor(rnd() * l.length)];
@@ -132,12 +134,15 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
   let inside = 0; const order = people.map((p, i) => i).sort((u, v) => (all[v].staff ? 2 : all[v].lives ? 1 : 0) - (all[u].staff ? 2 : all[u].lives ? 1 : 0)); for (const i of order) if (inside < most && come(i, false)) inside++;
   let next = 6 + rnd() * 14, clock = 0; const M = new THREE.Matrix4(), look = { x: 0, y: 0 }, act = { sx: 0, sz: 0, up: 0, seat: null, doing: null };
   const inUse = (i) => S[i] && !S[i].leaves;
+  const players = band.map((q, k) => { const i = guests + k, seated = q.seat !== undefined, d = playing(q.k, seated); return { i, x: q.x, z: Di - q.y, turn: TURN[q.turn] ?? 0, floor: q.up, up: q.up + (seated ? q.seat - SEAT * F3.tall(i) : 0), off: 0, d: { ...d, k: 1, t: 0, sits: SITS.has(d.name) } }; });
+  const heard = players.length ? { x: players.reduce((a, q) => a + q.x, 0) / players.length, z: players.reduce((a, q) => a + q.z, 0) / players.length } : null, dancing = (levels.get(0)?.F.props || []).filter((p) => p.type === 'dancefloor'), floored = (q) => dancing.some((p) => q.x >= p.x && q.x <= p.x + p.w && Di - q.z >= p.y && Di - q.z <= p.y + p.h);
 
   return {
     group: F3.group, all, kept, get here() { return S.map((q, i) => (q ? { i, ...q, person: all[i] } : null)).filter(Boolean); },
     tick(dt, party) { clock += dt; F3.begin(null); shade.count = 0; next -= dt;
-      if (next < 0) { next = 9 + rnd() * 22; const out = []; for (let i = people.length; i < all.length; i++) if (!S[i]) out.push(i); if (out.length && S.filter(Boolean).length < most) come(pick(out), true); }
-      for (let i = 0; i < all.length; i++) { const q = S[i]; if (!q) continue; const p = all[i], seen = q.f === W.f; let going = false;
+      if (next < 0) { next = 9 + rnd() * 22; const out = []; for (let i = people.length; i < guests; i++) if (!S[i]) out.push(i); if (out.length && S.filter(Boolean).length < most) come(pick(out), true); }
+      for (const B of players) { if (W.f !== 0) break; B.d.t = (clock / lasts(B.d.name) + B.off) % 1; look.x = B.x + Math.sin(B.turn) * 9; look.y = B.z + Math.cos(B.turn) * 9; act.doing = B.d; act.seat = null; act.sx = act.sz = 0; act.up = 0; F3.place(B.i, B.x, B.up, B.z, dt, look, act); const g = 1.5 * F3.tall(B.i); M.makeScale(g, 1, g * .8); M.setPosition(B.x, B.floor + .014, B.z); shade.setMatrixAt(shade.count++, M); }
+      for (let i = 0; i < guests; i++) { const q = S[i]; if (!q) continue; const p = all[i], seen = q.f === W.f; let going = false;
         const close = seen ? party.find((m) => Math.hypot(m.x - q.x, m.y - q.z) < 1.5) : null;
         if (q.way.length) { const rise = seatOf(q) && q.k > 0 && q.from; if (rise) q.k = Math.max(0, q.k - dt * 2.4); if (!rise || q.k <= 0) { q.from = null; q.k = 0; const [cx, cy] = q.way[0], tx = cx + .5, tz = Di - cy - .5, d = Math.hypot(tx - q.x, tz - q.z), st = PACE * (p.kid ? 1.3 : 1) * dt, ahead = party.some((m) => Math.hypot(m.x - q.x - (tx - q.x) / (d || 1) * .5, m.y - q.z - (tz - q.z) / (d || 1) * .5) < .42);
             if (ahead && q.wait < 2.5 && seen) q.wait += dt; else { going = true; if (!ahead) q.wait = 0; if (d <= st) { q.x = tx; q.z = tz; q.c = q.way.shift(); } else { q.x += (tx - q.x) / d * st; q.z += (tz - q.z) / d * st; } } } }
@@ -155,12 +160,14 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
         let name = going || (q.way.length && !sat) ? null : q.doing;
         if (name === 'talk' && at?.kind === 'buy') name = ['talk', 'offer', 'listen'][Math.floor(clock / 2.6 + i * .37) % 3];   // at the counter: asks, pays, waits
         else if (name === 'talk') name = Math.floor(clock / 3.2 + i * .37) % 2 ? 'talk' : 'listen'; else if (name === 'sit' && at?.table) name = Math.floor(clock / 4.1 + i * .61) % 3 ? 'sit' : 'sittalk';
+        // whoever stands about near the musicians listens to them, claps along, and dances where there is room to
+        if (heard && stands && !close && at.kind === 'floor' && name && /^(talk|listen)$/.test(name) && Math.hypot(heard.x - q.x, heard.z - q.z) < 6.5) { look.x = heard.x; look.y = heard.z; const r = Math.abs(Math.sin(i * 12.99 + Math.floor(clock / 13 + i * .3) * 78.2)) % 1; name = r < (floored(q) ? .8 : .2) ? 'dance' : r < .6 ? 'clap' : 'listen'; }
         if (close && stands && name && /^(talk|listen|offer|sweep_floor|tray)$/.test(name) && at.kind !== 'till') name = null;
         if (name) { const d = (q.d ??= {}); d.name = name; d.t = (q.t / lasts(name)) % 1; d.k = q.k; d.sits = SITS.has(name); d.tool = NEEDS[name] ? 'extra:' + NEEDS[name] : null; act.doing = d; }
         F3.place(i, q.x, 0, q.z, dt, look, act); if (!(sat && at.kind === 'bed')) { M.makeScale(1.5 * tall, 1, 1.2 * tall); M.setPosition(q.x + act.sx, .014, q.z + act.sz); shade.setMatrixAt(shade.count++, M); } }
       shade.instanceMatrix.needsUpdate = true; F3.end(); },
     /** whoever stands or sits nearest a spot on the party's floor */
-    nearest(x, z, r = 1.35) { let best = null, bd = r; for (let i = 0; i < all.length; i++) { const q = S[i]; if (!q || q.f !== W.f) continue; const on = q.spot && q.k > .5 && seatOf(q) ? q.spot : q, d = Math.hypot(on.x - x, on.z - z); if (d < bd) { bd = d; best = { person: all[i], look: F3.who(i), asleep: q.doing === 'sleep' && !q.way.length }; } } return best; },
+    nearest(x, z, r = 1.35) { let best = null, bd = r; if (W.f === 0) for (const B of players) { const d = Math.hypot(B.x - x, B.z - z); if (d < bd) { bd = d; best = { person: all[B.i], look: F3.who(B.i), asleep: false }; } } for (let i = 0; i < guests; i++) { const q = S[i]; if (!q || q.f !== W.f) continue; const on = q.spot && q.k > .5 && seatOf(q) ? q.spot : q, d = Math.hypot(on.x - x, on.z - z); if (d < bd) { bd = d; best = { person: all[i], look: F3.who(i), asleep: q.doing === 'sleep' && !q.way.length }; } } return best; },
     inUse, spots, can: canReach,
     dispose() { F3.drop?.(); shade.geometry.dispose(); shade.material.dispose(); },
   };

@@ -273,7 +273,7 @@ export class Crowd { constructor(folk, { q = .4, max = 400, tools = {}, shape } 
   drop() { for (const k in this.mesh) { this.mesh[k].geometry.dispose(); this.mesh[k].dispose(); } }
   begin() { for (const k in this.mesh) this.mesh[k].count = 0; this.shown = 0; this.tris = 0; }
   /** who, where, facing, phase 0..1, going? (1 walks, 2 runs), and what they do while they stand: { name, t: 0..1 round
-   *  it, k: how far into it from standing still, tool: a part held for it } */
+   *  it, k: how far into it from standing still, tool: a part held for it, also: a second one (a stool) } */
   put(i, x, y, z, ry, ph, moving, doing, load) {
     const f = this.folk[i], round = (n) => Math.floor((((ph % 1) + 1) % 1) * n), still = (SETS[f.still] ?? SETS.stillG) + round(STILL), M = Crowd.M.makeRotationY(ry); let row = moving ? SETS[goes(moving > 1 ? 'run' : 'walk', f.skirted, load && !f.held ? 'carry' : crowdHold(f))] + round(WALK) : still, next = 0, tool = moving && load && !f.held ? 'extra:sack' : null, eyes = 0;   // load: a sack of finds over the shoulder on the way back
     // between two pictures of what they do, or on the way there from standing still
@@ -282,7 +282,7 @@ export class Crowd { constructor(folk, { q = .4, max = 400, tools = {}, shape } 
     if (!eyes && (performance.now() / 1000 + i * 1.37) % (3.1 + (i % 7) * .43) < .13) eyes = .45;
     M.scale(Crowd.V.set(f.tall, f.tall, f.tall)); M.setPosition(x, y, z); this.shown++;
     const draw = (p) => { const m = this.mesh[p], j = m.count; if (j >= m.userData.k) return; m.setMatrixAt(j, M); m.geometry.attributes.iA.setXYZW(j, row, i + eyes, f.wide, headSize(f)); m.geometry.attributes.iB.setXYZW(j, this.bend[i], moving ? moving : doing?.sits && doing.k > .5 ? -1 : .06, ph, next); m.count++; this.tris += m.userData.tris; };
-    for (const p of f.parts) if (!(doing?.k > .4 && FREE.test(p))) draw(p); if (tool && this.mesh[tool]) draw(tool); }
+    for (const p of f.parts) if (!(doing?.k > .4 && FREE.test(p))) draw(p); if (tool && this.mesh[tool]) draw(tool); if (doing?.also && doing.k > .4 && this.mesh[doing.also]) draw(doing.also); }
   end() { let d = 0; for (const k in this.mesh) { const m = this.mesh[k]; m.visible = m.count > 0; if (m.count) { d++; m.instanceMatrix.needsUpdate = m.geometry.attributes.iA.needsUpdate = m.geometry.attributes.iB.needsUpdate = true; } } this.draws = d; } }
 /** One person seen close: finer parts joined into one mesh, a drawn outline, and steps that flow into each other. */
 /** A top without whatever hangs below the hips, for those whose own body goes on there. */

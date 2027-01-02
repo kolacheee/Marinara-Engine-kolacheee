@@ -4,6 +4,7 @@ import { SEAT, SITS } from './life.js';
 import { lasts } from './motion.js';
 import { NEEDS } from './tools.js';
 import './work.js';   // the work loops (salvage) the scavengers use
+import './instruments.js';   // and the ways of playing music
 
 const part = (name) => (NEEDS[name] ? 'extra:' + NEEDS[name] : null), hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 /** how many of each tool a town shows at once */
@@ -22,7 +23,8 @@ export function pastimes({ count, who, seats = [] }) {
   const seated = (i, w, evening, turn, beside) => { if (beside >= 0) return (turn + (i < beside ? 1 : 0)) % 2 ? 'sittalk' : 'sit'; const r = hash(i * 3, Math.floor(turn / 9)); if (w.kid) return 'sit'; return r < .24 && !evening ? 'sitread' : r < (evening ? .55 : .42) ? 'sitdrink' : r < .52 ? 'doze' : 'sit'; };
   return {
     P,
-    /** gives someone one thing to do for good (a musician, a farmhand, whoever fishes): { name, face: [x, z], seat } */
+    /** gives someone one thing to do for good (a musician, a farmhand, whoever fishes): { name, face: [x, z], seat, tool and also: the
+     *  parts they hold for it, where it isn't the usual tool } */
     set(i, own) { P[i].own = own; P[i].name = own.name; P[i].k = 1; P[i].face = own.face ?? null; P[i].seat = own.seat ?? null; if (own.seat) taken.set(own.seat, i); },
     tick(dt) { clock += dt; },
     /** x, z: where they stand; going: they walk. place: the seat they came for, if any. at: (j) -> [x, z] of another one who stands,
@@ -49,7 +51,7 @@ export function pastimes({ count, who, seats = [] }) {
       p.k = p.name ? Math.min(1, p.k + dt * 2.4) : 0; p.t += dt;
       if (party && !p.seat && !p.own) o.look = party; else if (p.seat) o.look = { x: p.seat.x + p.seat.tx * 9, y: p.seat.z + p.seat.tz * 9 }; else if (p.face && (p.own || music || work)) o.look = { x: p.face[0], y: p.face[1] }; else if (p.with >= 0) { const q = at(p.with); if (q) o.look = { x: q[0], y: q[1] }; }
       if (p.seat) { const k = p.k * p.k * (3 - 2 * p.k); o.seat = p.seat; o.sx = (p.seat.x - x) * k; o.sz = (p.seat.z - z) * k; o.up = (p.seat.h - SEAT * w.tall) * k; } else o.up = 0;
-      if (p.name) { const d = (o.d ??= {}); d.name = p.name; d.t = (p.t / lasts(p.name)) % 1; d.k = p.k; d.sits = SITS.has(p.name); d.tool = part(p.name); o.doing = d; }
+      if (p.name) { const d = (o.d ??= {}); d.name = p.name; d.t = (p.t / lasts(p.name)) % 1; d.k = p.k; d.sits = SITS.has(p.name); d.tool = p.own?.tool ?? part(p.name); d.also = p.own?.also ?? null; o.doing = d; }
       return o; },
     free: (s) => !taken.has(s),
   };
