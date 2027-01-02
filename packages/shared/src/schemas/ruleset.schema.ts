@@ -22578,7 +22578,10 @@ function refineRulesetDefinition(
         // A condition and a critical land once however many copies are bought, so one is all a throw buys. A critical
         // again counts where the ruleset's injuries say so (1.919).
         if ((spend.condition || (spend.critical && !combat.injuries?.again)) && spend.max > 1) {
-          issue(path("max"), "A condition or a critical applies only once, so a spend that gives one can be bought at most once");
+          issue(
+            path("max"),
+            "A condition or a critical applies only once, so a spend that gives one can be bought at most once",
+          );
         }
         if (spend.boost && !resolution.boost) issue(path("boost"), "The ruleset's symbol pool has no boost dice");
         if (spend.setback && !resolution.setback)
@@ -23192,10 +23195,7 @@ function refineRulesetDefinition(
         if ("save" in dc && !saves.has(dc.save)) issue([...path, "defenderDc", "save"], `Unknown save "${dc.save}"`);
         if ("check" in dc) checkId(dc.check, [...path, "defenderDc", "check"]);
         if (resolution.kind === "dice-pool" || resolution.kind === "symbol-pool")
-          issue(
-            [...path, "defenderDc"],
-            "A pool fight counts successes, so remove the target's own DC",
-          );
+          issue([...path, "defenderDc"], "A pool fight counts successes, so remove the target's own DC");
         if (contest.pulls)
           issue(
             [...path, "defenderDc"],

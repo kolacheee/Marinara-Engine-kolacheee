@@ -792,7 +792,10 @@ export function zoneInsideIssues(
       add([...at, "stages", index, "save"], `Unknown save "${stage.save}"`);
     // Shaking concentration needs the ruleset's concentration save (1.580).
     if (stage.breaksConcentration && !definition.combat?.concentration)
-      add([...at, "stages", index, "breaksConcentration"], "Nothing here uses concentration, so there is nothing to break");
+      add(
+        [...at, "stages", index, "breaksConcentration"],
+        "Nothing here uses concentration, so there is nothing to break",
+      );
   });
   const burnType = zone.burns?.damageType;
   if (burnType && types && !types.includes(burnType.trim().toLowerCase())) {
@@ -989,8 +992,7 @@ export function creatureIssues(
     if (!checks.has(check)) add([...at, "checks", check], `Unknown contest check "${check}"`);
   }
   if (creature.hiding) hidingTraitsIssues(definition, creature.hiding, [...at, "hiding"], add);
-  if (creature.light && !combat.sight?.darkness)
-    add([...at, "light"], "Light only works with combat.sight.darkness");
+  if (creature.light && !combat.sight?.darkness) add([...at, "light"], "Light only works with combat.sight.darkness");
   creature.actions.forEach((action, index) => {
     if (action.sheds !== undefined && !combat.sight?.darkness)
       add([...at, "actions", index, "sheds"], "Light only works with combat.sight.darkness");
@@ -1204,12 +1206,12 @@ export function creatureIssues(
       if (!definition.sheet.saves.some((one) => one.id === action.engulf!.save.save))
         add([...path, "engulf", "save", "save"], `Unknown save "${action.engulf.save.save}"`);
       if (action.area || action.targets !== undefined)
-        add([...path, "engulf"], "An engulf moves to a cell and takes in whoever is there, so remove its area and targets");
-      if (action.toHit !== undefined || action.save)
         add(
           [...path, "engulf"],
-          "An engulf uses its own save, so remove the action's attack roll and save",
+          "An engulf moves to a cell and takes in whoever is there, so remove its area and targets",
         );
+      if (action.toHit !== undefined || action.save)
+        add([...path, "engulf"], "An engulf uses its own save, so remove the action's attack roll and save");
       insideRoomIssues(definition, action.engulf.room, [...path, "engulf", "room"], add);
       if (action.engulf.room && action.engulf.atMost !== undefined)
         add([...path, "engulf", "room"], 'An engulf says how much it holds with "room" or "atMost", not both');
@@ -1311,7 +1313,8 @@ export function creatureIssues(
       if (action.reducesMax.onFailedSave && !action.save) {
         add([...path, "reducesMax", "onFailedSave"], '"onFailedSave" follows the action\'s own save, so it has one');
       }
-      if (!action.damage) add([...path, "reducesMax"], "A maximum is lowered by the damage taken, so the entry needs damage");
+      if (!action.damage)
+        add([...path, "reducesMax"], "A maximum is lowered by the damage taken, so the entry needs damage");
     }
     if (action.drain && !action.damage)
       add([...path, "drain"], "A drain returns the damage an attack dealt, so the action must deal damage");
@@ -1377,10 +1380,7 @@ export function creatureIssues(
           add([...where, "plus", clauseIndex, "save", "save"], `Unknown save "${clause.save.save}"`);
         }
         if (clause.save && clause.save.difficulty === undefined && !charge.save && !action.save) {
-          add(
-            [...where, "plus", clauseIndex, "save", "difficulty"],
-            "This clause's save needs a difficulty",
-          );
+          add([...where, "plus", clauseIndex, "save", "difficulty"], "This clause's save needs a difficulty");
         }
       });
       targetTestIssues(definition, { plus: charge.plus, applies: charge.applies }, where, add);
@@ -1394,10 +1394,7 @@ export function creatureIssues(
           add([...at, "saveEnds", "save"], `Unknown save "${applies.saveEnds.save}"`);
         }
         if (applies.saveEnds && !charge.save && !action.save && action.saveDifficulty === undefined) {
-          add(
-            [...at, "saveEnds"],
-            "A condition that ends on a save needs a difficulty for that save",
-          );
+          add([...at, "saveEnds"], "A condition that ends on a save needs a difficulty for that save");
         }
       });
     }
@@ -1486,7 +1483,8 @@ export function creatureIssues(
       const where: (string | number)[] = [...path, "teleport", "strike"];
       const named = byId.get(strike);
       if (!named) add(where, `Unknown action "${strike}"`);
-      else if (named.id === action.id) add(where, "A teleport's strike must be another action, not the teleport itself");
+      else if (named.id === action.id)
+        add(where, "A teleport's strike must be another action, not the teleport itself");
       else if (named.reaction || named.sequence || named.teleport || named.signature || named.lair)
         add(
           where,
@@ -1908,7 +1906,10 @@ export function itemIssues(
     if (row.use.rollsTable)
       add([...at, "useTable", index, "use", "rollsTable"], "A row of this table can't roll again");
     if (row.use.charges !== undefined)
-      add([...at, "useTable", index, "use", "charges"], "A row is paid for by the use that rolled it, so remove its own price");
+      add(
+        [...at, "useTable", index, "use", "charges"],
+        "A row is paid for by the use that rolled it, so remove its own price",
+      );
   });
   if (item.use?.rollsTable && !item.useTable)
     add([...at, "use", "rollsTable"], 'A use that rolls has its item\'s "useTable"');
@@ -1978,10 +1979,16 @@ export function itemIssues(
   });
   item.moreUses?.forEach((more, index) => {
     if (more.use.label !== undefined)
-      add([...at, "moreUses", index, "use", "label"], "Remove use.label from this further use. Its label goes on the moreUses entry");
+      add(
+        [...at, "moreUses", index, "use", "label"],
+        "Remove use.label from this further use. Its label goes on the moreUses entry",
+      );
     // Its own uses are what it spends (1.519), never the item's charges as well.
     if (more.uses && more.use.charges !== undefined)
-      add([...at, "moreUses", index, "uses"], "A use with its own uses spends those, so it can't also spend the item's charges");
+      add(
+        [...at, "moreUses", index, "uses"],
+        "A use with its own uses spends those, so it can't also spend the item's charges",
+      );
     // Other uses' effects beside it (1.535): another of the item's, centred on its user, none beside
     // anything itself.
     more.alongside?.forEach((label, at2) => {
@@ -2035,7 +2042,10 @@ export function itemIssues(
     const found = item.charges.rolled ? /^(\d+)d(\d+)([+-]\d+)?$/.exec(item.charges.rolled) : null;
     if (found && typeof item.charges.max === "number") {
       if (Number(found[1]) * Number(found[2]) + Number(found[3] ?? 0) > item.charges.max)
-        add([...at, "charges", "rolled"], "A rolled count can't go past its max, so the max must be the highest result");
+        add(
+          [...at, "charges", "rolled"],
+          "A rolled count can't go past its max, so the max must be the highest result",
+        );
     }
     // Or by its weapon slaying (1.187): a nine lives stealer's.
     // Or by one of its weapon's modes (1.190): a javelin of lightning's bolt.
@@ -2703,7 +2713,10 @@ function attackIssues(
     }
   }
   if (attack.damage.oneHanded && !attack.damage.sheetBonus) {
-    add([...at, "damage", "oneHanded"], "oneHanded sets when the damage's sheetBonus counts, so the damage needs a sheetBonus");
+    add(
+      [...at, "damage", "oneHanded"],
+      "oneHanded sets when the damage's sheetBonus counts, so the damage needs a sheetBonus",
+    );
   }
   value(attack.reach, "number", [...at, "reach"]);
   value(attack.range?.normal, "number", [...at, "range", "normal"]);
@@ -2789,7 +2802,10 @@ function attackIssues(
     if (mode.target !== undefined) {
       const target = definition.resolution.kind === "dice-pool" ? definition.resolution.target : undefined;
       if (!target || target.min >= target.max) {
-        add([...where, "target"], "A mode's target changes the pool fight's target, so the pool's target must be able to change");
+        add(
+          [...where, "target"],
+          "A mode's target changes the pool fight's target, so the pool's target must be able to change",
+        );
       }
     }
     // Its own reach, bolt and charges (1.190).
@@ -2816,7 +2832,10 @@ function attackIssues(
     }
   });
   if (attack.offHand && !combat.offHand) {
-    add([...at, "offHand"], "An off-hand attack spends the combat.offHand budget, so the combat block needs combat.offHand");
+    add(
+      [...at, "offHand"],
+      "An off-hand attack spends the combat.offHand budget, so the combat block needs combat.offHand",
+    );
   }
   value(attack.floor, "number", [...at, "floor"]);
   value(attack.criticalCost, "number", [...at, "criticalCost"]);
@@ -2838,7 +2857,10 @@ function attackIssues(
     }
     // One that ends on a save has no clock of its own to run beside it.
     if (entry.saveEnds && entry.rounds !== undefined) {
-      add([...at, "onHit", index, "rounds"], "A condition that ends on a save lasts until the save succeeds, so remove its duration in rounds");
+      add(
+        [...at, "onHit", index, "rounds"],
+        "A condition that ends on a save lasts until the save succeeds, so remove its duration in rounds",
+      );
     }
     targetIsIssues(definition, entry.targetIs, [...at, "onHit", index, "targetIs"], add);
     const check = entry.checkEnds?.check;
