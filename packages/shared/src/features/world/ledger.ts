@@ -56,7 +56,7 @@ import {
   type WorldPending,
 } from "./engine.js";
 import { worldCaravanEnds, worldCaravans } from "./roads.js";
-import { worldCrewsAtStart, worldCrewTiesAtStart, worldHasCrews } from "./survivors.js";
+import { worldCrewNamed, worldCrewStood, worldCrewsAtStart, worldCrewTiesAtStart, worldHasCrews } from "./survivors.js";
 import { worldFrontEnds, worldWarAtStart, worldWarBegins, worldWarEnds, worldWarNow, worldWarTold } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
@@ -176,6 +176,9 @@ export interface WorldLedgerEntry {
   clock?: string;
   caravan?: string;
   end?: string;
+  /** What the party did for a survivor group, or against it (survivors.ts): the group's name, and "with" or "against". */
+  crew?: string;
+  stood?: string;
   /** What a settlement's shops ask more for, or less, because the story says so (dearth.ts). */
   dear?: string;
   cheap?: string;
@@ -331,7 +334,7 @@ function worldPersonNamedNow(
 /** `[grudge="Lu Kaifeng" over="..."]` for `[world: grudge="..." over="..."]` (wuxia playtest, 2026-12-25). */
 export const worldTagsWhole = (content: string) =>
   content.replace(
-    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|duty|service|breach|cover|court|office|boon|hold|release|ground)\s*=\s*")/giu,
+    /\[(?:world\s+)?(?=(?:deed|fact|event|legend|grudge|war|caravan|crew|duty|service|breach|cover|court|office|boon|hold|release|ground)\s*=\s*")/giu,
     "[world: ",
   );
 
@@ -401,6 +404,8 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
       "clock",
       "caravan",
       "end",
+      "crew",
+      "stood",
       "dear",
       "cheap",
       "legend",
@@ -467,6 +472,15 @@ export function applyWorldTags(content: string, game: GameWorld, before: WorldLe
         entry.grudge = known?.who ?? groupName(entry.grudge) ?? entry.grudge;
         if (known ? !entry.over && !entry.moved && !entry.end : !entry.over) return refuse("unreadable");
       }
+      ledger.push(entry);
+      return serialize(entry, { result: "ok" });
+    }
+    // What the party did for a survivor group, or against it.
+    if (entry.crew !== undefined) {
+      if (entry.stood !== "with" && entry.stood !== "against") return refuse("unreadable");
+      const crew = worldCrewNamed(present.crews, entry.crew);
+      if (!crew) return refuse("unknown-group");
+      entry.crew = crew.name;
       ledger.push(entry);
       return serialize(entry, { result: "ok" });
     }
@@ -1140,6 +1154,12 @@ function foldPresent(
       // what decides the fight for the town it is in is decided there and then
       if (much === 2 && front.stage === "siege" && front.placeId === partyAt)
         worldFrontEnds(game, present, war, side === front.by, present.day);
+      continue;
+    }
+    if (entry.crew !== undefined) {
+      if (entry.stood !== "with" && entry.stood !== "against") continue;
+      const crew = worldCrewStood(present, entry.crew, entry.stood);
+      if (crew) record(game.world.places.find((place) => place.id === crew.placeId)?.name, `The party ${entry.stood === "with" ? "stood by" : "turned on"} ${crew.name}${entry.note ? ` (${entry.note})` : ""}.`);
       continue;
     }
     if (entry.caravan !== undefined) {

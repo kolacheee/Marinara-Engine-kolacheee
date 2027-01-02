@@ -1210,6 +1210,8 @@ export interface OverworldState {
   ruined: string[];
   /** Traders on the roads the party has seen, and where they are now. */
   caravans?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string }>;
+  /** After the fall (fork): bands of survivors on the road between settlements. */
+  roadBands?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string; name: string; size: number; raiders: boolean }>;
   /** Whose army is before which settlement, as far as the party has heard (a war going on). */
   fronts?: WorldWarHeard["fronts"];
   /** Towns taken in a war, and who holds them. */

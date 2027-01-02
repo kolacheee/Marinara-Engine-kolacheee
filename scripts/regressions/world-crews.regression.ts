@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 
 import {
   WORLD_CREW_CAP,
+  applyWorldTags,
   WORLD_STARTER_KITS,
   checkWorldBrief,
   compileGameWorld,
@@ -21,6 +22,8 @@ import {
   worldCrewPlaceKind,
   worldCrewTier,
   worldCrewsAt,
+  worldCrewBandLine,
+  worldCrewBands,
   worldCrewsAtStart,
   worldPeopleOf,
   worldPresent,
@@ -266,3 +269,55 @@ console.log("world-crews brief: ok");
   console.log(`lore groups: ${here.map((crew) => `${crew.name} (${crew.size}, ${crew.temper})`).join(", ")}`);
 }
 console.log("world-crews lore: ok");
+
+// ── Bands on the roads (Build 6) ──
+//   - People leaving a broken group for the next town, and newcomers along the road, are on the road between the two for
+//     the days the trip takes, at a spot between them, and the Game Master beside them is told who they are.
+{
+  let seenBands = 0, told = false;
+  for (const seed of [101, 4242, 777]) {
+    const world = game("zombie_outbreak", seed);
+    for (let months = 3; months <= 18; months += 3) {
+      const present = worldPresent(world, Array.from({ length: months }, () => ({ days: "28" })) as unknown as Parameters<typeof worldPresent>[1]);
+      for (const band of present.crewRoads ?? []) {
+        assert.ok(band.due > band.left && band.from !== band.to, `${seed}: a band goes somewhere (${JSON.stringify(band)})`);
+        const on = worldCrewBands(world, present, band.left + (band.due - band.left) / 2);
+        const here = on.find((each) => each.id === band.id);
+        assert.ok(here, `${seed}: ${band.name} is on the road halfway`);
+        const [a, b] = [band.from, band.to].map((id) => world.world.places.find((place) => place.id === id)!.at);
+        const span = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+        assert.ok(Math.hypot(here.at.x - a!.x, here.at.y - a!.y) <= span * 1.6 + 2, `${seed}: ${band.name} is between its towns`);
+        assert.ok(!worldCrewBands(world, present, band.due + 0.5).some((each) => each.id === band.id), `${seed}: ${band.name} has come in`);
+        const line = worldCrewBandLine(world, band, band.left);
+        assert.ok(line.includes(band.leader) && line.includes(`about ${band.size}`), `${seed}: the band is told`);
+        told = true;
+        seenBands++;
+      }
+    }
+  }
+  console.log(`bands on the road: ${seenBands}`);
+  assert.ok(seenBands > 0 && told, "bands travel the roads");
+}
+console.log("world-crews roads: ok");
+
+// ── The party's effect (Build 7) ──
+//   - The story records what the party did for a group or against it; its standing moves, the brief says who would take the
+//     party in and who would turn it away, the party's help counts in the group's fights, and each group has work to offer.
+{
+  const world = game("zombie_outbreak", 4242);
+  const present0 = worldPresent(world, []);
+  const place = world.world.places.find((each) => worldCrewsAt(present0.crews, each.id).length >= 2)!;
+  const [a, b] = worldCrewsAt(present0.crews, place.id);
+  const tagged = applyWorldTags(`We fought off the dead at their gate. [world: crew="${a!.name.replace(/^the /, "")}" stood="with" note="held the gate"] [world: crew="${b!.name}" stood="against"] [world: crew="the Nobodies" stood="with"] [world: crew="${a!.name}" stood="maybe"]`, world, []);
+  const results = [...tagged.matchAll(/result="(\w+)"(?: reason="([\w-]+)")?/g)].map((m) => m[2] ?? m[1]);
+  assert.deepEqual(results, ["ok", "ok", "unknown-group", "unreadable"], `tags: ${tagged}`);
+  const ledger = readWorldLedger([tagged, tagged.replace(/stood="against"/, 'stood="with"')]);
+  const present = worldPresent(world, ledger);
+  assert.equal(present.crewStanding?.[a!.id], 40, "two good turns");
+  assert.ok((present.crewStanding?.[b!.id] ?? 0) < 0 || present.crewStanding?.[b!.id] === -5, "against, then with");
+  const text = worldWhereYouAreText(world, { place, present });
+  assert.ok(text.includes(`${a!.name} trust the party and would take it in`), "the brief says who takes the party in");
+  assert.ok(text.includes("Work the groups might offer the party:") && text.includes('stood="with"'), "work and the tag are told");
+  console.log(`party effect: ${a!.name} ${present.crewStanding?.[a!.id]}, ${b!.name} ${present.crewStanding?.[b!.id]}`);
+}
+console.log("world-crews party: ok");
