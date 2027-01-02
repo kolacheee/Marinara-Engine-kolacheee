@@ -48,6 +48,7 @@ import {
   worldFestivalsOn,
   worldTownHd2dSpec,
   worldShopNeverShuts,
+  worldTownWhere,
   type GameWorld,
   type WeatherType,
   type WorldHome,
@@ -123,7 +124,7 @@ interface Hd2dTownViewProps {
   people?: ReadonlyArray<{ name: string; about?: FigureLook }>;
   /** Those the world's maker wrote, by their id there, without whoever travels with the party; `at` the building they
    *  were placed in. */
-  residents?: ReadonlyArray<{ id: string; at?: string; name: string; about?: FigureLook }>;
+  residents?: ReadonlyArray<{ id: string; at?: string; name: string; about?: FigureLook; lore?: true }>;
   time: { day: number; hour: number; minute: number } | null;
   /** The hour the sky shows where the light is held, whatever the clock says (always night). */
   skyHour?: number | null;
@@ -588,7 +589,7 @@ export function Hd2dTownView({
     }),
   );
   const grownKey = JSON.stringify([...grownRef.current]);
-  const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + homesKey + grownKey : "";
+  const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + JSON.stringify(town?.hd2d?.crews ?? null) + JSON.stringify(town?.hd2d?.emptyHolds ?? null) + homesKey + grownKey : "";
   const clockMinutes = time ? (time.day * 24 + time.hour) * 60 + time.minute + pendingMinutes : null;
   const hour = clockMinutes === null ? 11 : (clockMinutes / 60) % 24;
   const day = clockMinutes === null ? 0 : Math.floor(clockMinutes / 1440);
@@ -1129,6 +1130,9 @@ export function Hd2dTownView({
               },
             );
           },
+          // The world's survivor groups hold the compounds (post-apocalyptic towns, the owner 2027-01-02).
+          crews: town?.hd2d?.crews,
+          emptyHolds: town?.hd2d?.emptyHolds,
           // The walking dead outside a dead city's walls reached the party: the fight with them starts, as with foes
           // who touch the party on a dungeon's map (zombie towns, the owner 2027-01-02).
           onCaught: (n) => {
@@ -1380,8 +1384,13 @@ export function Hd2dTownView({
   const placedHere = within && town?.buildings.find((each) => each.id === within.id);
   // Those placed in none are at the first building of theirs with a door here: a quest's pump keeper was nowhere to be
   // found (Sonnet builder playtest, 2027-01-01).
-  const roomOf = ({ id, at }: { id: string; at?: string }) => {
+  const roomOf = ({ id, at, lore }: { id: string; at?: string; lore?: true }) => {
     const doors = new Set(placingRef.current?.byKey.values());
+    // The lore's people keep their day, as the setting tells it (the owner, 2027-01-02): found where the hour puts them.
+    if (lore && town) {
+      const where = worldTownWhere(town, id, hour, time?.day);
+      return (town.buildings ?? []).find((each) => each.id === where && doors.has(each.id));
+    }
     const theirs = (town?.buildings ?? []).filter((each) => each.people.includes(id) && doors.has(each.id));
     return at ? theirs.find((each) => each.placeId === at) : theirs[0];
   };

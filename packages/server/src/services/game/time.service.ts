@@ -118,7 +118,16 @@ export function getTimeOfDay(hour: number): TimeOfDay {
 }
 
 /** Apply a scene analyzer time-of-day label without inventing a day skip on repeated labels. */
-export function setTimeOfDay(current: GameTime, label: TimeOfDay): GameTime {
+export function setTimeOfDay(current: GameTime, label: TimeOfDay, opts: { turnMinutes?: number } = {}): GameTime {
+  // A label read from a reply whose turn already put its minutes on the clock is read from the time before that
+  // turn. The clock moves only to that label's next start within 12 hours, and only when the turn has not passed it
+  // yet. A label for a time already behind the clock leaves it where it is.
+  if (opts.turnMinutes && opts.turnMinutes > 0) {
+    const from = addMinutes(current, -opts.turnMinutes);
+    const next = setTimeOfDay(from, label);
+    const ahead = gameTimeMinutes(next) - gameTimeMinutes(from);
+    return gameTimeMinutes(next) > gameTimeMinutes(current) && ahead < 12 * 60 ? next : current;
+  }
   const currentLabel = getTimeOfDay(current.hour);
   if (label === currentLabel) return current;
 

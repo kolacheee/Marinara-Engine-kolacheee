@@ -13,6 +13,9 @@ export interface ShipCharacter {
 export const SHIP_CHARACTER_MAX = 80;
 
 /** What a line calls the figurehead slot ("figurehead", "ship's AI"). */
+/** Which the ship has, for the Ships tab's label: a figurehead, a badge or a ship's AI. */
+export const shipFigureheadKind = (line: ShipLine): "figurehead" | "badge" | "ai" =>
+  line === "space" ? "ai" : line === "steam" || line === "motor" || line === "scrap" ? "badge" : "figurehead";
 export const shipFigureheadWord = (line: ShipLine) =>
   line === "space" ? "ship's AI" : line === "steam" || line === "motor" || line === "scrap" ? "badge" : "figurehead";
 
@@ -94,8 +97,6 @@ export function shipCharacterLine(ship: GameShip, book: ShipLogBook): string {
 /** The party's own starship's AI, in the words its sheet has it ("a cheerful AI called Pip"), or null when the party
  *  has no starship (storm warnings come from it, owner 2027-01-02). */
 export function shipAiOf(meta: Record<string, unknown> | null | undefined): string | null {
-  const ship = shipsFromMetadata(meta).find(
-    (each) => !each.trader && shipHullClass(each.hullClass)?.line === "space",
-  );
+  const ship = shipsFromMetadata(meta).find((each) => !each.trader && shipHullClass(each.hullClass)?.line === "space");
   return ship ? shipCharacterOf(ship).figurehead : null;
 }

@@ -170,6 +170,9 @@ import {
   worldTownJobs,
   worldCaravanLine,
   worldCaravans,
+  worldCrewBandLine,
+  worldCrewDistrictOf,
+  worldCrewBands,
   worldDearthLine,
   worldDearthTimes,
   worldSeasonGoods,
@@ -3042,6 +3045,8 @@ export function createOverworld(db: DB) {
     // a giant city is walked a district at a time: the one the party went to last, else where it is entered
     const districtKey = worldTownDistrictNow(world, id, meta);
     const districts = districtKey ? worldTownDistricts(world, id).list : [];
+    // a giant city's groups each hold out in one of its districts (survivors.ts)
+    const crewHere = (what: string) => !districtKey || worldCrewDistrictOf(what, districts.map((each) => each.key)) === districtKey;
     const kept = worldTownHd2dKeptFromMetadata(meta).find(
       (each) => each.settlementId === id && (each.district ?? "") === districtKey,
     );
@@ -3056,6 +3061,16 @@ export function createOverworld(db: DB) {
           kept: !!kept,
           chron: worldTownHd2dChronicle(worldTownChronicle(world, id, found.present), prosperity),
           ...(districtKey ? { district: districtKey, districts } : {}),
+          // after the fall: the survivor groups holding this settlement now draw its walled compounds (fork, 2027-01-02)
+          ...(found.present.crews?.some((crew) => crew.placeId === id)
+            ? {
+                crews: found.present.crews
+                  .filter((crew) => crew.placeId === id && crewHere(crew.id))
+                  .sort((a, b) => b.size - a.size)
+                  .map(({ name, temper, size, hold, leader, taken, told }) => ({ name, temper, size, hold, leader, ...(taken?.length ? { taken } : {}), ...(told ? { told } : {}) })),
+              }
+            : {}),
+          ...(found.present.crewEmpty?.[id]?.some(crewHere) ? { emptyHolds: found.present.crewEmpty[id]!.filter(crewHere) } : {}),
         }
       : null;
     const homes = (found.present.homes ?? []).filter((home) => home.placeId === id);
@@ -3607,7 +3622,12 @@ export function createOverworld(db: DB) {
     const beside = worldCaravans(world, present, day)
       .map((each) => ({ each, far: Math.hypot(each.at.x - stood.x, each.at.y - stood.y) }))
       .sort((a, b) => a.far - b.far)[0];
-    return beside && beside.far <= CARAVAN_REACH ? worldCaravanLine(world, beside.each, day) : "";
+    if (beside && beside.far <= CARAVAN_REACH) return worldCaravanLine(world, beside.each, day);
+    // after the fall: a band of survivors on the road (survivors.ts)
+    const band = worldCrewBands(world, present, day)
+      .map((each) => ({ each, far: Math.hypot(each.at.x - stood.x, each.at.y - stood.y) }))
+      .sort((a, b) => a.far - b.far)[0];
+    return band && band.far <= CARAVAN_REACH ? worldCrewBandLine(world, band.each, day) : "";
   };
   /** What the settlement wants and has plenty of, and what its shops pay for the goods the party carries, so a sale
    *  told in the story asks the prices the map does (market.ts). */
@@ -3902,7 +3922,10 @@ export function createOverworld(db: DB) {
           const caravans = worldCaravans(world, present, roadDay(present, walk))
             .filter((each) => seen[Math.round(each.at.y) * world.world.width + Math.round(each.at.x)] === 1)
             .map((each) => ({ id: each.id, at: each.at, from: nameOf(each.from), to: nameOf(each.to) }));
-          return caravans.length ? { caravans } : {};
+          const roadBands = worldCrewBands(world, present, roadDay(present, walk))
+            .filter((each) => seen[Math.round(each.at.y) * world.world.width + Math.round(each.at.x)] === 1)
+            .map((each) => ({ id: each.id, at: each.at, from: nameOf(each.from), to: nameOf(each.to), name: each.name, size: each.size, raiders: each.temper === "raiders" }));
+          return { ...(caravans.length ? { caravans } : {}), ...(roadBands.length ? { roadBands } : {}) };
         })(),
         // Only when the story keeps a site closed: an overworld without any reads as it always did.
         ...(Object.keys(locked).length ? { locked } : {}),

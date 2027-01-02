@@ -91,6 +91,7 @@ export const PARTY_DEFEAT_FATES: Record<PartyVictor, readonly string[]> = {
 };
 
 const START = "Defeat: ";
+const STORY_GOES_ON = "losing the fight changes the story but does not end the game.";
 
 /**
  * The recap's line that tells the Game Master what losing means. For the Game Master alone, and one line, so the Combat
@@ -113,7 +114,7 @@ export function partyDefeatLine(options: {
   for (const char of options.seed) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
   const fate = fates[(hash + options.before) % fates.length]!;
   return [
-    `${START}losing the fight changes the story but does not end the game.`,
+    `${START}${STORY_GOES_ON}`,
     options.permadeath
       ? "This game allows character death, so one companion may die from this defeat if these foes would kill. The player's own character never dies here."
       : "No party member dies from this defeat unless this recap says they are dead. Everyone else is beaten and hurt, but alive.",
@@ -128,8 +129,10 @@ export function partyDefeatLine(options: {
   ].join(" ");
 }
 
-/** Whether a recap's line is the defeat's, which the player is not shown. */
-export const isPartyDefeatLine = (line: string) => line.trim().startsWith(`${START}losing changes the story`);
+/** Whether a recap's line is the defeat's, which the player is not shown (fights before 2027-01-02 were told in the second
+ *  wording). */
+export const isPartyDefeatLine = (line: string) =>
+  [STORY_GOES_ON, "losing changes the story"].some((words) => line.trim().startsWith(`${START}${words}`));
 
 /** How many fights these messages tell as lost. */
 export const lostFightsIn = (contents: Iterable<string>): number => {

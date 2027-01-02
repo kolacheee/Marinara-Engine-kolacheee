@@ -9,12 +9,32 @@ import {
   addMinutes,
   createInitialTime,
   gameTurnMinutes,
+  setTimeOfDay,
 } from "../../../packages/server/src/services/game/time.service.js";
 import { buildGmFormatReminder, gameMapPlaceLabel } from "../../../packages/server/src/services/game/gm-prompts.js";
 import { lastGameMasterReplyExtra } from "../../../packages/server/src/services/game/game-memories.service.js";
 import { runNamedCases } from "../fixtures/named-cases.js";
 
 await runNamedCases([
+  {
+    name: "a label read from a reply does not count its turn's minutes twice",
+    run: () => {
+      const at = (day: number, hour: number, minute: number) => ({ day, hour, minute });
+      // Slept from 23:30 to 07:30 by the turn's own tag: "dawn" is already passed.
+      assert.deepEqual(setTimeOfDay(at(2, 7, 30), "dawn", { turnMinutes: 480 }), at(2, 7, 30));
+      // A talk from 19:50 to 20:05: the sunset the narration told is already passed.
+      assert.deepEqual(setTimeOfDay(at(1, 20, 5), "evening", { turnMinutes: 15 }), at(1, 20, 5));
+      // An untagged reply from 23:30 that reaches dawn still moves to the next morning.
+      assert.deepEqual(setTimeOfDay(at(1, 23, 45), "dawn", { turnMinutes: 15 }), at(2, 6, 0));
+      assert.deepEqual(setTimeOfDay(at(1, 21, 15), "midnight", { turnMinutes: 15 }), at(2, 0, 0));
+      assert.deepEqual(setTimeOfDay(at(1, 9, 15), "evening", { turnMinutes: 15 }), at(1, 18, 0));
+      // A label for a time of day already behind the clock does not jump to the next day's.
+      assert.deepEqual(setTimeOfDay(at(1, 21, 45), "evening", { turnMinutes: 15 }), at(1, 21, 45));
+      assert.deepEqual(setTimeOfDay(at(3, 10, 15), "dawn", { turnMinutes: 15 }), at(3, 10, 15));
+      // A regeneration adds no minutes: the label alone rolls over as before.
+      assert.equal(setTimeOfDay(at(1, 20, 5), "evening").day, 2);
+    },
+  },
   {
     name: "a turn takes the span its time tag names, or a talk's",
     run: () => {

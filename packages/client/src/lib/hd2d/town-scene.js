@@ -22,9 +22,10 @@ import { mergeStill } from './merge-static.js';
 import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
 import { styleBedrooms, FLAIR_LABELS } from './room-flair.js';
-import { whyNot as whyNotPiece, pieceAt, movePiece, sellPiece, snapshot, restore, decorRooms, placeNew, roomWants, roomOf, applyWalls, splitAt, joinable } from './build-mode.js';
+import { whyNot as whyNotPiece, pieceAt, movePiece, sellPiece, snapshot, restore, decorRooms, placeNew, roomWants, roomOf, applyWalls, splitAt, joinable, spotFor, newPiece, roomUse } from './build-mode.js';
+import { buildingCataloguePiece, buildingPieceMovable } from '@marinara-engine/shared';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM, PROP } from './interior.js';
-import { buildInterior, makeWalk } from './interior3d.js';
+import { buildInterior, makeWalk, furniturePiece } from './interior3d.js';
 import { planChurch } from './church.js';
 import { PLANNERS } from './buildings.js';
 import { planGuild, planKeep } from './civic.js';
@@ -541,23 +542,38 @@ function* raiseWorld(spec, day, season, arriveAt) {
   // town's trades within the compounds.
   const HOLD = XK?.name === 'fallen' ? (() => { const rh = rngOf(seed * 733 + 5), rk = P.rank | 0;
     const cx0 = Math.round(P.mx > 0 && P.mx < MW ? P.mx + 1 : MW / 2), cy0 = Math.round(P.ey > 0 && P.ey < MH ? P.ey : MH / 2);
-    const comps = [{ cx: cx0, cy: cy0, r: 4 + Math.min(2, rk) }], want = 1 + Math.min(2, rk);
+    // the world's own groups where the story has them (survivors.ts, opts.crews): the market's compound is the biggest group
+    // that trades, the rest by size; a large group's walls take in far more of the streets, a band's few houses
+    const CR = (opts.crews || []).slice().sort((a, b) => b.size - a.size), tr = CR.findIndex((c) => c.temper === 'friendly' || c.temper === 'wary');
+    if (tr > 0) CR.unshift(CR.splice(tr, 1)[0]);
+    const rOf = (c) => (c.size >= 80 ? 6 : c.size >= 50 ? 5 : c.size >= 20 ? 4 : 3);
+    // the setting's own groups (its lore) always get their walls, then the biggest of the rest; a band of a handful holds a
+    // boarded house, not a walled compound
+    const told0 = CR.slice(1).filter((c) => c.told), rest0 = CR.slice(1).filter((c) => !c.told && c.size >= 12);
+    const own = [...CR.slice(0, 1), ...told0, ...rest0].slice(0, Math.max(1 + told0.length, 2 + Math.min(2, rk)));
+    // walls a group took from another by force stand under its name too, smaller, and walls whose group broke up stand empty, the gate open
+    const walled = [...own, ...own.flatMap((c) => (c.taken || []).map((hold) => ({ name: hold, temper: c.temper, size: Math.max(12, Math.round(c.size / 3)), takenBy: c }))).slice(0, 2),
+      ...(opts.emptyHolds || []).slice(0, 2).map((hold) => ({ name: hold, temper: 'wary', size: 20, empty: true }))];
+    const comps = [{ cx: cx0, cy: cy0, r: CR[0] ? Math.max(4, rOf(CR[0])) : 4 + Math.min(2, rk) }], want = walled.length ? walled.length : opts.crews ? 1 : 1 + Math.min(2, rk);   // the world's groups, never made-up ones beside them
     const cand = lots.filter((L) => !dropLot.has(L.id)).map((L) => [Math.round(L.x + L.w / 2), Math.round(L.y + L.d / 2), rh()]).sort((a, b) => a[2] - b[2]);
-    for (const [x, y] of cand) { if (comps.length >= want) break; const r = 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
-      if (comps.some((c) => Math.max(Math.abs(c.cx - x), Math.abs(c.cy - y)) < c.r + r + 6)) continue; comps.push({ cx: x, cy: y, r }); }
-    const st0 = Math.floor(rh() * 3); comps.forEach((c, i) => { c.style = (st0 + i) % 3; });   // 0 containers, 1 bus hulks, 2 sandbags and wire: no two groups alike
+    for (const gap of [6, 3]) for (const [x, y] of cand) { if (comps.length >= want) break; const r = walled[comps.length] ? rOf(walled[comps.length]) : 3 + Math.floor(rh() * 2); if (x < r + 3 || y < r + 3 || x > MW - r - 4 || y > MH - r - 4) continue;
+      if (comps.some((c) => Math.max(Math.abs(c.cx - x), Math.abs(c.cy - y)) < c.r + r + gap)) continue; comps.push({ cx: x, cy: y, r }); }   // a crowded town packs its compounds closer
+    const st0 = Math.floor(rh() * 3); comps.forEach((c, i) => { c.style = (st0 + i) % 3; const W = walled[i]; if (W?.takenBy) { const k = walled.indexOf(W.takenBy); if (comps[k]) c.style = comps[k].style; } });   // taken walls rebuilt the winner's way   // 0 containers, 1 bus hulks, 2 sandbags and wire: no two groups alike
     // each group its own name and temper (the owner 2027-01-02: some hostile to outsiders, some friendly, some who raid the others);
     // the market's group trades, so it lets strangers in; the story is told which group the person the party walks up to is with
     const NAMES = ['the Depot crew', 'the Mall folk', 'the Saint Jude\'s people', 'the Rail Yard', 'the Red Hands', 'the Tower lot', 'the School camp', 'the Dogs', 'the Garden', 'the Fire Hall'];
     const TEMPER = { friendly: 'who take in strangers and trade with anyone', wary: 'who let strangers in only after questions and a search', hostile: 'who turn outsiders away at gunpoint', raiders: 'who raid other survivors for food and fuel' };
-    const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; c.words = c.name + ', ' + TEMPER[c.temper]; });
+    const n0 = Math.floor(rh() * NAMES.length); comps.forEach((c, i) => { c.name = NAMES[(n0 + i * 3) % NAMES.length]; c.temper = i === 0 ? (rh() < .5 ? 'friendly' : 'wary') : ['hostile', 'raiders', 'friendly', 'wary'][Math.floor(rh() * 4)]; const W = walled[i]; if (W) { c.name = W.name; c.temper = TEMPER[W.temper] ? W.temper : c.temper; c.crew = W; c.empty = !!W.empty; c.takenBy = W.takenBy?.name; }
+      else if (opts.crews && !CR.length && i === 0) { c.name = 'the drifters\' camp'; c.temper = 'wary'; c.drifters = true; }   // a district of a great city no group holds: loners camp together by the market
+      c.words = c.drifters ? 'a camp of drifters and loners who belong to no group' : c.empty ? `${c.name}, its walls standing empty since its people broke up, the gate open to the dead` : c.takenBy ? `${c.name}, taken by force by ${c.takenBy}, ${TEMPER[c.temper]}` : c.name + ', ' + TEMPER[c.temper] + (W?.leader ? `, led by ${W.leader}` : ''); });
     const groupAt = (x, y) => comps.find((c) => Math.abs(Math.floor(x) - c.cx) <= c.r + 1 && Math.abs(Math.floor(y) - c.cy) <= c.r + 1)?.words ?? null;
-    const inside = (x, y) => comps.some((c) => Math.abs(Math.floor(x) - c.cx) <= c.r && Math.abs(Math.floor(y) - c.cy) <= c.r);
+    const inside = (x, y) => comps.some((c) => !c.empty && Math.abs(Math.floor(x) - c.cx) <= c.r && Math.abs(Math.floor(y) - c.cy) <= c.r);
     const lotIn = (L) => inside(L.x + L.w / 2, L.y + L.d / 2);
     const out = lots.filter((L) => !lotIn(L) && !dropLot.has(L.id)).map((L) => [L, rh()]).sort((a, b) => a[1] - b[1]).map((q) => q[0]);
     const band = new Set(out.filter((L) => L.w >= 2).slice(0, 2 + rk).map((L) => L.id));
     const loner = new Set(out.filter((L) => !band.has(L.id) && ['common', 'rich', 'ware', 'craft'].includes(L.dist) && (L.street === 'main' || L.street === 'street' || L.street === 'square')).slice(0, 1 + (rk >= 1)).map((L) => L.id));
     return { comps, inside, lotIn, band, loner, gates: [], groupAt }; })() : null;
+  if (HOLD && opts.debug && typeof window !== 'undefined') window.__HOLD = HOLD.comps.map((c) => ({ name: c.name, temper: c.temper, empty: c.empty, takenBy: c.takenBy, r: c.r, cx: c.cx, cy: c.cy, words: c.words }));
   if (HOLD) { const f0 = lotFate; lotFate = (L) => { const f = f0(L); if (f === 'burnt' || HOLD.lotIn(L) || HOLD.band.has(L.id) || HOLD.loner.has(L.id)) return f; return 'empty'; }; }
   const campTents = [];
   // a burned house: a low stone footing, the charred posts of its frame standing to uneven heights, its stone chimney stack still up,
@@ -1969,11 +1985,26 @@ function* raiseWorld(spec, day, season, arriveAt) {
       gates.sort((a, b) => b[0] - a[0]); const gateSet = new Set(gates.slice(0, 2).map((g) => g[1][1] + ',' + g[1][2]));
       for (const [sd, x, y, hz, t] of sides) { if (!inG(x, y) || x < 1 || y < 1 || x > MW - 2 || y > MH - 2) continue; const k = at(x, y);
         const inX = sd === 'w' ? 1 : sd === 'e' ? -1 : 0, inZ = sd === 'n' ? 1 : sd === 's' ? -1 : 0;
-        if (gateSet.has(x + ',' + y)) { HOLD.gates.push({ x: x + .5 + inX * 1.2, z: y + .5 + inZ * 1.2, hz, c });   // a way in: drums either side, the watch inside
+        if (gateSet.has(x + ',' + y)) { if (c.empty) { const g0 = hAt(x + .5, y + .5);   // the gate of empty walls: a drum rolled over on its side, no watch
+            geo('boat_b', new THREE.CylinderGeometry(.2, .2, .62, 10).rotateZ(Math.PI / 2).rotateY(hz ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(x + .5 + (hz ? .3 : inX * .3), g0 + .2, y + .5 + (hz ? inZ * .3 : .3))); continue; }
+          HOLD.gates.push({ x: x + .5 + inX * 1.2, z: y + .5 + inZ * 1.2, hz, c });   // a way in: drums either side, the watch inside
           for (const e of [-.42, .42]) geo('boat_b', new THREE.CylinderGeometry(.2, .2, .62, 10), new THREE.Matrix4().makeTranslation(x + .5 + (hz ? e : 0), .31 + hAt(x + .5, y + .5), y + .5 + (hz ? 0 : e)));
+          if (c.temper === 'raiders') { const g0 = hAt(x + .5, y + .5), cx = x + .5, cz = y + .5, P2 = (e) => [cx + (hz ? e : 0), cz + (hz ? 0 : e)];   // a raiders' gate: a scrap arch of
+            for (const e of [-.66, .66]) { const [px, pz] = P2(e); cube('iron', px - .05, g0, pz - .05, px + .05, g0 + 2.4, pz + .05, 8, 8, ''); }   // posts, a bar across hung with red
+            const [ax, az] = P2(-.7), [bx, bz] = P2(.7); cube('roof_terra', Math.min(ax, bx) - .04, g0 + 2.3, Math.min(az, bz) - .04, Math.max(ax, bx) + .04, g0 + 2.42, Math.max(az, bz) + .04, 16, 16, '');   // rags and a tyre, tyres
+            for (const e of [-.42, -.14, .2, .46]) { const [px, pz] = P2(e), L = .5 + ((e * 37 + x) % .3 + .3) % .3; cube('boat_r', px - (hz ? .1 : .012), g0 + 2.3 - L, pz - (hz ? .012 : .1), px + (hz ? .1 : .012), g0 + 2.3, pz + (hz ? .012 : .1), 16, 16, ''); }   // burning
+            geo('dark', new THREE.TorusGeometry(.2, .08, 6, 12).rotateY(hz ? 0 : Math.PI / 2), new THREE.Matrix4().makeTranslation(cx, g0 + 1.95, cz));   // beside it:
+            const [tx, tz] = P2(1.15); for (let k = 0; k < 3; k++) geo('dark', new THREE.TorusGeometry(.22, .09, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, g0 + .09 + k * .17, tz));   // the road
+            for (let f = 0; f < 3; f++) geo('lamp', new THREE.ConeGeometry(.09 - f * .015, .3 + f * .06, 5), new THREE.Matrix4().makeTranslation(tx + (f - 1) * .06, g0 + .62 + f * .03, tz + (f % 2 ? .04 : -.04)));   // is theirs
+            solids.push([tx - .3, tz - .3, tx + .3, tz + .3]); if (!day) addLight(tx, 1, tz, 2, 4, 0xff7a2a, 1); }
           continue; }
         if (!OPENK.has(k) || nearDoor(x + .5, y + .5, .62)) continue;   // never across a door
         const g0 = hAt(x + .5, y + .5), [x0, z0, x1, z1] = hz ? [x, y + .08, x + 1, y + .92] : [x + .08, y, x + .92, y + 1];
+        if (c.empty && ((t * 7 + c.cx * 3 + c.cy) % 5 === 0 || (t * 11 + c.cy) % 7 === 0)) {   // empty walls: breached where the dead or looters pushed through, the stuff strewn
+          if (rb() < .6) { const px = (x0 + x1) / 2 + (rb() - .5) * .5, pz = (z0 + z1) / 2 + (rb() - .5) * .5; cube(c.style === 0 ? BOX[(t + 40) % 4] : c.style === 1 ? 'roof_terra' : 'cloth_linen', px - .3, g0, pz - .2, px + .3, g0 + .18, pz + .2, 16, 16, ''); }
+          continue; }
+        if (c.temper === 'raiders' && !c.empty && (t & 1)) { const ox = inX ? -inX : 0, oz = inZ ? -inZ : 0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;   // raiders' sharpened stakes lean out from their walls
+          for (const e of [-.3, 0, .3]) { const g = new THREE.ConeGeometry(.045, .9, 5); g.rotateX(oz ? -oz * .9 : 0); g.rotateZ(ox ? ox * .9 : 0); geo('wood', g, new THREE.Matrix4().makeTranslation(mx + (hz ? e : 0) + ox * .62, g0 + .45, mz + (hz ? 0 : e) + oz * .62)); } }
         if (c.style === 0) { const run = Math.floor((t + 40) / 3), key = BOX[(run * 7 + c.cx) % 4], hi = (run + c.cy) % 3 === 0 ? 2 : 1;   // shipping containers end to end, every third stacked two high
           for (let lv = 0; lv < hi; lv++) { const kk = lv ? BOX[(run * 5 + 1) % 4] : key; cube(kk, x0, g0 + lv * 1.3, z0, x1, g0 + lv * 1.3 + 1.26, z1, 32, 32, '');
             for (let a = .12; a < 1; a += .22) { if (hz) { cube('dark', x + a, g0 + lv * 1.3 + .08, z0 - .015, x + a + .04, g0 + lv * 1.3 + 1.18, z0, 8, 8, ''); cube('dark', x + a, g0 + lv * 1.3 + .08, z1, x + a + .04, g0 + lv * 1.3 + 1.18, z1 + .015, 8, 8, ''); }
@@ -1989,7 +2020,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
           const coil = new THREE.TorusGeometry(.16, .018, 4, 10); coil.rotateY(hz ? 0 : Math.PI / 2); for (let a = .15; a < 1; a += .28) geo('iron', coil.clone(), new THREE.Matrix4().makeTranslation(hz ? x + a : mx, g0 + 1.9, hz ? mz : y + a));
           solids.push([x0, z0, x1, z1]); } } } }
   // each group keeps a burn barrel going inside its walls, two in the long winter, where its people come to warm their hands
-  if (HOLD) for (const c of HOLD.comps) { const rb = rngOf(seed * 313 + c.cx * 7 + c.cy), put = [], want = opts.mood === 'frozen' ? 2 : 1;
+  if (HOLD) for (const c of HOLD.comps.filter((c) => !c.empty)) { const rb = rngOf(seed * 313 + c.cx * 7 + c.cy), put = [], want = opts.mood === 'frozen' ? 2 : 1;
     for (let k = 0; k < 60 && put.length < want; k++) { const x = c.cx + Math.round((rb() - .5) * 2 * (c.r - 1)), y = c.cy + Math.round((rb() - .5) * 2 * (c.r - 1)), px = x + .5, pz = y + .5;
       if (!inG(x, y) || !['street', 'main', 'road', 'lane', 'square', 'yard', 'yardC', 'out'].includes(at(x, y)) || nearDoor(px, pz, 1.2) || solids.some((b) => px + .5 > b[0] && px - .5 < b[2] && pz + .5 > b[1] && pz - .5 < b[3]) || stallSpots.some(([sx, sz]) => Math.hypot(sx - px, sz - pz) < 2) || put.some(([a, b]) => Math.hypot(a - px, b - pz) < 3) || Math.hypot(px - ((P.mx ?? -9) + 1.5), pz - ((P.my ?? -9) + 1.5)) < 2.5) continue;
       put.push([px, pz]); const g0 = hAt(px, pz);
@@ -2642,6 +2673,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     return [x0, y0]; };
   // a preview may ask to stand at the market: the walkable cell nearest its middle (setting pictures for the new-game cards)
   if (arriveAt === 'market' || arriveAt === 'quay') { const wet = arriveAt === 'quay'; let best = null, bd = 1e9; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const k = at(x, y); if (!WALKK.has(k) || WATERK.has(k)) continue; if (wet && ![[3, 0], [-3, 0], [0, 3], [0, -3], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => WATERK.has(at(x + dx, y + dy)))) continue; const d = Math.hypot(x - P.mx, y - P.ey) - (k === 'square' || k === 'main' ? 3 : 0); if (d < bd) { bd = d; best = [x, y]; } } if (opts.debug) window.__ARRIVE = best; arriveAt = best; }
+  if (HOLD && opts.debug && typeof window !== 'undefined') window.__HOLDW = HOLD.comps.map((c) => { let b = null, bd = 1e9; for (let y = c.cy - c.r - 2; y <= c.cy + c.r + 2; y++) for (let x = c.cx - c.r - 2; x <= c.cx + c.r + 2; x++) { if (!inG(x, y) || !WALKK.has(at(x, y)) || WATERK.has(at(x, y))) continue; const d = Math.abs(x - c.cx) + Math.abs(y - c.cy); if (d < bd) { bd = d; b = [x, y]; } } return [c.name, b]; });
   const start = nearFree(...(arriveAt && WALKK.has(at(arriveAt[0], arriveAt[1])) && !WATERK.has(at(arriveAt[0], arriveAt[1])) ? arriveAt : P.start));
   const mkChar = (name) => mkCharT(charTex[name], start);
   const mkCharT = (t, at0, sc = 1.15, size = null) => { const [w, h] = size || [32 / 36 * sc, 48 / 36 * sc], start = at0;
@@ -3373,7 +3405,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
   if (!world || ED) return; const rc = renderer.domElement.getBoundingClientRect();
   const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
   const hit = new THREE.Vector3(); if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
-  if (IN && BM) { buildClick(Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)); return; }
+  if (IN && BM) { if (e.button === 0) { const x = Math.floor(hit.x), y = Math.floor(IN.I.Di - hit.z), F = floorNow(); BM.down = { x, y, px: e.clientX, py: e.clientY, piece: BM.hold || !F ? null : pieceAt(F, x, y) }; } return; }
   if (IN) { IN.W.walkTo(Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)); return; }
   // a door pressed (its leaf stands up to two cells high, so the press is read at a few heights): walk there and go in
   world.goIn = null;
@@ -3798,8 +3830,8 @@ function enterHouse(h, o = {}) {
 // ---------- build mode, step 2 (owner 2027-01-02): move, turn and sell the pieces of a building the party owns ----------
 let BM = null;
 const buildTell = () => opts.onBuild?.(BM ? buildState() : null);
-function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null, broken: !!p.broken, made: p.made || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), mended: (BM?.mended || []).map((b) => ({ ...b })), yard: [...(BM?.yard || [])], yardStart: BM?.yardStart ? BM.yardStart.split(',').filter(Boolean) : [], why: BM?.why || null, room: buildRoomState() }; }
-function buildRoomState() { const r = IN && buildRoom(); return r ? { key: `${IN.W.f ?? 0}:${r.id}`, name: r.label || r.name || ROOM[r.t]?.name || r.t, paint: r.paint || null, floor: r.floor || null, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), wants: roomWants(floorNow(), r), f: IN.W.f ?? 0, id: r.id, split: splitAt(r), joins: joinable(floorNow(), r).map((o) => ({ id: o.id, name: o.label || o.name || ROOM[o.t]?.name || o.t })) } : null; }
+function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null, broken: !!p.broken, made: p.made || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), mended: (BM?.mended || []).map((b) => ({ ...b })), yard: [...(BM?.yard || [])], yardStart: BM?.yardStart ? BM.yardStart.split(',').filter(Boolean) : [], why: BM?.why || null, room: buildRoomState(), holding: BM?.hold ? { type: BM.hold.type, label: PROP[BM.hold.type]?.label || FLAIR_LABELS[BM.hold.type] || BM.hold.type, quality: BM.hold.quality || null, move: !!BM.hold.move } : null, ghostWhy: BM?.hold ? BM.ghostWhy || null : null, selAt: BM?.sel && !BM.hold ? (BM.selAt = buildSelAt()) : null }; }
+function buildRoomState() { const r = IN && buildRoom(); return r ? { key: `${IN.W.f ?? 0}:${r.id}`, name: r.label || r.name || ROOM[r.t]?.name || r.t, paint: r.paint || null, floor: r.floor || null, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), wants: roomWants(floorNow(), r), use: roomUse(r), f: IN.W.f ?? 0, id: r.id, split: splitAt(r), joins: joinable(floorNow(), r).map((o) => ({ id: o.id, name: o.label || o.name || ROOM[o.t]?.name || o.t })) } : null; }
 /** The room being worked on: the picked piece's, else the one the party stands in. */
 function buildRoom() { const F = floorNow(); if (!F) return null; if (BM?.sel) return (F.rooms || []).find((q) => q.id === BM.sel.room) || null; const at = IN.W.lead.pos; return roomOf(F, Math.floor(at.x), Math.floor(IN.I.Di - at.y)); }
 /** The interior drawn again from its plan, the party where it stood, nobody else in it while building. */
@@ -3809,7 +3841,7 @@ function rebuildInside(people = false) { if (!IN) return; const { h, pl } = IN; 
   const I = buildInterior(pl, { kit: opts.kit || null, day: S.day, shadows: true, stair: window.STAIR || null, locks: !h.owned, unlocked, night: !S.day });
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   W.enter(); W.placeAt?.(f, [Math.floor(at.x), Math.floor(I.Di - at.y)]); for (const C of W.party) { C.pos.copy(at); C.last?.copy?.(at); }
-  IN = { ...IN, I, W, guests: [], staff: [] }; if (people) fillRoom(); makeComposer(I.scene); inTick(0, true); buildMark(); }
+  IN = { ...IN, I, W, guests: [], staff: [] }; if (people) fillRoom(); makeComposer(I.scene); inTick(0, true); buildMark(); if (BM?.ghost) I.scene.add(BM.ghost); }
 function buildMark() { if (BM?.mark) { BM.mark.parent?.remove(BM.mark); BM.mark.geometry.dispose(); BM.mark = null; } const p = BM?.sel; if (!p || !IN) return;
   const m = new THREE.Mesh(new THREE.BoxGeometry(p.w - .06, .04, p.h - .06), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: .45, depthWrite: false }));
   m.position.set(p.x + p.w / 2, .03, IN.I.Di - p.y - p.h / 2); m.renderOrder = 9; IN.I.scene.add(m); BM.mark = m; }
@@ -3817,13 +3849,46 @@ const buildRoomsNow = () => IN.pl.floors.flatMap((F) => (F.rooms || []).map((r) 
 const buildRoomsSet = (list) => { for (const [k, paint, floor] of list || []) { const [f, id] = k.split(':').map(Number), r = IN.pl.floors.find((F) => F.f === f)?.rooms?.find((q) => q.id === id); if (r) Object.assign(r, { paint, floor }); } };
 const floorNow = () => IN.pl.floors.find((F) => F.f === (IN.W.f ?? 0));
 function buildDo(fn) { const before = snapshot(IN.pl), counts = { sold: BM.sold.length, bought: BM.bought.length, mended: BM.mended.length, rooms: buildRoomsNow() }, why = fn(); if (why) { BM.why = why; buildTell(); return false; } BM.undo.push({ snap: before, ...counts }); BM.redo = []; BM.why = null; rebuildInside(); buildTell(); return true; }
-function buildClick(x, y) { const F = floorNow(); if (!F) return; const p = pieceAt(F, x, y);
-  if (!BM.sel || p === BM.sel) { BM.sel = p && p !== BM.sel ? p : null; BM.why = null; buildMark(); buildTell(); return; }
-  if (p && !p.walk && p !== BM.sel && !BM.sel.walk) { BM.sel = p; BM.why = null; buildMark(); buildTell(); return; }   // another piece pressed: that one is picked
-  const sel = BM.sel; buildDo(() => movePiece(F, sel, x, y)); }
-function buildKey(e) { if (e.code === 'KeyR') return api.build.turn(), true; if (e.code === 'Delete' || e.code === 'Backspace') return api.build.sell(), true; if (e.code === 'Escape') { BM.sel = null; buildMark(); buildTell(); return true; }
+// Sims-like build mode (owner 2027-01-02): a click picks a piece (or clears the pick on bare floor); a piece from the
+// catalogue, or a placed one being moved, is held under the pointer as a green or red ghost and set down with a click.
+function buildClick(x, y) { const F = floorNow(); if (!F) return; if (BM.hold) { ghostAt(x, y); holdPlace(); return; }
+  BM.sel = pieceAt(F, x, y) || null; BM.why = null; buildMark(); buildTell(); }
+const GHOST = { ok: new THREE.MeshBasicMaterial({ color: 0x62d07e, transparent: true, opacity: .5, depthWrite: false }), no: new THREE.MeshBasicMaterial({ color: 0xe8604c, transparent: true, opacity: .5, depthWrite: false }) };
+/** The held piece's sides as it is turned now. */
+function holdDims() { const H = BM.hold; if (H.move) return (H.rot - H.rot0) % 2 ? [H.move.h, H.move.w] : [H.move.w, H.move.h]; const c = buildingCataloguePiece(H.type); return H.rot % 2 ? [c.h, c.w] : [c.w, c.h]; }
+function ghostDrop() { if (!BM?.ghost) return; BM.ghost.parent?.remove(BM.ghost); BM.ghost.userData.plate?.geometry.dispose(); BM.ghost = null; }
+function ghostMake() { ghostDrop(); const H = BM.hold, [w, h] = holdDims(), g = new THREE.Group(), fw = H.rot % 2 ? h : w, fd = H.rot % 2 ? w : h;
+  let m = null; try { m = furniturePiece(opts.kit || null, H.type, fw, fd); } catch { m = null; }
+  if (m) { m.traverse((o) => { if (o.isMesh) { o.material = GHOST.ok; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 10; } }); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][H.rot % 4]; g.add(m); }
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(w - .06, .04, h - .06), GHOST.ok); plate.position.y = .03; plate.renderOrder = 10; g.add(plate); g.userData.plate = plate; g.visible = false;
+  BM.ghost = g; IN?.I.scene.add(g); }
+/** The held piece shown over a cell: green where it can stand, red (and why) where it can't. */
+function ghostAt(cx, cy) { const F = floorNow(), H = BM?.hold; if (!H || !F) return; const same = BM.hover && BM.hover[0] === cx && BM.hover[1] === cy; BM.hover = [cx, cy];
+  const [w, h] = holdDims(), sp = spotFor(F, H.move || newPiece(H.type), cx, cy, w, h); if (!BM.ghost) ghostMake();
+  BM.ghost.position.set(sp.x + w / 2, 0, IN.I.Di - sp.y - h / 2); BM.ghost.visible = true; const mt = sp.why ? GHOST.no : GHOST.ok; BM.ghost.traverse((o) => { if (o.isMesh) o.material = mt; });
+  if (!same || BM.ghostWhy !== sp.why) { BM.ghostWhy = sp.why; buildTell(); } }
+/** Sets the held piece down where the ghost is. A new piece stays in hand for the next one; a moved piece is let go. */
+function holdPlace() { const H = BM?.hold, F = floorNow(); if (!H || !F || !BM.hover) return false; const [cx, cy] = BM.hover, [w, h] = holdDims();
+  if (H.move) { const p = H.move, ok = buildDo(() => { const sp = spotFor(F, p, cx, cy, w, h); if (sp.why) return sp.why; const room = roomOf(F, sp.x, sp.y); Object.assign(p, { x: sp.x, y: sp.y, w, h, rot: H.rot % 4, room: room ? room.id : p.room }); return null; });
+    if (ok) { BM.hold = null; ghostDrop(); BM.sel = p; buildMark(); buildTell(); } return ok; }
+  const ok = buildDo(() => { const sp = spotFor(F, newPiece(H.type), cx, cy, w, h); if (sp.why) return sp.why; const room = roomOf(F, sp.x, sp.y);
+    F.props.push(newPiece(H.type, { room: room?.id, x: sp.x, y: sp.y, w, h, rot: H.rot % 4, fresh: 1, ...(H.quality && H.quality !== 'plain' ? { made: H.quality } : {}) })); BM.bought.push({ type: H.type, quality: H.quality || 'plain' }); return null; });
+  BM.hover = null; ghostAt(cx, cy); return ok; }
+function holdStop() { if (!BM?.hold) return false; BM.hold = null; BM.hover = null; ghostDrop(); buildTell(); return true; }
+/** Where the picked piece is on screen, for the buttons that float over it. */
+function buildSelAt() { const p = BM?.sel; if (!p || !IN) return null; const v = new THREE.Vector3(p.x + p.w / 2, 1.2, IN.I.Di - p.y - p.h / 2).project(cam); return { x: Math.round((v.x + 1) / 2 * hostW()), y: Math.round((1 - v.y) / 2 * hostH()) }; }
+const buildCellOf = (e) => { const rc = renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1), cam);
+  const hit = new THREE.Vector3(); return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit) ? [Math.floor(hit.x), Math.floor(IN.I.Di - hit.z)] : null; };
+// a press on a piece and a drag away from it picks the piece up and carries it; letting go sets it down
+on(renderer.domElement, 'pointermove', (e) => { if (!IN || !BM) return; const c = buildCellOf(e); if (!c) return;
+  const d = BM.down; if (d && !BM.hold && d.piece && (c[0] !== d.x || c[1] !== d.y) && Math.hypot(e.clientX - d.px, e.clientY - d.py) > 6 && buildingPieceMovable(d.piece.type)) { BM.sel = d.piece; buildMark(); api.build.lift(); }
+  if (BM.hold) ghostAt(c[0], c[1]); });
+on(renderer.domElement, 'pointerup', (e) => { if (!IN || !BM) return; const d = BM.down; BM.down = null; if (!d || e.button) return; const c = buildCellOf(e); if (c) buildClick(c[0], c[1]); });
+on(renderer.domElement, 'pointerleave', () => { if (BM?.ghost) BM.ghost.visible = false; });
+on(renderer.domElement, 'contextmenu', (e) => { if (BM) { e.preventDefault(); holdStop(); } });
+function buildKey(e) { if (e.code === 'KeyR') return api.build.turn(), true; if (e.code === 'Delete' || e.code === 'Backspace') return api.build.sell(), true; if (e.code === 'Escape') { if (holdStop()) return true; BM.sel = null; buildMark(); buildTell(); return true; }
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') return (e.shiftKey ? api.build.redo() : api.build.undo()), true; if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') return api.build.redo(), true; return false; }
-function leaveHouse() { if (BM) { restore(IN.pl, BM.start); BM = null; buildTell(); }   // walking out drops unsaved building
+function leaveHouse() { if (BM) { restore(IN.pl, BM.start); ghostDrop(); BM = null; buildTell(); }   // walking out drops unsaved building
   const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
@@ -3839,6 +3904,7 @@ function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k 
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
+  if (BM?.sel && !BM.hold) { const a = buildSelAt(); if (a && (!BM.selAt || Math.abs(a.x - BM.selAt.x) + Math.abs(a.y - BM.selAt.y) > 3)) buildTell(); }
   if (W.exited) leaveHouse(); }
 const __in = { PLANNERS, planKeep, planGuild, inward, enterHouse, enterPlan, flapNear, talkNear, talkIndoors, fillRoom, get IN() { return IN; }, leaveHouse, doorNear, inTick }; const __walk = { Raycaster: THREE.Raycaster, get worlds() { return worlds; }, get gtao() { return gtao; }, get composer() { return composer; }, renderer, U, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } composer.render(); }, stepNR: (n, dt = .05) => { for (let i = 0; i < n; i++) { clock += dt; tick(dt); } }, get world() { return world; }, get cam() { return cam; }, keys, S, load };
 setWeather(S.weather || 'clear');
@@ -3878,13 +3944,13 @@ const api = {
     yardDrop(i) { if (!BM || !(i >= 0 && i < BM.yard.length)) return false; BM.yard.splice(i, 1); buildTell(); return true; },
     /** Mends the picked broken piece (damage and loss): paid for at saving, a quarter of its price new. */
     mend() { const sel = BM?.sel; if (!sel?.broken) return false; return buildDo(() => { delete sel.broken; BM.mended.push({ type: sel.type, w: sel.w, h: sel.h, ...(sel.made ? { made: sel.made } : {}) }); return null; }); },
-    turn() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; return buildDo(() => movePiece(F, sel, 0, 0, true)); },
+    turn() { if (BM?.hold) { BM.hold.rot += 1; ghostMake(); const at = BM.hover; BM.hover = null; if (at) ghostAt(at[0], at[1]); buildTell(); return true; } const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; return buildDo(() => movePiece(F, sel, 0, 0, true)); },
     sell() { const F = BM?.sel && floorNow(); if (!F) return false; const sel = BM.sel; const ok = buildDo(() => { const why = sellPiece(F, sel); if (why) return why; const i = sel.fresh ? BM.bought.findIndex((b) => b.type === sel.type && b.quality === (sel.made || 'plain')) : -1; if (i >= 0) BM.bought.splice(i, 1); else BM.sold.push({ type: sel.type, w: sel.w, h: sel.h, ...(sel.flair ? { flair: sel.flair } : {}), ...(sel.broken ? { broken: true } : {}) }); return null; }); if (ok) { BM.sel = null; buildMark(); buildTell(); } return ok; },
     undo() { const u = BM?.undo.pop(); if (!u) return false; BM.redo.push({ snap: snapshot(IN.pl), sold: BM.sold.slice(), bought: BM.bought.slice(), mended: BM.mended.slice(), rooms: buildRoomsNow() }); restore(IN.pl, u.snap); BM.sold = BM.sold.slice(0, u.sold); BM.bought = BM.bought.slice(0, u.bought); BM.mended = BM.mended.slice(0, u.mended ?? BM.mended.length); buildRoomsSet(u.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
     redo() { const r = BM?.redo.pop(); if (!r) return false; BM.undo.push({ snap: snapshot(IN.pl), sold: BM.sold.length, bought: BM.bought.length, mended: BM.mended.length, rooms: buildRoomsNow() }); restore(IN.pl, r.snap); BM.sold = r.sold; BM.bought = r.bought; BM.mended = r.mended || []; buildRoomsSet(r.rooms); BM.sel = null; rebuildInside(); buildTell(); return true; },
     stop(save) { if (!BM) return null; const was = new Map(BM.startRooms.map(([k, p, f]) => [k, [p, f]]));
       const out = save ? { floors: snapshot(IN.pl), sold: BM.sold, bought: BM.bought, mended: BM.mended, ...(BM.yard.join() !== BM.yardStart ? { yard: BM.yard } : {}), rooms: IN.pl.floors.flatMap((F) => (F.rooms || []).flatMap((r) => { const k = `${F.f}:${r.id}`, [p, f] = was.get(k) || [null, null]; return (r.paint || null) !== p || (r.floor || null) !== f ? [{ room: k, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), paint: r.paint || null, floor: r.floor || null }] : []; })) } : null;
-      if (!save) { restore(IN.pl, BM.start); buildRoomsSet(BM.startRooms); } BM.mark?.parent?.remove(BM.mark); BM = null; rebuildInside(true); buildTell(); return out; },
+      if (!save) { restore(IN.pl, BM.start); buildRoomsSet(BM.startRooms); } BM.mark?.parent?.remove(BM.mark); ghostDrop(); BM = null; rebuildInside(true); buildTell(); return out; },
     /** Buys a piece (plain, fine or masterwork) into the room being worked on, where it first fits; it's paid for at saving. */
     buy(type, quality = 'plain') { const F = BM && floorNow(), r = F && buildRoom(); if (!r) return false; let made = null;
       const ok = buildDo(() => { const got = placeNew(F, r, type, { fresh: 1, ...(quality !== 'plain' ? { made: quality } : {}) }); if (got.why) return got.why; made = got.piece; BM.bought.push({ type, quality }); return null; });
@@ -3904,6 +3970,24 @@ const api = {
       if (ok) { BM.sel = null; buildMark(); buildTell(); } return ok; },
     /** A press on a floor cell, as a click does it (for tests and the dev chat). */
     pick(x, y) { if (!BM) return false; buildClick(x, y); return true; },
+    /** Takes a catalogue piece in hand (plain, fine or masterwork): it follows the pointer until set down or let go. */
+    hold(type, quality = 'plain') { if (!BM || !buildingCataloguePiece(type)) return false; BM.sel = null; buildMark(); BM.hold = { type, quality, rot: 0 }; BM.hover = null; ghostMake(); buildTell(); return true; },
+    /** Picks the selected piece up to move it. */
+    lift() { const p = BM?.sel; if (!p) return false; if (!buildingPieceMovable(p.type)) { BM.why = 'fixed'; buildTell(); return false; } BM.hold = { type: p.type, move: p, rot: p.rot || 0, rot0: p.rot || 0 }; BM.hover = null; ghostMake(); buildTell(); return true; },
+    /** Lets go of the held piece. */
+    drop: () => holdStop(),
+    /** Moves the held piece's ghost over a cell, as the pointer does (for tests and the dev chat). */
+    hover(x, y) { if (!BM?.hold) return false; ghostAt(x, y); return true; },
+    /** Small pictures of catalogue pieces in this setting's furniture, as data URLs, for the catalogue cards. */
+    thumbs(types, size = 96) { const out = {}; let r = null; try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch { return out; }
+      r.setSize(size, size, false); r.outputColorSpace = renderer.outputColorSpace; r.toneMapping = renderer.toneMapping; r.toneMappingExposure = renderer.toneMappingExposure;
+      const sc = new THREE.Scene(), sun = new THREE.DirectionalLight(0xfff2dc, 2.4); sc.add(new THREE.HemisphereLight(0xfff8ee, 0x6a5a48, 1.6)); sun.position.set(2, 5, 4); sc.add(sun);
+      const cm = new THREE.OrthographicCamera(-1, 1, 1, -1, .01, 100);
+      for (const type of types) { const c = buildingCataloguePiece(type); if (!c) continue; let m = null; try { m = furniturePiece(opts.kit || null, type, c.w, c.h); } catch { m = null; } if (!m) continue;
+        sc.add(m); m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m), ctr = b.getCenter(new THREE.Vector3()), R = b.getSize(new THREE.Vector3()).length() * .5 + .02;
+        Object.assign(cm, { left: -R, right: R, top: R, bottom: -R }); cm.updateProjectionMatrix(); cm.position.set(ctr.x + R * 1.6, ctr.y + R * 1.9, ctr.z + R * 2.6); cm.lookAt(ctr);
+        r.render(sc, cm); out[type] = r.domElement.toDataURL('image/png'); sc.remove(m); }
+      r.dispose(); r.forceContextLoss(); return out; },
     state: () => (BM ? buildState() : null),
   },
   /** The rooms of the owned building the party is in, floor by floor, for the Rooms list; null anywhere else. */

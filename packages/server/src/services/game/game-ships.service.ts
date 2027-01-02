@@ -64,7 +64,7 @@ import {
   shipFurniturePiece,
   SHIP_CHARACTER_MAX,
   shipCharacterOf,
-  shipFigureheadWord,
+  shipFigureheadKind,
   shipLogFromMetadata,
   shipLogWith,
   shipCargoTaken,
@@ -380,7 +380,7 @@ export function createGameShips(db: DB) {
             };
           }),
           character: shipCharacterOf(ship),
-          figureheadWord: shipFigureheadWord(hull.line),
+          figureheadKind: shipFigureheadKind(hull.line),
           log: (shipLogFromMetadata(meta)[ship.id] ?? []).slice(-10),
           mends,
           mendsHeld: stacks
@@ -440,7 +440,9 @@ export function createGameShips(db: DB) {
     if (action.action === "trader" || action.action === "recall")
       return trade(chatId, meta, world, ship, action.action);
     if (ship.trader && action.action !== "rename" && action.action !== "character")
-      return new GameRouteRefusal(409, { error: "This ship is carrying the company's trade. Take the ship back first." });
+      return new GameRouteRefusal(409, {
+        error: "This ship is carrying the company's trade. Take the ship back first.",
+      });
     if (action.action === "rename") {
       const name = shipNameClean(action.name);
       await chats.patchMetadata(chatId, (current) => ({
@@ -909,7 +911,8 @@ export function createGameShips(db: DB) {
       line = `handed the ${shipCalled(ship)} to the company's trade in ${port.name}; it carries goods for the company in lieu of a cart`;
     } else {
       if (!ship.trader) return new GameRouteRefusal(409, { error: "This ship already sails with the party." });
-      if (cart?.trip) return new GameRouteRefusal(409, { error: `This ship is at sea on the way to ${cart.trip.toName}.` });
+      if (cart?.trip)
+        return new GameRouteRefusal(409, { error: `This ship is at sea on the way to ${cart.trip.toName}.` });
       if (cart && place?.id !== cart.placeId)
         return new GameRouteRefusal(409, { error: "The party must be where the ship is docked to take it back." });
       company.carts = (company.carts ?? []).filter((each) => each.ship?.id !== ship.id);

@@ -349,7 +349,7 @@ function Ship({
       {ship.character ? (
         <>
           <label className="gm-proprow">
-            <span>{t("game.ships.character.figurehead", { word: ship.figureheadWord })}</span>
+            <span>{t(`game.ships.character.label.${ship.figureheadKind}`)}</span>
             <input
               defaultValue={ship.character.figurehead}
               maxLength={80}

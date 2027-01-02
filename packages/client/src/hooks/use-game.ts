@@ -1124,7 +1124,11 @@ export function useAdvanceTime() {
   const qc = useQueryClient();
   return useMutation({
     // An action's span, or a number of minutes (the overworld's real time).
-    mutationFn: (data: { chatId: string; action: string } | { chatId: string; minutes: number; keepalive?: boolean }) =>
+    mutationFn: (
+      data:
+        | { chatId: string; action: string; afterMessageId?: string }
+        | { chatId: string; minutes: number; keepalive?: boolean },
+    ) =>
       api.post<{ time: unknown; formatted: string }>(
         "/game/time/advance",
         "minutes" in data ? { chatId: data.chatId, minutes: data.minutes } : data,
@@ -1225,6 +1229,8 @@ export interface OverworldState {
   ruined: string[];
   /** Traders on the roads the party has seen, and where they are now. */
   caravans?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string }>;
+  /** After the fall (fork): bands of survivors on the road between settlements. */
+  roadBands?: Array<{ id: string; at: { x: number; y: number }; from: string; to: string; name: string; size: number; raiders: boolean }>;
   /** Whose army is before which settlement, as far as the party has heard (a war going on). */
   fronts?: WorldWarHeard["fronts"];
   /** Towns taken in a war, and who holds them. */
@@ -1636,6 +1642,10 @@ export type TownState = WorldTown & {
     /** A giant city's district the party is in, and all its districts. */
     district?: string;
     districts?: WorldTownDistrict[];
+    /** After the fall (fork): the survivor groups that hold this settlement now, biggest first. */
+    crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; taken?: string[]; told?: boolean }>;
+    /** Walls whose group broke up, standing empty. */
+    emptyHolds?: string[];
   } | null;
   /** Homes (fork): the party's homes in this town, those paid for at a door and not yet told among them. */
   homes?: WorldHome[];

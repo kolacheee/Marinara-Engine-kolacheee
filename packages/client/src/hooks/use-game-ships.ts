@@ -43,7 +43,7 @@ export interface GameShipView {
   top: ShipTopDeck;
   /** The ship as a character (ships/character.ts): its figurehead or AI and animal, and its log. */
   character?: { figurehead: string; mascot: string };
-  figureheadWord?: string;
+  figureheadKind: "figurehead" | "badge" | "ai";
   log?: Array<{ day: number; text: string }>;
   /** Build mode's Rooms list per deck (f 0 below, 1 the top deck), shaped like a building's. */
   roomsAboard?: Array<{ f: number; rooms: Hd2dRoomHere[] }>;

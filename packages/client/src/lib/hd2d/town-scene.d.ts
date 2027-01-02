@@ -158,6 +158,10 @@ export interface Hd2dTownOptions {
   /** The walking dead of a dead city's streets reached the party; `n` stood close enough to join. Returns whether
    *  the fight is being set (when not, they let the party be a while). */
   onCaught?: (n: number) => boolean;
+  /** The survivor groups the world has in this settlement (shared survivors.ts). */
+  crews?: Array<{ name: string; temper: string; size: number; hold?: string; leader?: string; taken?: string[]; told?: boolean }>;
+  /** Walls whose group broke up, standing empty (shared survivors.ts crewEmpty). */
+  emptyHolds?: string[];
   onTalk?: (who: {
     kind: "stall" | "guard" | "person" | "child" | "company" | "indoors" | "guest";
     /** Somebody of the story, by name. */
@@ -243,7 +247,15 @@ export interface Hd2dBuildState {
     split: { axis: "v" | "h"; at: number } | null;
     /** Rooms it could be joined with by taking the wall down. */
     joins: Array<{ id: number; name: string }>;
+    /** What the room is used for (BuildingRoomUse). */
+    use: string;
   } | null;
+  /** The piece in hand: a catalogue piece being placed, or a placed one being moved. */
+  holding: { type: string; label: string; quality: "plain" | "fine" | "masterwork" | null; move: boolean } | null;
+  /** Why the held piece can't stand where the pointer is (room, door, taken), or null. */
+  ghostWhy: string | null;
+  /** Where the picked piece is on the 3D view, in pixels from its top left, for the buttons over it. */
+  selAt: { x: number; y: number } | null;
 }
 export interface Hd2dBuildSave {
   floors: Array<{ f: number; props: Array<Record<string, unknown>> }>;
@@ -267,6 +279,11 @@ export interface Hd2dTownApi {
     stop(save: boolean): Hd2dBuildSave | null;
     state(): Hd2dBuildState | null;
     pick(x: number, y: number): boolean;
+    hold(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;
+    lift(): boolean;
+    drop(): boolean;
+    hover(x: number, y: number): boolean;
+    thumbs(types: readonly string[], size?: number): Record<string, string>;
     buy(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;
     furnish(): boolean;
     carry(dir: 1 | -1): boolean;

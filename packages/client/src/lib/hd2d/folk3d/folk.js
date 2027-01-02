@@ -6,7 +6,7 @@ import { LIFT } from './lift.js';
 import { NO, RELIEF, stuff, surfaceGlsl } from './surface.js';
 import { FACE_GLSL, FACE_SHAPE, FACE_W, faceCells, facePack, faceRow, rollFace } from './faces.js';
 import { BUILD, HIPS, MEN, WOMEN, SHOULDERS, fitted, realPart, reshaped, shapeOf } from './body.js';
-import { breath, gait, lasts, moment, Mover, poseAt, stance, stand } from './motion.js';
+import { breath, gait, lasts, moment, MOVES, Mover, poseAt, stance, stand } from './motion.js';
 import { DOINGS, SITS } from './life.js';
 import { headAt, LOD, neckGeo, HAIR_LIGHT, massGeo, fringeGeo, framing, kicks, both, pulledGeo, loft, sheet, tube, ball, locks, wisps, strands, headGeo, capGeo, canvas, gradient, fabric, smooth } from './anime.js';
 import { torso, legs, boots, arms, band, drape, frill, base } from './cast.js';
@@ -190,7 +190,8 @@ const goes = (kind, small, held) => kind + (small ? 'S' : '') + held;
 function poseTexture() { const p = frame(), W = BONES.length * 12, list = []; rows = 0; const add = (name, frames, f) => { SETS[name] = rows; rows += frames; for (let i = 0; i < frames; i++) list.push(f(i / frames)); };
   for (const held of HELD) for (const kind of ['walk', 'run']) for (const small of [0, 1]) add(goes(kind, small, held), WALK, (t) => gait(stance('none'), kind, t, held, small ? .55 : 1));
   for (const n in IDLE) add(n, STILL, (t) => { const q = IDLE[n], P = typeof q === 'string' ? stance(q) : over(stance('none'), q); return breath(P, t * S6 / 1.9, 1, Math.sin(t * S6 + 1)); });
-  for (const n of DOINGS) add('do:' + n, DOING, (t) => moment(stance('none'), n, t * lasts(n)));
+  // a work loop (salvage) is only known once work.js loads: a board or portrait that never loads it skips it
+  for (const n of DOINGS) if (MOVES[n]) add('do:' + n, DOING, (t) => moment(stance('none'), n, t * lasts(n)));
   for (const n of DOINGS) EYES[n] = list.slice(SETS['do:' + n], SETS['do:' + n] + DOING).map((P) => closed(P.shut[0]));
   const d = new Float32Array(rows * W); list.forEach((P, i) => writeRow(p, P, d, i * W)); return tableOf(d, rows); }
 /** People seen close move freely: each has a row of their own here, written anew whenever they move. */
