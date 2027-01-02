@@ -863,6 +863,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
       business?: {
         served: number;
         turnedAway: number;
+        overCapacity?: number;
         services: number;
         rooms: number;
         service?: string;
@@ -1463,6 +1464,7 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
                 news.push({ day: d, text });
             b.served += one.day.business.served;
             b.turnedAway += one.day.business.turnedAway;
+            if (one.day.business.overCapacity) b.overCapacity = (b.overCapacity ?? 0) + one.day.business.overCapacity;
             b.services += one.day.business.services;
             b.rooms += one.day.business.rooms;
           }
