@@ -40,13 +40,14 @@ import {
 import { z } from "zod";
 import type { DB } from "../../db/connection.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
-import { parseMeta } from "./game-chat-records.js";
+import { createGameStateStorage } from "../storage/game-state.storage.js";
+import { parseMeta, updateLatestGameStateWithTrackerLocks } from "./game-chat-records.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { createOverworld } from "./overworld.service.js";
 import { gameHomeGatherCoins, gameHomeMoney, gameHomePay, gameHomePlayerName } from "./game-homes.service.js";
 import { commitGameInventoryChange, loadGameInventoryItemBook } from "./game-inventory.service.js";
-import { addMinutes, createInitialTime, type GameTime } from "./time.service.js";
+import { addMinutes, createInitialTime, formatGameTime, type GameTime } from "./time.service.js";
 
 /** Kept in the game's metadata as `gameVoyage`: the walk last looked at, what it met, and what came of it. */
 export interface GameVoyage {
@@ -149,6 +150,7 @@ export function createGameVoyage(db: DB) {
         : (money?.everyday ?? null);
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
     const companions = hands(meta, player).filter((name) => name.toLowerCase() !== player?.trim().toLowerCase());
+    let late: GameTime | null = null;
     await commitGameInventoryChange(db, chatId, (stacks, current) => {
       let next = stacks;
       const journal: Array<{ item: string; action: "used"; quantity: number }> = [];
@@ -183,6 +185,7 @@ export function createGameVoyage(db: DB) {
         each.id === ship.id ? voyageShipAfter(each, effect, shipMaxHull(each)) : each,
       );
       const time = (current.gameTime as GameTime | undefined) ?? createInitialTime();
+      late = effect.hours && effect.hours > 0 ? addMinutes(time, effect.hours * 60) : null;
       const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
       return {
         stacks: next,
@@ -191,7 +194,7 @@ export function createGameVoyage(db: DB) {
         metadata: {
           gameShips: ships,
           gameLoyalty: loyalty,
-          ...(effect.hours && effect.hours > 0 ? { gameTime: addMinutes(time, effect.hours * 60) } : {}),
+          ...(late ? { gameTime: late } : {}),
           ...patch(current),
           ...(line
             ? { gameActsPending: { ...pending, lines: [...pending.lines, line].slice(-60), notable: true } }
@@ -199,6 +202,10 @@ export function createGameVoyage(db: DB) {
         },
       };
     });
+    // The header reads the scene's clock: it stood at the arrival's hour on the new day until a reload (playtest N113,
+    // 2027-01-02).
+    if (late)
+      await updateLatestGameStateWithTrackerLocks(createGameStateStorage(db), chatId, { time: formatGameTime(late) });
   }
 
   /** A room of the derelict searched: what it holds is taken, a danger met by the best hand for it. */
@@ -274,6 +281,7 @@ export function createGameVoyage(db: DB) {
         walkId: voyage.walkId,
         event: kind.id,
         era: shipVoyageEra(line),
+        time: formatGameTime((meta.gameTime as GameTime | undefined) ?? createInitialTime()),
         ship: shipCalled(ship),
         choices: kind.choices.map((choice) => {
           const by = choice.skill ? best(meta, player, choice.skill) : null;
