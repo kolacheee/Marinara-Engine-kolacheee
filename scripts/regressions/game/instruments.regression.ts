@@ -81,3 +81,39 @@ console.info("Instruments for sale and to make passed");
   );
   assert.throws(() => readMidi(new Uint8Array(40)), /not a MIDI file/);
 }
+
+// Performing: a better player with a better instrument earns more, a town tires of hearing the party in one day, and the
+// instrument in somebody's hands or bag is theirs to play.
+{
+  const { addGameMusicTags, gameInstrumentHeld, gameMemberSong, gameMemberSongsWith, gamePerform, gamePerformCrowd } =
+    await import("../../../packages/shared/src/features/game-music.js");
+  const { worldHomesPendingFromMetadata } = await import("../../../packages/shared/src/features/world/homes.js");
+  const tips = (level: number, quality?: "crude" | "masterwork", crowd = 20) =>
+    gamePerform({ players: [{ level, quality }], crowd, everyday: 100, roll: 0.5 }).tips;
+  assert(
+    tips(1, "crude") < tips(1) &&
+      tips(1) < tips(6) &&
+      tips(6) < tips(6, "masterwork") &&
+      tips(6) < tips(6, undefined, 40),
+  );
+  const street = { place: "street", rank: 2, hour: 14, fame: 0, sets: 0, festival: false } as const;
+  assert(gamePerformCrowd({ ...street, sets: 2 }) < gamePerformCrowd(street));
+  assert(gamePerformCrowd(street) < gamePerformCrowd({ ...street, fame: 60 }));
+  assert(gamePerformCrowd(street) < gamePerformCrowd({ ...street, festival: true }));
+  const bag = [
+    { id: "1", name: "Lute", quantity: 1 },
+    { id: "2", name: "Violin", quantity: 1, holder: "Ana", quality: "fine" as const },
+    { id: "3", name: "Flute", quantity: 1, holder: "Ana" },
+    { id: "4", name: "Longbow", quantity: 1, holder: "Bo" },
+  ];
+  assert.equal(gameInstrumentHeld(bag, undefined)?.key, "lute");
+  assert.equal(gameInstrumentHeld(bag, "ana")?.key, "violin");
+  assert.equal(gameInstrumentHeld(bag, "Bo"), undefined);
+  const songs = { gameMemberSongs: gameMemberSongsWith({}, "Ana", "songs/ode.mid") };
+  assert.equal(gameMemberSong(songs, "ana"), "songs/ode.mid");
+  assert.deepEqual(gameMemberSongsWith(songs, "Ana", null), {});
+  // the town's rulers hear of it with the next reply
+  const { gameHomesPending } = addGameMusicTags({}, "House [Vale]", 'the "best" music');
+  assert.equal(worldHomesPendingFromMetadata({ gameHomesPending }).length, 1);
+  console.info("Performing passed");
+}

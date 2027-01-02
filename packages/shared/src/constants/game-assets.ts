@@ -27,7 +27,7 @@ export const GAME_SONG_STYLES = [
   "cyber",
   "space",
 ] as const;
-export const GAME_SONG_PLACES = ["street", "tavern", "stage"] as const;
+export const GAME_SONG_PLACES = ["street", "tavern", "stage", "party"] as const;
 export type GameSongStyle = (typeof GAME_SONG_STYLES)[number];
 export type GameSongPlace = (typeof GAME_SONG_PLACES)[number];
 

@@ -128,6 +128,20 @@ Musicians alternate your songs with their own tunes, and the selection changes e
 
 If you see "No clear melody was found in this file", use a MIDI file or a recording of a single melody.
 
+### Use your songs with your party
+
+A party member needs an instrument to play. They use the one they carry. Music shops sell instruments, and you can craft them.
+
+| To | Do this |
+| --- | --- |
+| Give a party member their own song | Open **Equipment** in the game menu, choose the party member, and choose a song under **Song**. They play it while they rest and when they use music in a fight. |
+| Perform for tips | In a street or an inn, click **Music**. Choose the players and a song, and click **Start performance**. |
+| Hear your song from a town's musicians | Stand near the musicians, click **Music**, choose a song under **Request a song**, and click the **Tip** button. They play it for the rest of the game day. |
+
+A performance takes one game hour, and a town listens to three performances a day. Tips depend on the **Performing** skill of the players, the quality of their instruments and the size of the crowd. Good performances also make your party better known in the town. If you stop a performance early, the party earns no tips.
+
+When the party rests at home or in a camp after 16:00, members who carry an instrument play for the others. Everyone who listens becomes a little more loyal. This happens once a day.
+
 ## Organize your assets
 
 Right-click a file or folder on a computer, or use its "..." menu, to see its actions.

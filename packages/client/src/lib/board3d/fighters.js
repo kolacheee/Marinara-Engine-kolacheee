@@ -280,7 +280,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
       o.turn.add(body.root);
       o.body.root.visible = false;
       o.tune = { body, left: SONG };
-      flourish(style, k, SONG);
+      flourish(style, k, SONG, o.f.who.name);
       return true;
     } catch (e) {
       console.error("[board3d] song", o.id, e);

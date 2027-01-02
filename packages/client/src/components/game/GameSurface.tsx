@@ -10,6 +10,7 @@ import { withLateChoices } from "../../lib/game-choice-utils";
 import { setUnarmedWorld } from "../../lib/unarmed-world";
 import { useTellings, useToldNames } from "../../hooks/use-tellings";
 import { personSheet } from "../../lib/person-sheet";
+import { usePartySongs } from "../../hooks/use-party-songs";
 import { inCompanyGear, withGear } from "../../lib/party-gear";
 import { memberClass } from "./menu/member-bars";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
@@ -10419,6 +10420,7 @@ function GameSurfaceComponent({
     });
   }, [animals, cardMembers, gameWorld, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
 
+  usePartySongs(partyMembers, chatMeta);
   companyNamesRef.current = [...partyMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name);
 
   // The names a DM move can pick (GameDmTools): the party, and in a room the other players' characters.

@@ -134,14 +134,16 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
   let inside = 0; const order = people.map((p, i) => i).sort((u, v) => (all[v].staff ? 2 : all[v].lives ? 1 : 0) - (all[u].staff ? 2 : all[u].lives ? 1 : 0)); for (const i of order) if (inside < most && come(i, false)) inside++;
   let next = 6 + rnd() * 14, clock = 0; const M = new THREE.Matrix4(), look = { x: 0, y: 0 }, act = { sx: 0, sz: 0, up: 0, seat: null, doing: null };
   const inUse = (i) => S[i] && !S[i].leaves;
-  const players = band.map((q, k) => { const i = guests + k, seated = q.seat !== undefined, d = playing(q.k, seated); return { i, x: q.x, z: Di - q.y, turn: TURN[q.turn] ?? 0, floor: q.up, up: q.up + (seated ? q.seat - SEAT * F3.tall(i) : 0), off: 0, d: { ...d, k: 1, t: 0, sits: SITS.has(d.name) } }; });
-  const heard = players.length ? { x: players.reduce((a, q) => a + q.x, 0) / players.length, z: players.reduce((a, q) => a + q.z, 0) / players.length } : null, dancing = (levels.get(0)?.F.props || []).filter((p) => p.type === 'dancefloor'), floored = (q) => dancing.some((p) => q.x >= p.x && q.x <= p.x + p.w && Di - q.z >= p.y && Di - q.z <= p.y + p.h);
+  const players = band.map((q, k) => { const i = guests + k, seated = q.seat !== undefined, d = playing(q.k, seated); return { i, seated, x: q.x, z: Di - q.y, turn: TURN[q.turn] ?? 0, floor: q.up, up: q.up + (seated ? q.seat - SEAT * F3.tall(i) : 0), off: 0, d: { ...d, k: 1, t: 0, sits: SITS.has(d.name) } }; });
+  const band0 = players.length ? { x: players.reduce((a, q) => a + q.x, 0) / players.length, z: players.reduce((a, q) => a + q.z, 0) / players.length } : null, dancing = (levels.get(0)?.F.props || []).filter((p) => p.type === 'dancefloor'), floored = (q) => dancing.some((p) => q.x >= p.x && q.x <= p.x + p.w && Di - q.z >= p.y && Di - q.z <= p.y + p.h);
+  let heard = band0;
 
   return {
     group: F3.group, all, kept, get here() { return S.map((q, i) => (q ? { i, ...q, person: all[i] } : null)).filter(Boolean); },
     tick(dt, party) { clock += dt; F3.begin(null); shade.count = 0; next -= dt;
       if (next < 0) { next = 9 + rnd() * 22; const out = []; for (let i = people.length; i < guests; i++) if (!S[i]) out.push(i); if (out.length && S.filter(Boolean).length < most) come(pick(out), true); }
-      for (const B of players) { if (W.f !== 0) break; B.d.t = (clock / lasts(B.d.name) + B.off) % 1; look.x = B.x + Math.sin(B.turn) * 9; look.y = B.z + Math.cos(B.turn) * 9; act.doing = B.d; act.seat = null; act.sx = act.sz = 0; act.up = 0; F3.place(B.i, B.x, B.up, B.z, dt, look, act); const g = 1.5 * F3.tall(B.i); M.makeScale(g, 1, g * .8); M.setPosition(B.x, B.floor + .014, B.z); shade.setMatrixAt(shade.count++, M); }
+      for (const B of players) { if (W.f !== 0) break; B.d.t = (clock / lasts(B.d.name) + B.off) % 1; look.x = B.x + Math.sin(B.turn) * 9; look.y = B.z + Math.cos(B.turn) * 9; act.doing = B.d; if (heard !== band0 && !B.seated) { look.x = heard.x; look.y = heard.z; act.doing = { name: 'listen', t: (clock / lasts('listen') + B.off) % 1, k: 1, sits: false, tool: null }; }   // they let the party play
+        act.seat = null; act.sx = act.sz = 0; act.up = 0; F3.place(B.i, B.x, B.up, B.z, dt, look, act); const g = 1.5 * F3.tall(B.i); M.makeScale(g, 1, g * .8); M.setPosition(B.x, B.floor + .014, B.z); shade.setMatrixAt(shade.count++, M); }
       for (let i = 0; i < guests; i++) { const q = S[i]; if (!q) continue; const p = all[i], seen = q.f === W.f; let going = false;
         const close = seen ? party.find((m) => Math.hypot(m.x - q.x, m.y - q.z) < 1.5) : null;
         if (q.way.length) { const rise = seatOf(q) && q.k > 0 && q.from; if (rise) q.k = Math.max(0, q.k - dt * 2.4); if (!rise || q.k <= 0) { q.from = null; q.k = 0; const [cx, cy] = q.way[0], tx = cx + .5, tz = Di - cy - .5, d = Math.hypot(tx - q.x, tz - q.z), st = PACE * (p.kid ? 1.3 : 1) * dt, ahead = party.some((m) => Math.hypot(m.x - q.x - (tx - q.x) / (d || 1) * .5, m.y - q.z - (tz - q.z) / (d || 1) * .5) < .42);
@@ -166,6 +168,8 @@ export function peopleIndoors(I, W, { people, waiting = [], set, seed = 1, most 
         if (name) { const d = (q.d ??= {}); d.name = name; d.t = (q.t / lasts(name)) % 1; d.k = q.k; d.sits = SITS.has(name); d.tool = NEEDS[name] ? 'extra:' + NEEDS[name] : null; act.doing = d; }
         F3.place(i, q.x, 0, q.z, dt, look, act); if (!(sat && at.kind === 'bed')) { M.makeScale(1.5 * tall, 1, 1.2 * tall); M.setPosition(q.x + act.sx, .014, q.z + act.sz); shade.setMatrixAt(shade.count++, M); } }
       shade.instanceMatrix.needsUpdate = true; F3.end(); },
+    /** somebody of the party plays for the room from here ({ x, z }), or no longer does */
+    hear(at) { heard = at ?? band0; },
     /** whoever stands or sits nearest a spot on the party's floor */
     nearest(x, z, r = 1.35) { let best = null, bd = r; if (W.f === 0) for (const B of players) { const d = Math.hypot(B.x - x, B.z - z); if (d < bd) { bd = d; best = { person: all[B.i], look: F3.who(B.i), asleep: false }; } } for (let i = 0; i < guests; i++) { const q = S[i]; if (!q || q.f !== W.f) continue; const on = q.spot && q.k > .5 && seatOf(q) ? q.spot : q, d = Math.hypot(on.x - x, on.z - z); if (d < bd) { bd = d; best = { person: all[i], look: F3.who(i), asleep: q.doing === 'sleep' && !q.way.length }; } } return best; },
     inUse, spots, can: canReach,

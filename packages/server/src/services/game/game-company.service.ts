@@ -56,6 +56,7 @@ import {
   companyFromMetadata,
   gameCompanyNameClean,
   gameMemberGearWith,
+  gameMemberSongsWith,
   worldServiceOf,
   worldServiceCommand,
   worldServicePaid,
@@ -231,6 +232,14 @@ export const companyActionSchema = z.discriminatedUnion("action", [
       gear: z
         .object({ colors: z.partialRecord(z.enum(GAME_GEAR_PARTS), hexColor), plain: z.boolean().optional() })
         .strict(),
+    })
+    .strict(),
+  /** The song a member plays (game-music.ts): a file of the songs folder, "none" for made-up tunes, null for any that fits. */
+  z
+    .object({
+      action: z.literal("song"),
+      member: z.string().min(1).max(200),
+      song: z.string().min(1).max(400).nullable(),
     })
     .strict(),
   z
@@ -1352,6 +1361,12 @@ export function createGameCompany(db: DB) {
     if (action.action === "gear") {
       await chats.patchMetadata(chatId, (meta) => ({
         gameMemberGear: gameMemberGearWith(meta, action.member, action.gear),
+      }));
+      return { saved: true };
+    }
+    if (action.action === "song") {
+      await chats.patchMetadata(chatId, (meta) => ({
+        gameMemberSongs: gameMemberSongsWith(meta, action.member, action.song),
       }));
       return { saved: true };
     }

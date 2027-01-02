@@ -30,7 +30,7 @@ export function pastimes({ count, who, seats = [] }) {
     /** x, z: where they stand; going: they walk. place: the seat they came for, if any. at: (j) -> [x, z] of another one who stands,
      *  or null. near: who stands close by. party: the party member next to them, or null. music: [x, z] of someone playing nearby. Returns
      *  what to draw (see Crowd.put), where to draw it, and the point they look at. */
-    of(i, dt, { x, z, going, place, at, near, party, music, evening, work }) {
+    of(i, dt, { x, z, going, place, at, near, party, music, dance, evening, work }) {
       const p = P[i], w = who(i), o = p.out; o.doing = null; o.sx = o.sz = 0; o.seat = null; o.look = null;
       if (going) { if (p.name && !p.own) { leave(i); p.name = null; } p.k = 0; return o; }
       p.wait -= dt; p.greet -= dt;
@@ -45,7 +45,7 @@ export function pastimes({ count, who, seats = [] }) {
         else if (party) start(p, null);
         else if (work && !w.kid) { const r = hash(i, Math.floor(clock / 8 + hash(i, 8) * 3)); p.face = [work[0], work[1]];   // scavenging: pry, dig, sift; one in eight keeps watch, looking out
           if (r < .12) { p.face = [x * 2 - work[0], z * 2 - work[1]]; start(p, null); } else start(p, r < .48 ? 'salvage' : r < .72 && !w.skirted ? 'squat' : 'hoe'); }
-        else if (music && !w.kid) { p.face = music; const r = hash(i, Math.floor(clock / 14)); start(p, r < .3 ? 'dance' : r < .75 ? 'clap' : 'listen'); }
+        else if (music && !w.kid) { p.face = music; const r = hash(i, Math.floor(clock / 14)); start(p, dance || r < .3 ? 'dance' : r < .75 ? 'clap' : 'listen'); }
         else if (mate >= 0) { const speaks = (both + (i < mate ? 1 : 0)) % 2, r = hash(i + both * 7, 3); start(p, w.kid && r < .4 ? 'hop' : speaks ? (r < .5 ? 'talk' : 'tell') : r < .22 ? 'laugh' : 'listen'); }
         else start(p, alone(i, w, evening, Math.floor(clock / 19 + hash(i, 4)))); }
       p.k = p.name ? Math.min(1, p.k + dt * 2.4) : 0; p.t += dt;

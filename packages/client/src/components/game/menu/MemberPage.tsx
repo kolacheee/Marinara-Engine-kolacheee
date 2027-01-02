@@ -17,6 +17,7 @@ import { useGameMenuStore } from "../../../stores/game-menu.store";
 import { useGameModeStore } from "../../../stores/game-mode.store";
 import { MemberGearColors } from "../GearColors";
 import { lifeSkillRows, LIFE_SKILL_GROUPS, useLifeSkillPerkWords } from "../LifeSkillsPanel";
+import { MemberSong } from "../MemberSong";
 import { MarinaraClassSheet } from "../MarinaraClassSheet";
 import { usePartySpriteSheets, usePartyWalkers } from "../PartySpriteArt";
 import type { GameMenuCard, GameMenuMember, StoredMenuCard } from "./game-menu-types";
@@ -166,6 +167,7 @@ export function MemberPage({
               )}
             </section>
             <MemberGearColors chatId={chatId} name={member.name} sheet={sheet} />
+            <MemberSong chatId={chatId} name={member.name} />
           </>
         ) : page === "skills" ? (
           <>

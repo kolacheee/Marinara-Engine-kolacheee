@@ -42,7 +42,8 @@ import { buildRails, railTraffic } from './town-rails.js';
 import { buildShell, buildCross, buildTenter } from './shell3d.js';
 import { has3dFolk, townFolk } from './folk3d/town-folk.js';
 import { pastimes } from './folk3d/pastimes.js';
-import { bandIn, bandPlace, musicStyle, playsAt, streetActs } from './folk3d/music.js';
+import { audience, bandIn, bandPlace, feastAct, lineUp, musicStyle, playsAt, streetActs } from './folk3d/music.js';
+import { PLAYING, setPlaying } from './folk3d/work.js';
 import { playing as playedWith } from './folk3d/instruments.js';
 import { blockAt, roundOf, stayAt } from './rounds.js';
 import { peopleIndoors } from './indoors.js';
@@ -2741,10 +2742,31 @@ function* raiseWorld(spec, day, season, arriveAt) {
     if (has3dFolk(FOLK)) for (const s of seatsAt) { if ((HOLD && !HOLD.inside(s.x, s.z)) || HOUSES.some((h) => h.door && Math.hypot(h.door[0] - s.x, h.door[1] - s.z) < .7)) continue; const before = PL.length, p = addP(s.x + s.tx * .55, s.z + s.tz * .55, 'square'); if (p < 0) continue; const Q = PL[p]; if (Math.hypot(Q.x - s.x, Q.y - s.z) > 1.25) { PL.length = before; continue; } Q.seat = s; }
     // street musicians: each act has the clearest bit of a square, kept free of everyone else's spots, and a half circle to hear it from
     const quiet = XK?.name === 'fallen' || !!S.siege || !!S.alone || !!HOLD, mrnd = rngOf(seed * 577 + 9);
+    // a festival's band on a stage of its own, as near the middle of the square as there is room for it and for dancing in front (the owner, 2027-01-02)
+    const feast = (S.feast || S.fair) && has3dFolk(FOLK) && !quiet ? (() => { const open = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && free[I(x, y)] && (at(x, y) === 'square' || at(x, y) === 'quay');
+      // what stands on the square (a cross, a well, stalls, benches) is not in the way of the stage or of those who watch
+      const bare = (x, y) => open(x, y) && !solids.some((b) => b[0] < x + .95 && b[2] > x + .05 && b[1] < y + .95 && b[3] > y + .05) && !stallSpots.some(([a, b]) => Math.hypot(a - x - .5, b - y - .5) < 1) && !seatsAt.some((t) => Math.hypot(t.x - x - .5, t.z - y - .5) < .8);
+      for (const [w, need] of [[5, 2.9], [4, 2.7], [3, 2.7], [4, 2], [3, 1.6]]) { let best = null; for (const [x, y] of sqCells) { let ok = true, room = 0; for (let j = 0; j < 2 && ok; j++) for (let i = 0; i < w && ok; i++) if (!bare(x + i, y + j)) ok = false; if (!ok) continue; for (let j = 2; j < 6; j++) for (let i = -1; i <= w; i++) if (bare(x + i, y + j)) room += j < 4 && i >= 0 && i < w ? 1.5 : 1; if (room < (w + 2) * need) continue;
+          if (HOUSES.some((h) => h.door && h.door[0] > x - 1.4 && h.door[0] < x + w + 1.4 && h.door[1] > y - 1.6 && h.door[1] < y + 3.2)) continue; if (P.start && Math.abs(P.start[0] - x - w / 2) < w / 2 + 1 && Math.abs(P.start[1] - y) < 4) continue;
+          const s = room * .35 - Math.hypot(x + w / 2 - midSq[0], y + 1 - midSq[1]) * .6; if (!best || s > best[2]) best = [x, y, s]; } if (best) return { x: best[0] + w / 2, y: best[1] + 1, w, x0: best[0], y0: best[1] }; } return null; })() : null;
+    if (feast) { for (let j = 0; j < 2; j++) for (let i = 0; i < feast.w; i++) { const c = I(feast.x0 + i, feast.y0 + j); free[c] = 0; blockedCell.add(c); }
+      const g = new THREE.Group(), H = .42, w = feast.w - .1, d = 1.86, put = (k, sx, sy, sz, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), Mt[k] ?? Mt.wood); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = m.receiveShadow = true; g.add(m); return m; }, CL = ['cloth_red', 'cloth_ochre', 'cloth_teal', 'cloth_green', 'cloth_linen'];
+      put('wood', w, .07, d, 0, H - .035, 0); for (let i = 0; i <= feast.w; i++) for (const z of [-.86, .86]) put('beam', .09, H, .09, -w / 2 + .05 + i * (w - .1) / feast.w, H / 2, z); put('beam', w, .08, .06, 0, H - .1, d / 2 - .02); put('beam', .1, .08, d, -w / 2 + .05, H - .1, 0); put('beam', .1, .08, d, w / 2 - .05, H - .1, 0);
+      for (let i = 0, n = feast.w * 3; i < n; i++) put(CL[i % 2 ? 4 : seed % 4], w / n, H - .1, .02, -w / 2 + (i + .5) * w / n, (H - .1) / 2, d / 2 + .02);   // a striped cloth round the front
+      for (const s of [-1, 1]) { put('beam', .1, 2.5, .1, s * (w / 2 - .08), H + 1.25, -d / 2 + .1); put('beam', .1, 2.1, .1, s * (w / 2 - .08), H + 1.05, -.1); put('beam', .07, .07, .95, s * (w / 2 - .08), H + 2.3, -.45, .42); }
+      { const n = feast.w * 2; for (let i = 0; i < n; i++) { const m = put(CL[i % 2 ? 4 : seed % 4], w / n + .01, .03, 1.15, -w / 2 + (i + .5) * w / n, H + 2.36, -.4, .36); m.castShadow = true; put(CL[i % 2 ? 4 : seed % 4], w / n, .2, .02, -w / 2 + (i + .5) * w / n, H + 2.1, .16); } }   // an awning over the back row
+      put('wood', w - .25, .26, .78, 0, H + .13, -.5); put('beam', w - .25, .05, .03, 0, H + .24, -.1);   // the back row stands higher
+      put('beam', .7, H * .5, .3, w / 2 - .6, H * .25, d / 2 + .2);   // a step up at the side
+      for (const s of [-1, 1]) put('lamp', .16, .22, .16, s * (w / 2 - .08), H + 1.75, .06); if (!day) { addLight(feast.x, H + 2, feast.y + .3, 6, 7, LC, 2); addLight(feast.x, 2.6, feast.y + 3, 3.6, 7, LC, 1); }
+      g.position.set(feast.x, hAt(feast.x, feast.y), feast.y); scene.add(g); }
+    const feastBand = feast && (() => { const act = feastAct(MUSIC, (seed % 997) / 997), rows = lineUp(act, feast.w - .5), per = rows.length / 2, players = rows.map((q) => { const aside = q.back === .5 ? 0 : (q.back ? .5 : -.5) * Math.min(.62, (feast.w - 1) / per / 2), x = feast.x + q.x * .9 + aside, y = feast.y + (q.back === .5 ? .1 : q.back ? -.48 : .42); return { k: q.k, x, y, up: q.back === 1 ? .68 : .42, face: [x, y + 9] }; });
+      return { id: 'feast', x: feast.x, y: feast.y, r: 1.1, act, style: MUSIC, players, ears: [], from: 11, to: 24, up: .42, feast: true, seed: Math.floor((seed * 7919) % 1e9) }; })();
     const acts = !has3dFolk(FOLK) || quiet ? [] : streetActs({ cells: sqCells, n: houseInfo.filter((h) => !h.empty).length * 4, style: MUSIC, rnd: mrnd, clear: (x, y) => { let d = 3; for (const [a, b] of stallSpots) d = Math.min(d, Math.hypot(a - x, b - y) - .5); for (const t of seatsAt) d = Math.min(d, Math.hypot(t.x - x, t.z - y) - .2);
       for (const b of solids) d = Math.min(d, Math.hypot(Math.max(b[0], Math.min(x, b[2])) - x, Math.max(b[1], Math.min(y, b[3])) - y)); for (const h of HOUSES) if (h.door) d = Math.min(d, Math.hypot(h.door[0] - x, h.door[1] - y) - .6); if (d < .9) return d;
       for (let yy = Math.floor(y - 3); yy <= y + 3; yy++) for (let xx = Math.floor(x - 3); xx <= x + 3; xx++) if (xx < 0 || yy < 0 || xx >= MW || yy >= MH || !free[I(xx, yy)] || (at(xx, yy) !== 'square' && at(xx, yy) !== 'quay')) d = Math.min(d, Math.hypot(Math.max(xx, Math.min(x, xx + 1)) - x, Math.max(yy, Math.min(y, yy + 1)) - y)); return d; } });
-    for (const A of acts) { for (const Q of PL) if (Q.kind === 'square' && !Q.seat && Math.hypot(Q.x - A.x, Q.y - A.y) < A.r + 1.9) Q.kind = 'gone';
+    // one band at a time near the stage
+    if (feastBand) { for (let i = acts.length - 1; i >= 0; i--) if (Math.hypot(acts[i].x - feast.x, acts[i].y - feast.y) < 12) acts.splice(i, 1); acts.push(feastBand); }
+    for (const A of acts) { for (const Q of PL) if (Q.kind === 'square' && !Q.seat && Math.hypot(Q.x - A.x, Q.y - A.y) < A.r + (A.feast ? 4.4 : 1.9)) Q.kind = 'gone';
       for (const [x, y] of A.ears) { const c = [Math.floor(x), Math.floor(y)]; if (!free[I(...c)] || at(...c) !== 'square' && at(...c) !== 'quay' || hits(x, y, .26)) continue; const p = addP(x, y, 'square'); if (p >= 0) PL[p].hears = A; } }
     const idx = (kind) => PL.map((p, i) => i).filter((i) => PL[i].kind === kind);
     const homes = PL.map((p, i) => i).filter((i) => PL[i].kind === 'home' || PL[i].kind === 'shop' || PL[i].kind === 'camp'), shops = idx('shop'), inns = idx('inn'), squares = idx('square'), publics = PL.map((p, i) => i).filter((i) => PL[i].kind === 'civic' || PL[i].kind === 'temple' || PL[i].kind === 'school'), gates = [];
@@ -2812,15 +2834,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const st = new Uint8Array(n), at0 = new Int32Array(n), dest = new Int32Array(n), until = new Float32Array(n), errand = new Uint8Array(n);
     const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n), wk = new Uint8Array(n), hauled = new Uint8Array(n), wt = new Int32Array(n), wx = new Float32Array(n), wy = new Float32Array(n);
     const row = new Uint8Array(n);   // which side of them shows: front, side, back
-    const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp' || PL[p].kind === 'gate' || PL[p].kind === 'ruin' || PL[p].kind === 'plot');
+    const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'gig' || PL[p].kind === 'camp' || PL[p].kind === 'gate' || PL[p].kind === 'ruin' || PL[p].kind === 'plot');
     // a spot out of doors holds four at most, a seat two: whoever finds it full takes the nearest with room, or goes in at
     // home (Sonnet post-apocalyptic playtest, 2026-12-25: eight people stood on one spot of a small square)
-    const load = new Int16Array(PL.length), planned = new Int32Array(n).fill(-1), given = new Int32Array(n).fill(-1);
+    const load = new Int16Array(PL.length + 64), planned = new Int32Array(n).fill(-1), given = new Int32Array(n).fill(-1);
     const hasRoom = (p) => (PL[p].kind !== 'square' && PL[p].kind !== 'gate' && PL[p].kind !== 'ruin') || load[p] < (PL[p].hears ? 1 : PL[p].seat ? 2 : PL[p].kind === 'gate' || PL[p].kind === 'ruin' ? 3 : 4);   // a heap's side three pickers at most: the rest try the next heap   // a gate too: six people packed the arch round the party (playtest, 2026-12-25)
     const spotOf = (i, p, fresh) => { if (p < 0 || (PL[p].kind !== 'square' && PL[p].kind !== 'gate' && PL[p].kind !== 'ruin')) { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
       planned[i] = p; given[i] = (!fresh && at0[i] === p) || hasRoom(p) ? p : PL[p].kind === 'ruin' ? nearOf(P_home[i], 'ruin').find((q) => hasRoom(q) && reach(P_home[i], q)) ?? p : nearOf(P_home[i], 'square').find(hasRoom) ?? squares.find((q) => !PL[q].seat && hasRoom(q) && reach(P_home[i], q)) ?? P_home[i]; load[given[i]]++; return given[i]; };
     // one at a time through a door (Sonnet company playtest, 2026-12-25: some twenty people in a heap on a doorstep)
-    const held = new Float32Array(n), cameOut = new Float32Array(PL.length).fill(-9), doorBusy = (i) => st[i] === ST_IN && clockC - cameOut[at0[i]] < .9;
+    const held = new Float32Array(n), cameOut = new Float32Array(PL.length + 64).fill(-9), doorBusy = (i) => st[i] === ST_IN && clockC - cameOut[at0[i]] < .9;
     const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; cameOut[at0[i]] = clockC; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
     // nobody stands in a stall, a bench or a barrel: a spot of theirs that lies in one moves to the nearest side of it
     // (Sonnet wuxia playtest, 2026-12-23: shoppers stood inside the market stalls)
@@ -2833,7 +2855,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!free[I(x, y)] || (HOLD && !HOLD.inside(x, y))) continue; const k = at(x, y); if (k === 'field') fieldsC.push([x, y]); else if (k === 'quay' || k === 'pier') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (WET.has(at(x + dx, y + dy))) { edge.push([x, y, dx, dy]); break; } }
       if (FOLK !== 'space' && FOLK !== 'cyber') for (const [x, y] of take(fieldsC, Math.min(9, Math.ceil(fieldsC.length / 40)))) { const a = rc() * 6.28; extras.push({ x: x + .5, y: y + .5, from: 6.5, to: 18, own: { name: 'hoe', face: [x + .5 + Math.sin(a) * 9, y + .5 + Math.cos(a) * 9] } }); }
       for (const [x, y, dx, dy] of take(edge, Math.min(4, Math.ceil(edge.length / 12)))) { const s = { x: x + .5 + dx * .36, z: y + .5 + dy * .36, h: .02, tx: dx, tz: dy }; extras.push({ x: x + .5, y: y + .5, from: 5, to: 20, own: { name: 'fish', seat: s } }); }
-      for (const A of acts) for (const q of A.players) { const d = playedWith(q.k); extras.push({ x: q.x, y: q.y, from: A.from, to: A.to, plays: q.k, act: A, own: { ...d, face: q.face } }); } }
+      for (const A of acts) for (const q of A.players) { const d = playedWith(q.k); extras.push({ x: q.x, y: q.y, up: q.up ?? A.up, from: A.from, to: A.to, plays: q.k, act: A, own: { ...d, face: q.face } }); } }
     if (S.alone) extras.length = 0;
     yield;
     // the settings with 3D people: residents first, then those who stand at the stalls and gates
@@ -2848,6 +2870,19 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (let i = 0; i < n; i++) { ox[i] = (rc() - .5) * .9; oy[i] = (rc() - .5) * .9; ph[i] = rc() * 6.28; face[i] = rc() < .5 ? 1 : -1; row[i] = rc() < .6 ? 0 : 1; }
     yield;
     settle(S.hour);
+    // ---- an audience: townsfolk nearby come over to whoever plays and stay until it is over (a festival's stage, the party performing)
+    const gigs = [], called = new Map();   // called: resident -> the place they were called to
+    const calls = (i) => P_role[i] !== 2 && P_job[i] !== 'watch' && P_job[i] !== 'keeper' && P_job[i] !== 'tavern' && !called.has(i) && PL[at0[i]]?.kind !== 'ruin';
+    const openGig = (G, spots) => { G.spots = []; for (const q of spots) { const c = nearFree(q.x, q.y); if (c !== I(Math.floor(q.x), Math.floor(q.y)) || hits(q.x, q.y, .22) || seatsAt.some((t) => Math.hypot(t.x - q.x, t.z - q.y) < .75)) continue; let p = PL.findIndex((Q) => Q.kind === 'gig' && !Q.used); if (p < 0) { if (PL.length >= load.length) break; p = PL.push({ kind: 'gig' }) - 1; } Object.assign(PL[p], { x: q.x, y: q.y, c, kind: 'gig', used: true, dance: !!q.dance }); G.spots.push(p); } gigs.push(G); };
+    const shutGig = (G) => { gigs.splice(gigs.indexOf(G), 1); for (const p of G.spots) PL[p].used = false; for (const [i, p] of called) if (G.spots.includes(p)) { called.delete(i); stay[i] = clockC + rc() * 5; } };
+    /** calls the nearest people to the places still free; now: they are there already */
+    const fillGig = (G, count, now) => { for (const p of G.spots) { if (count <= 0) break; let taken = false; for (const v of called.values()) if (v === p) { taken = true; break; } if (taken) continue; let best = -1, bd = 26; for (let i = 0; i < n; i++) { if (!calls(i)) continue; const inside = st[i] === ST_IN, x = inside ? PL[at0[i]].x : ax[i], y = inside ? PL[at0[i]].y : ay[i], d = Math.hypot(x - PL[p].x, y - PL[p].y) + (inside ? 7 : 0); if (d < bd && field(PL[p].c)[cellOfs(x, y)] >= 0) { bd = d; best = i; } }
+        if (best < 0) return; called.set(best, p); count--; if (now) { at0[best] = p; ax[best] = PL[p].x; ay[best] = PL[p].y; st[best] = ST_STAND; stay[best] = 1e9; } } };
+    const cellOfs = (x, y) => I(Math.min(MW - 1, Math.max(0, Math.floor(x))), Math.min(MH - 1, Math.max(0, Math.floor(y))));
+    const feastGig = feastBand && { x: feast.x, y: feast.y, r: 4.6, act: feastBand, spots: [] };
+    if (feastGig) { openGig(feastGig, audience(feast.x, feast.y + .4, .9, { dance: Math.min(8, Math.round(n / 14)), most: Math.min(16, Math.round(n / 9)) })); if (S.hour >= feastBand.from && S.hour < feastBand.to) fillGig(feastGig, 99, true); }
+    /** the party plays at x, y: people come over to listen; null: it is over */
+    let partyGig = null; const gather = (at, count) => { if (partyGig) { shutGig(partyGig); partyGig = null; } if (!at) return; partyGig = { x: at.x, y: at.y, r: 3.4, spots: [] }; openGig(partyGig, audience(at.x, at.y, .95, { most: count })); fillGig(partyGig, 99, false); };
     const PT = F3 ? pastimes({ count: n + folk.length + extras.length, who: F3.who, seats: seatsAt }) : null, standsAt = (j) => (j < n && st[j] === ST_STAND ? [ax[j], ay[j]] : null), close = [], ask = { at: standsAt, near: close };
     extras.forEach((E, k) => PT.set(n + folk.length + k, E.own)); folk.forEach((C, k) => { if (C.stall) PT.set(n + k, { name: 'offer', face: [C.pos.x + 4, C.pos.y + 1.5] }); });
     yield;
@@ -2858,12 +2893,14 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // a stall stands open by day (the night market's far into the night); its keeper goes home when nobody is looking
     const stallHours = (hour) => (hour >= 6.8 && hour < (XK?.neon ? 24 : XK ? 20.5 : 18.6)) || (XK?.neon && hour < 3), stallOpen = (C, hour, partyPos) => { const open = stallHours(hour); if (open || C.shut === undefined || partyPos.every((p) => Math.hypot(p.x - C.pos.x, p.y - C.pos.y) > 11)) C.shut = !open; return !C.shut; };
     const cellOf = (x, y) => I(Math.min(MW - 1, Math.max(0, Math.floor(x))), Math.min(MH - 1, Math.max(0, Math.floor(y))));
-    const update = (dt, partyPos, hour) => { clockC += dt; if ((S.dayNo ?? 0) !== dayNo) { dayNo = S.dayNo ?? 0; days.fill(null); }
-      { const jump = Math.abs(((hour - lastHour + 36) % 24) - 12); if (jump > .75) settle(hour); else lastHour = hour; } F3?.begin(F3.group.parent?.parent ? cam : null); PT?.tick(dt); const on = acts.filter((A) => hour >= A.from && hour < A.to); HB.fill(-1); load.fill(0); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { load[st[i] === ST_WALK ? dest[i] : at0[i]]++; const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }
+    let gigT = 0; const update = (dt, partyPos, hour) => { clockC += dt; if ((S.dayNo ?? 0) !== dayNo) { dayNo = S.dayNo ?? 0; days.fill(null); }
+      { const jump = Math.abs(((hour - lastHour + 36) % 24) - 12); if (jump > .75) settle(hour); else lastHour = hour; } F3?.begin(F3.group.parent?.parent ? cam : null); PT?.tick(dt); const on = acts.filter((A) => hour >= A.from && hour < A.to); if (gigs.length && (gigT -= dt) < 0) { gigT = 1.2; if (feastGig) { const plays = on.includes(feastBand); if (plays) fillGig(feastGig, 2, false); else if (called.size) for (const [i, p] of called) if (feastGig.spots.includes(p)) { called.delete(i); stay[i] = clockC; } } if (partyGig) fillGig(partyGig, 2, false); } HB.fill(-1); load.fill(0); for (let i = 0; i < n; i++) if (st[i] !== ST_IN) { load[st[i] === ST_WALK ? dest[i] : at0[i]]++; const c = cellOf(ax[i], ay[i]); NX[i] = HB[c]; HB[c] = i; }
       outside = 0;
       for (let i = 0; i < n; i++) { let moving = false;
         // the schedule: a few people a frame look at the clock (cheap), everyone within about a second
-        if (((i + Math.floor(clockC * 60)) & 63) === 0 || st[i] === ST_STAND) {
+        const call = called.size ? called.get(i) : undefined;
+        if (call !== undefined) { if (st[i] === ST_WALK ? dest[i] !== call : at0[i] !== call) { goTo(i, call); if (st[i] !== ST_WALK) called.delete(i); } }
+        else if (((i + Math.floor(clockC * 60)) & 63) === 0 || st[i] === ST_STAND) {
           const B = blockAt(dayOf(i), hour); let go = false;
           if (B !== plan[i]) { plan[i] = B; sk[i] = 0; go = true; } else if (st[i] !== ST_WALK && B.stops.length > 1 && clockC >= stay[i]) { sk[i] = (sk[i] + 1) % B.stops.length; go = true; }
           const w = spotOf(i, wantStop(i, B).p); if (go && st[i] !== ST_WALK && w === at0[i]) stay[i] = clockC + stayAt(wantStop(i, B), rc()); else if (w >= 0 && st[i] !== ST_WALK && w !== at0[i] && !doorBusy(i)) { goTo(i, w); if (st[i] !== ST_WALK) { at0[i] = w; stay[i] = clockC + 20; } } else if (go && w >= 0 && st[i] === ST_WALK && dest[i] !== w && field(PL[w].c)[cellOf(ax[i], ay[i])] >= 0) dest[i] = w; }
@@ -2904,7 +2941,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         outside++;
         if (F3) { const gy = hAt(ax[i], ay[i]), s = F3.tall(i); let look = null; for (const p of partyPos) if (Math.hypot(ax[i] - p.x, ay[i] - p.y) < 1.4) { look = p; break; }   // they look at whoever steps up to them
           close.length = 0; if (st[i] === ST_STAND && PT.P[i].wait <= dt) { const cx = Math.floor(ax[i]), cy = Math.floor(ay[i]); for (let yy = Math.max(0, cy - 2); yy <= Math.min(MH - 1, cy + 2); yy++) for (let xx = Math.max(0, cx - 2); xx <= Math.min(MW - 1, cx + 2); xx++) for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) if (j !== i && st[j] === ST_STAND) close.push(j); }
-          ask.x = ax[i]; ask.z = ay[i]; ask.going = st[i] !== ST_STAND || wk[i] === 1; ask.work = st[i] === ST_STAND ? PL[at0[i]]?.work ?? null : null; ask.place = PL[at0[i]].seat; ask.party = look; ask.evening = hour >= 18; ask.music = null; for (const A of on) if (Math.hypot(ax[i] - A.x, ay[i] - A.y) < A.r + 2.6) { ask.music = [A.x, A.y]; break; }
+          ask.x = ax[i]; ask.z = ay[i]; ask.going = st[i] !== ST_STAND || wk[i] === 1; ask.work = st[i] === ST_STAND ? PL[at0[i]]?.work ?? null : null; ask.place = PL[at0[i]].seat; ask.party = look; ask.evening = hour >= 18; ask.music = null; for (const A of on) if (Math.hypot(ax[i] - A.x, ay[i] - A.y) < A.r + 2.6) { ask.music = [A.x, A.y]; break; } for (const G of gigs) if (Math.hypot(ax[i] - G.x, ay[i] - G.y) < G.r + 1.4 && (!G.act || on.includes(G.act))) ask.music = [G.x, G.y]; ask.dance = st[i] === ST_STAND && !!PL[at0[i]]?.dance;
           const act = PT.of(i, dt, ask); act.load = st[i] === ST_WALK && hauled[i] === 1; F3.place(i, ax[i], gy, ay[i], dt, act.look ?? look, act); Pv.set(ax[i] + act.sx, .012 + gy, ay[i] + act.sz); Sv.set(1.5 * s, 1, 1.2 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); continue; }
         FK.pose(i, moving ? 3 + Math.floor(clockC * 6.5 * P_spd[i] + ph[i]) % 4 : (clockC * .9 + ph[i] * 3) % 4 < .16 ? 2 : Math.floor(clockC * 1.3 + ph[i]) % 2, row[i], row[i] === 1 && face[i] < 0 ? 1 : 0);
         if (hiddenAt(ax[i], ay[i])) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
@@ -2912,7 +2949,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         const gy = hAt(ax[i], ay[i]); Pv.set(ax[i], hgt * s / 2 - 1 / 32 + gy, ay[i] + .05); Sv.set(s, s, s); M.compose(Pv, Q, Sv); mesh.setMatrixAt(i, M);
         Pv.set(ax[i], .012 + gy, ay[i] + .07); Sv.set(1.5 * s, 1, .9 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); }
       if (F3) { folk.forEach((C, k) => { if (C.stall && !stallOpen(C, hour, partyPos)) return; const near = partyPos.find((p) => Math.hypot(C.pos.x - p.x, C.pos.y - p.y) < 1.8); F3.place(n + k, C.pos.x, hAt(C.pos.x, C.pos.y), C.pos.y, dt, near, C.stall ? PT.of(n + k, dt, { going: false }) : null); });
-        extras.forEach((E, k) => { if (hour < E.from || hour >= E.to) return; const act = PT.of(n + folk.length + k, dt, { x: E.x, z: E.y, going: false }); F3.place(n + folk.length + k, E.x, hAt(E.x, E.y), E.y, dt, act.look, act); }); F3.end(); }
+        extras.forEach((E, k) => { if (hour < E.from || hour >= E.to) return; const act = PT.of(n + folk.length + k, dt, { x: E.x, z: E.y, going: false }); F3.place(n + folk.length + k, E.x, (E.up ? hAt(E.act.x, E.act.y) + E.up : hAt(E.x, E.y)), E.y, dt, act.look, act); }); F3.end(); }
       else { mesh.instanceMatrix.needsUpdate = true; FK.flush(); }
       blobs.instanceMatrix.needsUpdate = true; };
     update(0, [], S.hour);
@@ -2941,7 +2978,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (let k = 0; k < count; k++) { const i = pickOne(hands + k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: P_job[i], doing, staff: false, lives: false, brief: false }); }
       return { here, due: [] }; };
     const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
-    return { troubleAt, inside, visitors, peopleOf, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, musician, pastimes: PT, extras, acts, seats: seatsAt, HOUSES };
+    return { troubleAt, inside, visitors, peopleOf, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, musician, gather, pastimes: PT, extras, acts, seats: seatsAt, HOUSES };
   })();
   // a scavenging party pinned down in the ruins: a few of the dead close round it, between it and whoever comes to help
   if (HOLD && !ED && !opts.mood && crowd.troubleAt) { const [tx, ty] = crowd.troubleAt, r2 = rngOf(seed * 613 + (S.dayNo ?? 0));
@@ -3555,10 +3592,17 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   wxP.obj.geometry.attributes.position.needsUpdate = true; }
 /** Who is heard from where the party is: the street's acts, or the musicians of the room. Told about five times a second. */
 let heardT = 0, heardAny = false;
-function hearMusic(dt) { heardT -= dt; if (heardT > 0 || !opts.onMusic) return; heardT = .2; const list = [];
+/** The party performs (Hd2dTownApi.perform): { players: [{ i, k }], id } while it does. They stand where they are until it is over. */
+let GIG = null, gigNo = 0;
+function perform(players, crowd) { PLAYING.evening = false; if (!players?.length || !partySheets) { if (GIG) { world?.crowd?.gather?.(null); IN?.folk?.hear?.(null); } GIG = null; setPlaying(null); return false; }
+  const W = IN ? IN.W : world, L = W?.lead; if (!L) return false; GIG = { players, id: 'perform' + ++gigNo }; keys.clear(); L.queue = []; setPlaying(players.map((q) => ({ sheet: partySheets[q.i], k: q.k })));
+  if (IN) IN.folk?.hear?.({ x: L.pos.x, z: L.pos.y }); else world.crowd?.gather?.({ x: L.pos.x, y: L.pos.y }, Math.max(2, Math.min(16, crowd || 8))); heardT = 0; return true; }
+function hearMusic(dt) { heardT -= dt; if (heardT > 0) return; heardT = .2; PLAYING.evening = !!IN?.h?.owned && !IN.band && (S.hour >= 18 || S.hour < 2); if (!opts.onMusic) return; const list = [];
+  if (GIG) { opts.onMusic([{ id: GIG.id, place: 'party', party: GIG.players[0].i, style: MUSIC, act: GIG.players.map((q) => q.k), seed: 7 + gigNo, level: .95, pan: 0, indoors: !!IN, fresh: true }]); heardAny = true; return; }
   if (IN) { const B = IN.band, L = IN.W.lead?.pos; if (B && L) { const d = Math.hypot(B.x - L.x, B.z - L.y); list.push({ id: B.id, place: ['stage', 'booth'].includes(IN.music?.kind) ? 'stage' : 'tavern', style: B.style, act: B.act, seed: B.seed, level: Math.max(.3, Math.min(1, 1.15 - d / 16)) * ((IN.W.f ?? 0) === 0 ? 1 : .45), pan: (B.x - L.x) / 9, indoors: true }); } }
   else if (world?.lead) { const L = world.lead.pos; for (const A of world.crowd?.acts || []) { if (S.hour < A.from || S.hour >= A.to) continue; const level = Math.min(1, 1.18 - Math.hypot(A.x - L.x, A.y - L.y) / 13); if (level > 0) list.push({ id: A.id, place: 'street', style: A.style, act: A.act, seed: A.seed, level, pan: (A.x - L.x) / 8 }); } }
-  if (!list.length) (IN ? IN.W : world)?.party?.forEach((C, i) => { const k = C.body?.playing; if (k && C.m.visible !== false) list.push({ id: 'party' + i + k, style: MUSIC, act: [k], seed: 40 + i, level: .7, pan: 0, indoors: !!IN, fresh: true }); });
+  if (!list.length) { const own = []; (IN ? IN.W : world)?.party?.forEach((C, i) => { const k = C.body?.playing; if (k && C.m.visible !== false) own.push({ i, k }); });   // those of the party who play at once play together
+    if (own.length) list.push({ id: 'party' + own.map((q) => q.i + q.k).join(), place: 'party', party: own[0].i, style: MUSIC, act: own.map((q) => q.k), seed: 40 + own[0].i, level: .7, pan: 0, indoors: !!IN, fresh: true }); }
   if (list.length || heardAny) opts.onMusic(list); heardAny = list.length > 0; }
 function tick(dt, force) {
   if (world && !IN && !ED) promptOutdoors();
@@ -3566,6 +3610,7 @@ function tick(dt, force) {
   const W = world, L = W.lead;
   for (const N of worlds.values()) { if (N === W) { N.root.visible = true; continue; } const ox = (N.gx - AC.x) * MW, oz = (N.gy - AC.y) * MH, rx = Math.max(ox - L.pos.x, 0, L.pos.x - ox - MW), rz = Math.max(oz - L.pos.y, 0, L.pos.y - oz - MH);
     N.root.visible = Math.hypot(rx, rz * 1.4) < 34; if (N.root.visible && dt > 0) N.crowd.update(Math.min(dt, .05), [], S.hour); }
+  if (GIG) { keys.clear(); L.queue = []; W.goIn = null; }
   let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   const ox0 = L.pos.x, oy0 = L.pos.y;
   if (vx || vy) { L.queue = []; const n = Math.hypot(vx, vy), st = SPEED * (ED ? 3 * zEff : 1) * dt / n, x0 = L.pos.x, y0 = L.pos.y; const nx = L.pos.x + vx * st; if (!HITS(W, nx, L.pos.y)) L.pos.x = nx; const ny = L.pos.y + vy * st; if (!HITS(W, L.pos.x, ny)) L.pos.y = ny; if (ED) edStay();
@@ -3742,7 +3787,7 @@ function talkNear() { const W = world; if (!W || !W.lead) return null; const met
   if (met && !(best && best.kind !== 'person' && bd < .8)) return { ...met, where: here() };   // somebody of the story before a stranger, but not at a stall's very counter
   // a passer-by strolling past a stall doesn't take its place: they must stand well closer
   const c = W.crowd?.nearest?.(L.x, L.y, Math.min(best && best.kind !== 'person' ? bd - .6 : bd, 1.1)); if (c) best = { kind: c.kid ? 'child' : 'person', job: c.job, doing: c.doing, looks: c.looks, where: here(), ...(W.hold && { group: W.hold.groupAt(c.hx ?? L.x, c.hy ?? L.y) ?? 'living alone out in the dead streets' }) };
-  { const m = W.crowd?.musician?.(L.x, L.y, c ? Math.min(c.d, 1.3) : Math.min(bd, 1.3), S.hour); if (m) best = { kind: 'person', job: m.job, plays: m.plays, looks: m.looks, where: here() }; }
+  { const m = W.crowd?.musician?.(L.x, L.y, c ? Math.min(c.d, 1.7) : Math.min(bd, 1.7), S.hour); if (m) best = { kind: 'person', job: m.job, plays: m.plays, looks: m.looks, where: here() }; }
   return best; }
 const doorsHere = () => [...(world.P.HOUSES || []), world.P.CHURCH, world.P.GUILD, ...(world.P.GATES || []), ...(world.P.WORKS || []), ...(world.P.BENTRY || [])];
 /** The door within reach. Of two doors at one corner of a street, the one the party stands in front of (Sonnet builders, 2026-12-31). */
@@ -3898,7 +3943,7 @@ function leaveHouse() { if (BM) { restore(IN.pl, BM.start); ghostDrop(); BM = nu
   world.leftDoor = h; makeComposer(MS); tick(0, true);
   $('fade').style.opacity = 0;   // walking out faded the room to black, and the street stayed under it (Sonnet wuxia playtest, 2026-12-23)
   opts.onExit?.(); }
-function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
+function inTick(dt, force) { const { W } = IN; if (GIG) { keys.clear(); if (W.lead) W.lead.queue = []; } let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
   W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickStaff(dt); hearMusic(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
@@ -3926,6 +3971,7 @@ const api = {
   setWeather(w, exotic) { setWeather(w || 'clear', exotic); },
   setHq(v) { S.hq = !!v; if (gtao) gtao.enabled = S.hq; tilts.forEach((p) => (p.enabled = S.hq)); },
   pause(v) { paused = !!v; keys.clear(); },
+  perform,
   /** The town's streets, for the tunnels under it. */
   streets() { return streetsBelow(townOf(g2spec())); },
   /** The party's walk sheets, one per member (null: the plain figure). A room takes them at the next door. */

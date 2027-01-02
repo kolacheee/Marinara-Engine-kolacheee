@@ -108,3 +108,12 @@ export function streetActs({ cells, clear, n, style, rnd, most = 4 }) {
     // not all at once: one from the morning market on, the next from noon, the first and best spot till late
     const [from, to] = [[15, 22.5], [9.5, 16], [12, 20], [10.5, 18]][acts.length]; acts.push({ id: 'street' + acts.length, x, y, r, act, style, players, ears, from, to, seed: Math.floor(rnd() * 1e9) }); }
   return acts; }
+
+/** The band of a festival: a stage's act with the street's players joining it, five or six in all. No piano: it is out of doors. */
+export function feastAct(style, n) { const S = ACTS[style] ?? ACTS.medieval, r = (k) => (Math.sin((n + k) * 91.7) * 43758.5453) % 1, pick = (l, k) => l[Math.floor(Math.abs(r(k)) * l.length) % l.length], out = [];
+  for (const k of [...pick(S.stage, 1), ...pick(S.street.filter((a) => a.length > 1), 2), ...pick(S.street, 3), ...pick(S.street, 4)]) if (out.length < 6 && !out.includes(k) && !['grandpiano', 'djdeck', 'barrelorgan', 'greatharp'].includes(k)) out.push(k); return out; }
+/** Where an audience stands for somebody who plays at x, y and looks down the picture: [{ x, y, dance }], the nearest first. dance: how many
+ *  places straight in front are for dancing. */
+export function audience(x, y, r, { dance = 0, most = 12 } = {}) { const out = []; for (let k = 0; k < dance; k++) out.push({ x: x + (k % 4 - 1.5) * 0.95, y: y + r + 0.55 + Math.floor(k / 4) * 0.95 + (k % 2) * 0.2, dance: true });
+  const back = dance ? Math.ceil(dance / 4) * 0.95 + 0.3 : 0; for (const [deg, far] of [[24, 0.7], [-24, 0.7], [48, 0.95], [-48, 0.95], [70, 1.4], [-70, 1.4], [34, 1.55], [-34, 1.55], [56, 1.9], [-56, 1.9], [84, 1.95], [-84, 1.95], [44, 2.5], [-44, 2.5], [66, 2.7], [-66, 2.7]]) { if (out.length >= most + dance) break; const a = deg * Math.PI / 180; out.push({ x: x + Math.cos(a) * Math.sign(deg) * (r + far), y: y + Math.sin(Math.abs(a)) * (r + far + back * Math.sin(Math.abs(a))) }); }
+  return out; }

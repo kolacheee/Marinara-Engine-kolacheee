@@ -22,11 +22,13 @@ import {
 } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { EXOTIC_WEATHER_KINDS } from "./overworld-weather";
-import { ArrowDownToLine, Dices, DoorOpen, Lock, Loader2, Package, ShoppingBag } from "lucide-react";
+import { ArrowDownToLine, Dices, DoorOpen, Lock, Loader2, Music, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces, usePersonSheets } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
 import { toast } from "sonner";
+import { useGameStateStore } from "../../stores/game-state.store";
 import {
+  GAME_PERFORM_MINUTES,
   WORLD_TOWN_SPOT,
   companyBuildingId,
   type BuildingLayout,
@@ -109,6 +111,12 @@ import { GAME_CHECKPOINT_LOADED_EVENT } from "../../lib/game-checkpoint-events";
 import { readStoredJson, removeStoredValue, writeStoredJson } from "../../lib/stored-settings";
 import { useCarried, useShopTrade } from "../../hooks/use-shop-trade";
 import { GameShop, SHOP_WORDS, shopGoodsFor } from "./ShopCounter";
+import { MusicWindow, type Performance } from "./MusicWindow";
+import { OverworldWorkBar } from "./OverworldWorkBar";
+import { useMusicMove } from "../../hooks/use-game-company";
+import { useOverworldWorkStore } from "../../stores/overworld-work.store";
+import type { SongRequest } from "../../lib/hd2d/town-music";
+import { songTitle } from "../../lib/hd2d/user-songs";
 import { TavernGames } from "./TavernGames";
 import { useNarrationCover } from "../../hooks/use-narration-cover";
 
@@ -534,6 +542,14 @@ export function Hd2dTownView({
   const [tavernHere, setTavern] = useState<string | null>(null);
   const tavern = heldBy ? null : tavernHere;
   const [playing, setPlaying] = useState(false);
+  // Music (shared game-music.ts): its window, the bands in earshot, what they were tipped to play today, and the party's own
+  // performance while it is on.
+  const [musicOpen, setMusicOpen] = useState<{ band: string | null; talk?: () => void } | null>(null);
+  const bandRef = useRef<string | null>(null);
+  const requestsRef = useRef<{ day: number; songs: Map<string, SongRequest> }>({ day: -1, songs: new Map() });
+  const performingRef = useRef<{ song?: SongRequest } | null>(null);
+  const [performing, setPerforming] = useState(false);
+  const musicMove = useMusicMove(chatId);
   /** The shop never shuts: it says so, and serves at night. */
   const [allNight, setAllNight] = useState(false);
   /** Its window is open: at once at a stall, by its button or X inside a shop, which is there to be looked at. */
@@ -589,7 +605,14 @@ export function Hd2dTownView({
     }),
   );
   const grownKey = JSON.stringify([...grownRef.current]);
-  const specKey = spec ? JSON.stringify(spec) + JSON.stringify(chron) + JSON.stringify(town?.hd2d?.crews ?? null) + JSON.stringify(town?.hd2d?.emptyHolds ?? null) + homesKey + grownKey : "";
+  const specKey = spec
+    ? JSON.stringify(spec) +
+      JSON.stringify(chron) +
+      JSON.stringify(town?.hd2d?.crews ?? null) +
+      JSON.stringify(town?.hd2d?.emptyHolds ?? null) +
+      homesKey +
+      grownKey
+    : "";
   const clockMinutes = time ? (time.day * 24 + time.hour) * 60 + time.minute + pendingMinutes : null;
   const hour = clockMinutes === null ? 11 : (clockMinutes / 60) % 24;
   const day = clockMinutes === null ? 0 : Math.floor(clockMinutes / 1440);
@@ -737,6 +760,86 @@ export function Hd2dTownView({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [hasShop]);
+  // ── Music: performing for tips, and requests to the bands ──
+  const musicHere = ready && !heldBy && !!settlementId && !settlement?.abandoned && !performing && !building;
+  const openMusic = useCallback(() => setMusicOpen({ band: bandRef.current }), []);
+  useEffect(() => {
+    if (!musicHere) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "n" || !gameKeysFree(event)) return;
+      event.preventDefault();
+      openMusic();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [musicHere, openMusic]);
+  useEffect(
+    () => () => {
+      if (performingRef.current) useOverworldWorkStore.getState().stop();
+    },
+    [settlementId],
+  );
+  const perform = async ({ place, players, song, crowd }: Performance) => {
+    const view = apiRef.current;
+    if (!view || performingRef.current || useOverworldWorkStore.getState().job) return;
+    setMusicOpen(null);
+    view.focus();
+    const sheets = live.current.partySheets ?? [];
+    const seen = players.flatMap(({ name, instrument }) => {
+      const at = sheets.indexOf(sheetOf(name) ?? "");
+      // the player's own character leads the party, under whatever name
+      const i = at < 0 && name === "Player" ? 0 : at;
+      return i < 0 ? [] : [{ i, k: instrument }];
+    });
+    performingRef.current =
+      song === "tune" ? { song: { tune: Math.floor(Math.random() * 1e6) } } : song ? { song: { song } } : {};
+    setPerforming(true);
+    if (!view.perform(seen.length ? seen : [{ i: 0, k: players[0]!.instrument }], crowd)) {
+      performingRef.current = null;
+      setPerforming(false);
+      toast.error(t("game.music.failed"));
+      return;
+    }
+    try {
+      const done = await useOverworldWorkStore
+        .getState()
+        .run({ label: t("game.music.performing"), minutes: GAME_PERFORM_MINUTES });
+      if (!done) return void toast(t("game.music.stopped"));
+      const { last, time: after } = await musicMove.mutateAsync({
+        kind: "perform",
+        place,
+        names: players.map((each) => each.name),
+        ...(song && song !== "tune" ? { song: songTitle(song.path) } : {}),
+      });
+      const snapshot = useGameStateStore.getState().current;
+      if (after && snapshot?.chatId === chatId) useGameStateStore.getState().setGameState({ ...snapshot, time: after });
+      if (!last) return;
+      toast.success(
+        [
+          t(`game.music.result.${last.result}`, { count: last.crowd }),
+          last.said && t("game.music.earned", { tips: last.said }),
+          last.rose && t(`game.music.rose.${last.fame}`, { town: settlement?.name ?? "" }),
+          ...(last.learned ?? []).map((each) =>
+            t("game.overworld3d.levelUp", {
+              name: each.name,
+              skill: t("game.lifeSkills.performing"),
+              level: each.level,
+            }),
+          ),
+        ]
+          .filter(Boolean)
+          .join(" "),
+        { duration: 9000 },
+      );
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : t("game.music.failed"));
+    } finally {
+      performingRef.current = null;
+      setPerforming(false);
+      view.perform(null);
+    }
+  };
+
   useEffect(() => {
     if (!tavern) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -888,7 +991,17 @@ export function Hd2dTownView({
     let cancelled = false;
     let api: Hd2dTownApi | null = null;
     let goingBack = false;
-    const music = createTownMusic(() => ({ day: live.current.day ?? 0, songs: live.current.songs }));
+    const music = createTownMusic(() => {
+      const day = live.current.day ?? 0;
+      // a request holds for the day
+      if (requestsRef.current.day !== day) requestsRef.current = { day, songs: new Map() };
+      return {
+        day,
+        songs: live.current.songs,
+        requests: requestsRef.current.songs,
+        performing: performingRef.current?.song,
+      };
+    });
     setReady(false);
     setPlaced(false);
     setInside(false);
@@ -964,6 +1077,47 @@ export function Hd2dTownView({
         const kept = within ?? keptSpot;
         await assetPacksReady();
         if (cancelled) return;
+        const goUpTo = (who: Parameters<typeof townsperson>[0]) => {
+          const label =
+            (who.name
+              ? who.name
+              : who.kind === "indoors" || who.kind === "person" || who.kind === "child"
+                ? townsperson(who)
+                : who.kind === "company"
+                  ? `the party's own ${who.what ?? "stall"}`
+                  : who.kind === "stall"
+                    ? "a market stall and its keeper"
+                    : who.kind === "guard"
+                      ? "the guards at the gate"
+                      : "a passer-by") +
+            (who.building ? ` in ${who.building}` : "") +
+            (who.where && who.where.toLowerCase() !== who.building?.toLowerCase() ? ` (${who.where})` : "");
+          // In a building the world knows, the party is still there: told as a spot of the streets, the Game Master took
+          // it for the square (Sonnet builder playtest, 2027-01-01).
+          const room = live.current.within;
+          const inRoom = room && !!live.current.town?.buildings.some((each) => each.id === room);
+          const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
+          walkedRef.current = 0;
+          keepSpot();
+          visitMutation.mutate(
+            {
+              chatId,
+              to: inRoom ? room : WORLD_TOWN_SPOT,
+              label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 320),
+              walked,
+            },
+            {
+              // Somebody the story knows answers at once, as on a place's map: a talk that only showed a notice read as
+              // a key that does nothing (Sonnet builder playtest, 2027-01-01).
+              onSuccess: () =>
+                who.name && live.current.sendTurn
+                  ? live.current.sendTurn(t("game.dungeon.goUpToNobody", { name: who.name }))
+                  : toast.success(t("game.town.approached", { name: label })),
+              onError: (error) =>
+                toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
+            },
+          );
+        };
         api = await mountHd2dTown(host, {
           ownBuildings: indexLib.ownBuildings(
             { spec: planSpec, plainKit, kit: townKit ?? plainKit },
@@ -1022,9 +1176,15 @@ export function Hd2dTownView({
             return building && town ? worldInteriorByHand(game, town, building) : null;
           },
           onWhere: (next) => setWhere(next),
-          onMusic: (near) => music.near(near),
+          onMusic: (near) => {
+            const bands = near.filter((each) => each.place !== "party").sort((a, b) => b.level - a.level);
+            if (!performingRef.current) bandRef.current = bands[0]?.id ?? null;
+            music.near(near);
+          },
           onBuild: (next) => setBuilding(next),
           onExit: () => {
+            if (performingRef.current) useOverworldWorkStore.getState().stop();
+            setMusicOpen(null);
             removeStoredValue(withinKey(chatId));
             keepSpot();
             setInside(false);
@@ -1160,46 +1320,13 @@ export function Hd2dTownView({
               // nobody is there to walk up to
               if (who.shut) return;
             }
-            if (!live.current.canWalk) return;
-            const label =
-              (who.name
-                ? who.name
-                : who.kind === "indoors" || who.kind === "person" || who.kind === "child"
-                  ? townsperson(who)
-                  : who.kind === "company"
-                    ? `the party's own ${who.what ?? "stall"}`
-                    : who.kind === "stall"
-                      ? "a market stall and its keeper"
-                      : who.kind === "guard"
-                        ? "the guards at the gate"
-                        : "a passer-by") +
-              (who.building ? ` in ${who.building}` : "") +
-              (who.where && who.where.toLowerCase() !== who.building?.toLowerCase() ? ` (${who.where})` : "");
-            // In a building the world knows, the party is still there: told as a spot of the streets, the Game Master took
-            // it for the square (Sonnet builder playtest, 2027-01-01).
-            const room = live.current.within;
-            const inRoom = room && !!live.current.town?.buildings.some((each) => each.id === room);
-            const walked = walkedRef.current + (apiRef.current?.takeWalked() ?? 0);
-            walkedRef.current = 0;
-            keepSpot();
-            visitMutation.mutate(
-              {
-                chatId,
-                to: inRoom ? room : WORLD_TOWN_SPOT,
-                label: (inRoom && who.building ? label.replace(` in ${who.building}`, "") : label).slice(0, 320),
-                walked,
-              },
-              {
-                // Somebody the story knows answers at once, as on a place's map: a talk that only showed a notice read as
-                // a key that does nothing (Sonnet builder playtest, 2027-01-01).
-                onSuccess: () =>
-                  who.name && live.current.sendTurn
-                    ? live.current.sendTurn(t("game.dungeon.goUpToNobody", { name: who.name }))
-                    : toast.success(t("game.town.approached", { name: label })),
-                onError: (error) =>
-                  toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
-              },
-            );
+            if (!live.current.canWalk || performingRef.current) return;
+            // Musicians take a request; talking to them is a button in the same window.
+            if (who.plays && !who.name && bandRef.current) {
+              setMusicOpen({ band: bandRef.current, talk: () => goUpTo(who) });
+              return;
+            }
+            goUpTo(who);
           },
           // A lock picked inside a building is told to the story like a visit (the GM hears of it next turn); a lock that holds is
           // only said here, so trying again costs no model call.
@@ -1869,17 +1996,27 @@ export function Hd2dTownView({
         />
       )}
       {/* the chat's round buttons sit below this, not on it */}
-      {parcel && !inside && (
+      <OverworldWorkBar />
+      {(parcel || musicHere) && !inside && (
         <div data-chat-window-top-obstacle className="gm-skin gm-hudright">
-          <button
-            type="button"
-            className="gm-chip"
-            onClick={() => setShopping("online")}
-            data-component="Hd2dTownView.OnlineButton"
-          >
-            <Package size={16} aria-hidden="true" />
-            {t("game.overworld3d.online.parcelReady")}
-          </button>
+          {parcel ? (
+            <button
+              type="button"
+              className="gm-chip"
+              onClick={() => setShopping("online")}
+              data-component="Hd2dTownView.OnlineButton"
+            >
+              <Package size={16} aria-hidden="true" />
+              {t("game.overworld3d.online.parcelReady")}
+            </button>
+          ) : null}
+          {musicHere ? (
+            <button type="button" className="gm-chip" onClick={openMusic} data-component="Hd2dTownView.Music">
+              <Music size={16} aria-hidden="true" />
+              {t("game.music.title")}
+              <Key name="N" />
+            </button>
+          ) : null}
         </div>
       )}
       {inside && (
@@ -1906,6 +2043,13 @@ export function Hd2dTownView({
               <Dices size={16} aria-hidden="true" />
               {t("game.tavern.open")}
               <Key name="Y" />
+            </button>
+          ) : null}
+          {tavern && musicHere ? (
+            <button type="button" className="gm-chip" onClick={openMusic} data-component="Hd2dTownView.Music">
+              <Music size={16} aria-hidden="true" />
+              {t("game.music.title")}
+              <Key name="N" />
             </button>
           ) : null}
           {heldBy ? (
@@ -2116,6 +2260,34 @@ export function Hd2dTownView({
             setShopping(null);
             // a stall is left with its window; a shop is still around the party
             if (!inside) setCounter(null);
+            apiRef.current?.focus();
+          }}
+        />
+      ) : null}
+      {musicOpen ? (
+        <MusicWindow
+          chatId={chatId}
+          place={inside ? (tavern ? "inn" : null) : "street"}
+          band={!!musicOpen.band}
+          canAct={canWalk}
+          onPerform={(performance) => void perform(performance)}
+          onRequest={(song) => {
+            if (musicOpen.band)
+              requestsRef.current.songs.set(
+                musicOpen.band,
+                song === "tune" ? { tune: Math.floor(Math.random() * 1e6) } : { song },
+              );
+          }}
+          onTalk={
+            musicOpen.talk &&
+            (() => {
+              musicOpen.talk?.();
+              setMusicOpen(null);
+              apiRef.current?.focus();
+            })
+          }
+          onClose={() => {
+            setMusicOpen(null);
             apiRef.current?.focus();
           }}
         />

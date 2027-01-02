@@ -294,6 +294,7 @@ import {
   NIGHT_TOO_SOON,
 } from "./game-world-rules.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
+import { gameEveningMusic, GAME_PLAYER_UNNAMED } from "./game-music.service.js";
 import {
   gameHomeGatherCoins,
   gameHomeMoney,
@@ -734,7 +735,8 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
+    if (!stood)
+      return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     // ("Rest at home" was offered beside a clay pit an hour out: Pathfinder playtest N53, 2026-12-31)
     const inTown =
       !out &&
@@ -858,6 +860,7 @@ export function createOverworld(db: DB) {
     let clock: GameTime | null = null;
     let roughNight = false;
     let levelUp: OverworldLevelUp = null;
+    let evening: { what: string; name: string; instrument: string } | null = null;
     const workers = recipe ? await overworldWorkers(chatId, meta) : [];
     const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
@@ -981,6 +984,12 @@ export function createOverworld(db: DB) {
             : `made camp and rested ${WORLD_CAMP_HOURS} h (a long rest)`;
       const time = (current.gameTime as GameTime) ?? createInitialTime();
       clock = addMinutes(time, minutes);
+      // At home or in camp, whoever has an instrument plays before the others turn in.
+      const music =
+        body.kind === "camp" && !ambush && !roughNight && (!lodging || lodging.home)
+          ? gameEveningMusic(current, next, crew.player || GAME_PLAYER_UNNAMED, time)
+          : null;
+      evening = music ? { what: music.line, ...music.lead } : null;
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
       // Set upon: the party's walk stops at the camp with the meeting on it, the way a roam's does.
       const walkNow = worldWalkFromMetadata(current);
@@ -1004,11 +1013,12 @@ export function createOverworld(db: DB) {
           gameActCount: Number(current.gameActCount ?? 0) + 1,
           gameTime: clock,
           gameActsPending: {
-            lines: [...pending.lines, line, ...(learnt?.lines ?? [])].slice(-60),
+            lines: [...pending.lines, ...(music ? [music.line] : []), line, ...(learnt?.lines ?? [])].slice(-60),
             ...(pending.notable || metWalk ? { notable: true } : {}),
           },
           ...(metWalk ? { gameWorldWalk: metWalk } : {}),
           ...learnt?.metadata,
+          ...music?.metadata,
         },
       };
     });
@@ -1081,6 +1091,7 @@ export function createOverworld(db: DB) {
       ...(restored ? { restored } : {}),
       ...(mended.length ? { mended } : {}),
       ...(supplied?.hungry ? { hungry: true } : {}),
+      ...(evening ? { evening: evening as { what: string; name: string; instrument: string } } : {}),
       ...(roughNight ? { rest: "none" as const } : supplied?.rest ? { rest: supplied.rest } : {}),
       supplies: supplied?.lines ?? [],
     };
@@ -1097,7 +1108,8 @@ export function createOverworld(db: DB) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
-    if (!stood) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
+    if (!stood)
+      return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     const stoneTown = stone.town ? world.world.places.find((each) => each.id === stone.town) : undefined;
     const reach = stone.town ? worldPlaceReach(stoneTown ?? {}) : WORLD_WAYSTONE_REACH;
     const near = (p: { x: number; y: number }) => Math.hypot(p.x - stone.at.x, p.y - stone.at.y) <= reach;
@@ -1108,8 +1120,7 @@ export function createOverworld(db: DB) {
     const attunedBefore = (meta.gameWaystones as string[] | undefined) ?? [];
     const attuned = stone.known || attunedBefore.includes(stone.id) ? attunedBefore : [...attunedBefore, stone.id];
     const dest = body.to ? worldWaystonesOpen(world, attuned).find((each) => each.id === body.to) : undefined;
-    if (body.to && !dest)
-      return new GameRouteRefusal(409, { error: "The party hasn't attuned to that waystone yet." });
+    if (body.to && !dest) return new GameRouteRefusal(409, { error: "The party hasn't attuned to that waystone yet." });
     if (dest && dest.id === stone.id) return new GameRouteRefusal(400, { error: "The party is already there." });
     const nearest = (at: { x: number; y: number }) =>
       world.world.places
@@ -2219,7 +2230,9 @@ export function createOverworld(db: DB) {
       const lots = order ? worldOrderStacks(stacks, order) : null;
       if (order ? !lots : overworldHeld(stacks)(job.item) < job.count) {
         refused =
-          order && !order.quality ? `The order needs ${wanted}, and none of it can be crude quality.` : `The order needs ${wanted}.`;
+          order && !order.quality
+            ? `The order needs ${wanted}, and none of it can be crude quality.`
+            : `The order needs ${wanted}.`;
         return { stacks, journal: [], value: null };
       }
       const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = lots
@@ -2476,7 +2489,8 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
+    if (!stood)
+      return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     const town = out
       ? undefined
       : world.world.places.find(
@@ -3046,7 +3060,12 @@ export function createOverworld(db: DB) {
     const districtKey = worldTownDistrictNow(world, id, meta);
     const districts = districtKey ? worldTownDistricts(world, id).list : [];
     // a giant city's groups each hold out in one of its districts (survivors.ts)
-    const crewHere = (what: string) => !districtKey || worldCrewDistrictOf(what, districts.map((each) => each.key)) === districtKey;
+    const crewHere = (what: string) =>
+      !districtKey ||
+      worldCrewDistrictOf(
+        what,
+        districts.map((each) => each.key),
+      ) === districtKey;
     const kept = worldTownHd2dKeptFromMetadata(meta).find(
       (each) => each.settlementId === id && (each.district ?? "") === districtKey,
     );
@@ -3067,10 +3086,20 @@ export function createOverworld(db: DB) {
                 crews: found.present.crews
                   .filter((crew) => crew.placeId === id && crewHere(crew.id))
                   .sort((a, b) => b.size - a.size)
-                  .map(({ name, temper, size, hold, leader, taken, told }) => ({ name, temper, size, hold, leader, ...(taken?.length ? { taken } : {}), ...(told ? { told } : {}) })),
+                  .map(({ name, temper, size, hold, leader, taken, told }) => ({
+                    name,
+                    temper,
+                    size,
+                    hold,
+                    leader,
+                    ...(taken?.length ? { taken } : {}),
+                    ...(told ? { told } : {}),
+                  })),
               }
             : {}),
-          ...(found.present.crewEmpty?.[id]?.some(crewHere) ? { emptyHolds: found.present.crewEmpty[id]!.filter(crewHere) } : {}),
+          ...(found.present.crewEmpty?.[id]?.some(crewHere)
+            ? { emptyHolds: found.present.crewEmpty[id]!.filter(crewHere) }
+            : {}),
         }
       : null;
     const homes = (found.present.homes ?? []).filter((home) => home.placeId === id);
@@ -3924,7 +3953,15 @@ export function createOverworld(db: DB) {
             .map((each) => ({ id: each.id, at: each.at, from: nameOf(each.from), to: nameOf(each.to) }));
           const roadBands = worldCrewBands(world, present, roadDay(present, walk))
             .filter((each) => seen[Math.round(each.at.y) * world.world.width + Math.round(each.at.x)] === 1)
-            .map((each) => ({ id: each.id, at: each.at, from: nameOf(each.from), to: nameOf(each.to), name: each.name, size: each.size, raiders: each.temper === "raiders" }));
+            .map((each) => ({
+              id: each.id,
+              at: each.at,
+              from: nameOf(each.from),
+              to: nameOf(each.to),
+              name: each.name,
+              size: each.size,
+              raiders: each.temper === "raiders",
+            }));
           return { ...(caravans.length ? { caravans } : {}), ...(roadBands.length ? { roadBands } : {}) };
         })(),
         // Only when the story keeps a site closed: an overworld without any reads as it always did.
@@ -3978,7 +4015,12 @@ export function createOverworld(db: DB) {
       : null;
     // set out in gravity lensing, the navigation is off and the trip runs longer than charted
     const lost = charted
-      ? worldTripLensedDays(world.kit, charted, overworldShipWeather(world, meta), `${chatId}:${to}:${JSON.stringify(meta.gameTime ?? "")}`)
+      ? worldTripLensedDays(
+          world.kit,
+          charted,
+          overworldShipWeather(world, meta),
+          `${chatId}:${to}:${JSON.stringify(meta.gameTime ?? "")}`,
+        )
       : 0;
     const route = charted && lost ? { ...charted, days: Math.round((charted.days + lost) * 1000) / 1000 } : charted;
     if (!route) {
@@ -4082,7 +4124,15 @@ export function createOverworld(db: DB) {
         cells: (leg.path ?? []).length,
       })),
     });
-    return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [], sun: burned, ...(lost ? { lostDays: lost } : {}) };
+    return {
+      walk: walked,
+      route,
+      time,
+      formatted: formatGameTime(time),
+      supplies: supplied?.lines ?? [],
+      sun: burned,
+      ...(lost ? { lostDays: lost } : {}),
+    };
   };
   /** The place map stands where the party has travelled to, not where it was at the last turn. */
   async function placeMapFollows(chatId: string, place: string, world: GameWorld) {
@@ -4133,7 +4183,8 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood || !place) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
+    if (!stood || !place)
+      return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
       return new GameRouteRefusal(409, { error: "The party has moved in the meantime. Try again." });
     const owned = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
@@ -4363,7 +4414,8 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
+    if (!stood)
+      return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     const near = (p: { x: number; y: number }) => Math.hypot(p.x - node.at.x, p.y - node.at.y) <= WORLD_GATHER_REACH;
     if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
       return new GameRouteRefusal(409, { error: "The party is too far away." });

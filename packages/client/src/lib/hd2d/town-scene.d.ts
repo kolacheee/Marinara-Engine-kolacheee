@@ -38,8 +38,11 @@ export interface Hd2dMusic {
   indoors?: boolean;
   /** They begin their tune now; otherwise the party comes in somewhere in the middle of it. */
   fresh?: boolean;
-  /** Where they play, which says what songs of the player's own are theirs; absent for a party member on their own. */
-  place?: "street" | "tavern" | "stage";
+  /** Where they play, which says what songs of the player's own are theirs. `party`: somebody of the party does, by their place in it. */
+  place?: "street" | "tavern" | "stage" | "party";
+  party?: number;
+  /** One song over and over, with no made-up tunes between. */
+  only?: boolean;
   /** The player's own songs among their tunes (user-songs.ts), once read. */
   songs?: unknown[];
 }
@@ -267,6 +270,9 @@ export interface Hd2dBuildSave {
   rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null }>;
 }
 export interface Hd2dTownApi {
+  /** The party performs where it stands: who plays (by their place in the party) and what, with about `crowd` people coming
+   *  over to listen. Null ends it. False when it couldn't start. */
+  perform(players: ReadonlyArray<{ i: number; k: string }> | null, crowd?: number): boolean;
   build: {
     start(): boolean;
     turn(): boolean;

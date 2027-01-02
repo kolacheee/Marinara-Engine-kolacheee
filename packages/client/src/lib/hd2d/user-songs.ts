@@ -9,6 +9,9 @@ export interface UserSong {
   song?: GameSongUse;
 }
 
+/** What the song is called: its file's name. */
+export const songTitle = (path: string): string => path.slice(path.lastIndexOf("/") + 1).replace(/\.[^.]+$/u, "");
+
 /** Why a song could not be read: no notes were found in it, or the file could not be opened. */
 export type SongTrouble = "notes" | "file";
 

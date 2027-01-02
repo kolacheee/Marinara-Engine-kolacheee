@@ -193,6 +193,7 @@ export const WORK = Object.freeze({
   tinkering: { doing: 'tinker', tool: 'spanner' },
   research: { doing: 'sitread', tool: 'openbook', sits: true },
   trading: { doing: 'offer' },
+  performing: { doing: 'clap' },   // whoever performs plays their own instrument (playing below); this is for a figure without one
   enchanting: { doing: 'enchant', tool: 'runestone' },
 });
 
@@ -229,3 +230,7 @@ export const WORKING = { now: null };
 /** sheet: the worker's walk sheet (as the party's walkers carry it: a beast or a fall marked on it is left off); skill: the life skill. Null stops. */
 export function setWorking(job) { const sheet = job?.sheet ? splitPet(job.sheet.endsWith('#down') ? job.sheet.slice(0, -5) : job.sheet)[0] : null;
   WORKING.now = job && sheet && WORK[job.skill] ? { sheet, skill: job.skill } : null; }
+
+/** Who of the party plays an instrument because the player asked them to (a performance): walk sheet -> instrument, or null. */
+export const PLAYING = { now: null, heard: -1e9, evening: false };
+export function setPlaying(list) { const own = (sheet) => splitPet(sheet.endsWith('#down') ? sheet.slice(0, -5) : sheet)[0]; PLAYING.now = list?.length ? new Map(list.filter((q) => q.sheet && INSTRUMENTS[q.k]).map((q) => [own(q.sheet), q.k])) : null; }
