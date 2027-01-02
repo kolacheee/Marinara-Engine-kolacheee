@@ -5,7 +5,7 @@
 // as many beds as the ship sleeps; a galley and a hold beside them, and a passage between with the way up on deck.
 // Pure: the same ship gives the same deck.
 import type { WorldFurniture, WorldInterior, WorldInteriorRoom } from "../world/interior.js";
-import { shipBelongings, type ShipBelonging } from "./belongings.js";
+import { shipBelongings, shipSeeded, type ShipBelonging } from "./belongings.js";
 import type { ShipFitting } from "./topdeck.js";
 import { shipSleepSpace } from "./berths.js";
 import { shipHullClass, type GameShip, type ShipLine } from "./ships.js";
@@ -70,8 +70,11 @@ const WORDS: Record<
   },
 };
 
-/** The deck below of a company's ship. */
-export function shipDeck(ship: GameShip): ShipDeck {
+/** The deck below of a company's ship. No two ships are laid out alike: the rooms along the top run in an order of the
+ *  ship's own (seeded by its id). A wreck (a derelict, the owner 2027-01-02: "will all derelict ships look the exact
+ *  same?") has its furniture and fittings half torn loose, broken wood or scrap where they were, spars fallen across. */
+export function shipDeck(ship: GameShip, opts: { wreck?: boolean } = {}): ShipDeck {
+  const rnd = shipSeeded(`layout:${ship.id}`);
   const hull = shipHullClass(ship.hullClass)!;
   const era = OLD_LINES.includes(hull.line) ? "sea" : hull.line === "space" ? "space" : "engine";
   const words = WORDS[era];
@@ -100,6 +103,10 @@ export function shipDeck(ship: GameShip): ShipDeck {
     ...(hull.size >= 3 ? [{ w: 3, name: words.chart, berth: null, use: "main" as const, beds: 0 }] : []),
   ];
   const headsW = hull.size >= 3 ? 2 : 0;
+  for (let i = top.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [top[i], top[j]] = [top[j]!, top[i]!];
+  }
   // the works below the waterline: the pumps and the magazine on a wooden ship, the engine room on a steamer or a
   // motor ship, engineering on a starship
   const worksW = 4 + Math.floor(hull.size / 2);
@@ -295,6 +302,21 @@ export function shipDeck(ship: GameShip): ShipDeck {
     fix({ x: hx, y: B + 4, kind: "washstand", face: "n" });
   }
 
+  // a wreck: things torn loose, broken wood or scrap lying where they stood (over it, the floor can still be walked)
+  const wreckage: ShipBelonging[] = [];
+  if (opts.wreck) {
+    const torn = (f: { x: number; y: number }) => {
+      wreckage.push({ x: f.x, y: f.y, kind: "debris", solid: false, turn: Math.floor(rnd() * 4) });
+      return false;
+    };
+    const keptFurniture = furniture.filter((f) => rnd() < 0.55 || torn(f));
+    furniture.length = 0;
+    furniture.push(...keptFurniture);
+    const keptFittings = fittings.filter((f) => f.long || rnd() < 0.5 || torn(f));
+    fittings.length = 0;
+    fittings.push(...keptFittings);
+  }
+
   const laid: Omit<ShipDeck, "belongings"> = {
     buildingId: `ship:${ship.id}`,
     use: "home",
@@ -312,7 +334,21 @@ export function shipDeck(ship: GameShip): ShipDeck {
     era,
     fittings,
   };
-  return { ...laid, belongings: shipBelongings(laid, era) };
+  if (!opts.wreck) return { ...laid, belongings: shipBelongings(laid, era) };
+  // fallen spars across the floor where nothing stands, a few to each ship (walked over, as the debris is)
+  const taken = new Set([...furniture, ...fittings, ...wreckage].map((f) => `${f.x},${f.y}`));
+  const open = ground.flatMap((c, i) => (c === "." && !taken.has(`${i % width},${Math.floor(i / width)}`) ? [i] : []));
+  for (let n = 0; n < 2 + hull.size && open.length; n++) {
+    const i = open.splice(Math.floor(rnd() * open.length), 1)[0]!;
+    wreckage.push({
+      x: i % width,
+      y: Math.floor(i / width),
+      kind: n % 2 ? "beam" : "debris",
+      solid: false,
+      turn: Math.floor(rnd() * 4),
+    });
+  }
+  return { ...laid, belongings: [...shipBelongings(laid, era).filter(() => rnd() < 0.6), ...wreckage] };
 }
 
 /** The room of a deck a cell is in (index into `rooms`), or -1. */

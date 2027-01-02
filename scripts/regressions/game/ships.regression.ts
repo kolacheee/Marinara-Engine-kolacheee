@@ -551,7 +551,18 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
     assert.ok(wreck.hullClass.startsWith(`${line}.`), wreck.hullClass);
     assert.equal(wreck.rooms.length, wreck.deck.rooms.length);
     assert.equal(wreck.rooms[0]!.kind, "empty");
+    // a wreck: debris where things were torn loose, and every floor cell still reached
+    assert.ok(
+      wreck.deck.belongings.some((b) => b.kind === "debris"),
+      `${line}: a wreck has debris`,
+    );
+    assert.ok(worldInteriorOpen(wreck.deck), `${line}: a wreck can still be walked`);
   }
+  // no two wrecks alike: the rooms along the top run in different orders
+  const orders = new Set(
+    Array.from({ length: 12 }, (_, n) => voyageDerelict(`wreck-${n}`, "sail").deck.names.join("|")),
+  );
+  assert.ok(orders.size >= 4, `derelicts vary (${orders.size} layouts in 12)`);
   const kinds = new Set(
     Array.from({ length: 30 }, (_, n) => voyageDerelict(`wreck-${n}`, "sail").rooms.map((room) => room.kind)).flat(),
   );

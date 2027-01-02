@@ -313,6 +313,8 @@ function oddment(kind, era, rnd) {
     case 'plant': cyl(.14, .1, .24, std(0xd8d8dc, { rough: .5 }), 0, .12, 0, g, 10); for (let k = 0; k < 5; k++) { const l = box(.04, .34, .1, std(0x3a8a3a), 0, .4, 0, g); l.rotation.set(rnd() - .5, k * 1.3, rnd() * .8 - .4); } break;
     case 'cable': for (let k = 0; k < 2; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.18 + k * .05, .025, 5, 14), std([0x20242a, 0xa04020][k])); t.rotation.x = -Math.PI / 2; t.position.y = .03 + k * .04; g.add(t); } break;
     case 'tablet': box(.3, .02, .22, std(0x101418, { emissive: 0x3070a0, ei: .6 }), 0, .01, 0, g); break;
+    case 'debris': { const m = era === 'space' || era === 'engine' ? std(0x6a7078, { metal: .4, rough: .6 }) : std(0x5a4028, { rough: 1 }); for (let k = 0; k < 5; k++) { const p = box(.08 + rnd() * .4, .04, .08 + rnd() * .12, m, rnd() * .5 - .25, .03 + k * .02, rnd() * .5 - .25, g); p.rotation.y = rnd() * 3; p.rotation.z = rnd() * .3; } break; }   // broken planks or twisted scrap
+    case 'beam': { const m = era === 'sea' ? std(0x4a3420, { rough: .9 }) : std(0x5a6068, { metal: .4, rough: .5 }); const b = box(1.6, .16, .18, m, 0, .12, 0, g); b.rotation.z = .12; break; }   // a fallen spar or girder
     case 'crate': { const m = era === 'space' ? std(0x8a9098, { metal: .3, rough: .6 }) : std(0x8a6a44); box(.36, .3, .36, m, 0, .15, 0, g); break; }
     default: break;
   }

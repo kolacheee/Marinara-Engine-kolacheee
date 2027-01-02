@@ -302,7 +302,10 @@ export function voyageDerelict(walkId: string, line: ShipLine): Derelict {
   const rnd = mulberry(seedOf(`derelict:${walkId}`));
   const classes = shipHullClasses(line).slice(0, 3);
   const hull = classes[Math.floor(rnd() * classes.length)]!;
-  const deck = shipDeck({ id: `derelict-${walkId}`, item: hull.label, name: "", hullClass: hull.id, hull: 0 });
+  const deck = shipDeck(
+    { id: `derelict-${walkId}`, item: hull.label, name: "", hullClass: hull.id, hull: 0 },
+    { wreck: true },
+  );
   const rooms = deck.rooms.map((_, index): DerelictRoom => {
     if (index === 0) return { kind: "empty" };
     const roll = rnd();

@@ -17,7 +17,10 @@ export type ShipBelongingKind =
   | "plant"
   | "cable"
   | "tablet"
-  | "crate";
+  | "crate"
+  // a wreck's: broken planks or scrap where something was torn loose, a fallen spar or girder lying across the floor
+  | "debris"
+  | "beam";
 
 export interface ShipBelonging {
   x: number;
@@ -39,7 +42,8 @@ const ODDS: Record<"sea" | "engine" | "space", ShipBelongingKind[]> = {
 const ON_DECK: ShipBelongingKind[] = ["rope", "bucket", "cask", "rope"];
 const SOLID = new Set<ShipBelongingKind>(["chest", "cask", "dice", "crate"]);
 
-function seeded(text: string) {
+/** A seeded random stream from text (the same text, the same numbers). */
+export function shipSeeded(text: string) {
   let h = 2166136261;
   for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return () => {
@@ -77,7 +81,7 @@ export function deckRoomAt(deck: Pick<DeckShape, "rooms" | "width">, x: number, 
 
 /** The belongings a deck comes with. */
 export function shipBelongings(deck: DeckShape, era: "sea" | "engine" | "space"): ShipBelonging[] {
-  const rnd = seeded(deck.buildingId);
+  const rnd = shipSeeded(deck.buildingId);
   const W = deck.width;
   const at = (x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= deck.height ? "#" : deck.ground[y * W + x]!);
   const used = new Set<string>();
