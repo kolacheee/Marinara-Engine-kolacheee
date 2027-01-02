@@ -769,7 +769,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     lbox('stone', -.02, -.05, 0, W + .02, D + .02, .16, 32, 32, 'b');
     { const [xa, za] = toW(0, -jet), [xb, zb] = toW(W, D); const x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), z0 = Math.min(za, zb), z1 = Math.max(za, zb); quad('floor', V(x0, .3, z1), V(x1, .3, z1), V(x1, .3, z0), V(x0, .3, z0), 128, 128); }
     // windows: front on every storey, back and open sides on upper storeys; glass, frame, sill, shutters
-    const litWin = () => { const v = r() < .55; return !day && v && fate !== 'empty'; };   // always draws, so night builds the same town as day
+    const litWin = () => { const v = r() < (XK?.name === 'fallen' ? .22 : .55); return !day && v && fate !== 'empty'; };   // after the fall: a candle or a stove in a few windows, no power   // always draws, so night builds the same town as day
     const win = (face, a, y0, w, h, jj, quiet) => { // face: front/back; quiet: draw from a side stream so the town's random sequence is unchanged
       const out = face === 'f' ? -jj : D, s = face === 'f' ? -1 : 1, o = out + s * .002;
       const dO = (v) => out + s * v; // depth outward from the wall
@@ -1931,6 +1931,26 @@ function* raiseWorld(spec, day, season, arriveAt) {
       else { geo(paint, new THREE.BoxGeometry(L, .6, Wd), at3(0, .74, 0)); for (let k = 0; k < 5; k++) for (const sz of [-1, 1]) geo('dark', new THREE.BoxGeometry(.38, .26, .02), at3(-L / 2 + .35 + k * .55, .84, sz * (Wd / 2 + .005))); geo(rust, new THREE.BoxGeometry(L * .7, .05, Wd * .8), at3(-.2, 1.06, 0)); }
       solids.push([cx - L / 2 - .1, cz - L / 2 - .1, cx + L / 2 + .1, cz + L / 2 + .1]);
       if (rw() < .6) { const tx = cx + (rw() < .5 ? -1 : 1) * (L / 2 + .3), tz = cz + (rw() - .5) * .6; for (let k = 0; k < 1 + Math.floor(rw() * 2); k++) geo('dark', new THREE.TorusGeometry(.2, .08, 6, 12).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(tx, .08 + k * .16, tz)); } } }
+  // what the scavengers of a scrap town go out to pick through beyond its walls (the owner 2027-01-02, weak spot: they stood in
+  // bare desert): heaps of the old world's junk, a hulk, rusted sheets, tyres and crates, each with room to stand beside it
+  const SCAV = [];
+  if (XK?.name === 'scrap' && P.walls && !P.walls.old) { const rj = rngOf(seed * 419 + 5), cand = [];
+    for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) if (!P.walls.ins[I(x, y)] && at(x, y) === 'out' && [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => !['water', 'main', 'street', 'field'].includes(at(x + dx, y + dy)))) && rj() < .5) cand.push([x, y]);   // piled against the rampart's outside is fine, never on a road; it leans off the ditch (below)
+    while (cand.length && SCAV.length < 24) { const [x, y] = cand.splice(Math.floor(rj() * cand.length), 1)[0], off = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => at(x + dx, y + dy) === 'ditch'), cx = x + .5 - off.reduce((a, q) => a + q[0], 0) * .45, cz = y + .5 - off.reduce((a, q) => a + q[1], 0) * .45;
+      if (SCAV.some(([a, b, hx, hy]) => Math.hypot(hx - cx, hy - cz) < 4) || nearDoor(cx, cz, 2) || (P.gates || []).some((g) => Math.hypot(g.cx - cx, g.cy - cz) < 4) ||   /* never in front of a gate: it blocked the way out */ solids.some((b) => cx + 1.2 > b[0] && cx - 1.2 < b[2] && cz + 1.2 > b[1] && cz - 1.2 < b[3]) || [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => !['out', 'field', 'road', 'lane', 'yard', 'lot'].includes(at(x + dx, y + dy))).length > 1) continue;
+      const g0 = hAt(cx, cz), ry = rj() * Math.PI, R = (dx, dy, dz, rot = 0, tilt = 0) => new THREE.Matrix4().makeTranslation(cx, g0, cz).multiply(new THREE.Matrix4().makeRotationY(ry + rot)).multiply(new THREE.Matrix4().makeTranslation(dx, dy, dz)).multiply(new THREE.Matrix4().makeRotationZ(tilt));
+      geo('soil', new THREE.SphereGeometry(1.05, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, .24, 1), R(0, -.02, 0));   // a mound of rubble and dirt the junk is piled on
+      for (let k = 0; k < 14; k++) { const a = rj() * 6.28, d = .25 + rj() * .7; geo(['roof_terra', 'stone', 'iron', 'roof_terra', 'wood', 'plaster_white'][k % 6], new THREE.BoxGeometry(.2 + rj() * .35, .06 + rj() * .16, .14 + rj() * .3), R(Math.cos(a) * d, .22 - d * .15, Math.sin(a) * d, rj() * 3, (rj() - .5) * .9)); }   // broken block and scrap over it
+      const car = 'roof_terra';
+      geo(car, new THREE.BoxGeometry(1.5, .38, .74), R(.05, .4, 0, 0, (rj() < .5 ? -1 : 1) * (.18 + rj() * .12)));   // a hulk dumped nose-down on top
+      geo(car, new THREE.BoxGeometry(.7, .28, .68), R(-.1, .72, 0, 0, (rj() - .5) * .3));
+      geo('dark', new THREE.BoxGeometry(.5, .2, .7), R(-.1, .74, 0, 0, (rj() - .5) * .3));
+      geo('plaster_white', new THREE.BoxGeometry(.4, .7, .36), R(.75, .42, -.35, .3, -.35));   // a dumped fridge on its side
+      for (let k = 0; k < 3; k++) geo(rj() < .5 ? 'roof_terra' : 'iron', new THREE.BoxGeometry(.9, .03, .6), R(.5 + rj() * .3, .08 + k * .07, .55 + rj() * .2, rj(), (rj() - .5) * .9));   // rusted sheets leant and dropped
+      for (let k = 0; k < 2 + Math.floor(rj() * 3); k++) geo('dark', new THREE.TorusGeometry(.19, .08, 6, 12).rotateX(Math.PI / 2), R(-.7 - rj() * .3, .08 + k * .16, -.5 + rj() * .2));   // a stack of tyres
+      for (let k = 0; k < 2; k++) geo('wood', new THREE.BoxGeometry(.34, .3, .34), R(.2 + k * .38, .15, -.6, rj() * .4));   // crates, one pried open
+      solids.push([cx - .7, cz - .7, cx + .7, cz + .7]);   // pickers stand round it, on each open side
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]].filter(([dx, dy]) => ['out', 'field', 'road', 'lane', 'yard', 'lot'].includes(at(x + dx * 2, y + dy * 2)) && !['wall', 'ditch'].includes(at(x + dx, y + dy)) && at(x + dx * 2, y + dy * 2) !== 'ditch')) SCAV.push([cx + dx * 1.7, cz + dy * 1.7, cx, cz]); } }
   // the survivors' walls (the owner 2027-01-02: groups scattered through a dead city, each walled off from the dead and from
   // other groups): round each compound, on the open ground of its edge, a wall in that group's own make (containers / bus hulks
   // / sandbags under wire), the buildings on the line standing in for wall, a gate where its best street crosses (two at most)
@@ -1976,7 +1996,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       geo('lamp', new THREE.CylinderGeometry(.2, .2, .04, 10), new THREE.Matrix4().makeTranslation(px, g0 + .64, pz));
       for (let f = 0; f < 3; f++) geo('lamp', new THREE.ConeGeometry(.07 - f * .012, .22 + f * .05, 5), new THREE.Matrix4().makeTranslation(px + (f - 1) * .07, g0 + .76 + f * .03, pz + (f % 2 ? .05 : -.04)));
       solids.push([px - .26, pz - .26, px + .26, pz + .26]);
-      if (!day || opts.mood === 'frozen') addLight(px, 1, pz, day ? 1.2 : 2.4, 5, 0xff8a3a, 1); } }
+      if (opts.mood === 'frozen') geo('soil', new THREE.CircleGeometry(.85, 14).rotateX(-Math.PI / 2), new THREE.Matrix4().makeTranslation(px, g0 + .015, pz));   // the snow melted to slush round it, a dark ring that reads from above
+      if (!day) addLight(px, 1, pz, 2.4, 5, 0xff8a3a, 1); } }   // by night only: a day light on snow burned out into white blotches
   { const G = P.gates.find((G) => G.dir === 's'); if (G && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.8))) && ['out', 'field'].includes(at(Math.floor(G.u + 5.2), Math.floor(G.line + 3.2)))) place('cart', G.u + 5.2, G.line + 3.8, .3, 1); }   // parked on the verge outside the gate, never across a lane of the road
   yield;
   // ---------- the chronicle outside the walls (fork): a refugee camp by a gate, the burial ground of the latest plague ----------
@@ -2098,7 +2119,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
               const d = Math.hypot(x + 1 - cx0, y + 1 - cy0); if (d < bd && d < 9) { bd = d; best = [x, y]; } }
             if (best) bb = { ...b, x0: best[0], y0: best[1], W: 2, H: 2 }; }
           if (!(XK?.name === 'eastern' && sqFeat?.[2] === 'vcross')) buildCross(XK?.name === 'eastern' ? { ...bb, sd: seed } : bb, X); }   // (eastern panel r7 2027-01-01: two old trees in one village square: the green's own centrepiece is the one)
-        else { const pl = planOf(b.planner, { seed, ...(b.opt || {}) }), S3 = buildShell(b, pl, X); if (XK?.patch && b.W * b.H >= 24) { const rp = rngOf(seed * 59 + b.id * 37), X0 = b.x0 + .3, X1 = b.x0 + b.W - .3, Z0 = b.y0 + .3, Z1 = b.y0 + b.H - .3;   // a salvaged hall is lived in (scrap panel r9 2026-12-31: two untouched warehouses): patched sheets, a lean-to shed, drums by it
+        else { const pl = planOf(b.planner, { seed, ...(b.opt || {}) }), S3 = buildShell(b, pl, XK?.name === 'fallen' ? { ...X, day: true, addLight: () => {} } : X); /* after the fall no hall has power: no rows of lit windows or lamps, in the walls or out among the dead */ if (XK?.patch && b.W * b.H >= 24) { const rp = rngOf(seed * 59 + b.id * 37), X0 = b.x0 + .3, X1 = b.x0 + b.W - .3, Z0 = b.y0 + .3, Z1 = b.y0 + b.H - .3;   // a salvaged hall is lived in (scrap panel r9 2026-12-31: two untouched warehouses): patched sheets, a lean-to shed, drums by it
             for (let k = 0; k < 5; k++) { const side = Math.floor(rp() * 4), t = rp(), y0 = .2 + rp() * 1.6, h = .5 + rp() * .8, w = .6 + rp() * .9, kk = ['roof_terra', 'iron', 'wood', 'boat_b'][Math.floor(rp() * 4)];
               if (side < 2) { const z = side ? Z1 : Z0, x = X0 + t * Math.max(.1, X1 - X0 - w); cube(kk, x, y0, z + (side ? -.02 : -.04), x + w, y0 + h, z + (side ? .04 : .02), 16, 16, ''); } else { const x = side === 3 ? X1 : X0, z = Z0 + t * Math.max(.1, Z1 - Z0 - w); cube(kk, x + (side === 3 ? -.02 : -.04), y0, z, x + (side === 3 ? .04 : .02), y0 + h, z + w, 16, 16, ''); } }
             const lw = 1.2, side = rp() < .5 ? 'e' : 'w', lx0 = side === 'e' ? X1 + .02 : X0 - lw - .02, lz0 = Z0 + rp() * Math.max(.1, Z1 - Z0 - 2.2);
@@ -2673,8 +2694,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const RUINED = !!HOLD || XK?.name === 'scrap';
     if (RUINED) { const rr = rngOf(seed * 911 + 1), cand = [], outWall = (x, y) => (HOLD ? !HOLD.inside(x, y) : P.walls && !P.walls.old && !P.walls.ins[I(x, y)]);
       if (HOLD) { for (const h of houseInfo) if (h.door && h.empty && outWall(h.door[0], h.door[1])) cand.push([h.door[0], h.door[1]]); }
-      else for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (inG(x, y) && outWall(x, y) && free[I(x, y)] && ['out', 'lot', 'yard', 'road'].includes(at(x, y)) && rr() < .08) cand.push([x + .5, y + .5]);
-      const took = []; while (cand.length && took.length < 18) { const [x, y] = cand.splice(Math.floor(rr() * cand.length), 1)[0]; if (took.some(([a, b]) => Math.hypot(a - x, b - y) < 4)) continue; took.push([x, y]); addP(x, y, 'ruin'); }
+      else cand.push(...SCAV);   // the junk heaps drawn beyond the walls
+      const took = []; while (cand.length && took.length < 24) { const [x, y, fx, fy] = cand.splice(Math.floor(rr() * cand.length), 1)[0]; if (took.some(([a, b]) => Math.hypot(a - x, b - y) < (HOLD ? 4 : 2))) continue; took.push([x, y]); const k = addP(x, y, 'ruin'); if (k >= 0) PL[k].work = fx != null ? [fx, fy, 1.45] : [x, y, .8]; }   // what they pick through: the heap (pickers circle it) or the empty house's doorway
       const plots = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (at(x, y) === 'field' && free[I(x, y)] && !outWall(x, y)) plots.push([x + .5, y + .5]);
       for (let k = 0; k < 8 && plots.length; k++) { const [x, y] = plots.splice(Math.floor(rr() * plots.length), 1)[0]; addP(x, y, 'plot'); } }
     const sqCells = []; for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if ((at(x, y) === 'square' || at(x, y) === 'quay') && free[I(x, y)] && (!HOLD || HOLD.inside(x, y))) sqCells.push([x, y]);
@@ -2728,16 +2749,16 @@ function* raiseWorld(spec, day, season, arriveAt) {
     // after the fall the work is different: a group sends its able out to scavenge by day, tends whatever grows inside the
     // walls, and keeps more of its people on watch; one scavenging party a day is caught out in the ruins (owner 2027-01-02)
     const mix01 = (k) => { let a = Math.imul(k ^ 0x5bd1e995, 2654435761); a ^= a >>> 15; a = Math.imul(a, 0x85ebca6b); a ^= a >>> 13; return (a >>> 0) / 4294967296; };
-    let TROUBLE = -1; if (RUINED) { const ruins = idx('ruin').length, plots = idx('plot').length; let watch = Math.round(n / 12);
+    let TROUBLE = -1; if (RUINED) { const ruins = idx('ruin').length, plots = idx('plot').length; let watch = Math.round(n / 12), scav = 0;   // no more out than the heaps they can reach have room for, three to a side
       for (let i = 0; i < n; i++) { if (P_job[i] !== 'worker' && P_job[i] !== 'carer') continue; const u = mix01(i * 7 + seed);
-        if (watch > 0 && u < .12) { P_job[i] = 'watch'; P_work[i] = -1; watch--; } else if (ruins && u < .52 && reach(P_home[i], idx('ruin')[0])) { P_job[i] = 'scavenge'; P_work[i] = -1; } else if (plots && u < .66) { P_job[i] = 'grow'; P_work[i] = -1; } }
+        if (watch > 0 && u < .12) { P_job[i] = 'watch'; P_work[i] = -1; watch--; } else if (ruins && u < (XK?.name === 'scrap' ? .3 : .4) && scav < 3 * idx('ruin').filter((r) => reach(P_home[i], r)).length) { scav++; P_job[i] = 'scavenge'; P_work[i] = -1; } else if (plots && u < .55) { P_job[i] = 'grow'; P_work[i] = -1; } }
       const sc = []; for (let i = 0; i < n; i++) if (P_job[i] === 'scavenge') sc.push(i); if (sc.length) TROUBLE = P_home[sc[Math.floor(mix01((S.dayNo ?? 0) * 13 + seed) * sc.length)]]; }
     // nobody's shop, inn, church or school stands without hands: whoever lives nearest and has no fixed place of work takes it on
     for (const p of [...inns, ...publics, ...shops]) { let has = 0; for (let i = 0; i < n; i++) if (P_work[i] === p) has++; for (let need = (PL[p].kind === 'inn' ? 3 : PL[p].kind === 'shop' ? 1 : 2) - has; need > 0; need--) { let best = -1, bd = 60; for (let i = 0; i < n; i++) if (P_job[i] === 'carer' || (P_job[i] === 'worker' && PL[P_work[i]]?.kind === 'home')) { const d = Math.hypot(PL[P_home[i]].x - PL[p].x, PL[P_home[i]].y - PL[p].y) + (P_job[i] === 'carer' ? 9 : 0); if (d < bd && reach(P_home[i], p)) { bd = d; best = i; } } if (best < 0) break; P_work[best] = p; P_role[best] = PL[p].kind === 'inn' ? 3 : 0; P_job[best] = PL[p].kind === 'inn' ? 'tavern' : PL[p].kind === 'shop' ? 'keeper' : 'clerk'; } }
     const LATE = XK?.neon ? 27 : XK ? 23 : 21;   // when the evening crowd goes home: the stacks' night market runs till three, the newer settings till eleven
     // the few nearest places of a kind to a home that can be walked to; each person has their own order of them
     const nearby = new Map(), POOL = { ruin: idx('ruin'), plot: idx('plot'), shop: shops, inn: inns, home: homes, gate: gates, temple: publics.filter((p) => PL[p].kind === 'temple'), school: publics.filter((p) => PL[p].kind === 'school'), civic: publics.filter((p) => PL[p].kind === 'civic'), square: squares.filter((p) => !PL[p].seat), seat: squares.filter((p) => PL[p].seat) };
-    const nearOf = (hm, kind) => { const k = hm + kind; let l = nearby.get(k); if (!l) { const H = PL[hm], most = kind === 'square' ? 14 : kind === 'ruin' ? 6 : kind === 'seat' ? 8 : kind === 'home' ? 7 : kind === 'shop' ? 6 : 3; l = (POOL[kind] || []).map((p) => [Math.hypot(PL[p].x - H.x, PL[p].y - H.y), p]).filter(([, p]) => p !== hm).sort((u, v) => u[0] - v[0]).slice(0, most * 2).filter(([, p]) => reach(hm, p)).slice(0, most).map(([, p]) => p); nearby.set(k, l); } return l; };
+    const nearOf = (hm, kind) => { const k = hm + kind; let l = nearby.get(k); if (!l) { const H = PL[hm], most = kind === 'square' ? 14 : kind === 'ruin' ? 10 : kind === 'seat' ? 8 : kind === 'home' ? 7 : kind === 'shop' ? 6 : 3; l = (POOL[kind] || []).map((p) => [Math.hypot(PL[p].x - H.x, PL[p].y - H.y), p]).filter(([, p]) => p !== hm).sort((u, v) => u[0] - v[0]).slice(0, most * 2).filter(([, p]) => reach(hm, p)).slice(0, most).map(([, p]) => p); nearby.set(k, l); } return l; };
     const days = new Array(n).fill(null); let dayNo = S.dayNo ?? 0;
     // a house's scavengers keep together: the same ruins, in the same order, changing with the day
     const dayOf = (i) => (days[i] ??= roundOf(i + seed * 13, { job: P_job[i], home: P_home[i], work: P_work[i] }, (kind, k) => { const l = nearOf(P_home[i], kind); return !l.length ? -1 : kind === 'ruin' ? l[(k * 3 + P_home[i] * 7 + dayNo * 5) % l.length] : l[(k * 5 + i * 3 + (i >> 3)) % l.length]; }, { late: LATE, day: dayNo, rest: dayNo > 0 && dayNo % 7 === 0, lit: !!XK?.neon, ruined: RUINED, trouble: P_job[i] === 'scavenge' && P_home[i] === TROUBLE, stranded: !(HOLD && !opts.mood) }));
@@ -2748,22 +2769,24 @@ function* raiseWorld(spec, day, season, arriveAt) {
     yield;
     const ST_IN = 0, ST_WALK = 1, ST_STAND = 2;
     const st = new Uint8Array(n), at0 = new Int32Array(n), dest = new Int32Array(n), until = new Float32Array(n), errand = new Uint8Array(n);
-    const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n);
+    const ax = new Float32Array(n), ay = new Float32Array(n), ox = new Float32Array(n), oy = new Float32Array(n), face = new Float32Array(n), ph = new Float32Array(n), wk = new Uint8Array(n), hauled = new Uint8Array(n), wt = new Int32Array(n), wx = new Float32Array(n), wy = new Float32Array(n);
     const row = new Uint8Array(n);   // which side of them shows: front, side, back
     const outdoor = (p) => p >= 0 && (PL[p].kind === 'square' || PL[p].kind === 'camp' || PL[p].kind === 'gate' || PL[p].kind === 'ruin' || PL[p].kind === 'plot');
     // a spot out of doors holds four at most, a seat two: whoever finds it full takes the nearest with room, or goes in at
     // home (Sonnet post-apocalyptic playtest, 2026-12-25: eight people stood on one spot of a small square)
     const load = new Int16Array(PL.length), planned = new Int32Array(n).fill(-1), given = new Int32Array(n).fill(-1);
-    const hasRoom = (p) => (PL[p].kind !== 'square' && PL[p].kind !== 'gate') || load[p] < (PL[p].seat ? 2 : PL[p].kind === 'gate' ? 3 : 4);   // a gate too: six people packed the arch round the party (playtest, 2026-12-25)
-    const spotOf = (i, p, fresh) => { if (p < 0 || (PL[p].kind !== 'square' && PL[p].kind !== 'gate')) { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
-      planned[i] = p; given[i] = (!fresh && at0[i] === p) || hasRoom(p) ? p : nearOf(P_home[i], 'square').find(hasRoom) ?? squares.find((q) => !PL[q].seat && hasRoom(q) && reach(P_home[i], q)) ?? P_home[i]; load[given[i]]++; return given[i]; };
+    const hasRoom = (p) => (PL[p].kind !== 'square' && PL[p].kind !== 'gate' && PL[p].kind !== 'ruin') || load[p] < (PL[p].seat ? 2 : PL[p].kind === 'gate' || PL[p].kind === 'ruin' ? 3 : 4);   // a heap's side three pickers at most: the rest try the next heap   // a gate too: six people packed the arch round the party (playtest, 2026-12-25)
+    const spotOf = (i, p, fresh) => { if (p < 0 || (PL[p].kind !== 'square' && PL[p].kind !== 'gate' && PL[p].kind !== 'ruin')) { planned[i] = given[i] = p; return p; } if (planned[i] === p && !fresh) return given[i];
+      planned[i] = p; given[i] = (!fresh && at0[i] === p) || hasRoom(p) ? p : PL[p].kind === 'ruin' ? nearOf(P_home[i], 'ruin').find((q) => hasRoom(q) && reach(P_home[i], q)) ?? p : nearOf(P_home[i], 'square').find(hasRoom) ?? squares.find((q) => !PL[q].seat && hasRoom(q) && reach(P_home[i], q)) ?? P_home[i]; load[given[i]]++; return given[i]; };
     // one at a time through a door (Sonnet company playtest, 2026-12-25: some twenty people in a heap on a doorstep)
     const held = new Float32Array(n), cameOut = new Float32Array(PL.length).fill(-9), doorBusy = (i) => st[i] === ST_IN && clockC - cameOut[at0[i]] < .9;
     const goTo = (i, p) => { if (p === at0[i] && st[i] !== ST_WALK) return; if (st[i] === ST_IN) { const D0 = PL[at0[i]]; ax[i] = D0.x; ay[i] = D0.y; cameOut[at0[i]] = clockC; } if (field(PL[p].c)[Math.min(MW * MH - 1, Math.max(0, I(Math.floor(ax[i]), Math.floor(ay[i]))))] < 0) return; st[i] = ST_WALK; dest[i] = p; };
     // nobody stands in a stall, a bench or a barrel: a spot of theirs that lies in one moves to the nearest side of it
     // (Sonnet wuxia playtest, 2026-12-23: shoppers stood inside the market stalls)
     const clearOf = (i) => { if (PL[at0[i]]?.seat || !hits(ax[i], ay[i], .24)) return; for (let r = .2; r < 2; r += .2) for (let k = 0; k < 12; k++) { const x = ax[i] + Math.cos(ph[i] + k * Math.PI / 6) * r, y = ay[i] + Math.sin(ph[i] + k * Math.PI / 6) * r; if (free[I(Math.floor(x), Math.floor(y))] && !hits(x, y, .24)) { ax[i] = x; ay[i] = y; return; } } };
-    const arrive = (i, p) => { at0[i] = p; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(wantStop(i, plan[i] ?? blockAt(dayOf(i), S.hour)), rc()); if (st[i] === ST_STAND) clearOf(i); };
+    const arrive = (i, p) => { at0[i] = p; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(wantStop(i, plan[i] ?? blockAt(dayOf(i), S.hour)), rc()); hauled[i] = PL[p]?.kind === 'ruin' ? 1 : 0;   // what they found at a heap goes with them in a sack, to the next heap or home
+      if (st[i] === ST_STAND && PL[p]?.kind === 'ruin') { const r = .5 + ((i * 37) % 7) / 8, x = ax[i] + Math.cos(ph[i] * 3) * r, y = ay[i] + Math.sin(ph[i] * 3) * r; if (free[I(Math.floor(x), Math.floor(y))] && !hits(x, y, .24)) { ax[i] = x; ay[i] = y; } }   /* pickers spread out over the heap's side, not shoulder to shoulder */
+      if (st[i] === ST_STAND) clearOf(i); };
     // those with one thing to do all day: hands in the fields, anglers at the water's edge, someone who plays on the square
     const extras = []; if (has3dFolk(FOLK)) { const take = (list, k) => { const out = []; for (let i = 0; i < k && list.length; i++) out.push(...list.splice(Math.floor(rc() * list.length), 1)); return out; }, fieldsC = [], edge = [], WET = new Set(['river', 'sea', 'stream']);
       for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!free[I(x, y)] || (HOLD && !HOLD.inside(x, y))) continue; const k = at(x, y); if (k === 'field') fieldsC.push([x, y]); else if (k === 'quay' || k === 'pier') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (WET.has(at(x + dx, y + dy))) { edge.push([x, y, dx, dy]); break; } }
@@ -2827,13 +2850,22 @@ function* raiseWorld(spec, day, season, arriveAt) {
         if (st[i] === ST_STAND) { let vx = 0, vy = 0; const cx = Math.floor(ax[i]), cy = Math.floor(ay[i]);
           for (let yy = cy - 1; yy <= cy + 1; yy++) for (let xx = cx - 1; xx <= cx + 1; xx++) { if (xx < 0 || yy < 0 || xx >= MW || yy >= MH) continue; for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) { if (j === i) continue; const qx = ax[i] - ax[j], qy = ay[i] - ay[j], dd = Math.hypot(qx, qy); if (dd < .7) { if (dd < 1e-3) { vx += Math.cos(ph[i]); vy += Math.sin(ph[i]); } else { vx += qx / dd * (.7 - dd); vy += qy / dd * (.7 - dd); } } } }
           for (const p of partyPos) { const qx = ax[i] - p.x, qy = ay[i] - p.y, dd = Math.hypot(qx, qy); if (dd < 1.1 && dd > 1e-3) { vx += qx / dd * (1.1 - dd) * 3; vy += qy / dd * (1.1 - dd) * 3; } }   // they make way for the party
-          if (vx || vy) { const d = Math.hypot(vx, vy), sp = Math.min(d, .6 * dt) / d, nx = ax[i] + vx * sp, ny = ay[i] + vy * sp; if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } } }   // a group on a spot spreads into a loose ring instead of stacking
+          if (vx || vy) { const d = Math.hypot(vx, vy), sp = Math.min(d, .6 * dt) / d, nx = ax[i] + vx * sp, ny = ay[i] + vy * sp; if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; } }   // a group on a spot spreads into a loose ring instead of stacking
+          // scavengers work round the heap: every few seconds each moves to another place on it and sets to again (the owner 2027-01-02:
+          // "do they actually search and interact with things")
+          wk[i] = 0; const W0 = PL[at0[i]]?.work; if (W0) { const turn = Math.floor((clockC + ph[i] * 9) / 8);
+            const taken = (c) => { for (let j = 0; j < n; j++) if (j !== i && at0[j] === at0[i] && Math.hypot(wx[j] - c[0], wy[j] - c[1]) < .6) return true; return false; };
+            if (wt[i] !== turn + 1) { wt[i] = turn + 1; const a0 = ph[i] * 5 + turn * 1.9 + (i % 5) * 1.3; wx[i] = ax[i]; wy[i] = ay[i];   // a new place on the heap: the first open one round from here with nobody on it
+              const RING = W0[3] ??= (() => { const l = []; for (let q = -2; q <= 2; q++) for (let r2 = -2; r2 <= 2; r2++) { const d = Math.max(Math.abs(q), Math.abs(r2)); if (d === 0 || (W0[2] < 1 && d > 1)) continue; const x = Math.floor(W0[0]) + r2 + .5, y = Math.floor(W0[1]) + q + .5; if (free[cellOf(x, y)] && !hits(x, y, .2)) l.push([x, y, d]); } return l; })();
+              for (let k = 0; k < RING.length * 2; k++) { const [x, y, d] = RING[(Math.floor(a0 * 7) + k * 5) % RING.length]; if (d !== (k < RING.length ? 1 : 2)) continue; /* the heap's foot first, then a step back */ if (!free[cellOf(x, y)] || hits(x, y, .2)) continue; let clear = true; for (let q = 1; q <= 8 && clear; q++) { const lx = ax[i] + (x - ax[i]) * q / 8, ly = ay[i] + (y - ay[i]) * q / 8; if (!free[cellOf(lx, ly)] || hits(lx, ly, .14)) clear = false; } if (!clear) continue; if (!taken([x, y])) { wx[i] = x; wy[i] = y; break; } } }
+            const tx = wx[i], ty = wy[i], dx = tx - ax[i], dy = ty - ay[i], dd = Math.hypot(dx, dy);
+            if (dd > .18 && dd < 5) { const sp = Math.min(dd, .55 * dt) / dd, nx = ax[i] + dx * sp, ny = ay[i] + dy * sp; if (free[cellOf(nx, ny)] && !hits(nx, ny, .14)) { ax[i] = nx; ay[i] = ny; wk[i] = 1; face[i] = dx < 0 ? -1 : 1; } } } }
         if (st[i] === ST_IN) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         outside++;
         if (F3) { const gy = hAt(ax[i], ay[i]), s = F3.tall(i); let look = null; for (const p of partyPos) if (Math.hypot(ax[i] - p.x, ay[i] - p.y) < 1.4) { look = p; break; }   // they look at whoever steps up to them
           close.length = 0; if (st[i] === ST_STAND && PT.P[i].wait <= dt) { const cx = Math.floor(ax[i]), cy = Math.floor(ay[i]); for (let yy = Math.max(0, cy - 2); yy <= Math.min(MH - 1, cy + 2); yy++) for (let xx = Math.max(0, cx - 2); xx <= Math.min(MW - 1, cx + 2); xx++) for (let j = HB[I(xx, yy)]; j >= 0; j = NX[j]) if (j !== i && st[j] === ST_STAND) close.push(j); }
-          ask.x = ax[i]; ask.z = ay[i]; ask.going = st[i] !== ST_STAND; ask.place = PL[at0[i]].seat; ask.party = look; ask.evening = hour >= 18; ask.music = playing && Math.hypot(ax[i] - stage[0], ay[i] - stage[1]) < 4.5 ? stage : null;
-          const act = PT.of(i, dt, ask); F3.place(i, ax[i], gy, ay[i], dt, act.look ?? look, act); Pv.set(ax[i] + act.sx, .012 + gy, ay[i] + act.sz); Sv.set(1.5 * s, 1, 1.2 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); continue; }
+          ask.x = ax[i]; ask.z = ay[i]; ask.going = st[i] !== ST_STAND || wk[i] === 1; ask.work = st[i] === ST_STAND ? PL[at0[i]]?.work ?? null : null; ask.place = PL[at0[i]].seat; ask.party = look; ask.evening = hour >= 18; ask.music = playing && Math.hypot(ax[i] - stage[0], ay[i] - stage[1]) < 4.5 ? stage : null;
+          const act = PT.of(i, dt, ask); act.load = st[i] === ST_WALK && hauled[i] === 1; F3.place(i, ax[i], gy, ay[i], dt, act.look ?? look, act); Pv.set(ax[i] + act.sx, .012 + gy, ay[i] + act.sz); Sv.set(1.5 * s, 1, 1.2 * s); M.compose(Pv, Q0, Sv); blobs.setMatrixAt(i, M); continue; }
         FK.pose(i, moving ? 3 + Math.floor(clockC * 6.5 * P_spd[i] + ph[i]) % 4 : (clockC * .9 + ph[i] * 3) % 4 < .16 ? 2 : Math.floor(clockC * 1.3 + ph[i]) % 2, row[i], row[i] === 1 && face[i] < 0 ? 1 : 0);
         if (hiddenAt(ax[i], ay[i])) { M.compose(Z, Q0, Z); FK?.mesh.setMatrixAt(i, M); blobs.setMatrixAt(i, M); continue; }
         const s = P_sc[i];
@@ -2854,6 +2886,11 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const pl = PL.find((q) => q.hid === id); for (const q of [...here, ...due]) if (q.brief) q.doing = pl?.kind === 'shop' ? 'shopping' : pl?.kind === 'inn' ? 'tavern' : pl?.kind === 'temple' ? 'pray' : 'visit';
       if (pl?.kind === 'school' || pl?.kind === 'temple') { const pupils = here.filter((q) => q.doing === 'lessons'), clerk = here.find((q) => q.staff); if (clerk && pupils.length) clerk.doing = 'lessons'; }
       return { here, due }; };
+    // whose furniture stands in a building: the household's own people, the keeper's in a shop or an inn, and in a hall of
+    // the whole town the people most of it is
+    const peopleOf = (h) => { if (!F3 || !h) return null; const id = placeId(h), lives = [], runs = []; for (let i = 0; i < n; i++) { if (PL[P_home[i]]?.hid === id) lives.push(i); if (PL[P_work[i]]?.hid === id && (P_job[i] === 'keeper' || P_job[i] === 'tavern' || P_job[i] === 'clerk')) runs.push(i); }
+      const of = runs.length ? runs : lives; if (of.length) return F3.race(of[0]);
+      const all = opts.people?.races; return all?.length && (opts.people.share ?? 0) > .5 ? all[[...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0) % all.length] : null; };
     // the customers of one of the party's own businesses (they keep no rounds of their own there): townsfolk who are out
     // and about, the same ones each visit of a day, with the business's hired hands behind the counter
     const visitors = (h, count, doing, hands = 0) => { if (!F3 || !(count + hands)) return null; const key = [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0), here = [], used = new Set();
@@ -2862,7 +2899,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       for (let k = 0; k < count; k++) { const i = pickOne(hands + k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: P_job[i], doing, staff: false, lives: false, brief: false }); }
       return { here, due: [] }; };
     const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
-    return { troubleAt, inside, visitors, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
+    return { troubleAt, inside, visitors, peopleOf, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
   })();
   // a scavenging party pinned down in the ruins: a few of the dead close round it, between it and whoever comes to help
   if (HOLD && !ED && !opts.mood && crowd.troubleAt) { const [tx, ty] = crowd.troubleAt, r2 = rngOf(seed * 613 + (S.dayNo ?? 0));
@@ -3709,6 +3746,7 @@ function enterHouse(h, o = {}) {
     if (pl && h.owned) { applyWalls(pl, []); decorRooms(pl); } }   // members' own rooms, dressed to their taste (room-flair.js)
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   if (pl && !hand && XK?.name === 'fallen') lootPlan(pl, [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1));   // a fallen town's rooms are picked over
+  if (pl && !hand) { pl.people = world.crowd?.peopleOf?.(h) ?? null; pl.seed ??= [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) >>> 1; }   // a dwarf's home has dwarven furniture (peoples-pieces.js)
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
   // picked and a door left open stay so while the town is loaded
   const dk = doorKey(h), unlocked = DOOR_STATE.get(dk) ?? new Set(); DOOR_STATE.set(dk, unlocked);

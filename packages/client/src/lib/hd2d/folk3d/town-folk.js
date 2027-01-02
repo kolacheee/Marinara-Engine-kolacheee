@@ -45,6 +45,8 @@ export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, t
     group: C.group,
     tall: (i) => who[i].tall,
     who: (i) => who[i],
+    /** the people they belong to ('dwarf', 'foxfolk'), null for a human */
+    race: (i) => race[i] ?? null,
     get shown() { return C.shown; },
     begin(cam) { C.begin(); seen = null; if (cam && C.group.parent) { cam.updateMatrixWorld(); C.group.updateWorldMatrix(true, false); box.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(C.group.matrixWorld)); seen = box; } },
     /** look: a point they turn to while they stand; act: what they do there and the seat they do it on (pastimes.js) */
@@ -54,7 +56,7 @@ export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, t
       if (walks) { turn[i] = near(turn[i], Math.atan2(dx, dz), Math.min(1, dt * 9)); pace[i] += (d / dt / who[i].tall - pace[i]) * Math.min(1, dt * 6); step[i] += d / who[i].tall / ((pace[i] > 2.1 ? CYCLE.run : CYCLE.walk) * (who[i].skirted ? .62 : 1)); }
       else { step[i] += dt * .3; if (look) turn[i] = near(turn[i], Math.atan2(look.x - px, look.y - pz), Math.min(1, dt * 4)); }
       if (act?.seat) { px += act.sx; pz += act.sz; y += act.up; } at.center.set(px, y + .8, pz); if (seen && !seen.intersectsSphere(at)) return;
-      C.put(i, px, y, pz, turn[i], step[i], go[i] > .5 ? (pace[i] > 2.1 ? 2 : 1) : 0, act?.doing); },
+      C.put(i, px, y, pz, turn[i], step[i], go[i] > .5 ? (pace[i] > 2.1 ? 2 : 1) : 0, act?.doing, act?.load); },
     end() { C.end(); },
     /** lets go of the figures (a room's people, when the party leaves it) */
     drop() { C.group.removeFromParent(); C.drop(); C.pal?.dispose?.(); },
