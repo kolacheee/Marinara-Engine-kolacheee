@@ -108,7 +108,7 @@ const floorBox = (map, floor) => { let x0 = map.width, y0 = map.height, x1 = 0, 
  * scene to hide where it cuts that wall down in front of the party.
  */
 export function dressVariant(ctx) {
-  const { scene, map, G, solid, P, hash, addLight, variant, wh } = ctx, MW = map.width, MH = map.height, hangers = [];
+  const { scene, map, G, solid, P, hash, addLight, variant, wh, today } = ctx, MW = map.width, MH = map.height, hangers = [];
   if (!variant) return { hangers };
   const floor = (x, y) => G(x, y) === 'floor';
   const faceWall = (x, y) => floor(x, y) && solid(x, y - 1);   // a wall north of this cell, its face toward the camera
@@ -175,6 +175,7 @@ export function dressVariant(ctx) {
       }
     }
   } else if (variant === 'haunted') {
+    const blood = mat(0x4a0c0a, { rough: .9, opacity: .85 }), scratch = mat(0x1a1410, { opacity: .7 });
     const webT = webTex(), web = new THREE.MeshBasicMaterial({ map: webT, color: 0xdfe2ee, transparent: true, opacity: .8, side: THREE.DoubleSide, depthWrite: false }), webGeo = new THREE.PlaneGeometry(.9, .9).translate(.45, -.45, 0),   /* the web's corner (the texture's top left) at the origin */ wax = mat(0xe8e0d0), flame = mat(0x9ac4ff, { emissive: 0x7aa8ff, glow: 2 });
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
       if (!floor(x, y)) continue;
@@ -190,7 +191,22 @@ export function dressVariant(ctx) {
         const f = new THREE.Mesh(new THREE.SphereGeometry(.025, 6, 4), flame); f.scale.y = 1.8; f.position.set(.5, .2, .5); f.userData.noShadow = true; add(f, x, y);
         addLight?.(x + .5, .5, y + .5, .8, 3, 0x8ab4ff, 1);
       }
+      if (!today) continue;
+      // small-town horror (a haunted place of today): old blood smeared on the walls and pooled on the floor, scratch marks,
+      // and one dropped flashlight still burning near the way in (the sub-settings sample: the horror read faint)
+      if (faceWall(x, y) && hash(x, y, 520) < .18) {
+        const g = new THREE.Group(), smear = new THREE.Mesh(new THREE.PlaneGeometry(.3 + hash(x, y, 521) * .4, .5 + hash(x, y, 522) * .6), blood); smear.position.set(.3 + hash(x, y, 523) * .4, .7 + hash(x, y, 524) * .5, .016); smear.rotation.z = (hash(x, y, 525) - .5) * .6; g.add(smear);
+        for (let k = 0; k < 4; k++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(.025, .2 + hash(x, k, 526) * .35), blood); d.position.set(smear.position.x - .1 + k * .07, smear.position.y - .35 - hash(k, y, 527) * .2, .017); g.add(d); }
+        hang(g, x, y);
+      } else if (faceWall(x, y) && hash(x, y, 530) < .05) {
+        const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const sc = new THREE.Mesh(new THREE.PlaneGeometry(.02, .55), scratch); sc.position.set(.35 + k * .08, 1.1 - k * .03, .016); sc.rotation.z = .25; g.add(sc); } hang(g, x, y);
+      }
+      if (P(x, y) < 0 && hash(x, y, 540) < .06) { const pool = new THREE.Mesh(new THREE.CircleGeometry(.25 + hash(x, y, 541) * .35, 10), blood); pool.rotation.x = -Math.PI / 2; pool.scale.y = .6 + hash(x, y, 542) * .6; pool.position.set(.3 + hash(x, y, 543) * .4, .012, .3 + hash(x, y, 544) * .4); add(pool, x, y); }
     }
+    const e = map.entrance;
+    if (today && e) for (let d = 2; d < 6; d++) { const x = e.x + (d % 2 ? d : -d + 3), y = e.y + 1; if (!floor(x, y) || P(x, y) >= 0) continue;
+      const g = new THREE.Group(), body = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .26, 8), mat(0x1a1a1c)); body.rotation.z = Math.PI / 2; body.position.y = .04; g.add(body); const lens = new THREE.Mesh(new THREE.CylinderGeometry(.05, .04, .05, 10), mat(0xfff4d0, { emissive: 0xfff0c0, glow: 2 })); lens.rotation.z = Math.PI / 2; lens.position.set(.15, .04, 0); g.add(lens);
+      g.position.set(.5, 0, .5); g.rotation.y = hash(x, y, 550) * Math.PI * 2; add(g, x, y); addLight?.(x + .5 + Math.cos(g.rotation.y) * .6, .2, y + .5 - Math.sin(g.rotation.y) * .6, 1.4, 4, 0xfff0d0, 1); break; }
   } else if (variant === 'western' && (ctx.cave || /^cave_/.test(map.set || ''))) {
     // a Wild West cave is a worked mine: ore carts, lantern posts, stacked pit props and crates of blasting powder
     const wood = mat(0x6a4a2e), dark = mat(0x3a2818), iron = mat(0x3a3a3c, { rough: .6 }), ore = mat(0x8a6a50), red = mat(0x8a2a20), glass = mat(0xffd8a0, { emissive: 0xffb060, glow: 1.5 });
