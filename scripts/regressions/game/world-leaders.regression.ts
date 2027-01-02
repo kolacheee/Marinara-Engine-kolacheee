@@ -14,6 +14,7 @@
 import assert from "node:assert/strict";
 
 import {
+  worldBriefWithLorePeople,
   WORLD_STARTER_KITS,
   checkWorldBrief,
   compileGameWorld,
@@ -343,6 +344,36 @@ for (const input of WORLD_STARTER_KITS) {
   assert.ok(
     overview.includes(`led by ${PASTOR}`) && overview.includes(`led by ${OWNER}`),
     `${what}: the overview tells the keepers`,
+  );
+  // The lore edited while the game is played: a person's description, a new member and a new loner reach the
+  // world's people, and the groups and their leaders stay as the world's past has them.
+  const edited = worldBriefWithLorePeople(world.brief, {
+    groups: [
+      {
+        ...world.brief.groups.find((group) => group.name === "St. Brigid's")!,
+        leader: "Someone Else",
+        members: ["Sister Agna"],
+        looks: [{ name: PASTOR, look: "a stooped old man with a white beard", manner: "stern; devout" }],
+      },
+    ],
+    loners: [{ name: "Old Hessa", seat: "Calder", look: "a hermit in a grey shawl", wants: "to be left alone" }],
+  });
+  assert.deepEqual(edited.changed.sort(), [PASTOR, "Old Hessa", "Sister Agna"].sort(), `${what}: the edited people`);
+  const churchNow = edited.brief.groups.find((group) => group.name === "St. Brigid's")!;
+  assert.equal(churchNow.leader, PASTOR, `${what}: a leader the lore changes mid-game stays the world's`);
+  assert.ok(churchNow.members?.includes("Sister Agna"), `${what}: a new member is added`);
+  assert.equal(edited.brief.groups.length, 3, `${what}: no group is added or lost`);
+  assert.ok(
+    edited.brief.loners?.some((each) => each.name === "TSgt Daisy Blake"),
+    `${what}: loners not read are kept`,
+  );
+  const reworld = { ...world, brief: edited.brief } as GameWorld;
+  const pastorNow = worldToldPersonNamed(reworld, PASTOR);
+  assert.ok(pastorNow?.look?.includes("white beard"), `${what}: the new look reaches the person`);
+  assert.equal(
+    worldBriefWithLorePeople(edited.brief, { groups: [churchNow] }).changed.length,
+    0,
+    `${what}: reading the same lore again changes nothing`,
   );
   kits++;
 }

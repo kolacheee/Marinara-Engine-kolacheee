@@ -492,7 +492,9 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
 
   app.post("/state/transition", async (req) => transitionGameState(gameRouteStateTransitionSchema.parse(req.body)));
 
-  const { writeWorldKit, writeWorldBrief, writeWorldPart, readWorldCanon } = createWorldWriting(app.db);
+  const { writeWorldKit, writeWorldBrief, writeWorldPart, readWorldCanon, rereadWorldLorePeople } = createWorldWriting(
+    app.db,
+  );
 
   app.post("/world-kit", async (req, reply) => {
     const input = gameRouteWorldKitWriteSchema.parse(req.body);
@@ -526,6 +528,20 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       readWorldCanon(input, (timeoutMs, label) => createResponseAbortSignal(reply, timeoutMs, label)),
     );
   });
+
+  // POST /game/:chatId/world/lore-people: reads the game's lorebooks again and updates the world's people from them
+  // (descriptions, named members, people in no group). Places, groups, leaders and the world's past stay as they are.
+  app.post<{ Params: { chatId: string } }>("/:chatId/world/lore-people", async (req, reply) =>
+    sendGameRouteResult(
+      req,
+      reply,
+      "game/world-lore-people",
+      "the lore reader",
+      rereadWorldLorePeople(req.params.chatId, (timeoutMs, label) =>
+        createResponseAbortSignal(reply, timeoutMs, label),
+      ),
+    ),
+  );
 
   const assistDm = createDmAssist(app.db);
 
