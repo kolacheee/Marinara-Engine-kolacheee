@@ -1950,7 +1950,7 @@ export function useDungeonThing() {
         why?: "locked" | "empty";
         name: string;
         key?: string;
-        holds?: Array<{ item: string; count: number }>;
+        holds?: Array<{ item: string; count: number; text?: string }>;
         money?: string;
         trap?: { what: string; dc: number; said?: string };
         map?: GameDungeonMap;
