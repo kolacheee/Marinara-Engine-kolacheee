@@ -78,6 +78,8 @@ export interface BuildingPiece {
   walk?: number;
   /** The member who brought it (room-flair.js): selling it upsets them. */
   flair?: string;
+  /** How well a bought piece is made: fine or masterwork (absent: plain). */
+  made?: string;
   [more: string]: unknown;
 }
 /** A building's layout record: rooms by `floor:room` (the generated plan's floor and room ids) and, once the player has
@@ -250,3 +252,63 @@ export type BuildingFloor = (typeof BUILDING_FLOORS)[number];
 /** Days of food per cell of a room to paint it or lay a floor. */
 export const BUILDING_PAINT_DAYS_PER_CELL = 0.04;
 export const BUILDING_FLOOR_DAYS_PER_CELL = 0.12;
+
+// ---------- build mode, step 4 (owner 2027-01-02): once the player has arranged a building, the company's rules read
+// its pieces: beds are the beds standing in it, storage adds room in the store, candle stands and braziers are lamps,
+// well-made and decorated rooms give comfort, and a coffer keeps the coin from thieves.
+const SLEEPS: Array<[RegExp, number]> = [[/greatbed|kingbed|bunk/i, 2], [/bed|pallet|cot\b|hammock|futon|berth|capsule/i, 1]];
+/** How many a piece sleeps (a cradle sleeps a child, not a member). */
+export const buildingPieceSleeps = (type: string) => (/cradle/i.test(type) ? 0 : SLEEPS.find(([re]) => re.test(type))?.[1] ?? 0);
+const STORE_PIECE: Array<[RegExp, number]> = [[/clothshelf|dresser|cupboard/i, 12], [/chest|coffer|shelf|barrel|crate|sack|rack|locker|cask/i, 8]];
+/** Room a storage piece adds to the store. */
+export const buildingPieceStore = (type: string) => STORE_PIECE.find(([re]) => re.test(type))?.[1] ?? 0;
+const LAMP_PIECE = /candlestand|brazier|lamp|lantern|sconce|chandelier/i;
+const DECOR_PIECE = /^(?:flair\w+|hanging|rug)$/i;
+
+const piecesOf = (layout: BuildingLayout | undefined) => layout?.floors?.flatMap((f) => f.props.map((p) => ({ ...p, f: f.f }))) ?? null;
+/** The beds the arranged building holds, or null when it has never been arranged (the building's own count stands). */
+export function buildingLayoutBeds(layout: BuildingLayout | undefined): number | null {
+  const all = piecesOf(layout);
+  return all ? all.reduce((n, p) => n + buildingPieceSleeps(p.type), 0) : null;
+}
+/** Each room with beds in it, with its name (the player's, else "Room n") and how good its beds are: fine when a
+ *  fine or masterwork bed stands there. Null when never arranged. */
+export function buildingLayoutSleepRooms(
+  layout: BuildingLayout | undefined,
+): Array<{ id: string; label: string; beds: number; quality: "plain" | "fine" }> | null {
+  const all = piecesOf(layout);
+  if (!all) return null;
+  const rooms = new Map<string, { beds: number; fine: boolean }>();
+  for (const p of all) {
+    const n = buildingPieceSleeps(p.type);
+    if (!n) continue;
+    const key = buildingRoomKey(p.f, Number(p.room ?? 0));
+    const was = rooms.get(key) ?? { beds: 0, fine: false };
+    rooms.set(key, { beds: was.beds + n, fine: was.fine || p.made === "fine" || p.made === "masterwork" });
+  }
+  return [...rooms.entries()].map(([key, r], i) => ({
+    id: key,
+    label: layout?.rooms?.[key]?.name ?? `Room ${i + 1}`,
+    beds: r.beds,
+    quality: r.fine ? "fine" : "plain",
+  }));
+}
+/** Room the arranged building's storage pieces add to the store (0 when never arranged). */
+export const buildingLayoutStore = (layout: BuildingLayout | undefined) =>
+  (piecesOf(layout) ?? []).reduce((n, p) => n + buildingPieceStore(p.type), 0);
+/** Lamps standing in the arranged building (candle stands, braziers), or null when never arranged. */
+export function buildingLayoutLamps(layout: BuildingLayout | undefined): number | null {
+  const all = piecesOf(layout);
+  return all ? all.filter((p) => LAMP_PIECE.test(p.type)).length : null;
+}
+/** Comfort from how the building is furnished, 0 to 3: well-made pieces, decoration, and rooms painted or floored. */
+export function buildingLayoutComfort(layout: BuildingLayout | undefined): number {
+  const all = piecesOf(layout);
+  if (!all) return 0;
+  const score =
+    all.reduce((n, p) => n + (p.made === "masterwork" ? 1 : p.made === "fine" ? 0.5 : DECOR_PIECE.test(p.type) ? 0.25 : 0), 0) +
+    Object.values(layout?.rooms ?? {}).reduce((n, r) => n + (r.paint ? 0.5 : 0) + (r.floor ? 0.5 : 0), 0);
+  return Math.max(0, Math.min(3, Math.floor(score / 4)));
+}
+/** Whether a coffer stands in the arranged building: thieves get none of the coin kept there. */
+export const buildingLayoutHasSafe = (layout: BuildingLayout | undefined) => (piecesOf(layout) ?? []).some((p) => /coffer|safe\b|strongbox/i.test(p.type));

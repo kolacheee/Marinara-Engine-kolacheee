@@ -3,6 +3,10 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  shipSpaceWeather,
+  shipWeatherDown,
+  shipWeatherWear,
+  shipMaxHull,
   VOYAGE_EVENTS,
   voyageEventChance,
   voyageEventFor,
@@ -552,6 +556,39 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
     ),
     /navy ships.*fight between ships/,
   );
+}
+
+// Space weather on starships: an ion storm jams sensors, a flare takes the shields too, a debris shower wears the hull
+// each hour (armour cuts it) but never wrecks the ship; none of it touches a sailing ship or counts outside space
+{
+  const star = { id: "s", item: "Cutter", name: "Kite", hullClass: "space.cutter", hull: 0 };
+  star.hull = shipMaxHull(star);
+  const inSpace = (type: string) => ({ gameWeather: { type, climate: { zone: "space" } } });
+  assert.equal(
+    shipSpaceWeather({ gameWeather: { type: "ion_storm", climate: { zone: "temperate" } } }),
+    null,
+    "space weather counts only in space",
+  );
+  assert.deepEqual(
+    shipWeatherDown(star, shipSpaceWeather(inSpace("ion_storm"))!.effects),
+    ["sensors"],
+    "an ion storm jams the sensors",
+  );
+  assert.ok(
+    shipWeatherDown(star, shipSpaceWeather(inSpace("solar_flare"))!.effects).includes("defence"),
+    "a flare drains the shields",
+  );
+  assert.deepEqual(
+    shipWeatherDown({ hullClass: "sail.brig" }, shipSpaceWeather(inSpace("ion_storm"))!.effects),
+    [],
+    "a sailing ship is untouched",
+  );
+  const debris = shipSpaceWeather(inSpace("debris_shower"))!.effects;
+  const worn = shipWeatherWear(star, debris, 5);
+  assert.ok(worn.lost > 0 && worn.ship.hull === star.hull - worn.lost, "debris wears the hull by the hour");
+  const armoured = shipWeatherWear({ ...star, upgrades: { armour: 2 } }, debris, 5);
+  assert.ok(armoured.lost < worn.lost, "armour takes some of the wear");
+  assert.equal(shipWeatherWear(star, debris, 10_000).ship.hull, 1, "weather never wrecks a ship");
 }
 
 console.log("ships regression passed");

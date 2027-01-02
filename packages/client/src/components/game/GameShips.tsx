@@ -101,6 +101,14 @@ function Ship({
         <strong>{t(`game.ships.state.${ship.state}`)}</strong>
       </p>
       {ship.down.length ? <p>{t("game.ships.down", { systems: ship.down.join(", ") })}</p> : null}
+      {ship.weatherDown?.length ? (
+        <p>
+          {t("game.ships.weatherDown", {
+            weather: (ship.weather ?? "").replace(/_/g, " "),
+            systems: ship.weatherDown.join(", "),
+          })}
+        </p>
+      ) : null}
       <p className="gm-muted">
         {t("game.ships.stats", {
           mounts: ship.mounts,
