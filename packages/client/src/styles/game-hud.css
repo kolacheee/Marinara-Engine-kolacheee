@@ -875,26 +875,47 @@ li.gm-cardrow {
 }
 .hd2d-build-chips {
   display: grid;
-  gap: 0.25rem;
-  width: max-content;
-  max-width: min(40rem, calc(100% - 1rem));
-  padding: 0.375rem;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
   transform: translate(-50%, calc(-100% - 0.5rem));
   border-color: var(--gm-line);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 .hd2d-build-chips.is-below {
-  transform: translate(-50%, 6rem);
+  transform: translate(-50%, 5rem);
+}
+.hd2d-build-chipname {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--gm-gold);
+  white-space: nowrap;
 }
 .hd2d-build-chiprow {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  align-items: center;
+  gap: 0.2rem;
 }
-.hd2d-build-chiprow strong {
-  padding: 0 0.375rem;
-  color: var(--gm-gold);
+.hd2d-build-icon {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.375rem;
+  background: var(--gm-card);
+  color: var(--gm-text);
+  cursor: pointer;
+}
+.hd2d-build-icon:hover:not(:disabled),
+.hd2d-build-icon[aria-pressed="true"] {
+  border-color: var(--gm-line);
+  background: var(--gm-hover);
+}
+.hd2d-build-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .hd2d-build-sell {
   color: var(--gm-bad);
@@ -921,7 +942,6 @@ li.gm-cardrow {
   bottom: 4.75rem;   /* above the party card and the key hints */
   display: flex;
   height: min(14rem, 38%);
-  overflow: hidden;
 }
 .hd2d-build-tabs {
   display: flex;
@@ -1069,9 +1089,9 @@ li.gm-cardrow {
 }
 .hd2d-build-paint {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.375rem;
   align-content: start;
-  padding: 0.625rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   overflow-y: auto;
   font-size: 0.8125rem;
 }
@@ -1092,8 +1112,60 @@ li.gm-cardrow {
   gap: 0.3rem;
   align-items: center;
 }
-.hd2d-build-paint > .hd2d-build-palette {
-  padding-left: 3.875rem;
+.hd2d-build-paint .hd2d-build-paintrow {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  align-items: stretch;
+}
+.hd2d-build-paint .hd2d-build-rowname {
+  display: grid;
+  align-content: center;
+  gap: 0.125rem;
+  flex: none;
+  width: 6.5rem;
+}
+.hd2d-build-card.is-tile {
+  width: 5.5rem;
+  padding: 0.3rem;
+  align-items: center;
+  text-align: center;
+}
+.hd2d-build-surface {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgb(0 0 0 / 0.5);
+  border-radius: 0.25rem;
+  image-rendering: pixelated;
+}
+.hd2d-build-surface.is-none {
+  background: var(--gm-deep);
+}
+.hd2d-build-colour {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.625rem;
+  display: grid;
+  justify-items: end;
+  gap: 0.375rem;
+}
+.hd2d-build-colour > .gm-button {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+.hd2d-build-colourpop {
+  display: grid;
+  gap: 0.375rem;
+  width: 17rem;
+  padding: 0.5rem;
+  background: var(--gm-pane);
+  border: 1px solid var(--gm-line);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1.5rem var(--gm-glow);
+  font-size: 0.8125rem;
+}
+.hd2d-build-colourpop strong {
+  color: var(--gm-gold);
 }
 .hd2d-build-dot {
   width: 1.5rem;
@@ -1663,4 +1735,12 @@ button.gm-die.is-on {
   .gm-list .gm-key {
     display: none;
   }
+}
+/* build mode: the tab column keeps the bar's rounded corners; the last cards stay clear of the Color button */
+.hd2d-build-tabs {
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+.hd2d-build-cards,
+.hd2d-build-paint .hd2d-build-paintrow {
+  padding-right: 8rem;
 }

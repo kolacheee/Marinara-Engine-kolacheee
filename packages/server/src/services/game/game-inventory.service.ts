@@ -54,6 +54,7 @@ import {
   marinaraGameItemPlace,
   marinaraItem,
   marinaraItemIdByName,
+  shipsFromMetadata,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -247,7 +248,19 @@ export async function loadGameFightItems(
   const native = resolved?.status !== "ok" || resolved.definition.items?.native !== false;
   const book =
     resolved?.status === "ok" ? await loadGameInventoryItemBook(db, { metadata, resolved }, "player") : undefined;
-  const fight = gameFightItems(stacks, book, native, guessed);
+  const all = gameFightItems(stacks, book, native, guessed);
+  // An owned ship is in the bags only to stand for its record: it is never an item to use in a fight (ship
+  // playtest 2027-01-02).
+  const shipItems = new Set(shipsFromMetadata(metadata).map((ship) => ship.item.toLowerCase()));
+  const fight = shipItems.size
+    ? {
+        ...all,
+        lines: all.lines.filter(
+          (line) =>
+            !shipItems.has((line.ownName ?? line.name).toLowerCase()) && !shipItems.has(line.name.toLowerCase()),
+        ),
+      }
+    : all;
   // What the setting's own made goods do is known, whatever a model guessed for them (gather.ts).
   const kit = book ? null : gameWorldKitFromMetadata(metadata);
   const made = kit ? worldGoodsFightEffects(worldRecipes({ kit })) : [];

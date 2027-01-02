@@ -1832,7 +1832,7 @@ export function createOverworld(db: DB) {
     const beside =
       worldWalkFromMetadata(meta) || worldPlaceByName(world.world, placeName)
         ? undefined
-        : worldBesideOnStarMap(world, placeName);
+        : worldBesideOnStarMap(world, placeName, days);
     if (beside) {
       const spot = { x: beside.at.x, y: beside.at.y, near: beside.id, place: placeName };
       await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({
