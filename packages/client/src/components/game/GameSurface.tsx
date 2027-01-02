@@ -14005,6 +14005,21 @@ function GameSurfaceComponent({
     ) => {
       if (!sessionInteractive) return false;
       audioManager.unlock();
+      // Heading outside into a harmful space weather: say so first, since the harm is easy to miss (owner 2027-01-02).
+      {
+        const kept = chatMeta.gameWeather as { type?: string; climate?: { zone?: string } } | undefined;
+        if (
+          kept?.climate?.zone === "space" &&
+          (kept.type === "solar_flare" || kept.type === "radiation" || kept.type === "debris_shower") &&
+          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock|cycle the airlock)\b/iu.test(message)
+        )
+          toast.warning(
+            localizeUi("game.hud.weatherOutsideWarning", {
+              weather: localizeUi(`game.combat.weather.type.${kept.type}`),
+            }),
+            { duration: 10_000 },
+          );
+      }
       // A shared move is a proposal until all players have acted. Do not edit the transcript,
       // advance the map or add a system message as a side effect of submitting it.
       if (hostedRoom) {
@@ -14091,6 +14106,7 @@ function GameSurfaceComponent({
       sessionInteractive,
       updateMessage,
       localizeUi,
+      chatMeta.gameWeather,
     ],
   );
 
