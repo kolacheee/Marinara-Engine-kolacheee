@@ -5,7 +5,8 @@
 // as many beds as the ship sleeps; a galley and a hold beside them, and a passage between with the way up on deck.
 // Pure: the same ship gives the same deck.
 import type { WorldFurniture, WorldInterior, WorldInteriorRoom } from "../world/interior.js";
-import { shipBelongings, shipSeeded, type ShipBelonging } from "./belongings.js";
+import { buildingRoomKey, type BuildingPiece, type BuildingRoomUse } from "../building-layout.js";
+import { SHIP_BELONGING_KINDS, shipBelongings, shipSeeded, type ShipBelonging } from "./belongings.js";
 import type { ShipFitting } from "./topdeck.js";
 import { shipSleepSpace } from "./berths.js";
 import { shipHullClass, type GameShip, type ShipLine } from "./ships.js";
@@ -365,30 +366,80 @@ export function shipDeckRoomAt(deck: Pick<ShipDeck, "rooms" | "width">, x: numbe
   return -1;
 }
 
-/** A room's id on a deck: the berth room's id where people sleep in it, else its place in the layout. Build mode's
- *  layout record keys room uses and names by it. */
+/** A room's id on a deck: the berth room's id where people sleep in it, else its place in the layout. */
 export function shipRoomId(deck: Pick<ShipDeck, "berths">, index: number, prefix = "room"): string {
   return deck.berths?.[index] ?? `${prefix}-${index}`;
 }
 
+/** The floor a deck is in build mode's layout record: 0 the deck below, 1 the top deck. */
+export const shipDeckFloor = (prefix: string) => (prefix === "top" ? 1 : 0);
+
+/** What a room of the fit-out is used as, in build mode's words (building-layout.ts BUILDING_ROOM_USES). */
+function fitOutUse(name: string, use: string | undefined): BuildingRoomUse {
+  if (use === "sleep") return "bedroom";
+  if (/galley/i.test(name)) return "kitchen";
+  if (/mess|lounge/i.test(name)) return "dining";
+  if (/hold|cargo/i.test(name)) return "storeroom";
+  if (/engine|magazine|engineering|wheelhouse/i.test(name)) return "workshop";
+  if (/chart|briefing|bridge/i.test(name)) return "office";
+  return "other";
+}
+
 /** What each room of a ship's deck is used as and called: the fit-out's, or what the player designated and named
- *  (ship.layout). The one place room uses and names are read, so build mode's designations reach beds, posts and the
- *  deck panel alike. */
+ *  (ship.layout, keyed like a building's "f:room"). The one place room uses and names are read, so build mode's
+ *  designations reach beds, posts and the deck panel alike. `key` is the layout key; `fitted` the fit-out's name. */
 export function shipRooms(
   ship: Pick<GameShip, "layout">,
   deck: Pick<ShipDeck, "names" | "rooms"> & { berths?: Array<string | null> },
   prefix = "room",
-): Array<{ id: string; use: string; name: string }> {
-  const own = new Map((ship.layout?.rooms ?? []).map((room) => [room.id, room]));
+): Array<{
+  id: string;
+  key: string;
+  use: BuildingRoomUse;
+  name: string;
+  fitted: string;
+  named: boolean;
+  chosen: boolean;
+}> {
+  const f = shipDeckFloor(prefix);
   return deck.rooms.map((room, index) => {
-    const id = shipRoomId({ berths: deck.berths ?? [] }, index, prefix);
-    const set = own.get(id);
-    return { id, use: set?.use ?? room.use ?? "main", name: set?.name?.trim() || deck.names[index] || "" };
+    const key = buildingRoomKey(f, index);
+    const set = ship.layout?.rooms?.[key];
+    const fitted = deck.names[index] || "";
+    return {
+      id: shipRoomId({ berths: deck.berths ?? [] }, index, prefix),
+      key,
+      use: set?.use ?? fitOutUse(fitted, room.use),
+      name: set?.name?.trim() || fitted,
+      fitted,
+      named: !!set?.name,
+      chosen: !!set?.use,
+    };
   });
 }
 
-/** A deck as the player laid it out (build mode, ship.layout): each room called what they named it, and in each room
- *  a member styled, their belongings in place of the fit-out's. */
+/** A belonging as build mode keeps a piece (building-layout.ts BuildingPiece), and back. */
+export const shipBelongingPiece = (item: ShipBelonging, room?: number): BuildingPiece => ({
+  type: item.kind,
+  x: item.x,
+  y: item.y,
+  w: 1,
+  h: 1,
+  rot: item.turn,
+  ...(room !== undefined && room >= 0 ? { room } : {}),
+  ...(item.solid ? {} : { walk: 1 }),
+});
+export const shipPieceBelonging = (piece: BuildingPiece): ShipBelonging => ({
+  x: piece.x,
+  y: piece.y,
+  kind: piece.type as ShipBelonging["kind"],
+  solid: !piece.walk,
+  turn: piece.rot,
+  own: true,
+});
+
+/** A deck as the player laid it out (build mode, ship.layout): each room called what they named it, and, once the
+ *  player has moved things on this deck (layout.floors for its floor), the belongings as they left them. */
 export function shipLaidOut<
   D extends {
     names: string[];
@@ -399,14 +450,9 @@ export function shipLaidOut<
   },
 >(ship: Pick<GameShip, "layout">, deck: D, prefix = "room"): D {
   const rooms = shipRooms(ship, deck, prefix);
-  const styled = new Set((ship.layout?.rooms ?? []).filter((room) => room.belongings).map((room) => room.id));
-  if (!styled.size) return { ...deck, names: rooms.map((room) => room.name) };
-  const own = (ship.layout?.rooms ?? []).flatMap((room) =>
-    styled.has(room.id) ? (room.belongings ?? []).map((item) => ({ ...item, own: true })) : [],
-  );
-  const kept = deck.belongings.filter((item) => {
-    const index = shipDeckRoomAt(deck, item.x, item.y);
-    return index < 0 || !styled.has(rooms[index]!.id);
-  });
-  return { ...deck, names: rooms.map((room) => room.name), belongings: [...kept, ...own] };
+  const floor = ship.layout?.floors?.find((each) => each.f === shipDeckFloor(prefix));
+  const belongings = floor
+    ? floor.props.filter((piece) => SHIP_BELONGING_KINDS.has(piece.type)).map(shipPieceBelonging)
+    : deck.belongings;
+  return { ...deck, names: rooms.map((room) => room.name), belongings };
 }

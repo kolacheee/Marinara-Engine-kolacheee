@@ -22,6 +22,25 @@ export type ShipBelongingKind =
   | "debris"
   | "beam";
 
+/** Every kind of belonging, for telling them among build mode's pieces. */
+export const SHIP_BELONGING_KINDS: ReadonlySet<string> = new Set<ShipBelongingKind>([
+  "chest",
+  "rope",
+  "sack",
+  "bucket",
+  "bottles",
+  "boots",
+  "cask",
+  "dice",
+  "toolbox",
+  "plant",
+  "cable",
+  "tablet",
+  "crate",
+  "debris",
+  "beam",
+]);
+
 export interface ShipBelonging {
   x: number;
   y: number;

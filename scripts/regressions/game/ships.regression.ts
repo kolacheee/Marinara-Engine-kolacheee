@@ -3,6 +3,12 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  shipRooms,
+  shipLaidOut,
+  shipBelongingPiece,
+  shipPieceBelonging,
+  buildingLayoutWith,
+  companyLodgings,
   shipSpaceWeather,
   shipWeatherDown,
   shipWeatherWear,
@@ -617,6 +623,43 @@ assert.doesNotMatch(shipsContext([{ ...first[0]!, hull: 0 }]).join("\n"), /\[ves
   const armoured = shipWeatherWear({ ...star, upgrades: { armour: 2 } }, debris, 5);
   assert.ok(armoured.lost < worn.lost, "armour takes some of the wear");
   assert.equal(shipWeatherWear(star, debris, 10_000).ship.hull, 1, "weather never wrecks a ship");
+}
+
+{
+  // build mode aboard: rooms chosen and renamed through the shared layout record
+  const ship = { id: "bm", item: "Brig", name: "Gull", hullClass: "sail.brig", hull: 1 } as GameShip;
+  ship.hull = shipMaxHull(ship);
+  const deck = shipDeck(ship);
+  const rooms = shipRooms(ship, deck);
+  assert.ok(
+    rooms.some((room) => room.use === "bedroom") && rooms.some((room) => room.use === "kitchen"),
+    "fit-out uses read as build mode's",
+  );
+  const bed = rooms.find((room) => room.use === "bedroom")!;
+  const galley = rooms.find((room) => room.use === "kitchen")!;
+  let layout = buildingLayoutWith(undefined, bed.key, { name: "The Snug" });
+  layout = buildingLayoutWith(layout, galley.key, { use: "dining" });
+  const laid = { ...ship, layout };
+  const after = shipRooms(laid, deck);
+  assert.equal(after.find((room) => room.key === bed.key)!.name, "The Snug", "a room aboard takes its new name");
+  assert.equal(after.find((room) => room.key === galley.key)!.use, "dining", "a room aboard takes its new use");
+  assert.ok(shipLaidOut(laid, deck).names.includes("The Snug"), "the deck walk shows the new name");
+  assert.ok(
+    shipRooms(laid, shipTopDeck(laid), "top").every((room) => room.key.startsWith("1:")),
+    "the top deck is floor 1",
+  );
+  const item = deck.belongings[0]!;
+  assert.deepEqual(
+    { ...shipPieceBelonging(shipBelongingPiece(item)), own: item.own ?? true },
+    { ...item, own: item.own ?? true },
+    "belongings survive as pieces",
+  );
+  const lodging = companyLodgings({ gameShips: [laid] });
+  const berthName = shipSleepSpace(laid).rooms.find((room) => room.id === bed.id)?.label;
+  assert.ok(
+    !berthName || lodging[0]!.spaces[0]!.rooms.some((room) => room.label === "The Snug"),
+    "the Beds tab calls the room by its new name",
+  );
 }
 
 console.log("ships regression passed");
