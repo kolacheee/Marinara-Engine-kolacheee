@@ -1515,7 +1515,8 @@ export function GameRulesetSheet({
                           const sure = await showConfirmDialog({
                             title: localizeUi("game.ruleset.sheet.restConfirmTitle", { name: text(rest.label) }),
                             message: localizeUi("game.ruleset.sheet.restConfirmMessage", { who: cardName }),
-                            confirmLabel: localizeUi("game.ruleset.sheet.restConfirm"),
+                            // (not every one is a rest: "Change back to human shape")
+                            confirmLabel: text(rest.label),
                           });
                           if (!sure) return;
                           const owns = new Set(rulesetRestDiceEntries(rest.dice).map((entry) => entry.pool));

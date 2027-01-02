@@ -117,7 +117,7 @@ export interface ParsedGmTags {
   /** State transition command */
   stateChange: string | null;
   /** NPC reputation changes */
-  reputationActions: Array<{ npcName: string; action: string; id?: string }>;
+  reputationActions: ReputationTag[];
   /** Combat encounter with enemy data */
   combatEncounter: CombatEncounterTag | null;
   /** Cinematic direction commands */
@@ -1092,15 +1092,37 @@ export function resolveMessageWeatherAction(state: string, content: string): "tr
  * 2027-01-01: an ion storm told three times never reached the map). A line that says the storm is gone, past or
  * behind the party does not count.
  */
-export function toldSpaceWeather(content: string): "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing" | null {
+export function toldSpaceWeather(
+  content: string,
+): "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing" | null {
   const text = stripGmTagsKeepReadables(content).toLowerCase();
-  const kinds: Array<[RegExp, "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing"]> = [
-    [/\bion(?:ic)? (?:storm|squall|tempest|front|wave|surge|gale)s?\b|\b(?:plasma|static|charged[- ]particle) storms?\b|\b(?:forked |violet |crackling )+arcs? (?:of [a-z]+ )?(?:slam|lash|crawl|jump|rake|spit|fork|dance)/g, "ion_storm"],
-    [/\b(?:solar|stellar) (?:flares?|storms?|wind surges?|eruptions?)\b|\bflare (?:wave|front|burst)s?\b|\bproton storms?\b|\bcoronal mass ejection\b|\bcme\b/g, "solar_flare"],
-    [/\bnebula(?:r)? (?:surge|storm|squall|swell|bloom|front)s?\b|\bthe nebula (?:thickens|surges|swells|blooms)\b|\bgas (?:surge|front|bloom)s?\b/g, "nebula_surge"],
-    [/\bdebris (?:shower|storm|rain|swarm|spray|hail)s?\b|\bmeteor(?:oid)? (?:shower|storm|swarm)s?\b|\bmicrometeor(?:ite|oid)s?\b|\b(?:rock|grit|gravel) (?:spray|hail|shower)s?\b|\b(?:rocks?|grit|gravel|pebbles) (?:pelt|pelts|hammer|hammers|rattle|rattles|drum|drums|pepper|peppers)[a-z]* (?:the|our|against the) hull\b/g, "debris_shower"],
-    [/\bradiation (?:belt|storm|surge|wash|spike|wave|burst|front)s?\b|\brad(?:iation)? storms?\b|\bdosimeters? (?:spike|spikes|scream|screams|climb|climbs)\b|\bgeiger counters? (?:roar|roars|chatter|chatters|scream|screams)\b/g, "radiation"],
-    [/\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b|\b(?:starlight|the stars?) (?:bends?|warps?|smears?) (?:around|round|into)\b/g, "gravity_lensing"],
+  const kinds: Array<
+    [RegExp, "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing"]
+  > = [
+    [
+      /\bion(?:ic)? (?:storm|squall|tempest|front|wave|surge|gale)s?\b|\b(?:plasma|static|charged[- ]particle) storms?\b|\b(?:forked |violet |crackling )+arcs? (?:of [a-z]+ )?(?:slam|lash|crawl|jump|rake|spit|fork|dance)/g,
+      "ion_storm",
+    ],
+    [
+      /\b(?:solar|stellar) (?:flares?|storms?|wind surges?|eruptions?)\b|\bflare (?:wave|front|burst)s?\b|\bproton storms?\b|\bcoronal mass ejection\b|\bcme\b/g,
+      "solar_flare",
+    ],
+    [
+      /\bnebula(?:r)? (?:surge|storm|squall|swell|bloom|front)s?\b|\bthe nebula (?:thickens|surges|swells|blooms)\b|\bgas (?:surge|front|bloom)s?\b/g,
+      "nebula_surge",
+    ],
+    [
+      /\bdebris (?:shower|storm|rain|swarm|spray|hail)s?\b|\bmeteor(?:oid)? (?:shower|storm|swarm)s?\b|\bmicrometeor(?:ite|oid)s?\b|\b(?:rock|grit|gravel) (?:spray|hail|shower)s?\b|\b(?:rocks?|grit|gravel|pebbles) (?:pelt|pelts|hammer|hammers|rattle|rattles|drum|drums|pepper|peppers)[a-z]* (?:the|our|against the) hull\b/g,
+      "debris_shower",
+    ],
+    [
+      /\bradiation (?:belt|storm|surge|wash|spike|wave|burst|front)s?\b|\brad(?:iation)? storms?\b|\bdosimeters? (?:spike|spikes|scream|screams|climb|climbs)\b|\bgeiger counters? (?:roar|roars|chatter|chatters|scream|screams)\b/g,
+      "radiation",
+    ],
+    [
+      /\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b|\b(?:starlight|the stars?) (?:bends?|warps?|smears?) (?:around|round|into)\b/g,
+      "gravity_lensing",
+    ],
   ];
   const passing =
     /\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the|spent itself|spends itself|blew over|blown over|died down|dies down|dying down|ended|broke up|breaks up|eased off|eases off|subsided|subsides|gone quiet)\b/;
@@ -1109,11 +1131,18 @@ export function toldSpaceWeather(content: string): "ion_storm" | "solar_flare" |
     for (const hit of text.matchAll(pattern)) {
       const around = text.slice(Math.max(0, hit.index - 60), hit.index + hit[0].length + 60);
       if (passing.test(around)) continue;
+      // one seen far off is not here yet ("an ion front on the horizon", "a storm ahead"): recheck 2027-01-02
+      if (/\b(?:ahead of us|up ahead|in the distance|far off|far away|distant|on the horizon|on (?:the )?(?:long-range )?scopes?|on sensors|light-?(?:minutes|hours) (?:off|away)|out past)\b/.test(around)) continue;
       if (!best || hit.index > best.at) best = { at: hit.index, kind };
     }
   // told and then told over ("an ion storm rolls through... that storm spent itself while we slept"): no new storm
   // (space recheck 2027-01-02)
-  if (best && new RegExp(`\\b(?:storm|squall|flare|surge|shower|it)\\b[^.!?]{0,40}${passing.source}`).test(text.slice(best.at + 8)))
+  if (
+    best &&
+    new RegExp(`\\b(?:storm|squall|flare|surge|shower|it)\\b[^.!?]{0,40}${passing.source}`).test(
+      text.slice(best.at + 8),
+    )
+  )
     return null;
   return best?.kind ?? null;
 }
@@ -1145,13 +1174,24 @@ export function toldAlienWeather(content: string): "rain" | "heavy_rain" | "stor
 // every start scan to the end of the text.
 const REPUTATION_TAG = /\[reputation:([^[\]]*)\]/gi;
 
+/** One `[reputation: ...]` tag: an impact (one of REPUTATION_IMPACTS) with a reason, or an older action word. */
+export interface ReputationTag {
+  npcName: string;
+  /** The action word, or the reason when the tag gave only an impact and a reason (kept for older readers). */
+  action: string;
+  impact?: string;
+  reason?: string;
+  id?: string;
+}
+
 /**
- * Every `[reputation: npc="Name" action="helped"]` tag in a text, its attributes in any order. A
- * world's person may also be named by `id="..."`, which wins over the name when two
- * tracked people share one. A tag without an action, or with neither a name nor an id, is skipped.
+ * Every `[reputation: npc="Name" impact="moderate_up" reason="..."]` tag in a text, its attributes in any order.
+ * Older tags say `action="helped"`. A world's person may also be named by `id="..."`, which wins over the name
+ * when two tracked people share one. A tag with no impact and no action, or with neither a name nor an id, is
+ * skipped.
  */
-export function readReputationTags(text: string): Array<{ npcName: string; action: string; id?: string }> {
-  const tags: Array<{ npcName: string; action: string; id?: string }> = [];
+export function readReputationTags(text: string): ReputationTag[] {
+  const tags: ReputationTag[] = [];
   for (const match of text.matchAll(REPUTATION_TAG)) {
     const values = new Map(
       readGmTagAttributes(match[1] ?? "").map((attribute) => [
@@ -1164,9 +1204,14 @@ export function readReputationTags(text: string): Array<{ npcName: string; actio
     );
     const npcName = values.get("npc") ?? "";
     const id = values.get("id");
-    const action = values.get("action");
-    if (!action || (!npcName && !id)) continue;
-    tags.push({ npcName, action, ...(id ? { id } : {}) });
+    // Kept within what the reputation route takes, so one long field never costs a whole turn's changes.
+    const impact = values.get("impact")?.slice(0, 40) || undefined;
+    const reason = values.get("reason")?.slice(0, 500) || undefined;
+    const given = values.get("action")?.slice(0, 500) || undefined;
+    // A reason alone moves nobody: the tag needs an impact or an action word.
+    if ((!given && !impact) || (!npcName && !id)) continue;
+    const action = (given || reason || impact)!;
+    tags.push({ npcName, action, ...(impact ? { impact } : {}), ...(reason ? { reason } : {}), ...(id ? { id } : {}) });
   }
   return tags;
 }

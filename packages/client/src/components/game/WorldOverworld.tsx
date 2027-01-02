@@ -1341,6 +1341,14 @@ export function WorldOverworld({
             ) : chosen.id === here ? (
               <>
                 <div className="gm-muted">{t("game.overworld.here")}</div>
+                {/* the weather here now, as the place window tells it (space recheck 2027-01-02: the card had none) */}
+                {partyWeather && (
+                  <div data-component="WorldOverworld.HereWeather">
+                    {partyInSpace && partyWeather === "clear"
+                      ? t("game.combat.weather.spaceCalm")
+                      : forecastWords(t, { type: partyWeather, exotic: partyExotic })}
+                  </div>
+                )}
                 {orbitNode && (
                   <button
                     type="button"

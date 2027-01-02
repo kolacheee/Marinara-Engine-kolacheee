@@ -433,6 +433,8 @@ import {
   type MusicEnemyTier,
   scoreAmbient,
   normalizeCharacterLookupName,
+  findNpcByName,
+  resolveReputationModifier,
   uniqueCharacterKeyFor,
   partyHealthWidgetUpdates,
   readRulesetSheetEnvelope,
@@ -5994,6 +5996,16 @@ function GameSurfaceComponent({
     if (!first) updateWeather.mutate({ chatId: activeChatId, action: "time", location: gameSnapshot?.location ?? "" });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the clock moves
   }, [clockKey, activeChatId, hostedRoom, isStreaming]);
+  // The weather is settled after the turn that the map was read for: trips by ship are reckoned again when it changes
+  // (space playtest, 2027-01-02: "No jumps until the ion storm passes", 66 days, under a calm sky until a reload).
+  const skyKey = (chatMeta.gameWeather as { type?: string } | undefined)?.type ?? "";
+  const skyKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const before = skyKeyRef.current;
+    skyKeyRef.current = `${activeChatId}:${skyKey}`;
+    if (activeChatId && before?.startsWith(`${activeChatId}:`) && before !== skyKeyRef.current)
+      void queryClient.invalidateQueries({ queryKey: gameKeys.overworld(activeChatId) });
+  }, [activeChatId, skyKey, queryClient]);
 
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
@@ -6306,6 +6318,8 @@ function GameSurfaceComponent({
         npcId: ra.id ?? ra.npcName,
         npcName: ra.npcName,
         action: ra.action,
+        impact: ra.impact,
+        reason: ra.reason,
       }));
       _updateReputation.mutate({ chatId: activeChatId, actions: repActions });
     }
@@ -6907,11 +6921,33 @@ function GameSurfaceComponent({
       _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay });
     }
     if (!hostedRoom && result.reputationChanges?.length) {
-      const repActions = result.reputationChanges.map((rc) => ({
-        npcId: rc.npcName,
-        action: rc.action,
-      }));
-      _updateReputation.mutate({ chatId: activeChatId, actions: repActions });
+      // The GM's own [reputation:] tags speak for the people they name this turn; the Scene Analyzer only fills in
+      // for people the GM left untagged, so one beat never counts twice.
+      // Only the tags the inline path applied and that moved someone count. Names are read as the server reads
+      // them: "Bram" is the tracked "Elder Bram", while tracked "Ann" and "Ann Smith" stay two people.
+      const trackedNpcs = useGameModeStore.getState().npcs ?? [];
+      const personKey = (name: string) => {
+        const npc = findNpcByName(trackedNpcs, name);
+        return normalizeCharacterLookupName(npc && npc !== "ambiguous" ? (npc.name ?? name) : name);
+      };
+      const tagged = new Set(
+        parseTurnTags(msg.content ?? "")
+          .reputationActions.filter((tag) => resolveReputationModifier(tag) !== 0)
+          .map((tag) => personKey(tag.npcName)),
+      );
+      const counted = new Set<string>();
+      const repActions = result.reputationChanges.flatMap((rc) => {
+        const name = typeof rc?.npcName === "string" ? rc.npcName.trim() : "";
+        const key = personKey(name);
+        if (!key || counted.has(key) || tagged.has(key)) return [];
+        const impact = typeof rc.impact === "string" ? rc.impact : undefined;
+        const reason = typeof rc.reason === "string" ? rc.reason.slice(0, 200) : undefined;
+        const action = typeof rc.action === "string" ? rc.action.slice(0, 200) : undefined;
+        if (!impact && !action) return [];
+        counted.add(key);
+        return [{ npcId: name, npcName: name, impact, reason, action }];
+      });
+      if (repActions.length) _updateReputation.mutate({ chatId: activeChatId, actions: repActions });
     }
     const assetMap = getScopedAssetMap();
     if (result.background) {

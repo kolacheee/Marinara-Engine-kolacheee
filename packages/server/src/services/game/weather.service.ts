@@ -233,6 +233,13 @@ export function inferBiome(location: string): Biome {
   return "temperate";
 }
 
+/** An alien world's sky from the stored game weather (its climate) or a plain `exotic` field. */
+function exoticOf(source: Record<string, unknown>): "acid" | "ash" | "methane" | undefined {
+  const climate = source.climate as { exotic?: unknown } | undefined;
+  const value = source.exotic ?? climate?.exotic;
+  return value === "acid" || value === "ash" || value === "methane" ? value : undefined;
+}
+
 /** Resolve once at combat start. Unknown scene/exposure never invents an outdoor hazard. */
 export function resolveCombatWeather(
   raw: unknown,
@@ -264,6 +271,7 @@ export function resolveCombatWeather(
     wind,
     visibility,
     ...(aboard && onHull ? { hull: true as const } : {}),
+    ...(exoticOf(source) ? { exotic: exoticOf(source)! } : {}),
     exposure:
       isSpaceWeather(type) && toldOutInSpace(place)
         ? "exposed"

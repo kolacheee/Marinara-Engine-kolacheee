@@ -1,6 +1,13 @@
 // Game: companions' loyalty (hookup plan, phase 9). The rules are shared (game-loyalty.ts); here they meet the game:
 // how the story treats a companion, what the days bring, and one who has had enough walking out.
-import { companyHomeShip, lodgingsNights, shipMutinyDays, shipMutinyFromMetadata } from "@marinara-engine/shared";
+import {
+  companyHomeShip,
+  lodgingsNights,
+  shipAboard,
+  shipLifeFromMetadata,
+  shipMutinyDays,
+  shipMutinyFromMetadata,
+} from "@marinara-engine/shared";
 import {
   COMPANY_WARNING_TITLE,
   activeGamePartyCards,
@@ -38,13 +45,13 @@ export function gameCompanionNames(meta: Record<string, unknown>, player?: strin
  *  people named is a companion. */
 export function loyaltyBondPatch(
   meta: Record<string, unknown>,
-  actions: ReadonlyArray<{ npcId: string; action: string; modifier?: number }>,
+  actions: ReadonlyArray<{ npcId: string; action?: string; impact?: string; modifier?: number }>,
 ): Record<string, unknown> {
   const people = Array.isArray(meta.gameNpcs) ? (meta.gameNpcs as GameNpc[]) : [];
   const companions = gameCompanionNames(meta);
   const before = gameLoyaltyBook(meta);
   let book = before;
-  for (const { npcId, action, modifier } of actions) {
+  for (const { npcId, action, impact, modifier } of actions) {
     const called = people.find((npc) => npc.id === npcId)?.name ?? npcId;
     const name =
       companions.find((each) => each.toLowerCase() === called.toLowerCase()) ??
@@ -55,7 +62,7 @@ export function loyaltyBondPatch(
       if (book[name.toLowerCase()]?.matter === "raised") book = gameLoyaltyAfter(book, name, "settled").book;
       continue;
     }
-    const by = gameLoyaltyFromBond(modifier ?? reputationModifier(action));
+    const by = gameLoyaltyFromBond(modifier ?? reputationModifier({ action, impact }));
     if (by) book = gameLoyaltyMove(book, name, by).book;
   }
   return book === before ? {} : { gameLoyalty: book };
@@ -95,12 +102,13 @@ export function loyaltyDayPatch(
   // they can't stand, the bed's quality
   if (last !== null) book = lodgingsNights(meta, book, now.day - last, now.player).book;
   // the crew living aboard the company's ship share one mood: grumbling, refusing orders, mutiny (ships/mutiny.ts)
+  // (only on a full life at sea: a ship kept to travel or for the trade never turns to mutiny, ships/life.ts)
   const mutiny =
-    last !== null && companyHomeShip(meta)
+    last !== null && companyHomeShip(meta) && shipLifeFromMetadata(meta) === "full"
       ? shipMutinyDays(
           shipMutinyFromMetadata(meta),
           book,
-          names.filter((name) => !posted.has(name)),
+          shipAboard(meta).filter((name) => names.includes(name)),
           now.day,
           now.player?.trim() || undefined,
         )

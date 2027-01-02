@@ -495,6 +495,7 @@ export * from "./features/rulesets/sheet-builder.js";
 export * from "./features/rulesets/sheet-draft.js";
 export * from "./features/rulesets/advancement-buys.js";
 export * from "./features/ruleset-combat/index.js";
+export * from "./features/game-memories.js";
 
 export * from "./constants/request-timeouts.js";
 export * from "./constants/phone-switches.js";
@@ -545,6 +546,8 @@ export * from "./features/ships/belongings.js";
 export * from "./features/ships/space-weather.js";
 export * from "./features/ships/mutiny.js";
 export * from "./features/ships/watches.js";
+export * from "./features/ships/life.js";
+export * from "./features/ships/trade.js";
 export * from "./features/ships/notoriety.js";
 export * from "./features/ships/contracts.js";
 export * from "./features/ships/chase.js";

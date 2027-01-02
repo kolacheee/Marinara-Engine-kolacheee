@@ -246,6 +246,7 @@ import {
   shipSpaceWeather,
   worldMeansInShipWeather,
   worldTripInShipWeather,
+  worldTripLensedDays,
   type WorldShipWeather,
   shipsFromMetadata,
   shipsSynced,
@@ -3949,9 +3950,14 @@ export function createOverworld(db: DB) {
     if (locks.has(to)) return new GameRouteRefusal(400, { error: "The party cannot enter that place yet." });
     const ownMeans = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
     const means = onFoot ? worldMeansWithoutFares(world.kit, ownMeans) : ownMeans;
-    const route = here
+    const charted = here
       ? worldTripInShipWeather(world.kit, worldTrip(world, here, to, means), overworldShipWeather(world, meta))
       : null;
+    // set out in gravity lensing, the navigation is off and the trip runs longer than charted
+    const lost = charted
+      ? worldTripLensedDays(world.kit, charted, overworldShipWeather(world, meta), `${chatId}:${to}:${JSON.stringify(meta.gameTime ?? "")}`)
+      : 0;
+    const route = charted && lost ? { ...charted, days: Math.round((charted.days + lost) * 1000) / 1000 } : charted;
     if (!route) {
       const open = here && means ? worldTrip(world, here, to) : null;
       const closed = open && means ? open.legs.find((leg) => !worldLinkBy(leg, means)) : undefined;
@@ -4008,6 +4014,11 @@ export function createOverworld(db: DB) {
         ? freshMeeting(fresh, setOut, (id) => regionWalkEncounter(walkSpawns, worldWalkJoined(walk, route, id)))
         : { id: setOut, patch: {} };
       walked = worldWalkJoined(walk, route, meeting.id);
+      if (lost)
+        walked = {
+          ...walked,
+          by: `flew through gravity lensing that threw the navigation off: the trip took ${lost >= 1 ? `${Math.round(lost * 10) / 10} days` : `${Math.max(1, Math.round(lost * 24))} hours`} longer than charted`,
+        };
       time = addMinutes((fresh.gameTime as GameTime) ?? createInitialTime(), Math.round(route.days * 24 * 60));
       // Exploration (explore.ts): the land along the way is seen.
       const { width, height } = world.world;
@@ -4048,7 +4059,7 @@ export function createOverworld(db: DB) {
         cells: (leg.path ?? []).length,
       })),
     });
-    return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [], sun: burned };
+    return { walk: walked, route, time, formatted: formatGameTime(time), supplies: supplied?.lines ?? [], sun: burned, ...(lost ? { lostDays: lost } : {}) };
   };
   /** The place map stands where the party has travelled to, not where it was at the last turn. */
   async function placeMapFollows(chatId: string, place: string, world: GameWorld) {

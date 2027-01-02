@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { worldKitArtFamily, type ShipDeck, type ShipTopDeck } from "@marinara-engine/shared";
+import {
+  SHIP_FURNITURE_FOR_SALE,
+  shipFurnitureWhyNot,
+  worldKitArtFamily,
+  type ShipDeck,
+  type ShipTopDeck,
+} from "@marinara-engine/shared";
 import { useChat } from "../../../hooks/use-chats";
 import { useGameBerths } from "../../../hooks/use-game-berths";
 import { useGameCompany } from "../../../hooks/use-game-company";
@@ -25,6 +31,8 @@ export function GameDeckWalk({
   note,
   sleepers,
   tools,
+  held,
+  onCell,
   onRoom,
   onHatch,
   onClose,
@@ -39,6 +47,10 @@ export function GameDeckWalk({
   sleepers?: Array<Array<{ name: string; about?: string }>>;
   /** More buttons beside the way off (the Rooms list aboard a company ship). */
   tools?: ReactNode;
+  /** Build mode aboard: the cell of the piece the player holds, marked on the floor. */
+  held?: { x: number; y: number } | null;
+  /** Build mode aboard: a click on a cell of the deck; true when it took the click. */
+  onCell?: (x: number, y: number) => boolean;
   onRoom?: (room: number) => void;
   onHatch?: () => void;
   onClose: () => void;
@@ -55,6 +67,12 @@ export function GameDeckWalk({
   roomRef.current = onRoom;
   const hatchRef = useRef(onHatch);
   hatchRef.current = onHatch;
+  const cellRef = useRef(onCell);
+  cellRef.current = onCell;
+  const heldRef = useRef(held);
+  heldRef.current = held;
+  const sceneRef = useRef<{ mark(x?: number | null, y?: number | null): void } | null>(null);
+  useEffect(() => sceneRef.current?.mark(held?.x, held?.y), [held?.x, held?.y]);
   const kit = (chat?.metadata as Record<string, unknown> | undefined)?.gameWorldKit as
     { id: string; family?: string } | undefined;
   const kitKey = kit ? `${kit.id}:${kit.family ?? ""}` : "";
@@ -67,7 +85,7 @@ export function GameDeckWalk({
     const host = hostRef.current;
     if (!host) return;
     let gone = false;
-    let scene: { dispose(): void } | null = null;
+    let scene: { dispose(): void; mark(x?: number | null, y?: number | null): void } | null = null;
     setState("loading");
     void (async () => {
       try {
@@ -89,10 +107,13 @@ export function GameDeckWalk({
           },
           onExit: () => closeRef.current(),
           onHatch: () => hatchRef.current?.(),
+          onCell: (x, y) => cellRef.current?.(x, y) ?? false,
         });
         if (gone) made.dispose();
         else {
           scene = made;
+          sceneRef.current = made;
+          made.mark(heldRef.current?.x, heldRef.current?.y);
           setState("ready");
         }
       } catch (error) {
@@ -102,6 +123,7 @@ export function GameDeckWalk({
     })();
     return () => {
       gone = true;
+      if (sceneRef.current === scene) sceneRef.current = null;
       scene?.dispose();
     };
     // the deck is built once for the ship and the setting; the party's sheets are read when it is built
@@ -153,11 +175,134 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
   const { data: company } = useGameCompany(chatId);
   // build mode's Rooms list for the deck the party is on: each room's use and name (building-layout.ts), saved on the ship
   const floorHere = ship.roomsAboard?.find((floor) => floor.f === (below ? 0 : 1));
+  // build mode aboard, part two: the furniture below deck moved, taken out or bought, saved in one go
+  const [arrange, setArrange] = useState<{
+    furniture: ShipDeck["furniture"];
+    bought: string[];
+    picked: number | null;
+    why: string | null;
+  } | null>(null);
+  const [buying, setBuying] = useState<string>(SHIP_FURNITURE_FOR_SALE[0]);
+  const onCell = (x: number, y: number) => {
+    if (!arrange) return false;
+    const at = arrange.furniture.findIndex((piece) => piece.x === x && piece.y === y);
+    if (at >= 0) {
+      setArrange({ ...arrange, picked: at === arrange.picked ? null : at, why: null });
+      return true;
+    }
+    if (arrange.picked === null) return true;
+    const moved = arrange.furniture.map((piece, n) => (n === arrange.picked ? { ...piece, x, y } : piece));
+    const why = shipFurnitureWhyNot(ship.deck, moved);
+    setArrange(why ? { ...arrange, why } : { ...arrange, furniture: moved, picked: null, why: null });
+    return true;
+  };
+  const arranged = arrange ? { ...ship.deck, furniture: arrange.furniture } : ship.deck;
+  const picked = arrange?.picked != null ? arrange.furniture[arrange.picked] : null;
   const tools = (
-    <button type="button" className="gm-button" aria-pressed={roomsOpen} onClick={() => setRoomsOpen((open) => !open)}>
-      {t("game.town3d.rooms.title")}
-    </button>
+    <>
+      {below && !arrange ? (
+        <button
+          type="button"
+          className="gm-button"
+          onClick={() => setArrange({ furniture: [...ship.deck.furniture], bought: [], picked: null, why: null })}
+        >
+          {t("game.ships.arrange.start")}
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className="gm-button"
+        aria-pressed={roomsOpen}
+        onClick={() => setRoomsOpen((open) => !open)}
+      >
+        {t("game.town3d.rooms.title")}
+      </button>
+    </>
   );
+  const arrangePanel = arrange ? (
+    <div className="gm-skin gm-window gm-card fixed bottom-3 left-3 z-[81] flex max-w-[min(34rem,94vw)] flex-col gap-2 p-3 text-white">
+      <p className="font-semibold">{t("game.ships.arrange.title")}</p>
+      <p>
+        {picked
+          ? t("game.ships.arrange.picked", { kind: picked.kind.replace(/_/g, " ") })
+          : t("game.ships.arrange.hint")}
+      </p>
+      {arrange.why ? <p role="alert">{t("game.ships.arrange.cant", { why: arrange.why })}</p> : null}
+      {change.error ? <p role="alert">{change.error.message}</p> : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="gm-button is-small"
+          disabled={!picked}
+          onClick={() =>
+            setArrange({
+              ...arrange,
+              furniture: arrange.furniture.filter((_, n) => n !== arrange.picked),
+              picked: null,
+            })
+          }
+        >
+          {t("game.ships.arrange.remove")}
+        </button>
+        <select
+          value={buying}
+          onChange={(event) => setBuying(event.target.value)}
+          aria-label={t("game.ships.arrange.buyWhat")}
+        >
+          {SHIP_FURNITURE_FOR_SALE.map((kind) => (
+            <option key={kind} value={kind}>
+              {kind.replace(/_/g, " ")}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="gm-button is-small"
+          onClick={() => {
+            // a bought piece goes on the first free floor cell; the player moves it from there
+            for (let y = 0; y < ship.deck.height; y++)
+              for (let x = 0; x < ship.deck.width; x++) {
+                const furniture = [
+                  ...arrange.furniture,
+                  { x, y, kind: buying as ShipDeck["furniture"][number]["kind"] },
+                ];
+                if (shipFurnitureWhyNot(ship.deck, furniture)) continue;
+                setArrange({
+                  ...arrange,
+                  furniture,
+                  bought: [...arrange.bought, buying],
+                  picked: furniture.length - 1,
+                  why: null,
+                });
+                return;
+              }
+            setArrange({ ...arrange, why: t("game.ships.arrange.noRoom") });
+          }}
+        >
+          {t("game.ships.arrange.buy")}
+        </button>
+      </div>
+      {arrange.bought.length ? <p className="gm-muted">{t("game.ships.arrange.paidAtSave")}</p> : null}
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className="gm-button is-small"
+          disabled={change.isPending}
+          onClick={() =>
+            change.mutate(
+              { action: "furnish", shipId: ship.id, furniture: arrange.furniture, bought: arrange.bought },
+              { onSuccess: () => setArrange(null) },
+            )
+          }
+        >
+          {t("game.ships.arrange.save")}
+        </button>
+        <button type="button" className="gm-button is-small" onClick={() => setArrange(null)}>
+          {t("game.ships.arrange.cancel")}
+        </button>
+      </div>
+    </div>
+  ) : null;
   const roomsPanel = roomsOpen ? (
     <div className="fixed right-3 top-16 z-[81] max-h-[80vh] overflow-auto">
       <Hd2dRoomsPanel
@@ -206,7 +351,9 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
     <GameDeckWalk
       key="below"
       chatId={chatId}
-      deck={ship.deck}
+      deck={arranged}
+      onCell={onCell}
+      held={picked}
       title={t("game.ships.deck.title", { ship: ship.called })}
       leave={t("game.ships.deck.up")}
       note={sleepersIn}
@@ -230,6 +377,7 @@ export function GameShipDeck({ chatId, ship, onClose }: { chatId: string; ship: 
     <>
       {walk}
       {roomsPanel ? createPortal(roomsPanel, document.body) : null}
+      {below && arrangePanel ? createPortal(arrangePanel, document.body) : null}
     </>
   );
 }
