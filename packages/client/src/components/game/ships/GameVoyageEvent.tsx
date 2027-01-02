@@ -1,6 +1,8 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useGameVoyage } from "../../../hooks/use-game-voyage";
+import { useGameVoyage, type GameVoyageView } from "../../../hooks/use-game-voyage";
+
+const GameDeckWalk = lazy(() => import("./GameShipDeck").then((m) => ({ default: m.GameDeckWalk })));
 
 /**
  * What the company's ship met on a crossing (server game-voyage.service.ts): the card asks what to do, names the
@@ -11,6 +13,7 @@ export function GameVoyageEvent({ chatId, walkId }: { chatId: string; walkId: st
   const { t } = useTranslation();
   const { data, change } = useGameVoyage(chatId);
   const looked = useRef<string | null>(null);
+  const [aboard, setAboard] = useState(false);
   const { mutate } = change;
   useEffect(() => {
     if (!walkId || looked.current === walkId) return;
@@ -20,6 +23,27 @@ export function GameVoyageEvent({ chatId, walkId }: { chatId: string; walkId: st
   const voyage = data?.voyage;
   if (!voyage || voyage.walkId !== walkId) return null;
   const title = t(`game.voyage.${voyage.event}.title`);
+  const derelict = voyage.derelict;
+  if (derelict && !derelict.left && aboard)
+    return (
+      <Suspense fallback={null}>
+        <GameDeckWalk
+          chatId={chatId}
+          deck={derelict.deck}
+          dark
+          title={t("game.voyage.wreck.title")}
+          leave={t("game.voyage.wreck.leave")}
+          note={(room) => <WreckRoom searched={derelict.searched[room]} />}
+          onRoom={(room) => {
+            if (!derelict.searched[room] && !change.isPending) change.mutate({ action: "search", room });
+          }}
+          onClose={() => {
+            setAboard(false);
+            change.mutate({ action: "leave" });
+          }}
+        />
+      </Suspense>
+    );
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm">
       <section
@@ -31,13 +55,28 @@ export function GameVoyageEvent({ chatId, walkId }: { chatId: string; walkId: st
         <h2 className="text-lg font-semibold">{title}</h2>
         <p>{t(`game.voyage.${voyage.event}.${voyage.era}`, { ship: voyage.ship })}</p>
         {change.error ? <p role="alert">{change.error.message}</p> : null}
-        {voyage.chosen ? (
+        {derelict && !derelict.left ? (
+          <>
+            <p>{t("game.voyage.wreck.intro")}</p>
+            <button
+              type="button"
+              className="self-end rounded-lg bg-[var(--primary)] px-3 py-1.5 text-[var(--primary-foreground)]"
+              onClick={() => setAboard(true)}
+            >
+              {t("game.voyage.wreck.go")}
+            </button>
+          </>
+        ) : voyage.chosen ? (
           <>
             <p className="font-semibold">
               {t(`game.voyage.choice.${voyage.chosen}`)}
               {voyage.by ? ` (${voyage.by})` : ""}
             </p>
-            <p>{t(voyage.passed ? "game.voyage.passed" : "game.voyage.failed")}</p>
+            {derelict ? (
+              <p>{t("game.voyage.wreck.done", { count: Object.keys(derelict.searched).length })}</p>
+            ) : (
+              <p>{t(voyage.passed ? "game.voyage.passed" : "game.voyage.failed")}</p>
+            )}
             <p className="text-sm opacity-80">{t("game.voyage.told")}</p>
             <button
               type="button"
@@ -76,4 +115,25 @@ export function GameVoyageEvent({ chatId, walkId }: { chatId: string; walkId: st
       </section>
     </div>
   );
+}
+
+/** What a derelict's room turned out to hold, once searched. */
+function WreckRoom({
+  searched,
+}: {
+  searched: NonNullable<NonNullable<GameVoyageView["voyage"]>["derelict"]>["searched"][string] | undefined;
+}) {
+  const { t } = useTranslation();
+  if (!searched) return <p className="text-sm opacity-80">{t("game.voyage.wreck.searching")}</p>;
+  const text =
+    searched.kind === "loot"
+      ? searched.mends
+        ? t("game.voyage.wreck.lootMends", { count: searched.mends })
+        : t("game.voyage.wreck.loot")
+      : searched.kind === "trap"
+        ? t(searched.passed ? "game.voyage.wreck.trapPassed" : "game.voyage.wreck.trapFailed", {
+            by: searched.by ?? t("game.voyage.nobody"),
+          })
+        : t("game.voyage.wreck.empty");
+  return <p className="text-sm opacity-80">{text}</p>;
 }

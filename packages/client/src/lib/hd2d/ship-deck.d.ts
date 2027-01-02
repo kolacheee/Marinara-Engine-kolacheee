@@ -8,5 +8,6 @@ export function mountShipDeck(
     sheets?: unknown;
     onRoom?: (index: number) => void;
     onExit?: () => void;
+    dark?: boolean;
   },
 ): Promise<{ dispose(): void }>;

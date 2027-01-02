@@ -184,7 +184,7 @@ try {
   const met = (await voyages.act(sea, { action: "check" })) as Voyage;
   assert.ok(met.voyage, "the crossing met something");
   assert.deepEqual(((await voyages.act(sea, { action: "check" })) as Voyage).voyage?.event, met.voyage!.event);
-  const sure = met.voyage!.choices.find((choice) => !choice.skill)!;
+  const sure = met.voyage!.choices.find((choice) => !choice.skill && choice.id !== "board")!;
   const done = (await voyages.act(sea, { action: "choose", choice: sure.id })) as Voyage;
   assert.equal(done.voyage?.chosen, sure.id);
   const pendingLines = ((await meta(sea)).gameActsPending as { lines: string[] }).lines;
@@ -195,6 +195,40 @@ try {
   const land = await game([brig]);
   await chats.patchMetadata(land, { gameWorldWalk: { id: walkId, from: "a", to: "b", days: 3, ways: [] } });
   assert.equal(((await voyages.act(land, { action: "check" })) as Voyage).voyage, null);
+  // a derelict boarded: each room searched once, its finds kept, and the Game Master told once on leaving
+  let wreckWalk = "";
+  for (let n = 0; n < 400 && !wreckWalk; n++)
+    if (voyageEventFor(`w${n}`, 3, "sail")?.id === "derelict") wreckWalk = `w${n}`;
+  assert.ok(wreckWalk, "some walk meets a derelict");
+  const wreck = await game([brig]);
+  await chats.patchMetadata(wreck, {
+    gameWorldWalk: { id: wreckWalk, from: "a", to: "b", days: 3, ways: [seaWay.id] },
+  });
+  type Aboard = {
+    voyage: { derelict?: { deck: { rooms: unknown[] }; searched: Record<string, { kind: string }>; left: boolean } };
+  };
+  await voyages.act(wreck, { action: "check" });
+  assert.ok((await voyages.act(wreck, { action: "search", room: 1 })) instanceof GameRouteRefusal, "not aboard yet");
+  const boarded = (await voyages.act(wreck, { action: "choose", choice: "board" })) as Aboard;
+  assert.ok(boarded.voyage.derelict && boarded.voyage.derelict.deck.rooms.length > 3, "the wreck has rooms to walk");
+  assert.equal(((await meta(wreck)).gameActsPending as { lines: string[] } | undefined)?.lines.length ?? 0, 0);
+  let searchedView = boarded;
+  for (let room = 0; room < boarded.voyage.derelict!.deck.rooms.length; room++)
+    searchedView = (await voyages.act(wreck, { action: "search", room })) as Aboard;
+  const kinds = Object.values(searchedView.voyage.derelict!.searched).map((one) => one.kind);
+  assert.equal(kinds.length, boarded.voyage.derelict!.deck.rooms.length);
+  assert.equal(kinds[0], "empty", "nothing waits where the party comes aboard");
+  const searchedTwice = (await voyages.act(wreck, { action: "search", room: 1 })) as Aboard;
+  assert.deepEqual(
+    searchedTwice.voyage.derelict!.searched,
+    searchedView.voyage.derelict!.searched,
+    "a room is searched once",
+  );
+  const left = (await voyages.act(wreck, { action: "leave" })) as Aboard;
+  assert.equal(left.voyage.derelict!.left, true);
+  const wreckLines = ((await meta(wreck)).gameActsPending as { lines: string[] }).lines;
+  assert.equal(wreckLines.filter((one) => one.includes("derelict")).length, 1);
+  assert.ok((await voyages.act(wreck, { action: "leave" })) instanceof GameRouteRefusal, "told once");
 } finally {
   await closeDB();
   rmSync(dir, { recursive: true, force: true });

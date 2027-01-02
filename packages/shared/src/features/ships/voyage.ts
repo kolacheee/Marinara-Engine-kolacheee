@@ -4,7 +4,8 @@
 // goods or loyalty, all worked out here with no model call. The Game Master is told once what happened, with the
 // walk's own telling. Seeded by the walk, so the same crossing always meets the same thing.
 import type { GameLifeSkill } from "../game-life-skills.js";
-import { shipHullClass, type GameShip, type ShipLine } from "./ships.js";
+import { shipDeck, type ShipDeck } from "./interior.js";
+import { shipHullClass, shipHullClasses, type GameShip, type ShipLine } from "./ships.js";
 
 export type VoyageEra = "sea" | "engine" | "space";
 export const shipVoyageEra = (line: ShipLine): VoyageEra =>
@@ -76,13 +77,8 @@ export const VOYAGE_EVENTS: readonly VoyageEventKind[] = Object.freeze([
         pass: { mends: 2, money: 2, hours: 8 },
         fail: { hull: -8, hours: 8 },
       },
-      {
-        id: "search",
-        skill: "research",
-        difficulty: 5,
-        pass: { money: 6, hours: 12 },
-        fail: { loyalty: -1, hours: 12 },
-      },
+      // boarding it walks the wreck room by room (voyageDerelict below)
+      { id: "board", pass: { hours: 6 } },
       { id: "pass", pass: {} },
     ],
   },
@@ -252,7 +248,7 @@ const VOYAGE_CHOICE_WORDS: Record<string, string> = {
   trap: "approach with care, expecting a trap",
   ignore: "sail on",
   salvage: "strip it for salvage",
-  search: "search it for anything of worth",
+  board: "go aboard and search it room by room",
   pass: "leave it be",
   through: "drive straight through",
   around: "go the long way around",
@@ -278,4 +274,54 @@ const VOYAGE_CHOICE_WORDS: Record<string, string> = {
 export function voyageEffectFor(effect: VoyageEffect, ship: GameShip): VoyageEffect {
   const size = shipHullClass(ship.hullClass)?.size ?? 1;
   return effect.hull ? { ...effect, hull: Math.round(effect.hull * (0.6 + 0.4 * size)) } : effect;
+}
+
+// ── derelicts to board (the owner 2027-01-02, life aboard) ───────────────────────────────────────────────────────
+
+/** What a derelict's room holds: something to take, a danger, or nothing. */
+export interface DerelictRoom {
+  kind: "loot" | "trap" | "empty";
+  /** Money in days of food, and mending material, for loot. */
+  money?: number;
+  mends?: number;
+  /** The skill that spots and gets past a danger, and how hard it is. */
+  skill?: GameLifeSkill;
+  difficulty?: number;
+}
+
+export interface Derelict {
+  hullClass: string;
+  deck: ShipDeck;
+  rooms: DerelictRoom[];
+}
+
+/** The wreck a walk's derelict is: a hull of the setting's own line, laid out as a deck below (interior.ts) with its
+ *  berths empty, and in each room something to take, a danger or nothing, seeded by the walk. The passage by the
+ *  ladder is where the party comes aboard: nothing there. */
+export function voyageDerelict(walkId: string, line: ShipLine): Derelict {
+  const rnd = mulberry(seedOf(`derelict:${walkId}`));
+  const classes = shipHullClasses(line).slice(0, 3);
+  const hull = classes[Math.floor(rnd() * classes.length)]!;
+  const deck = shipDeck({ id: `derelict-${walkId}`, item: hull.label, name: "", hullClass: hull.id, hull: 0 });
+  const rooms = deck.rooms.map((_, index): DerelictRoom => {
+    if (index === 0) return { kind: "empty" };
+    const roll = rnd();
+    const hold = deck.berths[index] === null;
+    if (roll < (hold ? 0.55 : 0.4))
+      return {
+        kind: "loot",
+        money: 1 + Math.floor(rnd() * (hold ? 4 : 3)),
+        ...(hold && rnd() < 0.6 ? { mends: 1 + Math.floor(rnd() * 2) } : {}),
+      };
+    if (roll < 0.7)
+      return { kind: "trap", skill: rnd() < 0.5 ? "tinkering" : "salvaging", difficulty: 2 + Math.floor(rnd() * 4) };
+    return { kind: "empty" };
+  });
+  return { hullClass: hull.id, deck, rooms };
+}
+
+/** A danger in a derelict's room met: d10 plus the best hand's skill against 5 plus its difficulty, seeded. */
+export function derelictTrapRoll(walkId: string, room: number, trap: DerelictRoom, level: number) {
+  const roll = 1 + Math.floor(mulberry(seedOf(`derelict-trap:${walkId}:${room}`))() * 10);
+  return { passed: roll + level >= 5 + (trap.difficulty ?? 0) };
 }
