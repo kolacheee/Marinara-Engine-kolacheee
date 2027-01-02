@@ -66,6 +66,7 @@ import {
   worldAdrift,
   worldOutThere,
   worldPlaceReach,
+  worldStandsOff,
   WORLD_GATHER_MINUTES,
   GAME_GATHER_SKILL,
   gameLifeSkillLevel,
@@ -75,7 +76,12 @@ import {
   type WorldSeason,
   heldAtDusk,
 } from "@marinara-engine/shared";
-import { forecastWords, overworldCellWeather, overworldForecast, type OverworldWeatherScene } from "./overworld-weather";
+import {
+  forecastWords,
+  overworldCellWeather,
+  overworldForecast,
+  type OverworldWeatherScene,
+} from "./overworld-weather";
 import {
   gameKeys,
   useDungeonEnter,
@@ -290,12 +296,16 @@ export function WorldOverworld({
   // Settlements and sites nearest the party first, by the days the way takes; those no way reaches last.
   const settlements = useMemo(() => {
     const days = (place: WorldPlace) =>
-      place.id === here ? -1 : here ? (worldTrip(game, here, place.id, means)?.days ?? Infinity) : 0;
+      place.id === here
+        ? -1
+        : here
+          ? (worldTripInShipWeather(kit, worldTrip(game, here, place.id, means), shipWeather)?.days ?? Infinity)
+          : 0;
     return world.places
       .filter((place) => place.rank !== undefined || siteIds.has(place.id))
       .map((place) => ({ place, days: days(place) }))
       .sort((a, b) => a.days - b.days || a.place.name.localeCompare(b.place.name));
-  }, [game, here, means, siteIds, world]);
+  }, [game, here, kit, means, shipWeather, siteIds, world]);
 
   // ── The clock (Pixelforge's): a game minute every five real seconds while the overworld waits ──
   const { flush } = useOverworldClock(chatId, clockRunning, () => walkingRef.current, handleRef);
@@ -689,7 +699,20 @@ export function WorldOverworld({
         toast.error(error instanceof Error && error.message ? error.message : t("game.overworld.walkFailed"));
       }
     },
-    [actMutation, roadBands, caravans, chatId, flush, onSendTurn, overworld?.fronts, t, stoneAct, worker, workers, tellLevel],
+    [
+      actMutation,
+      roadBands,
+      caravans,
+      chatId,
+      flush,
+      onSendTurn,
+      overworld?.fronts,
+      t,
+      stoneAct,
+      worker,
+      workers,
+      tellLevel,
+    ],
   );
   // What the party holds, by item name (all bags), for the recipes' counts.
   const stacks = useMemo(() => {
@@ -993,14 +1016,12 @@ export function WorldOverworld({
         const place = byId.get(id);
         if (!place) return;
         const before = index > 0 ? result.route.path[index - 1] : undefined;
-        const link = before
-          ? world.links.find(
-              (each) => (each.from === before && each.to === id) || (each.from === id && each.to === before),
-            )
-          : undefined;
-        if (link?.path) {
-          const cells = link.from === id ? [...link.path].reverse() : link.path;
-          for (const cell of cells.slice(1, -1))
+        const link = before ? result.route.legs[index - 1] : undefined;
+        const along = link?.path ?? link?.sea;
+        if (link && along) {
+          const cells = link.from === id ? [...along].reverse() : along;
+          // (a road's first and last cells are the towns, a sea lane's are water)
+          for (const cell of link.path ? cells.slice(1, -1) : cells)
             points.push({
               x: (cell % world.width) * OVERWORLD_TILE + OVERWORLD_TILE / 2,
               y: Math.floor(cell / world.width) * OVERWORLD_TILE + OVERWORLD_TILE / 2,
@@ -1083,6 +1104,18 @@ export function WorldOverworld({
     days < 1
       ? t("game.overworld.tripHours", { count: Math.max(1, Math.round(days * 24)) })
       : t("game.overworld.tripDays", { count: Math.ceil(days * 2 - 0.1) / 2 });
+  /** Says before a trip that the food carried does not last for it; `said` when the card's own trip already says so. */
+  const foodShort = (days: number, said = false) => {
+    const food = overworld?.supplies?.find((supply) => supply.use === "day" && supply.perUse);
+    if (!food?.perUse) return null;
+    const fed = Math.floor(food.held / food.perUse);
+    if (fed >= Math.ceil(days) || (said && route && fed < Math.ceil(route.days))) return null;
+    return (
+      <div className="gm-low" data-component="WorldOverworld.FoodShort">
+        {t("game.overworld3d.foodShortTrip", { count: fed, food: food.label, trip: tripText(days) })}
+      </div>
+    );
+  };
   /** Where a waystone leads, nearest first, each with its time and toll (a step costs hours by the distance and a toll). */
   const stoneRows = () => {
     const from =
@@ -1615,21 +1648,7 @@ export function WorldOverworld({
                 })()}
                 {/* a trip longer than the food carried says so before setting out: the outOf chip only shows once
                     the food has already run out on the road */}
-                {(() => {
-                  const food = overworld?.supplies?.find((supply) => supply.use === "day" && supply.perUse);
-                  if (!food?.perUse) return null;
-                  const fed = Math.floor(food.held / food.perUse);
-                  if (fed >= Math.ceil(route.days)) return null;
-                  return (
-                    <div className="gm-low" data-component="WorldOverworld.FoodShort">
-                      {t("game.overworld3d.foodShortTrip", {
-                        count: fed,
-                        food: food.label,
-                        trip: tripText(route.days),
-                      })}
-                    </div>
-                  );
-                })()}
+                {foodShort(route.days)}
                 <div className="gm-muted">
                   {(() => {
                     const ways = [
@@ -1729,6 +1748,8 @@ export function WorldOverworld({
                     </span>
                   </button>
                 ))}
+                {/* a passage feeds nobody: a hired ship ran a party out of food without a word (ship playtest, 2027-01-02) */}
+                {foodShort(Math.max(...hireOptions.map(({ days }) => days)), true)}
                 {/* Why pay for a slower ride (Codex playtest 21): nothing on the road meets a party in a line's care. */}
                 <div className="gm-muted">{t("game.overworld3d.hireSafe")}</div>
               </div>
@@ -1816,7 +1837,7 @@ export function WorldOverworld({
               placeWords(place),
               place.id === here
                 ? t(
-                    roamAt && Math.hypot(place.at.x - roamAt.x, place.at.y - roamAt.y) > worldPlaceReach(place)
+                    worldStandsOff(place, roamAt, overworld?.spot, game.kit.scale)
                       ? "game.overworld3d.nearest"
                       : "game.overworld.youAreHere",
                   )

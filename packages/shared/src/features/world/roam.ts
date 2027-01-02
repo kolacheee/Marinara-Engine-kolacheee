@@ -148,6 +148,16 @@ export const worldAdrift = (name: string): boolean =>
   /^off \S|\bbuoys?\b|\b(?:sunward|corona|deep space|open space)\b(?!.*\b(?:bar|inn|club|lounge|hotel|casino|market|diner|cantina)\b)|\b(?:outer|dorsal|ventral|ship'?s) hull\b|\b(?:nebula[es]?|gyre|veil|shroud|drift|expanse|shoals?|void|rift|maelstrom|eddy|gas cloud|ion cloud|debris (?:field|cloud)|asteroid (?:belt|field)|gravity well|black hole|singularity|event horizon)$/iu.test(
     name.trim(),
   );
+/** Whether the party is only near the place the map has it at: it walked out of reach, or its ship is at a stretch of space
+ *  the map doesn't know ("Cinderflat: You are here" for a party at Sunward Corona Hold: space weather check, 2027-01-02). */
+export const worldStandsOff = (
+  place: { name: string; rank?: number; at: { x: number; y: number } },
+  at: { x: number; y: number } | null | undefined,
+  spot: string | null | undefined,
+  scale: string | undefined,
+): boolean =>
+  (!!at && Math.hypot(place.at.x - at.x, place.at.y - at.y) > worldPlaceReach(place)) ||
+  (scale === "sector" && !!spot && spot.toLowerCase() !== place.name.toLowerCase() && worldAdrift(spot));
 /** Whether a name is one of those, or of a farm, a watchtower or a bend in the road, which a walk out has to lead to. The
  *  story puts them on the map under the town it set out from, and they are still no part of it. */
 export const worldOutSite = (name: string): boolean =>
@@ -270,11 +280,14 @@ export function worldSeaSpot(
 
 const BESIDE =
   /^(.+?)(?:['’]s)? (?:high |low )?(?:orbit|approach|space|outskirts)$|\b(?:off|above|around|outside|near|beside|over|orbiting|orbit of) (.+)$/iu;
+const LANE = /^(.+?)(?:['’]s)? (?:jump |shipping |trade |space |star )?(?:lanes?|run|route|corridor)$/iu;
 /** The settlement a spot on a star map is told beside: "Orembraveth orbit", "Nebula off Orembraveth". The ship is there,
  *  whatever place it was at before (space playtest, 2027-01-02: told in orbit, and its marker stayed in the lane). */
-export function worldBesideOnStarMap(game: GameWorld, name: string): WorldPlace | undefined {
+export function worldBesideOnStarMap(game: GameWorld, name: string, days = 0): WorldPlace | undefined {
   if (game.kit.scale !== "sector") return undefined;
-  const said = BESIDE.exec(name.trim());
+  // A lane named for a world is flown to its end once a day or more was told: six days out on "The Xanthmere lane", and the
+  // map had the ship at the port it had left (space playtest, 2027-01-02).
+  const said = BESIDE.exec(name.trim()) ?? (days >= 1 ? LANE.exec(name.trim()) : null);
   const place = said ? worldPlaceByName(game.world, (said[1] ?? said[2])!.replace(/^the /iu, "")) : undefined;
   return place?.rank !== undefined ? place : undefined;
 }

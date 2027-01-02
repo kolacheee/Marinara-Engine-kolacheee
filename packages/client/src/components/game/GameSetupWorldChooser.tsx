@@ -328,6 +328,7 @@ export function GameSetupWorldChooser({
       places: WorldBriefPlace[];
       events: WorldBriefEvent[];
       groups: WorldBriefGroup[];
+      loners?: WorldCanonMore["loners"];
       peoples: WorldBriefPeople[];
       folk: WorldBriefFolk[];
       faiths: WorldBriefFaith[];
@@ -349,6 +350,7 @@ export function GameSetupWorldChooser({
         into.canonEvents = value.events;
         into.canonMore = {
           groups: value.groups,
+          ...(value.loners?.length ? { loners: value.loners } : {}),
           peoples: value.peoples,
           folk: value.folk,
           faiths: value.faiths,
@@ -915,7 +917,7 @@ export function GameSetupWorldChooser({
                   const to = preview.places.find((place) => place.id === link.to)!;
                   return (
                     <line
-                      key={`${link.from}-${link.to}`}
+                      key={`${link.from}-${link.to}-${link.way}`}
                       x1={(from.at.x + 0.5) * CELL}
                       y1={(from.at.y + 0.5) * CELL}
                       x2={(to.at.x + 0.5) * CELL}

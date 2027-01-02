@@ -868,11 +868,19 @@ export function marinaraFoeFighters(input: {
       ...foe,
       marinara: { ...foe.marinara, family: undefined, tier: "minion" as const },
     }));
+    // The story's own captain is no weaker than the creatures of the setting beside them (a captain of level 1 led a
+    // scout of level 2: Turn-Based playtest N110, 2027-01-02).
+    const led = Math.max(0, ...fromBestiary.fighters.map((one) => one.level));
+    const raised = rest.map((foe) =>
+      foe === leader && foe.marinara?.level === undefined && led > marinaraPartyLevel(input.partyLevels)
+        ? { ...foe, marinara: { ...foe.marinara, level: led } }
+        : foe,
+    );
     const others =
       rest.length || plain.length
         ? marinaraFoeFighters({
             ...input,
-            foes: [...rest, ...plain],
+            foes: [...raised, ...plain],
             setting: null,
             keepNumber: rest.length + plain.length,
           })

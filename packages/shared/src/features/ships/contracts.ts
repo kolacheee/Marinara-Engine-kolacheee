@@ -81,7 +81,9 @@ export function shipContractOffers(opts: {
     const size = passengers
       ? Math.max(1, Math.min(opts.berthsFree, 1 + Math.floor(roll() * 4)))
       : Math.max(1, Math.round(opts.cargoRoom * (0.3 + roll() * 0.5)));
-    const pay = Math.max(1, Math.round(opts.dayFood * days * (passengers ? size * 1.5 : size / 8)));
+    // a run pays well over what the crew eat on it (laptop playtest 2027-01-02: a cargo run paid less than the trip
+    // cost), the more so the more it carries
+    const pay = Math.max(1, Math.round(opts.dayFood * days * (passengers ? 2 + size * 2 : 3 + size / 4)));
     out.push({
       id: `c-${opts.here.id}-${opts.day}-${n}`,
       kind: passengers ? "passengers" : "cargo",

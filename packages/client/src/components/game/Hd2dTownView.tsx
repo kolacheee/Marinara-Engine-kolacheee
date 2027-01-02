@@ -47,6 +47,7 @@ import {
   worldFestivalsOn,
   worldTownHd2dSpec,
   worldShopNeverShuts,
+  worldTownWhere,
   type GameWorld,
   type WeatherType,
   type WorldHome,
@@ -120,7 +121,7 @@ interface Hd2dTownViewProps {
   people?: ReadonlyArray<{ name: string; about?: FigureLook }>;
   /** Those the world's maker wrote, by their id there, without whoever travels with the party; `at` the building they
    *  were placed in. */
-  residents?: ReadonlyArray<{ id: string; at?: string; name: string; about?: FigureLook }>;
+  residents?: ReadonlyArray<{ id: string; at?: string; name: string; about?: FigureLook; lore?: true }>;
   time: { day: number; hour: number; minute: number } | null;
   /** The hour the sky shows where the light is held, whatever the clock says (always night). */
   skyHour?: number | null;
@@ -453,6 +454,8 @@ export function Hd2dTownView({
   useEffect(() => apiRef.current?.pause(menuOpen), [menuOpen]);
   const movingRef = useRef(false);
   const walkedRef = useRef(0);
+  // where the town gave a survivor group on a map not drawn yet its rooms (town-index.js placeWorldTown): that map's walls go round them
+  const holdAnchorsRef = useRef<Record<string, [number, number]>>({});
   const placingRef = useRef<{
     index: Hd2dTownIndex;
     byKey: Map<string, string>;
@@ -1127,6 +1130,7 @@ export function Hd2dTownView({
           // The world's survivor groups hold the compounds (post-apocalyptic towns, the owner 2027-01-02).
           crews: town?.hd2d?.crews,
           emptyHolds: town?.hd2d?.emptyHolds,
+          holdAnchor: (name: string) => holdAnchorsRef.current[name] ?? null,
           // The walking dead outside a dead city's walls reached the party: the fight with them starts, as with foes
           // who touch the party on a dungeon's map (zombie towns, the owner 2027-01-02).
           onCaught: (n) => {
@@ -1221,7 +1225,8 @@ export function Hd2dTownView({
                 const index =
                   earlyIndex ??
                   indexLib.townIndex(indexLib.g2specOf(planSpec, townKit ?? plainKit), townKit ?? plainKit);
-                const { byKey } = indexLib.placeWorldTown(index, live.current.town, sceneChron);
+                const { byKey, anchors } = indexLib.placeWorldTown(index, live.current.town, sceneChron, api?.holds(), api?.holdMaps());
+                holdAnchorsRef.current = anchors ?? {};
                 // The inn the party has a room at is the town's inn, under its own name.
                 for (const home of live.current.town?.homes ?? []) {
                   const house = lodgingOf(home);
@@ -1243,6 +1248,8 @@ export function Hd2dTownView({
                   ...indexLib.venueDoors(live.current.town, byKey, plainKit),
                   ...toldVenues(readToldDoors(chatId, settlementId)),
                 ]);
+                // review runs (the scene's debug handle is set): where each world building went
+                if ((window as unknown as { __hd2d?: unknown }).__hd2d) (window as unknown as { __hd2dHeld?: unknown }).__hd2dHeld = { lots: index.lots, greats: index.greats, byKey: [...byKey], holds: api?.holds() };
                 placingRef.current = {
                   index,
                   byKey,
@@ -1377,8 +1384,13 @@ export function Hd2dTownView({
   const placedHere = within && town?.buildings.find((each) => each.id === within.id);
   // Those placed in none are at the first building of theirs with a door here: a quest's pump keeper was nowhere to be
   // found (Sonnet builder playtest, 2027-01-01).
-  const roomOf = ({ id, at }: { id: string; at?: string }) => {
+  const roomOf = ({ id, at, lore }: { id: string; at?: string; lore?: true }) => {
     const doors = new Set(placingRef.current?.byKey.values());
+    // The lore's people keep their day, as the setting tells it (the owner, 2027-01-02): found where the hour puts them.
+    if (lore && town) {
+      const where = worldTownWhere(town, id, hour, time?.day);
+      return (town.buildings ?? []).find((each) => each.id === where && doors.has(each.id));
+    }
     const theirs = (town?.buildings ?? []).filter((each) => each.people.includes(id) && doors.has(each.id));
     return at ? theirs.find((each) => each.placeId === at) : theirs[0];
   };

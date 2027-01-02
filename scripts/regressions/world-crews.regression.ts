@@ -268,6 +268,14 @@ console.log("world-crews brief: ok");
   const text = worldWhereYouAreText(world, { place: seattle, present });
   assert.ok(text.includes("Haven: ") && text.includes("led by CPT Andrés Hartley") && text.includes("holding The Quad"), "the story is told Haven as the lore has it");
   console.log(`lore groups: ${here.map((crew) => `${crew.name} (${crew.size}, ${crew.temper})`).join(", ")}`);
+  // Three years on, off-screen (the party far away in Tacoma): the setting's groups are still there, under the leaders it
+  // names; the living world takes their people, never them (the owner, 2027-01-02).
+  const later = worldPresent(world, [{ at: "Tacoma" }, ...Array.from({ length: 39 }, () => ({ days: "28" }))] as unknown as Parameters<typeof worldPresent>[1]);
+  for (const told of groups) {
+    const crew = later.crews!.find((each) => each.name === told.name);
+    assert.ok(crew, `${told.name} still holds out after three years`);
+    assert.equal(crew.leader, told.leader, `${told.name} is still led by ${told.leader}`);
+  }
 }
 console.log("world-crews lore: ok");
 

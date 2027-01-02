@@ -182,3 +182,39 @@ export function shipCrewAboard(meta: Record<string, unknown>, lastReply: string 
       !companyAway(company, r.id),
   );
 }
+
+/** Facts about life aboard for the Game Master (playtest 2027-01-02: it made up crew, cargo, cabins and a prize the
+ *  company didn't have): who is aboard the ship the party lives on and its rooms, where a ship sailing for the trade
+ *  is, the rule that no ship or crew exists beyond these, and the prize a boarding may win. */
+export function shipFactsLines(meta: Record<string, unknown>): string[] {
+  const ships = shipsFromMetadata(meta);
+  if (!ships.length) return [];
+  const lines: string[] = [];
+  const home = companyHomeShip(meta);
+  if (home) {
+    const aboard = shipAboard(meta);
+    const rooms = shipRooms(home, shipDeck(home)).map((room) => room.name);
+    lines.push(
+      `- Living aboard the ${home.name || home.item}: ${aboard.length ? aboard.join(", ") : "only the player"}, and no other crew of the company. Below deck: ${rooms.join(", ")}.`,
+    );
+  }
+  const carts = companyFromMetadata(meta).carts ?? [];
+  for (const ship of ships.filter((each) => each.trader)) {
+    const cart = carts.find((each) => each.ship?.id === ship.id);
+    lines.push(
+      `- The ${ship.name || ship.item} sails for the company's trade and is not with the party${cart?.trip ? `: it is at sea, bound for ${cart.trip.toName}` : ": it lies in port until sent out"}.`,
+    );
+  }
+  lines.push(
+    "- The company owns only the ships listed here. Never tell of another ship, a prize, cargo or crew the company has that isn't listed. The Engine adds a ship when it is won or bought; a ship the story gives the party goes into the bags with an inventory tag that names its kind.",
+  );
+  const fight = gameShipFightFromMetadata(meta);
+  const outcome = fight?.fight.outcome;
+  if (fight && outcome?.kind === "boarding" && outcome.by === "party" && !fight.prized) {
+    const foe = fight.fight.ships.find((ship) => ship.id === outcome.ship)?.name ?? "the enemy ship";
+    lines.push(
+      `- If the party wins the fight on the deck of the ${foe}, write [ship: prize name="${foe}"] in that reply: the Engine then adds it to the company's ships as a battered prize.`,
+    );
+  }
+  return lines;
+}

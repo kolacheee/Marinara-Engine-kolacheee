@@ -1227,6 +1227,26 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
       toast.error(localizeUi("ui.game.worldview.downloadFailed"));
     }
   };
+  // The people the game's lorebooks tell, read again after the player edits an entry.
+  const [readingLore, setReadingLore] = useState(false);
+  const readLorePeople = async () => {
+    setReadingLore(true);
+    try {
+      const read = await api.post<{ changed: string[] }>(`/game/${chatId}/world/lore-people`, {});
+      if (read.changed.length)
+        toast.success(
+          localizeUi("ui.game.worldview.lorePeopleDone", {
+            count: read.changed.length,
+            names: read.changed.slice(0, 6).join(", "),
+          }),
+        );
+      else toast.info(localizeUi("ui.game.worldview.lorePeopleNone"));
+    } catch (error) {
+      toastError(error, localizeUi("ui.game.worldview.lorePeopleFailed"));
+    } finally {
+      setReadingLore(false);
+    }
+  };
   // Another game's or turn's world is never shown while this one's is read.
   const shown: WorldJournal | null | undefined = world.isError ? null : world.data;
   if (shown === undefined) {
@@ -1479,6 +1499,17 @@ function WorldView({ chatId, turnKey }: { chatId: string; turnKey: string | null
       >
         <Download size={12} />
         {localizeUi("ui.game.worldview.download")}
+      </button>
+      <button
+        type="button"
+        disabled={readingLore}
+        onClick={() => void readLorePeople()}
+        title={localizeUi("ui.game.worldview.lorePeopleHint")}
+        className="inline-flex items-center gap-1.5 self-start rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+        data-component="WorldView.LorePeople"
+      >
+        {readingLore ? <Spinner size="sm" /> : <BookOpen size={12} />}
+        {localizeUi("ui.game.worldview.lorePeople")}
       </button>
     </div>
   );

@@ -446,7 +446,13 @@ export function createWorldWriting(db: DB) {
     return brief;
   };
 
-  return { writeWorldKit, writeWorldBrief, writeWorldPart, readWorldCanon, ensureWorldPlaceNames };
+  return {
+    writeWorldKit,
+    writeWorldBrief,
+    writeWorldPart,
+    readWorldCanon,
+    ensureWorldPlaceNames,
+  };
 }
 
 import {
@@ -499,6 +505,7 @@ export const worldBriefWriteSchema = z.object({
   canonMore: z
     .object({
       groups: worldBriefSchema.shape.groups.optional(),
+      loners: worldBriefSchema.shape.loners,
       peoples: worldBriefSchema.shape.peoples.optional(),
       folk: worldBriefSchema.shape.folk.optional(),
       faiths: worldBriefSchema.shape.faiths.optional(),

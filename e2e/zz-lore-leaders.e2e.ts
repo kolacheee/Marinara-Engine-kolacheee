@@ -25,7 +25,7 @@ test(`lore leaders and keepers in a ${KIT} town`, async ({ page, request }, test
     placeNames: [{ culture: kit.cultures[0]!.id, names: ["Ashby", "Wending", "Calder", "Ravel", "Brennock", "Sallow"] }],
     groups: [
       { name: "The Crown of Aldmark", kind: kit.groupKinds[0]!.id, seat: "Aldmark", note: "rules the land", leader: "Queen Maren Ostrava", members: ["Lord Tobin Vael"] },
-      { name: "St. Brigid's", kind: kind(/temple|church|chapel|shrine|parish|mosque/), seat: "Hollin", note: "the town's church", leader: "Father Aldo Brenn", looks: [{ name: "Father Aldo Brenn", look: "a tall, thin young man with red hair and freckles, in a white robe" }] },
+      { name: "St. Brigid's", kind: kind(/temple|church|chapel|shrine|parish|mosque/), seat: "Hollin", note: "the town's church", leader: "Father Aldo Brenn", looks: [{ name: "Father Aldo Brenn", look: "a tall, thin young man with red hair and freckles, in a white robe", habits: "up before dawn to pray; spends every evening at the Gilded Goose" }] },
       { name: "The Gilded Goose", kind: kind(/^inn$|tavern|bar|saloon|cantina|public_house|ale_house|coffee/), seat: "Hollin", note: "the inn on the square", leader: "Old Meg Harlan", members: ["Pip Sorrel"], looks: [{ name: "Old Meg Harlan", look: "a stout grey-haired woman in her sixties with an eyepatch and an apron" }, { name: "Pip Sorrel", look: "a skinny lad, the inn's cook" }] },
     ],
     peopleNames: [],
@@ -49,7 +49,7 @@ test(`lore leaders and keepers in a ${KIT} town`, async ({ page, request }, test
         enableTools: false,
         gameWorldKit: kit,
         gameWorld: { seed: 20270102, generatorVersion: WORLD_GENERATOR_VERSION, grounding: "expand", brief },
-        gameTime: { day: 100, hour: 11, minute: 0 },
+        gameTime: { day: 100, hour: Number(process.env.LORE_HOUR ?? 11), minute: 0 },
       },
     });
     await request.post(`/api/chats/${chatId}/messages`, { data: { role: "user", content: "We ride on." } });

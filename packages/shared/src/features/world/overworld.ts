@@ -582,8 +582,14 @@ export function worldRoadTold(world: CompiledWorld, reply: string): string | und
 export function worldRoutePoints(world: CompiledWorld, route: WorldRoute): Array<{ x: number; y: number }> {
   const placeAt = (id: string) => world.places.find((place) => place.id === id)!.at;
   return route.legs.flatMap((leg, index) => {
-    if (leg.path?.length) {
-      const laid = leg.path.map((cell) => ({ x: cell % world.width, y: Math.floor(cell / world.width) }));
+    const along = leg.path ?? leg.sea;
+    if (along?.length) {
+      const laid = along.map((cell) => ({ x: cell % world.width, y: Math.floor(cell / world.width) }));
+      // A lane runs over the water before each port, a road from town to town.
+      if (!leg.path) {
+        laid.unshift(placeAt(leg.from));
+        laid.push(placeAt(leg.to));
+      }
       return leg.from === route.path[index] ? laid : laid.reverse();
     }
     const [a, b] = [placeAt(route.path[index]!), placeAt(route.path[index + 1]!)];

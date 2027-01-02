@@ -226,6 +226,10 @@ const VEHICLE_PRICE: Record<string, number> = {
   bike: 15,
   motorbike: 60,
   carriage: 60,
+  horse: 60,
+  camel: 60,
+  pony: 40,
+  mule: 30,
   boat: 60,
   car: 100,
   motorcar: 100,
@@ -326,6 +330,24 @@ export function worldVehicleShopGoods(kit: {
     const needs = way.needs!;
     if (shipWays.includes(way)) continue;
     if (out.some((each) => opens(each.name, needs))) continue;
+    // The setting's own shop sells one at its own price: a horse went for 3 silver beside the list's riding horse of 25
+    // gold (Turn-Based playtest N110, 2027-01-02).
+    const listed = goods.find((thing) => opens(thing.name.split(/\s/u).at(-1)!, needs));
+    if (listed) {
+      out.push({
+        name: listed.name,
+        price: listed.price,
+        from: Math.min(listed.from ?? 0, top),
+        vehicle: true,
+        ...(way.id ? { way: way.id } : {}),
+        ways: (kit.travel ?? []).flatMap((each) =>
+          each.id && each.needs?.length && opens(listed.name, each.needs) ? [each.id] : [],
+        ),
+        days: Math.max(1, Math.round(listed.price / base)),
+        words: needs.filter((each) => !/\b(?:passage|berth|ticket)$/i.test(each)),
+      });
+      continue;
+    }
     const word =
       (way.crosses === "water" && needs.includes("boat") ? "boat" : undefined) ??
       VEHICLE_WORDS.find((each) => needs.includes(each)) ??
@@ -552,6 +574,8 @@ export interface WorldSupplyOccasion {
   darkMinutes?: number;
   /** A rest taken out on the land. */
   rest?: boolean;
+  /** A night in a room, which needs no tent: whoever is hungry still eats what is in the bags. */
+  eats?: boolean;
   /** That rest was under a roof (aboard a ship): nothing to pitch, so no tent is missed. */
   sheltered?: boolean;
   /** Map cells a vehicle went, by the vehicle (its means' name). */
@@ -701,7 +725,7 @@ export function worldSupplyTick(
   }
   // Whoever makes camp hungry with food in the bags eats it there, and does not wait for the day to turn (space playtest,
   // 2027-01-02: a ration pack lay in the bags while the party starved). Less than everybody's share holds the worst off.
-  if (at.rest)
+  if (at.rest || at.eats)
     for (const supply of supplies) {
       const short = state.short[supply.id] ?? 0;
       if (supply.use !== "day" || supply.kept || !short) continue;

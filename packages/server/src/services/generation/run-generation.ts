@@ -181,6 +181,8 @@ import {
   hoursBesideWalk,
   toldBesideRest,
   storyHoursMinutes,
+  ownFoodEaten,
+  storyFarOut,
   storyMealTold,
   storyOpeningClock,
   storyShiftMinutes,
@@ -1139,7 +1141,7 @@ import {
   gameTurnMinutes,
   type GameTime,
 } from "../game/time.service.js";
-import { GAME_DAY_EXTRA, GAME_TURN_EXTRA } from "../game/game-memories.service.js";
+import { GAME_DAY_EXTRA, GAME_TURN_EXTRA, GAME_TURN_MINUTES_EXTRA } from "../game/game-memories.service.js";
 import { runTurnGameBotTurns } from "../turn-games/turn-game-bot-runner.service.js";
 import { getTurnGameContextBuilder } from "../turn-games/turn-game-runner.service.js";
 import { getCapabilityService } from "../capability-packages/capability-service-registry.service.js";
@@ -1302,7 +1304,7 @@ import {
   insertStableGmInstructions,
   rulesetRestAskedFor,
 } from "../game/gm-prompts.js";
-import { gmTurnNotices } from "../game/gm-turn-notices.js";
+import { gmFirstReplyNotice, gmTurnNotices } from "../game/gm-turn-notices.js";
 import { createGameRollTagRegex, parseRollDiceToolResult, resolveGameDiceRequests } from "../game/dice.service.js";
 import {
   checkIssuedD20s,
@@ -7392,6 +7394,11 @@ export function createGenerationRunner(
             ),
           });
           if (pace) turnNotices.push(pace);
+          const firstReply =
+            chatMeta.gameStartAsked && !roomPolicy && !(await promptRepliesAll()).all.some((said) => said.trim())
+              ? gmFirstReplyNotice(chatMeta.gameStartAsked, gmCtx.partyNames ?? [])
+              : null;
+          if (firstReply) turnNotices.push(firstReply);
           const formatReminder = resolvePromptMacros(
             buildGmFormatReminder({ ...gmReminderArgs, part: "turn", turnNotices }),
           );
@@ -13947,13 +13954,23 @@ export function createGenerationRunner(
               { metadataQueueHeld: !!tx },
             );
             const toldDay = remembers ? (clock ?? (chatMeta.gameTime as GameTime | undefined))?.day : undefined;
+            // A regenerated reply keeps the minutes its turn first put on the clock (only the extra, not the clock).
+            const turnMinutesTold =
+              turnClockDays * 24 * 60 + turnClockMinutes ||
+              (input.regenerateMessageId
+                ? ((await store.getSwipes(messageId))
+                    .map((swipe) => parseExtra(swipe.extra)[GAME_TURN_MINUTES_EXTRA])
+                    .find((minutes): minutes is number => typeof minutes === "number" && minutes > 0) ?? 0)
+                : 0);
             if (
               turnToldWalk ||
               turnToldVisit ||
               turnToldHomes.length ||
               turnToldActs ||
               typeof toldDay === "number" ||
-              turnTold
+              turnTold ||
+              turnMinutesTold > 0 ||
+              input.continueMessageId
             ) {
               // On the swipe just saved, whichever swipe is shown by then.
               await store.updateMessageExtraForSwipe(messageId, swipeIndex, (existing) => ({
@@ -13967,6 +13984,10 @@ export function createGenerationRunner(
                   ? { [GAME_DAY_EXTRA]: toldDay }
                   : {}),
                 ...(turnTold && !input.continueMessageId ? { [GAME_TURN_EXTRA]: turnTold } : {}),
+                // A continuation tells new time of its own: a label read from it is not measured from the first turn.
+                ...(turnMinutesTold > 0 || input.continueMessageId
+                  ? { [GAME_TURN_MINUTES_EXTRA]: turnMinutesTold }
+                  : {}),
               }));
               if (typeof toldDay === "number")
                 for (const partId of rememberingParts)
@@ -14013,6 +14034,14 @@ export function createGenerationRunner(
                   baseSnapshot: latest,
                 });
               if (!tx) sendSseEvent(reply, { type: "game_state_patch", data: patch });
+            } else if (!tx && onlyItsMinutes && latestRow) {
+              // No row to write, but the clock on the screen still moves (playtest N111, 2027-01-02: it stood 15 minutes
+              // behind until the page was loaded again).
+              const patch = applyTrackerFieldLocksToGameStatePatch(
+                { time: formatGameTime(rowClock) },
+                parseGameStateRow(latestRow as Record<string, unknown>),
+              );
+              if (patch.time) sendSseEvent(reply, { type: "game_state_patch", data: patch });
             }
             if (!tx && passed > 0) {
               const ownLive = async () =>
@@ -14025,7 +14054,7 @@ export function createGenerationRunner(
                 at: chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
                 place: (await turnBase())?.location,
                 ...(turnWorld && !input.regenerateMessageId
-                  ? { road: worldRoadTold(turnWorld.world, fullResponse) }
+                  ? { road: worldRoadTold(turnWorld.world, fullResponse) ?? storyFarOut(fullResponse) }
                   : {}),
               };
               // Food told as lost is out of the bags first: those days were not eaten from it.
@@ -15145,7 +15174,13 @@ export function createGenerationRunner(
             }
           }
           // (once the reply's own finds are in the bags: the pack it found is the pack it ate)
-          if (!roomGame && savedMsg?.id && chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse)) {
+          if (
+            !roomGame &&
+            savedMsg?.id &&
+            chatMode === "game" &&
+            chatMeta.gameWorld &&
+            (storyMealTold(fullResponse) || ownFoodEaten(fullResponse, input.userMessage))
+          ) {
             try {
               await createOverworld(db).overworldFedByStory(input.chatId, fullResponse);
             } catch (err) {

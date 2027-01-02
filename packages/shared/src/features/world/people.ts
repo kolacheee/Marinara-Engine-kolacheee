@@ -6,6 +6,7 @@
 // there), from the place's own stream, so they are the same people on every read.
 import type { WorldKit } from "../../schemas/world-kit.schema.js";
 import type { GameNpc } from "../../types/game.js";
+import type { CombatPartyTemperament } from "../combat-ai.js";
 import { WORLD_ANIMAL_FIGURES, worldAnimalFigure, worldAnimalPeople, worldBeastFigure } from "./animal-figures.js";
 import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed, type WorldEdits } from "./edits.js";
@@ -153,6 +154,18 @@ export interface WorldPerson {
   skin?: string;
   /** How they look, and how they carry themselves and speak, as their maker wrote it: told in place of what was drawn. */
   look?: string;
+  /** The setting itself names them (a group's leader or named member): nothing drawn stands beside what it tells. */
+  told?: true;
+  /** Other names the story may call them by. */
+  aka?: string[];
+  /** Whom of the setting's people they are bound to, and how: "Cobra (older brother)". */
+  ties?: string[];
+  /** Held captive, and where or by whom: kept there and never for hire. */
+  held?: string;
+  /** The setting says they look for work: offered for hire. */
+  hire?: true;
+  /** Their day as the setting tells or hints it: the town's hours for them follow it (town.ts worldTownWhere). */
+  habits?: string;
   manner?: string;
   /** What they are after and what they hide, as their maker wrote it: for the Game Master, never for the player. */
   wants?: string;
@@ -298,24 +311,62 @@ export function worldGroupHouse(group: { name: string; kind: string }): "worship
         : undefined;
 }
 
-/** How the setting describes one of its named people (a group's `looks`), when it does. */
-export function worldLookTold(brief: Pick<GameWorld["brief"], "groups">, name: string): string | undefined {
+/** How the setting tells of one of its named people: a group's `looks` entry, or one of its loners. */
+function toldEntryOf(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string) {
   const key = name.trim().toLowerCase();
   for (const group of brief.groups)
-    for (const each of group.looks ?? [])
-      if (each.name.trim().toLowerCase() === key && each.look.trim()) return each.look.trim();
-  return undefined;
+    for (const each of group.looks ?? []) if (each.name.trim().toLowerCase() === key) return each;
+  return brief.loners?.find((each) => each.name.trim().toLowerCase() === key);
+}
+
+/** How the setting describes one of its named people (a group's `looks`, or a loner), when it does. */
+export function worldLookTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string): string | undefined {
+  return toldEntryOf(brief, name)?.look.trim() || undefined;
+}
+
+/** The day the setting gives one of its named people (a group's `looks` habits), when it does. */
+export function worldHabitsTold(
+  brief: Pick<GameWorld["brief"], "groups" | "loners">,
+  name: string,
+): string | undefined {
+  return toldEntryOf(brief, name)?.habits?.trim() || undefined;
+}
+
+/** A manner with the traits it calls secret taken out: "friendly; charismatic; secretly possessive" is friendly and
+ *  charismatic, and hides that they are possessive. */
+function splitSecret(manner: string | undefined): [string | undefined, string | undefined] {
+  const parts = (manner ?? "").split(/\s*[;,]\s*/).filter(Boolean);
+  const hidden = parts.filter((part) =>
+    /\b(?:secret(?:ly)?|hidden|hides?|in private|behind closed doors)\b/i.test(part),
+  );
+  const shown = parts.filter((part) => !hidden.includes(part));
+  return [shown.length ? shown.join(", ") : undefined, hidden.length ? hidden.join("; ") : undefined];
+}
+
+/** How the setting says one of its named people behaves and what they want (a group's `looks` manner and wants). */
+export function worldTemperTold(brief: Pick<GameWorld["brief"], "groups" | "loners">, name: string) {
+  return toldEntryOf(brief, name);
 }
 
 /** Somebody the setting itself names (a group's leader or named member), as the world has them: where they live, whether a
  *  man or a woman, their age and told looks. */
 export function worldToldPersonNamed(game: GameWorld, name: string): WorldPerson | undefined {
   const key = name.trim().toLowerCase();
+  // (by any name the setting gives them: "Cobra" is Marcus Ranta)
+  const full =
+    [...game.brief.groups.flatMap((each) => each.looks ?? []), ...(game.brief.loners ?? [])]
+      .find((each) => each.aka?.some((one) => one.trim().toLowerCase() === key))
+      ?.name.trim()
+      .toLowerCase() ?? key;
   const group = game.brief.groups.find((each) =>
-    [each.leader, ...(each.members ?? [])].some((one) => one?.trim().toLowerCase() === key),
+    [each.leader, ...(each.members ?? [])].some((one) => one?.trim().toLowerCase() === full),
   );
-  const seat = group && worldToldSeat(game, group.seat);
-  return seat ? worldCast(game, seat.id).find((person) => person.name.toLowerCase() === key) : undefined;
+  // (or one of its loners, who belongs to no group)
+  const loner = group ? undefined : game.brief.loners?.find((each) => each.name.trim().toLowerCase() === full);
+  const seat = worldToldSeat(game, group ? group.seat : loner?.seat);
+  return seat && (group || loner)
+    ? worldCast(game, seat.id).find((person) => person.name.toLowerCase() === full)
+    : undefined;
 }
 
 /** The place the people a group's setting names live in: its seat when that is a settlement or a place in one, else the
@@ -349,7 +400,14 @@ function worldToldSeat(game: GameWorld, seat: string | undefined): WorldPlace | 
 // group plays a scientist): a title before the name, else a trade the lore's words about them name.
 const TITLE_ROLES: Array<[RegExp, string]> = [
   [/^(?:cpt|capt|captain)\b\.?/i, "captain"],
-  [/^(?:lt|lieut|lieutenant)\b\.?/i, "lieutenant"],
+  [/^(?:1lt|2lt|1st lt|2nd lt|lt|lieut|lieutenant)\b\.?/i, "lieutenant"],
+  [/^(?:sn|seaman|po[123]|petty officer|cpo|chief petty officer)\b\.?\s/i, "sailor"],
+  [/^(?:spc|specialist|lcpl|pfc)\b\.?\s/i, "soldier"],
+  [/^(?:ens|ensign|cmdr|commander|lcdr|adm|admiral)\b\.?\s/i, "officer"],
+  [
+    /^(?:msgt|msg|ssgt|tsgt|smsgt|cmsgt|sfc|1sg|gysgt|master sergeant|staff sergeant|technical sergeant)\b\.?/i,
+    "sergeant",
+  ],
   [/^(?:sgt|sergeant)\b\.?/i, "sergeant"],
   [/^(?:cpl|corporal)\b\.?/i, "corporal"],
   [/^(?:maj|major)\b\.?\s/i, "major"],
@@ -375,6 +433,7 @@ const DUTY_WORDS: Array<[RegExp, string]> = [
   [/\b(?:mechanic|engineer|technician|tinkerer)\b/i, "mechanic"],
   [/\b(?:blacksmith|smith|armou?rer|gunsmith)\b/i, "smith"],
   [/\b(?:sniper|marksman|markswoman|sharpshooter)\b/i, "sniper"],
+  [/\b(?:scavengers?|looters?|salvagers?|forager)\b/i, "scavenger"],
   [/\b(?:scout|tracker|pathfinder)\b/i, "scout"],
   [/\b(?:quartermaster|supply officer|storekeeper)\b/i, "quartermaster"],
   [/\b(?:bodyguard|enforcer|guard)\b/i, "guard"],
@@ -389,6 +448,56 @@ const DUTY_WORDS: Array<[RegExp, string]> = [
   [/\b(?:spy|informant)\b/i, "spy"],
   [/\b(?:priest|priestess|preacher|chaplain|monk|nun)\b/i, "priest"],
 ];
+
+// How a named person fights when they join the party (the owner, 2027-01-02: an Army Ranger should fight like a soldier, a
+// nurse heal): their trade first, then their temper. The temperament opens their class tree (marinara-classes.ts).
+const FIGHT_BY_TRADE: Array<
+  [RegExp, "supportive" | "patient" | "opportunistic" | "methodical" | "coordinated" | "disciplined" | "protective"]
+> = [
+  [
+    /\b(?:medic|nurse|doctor|surgeon|physician|paramedic|healer|herbalist|priest|priestess|cleric|chaplain|nun|monk)\b/i,
+    "supportive",
+  ],
+  [/\b(?:sniper|marksman|markswoman|sharpshooter|hunter|archer|trapper)\b/i, "patient"],
+  [/\b(?:scout|scavenger|thief|spy|smuggler|tracker|looter)\b/i, "opportunistic"],
+  [/\b(?:scientist|professor|researcher|mechanic|engineer|technician|scholar|wizard|mage|alchemist)\b/i, "methodical"],
+  [/\b(?:leader|captain|commander|lieutenant|officer|chief|general|colonel|major)\b/i, "coordinated"],
+  [/\b(?:bodyguard|guard|knight|firefighter|protector|defender|warden)\b/i, "protective"],
+  [
+    /\b(?:soldier|sergeant|marine|ranger|mercenary|veteran|trooper|sheriff|deputy|marshal|police|detective)\b/i,
+    "disciplined",
+  ],
+];
+// (their temperament is their personality: the first trait the setting lists that says how they fight leads)
+const FIGHT_BY_TEMPER: Array<[RegExp, CombatPartyTemperament]> = [
+  [/\b(?:reckless|hot-?headed|hot-tempered|unhinged|violent|aggressive|brash|impulsive|cocky|fearless)\b/i, "reckless"],
+  [/\b(?:cruel|sadistic|ruthless|cutthroat|vicious|bloodthirsty)\b/i, "cruel"],
+  [/\b(?:cowardly|terrified|timid|fearful|craven)\b/i, "cowardly"],
+  [/\b(?:cautious|careful|wary|shy|paranoid|distrustful|guarded)\b/i, "cautious"],
+  [/\b(?:protective|kind-hearted|loyal|caring|brave|devoted)\b/i, "protective"],
+  [/\b(?:supportive|gentle|kind|nurturing|sweet|helpful|compassionate)\b/i, "supportive"],
+  [/\b(?:disciplined|stoic|taciturn|strict|dutiful|earnest|orderly)\b/i, "disciplined"],
+  [/\b(?:charismatic|likeable|social butterfly|outgoing|inspiring|commanding)\b/i, "coordinated"],
+  [/\b(?:patient|calm|phlegmatic|laid-back|quiet|serene)\b/i, "patient"],
+  [/\b(?:methodical|genius|calculating|cerebral|intelligent|curious|analytical|meticulous)\b/i, "methodical"],
+  [/\b(?:arrogant|proud|haughty|abrasive|smug|vain)\b/i, "arrogant"],
+  [/\b(?:opportunistic|sly|street-smart|manipulative|cunning|scheming|cynical|pragmatic)\b/i, "opportunistic"],
+  [/\b(?:honou?rable|noble|righteous|principled|chivalrous)\b/i, "honourable"],
+];
+
+/** The fight temperament a person's personality hints at, else the trade the setting gives them: for their party card when
+ *  they join. Their main tree is read from their trade (guessMarinaraArchetype), so the personality opens the second. */
+export function worldFightTemperamentHinted(
+  person: Pick<WorldPerson, "role" | "look" | "manner" | "wants"> & Partial<Pick<WorldPerson, "temperament" | "told">>,
+): CombatPartyTemperament | undefined {
+  const temper = person.manner ?? (person.told ? "" : (person.temperament ?? ""));
+  const first = FIGHT_BY_TEMPER.map(([rule, temperament]) => ({ at: temper.search(rule), temperament }))
+    .filter((each) => each.at >= 0)
+    .sort((x, y) => x.at - y.at)[0]?.temperament;
+  if (first) return first;
+  const trade = [person.role, person.look, person.wants].filter(Boolean).join(". ");
+  return FIGHT_BY_TRADE.find(([rule]) => rule.test(trade))?.[1];
+}
 
 /** The work a named person's title or the lore's words about them hint at, in the kit's own word when it has one. */
 export function worldRoleHinted(name: string, look: string | undefined, roles: string[] = []): string | undefined {
@@ -414,10 +523,18 @@ export function worldRoleHinted(name: string, look: string | undefined, roles: s
 export function worldPeopleTold(
   game: GameWorld,
   placeId: string,
-): Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string }> {
+): Array<{ name: string; role: string; group?: string; leads: boolean; at?: string; look?: string; habits?: string }> {
   const { brief, world, kit } = game;
   const roles = peopleWords(kit).roles.map((role) => role.label);
-  const out: Array<{ name: string; role: string; group: string; leads: boolean; at?: string; look?: string }> = [];
+  const out: Array<{
+    name: string;
+    role: string;
+    group?: string;
+    leads: boolean;
+    at?: string;
+    look?: string;
+    habits?: string;
+  }> = [];
   const seen = new Set<string>();
   // (a house's keeper word is the head's; a member hinted to be the same keeps the plain "works at")
   const hinted = (name: string, look: string | undefined, own: string | undefined) => {
@@ -439,13 +556,15 @@ export function worldPeopleTold(
       seen.add(name.toLowerCase());
       const leads = index === 0 && !!group.leader?.trim();
       const look = worldLookTold(brief, name);
+      const habits = worldHabitsTold(brief, name);
       out.push({
         ...(look ? { look } : {}),
+        ...(habits ? { habits } : {}),
         name,
         // (the head of a house keeps it; its other named people work there; a power's head leads it)
         // (a named member whose title or lore hints at a trade plays it: "scientist of Haven", "cook at The Goose")
         role: leads
-          ? (own ?? `head of ${group.name}`)
+          ? (own ?? `leader of ${group.name}`)
           : hinted(name, look, own)
             ? `${hinted(name, look, own)} ${own ? "at" : "of"} ${group.name}`
             : own
@@ -455,6 +574,19 @@ export function worldPeopleTold(
         leads,
         ...(at ? { at: at.id } : {}),
       });
+    });
+  }
+  // The setting's loners, in no group: a job their title or lore hints at, else "loner".
+  for (const loner of brief.loners ?? []) {
+    const name = loner.name.trim();
+    if (!name || seen.has(name.toLowerCase()) || worldToldSeat(game, loner.seat)?.id !== placeId) continue;
+    seen.add(name.toLowerCase());
+    out.push({
+      ...(loner.look.trim() ? { look: loner.look.trim() } : {}),
+      ...(loner.habits?.trim() ? { habits: loner.habits.trim() } : {}),
+      name,
+      role: worldRoleHinted(name, loner.look, roles) ?? "loner",
+      leads: false,
     });
   }
   return out;
@@ -572,7 +704,9 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
     const said = told[index];
     if (said) {
       const person = people.at(-1)!;
-      Object.assign(person, { name: said.name, named: true, role: said.role, group: said.group });
+      Object.assign(person, { name: said.name, named: true, role: said.role });
+      if (said.group) person.group = said.group;
+      else delete person.group;
       if (said.at) person.at = said.at;
       // (as the setting describes them: their age, whether a man or a woman, and their looks told in place of drawn ones)
       const sex = worldTitleSex(said.name) ?? sexTold(`${said.name} ${said.look ?? ""}`);
@@ -583,6 +717,35 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
         const years = yearsTold(said.look);
         if (years) person.years = years;
       }
+      if (said.habits) person.habits = said.habits;
+      // (how they behave and what they want, told in place of a drawn temperament: the Game Master plays them by it)
+      const temper = worldTemperTold(brief, said.name);
+      person.told = true;
+      // (a trait the setting calls secret is the Game Master's alone, never part of the manner the player may be shown)
+      const [manner, hidden] = splitSecret(temper?.manner);
+      if (manner) person.manner = manner;
+      const secret = [temper?.secret?.trim(), hidden].filter(Boolean).join("; ");
+      if (secret) person.secret = secret;
+      if (temper?.wants?.trim()) person.wants = temper.wants.trim();
+      // (their kin as told, never a drawn household; other names; held captive; looking for work)
+      if (temper?.kin?.trim()) person.family = temper.kin.trim();
+      const aka = (temper?.aka ?? []).map((each) => each.trim()).filter(Boolean);
+      if (aka.length) person.aka = aka;
+      if (temper?.held?.trim()) person.held = temper.held.trim();
+      // (their own ties, and those others the setting names give of them: "Cobra: Python (named as his younger brother)")
+      const own = (temper?.ties ?? []).map((tie) => `${tie.name.trim()} (${tie.how.trim()})`);
+      const key = said.name.trim().toLowerCase();
+      const theirs = [...brief.groups.flatMap((group) => group.looks ?? []), ...(brief.loners ?? [])].flatMap((other) =>
+        (other.ties ?? [])
+          .filter(
+            (tie) =>
+              tie.name.trim().toLowerCase() === key &&
+              !own.some((one) => one.toLowerCase().startsWith(other.name.trim().toLowerCase())),
+          )
+          .map((tie) => `${other.name.trim()} (who calls them ${tie.how.trim()})`),
+      );
+      if (own.length || theirs.length) person.ties = [...own, ...theirs];
+      if (temper?.hire) person.hire = true;
       called.add(givenOf(said.name, names.order));
     }
   }
@@ -791,6 +954,8 @@ function settle(
     return undefined;
   };
   const home = names.given.length ? worldHousehold(kit, { sex, years, role: person.role }, named, random) : undefined;
+  // (the setting's own people have only the kin it tells of)
+  if (person.told) return;
   if (home?.text) person.family = home.text;
   if (home?.small) person.small = true;
   if (person.origin && !person.succeeds) person.came = newcomer?.came ?? worldCameFor(years, !!home?.married, random);
@@ -1006,6 +1171,10 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
             .join(", "),
         ]),
     person.family ?? "",
+    person.habits ? `their day: ${person.habits}` : "",
+    person.aka?.length ? `also called ${person.aka.join(", ")}` : "",
+    person.ties?.length ? `bound to ${person.ties.join(", ")}` : "",
+    person.held ? `held captive: ${person.held}` : "",
     person.origin
       ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}`
       : person.byHand
@@ -1139,4 +1308,32 @@ export function worldPersonNpc(game: GameWorld, person: WorldPerson): GameNpc {
     role: person.role,
     ...(person.sex ? { gender: person.sex } : {}),
   };
+}
+
+/**
+ * The foes of a fight who are people the setting names ("Viper" of SERPENTES): each with what they are, so the fight makes
+ * them the person they are and never the creature their name sounds like (the owner, 2027-01-02: Viper is a towering
+ * ex-Marine, not a snake). A name is read without what the Game Master adds behind it ("Viper (wounded)").
+ */
+export function worldToldFoes(
+  game: GameWorld,
+  names: readonly string[],
+): Array<{ name: string; person: WorldPerson; kind: string }> {
+  return names.flatMap((name) => {
+    const bare = name
+      .replace(/\s*\(.*$/u, "")
+      .split(",")[0]!
+      .trim();
+    const person = bare ? worldToldPersonNamed(game, bare) : undefined;
+    if (!person || person.kind) return [];
+    // (what they are in a few words a bestiary's people match: a raider for a raider group, else their trade, else a person)
+    const kind = /raid|gang|bandit|pirate|outlaw/i.test(`${person.group ?? ""} ${person.role}`)
+      ? "raider"
+      : /soldier|sergeant|captain|lieutenant|officer|marine|ranger|guard|militia/i.test(
+            `${person.role} ${person.look ?? ""}`,
+          )
+        ? "soldier"
+        : "human";
+    return [{ name, person, kind }];
+  });
 }

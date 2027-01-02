@@ -3,8 +3,12 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
+  shipHullWidgetUpdates,
   shipRooms,
   shipAboard,
+  shipHullClass,
+  shipFactsLines,
+  shipPrizeTold,
   shipToldDamage,
   shipAfterToldDamage,
   shipLodgingRoom,
@@ -62,6 +66,7 @@ import {
   shipCanCross,
   shipHullFromName,
   shipsFromMetadata,
+  shipOfHullMeter,
   shipLineOf,
   shipMeansNames,
   shipSellDays,
@@ -176,9 +181,9 @@ assert.ok(
 
 // Selling: three fifths of its worth by condition, salvage when crippled.
 const whole = shipSellDays(first[0]!);
-assert.equal(whole, 120);
+assert.equal(whole, 1200);
 assert.ok(shipSellDays({ ...first[0]!, hull: 40 }) < whole);
-assert.equal(shipSellDays({ ...first[0]!, hull: 0 }), 20);
+assert.equal(shipSellDays({ ...first[0]!, hull: 0 }), 200);
 
 // The Game Master hears what the company owns and that it mends only by repair.
 const said = shipsContext([{ ...first[0]!, hull: 30, down: ["weapons"] }]).join("\n");
@@ -933,5 +938,47 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
 assert.equal(shipHullFromName("Drone cutter array", "space"), undefined, "a salvage kit is no starship");
 assert.equal(shipHullFromName("Plasma cutter", "space"), undefined, "a cutting tool is no cutter");
 assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.cutter", "a tug flies");
+
+{
+  // laptop playtest 2027-01-02: the top deck draws the Engine's guns, the GM hears who is aboard, a boarding wins a prize
+  const brig = { id: "pb", item: "Brig", name: "Gull", hullClass: "sail.brig", hull: 1 } as GameShip;
+  brig.hull = shipMaxHull(brig);
+  const cannon = shipTopDeck(brig).fittings.filter((one) => one.kind === "cannon").length;
+  assert.equal(cannon, shipHullClass("sail.brig")!.mounts, "the top deck draws as many cannon as the ship has");
+  const facts = shipFactsLines({ gameShips: [brig], gameCharacterCards: [{ name: "Ada" }] }).join("\n");
+  assert.match(facts, /Living aboard the Gull: Ada/);
+  assert.match(facts, /owns only the ships listed here/);
+  assert.ok(shipPrizeTold('The last pirate drops his cutlass. [ship: prize name="Black Gull"]', "Black Gull"));
+  assert.ok(shipPrizeTold("The Black Gull strikes her colours.", "Black Gull"));
+  assert.ok(!shipPrizeTold("The Black Gull nearly strikes her colours but fights on.", "Black Gull"));
+}
+
+{
+  // a hull meter names a ship the story gave the party, called by its class where the story says one
+  const meter = (label: string, story: string, line: "space" | "sail" = "space") =>
+    shipOfHullMeter({ gameBlueprint: { hudWidgets: [{ label }] }, gameWorldOverview: story }, line);
+  assert.equal(meter("Lark Hull", 'You own the tug "Lark", patched twice.'), "Tug Lark");
+  assert.equal(meter("The Tern's Hull", "The Tern is an old sloop.", "sail"), "Sloop Tern");
+  assert.equal(meter("Lark Hull", "Your own ship, the Lark. The Lark is yours, a squat salvage tug."), "Tug Lark");
+  assert.equal(meter("Hull Integrity", "You own the tug Lark."), null);
+  assert.equal(meter("Ship Hull", ""), null);
+}
+
+// The story's own hull meter follows the Engine's hull.
+{
+  const lark: GameShip = { id: "l", item: "Tug Lark", name: "", hullClass: "space.cutter", hull: 43 };
+  const max = shipMaxHull(lark);
+  const bar = (label: string, value: number, barMax = max) =>
+    ({ id: label, type: "progress_bar", label, position: "hud_left", config: { value, max: barMax } }) as const;
+  assert.deepEqual(shipHullWidgetUpdates([bar("Lark Hull", 20)], [lark]), [
+    { widgetId: "Lark Hull", changes: { value: 43 } },
+  ]);
+  assert.deepEqual(shipHullWidgetUpdates([bar("Ship Hull", 43)], [lark]), []);
+  assert.deepEqual(shipHullWidgetUpdates([bar("Hull Integrity", 100, 100)], [lark]), [
+    { widgetId: "Hull Integrity", changes: { value: Math.round((43 / max) * 100) } },
+  ]);
+  assert.deepEqual(shipHullWidgetUpdates([bar("Gull Hull", 5)], [lark]), []);
+  assert.deepEqual(shipHullWidgetUpdates([bar("Ship Hull", 5)], [lark, { ...lark, id: "m", item: "Sloop" }]), []);
+}
 
 console.log("ships regression passed");

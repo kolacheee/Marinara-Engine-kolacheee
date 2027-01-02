@@ -14,6 +14,7 @@
 import assert from "node:assert/strict";
 
 import {
+  worldBriefWithLorePeople,
   WORLD_STARTER_KITS,
   checkWorldBrief,
   compileGameWorld,
@@ -25,8 +26,12 @@ import {
   worldPersonSheet,
   worldPresent,
   worldRoleHinted,
+  worldToldFoes,
   worldToldPersonNamed,
+  worldFightTemperamentHinted,
+  worldHabitsOf,
   worldTown,
+  worldTownWhere,
   type GameWorld,
 } from "../../../packages/shared/src/index.js";
 
@@ -42,11 +47,51 @@ for (const [name, look, role] of [
   ["Dr. Hong", undefined, "doctor"],
   ["CPT Andrés Hartley", undefined, "captain"],
   ["Sgt. Ruiz", "a former marine", "sergeant"],
+  ["MSGT Cole", undefined, "sergeant"],
+  ["1Lt Park", undefined, "lieutenant"],
+  ["SN Ortiz", undefined, "sailor"],
   ["Jo Park", "keeps the trucks running as the group's mechanic", "mechanic"],
   ["General Store Sam", undefined, undefined],
   ["Mara", "quiet, keeps to herself", undefined],
+  ["Daniela Lopes", "social butterfly, athletic, Haven's best scavenger", "scavenger"],
 ] as const)
   assert.equal(worldRoleHinted(name, look), role, `${name}: hinted role`);
+
+// A told day read into hours (the owner, 2027-01-02: a lore description should shape the schedule).
+const ANCHOR = [{ id: "w1", name: "The Rusty Anchor" }];
+for (const [text, want] of [
+  [
+    "up before dawn to pray; spends every evening at the Rusty Anchor",
+    { early: true, morning: "worship", evening: "w1" },
+  ],
+  ["works the night shift at the gate", { night: true }],
+  ["a reclusive old hermit", { recluse: true, evening: "home" }],
+  ["a drunkard", { evening: "tavern" }],
+  ["never leaves the church", { stays: true }],
+  ["lives in the old mill by the river", undefined],
+  ["sleeps till noon, drinks at the tavern most nights", { late: true, evening: "tavern" }],
+  ["a night owl who gambles till dawn", { owl: true }],
+  ["a stout grey-haired woman in her sixties with an eyepatch", undefined],
+  ["cocky; outgoing; friendly; usually stuck inside Haven's base", { stays: true }],
+  ["usually not allowed to leave Vanguard's base", { stays: true }],
+  ["imprisoned in the Snake Pit", { stays: true }],
+] as const)
+  assert.deepEqual(worldHabitsOf(text, ANCHOR), want, `habits of "${text}"`);
+
+// How a lore person fights when hired: their personality first (the first trait that says), then their trade.
+for (const [person, want] of [
+  [{ role: "member of Haven", look: "nurse before the apocalypse" }, "supportive"],
+  [{ role: "member of Haven", look: "nurse before the apocalypse", manner: "sarcastic, kind-hearted" }, "protective"],
+  [{ role: "captain" }, "coordinated"],
+  [{ role: "scientist of Haven", manner: "genius, uncoordinated, abrasive" }, "methodical"],
+  [{ role: "scavenger of Haven" }, "opportunistic"],
+  [{ role: "member of SERPENTES", look: "marine sergeant before", manner: "unhinged, violent, sadistic" }, "reckless"],
+  [{ role: "leader of SERPENTES", manner: "ruthless, cunning, pragmatic" }, "cruel"],
+  [{ role: "baker", temperament: "hot-tempered" }, "reckless"],
+  [{ role: "baker", temperament: "hot-tempered", told: true }, undefined],
+  [{ role: "loner", manner: "weary" }, undefined],
+] as const)
+  assert.equal(worldFightTemperamentHinted(person), want, `${JSON.stringify(person)} fights as ${want}`);
 
 let kits = 0;
 for (const input of WORLD_STARTER_KITS) {
@@ -85,14 +130,25 @@ for (const input of WORLD_STARTER_KITS) {
         seat: "Aldmark",
         note: "rules the land",
         leader: RULER,
-        members: [COUNSEL],
+        members: [COUNSEL, "Dr. Elna Quill"],
+        looks: [
+          { name: COUNSEL, look: "a gaunt old lord", held: "a prisoner in the palace cells" },
+          { name: "Dr. Elna Quill", look: "a wiry woman, the crown's biomedical scientist" },
+        ],
       },
       {
         name: "St. Brigid's",
         kind: worship.id,
         seat: "Wending",
         leader: PASTOR,
-        looks: [{ name: PASTOR, look: "a tall, thin young man with red hair and freckles" }],
+        looks: [
+          {
+            name: PASTOR,
+            look: "a tall, thin young man with red hair and freckles",
+            habits: "up before dawn to pray; spends every evening at the Rusty Anchor",
+            manner: "gentle; devout; secretly doubts his faith",
+          },
+        ],
       },
       {
         name: "The Rusty Anchor",
@@ -102,8 +158,28 @@ for (const input of WORLD_STARTER_KITS) {
         members: [HAND],
         looks: [
           { name: OWNER, look: "a stout grey-haired woman in her sixties with an eyepatch" },
-          { name: HAND, look: "a skinny lad, the tavern's cook" },
+          {
+            name: HAND,
+            look: "a skinny lad, the tavern's cook",
+            habits: "sleeps in the back room and never leaves the inn",
+            manner: "cocky, outgoing, friendly",
+            wants: "hates kitchen duty and would rather be out hunting",
+            kin: "grandson of Old Meg",
+            ties: [{ name: OWNER, how: "grandmother" }],
+            aka: ["Pipkin"],
+            hire: true,
+          },
         ],
+      },
+    ],
+    loners: [
+      {
+        name: "TSgt Daisy Blake",
+        seat: "Wending",
+        look: "a tall, athletic woman with short blonde hair and blue eyes",
+        manner: "independent, disciplined, jaded",
+        wants: "refuses to join any group; insists on being called Blake",
+        aka: ["Blake"],
       },
     ],
     placeNames: [
@@ -187,6 +263,78 @@ for (const input of WORLD_STARTER_KITS) {
     `${what}: The Rusty Anchor is furnished as ${tavern.use}`,
   );
 
+  // Their day as the lore tells it: the pastor up to pray before dawn and at the tavern of an evening; the hand never leaves
+  // the inn; the owner, told no day, keeps a tavern's hours.
+  const where = (id: string, hour: number) => worldTownWhere(laid, id, hour, 3);
+  const hand = town.find((each) => each.name === HAND)!;
+  assert.equal(where(pastor.id, 5.5), church.id, `${what}: the pastor prays before dawn`);
+  assert.equal(where(pastor.id, 10), church.id, `${what}: the pastor works in the church by day`);
+  assert.equal(where(pastor.id, 19), tavern.id, `${what}: the pastor spends the evening at the Anchor`);
+  assert.equal(where(pastor.id, 23), laid.homeOf[pastor.id] ?? "square", `${what}: the pastor sleeps at home`);
+  assert.equal(where(hand.id, 3), tavern.id, `${what}: the hand never leaves the inn`);
+  assert.equal(where(owner.id, 15), tavern.id, `${what}: the owner keeps the tavern`);
+  assert.ok(
+    worldPersonSheet(kit, pastor).includes("their day: up before dawn"),
+    `${what}: the Game Master hears his day`,
+  );
+  // Foes the setting names fight as who they are; other names are nobody of the setting's.
+  const foes = worldToldFoes(world, ["Pipkin (wounded)", "TSgt Daisy Blake", "Viper"]);
+  assert.deepEqual(
+    foes.map(({ name, person, kind }) => [name, person.name, kind]),
+    [
+      ["Pipkin (wounded)", HAND, "human"],
+      ["TSgt Daisy Blake", "TSgt Daisy Blake", "soldier"],
+    ],
+    `${what}: the setting's people among the foes`,
+  );
+  // A trait the lore calls secret is the Game Master's alone.
+  assert.equal(pastor.manner, "gentle, devout", `${what}: the pastor's manner keeps no secret`);
+  assert.equal(pastor.secret, "secretly doubts his faith", `${what}: the secret is kept apart`);
+  assert.ok(worldPersonSheet(kit, pastor).includes("secret the player must find out in play: secretly doubts"));
+  // How the lore says they behave and what they want: the Game Master plays them by it, never by a drawn temperament.
+  const handSheet = worldPersonSheet(kit, hand);
+  assert.ok(handSheet.includes("cocky, outgoing, friendly"), `${what}: the Game Master hears his manner`);
+  assert.ok(!handSheet.includes(hand.temperament), `${what}: no drawn temperament beside a told one`);
+  assert.ok(handSheet.includes("wants: hates kitchen duty"), `${what}: the Game Master hears what he wants`);
+
+  // Kin, other names, captivity and work as told: no drawn household beside them.
+  assert.equal(hand.family, "grandson of Old Meg", `${what}: the hand's kin as told`);
+  assert.deepEqual(hand.ties, [`${OWNER} (grandmother)`], `${what}: the hand's ties`);
+  assert.deepEqual(owner.ties, [`${HAND} (who calls them grandmother)`], `${what}: the owner learns of the tie`);
+  assert.ok(worldPersonSheet(kit, owner).includes(`bound to ${HAND}`), `${what}: the Game Master hears the tie`);
+  assert.equal(owner.family, undefined, `${what}: no drawn household for a told person`);
+  assert.equal(worldToldPersonNamed(world, "Pipkin")?.id, hand.id, `${what}: found by another name`);
+  assert.ok(hand.told && hand.hire && owner.told && !owner.hire, `${what}: only the hand looks for work`);
+  const counsel = capital.find((each) => each.name === COUNSEL)!;
+  assert.equal(counsel.held, "a prisoner in the palace cells", `${what}: the counsel is held`);
+  assert.ok(worldPersonSheet(kit, counsel).includes("held captive: a prisoner"), `${what}: the Game Master knows`);
+  const court = worldTown(world, place("Ashby").id);
+  // A scientist of the crown gets a lab of the crown's where the capital has none.
+  const quill = capital.find((each) => each.name === "Dr. Elna Quill")!;
+  assert.equal(quill.role, "scientist of The Crown of Aldmark", `${what}: the doctor is a scientist`);
+  const lab = court?.buildings.find((each) => each.people.includes(quill.id));
+  assert.ok(
+    lab && /laboratory$/.test(lab.name ?? "") && lab.about === "laboratory",
+    `${what}: she works in ${lab?.name}`,
+  );
+  assert.equal(lab.use, "study", `${what}: the lab is furnished as a study`);
+  if (court)
+    for (const hour of [3, 12, 19])
+      assert.equal(
+        worldTownWhere(court, counsel.id, hour, 3),
+        court.workOf[counsel.id] ?? court.homeOf[counsel.id] ?? "square",
+        `${what}: a prisoner stays put at ${hour}`,
+      );
+
+  // A loner the setting names lives in the town, in no group, as it describes her.
+  const blake = worldToldPersonNamed(world, "Blake");
+  assert.equal(blake?.name, "TSgt Daisy Blake", `${what}: the loner is found by her other name`);
+  assert.equal(blake.placeId, place("Wending").id, `${what}: the loner lives in Wending`);
+  assert.equal(blake.group, undefined, `${what}: the loner is in no group`);
+  assert.equal(blake.role, "sergeant", `${what}: her title gives her role`);
+  assert.equal(blake.sex, "woman", `${what}: she is told as a woman`);
+  assert.ok(worldPersonSheet(kit, blake).includes("refuses to join any group"), `${what}: the Game Master hears it`);
+
   // What the Game Master hears.
   const overview = worldOverviewPromptText(world);
   assert.ok(
@@ -196,6 +344,36 @@ for (const input of WORLD_STARTER_KITS) {
   assert.ok(
     overview.includes(`led by ${PASTOR}`) && overview.includes(`led by ${OWNER}`),
     `${what}: the overview tells the keepers`,
+  );
+  // The lore edited while the game is played: a person's description, a new member and a new loner reach the
+  // world's people, and the groups and their leaders stay as the world's past has them.
+  const edited = worldBriefWithLorePeople(world.brief, {
+    groups: [
+      {
+        ...world.brief.groups.find((group) => group.name === "St. Brigid's")!,
+        leader: "Someone Else",
+        members: ["Sister Agna"],
+        looks: [{ name: PASTOR, look: "a stooped old man with a white beard", manner: "stern; devout" }],
+      },
+    ],
+    loners: [{ name: "Old Hessa", seat: "Calder", look: "a hermit in a grey shawl", wants: "to be left alone" }],
+  });
+  assert.deepEqual(edited.changed.sort(), [PASTOR, "Old Hessa", "Sister Agna"].sort(), `${what}: the edited people`);
+  const churchNow = edited.brief.groups.find((group) => group.name === "St. Brigid's")!;
+  assert.equal(churchNow.leader, PASTOR, `${what}: a leader the lore changes mid-game stays the world's`);
+  assert.ok(churchNow.members?.includes("Sister Agna"), `${what}: a new member is added`);
+  assert.equal(edited.brief.groups.length, 3, `${what}: no group is added or lost`);
+  assert.ok(
+    edited.brief.loners?.some((each) => each.name === "TSgt Daisy Blake"),
+    `${what}: loners not read are kept`,
+  );
+  const reworld = { ...world, brief: edited.brief } as GameWorld;
+  const pastorNow = worldToldPersonNamed(reworld, PASTOR);
+  assert.ok(pastorNow?.look?.includes("white beard"), `${what}: the new look reaches the person`);
+  assert.equal(
+    worldBriefWithLorePeople(edited.brief, { groups: [churchNow] }).changed.length,
+    0,
+    `${what}: reading the same lore again changes nothing`,
   );
   kits++;
 }

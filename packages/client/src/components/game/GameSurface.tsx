@@ -410,6 +410,7 @@ import {
   toldSpaceWeather,
   worldInHours,
   worldPersonHours,
+  toldSpaceWeatherOver,
   worldTownHd2dSpotsFromMetadata,
   worldWalkFromMetadata,
 } from "@marinara-engine/shared";
@@ -440,6 +441,8 @@ import {
   resolveReputationModifier,
   uniqueCharacterKeyFor,
   partyHealthWidgetUpdates,
+  shipHullWidgetUpdates,
+  shipsFromMetadata,
   readRulesetSheetEnvelope,
   readRulesetLive,
   rulesetLateBuys,
@@ -3732,6 +3735,16 @@ function GameSurfaceComponent({
     applyWidgetUpdate,
     syncHudWidgetsToChatCache,
   ]);
+  // The story's own hull meter follows the Ships tab's hull (ship playtest 2027-01-02).
+  const hullShips = useMemo(() => shipsFromMetadata(chatMeta), [chatMeta]);
+  useEffect(() => {
+    if (replaySessionNumber !== null || hudWidgets.length === 0 || hullShips.length === 0) return;
+    const updates = shipHullWidgetUpdates(hudWidgets, hullShips);
+    if (updates.length === 0) return;
+    let next = hudWidgets;
+    for (const update of updates) next = applyWidgetUpdate(update);
+    syncHudWidgetsToChatCache(next);
+  }, [hullShips, hudWidgets, replaySessionNumber, applyWidgetUpdate, syncHudWidgetsToChatCache]);
   /** What the inventory just did, shown for a moment: gains in green, everything else in red. */
   const [inventoryNotifications, setInventoryNotifications] = useState<Array<{ text: string; gain: boolean }>>([]);
   const [removingPartyMemberId, setRemovingPartyMemberId] = useState<string | null>(null);
@@ -6029,7 +6042,14 @@ function GameSurfaceComponent({
     weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
     // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
-    const told = toldSpaceWeather(latestAssistantMsg.content) ?? toldAlienWeather(latestAssistantMsg.content);
+    const kept = chatMeta.gameWeather as { type?: string; climate?: { zone?: string } } | undefined;
+    const told =
+      toldSpaceWeather(latestAssistantMsg.content) ??
+      toldAlienWeather(latestAssistantMsg.content) ??
+      // the Game Master told the weather over: the sky clears for a while (recheck 2027-01-02)
+      (kept?.climate?.zone === "space" && kept.type !== "clear" && toldSpaceWeatherOver(latestAssistantMsg.content)
+        ? "clear"
+        : null);
     updateWeather.mutate({
       chatId: activeChatId,
       action,
@@ -6931,8 +6951,8 @@ function GameSurfaceComponent({
     }
 
     if (!hostedRoom && result.timeOfDay) {
-      // The turn's own time is on the clock already: the label never starts another day.
-      _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay, afterTurn: true });
+      // The reply's turn may have put its own minutes on the clock already: the server does not count them twice.
+      _advanceTime.mutate({ chatId: activeChatId, action: result.timeOfDay, afterMessageId: msg.id });
     }
     if (!hostedRoom && result.reputationChanges?.length) {
       // The GM's own [reputation:] tags speak for the people they name this turn; the Scene Analyzer only fills in
@@ -10336,14 +10356,16 @@ function GameSurfaceComponent({
       gameWorld
         ? [
             ...new Set(
-              gameWorld.brief.groups
-                .flatMap((group) => [group.leader, ...(group.members ?? [])])
-                .flatMap((one) => (one?.trim() ? [one.trim()] : [])),
+              [
+                ...gameWorld.brief.groups.flatMap((group) => [group.leader, ...(group.members ?? [])]),
+                // (and the setting's loners, in no group)
+                ...(gameWorld.brief.loners ?? []).map((loner) => loner.name),
+              ].flatMap((one) => (one?.trim() ? [one.trim()] : [])),
             ),
           ].flatMap((name) => {
             const person = worldToldPersonNamed(gameWorld, name);
             return person && !gameWorld.edits?.addedPeople?.some((each) => each.name.trim() === name)
-              ? [{ id: person.id, name, ...(person.at ? { at: person.at } : {}) }]
+              ? [{ id: person.id, name, lore: true as const, ...(person.at ? { at: person.at } : {}) }]
               : [];
           })
         : [],
@@ -17288,13 +17310,16 @@ function GameSurfaceComponent({
                                 // the people the setting's lore names (a church's pastor, a tavern's owner) are in their
                                 // house too, looking as the lore describes them (the owner, 2027-01-02)
                                 ...loreResidents,
-                              ].flatMap(({ id, at, name }) => {
+                              ].flatMap((each) => {
+                                const { id, at, name } = each;
                                 const about = looksOf(name);
                                 // (somebody met only in the small hours is not in the house by day)
                                 const hours = gameWorld && worldPersonHours(gameWorld, id);
                                 if (hours && view.time && !worldInHours(hours, view.time.hour)) return [];
+                                // (the lore's people keep the day the lore gives them)
+                                const lore = "lore" in each ? each.lore : undefined;
                                 return !about.none && !(JSON.parse(partyNames) as string[]).includes(name)
-                                  ? [{ id, at, name, about }]
+                                  ? [{ id, at, name, about, ...(lore ? { lore } : {}) }]
                                   : [];
                               })}
                               time={view.time}

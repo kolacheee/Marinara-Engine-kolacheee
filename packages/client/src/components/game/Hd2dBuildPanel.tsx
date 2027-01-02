@@ -2,12 +2,13 @@
 // bar with the cost and Undo, Cancel and Save, a card for the room being worked on, and buttons floating over the piece
 // that is selected. The 3D town does the picking, the held piece's green or red ghost and the placing.
 import { useEffect, useState } from "react";
+import { ArrowDownToLine, ArrowUpFromLine, Coins, Hammer, Heart, Move, Palette as PaletteIcon, RotateCw } from "lucide-react";
 import {
   BUILDING_CATALOGUE,
   BUILDING_CATALOGUE_GROUPS,
   BUILDING_FLOORS,
   BUILDING_FLOOR_DAYS_PER_CELL,
-  BUILDING_PAINTS,
+  BUILDING_WALL_FINISHES,
   BUILDING_PAINT_DAYS_PER_CELL,
   BUILDING_PIECE_QUALITIES,
   BUILDING_PIECE_QUALITY_SPECS,
@@ -25,9 +26,64 @@ import {
   BUILDING_WALL_SPECS,
 } from "@marinara-engine/shared";
 import { useSettingWords } from "../../hooks/use-setting-words";
+import { holdRootFlag } from "../../lib/root-flags";
 import type { Hd2dBuildState, Hd2dTownApi } from "../../lib/hd2d/town-scene";
+import { surfacePicture, type TintChannel } from "../../lib/hd2d/tint";
 
 type Tab = "furniture" | "paint" | "walls" | "yard";
+/** The palette's ready colours; "Custom colour" opens the system's colour picker for any other. */
+const SWATCHES = [
+  "#f4efe4", "#e6d3a8", "#d0a050", "#b0654a", "#8e3b46", "#7a2f2f", "#c8847a", "#9a6a8a",
+  "#6b4f8a", "#3e4f7f", "#7f9fc0", "#2f6b6b", "#8aa07a", "#4f7a4a", "#6b4a30", "#44444a",
+];
+
+/** A row of ready colours, a custom picker and a button for the piece's own colour. */
+function Palette({
+  value,
+  onPick,
+  label,
+  natural,
+  disabled,
+}: {
+  value: string | null;
+  onPick: (hex: string | null) => void;
+  label: string;
+  /** The text of the button that takes the colour away. */
+  natural: string;
+  disabled?: boolean;
+}) {
+  const { t } = useSettingWords();
+  return (
+    <div className="hd2d-build-palette" role="group" aria-label={label}>
+      {SWATCHES.map((hex) => (
+        <button
+          key={hex}
+          type="button"
+          className={`hd2d-build-dot${value === hex ? " is-on" : ""}`}
+          style={{ background: hex }}
+          aria-pressed={value === hex}
+          aria-label={hex}
+          title={hex}
+          disabled={disabled}
+          onClick={() => onPick(hex)}
+        />
+      ))}
+      <label className="hd2d-build-custom" title={t("game.town3d.build.customColour")}>
+        <input
+          type="color"
+          value={value ?? "#c8a970"}
+          disabled={disabled}
+          aria-label={t("game.town3d.build.customColour")}
+          onChange={(e) => onPick(e.target.value)}
+        />
+        <span>{t("game.town3d.build.customColour")}</span>
+      </label>
+      <button type="button" className="hd2d-build-pill" disabled={disabled || !value} onClick={() => onPick(null)}>
+        {natural}
+      </button>
+    </div>
+  );
+}
 const TABS: Tab[] = ["furniture", "paint", "walls", "yard"];
 
 export function Hd2dBuildPanel({
@@ -57,6 +113,12 @@ export function Hd2dBuildPanel({
   const [group, setGroup] = useState<BuildingCatalogueGroup>("beds");
   const [quality, setQuality] = useState<BuildingPieceQuality>("plain");
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [colouring, setColouring] = useState(false);
+  // what the Color button colours on the paint tab: the walls or the floor, whichever row was used last
+  const [paintTarget, setPaintTarget] = useState<"wall" | "floor">("wall");
+  const [channel, setChannel] = useState<TintChannel>("fabric");
+  // the party bar and key hints along the bottom are hidden while building, for more room to see (owner 2027-01-02)
+  useEffect(() => holdRootFlag("data-mari-game-build"), []);
   useEffect(() => {
     // pictures of the setting's own furniture for the cards, drawn once when build mode opens
     const id = window.setTimeout(() => setThumbs(build?.thumbs(BUILDING_CATALOGUE.map((p) => p.type)) ?? {}), 50);
@@ -96,6 +158,24 @@ export function Hd2dBuildPanel({
   const changed = state.undo > 0 || state.yard.join() !== state.yardStart.join();
   const inGroup = BUILDING_CATALOGUE.filter((p) => p.group === group);
   const days = (n: number) => t("game.town3d.build.days", { count: n });
+  const wallHex = room?.paint && room.paint.startsWith("#") ? room.paint : null;
+  const colourTarget: "piece" | "wall" | "floor" | null =
+    picked && !holding ? "piece" : tab === "paint" && room ? (paintTarget === "floor" && room.floor ? "floor" : "wall") : null;
+  const colourTitle =
+    colourTarget === "piece"
+      ? t("game.town3d.build.colourOf", { name: picked?.label ?? "" })
+      : colourTarget === "floor"
+        ? t("game.town3d.build.floorColour")
+        : t("game.town3d.build.wallColour");
+  // the palette closes when what it would colour changes (another piece, or the walls instead of the floor)
+  const colourKey = colourTarget === "piece" ? `piece:${picked?.type}:${state.selAt ? 1 : 0}` : colourTarget;
+  useEffect(() => setColouring(false), [colourKey]);
+  // a piece is coloured one channel at a time: its frame, its fabric or its metal trim, as far as it has them
+  const channels = colourTarget === "piece" && picked ? (build?.channels(picked.type) ?? []) : [];
+  const ch: TintChannel | null = channels.includes(channel) ? channel : (channels[0] ?? null);
+  const pieceTint = typeof picked?.tint === "string" ? { frame: picked.tint, fabric: picked.tint, fabric2: picked.tint } : (picked?.tint ?? {});
+  const colourValue =
+    colourTarget === "piece" ? (ch ? (pieceTint[ch] ?? null) : null) : colourTarget === "floor" ? (room?.floorTint ?? null) : wallHex;
   // after a button press the keys (R to rotate, Esc to stop, Delete to sell) go back to the 3D view
   const then = (fn: () => unknown) => () => {
     fn();
@@ -148,36 +228,50 @@ export function Hd2dBuildPanel({
         </div>
       ) : null}
 
-      {/* buttons over the selected piece */}
+      {/* a small row of icon buttons over the selected piece */}
       {picked && state.selAt && !holding ? (
-        <div className="hd2d-build-chips" style={{ left: state.selAt.x, top: state.selAt.y }} role="toolbar" aria-label={picked.label}>
+        <div
+          className={`hd2d-build-chips${state.selAt.y < 200 ? " is-below" : ""}`}
+          // kept inside the view; shown under a piece near the top so it doesn't cover the place card and top bar
+          style={{ left: `clamp(9rem, ${state.selAt.x}px, calc(100% - 9rem))`, top: state.selAt.y }}
+          role="toolbar"
+          aria-label={picked.label}
+        >
+          <span className="hd2d-build-chipname" title={[picked.broken ? t("game.town3d.build.broken") : "", picked.flair ? t("game.town3d.build.flair", { name: picked.flair }) : ""].filter(Boolean).join(" ") || undefined}>
+            {picked.label}
+            {picked.flair ? <Heart size={12} aria-hidden="true" /> : null}
+          </span>
           <div className="hd2d-build-chiprow">
-            <strong>{picked.label}</strong>
-            <button type="button" className="gm-button is-small" disabled={busy} onClick={then(() => build?.turn())}>
-              {t("game.town3d.build.rotate")}
-            </button>
-            <button type="button" className="gm-button is-small" disabled={busy} onClick={then(() => build?.lift())}>
-              {t("game.town3d.build.move")}
-            </button>
-            <button type="button" className="gm-button is-small" disabled={busy} onClick={() => build?.carry(1)}>
-              {t("game.town3d.build.upstairs")}
-            </button>
-            <button type="button" className="gm-button is-small" disabled={busy} onClick={() => build?.carry(-1)}>
-              {t("game.town3d.build.downstairs")}
-            </button>
+            <IconButton label={t("game.town3d.build.rotate")} disabled={busy} onClick={then(() => build?.turn())}>
+              <RotateCw size={16} aria-hidden="true" />
+            </IconButton>
+            <IconButton label={t("game.town3d.build.move")} disabled={busy} onClick={then(() => build?.lift())}>
+              <Move size={16} aria-hidden="true" />
+            </IconButton>
+            <IconButton label={t("game.town3d.build.colour")} pressed={colouring} disabled={busy} onClick={() => setColouring((on) => !on)}>
+              <PaletteIcon size={16} aria-hidden="true" />
+            </IconButton>
+            <IconButton label={t("game.town3d.build.upstairs")} disabled={busy} onClick={then(() => build?.carry(1))}>
+              <ArrowUpFromLine size={16} aria-hidden="true" />
+            </IconButton>
+            <IconButton label={t("game.town3d.build.downstairs")} disabled={busy} onClick={then(() => build?.carry(-1))}>
+              <ArrowDownToLine size={16} aria-hidden="true" />
+            </IconButton>
             {picked.broken ? (
-              <button type="button" className="gm-button is-small" disabled={busy} onClick={() => build?.mend()}>
-                {t("game.town3d.build.repair", {
+              <IconButton
+                label={t("game.town3d.build.repair", {
                   price: said(food ? buildingPieceMendPrice(picked.type, picked.w, picked.h, picked.made ?? undefined, food) : 0),
                 })}
-              </button>
+                disabled={busy}
+                onClick={then(() => build?.mend())}
+              >
+                <Hammer size={16} aria-hidden="true" />
+              </IconButton>
             ) : null}
-            <button type="button" className="gm-button is-small hd2d-build-sell" disabled={busy} onClick={() => build?.sell()}>
-              {t("game.town3d.build.sell")}
-            </button>
+            <IconButton label={t("game.town3d.build.sell")} className="hd2d-build-sell" disabled={busy} onClick={then(() => build?.sell())}>
+              <Coins size={16} aria-hidden="true" />
+            </IconButton>
           </div>
-          {picked.broken ? <span className="gm-muted">{t("game.town3d.build.broken")}</span> : null}
-          {picked.flair ? <span className="gm-muted">{t("game.town3d.build.flair", { name: picked.flair })}</span> : null}
         </div>
       ) : null}
 
@@ -280,39 +374,61 @@ export function Hd2dBuildPanel({
 
           {tab === "paint" ? (
             room ? (
-              <div className="hd2d-build-cards">
-                {(Object.entries(BUILDING_PAINTS) as Array<[string, string]>).map(([name, hex]) => (
-                  <button
-                    key={name}
-                    type="button"
-                    className={`hd2d-build-card is-small${room.paint === name ? " is-on" : ""}`}
-                    aria-pressed={room.paint === name}
-                    disabled={busy}
-                    onClick={() => build?.paint(room.paint === name ? null : name)}
-                  >
-                    <span className="hd2d-build-swatch" style={{ background: hex }} />
-                    <span className="hd2d-build-name">{t(`game.town3d.build.paints.${name}`)}</span>
-                    <span className="gm-muted">{t("game.town3d.build.wallPaint")}</span>
+              <div className="hd2d-build-paint">
+                <div className="hd2d-build-paintrow">
+                  <span className="hd2d-build-rowname">
+                    {t("game.town3d.build.walls")}
                     <span className="hd2d-build-price">{said(Math.ceil(room.cells * BUILDING_PAINT_DAYS_PER_CELL * food))}</span>
-                  </button>
-                ))}
-                {[null, ...BUILDING_FLOORS].map((f) => (
-                  <button
-                    key={f ?? "none"}
-                    type="button"
-                    className={`hd2d-build-card is-small${(room.floor ?? null) === f ? " is-on" : ""}`}
-                    aria-pressed={(room.floor ?? null) === f}
-                    disabled={busy}
-                    onClick={() => build?.floor(f)}
-                  >
-                    <span className={`hd2d-build-swatch is-floor is-${f ?? "none"}`} />
-                    <span className="hd2d-build-name">{t(`game.town3d.build.floors.${f ?? "none"}`)}</span>
-                    <span className="gm-muted">{t("game.town3d.build.floor")}</span>
-                    <span className="hd2d-build-price">
-                      {f ? said(Math.ceil(room.cells * BUILDING_FLOOR_DAYS_PER_CELL * food)) : ""}
-                    </span>
-                  </button>
-                ))}
+                  </span>
+                  {[null, ...BUILDING_WALL_FINISHES].map((f) => {
+                    const on = (room.wall ?? null) === f;
+                    return (
+                      <button
+                        key={f ?? "none"}
+                        type="button"
+                        className={`hd2d-build-card is-tile${on ? " is-on" : ""}`}
+                        aria-pressed={on}
+                        disabled={busy}
+                        onClick={() => {
+                          setPaintTarget("wall");
+                          build?.wall(f);
+                        }}
+                      >
+                        <img className="hd2d-build-surface" alt="" src={surfacePicture(f, wallHex)} />
+                        <span className="hd2d-build-name">{t(`game.town3d.build.finishes.${f ?? "none"}`)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="hd2d-build-paintrow">
+                  <span className="hd2d-build-rowname">
+                    {t("game.town3d.build.floor")}
+                    <span className="hd2d-build-price">{said(Math.ceil(room.cells * BUILDING_FLOOR_DAYS_PER_CELL * food))}</span>
+                  </span>
+                  {[null, ...BUILDING_FLOORS].map((f) => {
+                    const on = (room.floor ?? null) === f;
+                    return (
+                      <button
+                        key={f ?? "none"}
+                        type="button"
+                        className={`hd2d-build-card is-tile${on ? " is-on" : ""}`}
+                        aria-pressed={on}
+                        disabled={busy}
+                        onClick={() => {
+                          setPaintTarget("floor");
+                          build?.floor(f);
+                        }}
+                      >
+                        {f ? (
+                          <img className="hd2d-build-surface" alt="" src={surfacePicture(f, room.floorTint)} />
+                        ) : (
+                          <span className="hd2d-build-surface is-none" />
+                        )}
+                        <span className="hd2d-build-name">{t(`game.town3d.build.floors.${f ?? "none"}`)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             ) : (
               <p className="gm-muted">{t("game.town3d.build.noRoom")}</p>
@@ -395,7 +511,86 @@ export function Hd2dBuildPanel({
             </>
           ) : null}
         </div>
+        {/* the Color button, bottom right: colours the selected piece, else the walls or floor on the paint tab */}
+        <div className="hd2d-build-colour">
+          {colouring && colourTarget ? (
+            <div className="hd2d-build-colourpop" role="dialog" aria-label={colourTitle}>
+              <strong>{colourTitle}</strong>
+              {channels.length > 1 ? (
+                <div className="hd2d-build-paintrow" role="group" aria-label={t("game.town3d.build.part")}>
+                  {channels.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className={`hd2d-build-pill${ch === c ? " is-on" : ""}`}
+                      aria-pressed={ch === c}
+                      onClick={() => setChannel(c)}
+                    >
+                      <span className="hd2d-build-chdot" style={{ background: pieceTint[c] ?? "transparent" }} />
+                      {t(`game.town3d.build.channels.${c}`)}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <Palette
+                value={colourValue}
+                label={colourTitle}
+                natural={colourTarget === "wall" ? t("game.town3d.build.noPaint") : t("game.town3d.build.naturalColour")}
+                disabled={busy}
+                onPick={(hex) =>
+                  colourTarget === "piece"
+                    ? ch && build?.tint(ch, hex)
+                    : colourTarget === "wall"
+                      ? build?.paint(hex)
+                      : build?.floorTint(hex)
+                }
+              />
+            </div>
+          ) : null}
+          <button
+            type="button"
+            className="gm-button is-small"
+            aria-pressed={colouring}
+            disabled={busy || !colourTarget}
+            title={colourTarget ? undefined : t("game.town3d.build.colourNone")}
+            onClick={() => setColouring((on) => !on)}
+          >
+            <PaletteIcon size={16} aria-hidden="true" />
+            {t("game.town3d.build.colour")}
+          </button>
+        </div>
       </div>
     </div>
+  );
+}
+
+/** A small square button with an icon; its name shows as a tooltip and is read out by screen readers. */
+function IconButton({
+  label,
+  onClick,
+  disabled,
+  pressed,
+  className,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  pressed?: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={`hd2d-build-icon${className ? ` ${className}` : ""}`}
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
   );
 }

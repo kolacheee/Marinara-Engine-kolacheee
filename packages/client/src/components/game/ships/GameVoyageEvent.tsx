@@ -77,6 +77,26 @@ export function GameVoyageEvent({ chatId, walkId }: { chatId: string; walkId: st
             ) : (
               <p>{t(voyage.passed ? "game.voyage.passed" : "game.voyage.failed")}</p>
             )}
+            {(() => {
+              const e = voyage.effect ?? {};
+              const bits = [
+                e.hull
+                  ? t(e.hull < 0 ? "game.voyage.effect.hullLost" : "game.voyage.effect.hullGained", {
+                      count: Math.abs(e.hull),
+                    })
+                  : null,
+                e.hours
+                  ? t(e.hours > 0 ? "game.voyage.effect.hoursLost" : "game.voyage.effect.hoursGained", {
+                      count: Math.abs(e.hours),
+                    })
+                  : null,
+                e.money ? t(e.money > 0 ? "game.voyage.effect.moneyGained" : "game.voyage.effect.moneyLost") : null,
+                e.mends ? t("game.voyage.effect.mends", { count: e.mends }) : null,
+                e.loyalty ? t(e.loyalty > 0 ? "game.voyage.effect.moraleUp" : "game.voyage.effect.moraleDown") : null,
+                e.recruit ? t("game.voyage.effect.recruit") : null,
+              ].filter(Boolean);
+              return bits.length ? <p className="text-sm">{bits.join(" ")}</p> : null;
+            })()}
             <p className="text-sm opacity-80">{t("game.voyage.told")}</p>
             <button
               type="button"

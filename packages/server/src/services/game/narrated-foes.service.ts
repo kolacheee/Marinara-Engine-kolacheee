@@ -44,6 +44,7 @@ import {
   type RulesetSheetItem,
   type ToldFoe,
   type WorldWildCreature,
+  worldToldFoes,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -70,6 +71,7 @@ import {
   toldRoundText,
 } from "./narrated-round.service.js";
 import { loadGameRulesetSheetContext } from "./ruleset-sheet-turn.service.js";
+import { loadGameWorld } from "./game-world.service.js";
 import { createRulesetFight, rankRulesetChoices, rulesetSuggestionReason } from "./ruleset-combat-director.service.js";
 
 /** How many kinds of foe are listed, and how many things each may do. */
@@ -246,6 +248,8 @@ export interface NarratedParty {
   bestiary: RulesetCatalogEntriesById;
   creatures: readonly WorldWildCreature[];
   difficulty: string;
+  /** What a foe the setting names is (a raider, a soldier, a person): never the creature their name sounds like. */
+  lore?: (name: string) => string | undefined;
 }
 
 interface Likely {
@@ -277,11 +281,15 @@ export interface FoeRoll {
 function meant(party: NarratedParty, foe: ToldFoe & { kind?: string }): WorldWildCreature | undefined {
   // A name says less than what it stands for: a captain by name alone was fought as a cultist (Sonnet D&D playtest,
   // 2026-12-27).
-  const like =
-    toldFoeCreature(foe.name, party.creatures) ?? (foe.kind ? toldFoeCreature(foe.kind, party.creatures) : undefined);
+  // (one of the setting's people is what they are: Viper of SERPENTES is a raider, not a snake)
+  const lore = party.lore?.(foe.name);
+  const like = lore
+    ? toldFoeCreature(lore, party.creatures)
+    : (toldFoeCreature(foe.name, party.creatures) ??
+      (foe.kind ? toldFoeCreature(foe.kind, party.creatures) : undefined));
   if (like) return like;
   const living = toldFoeStandIns(
-    foe.name,
+    lore ? `${foe.name.replace(/\s*\(.*$/u, "")} the ${lore}` : foe.name,
     party.creatures.filter((one) => !one.boss),
   );
   const pack = worldRulesetPack({
@@ -1438,6 +1446,8 @@ export async function narratedFoesText(
     if (!bestiary || !sheets || (!bestiary.creatures.length && !bestiary.definition.combat?.threat?.tiers?.length))
       return { text: "" };
     const { definition, packageId } = bestiary;
+    // (the setting's people among the foes are what they are, not what their names sound like)
+    const world = await loadGameWorld(db, chatId, meta).catch(() => null);
     const away = new Set((sheets.away ?? []).map(nameKey));
     const cards = sheets.cards.filter((card) => !away.has(nameKey(card.name)));
     const lists = new Set(cards.flatMap((card) => rulesetCatalogIdsForBuild(definition, card.build)));
@@ -1453,6 +1463,7 @@ export async function narratedFoesText(
       bestiary: definition.combat ? await loadBestiary(packageId, definition, new Set()) : {},
       creatures: bestiary.creatures,
       difficulty: normalizeGameDifficulty((meta.gameSetupConfig as { difficulty?: unknown } | undefined)?.difficulty),
+      ...(world ? { lore: (name: string) => worldToldFoes(world, [name])[0]?.kind } : {}),
     };
     const deadly = (meta.gameSetupConfig as { permadeath?: unknown } | undefined)?.permadeath === true;
     const round = await narratedRound(fight, party, said, deadly).catch((error: unknown) => {
