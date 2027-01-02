@@ -5959,14 +5959,15 @@ function GameSurfaceComponent({
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
     weatherMsgRef.current = latestAssistantMsg.id;
-    // out in space, a storm the story tells moves the weather even with no scene model to read it
-    const inSpace = (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space";
-    const told = inSpace ? toldSpaceWeather(latestAssistantMsg.content) : null;
-    updateWeather.mutate(
-      told
-        ? { chatId: activeChatId, action: "set", type: told, location: gameSnapshot?.location ?? "" }
-        : { chatId: activeChatId, action, location: gameSnapshot?.location ?? "" },
-    );
+    // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
+    // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
+    const told = toldSpaceWeather(latestAssistantMsg.content);
+    updateWeather.mutate({
+      chatId: activeChatId,
+      action,
+      location: gameSnapshot?.location ?? "",
+      ...(told ? { spaceTold: told } : {}),
+    });
   }, [
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,

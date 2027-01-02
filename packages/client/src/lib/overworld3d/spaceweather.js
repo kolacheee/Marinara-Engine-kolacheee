@@ -45,7 +45,10 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
       fragmentShader: `varying vec3 vWP; uniform sampler2D uMask; uniform vec2 uWorld; uniform float uTime, uFlash; uniform vec3 uA, uB; ${CLOUD_GLSL}
         void main(){
           vec2 tc = floor(vWP.xz * 16.), tp = (tc + .5) / 16.; float by = bayer4(tc);
-          float m = texture2D(uMask, tp / uWorld).${channel};
+          // the mask read through the same wide sway as the nebula's own (space.js warp), so the weather's patch has bays and
+          // capes rather than the straight sides of its map block (recheck 2027-01-02: a long slanted edge by Veldrassol)
+          vec2 sw = tp + (vec2(vn(tp * .21), vn(tp * .21 + 41.)) - .5) * 3.4 + (vec2(vn(tp * .06 + 7.), vn(tp * .06 + 83.)) - .5) * 9.;
+          float m = texture2D(uMask, sw / uWorld).${channel};
           if (m < .02) discard;
           vec2 q = tp * ${scale.toFixed(3)} + vec2(uTime * ${speed.toFixed(3)}, uTime * ${(speed * .4).toFixed(3)}) + ${seed.toFixed(1)};
           float w = fbm(q * .5), d = fbm(q + vec2(w * 2.1, -w * 1.6));

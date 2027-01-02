@@ -156,21 +156,38 @@ function toldSpotAt(world: GameWorld, location: string, meta: Record<string, unk
   const named = world.world.places
     .filter((each) => each.name.length >= 3 && new RegExp(`\\b${each.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text))
     .sort((a, b) => b.name.length - a.name.length)[0];
-  if (named) return named.at;
+  if (named) {
+    // "off Orembraveth" is the space round the planet, not its surface (recheck 2027-01-02: a spot off a desert world
+    // got 27 °C and clear skies)
+    const kindNear = SPOT_KINDS.find(([, words]) => words.test(location))?.[0];
+    if (worldClimateAt(world, named.at.y * world.world.width + named.at.x).zone === "space") return named.at;
+    return nearestSpace(world, named.at, kindNear ?? null, 4) ?? nearestSpace(world, named.at, null, 4) ?? named.at;
+  }
   const from =
     world.world.places.find((each) => each.id === walk?.to)?.at ??
     world.world.places.find((each) => each.id === world.world.startId)?.at;
   const kind = SPOT_KINDS.find(([, words]) => words.test(location))?.[0];
   if (!from || !kind || worldClimateAt(world, from.y * world.world.width + from.x).zone !== "space" && world.kit.scale !== "sector")
     return null;
+  return nearestSpace(world, from, kind, 24);
+}
+
+/** The nearest cell round `from` (within `reach` cells) that is space, of `kind` when one is given. */
+function nearestSpace(
+  world: GameWorld,
+  from: { x: number; y: number },
+  kind: WorldSpaceGround | null,
+  reach: number,
+): { x: number; y: number } | null {
   const { width, height } = world.world;
-  for (let r = 0; r <= 24; r++)
+  for (let r = 0; r <= reach; r++)
     for (let dy = -r; dy <= r; dy++)
       for (let dx = -r; dx <= r; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
         const [x, y] = [from.x + dx, from.y + dy];
         if (x < 0 || y < 0 || x >= width || y >= height) continue;
-        if (worldClimateAt(world, y * width + x).space === kind) return { x, y };
+        const here = worldClimateAt(world, y * width + x);
+        if (here.zone === "space" && (!kind || here.space === kind)) return { x, y };
       }
   return null;
 }
@@ -240,6 +257,9 @@ export async function gameWeatherNow(
   const wanted = options.wanted ?? standing?.asked ?? null;
   if (!wanted) return stateOf(worldWeatherAt(input), seed, minutes, hold);
   const fitted = worldWeatherFit(input, wanted);
+  // out in space a kind the spot can't have is not held as its stand-in: a debris shower told in a nebula was kept as a
+  // forced "clear", and the ion storm told next was refused (recheck 2027-01-02)
+  if (climate.zone === "space" && fitted.type !== wanted) return stateOf(worldWeatherAt(input), seed, minutes, hold);
   return {
     ...stateOf(fitted, seed, minutes, hold),
     forced: {
