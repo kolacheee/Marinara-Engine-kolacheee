@@ -389,9 +389,10 @@ const PEOPLES: ReadonlyArray<readonly [WorldHoldKind, RegExp]> = [
 ];
 const BUNKER =
   /\b(?:bunkers?|(?:fallout|bomb|air[- ]raid|nuclear) shelters?|missile silos?|blast door|(?:vault|shelter|silo)[- ]\d+)\b/iu;
-/** Says a place is below ground, and not merely by one. */
+/** Says a place is below ground, and not merely by one. A town "in the hills" stands among them (Werewolf playtest N102,
+ *  2027-01-01: a mill town with "old caves in the hills" was built as an underground complex). */
 const BELOW =
-  /\b(?:underground|subterranean|under(?:dark|mountain|city)|deep (?:hold|halls?|city)|cavern city|(?:under|beneath|below|inside|within|into|in) (?:the |a |its )?(?:mountains?|ground|earth|hills?|rock|caves?|caverns?)|(?:carved|cut|dug|delved|hewn)\b[^.;]{0,30}\b(?:mountain|rock|stone|earth|hill)(?:side)?)\b/iu;
+  /\b(?:underground|subterranean|under(?:dark|mountain|city)|deep (?:hold|halls?|city)|cavern city|(?:under|beneath|below|inside) (?:the |a |its )?(?:mountains?|ground|earth|hills?|rock|caves?|caverns?)|(?:within|into|in) (?:the |a |its )?(?:mountain|ground|earth|hill|rock|caves?|caverns?)|(?:carved|cut|dug|delved|hewn)\b[^.;]{0,30}\b(?:mountain|rock|stone|earth|hill)(?:side)?)\b/iu;
 const DWARF_HALLS = /\b(?:holds?|halls?|delv\w*|mines?|mountainhome|strongholds?)\b/iu;
 /** What a place only lies by, trades with or fights is not what it is. */
 const ONLY_NEAR =

@@ -138,6 +138,8 @@ const upInTheNight = (content: string) =>
     content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
   );
 
+const TENDED =
+  /\b(?:med(?:ical)?[ -]?(?:berth|bay|bed|pod)s?|sick ?bay|infirmary|hospital|surgeons?)\b|\b(?:patch|stitch|sew|bandag|dress|tend|treat)(?:s|es|ed|ing)?\b[^.!?\n]{0,30}\b(?:wounds?|cuts?|burns?|gash(?:es)?|ribs|shoulder|arm|leg|side|chest|head|you|him|her|them)\b/iu;
 const nightSlept = (content: string) =>
   /\b(?:sle(?:ep|eps|pt)|asleep|wak(?:e|es)|woke|awoke|dreamless|overnight|(?:a|the|that) night(?:'s|’s)? (?:rest|sleep))\b/i.test(
     content.replace(/\[[^\]]*\]/g, " ").replace(/"[^"]*"|“[^”]*”|«[^»]*»/g, " "),
@@ -155,7 +157,9 @@ export function storyNightMends(content: string): "full" | "half" | undefined {
     (sum, [, count]) => sum + Number(count),
     0,
   );
-  if (!newDay && days < 1) return undefined;
+  // (or hours in a sickbay with somebody to see to them: a hero carried out of a lost fight met the next one with 1 HP,
+  // space playtest, 2027-01-02)
+  if (!newDay && days < 1) return storyHoursMinutes(content) >= 4 * 60 && TENDED.test(content) ? "half" : undefined;
   return days >= 3 || (newDay && nightSlept(content)) ? "full" : "half";
 }
 
@@ -174,6 +178,9 @@ export function storyNewDayLag(
   if (from.hour < (rested ? 17 : 5) || ![...content.matchAll(NEW_DAY)].length) return 0;
   // (only ten minutes past midnight, or a night on the road, the clock is right as it is)
   if (clock.day !== from.day && (onlyPastMidnight(content) || upInTheNight(content))) return 0;
+  // (nor does a night of hours told that ends before dawn wait for it: eight hours from 20:25 stood at 08:04, Pathfinder
+  // playtest N102, 2027-01-01)
+  if (clock.day === from.day + 1 && clock.hour >= 4 && storyHoursMinutes(content) >= 6 * 60) return 0;
   const small = clock.day === from.day + 1 && clock.hour < 5 && from.hour >= 12;
   if (clock.day !== from.day && !small) return 0;
   // Arriving deep in the night with nobody asleep, the new day is only its first minutes (Pixelforge game, 2026-12-31:

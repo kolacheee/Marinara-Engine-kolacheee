@@ -159,6 +159,9 @@ function manualChunks(id: string) {
   // from board, icon and portrait packs is shared by several screens: each is its own chunk rather than
   // weight on GameSurface's budget.
   if (id.endsWith("/components/game/GameRulesetSheet.tsx")) return "game-ruleset-sheet";
+  // The map panel (place list, routes and the mini map beside it) is a chunk of its own too: GameSurface went past
+  // its 500 KiB budget on 2027-01-02.
+  if (id.endsWith("/components/game/GameMap.tsx")) return "game-map";
   // The bookmarks, notes and deleted-messages lists are their own chunk rather than weight on Chat settings' budget.
   if (id.endsWith("/components/chat/ChatMessageMarksPanels.tsx")) return "chat-message-marks";
   if (/\/lib\/(?:board-art|board-art-cells|art-pack)\.ts$/u.test(id) || id.endsWith("/components/game/ArtIcon.tsx"))

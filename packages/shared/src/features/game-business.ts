@@ -451,6 +451,8 @@ export interface CompanyBusinessDay {
   served: number;
   /** Came and went away with nothing: too few to serve them, or nothing to give. */
   turnedAway: number;
+  /** Of those, the ones there were too few people serving for. */
+  overCapacity?: number;
   /** Pieces served, by name (a positive count of each). */
   sold: Record<string, number>;
   /** Services sold (repairs, treatment) and beds let. */
@@ -579,6 +581,7 @@ export function companyBusinessDay(args: {
   let purse = args.buyIn?.money ?? 0;
   const seen = Math.min(customers, args.capacity);
   out.turnedAway = customers - seen;
+  if (customers > seen) out.overCapacity = customers - seen;
   const price = (worth: number, quality?: GameInventoryQuality, use?: CompanyGoodUse) =>
     worth *
     spec.markup *
@@ -746,7 +749,7 @@ export function companyTradeReason(
 /** The business in a line for the journal and the Game Master. */
 export function companyBusinessLine(
   name: string,
-  day: Pick<CompanyBusinessDay, "served" | "turnedAway" | "sold" | "services" | "rooms">,
+  day: Pick<CompanyBusinessDay, "served" | "turnedAway" | "sold" | "services" | "rooms" | "overCapacity">,
   earned: string,
   service?: string,
 ): string {
@@ -756,5 +759,32 @@ export function companyBusinessLine(
     ...(day.services && service ? [`${day.services} ${service}`] : []),
     ...(day.rooms ? [`${day.rooms} bed${day.rooms === 1 ? "" : "s"} let`] : []),
   ];
-  return `${name} ${parts.join(", ")}, took in ${earned}${day.turnedAway ? `; ${day.turnedAway} went away unserved` : ""}.`;
+  // say when the servers were the limit, so the player knows to post another or hire hands (business playtest)
+  const busy = Math.min(day.turnedAway, day.overCapacity ?? 0);
+  const away = day.turnedAway
+    ? `; ${day.turnedAway} went away unserved${
+        busy * 2 >= day.turnedAway
+          ? `, ${busy === day.turnedAway ? "all" : busy} because too few people were serving (post another server or hire hands)`
+          : ""
+      }`
+    : "";
+  return `${name} ${parts.join(", ")}, took in ${earned}${away}.`;
+}
+
+/**
+ * The station a cook can work "from the menu" at, with no fixed recipe: one that a business here uses for its trade.
+ * The cook then makes what the menu is short of (companyMenuWants).
+ */
+export function companyMenuStation(
+  buildings: ReadonlyArray<{ placeId: string; trade?: CompanyTrade; stations: readonly string[]; lapsed?: boolean }>,
+  placeId: string | undefined,
+  station?: string,
+): string | undefined {
+  for (const b of buildings) {
+    if (b.placeId !== placeId || b.lapsed || !b.trade) continue;
+    const uses = COMPANY_TRADE_SPECS[b.trade].stations as readonly string[];
+    const hit = b.stations.find((s) => uses.includes(s) && (!station || s === station));
+    if (hit) return hit;
+  }
+  return undefined;
 }

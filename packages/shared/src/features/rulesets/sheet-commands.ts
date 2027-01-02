@@ -5,6 +5,7 @@
 // rewritten with the outcome. A refusal is kept in the reply on purpose — the narration has to be
 // able to see that the spell was never cast.
 
+import { createSkillCheckTagRegex } from "../../utils/skill-check-tag.js";
 import {
   RULESET_PARTY_KEY,
   rulesetPartyDefinition,
@@ -96,7 +97,7 @@ export interface SheetCommandContext {
   /** Whether an item the reply uses (`[inventory: action="use"]`), by the name it gives, heals
    *  whoever uses it. The Engine heals them with that use once the sheet commands are done, so a
    *  restore of their health beside it is not paid again. Absent, no item is known to heal. */
-  itemHealsUser?: (item: string) => boolean;
+  itemHealsUser?: (item: string) => boolean | number;
   /** What an ability used in the reply gives back to one it heals, thrown by the Engine, and how many it heals at once:
    *  it stands in for the number a restore beside that use names. Null for an ability whose healing is not the sheet's
    *  to say. Each is told as it was before the use was paid. */
@@ -120,6 +121,9 @@ export interface SheetCommandContext {
   /** The game's clock as the reply's turn began, in minutes from its start: a rest of a kind taken
    *  with none of it passed since the last is refused. Absent where the game keeps none. */
   clock?: number;
+  /** The minutes of whole days this very reply tells (`days="2"`): a rest at the end of them is no second one on the last
+   *  (Pathfinder playtest N102, 2027-01-01: a day and a half told, and its night refused as already had). */
+  daysTold?: number;
 }
 
 export interface SheetCommandOutcome {
@@ -238,13 +242,15 @@ export function applySheetCommandTags(
   /** Whether a rest of this kind was taken already in this reply or the one before, or with no time
    *  passed on the game's clock since. */
   const restedAlready = (key: string, rest: string): boolean => {
-    if (restedBefore.get(key)?.has(rest)) return true;
+    const told = ctx.daysTold ?? 0;
+    if (!told && restedBefore.get(key)?.has(rest)) return true;
     const last = live[key]?.rested?.[rest];
     if (!last) return false;
     if (last.fresh) return true;
     if (ctx.clock === undefined || last.at === undefined) return false;
     // So many hours of the game's clock from the last one's start, where the ruleset says (1.810).
-    return ctx.clock <= last.at || rulesetRestTooSoon(ctx.definition, live[key], rest, ctx.clock);
+    const now = ctx.clock + told;
+    return now <= last.at || rulesetRestTooSoon(ctx.definition, live[key], rest, now);
   };
   const restNamed = (name: string) => rulesetRestNamed(ctx.definition, name);
   const outcomes: SheetCommandOutcome[] = [];
@@ -978,6 +984,8 @@ export function applySheetCommandTags(
   // sheet commands. Each such use stands for one restore of that character's health. Not where the
   // reply also uses an ability on the sheet: that restore may be the ability's.
   const itemHeals = new Map<string, string[]>();
+  const checkWon = () =>
+    [...content.matchAll(createSkillCheckTagRegex())].some(([tag]) => /\bresult\s*=\s*"?[\w ]*success/iu.test(tag));
   if (ctx.itemHealsUser && !castsToo && healthPoolOf !== undefined) {
     for (const match of content.matchAll(createInventoryTagRegex())) {
       const body = match[1] ?? "";
@@ -1110,9 +1118,16 @@ export function applySheetCommandTags(
       // Health an item used in this reply heals: the item's use heals it, once.
       const items = itemHeals.get(key);
       // (what a healer's own work gives beside it is its own: a Medicine roll beside the painkillers, Genesys playtest,
-      // 2027-01-01)
+      // 2027-01-01) Told with no word of where it comes from, beside a check that succeeded, less than half of what the
+      // item always gives is that work too.
       const from = plain(parsed.from ?? "");
-      const its = (items ?? []).findIndex((item) => !from || from.includes(plain(item)) || plain(item).includes(from));
+      const less = (item: string) => {
+        const gives = ctx.itemHealsUser?.(item);
+        return typeof gives === "number" && op.amount * 2 < gives && checkWon();
+      };
+      const its = (items ?? []).findIndex((item) =>
+        from ? from.includes(plain(item)) || plain(item).includes(from) : !less(item),
+      );
       if (items && its >= 0 && healsHealth(card, op)) {
         const item = items.splice(its, 1)[0]!;
         const reads = rulesetPoolNowText(ctx.definition, card.build, live[key], op.pool, card.items);

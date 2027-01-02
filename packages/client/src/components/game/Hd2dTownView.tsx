@@ -124,6 +124,8 @@ interface Hd2dTownViewProps {
   partyWeather?: WeatherType | null;
   /** The party is out in space or in a sealed habitat, where there is no sky. */
   partyInSpace?: boolean;
+  /** The party is on an ice world (an ice-cap climate): its ground lies under snow all year. */
+  partyIceWorld?: boolean;
   /** Weather drawn in the town (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<OverworldClockHandle | null>;
@@ -184,11 +186,19 @@ const districtOfKey = (key: string | undefined) => {
 };
 
 /** What the party's company has here, for the scene: its buildings by their doors, and what it keeps out of doors. */
+/** A business the company runs here, as the town draws it. */
+type BusinessScene = {
+  words: string;
+  trade: string;
+  served?: number;
+  hands?: number;
+  staff?: Array<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
+};
 const companyScene = (
   town: TownState | null | undefined,
   homeWords: ReadonlyMap<string, string>,
   /** The business each company building runs, by its words, in the setting's words ("Bar and grill"). */
-  business: ReadonlyMap<string, { words: string; trade: string }> = new Map(),
+  business: ReadonlyMap<string, BusinessScene> = new Map(),
   /** The giant city's district drawn, as its place in the list (-1: a town of one piece). */
   at = -1,
   count = 99,
@@ -211,7 +221,15 @@ const companyScene = (
               {
                 kind: home.kind ?? "home",
                 stations: home.stations ?? [],
-                ...(trade ? { business: trade.words, trade: trade.trade } : {}),
+                ...(trade
+                  ? {
+                      business: trade.words,
+                      trade: trade.trade,
+                      ...(trade.served ? { served: trade.served } : {}),
+                      ...(trade.hands ? { hands: trade.hands } : {}),
+                      ...(trade.staff?.length ? { staff: trade.staff } : {}),
+                    }
+                  : {}),
               },
             ] as const,
           ]
@@ -391,6 +409,7 @@ export function Hd2dTownView({
   spots,
   partyWeather = null,
   partyInSpace = false,
+  partyIceWorld = false,
   weatherEffects = true,
   handleRef,
   onLeave,
@@ -541,7 +560,7 @@ export function Hd2dTownView({
   const held = overworld?.seasons;
   // A frozen world (nuclear winter) stays in winter whatever the calendar says.
   const season =
-    worldKitVariant(game.kit) === "frozen"
+    worldKitVariant(game.kit) === "frozen" || partyIceWorld
       ? "winter"
       : sceneSeason(
           (settlementId && held?.[settlementId]) ||
@@ -1331,13 +1350,30 @@ export function Hd2dTownView({
   }, [guests, guestsKey, placed]);
   // The company's carts, stalls, fields and stations: drawn again when one is bought, moved or lost.
   // the businesses the company runs here, so their rooms are furnished for the trade
-  const businessRef = useRef<Map<string, { words: string; trade: string }>>(new Map());
+  const businessRef = useRef<Map<string, BusinessScene>>(new Map());
   businessRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) => {
       const words = b.trade
         ? companyView?.trades?.find((each) => each.buildingId === companyBuildingId(b) && each.trade === b.trade)?.words
         : undefined;
-      return words && b.trade ? [[b.words, { words, trade: b.trade }] as const] : [];
+      // the company's own people posted here and working it: serving, cooking at one of its stations, or on guard
+      const staff = (companyView?.reserves ?? []).flatMap((r) => {
+        if (r.post.kind !== "place" || r.post.placeId !== b.placeId) return [];
+        const job = companyView?.company.members[r.id]?.job;
+        const as =
+          job?.kind === "serve"
+            ? ("serve" as const)
+            : job?.kind === "guard"
+              ? ("guard" as const)
+              : job?.kind === "craft" && b.stations.includes(job.station)
+                ? ("cook" as const)
+                : null;
+        const sheet = as && sheetOf(r.name);
+        return as && sheet ? [{ name: r.name, sheet, job: as }] : [];
+      });
+      return words && b.trade
+        ? [[b.words, { words, trade: b.trade, served: b.lastServed ?? 0, hands: b.hands ?? 0, staff }] as const]
+        : [];
     }),
   );
   const businessKey = JSON.stringify([...businessRef.current]);
@@ -1603,7 +1639,13 @@ export function Hd2dTownView({
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: weather && !inside && !partyInSpace ? weather : null } : null,
+      spot: spotName
+        ? {
+            name: spotName,
+            detail: spotDetail,
+            weather: weather && !inside && !(partyInSpace && weather === "clear") ? weather : null,
+          }
+        : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
   }, [spotDetail, spotName, weather, inside, partyInSpace]);

@@ -70,6 +70,8 @@ import {
   GAME_GEAR_PARTS,
   companyStash,
   companyBuildingId,
+  companyBuildingKept,
+  companyMenuStation,
   companyPropertyAsk,
   companyBuildingWords,
   companyThe,
@@ -148,6 +150,7 @@ import { createChatsStorage, withChatMetadataPatchQueue } from "../storage/chats
 import { withCombatDirectorLock } from "./combat-director-queue.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameFightOn, gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
+import { shipsFromMetadata } from "@marinara-engine/shared";
 import { gameServiceView } from "./game-service.service.js";
 import { gameHomeMoney, gameHomeWorth, type GameHomeMoney } from "./game-homes.service.js";
 import { createOverworld } from "./overworld.service.js";
@@ -396,6 +399,8 @@ async function hydrateCompany(
       lapsed: prior?.lapsed,
       lapseRecorded: prior?.lapseRecorded,
       ...(prior?.upgrades ? { upgrades: prior.upgrades } : {}),
+      // what the company made of the place lives only in its own record, not in the home's tag
+      ...(prior ? companyBuildingKept(prior) : {}),
       ...(tax ? { tax } : {}),
       ...(prior?.seized ? { seized: true } : {}),
     } satisfies CompanyBuilding;
@@ -732,6 +737,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
           !learnt &&
           !felt &&
           !reserves &&
+          !result.ships &&
           JSON.stringify(result.company) === JSON.stringify(meta.gameCompany) &&
           JSON.stringify(pending) === JSON.stringify(meta.gameHomesPending ?? [])
         )
@@ -766,6 +772,7 @@ export async function settleGameCompany(db: DB, chatId: string, elapsed = 0) {
             ...(learnt ? { gameLifeSkills: result.skills } : {}),
             ...(felt ? { gameLoyalty: result.loyalty } : {}),
             ...(reserves ? { gameReserves: reserves } : {}),
+            ...(result.ships ? { gameShips: result.ships } : {}),
             ...(colors !== undefined ? { gameCompanyColors: colors } : {}),
           },
           value: result.company,
@@ -875,6 +882,8 @@ export function createGameCompany(db: DB) {
     return {
       company,
       service: await gameServiceView(db, chatId, meta, lived?.world ?? null, lived?.present ?? null, threads),
+      // how many ships the company owns, for the repair job (ships.ts)
+      ships: shipsFromMetadata(meta).length,
       reason,
       gather,
       placeId: place.id,
@@ -1431,6 +1440,8 @@ export function createGameCompany(db: DB) {
                 if (town?.rank === undefined) throw refused("needs-town");
                 if (companyAnimalRoom(building.pens, herds, kind) < action.count) throw refused("needs-pen");
                 pay(each * action.count);
+                // animals bought today give nothing until tomorrow's round
+                if (!herds.length) building.herdDay = Math.floor(companyNow(meta) / 1440);
                 if (herd) herd.count += action.count;
                 else herds.push({ kind, count: action.count });
                 line = `Bought ${action.count} ${many} for ${companyThe(building.words)} in ${place.name} for ${worldHomeSaid(each * action.count, money.family)}.`;
@@ -1488,7 +1499,16 @@ export function createGameCompany(db: DB) {
               const today = Math.floor(now / 1440);
               const food = Math.max(1, money.everyday);
               const before = building.orders ?? [];
-              const after: CompanySupplyOrder[] = action.orders.map((o) => {
+              // one row per ingredient: a second row for the same one adds its sellers to the first (business playtest)
+              const rows: typeof action.orders = [];
+              for (const o of action.orders) {
+                const same = rows.find((r) => r.item.toLowerCase() === o.item.toLowerCase());
+                if (!same) rows.push({ ...o, sellers: [...o.sellers] });
+                else
+                  for (const id of o.sellers)
+                    if (!same.sellers.includes(id) && same.sellers.length < 4) same.sellers.push(id);
+              }
+              const after: CompanySupplyOrder[] = rows.map((o) => {
                 const had = before.find((b) => b.item === o.item);
                 const seller = o.sellers[0]!;
                 const kept = had?.contract && had.contract.seller === seller && had.contract.until >= today;
@@ -1709,10 +1729,16 @@ export function createGameCompany(db: DB) {
                 }
                 if (
                   job.kind === "craft" &&
-                  (!job.recipe ||
-                    !knownRecipes(place.world, worldRecipesResearched(meta)).some(
-                      (r) => r.id === job.recipe && companyRecipeStation(r) === job.station,
-                    ))
+                  (!job.recipe
+                    ? // no recipe: the cook follows the menu of a business here that uses this station
+                      !companyMenuStation(
+                        company.buildings,
+                        reserve.post.kind === "place" ? reserve.post.placeId : undefined,
+                        job.station,
+                      )
+                    : !knownRecipes(place.world, worldRecipesResearched(meta)).some(
+                        (r) => r.id === job.recipe && companyRecipeStation(r) === job.station,
+                      ))
                 )
                   throw refused("recipe");
                 member.job = action.job;

@@ -25,6 +25,7 @@ import {
   gamePartyRoom,
   companyRecruitFits,
   gameCampRoom,
+  gameCampSize,
   GAME_PARTY_SIZE,
   GAME_COMPANY_MAX,
   type GameReserve,
@@ -276,7 +277,7 @@ export function mergeRecruitIntoGameMetadata(input: MergeRecruitInput): MergeRec
               id: recruitId,
               name: recruitName,
               card: freshCards[freshExistingCardIndex] ?? returning ?? nextCard,
-              post: gameCampRoom(reserves)
+              post: gameCampRoom(reserves, gameCampSize(current))
                 ? { kind: "camp" }
                 : (input.reservePost ?? { kind: "place", placeId: "Unknown place" }),
             },

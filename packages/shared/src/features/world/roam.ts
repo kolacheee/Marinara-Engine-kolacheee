@@ -105,7 +105,7 @@ const cellOf = (grid: WorldRoamGrid, at: WorldPoint) => {
 /** The open country a place is told as, when the world lists none of its name: "The road to the Old Abbey", "Leaf-Fall
  *  camp in the deep wood". A street called a road is no such place. */
 const OUT_THERE =
-  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside|barrows?(?: (?:mouth|door|field|downs))?|cave mouth|mine entrance|(?:river|road)'?s? bend|(?:mountain|hill) pass)$/iu;
+  /^(?:the |an? )?(?:[\w'’-]+ ){0,2}(?:road|track|trail|path|way) (?:to|toward|towards|into|through|out|north|south|east|west)\b|\b(?:woods?|forest|jungle|thicket|marsh|swamp|bog|fens?|moors?|heath|hills|foothills|mountains|dunes|desert|wastes?|wilds|wilderness|scrub|scrubland|brush|bush|outback|badlands|plains?|prairie|steppes?|savannah?|grasslands?|tundra|countryside|barrows?(?: (?:mouth|door|field|downs))?|cave mouth|mine entrance|(?:river|road)'?s? bend|(?:mountain|hill) pass|(?:jump|shipping|space|transit) (?:lane|corridor)|(?:deep|open|empty) space|orbit|the (?:black|void))$/iu;
 /** What stands out in the land with no town round it: a farm, a mine, the mill on the River Road. */
 const OUT_SITE =
   /\b(?:farm|farmstead|farmhouse|homestead|ranch|mine|mines|quarry|camp|campsite|encampment|caves?|cavern|barrow|cairn|ford|crossroads|clearing|glade|dell|grove|hollow|wash|slough|mire|bend|narrows|gulch|gully|gorge|ravine|canyon|pass|ridge|riverbank|shore|battlefield|ambush(?: (?:site|spot))?|hide-?out|waystation|watch-?tower|toll-?(?:fort|house|gate)|hill-?fort|outpost|lighthouse|milestone|ruins|standing stones)$|^(?:the |an? )?ruined |\b(?:on|along|off|beside|by) the (?:[\w'’-]+ ){0,2}(?:road|track|trail|highway)$/iu;
@@ -219,6 +219,17 @@ export function worldWildSpot(
       if (!best || cost < best.cost) best = { x, y, cost };
     }
   return best && { x: best.x, y: best.y };
+}
+
+const BESIDE =
+  /^(.+?)(?:['’]s)? (?:high |low )?(?:orbit|approach|space|outskirts)$|\b(?:off|above|around|outside|near|beside|over|orbiting|orbit of) (.+)$/iu;
+/** The settlement a spot on a star map is told beside: "Orembraveth orbit", "Nebula off Orembraveth". The ship is there,
+ *  whatever place it was at before (space playtest, 2027-01-02: told in orbit, and its marker stayed in the lane). */
+export function worldBesideOnStarMap(game: GameWorld, name: string): WorldPlace | undefined {
+  if (game.kit.scale !== "sector") return undefined;
+  const said = BESIDE.exec(name.trim());
+  const place = said ? worldPlaceByName(game.world, (said[1] ?? said[2])!.replace(/^the /iu, "")) : undefined;
+  return place?.rank !== undefined ? place : undefined;
 }
 
 /**

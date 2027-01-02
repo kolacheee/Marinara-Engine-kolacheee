@@ -6,7 +6,7 @@
 // Each storey is its own group; one is shown at a time (the yard shows with the ground floor).
 import * as THREE from 'three';
 import { build, M, plain, flame } from './models.js';
-import { PROP, ROOM } from './interior.js';
+import { PROP, ROOM, tuckSeats } from './interior.js';
 import { kitPeriod, makeKit } from './kits.js';
 import { furniture, oakOf, toner } from './furnish.js';
 import { makeDressing } from './dressing.js';
@@ -841,13 +841,7 @@ function buildInterior0(pl, opt = {}) {
     // props
     // a seat beside a table belongs to it: it turns to face the table and is drawn pushed in, partly under the top, instead of a
     // whole cell away facing wherever the plan left it (owner 2026-12-30: chairs strangely placed in the teahouse)
-    const TUCK = new Map(); { const TBL = new Set(['table', 'longtable', 'cafetable', 'cardtable', 'teatable', 'desk', 'hightable', 'kitchentable', 'diningtable', 'holotable', 'roulette']), SEAT = new Set(['chair', 'stool', 'bench', 'form', 'armchair']);
-      const tabs = F.props.filter((t) => TBL.has(t.type));
-      for (const c of F.props) { if (!SEAT.has(c.type) || c.fixed) continue; let best = null;
-        for (const t of tabs) { if (t.room != null && c.room != null && t.room !== c.room) continue;
-          const ox = Math.max(c.x, t.x) <= Math.min(c.x + c.w, t.x + t.w) - 1, oy = Math.max(c.y, t.y) <= Math.min(c.y + c.h, t.y + t.h) - 1;
-          const d = oy && c.x + c.w === t.x ? [1, 0] : oy && t.x + t.w === c.x ? [-1, 0] : ox && c.y + c.h === t.y ? [0, 1] : ox && t.y + t.h === c.y ? [0, -1] : null; if (d) { best = d; break; } }
-        if (best) TUCK.set(c, { rot: best[1] > 0 ? 2 : best[1] < 0 ? 0 : best[0] > 0 ? 1 : 3, dx: best[0] * (c.type === 'stool' ? .3 : .36), dy: best[1] * (c.type === 'stool' ? .3 : .36) }); } }
+    const TUCK = tuckSeats(F.props);
     for (const p of F.props) { const fn = BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
       const m = pl.venue === 'tradeshop' && p.goods && KITN && KITN !== 'medieval' && (p.type === 'shelf' || p.type === 'table') ? GOODS_ON[p.type](fw, fd, { goods: p.goods, forms: false }) : standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
       const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
@@ -897,7 +891,11 @@ function buildInterior0(pl, opt = {}) {
       box(.96, top, .94, mats.stone, CS.top[0] + .5, top / 2, cz, g); box(.96, .03, .94, T('stair_tread', { rough: .85, color: 0xd8ccb8 }), CS.top[0] + .5, top + .015, cz, g);
       const sun = new THREE.PointLight(day ? 0xfff0d8 : 0x8090c0, day ? 3.2 : .9, 4.5, 1.6); sun.position.set(CS.top[0] + .5, top + 1.1, Di - .2); g.add(sun);
       L.csteps = CS; }
-    if (kind === 'ground') { const st = box(Wi + 6, .1, 3, mat.cobble(), Wi / 2, -.07, Di + 1.5, g); st.castShadow = false;
+    // below deck on a ship (ship-deck.js): no street past the way out, but the ladder up to the deck in the passage's end
+    if (kind === 'ground' && pl.aboard) { const d = F.doors.find((q) => q.street); if (d) { const lx = d.x + .5, lz = Di + .45;
+      for (const sx of [-.32, .32]) box(.07, 2.4, .07, mats.wood, lx + sx, 1.1, lz + .25, g).rotation.x = -.2;
+      for (let r = 0; r < 7; r++) box(.6, .05, .06, mats.wood, lx, .2 + r * .32, lz + .45 - r * .065, g); } }
+    else if (kind === 'ground') { const st = box(Wi + 6, .1, 3, mat.cobble(), Wi / 2, -.07, Di + 1.5, g); st.castShadow = false;
       if (kind === 'ground') for (let x = 0; x < Wi; x++) if (!F.doors.some((d) => d.street && d.e === `h,${x},0`)) { /* plinth under the front wall */ box(1, .12, .3, mats.stone, x + .5, .03, Di + .2, g); } }
     // lights: a soft fill, a pool of daylight under each window (a shaft of it in the air), the fire's warm glow, candles at night
     const pale = opt.dress && (opt.dress.name === 'modern' || opt.dress.name === 'space');   // white rooms need less light, or a small one burns out

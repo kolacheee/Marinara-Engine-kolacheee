@@ -38,6 +38,7 @@ import {
   COMPANY_HUNGRY_DIE,
   type CompanyHerd,
   companySupplyDay,
+  companyBusinessLine,
   companyContractsBroken,
   COMPANY_CONTRACT_OFF,
   COMPANY_BORED_FLOOR,
@@ -576,8 +577,9 @@ const robbed = settleCompany({ gameCompany: rich(), gameReserves: [] }, 60 * 144
   say: (n) => `${n}c`,
 });
 const breakIns = robbed.lines.filter((l) => l.startsWith("Thieves broke into the warehouse on the market street"));
+assert.ok(breakIns[0]?.endsWith("Give someone the Guard job here to drive thieves off."), breakIns[0]);
 assert.ok(breakIns.length >= 2, robbed.lines.join(" | "));
-assert.match(breakIns[0]!, /took 1000 Iron knife and 80c\.$/);
+assert.match(breakIns[0]!, /took 1000 Iron knife and 80c\. /);
 assert.equal(robbed.company.watchedDay, 59);
 const robbedAgain = settleCompany({ gameCompany: robbed.company, gameReserves: [] }, 60 * 1440 + 600, jobs);
 assert.equal(
@@ -708,6 +710,98 @@ console.info(
   assert.ok(served.day.earned > (b.sold["Venison stew"]! * 1 + b.sold.Ale! * 0.5) * 10, String(served.day.earned));
   assert.equal(stocked.stashes.town!.items.find((s) => s.name === "Ale")!.quantity, 40 - b.sold.Ale!);
   assert.ok(stocked.buildings[0]!.standing! > 30, "served customers lift standing");
+  {
+    // a kitchen's own meals that are also the workers' food are served, keeping back one day's share for each worker
+    // (business playtest 2027-01-01: the workers held back 14 days each, so a new tavern sold nothing for weeks)
+    const meals = tavern([{ id: "stew", name: "Venison stew", quantity: 6 }]);
+    const sold = companyJobDay({
+      company: meals,
+      reserve: ada,
+      job: { kind: "serve" },
+      inventory: [],
+      world: { ...world, supplies: ["Venison stew"] },
+      day: 3,
+      market: {},
+      reserves: [ada, bea],
+    }).day.business!;
+    assert.ok((sold.sold["Venison stew"] ?? 0) > 0, JSON.stringify(sold));
+  }
+  {
+    // a business kitchen cooks for a crowd: four servings a pot, from twice the ingredients
+    const stew: WorldRecipe = {
+      ...ingot,
+      id: "stew",
+      skill: "cooking",
+      inputs: [{ item: "Game meat", count: 1 }],
+      output: { item: "Venison stew", count: 1 },
+    };
+    const cookWorld: CompanyJobWorld = {
+      ...world,
+      places: {
+        town: { ...world.places.town!, recipes: [stew], worth: { ...world.places.town!.worth, "Game meat": 0.25 } },
+      },
+    };
+    const cook = (company: GameCompany) => {
+      companyJobDay({
+        company,
+        reserve: ada,
+        job: { kind: "craft", station: "stove" },
+        inventory: [],
+        world: cookWorld,
+        day: 3,
+        market: {},
+        reserves: [ada],
+      });
+      const left = company.stashes.town!.items;
+      const used = 40 - (left.find((s) => s.name === "Game meat")?.quantity ?? 0);
+      const made = left.filter((s) => s.name === "Venison stew").reduce((n, s) => n + s.quantity, 0);
+      return { used, made };
+    };
+    const kitchen = cook(tavern([{ id: "meat", name: "Game meat", quantity: 40 }]));
+    assert.ok(kitchen.used > 0 && kitchen.made >= 2 * kitchen.used, JSON.stringify(kitchen));
+    // following the menu, the cook stops once the menu is stocked: two days of sales, at least six
+    const stocked = tavern([
+      { id: "meat", name: "Game meat", quantity: 40 },
+      { id: "stew", name: "Venison stew", quantity: 10 },
+    ]);
+    stocked.buildings[0]!.menu = { week: { "venison stew": 14 } };
+    const rested = companyJobDay({
+      company: stocked,
+      reserve: ada,
+      job: { kind: "craft", station: "stove" },
+      inventory: [],
+      world: cookWorld,
+      day: 3,
+      market: {},
+      reserves: [ada],
+    });
+    assert.equal(rested.day.stopped, "menu-stocked");
+    const low = tavern([
+      { id: "meat", name: "Game meat", quantity: 40 },
+      { id: "stew", name: "Venison stew", quantity: 1 },
+    ]);
+    low.buildings[0]!.menu = { week: { "venison stew": 14 } };
+    const topped = cook(low);
+    assert.ok(topped.made >= 6 && topped.made <= 6 + 5, JSON.stringify(topped));
+    const plain = cook({
+      ...fresh([{ id: "meat", name: "Game meat", quantity: 40 }]),
+      buildings: [{ ...building, stations: ["stove"] }],
+    });
+    assert.ok(plain.used > 0 && plain.made < 2 * plain.used, JSON.stringify(plain));
+  }
+  // the journal says when the servers were the limit
+  assert.equal(
+    companyBusinessLine(
+      "At the Stag, Ada",
+      { served: 14, turnedAway: 6, overCapacity: 6, sold: {}, services: 0, rooms: 0 },
+      "9c",
+    ),
+    "At the Stag, Ada served 14 customers, took in 9c; 6 went away unserved, all because too few people were serving (post another server or hire hands).",
+  );
+  assert.equal(
+    companyBusinessLine("At the Stag, Ada", { served: 4, turnedAway: 6, sold: {}, services: 0, rooms: 0 }, "9c"),
+    "At the Stag, Ada served 4 customers, took in 9c; 6 went away unserved.",
+  );
   // the second server learns beside the first, who keeps the day's book
   const second = serve(stocked, bea);
   assert.equal(second.day.earned, 0);
@@ -1041,6 +1135,20 @@ console.info(
   );
   assert.equal(wants.items[2]!.keep, 9);
   assert.deepEqual(wants.missed, ["fish"]);
+  // and enough for a day and a half of the customers who came, shared by what each dish sells
+  const crowded = companyMenuWants(
+    {
+      buildings: [{ placeId: "town", trade: "food", menu: { week: { stew: 30, pie: 10 }, demand: 20 } }],
+    } as unknown as GameCompany,
+    "town",
+  );
+  assert.deepEqual(
+    crowded.items.map((w) => [w.name, w.keep]),
+    [
+      ["stew", 23],
+      ["pie", 8],
+    ],
+  );
 }
 
 // Suppliers (design 2027-01-01): a business keeps ingredients in stock, bought each morning from the first chosen
@@ -1113,6 +1221,25 @@ console.info(
     idFor: () => "x",
   });
   assert.equal(deal.spent, Math.round(price * (1 - COMPANY_CONTRACT_OFF) * 100) / 100);
+  // a farm under contract keeps its best for the house: its goods come fine; bought loose they are plain
+  const farmStore: GameCompany["stashes"][string]["items"] = [];
+  const barley = (contract?: { seller: string; until: number }) =>
+    companySupplyDay({
+      orders: [{ item: "Barley", keep: 4, most: 5, sellers: ["farm:town"], ...(contract ? { contract } : {}) }],
+      sellers,
+      items: farmStore,
+      money: 100,
+      day: 3,
+      idFor: (item, seller) => `buy-${item}-${seller}-${farmStore.length}`,
+    });
+  barley({ seller: "farm:town", until: 9 });
+  assert.deepEqual(
+    farmStore.map((x) => [x.name, x.quantity, x.quality]),
+    [["Barley", 4, "fine"]],
+  );
+  farmStore.length = 0;
+  barley();
+  assert.equal(farmStore[0]!.quality, undefined);
   // not enough money: as much as it buys, and the rest is short for money
   const poorDay = companySupplyDay({
     orders: [{ item: "Herring", keep: 20, most: 5, sellers: ["market:town"] }],

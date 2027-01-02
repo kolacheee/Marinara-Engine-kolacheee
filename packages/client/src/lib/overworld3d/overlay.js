@@ -115,7 +115,7 @@ export function build(W, { scene, P, host, labels: show = true, party = null, pa
   const setPartySheet = (next) => {
     if (vessel || next === png || disposed) return;
     png = next; texture?.dispose(); texture = null; sprite.material.map = null; sprite.visible = false; standard.visible = true;
-    const [sheet, beast] = splitPet(upright(next)); body?.drop(); body = standIn(sheet, next !== upright(next), true); lead = sheet; pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95 }) : null; if (pet) scene.add(pet.root);
+    const [sheet, beast] = splitPet(upright(next)); body?.drop(); body = standIn(sheet, next !== upright(next), true); lead = sheet; const person = body; pet?.drop(); pet = beast ? follower(beast, { size: g.scale.x * .95, instead: () => { if (person) person.root.visible = false; } }) : null; if (pet) scene.add(pet.root);
     if (body) { body.root.scale.setScalar(.95); body.root.visible = !!marker; standard.visible = !marker; g.add(body.root); return; }
     if (!next) return;
     const t = new THREE.TextureLoader().load(sheet, () => {

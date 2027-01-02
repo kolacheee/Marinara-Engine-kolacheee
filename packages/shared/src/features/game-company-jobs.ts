@@ -3,6 +3,8 @@
 // station the company owns there, selling the stash's goods from its shop, or a paid shift in the settlement.
 // Reserves earn no XP, but like everybody they learn life skills from the work they do, at a slower pace (the owner,
 // 2026-12-22: no XP for people who are never in fights, unless there is a life skill system).
+import { shipCalled, shipMaxHull, type GameShip } from "./ships/ships.js";
+import { shipMendsItem, shipRepairStint, shipRepairWork } from "./ships/repair.js";
 import type { GameInventoryQuality, GameInventoryStack } from "../utils/game-inventory-stacks.js";
 import type { GameCompany, CompanyJob, CompanyStash } from "./game-company.js";
 import {
@@ -27,6 +29,7 @@ import {
   type CompanyBusinessDay,
   type CompanyGoodUse,
   companyGoodUse,
+  companyMenuStation,
 } from "./game-business.js";
 import { companyHerdTend } from "./game-livestock.js";
 import {
@@ -136,6 +139,8 @@ export interface CompanyJobWorld {
   seasonOf?: (day: number) => CompanyDiners["season"];
   /** Winter days are short: windows give less light to a day's work. */
   winter?: boolean;
+  /** The company's ships, for repair work: changed in place by a day of it (ships/repair.ts). */
+  ships?: GameShip[];
   /** Where people taken in an attack near these places are held: a real place on the map (the nearest site, or
    *  else the nearest other settlement). None: nobody is taken. */
   hideout?: (near: readonly string[]) => { id: string; name: string } | undefined;
@@ -151,6 +156,14 @@ export const COMPANY_FIELD_HANDS = 3;
 
 /** Days of food a seller leaves in the store for each of the people posted there. */
 export const COMPANY_FOOD_DAYS = 14;
+/**
+ * A business kitchen (or bar, or brewhouse) cooks for a crowd: a dish or drink it serves comes out as this many
+ * servings from twice the ingredients (business playtest 2027-01-01: one cook made four plates a day for twenty
+ * customers, and the house lost standing every day).
+ */
+export const COMPANY_KITCHEN_BATCH = { servings: 4, inputs: 2 } as const;
+/** What a business keeps back of its own meals for the people posted there: one day each. */
+export const COMPANY_SERVE_FOOD_DAYS = 1;
 
 /** A good day's take of one thing: with a pile like that in store, a gatherer turns to something else. */
 const GATHER_PILE = 30;
@@ -216,14 +229,21 @@ function takeFrom(stash: CompanyStash, name: string, count: number) {
 /** How many of a good the stash may sell: an order to protect keeps all, one to keep (or sell over) a count keeps
  *  that many; unless an order says otherwise, what crafters there work with is kept, and food and drink for two weeks of
  *  the people posted there; the rest may go. */
-function sellable(stash: CompanyStash, name: string, kept: readonly string[], food: readonly string[], people: number) {
+function sellable(
+  stash: CompanyStash,
+  name: string,
+  kept: readonly string[],
+  food: readonly string[],
+  people: number,
+  days = COMPANY_FOOD_DAYS,
+) {
   const held = countIn(stash.items, name);
   const orders = stash.orders.filter((o) => same(o.item, name));
   if (orders.some((o) => o.kind === "protect")) return 0;
   const keep = orders.filter((o) => o.kind !== "protect").map((o) => o.count);
   if (keep.length) return Math.max(0, held - Math.max(...keep));
   if (kept.some((s) => same(s, name))) return 0;
-  return food.some((s) => same(s, name)) ? Math.max(0, held - COMPANY_FOOD_DAYS * people) : held;
+  return food.some((s) => same(s, name)) ? Math.max(0, held - days * people) : held;
 }
 
 /** Why a job does nothing today (shown in the Party pane), or undefined when it can run. */
@@ -341,6 +361,8 @@ const companyRecipesFor = (job: Extract<CompanyJob, { kind: "craft" }>, place: C
  *  signature, then what sold most this week; each with how many the store should hold (two days of its sales, at
  *  least COMPANY_MENU_KEEP). Also the tastes customers asked for and went without. */
 export const COMPANY_MENU_KEEP = 6;
+/** Following the menu, cooks keep enough for this many days of the customers who came. */
+export const COMPANY_MENU_DEMAND_DAYS = 1.5;
 export function companyMenuWants(
   company: GameCompany,
   placeId: string,
@@ -350,14 +372,25 @@ export function companyMenuWants(
   for (const b of company.buildings) {
     if (b.placeId !== placeId || !b.trade || !b.menu) continue;
     const m = b.menu;
-    const keep = (name: string) => Math.max(COMPANY_MENU_KEEP, Math.ceil(((m.week?.[name] ?? 0) / 7) * 2));
+    // two days of what it sells (this week's or last week's sales, whichever is more), and enough for a day and a half
+    // of the customers who came, shared out by what each dish sells (business playtest 2027-01-01: stocking by sales
+    // alone kept six plates for twenty customers, and sales never grew)
+    const sales = { ...m.lastWeek, ...m.week };
+    const total = Object.values(sales).reduce((n, v) => n + v, 0);
+    const dishes = Math.max(1, Object.keys(sales).length);
+    const keep = (name: string) =>
+      Math.max(
+        COMPANY_MENU_KEEP,
+        Math.ceil((Math.max(m.week?.[name] ?? 0, m.lastWeek?.[name] ?? 0) / 7) * 2),
+        Math.ceil(COMPANY_MENU_DEMAND_DAYS * (m.demand ?? 0) * (total ? (sales[name] ?? 0) / total : 1 / dishes)),
+      );
     const add = (name: string | undefined) => {
       if (name && !items.has(name.toLowerCase())) items.set(name.toLowerCase(), keep(name.toLowerCase()));
     };
     add(m.special);
     for (const name of m.pinned ?? []) add(name);
     add(m.signature);
-    for (const [name] of Object.entries(m.week ?? {}).sort((a, b) => b[1] - a[1])) add(name);
+    for (const [name] of Object.entries({ ...m.lastWeek, ...m.week }).sort((a, b) => b[1] - a[1])) add(name);
     for (const [tag, n] of Object.entries(m.missed ?? {}) as Array<[CompanyTasteTag, number]>)
       if (n > 0) missed.set(tag, (missed.get(tag) ?? 0) + n);
   }
@@ -379,7 +412,10 @@ function companyCraftRecipe(
   const can = companyRecipesFor(job, place).filter((r) =>
     r.inputs.every((i) => countIn(stash.items, i.item) >= i.count),
   );
-  if (job.recipe || !wants || (!wants.items.length && !wants.missed.length)) return can[0];
+  if (job.recipe || !wants) return can[0];
+  // following the menu, the cook makes only what runs short (business playtest 2027-01-01: a cook kept making 50
+  // plates a day for 16 customers and spent the profit on ingredients); a dish not on the menu yet is started at most
+  // up to a small stock, so new dishes get tried
   const rank = (r: WorldRecipe) => {
     const name = r.output.item.toLowerCase();
     const at = wants.items.findIndex((w) => w.name === name);
@@ -390,9 +426,13 @@ function companyCraftRecipe(
     );
     const miss = wants.missed.findIndex((tag) => tags.includes(tag));
     if (miss >= 0 && countIn(stash.items, r.output.item) < COMPANY_MENU_KEEP) return 100 + miss;
-    return 1000 + (at >= 0 ? 0 : 1);
+    if (at < 0 && countIn(stash.items, r.output.item) < COMPANY_MENU_KEEP) return 1000;
+    return Infinity;
   };
-  return can.map((r, i) => ({ r, k: rank(r), i })).sort((a, b) => a.k - b.k || a.i - b.i)[0]?.r;
+  return can
+    .map((r, i) => ({ r, k: rank(r), i }))
+    .filter((e) => e.k < Infinity)
+    .sort((a, b) => a.k - b.k || a.i - b.i)[0]?.r;
 }
 
 /** The goods the crafters posted at a place need for what they are making. */
@@ -473,6 +513,7 @@ export function companyJobDay(args: {
   const { company, reserve, job, world, day } = args;
   let market = args.market;
   const out: CompanyJobDay = { made: {}, earned: 0 };
+  if (job?.kind === "repair") return { day: companyShipRepairDay(args), market };
   if (!job || job.kind === "rest" || job.kind === "guard" || reserve.post.kind !== "place") return { day: out, market };
   const placeId = reserve.post.placeId;
   const place = world.places[placeId];
@@ -570,10 +611,23 @@ export function companyJobDay(args: {
     for (let n = 0; minutes > 0; n++) {
       const recipe = companyCraftRecipe(job, place, stash, wants);
       if (!recipe) {
-        if (!n) out.stopped = "needs-inputs";
+        if (!n)
+          out.stopped = !job.recipe && wants && companyCraftRecipe(job, place, stash) ? "menu-stocked" : "needs-inputs";
         break;
       }
       const work = gameRecipeWork(recipe);
+      const use = companyGoodUse(recipe.output.item, world.uses);
+      const batch =
+        (use === "meal" || use === "drink") &&
+        companyBuildingsHere(company, placeId).some(
+          (b) =>
+            b.trade &&
+            companyMenuStation([b], placeId, job.station) &&
+            (COMPANY_TRADE_SPECS[b.trade].serves as readonly string[]).includes(use),
+        );
+      const times = batch ? COMPANY_KITCHEN_BATCH.inputs : 1;
+      // not enough for a full pot: the usual small amount instead
+      const scale = batch && recipe.inputs.every((i) => countIn(stash.items, i.item) >= i.count * times) ? times : 1;
       const fine = companyBuildingsHere(company, placeId).some((b) => b.upgrades?.fine?.includes(job.station));
       const dim = companyBenchLight(company, placeId, job.station, stash, world) === "dim";
       const level =
@@ -589,9 +643,11 @@ export function companyJobDay(args: {
       );
       if (spent > minutes && n) break;
       minutes -= spent;
-      const count = recipe.output.count + (roll(n, 17) < perks.extra ? 1 : 0);
+      const count =
+        (scale > 1 ? recipe.output.count * COMPANY_KITCHEN_BATCH.servings : recipe.output.count) +
+        (roll(n, 17) < perks.extra ? 1 : 0);
       const before = structuredClone(stash.items);
-      for (const input of recipe.inputs) takeFrom(stash, input.item, input.count);
+      for (const input of recipe.inputs) takeFrom(stash, input.item, input.count * scale);
       const stuff = gameStuffGrade(
         before,
         stash.items,
@@ -738,7 +794,8 @@ export function companyJobDay(args: {
         : {}),
       trade: business.trade!,
       items: stash.items,
-      sellable: (name) => sellable(stash, name, kept, world.supplies, people),
+      // a kitchen's meals are for its customers: the workers keep back only today's share (Sellers still keep 14 days)
+      sellable: (name) => sellable(stash, name, kept, world.supplies, people, COMPANY_SERVE_FOOD_DAYS),
       worth: place.worth,
       uses: world.uses,
       dayFood: place.dayFood,
@@ -768,6 +825,7 @@ export function companyJobDay(args: {
       luck: roll(1, 37),
     });
     business.standing = result.standing;
+    business.lastServed = result.served;
     if (menued) companyMenuAfter(menu, day, result, spec.bored ?? 1, items, spec.each);
     // the hands are paid for the day whatever it brought, and a raid's fine is paid from the till
     const wages = Math.round(hands * COMPANY_HAND_WAGE * place.dayFood);
@@ -811,4 +869,44 @@ export function companyJobLine(
   if (what.length)
     return `${name} ${what.join("; ")} ${over}${stopped ? ` (then stopped: ${stopped.replace(/-/g, " ")})` : ""}.`;
   return `${name} could not ${job.kind}: ${(stopped ?? "nothing to do").replace(/-/g, " ")}.`;
+}
+
+/** A reserve's day of repair on the company's ships (the owner 2027-01-01: someone in the company repairs them, as a job
+ *  anyone can be given). They work aboard with the party (in the camp) or where the party is; the first damaged ship
+ *  gets the day, with the materials in the stash there or, aboard, in the party's bags. */
+function companyShipRepairDay(args: Parameters<typeof companyJobDay>[0]): CompanyJobDay {
+  const { reserve, world, company } = args;
+  const out: CompanyJobDay = { made: {}, earned: 0 };
+  const ships = world.ships ?? [];
+  const ship = ships.find((each) => each.hull < shipMaxHull(each) || each.down?.length);
+  if (!ships.length) return { ...out, stopped: "needs-ship" };
+  if (!ship) return { ...out, stopped: "ship-whole" };
+  const aboard =
+    reserve.post.kind === "camp" || (reserve.post.kind === "place" && reserve.post.placeId === world.partyAt);
+  if (!aboard) return { ...out, stopped: "ship-away" };
+  const mends = shipMendsItem(ship);
+  const pile =
+    reserve.post.kind === "place"
+      ? (company.stashes[reserve.post.placeId] ??= { items: [], money: 0, orders: [] }).items
+      : (args.inventory as GameInventoryStack[]);
+  const held = pile.filter((stack) => same(stack.name, mends)).reduce((sum, stack) => sum + stack.quantity, 0);
+  const level = gameLifeSkillLevel(gameLifeSkillsOf(world.skills, reserve.name).tinkering);
+  const minutes =
+    COMPANY_JOB_MINUTES * GAME_LOYALTY_PACE[gameLoyaltyBand(gameLoyaltyOf(world.loyalty, reserve.name).value)];
+  const stint = shipRepairStint(ship, { level, minutes, materials: held });
+  if (!stint.mended && !stint.fixed.length)
+    return { ...out, stopped: stint.stopped === "whole" ? "ship-whole" : "needs-mends" };
+  let left = stint.used;
+  for (const stack of pile) {
+    if (!left || !same(stack.name, mends)) continue;
+    const take = Math.min(left, stack.quantity);
+    stack.quantity -= take;
+    left -= take;
+  }
+  for (let index = pile.length - 1; index >= 0; index--) if (pile[index]!.quantity <= 0) pile.splice(index, 1);
+  Object.assign(ship, stint.ship);
+  if (!stint.ship.down) delete ship.down;
+  out.made[`hull mended on the ${shipCalled(ship)}`] = stint.mended;
+  out.practice = { ...shipRepairWork(ship), minutes };
+  return stint.stopped === "materials" ? { ...out, stopped: "needs-mends" } : out;
 }

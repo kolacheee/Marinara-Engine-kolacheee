@@ -1,0 +1,203 @@
+import { lazy, Suspense, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useGameShips, type GameShipView } from "../../hooks/use-game-ships";
+
+const GameShipDeck = lazy(() => import("./ships/GameShipDeck").then((m) => ({ default: m.GameShipDeck })));
+
+/** The company's ships: what each is, the hull it has left, naming one, and selling one at a port it sails to. */
+export function GameShips({ chatId }: { chatId: string }) {
+  const { t } = useTranslation();
+  const { data, error, isPending, change } = useGameShips(chatId);
+  const [below, setBelow] = useState<string | null>(null);
+  const belowShip = data?.ships.find((ship) => ship.id === below);
+  if (isPending) return <p role="status">{t("game.ships.loading")}</p>;
+  if (error || !data) return <p role="alert">{t("game.ships.failed")}</p>;
+  if (!data.ships.length) return <p className="gm-muted">{t("game.ships.none")}</p>;
+  return (
+    <section className="gm-prop" aria-label={t("game.ships.title")}>
+      {change.error ? <p role="alert">{change.error.message || t("game.ships.failed")}</p> : null}
+      {data.ships.map((ship) => (
+        <Ship
+          key={ship.id}
+          ship={ship}
+          port={data.port?.name}
+          busy={change.isPending}
+          onRename={(name) => change.mutate({ action: "rename", shipId: ship.id, name })}
+          onSell={() => change.mutate({ action: "sell", shipId: ship.id })}
+          onRepair={() => change.mutate({ action: "repair", shipId: ship.id })}
+          onYard={() => change.mutate({ action: "yard", shipId: ship.id })}
+          onBuild={(upgrade) => change.mutate({ action: "build", shipId: ship.id, upgrade })}
+          onBelow={() => setBelow(ship.id)}
+          fighting={data.reason === "combat"}
+        />
+      ))}
+      {!data.port ? <p className="gm-muted">{t("game.ships.sellWhere")}</p> : null}
+      {belowShip ? (
+        <Suspense fallback={null}>
+          <GameShipDeck chatId={chatId} ship={belowShip} onClose={() => setBelow(null)} />
+        </Suspense>
+      ) : null}
+      <div className="gm-propcard">
+        <h3>{t("game.ships.research.title")}</h3>
+        <p className="gm-muted">{t("game.ships.research.hint")}</p>
+        {data.research.map((one) => (
+          <p key={one.id} className="gm-proprow">
+            <span>{t("game.ships.research.line", { name: one.name, gives: one.gives, level: one.level })}</span>
+            {one.known ? (
+              <strong>{t("game.ships.research.known")}</strong>
+            ) : (
+              <button
+                type="button"
+                className="gm-button is-small"
+                disabled={change.isPending || data.reason === "combat"}
+                onClick={() => change.mutate({ action: "research", upgrade: one.id })}
+              >
+                {t("game.ships.research.do")}
+              </button>
+            )}
+          </p>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Ship({
+  ship,
+  port,
+  busy,
+  onRename,
+  onSell,
+  onRepair,
+  onYard,
+  onBuild,
+  onBelow,
+  fighting,
+}: {
+  ship: GameShipView;
+  port?: string;
+  busy: boolean;
+  onRename: (name: string) => void;
+  onSell: () => void;
+  onRepair: () => void;
+  onYard: () => void;
+  onBuild: (upgrade: string) => void;
+  onBelow: () => void;
+  fighting: boolean;
+}) {
+  const { t } = useTranslation();
+  const [name, setName] = useState(ship.name);
+  const [selling, setSelling] = useState(false);
+  return (
+    <div className="gm-propcard">
+      <h3>{ship.called}</h3>
+      <p>{t("game.ships.classLine", { hullClass: ship.hullClass, item: ship.item })}</p>
+      <p>
+        <label>
+          {t("game.ships.hull")}{" "}
+          <meter min={0} max={ship.maxHull} low={ship.maxHull * 0.5} high={ship.maxHull * 0.75} value={ship.hull} />{" "}
+          {ship.hull}/{ship.maxHull}
+        </label>{" "}
+        <strong>{t(`game.ships.state.${ship.state}`)}</strong>
+      </p>
+      {ship.down.length ? <p>{t("game.ships.down", { systems: ship.down.join(", ") })}</p> : null}
+      <p className="gm-muted">
+        {t("game.ships.stats", {
+          mounts: ship.mounts,
+          gun: ship.gun,
+          crew: ship.crew,
+          beds: ship.beds,
+          rooms: ship.rooms,
+          cargo: ship.cargo,
+          slots: ship.slots,
+        })}
+      </p>
+      <p className="gm-muted">{t("game.ships.noRegen")}</p>
+      <p>
+        <button type="button" className="gm-button is-small" onClick={onBelow}>
+          {t("game.ships.below")}
+        </button>
+      </p>
+      {ship.hull < ship.maxHull || ship.down.length ? (
+        <div className="gm-proprow">
+          <span>{t("game.ships.mendsHeld", { item: ship.mends, count: ship.mendsHeld })}</span>
+          <button
+            type="button"
+            className="gm-button is-small"
+            disabled={busy || fighting || ship.mendsHeld < 1}
+            title={t("game.ships.repairHint")}
+            onClick={onRepair}
+          >
+            {t("game.ships.repair")}
+          </button>
+          {port && ship.yardSaid ? (
+            <button type="button" className="gm-button is-small" disabled={busy} onClick={onYard}>
+              {t("game.ships.yard", { money: ship.yardSaid })}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      <details>
+        <summary>{t("game.ships.upgrades.title", { free: ship.slotsFree, slots: ship.slots })}</summary>
+        {ship.upgrades
+          .filter((one) => one.rank > 0 || one.refused !== "not-researched")
+          .map((one) => (
+            <p key={one.id} className="gm-proprow">
+              <span>
+                {t("game.ships.upgrades.line", { name: one.name, gives: one.gives, rank: one.rank, max: one.max })}
+              </span>
+              {one.materials ? (
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={busy || !port || ship.mendsHeld < one.materials}
+                  title={port ? undefined : t("game.ships.upgrades.atPort")}
+                  onClick={() => onBuild(one.id)}
+                >
+                  {t("game.ships.upgrades.build", { count: one.materials, item: ship.mends, hours: one.hours })}
+                </button>
+              ) : one.refused ? (
+                <span className="gm-muted">{t(`game.ships.upgrades.refused.${one.refused.replaceAll("-", "_")}`)}</span>
+              ) : null}
+            </p>
+          ))}
+        {ship.upgrades.every((one) => one.rank === 0 && one.refused === "not-researched") ? (
+          <p className="gm-muted">{t("game.ships.upgrades.none")}</p>
+        ) : null}
+        {!port ? <p className="gm-muted">{t("game.ships.upgrades.atPort")}</p> : null}
+      </details>
+      <form
+        className="gm-proprow"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onRename(name);
+        }}
+      >
+        <label>
+          {t("game.ships.name")}{" "}
+          <input value={name} maxLength={40} onChange={(event) => setName(event.target.value)} disabled={busy} />
+        </label>
+        <button type="submit" className="gm-button is-small" disabled={busy || name === ship.name}>
+          {t("game.ships.rename")}
+        </button>
+      </form>
+      {port && ship.sellSaid ? (
+        selling ? (
+          <p className="gm-proprow">
+            <span>{t("game.ships.sellAsk", { ship: ship.called, port, money: ship.sellSaid })}</span>
+            <button type="button" className="gm-button is-small" disabled={busy} onClick={onSell}>
+              {t("game.ships.sellConfirm")}
+            </button>
+            <button type="button" className="gm-button is-small" onClick={() => setSelling(false)}>
+              {t("game.ships.keep")}
+            </button>
+          </p>
+        ) : (
+          <button type="button" className="gm-button is-small" disabled={busy} onClick={() => setSelling(true)}>
+            {t("game.ships.sell", { money: ship.sellSaid })}
+          </button>
+        )
+      ) : null}
+    </div>
+  );
+}

@@ -10,6 +10,8 @@ export interface Stage3dApi {
   figure(id: string): boolean;
   /** The hour's light (null: day, or indoors). */
   light(hour: "dawn" | "day" | "dusk" | "night" | null): void;
+  /** Out on a ship's hull everybody wears a clear helmet. */
+  airless(on: boolean): void;
   /** Something is still being acted out, or somebody is still falling. */
   readonly busy: boolean;
   /** Acts one thing out now. In seconds: when it lands, when it is over. */

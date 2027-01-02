@@ -438,6 +438,7 @@ import {
   createPlaceTagRegex,
   gamePlaceTagBeginsDay,
   worldKitSize,
+  worldVehicleShopGoods,
   worldRoadTold,
   parseGmTags,
   worldLeftByRoad,
@@ -679,6 +680,7 @@ import {
   loadGameMarket,
 } from "../game/game-market.service.js";
 import { SESSION_UNPAID_LINE, sessionAwardOwed } from "../game/session-begins.js";
+import { gameInDungeon } from "../game/game-roster-place.js";
 import {
   applyGameInventoryChangeHeld,
   commitGameInventoryChange,
@@ -13493,6 +13495,7 @@ export function createGenerationRunner(
                         },
                         marketDay.day,
                         rooms,
+                        turnWorld ? worldVehicleShopGoods(turnWorld.kit) : undefined,
                       )
                     : undefined;
               // A new item's rolled charges depend on its stack ID. Replay the same sequence
@@ -14350,6 +14353,10 @@ export function createGenerationRunner(
                   input.chatId,
                   turnPlaceTold,
                   turnPlace?.name === turnPlaceTold ? turnPlace.size : undefined,
+                  {
+                    names: answeredGamePlaces([fullResponse]).flatMap(({ place }) => (place.name ? [place.name] : [])),
+                    dungeon: gameInDungeon(chatMeta),
+                  },
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
                 await createOverworld(db).overworldTripTold(

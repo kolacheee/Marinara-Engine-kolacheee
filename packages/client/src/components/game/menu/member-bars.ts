@@ -22,7 +22,12 @@ export function memberBars(card: GameMenuCard | undefined, stored?: StoredMenuCa
     const fighter = marinaraPartyFighter(card?.title ?? "", card?.title ?? "", progression);
     const vitals = readMarinaraVitals(stored);
     return [
-      { kind: "hp", value: Math.max(0, fighter.maxHp - (vitals?.hpLost ?? 0)), max: fighter.maxHp },
+      {
+        kind: "hp",
+        value: Math.max(0, fighter.maxHp - (vitals?.hpLost ?? 0)),
+        // (what hunger took off the most is off it in a fight too: 30 here and 16 there, space playtest, 2027-01-02)
+        max: Math.max(1, fighter.maxHp - (vitals?.starved ?? 0)),
+      },
       { kind: "mp", value: Math.max(0, fighter.maxMp - (vitals?.mpLost ?? 0)), max: fighter.maxMp },
       { kind: "st", value: fighter.maxStamina, max: fighter.maxStamina },
     ];

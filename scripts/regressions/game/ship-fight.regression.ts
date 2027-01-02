@@ -1,0 +1,174 @@
+// A fight between ships through the server (game-ship-fight.service.ts): the story's [vessels: ...] turn offers it, it
+// keeps rests and trade closed while it lasts, the ship keeps its damage, the Game Master hears the end once, and a
+// boarding writes the turn that starts the deck fight with the boarders as foes.
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { WORLD_STARTER_KITS, parseWorldKit, shipsFromMetadata } from "../../../packages/shared/src/index.js";
+
+const dir = mkdtempSync(join(tmpdir(), "ship-fight-"));
+process.env.DATA_DIR = dir;
+process.env.FILE_STORAGE_DIR = join(dir, "files");
+process.env.MARINARA_ENV_FILE = join(dir, ".env");
+const { getDB, closeDB } = await import("../../../packages/server/src/db/connection.js");
+const { createChatsStorage } = await import("../../../packages/server/src/services/storage/chats.storage.js");
+const { createGameShipFight } = await import("../../../packages/server/src/services/game/game-ship-fight.service.js");
+const { gameFightOn } = await import("../../../packages/server/src/services/game/game-roster-place.js");
+const { GameRouteRefusal } = await import("../../../packages/server/src/services/game/game-request-results.js");
+try {
+  const db = await getDB();
+  const chats = createChatsStorage(db);
+  const read = parseWorldKit(WORLD_STARTER_KITS.find((kit) => kit.id === "pirate_isles")!);
+  assert.ok(read.ok);
+  const meta = async (id: string) => JSON.parse((await chats.getById(id))!.metadata) as Record<string, unknown>;
+  const game = async (ships: unknown[]) => {
+    const chat = (await chats.create({ name: "sea", mode: "game", characterIds: [] }))!;
+    await chats.patchMetadata(chat.id, {
+      gameWorldKit: read.kit,
+      gameSetupConfig: { genre: "pirate", partyCharacterIds: [] },
+      gameCharacterCards: [{ name: "Hero" }],
+      gameTime: { day: 1, hour: 9, minute: 0 },
+      gameInventory: [{ name: "Brig", quantity: 1 }],
+      gameShips: ships,
+    });
+    return chat.id;
+  };
+  const brig = { id: "brig", item: "Brig", name: "Gull", hullClass: "sail.brig", hull: 80 };
+  const fights = createGameShipFight(db);
+
+  // A turn without [vessels: ...] starts no ship fight; one with it does, once.
+  const chatId = await game([brig]);
+  const plain = (await chats.createMessage({ chatId, role: "assistant", characterId: null, content: "Calm seas." }))!;
+  assert.ok((await fights.act(chatId, { action: "start", messageId: plain.id })) instanceof GameRouteRefusal);
+  const told = (await chats.createMessage({
+    chatId,
+    role: "assistant",
+    characterId: null,
+    content: "A sail on the horizon!\n[vessels: pirate sloop Black Gull]\n[state: combat]",
+  }))!;
+  const view = (await fights.view(chatId, told.id)) as { offer: { ship: string } | null };
+  assert.equal(view.offer?.ship, "Gull");
+  const started = (await fights.act(chatId, { action: "start", messageId: told.id })) as {
+    fight: { ships: Array<{ name: string }> };
+  };
+  assert.deepEqual(
+    started.fight.ships.map((ship) => ship.name),
+    ["Gull", "Pirate sloop Black Gull"],
+  );
+  assert.equal(await gameFightOn(db, chatId, await meta(chatId)), true, "rests and trade wait for the ship fight");
+
+  // Played to its end: the brig keeps what it lost, and the Game Master gets one line.
+  const posts = (["helm", "guns", "engineering", "command"] as const).map((station) => ({ station, name: "Hero" }));
+  let outcome: { kind: string } | null = null;
+  for (let round = 0; round < 40 && !outcome; round++) {
+    const got = (await fights.act(chatId, {
+      action: "round",
+      orders: { helm: "close", engineering: "brace", command: "demand" },
+      posts,
+    })) as { fight: { outcome: { kind: string } | null } };
+    outcome = got.fight.outcome;
+  }
+  assert.ok(outcome, "the fight ends");
+  const after = await meta(chatId);
+  assert.equal(await gameFightOn(db, chatId, after), false);
+  const ship = shipsFromMetadata(after).find((each) => each.id === "brig")!;
+  const fought = (after.gameShipFight as { fight: { ships: Array<{ id: string; hull: number }> } }).fight;
+  assert.equal(ship.hull, fought.ships.find((each) => each.id === "brig")!.hull, "no regen after the fight");
+  const lines = (after.gameActsPending as { lines: string[] }).lines;
+  assert.equal(lines.length, 1, lines.join(" | "));
+  if (outcome!.kind === "won") {
+    assert.ok(
+      shipsFromMetadata(after).some((each) => each.id.startsWith("prize-")),
+      "the prize joins the company",
+    );
+    assert.match(lines[0]!, /prize/);
+  }
+  if (outcome!.kind === "boarding" || outcome!.kind === "crippled") {
+    const last = (await chats.listMessages(chatId)).at(-1)!;
+    assert.match(last.content, /\[foes: \d+ pirate boarders\]\n\[state: combat\]/);
+  }
+
+  // Yielding costs money, never a life, and the fight closes.
+  const second = await game([brig]);
+  const turn = (await chats.createMessage({
+    chatId: second,
+    role: "assistant",
+    characterId: null,
+    content: "[vessels: 2 navy frigates]\n[state: combat]",
+  }))!;
+  await fights.act(second, { action: "start", messageId: turn.id });
+  const yielded = (await fights.act(second, { action: "round", orders: { command: "yield" }, posts })) as {
+    fight: { outcome: { kind: string } };
+  };
+  assert.equal(yielded.fight.outcome.kind, "yielded");
+  const yieldLine = ((await meta(second)).gameActsPending as { lines: string[] }).lines[0]!;
+  assert.match(yieldLine, /tow .* to port/);
+  assert.match(yieldLine, /nobody is killed/);
+  assert.deepEqual(await fights.act(second, { action: "close" }), { closed: true });
+  assert.equal((await meta(second)).gameShipFight?.closed, true);
+  // the same turn never starts it again, and says it is done
+  assert.ok((await fights.act(second, { action: "start", messageId: turn.id })) instanceof GameRouteRefusal);
+  assert.equal(((await fights.view(second, turn.id)) as { done: boolean }).done, true);
+
+  // A crippled ship can't fight: no offer.
+  const third = await game([{ ...brig, hull: 0 }]);
+  const again = (await chats.createMessage({
+    chatId: third,
+    role: "assistant",
+    characterId: null,
+    content: "[vessels: a cutter]",
+  }))!;
+  assert.equal(((await fights.view(third, again.id)) as { offer: unknown }).offer, null);
+  // Upgrades are researched in a settlement and built at a port: neither is possible out at sea.
+  const { createGameShips } = await import("../../../packages/server/src/services/game/game-ships.service.js");
+  const shipsService = createGameShips(db);
+  const atSea = await shipsService.act(third, { action: "research", upgrade: "guns" });
+  assert.ok(atSea instanceof GameRouteRefusal && /settlement/.test(JSON.stringify(atSea.body)));
+  const noPort = await shipsService.act(third, { action: "build", shipId: "brig", upgrade: "guns" });
+  assert.ok(noPort instanceof GameRouteRefusal && /port/.test(JSON.stringify(noPort.body)));
+  const shown = (await shipsService.view(third)) as { research: Array<{ id: string; known: boolean }> };
+  assert.equal(shown.research.length, 7);
+  const deckShown = (await shipsService.view(third)) as { ships: Array<{ deck: { names: string[] } }> };
+  assert.ok(deckShown.ships[0]!.deck.names.includes("Captain's cabin"));
+
+  // Beds aboard: the server shows who sleeps where, moves one person and places everybody automatically.
+  const { createGameBerths } = await import("../../../packages/server/src/services/game/game-berths.service.js");
+  const beds = createGameBerths(db);
+  const bunks = await game([brig]);
+  await chats.patchMetadata(bunks, {
+    gameReserves: [
+      { id: "npc:bo", name: "Bo", post: { kind: "camp" } },
+      { id: "npc:cy", name: "Cy", post: { kind: "camp" } },
+    ],
+  });
+  type Shown = { lodgings: Array<{ id: string; kind: string; people: Array<{ name: string; bed: string }> }> };
+  const aboard = (await beds.view(bunks)) as Shown;
+  assert.equal(aboard.lodgings[0]?.kind, "ship");
+  assert.ok(["Hero", "Bo", "Cy"].every((name) => aboard.lodgings[0]!.people.some((one) => one.name === name)));
+  const moved = (await beds.act(bunks, {
+    action: "move",
+    lodging: "ship:brig",
+    name: "Bo",
+    space: "ship:brig",
+    room: "captain",
+  })) as Shown;
+  assert.ok(moved.lodgings);
+  assert.deepEqual(((await meta(bunks)).gameBerths as Record<string, Record<string, string[]>>)["ship:brig"]!.captain, [
+    "Bo",
+  ]);
+  const full = await beds.act(bunks, {
+    action: "move",
+    lodging: "ship:brig",
+    name: "Cy",
+    space: "ship:brig",
+    room: "nope",
+  });
+  assert.ok(full instanceof GameRouteRefusal);
+  const auto = (await beds.act(bunks, { action: "auto", lodging: "ship:brig" })) as Shown;
+  assert.ok(auto.lodgings[0]!.people.every((one) => one.bed !== "none"));
+} finally {
+  await closeDB();
+  rmSync(dir, { recursive: true, force: true });
+}
+console.log("ship fight regression passed");

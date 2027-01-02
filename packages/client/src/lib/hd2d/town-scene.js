@@ -217,7 +217,7 @@ function mats0(day, season) {
     lead: P(0x5a6070, { metal: .5, rough: .4 }), copper: P(0x6a9f8a, { metal: .25, rough: .6 }), gold: P(0xd8a840, { metal: .7, rough: .35 }),
     stained: (() => { const m = T('stained', { emissive: 0xffffff, ei: day ? .55 : 1.5, rough: .3, color: 0x9098a8 }); m.emissiveMap = m.map; return m; })(),
     floor: seeThrough(new THREE.MeshStandardMaterial({ map: tex('m/floor_wood'), color: 0xa88a72, roughness: .9 })), fl_r: P(0xc8403a), fl_y: P(0xe8c040), fl_w: P(0xf0ece0), fl_p: P(0xb070c0), fl_g: P(0x4a7a38, { rough: 1 }),
-    dust: P(0xb39a78), ice: P(0xdcecff, { rough: .2, metal: .1 }), flags: T('pave', { color: snow ? 0xe8ecf2 : 0xc8c4bc }), path: T('path', { rough: 1, color: snow ? 0xe8ecf2 : 0xffffff }), soil: T(snow ? 'snow' : 'dirt', { rough: 1, color: snow ? 0xffffff : 0xb8a898 }), spoil: T('dirt', { rough: 1, color: 0x8c847c }), boat_b: P(0x5a88b8), boat_r: P(0xb85a44), boat_g: P(0x5a9a68), boat_w: P(0xe8e2d4), boat_in: T('floor_wood', { color: 0xd8b890 }),
+    dust: P(0xb39a78), ice: P(0xdcecff, { rough: .2, metal: .1 }), flags: T('pave', { color: snow ? 0xe8ecf2 : 0xc8c4bc }), path: T('path', { rough: 1, color: snow ? 0xe8ecf2 : 0xffffff }), soil: T(snow ? 'snow' : 'dirt', { rough: 1, color: snow ? 0xe6e9ef : 0xb8a898 }), spoil: T('dirt', { rough: 1, color: 0x8c847c }), boat_b: P(0x5a88b8), boat_r: P(0xb85a44), boat_g: P(0x5a9a68), boat_w: P(0xe8e2d4), boat_in: T('floor_wood', { color: 0xd8b890 }),
     net: (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#5a4a3a'; for (let i = 0; i < 32; i += 4) { g.fillRect(i, 0, 1, 32); g.fillRect(0, i, 32, 1); }
       const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return seeThrough(new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, roughness: 1 }), false, false); })(),
   };
@@ -2593,7 +2593,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     pool.forEach((pl, i) => { const o = i < SHADOWED ? slot[i] : rest[i - SHADOWED]; if (!o) { pl.intensity = 0; pl.userData.base = 0; pl.userData.lamp = null; return; }
       const moved = pl.userData.lamp !== o.L; pl.userData.lamp = o.L;
       pl.position.set(o.L.x, o.L.y, o.L.z); pl.color.setHex(o.L.color); pl.distance = o.L.dist; if (pl.castShadow && moved) { pl.shadow.camera.far = Math.max(1.5, o.L.dist); pl.shadow.camera.updateProjectionMatrix(); pl.shadow.needsUpdate = true; } pl.userData.base = o.L.power; pl.userData.seed = (o.L.x * 13.1 + o.L.z * 7.7) % 6.28; }); };
-  const partyLight = new THREE.PointLight(0xffe2c0, day ? .6 : 1.6, 4.2, 1.6); scene.add(partyLight);
+  const partyLight = new THREE.PointLight(0xffe2c0, day ? (S.season === 'winter' ? .15 : .6) : 1.6, 4.2, 1.6);   // on fresh snow by day the party's light made a white blotch round them (space playtest 2027-01-02) scene.add(partyLight);
 
   yield;
   // ---------- walking ----------
@@ -2852,8 +2852,15 @@ function* raiseWorld(spec, day, season, arriveAt) {
       const pl = PL.find((q) => q.hid === id); for (const q of [...here, ...due]) if (q.brief) q.doing = pl?.kind === 'shop' ? 'shopping' : pl?.kind === 'inn' ? 'tavern' : pl?.kind === 'temple' ? 'pray' : 'visit';
       if (pl?.kind === 'school' || pl?.kind === 'temple') { const pupils = here.filter((q) => q.doing === 'lessons'), clerk = here.find((q) => q.staff); if (clerk && pupils.length) clerk.doing = 'lessons'; }
       return { here, due }; };
+    // the customers of one of the party's own businesses (they keep no rounds of their own there): townsfolk who are out
+    // and about, the same ones each visit of a day, with the business's hired hands behind the counter
+    const visitors = (h, count, doing, hands = 0) => { if (!F3 || !(count + hands)) return null; const key = [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, seed | 0), here = [], used = new Set();
+      const pickOne = (k) => { for (let t = 0; t < n; t++) { const i = (key + (k + t) * 7919) % n; if (used.has(i) || P_role[i] === 2 || st[i] === ST_IN) continue; used.add(i); return i; } return -1; };
+      for (let k = 0; k < hands; k++) { const i = pickOne(k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: k ? 'clerk' : 'keeper', doing: 'work', staff: true, lives: false, brief: false }); }
+      for (let k = 0; k < count; k++) { const i = pickOne(hands + k); if (i >= 0) here.push({ i, who: F3.who(i), seed: seed * 977 + i, kid: false, job: P_job[i], doing, staff: false, lives: false, brief: false }); }
+      return { here, due: [] }; };
     const stats = () => { const o = {}; for (let i = 0; i < n; i++) { const k = (plan[i]?.doing ?? '?') + (st[i] === ST_IN ? '' : st[i] === ST_WALK ? ':walk' : ':out'); o[k] = (o[k] ?? 0) + 1; } return o; };
-    return { troubleAt, inside, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
+    return { troubleAt, inside, visitors, settle, stats, get n() { return n; }, residents, update, mesh, ax, ay, get outside() { return outside; }, st, dest, at0, PL, want, field, cellOf, nearest, pastimes: PT, extras, seats: seatsAt, HOUSES };
   })();
   // a scavenging party pinned down in the ruins: a few of the dead close round it, between it and whoever comes to help
   if (HOLD && !ED && !opts.mood && crowd.troubleAt) { const [tx, ty] = crowd.troubleAt, r2 = rngOf(seed * 613 + (S.dayNo ?? 0));
@@ -2956,7 +2963,7 @@ function tickGuests(H, walk, dt) { H.guests ??= []; if (!guests.list.length && !
     C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 5), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }); }
 function turnGuest(C, to, k) { const dx = to.x - C.pos.x, dy = to.y - C.pos.y; C.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; if (C.body) { const by = Math.atan2(dx, dy) - C.body.turn; C.body.turn += Math.atan2(Math.sin(by), Math.cos(by)) * k; } }
 /** The one of them the party stands by. */
-function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of H?.guests || []) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
+function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of [...(H?.guests || []), ...(H?.staff || [])]) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
 function dressVenues(W) {
   if (W.fronts) { W.fronts.traverse((o) => o.geometry?.dispose?.()); W.fronts.removeFromParent(); W.fronts = null; }
   if (!venues.size && !company.rooms.size) return;
@@ -3418,7 +3425,10 @@ function wxTick(W, L, dt) { const day = W.day, fog = MS.fog;
   MS.background = wxSky;
   { const d0 = 13 * zEff; fog.near = d0 + (fog.near - d0) * WX.fogN - (WX.near || 0); fog.far = d0 + (fog.far - d0) * WX.fogF; }   // measured past the party; only a thick haze (near) starts in front of it
   if (W.sun.userData.i0 === undefined) W.sun.userData.i0 = W.sun.intensity; W.sun.intensity = W.sun.userData.i0 * (day ? WX.sun : 1);
+  // no hard sun shadows under cloud (space playtest 2027-01-01: an ice colony under cloud cast crisp noon shadows)
+  if (W.sun.userData.sh0 === undefined) W.sun.userData.sh0 = W.sun.castShadow; W.sun.castShadow = W.sun.userData.sh0 && !(day && WX.sun <= .55);
   let ex = day ? WX.dim : 1 - (1 - WX.dim) * .5;
+  if (day && S.season === 'winter' && WX.sun > .55) ex *= .78;   // fresh snow under a clear noon sun glared white over the figures (space playtest 2027-01-02)
   if (heatPass) { heatU.uHeat.value = WX.heat && day ? 1 : 0; heatU.uT.value = clock; heatPass.enabled = heatU.uHeat.value > 0; }
   if (WX.flash) { wxNext -= dt; if (wxNext <= 0) { wxFlash = .16; wxNext = 3 + Math.random() * 9; if (!WX.space) wxStrike(W, L); } if (wxFlash > 0) { wxFlash -= dt; ex *= 1 + 2.6 * Math.max(0, wxFlash) / .16; } }
   if (WX.pulse) ex *= 1 + .02 * alert;
@@ -3641,8 +3651,32 @@ function planOf(name, o) { return PLANNERS[(name === 'parish' && !(XK && XK.name
 /** The people of the building the party is in, at this hour. */
 function fillRoom() { IN.folk?.dispose(); if (IN.folk?.group) IN.I.scene.remove(IN.folk.group); IN.folk = null; IN.hour = S.hour;
   if (lived.has(doorKey(IN.h))) return;   // the story says who is in its own houses: strangers sat about a murdered professor's study
-  const list = world.crowd?.inside?.(IN.h); if (!list || !(list.here.length + list.due.length)) return;
-  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: XK?.folk === 'korean' || XK?.folk === 'japanese' ? XK.folk : opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones }); }
+  for (const C of [...(IN.staff || [])]) dropStaff(C);
+  const own = IN.h?.owned ? company.rooms.get(doorKey(IN.h)) : null, staff = own?.trade && OWN_BUSY(S.hour) > 0 ? (own.staff || []).filter((m) => m?.sheet && !guests.list.some((g) => g.name === m.name)).slice(0, 6) : [];
+  const list = (world.crowd?.inside?.(IN.h) ?? ownCustomers(IN.h)) || (staff.length ? { here: [], due: [] } : null); if (!list || !(list.here.length + list.due.length + staff.length)) return;
+  IN.folk = peopleIndoors(IN.I, IN.W, { people: list.here, waiting: list.due, set: XK?.folk === 'korean' || XK?.folk === 'japanese' ? XK.folk : opts.kit || 'medieval', seed: S.seed * 31 + Math.floor((IN.h.door?.[0] ?? 0) * 7 + (IN.h.door?.[1] ?? 0) * 131), evening: S.hour >= 18, tones: opts.tones, keep: staff.map((m) => m.job) });
+  placeStaff(staff, IN.folk.kept || [], own?.trade); }
+/** The company's own people working the business: drawn as their own figures at the counter, the stove or the door, where
+ *  E speaks to them like anyone the story names. Whoever finds no such spot stands on some free bit of floor. */
+/** what a company member does at their post, by the business's trade: a life skill's work loop (work.js) or a plain doing */
+const CRAFT_AT = { tavern: 'cooking', food: 'cooking', bathhouse: 'cooking', brewery: 'cooking', apothecary: 'medicine', smithy: 'smithing', outfitter: 'tailoring', enchanter: 'enchanting' };
+const staffJob = (job, trade, at) => (job === 'guard' ? 'armsfold' : job === 'cook' && at?.kind !== 'floor' ? CRAFT_AT[trade] ?? 'trading' : 'trading');
+function placeStaff(staff, kept, trade) { IN.staff = []; const W = IN.W, free = (IN.folk?.spots || []).filter((s) => s.f === 0 && s.kind === 'floor' && s.busy < 0);
+  staff.forEach((m, k) => { const at = kept[k] ?? free.shift(); if (!at) return; if (!kept[k]) at.busy = 1e9;
+    const C = Object.assign(W.figure(), { name: m.name, staffAt: at }); setFigureSheet(C, m.sheet); C.pos.set(at.x, at.z); C.last.copy(C.pos); C.f = at.f; IN.staff.push(C); if (C.body) C.body.job = staffJob(m.job, trade, at);
+    const turn = m.job === 'guard' ? 0 : at.turn; turnGuest(C, { x: at.x + Math.sin(turn) * 9, y: at.z + Math.cos(turn) * 9 }, 1); }); }   // a guard watches the street door
+function dropStaff(C) { IN.staff.splice(IN.staff.indexOf(C), 1); if (C.staffAt) C.staffAt.busy = -1; C.m.removeFromParent(); C.sh.removeFromParent(); dropFigure(C); C.m.geometry.dispose(); C.m.material.dispose(); C.sh.geometry.dispose(); C.sh.material.dispose(); }
+function tickStaff(dt) { const W = IN.W; (IN.staff || []).forEach((C, i) => { C.m.visible = C.sh.visible = C.f === W.f;
+  C.m.position.set(C.pos.x, C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 11), C.pos.y + .05); C.sh.position.set(C.pos.x, .012, C.pos.y + .07); }); }
+/** Who is in one of the party's own businesses at this hour: a share of the customers it served on its last day open,
+ *  most at midday and in the evening, none in the small hours; its hired hands while it is open. */
+/** what customers of a trade come in to do, where it isn't eating and drinking or shopping (indoors.js wants) */
+const CUSTOMER_DOING = { bathhouse: 'bathe', gaming: 'gaming', stable: 'stable' };
+const EATERIES = new Set(['tavern', 'food', 'brewery', 'bathhouse', 'gaming', 'escort']);
+const OWN_BUSY = (h) => (h < 7 || h >= 23 ? 0 : (h >= 11.5 && h < 14) || (h >= 18 && h < 22) ? .4 : .15);
+function ownCustomers(h) { const own = h?.owned ? company.rooms.get(doorKey(h)) : null; if (!own?.trade) return null;
+  const busy = OWN_BUSY(S.hour), open = busy > 0, count = Math.min(18, Math.round((own.served || 0) * busy));
+  return world.crowd?.visitors?.(h, count, CUSTOMER_DOING[own.trade] ?? (EATERIES.has(own.trade) ? 'tavern' : 'shopping'), open ? Math.min(3, own.hands || 0) : 0) ?? null; }
 /** Who stands or sits next to the party in a room: E speaks to them. */
 function talkIndoors() { const met = guestNear(IN, IN?.W); if (met) return { ...met, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null }; const L = IN?.W.lead?.pos, q = L && IN.folk?.nearest(L.x, L.y); return q ? { kind: q.person.kid ? 'child' : 'indoors', looks: lookWords(q.look) ?? undefined, job: q.person.job, doing: q.asleep ? 'sleep' : q.person.doing, staff: q.person.staff, lives: q.person.lives, where: NM(IN.W.roomName()[0]) || null, building: IN.h.door ? doorInfo(IN.h).label : null } : null; }
 const DOOR_STATE = new Map();   // per building: picked locks and doors the party left open (interior3d addLeaf)
@@ -3664,7 +3698,7 @@ function enterHouse(h, o = {}) {
   const W = makeWalk(I, PARTY_FIGURES.map((n) => charTex[n]), { blob, sheets: partySheets, day: S.day, unlocked, lockSkill: () => opts.lockSkill?.() ?? 0, onDoor: (ev) => opts.onDoor?.({ ...ev, building: doorInfo(h) }) });
   if (!(o.cellar && W.enterCellar())) W.enter(); $('sky').hidden = true; IN = { I, W, h, pl, zEff: 1.28, outAt: [world.lead.pos.x, world.lead.pos.y] }; keys.clear(); fillRoom(); opts.onEnter?.(doorInfo(h));
   makeComposer(I.scene); inTick(0, true); $('fade').style.opacity = 0; return IN; }
-function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
+function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellarAt; for (const C of [...(IN.guests || [])]) dropGuest(IN, C); for (const C of [...(IN.staff || [])]) dropStaff(C); IN.folk?.dispose(); W.dispose(); IN = null; keys.clear();
   // back on the street just outside the door (or up the cellar steps beside the flaps), facing away from it
   const L = world.lead, [ix, iy] = inward(h), ax = -ix, ay = -iy, n = 1, o = fromCellar ? h.cellarAt : h.door, od = fromCellar ? .4 : .35;
   L.pos.set(o[0] + ax / n * od, o[1] + ay / n * od); L.queue = []; world.trail = []; setBeside(ax / n * .3, ay / n * .3);
@@ -3675,7 +3709,7 @@ function leaveHouse() { const { h, W } = IN, fromCellar = W.f === -1 && h.cellar
   opts.onExit?.(); }
 function inTick(dt, force) { const { W } = IN; let vx = 0, vy = 0; for (const k of keys) { vx += DIRS[k][0]; vy += DIRS[k][1]; }
   if (Math.abs(((S.hour - (IN.hour ?? S.hour) + 36) % 24) - 12) > .75 && world.crowd?.inside) { world.crowd.settle(S.hour); fillRoom(); }
-  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
+  W.tick(dt, [vx, vy]); tickGuests(IN, W, dt); tickStaff(dt); IN.folk?.tick(dt, W.party.map((C) => C.pos)); $('fade').style.opacity = W.fade;
   if (W.prompt) showPrompt([['stairsUp', null, 'KeyW'], ['stairsDown', null, 'KeyS']]); else if (W.hint) showPrompt([W.hint.door ? [W.picking ? 'doorPicking' : W.hint.door.locked ? 'doorLocked' : W.hint.door.open ? 'doorShut' : 'doorOpen', W.hint.door.room, W.picking ? null : 'KeyE'] : ['hatch', null, 'KeyE']]); else if (W.picking) showPrompt([['doorPicking', W.picking.D.room, null]]); else if (talkTurn()) promptTalk(talkIndoors());
   const [rn, ln] = W.roomName(), key = rn + ln; if (key !== IN.lastRoom) { IN.lastRoom = key; $('where').innerHTML = `${rn || '…'}<small>${ln}</small>`; }
   cam.position.lerp(W.camGoal(IN.zEff), force ? 1 : Math.min(1, dt * 5)); W.lookAt(cam, IN.zEff);
@@ -3745,6 +3779,6 @@ const api = {
     ringGen++; if (IN) { IN.guests?.forEach(dropFigure); try { IN.W.dispose(); } catch {} IN = null; } for (const W of worlds.values()) dispose(W); worlds.clear(); if (world && world.root && world.root.parent) dispose(world); world = null;
     composer?.dispose?.(); renderer.dispose(); renderer.forceContextLoss?.(); renderer.domElement.remove(); alertGlow.remove(); host.querySelectorAll('[data-h2]').forEach((e) => e.remove()); },
 };
-if (opts.debug) window.__hd2d = api;
+if (opts.debug) { window.__hd2d = api; window.__hd2dDoors = { list: () => doorsHere().filter((q) => q?.door).map((q) => ({ key: doorKey(q), owned: !!q.owned })), enter: (key) => { const h = doorsHere().find((q) => q?.door && doorKey(q) === key); return !!(h && enterHouse(h)); }, staff: () => (IN?.staff || []).map((C) => ({ name: C.name, x: +C.pos.x.toFixed(2), z: +C.pos.y.toFixed(2), kind: C.staffAt?.kind, f: C.f, png: !!C.png, body: !!C.body })) }; }   // review stills: into a building by its door key
 return api;
 }

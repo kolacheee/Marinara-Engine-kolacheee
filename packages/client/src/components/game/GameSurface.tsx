@@ -93,6 +93,7 @@ import {
   GAME_COMPANY_MAX,
   GAME_PARTY_SIZE,
   gameCampRoom,
+  gameCampSize,
   gameReservesFromMetadata,
   gameLoyaltyBook,
   gameLoyaltyOf,
@@ -151,6 +152,7 @@ import {
 } from "react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
+import { shipFightAsked, shipFightHeld } from "./ships/ship-fight-gate";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { getMapId, useGameModeStore } from "../../stores/game-mode.store";
@@ -1875,6 +1877,8 @@ const AvatarStage = lazy(async () => {
 
 // Only a game a person runs opens them.
 const GameDmPanel = lazy(async () => ({ default: (await import("./GameDmPanel")).GameDmPanel }));
+// (the gate is small and eager; the screen loads when a fight between ships starts)
+const GameShipFight = lazy(async () => ({ default: (await import("./ships/GameShipFight")).GameShipFight }));
 const GameDmScreen = lazy(async () => ({ default: (await import("./GameDmScreen")).GameDmScreen }));
 const GameSessionHistory = lazy(async () => {
   const module = await import("./GameSessionHistory");
@@ -3504,6 +3508,11 @@ function GameSurfaceComponent({
   queuedCombatGenerationRef.current = queuedCombatGeneration;
   /** How the player chose to fight the fight that message starts, and what they could choose from. */
   const [fightStylePick, setFightStylePick] = useState<{ messageId: string; style: GameCombatStyle } | null>(null);
+  // A fight between ships (ships/GameShipFight.tsx) opens in front of every mode's own fight start: the turn it came
+  // from, and the turn a ship fight handed back to the mode because the server found none in it.
+  const [shipFightAt, setShipFightAt] = useState<string | null>(null);
+  const shipFightSkipRef = useRef<string | null>(null);
+  const shipFightDoneRef = useRef<string | null>(null);
   const fightStyleChoicesRef = useRef<GameCombatStyle[]>([]);
   const [combatGenerationPending, setCombatGenerationPending] = useState(false);
   const [combatGenerationError, setCombatGenerationError] = useState<string | null>(null);
@@ -5951,14 +5960,15 @@ function GameSurfaceComponent({
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
     weatherMsgRef.current = latestAssistantMsg.id;
-    // out in space, a storm the story tells moves the weather even with no scene model to read it
-    const inSpace = (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space";
-    const told = inSpace ? toldSpaceWeather(latestAssistantMsg.content) : null;
-    updateWeather.mutate(
-      told
-        ? { chatId: activeChatId, action: "set", type: told, location: gameSnapshot?.location ?? "" }
-        : { chatId: activeChatId, action, location: gameSnapshot?.location ?? "" },
-    );
+    // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
+    // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
+    const told = toldSpaceWeather(latestAssistantMsg.content);
+    updateWeather.mutate({
+      chatId: activeChatId,
+      action,
+      location: gameSnapshot?.location ?? "",
+      ...(told ? { spaceTold: told } : {}),
+    });
   }, [
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,
@@ -7909,6 +7919,10 @@ function GameSurfaceComponent({
 
   const chatMetaRef = useRef(chatMeta);
   chatMetaRef.current = chatMeta;
+  // the ship fight on screen: the one a turn just started, or one a reload found still open
+  const shipFightHeldAt = shipFightHeld(chatMeta);
+  const shipFightOpen =
+    shipFightAt ?? (shipFightHeldAt && shipFightHeldAt !== shipFightDoneRef.current ? shipFightHeldAt : null);
   /**
    * Goes on from the player's unanswered turn. The page can lose sight of a reply that the server still writes or has
    * saved by now: asking for another one played a round of the fight that nobody asked for.
@@ -11663,6 +11677,18 @@ function GameSurfaceComponent({
       // frame — same-frame double calls (a package spamming requestCombat, #5094)
       // all read false. The ref flips synchronously and clears with the request.
       if (combatGenerationPending || combatGenerationInFlightRef.current) return;
+      // Ships against ships: the one ship fight screen takes it, whatever the mode; boarding then starts the mode's fight.
+      if (
+        shipFightSkipRef.current !== messageId &&
+        shipFightAsked(
+          latestAssistantMsgRef.current?.id === messageId ? latestAssistantMsgRef.current.content : undefined,
+          chatMetaRef.current,
+        )
+      ) {
+        setQueuedCombatGeneration(null);
+        if (shipFightDoneRef.current !== messageId) setShipFightAt(messageId);
+        return;
+      }
       // A combat style that sets up its own encounter takes the fight here (#8109): the
       // generation pass below is skipped, and the style's isActive keeps the fight on screen.
       // One start per message, guarded like the pass below (#5094); see offerCombatStart.
@@ -16549,7 +16575,7 @@ function GameSurfaceComponent({
       companyMax: GAME_COMPANY_MAX,
       reserves,
       movable: new Set(partyMembers.filter((member) => member.canRemove).map((member) => member.id)),
-      campFull: !gameCampRoom(gameReservesFromMetadata(chatMeta)),
+      campFull: !gameCampRoom(gameReservesFromMetadata(chatMeta), gameCampSize(chatMeta)),
       lockedWhy: combatUiActive ? ("fighting" as const) : undefined,
       locked: moveGameRoster.isPending || isStreaming || combatUiActive || combatGenerationPending,
       onMove: (move: { rest?: string; call?: string }) => moveGameRoster.mutate({ chatId: activeChatId, ...move }),
@@ -16801,7 +16827,12 @@ function GameSurfaceComponent({
       >
         {/* QC Nov 22 AX1: screen readers hear "Writing a reply…" on a long turn, then "… replied" from the announcer. */}
         <ReplyWritingStatus streaming={isStreaming} name={null} />
-        <GameTransitionManager gameState={gameState} location={gameSnapshot?.location ?? null}>
+        {/* (on the world map the party is seen travelling: a black card over it hid the whole flight, space playtest,
+            2027-01-01) */}
+        <GameTransitionManager
+          gameState={gameState}
+          location={overworldShown && !townShown ? null : (gameSnapshot?.location ?? null)}
+        >
           <DirectionEngine
             directions={activeDirections}
             backgroundUrl={displayedBackground ?? undefined}
@@ -17033,8 +17064,9 @@ function GameSurfaceComponent({
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
                         // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
                         partyInSpace:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
-                          "space",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space",
+                        partyIceWorld:
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "ice",
                         weatherEffects: weatherEffectsEnabled,
                         // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
                         skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
@@ -17071,6 +17103,7 @@ function GameSurfaceComponent({
                               spots={worldTownHd2dSpotsFromMetadata(chatMeta)}
                               partyWeather={view.partyWeather}
                               partyInSpace={view.partyInSpace}
+                              partyIceWorld={view.partyIceWorld}
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
@@ -18607,6 +18640,33 @@ function GameSurfaceComponent({
           </>
         )}
       </div>
+      {shipFightOpen && activeChatId
+        ? createPortal(
+            <Suspense fallback={null}>
+              <GameShipFight
+                key={`${activeChatId}:${shipFightOpen}`}
+                chatId={activeChatId}
+                messageId={shipFightOpen}
+                onFallback={() => {
+                  const id = shipFightAt;
+                  setShipFightAt(null);
+                  if (!id) return;
+                  shipFightSkipRef.current = id;
+                  generateCombatRef.current(id, true);
+                }}
+                onDone={(deckFight) => {
+                  shipFightDoneRef.current = shipFightOpen;
+                  setShipFightAt(null);
+                  // the deck fight's turn, written by the Engine, starts the mode's own fight when it arrives
+                  void invalidateChatMessages(queryClient, activeChatId);
+                  void queryClient.invalidateQueries({ queryKey: ["chats"] });
+                  if (!deckFight) transitionGameState.mutate({ chatId: activeChatId, newState: "exploration" });
+                }}
+              />
+            </Suspense>,
+            document.body,
+          )
+        : null}
       {dmScreenOpen &&
         dmScreen &&
         activeChatId &&

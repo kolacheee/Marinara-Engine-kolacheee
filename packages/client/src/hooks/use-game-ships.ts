@@ -1,0 +1,75 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ShipDeck } from "@marinara-engine/shared";
+import { api } from "../lib/api-client";
+
+/** One ship the company owns, as the server shows it (server game-ships.service.ts). */
+export interface GameShipView {
+  id: string;
+  item: string;
+  name: string;
+  called: string;
+  hullClass: string;
+  size: number;
+  line: string;
+  hull: number;
+  maxHull: number;
+  state: "sound" | "damaged" | "limping" | "crippled";
+  down: string[];
+  mounts: number;
+  gun: string;
+  crew: number;
+  beds: number;
+  rooms: number;
+  cargo: number;
+  slots: number;
+  /** What a dealer here pays for it, when the party is at a port it can sail to. */
+  sell?: number;
+  sellSaid?: string;
+  /** What a shipyard here asks to make it whole, when it is at a port and damaged. */
+  yard?: number;
+  yardSaid?: string;
+  /** The material repair takes, and how much of it the bags hold. */
+  mends: string;
+  mendsHeld: number;
+  slotsFree: number;
+  /** The deck below, walked like a building's rooms. */
+  deck: ShipDeck;
+  /** Every upgrade, with what building the next rank takes, or why it can't be built. */
+  upgrades: Array<{
+    id: string;
+    name: string;
+    gives: string;
+    rank: number;
+    max: number;
+    materials?: number;
+    hours?: number;
+    refused?: "not-researched" | "maxed" | "no-slot" | "too-small";
+  }>;
+}
+export interface GameShipsView {
+  port: { id: string; name: string } | null;
+  reason?: string;
+  research: Array<{ id: string; name: string; gives: string; level: number; known: boolean }>;
+  ships: GameShipView[];
+}
+
+export function useGameShips(chatId: string | null | undefined) {
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: ["game-ships", chatId],
+    queryFn: () => api.get<GameShipsView>(`/game/roster/ships?chatId=${encodeURIComponent(chatId!)}`),
+    enabled: !!chatId,
+    refetchInterval: 20_000,
+  });
+  const change = useMutation({
+    mutationFn: (change: Record<string, unknown>) => api.post("/game/roster/ships", { chatId, change }),
+    onSuccess: async () => {
+      await Promise.all(
+        ["game-ships", "game-company", "game-inventory", "chats", "game"].map((key) =>
+          client.invalidateQueries({ queryKey: key === "chats" || key === "game" ? [key] : [key, chatId] }),
+        ),
+      );
+    },
+  });
+  return { ...query, change };
+}

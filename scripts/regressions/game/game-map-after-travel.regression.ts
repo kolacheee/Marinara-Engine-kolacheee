@@ -59,5 +59,15 @@ assert.equal(back.gameMap.name, "Bentbridge");
 assert.equal(back.gameMaps.length, 2);
 assert.equal(back.gameMap.nodes.length, 2, "the first town's map is as it was left");
 
+// A map the setup gave a longer name than its settlement's is that settlement's all the same.
+const long = { ...map, name: "Bentbridge Habitat" };
+const held = { gameMap: long, gameMaps: [long], activeGameMapId: "m1" };
+const away = gameMapMetaAfterTravel(held, "Mile Forty", settlements) as Out;
+assert.equal(away.gameMap.name, "Mile Forty");
+const home = gameMapMetaAfterTravel(away, "Bentbridge", settlements) as Out;
+assert.equal(home.gameMap.name, "Bentbridge Habitat");
+assert.equal(home.gameMaps.length, 2);
+assert.equal(home.gameMap.nodes.length, 2);
+
 assert.deepEqual(gameMapMetaAfterTravel({}, "Anywhere"), {}, "a game without a map keeps none");
 console.log("The place map follows the party's travels.");

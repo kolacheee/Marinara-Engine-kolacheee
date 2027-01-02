@@ -45,15 +45,20 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
       fragmentShader: `varying vec3 vWP; uniform sampler2D uMask; uniform vec2 uWorld; uniform float uTime, uFlash; uniform vec3 uA, uB; ${CLOUD_GLSL}
         void main(){
           vec2 tc = floor(vWP.xz * 16.), tp = (tc + .5) / 16.; float by = bayer4(tc);
-          float m = texture2D(uMask, tp / uWorld).${channel};
+          // the mask read through the same wide sway as the nebula's own (space.js warp), so the weather's patch has bays and
+          // capes rather than the straight sides of its map block (recheck 2027-01-02: a long slanted edge by Veldrassol)
+          vec2 sw = tp + (vec2(vn(tp * .21), vn(tp * .21 + 41.)) - .5) * 3.4 + (vec2(vn(tp * .06 + 7.), vn(tp * .06 + 83.)) - .5) * 9.;
+          float m = texture2D(uMask, sw / uWorld).${channel};
           if (m < .02) discard;
           vec2 q = tp * ${scale.toFixed(3)} + vec2(uTime * ${speed.toFixed(3)}, uTime * ${(speed * .4).toFixed(3)}) + ${seed.toFixed(1)};
           float w = fbm(q * .5), d = fbm(q + vec2(w * 2.1, -w * 1.6));
           float dens = d + m * .3 - .2 + (by - .5) * .12;   // the noise shapes the masses; the mask only fades them out at the patch's edge
           if (dens < ${th.toFixed(2)}) discard;
+          // the mask's edge ragged by the noise, or a sheet ends in one straight line where its ground stops (space playtest 2027-01-02)
+          float edge = smoothstep(.05, .5, m + (w - .5) * .5 + (by - .5) * .08); if (edge < .03) discard;
           vec3 c = mix(uA, uB, smoothstep(.45, .8, fbm(q * .7 + 31.)));
           c *= 1. + uFlash * ${flashy.toFixed(1)} * step(.55, d);
-          gl_FragColor = vec4(c, ${alpha.toFixed(2)} * smoothstep(${th.toFixed(2)}, ${(th + .12).toFixed(2)}, dens));
+          gl_FragColor = vec4(c, ${alpha.toFixed(2)} * edge * smoothstep(${th.toFixed(2)}, ${(th + .12).toFixed(2)}, dens));
         }`,
     }));
     m.rotation.x = -Math.PI / 2; m.position.set(W.UW / 2, y, W.UH / 2); m.renderOrder = 6; m.frustumCulled = false; group.add(m);
@@ -64,8 +69,8 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
   cloudSheet(2.6, mask, 'r', { colA: 0x4a46a8, colB: 0x8a80e0, alpha: .14, scale: .11, speed: .12, th: .62, seed: 11, flashy: 3 });
   // nebula surge: the nebula's own pink and teal, brighter and thicker, a little past its edge
   // (brighter and hotter than the calm nebula under it, with a second faster layer, or it reads as the nebula itself: space playtest 2027-01-01)
-  cloudSheet(2.1, mask, 'g', { colA: 0xff70d8, colB: 0x60f0e0, alpha: .34, scale: .09, speed: .09, th: .46, seed: 23, blend: THREE.AdditiveBlending });
-  cloudSheet(2.9, mask, 'g', { colA: 0xffb0f0, colB: 0xa0fff0, alpha: .16, scale: .16, speed: .2, th: .6, seed: 29, blend: THREE.AdditiveBlending });
+  cloudSheet(2.1, mask, 'g', { colA: 0xff70d8, colB: 0x60f0e0, alpha: .42, scale: .09, speed: .09, th: .46, seed: 23, blend: THREE.AdditiveBlending });
+  cloudSheet(2.9, mask, 'g', { colA: 0xffb0f0, colB: 0xa0fff0, alpha: .24, scale: .16, speed: .2, th: .6, seed: 29, blend: THREE.AdditiveBlending });
   // radiation: a thin lime haze over the belt
   cloudSheet(.9, mask2, 'r', { colA: 0x7ad040, colB: 0xa8f060, alpha: .08, scale: .1, speed: .04, th: .62, seed: 37, blend: THREE.AdditiveBlending });
 
@@ -221,12 +226,12 @@ export function build(W, { scene, sun, hemi, ambient, floorH, renderer, stars = 
           // a faint green band at the belt's edge, shimmering
           // (brighter, with a dimmer inner band, as the first one could not be seen: space playtest 2027-01-01)
           ? `float an = atan(q.y, q.x);
-             float ring = step(abs(r - .85) * uR, .07) * step(-.3, sin(an * 60. - uTime * .8));
+             float ring = step(abs(r - .85) * uR, .13) * step(-.3, sin(an * 40. - uTime * .8));
              float inner = step(abs(r - .7) * uR, .04) * step(.2, sin(an * 80. + uTime * .6));
-             a = ring * .45 + inner * .25; c = vec3(.5, 1., .4);`
+             a = ring * .65 + inner * .3; c = vec3(.5, 1., .4);`
           // lensing: thin faint rings rippling outward from the heart
           : `float an = atan(q.y, q.x), wob = .06 * sin(an * 3. + uTime * .7 + uPhase) + .03 * sin(an * 5. - uTime * .4);   // the rings warp as they go, never true circles like an orbit
-             float w = fract((r + wob * .5) * 2.5 - uTime * .2 + uPhase), px1 = .6 / uR;   // a quarter unit: four map pixels
+             float w = fract((r + wob * .5) * 2.5 - uTime * .2 + uPhase), px1 = .32 / uR;   // two map pixels wide   // a quarter unit: four map pixels
              float lead = step(1. - px1, w);                           // the wave's bright leading edge, one pixel
              float trail = step(1. - px1 * 1.5, w) * (1. - lead);       // and a short dithered fade behind it (wider read as solid bands, space playtest)
              vec2 cell = floor((vUv - .5) * px); float by = fract(cell.x / 2. + cell.y * cell.y * .75);
