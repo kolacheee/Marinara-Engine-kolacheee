@@ -1095,12 +1095,12 @@ export function resolveMessageWeatherAction(state: string, content: string): "tr
 export function toldSpaceWeather(content: string): "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing" | null {
   const text = stripGmTagsKeepReadables(content).toLowerCase();
   const kinds: Array<[RegExp, "ion_storm" | "solar_flare" | "nebula_surge" | "debris_shower" | "radiation" | "gravity_lensing"]> = [
-    [/\bion(?:ic)? (?:storm|squall|tempest|front)s?\b/g, "ion_storm"],
-    [/\b(?:solar|stellar) (?:flare|storm)s?\b|\bcoronal mass ejection\b/g, "solar_flare"],
-    [/\bnebula(?:r)? (?:surge|storm|squall)s?\b/g, "nebula_surge"],
-    [/\bdebris (?:shower|storm|rain|swarm)s?\b|\bmeteor (?:shower|storm)s?\b|\bmicrometeor(?:ite|oid)s?\b/g, "debris_shower"],
-    [/\bradiation (?:belt|storm|surge|wash|spike)s?\b/g, "radiation"],
-    [/\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b/g, "gravity_lensing"],
+    [/\bion(?:ic)? (?:storm|squall|tempest|front|wave|surge|gale)s?\b|\b(?:plasma|static|charged[- ]particle) storms?\b|\b(?:forked |violet |crackling )+arcs? (?:of [a-z]+ )?(?:slam|lash|crawl|jump|rake|spit|fork|dance)/g, "ion_storm"],
+    [/\b(?:solar|stellar) (?:flares?|storms?|wind surges?|eruptions?)\b|\bflare (?:wave|front|burst)s?\b|\bproton storms?\b|\bcoronal mass ejection\b|\bcme\b/g, "solar_flare"],
+    [/\bnebula(?:r)? (?:surge|storm|squall|swell|bloom|front)s?\b|\bthe nebula (?:thickens|surges|swells|blooms)\b|\bgas (?:surge|front|bloom)s?\b/g, "nebula_surge"],
+    [/\bdebris (?:shower|storm|rain|swarm|spray|hail)s?\b|\bmeteor(?:oid)? (?:shower|storm|swarm)s?\b|\bmicrometeor(?:ite|oid)s?\b|\b(?:rock|grit|gravel) (?:spray|hail|shower)s?\b|\b(?:rocks?|grit|gravel|pebbles) (?:pelt|pelts|hammer|hammers|rattle|rattles|drum|drums|pepper|peppers)[a-z]* (?:the|our|against the) hull\b/g, "debris_shower"],
+    [/\bradiation (?:belt|storm|surge|wash|spike|wave|burst|front)s?\b|\brad(?:iation)? storms?\b|\bdosimeters? (?:spike|spikes|scream|screams|climb|climbs)\b|\bgeiger counters? (?:roar|roars|chatter|chatters|scream|screams)\b/g, "radiation"],
+    [/\bgravitational lens(?:ing)?\b|\bgravity lens(?:ing)?\b|\b(?:starlight|the stars?) (?:bends?|warps?|smears?) (?:around|round|into)\b/g, "gravity_lensing"],
   ];
   const passing =
     /\b(?:passe[sd]|behind (?:you|them|us)|fades?|faded|clear(?:s|ed) (?:of|out)|is over|has ended|no more|left the|spent itself|spends itself|blew over|blown over|died down|dies down|dying down|ended|broke up|breaks up|eased off|eases off|subsided|subsides|gone quiet)\b/;
