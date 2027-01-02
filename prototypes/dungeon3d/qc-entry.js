@@ -32,7 +32,7 @@ if (Q.get('plan')) {
 let finds = [];
 if (Q.get('finds') === '1') {
   const st = Q.get('setting') || 'high_fantasy', genre = st.replace(/_/g, ' ').replace(/^wuxia xianxia/, 'wuxia').replace(/^the 1920s/, '1920s').replace(/^space opera/, 'sci-fi').replace(/^post apocalyptic/, 'post-apocalyptic');
-  kept = { ...kept, place: 'qc', ...S.dungeonFinds({ ...kept, place: 'qc' }, { loot: S.worldLootWords(null, genre), coin: /space|cyber/.test(st) ? 'credit' : /post_apo/.test(st) ? 'cap' : /modern|1920/.test(st) ? 'dollar' : /wuxia/.test(st) ? 'copper cash' : 'copper', traps: true }) };
+  kept = { ...kept, place: 'qc', ...S.dungeonFinds({ ...kept, place: 'qc' }, { loot: S.WORLD_STARTER_KITS.find((k) => k.id === st)?.loot || S.worldLootWords(null, genre), coin: /space|cyber/.test(st) ? 'credit' : /post_apo/.test(st) ? 'cap' : /modern|1920/.test(st) ? 'dollar' : /wuxia/.test(st) ? 'copper cash' : 'copper', traps: true }) };
   finds = kept.chests || [];
 }
 const set = S.DUNGEON_SETS.find((s) => s.id === map.set);

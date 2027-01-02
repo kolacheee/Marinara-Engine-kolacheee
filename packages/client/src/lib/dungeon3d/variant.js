@@ -35,6 +35,8 @@ const OWN_SURFACES = {   // (textures are warm already: the tints take the red o
   victorian: { wall: 'm/brick_a', floor: 'm/setts', wallTint: 0x9c9a9a, floorTint: 0x9a9894, cap: 0x222020 },
   norse: { wall: 'm/wood_v', floor: 'm/dirt', wallTint: 0x9a9c9c, floorTint: 0xb4aca0, cap: 0x2c2620, stone: { wall: 'm/stone_big', wallTint: 0x98a4aa } },
   arabian: { wall: 'm/plaster_ochre', floor: 'm/pave', wallTint: 0xf2eadc, floorTint: 0xf0e0c8, cap: 0x7a6248 },
+  japanese: { wall: 'm/plaster_white', floor: 'm/floor_wood', wallTint: 0xe8e2d6, floorTint: 0xb4b0a8, cap: 0x2a2420, stone: { wall: 'm/stone_smooth', floor: 'm/pave', wallTint: 0xb4b0a8, floorTint: 0xa8a49c } },
+  korean: { wall: 'm/plaster_cream', floor: 'm/floor_wood', wallTint: 0xece4d4, floorTint: 0xb4aca0, cap: 0x3a3430, stone: { wall: 'm/stone_block', floor: 'm/pave', wallTint: 0xb8b4ac, floorTint: 0xa8a49c } },
   pirate: { wall: 'm/board', floor: 'm/floor_wood', wallTint: 0xb8bcc0, floorTint: 0xbcbcbc, cap: 0x302820 },
 };
 
@@ -62,8 +64,8 @@ export function variantLook(look, variant, tex, setId = '') {
     case 'norse': return { ...(own ? look : tint(look, 0x8a6a4a, 0x6a5a48, .35)), amb: amb(0xa8a49c), lamp: 0xffa860 };
     case 'arabian': return { ...(own ? look : tint(look, 0xe8c890, 0xd8b080, .4)), amb: amb(0xd0c8b8, 1.05), lamp: 0xffc080 };
     case 'pirate': return { ...(own ? look : tint(look, 0x7a5a3a, 0x6a5034, .3)), amb: amb(0xa0a890), liquid: 0x1a5a6a };
-    case 'japanese': return { ...tint(look, 0xd8c8a8, 0x9a8468, .2), lamp: 0xffc890 };
-    case 'korean': return { ...tint(look, 0xe0d0b8, 0xa08a70, .2), lamp: 0xffc890 };
+    case 'japanese': return { ...(own ? look : tint(look, 0xd8c8a8, 0x9a8468, .2)), lamp: 0xffd0a0 };
+    case 'korean': return { ...(own ? look : tint(look, 0xe0d0b8, 0xa08a70, .2)), lamp: 0xffd0a0 };
     default: return look;
   }
 }
@@ -201,6 +203,28 @@ export function dressVariant(ctx) {
       if (!floor(x, y) || P(x, y) >= 0 || hash(x, y, 701) > .06) continue;
       if (!(solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1))) continue;   // against a wall, out of the way
       const g = new THREE.Group(); pieces[n++ % pieces.length](g, x, y); g.position.set(.5, 0, .5); g.rotation.y = Math.floor(hash(x, y, 702) * 4) * Math.PI / 2;
+      g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); add(g, x, y);
+    }
+  } else if (variant === 'pirate' && (ctx.cave || /^cave_/.test(map.set || ''))) {
+    // a pirate's cove: a rowboat drawn up by the water, kegs and crates of the haul, a lantern, coils of rope
+    const wood = mat(0x6a4a30), dark = mat(0x3a2a1c), hoop = mat(0x3a3a3c, { rough: .6 }), rope = mat(0xa08a60), glass = mat(0xffd8a0, { emissive: 0xffb060, glow: 1.5 });
+    const keg = (g, px, pz) => { const k = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .4, 10), wood); k.position.set(px, .2, pz); g.add(k); for (const h of [.08, .32]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.172, .014, 4, 14), hoop); r.rotation.x = Math.PI / 2; r.position.set(px, h, pz); g.add(r); } };
+    const pieces = [
+      (g) => { keg(g, -.18, 0); keg(g, .18, 0); keg(g, 0, .3); },
+      (g) => { const c = new THREE.Mesh(new THREE.BoxGeometry(.5, .36, .4), wood); c.position.y = .18; g.add(c); const c2 = new THREE.Mesh(new THREE.BoxGeometry(.36, .28, .3), dark); c2.position.set(.05, .5, 0); c2.rotation.y = .3; g.add(c2); },
+      (g, x, y) => { const p = new THREE.Mesh(new THREE.BoxGeometry(.08, 1.2, .08), dark); p.position.y = .6; g.add(p); const l = new THREE.Mesh(new THREE.BoxGeometry(.11, .15, .11), glass); l.position.set(0, 1.28, 0); g.add(l); addLight?.(x + .5, 1.3, y + .5, 1.2, 4, 0xffb060, 1); },
+      (g) => { for (let k = 0; k < 3; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(.16 - k * .04, .03, 5, 14), rope); r.rotation.x = -Math.PI / 2; r.position.y = .03 + k * .05; g.add(r); } },
+    ];
+    let n = 0, boat = false;
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
+      if (!floor(x, y) || P(x, y) >= 0) continue;
+      const byWater = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dy]) => G(x + dx, y + dy) === 'liquid');
+      if (!boat && byWater && hash(x, y, 801) < .5) {   // the rowboat, drawn up with its bow to the water
+        boat = true; const g = new THREE.Group(), hull = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 1.3, 10, 1, false, 0, Math.PI), wood); hull.rotation.set(0, 0, Math.PI / 2); hull.rotation.x = Math.PI; hull.position.y = .3; hull.scale.set(1, 1, .8); g.add(hull);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(.08, .04, .48), dark); seat.position.y = .22; g.add(seat); g.rotation.y = byWater[0] ? 0 : Math.PI / 2; g.position.set(.5, 0, .5); add(g, x, y); continue;
+      }
+      if (hash(x, y, 802) > .07 || !(solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1))) continue;
+      const g = new THREE.Group(); pieces[n++ % pieces.length](g, x, y); g.position.set(.5, 0, .5); g.rotation.y = hash(x, y, 803) * Math.PI;
       g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); add(g, x, y);
     }
   } else if (variant === 'derelict') {
