@@ -34,6 +34,7 @@ import {
   shipState,
   shipSystemWords,
   shipsFromMetadata,
+  shipsSaved,
   shipsSynced,
   worldHomeSaid,
   type GameShip,
@@ -225,7 +226,7 @@ export function createGameShips(db: DB) {
   async function synced(chatId: string, meta: Record<string, unknown>, world: GameWorld | null) {
     const line = shipLineOf(world?.kit);
     const day = Math.floor(((meta.gameTime as GameTime | undefined) ?? createInitialTime()).day ?? 0);
-    const saved = shipsFromMetadata(meta);
+    const saved = shipsSaved(meta);
     const ships = shipsSynced(saved, normalizeGameInventoryStacks(meta.gameInventory), line, day);
     if (JSON.stringify(ships) !== JSON.stringify(saved)) await chats.patchMetadata(chatId, { gameShips: ships });
     return weathered(chatId, meta, ships);

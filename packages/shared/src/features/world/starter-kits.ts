@@ -1366,7 +1366,7 @@ const spaceOpera: WorldKitInput = {
     { label: "Ice moon", like: "snow" as const },
     { label: "Desert world", like: "desert" as const },
     { label: "Lava field", like: "volcanic" as const },
-    { label: "Derelict hulk", like: "ruins" as const },
+    { label: "Derelict hulk", like: "spaceship" as const },
     { label: "Asteroid tunnels", like: "cave" as const },
   ],
   tiles: {

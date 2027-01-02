@@ -64,6 +64,10 @@ export function Hd2dBuildPanel({
   };
   const said = (n: number) => worldHomeSaid(n, currency);
   const bill = state.bought.reduce((n, b) => n + priceOf(b.type, b.quality), 0);
+  // yard pieces added since build mode opened (those taken away give half back at saving)
+  const yardLeft = [...state.yardStart];
+  const yardNew = state.yard.filter((k) => { const i = yardLeft.indexOf(k); if (i >= 0) { yardLeft.splice(i, 1); return false; } return true; });
+  const yardBill = food ? yardNew.reduce((n, k) => n + (k in BUILDING_YARD ? buildingYardPrice(k as BuildingYardPiece, food) : 0), 0) : 0;
   const mendBill = food ? state.mended.reduce((n, m) => n + buildingPieceMendPrice(m.type, m.w, m.h, m.made, food), 0) : 0;
   const inGroup = BUILDING_CATALOGUE.filter((p) => p.group === group);
   const row = { display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" } as const;
@@ -229,12 +233,13 @@ export function Hd2dBuildPanel({
               <button
                 type="button"
                 className="gm-button is-small"
+                style={{ whiteSpace: "normal", textAlign: "left", maxWidth: "100%" }}
                 disabled={busy}
                 onClick={() => room.split && onWalls({ f: room.f, op: "split", room: room.id, ...room.split })}
               >
                 {t("game.town3d.build.split", {
                   price: said(Math.ceil(BUILDING_WALL_SPECS.split.days * food)),
-                  days: BUILDING_WALL_SPECS.split.building,
+                  count: BUILDING_WALL_SPECS.split.building,
                 })}
               </button>
             ) : null}
@@ -243,13 +248,14 @@ export function Hd2dBuildPanel({
                 key={o.id}
                 type="button"
                 className="gm-button is-small"
+                style={{ whiteSpace: "normal", textAlign: "left", maxWidth: "100%" }}
                 disabled={busy}
                 onClick={() => onWalls({ f: room.f, op: "merge", a: room.id, b: o.id })}
               >
                 {t("game.town3d.build.join", {
                   name: o.name,
                   price: said(Math.ceil(BUILDING_WALL_SPECS.merge.days * food)),
-                  days: BUILDING_WALL_SPECS.merge.building,
+                  count: BUILDING_WALL_SPECS.merge.building,
                 })}
               </button>
             ))}
@@ -295,6 +301,9 @@ export function Hd2dBuildPanel({
 
       {state.bought.length ? (
         <p className="gm-muted">{t("game.town3d.build.bill", { count: state.bought.length, price: said(bill) })}</p>
+      ) : null}
+      {yardNew.length ? (
+        <p className="gm-muted">{t("game.town3d.build.yardBill", { count: yardNew.length, price: said(yardBill) })}</p>
       ) : null}
       {state.mended.length ? (
         <p className="gm-muted">{t("game.town3d.build.mendBill", { count: state.mended.length, price: said(mendBill) })}</p>

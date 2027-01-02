@@ -391,6 +391,27 @@ export function gameToldRemovals(content: string): Array<{ name: string; count: 
   });
 }
 
+/** Words that say a thing is lost, not eaten. */
+const LOST =
+  /\b(?:throw(?:s|ing|n)?|threw|toss(?:es|ed|ing)?|dump(?:s|ed|ing)?|jettison\w*|discard\w*|ditch(?:es|ed)?|spoil(?:s|ed|t)?|rott(?:ed|en|ing)|mould\w*|mold(?:y|ed)|contaminat\w*|ruin(?:s|ed)?|stolen|steals?|stole|los(?:es?|t|ing)|burn(?:s|ed|t)?|spill(?:s|ed|t)?|washed|vent(?:s|ed)?|confiscated|destroyed|gives? away|gave away|given away)\b/iu;
+const FOOD = /\b(?:food|rations?|provisions|supplies|meals?|ration packs?)\b/iu;
+
+/** Whether what a reply takes from the bags is food told as lost, by it or by the player's line before it: the days told
+ *  with it were not eaten from that food (playtests N108 and N109, 2027-01-02: seven packs thrown out, two days told, and
+ *  nobody was hungry). */
+export function storyFoodLost(said: string, reply: string): boolean {
+  const names = gameToldRemovals(reply).map(({ name }) => name.toLowerCase());
+  if (!names.length) return false;
+  return `${said}\n${reply.replace(/\[[^\]]*\]/gu, " ")}`
+    .split(/(?<=[.!?])\s+|\n+/u)
+    .some(
+      (sentence) =>
+        LOST.test(sentence) &&
+        !/\b(?:not|never|nothing|without losing|don['’]t|didn['’]t)\b/iu.test(sentence) &&
+        (FOOD.test(sentence) || names.some((name) => sentence.toLowerCase().includes(name))),
+    );
+}
+
 const TAKES =
   "(?:drag|pull|take|rip|tear|tug|yank|wrench|strip|lift|snatch|cut|unbuckle|haul|kick)(?:s|es)?|took|tore|dragg?ed|pulled|yanked|wrenched|stripped|lifted|snatched|pries|pried|tugged|kicked";
 /** Told as gone from its bearer: "Your sword belt, shield and pack are gone", "Rough hands drag the shield off your arm". */
