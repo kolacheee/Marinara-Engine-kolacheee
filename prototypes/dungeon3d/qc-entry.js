@@ -28,6 +28,13 @@ if (Q.get('plan')) {
   { const st = Q.get('setting') || '', period = /^wuxia/.test(st) ? 'eastern' : /^the_1920s/.test(st) ? 'twenties' : /^modern/.test(st) ? 'modern' : /^post_apo/.test(st) ? 'wasteland' : /^cyber/.test(st) && !/^station_/.test(kept.set) ? 'cyberpunk' : /^space/.test(st) && !/^station_/.test(kept.set) ? 'space' : null; if (period) kept = { ...kept, period }; }
   map = S.dungeonFromGameDungeonMap(kept);
 }
+// finds=1: the searchable containers the game puts on this floor (dungeon-finds.ts), drawn as the game draws them
+let finds = [];
+if (Q.get('finds') === '1') {
+  const st = Q.get('setting') || 'high_fantasy', genre = st.replace(/_/g, ' ').replace(/^wuxia xianxia/, 'wuxia').replace(/^the 1920s/, '1920s').replace(/^space opera/, 'sci-fi').replace(/^post apocalyptic/, 'post-apocalyptic');
+  kept = { ...kept, place: 'qc', ...S.dungeonFinds({ ...kept, place: 'qc' }, { loot: S.worldLootWords(null, genre), coin: /space|cyber/.test(st) ? 'credit' : /post_apo/.test(st) ? 'cap' : /modern|1920/.test(st) ? 'dollar' : /wuxia/.test(st) ? 'copper cash' : 'copper', traps: true }) };
+  finds = kept.chests || [];
+}
 const set = S.DUNGEON_SETS.find((s) => s.id === map.set);
 // ASCII plan: # wall, ~ liquid, . floor, digits = prop slot, E = way in, L = link, T = trap, room letters in a legend
 const W = map.width, rows = [];
@@ -45,8 +52,12 @@ const text = legend.join('\n') + rows.join('\n');
 const roomy = () => { let best = map.entrance, bs = -1; const op = (x, y) => x >= 0 && y >= 0 && x < W && y < map.height && map.ground[y * W + x] === 'floor';
   for (let y = 0; y < map.height; y++) for (let x = 0; x < W; x++) { if (!op(x, y) || map.props[y * W + x] >= 0) continue; let c = 0, p = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { if (op(x + dx, y + dy)) c++; if (x + dx >= 0 && map.props[(y + dy) * W + x + dx] >= 0) p++; } if (c + p * 3 > bs) { bs = c + p * 3; best = { x, y }; } } return best; };
 const freeIn = (r) => { const cx = r.x + (r.w >> 1), cy = r.y + (r.h >> 1); let best = null, bd = 1e9; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { const i = y * W + x; if (map.ground[i] !== 'floor' || map.props[i] >= 0) continue; const d = Math.abs(x - cx) + Math.abs(y - cy); if (d < bd) { bd = d; best = { x, y }; } } return best || map.entrance; };
-const atQ = Q.get('at') || 'entrance';
-const at = atQ === 'auto' ? roomy() : atQ === 'entrance' ? (kept.at || map.entrance) : atQ === 'heart' ? freeIn(map.rooms[Math.max(0, names.findIndex((r) => r.heart))] || map.rooms[0]) : /^room\d+$/.test(atQ) ? freeIn(map.rooms[+atQ.slice(4) - 1] || map.rooms[0]) : (([x, y]) => ({ x: +x, y: +y }))(atQ.split(','));
+const atQ0 = Q.get('at') || 'entrance';
+// at=find (or find2...): beside that find, on the open cell nearest the camera side
+const findAt = (() => { const m = /^find(\d*)$/.exec(atQ0); if (!m || !finds.length) return null; const f = finds[Math.min(finds.length, +(m[1] || 1)) - 1]; const open = (x, y) => map.ground[y * W + x] === 'floor' && map.props[y * W + x] < 0;
+  for (const [dx, dy] of [[0, 1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1]]) if (open(f.x + dx, f.y + dy)) return { x: f.x + dx, y: f.y + dy }; return null; })();
+const atQ = findAt ? 'entrance' : atQ0;
+const at = findAt ? findAt : atQ === 'auto' ? roomy() : atQ === 'entrance' ? (kept.at || map.entrance) : atQ === 'heart' ? freeIn(map.rooms[Math.max(0, names.findIndex((r) => r.heart))] || map.rooms[0]) : /^room\d+$/.test(atQ) ? freeIn(map.rooms[+atQ.slice(4) - 1] || map.rooms[0]) : (([x, y]) => ({ x: +x, y: +y }))(atQ.split(','));
 // a cave's gathering nodes as the game seeds them, near the party for a look (the region is unknown here: copper and a herb)
 const gather = [];
 if (/^cave_/.test(map.set)) for (let y = 1; y < map.height - 1 && gather.length < 4; y++) for (let x = 1; x < map.width - 1 && gather.length < 4; x++) {
@@ -55,7 +66,7 @@ if (/^cave_/.test(map.set)) for (let y = 1; y < map.height - 1 && gather.length 
   if (gather.some((g) => Math.hypot(g.at.x - x, g.at.y - y) < 3)) continue;
   const k = gather.length; gather.push({ id: `d${100 + k}`, kind: k === 1 ? 'herb' : 'ore', at: { x, y }, item: ['copper ore', 'cave herb', 'silver ore', 'copper ore'][k], rare: k === 2 ? 'silver ore' : 'gem', ...(k === 3 ? { taken: true } : {}), ...(k === 0 ? { quality: 'fine' } : {}) });
 }
-const api = await mountDungeon3d(document.getElementById('host'), { map, at, stay: atQ === 'heart' || /^room\d+$/.test(atQ), stayRoom: atQ === 'heart' ? map.rooms[Math.max(0, names.findIndex((r) => r.heart))] : /^room\d+$/.test(atQ) ? map.rooms[+atQ.slice(4) - 1] : undefined, setting: Q.get('setting') || undefined, site, gather, hoard: Q.get('hoard') === '1', low: Q.get('low') === '1', full: true,
+const api = await mountDungeon3d(document.getElementById('host'), { map, at, things: finds.map(({ id, x, y, empty, locked }) => ({ id, kind: 'chest', x, y, open: !!empty, locked: !!locked })), stay: atQ === 'heart' || /^room\d+$/.test(atQ), stayRoom: atQ === 'heart' ? map.rooms[Math.max(0, names.findIndex((r) => r.heart))] : /^room\d+$/.test(atQ) ? map.rooms[+atQ.slice(4) - 1] : undefined, setting: Q.get('setting') || undefined, site, gather, hoard: Q.get('hoard') === '1', low: Q.get('low') === '1', full: true,
   partySheets: [0, 1, 2, 3].map((i) => `/packages/client/public/party-sprites/high_fantasy/${i}.png`), zoom: Q.has('zoom') ? 1.69 / Math.max(.5, n('zoom', 1.3)) : 1.3 /* zoom= is a magnification (2.4 = close-up); the scene's zoom is a camera distance: round-19 to 26 panels, zoom shots were wide */, lift: n('lift', 1.6), onPick: (x, y) => api.walk([{ x, y }], 600) });
-window.__qc = { map, kept, text, rooms: map.rooms.length, at, api };
+window.__qc = { map, kept, finds, text, rooms: map.rooms.length, at, api };
 setTimeout(() => (document.body.dataset.ready = '1'), 300);

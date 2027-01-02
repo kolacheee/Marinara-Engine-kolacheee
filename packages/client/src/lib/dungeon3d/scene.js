@@ -922,10 +922,10 @@ export async function mountDungeon3d(host, opts) {
     for (const t of want.values()) {
       if (things.has(t.id) || !inside(t.x, t.y)) continue;
       const g = new THREE.Group(), door = t.kind === 'door', rot = door ? across(t.x, t.y) ?? facing(t.x, t.y) : facing(t.x, t.y);
-      if (door) houseDoor(g, doorLook, { locked: !t.open, ajar: !!t.open }); else if (P(t.x, t.y) < 0) madeChest(g, { open: !!t.open, locked: !!t.locked }); /* a generated floor's finds are props it already draws (dungeon-finds.ts) */
+      if (door) houseDoor(g, doorLook, { locked: !t.open, ajar: !!t.open }); else if (P(t.x, t.y) < 0) madeChest(g, { open: !!t.open, locked: !!t.locked }); else if (!t.open) { /* a generated floor's finds are props it already draws (dungeon-finds.ts): a small gleam above one not yet searched says it can be opened, gold, or steel-blue when locked */ const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.12), new THREE.MeshBasicMaterial({ color: t.locked ? 0x6fb4ff : 0xffc040, transparent: true, opacity: .95, depthWrite: false })); gem.scale.y = 1.6; gem.position.y = 1.2; gem.userData.noShadow = true; g.add(gem); }
       const back = door || !solid(t.x - Math.round(Math.sin(rot)), t.y - Math.round(Math.cos(rot))) ? 0 : .16;
       g.rotation.y = rot; g.position.set(t.x + .5 - Math.sin(rot) * back, 0, t.y + .5 - Math.cos(rot) * back); g.userData.thing = t.id;
-      g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); scene.add(g);
+      g.traverse((o) => { if (o.isMesh && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } }); scene.add(g);
       const solid0 = door && t.open ? null : [t.x + .1, t.y + .1, t.x + .9, t.y + .9]; if (solid0) solids.push(solid0);
       things.set(t.id, { g, solid: solid0, x: t.x, y: t.y, open: t.open, locked: t.locked });
     }
