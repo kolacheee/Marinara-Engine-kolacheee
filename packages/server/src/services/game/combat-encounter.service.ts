@@ -34,6 +34,7 @@ import {
   tacticalBattlefieldSetupSchema,
   toldAbsent,
   toldFoeEnemies,
+  withoutNullFields,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { debugJson, logger, logDebugOverride } from "../../lib/logger.js";
@@ -519,7 +520,7 @@ export function createCombatEncounters(db: DB) {
 
       let combatState: Record<string, unknown>;
       try {
-        combatState = parseJSON(result.content) as Record<string, unknown>;
+        combatState = withoutNullFields(parseJSON(result.content) as Record<string, unknown>);
       } catch {
         return refuse({ error: "AI returned invalid JSON" });
       }
