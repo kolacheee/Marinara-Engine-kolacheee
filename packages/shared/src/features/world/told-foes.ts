@@ -150,6 +150,9 @@ function toldApart(part: string): string[] {
         .filter(Boolean),
     )
     .find((each) => each.length === count);
+  // ("3 outlaws (cutpurse, standard, level 2)" is the Engine's own way of listing three alike, and had become one foe of
+  // each word: live playtest, 2027-01-02)
+  if (/(?:^|[,;]\s*)(?:level\s+\d+|minion|standard|elite)\s*(?:$|[,;])/iu.test(read[3]!)) return [part];
   // ("2 raiders (hurt)" says how they are)
   if (count < 2 || (!names && !/[;,]/u.test(read[3]!))) return [part];
   // ("2 raiders (3 of 7, 7 of 7 health left)" gives each of them its own)
