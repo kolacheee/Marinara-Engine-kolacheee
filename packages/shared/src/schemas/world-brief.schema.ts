@@ -109,6 +109,14 @@ const briefGroup = z
              *  rather scavenge"), as the setting gives it: the Game Master plays them by it (the owner, 2027-01-02). */
             manner: promptSafeText(200).optional().catch(undefined),
             wants: promptSafeText(200).optional().catch(undefined),
+            /** Their kin as the setting names them ("younger brother of Cobra"), told in place of a drawn household. */
+            kin: promptSafeText(160).optional().catch(undefined),
+            /** Other names the story may call them by ("Cobra", "Boss" for Marcus Ranta). */
+            aka: z.array(promptSafeText(60)).max(4).optional().catch(undefined),
+            /** Held captive, and where or by whom ("a prisoner in the Snake Pit"): kept there and never for hire. */
+            held: promptSafeText(120).optional().catch(undefined),
+            /** The setting says they look for work or would join a party: only then are they offered for hire. */
+            hire: z.boolean().optional().catch(undefined),
           })
           .strict(),
       )

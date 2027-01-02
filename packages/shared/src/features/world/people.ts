@@ -153,6 +153,14 @@ export interface WorldPerson {
   skin?: string;
   /** How they look, and how they carry themselves and speak, as their maker wrote it: told in place of what was drawn. */
   look?: string;
+  /** The setting itself names them (a group's leader or named member): nothing drawn stands beside what it tells. */
+  told?: true;
+  /** Other names the story may call them by. */
+  aka?: string[];
+  /** Held captive, and where or by whom: kept there and never for hire. */
+  held?: string;
+  /** The setting says they look for work: offered for hire. */
+  hire?: true;
   /** Their day as the setting tells or hints it: the town's hours for them follow it (town.ts worldTownWhere). */
   habits?: string;
   manner?: string;
@@ -319,30 +327,30 @@ export function worldHabitsTold(brief: Pick<GameWorld["brief"], "groups">, name:
 }
 
 /** How the setting says one of its named people behaves and what they want (a group's `looks` manner and wants). */
-export function worldTemperTold(
-  brief: Pick<GameWorld["brief"], "groups">,
-  name: string,
-): { manner?: string; wants?: string } {
+export function worldTemperTold(brief: Pick<GameWorld["brief"], "groups">, name: string) {
   const key = name.trim().toLowerCase();
   for (const group of brief.groups)
     for (const each of group.looks ?? [])
-      if (each.name.trim().toLowerCase() === key)
-        return {
-          ...(each.manner?.trim() ? { manner: each.manner.trim() } : {}),
-          ...(each.wants?.trim() ? { wants: each.wants.trim() } : {}),
-        };
-  return {};
+      if (each.name.trim().toLowerCase() === key) return each;
+  return undefined;
 }
 
 /** Somebody the setting itself names (a group's leader or named member), as the world has them: where they live, whether a
  *  man or a woman, their age and told looks. */
 export function worldToldPersonNamed(game: GameWorld, name: string): WorldPerson | undefined {
   const key = name.trim().toLowerCase();
+  // (by any name the setting gives them: "Cobra" is Marcus Ranta)
+  const full =
+    game.brief.groups
+      .flatMap((each) => each.looks ?? [])
+      .find((each) => each.aka?.some((one) => one.trim().toLowerCase() === key))
+      ?.name.trim()
+      .toLowerCase() ?? key;
   const group = game.brief.groups.find((each) =>
-    [each.leader, ...(each.members ?? [])].some((one) => one?.trim().toLowerCase() === key),
+    [each.leader, ...(each.members ?? [])].some((one) => one?.trim().toLowerCase() === full),
   );
   const seat = group && worldToldSeat(game, group.seat);
-  return seat ? worldCast(game, seat.id).find((person) => person.name.toLowerCase() === key) : undefined;
+  return seat ? worldCast(game, seat.id).find((person) => person.name.toLowerCase() === full) : undefined;
 }
 
 /** The place the people a group's setting names live in: its seat when that is a settlement or a place in one, else the
@@ -607,9 +615,16 @@ export function worldCast(game: GameWorld, placeId: string): WorldPerson[] {
       }
       if (said.habits) person.habits = said.habits;
       // (how they behave and what they want, told in place of a drawn temperament: the Game Master plays them by it)
-      const { manner, wants } = worldTemperTold(brief, said.name);
-      if (manner) person.manner = manner;
-      if (wants) person.wants = wants;
+      const temper = worldTemperTold(brief, said.name);
+      person.told = true;
+      if (temper?.manner?.trim()) person.manner = temper.manner.trim();
+      if (temper?.wants?.trim()) person.wants = temper.wants.trim();
+      // (their kin as told, never a drawn household; other names; held captive; looking for work)
+      if (temper?.kin?.trim()) person.family = temper.kin.trim();
+      const aka = (temper?.aka ?? []).map((each) => each.trim()).filter(Boolean);
+      if (aka.length) person.aka = aka;
+      if (temper?.held?.trim()) person.held = temper.held.trim();
+      if (temper?.hire) person.hire = true;
       called.add(givenOf(said.name, names.order));
     }
   }
@@ -800,6 +815,8 @@ function settle(
     return undefined;
   };
   const home = names.given.length ? worldHousehold(kit, { sex, years, role: person.role }, named, random) : undefined;
+  // (the setting's own people have only the kin it tells of)
+  if (person.told) return;
   if (home?.text) person.family = home.text;
   if (home?.small) person.small = true;
   if (person.origin && !person.succeeds) person.came = newcomer?.came ?? worldCameFor(years, !!home?.married, random);
@@ -1016,6 +1033,8 @@ export function worldPersonSheet(kit: WorldKit, person: WorldPerson): string {
         ]),
     person.family ?? "",
     person.habits ? `their day: ${person.habits}` : "",
+    person.aka?.length ? `also called ${person.aka.join(", ")}` : "",
+    person.held ? `held captive: ${person.held}` : "",
     person.origin
       ? `${culture}, from ${person.origin}${person.came ? `, ${person.came}` : ""}`
       : person.byHand

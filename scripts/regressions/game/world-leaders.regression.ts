@@ -110,6 +110,7 @@ for (const input of WORLD_STARTER_KITS) {
         note: "rules the land",
         leader: RULER,
         members: [COUNSEL],
+        looks: [{ name: COUNSEL, look: "a gaunt old lord", held: "a prisoner in the palace cells" }],
       },
       {
         name: "St. Brigid's",
@@ -138,6 +139,9 @@ for (const input of WORLD_STARTER_KITS) {
             habits: "sleeps in the back room and never leaves the inn",
             manner: "cocky, outgoing, friendly",
             wants: "hates kitchen duty and would rather be out hunting",
+            kin: "grandson of Old Meg",
+            aka: ["Pipkin"],
+            hire: true,
           },
         ],
       },
@@ -239,6 +243,23 @@ for (const input of WORLD_STARTER_KITS) {
   assert.ok(handSheet.includes("cocky, outgoing, friendly"), `${what}: the Game Master hears his manner`);
   assert.ok(!handSheet.includes(hand.temperament), `${what}: no drawn temperament beside a told one`);
   assert.ok(handSheet.includes("wants: hates kitchen duty"), `${what}: the Game Master hears what he wants`);
+
+  // Kin, other names, captivity and work as told: no drawn household beside them.
+  assert.equal(hand.family, "grandson of Old Meg", `${what}: the hand's kin as told`);
+  assert.equal(owner.family, undefined, `${what}: no drawn household for a told person`);
+  assert.equal(worldToldPersonNamed(world, "Pipkin")?.id, hand.id, `${what}: found by another name`);
+  assert.ok(hand.told && hand.hire && owner.told && !owner.hire, `${what}: only the hand looks for work`);
+  const counsel = capital.find((each) => each.name === COUNSEL)!;
+  assert.equal(counsel.held, "a prisoner in the palace cells", `${what}: the counsel is held`);
+  assert.ok(worldPersonSheet(kit, counsel).includes("held captive: a prisoner"), `${what}: the Game Master knows`);
+  const court = worldTown(world, place("Ashby").id);
+  if (court)
+    for (const hour of [3, 12, 19])
+      assert.equal(
+        worldTownWhere(court, counsel.id, hour, 3),
+        court.workOf[counsel.id] ?? court.homeOf[counsel.id] ?? "square",
+        `${what}: a prisoner stays put at ${hour}`,
+      );
 
   // What the Game Master hears.
   const overview = worldOverviewPromptText(world);

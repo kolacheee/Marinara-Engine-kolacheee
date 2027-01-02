@@ -959,10 +959,12 @@ export function worldHabitsOf(text: string, buildings: ReadonlyArray<{ id: strin
 /** A town person's told day, read once a person. */
 const habitsOfPerson = new WeakMap<WorldPerson, WorldHabits | null>();
 function habitsIn(town: WorldTown, person: WorldPerson | undefined): WorldHabits | undefined {
-  if (!person?.habits && !person?.look) return undefined;
+  if (!person?.habits && !person?.look && !person?.held) return undefined;
   let found = habitsOfPerson.get(person);
   if (found === undefined) {
+    // (a prisoner stays where they are held)
     found = worldHabitsOf([person.habits, person.look].filter(Boolean).join(". "), town.buildings) ?? null;
+    if (person.held) found = { ...found, stays: true };
     habitsOfPerson.set(person, found);
   }
   return found ?? undefined;

@@ -119,8 +119,12 @@ export function createGameHiring(db: DB) {
           );
           return {};
         }
+        // (the setting's own people are offered only when it says they look for work, a prisoner never)
         const cast = worldCast(place.world, place.worldPlaceId).filter(
-          (person) => !names.has(person.name.normalize("NFKC").toLowerCase()),
+          (person) =>
+            !names.has(person.name.normalize("NFKC").toLowerCase()) &&
+            !person.held &&
+            (!person.told || person.hire),
         );
         // Two people in the company called by the same first name are hard to tell apart in the story (Sonnet village
         // playtest, 2026-12-23): someone with another name is offered while the settlement has anyone.
