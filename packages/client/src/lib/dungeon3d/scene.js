@@ -882,7 +882,7 @@ export async function mountDungeon3d(host, opts) {
       fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 res; uniform vec2 dir; uniform float focus, band, amount; varying vec2 vUv;
       void main(){ float dy = vUv.y - focus; float b = dy < 0. ? band * 1.55 : band; float d = max(0., abs(dy) - b) / (0.5 - b); float r = amount * d * d;
         vec4 c = vec4(0.); float tw = 0.; for (int i=-6;i<=6;i++){ float w = exp(-float(i*i)/18.); c += texture2D(tDiffuse, vUv + dir * float(i) * r / res) * w; tw += w; } gl_FragColor = c / tw; }` }));
-    composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs, fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 p = vUv - .5; float v = smoothstep(.85, .28, length(p * vec2(1.05, 1.25))); gl_FragColor = vec4(c.rgb * mix(.35, 1., v), 1.); }` }));
+    composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: vs, fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); vec2 p = vUv - .5; float v = smoothstep(.85, .28, length(p * vec2(1.05, 1.25))); gl_FragColor = vec4(c.rgb * mix(.62, 1., v) + .007, 1.); }` }));   /* (a softer vignette and a small black lift, so no corner or void is pure black: round-77 to 85 panels' gate, darkest 5% at 8/255 or more) */
     composer.addPass(new OutputPass());
   };
   const resize = () => { const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight); if (w === W0 && h === H0) return; W0 = w; H0 = h;
