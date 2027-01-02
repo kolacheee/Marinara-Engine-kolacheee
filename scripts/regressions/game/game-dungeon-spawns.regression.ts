@@ -28,6 +28,7 @@ import { marinaraVictoryLoot } from "../../../packages/shared/src/features/marin
 import { marinaraFightStart } from "../../../packages/server/src/services/game/marinara-fight-start.service.js";
 import {
   dungeonFightEndPatch,
+  dungeonHeldHere,
   dungeonFoesHere,
   dungeonFoeMarks,
   dungeonSiteHere,
@@ -517,6 +518,19 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
     `the story's band raises the site (${plain.band.low} -> ${tagged.band.low})`,
   );
   assert.ok(tagged.band.low >= 15, "from the story's band up");
+}
+
+// Zombie towns (2027-01-02): the walking dead who catch the party in a dead city's streets, with no map, are the fight:
+// as many as caught it, of the setting's own dead under their own name, and the fight's end forgets them.
+{
+  const meta: Record<string, unknown> = { gameWorldKit: { id: "zombie_outbreak" }, gameSetupConfig: {}, gameTownDead: { n: 3 } };
+  const held = dungeonHeldHere({ meta, setup: {}, world: null });
+  assert.ok(held, "the dead who caught the party hold the fight");
+  assert.equal(held.foes.length, 3);
+  assert.ok(held.foes.every((foe) => foe.familyId === held.foes[0]!.familyId && !("name" in foe)), "one kind, the setting's own name");
+  assert.equal(marinaraEnemyFamily(held.foes[0]!.familyId)?.id, held.foes[0]!.familyId);
+  assert.equal(dungeonHeldHere({ meta: { ...meta, gameTownDead: null }, setup: {}, world: null }), null, "none caught, no fight");
+  assert.equal(dungeonFightEndPatch(meta, "victory").gameTownDead, null, "the fight's end forgets them");
 }
 
 console.log(`dungeon spawns: ${sites} sites, ${missing} with nobody`);

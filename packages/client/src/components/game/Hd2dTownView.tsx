@@ -65,6 +65,7 @@ import {
   useTownHome,
   useTownVisit,
   useDungeonEnter,
+  useTownDead,
   type TownHomeQuote,
   type TownState,
 } from "../../hooks/use-game";
@@ -125,6 +126,8 @@ interface Hd2dTownViewProps {
   onLeave: () => void;
   /** Sends a player turn: the party came to a spot its story waits at. */
   onSendTurn?: (text: string) => void;
+  /** The walking dead of a dead city caught the party; the fight with them is set and should start. */
+  onCaught?: () => void;
 }
 
 /** The town's textures, sprites and models (public/hd2d, fork only). */
@@ -352,6 +355,7 @@ export function Hd2dTownView({
   handleRef,
   onLeave,
   onSendTurn,
+  onCaught,
 }: Hd2dTownViewProps) {
   const { t } = useSettingWords();
   const { data: town } = useTown(chatId, turnKey, true);
@@ -410,6 +414,7 @@ export function Hd2dTownView({
   const [indoors, setIndoors] = useState<string | null>(null);
   const [below, setBelow] = useState<{ at: string; name: string; whole?: boolean } | null>(null);
   const enterMutation = useDungeonEnter();
+  const deadMutation = useTownDead();
   const belowOf = (at: string) => {
     const building = live.current.town?.buildings.find((each) => each.id === at);
     if (!building) return null;
@@ -545,6 +550,7 @@ export function Hd2dTownView({
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
+    caught: onCaught,
     within: within?.id ?? null,
   });
   live.current = {
@@ -563,6 +569,7 @@ export function Hd2dTownView({
     partySheets,
     locked: overworld?.locked,
     sendTurn: onSendTurn,
+    caught: onCaught,
     within: within?.id ?? null,
   };
 
@@ -1011,6 +1018,20 @@ export function Hd2dTownView({
                   toast.error(error instanceof Error && error.message ? error.message : t("game.town.walkFailed")),
               },
             );
+          },
+          // The walking dead outside a dead city's walls reached the party: the fight with them starts, as with foes
+          // who touch the party on a dungeon's map (zombie towns, the owner 2027-01-02).
+          onCaught: (n) => {
+            if (!live.current.canWalk || deadMutation.isPending) return false;
+            deadMutation.mutate(
+              { chatId, n },
+              {
+                onSuccess: () => live.current.caught?.(),
+                onError: (error) =>
+                  toast.error(error instanceof Error && error.message ? error.message : t("game.town3d.deadFailed")),
+              },
+            );
+            return true;
           },
           // E beside a stall, a guard or a passer-by: the story is told the party goes up to them, as a door is.
           onTalk: (who) => {

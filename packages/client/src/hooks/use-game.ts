@@ -1859,6 +1859,18 @@ export function useDungeonWalk() {
   });
 }
 
+/** The walking dead in a dead city's streets have touched the party: the fight that starts next is with them. */
+export function useTownDead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { chatId: string; n: number; place?: string }) =>
+      api.post<{ n: number }>(`/game/${data.chatId}/town/dead`, { n: data.n, ...(data.place ? { place: data.place } : {}) }),
+    onSettled: (_res, _error, variables) => {
+      qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });
+    },
+  });
+}
+
 /** Foes on the map have touched the party: the fight that starts next is with them. */
 export function useDungeonMeet() {
   const qc = useQueryClient();

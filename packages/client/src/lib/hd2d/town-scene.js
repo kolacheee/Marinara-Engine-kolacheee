@@ -29,6 +29,7 @@ import { planGuild, planKeep } from './civic.js';
 import { planGate, planMill, planSmelter } from './works.js';
 import { assetModel, standIn } from '../asset-packs.js';
 import { build, tex, M, plain, box, flame, preloadGLB, hd2dAsset, cloneGLB, GLB_NAMES, HASGLB } from './models.js';
+import { raiseDead, walkDead, dropDead } from './dead-walk.js';
 import { MW, MH, rngOf, WATERK, WALKK, BASES, RANKS, plan, carve } from './towngen.js';
 import { plan2, townOf, prepareCity } from './gen2/adapt.js';
 import { K as GK, isWater as gWater } from './gen2/grid.js';
@@ -2623,6 +2624,10 @@ function* raiseWorld(spec, day, season, arriveAt) {
     for (const [sx, sz] of stallSpots) if (at(Math.floor(sx), Math.floor(sz)) === 'square') stand([Math.floor(sx - 1.05), Math.floor(sz + .15)], sx - 1.05, sz + .15, 'stall');
     for (const G of P.gates) for (const u of [G.u - .35, G.u + 3.35]) { if (G.dir !== 's' && G.dir !== 'n') continue; const z = G.dir === 's' ? G.line - .7 : G.line + 1.7; stand([Math.floor(u), Math.floor(z)], u, z, 'guard'); } }
   party.forEach((C, i) => { C.pos.set(start[0] + .5 + (i % 2 ? .3 : -.3) * (i ? 1 : 0), start[1] + .5 + i * .7); });
+  // the walking dead out in the open streets, never within the walls (zombie towns, the owner 2027-01-02)
+  const dead3d = new THREE.Group(); scene.add(dead3d);
+  const dead = HOLD && !ED ? raiseDead({ dead3d }, { seed, count: 6 + 3 * (P.rank | 0), inside: HOLD.inside, start, rng: rngOf(seed * 577 + 9),
+    open: { w: MW, h: MH, at: (x, y) => WALKK.has(at(x, y)) && !hits(x + .5, y + .5, .3) } }) : [];
   const where = (x, y) => { const k = at(x, y); if (zoneName.get(I(x, y))) return zoneName.get(I(x, y)); if (k === 'square') { const own = P.nav?.squareAt?.(x, y); if (own) return own; } if (P.park && P.park(x, y)) return 'Park';
     const d = P.district(x, y), SN = { poor: 'Tanner Row', craft: 'Smiths’ Street', ware: 'Warehouse Lane', cottage: P.basis === 'fishing' ? 'Shore Lane' : 'Back Lane', miner: 'Miners’ Row', rich: 'Bell Street', common: 'Bell Street' };
     return { main: 'High Street', square: P.basis === 'road' ? 'Market street' : P.basis === 'fishing' ? 'Fish market' : 'Market square', street: SN[d], alley: P.basis === 'port' && y > 30 ? 'Quay lane' : 'Alley', lane: P.walls ? 'Wall lane' : SN[d], yardC: 'Churchyard', yard: 'Back yards', road: P.walls ? 'Road out of town' : 'Road', bridge: 'Bridge', out: P.walls ? 'Outside the walls' : 'Meadow', field: 'Fields', wall: 'Town wall', quay: P.basis === 'bridge' ? 'Riverside' : LAKE ? 'Lakeside' : 'Quay', pier: LAKE ? 'Jetty' : 'Pier', beach: LAKE ? 'Lake shore' : P.basis === 'fishing' ? 'Beach' : 'Shore' }[k] || 'Town'; };
@@ -2657,7 +2662,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
       if (spots.some((s) => Math.hypot(s[0] - x, s[1] - y) < 1.7) || hits(x, y, .3)) continue; spots.push([x, y]); addP(x, y, 'square'); } }
     if (XK?.name === 'scrap' && P.SALVW) for (const [sx, sy] of P.SALVW) addP(sx, sy, 'square');   // the salvage yard's hands work there like the market's
     // seats people can walk up to: a spot of their own in front of each
-    if (has3dFolk(FOLK)) for (const s of seatsAt) { if (HOUSES.some((h) => h.door && Math.hypot(h.door[0] - s.x, h.door[1] - s.z) < .7)) continue; const before = PL.length, p = addP(s.x + s.tx * .55, s.z + s.tz * .55, 'square'); if (p < 0) continue; const Q = PL[p]; if (Math.hypot(Q.x - s.x, Q.y - s.z) > 1.25) { PL.length = before; continue; } Q.seat = s; }
+    if (has3dFolk(FOLK)) for (const s of seatsAt) { if ((HOLD && !HOLD.inside(s.x, s.z)) || HOUSES.some((h) => h.door && Math.hypot(h.door[0] - s.x, h.door[1] - s.z) < .7)) continue; const before = PL.length, p = addP(s.x + s.tx * .55, s.z + s.tz * .55, 'square'); if (p < 0) continue; const Q = PL[p]; if (Math.hypot(Q.x - s.x, Q.y - s.z) > 1.25) { PL.length = before; continue; } Q.seat = s; }
     const idx = (kind) => PL.map((p, i) => i).filter((i) => PL[i].kind === kind);
     const homes = PL.map((p, i) => i).filter((i) => PL[i].kind === 'home' || PL[i].kind === 'shop' || PL[i].kind === 'camp'), shops = idx('shop'), inns = idx('inn'), squares = idx('square'), publics = PL.map((p, i) => i).filter((i) => PL[i].kind === 'civic' || PL[i].kind === 'temple' || PL[i].kind === 'school'), gates = [];
     // where the watch stands: inside each gate the maps show
@@ -2731,7 +2736,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
     const arrive = (i, p) => { at0[i] = p; st[i] = outdoor(p) ? ST_STAND : ST_IN; stay[i] = clockC + stayAt(wantStop(i, plan[i] ?? blockAt(dayOf(i), S.hour)), rc()); if (st[i] === ST_STAND) clearOf(i); };
     // those with one thing to do all day: hands in the fields, anglers at the water's edge, someone who plays on the square
     const extras = []; if (has3dFolk(FOLK)) { const take = (list, k) => { const out = []; for (let i = 0; i < k && list.length; i++) out.push(...list.splice(Math.floor(rc() * list.length), 1)); return out; }, fieldsC = [], edge = [], WET = new Set(['river', 'sea', 'stream']);
-      for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!free[I(x, y)]) continue; const k = at(x, y); if (k === 'field') fieldsC.push([x, y]); else if (k === 'quay' || k === 'pier') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (WET.has(at(x + dx, y + dy))) { edge.push([x, y, dx, dy]); break; } }
+      for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { if (!free[I(x, y)] || (HOLD && !HOLD.inside(x, y))) continue; const k = at(x, y); if (k === 'field') fieldsC.push([x, y]); else if (k === 'quay' || k === 'pier') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1]]) if (WET.has(at(x + dx, y + dy))) { edge.push([x, y, dx, dy]); break; } }
       if (FOLK !== 'space' && FOLK !== 'cyber') for (const [x, y] of take(fieldsC, Math.min(9, Math.ceil(fieldsC.length / 40)))) { const a = rc() * 6.28; extras.push({ x: x + .5, y: y + .5, from: 6.5, to: 18, own: { name: 'hoe', face: [x + .5 + Math.sin(a) * 9, y + .5 + Math.cos(a) * 9] } }); }
       for (const [x, y, dx, dy] of take(edge, Math.min(4, Math.ceil(edge.length / 12)))) { const s = { x: x + .5 + dx * .36, z: y + .5 + dy * .36, h: .02, tx: dx, tz: dy }; extras.push({ x: x + .5, y: y + .5, from: 5, to: 20, own: { name: 'fish', seat: s } }); }
       // whoever plays keeps clear of stalls and seats, and nobody else is sent to stand on the same spot
@@ -2822,7 +2827,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
   })();
   const walkF = new Float32Array(MW * MH * 2); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const k = at(x, y), w = WALKK.has(k) ? (!P.walls || P.walls.old || P.walls.ins[y * MW + x] ? 1 : .5) : 0; walkF[(y * MW + x) * 2] = w; walkF[(y * MW + x) * 2 + 1] = hAt(x + .5, y + .5); }
   const lo = P.brief && HA ? Math.min(...P.brief.corners) : 0;
-  return { hold: HOLD, ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, lamps: lights, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells, waysDown };
+  return { hold: HOLD, dead, ext, walkF, lo, solids, blockedCell, top, greatCells, topW, hAt, scene, hits, nearFree, path, canWalk, cellFree, lead, figure, figures, party, folk, crowd, sun, rim, pool, lamps: lights, assign, partyLight, puffs, where, day, I, P, stalls: stallSpots, treeCells, waysDown };
 }
 
 // ---------- camera and post (as the dungeon walk) ----------
@@ -3000,7 +3005,7 @@ function edDraw() {
     edBox.visible = true; edBox.scale.set(shown.w + .1, hi, shown.d + .1); edBox.position.set(shown.x + shown.w / 2 - AC.x * MW, at.W.hAt(at.x, at.z) + at.yo + hi / 2, shown.y + shown.d / 2 - AC.y * MH); }
   for (const n of edNames) { const b = n.at ? { x: n.at[0], y: n.at[1], w: 1, d: 1 } : boundsOf(n.key), m = b && mapAt(b.x + b.w / 2 - AC.x * MW, b.y + b.d / 2 - AC.y * MH); if (!m) { n.el.hidden = true; continue; }
     const v = new THREE.Vector3(b.x + b.w / 2 - AC.x * MW, m.W.hAt(m.x, m.z) + m.yo + (n.at ? .9 : 2.6), b.y + b.d / 2 - AC.y * MH).project(cam); n.el.hidden = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1; n.el.style.left = (v.x + 1) * 50 + '%'; n.el.style.top = (1 - v.y) * 50 + '%'; } }
-function dispose(W) { W.figures?.forEach(dropFigure); W.guests?.forEach(dropFigure); W.guests = null; W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose?.(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
+function dispose(W) { dropDead(W.dead); W.dead = null; W.figures?.forEach(dropFigure); W.guests?.forEach(dropFigure); W.guests = null; W.folk?.forEach((C) => { C.gone = true; C.tex?.dispose(); }); W.crowd?.mesh.dispose?.(); W.root.traverse((o) => { o.geometry?.dispose?.(); }); MS.remove(W.root); }
 // ---------- one scene for every map that is loaded; each map hangs under its own root, the active map at the origin ----------
 const MS = new THREE.Scene();
 const worlds = new Map(); let AC = { x: 0, y: 0 }, ringGen = 0;
@@ -3440,6 +3445,9 @@ function tick(dt, force) {
   { const mm = Math.floor(S.hour * 60); if (mm !== W.lastMin) { W.lastMin = mm; const t = $('clock'); if (t) t.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); } }
   W.guests ??= []; if (!IN) tickGuests(W, W, dt);
   trains.tick(W, clock, S.hour);
+  if (W.dead?.length && dt > 0) walkDead(W.dead, Math.min(dt, .05), { hits: (x, y) => W.hits(x, y, .2), inside: (x, y) => W.hold.inside(Math.floor(x), Math.floor(y)), lead: L.pos, hAt: W.hAt, path: W.path, halted: opts.canTalk && !opts.canTalk(),
+    onCatch: (n, near) => { if (opts.onCaught?.(n)) for (const D of near) { D.s.root.visible = false; D.gone = true; } } });
+  if (W.dead?.some((D) => D.gone)) { dropDead(W.dead.filter((D) => D.gone)); W.dead = W.dead.filter((D) => !D.gone); }
   W.crowd.update(Math.min(dt, .05), [...W.party, ...W.guests].map((C) => C.pos), S.hour);
   W.party.forEach((C, i) => { const gy = W.hAt(C.pos.x, C.pos.y); C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); });
   { const hl = W.hAt(L.pos.x, L.pos.y); W.camY = force || W.camY === undefined ? hl : W.camY + (hl - W.camY) * Math.min(1, dt * 3); }

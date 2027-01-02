@@ -3,6 +3,7 @@
 // party cleared). Classic Marinara games fight the Engine's bestiary there; a ruleset game meets its own
 // ruleset's creatures (`rulesetDungeon`), in the same areas, cleared and filled again by the same rules.
 
+import { z } from "zod";
 import {
   activeGamePartyCards,
   dungeonAreaFoesNow,
@@ -337,8 +338,30 @@ export interface DungeonHeld {
 /** How far a fight started near placed foes, by the Game Master's word alone, still finds them. */
 const PLACED_NEAR = 8;
 
+/** The dead who caught the party in a dead city's streets (zombie towns, owner 2027-01-02): how many, and where. */
+const townDeadSchema = z.object({ n: z.number().int().min(1).max(6), place: z.string().max(80).optional() });
+export function gameTownDeadFrom(meta: Record<string, unknown>): z.infer<typeof townDeadSchema> | null {
+  const read = townDeadSchema.safeParse(meta.gameTownDead);
+  return read.success ? read.data : null;
+}
+
 export function dungeonHeldHere(input: Parameters<typeof dungeonSiteHere>[0]): DungeonHeld | null {
   const map = gameDungeonMapFromMetadata(input.meta);
+  // Out in a dead city's streets, not on any map: the fight is with the dead who caught the party there, of the
+  // setting's own walking dead, as a foe placed by hand would be.
+  const dead = !map ? gameTownDeadFrom(input.meta) : null;
+  if (dead) {
+    const setting = marinaraGameBestiarySetting({ ...input.meta, gameSetupConfig: input.setup });
+    const foe: GameDungeonFoe = { id: "f1", x: 0, y: 0, creature: "walking dead zombie corpse", count: dead.n };
+    return {
+      name: dead.place ?? "the dead streets",
+      setting,
+      // under the setting's own name for its dead (a Shambler, a Wandering Shibito), not the words that found them
+      foes: setting ? placedFoes(foe, setting, Math.max(1, gamePartyLevel(input.meta) ?? 1)).map(({ name: _, ...f }) => f) : [],
+      fight: { key: "town-dead", area: 0, foe: "f1" },
+      placed: foe,
+    };
+  }
   if (!map) return null;
   const met = gameDungeonMet(input.meta, map);
   const placed = gameDungeonFoes(input.meta, map);
@@ -851,10 +874,11 @@ export function dungeonFightEndPatch(
   const fight = gameDungeonFightFromMetadata(meta);
   // A fight away from any dungeon's foes makes the last one with them old news to the story.
   const old = meta.gameDungeonFightOver ? { gameDungeonFightOver: null } : {};
-  if (!fight) return old;
+  if (!fight) return { ...old, ...(meta.gameTownDead ? { gameTownDead: null } : {}) };
   const patch: Record<string, unknown> = {
     gameDungeonFight: null,
     gameDungeonMet: null,
+    ...(meta.gameTownDead ? { gameTownDead: null } : {}),
     ...(fight.foe ? { gameDungeonFightOver: { place: fight.key, thing: fight.foe } } : old),
   };
   if (outcome !== "victory") return patch;
