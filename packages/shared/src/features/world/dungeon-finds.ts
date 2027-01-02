@@ -92,7 +92,10 @@ export function dungeonFinds(
       }
       if (ways.size !== 1) return;
       const cell = [...ways][0]!;
-      if (cells.props[cell] !== -1) return;
+      const cx = cell % W, cy = Math.floor(cell / W);
+      const wall = (x: number, y: number) => x < 0 || y < 0 || x >= W || y >= cells.height || cells.ground[y * W + x] !== "floor";
+      // A doorway: outside every room, with wall on both sides, so the door stands in a gap and not in a hall.
+      if (cells.props[cell] !== -1 || roomAt(cx, cy) >= 0 || !((wall(cx - 1, cy) && wall(cx + 1, cy)) || (wall(cx, cy - 1) && wall(cx, cy + 1)))) return;
       shut.push({ x: cell % W, y: Math.floor(cell / W), room });
     });
     const many = 1 + (depth > 0 && random() < 0.5 ? 1 : 0);
@@ -107,7 +110,7 @@ export function dungeonFinds(
       id: `d${i + 1}`,
       x: spot.x,
       y: spot.y,
-      name: (name ? `door to the ${name.toLowerCase()}` : steel ? "locked steel door" : map.set === "dungeon_sewer" ? "barred gate" : "iron-bound door").slice(0, 60),
+      name: (name ? `door to the ${name.toLowerCase()}` : steel ? (/cyberpunk|space/.test(map.period ?? "") || map.set.startsWith("station_") ? "locked steel door" : "locked iron door") : map.set === "dungeon_sewer" ? "barred gate" : "iron-bound door").slice(0, 60),
       key: (name ? `${title(name)} key` : steel ? "Rusted door key" : "Iron key").slice(0, 80),
       dc: WORLD_MAP_DC + depth,
     };
