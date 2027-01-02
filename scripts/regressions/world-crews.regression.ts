@@ -96,3 +96,85 @@ for (const id of ["high_fantasy", "modern_day", "cyberpunk"]) {
   assert.equal(worldPresent(world, readWorldLedger([])).crews, undefined, `${id}: the state has none`);
 }
 console.log("world-crews: ok");
+
+// ── The weekly step (Build 2) ──
+//   - Over two years groups raid, fight, take each other over, break up (their people joining others, going it alone or
+//     leaving for the next town), split, merge, pay for protection, come in from outside and lose their leaders.
+//   - About one notable thing a settlement a month, never more than the caps allow, and nothing decisive where the party is.
+//   - The same replies give the same groups.
+const SIGNS: Record<string, RegExp> = {
+  raid: /raided|beat off a raid/,
+  clash: /fought in the streets|overran/,
+  breakup: /went off on their own|left for|broke up|are no more/,
+  split: /walked out of/,
+  merge: /joined .+ in /,
+  tribute: /pay .+ a share/,
+  newcomers: /came to .+ from outside/,
+  leader: /leads them now/,
+  catastrophe: /horde|killing cold|storm tide|Fire gutted/,
+};
+const seen = new Set<string>();
+let notable = 0, monthsTimesPlaces = 0, cityNotable = 0, cityMonths = 0;
+for (const id of ["zombie_outbreak", "nuclear_winter", "drowned_world"]) {
+  for (const seed of [101, 4242, 777]) {
+    const what = `${id}/${seed}`;
+    const world = game(id, seed);
+    // The party waits out the two years in the smallest settlement, so the cities go about their own business.
+    const settled = world.world.places.filter((place) => place.rank !== undefined && !place.abandoned);
+    const home = [...settled].sort((a, b) => a.rank! - b.rank!)[0]!;
+    const ledger = [{ at: home.name }, ...Array.from({ length: 26 }, () => ({ days: "28" }))] as unknown as Parameters<typeof worldPresent>[1];
+    const present = worldPresent(world, ledger);
+    assert.deepEqual(worldPresent(game(id, seed), ledger).crews, present.crews, `${what}: the same groups every time`);
+    const crews = present.crews!;
+    const news = present.news.filter((line) => Object.values(SIGNS).some((sign) => sign.test(line.text)));
+    for (const [name, sign] of Object.entries(SIGNS)) if (news.some((line) => sign.test(line.text))) seen.add(name);
+    const places = new Set(worldCrewsAtStart(world).map((crew) => crew.placeId));
+    notable += news.filter((line) => !/ share of what they find|are no more/.test(line.text)).length;   // a takeover and the scattering after it are one thing
+    monthsTimesPlaces += places.size * 24;
+    for (const place of world.world.places.filter((each) => places.has(each.id) && worldCrewPlaceKind(world, each) === "city")) {
+      cityMonths += 24;
+      cityNotable += news.filter((line) => line.placeId === place.id && !/ share of what they find|are no more/.test(line.text)).length;
+    }
+    // Caps, sizes, names.
+    const names = new Set<string>(), people = new Map<string, string>();
+    for (const crew of crews) {
+      assert.ok(!names.has(crew.name), `${what}: ${crew.name} is one group`);
+      names.add(crew.name);
+      assert.ok(crew.size >= 1 && crew.supplies >= 0 && crew.supplies <= 100 && crew.turf >= 0, `${what}: ${crew.name} ${JSON.stringify(crew)}`);
+      for (const person of [crew.leader, ...crew.members]) {
+        assert.ok(!people.has(person), `${what}: ${person} is in ${people.get(person)} and ${crew.name}`);
+        people.set(person, crew.name);
+      }
+    }
+    for (const place of world.world.places.filter((each) => each.rank !== undefined && !each.abandoned)) {
+      const here = worldCrewsAt(crews, place.id);
+      assert.ok(here.length <= WORLD_CREW_CAP[worldCrewPlaceKind(world, place)], `${what}: ${place.name} holds ${here.length} groups`);
+    }
+    // Nothing decisive where the party is.
+    const at = home;
+    const decisive = /raided|fought in the streets|overran|broke up|walked out of|joined .+ in |leads them now|pay .+ a share|horde|killing cold|storm tide|Fire gutted/;
+    for (const line of present.news.filter((each) => each.placeId === at?.id)) assert.ok(!decisive.test(line.text), `${what}: "${line.text}" happened where the party is`);
+    // A group that left for another town went on as the same people: its leader leads a group there unless dead since.
+    for (const line of present.news) {
+      const moved = line.text.match(/left for (.+?) under (.+?), as (the .+?)(?:,|\.)/);
+      if (!moved) continue;
+      const there = crews.find((crew) => crew.name === moved[3] && crew.since === line.day);   // the same group, not a later one of that name
+      if (there) assert.ok([there.leader, ...there.members].includes(moved[2]!) || !crews.some((crew) => crew.leader === moved[2] || crew.members.includes(moved[2]!)), `${what}: ${moved[2]} went with ${moved[3]}`);
+    }
+  }
+}
+const rate = notable / monthsTimesPlaces;
+console.log(`weekly step: ${[...seen].join(", ")}; ${rate.toFixed(2)} notable a settlement a month`);
+assert.ok(seen.size >= 7, `the groups live: ${[...seen].join(", ")}`);
+const cityRate = cityNotable / Math.max(1, cityMonths);
+console.log(`cities: ${cityRate.toFixed(2)} a month over ${cityMonths} city-months`);
+assert.ok(cityRate >= 0.5 && cityRate <= 1.6, `about one notable thing a city a month (${cityRate.toFixed(2)})`);
+assert.ok(rate > 0.1 && rate < cityRate, `towns and villages see less (${rate.toFixed(2)})`);
+// A world that didn't fall hears nothing of groups.
+{
+  const world = game("modern_day", 101);
+  const present = worldPresent(world, Array.from({ length: 13 }, () => ({ days: "28" })) as unknown as Parameters<typeof worldPresent>[1]);
+  assert.equal(present.crews, undefined);
+  assert.ok(!present.news.some((line) => Object.values(SIGNS).some((sign) => sign.test(line.text))), "modern_day: no survivor news");
+}
+console.log("world-crews weekly step: ok");

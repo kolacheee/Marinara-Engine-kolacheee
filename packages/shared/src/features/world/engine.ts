@@ -11,7 +11,8 @@ import { worldStream, type WorldPlace } from "./compile.js";
 import { worldPlaceNamed } from "./edits.js";
 import { worldPreEdit, type GameWorld } from "./game-world.js";
 import { worldFullName } from "./people.js";
-import type { WorldCrew } from "./survivors.js";
+import { stepCrews, type WorldCrew } from "./survivors.js";
+import { worldKitVariant } from "./art-family.js";
 import { stepWar, worldGroupFights, worldHasStrife, type WorldWar } from "./war.js";
 
 /** Days in one step of the world in play. */
@@ -60,6 +61,10 @@ export interface WorldEngineState {
   news: WorldNews[];
   /** Survivor groups of a post-apocalyptic world (survivors.ts). Missing from a fold made before them. */
   crews?: WorldCrew[];
+  crewTies?: Record<string, number>;
+  crewPicked?: Record<string, number>;
+  crewsRaised?: number;
+  crewDead?: string[];
   pending: WorldPending[];
   /** The wars of the world's powers, the last one last (war.ts), and the settlements they took, by who holds them now.
    *  Missing from a fold made before them. */
@@ -275,6 +280,7 @@ export function stepWorld(game: GameWorld, state: WorldEngineState, step: number
 
   stepWar(game, state, step, day, partyAt);
   stepRoads(game, state, step, day, density, partyAt);
+  stepCrews(game, state, step, density, partyAt, worldKitVariant(kit));
 }
 
 /** Days from each settlement to `from` along the world's links (none for a place no way reaches). The
