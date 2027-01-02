@@ -8,6 +8,7 @@ import {
   lastGamePlace,
   gameWorldBattlefields,
   startCya,
+  toldSpaceWalk,
   worldSceneForPlace,
   worldSceneLike,
   type CyaCommand,
@@ -219,7 +220,11 @@ export function createCyaSessions(db: DB, options: { ask?: CyaGame["ask"] } = {}
               ) ??
               (stands?.settlement ? "city" : undefined),
           );
-          made.data = { ...made.data, ...(place ? { place } : {}), look };
+          // (out on a spacewalk they stand on the hull, whatever the wreck beside them lies in)
+          const walked =
+            fields.scenes.some((one) => one.like === "spaceship" && one.label !== one.like) &&
+            toldSpaceWalk(made.scene);
+          made.data = { ...made.data, ...(place ? { place } : {}), look: walked ? "spaceship" : look };
           const table = await rules.table(game, made);
           if (!table) return { ok: false, code: 409, error: "This fight's rules are no longer there." };
           // The model took its time: a sheet somebody changed meanwhile is read as it is now.

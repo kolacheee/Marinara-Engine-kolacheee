@@ -7,6 +7,7 @@ import {
   buildingLayoutComfort,
   buildingLayoutStore,
   buildingLayoutHasSafe,
+  buildingLayoutBreak,
   buildingWallsDue,
   type BuildingLayout,
 } from "./building-layout.js";
@@ -1654,6 +1655,11 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
         lost.push(`${n} ${best.name}`);
       }
       if (takenMoney) lost.push(jobs.say?.(takenMoney) ?? `${takenMoney} in coin`);
+      // the coffer kept the coin, but they forced it: it keeps nothing until it is mended (build mode, damage and loss)
+      const forced = safe
+        ? companyBuildingsHere(company, placeId).some((b) => buildingLayoutHasSafe(b.layout) && buildingLayoutBreak(b.layout, 1, roll, /coffer|safe\b|strongbox/i).length)
+        : false;
+      if (forced) tell(`The thieves forced the coffer at ${companyThe(words)} open; it keeps no coin safe until it is mended.`, day);
       if (lost.length)
         tell(
           `Thieves broke into ${companyThe(words)} in the night and took ${lost.join(" and ")}.${
@@ -1722,7 +1728,12 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
           (s) => (worth[s.name.toLowerCase()] ?? worth[s.name] ?? 0) * s.quantity,
           coin,
         );
-        warn(`${raid.who} attacked ${words} with the party away: they ${took}.`, raid.day);
+        // they smash furniture on the way (build mode, damage and loss): broken pieces give nothing until mended
+        const broke = companyBuildingsHere(company, raid.placeId).flatMap((b) => buildingLayoutBreak(b.layout, 1 + Math.floor(roll(3) * 3), (i) => roll(20 + i)));
+        warn(
+          `${raid.who} attacked ${words} with the party away: they ${took}.${broke.length ? ` They broke ${broke.length === 1 ? "a piece" : `${broke.length} pieces`} of furniture, which give nothing until mended.` : ""}`,
+          raid.day,
+        );
         guards.forEach((g, n) =>
           harm(g, [roll(10 + 2 * n), roll(11 + 2 * n)], [raid.placeId], raid.day, `the attack on ${words}`),
         );

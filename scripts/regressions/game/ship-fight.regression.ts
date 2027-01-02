@@ -71,7 +71,9 @@ try {
   }
   assert.ok(outcome, "the fight ends");
   const after = await meta(chatId);
-  assert.equal(await gameFightOn(db, chatId, after), false);
+  assert.equal(await gameFightOn(db, chatId, after), true, "nothing moves behind the fight screen until it is closed");
+  if (outcome!.kind === "boarding" || outcome!.kind === "crippled")
+    assert.ok((after.gameShipFight as { deckTurn?: string }).deckTurn, "the deck fight's turn is kept");
   const ship = shipsFromMetadata(after).find((each) => each.id === "brig")!;
   const fought = (after.gameShipFight as { fight: { ships: Array<{ id: string; hull: number }> } }).fight;
   assert.equal(ship.hull, fought.ships.find((each) => each.id === "brig")!.hull, "no regen after the fight");
@@ -111,15 +113,52 @@ try {
   assert.ok((await fights.act(second, { action: "start", messageId: turn.id })) instanceof GameRouteRefusal);
   assert.equal(((await fights.view(second, turn.id)) as { done: boolean }).done, true);
 
-  // A crippled ship can't fight: no offer.
+  await fights.act(chatId, { action: "close" });
+  assert.equal(await gameFightOn(db, chatId, await meta(chatId)), false);
+
+  // The Game Master lists the company's own ship too: it is never a foe.
+  const ownTold = await game([brig]);
+  const ownTurn = (await chats.createMessage({
+    chatId: ownTold,
+    role: "assistant",
+    characterId: null,
+    content: "[vessels: 1 player-owned two-masted brig Gull sailed by Hero; 1 pirate sloop Red Biter]\n[state: combat]",
+  }))!;
+  const ownStart = (await fights.act(ownTold, { action: "start", messageId: ownTurn.id })) as {
+    fight: { ships: Array<{ name: string; side: string }> };
+  };
+  assert.deepEqual(
+    ownStart.fight.ships.filter((one) => one.side === "foe").map((one) => one.name),
+    ["Pirate sloop Red Biter"],
+    "the party's own ship is not among the foes",
+  );
+
+  // A ship already dead in the water is boarded at once, and the crew living aboard fight on deck.
   const third = await game([{ ...brig, hull: 0 }]);
+  await chats.patchMetadata(third, {
+    gameReserves: [{ id: "npc:bo", name: "Bo", post: { kind: "camp" }, card: { name: "Bo" } }],
+  });
   const again = (await chats.createMessage({
     chatId: third,
     role: "assistant",
     characterId: null,
-    content: "[vessels: a cutter]",
+    content: "[vessels: a pirate cutter]\n[state: combat]",
   }))!;
-  assert.equal(((await fights.view(third, again.id)) as { offer: unknown }).offer, null);
+  assert.ok(((await fights.view(third, again.id)) as { offer: unknown }).offer, "a crippled ship is still offered");
+  const sunk = (await fights.act(third, { action: "start", messageId: again.id })) as {
+    fight: { outcome: { kind: string } | null };
+  };
+  assert.equal(sunk.fight.outcome?.kind, "crippled");
+  const deckTurn = (await chats.listMessages(third)).at(-1)!.content;
+  assert.match(deckTurn, /\[foes: \d+ pirate boarders\]/);
+  const { shipCrewAboard } = await import("../../../packages/shared/src/index.js");
+  assert.deepEqual(
+    shipCrewAboard(await meta(third), deckTurn).map((one) => one.name),
+    ["Bo"],
+    "the crew aboard join the deck fight",
+  );
+  assert.deepEqual(shipCrewAboard(await meta(third), "Later that day."), [], "only while that turn is the last");
+  await fights.act(third, { action: "close" });
   // Upgrades are researched in a settlement and built at a port: neither is possible out at sea.
   const { createGameShips } = await import("../../../packages/server/src/services/game/game-ships.service.js");
   const shipsService = createGameShips(db);
@@ -128,9 +167,55 @@ try {
   const noPort = await shipsService.act(third, { action: "build", shipId: "brig", upgrade: "guns" });
   assert.ok(noPort instanceof GameRouteRefusal && /port/.test(JSON.stringify(noPort.body)));
   const shown = (await shipsService.view(third)) as { research: Array<{ id: string; known: boolean }> };
-  assert.equal(shown.research.length, 7);
+  assert.equal(shown.research.length, 8);
   const deckShown = (await shipsService.view(third)) as { ships: Array<{ deck: { names: string[] } }> };
   assert.ok(deckShown.ships[0]!.deck.names.includes("Captain's cabin"));
+
+  // The flag: a navy crew, then its name after a fight it wins against pirates.
+  {
+    const flagged = await game([brig]);
+    await shipsService.act(flagged, { action: "flag", flag: "service", serves: "the Royal Navy" });
+    const view = (await shipsService.view(flagged)) as { notoriety: { flag: string; rank: string } };
+    assert.equal(view.notoriety.flag, "service");
+    assert.equal(view.notoriety.rank, "Lieutenant");
+    assert.ok(
+      ((await meta(flagged)).gameActsPending as { lines: string[] }).lines.some((one) => /Royal Navy/.test(one)),
+    );
+  }
+
+  // Mutiny: the nights aboard sour an unhappy crew, and the captain answers from the Ships tab once a day.
+  {
+    const { loyaltyDayPatch } = await import("../../../packages/server/src/services/game/game-loyalty.service.js");
+    const sour = await game([brig]);
+    await chats.patchMetadata(sour, {
+      gameReserves: [{ id: "npc:bo", name: "Bo", post: { kind: "camp" }, card: { name: "Bo" } }],
+      gameLoyalty: { bo: { value: 12 } },
+      gameLoyaltyDay: 1,
+    });
+    const patch = loyaltyDayPatch(await meta(sour), {
+      day: 2,
+      hungry: false,
+      memberIds: new Map(),
+      characterIds: [],
+    })!;
+    assert.equal((patch.metadata.gameShipMutiny as { mood: string }).mood, "grumbling");
+    assert.ok(
+      (patch.metadata.gameActsPending as { lines: string[] }).lines.some((one) => /grumbling aboard/.test(one)),
+      "the Game Master hears the crew grumble",
+    );
+    await chats.patchMetadata(sour, {
+      gameShipMutiny: patch.metadata.gameShipMutiny,
+      gameTime: { day: 2, hour: 9, minute: 0 },
+    });
+    const mood = ((await shipsService.view(sour)) as { crewMood: { mood: string; answers: unknown[] } }).crewMood;
+    assert.equal(mood.mood, "grumbling");
+    const talked = (await shipsService.act(sour, { action: "answer", answer: "talk" })) as { line: string };
+    assert.match(talked.line, /talk/);
+    assert.ok(
+      (await shipsService.act(sour, { action: "answer", answer: "brig" })) instanceof GameRouteRefusal,
+      "once a day",
+    );
+  }
 
   // Beds aboard: the server shows who sleeps where, moves one person and places everybody automatically.
   const { createGameBerths } = await import("../../../packages/server/src/services/game/game-berths.service.js");

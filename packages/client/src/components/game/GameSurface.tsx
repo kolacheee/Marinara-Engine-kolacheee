@@ -122,7 +122,7 @@ import { useExperienceMapPack } from "../../hooks/use-map-pack";
 import { ExperiencePeopleSpritesContext } from "../../hooks/use-overworld-view";
 import { BoardPlaceContext, type BoardPlace } from "./Board3dBackdrop";
 import { overworld3dOn } from "../../lib/overworld3d-on";
-import { sceneryTold, toldFightScene } from "../../lib/fight-scenery-words";
+import { sceneryTold, toldAfloat, toldFightScene, toldFightWeather } from "../../lib/fight-scenery-words";
 import { FightPictureContext, fightPictureAsk, type FightPictureAsk } from "./fight-picture";
 import { cyaResultTold } from "../../hooks/use-cya-fight";
 import {
@@ -404,7 +404,12 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { toldAlienWeather, toldSpaceWeather, worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
+import {
+  toldAlienWeather,
+  toldSpaceWeather,
+  worldTownHd2dSpotsFromMetadata,
+  worldWalkFromMetadata,
+} from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -5977,7 +5982,9 @@ function GameSurfaceComponent({
     const now = ((t.day ?? 1) - 1) * 1440 + (t.hour ?? 0) * 60 + (t.minute ?? 0);
     const left = kept.forced.until - now;
     if (left <= 0 || left > 24 * 60) return undefined;
-    return left < 60 ? localizeUi("game.hud.weatherEnding") : localizeUi("game.hud.weatherLeft", { count: Math.round(left / 60) });
+    return left < 60
+      ? localizeUi("game.hud.weatherEnding")
+      : localizeUi("game.hud.weatherLeft", { count: Math.round(left / 60) });
   })();
   useEffect(() => {
     if (hostedRoom || !activeChatId || !clockKey || isStreaming) return;
@@ -10768,6 +10775,21 @@ function GameSurfaceComponent({
     () => (combatUiActive && overhaulActive ? holdRootFlag("data-mari-game-fight") : undefined),
     [combatUiActive, overhaulActive],
   );
+  // A fight says why somebody has so few hit points at most: hunger had cut them to 1 and one blow ended it (space
+  // playtest, 2027-01-02).
+  useEffect(() => {
+    if (!combatUiActive) return;
+    const cards = Array.isArray(chatMeta.gameCharacterCards) ? chatMeta.gameCharacterCards : [];
+    const hungry = cards.flatMap((card: { name?: unknown; marinaraVitals?: { starved?: unknown } } | null) => {
+      const count = Math.max(0, Number(card?.marinaraVitals?.starved) || 0);
+      return count > 0 && typeof card?.name === "string"
+        ? [`${card.name}: ${localizeUi("game.party.starving", { count })}`]
+        : [];
+    });
+    if (hungry.length) toast.info(hungry.join("\n"), { duration: 12_000, className: "whitespace-pre-line" });
+    // once as the fight opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [combatUiActive]);
   // The Experience's own music (Capability API 1.345): its fight track in a fight, else the track the
   // Engine picked for here (the story's cue, the place's, the pack's default), over the Engine's own
   // music. The player's own music source wins, and their volumes and mute apply as to any music.
@@ -10851,17 +10873,19 @@ function GameSurfaceComponent({
   // on summer grass).
   const boardWinter =
     gameWorld !== null && gameTimeMeta?.day != null && worldDrawnSeason(gameWorld, gameTimeMeta.day) === "winter";
+  const boardAfloat = toldAfloat(fightSceneLike, combatSceneMeta?.environment);
   const boardPlace = useMemo<BoardPlace>(
     () => ({
       dungeonSet: boardDungeonSet,
       dungeonStyle: keptDungeonMap?.style ?? null,
       town: boardInTown,
+      afloat: boardAfloat,
       family: artFamily,
       kitId: gameKit?.id ?? null,
       light: boardLight,
       winter: boardWinter,
     }),
-    [boardDungeonSet, keptDungeonMap?.style, boardInTown, artFamily, gameKit?.id, boardLight, boardWinter],
+    [boardDungeonSet, keptDungeonMap?.style, boardInTown, boardAfloat, artFamily, gameKit?.id, boardLight, boardWinter],
   );
   // A fight the story tells is seen where it happens: the walking view under it kept the town's street on screen for a
   // fight on a forest road (Sonnet D&D playtest, 2026-12-29).
@@ -10888,7 +10912,11 @@ function GameSurfaceComponent({
     };
   }, [inNarratedFight, messages, chatMeta.gameWorldView, gameKit]);
   const toldFightPlace = useMemo<BoardPlace>(
-    () => ({ ...boardPlace, town: !!toldFight?.inTown && !OUT_OF_TOWN.has(toldFight.environment ?? "") }),
+    () => ({
+      ...boardPlace,
+      afloat: toldAfloat(toldFight?.environment, toldFight?.words),
+      town: !!toldFight?.inTown && !OUT_OF_TOWN.has(toldFight.environment ?? ""),
+    }),
     [boardPlace, toldFight],
   );
   const dungeonShown =
@@ -14058,7 +14086,9 @@ function GameSurfaceComponent({
         if (
           kept?.climate?.zone === "space" &&
           (kept.type === "solar_flare" || kept.type === "radiation" || kept.type === "debris_shower") &&
-          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock|cycle the airlock)\b/iu.test(message)
+          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock|cycle the airlock)\b/iu.test(
+            message,
+          )
         )
           toast.warning(
             localizeUi("game.hud.weatherOutsideWarning", {
@@ -17033,6 +17063,7 @@ function GameSurfaceComponent({
                               fight={`${activeChatId}:${toldFight.id}`}
                               environment={toldFight.environment}
                               deck={toldFight.deck}
+                              weather={toldFightWeather(chatMeta.gameWeather, toldFight.environment, toldFight.words)}
                               picture={fightPictureAsk({
                                 ...toldFight,
                                 kind: toldFight.environment,
@@ -17134,10 +17165,11 @@ function GameSurfaceComponent({
                           (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
                           "space",
                         partyIceWorld:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "ice",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "ice",
                         partyExotic:
-                          (chatMeta.gameWeather as { climate?: { exotic?: "acid" | "ash" | "methane" } } | undefined)?.climate
-                            ?.exotic ?? null,
+                          (chatMeta.gameWeather as { climate?: { exotic?: "acid" | "ash" | "methane" } } | undefined)
+                            ?.climate?.exotic ?? null,
                         weatherEffects: weatherEffectsEnabled,
                         // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
                         skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,

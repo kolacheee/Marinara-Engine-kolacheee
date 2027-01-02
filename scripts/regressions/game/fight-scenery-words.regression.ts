@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { WORLD_DEFAULT_BATTLEFIELDS } from "../../../packages/shared/src/index.js";
-import { sceneryTold, toldFightScene } from "../../../packages/client/src/lib/fight-scenery-words.js";
+import {
+  sceneryTold,
+  toldFightScene,
+  toldAfloat,
+  toldFightWeather,
+} from "../../../packages/client/src/lib/fight-scenery-words.js";
 import { fightPictureAsk } from "../../../packages/client/src/components/game/fight-picture.js";
 
 const scene = (replies: string[], opening: string, inTown = true) =>
@@ -38,3 +43,12 @@ assert.deepEqual(ask.where, {
   marks: ["bridge"],
   words: "A felled pine blocks the way.",
 });
+// A fight told on a ship's open deck has the sea round it; rooms below, houses' decks and starships do not.
+assert.equal(toldAfloat("plains", "Privateers swarm over the gunwale onto the deck of the Heron's Wake."), true);
+assert.equal(toldAfloat("mansion", "The wooden deck of the lake house."), false);
+assert.equal(toldAfloat("water", "Below decks the ship groans."), false);
+assert.equal(toldAfloat("spaceship", "Boarders on the ship's deck."), false);
+// Space weather only reaches whoever is out on the hull.
+assert.equal(toldFightWeather({ type: "ion_storm" }, "spaceship", "Out on the hull.")?.exposure, "exposed");
+assert.equal(toldFightWeather({ type: "ion_storm" }, "spaceship", "The cargo bay.")?.exposure, "sheltered");
+assert.equal(toldFightWeather({ type: "rain" }, "forest", "")?.exposure, "exposed");

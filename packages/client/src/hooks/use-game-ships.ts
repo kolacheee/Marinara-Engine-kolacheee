@@ -53,11 +53,47 @@ export interface GameShipView {
     refused?: "not-researched" | "maxed" | "no-slot" | "too-small";
   }>;
 }
+export interface GameShipContractView {
+  id: string;
+  kind: "cargo" | "passengers";
+  fromName: string;
+  toName: string;
+  size: number;
+  goods?: string;
+  due: number;
+  paySaid: string;
+}
 export interface GameShipsView {
   port: { id: string; name: string } | null;
   reason?: string;
   research: Array<{ id: string; name: string; gives: string; level: number; known: boolean }>;
   ships: GameShipView[];
+  /** Trade runs and passengers (ships/contracts.ts): what is aboard under contract, and what this port offers. */
+  contracts?: {
+    aboard: Array<GameShipContractView & { here: boolean; late: boolean; nowSaid: string }>;
+    offers: GameShipContractView[];
+  } | null;
+  /** The side of the law the company sails on (ships/notoriety.ts). */
+  notoriety?: {
+    flag: "free" | "outlaw" | "service";
+    serves?: string;
+    wanted: number;
+    standing: number;
+    band: "unknown" | "known" | "wanted" | "notorious";
+    rank: string | null;
+    navy: string;
+  };
+  /** The crew aboard and their one mood (ships/mutiny.ts), with what the captain can answer. */
+  crewMood?: {
+    watches: 1 | 2 | 3;
+    watch: Record<string, number>;
+    mood: "calm" | "grumbling" | "refusing" | "mutiny";
+    mean: number;
+    ringleader: string | null;
+    refusing: string[];
+    answered: boolean;
+    answers: Array<{ id: "rations" | "leave" | "talk" | "brig" | "punish"; price?: string; refused?: "port" }>;
+  } | null;
 }
 
 export function useGameShips(chatId: string | null | undefined) {

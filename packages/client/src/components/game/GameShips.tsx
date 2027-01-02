@@ -32,6 +32,127 @@ export function GameShips({ chatId }: { chatId: string }) {
         />
       ))}
       {!data.port ? <p className="gm-muted">{t("game.ships.sellWhere")}</p> : null}
+      {data.contracts && (data.contracts.aboard.length || data.contracts.offers.length) ? (
+        <div className="gm-propcard">
+          <h3>{t("game.ships.contracts.title")}</h3>
+          {data.contracts.aboard.map((one) => (
+            <p key={one.id} className="gm-proprow">
+              <span>
+                {t(`game.ships.contracts.${one.kind}`, {
+                  count: one.size,
+                  goods: one.goods,
+                  to: one.toName,
+                  due: one.due,
+                })}{" "}
+                {one.late
+                  ? t("game.ships.contracts.late", { pay: one.nowSaid })
+                  : t("game.ships.contracts.pays", { pay: one.paySaid })}
+              </span>
+              {one.here ? (
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={change.isPending}
+                  onClick={() => change.mutate({ action: "deliver", id: one.id })}
+                >
+                  {t("game.ships.contracts.deliver")}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="gm-button is-small"
+                  disabled={change.isPending}
+                  onClick={() => change.mutate({ action: "drop", id: one.id })}
+                >
+                  {t("game.ships.contracts.drop")}
+                </button>
+              )}
+            </p>
+          ))}
+          {data.contracts.offers.length ? <p className="gm-muted">{t("game.ships.contracts.offered")}</p> : null}
+          {data.contracts.offers.map((one) => (
+            <p key={one.id} className="gm-proprow">
+              <span>
+                {t(`game.ships.contracts.${one.kind}`, {
+                  count: one.size,
+                  goods: one.goods,
+                  to: one.toName,
+                  due: one.due,
+                })}{" "}
+                {t("game.ships.contracts.pays", { pay: one.paySaid })}
+              </span>
+              <button
+                type="button"
+                className="gm-button is-small"
+                disabled={change.isPending}
+                onClick={() => change.mutate({ action: "contract", id: one.id })}
+              >
+                {t("game.ships.contracts.take")}
+              </button>
+            </p>
+          ))}
+        </div>
+      ) : null}
+      {data.notoriety ? <Flag view={data.notoriety} busy={change.isPending} send={change.mutate} /> : null}
+      {data.crewMood ? (
+        <div className="gm-propcard">
+          <h3>{t("game.ships.crew.title")}</h3>
+          <p>{t(`game.ships.crew.mood.${data.crewMood.mood}`)}</p>
+          <label className="gm-proprow">
+            <span>{t("game.ships.crew.watches")}</span>
+            <select
+              value={data.crewMood.watches}
+              disabled={change.isPending}
+              onChange={(event) => change.mutate({ action: "watches", count: Number(event.target.value) })}
+            >
+              {[1, 2, 3].map((count) => (
+                <option key={count} value={count}>
+                  {t("game.ships.crew.watchCount", { count })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="gm-muted">
+            {data.crewMood.watches === 1
+              ? t("game.ships.crew.watchOne")
+              : t("game.ships.crew.watchMany", {
+                  list: Object.entries(data.crewMood.watch)
+                    .map(([name, watch]) => t("game.ships.crew.watchOf", { name, watch: watch + 1 }))
+                    .join(", "),
+                })}
+          </p>
+          {data.crewMood.ringleader && data.crewMood.mood !== "calm" ? (
+            <p className="gm-muted">{t("game.ships.crew.ringleader", { name: data.crewMood.ringleader })}</p>
+          ) : null}
+          {data.crewMood.refusing.length ? (
+            <p className="gm-muted">{t("game.ships.crew.refusing", { names: data.crewMood.refusing.join(", ") })}</p>
+          ) : null}
+          {data.crewMood.mood !== "calm" || data.crewMood.mean < 50 ? (
+            <>
+              <p className="gm-muted">
+                {data.crewMood.answered ? t("game.ships.crew.answered") : t("game.ships.crew.hint")}
+              </p>
+              {data.crewMood.answers.map((one) => (
+                <p key={one.id} className="gm-proprow">
+                  <span>
+                    {t(`game.ships.crew.answer.${one.id}.hint`)}
+                    {one.price ? ` ${t("game.ships.crew.costs", { price: one.price })}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    className="gm-button is-small"
+                    disabled={change.isPending || data.crewMood!.answered || !!one.refused || data.reason === "combat"}
+                    title={one.refused ? t("game.ships.crew.needsPort") : undefined}
+                    onClick={() => change.mutate({ action: "answer", answer: one.id })}
+                  >
+                    {t(`game.ships.crew.answer.${one.id}`)}
+                  </button>
+                </p>
+              ))}
+            </>
+          ) : null}
+        </div>
+      ) : null}
       {belowShip ? (
         <Suspense fallback={null}>
           <GameShipDeck chatId={chatId} ship={belowShip} onClose={() => setBelow(null)} />
@@ -59,6 +180,56 @@ export function GameShips({ chatId }: { chatId: string }) {
         ))}
       </div>
     </section>
+  );
+}
+
+/** The flag the company sails under, and what its name is worth from that side of the law. */
+function Flag({
+  view,
+  busy,
+  send,
+}: {
+  view: NonNullable<ReturnType<typeof useGameShips>["data"]>["notoriety"] & object;
+  busy: boolean;
+  send: (change: Record<string, unknown>) => void;
+}) {
+  const { t } = useTranslation();
+  const [serves, setServes] = useState(view.serves ?? "");
+  return (
+    <div className="gm-propcard">
+      <h3>{t("game.ships.flag.title")}</h3>
+      <label className="gm-proprow">
+        <span>{t("game.ships.flag.label")}</span>
+        <select
+          value={view.flag}
+          disabled={busy}
+          onChange={(event) => send({ action: "flag", flag: event.target.value, serves: serves || undefined })}
+        >
+          {(["free", "outlaw", "service"] as const).map((flag) => (
+            <option key={flag} value={flag}>
+              {t(`game.ships.flag.${flag}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {view.flag === "service" ? (
+        <>
+          <label className="gm-proprow">
+            <span>{t("game.ships.flag.serves")}</span>
+            <input
+              value={serves}
+              maxLength={80}
+              placeholder={t("game.ships.flag.servesPlaceholder", { navy: view.navy })}
+              onChange={(event) => setServes(event.target.value)}
+              onBlur={() => serves !== (view.serves ?? "") && send({ action: "flag", flag: "service", serves })}
+            />
+          </label>
+          <p>{t("game.ships.flag.rank", { rank: view.rank, standing: Math.round(view.standing) })}</p>
+        </>
+      ) : (
+        <p>{t(`game.ships.flag.band.${view.band}`, { navy: view.navy })}</p>
+      )}
+    </div>
   );
 }
 
