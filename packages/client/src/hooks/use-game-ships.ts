@@ -39,6 +39,10 @@ export interface GameShipView {
   /** The deck below, walked like a building's rooms. */
   deck: ShipDeck;
   top: ShipTopDeck;
+  /** The ship as a character (ships/character.ts): its figurehead or AI and animal, and its log. */
+  character?: { figurehead: string; mascot: string };
+  figureheadWord?: string;
+  log?: Array<{ day: number; text: string }>;
   /** Build mode's Rooms list per deck (f 0 below, 1 the top deck), shaped like a building's. */
   roomsAboard?: Array<{ f: number; rooms: Hd2dRoomHere[] }>;
   /** Every upgrade, with what building the next rank takes, or why it can't be built. */

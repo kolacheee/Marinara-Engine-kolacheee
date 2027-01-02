@@ -315,6 +315,8 @@ export interface GameShip {
    *  (building-layout.ts), its rooms keyed "f:room" with f 0 below deck and 1 the top deck. Read only through
    *  interior.ts shipRooms and shipLaidOut. */
   layout?: import("../building-layout.js").BuildingLayout;
+  /** Its figurehead (or ship's AI) and animal, in the player's words (character.ts). */
+  character?: import("./character.js").ShipCharacter;
 }
 
 export const SHIP_NAME_MAX = 40;
