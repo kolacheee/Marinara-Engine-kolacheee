@@ -171,6 +171,40 @@ try {
   const deckShown = (await shipsService.view(third)) as { ships: Array<{ deck: { names: string[] } }> };
   assert.ok(deckShown.ships[0]!.deck.names.includes("Captain's cabin"));
 
+  // Mutiny: the nights aboard sour an unhappy crew, and the captain answers from the Ships tab once a day.
+  {
+    const { loyaltyDayPatch } = await import("../../../packages/server/src/services/game/game-loyalty.service.js");
+    const sour = await game([brig]);
+    await chats.patchMetadata(sour, {
+      gameReserves: [{ id: "npc:bo", name: "Bo", post: { kind: "camp" }, card: { name: "Bo" } }],
+      gameLoyalty: { bo: { value: 12 } },
+      gameLoyaltyDay: 1,
+    });
+    const patch = loyaltyDayPatch(await meta(sour), {
+      day: 2,
+      hungry: false,
+      memberIds: new Map(),
+      characterIds: [],
+    })!;
+    assert.equal((patch.metadata.gameShipMutiny as { mood: string }).mood, "grumbling");
+    assert.ok(
+      (patch.metadata.gameActsPending as { lines: string[] }).lines.some((one) => /grumbling aboard/.test(one)),
+      "the Game Master hears the crew grumble",
+    );
+    await chats.patchMetadata(sour, {
+      gameShipMutiny: patch.metadata.gameShipMutiny,
+      gameTime: { day: 2, hour: 9, minute: 0 },
+    });
+    const mood = ((await shipsService.view(sour)) as { crewMood: { mood: string; answers: unknown[] } }).crewMood;
+    assert.equal(mood.mood, "grumbling");
+    const talked = (await shipsService.act(sour, { action: "answer", answer: "talk" })) as { line: string };
+    assert.match(talked.line, /talk/);
+    assert.ok(
+      (await shipsService.act(sour, { action: "answer", answer: "brig" })) instanceof GameRouteRefusal,
+      "once a day",
+    );
+  }
+
   // Beds aboard: the server shows who sleeps where, moves one person and places everybody automatically.
   const { createGameBerths } = await import("../../../packages/server/src/services/game/game-berths.service.js");
   const beds = createGameBerths(db);

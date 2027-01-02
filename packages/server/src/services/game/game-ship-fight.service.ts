@@ -22,6 +22,8 @@ import {
   shipState,
   shipsFromMetadata,
   shipsFromVesselsTag,
+  shipRefusers,
+  gameLoyaltyBook,
   SHIP_BOARDING_SHARE,
   worldHomeSaid,
   SHIP_LINE_INFO,
@@ -121,7 +123,11 @@ export function createGameShipFight(db: DB) {
     const loaded = await load(chatId);
     if (!loaded) return new GameRouteRefusal(404, { error: "Game not found" });
     const held = gameShipFightFromMetadata(loaded.meta);
-    const party = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    // those refusing orders or in the brig man no station (ships/mutiny.ts)
+    const day = Math.floor((loaded.meta.gameTime as { day?: number } | undefined)?.day ?? 0);
+    const workers = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
+    const refusing = shipRefusers(loaded.meta, gameLoyaltyBook(loaded.meta), workers, day);
+    const party = workers.filter((name) => !refusing.has(name));
     const offer = messageId && (!held || held.anchor !== messageId) ? await offered(chatId, messageId) : null;
     return {
       fight: held && !held.closed ? shown(held) : null,
