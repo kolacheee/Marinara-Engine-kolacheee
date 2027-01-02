@@ -66,6 +66,7 @@ import {
   worldAdrift,
   worldOutThere,
   worldPlaceReach,
+  worldStandsOff,
   WORLD_GATHER_MINUTES,
   GAME_GATHER_SKILL,
   gameLifeSkillLevel,
@@ -74,7 +75,12 @@ import {
   type WeatherType,
   type WorldSeason,
 } from "@marinara-engine/shared";
-import { forecastWords, overworldCellWeather, overworldForecast, type OverworldWeatherScene } from "./overworld-weather";
+import {
+  forecastWords,
+  overworldCellWeather,
+  overworldForecast,
+  type OverworldWeatherScene,
+} from "./overworld-weather";
 import {
   gameKeys,
   useDungeonEnter,
@@ -1795,7 +1801,7 @@ export function WorldOverworld({
               placeWords(place),
               place.id === here
                 ? t(
-                    roamAt && Math.hypot(place.at.x - roamAt.x, place.at.y - roamAt.y) > worldPlaceReach(place)
+                    worldStandsOff(place, roamAt, overworld?.spot, game.kit.scale)
                       ? "game.overworld3d.nearest"
                       : "game.overworld.youAreHere",
                   )

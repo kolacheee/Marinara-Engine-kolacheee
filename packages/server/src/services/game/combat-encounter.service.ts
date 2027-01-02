@@ -146,6 +146,22 @@ export function keptFightSetup(meta: Record<string, unknown> | null, key: string
   return kept?.key === key && typeof kept.answer === "string" && kept.answer ? kept.answer : null;
 }
 
+/** Whether the setup's JSON can be read; what is wrong with it goes to the log. */
+function readableSetup(content: string, chatId: string): boolean {
+  try {
+    parseJSON(content);
+    return true;
+  } catch (error) {
+    logger.warn(
+      "[game/combat:init] chatId=%s answer is no readable JSON (%s), ends with: %s",
+      chatId,
+      error instanceof Error ? error.message : "unknown error",
+      content.slice(-160),
+    );
+    return false;
+  }
+}
+
 export function createCombatEncounters(db: DB) {
   const chats = createChatsStorage(db);
   const connections = createConnectionsStorage(db);
@@ -498,6 +514,10 @@ export function createCombatEncounters(db: DB) {
         ? { answer: { content: kept }, cutOff: false }
         : await ask(effort && COMBAT_BLUEPRINT_EFFORT_CAPPED.has(effort) ? "medium" : effort);
       if (asked.cutOff && effort && effort !== "none") asked = await ask("none");
+      // An answer that cannot be read is asked for once more: the player pressed "Try again" twice for the same fight
+      // (space weather check, 2027-01-02).
+      if (!kept && !asked.cutOff && asked.answer.content && !readableSetup(asked.answer.content, chatId))
+        asked = await ask(effort && COMBAT_BLUEPRINT_EFFORT_CAPPED.has(effort) ? "medium" : effort);
       const result = asked.answer;
       debugLog(
         "[debug/game/combat:init] raw response chatId=%s model=%s chars=%d\n%s",
