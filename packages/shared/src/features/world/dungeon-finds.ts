@@ -12,8 +12,12 @@ import { worldLootPick, type WorldLootRarity } from "./loot.js";
 import { gameDungeonThings, madeDungeonKey, madeDungeonState, worldMapThingShapes, WORLD_MAP_DC } from "./made-dungeon.js";
 import type { z } from "zod";
 import type { GameWorld } from "./game-world.js";
-import { worldHistory, worldPlacePast, worldNotablePast, type WorldHistoryEvent } from "./history.js";
+import { worldHistory, worldPlacePast } from "./history.js";
+import type { WorldPlace } from "./compile.js";
 import { worldSites, worldSiteAnchor } from "./sites.js";
+import { dungeonSiteFate, dungeonSiteOrigin, type DungeonSiteOrigin } from "./dungeon-spawns.js";
+import { dungeonSetForPlace } from "./dungeon-map.js";
+import { worldKitArtFamily } from "./art-family.js";
 
 type FindKind = "strong" | "grave" | "desk" | "shelf" | "crate";
 type ChestWords = NonNullable<z.infer<typeof worldMapThingShapes.chests>>[number];
@@ -250,6 +254,81 @@ export interface DungeonLore {
 }
 
 const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"] as const;
+/** How each kind of place came to be when its town was founded ("When settlers from X founded Y N years ago, ..."),
+ *  and without a known founding. */
+const FOUNDED: Record<DungeonSiteOrigin, (site: string, town: string) => string> = {
+  cave: (site) => `they sheltered in ${site} through their first winter.`,
+  mine: (site) => `they opened ${site} to pay for the first houses.`,
+  crypt: (site) => `they buried their first dead in ${site}.`,
+  ruin: (site, town) => `${site} was already old and broken. Nobody in ${town} knows who built it.`,
+  sewer: (site) => `they dug ${site} under the first streets.`,
+  station: (site) => `they set up ${site} to keep the place running.`,
+  manor: (site) => `the richest of them built ${site}.`,
+  keep: (site, town) => `they built ${site} to guard ${town}.`,
+  temple: (site) => `they raised ${site} for their gods.`,
+};
+const BUILT: Record<DungeonSiteOrigin, (site: string, town: string) => string> = {
+  cave: (site, town) => `Hunters from ${town} have long used ${site} as a shelter.`,
+  mine: (site, town) => `Miners from ${town} dug ${site}.`,
+  crypt: (site, town) => `The people of ${town} buried their dead in ${site}.`,
+  ruin: (site, town) => `${site} was already a ruin when ${town} was founded.`,
+  sewer: (site, town) => `${site} carried away the waste of ${town}.`,
+  station: (site, town) => `${site} once served ${town}.`,
+  manor: (site, town) => `A rich family of ${town} built ${site}.`,
+  keep: (site, town) => `${site} was built to guard ${town}.`,
+  temple: (site, town) => `The people of ${town} once worshipped at ${site}.`,
+};
+/** What became of each kind of place when its town fell on hard times. */
+const HARD_TIMES: Record<DungeonSiteOrigin, string> = {
+  cave: "only the desperate go there now",
+  mine: "the mine has been closed",
+  crypt: "nobody has tended the graves",
+  ruin: "scavengers have picked it over",
+  sewer: "nobody has kept it up",
+  station: "it has been shut down",
+  manor: "the family has sold what they could and left",
+  keep: "the garrison has been sent away",
+  temple: "the priests have left",
+};
+const FELL: Record<string, string> = {
+  war: "Nobody went back after the fighting.",
+  sickness: "The dead of the sickness were left inside.",
+  famine: "It was left empty in the hungry years.",
+  flood: "Water filled its lower halls.",
+};
+/** A site's story from the world itself: its maker's lore where there is some, else what kind of place it is, how it
+ *  began when its town was founded, and what the town's later history did to it. */
+function siteStory(game: GameWorld, history: ReturnType<typeof worldHistory>, site: WorldPlace): string {
+  const told = [...(site.lore ?? []), ...(site.note ? [site.note] : [])].find((line) => line.length <= 300);
+  if (told) return told;
+  const set = dungeonSetForPlace(site, worldKitArtFamily(game.kit));
+  const town = worldSiteAnchor(game, site);
+  if (!set || !town) return "";
+  const origin = dungeonSiteOrigin(set.id, site.name);
+  const past = worldPlacePast(history, town);
+  const founding = past.find((event) => event.kind === "founding");
+  const from = founding && /by settlers from ([^,.]+)/u.exec(founding.text)?.[1];
+  const lines = [
+    founding
+      ? `When ${from ? `settlers from ${from}` : "its first settlers"} founded ${town.name} ${ago(founding.yearsAgo)}, ${FOUNDED[origin](site.name, town.name)}`
+      : BUILT[origin](site.name, town.name),
+  ];
+  const fate = dungeonSiteFate(history, site.name, town.id);
+  const fall = fate
+    ? history.events
+        .filter((event) => event.severe && (event.text.toLowerCase().includes(site.name.toLowerCase()) || event.places.includes(town.id)))
+        .sort((a, b) => a.yearsAgo - b.yearsAgo)[0]
+    : undefined;
+  const hard = past.filter((event) => event.kind !== "founding" && /hard times|declined|dwindled|poor/iu.test(event.text)).sort((a, b) => a.yearsAgo - b.yearsAgo)[0];
+  const good = past.filter((event) => event.kind !== "founding" && /prospered|grew|thrived/iu.test(event.text)).sort((a, b) => a.yearsAgo - b.yearsAgo)[0];
+  if (fall && fall.text.length <= 200) lines.push(`Then, ${ago(fall.yearsAgo)}, this happened: ${fall.text}`, FELL[fate!] ?? "");
+  else if (hard) lines.push(`Since ${town.name} fell on hard times ${ago(hard.yearsAgo)}, ${HARD_TIMES[origin]}.`);
+  else if (good) lines.push(`${town.name} has done well in recent years, and nobody there needs ${site.name} any more.`);
+  else lines.push(`Few people from ${town.name} go there now.`);
+  if (site.foes?.who) lines.push(`People say ${site.foes.who} live there now.`);
+  return lines.filter(Boolean).join(" ");
+}
+const ago = (years: number) => (years === 0 ? "this year" : years === 1 ? "a year ago" : `${years} years ago`);
 const compass = (dx: number, dy: number) => COMPASS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8]!;
 const paper = (period: string | undefined, n: number) => {
   const kinds = /cyberpunk|space/.test(period ?? "")
@@ -278,17 +357,11 @@ export function dungeonLore(
   const random = mulberry32([...`${game.seed}:${placeId}`].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7));
   const lore: DungeonLore[] = [];
   const history = worldHistory(game);
-  const anchor = worldSiteAnchor(game, place);
-  const past: WorldHistoryEvent[] = [
-    ...worldPlacePast(history, place),
-    ...(anchor ? worldPlacePast(history, anchor) : []),
-    ...worldNotablePast(history, 4),
-  ].filter((event) => event.text.length <= 300);
-  const event = past[Math.floor(random() * past.length)];
-  if (event) {
-    const when = event.yearsAgo === 0 ? "this year" : event.yearsAgo === 1 ? "a year ago" : `${event.yearsAgo} years ago`;
-    lore.push({ title: paper(period, 0), text: `It tells of something that happened ${when}: ${event.text}`.slice(0, 400) });
-  }
+  const story = (site: WorldPlace) => siteStory(game, history, site);
+  // The page found here tells this place's own story: who built it and how it fell (the same fall that chose who holds
+  // it now, dungeon-spawns.ts), or its maker's own lore.
+  const here = story(place);
+  if (here) lore.push({ title: paper(period, 0), text: `It tells the story of ${place.name}. ${here}`.slice(0, 400) });
   const others = worldSites(game)
     .filter((site) => site.id !== placeId && !discovered.includes(site.id))
     .map((site) => ({ site, far: Math.hypot(site.at.x - place.at.x, site.at.y - place.at.y) }))
@@ -296,12 +369,12 @@ export function dungeonLore(
     .sort((a, b) => a.far - b.far);
   const shown = others[Math.floor(random() * Math.min(3, others.length))];
   if (shown) {
-    const way = compass(shown.site.at.x - place.at.x, shown.site.at.y - place.at.y);
-    lore.push({
-      title: `${paper(period, 1)} with a map`,
-      text: `A rough map on it marks ${shown.site.name}, to the ${way} of ${place.name}.`,
-      place: shown.site.id,
-    });
+    const target = shown.site;
+    const way = compass(target.at.x - place.at.x, target.at.y - place.at.y);
+    // (owner 2027-01-02: a map page carries lore too, the marked place's own story)
+    const about = story(target) || `Few people go to ${target.name} any more.`;
+    const mark = `A rough map drawn on it marks ${target.name}, to the ${way} of ${place.name}. `;
+    lore.push({ title: `${paper(period, 1)} with a map`, text: `${mark}${about}`.slice(0, 400), place: target.id });
   }
   return lore;
 }

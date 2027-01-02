@@ -7,6 +7,12 @@ import assert from "node:assert/strict";
 
 import {
   DUNGEON_SETS,
+  WORLD_STARTER_KITS,
+  checkWorldBrief,
+  compileGameWorld,
+  dungeonLore,
+  parseWorldKit,
+  worldSites,
   dungeonFinds,
   dungeonMapWords,
   dungeonSetForPlace,
@@ -240,6 +246,29 @@ assert.equal(dungeonSetForPlace({ name: "The Lucky Star", tags: ["saloon"] }, "j
   assert.deepEqual(holder.lore, letter);
   assert.ok(holder.empty || holder.holds.some((held) => held.item === letter.title), "the letter is among what it holds");
   assert.deepEqual(gameDungeonMapSchema.parse({ ...hall, ...read }).chests!.find((chest) => chest.lore)!.lore, letter, "the saved map keeps it");
+}
+// A page tells a place's own story from the world (its town's founding and fortunes), and a map page the story of
+// the place it marks, which it reveals only while the party does not know it yet.
+{
+  const kit = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
+  assert.ok(kit.ok);
+  const checked = checkWorldBrief(kit.kit, {
+    briefVersion: 1,
+    premise: "x",
+    peopleNames: kit.kit.cultures.map((culture) => ({ culture: culture.id, given: ["Ama", "Tobin"], family: ["Holt"], order: "given-family" as const })),
+  });
+  assert.ok(checked.ok);
+  const inputs = { kit: kit.kit, seed: 11, grounding: "expand" as const, brief: checked.brief };
+  const game = { ...inputs, world: compileGameWorld(inputs) };
+  const site = worldSites(game)[0]!;
+  const pages = dungeonLore(game, site.id, []);
+  assert.match(pages[0]!.text, new RegExp(`^It tells the story of ${site.name}\\. When `, "u"), "the page tells how the place began");
+  const mapPage = pages.find((page) => page.place)!;
+  assert.ok(mapPage, "a nearby place the party has not found is marked");
+  const marked = game.world.places.find((place) => place.id === mapPage.place)!;
+  assert.match(mapPage.text, new RegExp(`marks ${marked.name}, to the [a-z-]+ of ${site.name}\\. \\S`, "u"), "and tells that place's story too");
+  assert.deepEqual(dungeonLore(game, site.id, []), pages, "the same place always holds the same pages");
+  assert.ok(!dungeonLore(game, site.id, [mapPage.place!]).some((page) => page.place === mapPage.place), "a known place is not marked again");
 }
 console.log("made-dungeon ok");
 
