@@ -2,9 +2,10 @@
 // The rest of the bestiary's beasts: most are a four-legged body (creatures.js quad) with proportions, a head and a few
 // parts of their own. Loaded where every creature is wanted (the battle board), not with the towns.
 import * as THREE from 'three';
-import { FAUNA, stretched } from './fauna.js';
+import { FAUNA, HORNS, stretched } from './fauna.js';
 import { BEAR, DOE, DONKEY, DRAGON, ELK, HIPPO, RAT, STAG, wingsOf } from './bases.js';
-import { FORMS } from './form.js';
+import { FORMS, along } from './form.js';
+import { bone, hollow, lump as knob } from './anatomy.js';
 import { SKULLS } from './skulls.js';
 import { tortoiseshell } from './shell.js';
 import { SMALL } from './small.js';
@@ -179,3 +180,43 @@ Object.assign(CREATURES, {
 const PAINTED = { made: { skin: 'coat', inner: 'coat', fur: 'coat', dark: 'nap', horn: 'horn' } };
 CREATURES.doe = { ...CREATURES.deer };
 for (const n of ['elk', 'donkey', 'deer', 'doe']) Object.assign(CREATURES[n], PAINTED);
+
+// ---------------------------------------------------------------- the farm's animals (a company keeps them in pens and byres)
+// Bred from the wild ones: a ewe from the ram, a cow and a water buffalo from the bull, a pig from the boar. `at` reads a
+// coat in shoulder heights, as the wild ones were written.
+const atH = (h, f) => (x, y, z, ...r) => f(x / h, y / h, z / h, ...r), sm = smooth, { abs: ab, sin: sn, max: mx, min: mn } = Math;
+HORNS.cow = [{ pts: [[0.12, 0.19, 0.1], [0.22, 0.22, 0.13], [0.28, 0.3, 0.17], [0.27, 0.37, 0.2]], r: [0.045, 0.036, 0.024, 0.004] }];
+HORNS.buffalo = [{ pts: [[0.11, 0.2, 0.08], [0.3, 0.24, 0.02], [0.52, 0.24, -0.1], [0.66, 0.3, -0.26], [0.64, 0.4, -0.42], [0.56, 0.46, -0.5]], r: [0.07, 0.066, 0.056, 0.042, 0.026, 0.004] }];
+{ const ram = QUADS.ram, bull = QUADS.bull, boar = QUADS.boar;
+  // wool to the knees and over the poll, the face and shanks bare and dark
+  const woolly = (x, y, z) => mx(sm(0.6, 0.64, z - 0.12 * (y - 1.0)), sm(0.46, 0.36, y));
+  QUADS.sheep = { ...ram, horns: undefined, paint: atH(ram.h, (x, y, z, leg) => ['skin', 'fur', mn(1, woolly(x, y, z) + 0.9 * leg * sm(0.55, 0.42, y))]),
+    fur: (x, y, z, hx, hy, hz) => (hz > 0.4 ? 0.004 : y < 0.42 ? 0.002 : 0.03 + 0.045 * sm(0.42, 0.6, y) * sm(0.5, 0.42, z) + 0.01 * (sn(x * 90) * sn(z * 80) + 1)) };
+  // black and white in patches, a pale muzzle, short horns
+  const patch = (x, y, z) => sm(0.15, 0.35, sn(z * 7.3 + 1.1) * sn(y * 6.1 + x * 3 + 0.4) + 0.4 * sn(z * 13 - y * 9));
+  QUADS.cow = { ...bull, horns: 'cow', neckR: bull.neckR * 0.8, paint: atH(bull.h, (x, y, z, leg) => { const p = patch(x, y, z) * (1 - 0.8 * sm(0.5, 0.3, y) * leg); return z > 0.62 ? ['skin', 'inner', 0.6 * sm(0.75, 0.85, z)] : ['skin', 'fur', p]; }),
+    fur: (x, y, z, hx, hy, hz) => (hz > 0.42 ? 0.003 : y < 0.1 ? 0 : 0.006) };
+  QUADS.buffalo = { ...bull, horns: 'buffalo', paint: atH(bull.h, (x, y, z, leg) => ['skin', 'fur', mn(1, 0.35 + 0.5 * leg * sm(0.5, 0.2, y) + 0.2 * sm(0.6, 0.9, z))]),
+    fur: (x, y, z, hx, hy, hz) => (hz > 0.42 ? 0.002 : y < 0.1 ? 0 : 0.003) };
+  // a pig: pink and near hairless, no bristled ridge, the tail in a curl
+  SKULLS.pig = { ...SKULLS.boar, horns: [], lumps: [knob(0, 0.03, 0.18, 0.18, 0.2, 0.22), knob(0, 0.1, 0.34, 0.125, 0.1, 0.18, 0.08), bone([0.13, -0.05, 0.22], [0.09, -0.03, 0.46], 0.1, 0.07, 0.07), bone([0, 0.0, 0.4], [0, -0.03, 0.66], 0.15, 0.12, 0.07, 0.95), bone([0, 0.08, 0.42], [0, 0.04, 0.64], 0.05, 0.045, 0.04, 1.1), knob(0.12, -0.14, 0.2, 0.12, 0.16, 0.2, 0.08), hollow(knob(0.108, 0.07, 0.45, 0.024, 0.02, 0.03), 0.03)], jaw: [bone([0, -0.16, 0.25], [0, -0.13, 0.56], 0.085, 0.05, 0.03, 1.1)], teeth: [], dim: () => 0, nose: { at: [0, -0.03, 0.775], r: [0.115, 0.1, 0.04], slot: 'inner' }, ears: { ...SKULLS.boar.ears, tip: [0.26, 0.3, 0.26], w: 0.1, fold: 0.2, point: 0.5, open: [0.5, 0.8, 0.3] } };
+  // a pig's body: the boar's with a belly that hangs low, so the legs show short and stout
+  const stout = (rows) => rows?.map(([a, y, b, n, w, ...r]) => [(a + b) / 2 + ((a - b) / 2) * 1.3, y, (a + b) / 2 - ((a - b) / 2) * 1.3, n, w * 1.3, ...r]);
+  FORMS.pig = { ...FORMS.boar, fore: stout(FORMS.boar.fore), hind: stout(FORMS.boar.hind),
+    trunk: along([[-0.62, 0.62, 0.5, 0.04], [-0.6, 0.72, 0.42, 0.12], [-0.54, 0.81, 0.34, 0.19], [-0.36, 0.88, 0.27, 0.235], [-0.18, 0.9, 0.25, 0.25], [0, 0.9, 0.25, 0.25], [0.16, 0.89, 0.27, 0.24], [0.3, 0.87, 0.3, 0.225], [0.42, 0.84, 0.34, 0.2], [0.52, 0.79, 0.4, 0.16], [0.58, 0.72, 0.48, 0.11]]),
+    neck: [[0.3, 0.87, 0.42, 0.36, 0.2, 0], [0.46, 0.84, 0.55, 0.4, 0.19, 0], [0.6, 0.8, 0.66, 0.44, 0.17, 0]], more: [] };
+  QUADS.pig = { ...boar, form: 'pig', skull: 'pig', flow: undefined, headL: boar.headL * 0.86, paint: atH(boar.h, (x, y, z, leg) => ['skin', 'inner', 0.5 * sm(0.5, 0.36, y) * sm(0.14, 0.05, ab(x)) + 0.15 * leg]),
+    fur: (x, y, z, hx, hy, hz) => (y < 0.1 ? 0 : 0.0025),
+    tail: { pts: [[0, 0.66, -0.58], [0.03, 0.66, -0.63], [0.06, 0.62, -0.63], [0.05, 0.58, -0.6], [0.01, 0.6, -0.6], [0.0, 0.64, -0.64]].map((q) => q.map((c) => c * boar.h)), r: [0.018, 0.015, 0.013, 0.011, 0.009, 0.003].map((c) => c * boar.h), slot2: 'skin' } };
+}
+Object.assign(CREATURES, {
+  sheep: K({ skin: '#e6ddc8', fur: '#2e2824', inner: '#d8ccb6', dark: '#1e1a18', horn: '#5a5048' }, BROWN, PAINTED),
+  cow: K({ skin: '#f0ebe2', fur: '#222022', inner: '#e0b8b0', dark: '#1a1818', horn: '#e0d4b8' }, BROWN, PAINTED),
+  buffalo: K({ skin: '#4a4a4e', fur: '#2a2a2e', inner: '#6a6468', dark: '#18181a', horn: '#3a3632' }, BROWN, PAINTED),
+  pig: K({ skin: '#e8b0a0', fur: '#d89888', inner: '#f0c8bc', dark: '#c88a7c', horn: '#e8d8c8' }, { ...BROWN, size: .07 }, { made: { skin: 'matte', inner: 'matte', fur: 'matte', dark: 'nap', horn: 'horn' } }),
+});
+Object.assign(CREATURES, {
+  hen: K({ skin: '#a85a30', fur: '#6a3420', inner: '#e0b070', dark: '#1e2424', horn: '#e8b050', accent: '#cc2e34' }, { eye: 'round', iris: '#d89030', size: .08 }, { made: { skin: 'coat', inner: 'coat', fur: 'coat', horn: 'horn', dark: 'nap', accent: 'damp' } }),
+  duck: K({ skin: '#8a6e50', fur: '#5a4634', inner: '#cdb894', dark: '#2a2420', horn: '#e89a40', accent: '#3a5a9a' }, { eye: 'round', iris: '#2a2020', size: .07 }, { made: { skin: 'coat', inner: 'coat', fur: 'coat', horn: 'horn', dark: 'nap', accent: 'coat' } }),
+});
+addBeasts({ sheep: beast('sheep'), cow: beast('cow'), buffalo: beast('buffalo'), pig: beast('pig') });

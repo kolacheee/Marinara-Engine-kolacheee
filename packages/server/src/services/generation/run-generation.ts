@@ -175,6 +175,8 @@ import {
   storyNightAfterArrival,
   storyNightMends,
   storyNightWakes,
+  hoursBesideWalk,
+  toldBesideRest,
   storyHoursMinutes,
   storyMealTold,
   storyOpeningClock,
@@ -186,6 +188,7 @@ import {
   overworldMeans,
   OVERWORLD_RESTED,
   OVERWORLD_WORKED,
+  overworldRestedMinutes,
 } from "../game/overworld.service.js";
 import { readMapPackPeople } from "../game/map-pack.service.js";
 import {
@@ -437,6 +440,7 @@ import {
   createPlaceTagRegex,
   gamePlaceTagBeginsDay,
   worldKitSize,
+  worldVehicleShopGoods,
   worldRoadTold,
   parseGmTags,
   worldLeftByRoad,
@@ -677,6 +681,8 @@ import {
   loadGameKitMarket,
   loadGameMarket,
 } from "../game/game-market.service.js";
+import { SESSION_UNPAID_LINE, sessionAwardOwed } from "../game/session-begins.js";
+import { gameInDungeon } from "../game/game-roster-place.js";
 import {
   applyGameInventoryChangeHeld,
   commitGameInventoryChange,
@@ -7242,6 +7248,13 @@ export function createGenerationRunner(
                               chat.personaId,
                             ),
                           ),
+                          ...(chatMeta.gameSessionUnpaid === true &&
+                          sessionAwardOwed(
+                            chatMeta,
+                            (await gameRepliesBefore(db, input.chatId, input.regenerateMessageId ?? null)).all,
+                          )
+                            ? [SESSION_UNPAID_LINE]
+                            : []),
                           ...rulesetRestsWaiting(
                             pinnedGameRuleset.definition,
                             turnSheetCards,
@@ -12719,6 +12732,14 @@ export function createGenerationRunner(
                 },
               );
               if (sheetContext) sheetContext.ended = checkEnded;
+              // A night slept first and a roll after it, in the order the Game Master wrote them: a rewrite around the real
+              // dice puts every roll's record last.
+              const restAt = gameDraftWithCommands.search(/\[sheet:[^\]]*\bop="rest"/iu);
+              if (sheetContext && checkSpendLive && restAt >= 0) {
+                const rollAt = gameDraftWithCommands.search(/\[skill_check:/iu);
+                if (rollAt > restAt)
+                  sheetContext.checksAfterRest = { from: (await turnStartRulesetLive()) ?? {}, to: checkSpendLive };
+              }
               turnSheetContext = sheetContext;
               if (sheetContext) {
                 // What the places the party has been in did to it (1.362), applied with the reply's own.
@@ -13476,6 +13497,7 @@ export function createGenerationRunner(
                         },
                         marketDay.day,
                         rooms,
+                        turnWorld ? worldVehicleShopGoods(turnWorld.kit) : undefined,
                       )
                     : undefined;
               // A new item's rolled charges depend on its stack ID. Replay the same sequence
@@ -13734,14 +13756,13 @@ export function createGenerationRunner(
                   ) +
                   storyHoursAfterDays(fullResponse)
               : turnToldWalk && turnToldWalk.days > 0
-                ? 0
+                ? // (a few steps on the map before a night's rest are not the night: Pathfinder playtest N100, 2027-01-01)
+                  hoursBesideWalk(turnHoursTold, turnToldWalk.days)
                 : // a rest taken on the map is already on the clock, and the turn only tells it (Sonnet company
                   // playtest, 2026-12-23: rooms from 08:46 to 16:49, then the turn telling them moved 8 h more to 00:52)
                   // (a few minutes told are what came after it: the walk to town, Pathfinder playtest N53)
                   turnToldActs?.lines.some((line) => OVERWORLD_RESTED.test(line))
-                  ? turnHoursTold < 4 * 60
-                    ? turnHoursTold
-                    : 0
+                  ? toldBesideRest(turnHoursTold, overworldRestedMinutes(turnToldActs.lines))
                   : turnHoursMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
                     ? turnHoursMinutes
                     : turnShiftMinutes && !turnToldActs?.lines.some((line) => OVERWORLD_WORKED.test(line))
@@ -14325,13 +14346,15 @@ export function createGenerationRunner(
           if (!roomGame && savedMsg?.id) {
             try {
               await saveTurnClock(chats, savedMsg.id, savedSwipeIndex ?? 0);
-              if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
-                await createOverworld(db).overworldFedByStory(input.chatId);
               if (chatMode === "game" && turnWorld && turnPlaceTold)
                 await createOverworld(db).overworldTownTold(
                   input.chatId,
                   turnPlaceTold,
                   turnPlace?.name === turnPlaceTold ? turnPlace.size : undefined,
+                  {
+                    names: answeredGamePlaces([fullResponse]).flatMap(({ place }) => (place.name ? [place.name] : [])),
+                    dungeon: gameInDungeon(chatMeta),
+                  },
                 );
               if (chatMode === "game" && turnWorld && turnPlace?.name && !input.regenerateMessageId)
                 await createOverworld(db).overworldTripTold(
@@ -14923,6 +14946,15 @@ export function createGenerationRunner(
                   );
                 }
               }
+            }
+          }
+
+          // (once the reply's own finds are in the bags: the pack it found is the pack it ate)
+          if (!roomGame && savedMsg?.id && chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse)) {
+            try {
+              await createOverworld(db).overworldFedByStory(input.chatId, fullResponse);
+            } catch (err) {
+              logger.error(err, "[generate] Could not keep a told meal for chat %s", input.chatId);
             }
           }
 

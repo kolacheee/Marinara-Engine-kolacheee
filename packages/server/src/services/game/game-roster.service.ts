@@ -4,6 +4,7 @@ import { gameInDungeon, gameRosterPlace } from "./game-roster-place.js";
 // characterIds mirror, and no model call.
 import { z } from "zod";
 import {
+  gameCampSize,
   GAME_PARTY_SIZE,
   companyAway,
   companyFromMetadata,
@@ -78,6 +79,7 @@ export function moveInGameMetadata(input: GameRosterMoveInput):
     partyIds: getStoredPartyCharacterIds(current, setup, input.chatCharacterIds),
     cards,
     reserves: gameReservesFromMetadata(current),
+    campSize: gameCampSize(current),
   };
   // the card may carry a shorter or longer form of the member's name; the reserve keeps the card's own
   const cardName = rest && cards[findExistingGameCharacterCardIndex(cards, rest.name)]?.name;

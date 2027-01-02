@@ -91,6 +91,7 @@ assert.deepEqual(
 const absent = toldAbsent("He is still in the trunk. [foes: Vance][absent: Marcus Vale; rosa]\n[state: combat]");
 assert.deepEqual(["Marcus", "Marcus Vale", "Rosa", "Rosalind", "Vance"].map(absent), [true, true, true, false, false]);
 assert.equal(toldAbsent(undefined)("Marcus"), false);
+assert.equal(toldAbsent("[absent: Marcus] They ride on. [absent: Pellin]")("Pellin Ardwick"), true, "each tag counts");
 // Two of a kind told apart are the two written, with nobody added.
 const ghouls = toldFoeEnemies(readToldFoes("[foes: Thick-necked ghoul with a tire iron; Bald ghoul]"), [
   { id: "g1", name: "Bald ghoul", creature: "Ghoul" },
@@ -243,4 +244,9 @@ assert.equal(
 assert.equal(readToldFoes("[foes: Wolf, a guard]").length, 2);
 assert.equal(readToldFoes("[foes: Risen Pilgrim, a level 0 zombie]").length, 1);
 assert.equal(readToldFoes("[foes: Brask; 2 robbers; indoors in a dark pumphouse with an iron cover]").length, 2);
+assert.equal(
+  readToldFoes("[foes: Grey Coat, baton-wielding collector; second collector]").length,
+  2,
+  "and the one beside",
+);
 console.log("told foes: ok");

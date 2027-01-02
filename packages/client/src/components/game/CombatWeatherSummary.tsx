@@ -1,4 +1,4 @@
-import { combatWeatherEffects, type CombatWeather } from "@marinara-engine/shared";
+import { combatWeatherEffects, isSpaceWeather, type CombatWeather } from "@marinara-engine/shared";
 import { useTranslation } from "react-i18next";
 
 /** What the battle's weather does to it, a line in the Fighters window. Told whatever the weather animation is set to. */
@@ -31,7 +31,9 @@ export function CombatWeatherSummary({ weather, tactical }: { weather?: CombatWe
     <p data-game-section="combat-weather" aria-label={t("game.combat.weather.label")} className="gm-muted">
       {[
         t(`game.combat.weather.type.${weather.type}`),
-        t(`game.combat.weather.exposure.${weather.exposure}`),
+        weather.hull || (weather.exposure === "exposed" && isSpaceWeather(weather.type))
+          ? t("game.combat.weather.exposure.space")
+          : t(`game.combat.weather.exposure.${weather.exposure}`),
         ...(notes.length ? notes : [t("game.combat.weather.neutral")]),
       ].join(" · ")}
     </p>

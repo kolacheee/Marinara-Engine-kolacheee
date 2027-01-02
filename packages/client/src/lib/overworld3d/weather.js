@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { C, PAD } from './worldmap.js';
 import { vnoise } from './noise.js';
 import { GROUND_WX } from './terrain.js';
+import { TREE_WIND } from './trees.js';
 
 // cloud cover, rain, snow, fog, dust, sun dimming, wind (cloud drift), hail, heat, blown leaves
 const LOOK = {
@@ -68,10 +69,13 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
       ` + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         vec2 g = floor((vCloudXZ - uShift) * 4.) / 4.;          // the ground this bit of sheet shades, in quarter-unit pixels (the ground textures' own)
         // read the cover a little off where it is (warped by noise), so a bank's rim wanders instead of tracing cells
-        vec2 warp = (vec2(cn(g / 6.3), cn(g / 6.3 + 33.)) - .5) * 9. + (vec2(cn(g / 2.2 + 71.), cn(g / 2.2 + 5.)) - .5) * 3.5;
+        vec2 warp = (vec2(cn(g / 9.7), cn(g / 9.7 + 33.)) - .5) * 16. + (vec2(cn(g / 3.9 + 71.), cn(g / 3.9 + 5.)) - .5) * 7. + (vec2(cn(g / 1.6 + 13.), cn(g / 1.6 + 57.)) - .5) * 2.5;   // wide enough that a block's straight side never shows (a square shadow edge still read in a wind, 2027-01-02)
         float cover = maskAt(uMask, (g + warp) / uWorld, uWorld / ${C.toFixed(1)}).r;
         vec2 q = g - uDrift;
-        float n = cn(q / 22.) * .5 + cn(q / 10. + 17.) * .28 + cn(q / 4.3 + 41.) * .14 + cn(q / 1.7 + 9.) * .08;
+        // each octave turned a different way: value noise cut low keeps its lattice's straight sides and right angles
+        // (a cloud shadow with a square corner in a wind, 2027-01-02)
+        vec2 q1 = mat2(.8, -.6, .6, .8) * q, q2 = mat2(.34, .94, -.94, .34) * q, q3 = mat2(-.5, .87, -.87, -.5) * q;
+        float n = cn(q1 / 22.) * .5 + cn(q2 / 10. + 17.) * .28 + cn(q3 / 4.3 + 41.) * .14 + cn(q / 1.7 + 9.) * .08;
         // the cover's middle, not its faint blurred fringe, sets the edge: the fringe follows the cell grid
         float c = smoothstep(.15, .72, cover);
         if (c < .02 || n > c * .97) discard;`);
@@ -259,6 +263,8 @@ export function build(W, { scene, sun, hemi, ambient, day }) {
     for (let k = 0; k < N; k++) here[k] += (field[(cy * GW + cx) * N + k] - here[k]) * (1 - .97 ** f);
     // clouds drift with the wind; repainted a few times a second
     drift += (.6 + here[6] * .9) * f / 60;
+    // the woods lean in a strong wind (a storm, a gale, a blizzard): still in a breeze
+    { const tw = TREE_WIND.uTreeWind.value; tw.x += f / 60; tw.y += (Math.min(1, Math.max(0, (here[6] - 1.1) / 1.6)) - tw.y) * (1 - .97 ** f); }
     cloudU.uDrift.value.set(drift, drift * .3);
     // storm lightning: a flash now and then while a storm is over the view
     const storm = Math.max(0, here[1] - .8) * 5 * Math.max(0, here[6] - 2);

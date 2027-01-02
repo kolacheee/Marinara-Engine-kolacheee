@@ -51,6 +51,27 @@ const example = () => JSON.parse(fiveEText) as Record<string, any>;
   assert.equal(summary.turns, 2);
 }
 
+// ── A rest told first, and a check after it (N99, 2027-01-01) ──
+{
+  const definition = parsed(example());
+  const build = defaultRulesetSheetBuild(definition);
+  build.fields = { ...build.fields, hp_max: 32 };
+  const condition = definition.sheet.live.conditions[0]!.id;
+  const track = definition.sheet.live.tracks[0]!.id;
+  const from = { ada: { pools: { hp: { value: 20 } }, tracks: { [track]: 1 } } };
+  const to = { ada: { pools: { hp: { value: 15 } }, tracks: { [track]: 2 }, conditions: [condition] } };
+  const slept = applySheetCommandTags('[sheet: who="Ada" op="rest" rest="Long rest"]', {
+    definition,
+    cards: [{ name: "Ada", build }],
+    live: to,
+    checksAfterRest: { from, to },
+  } as never);
+  const ada = slept.live.ada!;
+  assert.ok(ada.conditions?.includes(condition), "what the check brought stays");
+  assert.equal(readRulesetLive(definition, build, ada).pools.find((pool) => pool.key === "hp")!.value, 27);
+  assert.ok((ada.tracks?.[track] ?? 0) >= 1, JSON.stringify(ada));
+}
+
 // ── Damage the fight already took ──
 {
   const definition = parsed(example());

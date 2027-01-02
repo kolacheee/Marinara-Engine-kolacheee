@@ -90,7 +90,7 @@ export function toldFoesLeft(replies: readonly string[]): Array<{ name: string; 
  * trunk, at the doctor's, gone ahead. (Sonnet GURPS and V20 playtests, 2026-12-27: both of them fought.)
  */
 export function toldAbsent(page: string | undefined): (name: string) => boolean {
-  const said = /\[absent:([^\]]{1,300})\]/iu.exec(page ?? "")?.[1] ?? "";
+  const said = [...(page ?? "").matchAll(/\[absent:([^\]]{1,300})\]/giu)].map((tag) => tag[1]).join(";");
   const named = said
     .split(/[;,]/u)
     .map((one) =>
@@ -263,6 +263,9 @@ export function readToldFoeList(list: string): ToldFoe[] {
       words.length < 4 ||
       !out.some((other) => {
         const short = toldFoeWords(other.name);
+        // ("second collector" is the one beside him, and had put "Grey Coat, baton-wielding collector" out of the
+        // fight: whole V20 game N104, 2027-01-02)
+        if (/^(?:second|third|fourth|fifth|other|another|last)\s/iu.test(other.name)) return false;
         return other !== foe && short.length > 0 && short.length <= 2 && short.every((word) => words.includes(word));
       })
     );

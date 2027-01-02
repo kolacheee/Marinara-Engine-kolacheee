@@ -16,7 +16,7 @@ import { gameWorldSchema, worldKitSize, worldPlaceByName, type GameWorld } from 
 import { WORLD_HOLD_KINDS, worldHoldKindOf, worldHoldStyle, type WorldHoldKind } from "./hold-kinds.js";
 import { worldTrip } from "./sites.js";
 import { worldPlaceReach } from "./overworld.js";
-import { worldRoamOpen, type WorldPoint } from "./roam.js";
+import { worldRoamGrid, worldRoamOpen, type WorldPoint } from "./roam.js";
 import { WORLD_STORY_DUNGEONS_MAX, type WorldStoryDungeon } from "./story-dungeon-schema.js";
 
 const SIDES: Record<string, [number, number]> = {
@@ -255,6 +255,18 @@ export function worldStoryDungeonSpot(
   const towns = said.town ? places.filter((place) => place.rank !== undefined) : [];
   let hash = 0x811c9dc5;
   for (const char of name.toLowerCase()) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
+  // As far as it is to walk, not as the crow flies: a day told was two and a half over the hills (Old-School playtest
+  // N101, 2027-01-01).
+  const grid = worldRoamGrid(game);
+  const walked = (x: number, y: number) => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y)));
+    let days = 0;
+    for (let step = 1; step <= steps; step++) {
+      const along = (at: number, to: number) => Math.round(at + ((to - at) * step) / steps);
+      days += grid.days[along(from.y, y) * width + along(from.x, x)] || grid.perCell * 3;
+    }
+    return ((days / grid.perCell) * Math.hypot(x - from.x, y - from.y)) / steps;
+  };
   let best: { at: WorldPoint; cost: number } | null = null;
   const reach = Math.ceil(want) + 6;
   const [cx, cy] = [Math.round(from.x), Math.round(from.y)];
@@ -274,7 +286,7 @@ export function worldStoryDungeonSpot(
       // off the side it was said to be on costs as much as standing too near or too far
       const off = side && far ? 1 - (dx * side[0] + dy * side[1]) / (far * Math.hypot(...side)) : 0;
       const chance = (Math.imul(hash ^ (y * width + x), 0x9e3779b1) >>> 0) / 0xffffffff;
-      const cost = Math.abs(far - want) + off * (want + 2) + (said.here ? 0 : chance);
+      const cost = Math.abs((said.days ? walked(x, y) : far) - want) + off * (want + 2) + (said.here ? 0 : chance);
       if (!best || cost < best.cost) best = { at: { x, y }, cost };
     }
   return best?.at ?? null;

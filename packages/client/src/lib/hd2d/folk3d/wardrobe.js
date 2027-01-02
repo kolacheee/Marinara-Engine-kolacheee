@@ -598,3 +598,16 @@ BOTTOM.trousers = (p) => { p.both((n) => p.add('leg' + n, loft([[-.72, .046, .04
 TOP.tunic = (p) => { const k = straight(); torso(p, m('top', 'tunic'), { g: .02, short: 1, waist: k }); p.add('body', loft([[-.3, .176, .15, .162], [-.12, .16, .13, .14], [-.02, .148, .116, .124], [.05, .124 * k, .1, .106], [.09, .118 * k, .098, .1]], { cap: 0, seg: 32, fold: (u, v) => 1 + Math.sin(u * 40) * .02 * (1 - v) }), m('top', 'hemline')); p.add('body', band(.055, .13 * k, .106, .112, .006, .015), m('leather')); p.add('body', ball(.016, .018, .008), m('metal', 'plain'), { at: [0, .055, .118] }); /* over the tops of the arms */ p.add('body', loft([[.33, .152, .094, .096], [.362, .166, .09, .093], [.39, .158, .084, .088], [.418, .132, .076, .08], [.446, .098, .066, .07], [.47, .064, .053, .056]], { cap: 0, seg: 32, n: 2.2 }), m('top')); collar(p, m('trim')); arms(p, m('top'), m('top'), SK, { b: 1.12 }); p.both((n) => p.add('fore' + n, loft([[-.2, .036, .038], [-.15, .042, .044]], { cap: 0 }), m('trim'))); };
 // the dead's bloodied cloth, once every picture it copies is drawn
 soakedCloth();
+
+// ---------------------------------------------------------------- the baths (owner 2027-01-02: bathers unclothed, a towel round the body or on the head)
+// bare shoulders and arms over a towel wrapped from under the arms to the thigh, tucked at the front; nothing below but bare legs
+TOP.towelwrap = (p) => { TAILOR.neck(p); torso(p, SK); arms(p, SK, SK, SK); const T = m('linen', 'plain', 'linen');
+  p.add('body', loft([[-.22, .182, .152, .164], [-.12, .162, .132, .14], [.02, .14, .108, .112], [.16, .152, .12, .118], [.28, .17, .138, .126], [.36, .178, .13, .122], [.4, .176, .124, .118]], { cap: 0, seg: 36, fold: (u, v) => 1 + .015 * Math.sin(u * S6 * 4 + v * 2) }), T);
+  p.add('body', band(.34, .18, .134, .124, .006, .02), T); p.add('body', loft([[.18, .03, .012], [.36, .036, .014]], { cap: 0, seg: 8 }), T, { at: [.055, 0, .124] }); };
+BOTTOM.barelegs = (p) => { legs(p, SK); };
+// a towel wound round the hair, its end tucked in at the back
+HAT.towelhead = (p) => { const T = m('linen', 'plain', 'linen'); H(p, loft([[.62, .47, .46, .53], [.7, .52, .5, .58], [.84, .56, .53, .62], [.98, .57, .52, .62], [1.1, .53, .48, .57], [1.22, .45, .4, .47], [1.32, .3, .27, .31], [1.38, .1, .09, .1], [1.39, .01, .01, .01]], { cap: 0, seg: 30, fold: (u, v) => 1 + .06 * Math.sin(u * S6 * 2 + v * 7) }), T); H(p, tube([[-.34, .8, .52], [-.08, 1.06, .56], [.22, 1.26, .38]], [.075, .05], { n: 8, seg: 8 }), T); };
+/** somebody at the baths: the towel instead of their clothes (kin parts, hair and beard kept); some wear a second one on the head */
+export function bathed(who, seed = 1) { if (!who || who.kid) return who; const head = (seed * 7919 % 100) < 40;
+  const parts = (who.parts || []).filter((t) => typeof t !== 'string' || !/^(top|bottom|hat|extra):/.test(t)).map((t) => (head && typeof t === 'string' && t.startsWith('hair:') ? 'hair:under' : t));
+  return { ...who, parts: [...parts, 'top:towelwrap', 'bottom:barelegs', ...(head ? ['hat:towelhead'] : [])], skirted: false, carry: null }; }

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { outInSpace } from "../../lib/out-in-space";
 import type { SceneryOptions } from "../../lib/board3d/scenery";
 import { FightWeather } from "./FightWeather";
 import { BoardPlaceContext } from "./Board3dBackdrop";
@@ -120,7 +121,8 @@ export function FightScenery({
     };
   }, [size, scene, stood]);
 
-  const indoors = !!place.dungeonSet || INDOORS.includes(scene.environment);
+  const indoors =
+    !outInSpace(scene.environment, scene.weather) && (!!place.dungeonSet || INDOORS.includes(scene.environment));
   const falling = !indoors && (drawn || made) ? scene.weather : null;
 
   return (

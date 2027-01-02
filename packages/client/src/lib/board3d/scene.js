@@ -215,7 +215,7 @@ export async function mountBoard3d(host, opts = {}) {
 
   // the 3D figures of the fight, made when the board first asks for them (their code is big, and a board of plain tokens never needs it)
   let fighters = null, wanted = null, making = null;
-  const lay = () => { if (fighters && lastB) fighters.lay(lastB.src.width, lastB.src.height, lastB.src.hexes ? 0 : lastB.src.turn | 0, !!lastB.src.hexes); };
+  const lay = () => { if (fighters && lastB) { fighters.airless(lastB.src.environment === 'spaceship' && lastB.src.weather?.exposure === 'exposed'); } if (fighters && lastB) fighters.lay(lastB.src.width, lastB.src.height, lastB.src.hexes ? 0 : lastB.src.turn | 0, !!lastB.src.hexes); };
   const figures = () => (making ??= import('./fighters.js').then(({ mountFighters }) => { if (disposed) return null; fighters = mountFighters(root, { low: opts.low, lift: BOARD3D_LIFT }); lay(); if (wanted) fighters.set(wanted); opts.onFighters?.(); return fighters; }));
 
   const build3d = (b) => {
@@ -266,7 +266,9 @@ export async function mountBoard3d(host, opts = {}) {
     const at = new Map(b.cells.map((c) => [c.x + ',' + c.y, c])), C = (x, y) => at.get(x + ',' + y);
     // a square the board's outline cut off is closed to steps and to sight: indoors it is wall, in a cave or among
     // mountains and ruins it is rock (drawn as dim floor it read as a square to stand on)
-    const offMap = (c) => !c.outside ? c : town ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
+    // out on a ship's hull (space playtest, 2027-01-01): plating under the stars, no walls round it and nothing above
+    const hull = !D && b.environment === 'spaceship' && b.weather?.exposure === 'exposed';
+    const offMap = (c) => !c.outside ? c : town || hull ? null : (D ? !D.cave : look.indoor && b.environment !== 'cave') ? { ...c, terrain: 'wall', solid: true, outside: false, off: true, height: 0 }
       : D?.cave || ['cave', 'mountains', 'snow', 'ruins', 'volcanic', 'desert', 'wasteland'].includes(b.environment) ? { ...c, terrain: 'rock', solid: true, outside: false, off: true, height: 0 } : null;
     const { cx, cy, hcx, hcy } = cellCenters(HX, W, H, R3);   // cell centres in board space
     const top = (c) => c ? (c.terrain === 'water' ? -.2 : c.height * BOARD3D_LIFT) : 0;
@@ -762,7 +764,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         const l = new THREE.PointLight(0xff7a30, 3.2, 3.6, 1.5); l.position.set(hcx(c), hcy(c), .5); g.add(l); } }
     // ---------- the place round the board: its ground carried on past the edge and darkening away, with what stands
     // there (a wood's edge, the room's walls, the street's houses), so the board is a patch of a place, not a slab in the dark
-    { const A = 5, X0 = -W / 2 - A, X1 = W / 2 + A, Y0 = -H / 2 - A, Y1 = H / 2 + A;
+    { const A = hull ? 1.6 : 5, X0 = -W / 2 - A, X1 = W / 2 + A, Y0 = -H / 2 - A, Y1 = H / 2 + A;
       const ap = new THREE.PlaneGeometry(X1 - X0, Y1 - Y0, (W + 2 * A) * 2, (H + 2 * A) * 2); ap.translate(0, 0, 0);
       const p = ap.attributes.position, uv = ap.attributes.uv, col = new Float32Array(p.count * 3);
       for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k); uv.setXY(k, (x + UO[0]) / (look.span || 4), (y + UO[1]) / (look.span || 4));
@@ -779,7 +781,8 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         for (let x = -2; x < W + 2; x += step) for (const y of [-1, -2]) { const c = out(x + (j(x, y, 1) - .5) * .8, y - (jit ? j(x, y, 2) * .3 : 0)); c.ix = x; c.iy = y; fn(c, x * 7 + y); }
         if (sides) for (let y = 0; y < H; y += step) for (const x of [-1, -2, W, W + 1]) { const c = out(x + (jit ? (x < 0 ? -1 : 1) * j(x, y, 3) * .3 : 0), y + (j(x, y, 4) - .5) * .8); c.ix = x; c.iy = y; fn(c, x * 13 + y * 3); } };
       const indoor = !!D || look.indoor;
-      if (town) {
+      if (hull) { /* nothing stands off the plating */ }
+      else if (town) {
         // Three-cell facades share the cars' scale. Their nearest edge stays outside the board;
         // on-board cover remains in its original cells, with no changes to layout or picking.
         for (let x = -.5; x < W + 1; x += 3.2) { const c = out(x, -2.15); house(c, (q) => hash(c.x, c.y, q)); }
@@ -888,7 +891,7 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
         const p = stand(o, at); lampOf(p, [0, 1.45, .7, .7, 3.4, RM.lamp]); } }
     else if (UG) { // an underground place: its own fronts along the back wall, each with its light
       for (const [, x, o] of fronts) { const p = stand(o, { x: x - .5, y: -1, height: 0, terrain: 'plains' }), l = o.userData.lights?.[0]; if (l && lamps.length < 6) lampOf(p, [l[0], l[1], l[2], l[3] * .5, l[4], l[5]]); } }
-    else if (!town && (D ? !D.cave : look.indoor && b.environment !== 'cave')) { const kind = D ? (D.station ? 'station' : 'stone') : b.environment === 'mansion' ? 'mansion' : b.environment === 'spaceship' ? 'station' : 'stone';
+    else if (!town && !hull && (D ? !D.cave : look.indoor && b.environment !== 'cave')) { const kind = D ? (D.station ? 'station' : 'stone') : b.environment === 'mansion' ? 'mansion' : b.environment === 'spaceship' ? 'station' : 'stone';
       const set = b.place?.dungeonSet, cloth = set === 'dungeon_sewer' || set === 'dungeon_crypt' ? null : set === 'dungeon_temple' ? 0xd8b060 : 0xffffff;
       const bannerM = new THREE.MeshStandardMaterial({ map: tex('m/cloth_red'), side: THREE.DoubleSide, roughness: .9 }), winM = new THREE.MeshStandardMaterial({ map: tex('m/window_glow'), emissive: 0xffd8a0, emissiveMap: tex('m/window_glow'), emissiveIntensity: .7 });
       const portM = new THREE.MeshStandardMaterial({ map: owTex('space/win_a'), emissiveMap: owTex('space/win_a_e'), emissive: 0xc8ecff, emissiveIntensity: 1 }), ironM = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: .6, metalness: .4 });
@@ -929,20 +932,25 @@ for (const sg of [-1, 1]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(1.04
     // the mood: what the board fades into, the grade, what drifts in the air over it
     const moodKey = town ? 'city' : D ? (D.cave ? 'cave' : D.station ? 'spaceship' : 'dungeon') : b.environment;
     tilts.forEach((t) => { t.uniforms.amount.value = b.open ? 0 : 1.5; });   // (scenery is sharp to its edges: figures and cards stand all over it)
-    const mood = MOOD[townKit === 'cyber' ? 'cyber' : haunt ? 'haunted' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
+    const mood = hull ? { bg: 0x020308, lo: [.84, .92, 1.14], hi: [1.02, 1.02, 1.04], air: null } : MOOD[townKit === 'cyber' ? 'cyber' : haunt ? 'haunted' : moodKey] || MOOD.default; scene.background = new THREE.Color(mood.bg);
     if (grade) { grade.uniforms.lo.value.set(...mood.lo); grade.uniforms.hi.value.set(...mood.hi); }
     { const wt = !D && !look.indoor && b.weather?.exposure !== 'sheltered' ? b.weather?.type : null;
-      const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : wintry ? (frozen ? 'snow' : MOOD.default.air) : mood.air, A2 = AIR[kind], n = opts.low || (b.open && ['snow', 'blizzard', 'sandstorm'].includes(wt)) ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : wt === 'snow' ? 2 : 1)), flakes = wt === 'snow' || wt === 'blizzard';
+      const kind = D?.lava ? 'embers' : D?.cave && D.liquidGlow ? 'motes' : wt === 'snow' || wt === 'blizzard' ? 'snow' : wt === 'sandstorm' ? 'dust' : wintry ? (frozen ? 'snow' : MOOD.default.air) : mood.air, A2 = AIR[kind], n = !A2 || opts.low || (b.open && ['snow', 'blizzard', 'sandstorm'].includes(wt)) ? 0 : Math.round(A2.n * (wt === 'blizzard' || wt === 'sandstorm' ? 3 : wt === 'snow' ? 2 : 1)), flakes = wt === 'snow' || wt === 'blizzard';
       if (n) { const pos = new Float32Array(n * 3), ph = new Float32Array(n), hx = W / 2 + 3, hy = H / 2 + 3, topZ = 3.5;
         for (let k = 0; k < n; k++) { pos[k * 3] = (Math.random() * 2 - 1) * hx; pos[k * 3 + 1] = (Math.random() * 2 - 1) * hy; pos[k * 3 + 2] = Math.random() * topZ; ph[k] = Math.random() * 6.3; }
         const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
         air = new THREE.Points(pg, new THREE.PointsMaterial({ color: A2.c, map: halo(), size: A2.s * (flakes ? 100 : 60) * renderer.getPixelRatio() * Math.min(1, Math.max(.4, (renderer.domElement.clientWidth || 1000) / 1000)), transparent: true, opacity: A2.o, depthWrite: false, blending: flakes ? THREE.NormalBlending : THREE.AdditiveBlending, sizeAttenuation: false }));
         air.userData = { v: A2.v, ph, hx, top: topZ }; g.add(air); } else air = null; }
+    if (hull) { const n = 420, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), S = Math.max(W, H) * 1.6;
+      for (let k = 0; k < n; k++) { const c = [1, .8, .6, .45][k % 4]; pos.set([(Math.random() - .5) * S * 2, (Math.random() - .5) * S * 2, -3 - Math.random() * 3], k * 3); col.set([c, c, Math.min(1, c * 1.15)], k * 3); }
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); sg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      g.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 2 * renderer.getPixelRatio(), vertexColors: true, sizeAttenuation: false, fog: false }))); }
     // light: daylight outdoors, a dim cool cellar light indoors
     hemi.intensity = look.dark ? 1.7 : look.indoor ? 1.6 : 1.35; sun.intensity = look.dark ? 2.2 : 3.1; sun.color.set(look.dark ? 0xb8c4ff : 0xffe6c4);
     hemi.color.set(0xd0dcff); hemi.groundColor.set(0x4a3a2c);
     if (townKit === 'cyber') hemi.intensity *= 1.35;
     if (!D && !RM && b.environment === 'dungeon') { sun.color.set(0xe8dccc); hemi.color.set(0xd8d8e0); hemi.intensity *= 1.12; }   // its stone is warm grey: a cold key and fill together turned it lavender
+    if (hull) { sun.intensity = 4.2; sun.color.set(0xffffff); hemi.intensity = .8; }   // one hard sun, and little else
     if (look.snow) { hemi.intensity = 1.15; sun.intensity = 2.0; }
     if (derelict) { sun.intensity *= .45; sun.color.set(0xff6a50); hemi.intensity *= .5; hemi.color.set(0xc89a94); }   // the power gone: emergency lighting only
     if (haunt) { sun.intensity *= .82; sun.color.set(0xd4d6cc); hemi.color.set(0xb8c2c4); }   // a grey dusk   // snow is white enough: full light blows it out under the bloom

@@ -1,6 +1,15 @@
 // Phase 9 step C: a reserve posted at a company place works a day at a time as the clock passes.
 import assert from "node:assert/strict";
 import {
+  companyBathAsk,
+  companyBathDay,
+  companyBathReason,
+  companyBathSizeReason,
+  buildingLayoutWith,
+  buildingRoomMissing,
+  buildingRoomUseOf,
+  buildingLayoutWords,
+  companyBathSizeAsk,
   companyJobDay,
   companyBusinessCustomers,
   companyBusinessDay,
@@ -26,6 +35,9 @@ import {
   companyMenuAfter,
   companyMenuToday,
   companySignatureReady,
+  companyMenuNews,
+  companyMenuWants,
+  COMPANY_SOLD_OUT_HIT,
   companySellers,
   companyHerdDay,
   companyHerdTend,
@@ -35,6 +47,7 @@ import {
   COMPANY_HUNGRY_DIE,
   type CompanyHerd,
   companySupplyDay,
+  companyBusinessLine,
   companyContractsBroken,
   COMPANY_CONTRACT_OFF,
   COMPANY_BORED_FLOOR,
@@ -573,8 +586,9 @@ const robbed = settleCompany({ gameCompany: rich(), gameReserves: [] }, 60 * 144
   say: (n) => `${n}c`,
 });
 const breakIns = robbed.lines.filter((l) => l.startsWith("Thieves broke into the warehouse on the market street"));
+assert.ok(breakIns[0]?.endsWith("Give someone the Guard job here to drive thieves off."), breakIns[0]);
 assert.ok(breakIns.length >= 2, robbed.lines.join(" | "));
-assert.match(breakIns[0]!, /took 1000 Iron knife and 80c\.$/);
+assert.match(breakIns[0]!, /took 1000 Iron knife and 80c\. /);
 assert.equal(robbed.company.watchedDay, 59);
 const robbedAgain = settleCompany({ gameCompany: robbed.company, gameReserves: [] }, 60 * 1440 + 600, jobs);
 assert.equal(
@@ -705,6 +719,98 @@ console.info(
   assert.ok(served.day.earned > (b.sold["Venison stew"]! * 1 + b.sold.Ale! * 0.5) * 10, String(served.day.earned));
   assert.equal(stocked.stashes.town!.items.find((s) => s.name === "Ale")!.quantity, 40 - b.sold.Ale!);
   assert.ok(stocked.buildings[0]!.standing! > 30, "served customers lift standing");
+  {
+    // a kitchen's own meals that are also the workers' food are served, keeping back one day's share for each worker
+    // (business playtest 2027-01-01: the workers held back 14 days each, so a new tavern sold nothing for weeks)
+    const meals = tavern([{ id: "stew", name: "Venison stew", quantity: 6 }]);
+    const sold = companyJobDay({
+      company: meals,
+      reserve: ada,
+      job: { kind: "serve" },
+      inventory: [],
+      world: { ...world, supplies: ["Venison stew"] },
+      day: 3,
+      market: {},
+      reserves: [ada, bea],
+    }).day.business!;
+    assert.ok((sold.sold["Venison stew"] ?? 0) > 0, JSON.stringify(sold));
+  }
+  {
+    // a business kitchen cooks for a crowd: four servings a pot, from twice the ingredients
+    const stew: WorldRecipe = {
+      ...ingot,
+      id: "stew",
+      skill: "cooking",
+      inputs: [{ item: "Game meat", count: 1 }],
+      output: { item: "Venison stew", count: 1 },
+    };
+    const cookWorld: CompanyJobWorld = {
+      ...world,
+      places: {
+        town: { ...world.places.town!, recipes: [stew], worth: { ...world.places.town!.worth, "Game meat": 0.25 } },
+      },
+    };
+    const cook = (company: GameCompany) => {
+      companyJobDay({
+        company,
+        reserve: ada,
+        job: { kind: "craft", station: "stove" },
+        inventory: [],
+        world: cookWorld,
+        day: 3,
+        market: {},
+        reserves: [ada],
+      });
+      const left = company.stashes.town!.items;
+      const used = 40 - (left.find((s) => s.name === "Game meat")?.quantity ?? 0);
+      const made = left.filter((s) => s.name === "Venison stew").reduce((n, s) => n + s.quantity, 0);
+      return { used, made };
+    };
+    const kitchen = cook(tavern([{ id: "meat", name: "Game meat", quantity: 40 }]));
+    assert.ok(kitchen.used > 0 && kitchen.made >= 2 * kitchen.used, JSON.stringify(kitchen));
+    // following the menu, the cook stops once the menu is stocked: two days of sales, at least six
+    const stocked = tavern([
+      { id: "meat", name: "Game meat", quantity: 40 },
+      { id: "stew", name: "Venison stew", quantity: 10 },
+    ]);
+    stocked.buildings[0]!.menu = { week: { "venison stew": 14 } };
+    const rested = companyJobDay({
+      company: stocked,
+      reserve: ada,
+      job: { kind: "craft", station: "stove" },
+      inventory: [],
+      world: cookWorld,
+      day: 3,
+      market: {},
+      reserves: [ada],
+    });
+    assert.equal(rested.day.stopped, "menu-stocked");
+    const low = tavern([
+      { id: "meat", name: "Game meat", quantity: 40 },
+      { id: "stew", name: "Venison stew", quantity: 1 },
+    ]);
+    low.buildings[0]!.menu = { week: { "venison stew": 14 } };
+    const topped = cook(low);
+    assert.ok(topped.made >= 6 && topped.made <= 6 + 5, JSON.stringify(topped));
+    const plain = cook({
+      ...fresh([{ id: "meat", name: "Game meat", quantity: 40 }]),
+      buildings: [{ ...building, stations: ["stove"] }],
+    });
+    assert.ok(plain.used > 0 && plain.made < 2 * plain.used, JSON.stringify(plain));
+  }
+  // the journal says when the servers were the limit
+  assert.equal(
+    companyBusinessLine(
+      "At the Stag, Ada",
+      { served: 14, turnedAway: 6, overCapacity: 6, sold: {}, services: 0, rooms: 0 },
+      "9c",
+    ),
+    "At the Stag, Ada served 14 customers, took in 9c; 6 went away unserved, all because too few people were serving (post another server or hire hands).",
+  );
+  assert.equal(
+    companyBusinessLine("At the Stag, Ada", { served: 4, turnedAway: 6, sold: {}, services: 0, rooms: 0 }, "9c"),
+    "At the Stag, Ada served 4 customers, took in 9c; 6 went away unserved.",
+  );
   // the second server learns beside the first, who keeps the day's book
   const second = serve(stocked, bea);
   assert.equal(second.day.earned, 0);
@@ -998,6 +1104,60 @@ console.info(
   assert.equal(companySignatureReady(busy, "Pie"), false);
   for (let d = 1; d < 21; d++) companyMenuAfter(busy, d, { served: 9, sold: { Pie: 3 }, fineSold: { Pie: 3 } });
   assert.equal(companySignatureReady(busy, "Pie"), true);
+  // a dish kept on the menu that runs out lets the regulars down
+  const kept = day({ items: ["fish stew", "roast pork"], pinned: ["eel pie"] });
+  assert.deepEqual(kept.soldOut, ["eel pie"]);
+  assert.ok(Math.abs(fish.standing - COMPANY_SOLD_OUT_HIT - kept.standing) < 1e-9, `${fish.standing} ${kept.standing}`);
+  // the journal: a sell-out told once until what ran out changes, a special that sold well, a dish ready to sign
+  const newsMenu: CompanyMenu = { ...busy };
+  const first = companyMenuNews("the Goose", newsMenu, { soldOut: ["eel pie"], special: "pie", sold: { Pie: 9 } });
+  assert.ok(
+    first.some((l) => l.startsWith("Eel pie ran out at the Goose")),
+    first.join(" | "),
+  );
+  assert.ok(
+    first.some((l) => l.includes("Today's special at the Goose, pie, sold 9")),
+    first.join(" | "),
+  );
+  assert.ok(
+    first.some((l) => l.includes("become the house signature")),
+    first.join(" | "),
+  );
+  const again = companyMenuNews("the Goose", newsMenu, { soldOut: ["eel pie"], sold: { Pie: 2 } });
+  assert.deepEqual(again, []);
+  // crafters make what the menu wants first: the special, what is kept on it, then the best sellers
+  const wants = companyMenuWants(
+    {
+      buildings: [
+        {
+          placeId: "town",
+          trade: "food",
+          menu: { special: "Pie", pinned: ["ale"], week: { stew: 30 }, missed: { fish: 3 } },
+        },
+      ],
+    } as unknown as GameCompany,
+    "town",
+  );
+  assert.deepEqual(
+    wants.items.map((w) => w.name),
+    ["pie", "ale", "stew"],
+  );
+  assert.equal(wants.items[2]!.keep, 9);
+  assert.deepEqual(wants.missed, ["fish"]);
+  // and enough for a day and a half of the customers who came, shared by what each dish sells
+  const crowded = companyMenuWants(
+    {
+      buildings: [{ placeId: "town", trade: "food", menu: { week: { stew: 30, pie: 10 }, demand: 20 } }],
+    } as unknown as GameCompany,
+    "town",
+  );
+  assert.deepEqual(
+    crowded.items.map((w) => [w.name, w.keep]),
+    [
+      ["stew", 23],
+      ["pie", 8],
+    ],
+  );
 }
 
 // Suppliers (design 2027-01-01): a business keeps ingredients in stock, bought each morning from the first chosen
@@ -1070,6 +1230,25 @@ console.info(
     idFor: () => "x",
   });
   assert.equal(deal.spent, Math.round(price * (1 - COMPANY_CONTRACT_OFF) * 100) / 100);
+  // a farm under contract keeps its best for the house: its goods come fine; bought loose they are plain
+  const farmStore: GameCompany["stashes"][string]["items"] = [];
+  const barley = (contract?: { seller: string; until: number }) =>
+    companySupplyDay({
+      orders: [{ item: "Barley", keep: 4, most: 5, sellers: ["farm:town"], ...(contract ? { contract } : {}) }],
+      sellers,
+      items: farmStore,
+      money: 100,
+      day: 3,
+      idFor: (item, seller) => `buy-${item}-${seller}-${farmStore.length}`,
+    });
+  barley({ seller: "farm:town", until: 9 });
+  assert.deepEqual(
+    farmStore.map((x) => [x.name, x.quantity, x.quality]),
+    [["Barley", 4, "fine"]],
+  );
+  farmStore.length = 0;
+  barley();
+  assert.equal(farmStore[0]!.quality, undefined);
   // not enough money: as much as it buys, and the rest is short for money
   const poorDay = companySupplyDay({
     orders: [{ item: "Herring", keep: 20, most: 5, sellers: ["market:town"] }],
@@ -1179,4 +1358,94 @@ console.info(
   assert.ok(store.find((x) => x.name === "Egg")!.quantity >= 8, JSON.stringify(store));
   assert.ok(store.find((x) => x.name === "Barley")!.quantity < 40, "the hens ate from the store");
   assert.ok((run.skills.ada?.farming ?? 0) > 0, "tending trains farming");
+}
+
+// A bathhouse's bath rooms (owner 2027-01-02: separate baths, scented, private, a second great bath, a sauna): they bring
+// more customers and dearer baths, a scented bath uses a scented good and a sauna a firewood a day
+{
+  assert.equal(companyBathReason({ trade: "tavern" }, "sauna"), "needs-bathhouse");
+  assert.equal(companyBathReason({ trade: "bathhouse", how: "rented" }, "sauna"), "needs-owned");
+  assert.equal(companyBathReason({ trade: "bathhouse", baths: ["sauna"] }, "sauna"), "upgraded");
+  assert.equal(companyBathReason({ trade: "bathhouse" }, "sauna"), undefined);
+  assert.ok(companyBathAsk("second", 2, 10) > companyBathAsk("second", 0, 10));
+  // separate baths matter more where mixed bathing puts people off; a cold sauna draws nobody
+  assert.ok(
+    companyBathDay({ baths: ["split"] }, { family: "wuxia" }).draw >
+      companyBathDay({ baths: ["split"] }, { family: "modern" }).draw,
+  );
+  assert.equal(companyBathDay({ baths: ["sauna"] }, { family: "fantasy", fuel: false }).draw, 1);
+  assert.ok(
+    companyBathDay({ baths: ["sauna"] }, { family: "modern", fuel: false }).sauna,
+    "an electric sauna needs no wood",
+  );
+  // each bath can be rebuilt small, medium or large: more places to bathe the larger it is; separate baths bring their
+  // customers only when one room is for men and the other for women (owner 2027-01-02)
+  assert.equal(companyBathSizeReason({ trade: "bathhouse" }, "main", "medium"), "same-size");
+  assert.equal(companyBathSizeReason({ trade: "bathhouse" }, "second", "large"), "needs-second-bath");
+  assert.equal(companyBathSizeReason({ trade: "bathhouse", baths: ["split"] }, "second", "large"), undefined);
+  assert.ok(companyBathSizeAsk("large", 0, 10) > companyBathSizeAsk("small", 0, 10));
+  assert.ok(
+    companyBathDay({ bathSizes: { main: "large" } }, {}).seats > companyBathDay({}, {}).seats &&
+      companyBathDay({ bathSizes: { main: "small" } }, {}).seats < companyBathDay({}, {}).seats,
+  );
+  assert.ok(
+    companyBathDay({ baths: ["split"] }, { family: "wuxia" }).draw >
+      companyBathDay({ baths: ["split"], bathFor: { main: "mixed" } }, { family: "wuxia" }).draw,
+    "a mixed room takes away what separate baths bring",
+  );
+  const bathhouse = (baths: string[]): GameCompany => ({
+    ...fresh([
+      { id: "oil", name: "Lavender oil", quantity: 30 },
+      { id: "wood", name: "Firewood", quantity: 5 },
+    ]),
+    buildings: [{ ...building, kind: "storefront", stations: ["stove"], trade: "bathhouse", standing: 60, baths }],
+    members: { "npc:ada": { since: 0, wagePerDay: 0, morale: 50, job: { kind: "serve" } } },
+  });
+  const day = (company: GameCompany) =>
+    companyJobDay({
+      company,
+      reserve: ada,
+      job: { kind: "serve" },
+      inventory: [],
+      world: jobs,
+      day: 3,
+      market: {},
+      reserves: [ada],
+    });
+  const plain = bathhouse([]);
+  const full = bathhouse(["split", "scented", "private", "second", "sauna"]);
+  const a = day(plain);
+  const b = day(full);
+  assert.ok(
+    b.day.business!.customers > a.day.business!.customers,
+    `${a.day.business!.customers} ${b.day.business!.customers}`,
+  );
+  assert.ok(b.day.earned > a.day.earned, `${a.day.earned} ${b.day.earned}`);
+  const left = (c: GameCompany, name: string) => c.stashes.town!.items.find((s) => s.name === name)?.quantity ?? 0;
+  assert.equal(left(plain, "Firewood"), 5, "no sauna, no wood burnt");
+  assert.equal(left(full, "Firewood"), 4, "the sauna burns one firewood");
+  const bathDay = full.buildings[0]!.bathDay!;
+  assert.ok(bathDay.scented > 0 && bathDay.sauna, JSON.stringify(bathDay));
+  assert.equal(left(full, "Lavender oil"), 30 - bathDay.scented, "each scented bath uses one scented good");
+}
+
+// Build mode step 1 (owner 2027-01-02): a room's use and name are kept per room; an empty name gives the generated one
+// back; a use says what the room still needs; the Game Master hears the names
+{
+  let layout = buildingLayoutWith(undefined, "0:2", { use: "bedroom", name: '  The "Blue"   Room  ' });
+  assert.deepEqual(layout.rooms?.["0:2"], { use: "bedroom", name: "The Blue Room" });
+  layout = buildingLayoutWith(layout, "0:2", { name: "" });
+  assert.deepEqual(layout.rooms?.["0:2"], { use: "bedroom" });
+  layout = buildingLayoutWith(layout, "0:2", { use: null });
+  assert.equal(layout.rooms?.["0:2"], undefined, "a room with nothing chosen leaves the record");
+  assert.equal(buildingRoomUseOf("chamber"), "bedroom");
+  assert.equal(buildingRoomUseOf("kitchen"), "kitchen");
+  assert.equal(buildingRoomUseOf("bathA"), "bath");
+  assert.deepEqual(buildingRoomMissing("bedroom", ["chest", "chair"]), ["bed"]);
+  assert.deepEqual(buildingRoomMissing("bedroom", ["bed"]), []);
+  assert.deepEqual(buildingRoomMissing("dining", ["longtable"]), ["seats"]);
+  assert.equal(
+    buildingLayoutWords(buildingLayoutWith(undefined, "1:0", { use: "office", name: "Counting room" })),
+    "Counting room (office)",
+  );
 }

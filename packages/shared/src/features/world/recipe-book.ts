@@ -2,6 +2,14 @@
 // (hookup plan, phase 9). A recipe's goods may go into later ones. `source` says where a recipe that nobody starts
 // with is found; the names are the setting's own gathered goods (gather.ts) and what is made from them.
 import type { WorldRecipe } from "./gather.js";
+import { COMPANY_ANIMAL_SPECS, companyAnimalsOf } from "../game-livestock.js";
+
+/** The goods a setting's kept animals give, daily, seasonal and butchered. */
+const animalGoods = (family: string) =>
+  companyAnimalsOf(family).flatMap((kind) => {
+    const spec = COMPANY_ANIMAL_SPECS[kind];
+    return [...Object.keys(spec.daily ?? {}), ...Object.keys(spec.seasonal ?? {}), ...Object.keys(spec.butcher ?? {})];
+  });
 
 const part = (text: string) => {
   const [, count, item] = /^(\d+) (.+)$/.exec(text)!;
@@ -128,6 +136,109 @@ function legendWork(
       ...(skill === "medicine" ? { heals: 0.9 } : {}),
     });
   });
+}
+
+/** What the company's animals give makes in a setting (design 2027-01-01, livestock): a dairy's butter, cream and
+ *  cheeses, a smokehouse's bacon, ham, sausages, jerky and smoked fish, the kitchen's egg, honey and meat dishes, wool
+ *  or silk spun and woven, and candles for the lamps. Goods a setting doesn't keep are left out (`has`). */
+/** The ids of the recipes animalWork adds (apart from each setting's own book, for checks of its balance). */
+export const WORLD_ANIMAL_RECIPES = new Set<string>();
+function animalWork(w: {
+  grain: string;
+  fish: string;
+  milk: string;
+  egg: string;
+  /** The animal goods this setting has (game-livestock.ts COMPANY_ANIMAL_SPECS). */
+  has: readonly string[];
+}): WorldRecipe[] {
+  const id = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  const smoked = `Smoked ${w.fish.toLowerCase()}`;
+  const cheese = w.milk === "Milk" ? "Cheese" : `${w.milk.replace(/ milk$/, "")} cheese`;
+  const all = [
+    recipe("butter", "dairy", ["cooking", 2], 40, [`3 ${w.milk}`], "1 Butter"),
+    recipe("cream", "dairy", ["cooking", 1], 20, [`2 ${w.milk}`], "1 Cream"),
+    recipe(id(cheese), "dairy", ["cooking", 4], 120, [`4 ${w.milk}`], `1 ${cheese}`, { source: "town", graded: true }),
+    recipe("goat-cheese", "dairy", ["cooking", 3], 100, ["4 Goat milk"], "1 Goat cheese", { graded: true }),
+    recipe(
+      `aged-${id(cheese)}`,
+      "dairy",
+      ["cooking", 8],
+      240,
+      [`3 ${cheese}`, "1 Cream"],
+      `1 Aged ${cheese.toLowerCase()}`,
+      {
+        source: "ruin",
+        graded: true,
+      },
+    ),
+    recipe("bacon", "smokehouse", ["cooking", 3], 90, ["2 Pork"], "2 Bacon", { graded: true }),
+    recipe("smoked-ham", "smokehouse", ["cooking", 6], 240, ["4 Pork"], "1 Smoked ham", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("sausages", "smokehouse", ["cooking", 4], 90, ["2 Pork", "1 Lard"], "3 Sausages", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("beef-jerky", "smokehouse", ["cooking", 3], 120, ["2 Beef"], "2 Beef jerky", { graded: true }),
+    recipe(id(smoked), "smokehouse", ["cooking", 2], 90, [`2 ${w.fish}`], `2 ${smoked}`, { graded: true }),
+    recipe("vat-sausages", "smokehouse", ["cooking", 4], 90, ["2 Vat meat", "1 Protein meal"], "3 Vat sausages", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("omelette", "stove", ["cooking", 2], 20, [`3 ${w.egg}`], "1 Omelette", { graded: true }),
+    recipe("custard", "stove", ["cooking", 5], 60, [`2 ${w.egg}`, `1 ${w.milk}`, "1 Honey"], "2 Custard", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("honey-cake", "stove", ["cooking", 4], 70, ["1 Honey", `2 ${w.egg}`, `2 ${w.grain}`], "2 Honey cake", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("roast-chicken", "stove", ["cooking", 2], 60, ["1 Chicken"], "1 Roast chicken", { graded: true }),
+    recipe("roast-duck", "stove", ["cooking", 4], 80, ["1 Duck"], "1 Roast duck", { source: "town", graded: true }),
+    recipe("mutton-stew", "stove", ["cooking", 3], 90, ["2 Mutton", `2 ${w.grain}`], "3 Mutton stew", { graded: true }),
+    recipe("goat-stew", "stove", ["cooking", 3], 90, ["2 Goat meat", `2 ${w.grain}`], "3 Goat stew", { graded: true }),
+    recipe("beef-pie", "stove", ["cooking", 6], 120, ["2 Beef", "1 Butter", `2 ${w.grain}`], "2 Beef pie", {
+      source: "town",
+      graded: true,
+    }),
+    recipe("protein-bars", "stove", ["cooking", 2], 40, ["2 Protein meal", `1 ${w.grain}`], "3 Protein bars", {
+      graded: true,
+    }),
+    recipe("mead", "still", ["cooking", 3], 120, ["2 Honey"], "2 Mead", { graded: true }),
+    recipe("wool-yarn", "loom", ["tailoring", 2], 60, ["2 Wool"], "1 Wool yarn"),
+    recipe("wool-cloth", "loom", ["tailoring", 3], 120, ["3 Wool yarn"], "1 Wool cloth"),
+    recipe("silk-thread", "loom", ["tailoring", 3], 90, ["2 Silk cocoon"], "1 Silk thread"),
+    recipe("silk-cloth", "loom", ["tailoring", 7], 200, ["3 Silk thread"], "1 Silk cloth", { source: "town" }),
+    recipe("feather-pillow", "loom", ["tailoring", 3], 60, ["4 Feathers", "1 Wool cloth"], "1 Feather pillow", {
+      graded: true,
+    }),
+    recipe("beeswax-candles", "workbench", ["tinkering", 1], 30, ["1 Beeswax"], "3 Beeswax candles"),
+    recipe("tallow-candles", "workbench", ["tinkering", 1], 30, ["1 Lard"], "2 Tallow candles"),
+  ];
+  // the goods recipes make here, so a recipe may take another's output (butter in a pie)
+  const have = new Set([...w.has, w.grain, w.fish]);
+  const out: WorldRecipe[] = [];
+  let added = true;
+  while (added) {
+    added = false;
+    for (const r of all) {
+      if (out.includes(r) || !r.inputs.every((i) => have.has(i.item))) continue;
+      out.push(r);
+      have.add(r.output.item);
+      added = true;
+    }
+  }
+  // one recipe to an output (goat's milk cheese is the setting's cheese where goats give its milk)
+  const outputs = new Set<string>();
+  const kept = all.filter((r) => out.includes(r) && !outputs.has(r.output.item) && !!outputs.add(r.output.item));
+  for (const r of kept) WORLD_ANIMAL_RECIPES.add(r.id);
+  return kept;
 }
 
 export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>> = Object.freeze({
@@ -345,6 +456,7 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       tinkering: ["workbench", ["2 Star iron", "1 Elder heartwood"], "Star-iron clockwork compass"],
       enchanting: ["enchanting", ["1 Moonpetal", "1 Star iron", "1 Elder heartwood"], "Archmage's focus"],
     }),
+    ...animalWork({ grain: "Barley", fish: "Trout", milk: "Milk", egg: "Egg", has: animalGoods("fantasy") }),
   ],
   wuxia: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Spirit grass"], "1 Herbal decoction", {
@@ -632,6 +744,13 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
         "Immortal's talisman",
       ],
     }),
+    ...animalWork({
+      grain: "Rice",
+      fish: "River carp",
+      milk: "Buffalo milk",
+      egg: "Duck egg",
+      has: animalGoods("wuxia"),
+    }),
   ],
   modern: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Wild herbs"], "1 Homemade salve", { graded: true, heals: 0.25 }),
@@ -883,6 +1002,7 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
         "Gold-plated tube amplifier",
       ],
     }),
+    ...animalWork({ grain: "Potatoes", fish: "Bass", milk: "Milk", egg: "Egg", has: animalGoods("modern") }),
   ],
   jazz_age: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Wild herbs"], "1 Herbal remedy", { graded: true, heals: 0.25 }),
@@ -1131,6 +1251,7 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       tailoring: ["loom", ["1 Silver fox pelt", "2 Fox pelt", "1 Gold nugget"], "Silver fox evening coat"],
       tinkering: ["workbench", ["2 Gold nugget", "1 Old-growth walnut", "2 Scrap metal"], "Gold-trimmed racing engine"],
     }),
+    ...animalWork({ grain: "Corn", fish: "Bass", milk: "Milk", egg: "Egg", has: animalGoods("jazz_age") }),
   ],
   wasteland: [
     recipe("remedy", "camp", ["medicine", 1], 30, ["3 Edible weeds"], "1 Weed poultice", { graded: true, heals: 0.25 }),
@@ -1384,6 +1505,13 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       leatherworking: ["tannery", ["2 Alpha mutant hide", "3 Cured mutant leather"], "Alpha-hide armour"],
       tailoring: ["loom", ["1 Alpha mutant hide", "3 Mutant hide", "1 Pure-water lotus"], "Lotus-dyed warlord's coat"],
       tinkering: ["workbench", ["1 Intact fusion cell", "2 Pre-war titanium"], "Fusion-cell power fist"],
+    }),
+    ...animalWork({
+      grain: "Hardy tubers",
+      fish: "Mutant fish",
+      milk: "Goat milk",
+      egg: "Egg",
+      has: animalGoods("wasteland"),
     }),
   ],
   scifi: [
@@ -1653,6 +1781,13 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
       tailoring: ["loom", ["3 Iridescent scales", "1 Precursor core"], "Iridescent admiral's coat"],
       tinkering: ["workbench", ["1 Precursor core", "2 Neutronium shard"], "Precursor jump drive core"],
     }),
+    ...animalWork({
+      grain: "Hydro greens",
+      fish: "Gill fauna",
+      milk: "Cultured milk",
+      egg: "Egg",
+      has: animalGoods("scifi"),
+    }),
   ],
 });
 
@@ -1662,11 +1797,36 @@ export const WORLD_RECIPE_BOOK: Readonly<Record<string, readonly WorldRecipe[]>>
 const KIT_RECIPE_WORDS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   // Samurai Japan reads the wuxia book with the jianghu's sect words made Japanese (made goods only: gathered goods keep their names)
   japan: {
-    "Iron jian": "Iron katana", "Seven-star jian": "Seven-star katana", "Sect training dummy": "Dōjō training post", "Meridian poultice": "Moxa poultice",
-    "Jade seal": "Clan hanko seal", "Cloudwalking cape": "Straw mino cape", "Spirit elixir": "Shrine elixir", "Lingzhi pellets": "Reishi pellets",
-    "Lingzhi soup": "Reishi soup", "Steamed fish": "Grilled ayu", "Koi broth": "Miso fish broth",
-    "Bamboo steamer": "Bamboo rice steamer", "Ancestor censer": "Butsudan censer", "Mountain pass token": "Checkpoint pass", "Courtyard chimes": "Fūrin wind chime",
-    "Tile brazier": "Hibachi brazier", "Sect medicine cabinet": "Herb doctor's cabinet", "Hidden scripture tube": "Hidden sutra tube", "Silk-lined sect robe": "Silk-lined haori", "Heaven-fall jian": "Heaven-fall katana", "Black-lacquer lamellar": "Black-lacquer ō-yoroi", "Leather lamellar vest": "Leather dō", "Padded travelling robe": "Padded travelling kimono", "Celestial armillary": "Onmyōdō star chart", "Nine-turn golden pill": "Golden elixir pill", "Eight Treasures banquet": "Kaiseki banquet", "Peachwood demon-warding staff": "Peachwood oni-warding staff", "Rice porridge": "Okayu", "Bronze mirror": "Shrine mirror", "Bronze incense bowl": "Temple incense bowl",
+    "Iron jian": "Iron katana",
+    "Seven-star jian": "Seven-star katana",
+    "Sect training dummy": "Dōjō training post",
+    "Meridian poultice": "Moxa poultice",
+    "Jade seal": "Clan hanko seal",
+    "Cloudwalking cape": "Straw mino cape",
+    "Spirit elixir": "Shrine elixir",
+    "Lingzhi pellets": "Reishi pellets",
+    "Lingzhi soup": "Reishi soup",
+    "Steamed fish": "Grilled ayu",
+    "Koi broth": "Miso fish broth",
+    "Bamboo steamer": "Bamboo rice steamer",
+    "Ancestor censer": "Butsudan censer",
+    "Mountain pass token": "Checkpoint pass",
+    "Courtyard chimes": "Fūrin wind chime",
+    "Tile brazier": "Hibachi brazier",
+    "Sect medicine cabinet": "Herb doctor's cabinet",
+    "Hidden scripture tube": "Hidden sutra tube",
+    "Silk-lined sect robe": "Silk-lined haori",
+    "Heaven-fall jian": "Heaven-fall katana",
+    "Black-lacquer lamellar": "Black-lacquer ō-yoroi",
+    "Leather lamellar vest": "Leather dō",
+    "Padded travelling robe": "Padded travelling kimono",
+    "Celestial armillary": "Onmyōdō star chart",
+    "Nine-turn golden pill": "Golden elixir pill",
+    "Eight Treasures banquet": "Kaiseki banquet",
+    "Peachwood demon-warding staff": "Peachwood oni-warding staff",
+    "Rice porridge": "Okayu",
+    "Bronze mirror": "Shrine mirror",
+    "Bronze incense bowl": "Temple incense bowl",
   },
   korea: {
     "Iron jian": "Iron hwando", "Seven-star jian": "Chilseong sword", "Sect training dummy": "Archery target", "Meridian poultice": "Acupuncture poultice", "Jade seal": "Family dojang seal",
@@ -1677,22 +1837,52 @@ const KIT_RECIPE_WORDS: Readonly<Record<string, Readonly<Record<string, string>>
     "Eight Treasures banquet": "Royal court banquet", "Rice porridge": "Juk porridge", "Bronze mirror": "Shaman's bronze mirror", "Tea-steeped rice": "Nurungji",
   },
   frontier: {
-    "Bar muddler": "Whittled tent stakes", "Service bell": "Dinner triangle", "Backroom fish supper": "Campfire catfish supper", "Club trout terrine": "Smoked trout",
-    "Supper club tureen": "Chuckwagon stewpot", "Clockwork bar timer": "Brass pocket compass", "Clockwork door alarm": "Tripwire bell alarm", "Hidden bar shelf": "Hidden gun cabinet",
-    "Secret bookcase door": "Root cellar trapdoor", "Dance hall stool": "Saloon stool", "Doorman's knocker": "Horseshoe door knocker", "Gilt serving tray": "Saloon serving tray",
-    "Bartender's strainer": "Coffee strainer", "Burl cigarette case": "Burl cigar case", "Burl roulette wheel": "Burl faro box", "House cigars": "Hand-rolled cigars",
-    "Copper cooling coil": "Still worm", "Tin ashtray": "Tin cup", "Backdoor wedge": "Door wedge", "Doctor's emergency drops": "Laudanum drops", "Herb steam inhaler": "Mustard plaster",
-    "Fish pâté": "Fried catfish", "Copper coat hooks": "Copper saddle rings", "Pocket watch stand": "Pocket watch fob", "Flares": "Signal rockets",
+    "Bar muddler": "Whittled tent stakes",
+    "Service bell": "Dinner triangle",
+    "Backroom fish supper": "Campfire catfish supper",
+    "Club trout terrine": "Smoked trout",
+    "Supper club tureen": "Chuckwagon stewpot",
+    "Clockwork bar timer": "Brass pocket compass",
+    "Clockwork door alarm": "Tripwire bell alarm",
+    "Hidden bar shelf": "Hidden gun cabinet",
+    "Secret bookcase door": "Root cellar trapdoor",
+    "Dance hall stool": "Saloon stool",
+    "Doorman's knocker": "Horseshoe door knocker",
+    "Gilt serving tray": "Saloon serving tray",
+    "Bartender's strainer": "Coffee strainer",
+    "Burl cigarette case": "Burl cigar case",
+    "Burl roulette wheel": "Burl faro box",
+    "House cigars": "Hand-rolled cigars",
+    "Copper cooling coil": "Still worm",
+    "Tin ashtray": "Tin cup",
+    "Backdoor wedge": "Door wedge",
+    "Doctor's emergency drops": "Laudanum drops",
+    "Herb steam inhaler": "Mustard plaster",
+    "Fish pâté": "Fried catfish",
+    "Copper coat hooks": "Copper saddle rings",
+    "Pocket watch stand": "Pocket watch fob",
+    Flares: "Signal rockets",
   },
   victorian: {
-    "Backroom fish supper": "Fish supper", "Supper club tureen": "Soup tureen", "Dance hall stool": "Music hall stool", "Hidden bar shelf": "Hidden cabinet",
-    "Clockwork bar timer": "Clockwork kitchen timer", "Tin ashtray": "Tin matchsafe", "Herb steam inhaler": "Eucalyptus inhaler", "Doctor's emergency drops": "Laudanum drops", "Bar muddler": "Toddy stick",
+    "Backroom fish supper": "Fish supper",
+    "Supper club tureen": "Soup tureen",
+    "Dance hall stool": "Music hall stool",
+    "Hidden bar shelf": "Hidden cabinet",
+    "Clockwork bar timer": "Clockwork kitchen timer",
+    "Tin ashtray": "Tin matchsafe",
+    "Herb steam inhaler": "Eucalyptus inhaler",
+    "Doctor's emergency drops": "Laudanum drops",
+    "Bar muddler": "Toddy stick",
   },
 };
 const KIT_RECIPE_BASE: Readonly<Record<string, string>> = { japan: "wuxia", korea: "wuxia" };
 const renamedBook = (words: Readonly<Record<string, string>>, base = "jazz_age") => {
   const w = (item: string) => words[item] ?? item;
-  return WORLD_RECIPE_BOOK[base]!.map((r) => ({ ...r, inputs: r.inputs.map((p) => ({ ...p, item: w(p.item) })), output: { ...r.output, item: w(r.output.item) } }));
+  return WORLD_RECIPE_BOOK[base]!.map((r) => ({
+    ...r,
+    inputs: r.inputs.map((p) => ({ ...p, item: w(p.item) })),
+    output: { ...r.output, item: w(r.output.item) },
+  }));
 };
 /** The recipe books that are read by kit words and not by art family (gather.ts worldRecipes). */
 export const WORLD_KIT_RECIPE_BOOKS: Readonly<Record<string, readonly WorldRecipe[]>> = Object.freeze(

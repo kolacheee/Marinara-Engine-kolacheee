@@ -19,7 +19,10 @@ import {
   worldWeatherAt,
   worldWeatherFit,
   worldWeatherNote,
+  worldWalkFromMetadata,
   WORLD_CLIMATE_LABELS,
+  type GameWorld,
+  type WorldSpaceGround,
   type GameLightHold,
   type WeatherType,
   type WorldClimate,
@@ -46,7 +49,11 @@ export interface GameWeatherState extends WeatherState {
   note?: string;
   /** A weather the Game Master or scene asked for, held until `until` (game minutes); `asked` when it was
    *  changed to fit the place. */
-  forced?: { type: WeatherType; asked: WeatherType; until: number };
+  /** `where`: the place it was asked for; it holds only there (space playtest 2027-01-01: a debris shower followed the
+   *  party to the next habitat). */
+  forced?: { type: WeatherType; asked: WeatherType; until: number; where?: string };
+  /** (fork) The map cell the weather was read at; a made-up spot with nothing in its name to go by stays there. */
+  spot?: { x: number; y: number };
   /** Always night, dusk or day where the party is, by a hold (environment.ts). */
   light?: GameLightHold;
   /** The holds over where the party is, part by part, and the places holding them. */
@@ -77,7 +84,15 @@ async function climateHere(
   meta: Record<string, unknown>,
   location: string,
   day: number,
-): Promise<{ climate: WorldClimate; seed: number; held: WorldSeason | null; hold: GameEnvironmentHoldHere }> {
+  asked?: string,
+): Promise<{
+  climate: WorldClimate;
+  seed: number;
+  held: WorldSeason | null;
+  hold: GameEnvironmentHoldHere;
+  where: string;
+  spot?: { x: number; y: number };
+}> {
   const indoorsByName = inferBiome(location) === "underground";
   const replies = await gameRepliesBefore(db, chatId).catch(() => null);
   let holds = readEnvironmentHolds(replies?.all ?? []);
@@ -86,10 +101,20 @@ async function climateHere(
     // The world's own held places (its brief, from the lore) first; the replies change them.
     if (world) holds = readEnvironmentHolds(replies?.all ?? [], worldEnvironmentHolds(world));
     if (world && replies) {
-      const placeId = await gamePartyPlace(world, chatId, meta, replies);
+      const placeId = asked ?? (await gamePartyPlace(world, chatId, meta, replies));
       const place = world.world.places.find((each) => each.id === placeId);
       const start = world.world.places.find((each) => each.id === world.world.startId);
-      const at = place?.at ?? start?.at ?? { x: 0, y: 0 };
+      // On a star map a district or building of a colony stands on its planet: read the planet's own cell, where its
+      // sky is (space playtest 2027-01-01: a colony got "open space" weather at 20 °C from a district's cell).
+      let planet = place;
+      if (world.kit.scale === "sector")
+        for (let i = 0; planet && planet.layer !== "world" && planet.parentId && i < 8; i++) {
+          const up: string = planet.parentId;
+          planet = world.world.places.find((each) => each.id === up);
+        }
+      const at = (planet?.layer === "world" ? planet.at : place?.at) ??
+        toldSpotAt(world, location, meta) ??
+        start?.at ?? { x: 0, y: 0 };
       const climate = worldClimateAt(world, at.y * world.world.width + at.x);
       const story = gameStoryFromMetadata(meta, world);
       const season = story
@@ -100,6 +125,8 @@ async function climateHere(
         seed: world.seed,
         held: season?.held ? season.season : null,
         hold: environmentHoldAt(holds, world, placeId, location),
+        where: placeId ?? location,
+        spot: at,
       };
     }
   } catch (err) {
@@ -110,7 +137,82 @@ async function climateHere(
     seed: chatSeed(chatId),
     held: null,
     hold: environmentHoldAt(holds, null, null, location),
+    where: location,
   };
+}
+
+// A spot the story makes up (final space playtest 2027-01-02: "off Orembraveth", "Blackgravel Shoals" were read at the
+// start place, an asteroid field, so an ion storm told in a nebula became debris).
+const SPOT_KINDS: [WorldSpaceGround, RegExp][] = [
+  ["nebula", /\b(nebula[es]?|gas cloud|veil|shroud)\b/i],
+  ["asteroids", /\b(asteroids?|belt|shoals?|gravel|rocks?|debris field|boulders?|ring field)\b/i],
+  ["gravity_well", /\b(gravity well|black hole|singularity|event horizon|lens(ing)?)\b/i],
+  ["star", /\b(corona|sun|star|stellar|solar)\b/i],
+];
+
+/** Where a spot that is no place on the map stands: where the party roams, a map place the name holds ("off
+ *  Orembraveth"), or, in space, the nearest cell of the kind the name says ("the nebula") round where the party was
+ *  last. Null when nothing fits. */
+function toldSpotAt(
+  world: GameWorld,
+  location: string,
+  meta: Record<string, unknown>,
+): { x: number; y: number } | null {
+  const walk = worldWalkFromMetadata(meta);
+  if (walk?.at) return { x: Math.round(walk.at.x), y: Math.round(walk.at.y) };
+  const text = location.toLowerCase();
+  const named = world.world.places
+    .filter(
+      (each) =>
+        each.name.length >= 3 &&
+        new RegExp(`\\b${each.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text),
+    )
+    .sort((a, b) => b.name.length - a.name.length)[0];
+  if (named) {
+    // "off Orembraveth" is the space round the planet, not its surface (recheck 2027-01-02: a spot off a desert world
+    // got 27 °C and clear skies)
+    const kindNear = SPOT_KINDS.find(([, words]) => words.test(location))?.[0];
+    if (worldClimateAt(world, named.at.y * world.world.width + named.at.x).zone === "space") return named.at;
+    return nearestSpace(world, named.at, kindNear ?? null, 4) ?? nearestSpace(world, named.at, null, 4) ?? named.at;
+  }
+  const from =
+    world.world.places.find((each) => each.id === walk?.to)?.at ??
+    world.world.places.find((each) => each.id === world.world.startId)?.at;
+  const kind = SPOT_KINDS.find(([, words]) => words.test(location))?.[0];
+  // nothing in the name to go by ("Ashen Gyre"): the spot the weather was last read at, out in space round it when that
+  // was a planet (recheck 2027-01-02: such a spot fell back to the start place's asteroid field)
+  const last = (meta.gameWeather as GameWeatherState | undefined)?.spot;
+  if (!kind && last && location.trim())
+    return worldClimateAt(world, last.y * world.world.width + last.x).zone === "space" || world.kit.scale !== "sector"
+      ? last
+      : (nearestSpace(world, last, null, 4) ?? last);
+  if (
+    !from ||
+    !kind ||
+    (worldClimateAt(world, from.y * world.world.width + from.x).zone !== "space" && world.kit.scale !== "sector")
+  )
+    return null;
+  return nearestSpace(world, from, kind, 24);
+}
+
+/** The nearest cell round `from` (within `reach` cells) that is space, of `kind` when one is given. */
+function nearestSpace(
+  world: GameWorld,
+  from: { x: number; y: number },
+  kind: WorldSpaceGround | null,
+  reach: number,
+): { x: number; y: number } | null {
+  const { width, height } = world.world;
+  for (let r = 0; r <= reach; r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const [x, y] = [from.x + dx, from.y + dy];
+        if (x < 0 || y < 0 || x >= width || y >= height) continue;
+        const here = worldClimateAt(world, y * width + x);
+        if (here.zone === "space" && (!kind || here.space === kind)) return { x, y };
+      }
+  return null;
 }
 
 type GameEnvironmentHoldHere = ReturnType<typeof environmentHoldAt>;
@@ -153,11 +255,18 @@ export async function gameWeatherNow(
   db: DB,
   chatId: string,
   meta: Record<string, unknown>,
-  options: { location?: string; wanted?: WeatherType | null } = {},
+  options: { location?: string; wanted?: WeatherType | null; place?: string } = {},
 ): Promise<GameWeatherState> {
   const time = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
   const minutes = minutesOf(time);
-  const { climate, seed, held, hold } = await climateHere(db, chatId, meta, options.location ?? "", time.day);
+  const { climate, seed, held, hold, where, spot } = await climateHere(
+    db,
+    chatId,
+    meta,
+    options.location ?? "",
+    time.day,
+    options.place,
+  );
   const input = {
     seed,
     climate,
@@ -165,23 +274,67 @@ export async function gameWeatherNow(
     hour: time.hour + time.minute / 60,
     heldSeason: hold.season ?? held,
   };
-  if (hold.weather) return stateOf(worldWeatherFit(input, hold.weather, true), seed, minutes, hold);
+  const at = spot ? { spot } : {};
+  if (hold.weather) return { ...stateOf(worldWeatherFit(input, hold.weather, true), seed, minutes, hold), ...at };
   const previous = meta.gameWeather as GameWeatherState | undefined;
   const standing =
-    !options.wanted && previous?.forced && previous.forced.until > minutes && previous.forced.until - minutes <= 24 * 60
+    !options.wanted &&
+    previous?.forced &&
+    (previous.forced.where === undefined || previous.forced.where === where) &&
+    previous.forced.until > minutes &&
+    previous.forced.until - minutes <= 24 * 60
       ? previous.forced
       : null;
   const wanted = options.wanted ?? standing?.asked ?? null;
-  if (!wanted) return stateOf(worldWeatherAt(input), seed, minutes, hold);
+  if (!wanted) return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
   const fitted = worldWeatherFit(input, wanted);
+  // out in space a kind the spot can't have is not held as its stand-in: a debris shower told in a nebula was kept as a
+  // forced "clear", and the ion storm told next was refused (recheck 2027-01-02)
+  if (climate.zone === "space" && fitted.type !== wanted) return { ...stateOf(worldWeatherAt(input), seed, minutes, hold), ...at };
   return {
     ...stateOf(fitted, seed, minutes, hold),
+    ...at,
     forced: {
       type: fitted.type,
       asked: wanted,
-      until: standing?.until ?? minutes + GAME_WEATHER_FORCED_MINUTES,
+      // the same weather told again while it holds keeps its end time, or a storm retold each reply never ends
+      until:
+        standing?.until ??
+        (previous?.forced &&
+        previous.forced.asked === wanted &&
+        (previous.forced.where === undefined || previous.forced.where === where) &&
+        previous.forced.until > minutes &&
+        previous.forced.until - minutes <= 24 * 60
+          ? previous.forced.until
+          : minutes + GAME_WEATHER_FORCED_MINUTES),
+      where,
     },
   };
+}
+
+/** The weather at the map place the player's message names as the way they are going, so that the reply which lands there
+ *  tells that place's sky and not the one they left (space weather recheck 2027-01-02: 27 °C of heat told on an ice
+ *  colony). Null when it names none, or only where the party is. */
+export async function gameWeatherAhead(
+  db: DB,
+  chatId: string,
+  meta: Record<string, unknown>,
+  world: GameWorld,
+  said: string,
+  here: string,
+): Promise<string | null> {
+  const text = said.toLowerCase();
+  const named = world.world.places
+    .filter((place) => {
+      const name = place.name.toLowerCase();
+      const from = name.length >= 4 && !here.toLowerCase().includes(name) ? text.indexOf(name) : -1;
+      return from >= 0 && !/[\p{L}\p{N}]/u.test((text[from - 1] ?? " ") + (text[from + name.length] ?? " "));
+    })
+    .sort((a, b) => b.name.length - a.name.length)[0];
+  if (!named) return null;
+  const { gameWeather: _here, ...rest } = meta;
+  const there = await gameWeatherNow(db, chatId, rest, { place: named.id, location: named.name });
+  return `Weather at ${named.name}, for when the party gets there: ${there.type.replace(/_/gu, " ")}, ${Math.round(there.temperature)} °C. ${there.note}`;
 }
 
 /** The weather a fight starts in and where the story has the party: what the Game Master holds the place at,

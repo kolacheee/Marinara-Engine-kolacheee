@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { standingMessages } from "./checkpoint.service.js";
+import { isGameMasterReply } from "./game-market.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 // The work behind the combat encounter routes: setting a fight up, a turn of a model-run fight, and its summary.
@@ -687,10 +688,7 @@ export function createCombatEncounters(db: DB) {
           isActiveGameFighter(chatMeta!, p.name ?? ""),
         );
         // A companion the page that began the fight has somewhere else sits it out; never the player's own character.
-        const absent = toldAbsent(
-          [...chatMessages].reverse().find((one: { role?: unknown }) => one.role === "assistant")?.content as
-            string | undefined,
-        );
+        const absent = toldAbsent([...chatMessages].reverse().find(isGameMasterReply)?.content);
         const there = (combatState.party as Array<{ name?: string }>).filter(
           (p) => p.name?.trim().toLowerCase() === personaName.trim().toLowerCase() || !absent(p.name ?? ""),
         );

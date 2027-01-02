@@ -5,6 +5,7 @@
 // rewritten with the outcome. A refusal is kept in the reply on purpose — the narration has to be
 // able to see that the spell was never cast.
 
+import { createSkillCheckTagRegex } from "../../utils/skill-check-tag.js";
 import {
   RULESET_PARTY_KEY,
   rulesetPartyDefinition,
@@ -14,6 +15,7 @@ import {
   rowsFromCatalogEntry,
 } from "../../schemas/ruleset.schema.js";
 import { defaultRulesetSheetBuild, type RulesetSheetItem } from "./sheet-math.js";
+import { carryRulesetLive } from "./live-carry.js";
 import { rulesetMaterialFor } from "./material.js";
 import { normalizeCharacterLookupName, uniqueCharacterKeyFor } from "../../utils/character-lookup-name.js";
 import {
@@ -95,7 +97,7 @@ export interface SheetCommandContext {
   /** Whether an item the reply uses (`[inventory: action="use"]`), by the name it gives, heals
    *  whoever uses it. The Engine heals them with that use once the sheet commands are done, so a
    *  restore of their health beside it is not paid again. Absent, no item is known to heal. */
-  itemHealsUser?: (item: string) => boolean;
+  itemHealsUser?: (item: string) => boolean | number;
   /** What an ability used in the reply gives back to one it heals, thrown by the Engine, and how many it heals at once:
    *  it stands in for the number a restore beside that use names. Null for an ability whose healing is not the sheet's
    *  to say. Each is told as it was before the use was paid. */
@@ -113,9 +115,15 @@ export interface SheetCommandContext {
   /** The counters a roll of this very reply brought to an end that does something (1.880), with the number each reached, by
    *  the character's lookup name. */
   ended?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** The sheets before and after this reply's own checks, by lookup name, where the reply rests first and rolls after: the
+   *  rest is taken before them, or it wiped the madness a roll had just brought (playtest N99, 2027-01-01). */
+  checksAfterRest?: { from: RulesetLiveStates; to: RulesetLiveStates };
   /** The game's clock as the reply's turn began, in minutes from its start: a rest of a kind taken
    *  with none of it passed since the last is refused. Absent where the game keeps none. */
   clock?: number;
+  /** The minutes of whole days this very reply tells (`days="2"`): a rest at the end of them is no second one on the last
+   *  (Pathfinder playtest N102, 2027-01-01: a day and a half told, and its night refused as already had). */
+  daysTold?: number;
 }
 
 export interface SheetCommandOutcome {
@@ -234,13 +242,15 @@ export function applySheetCommandTags(
   /** Whether a rest of this kind was taken already in this reply or the one before, or with no time
    *  passed on the game's clock since. */
   const restedAlready = (key: string, rest: string): boolean => {
-    if (restedBefore.get(key)?.has(rest)) return true;
+    const told = ctx.daysTold ?? 0;
+    if (!told && restedBefore.get(key)?.has(rest)) return true;
     const last = live[key]?.rested?.[rest];
     if (!last) return false;
     if (last.fresh) return true;
     if (ctx.clock === undefined || last.at === undefined) return false;
     // So many hours of the game's clock from the last one's start, where the ruleset says (1.810).
-    return ctx.clock <= last.at || rulesetRestTooSoon(ctx.definition, live[key], rest, ctx.clock);
+    const now = ctx.clock + told;
+    return now <= last.at || rulesetRestTooSoon(ctx.definition, live[key], rest, now);
   };
   const restNamed = (name: string) => rulesetRestNamed(ctx.definition, name);
   const outcomes: SheetCommandOutcome[] = [];
@@ -326,6 +336,7 @@ export function applySheetCommandTags(
         card.items,
       );
       if (!result.ok) return result;
+      spentByHand(card, live[key], pool);
       store(key, result.live);
       const paid = `${named.trim()} ${result.now}`;
       return { ...result, now: named === op.name ? paid : `${op.name.trim()} (not on the sheet): ${paid}` };
@@ -345,6 +356,19 @@ export function applySheetCommandTags(
     pools: string[];
     healed: Set<string>;
   }> = [];
+  /** The pools written down by hand in this reply, and the sheet before: a healing that names an ability paid from one
+   *  of them is that ability's (Pathfinder playtest N100, 2027-01-01: a divine font spent, and its Heal refused). */
+  const spendsTold: Array<{ card: SheetCommandCard; live?: RulesetLiveState; pool: string; healed: Set<string> }> = [];
+  const spentByHand = (card: SheetCommandCard, before: unknown, pool: string) => {
+    const key = rulesetPoolKeyNamed(ctx.definition, card.build, before, pool, card.items);
+    if (key)
+      spendsTold.push({
+        card,
+        ...(before ? { live: before as RulesetLiveState } : {}),
+        pool: key,
+        healed: new Set(),
+      });
+  };
   /** The sheet with this condition on, and off it any other shape it takes the place of. */
   const inShape = (card: SheetCommandCard, stored: unknown, condition: string): RulesetSheetOpResult => {
     const put = (from: unknown, id: string, active: boolean) =>
@@ -531,6 +555,7 @@ export function applySheetCommandTags(
 
   // A feature the rest offers as it ends (1.789), named on the tag: the rest stands whatever it does,
   // and its words say what the feature gave back or why it gave nothing.
+  const checksLaid = new Set<string>();
   const restEnds = (
     card: SheetCommandCard,
     op: Extract<RulesetSheetOp, { op: "rest" }>,
@@ -628,6 +653,27 @@ export function applySheetCommandTags(
               ...(prepared.build !== card.build ? { build: prepared.build } : {}),
             }
           : prepared;
+      } else if (given.op === "rest" && ctx.checksAfterRest?.to[key] && !checksLaid.has(key)) {
+        const { from, to } = ctx.checksAfterRest;
+        const rested = applyRulesetSheetOp(
+          ctx.definition,
+          card.build,
+          carryRulesetLive(to[key], from[key], live[key]),
+          given,
+          ctx.roll,
+          card.items,
+        );
+        if (rested.ok) {
+          checksLaid.add(key);
+          // (a pool that is full again is not stored: what a check took comes off its most)
+          const full = readRulesetLive(ctx.definition, card.build, rested.live, card.items)
+            .pools.filter((pool) => to[key]?.pools?.[pool.key] && !rested.live.pools?.[pool.key])
+            .map((pool) => [pool.key, { value: pool.value }] as const);
+          const onto = full.length
+            ? { ...rested.live, pools: { ...rested.live.pools, ...Object.fromEntries(full) } }
+            : rested.live;
+          result = { ...rested, live: carryRulesetLive(from[key], to[key], onto) };
+        } else result = rested;
       } else
         result =
           takeShifts(ctx.definition, card, live[key], given) ??
@@ -938,6 +984,8 @@ export function applySheetCommandTags(
   // sheet commands. Each such use stands for one restore of that character's health. Not where the
   // reply also uses an ability on the sheet: that restore may be the ability's.
   const itemHeals = new Map<string, string[]>();
+  const checkWon = () =>
+    [...content.matchAll(createSkillCheckTagRegex())].some(([tag]) => /\bresult\s*=\s*"?[\w ]*success/iu.test(tag));
   if (ctx.itemHealsUser && !castsToo && healthPoolOf !== undefined) {
     for (const match of content.matchAll(createInventoryTagRegex())) {
       const body = match[1] ?? "";
@@ -1069,8 +1117,19 @@ export function applySheetCommandTags(
       const key = normalizeCharacterLookupName(card.name);
       // Health an item used in this reply heals: the item's use heals it, once.
       const items = itemHeals.get(key);
-      if (items?.length && healsHealth(card, op)) {
-        const item = items.shift()!;
+      // (what a healer's own work gives beside it is its own: a Medicine roll beside the painkillers, Genesys playtest,
+      // 2027-01-01) Told with no word of where it comes from, beside a check that succeeded, less than half of what the
+      // item always gives is that work too.
+      const from = plain(parsed.from ?? "");
+      const less = (item: string) => {
+        const gives = ctx.itemHealsUser?.(item);
+        return typeof gives === "number" && op.amount * 2 < gives && checkWon();
+      };
+      const its = (items ?? []).findIndex((item) =>
+        from ? from.includes(plain(item)) || plain(item).includes(from) : !less(item),
+      );
+      if (items && its >= 0 && healsHealth(card, op)) {
+        const item = items.splice(its, 1)[0]!;
         const reads = rulesetPoolNowText(ctx.definition, card.build, live[key], op.pool, card.items);
         return {
           ok: true,
@@ -1139,6 +1198,26 @@ export function applySheetCommandTags(
         use.healed.add(key);
         return { op: { ...op, amount: heals.amount }, by: name };
       }
+      if (!parsed.unsaid || !parsed.from) return null;
+      for (const { card: healer, live: before, pool, healed } of [...spendsTold].reverse()) {
+        if (healed.has(key)) continue;
+        const asked = { op: "use" as const, name: parsed.from };
+        const plan = planRulesetUse(ctx.definition, healer.build, before, ctx.catalogs ?? {}, asked);
+        const pays = plan.ok ? plan.steps.flatMap((step) => (step.op.op === "spend" ? [step.op.pool] : [])) : [];
+        if (
+          !plan.ok ||
+          !pays.some((paid) => rulesetPoolKeyNamed(ctx.definition, healer.build, before, paid, healer.items) === pool)
+        )
+          continue;
+        const target = { ...card, ...(live[key] ? { live: live[key] } : {}) };
+        const heals = ctx.abilityHeals({ ...healer, ...(before ? { live: before } : {}) }, target, {
+          name: plan.label,
+          pools: pays,
+        });
+        if (!heals || healed.size >= heals.most) continue;
+        healed.add(key);
+        return { op: { ...op, amount: heals.amount }, by: plan.label };
+      }
       return null;
     })();
     // What the use of an ability healed its user already, told again beside it.
@@ -1161,6 +1240,7 @@ export function applySheetCommandTags(
     }
     const written = rolled?.op ?? op;
     parsed.op = written;
+    const before = { ...live };
     const results = targets.cards.map((card) => ({
       card,
       result:
@@ -1174,6 +1254,9 @@ export function applySheetCommandTags(
               restored(card) ??
               settleDying(card, written, live[normalizeCharacterLookupName(card.name)], applyTo(card, written))),
     }));
+    if (op.op === "spend")
+      for (const { card, result } of results)
+        if (result.ok) spentByHand(card, before[normalizeCharacterLookupName(card.name)], op.pool);
     // One target reads as the value alone; a party tag has to say whose value each one is.
     const many = results.length > 1;
     const applied = results.flatMap((entry) =>

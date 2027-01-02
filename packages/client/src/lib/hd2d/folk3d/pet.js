@@ -12,17 +12,20 @@ export function splitPet(sheet) { const i = sheet ? sheet.lastIndexOf(MARK) : -1
 /** How large a body has to be drawn to be this long (or as tall, for those who stand up), and how far it then reaches from its middle. */
 export function petSize(body, long) { const s = new THREE.Box3().setFromBufferAttribute(body.g.attributes.position).getSize(new THREE.Vector3()), k = long / max(s.z, s.y * .95, s.x * .6) / body.who.tall; return { k, reach: s.z * body.who.tall * k / 2, wide: s.x * body.who.tall * k, tall: s.y * body.who.tall * k }; }
 
-/** size: how large it is next to a person of 1.78. close: how near it stays, where the ways are narrow. */
-export function follower(pet, { size = 1, close = 1 } = {}) {
+/** size: how large it is next to a person of 1.78. close: how near it stays, where the ways are narrow. A pet named "=Werewolf" is its wearer in
+ *  another shape, drawn where they stand; instead: takes the person away once the creature is there. */
+export function follower(pet, { size = 1, close = 1, instead } = {}) {
+  const shape = pet.startsWith('=') ? pet.slice(1) : null;
   const root = new THREE.Group(); let body = null, gone = false, unit = 1, side = .6, back = .2, x = null, z = 0, y = 0, yaw = 0, heading = 0, speed = 0, last = [0, 0];
   // the bestiary's bodies are only fetched by a party that has a beast
-  Promise.all([import('../../board3d/casting.js'), assetPacksReady()]).then(([{ rolesFor, bodyOf }]) => { if (gone) return; const role = rolesFor({ pet }); body = role && bodyOf(role, .5); if (!body) return;
-    const s = petSize(body, role.long * size); unit = s.k; body.root.scale.setScalar(unit); side = (.3 * size + s.wide / 2 + .08) * close; back = max(.1, s.reach * .45); root.add(body.root); }).catch((e) => console.error('[pet]', pet, e));
+  Promise.all([import('../../board3d/casting.js'), assetPacksReady()]).then(([{ rolesFor, bodyOf }]) => { if (gone) return; const role = rolesFor(shape ? { name: shape, id: shape } : { pet }); body = role && !role.party && bodyOf(role, .5); if (!body) return;
+    const s = petSize(body, (role.long ?? 1.5) * size); unit = shape && !role.beast ? size : s.k; if (shape) instead?.(); body.root.scale.setScalar(unit); side = (.3 * size + s.wide / 2 + .08) * close; back = max(.1, s.reach * .45); root.add(body.root); }).catch((e) => console.error('[pet]', pet, e));
   return { root,
     /** where its tamer is now, and how high the ground is there */
     step(dt, ox, oy, oz, shown = true) {
       root.visible = shown && !!body; const dx = ox - last[0], dz = oz - last[1], went = hypot(dx, dz); last = [ox, oz]; if (!body) return;
       if (went > .002 && went < 1) heading = atan2(dx, dz);
+      if (shape) { const turn = atan2(sin(heading - yaw), cos(heading - yaw)); yaw += turn * min(1, max(0, dt) * 9); root.position.set(ox, oy, oz); root.rotation.y = yaw; body.update(max(0, dt), dt > 0 && went < 1 ? went / dt / unit : 0); return; }
       const tx = ox + cos(heading) * side - sin(heading) * back, tz = oz - sin(heading) * side - cos(heading) * back;
       if (x === null || hypot(tx - x, tz - z) > 4 * size + 1) { x = tx; z = tz; y = oy; yaw = heading; speed = 0; }
       if (dt <= 0) { root.position.set(x, y, z); root.rotation.y = yaw; return; }

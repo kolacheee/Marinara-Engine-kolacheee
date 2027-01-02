@@ -520,6 +520,7 @@ console.log("game-marinara-items (equipping) passed");
     worldSupplyShopGoods,
     worldToolShopGoods,
     worldVehicleShopGoods,
+    worldShipMendsGoods,
   } = await import("../../packages/shared/src/index.js");
   const kit = WORLD_STARTER_KITS.find((one) => one.id === "high_fantasy")!;
   const card = (level: number) => ({ marinara: { level } });
@@ -554,6 +555,8 @@ console.log("game-marinara-items (equipping) passed");
       ...worldVehicleShopGoods(classic)
         .map((thing) => thing.name)
         .filter((name) => !sold.includes(name.toLowerCase())),
+      // and what a setting's ships are mended with, where it sells ships
+      ...worldShipMendsGoods(classic).map((thing) => thing.name),
     ],
   );
   // Only the party's classes' weapons and armour: a lone Blade's town has no staffs or wands.

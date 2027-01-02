@@ -403,6 +403,13 @@ function settlementMap(name: string, within: readonly string[], maps: readonly G
   return ensureGameMapId(map, maps);
 }
 
+/** A name's own words, for finding one name whole inside another. */
+const mapWords = (name: string) =>
+  ` ${name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()} `;
+
 /** The place map after the party has travelled over the world (a walk, a metro, a waystone): it stands at the place
  *  it reached, which joins the map by a line from the last one when it is not on it yet. */
 export function gameMapMetaAfterTravel(
@@ -417,8 +424,14 @@ export function gameMapMetaAfterTravel(
   const maps = getGameMapsFromMeta(meta);
   if (maps.length === 0) return {};
   const active = (meta.gameMap as GameMap | null | undefined) ?? maps[0]!;
-  if (settlements.includes(place) && settlements.includes(active.name)) {
-    const own = maps.find((map) => map.name === place) ?? settlementMap(place, within, maps);
+  // (a map the setup named "Imbreth Habitat" is Imbreth's, and one named "Vossington, the capital" Vossington's: six other
+  // worlds became rooms of it, space playtest, 2027-01-01)
+  const mapOf = (map: GameMap, name: string) => map.name === name || mapWords(map.name).includes(mapWords(name));
+  if (settlements.includes(place) && settlements.some((name) => mapOf(active, name))) {
+    const own =
+      maps.find((map) => map.name === place) ??
+      maps.find((map) => mapOf(map, place)) ??
+      settlementMap(place, within, maps);
     const at = own === active ? own : (syncGameMapPartyPosition(own, place) ?? own);
     const next = withActiveGameMapMeta(meta, at);
     return { gameMap: next.gameMap, gameMaps: next.gameMaps, activeGameMapId: next.activeGameMapId };

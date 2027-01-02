@@ -47,6 +47,18 @@ const DISC = new THREE.CircleGeometry(1, 40),
   RING = new THREE.RingGeometry(0.86, 1, 56);
 
 /** charge: who strikes runs all the way to their foe and back (there are no squares between them). toCamera: nobody turns their face quite away. */
+const BOWL = new THREE.SphereGeometry(0.155, 18, 12),
+  COLLAR = new THREE.TorusGeometry(0.075, 0.016, 6, 18).rotateX(PI / 2).translate(0, -0.125, 0),
+  glassM = new THREE.MeshStandardMaterial({
+    color: 0xa8dcff,
+    transparent: true,
+    opacity: 0.36,
+    roughness: 0.15,
+    metalness: 0.1,
+    depthWrite: false,
+  }),
+  collarM = new THREE.MeshStandardMaterial({ color: 0xd8dce4, roughness: 0.5, metalness: 0.4 });
+
 export function mountFighters(root, { low = false, lift = 0.7, onChange, charge = false, toCamera = false } = {}) {
   const group = new THREE.Group();
   root.add(group);
@@ -252,6 +264,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
     ].join("|");
   const drop = (o) => {
     o.body.dispose();
+    o.helmet?.removeFromParent();
     o.ring.material.dispose();
     o.stand.removeFromParent();
     all.delete(o.id);
@@ -277,6 +290,23 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
       .applyAxisAngle(RIGHT, o.lean.rotation.x)
       .add(o.stand.position);
     return p;
+  };
+  let airless = false;
+  const helmetOn = (o) => {
+    if (o.beast || (!airless && !o.helmet)) return;
+    if (!o.helmet) {
+      o.helmet = new THREE.Group();
+      o.helmet.add(new THREE.Mesh(BOWL, glassM), new THREE.Mesh(COLLAR, collarM));
+      o.helmet.children[0].renderOrder = 6;
+      group.add(o.helmet);
+    }
+    const p = airless && !o.gone && !o.f.hidden ? joint(o, "head") : null;
+    o.helmet.visible = !!p;
+    if (!p) return;
+    const s = o.k * 1.78;
+    o.helmet.scale.setScalar(s);
+    o.helmet.rotation.x = o.lean.rotation.x;
+    o.helmet.position.copy(p).add(V(0, sin(o.tip) * 0.09 * s, cos(o.tip) * 0.09 * s));
   };
   /** where what they shoot, throw, cast or breathe comes from */
   const muzzle = (o) => {
@@ -674,6 +704,10 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
   return {
     group,
     fx,
+    /** out of the air (a ship's hull): every person wears a helmet of clear glass */
+    airless(on) {
+      airless = on;
+    },
     /** the board they stand on: how many squares, and how it is turned */
     lay(W, H, turn, hex = false) {
       const was = board.turn,
@@ -870,6 +904,7 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
         o.shade.scale.set(r * 0.78, r * 0.62, 1);
         o.shade.visible = !o.gone && !o.f.hidden;
         o.body.update?.(dt, speed);
+        helmetOn(o);
       }
       fx.step(dt);
     },

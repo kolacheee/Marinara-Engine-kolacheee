@@ -2,6 +2,7 @@
 import { SPLIT_PANE } from "./lib/split-view-env";
 // Before any schema is used: no eval probe for the CSP to block (lib/zod-jitless.ts).
 import "./lib/zod-jitless";
+import "./lib/dev-react-measure";
 // Split view: only the side you clicked last plays sound. Installed before anything can start a sound.
 import "./lib/split-sound-gate";
 import { followSavedSettings } from "./lib/follow-saved-settings";

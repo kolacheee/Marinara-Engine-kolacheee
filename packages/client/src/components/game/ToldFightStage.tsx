@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import type { Combatant, GameFightRound } from "@marinara-engine/shared";
 import { useTranslation } from "react-i18next";
 import type { Stage3dApi } from "../../lib/board3d/stage";
+import { outInSpace } from "../../lib/out-in-space";
 import type { SceneryOptions } from "../../lib/board3d/scenery";
 import { useRulesetMembers } from "../../hooks/use-ruleset-members";
 import type { FightDeck } from "../../lib/fight-scenery-words";
@@ -115,6 +116,7 @@ export function ToldFightStage({
           )}
           enemies={opponents.map(({ id, foe }) => standIn(id, foe.name, "enemy", foe.left > 0 ? 1 : 0, 1))}
           indoors={INDOORS.includes(environment ?? "")}
+          airless={outInSpace(environment, weather)}
           fight={fight}
           targetIds={[]}
           stage={stage}

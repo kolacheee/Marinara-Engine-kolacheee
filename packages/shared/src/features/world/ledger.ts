@@ -1269,6 +1269,7 @@ export function worldLedgerInstructions(game: GameWorld): string {
   const toTwo = list(["befriend", "set_against"]);
   const toPlace = list(["improve", "damage", "fall"]);
   const kindsOn = WORLD_CHANGE_KINDS.filter((kind) => game.kit.change.kinds[kind].on);
+  const rides = [...new Set(game.kit.travel.flatMap((way) => way.needs?.slice(0, 1) ?? []))];
   return [
     `When the party changes the world, record the change in your reply so the world remembers it. You can add note="what happened" to any of these tags. A deed is what the party itself did: what others do (a mob's fire, a lord's raid) is an event, never a deed, even when the party was there or tried to stop it:`,
     ...(toGroup ? [`- To a group: [world: deed="..." group="Name"] for ${toGroup}.`] : []),
@@ -1291,6 +1292,12 @@ export function worldLedgerInstructions(game: GameWorld): string {
     ...worldLegendInstructions(),
     `- When time passes in the story (a journey, a night's rest, a wait), say how long: [world: days="N"], or [world: hours="N"] when it is less than a day (an evening's watch, a long drive), or [world: minutes="N"] for a ride across town, a short wait or a talk. The clock moves only by these: start from the Time you are given, and when the story reaches a later hour, tag the time that took. When the player lets a stretch of time go by (three weeks of work) and something breaks in on it, say in the story how far it got ("on the fourth day"), tag only the days that passed, and let them go on with the rest or not. A deadline ends on a day: name it when you set it ("by the evening of day 4"), hold it against the day in Time, and once it has passed, tell what came of it. The world goes on with its own business a week at a time, and its news reaches the party as it travels.`,
     `- Food or goods the party is paid or given to carry away go into its bags with an [inventory: action="add" ...] tag: told only in words, the party never has them. A meal eaten on the spot needs no tag; say plainly that they eat.`,
+    // (a courier of the stars who began without a ship, and no way to earn one: space playtest, 2027-01-01)
+    ...(rides.length
+      ? [
+          `- Some roads here are open only to whoever has their own ${rides.join(", ")} or the like in their bags. When somebody of the party owns one by their trade or story (a courier's own ship), put it there in your first reply, by a name that says what it is: [inventory: action="add" item="Courier ship" count="1" who="Name"]. One they only hope for, hire or borrow is not theirs.`,
+        ]
+      : []),
     ...(kindsOn.length
       ? [
           `- An event you narrate that the party does not cause: [world: event="what happened" kind="..." place="Name"], kind one of ${kindsOn.join(", ")}.`,

@@ -43,6 +43,7 @@ import {
   tacticalHazardBrief,
   gameWorldBattlefields,
   worldSceneLike,
+  worldSceneTold,
   type CombatItemEffect,
   combatDirectorDirectedCombatantSchema,
   combatDirectorStartSchema,
@@ -188,6 +189,7 @@ import {
 import { loadGameWorld } from "./game-world.service.js";
 import {
   activeGamePartyCards,
+  toldAbsent,
   companyFightersAt,
   companySplitFightCards,
   gameReservesFromMetadata,
@@ -1302,7 +1304,7 @@ export function createCombatDirectorSessions(
         const environment =
           here?.scene ??
           worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
-          input.environment;
+          (input.environment || worldSceneTold(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, told.place));
         // Lava, sewage or bog on the ground where the place has it (fork): a patch of it on the board.
         if (!here)
           battlefield.battlefield = tacticalHazardBrief(
@@ -1679,6 +1681,8 @@ export function createCombatDirectorSessions(
             ? {
                 away: cardNames.filter((name) => !roster.has(normalizeCharacterLookupName(name))),
                 sitsOut: cardNames.filter((name) => noncombatants.has(buildPartyNpcId(name))),
+                // (left out of the setup's party, they were put back as missing: Pathfinder playtest N100, 2027-01-01)
+                elsewhere: cardNames.filter(toldAbsent(anchor.content)),
                 idFor: (name: string) => roster.get(normalizeCharacterLookupName(name)) ?? "",
               }
             : undefined;

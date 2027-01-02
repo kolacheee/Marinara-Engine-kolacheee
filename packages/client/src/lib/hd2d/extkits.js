@@ -317,7 +317,10 @@ const LATER = {
 LATER.twenties = [['Windmill', 'Old mill'], ['Market cross', 'Fountain square'], ['fishmongers', 'fish shops'], ['weavers', 'haberdashers'], ['chandlers', 'radio shops'], ['smiths', 'motor garages'], ...LATER.modern];
 for (const [k, more] of Object.entries(LATER)) { const has = new Set(WORDS[k].map(([a]) => a)); for (const w of more) if (!has.has(w[0])) { has.add(w[0]); WORDS[k].push(w); } }
 const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-WORDS.western = WORDS.twenties;
+// The frontier has no radios or motors yet (Genesys playtest, 2027-01-01: the general store read "Radio shop").
+{ const own = { chandlers: 'general stores', smiths: 'blacksmiths', weavers: 'dry goods stores', coopers: 'cooperages', tanners: 'saddlers', fishmongers: 'butchers',
+  // nor high schools and apartment blocks (whole Genesys game, 2027-01-02)
+  'Grammar school': 'Schoolhouse', 'Tower house': 'Boarding house', 'Castle keep': 'Jailhouse', 'Castle hall': 'Jailhouse', Castle: 'Jailhouse', castle: 'jailhouse', Bathhouse: 'Bathhouse', 'Market cross': 'Water trough', 'Cloth hall': 'Dry goods hall', 'Winding house': 'Hoist house', 'Cattle market': 'Cattle pens', 'Haymarket': 'Feed market', 'Poultry market': 'Poultry market', 'Timber market': 'Lumber yard', 'Butter market': 'Butter market', 'Horse fair': 'Horse corral' }; WORDS.western = WORDS.twenties.map(([a, b]) => [a, own[a] ?? b]); }
 // a Japanese town's wards: the machi of a castle town (the planner's saints become these)
 WARDS.japanese = (n, h) => ['Kaji-machi', 'Kon\'ya-machi', 'Uo-machi', 'Tera-machi', 'Samurai-yashiki', 'Honmachi', 'Shinmachi', 'Kawara-machi', 'Daiku-machi', 'Sakana-machi', 'Kome-machi', 'Hatago-machi'][h % 12];
 // a Japanese castle town's own names (builder playtest 2027-01-01: a yamen, a charity hall, butchers and a tannery read as China)

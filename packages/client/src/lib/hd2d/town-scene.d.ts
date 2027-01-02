@@ -27,9 +27,37 @@ export interface Hd2dWhere {
 /** What the party's company has in a town. */
 export interface Hd2dCompany {
   /** Buildings it owns: door key -> what it is and the crafting stations in it. */
-  rooms: Iterable<readonly [string, { kind: string; stations: readonly string[]; business?: string; trade?: string }]>;
-  /** What it keeps out of doors, one entry each: its carts and stalls on the square, its fields. */
-  pieces: ReadonlyArray<"cart" | "stall" | "field">;
+  rooms: Iterable<
+    readonly [
+      string,
+      {
+        kind: string;
+        stations: readonly string[];
+        business?: string;
+        trade?: string;
+        /** Customers served on its last day open, and hired hands: drawn inside at the tables and counter. */
+        served?: number;
+        hands?: number;
+        /** The company's own people working it: drawn at the counter (serve), the stove or bench (cook), or by the door (guard). */
+        /** A bathhouse's bath rooms (game-business-baths.ts): drawn in its plan. */
+        baths?: readonly string[];
+        /** Each bath's size (small, medium, large) and, with separate baths, who it is for (men, women, mixed). */
+        bathSizes?: Partial<Record<string, string>>;
+        bathFor?: Partial<Record<string, string>>;
+        /** Build mode: the rooms' uses and names the player chose, by "floor:room" (building-layout.ts). */
+        layout?: {
+          rooms?: Record<string, { use?: string; name?: string }>;
+          floors?: Array<{ f: number; props: Array<Record<string, unknown>> }>;
+        };
+        /** Who sleeps here, room by room as the berths have it: each dresses their room or corner to their taste. */
+        sleepers?: ReadonlyArray<ReadonlyArray<{ name: string; about?: string; wears?: { colour?: string; accent?: string; people?: string } }>>;
+        staff?: ReadonlyArray<{ name: string; sheet: string; job: "serve" | "cook" | "guard" }>;
+      },
+    ]
+  >;
+  /** What it keeps out of doors, one entry each: its carts and stalls on the square, its fields, and its animals' pens
+   *  as "pen|sheep,goat" (the pen, then the animals shown in it). */
+  pieces: ReadonlyArray<string>;
 }
 export interface Hd2dTownOptions {
   spec: Record<string, unknown>;
@@ -92,7 +120,13 @@ export interface Hd2dTownOptions {
   onEnter?: (door: Hd2dDoor) => void;
   /** E with no door at hand, beside a stall, a guard or a passer-by: who, and the street. */
   /** A door inside a building: opened, shut, a lock being tried, picked or not. */
-  onDoor?: (ev: { act: "opened" | "shut" | "picking" | "picked" | "failed"; room: string; lock?: "easy" | "fair" | "hard"; tries?: number; building?: Hd2dDoor }) => void;
+  onDoor?: (ev: {
+    act: "opened" | "shut" | "picking" | "picked" | "failed";
+    room: string;
+    lock?: "easy" | "fair" | "hard";
+    tries?: number;
+    building?: Hd2dDoor;
+  }) => void;
   /** The party's best lock-picking bonus (0 = untrained); each point adds 5% to a try. */
   lockSkill?: () => number;
   /** A building the story keeps shut, by its door's key: nobody goes in. */
@@ -122,6 +156,8 @@ export interface Hd2dTownOptions {
     where: string | null;
   }) => void;
   onExit?: () => void;
+  /** Build mode changed: a piece picked, moved, turned or sold; null when it ends. */
+  onBuild?: (state: Hd2dBuildState | null) => void;
   onWhere?: (where: Hd2dWhere) => void;
   onReady?: () => void;
   onSave?: (at: { tcell: number; hour: number }) => void;
@@ -136,7 +172,44 @@ export interface Hd2dPicked {
   /** Which of the pieces put down is there, or -1. */
   piece: number;
 }
+/** A room of the owned building the party is in, for the Rooms list. */
+export interface Hd2dRoomHere {
+  key: string;
+  kind: string;
+  /** The generated name, and the player's own if they gave one. */
+  name: string;
+  label: string | null;
+  use: string | null;
+  /** The pieces standing in it, by their plan names. */
+  pieces: string[];
+}
+/** Build mode's state, for the panel beside the 3D view. */
+export interface Hd2dBuildState {
+  on: boolean;
+  floor: number;
+  selected: { type: string; label: string; w: number; h: number; flair: string | null } | null;
+  undo: number;
+  redo: number;
+  sold: number;
+  /** Why the last change was refused: room, door, taken or fixed. */
+  why: string | null;
+}
+export interface Hd2dBuildSave {
+  floors: Array<{ f: number; props: Array<Record<string, unknown>> }>;
+  sold: Array<{ type: string; w: number; h: number; flair?: string }>;
+}
 export interface Hd2dTownApi {
+  build: {
+    start(): boolean;
+    turn(): boolean;
+    sell(): boolean;
+    undo(): boolean;
+    redo(): boolean;
+    stop(save: boolean): Hd2dBuildSave | null;
+    state(): Hd2dBuildState | null;
+    pick(x: number, y: number): boolean;
+  };
+  roomsHere(): { key: string; floors: Array<{ f: number; rooms: Hd2dRoomHere[] }> } | null;
   /** `day`: the game's day number, for rest days. */
   setHour(hour: number, day?: number): void;
   setSeason(season: string): void;

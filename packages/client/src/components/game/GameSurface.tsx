@@ -41,6 +41,7 @@ import {
   worldKitArtFamily,
   worldDrawnSeason,
   worldSceneLike,
+  worldSceneTold,
   type WorldElementSet,
   gameInventoryBags,
   gameInventoryBagKey,
@@ -91,6 +92,7 @@ import {
   GAME_COMPANY_MAX,
   GAME_PARTY_SIZE,
   gameCampRoom,
+  gameCampSize,
   gameReservesFromMetadata,
   gameLoyaltyBook,
   gameLoyaltyOf,
@@ -149,6 +151,7 @@ import {
 } from "react";
 import { useTranslation, useTranslation as useUiTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
+import { shipFightAsked, shipFightHeld } from "./ships/ship-fight-gate";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { getMapId, useGameModeStore } from "../../stores/game-mode.store";
@@ -399,7 +402,7 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
+import { toldSpaceWeather, worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -1873,6 +1876,9 @@ const AvatarStage = lazy(async () => {
 
 // Only a game a person runs opens them.
 const GameDmPanel = lazy(async () => ({ default: (await import("./GameDmPanel")).GameDmPanel }));
+// (the gate is small and eager; the screen loads when a fight between ships starts)
+const GameShipFight = lazy(async () => ({ default: (await import("./ships/GameShipFight")).GameShipFight }));
+const GameVoyageEvent = lazy(async () => ({ default: (await import("./ships/GameVoyageEvent")).GameVoyageEvent }));
 const GameDmScreen = lazy(async () => ({ default: (await import("./GameDmScreen")).GameDmScreen }));
 const GameSessionHistory = lazy(async () => {
   const module = await import("./GameSessionHistory");
@@ -2661,6 +2667,13 @@ interface FightToTell {
 }
 /** The lost fights that wait for the player's word, by chat. */
 const untoldDefeats = new Map<string, FightToTell>();
+
+/** A reply as the weather reads it: a retried reply keeps its id but not its words (space recheck 2027-01-02: a retry
+ *  that told an ion storm never reached the place window). */
+function weatherReplyKey(message: { id: string; content?: string | null }): string {
+  const text = message.content ?? "";
+  return `${message.id}:${text.length}:${text.slice(-48)}`;
+}
 
 function GameSurfaceComponent({
   activeChatId,
@@ -3502,6 +3515,11 @@ function GameSurfaceComponent({
   queuedCombatGenerationRef.current = queuedCombatGeneration;
   /** How the player chose to fight the fight that message starts, and what they could choose from. */
   const [fightStylePick, setFightStylePick] = useState<{ messageId: string; style: GameCombatStyle } | null>(null);
+  // A fight between ships (ships/GameShipFight.tsx) opens in front of every mode's own fight start: the turn it came
+  // from, and the turn a ship fight handed back to the mode because the server found none in it.
+  const [shipFightAt, setShipFightAt] = useState<string | null>(null);
+  const shipFightSkipRef = useRef<string | null>(null);
+  const shipFightDoneRef = useRef<string | null>(null);
   const fightStyleChoicesRef = useRef<GameCombatStyle[]>([]);
   const [combatGenerationPending, setCombatGenerationPending] = useState(false);
   const [combatGenerationError, setCombatGenerationError] = useState<string | null>(null);
@@ -5320,7 +5338,7 @@ function GameSurfaceComponent({
       isRestoredRef.current = true;
       endedDirectedFightRef.current = null;
       sceneReadyMsgIdRef.current = latestAssistantMsg?.id;
-      weatherMsgRef.current = latestAssistantMsg?.id ?? null;
+      weatherMsgRef.current = latestAssistantMsg ? weatherReplyKey(latestAssistantMsg) : null;
     }
     seenCheckpointRef.current = { scope: sceneRuntimeScopeKey, id: loadedCheckpointId };
   }
@@ -5330,7 +5348,7 @@ function GameSurfaceComponent({
       // Returning to an existing game — mark scene as ready and skip weather/intro
       isRestoredRef.current = true;
       sceneReadyMsgIdRef.current = latestAssistantMsg.id;
-      weatherMsgRef.current = latestAssistantMsg.id;
+      weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     } else {
       sceneReadyMsgIdRef.current = "__none__";
       weatherMsgRef.current = null;
@@ -5928,14 +5946,52 @@ function GameSurfaceComponent({
     if (name) toast.info(localizeUi("game.friends.askedToast", { name }), { duration: 12_000 });
   }, [isStreaming, latestAssistantMsg?.content, localizeUi]);
 
+  // The party reached another place on the map or in town: read the weather there now, not at the next reply
+  // (space playtest 2027-01-01: a habitat showed the last world's debris shower until the Game Master spoke).
+  const placeKey = `${(chatMeta.gameWorldWalk as { to?: string } | undefined)?.to ?? ""}|${(chatMeta.gameTownVisit as { settlementId?: string } | undefined)?.settlementId ?? ""}`;
+  const placeKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (hostedRoom || !activeChatId) return;
+    const first = placeKeyRef.current === null;
+    if (placeKeyRef.current === placeKey) return;
+    placeKeyRef.current = placeKey;
+    if (!first)
+      updateWeather.mutate({ chatId: activeChatId, action: "arrive", location: gameSnapshot?.location ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the place changes
+  }, [placeKey, activeChatId, hostedRoom]);
+
+  // Time passing with no reply (a camp rest, a wait) reads the weather again, so a storm that has run out ends on screen
+  // (space recheck 2027-01-02: an ion storm outlived two camp rests).
+  const clockKey = (() => {
+    const t = chatMeta.gameTime as { day?: number; hour?: number } | undefined;
+    return t ? `${t.day ?? 0}:${t.hour ?? 0}` : "";
+  })();
+  const clockKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (hostedRoom || !activeChatId || !clockKey || isStreaming) return;
+    const first = clockKeyRef.current === null;
+    if (clockKeyRef.current === clockKey) return;
+    clockKeyRef.current = clockKey;
+    if (!first) updateWeather.mutate({ chatId: activeChatId, action: "time", location: gameSnapshot?.location ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the clock moves
+  }, [clockKey, activeChatId, hostedRoom, isStreaming]);
+
   useEffect(() => {
     if (!latestAssistantMsg?.content || isStreaming) return;
     if (latestAssistantDirectAddressMode) return;
-    if (hostedRoom || weatherMsgRef.current === latestAssistantMsg.id) return;
+    if (hostedRoom || weatherMsgRef.current === weatherReplyKey(latestAssistantMsg)) return;
     const action = resolveMessageWeatherAction(gameState, latestAssistantMsg.content);
     if (!action) return;
-    weatherMsgRef.current = latestAssistantMsg.id;
-    updateWeather.mutate({ chatId: activeChatId, action, location: gameSnapshot?.location ?? "" });
+    weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
+    // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
+    // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
+    const told = toldSpaceWeather(latestAssistantMsg.content);
+    updateWeather.mutate({
+      chatId: activeChatId,
+      action,
+      location: gameSnapshot?.location ?? "",
+      ...(told ? { spaceTold: told } : {}),
+    });
   }, [
     latestAssistantMsg?.content,
     latestAssistantMsg?.id,
@@ -7886,6 +7942,10 @@ function GameSurfaceComponent({
 
   const chatMetaRef = useRef(chatMeta);
   chatMetaRef.current = chatMeta;
+  // the ship fight on screen: the one a turn just started, or one a reload found still open
+  const shipFightHeldAt = shipFightHeld(chatMeta);
+  const shipFightOpen =
+    shipFightAt ?? (shipFightHeldAt && shipFightHeldAt !== shipFightDoneRef.current ? shipFightHeldAt : null);
   /**
    * Goes on from the player's unanswered turn. The page can lose sight of a reply that the server still writes or has
    * saved by now: asking for another one played a round of the fight that nobody asked for.
@@ -10157,7 +10217,11 @@ function GameSurfaceComponent({
       );
       const beast = tamedBeast(stored);
       // (a card made for the game says who they are where the library's says nothing: "female, Bram's sister")
-      const known = cardLook(member.about, card as Parameters<typeof cardLook>[1]);
+      const known = cardLook(
+        member.about,
+        card as Parameters<typeof cardLook>[1],
+        gameWorld && worldAnimalPeople(gameWorld) ? "" : member.name,
+      );
       return { ...member, known, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
   }, [
@@ -10166,7 +10230,7 @@ function GameSurfaceComponent({
     characters,
     characterMap,
     gameState,
-    gameWorld?.edits?.player,
+    gameWorld,
     npcs,
     peopleKit,
     personaInfo,
@@ -10184,7 +10248,7 @@ function GameSurfaceComponent({
     () => [...npcs, ...cardMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name),
     [cardMembers, chatMeta, npcs],
   );
-  const tellingOf = useTellings(activeChatId, toldStory, everybody);
+  const tellingOf = useTellings(activeChatId, toldStory, everybody, !!gameWorld && !!worldAnimalPeople(gameWorld));
   const namesOf = useToldNames(activeChatId, toldStory);
   /** The colors of the group whose member somebody is, by their name or what the story says of them. */
   const inColors = (look: FigureLook | undefined, name: string, said?: string): FigureLook | undefined => {
@@ -10747,7 +10811,9 @@ function GameSurfaceComponent({
   // A fight under a roof in town stands in a room, not in the street before it: a setting's own scenes may have no word
   // for a taproom (Sonnet fantasy playtest, 2026-12-24).
   const fightScene = gameKit?.scenes
-    ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta?.environmentType)
+    ? combatSceneMeta?.environmentType
+      ? worldSceneLike(worldBattlefields(gameKit), combatSceneMeta.environmentType)
+      : worldSceneTold(worldBattlefields(gameKit), combatSceneMeta?.environment)
     : undefined;
   const fightSceneLike =
     boardInTown &&
@@ -10756,7 +10822,11 @@ function GameSurfaceComponent({
         ? "city"
         : combatSceneMeta?.battlefield?.exposure === "sheltered"
           ? "mansion"
-          : fightScene
+          : // (on the wet pavement before the club "The Vault", told as open to the sky, they fought in an office: whole
+            // V20 game N104, 2027-01-02)
+            combatSceneMeta?.battlefield?.exposure === "exposed" && fightScene === "mansion"
+            ? "city"
+            : fightScene
       : fightScene;
   // Out of doors the ground lies as the map shows it (Sonnet V20 playtest, 2026-12-28: told in the snow of 1999, fought
   // on summer grass).
@@ -11634,6 +11704,18 @@ function GameSurfaceComponent({
       // frame — same-frame double calls (a package spamming requestCombat, #5094)
       // all read false. The ref flips synchronously and clears with the request.
       if (combatGenerationPending || combatGenerationInFlightRef.current) return;
+      // Ships against ships: the one ship fight screen takes it, whatever the mode; boarding then starts the mode's fight.
+      if (
+        shipFightSkipRef.current !== messageId &&
+        shipFightAsked(
+          latestAssistantMsgRef.current?.id === messageId ? latestAssistantMsgRef.current.content : undefined,
+          chatMetaRef.current,
+        )
+      ) {
+        setQueuedCombatGeneration(null);
+        if (shipFightDoneRef.current !== messageId) setShipFightAt(messageId);
+        return;
+      }
       // A combat style that sets up its own encounter takes the fight here (#8109): the
       // generation pass below is skipped, and the style's isActive keeps the fight on screen.
       // One start per message, guarded like the pass below (#5094); see offerCombatStart.
@@ -14470,7 +14552,10 @@ function GameSurfaceComponent({
         const begun = fought
           ? (fought.ruleset.turns ?? 0) > 1
           : summary.enemies.some((enemy) => enemy.defeated || enemy.hp < enemy.maxHp) ||
-            summary.party.some((one) => one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp));
+            // (two fell before the first command, and the party's own numbers had followed them down: playtest N103, 2027-01-02)
+            summary.party.some(
+              (one) => one.hp <= 0 || one.hp < (combatParty?.find((each) => each.name === one.name)?.hp ?? one.hp),
+            );
         const roundsPhrase =
           outcome === "flee" && rounds <= 1
             ? begun
@@ -16520,7 +16605,7 @@ function GameSurfaceComponent({
       companyMax: GAME_COMPANY_MAX,
       reserves,
       movable: new Set(partyMembers.filter((member) => member.canRemove).map((member) => member.id)),
-      campFull: !gameCampRoom(gameReservesFromMetadata(chatMeta)),
+      campFull: !gameCampRoom(gameReservesFromMetadata(chatMeta), gameCampSize(chatMeta)),
       lockedWhy: combatUiActive ? ("fighting" as const) : undefined,
       locked: moveGameRoster.isPending || isStreaming || combatUiActive || combatGenerationPending,
       onMove: (move: { rest?: string; call?: string }) => moveGameRoster.mutate({ chatId: activeChatId, ...move }),
@@ -16772,7 +16857,12 @@ function GameSurfaceComponent({
       >
         {/* QC Nov 22 AX1: screen readers hear "Writing a reply…" on a long turn, then "… replied" from the announcer. */}
         <ReplyWritingStatus streaming={isStreaming} name={null} />
-        <GameTransitionManager gameState={gameState} location={gameSnapshot?.location ?? null}>
+        {/* (on the world map the party is seen travelling: a black card over it hid the whole flight, space playtest,
+            2027-01-01) */}
+        <GameTransitionManager
+          gameState={gameState}
+          location={overworldShown && !townShown ? null : (gameSnapshot?.location ?? null)}
+        >
           <DirectionEngine
             directions={activeDirections}
             backgroundUrl={displayedBackground ?? undefined}
@@ -17002,6 +17092,13 @@ function GameSurfaceComponent({
                         handleRef: overworldClockRef,
                         partyWeather:
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
+                        // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
+                        partyInSpace:
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "space",
+                        partyIceWorld:
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "ice",
                         weatherEffects: weatherEffectsEnabled,
                         // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
                         skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
@@ -17037,6 +17134,8 @@ function GameSurfaceComponent({
                               handleRef={view.handleRef}
                               spots={worldTownHd2dSpotsFromMetadata(chatMeta)}
                               partyWeather={view.partyWeather}
+                              partyInSpace={view.partyInSpace}
+                              partyIceWorld={view.partyIceWorld}
                               weatherEffects={view.weatherEffects}
                               onLeave={() => setWorldView("overworld")}
                               onSendTurn={(text: string) => void handleSendGameTurn(text)}
@@ -17427,6 +17526,9 @@ function GameSurfaceComponent({
                           result={pendingSkillChecks[0]}
                           playerName={personaInfo?.name}
                           onDismiss={() => setPendingSkillChecks((pending) => pending.slice(1))}
+                          onLeft={() =>
+                            setPendingSkillChecks((pending) => pending.filter((one) => one !== pendingSkillChecks[0]))
+                          }
                         />
                       ) : undefined;
 
@@ -18573,6 +18675,42 @@ function GameSurfaceComponent({
           </>
         )}
       </div>
+      {/* what the company's ship met on a crossing (ships/voyage.ts): once a walk, over the map */}
+      {activeChatId && walkSinceTurn && !shipFightOpen
+        ? createPortal(
+            <Suspense fallback={null}>
+              <GameVoyageEvent chatId={activeChatId} walkId={walkSinceTurn.id} />
+            </Suspense>,
+            document.body,
+          )
+        : null}
+      {shipFightOpen && activeChatId
+        ? createPortal(
+            <Suspense fallback={null}>
+              <GameShipFight
+                key={`${activeChatId}:${shipFightOpen}`}
+                chatId={activeChatId}
+                messageId={shipFightOpen}
+                onFallback={() => {
+                  const id = shipFightAt;
+                  setShipFightAt(null);
+                  if (!id) return;
+                  shipFightSkipRef.current = id;
+                  generateCombatRef.current(id, true);
+                }}
+                onDone={(deckFight) => {
+                  shipFightDoneRef.current = shipFightOpen;
+                  setShipFightAt(null);
+                  // the deck fight's turn, written by the Engine, starts the mode's own fight when it arrives
+                  void invalidateChatMessages(queryClient, activeChatId);
+                  void queryClient.invalidateQueries({ queryKey: ["chats"] });
+                  if (!deckFight) transitionGameState.mutate({ chatId: activeChatId, newState: "exploration" });
+                }}
+              />
+            </Suspense>,
+            document.body,
+          )
+        : null}
       {dmScreenOpen &&
         dmScreen &&
         activeChatId &&

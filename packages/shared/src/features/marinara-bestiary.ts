@@ -2941,7 +2941,13 @@ export function marinaraBestiaryMenu(
 }
 
 /** How far above the party the story may still name a kind of creature it is not offered. */
-const TOLD_BEYOND = 6;
+export const MARINARA_TOLD_BEYOND = 6;
+/** How strong a foe of the story may be out in the land: a party of level 1 meets nobody above level 3, and one told as
+ *  fodder is hardly above the party ("one weak scout" came at level 4, space playtest, 2027-01-02). */
+export const marinaraToldMost = (partyLevel: number, tier?: unknown): number => {
+  const level = Math.max(1, partyLevel);
+  return Math.round(level + (tier === "minion" ? 1 : Math.min(MARINARA_TOLD_BEYOND, level + 1)));
+};
 
 /**
  * The setting's other families, for a story that has one the menu leaves out: those that live elsewhere, and those that
@@ -2956,7 +2962,7 @@ export function marinaraBestiaryBeyond(
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(partyLevel)));
   const listed = new Set(menu.map((one) => one.familyId));
   const found: ReturnType<typeof marinaraBestiaryMenu> = [];
-  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + TOLD_BEYOND); at++)
+  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + MARINARA_TOLD_BEYOND); at++)
     for (const one of marinaraBestiaryMenu(setting, at))
       if (!listed.has(one.familyId)) {
         listed.add(one.familyId);

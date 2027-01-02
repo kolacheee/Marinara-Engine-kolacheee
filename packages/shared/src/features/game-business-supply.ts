@@ -18,6 +18,12 @@ export const COMPANY_SUPPLY_HAUL = 1.25;
 export const COMPANY_CONTRACT_DAYS = 14;
 export const COMPANY_CONTRACT_OFF = 0.1;
 export const COMPANY_CONTRACT_BROKEN = 20;
+/** What a contract brings beside the lower price: a farm keeps its best for a steady buyer, so its goods come fine
+ *  (which makes finer dishes, toward the house signature). A market's stock is whatever is on the stall. */
+export const COMPANY_CONTRACT_QUALITY: Readonly<Record<CompanySeller["kind"], "fine" | undefined>> = {
+  farm: "fine",
+  market: undefined,
+};
 
 /** One ingredient kept in stock. Item names as the land and recipes give them. */
 export interface CompanySupplyOrder {
@@ -138,6 +144,8 @@ export function companySupplyDay(args: {
   day: number;
   /** An id for new stacks. */
   idFor: (item: string, seller: string) => string;
+  /** The smallest coins in a day of food, to compare prices as the panel shows them. */
+  coin?: number;
 }): CompanySupplyDay {
   const out: CompanySupplyDay = { bought: [], spent: 0, short: [] };
   let purse = args.money;
@@ -157,7 +165,10 @@ export function companySupplyDay(args: {
       const goods = seller?.goods[order.item];
       if (!seller || !goods) continue;
       const price = goods.price * (id === contract ? 1 - COMPANY_CONTRACT_OFF : 1);
-      if (price > order.most) {
+      // the panel shows prices rounded to the coin, so a highest price set to the shown price buys (business playtest
+      // 2027-01-01: strawberries shown at 3 copper cost 3.2 and were never bought)
+      const coin = args.coin ?? 0;
+      if (coin > 0 ? Math.round(price * coin) > Math.round(order.most * coin) : price > order.most) {
         why = "price";
         continue;
       }
@@ -175,9 +186,16 @@ export function companySupplyDay(args: {
       sold.set(key, (sold.get(key) ?? 0) + count);
       out.bought.push({ item: order.item, seller: id, count, cost });
       if (need && count < left) why = "money";
-      const there = args.items.find((s) => !s.holder && !s.quality && s.name === order.item);
+      const quality = id === contract ? COMPANY_CONTRACT_QUALITY[seller.kind] : undefined;
+      const there = args.items.find((s) => !s.holder && s.quality === quality && s.name === order.item);
       if (there) there.quantity += count;
-      else args.items.push({ id: args.idFor(order.item, id), name: order.item, quantity: count });
+      else
+        args.items.push({
+          id: args.idFor(order.item, id),
+          name: order.item,
+          quantity: count,
+          ...(quality ? { quality } : {}),
+        });
     }
     if (need) out.short.push({ item: order.item, why });
   }

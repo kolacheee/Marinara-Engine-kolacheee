@@ -40,7 +40,7 @@ export const COMPANY_TRADES = [
 export type CompanyTrade = (typeof COMPANY_TRADES)[number];
 
 type Building = "home" | "stall" | "storefront" | "workshop" | "warehouse" | "field";
-type Station = "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery";
+type Station = "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "dairy" | "smokehouse";
 
 export interface CompanyTradeSpec {
   /** The buildings it can run in. */
@@ -350,6 +350,8 @@ export function companyGoodUses(recipes: readonly WorldRecipe[]): Record<string,
   const uses: Record<string, CompanyGoodUse> = {};
   for (const recipe of recipes) {
     const item = recipe.output.item;
+    // a kitchen's own ingredients (butter, cream) are cooked with, not served
+    if (/^(?:butter|cream)$/iu.test(item)) continue;
     const use: CompanyGoodUse | undefined = DRINK.test(item)
       ? "drink"
       : recipe.skill === "cooking"
@@ -449,6 +451,8 @@ export interface CompanyBusinessDay {
   served: number;
   /** Came and went away with nothing: too few to serve them, or nothing to give. */
   turnedAway: number;
+  /** Of those, the ones there were too few people serving for. */
+  overCapacity?: number;
   /** Pieces served, by name (a positive count of each). */
   sold: Record<string, number>;
   /** Services sold (repairs, treatment) and beds let. */
@@ -470,10 +474,19 @@ export interface CompanyBusinessDay {
   matched?: number;
   missed?: Partial<Record<CompanyTasteTag, number>>;
   fineSold?: Record<string, number>;
+  /** With a menu: dishes kept on it (or today's special) that ran out by the day's end. */
+  soldOut?: string[];
+  /** With a menu: today's special. */
+  special?: string;
 }
 
 /** A business's day: customers take what the store has of what the trade serves, the best first; services and let beds
  *  are paid beside. Changes `items` in place (pieces served leave the store). Pure apart from that. */
+/** Standing lost for each dish kept on the menu (or today's special) that runs out by the day's end, and the most a
+ *  day can lose that way. */
+export const COMPANY_SOLD_OUT_HIT = 0.25;
+export const COMPANY_SOLD_OUT_MAX = 0.75;
+
 export function companyBusinessDay(args: {
   trade: CompanyTrade;
   items: GameInventoryStack[];
@@ -502,13 +515,22 @@ export function companyBusinessDay(args: {
   luck?: number;
   /** Today's menu (lower-case names, game-business-menu.ts): customers choose only from it, by what they want. Absent:
    *  every customer takes the dearest of each thing the trade serves, as before menus. */
-  menu?: { items: readonly string[]; special?: string; signature?: string; appeal?: Readonly<Record<string, number>> };
+  menu?: {
+    items: readonly string[];
+    special?: string;
+    signature?: string;
+    appeal?: Readonly<Record<string, number>>;
+    /** Kept on the menu by the player: regulars expect them, and mind when they run out. */
+    pinned?: readonly string[];
+  };
   /** Who eats in the town (with a menu). */
   diners?: CompanyDiners;
   /** The tags of a good (default: read off its name). */
   tagsOf?: (name: string) => readonly CompanyTasteTag[];
   /** A seed for the day's customers (with a menu). */
   seed?: number;
+  /** Customers times this (a bathhouse's extra rooms, game-business-baths.ts). */
+  draw?: number;
 }): CompanyBusinessDay {
   const spec = COMPANY_TRADE_SPECS[args.trade];
   const menu = args.menu;
@@ -523,6 +545,7 @@ export function companyBusinessDay(args: {
   const inStock = (name: string) =>
     args.items.some((s) => !s.holder && s.quantity > 0 && s.name.toLowerCase() === name);
   let customers = companyBusinessCustomers(args);
+  if (args.draw && args.draw !== 1) customers = Math.min(2 * args.seats, Math.round(customers * args.draw));
   if (menu) {
     // the house's signature draws visitors; a special that suits the season one more
     // (a share of one customer is a chance of one, so a small house gains as much as a large one on average)
@@ -561,6 +584,7 @@ export function companyBusinessDay(args: {
   let purse = args.buyIn?.money ?? 0;
   const seen = Math.min(customers, args.capacity);
   out.turnedAway = customers - seen;
+  if (customers > seen) out.overCapacity = customers - seen;
   const price = (worth: number, quality?: GameInventoryQuality, use?: CompanyGoodUse) =>
     worth *
     spec.markup *
@@ -674,6 +698,19 @@ export function companyBusinessDay(args: {
   if (away > 0.25) move -= 1;
   if (customers && !out.served) move -= 1;
   // with a menu: most customers finding what they wanted raises it, few doing so lowers it
+  // with a menu: a dish kept on it, or today's special, that ran out lets the regulars down
+  if (menu) {
+    if (menu.special) out.special = menu.special;
+    const left = new Set(args.items.filter((st) => st.quantity > 0).map((st) => st.name.toLowerCase()));
+    const expected = [
+      ...new Set([...(menu.pinned ?? []), ...(menu.special ? [menu.special] : [])].map((n) => n.toLowerCase())),
+    ];
+    const out_ = expected.filter((name) => !left.has(name));
+    if (out_.length) {
+      out.soldOut = out_;
+      move -= Math.min(COMPANY_SOLD_OUT_MAX, COMPANY_SOLD_OUT_HIT * out_.length);
+    }
+  }
   if (menu && out.served) {
     const share = (out.matched ?? 0) / out.served;
     if (share >= 0.5) move += 0.5;
@@ -715,7 +752,7 @@ export function companyTradeReason(
 /** The business in a line for the journal and the Game Master. */
 export function companyBusinessLine(
   name: string,
-  day: Pick<CompanyBusinessDay, "served" | "turnedAway" | "sold" | "services" | "rooms">,
+  day: Pick<CompanyBusinessDay, "served" | "turnedAway" | "sold" | "services" | "rooms" | "overCapacity">,
   earned: string,
   service?: string,
 ): string {
@@ -725,5 +762,32 @@ export function companyBusinessLine(
     ...(day.services && service ? [`${day.services} ${service}`] : []),
     ...(day.rooms ? [`${day.rooms} bed${day.rooms === 1 ? "" : "s"} let`] : []),
   ];
-  return `${name} ${parts.join(", ")}, took in ${earned}${day.turnedAway ? `; ${day.turnedAway} went away unserved` : ""}.`;
+  // say when the servers were the limit, so the player knows to post another or hire hands (business playtest)
+  const busy = Math.min(day.turnedAway, day.overCapacity ?? 0);
+  const away = day.turnedAway
+    ? `; ${day.turnedAway} went away unserved${
+        busy * 2 >= day.turnedAway
+          ? `, ${busy === day.turnedAway ? "all" : busy} because too few people were serving (post another server or hire hands)`
+          : ""
+      }`
+    : "";
+  return `${name} ${parts.join(", ")}, took in ${earned}${away}.`;
+}
+
+/**
+ * The station a cook can work "from the menu" at, with no fixed recipe: one that a business here uses for its trade.
+ * The cook then makes what the menu is short of (companyMenuWants).
+ */
+export function companyMenuStation(
+  buildings: ReadonlyArray<{ placeId: string; trade?: CompanyTrade; stations: readonly string[]; lapsed?: boolean }>,
+  placeId: string | undefined,
+  station?: string,
+): string | undefined {
+  for (const b of buildings) {
+    if (b.placeId !== placeId || b.lapsed || !b.trade) continue;
+    const uses = COMPANY_TRADE_SPECS[b.trade].stations as readonly string[];
+    const hit = b.stations.find((s) => uses.includes(s) && (!station || s === station));
+    if (hit) return hit;
+  }
+  return undefined;
 }

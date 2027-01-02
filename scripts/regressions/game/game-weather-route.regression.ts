@@ -17,6 +17,8 @@ import {
   worldBriefSchema,
 } from "../../../packages/shared/src/index.js";
 import { gameRoutes } from "../../../packages/server/src/routes/game.routes.js";
+import { loadGameWorld } from "../../../packages/server/src/services/game/game-world.service.js";
+import { gameWeatherAhead } from "../../../packages/server/src/services/game/world-weather.service.js";
 import { createChatsStorage } from "../../../packages/server/src/services/storage/chats.storage.js";
 
 const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "high_fantasy")!);
@@ -77,6 +79,17 @@ try {
     assert.equal((await update(chat.id, { action: "explore" })).weather.type, "storm", "a set weather holds a while");
     await chats.patchMetadata(chat.id, { gameTime: { day: 136, hour: 13, minute: 0 } });
     assert.equal((await update(chat.id, { action: "explore" })).weather.forced, undefined, "then the sky takes over");
+    // Where the player says they are going: its own weather stands in the prompt, for the reply that lands there.
+    const world = (await loadGameWorld(db, chat.id, await meta(chat.id)))!;
+    const far = world.world.places.find((place) => place.name.length > 4)!;
+    const ahead = (said: string, here = "") =>
+      meta(chat.id).then((now) => gameWeatherAhead(db, chat.id, now, world, said, here));
+    assert.match(
+      (await ahead(`We ride for ${far.name} at once.`)) ?? "",
+      new RegExp(`^Weather at ${far.name}, .* °C\\. `, "u"),
+    );
+    assert.equal(await ahead(`We ride for ${far.name} at once.`, far.name), null, "not where they are");
+    assert.equal(await ahead("We look about."), null);
   }
 
   // ── A game with no map ──
