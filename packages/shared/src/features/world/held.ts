@@ -60,6 +60,12 @@ const STOP = new Set([
   "for",
   "research",
   "test",
+  "as",
+  "used",
+  "kept",
+  "being",
+  "several",
+  "few",
 ]);
 const ZOMBIE = /\b(infected|zombies?|walkers?|biters?|shamblers?|the dead|undead|ghouls?|corpses?)\b/i;
 
@@ -82,11 +88,11 @@ function creatureIn(text: string, zombies: boolean): { what: string; count: numb
       what: zombies || /infected/i.test(zombie[2]!) ? "infected" : zombie[2]!.toLowerCase(),
       count: countIn(zombie[1]!),
     };
+  const after = text.match(/\b((?:\w+\s+){0,2})(?:captive|caged)\s+(?:(?:live|living|wild)\s+)?([a-z][a-z-]+)/i);
+  if (after && !STOP.has(after[2]!.toLowerCase())) return { what: after[2]!.toLowerCase(), count: countIn(after[1]!) };
   const before = text.match(/((?:\b\w+\s+){0,3})\b([a-z][a-z-]+)\s+(?:test subjects?|specimens?)\b/i);
   if (before && !STOP.has(before[2]!.toLowerCase()))
     return { what: before[2]!.toLowerCase(), count: countIn(before[1]!) };
-  const after = text.match(/\b((?:\w+\s+){0,2})(?:captive|caged)\s+(?:(?:live|living|wild)\s+)?([a-z][a-z-]+)/i);
-  if (after && !STOP.has(after[2]!.toLowerCase())) return { what: after[2]!.toLowerCase(), count: countIn(after[1]!) };
   return null;
 }
 
