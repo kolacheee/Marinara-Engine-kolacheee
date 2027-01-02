@@ -11,8 +11,7 @@
 // The places the story adds come last of all, each on the next free lot, so a world's snapshot
 // keeps each town as laid out with its edits and the story's places are added on top of it, the same
 // as when the town is laid out whole.
-import { worldHeldLine, worldTownHeld, type WorldHeld } from "./held.js";
-import { worldKitVariant } from "./art-family.js";
+import { worldHasZombies, worldHeldLine, worldTownHeld, type WorldHeld } from "./held.js";
 import { z } from "zod";
 import { WORLD_GENERATOR_VERSION, worldPlaceDraw, worldStream, type WorldPlace } from "./compile.js";
 import { compileGameWorld } from "./game-world.js";
@@ -204,7 +203,7 @@ export function worldHeldLinesAt(game: GameWorld, placeId: string | undefined, p
   if (!settlement) return [];
   const told = [...game.brief.groups.flatMap((group) => group.looks ?? []), ...(game.brief.loners ?? [])];
   const may =
-    worldKitVariant(game.kit) === "overgrown" ||
+    worldHasZombies(game) ||
     told.some((person) => person.held) ||
     game.world.places.some(
       (place) => place.parentId === settlement.id && /specimen|test subject|captive|caged/i.test(place.note ?? ""),

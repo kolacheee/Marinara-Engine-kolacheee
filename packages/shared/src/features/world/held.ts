@@ -109,6 +109,14 @@ function captor(game: GameWorld, person: WorldPerson): { by?: string } {
 }
 
 /** What each of a town's buildings holds, by building id. */
+/** A world of the walking dead: the zombie kit, or a setting whose premise or groups speak of zombies (a zombie lore
+ *  played with another kit, such as the post-apocalyptic one). */
+export function worldHasZombies(game: GameWorld): boolean {
+  if (worldKitVariant(game.kit) === "overgrown") return true;
+  const words = [game.brief.premise, ...game.brief.groups.map((group) => group.note ?? "")].join(" ");
+  return /\b(zombies?|the infected|undead|walking dead|outbreak)\b/i.test(words);
+}
+
 export function worldTownHeld(
   game: GameWorld,
   town: Pick<WorldTown, "buildings" | "people"> & Partial<Pick<WorldTown, "workOf" | "homeOf">>,
@@ -117,7 +125,7 @@ export function worldTownHeld(
   const add = (building: WorldTownBuilding, held: WorldHeld) =>
     out.set(building.id, [...(out.get(building.id) ?? []), held]);
   const byId = new Map(town.people.map((person) => [person.id, person]));
-  const zombies = worldKitVariant(game.kit) === "overgrown";
+  const zombies = worldHasZombies(game);
   const told = (person: WorldPerson) =>
     [person.look, person.habits, person.manner, person.wants, person.secret].filter(Boolean).join(". ");
   for (const building of town.buildings) {
