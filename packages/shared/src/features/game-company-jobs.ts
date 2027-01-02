@@ -825,6 +825,7 @@ export function companyJobDay(args: {
       luck: roll(1, 37),
     });
     business.standing = result.standing;
+    business.lastServed = result.served;
     if (menued) companyMenuAfter(menu, day, result, spec.bored ?? 1, items, spec.each);
     // the hands are paid for the day whatever it brought, and a raid's fine is paid from the till
     const wages = Math.round(hands * COMPANY_HAND_WAGE * place.dayFood);
