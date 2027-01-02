@@ -88,7 +88,15 @@ const hullsOf = (
       const k = key as keyof typeof stats;
       stats[k] = Math.max(0, Math.round(stats[k] * (by ?? 1)));
     }
-    return { size: n, label, words: words[index] ?? [], ...stats, price: Math.round(base * [0.5, 1, 2.5, 6][index]!) };
+    // in days of one member's food: ten times the line's base, so a brig costs about half a house and a galleon far more
+    // than one (laptop playtest 2027-01-02: a brig sold for 4 gold)
+    return {
+      size: n,
+      label,
+      words: words[index] ?? [],
+      ...stats,
+      price: Math.round(base * 10 * [0.5, 1, 2.5, 6][index]!),
+    };
   });
 
 export const SHIP_LINE_INFO: Readonly<Record<ShipLine, LineInfo>> = Object.freeze({
@@ -313,6 +321,47 @@ export function shipHullFromName(name: string, line: ShipLine): ShipHullClass | 
     .flatMap((each) => each.words.map((word) => ({ each, word })))
     .sort((a, b) => b.word.length - a.word.length);
   return words.find(({ word }) => holds(plain, word))?.each;
+}
+
+/** The bag item for the ship a game's hull meter belongs to ("Lark Hull"), called by its class where the story's own
+ *  words name one ("the tug Lark" is a "Tug Lark"). A meter that names no ship ("Hull Integrity") says nothing. */
+export function shipOfHullMeter(meta: Record<string, unknown>, line: ShipLine): string | null {
+  const plan = meta.gameBlueprint as { hudWidgets?: unknown } | null | undefined;
+  const widgets = [meta.gameWidgetState, plan?.hudWidgets].flatMap((list) => (Array.isArray(list) ? list : []));
+  for (const widget of widgets as Array<{ label?: unknown } | null>) {
+    const label = typeof widget?.label === "string" ? widget.label.trim() : "";
+    const name = shipNameClean(/^(?:the\s+)?(.+?)(?:['’]s)?\s+hull(?:\s+integrity)?$/iu.exec(label)?.[1]);
+    if (!name || /^(?:ship|vessel|outer|inner|enemy|station|our|your|total|current)$/iu.test(name)) continue;
+    if (shipHullFromName(name, line)) return name;
+    const story = JSON.stringify([
+      meta.gameStartAsked,
+      meta.gameWorldOverview,
+      meta.gameStoryArc,
+      meta.gameBlueprint,
+      meta.gameNpcs,
+      (meta.gameSetupConfig as { setting?: unknown } | undefined)?.setting,
+    ]).replace(/\\?["“”‘’*]/gu, "");
+    const said = name.replace(/["“”‘’*]/gu, "").replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+    const words = shipHullClasses(line)
+      .flatMap((each) => each.words)
+      .sort((a, b) => b.length - a.length);
+    const find = (pattern: (each: string) => string) =>
+      words.find(
+        (each) =>
+          !/^(?:star|space)?\s?(?:ship|vessel|boat)$/iu.test(each) && new RegExp(pattern(each), "iu").test(story),
+      );
+    const word =
+      find(
+        (each) =>
+          `\\b${each},?\\s+(?:(?:called|named|the)\\s+)*${said}\\b|\\b${said},?\\s+(?:is\\s+)?an?\\s+(?:[\\w-]+,?\\s+){0,3}${each}\\b`,
+      ) ??
+      // ("The Lark is yours, a squat salvage tug")
+      find((each) => `\\b${said}\\s+(?:is|was)\\b[^.!?]{0,40}?,\\s+an?\\s+(?:[\\w-]+,?\\s+){0,3}${each}\\b`);
+    const kind = word ?? (line === "space" ? "courier ship" : "ship");
+    const item = `${kind[0]!.toUpperCase()}${kind.slice(1)} ${name}`;
+    if (shipHullFromName(item, line)) return item;
+  }
+  return null;
 }
 
 /** A ship the company owns. */
@@ -543,4 +592,61 @@ export function shipSystemWords(system: ShipSystem, line: ShipLine): string {
     sensors: line === "space" ? "sensors" : "lookouts",
     life: line === "space" ? "life support" : "the pumps",
   }[system];
+}
+
+/** The widget updates that keep the story's own hull meter ("Lark Hull", "Ship Hull") at the Engine's hull: the
+ *  Ships tab's number is the true one, and a meter the Game Master set up at the start would otherwise drift from it
+ *  (ship playtest 2027-01-02: "Larkspur Hull" at 92 while the ship had 86 of 140). A meter is a ship's when its label
+ *  is the ship's name, or a word of it, before "hull"; a bare "Hull" or "Ship hull" is the ship's when the company has
+ *  only one. A stat block's "Hull" row follows the same way. */
+export function shipHullWidgetUpdates(
+  widgets: ReadonlyArray<import("../../types/game.js").HudWidget>,
+  ships: readonly GameShip[],
+): import("../../types/game.js").WidgetUpdate[] {
+  const own = ships.filter((ship) => !ship.trader && shipHullClass(ship.hullClass));
+  if (own.length === 0) return [];
+  const plain = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const shipOf = (label: string): GameShip | undefined => {
+    const said = /^(?:the\s+)?(.*?)\s*(?:['’]s\s+)?hull(?:\s+integrity)?$/iu.exec(label.trim())?.[1];
+    if (said === undefined) return undefined;
+    const name = plain(said);
+    if (!name || /^(?:ship|vessel|our|your|my|total|current)$/u.test(name))
+      return own.length === 1 ? own[0] : undefined;
+    const named = own.filter((ship) => {
+      const words = new Set(
+        [ship.name, ship.item].flatMap((each) => {
+          const whole = plain(each ?? "");
+          return whole ? [whole, ...whole.split(" ").filter((word) => word.length > 2)] : [];
+        }),
+      );
+      return words.has(name);
+    });
+    return named.length === 1 ? named[0] : undefined;
+  };
+  const updates: import("../../types/game.js").WidgetUpdate[] = [];
+  for (const widget of widgets) {
+    if (widget.type === "progress_bar" || widget.type === "gauge") {
+      const ship = shipOf(widget.label ?? "");
+      if (!ship) continue;
+      // A meter keeps its own scale: one out of 100 shows the hull as a share of the ship's full hull.
+      const max = shipMaxHull(ship);
+      const scale = typeof widget.config.max === "number" && widget.config.max > 0 ? widget.config.max : max;
+      const value = Math.round((Math.max(0, Math.min(max, ship.hull)) / max) * scale);
+      if (widget.config.value !== value) updates.push({ widgetId: widget.id, changes: { value } });
+    } else if (widget.type === "stat_block" && Array.isArray(widget.config.stats)) {
+      for (const stat of widget.config.stats) {
+        const ship = shipOf(stat.name);
+        if (!ship) continue;
+        const max = shipMaxHull(ship);
+        const text = `${Math.max(0, Math.min(max, Math.round(ship.hull)))}/${max}`;
+        if (String(stat.value) !== text)
+          updates.push({ widgetId: widget.id, changes: { statName: stat.name, value: text } });
+      }
+    }
+  }
+  return updates;
 }

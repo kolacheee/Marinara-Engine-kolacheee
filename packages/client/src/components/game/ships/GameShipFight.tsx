@@ -106,6 +106,9 @@ export function GameShipFight({
       posts: STATIONS.filter((station) => posts[station]).map((station) => ({ station, name: posts[station] })),
     });
 
+  // a ship under sail or oars has a carpenter's crew and masts, not an engine room (playtest 2027-01-02)
+  const underSail = ["sail", "longship", "dhow", "eastern"].includes(String(fight.line));
+  const said = (key: string) => (underSail ? t(`${key}.sail`, { defaultValue: t(key) }) : t(key));
   return (
     <Frame title={title}>
       <p className="text-sm opacity-70">{t("game.shipFight.round", { round: fight.round })}</p>
@@ -159,7 +162,7 @@ export function GameShipFight({
             <legend className="px-1 text-sm font-semibold">{t("game.shipFight.stations")}</legend>
             {STATIONS.map((station) => (
               <label key={station} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 text-sm">
-                <span>{t(`game.shipFight.station.${station}`)}</span>
+                <span>{said(`game.shipFight.station.${station}`)}</span>
                 <select
                   className="min-w-0 w-full rounded-md border border-[var(--border)] bg-[var(--secondary)] px-2 py-1 text-sm"
                   value={posts[station]}
@@ -203,13 +206,22 @@ export function GameShipFight({
               prefix="helm"
               busy={busy}
             />
-            <Choice label={t("game.shipFight.aim")} value={aim} options={AIM} set={setAim} prefix="aim" busy={busy} />
             <Choice
-              label={t("game.shipFight.engineering")}
+              label={t("game.shipFight.aim")}
+              value={aim}
+              options={AIM}
+              set={setAim}
+              prefix="aim"
+              said={said}
+              busy={busy}
+            />
+            <Choice
+              label={said("game.shipFight.engineering")}
               value={engine}
               options={ENGINE}
               set={setEngine}
               prefix="engine"
+              said={said}
               busy={busy}
             />
             <Choice
@@ -260,7 +272,10 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
   useEffect(() => {
     const layer = registerModalOverlay(() => ref.current);
     const onKey = (event: KeyboardEvent) => {
-      if (ref.current && event.target instanceof Node && ref.current.contains(event.target)) return;
+      // Esc has no use inside the fight window, and let through it opened the Main menu over the fight (ship
+      // playtest 2027-01-02).
+      if (event.key !== "Escape" && ref.current && event.target instanceof Node && ref.current.contains(event.target))
+        return;
       event.preventDefault();
       event.stopImmediatePropagation();
     };
@@ -327,6 +342,7 @@ function Choice<T extends string>({
   options,
   set,
   prefix,
+  said,
   busy,
 }: {
   label: string;
@@ -334,9 +350,11 @@ function Choice<T extends string>({
   options: readonly T[];
   set: (value: T) => void;
   prefix: string;
+  said?: (key: string) => string;
   busy: boolean;
 }) {
   const { t } = useTranslation();
+  const word = said ?? ((key: string) => t(key));
   return (
     <label className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-3 text-sm">
       <span>{label}</span>
@@ -348,7 +366,7 @@ function Choice<T extends string>({
       >
         {options.map((one) => (
           <option key={one} value={one}>
-            {t(`game.shipFight.${prefix}.${one}`)}
+            {word(`game.shipFight.${prefix}.${one}`)}
           </option>
         ))}
       </select>

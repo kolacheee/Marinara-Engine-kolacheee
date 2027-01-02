@@ -175,7 +175,7 @@ export function GameShips({ chatId }: { chatId: string }) {
       ) : null}
       {belowShip ? (
         <Suspense fallback={null}>
-          <GameShipDeck chatId={chatId} ship={belowShip} onClose={() => setBelow(null)} />
+          <GameShipDeck chatId={chatId} ship={belowShip} inPort={!!data.port} onClose={() => setBelow(null)} />
         </Suspense>
       ) : null}
       <div className="gm-propcard">
@@ -303,6 +303,7 @@ function Ship({
           >
             {t("game.ships.trade.recall")}
           </button>
+          {ship.trader.bound ? <small className="gm-muted">{t("game.ships.trade.recallAtSea")}</small> : null}
         </p>
       ) : port ? (
         <p className="gm-proprow">

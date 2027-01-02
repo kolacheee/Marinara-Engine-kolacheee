@@ -133,6 +133,7 @@ import { createSceneWrap } from "../services/game/scene-wrap.service.js";
 import { registerSequentialGameTasks, retainSequentialGameTask } from "../services/game/sequential-tasks.js";
 import { selectSessionForNextStart } from "../services/game/session.service.js";
 import { createWorldWriting } from "../services/game/world-writing.service.js";
+import { rereadWorldLorePeople } from "../services/game/world-lore-people.service.js";
 import { type CreateGameRequest } from "../services/multiplayer/game-runtime.js";
 import { createGameSceneMusic } from "../services/spotify/game-spotify-music.service.js";
 import { createChatsStorage } from "../services/storage/chats.storage.js";
@@ -526,6 +527,20 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
       readWorldCanon(input, (timeoutMs, label) => createResponseAbortSignal(reply, timeoutMs, label)),
     );
   });
+
+  // POST /game/:chatId/world/lore-people: reads the game's lorebooks again and updates the world's people from them
+  // (descriptions, named members, people in no group). Places, groups, leaders and the world's past stay as they are.
+  app.post<{ Params: { chatId: string } }>("/:chatId/world/lore-people", async (req, reply) =>
+    sendGameRouteResult(
+      req,
+      reply,
+      "game/world-lore-people",
+      "the lore reader",
+      rereadWorldLorePeople(app.db, req.params.chatId, (timeoutMs, label) =>
+        createResponseAbortSignal(reply, timeoutMs, label),
+      ),
+    ),
+  );
 
   const assistDm = createDmAssist(app.db);
 

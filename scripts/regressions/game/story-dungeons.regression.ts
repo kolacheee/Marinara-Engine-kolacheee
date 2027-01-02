@@ -17,6 +17,7 @@ import {
   worldSites,
   WORLD_DAYS_PER_CELL,
   worldStoryDungeonSpot,
+  worldBesideOnStarMap,
   worldStoryDungeonsText,
   worldTown,
   worldTrip,
@@ -138,6 +139,8 @@ try {
     // before, and out of its streets; and from a sun no lane touches it can still fly on (space playtest, 2027-01-02).
     if (id === "space_opera") {
       const far = first.world.places.findLast((place) => place.rank !== undefined && place.id !== town.id)!;
+      assert.equal(worldBesideOnStarMap(first, `The ${far.name} lane`, 6)?.id, far.id, "six days flown on its lane");
+      assert.equal(worldBesideOnStarMap(first, `The ${far.name} lane`, 0.2), undefined, "only set out on it");
       for (const name of [`${far.name} orbit`, `Nebula off ${far.name}`]) {
         await chats.patchMetadata(chat.id, { gameWorldView: "town", gameWorldAt: null });
         await createOverworld(db).overworldTripTold(
@@ -277,6 +280,9 @@ try {
     };
     await come("The Lucky Eel Inn", 1);
     await come(`${town.name} Landing`, 1);
+    // an inn the story put in the town, whatever size the way back to it is told with
+    await tell(`[world: fact="place" name="Brass Eel" in="${town.name}" result="ok"] You take the corner table.`);
+    await come("Brass Eel", 1);
     await come("Yanbo Quay", 0);
     assert.equal((await added()).length, 1, `${id}: no town of them`);
     await come("Yanbo Quay", 1);

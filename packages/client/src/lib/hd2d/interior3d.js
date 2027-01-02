@@ -5,6 +5,7 @@
 // The yard behind is the same grid carried on: yard row y is Y = Di + y (negative z), so ground floor and yard are one walk.
 // Each storey is its own group; one is shown at a time (the yard shows with the ground floor).
 import * as THREE from 'three';
+import { tintModel } from './tint.js';
 import { build, M, plain, flame } from './models.js';
 import { PROP, ROOM, tuckSeats } from './interior.js';
 import { kitPeriod, makeKit } from './kits.js';
@@ -945,6 +946,7 @@ function buildInteriorCore(pl, opt = {}) {
     for (const p of F.props) { const fn = (p.people && FOLKS.kitFor(p.people, p.style ?? pl.seed ?? 1, KITN)?.build[p.type]) || BUILD[p.type]; if (!fn) { console.warn('no model', p.type); continue; } const tk = TUCK.get(p); const along = p.rot % 2 === 0, fw = along ? p.w : p.h, fd = along ? p.h : p.w;
       const m = pl.venue === 'tradeshop' && p.goods && KITN && KITN !== 'medieval' && (p.type === 'shelf' || p.type === 'table') ? GOODS_ON[p.type](fw, fd, { goods: p.goods, forms: false }) : standIn('furniture', p.type, KITN || 'medieval', fn(fw, fd, { cook: p.cook, forms: (p.comp || []).includes('form'), night: !day, goods: p.goods, p })); if (!m) continue;
       if (p.made === 'fine' || p.made === 'masterwork') madeFinish(m, p.made, !!p.walk, BOXY.test(p.type));
+      if (p.tint) tintModel(m, p.tint);   // build mode: a colour the player picked
       if (p.broken) brokenLook(m);   // damage and loss: knocked askew, scorched and splintered   // build mode: a well-made piece shows it
       const wx = p.x + p.w / 2 + (tk ? tk.dx : 0), wz = Di - (p.y + off + p.h / 2 + (tk ? tk.dy : 0));
       m.position.set(wx, 0, wz); m.rotation.y = [0, Math.PI / 2, Math.PI, -Math.PI / 2][tk && (p.w === 1 && p.h === 1) ? tk.rot : p.rot] || 0;

@@ -59,9 +59,13 @@ export const BUILDING_ROOM_NAME_MOST = 40;
 
 /** What the player changed in one room: its use and its name (either may be unset). */
 export interface BuildingRoomChoice {
-  /** Wall paint (BUILDING_PAINTS) and floor (BUILDING_FLOORS), step 3. */
+  /** Wall paint (a BUILDING_PAINTS name or any "#rrggbb" the player picked) and floor (BUILDING_FLOORS), step 3. */
   paint?: string;
   floor?: string;
+  /** The walls' finish (BUILDING_WALL_FINISHES), painted in `paint`'s colour when there is one. */
+  wall?: string;
+  /** The floor's colour, "#rrggbb", when the player recoloured it (owner 2027-01-02: a palette for walls, floors and furniture). */
+  floorTint?: string;
   use?: BuildingRoomUse;
   name?: string;
 }
@@ -182,7 +186,7 @@ export function buildingRoomName(name: string | undefined): string | undefined {
 export function buildingLayoutWith(
   layout: BuildingLayout | undefined,
   key: string,
-  change: { use?: BuildingRoomUse | null; name?: string | null; paint?: string | null; floor?: string | null },
+  change: { use?: BuildingRoomUse | null; name?: string | null; paint?: string | null; floor?: string | null; floorTint?: string | null; wall?: string | null },
 ): BuildingLayout {
   const rooms = { ...(layout?.rooms ?? {}) };
   const was = rooms[key] ?? {};
@@ -195,10 +199,20 @@ export function buildingLayoutWith(
     if (name) next.name = name;
     else delete next.name;
   }
-  for (const k of ["paint", "floor"] as const) {
+  for (const k of ["paint", "floor", "floorTint", "wall"] as const) {
     const v = change[k];
     if (v === null) delete next[k];
-    else if (v && (k === "paint" ? v in BUILDING_PAINTS : (BUILDING_FLOORS as readonly string[]).includes(v))) next[k] = v;
+    else if (
+      v &&
+      (k === "paint"
+        ? v in BUILDING_PAINTS || buildingColour(v)
+        : k === "floorTint"
+          ? buildingColour(v)
+          : k === "wall"
+            ? (BUILDING_WALL_FINISHES as readonly string[]).includes(v)
+            : (BUILDING_FLOORS as readonly string[]).includes(v))
+    )
+      next[k] = k === "floor" || k === "wall" ? v : (buildingColour(v) ?? v);
   }
   if (Object.keys(next).length) rooms[key] = next;
   else delete rooms[key];
@@ -253,11 +267,19 @@ export function buildingPieceFor(need: BuildingRoomNeed): BuildingCataloguePiece
   return BUILDING_CATALOGUE.find((p) => BUILDING_ROOM_NEEDS_PIECES[need].test(p.type));
 }
 
+/** A colour the player picked from the palette, as "#rrggbb" in lower case, or null when it isn't one. */
+export function buildingColour(v: unknown): string | null {
+  return typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+}
+
 /** Wall paint and floors a room can be given (names the 3D view draws). */
 export const BUILDING_PAINTS = Object.freeze({
   limewash: "#ece4d2", ochre: "#d0a050", rose: "#c8847a", sage: "#8aa07a", sky: "#7f9fc0", indigo: "#3e4f7f", oxblood: "#7a2f2f", charcoal: "#44444a",
 } as const);
 export type BuildingPaint = keyof typeof BUILDING_PAINTS;
+/** Finishes for a room's walls (owner 2027-01-02: textured walls beside plain paint); each takes the paint colour. */
+export const BUILDING_WALL_FINISHES = ["plaster", "stripes", "pattern", "panelling", "brick", "tiles"] as const;
+export type BuildingWallFinish = (typeof BUILDING_WALL_FINISHES)[number];
 export const BUILDING_FLOORS = ["boards", "flagstone", "tile", "carpet", "rushes"] as const;
 export type BuildingFloor = (typeof BUILDING_FLOORS)[number];
 /** Days of food per cell of a room to paint it or lay a floor. */
@@ -320,7 +342,7 @@ export function buildingLayoutComfort(layout: BuildingLayout | undefined): numbe
   const score =
     yardOf(layout).reduce((n, y) => n + y.comfort, 0) +
     all.reduce((n, p) => n + (p.made === "masterwork" ? 1 : p.made === "fine" ? 0.5 : DECOR_PIECE.test(p.type) ? 0.25 : 0), 0) +
-    Object.values(layout?.rooms ?? {}).reduce((n, r) => n + (r.paint ? 0.5 : 0) + (r.floor ? 0.5 : 0), 0);
+    Object.values(layout?.rooms ?? {}).reduce((n, r) => n + (r.paint || r.wall ? 0.5 : 0) + (r.floor ? 0.5 : 0), 0);
   return Math.max(0, Math.min(3, Math.floor(score / 4)));
 }
 /** Whether a coffer stands in the arranged building: thieves get none of the coin kept there. */

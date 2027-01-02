@@ -846,6 +846,7 @@ export function applyWorldEdits(
           ? {
               rivers: new Set(world.rivers.flatMap((river) => river.path.slice(0, -1))),
               crossOnly: world.generatorVersion >= 10,
+              lanes: world.generatorVersion >= 12,
             }
           : undefined,
       )

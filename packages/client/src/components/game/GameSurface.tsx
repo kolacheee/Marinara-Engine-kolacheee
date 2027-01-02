@@ -409,6 +409,7 @@ import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "
 import {
   toldAlienWeather,
   toldSpaceWeather,
+  toldSpaceWeatherOver,
   worldTownHd2dSpotsFromMetadata,
   worldWalkFromMetadata,
 } from "@marinara-engine/shared";
@@ -439,6 +440,8 @@ import {
   resolveReputationModifier,
   uniqueCharacterKeyFor,
   partyHealthWidgetUpdates,
+  shipHullWidgetUpdates,
+  shipsFromMetadata,
   readRulesetSheetEnvelope,
   readRulesetLive,
   rulesetLateBuys,
@@ -3731,6 +3734,16 @@ function GameSurfaceComponent({
     applyWidgetUpdate,
     syncHudWidgetsToChatCache,
   ]);
+  // The story's own hull meter follows the Ships tab's hull (ship playtest 2027-01-02).
+  const hullShips = useMemo(() => shipsFromMetadata(chatMeta), [chatMeta]);
+  useEffect(() => {
+    if (replaySessionNumber !== null || hudWidgets.length === 0 || hullShips.length === 0) return;
+    const updates = shipHullWidgetUpdates(hudWidgets, hullShips);
+    if (updates.length === 0) return;
+    let next = hudWidgets;
+    for (const update of updates) next = applyWidgetUpdate(update);
+    syncHudWidgetsToChatCache(next);
+  }, [hullShips, hudWidgets, replaySessionNumber, applyWidgetUpdate, syncHudWidgetsToChatCache]);
   /** What the inventory just did, shown for a moment: gains in green, everything else in red. */
   const [inventoryNotifications, setInventoryNotifications] = useState<Array<{ text: string; gain: boolean }>>([]);
   const [removingPartyMemberId, setRemovingPartyMemberId] = useState<string | null>(null);
@@ -6028,7 +6041,14 @@ function GameSurfaceComponent({
     weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
     // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
-    const told = toldSpaceWeather(latestAssistantMsg.content) ?? toldAlienWeather(latestAssistantMsg.content);
+    const kept = chatMeta.gameWeather as { type?: string; climate?: { zone?: string } } | undefined;
+    const told =
+      toldSpaceWeather(latestAssistantMsg.content) ??
+      toldAlienWeather(latestAssistantMsg.content) ??
+      // the Game Master told the weather over: the sky clears for a while (recheck 2027-01-02)
+      (kept?.climate?.zone === "space" && kept.type !== "clear" && toldSpaceWeatherOver(latestAssistantMsg.content)
+        ? "clear"
+        : null);
     updateWeather.mutate({
       chatId: activeChatId,
       action,

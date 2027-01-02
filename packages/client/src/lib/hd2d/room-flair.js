@@ -7,6 +7,7 @@ import { PROP } from './interior.js';
 import { buildingRoomUseOf, buildingPieceMovable } from '@marinara-engine/shared';
 import { whyNot } from './build-mode.js';
 import { styleOfPeople, STYLE_OF } from './peoples-pieces.js';
+import { tintModel, wallFinish } from './tint.js';
 
 const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 /** Colours people like: each member has a main one and an accent. */
@@ -149,10 +150,12 @@ export function flairPieces({ box, cyl, plain }) {
     flairpaint: (w, d, o) => BUILD_PAINT(w, d, o),
     _flairpaint: (w, d, o) => { const g = G(), m = C(o), H = 1.1, t = .03, n = .11;   // a painted dado on the room's back and side walls, inside the wall faces, below the line the camera keeps
       const rail = plain(0xf0e6d0, { rough: .8 });
+      // a wall finish the player chose (plaster, wallpaper, panelling, brick, tiles) is drawn on it in the paint's colour
+      const fin = wallFinish(o?.p?.finish), M = (L) => { if (!fin) return m; const tx = fin.clone(); tx.needsUpdate = true; tx.repeat.set(L, H); const q = m.clone(); q.map = tx; return q; };
       // each wall is painted in runs between its doorways (gaps: b<n> back, l<n>/r<n> sides, cells from the left or back)
       const gaps = new Set(o?.p?.gaps || []), runs = (side, n0, len) => { const out = []; let at = null; for (let i = 0; i <= len; i++) { const open = i < len && !gaps.has(side + i); if (open && at === null) at = i; if (!open && at !== null) { out.push([at, i]); at = null; } } return out.map(([a, b]) => [a === 0 ? n0 : a, b === len ? len - n0 : b]); };
-      for (const [a, b] of runs('b', n, w)) { const L = b - a, cx = -w / 2 + (a + b) / 2; box(L, H, t, m, cx, H / 2 + .02, -d / 2 + n, g); box(L, .05, t * 1.8, rail, cx, H + .04, -d / 2 + n + .01, g); }
-      for (const sx of [-1, 1]) for (const [a, b] of runs(sx < 0 ? 'l' : 'r', n, d)) { const L = b - a, cz = -d / 2 + (a + b) / 2; box(t, H, L, m, sx * (w / 2 - n), H / 2 + .02, cz, g); box(t * 1.8, .05, L, rail, sx * (w / 2 - n - .01), H + .04, cz, g); }
+      for (const [a, b] of runs('b', n, w)) { const L = b - a, cx = -w / 2 + (a + b) / 2; box(L, H, t, M(L), cx, H / 2 + .02, -d / 2 + n, g); box(L, .05, t * 1.8, rail, cx, H + .04, -d / 2 + n + .01, g); }
+      for (const sx of [-1, 1]) for (const [a, b] of runs(sx < 0 ? 'l' : 'r', n, d)) { const L = b - a, cz = -d / 2 + (a + b) / 2; box(t, H, L, M(L), sx * (w / 2 - n), H / 2 + .02, cz, g); box(t * 1.8, .05, L, rail, sx * (w / 2 - n - .01), H + .04, cz, g); }
       return g; },
     flairbooks: (w, d, o) => { const g = G(); box(.66, 1.12, .03, wood, 0, .56, -.34, g); for (const sx of [-1, 1]) box(.04, 1.12, .3, wood, sx * .31, .56, -.2, g); box(.66, .04, .3, wood, 0, 1.12, -.2, g);   // an open case: back, sides, shelves of coloured spines
       for (const y of [.3, .62, .94]) { box(.58, .03, .28, dark, 0, y - .14, -.2, g); for (let i = 0; i < 6; i++) box(.07, .24 - (i % 3) * .03, .2, i % 2 ? C(o) : C(o, 'accent'), -.22 + i * .09, y - .02 - (i % 3) * .015, -.16, g); } box(.2, .06, .14, paper, .12, .04, .16, g); box(.18, .05, .13, C(o), .12, .09, .16, g); return g; },
@@ -176,7 +179,7 @@ export function flairPieces({ box, cyl, plain }) {
         for (let x = 0; x < W / s2 - 1e-6; x++) for (let z = 0; z < D / s2 - 1e-6; z++) { const sw = Math.min(s2, W - x * s2), sd = Math.min(s2, D - z * s2); box(sw - .02, .01, sd - .02, tone(cols[kind === 'tile' ? (x + z) % 2 : (x * 7 + z * 3) % 3], .85), -W / 2 + x * s2 + sw / 2, .005, -D / 2 + z * s2 + sd / 2, g); } }
       else if (kind === 'carpet') { box(W, .01, D, C(o, 'accent', 0x7a2f2f), 0, .005, 0, g); box(W - .24, .012, D - .24, C(o, 'colour', 0xa04040), 0, .006, 0, g); }
       else { box(W, .008, D, tone(0xc8b070, 1), 0, .004, 0, g); for (let i = 0; i < Math.round(W * D * 6); i++) { const r = ((i * 9301 + 49297) % 233280) / 233280, q = ((i * 4253 + 1931) % 1000) / 1000; box(.18, .012, .02, tone(i % 2 ? 0xa08850 : 0xd8c080, 1), -W / 2 + r * W, .006, -D / 2 + q * D, g).rotation.y = r * 3; } }
-      return g; },
+      return o?.p?.tint ? tintModel(g, o.p.tint) : g; },
     // keepsakes of a member's people, in the materials their own holds and halls are drawn in
     flairhold: (w, d, o) => { const g = G(), stone = plain(0x4e4a4c, { rough: .85 }), pale = plain(0x9a948c, { rough: .75 }), gold = plain(0xe0b040, { metal: .65, rough: .35, emissive: 0x3a2800, ei: .6 }), iron = plain(0x3a3a42, { metal: .6, rough: .5 });
       // an ancestor stone as the holds carve them: a dark slab in a pale frame, a gabled top, a gold rune knot; a banded keg and tankard beside it

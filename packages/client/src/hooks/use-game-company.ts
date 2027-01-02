@@ -188,7 +188,8 @@ export function useGameCompany(chatId: string) {
     mutationFn: (change: Record<string, unknown>) => api.post("/game/roster/company", { chatId, change }),
     onSuccess: async () => {
       await Promise.all(
-        ["game-company", "chats", "game", "game-inventory"].map((key) =>
+        // the Ships tab too: a ship carrying the trade moves with the carts (playtest 2027-01-02: it went stale)
+        ["game-company", "chats", "game", "game-inventory", "game-ships"].map((key) =>
           client.invalidateQueries({ queryKey: key === "chats" || key === "game" ? [key] : [key, chatId] }),
         ),
       );

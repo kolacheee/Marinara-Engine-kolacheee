@@ -1041,6 +1041,7 @@ export function createOverworld(db: DB) {
                 ? 0
                 : Math.min(120, overworldNightMinutes((meta.gameTime as GameTime) ?? createInitialTime(), minutes)),
             rest: !ambush && !lodging, // a bed in town needs no tent
+            eats: !!lodging,
             sheltered: world.kit.scale === "sector", // nor does a bunk aboard
             habitatShare: overworldHabitatShare(world, [Math.round(stood.y) * world.world.width + Math.round(stood.x)]),
           })
@@ -1856,7 +1857,7 @@ export function createOverworld(db: DB) {
     const beside =
       worldWalkFromMetadata(meta) || worldPlaceByName(world.world, placeName)
         ? undefined
-        : worldBesideOnStarMap(world, placeName);
+        : worldBesideOnStarMap(world, placeName, days);
     if (beside) {
       const spot = { x: beside.at.x, y: beside.at.y, near: beside.id, place: placeName };
       await createChatsStorage(db).patchMetadata(chatId, (fresh) => ({

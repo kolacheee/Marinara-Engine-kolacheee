@@ -43,3 +43,19 @@ export function gmTurnNotices(input: {
   );
   return said.length ? [`Nobody in the party carries: ${said.slice(0, MAX_MISSING_NAMED).join(", ")}.`] : [];
 }
+
+/**
+ * What the player asked for when the game was set up, told once more for the first reply: the people who travel with
+ * them from the start join the party in it. A crew asked for by name was only ever talked about, and the captain fought
+ * every boarding alone (space and sea playtests N111, 2027-01-02).
+ */
+export function gmFirstReplyNotice(asked: unknown, party: readonly string[]): string | null {
+  const text = typeof asked === "string" ? asked.replace(/[[\]]/g, " ").trim() : "";
+  const room = 3 - party.length;
+  if (!text || room < 1) return null;
+  return [
+    `This is the first reply of the game. When the player set the game up, they asked for this: "${text}"`,
+    `If that names people who travel with the player from the start (a crew, a partner, a guard) and who are not in the party yet, add each of them in this reply with [party_change: character="Name" change="add"], ${room === 1 ? "one person" : `up to ${room} people`}. Use the names the story gives them. Any others stay aboard or nearby as NPCs. If it names nobody, add nobody.`,
+    `If it gives the party a ship, a boat, a vehicle or a mount of their own, add that to their bags in this reply too.`,
+  ].join("\n");
+}

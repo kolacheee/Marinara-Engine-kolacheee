@@ -14,6 +14,7 @@
 import assert from "node:assert/strict";
 
 import {
+  worldBriefWithLorePeople,
   WORLD_STARTER_KITS,
   checkWorldBrief,
   compileGameWorld,
@@ -25,6 +26,7 @@ import {
   worldPersonSheet,
   worldPresent,
   worldRoleHinted,
+  worldToldFoes,
   worldToldPersonNamed,
   worldFightTemperamentHinted,
   worldHabitsOf,
@@ -144,6 +146,7 @@ for (const input of WORLD_STARTER_KITS) {
             name: PASTOR,
             look: "a tall, thin young man with red hair and freckles",
             habits: "up before dawn to pray; spends every evening at the Rusty Anchor",
+            manner: "gentle; devout; secretly doubts his faith",
           },
         ],
       },
@@ -162,6 +165,7 @@ for (const input of WORLD_STARTER_KITS) {
             manner: "cocky, outgoing, friendly",
             wants: "hates kitchen duty and would rather be out hunting",
             kin: "grandson of Old Meg",
+            ties: [{ name: OWNER, how: "grandmother" }],
             aka: ["Pipkin"],
             hire: true,
           },
@@ -273,6 +277,20 @@ for (const input of WORLD_STARTER_KITS) {
     worldPersonSheet(kit, pastor).includes("their day: up before dawn"),
     `${what}: the Game Master hears his day`,
   );
+  // Foes the setting names fight as who they are; other names are nobody of the setting's.
+  const foes = worldToldFoes(world, ["Pipkin (wounded)", "TSgt Daisy Blake", "Viper"]);
+  assert.deepEqual(
+    foes.map(({ name, person, kind }) => [name, person.name, kind]),
+    [
+      ["Pipkin (wounded)", HAND, "human"],
+      ["TSgt Daisy Blake", "TSgt Daisy Blake", "soldier"],
+    ],
+    `${what}: the setting's people among the foes`,
+  );
+  // A trait the lore calls secret is the Game Master's alone.
+  assert.equal(pastor.manner, "gentle, devout", `${what}: the pastor's manner keeps no secret`);
+  assert.equal(pastor.secret, "secretly doubts his faith", `${what}: the secret is kept apart`);
+  assert.ok(worldPersonSheet(kit, pastor).includes("secret the player must find out in play: secretly doubts"));
   // How the lore says they behave and what they want: the Game Master plays them by it, never by a drawn temperament.
   const handSheet = worldPersonSheet(kit, hand);
   assert.ok(handSheet.includes("cocky, outgoing, friendly"), `${what}: the Game Master hears his manner`);
@@ -281,6 +299,9 @@ for (const input of WORLD_STARTER_KITS) {
 
   // Kin, other names, captivity and work as told: no drawn household beside them.
   assert.equal(hand.family, "grandson of Old Meg", `${what}: the hand's kin as told`);
+  assert.deepEqual(hand.ties, [`${OWNER} (grandmother)`], `${what}: the hand's ties`);
+  assert.deepEqual(owner.ties, [`${HAND} (who calls them grandmother)`], `${what}: the owner learns of the tie`);
+  assert.ok(worldPersonSheet(kit, owner).includes(`bound to ${HAND}`), `${what}: the Game Master hears the tie`);
   assert.equal(owner.family, undefined, `${what}: no drawn household for a told person`);
   assert.equal(worldToldPersonNamed(world, "Pipkin")?.id, hand.id, `${what}: found by another name`);
   assert.ok(hand.told && hand.hire && owner.told && !owner.hire, `${what}: only the hand looks for work`);
@@ -323,6 +344,36 @@ for (const input of WORLD_STARTER_KITS) {
   assert.ok(
     overview.includes(`led by ${PASTOR}`) && overview.includes(`led by ${OWNER}`),
     `${what}: the overview tells the keepers`,
+  );
+  // The lore edited while the game is played: a person's description, a new member and a new loner reach the
+  // world's people, and the groups and their leaders stay as the world's past has them.
+  const edited = worldBriefWithLorePeople(world.brief, {
+    groups: [
+      {
+        ...world.brief.groups.find((group) => group.name === "St. Brigid's")!,
+        leader: "Someone Else",
+        members: ["Sister Agna"],
+        looks: [{ name: PASTOR, look: "a stooped old man with a white beard", manner: "stern; devout" }],
+      },
+    ],
+    loners: [{ name: "Old Hessa", seat: "Calder", look: "a hermit in a grey shawl", wants: "to be left alone" }],
+  });
+  assert.deepEqual(edited.changed.sort(), [PASTOR, "Old Hessa", "Sister Agna"].sort(), `${what}: the edited people`);
+  const churchNow = edited.brief.groups.find((group) => group.name === "St. Brigid's")!;
+  assert.equal(churchNow.leader, PASTOR, `${what}: a leader the lore changes mid-game stays the world's`);
+  assert.ok(churchNow.members?.includes("Sister Agna"), `${what}: a new member is added`);
+  assert.equal(edited.brief.groups.length, 3, `${what}: no group is added or lost`);
+  assert.ok(
+    edited.brief.loners?.some((each) => each.name === "TSgt Daisy Blake"),
+    `${what}: loners not read are kept`,
+  );
+  const reworld = { ...world, brief: edited.brief } as GameWorld;
+  const pastorNow = worldToldPersonNamed(reworld, PASTOR);
+  assert.ok(pastorNow?.look?.includes("white beard"), `${what}: the new look reaches the person`);
+  assert.equal(
+    worldBriefWithLorePeople(edited.brief, { groups: [churchNow] }).changed.length,
+    0,
+    `${what}: reading the same lore again changes nothing`,
   );
   kits++;
 }
