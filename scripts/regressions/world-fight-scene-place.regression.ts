@@ -95,7 +95,7 @@ const route = readFileSync(
   fileURLToPath(new URL("../../packages/server/src/services/game/combat-encounter.service.ts", import.meta.url)),
   "utf8",
 );
-assert.match(route, /worldSceneForPlace\(\s*gameWorldBattlefields\(chatMeta\)/);
+assert.match(route, /worldSceneForPlace\(\s*fields/);
 
 // The riverbank the story last named holds, though the setup speaks of the street above; a warehouse is still inside.
 const bank = "North Branch riverbank, Goose Island";
