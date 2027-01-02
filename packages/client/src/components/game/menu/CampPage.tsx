@@ -152,11 +152,18 @@ export function CampPage({
       toast.success(
         t(/^\p{Lu}/u.test(done.line) ? "game.overworld3d.doneBy" : "game.overworld3d.done", { what: done.line }),
       );
+      const evening = done.evening;
+      if (evening)
+        void Promise.all([import("../../../lib/hd2d/town-music"), import("../../../lib/hd2d/folk3d/music.js")]).then(
+          ([{ flourish }, { soloFor }]) =>
+            flourish(soloFor(game.kit.id, evening.instrument).style, evening.instrument, 14, evening.name),
+        );
       if (body.kind === "camp")
         setRested(
           [
             t("game.menu.rested", { time: done.formatted }),
             done.restored && t(`game.menu.restored.${done.restored}`),
+            done.evening && t("game.music.evening", { what: done.evening.what }),
             done.mended && `${done.mended.join("; ")}.`,
             done.hungry && t("game.menu.restedHungry"),
           ]

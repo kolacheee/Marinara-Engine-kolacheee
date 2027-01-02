@@ -3,6 +3,7 @@
 // whoever does it plays a loop with the tool of their trade in hand, and what they work on stands in front of them (a rock,
 // a trunk, an anvil, a pot). Each life skill has one line in WORK. The townsfolk's loops from life.js are reused where they
 // fit; the rest are here. The numbers mean what they mean in motion.js (hands from the hips, feet on the ground).
+import { INSTRUMENTS, playing, withInstrument } from './instruments.js';
 import * as THREE from 'three';
 import { MOVES, stance } from './motion.js';
 import { SEAT } from './life.js';
@@ -192,6 +193,7 @@ export const WORK = Object.freeze({
   tinkering: { doing: 'tinker', tool: 'spanner' },
   research: { doing: 'sitread', tool: 'openbook', sits: true },
   trading: { doing: 'offer' },
+  performing: { doing: 'clap' },   // whoever performs plays their own instrument (playing below); this is for a figure without one
   enchanting: { doing: 'enchant', tool: 'runestone' },
 });
 
@@ -202,8 +204,12 @@ for (const [name, make] of Object.entries(TOOLS)) if (!OLD[name]) EXTRA['work' +
 /** the part name of a tool: the townsfolk's own where they have it (the bow's string draws back), else ours */
 export const toolPart = (tool) => (tool ? (OLD[tool] ? 'extra:' + OLD[tool] : TOOLS[tool] ? 'extra:work' + tool : null) : null);
 const HELD = new Set([...GEAR.arms, ...GEAR.hands, 'offdirk', 'staff', 'orbstaff', 'quiver', 'spear', 'tome', 'sewing', 'openbook', 'rod', 'spoon', 'quill', 'tray', 'cloth', 'tobaccopipe', 'meal', 'bread']);
+/** What a skill looks like: a life skill's work (WORK), or 'play:' and an instrument ('sitplay:' on a chair). */
+export const workOf = (skill) => { if (WORK[skill]) return WORK[skill]; const [, seated, k] = /^(sit)?play:(.+)$/.exec(skill ?? '') ?? []; return k && INSTRUMENTS[k] ? { doing: playing(k, !!seated).name, music: k, seated: !!seated } : null; };
+/** somebody made of parts with their hands free for an instrument, and playing it */
+export function atPlay(who, k, seated = false) { const d = playing(k, seated); return withInstrument({ ...who, held: 'none', carry: false, sheathes: false, pose: undefined, still: undefined, parts: [...who.parts.filter((x) => !(x.startsWith('extra:') && HELD.has(x.slice(6)))), ...[d.tool, d.also].filter(Boolean)] }, k); }
 /** somebody made of parts as they stand to work: whatever they hold put away, the tool of the trade in hand */
-export function atWork(who, skill) { const W = WORK[skill]; if (!W) return null; const tool = toolPart(W.tool);
+export function atWork(who, skill) { if (/^(sit)?play:/.test(skill ?? '')) return atPlay(who, skill.slice(skill.indexOf(':') + 1), skill.startsWith('sit')); const W = WORK[skill]; if (!W) return null; const tool = toolPart(W.tool);
   return { ...who, held: W.tool === 'bow' ? 'bow' : 'none', carry: false, sheathes: false, pose: undefined, still: undefined, parts: [...who.parts.filter((x) => !(x.startsWith('extra:') && HELD.has(x.slice(6)))), ...(tool && !who.parts.includes(tool) ? [tool] : [])] }; }
 
 const COLOURS = { wood: '#7a5638', metal: '#a4aab4', leather: '#5a3e2c', linen: '#e8dcc0', accent: '#8c3434', trim: '#c9a24c', glow: '#a8eaff' };
@@ -224,3 +230,7 @@ export const WORKING = { now: null };
 /** sheet: the worker's walk sheet (as the party's walkers carry it: a beast or a fall marked on it is left off); skill: the life skill. Null stops. */
 export function setWorking(job) { const sheet = job?.sheet ? splitPet(job.sheet.endsWith('#down') ? job.sheet.slice(0, -5) : job.sheet)[0] : null;
   WORKING.now = job && sheet && WORK[job.skill] ? { sheet, skill: job.skill } : null; }
+
+/** Who of the party plays an instrument because the player asked them to (a performance): walk sheet -> instrument, or null. */
+export const PLAYING = { now: null, heard: -1e9, evening: false };
+export function setPlaying(list) { const own = (sheet) => splitPet(sheet.endsWith('#down') ? sheet.slice(0, -5) : sheet)[0]; PLAYING.now = list?.length ? new Map(list.filter((q) => q.sheet && INSTRUMENTS[q.k]).map((q) => [own(q.sheet), q.k])) : null; }

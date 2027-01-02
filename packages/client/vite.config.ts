@@ -185,6 +185,9 @@ function manualChunks(id: string) {
   }
   if (figure && /^(?:peoples|wardrobe|textured-hair)$/u.test(figure[2]!)) return "figure-peoples";
   if (figure && /^(?:menagerie|small|wilds|bugs|fowl|sea|shades|wyrms)$/u.test(figure[2]!)) return "figure-creatures";
+  // The walls and roofs of a town's houses grow with every setting: a chunk beside the town scene's, which went past
+  // its 500 KiB budget on 2027-01-02.
+  if (id.endsWith("/lib/hd2d/shell3d.js")) return "town-shells";
   // The company's windows (property, overview, units, hiring) open from the game menu only: a chunk of their own
   // rather than weight on GameSurface's budget.
   if (/\/components\/game\/(?:GameCompany\w*|CompanyUnitPanel|GameHiringBoard)\.tsx$/u.test(id)) return "game-company";

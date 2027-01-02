@@ -10,6 +10,7 @@ import { withLateChoices } from "../../lib/game-choice-utils";
 import { setUnarmedWorld } from "../../lib/unarmed-world";
 import { useTellings, useToldNames } from "../../hooks/use-tellings";
 import { personSheet } from "../../lib/person-sheet";
+import { usePartySongs } from "../../hooks/use-party-songs";
 import { inCompanyGear, withGear } from "../../lib/party-gear";
 import { memberClass } from "./menu/member-bars";
 import { parseMessageExtraRecord } from "../../lib/chat-message-extra";
@@ -10296,9 +10297,12 @@ function GameSurfaceComponent({
       const name = member.name.toLowerCase();
       const card = cards.find((each) => String(each.name).toLowerCase() === name);
       const stored = card?.marinara;
+      const bag = bags.filter((stack) =>
+        stack.holder ? stack.holder.toLowerCase() === name : member.id.startsWith("persona:"),
+      );
       const weapon = equippedWeapon(
         stored,
-        bags.filter((stack) => (stack.holder ? stack.holder.toLowerCase() === name : member.id.startsWith("persona:"))),
+        bag,
         peopleKit,
         classic ? { card: card as { class?: string } | undefined, tree: member.classicTree } : undefined,
         gameState === "combat",
@@ -10310,7 +10314,7 @@ function GameSurfaceComponent({
         card as Parameters<typeof cardLook>[1],
         gameWorld && worldAnimalPeople(gameWorld) ? "" : member.name,
       );
-      return { ...member, known, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
+      return { ...member, known, bag, ...(weapon ? { weapon } : {}), ...(beast ? { beast } : {}) };
     });
   }, [
     chatCharacterIds,
@@ -10432,10 +10436,11 @@ function GameSurfaceComponent({
       const chosen = own?.figure ?? worldAnimalFigure(own?.species);
       const plain = own && gameWorld ? worldPlainAnimal(gameWorld, own) : undefined;
       const look = withAnimal(withFigure(told[i]!, plain ? undefined : chosen, plain), member.name, animals);
-      return { ...member, look: inCompanyGear(look, meta, member.name) };
+      return { ...member, look: inCompanyGear(look, meta, member.name, member.bag) };
     });
   }, [animals, cardMembers, gameWorld, membersTold, chatMeta.gameCompanyColors, chatMeta.gameMemberGear]);
 
+  usePartySongs(partyMembers, chatMeta);
   companyNamesRef.current = [...partyMembers, ...gameReservesFromMetadata(chatMeta)].map(({ name }) => name);
 
   // The names a DM move can pick (GameDmTools): the party, and in a room the other players' characters.
@@ -16722,7 +16727,8 @@ function GameSurfaceComponent({
       const character = libraryCharacters.find((each) => each.id === reserve.id);
       const name = character?.name ?? reserve.name;
       const own = parsePartySprite(character?.partySprite)?.png;
-      if (own) return [reserve.id, withGear(own, inCompanyGear({}, chatMeta, name))];
+      const bag = inventoryItems.filter((stack) => stack.holder?.toLowerCase() === name.toLowerCase());
+      if (own) return [reserve.id, withGear(own, inCompanyGear({}, chatMeta, name, bag))];
       const known = lookTold(
         cardLook(
           character?.appearance?.trim() ||
@@ -16732,9 +16738,8 @@ function GameSurfaceComponent({
         ),
         tellingOf(name, true),
       );
-      const holds = (stack: GameInventoryStack) => stack.holder?.toLowerCase() === name.toLowerCase();
-      const weapon = equippedWeapon(reserve.card?.marinara, inventoryItems.filter(holds), peopleKit);
-      const look = companionLook(name, inCompanyGear(known, chatMeta, name), weapon, peopleKit);
+      const weapon = equippedWeapon(reserve.card?.marinara, bag, peopleKit);
+      const look = companionLook(name, inCompanyGear(known, chatMeta, name, bag), weapon, peopleKit);
       const { pack } = defaultPartySpriteArt(peopleKit, 1, import.meta.env.BASE_URL, name, look);
       return [reserve.id, pack.sheets[0]!.png];
     }),

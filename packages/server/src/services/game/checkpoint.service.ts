@@ -312,6 +312,8 @@ export const CHECKPOINT_GAME_METADATA_KEYS = [
   "gameLifeSkills",
   "gameSheetRest",
   "gameTavern",
+  "gameMusic",
+  "gameMemberSongs",
   "gameTalk",
   "gameTalks",
   "gameQuestFollowed",

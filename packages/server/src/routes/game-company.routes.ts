@@ -1,9 +1,10 @@
 import { createGameFriends } from "../services/game/game-friends.service.js";
 import { gameCalendarMonth } from "../services/game/game-calendar.service.js";
-import { GAME_ROMANCE_STAGES } from "@marinara-engine/shared";
+import { GAME_PERFORM_PLACES, GAME_ROMANCE_STAGES } from "@marinara-engine/shared";
 import { z } from "zod";
 import type { FastifyInstance } from "fastify";
 import { companyActionSchema, createGameCompany } from "../services/game/game-company.service.js";
+import { createGameMusic } from "../services/game/game-music.service.js";
 import { createGameTavern } from "../services/game/game-tavern.service.js";
 import { createGameWorldRules } from "../services/game/game-world-rules.service.js";
 import { createCompanyTalk } from "../services/game/company-talk.service.js";
@@ -199,6 +200,33 @@ export async function gameCompanyRoutes(app: FastifyInstance) {
       .strict()
       .parse(req.body);
     const result = await tavern.act(chatId, move);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  const music = createGameMusic(app.db);
+  app.get("/company/music", async (req, reply) => {
+    const { chatId } = z.object({ chatId: z.string().min(1) }).parse(req.query);
+    const result = await music.state(chatId);
+    return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
+  });
+  app.post("/company/music", async (req, reply) => {
+    const { chatId, move } = z
+      .object({
+        chatId: z.string().min(1),
+        move: z.discriminatedUnion("kind", [
+          z
+            .object({
+              kind: z.literal("perform"),
+              place: z.enum(GAME_PERFORM_PLACES),
+              names: z.array(z.string().min(1).max(200)).min(1).max(12),
+              song: z.string().trim().min(1).max(120).optional(),
+            })
+            .strict(),
+          z.object({ kind: z.literal("request"), song: z.string().trim().min(1).max(120) }).strict(),
+        ]),
+      })
+      .strict()
+      .parse(req.body);
+    const result = await music.act(chatId, move);
     return result instanceof GameRouteRefusal ? reply.status(result.status).send(result.body) : result;
   });
   app.post("/company/talk", async (req, reply) => {

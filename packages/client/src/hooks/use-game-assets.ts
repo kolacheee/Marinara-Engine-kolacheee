@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import type { GameSongUse } from "@marinara-engine/shared";
 import { api } from "../lib/api-client";
 import { encodeAssetPath } from "../components/game-assets/encode-asset-path";
 import { hostDeviceFileManagerMessage, HostDeviceFileManagerError, isHostDeviceBrowser } from "../lib/host-device";
@@ -37,6 +38,8 @@ export interface GameAssetEntry {
   ext: string;
   /** A generated clip's prompt, or another note kept for the file. */
   description?: string;
+  /** Which settings and places play it, for a song of the player's own. */
+  song?: GameSongUse;
 }
 
 export interface GameAssetManifest {
@@ -117,6 +120,15 @@ export function useDeleteGameAssetFolder() {
     mutationFn: ({ path, recursive }: { path: string; recursive?: boolean }) =>
       api.delete(`/game-assets/folders/${encodeAssetPath(path)}${recursive ? "?recursive=true" : ""}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: gameAssetKeys.all }),
+  });
+}
+
+/** Save which settings and places play a song of the player's own. */
+export function useSaveGameSong() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (song: GameSongUse & { path: string }) => api.put("/game-assets/song", song),
+    onSuccess: () => qc.invalidateQueries({ queryKey: gameAssetKeys.manifest() }),
   });
 }
 

@@ -11,6 +11,7 @@ import { PLAIN_POSE, POSES, POSE_NAMES, poseMove } from './poses.js';
 import './wardrobe.js';
 import './textured-hair.js';
 import './tools.js';
+import { INSTRUMENT_NAMES } from './instrument-names.ts';
 
 const { SLOT } = TAILOR, words = (s) => s.trim().split(/\s+/);
 
@@ -34,7 +35,9 @@ export const GEAR = {
   arms: words('sword dirk offdirk scimitar dao jian katana greatsword axe greataxe mace hammer club bat pipe baton shockbaton beamblade neonblade cleaver spear staff orbstaff banner bow crossbow pistol revolver raygun rifle hunting shotgun drumgun blaster scrapgun roundshield kiteshield riotshield'),
   hands: words('basket tome broom hoe mallet mug openbook lute rod briefcase tote wrench'),
 };
-const names = (kind) => Object.keys(TAILOR[kind.toUpperCase()]);
+const names = (kind) => Object.keys(TAILOR[kind.toUpperCase()]).filter((x) => !(kind === 'extra' && /^(play|work)[a-z]/.test(x)));   // (instruments and work tools come and go with what is being done)
+/** the instruments somebody may play: all but those that are furniture of a room */
+export const INSTRUMENT_LIST = Object.keys(INSTRUMENT_NAMES).filter((k) => !['grandpiano', 'djdeck'].includes(k));
 export const CLOTHES = { hair: names('hair'), beard: names('beard'), top: names('top'), bottom: names('bottom'), hat: names('hat'), extra: names('extra').filter((x) => !GEAR.arms.includes(x) && !GEAR.hands.includes(x)) };
 export { FACE_PARTS, IRISES };
 /** how they stand about; `armed` poses are for those with a weapon in the right hand */
@@ -68,7 +71,7 @@ export function cleanRecipe(x) {
   const col = {}; for (const k of COLOURS) { const h = x.col?.[k]; col[k] = typeof h === 'string' && HEX.test(h) ? h.toLowerCase() : PLAIN[k]; }
   const face = {}, F = x.face && typeof x.face === 'object' ? x.face : {}; for (const [k, list] of Object.entries(FACE_NAME)) if (FACE_PARTS[list].includes(F[k])) face[k] = F[k];
   for (const k in FACE_NUM) { const n = within(F[k], FACE_NUM[k]); if (n !== undefined) face[k] = n; } for (const k of FACE_COL) if (typeof F[k] === 'string' && HEX.test(F[k])) face[k] = F[k].toLowerCase(); face.lashes = F.lashes === true; if (FLUSH.includes(F.blush)) face.blush = F.blush;
-  const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, shape: x.kid !== true && (x.fem === true ? WOMEN : MEN).includes(x.shape) ? x.shape : null, race: typeof x.race === 'string' && Object.keys(PEOPLES).includes(x.race) ? x.race : null, parts, col, face, pose: POSE_NAMES.includes(x.pose) ? x.pose : PLAIN_POSE, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02), ...(x.gore === true ? { gore: true } : {}) };
+  const M = MEASURES; return { v: 1, fem: x.fem === true, kid: x.kid === true, bare: x.bare === true, shape: x.kid !== true && (x.fem === true ? WOMEN : MEN).includes(x.shape) ? x.shape : null, race: typeof x.race === 'string' && Object.keys(PEOPLES).includes(x.race) ? x.race : null, parts, col, face, pose: POSE_NAMES.includes(x.pose) ? x.pose : PLAIN_POSE, wide: within(x.wide, M.wide, 1), tall: within(x.tall, M.tall, 1), headK: within(x.headK, M.headK, 1.02), ...(x.gore === true ? { gore: true } : {}), ...(INSTRUMENT_LIST.includes(x.plays) ? { plays: x.plays } : {}) };
 }
 const PLAIN = { skin: '#efc39c', hair: '#3c2a24', tip: '#6a4a3a', top: '#546c86', trim: '#e0d8c8', bottom: '#4a4650', shoe: '#33303a', accent: '#c05a40', linen: '#ece6da', leather: '#4a3a32', wood: '#8a6440', metal: '#c0c6ce', horn: '#d8cbb0', fur: '#8a6a4c', inner: '#e8cdb8', glow: '#f0e0a0', dark: '#322a30', sash: '#9a3c3c' };
 
@@ -95,7 +98,7 @@ export function figureOf(recipe) {
   if (lower === 'kin:snakebody' && parts.some((x) => /^top:(bodice|jerkin)$/.test(x))) parts.push('kin:sash');
   parts.unshift(skull ?? (R.bare || placed(R.parts, 'ears') ? 'head:bare' : 'head'));
   const col = []; for (const k of COLOURS) col[SLOT[k]] = R.col[k]; const how = holds(parts), armed = parts.some((x) => GEAR.arms.includes(x.slice(6)) && x.startsWith('extra:')), basket = parts.includes('extra:basket');
-  return { parts, col, face: { form: 'oval', ...R.face }, kid: R.kid, fem: R.fem, shape: R.shape ?? undefined, skirted, legless, wide: R.wide, tall: R.tall, headK: R.headK, race: R.race ?? undefined, carry: basket, ...(armed ? { held: how, carry: true } : {}), planted: legless || lower === 'kin:horsebody' || lower === 'kin:spiderbody', pose: poseMove(canPose(R, R.pose) ? R.pose : PLAIN_POSE), also: POSES[R.pose]?.also ?? [], still: basket ? 'stillC' : legless ? 'still0' : 'still1' };
+  return { parts, col, face: { form: 'oval', ...R.face }, kid: R.kid, fem: R.fem, shape: R.shape ?? undefined, skirted, legless, wide: R.wide, tall: R.tall, headK: R.headK, race: R.race ?? undefined, plays: R.plays, carry: basket, ...(armed ? { held: how, carry: true } : {}), planted: legless || lower === 'kin:horsebody' || lower === 'kin:spiderbody', pose: poseMove(canPose(R, R.pose) ? R.pose : PLAIN_POSE), also: POSES[R.pose]?.also ?? [], still: basket ? 'stillC' : legless ? 'still0' : 'still1' };
 }
 /** The recipe of somebody the town or the party made. */
 export function recipeOf(who) { const col = {}; for (const k of COLOURS) if (who.col[SLOT[k]]) col[k] = who.col[SLOT[k]];

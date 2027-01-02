@@ -29,6 +29,28 @@ export interface Hd2dWhere {
   trade: string | null;
 }
 /** What the party's company has in a town. */
+/** Musicians in earshot of the party. */
+export interface Hd2dMusic {
+  id: string;
+  /** The setting's music and the instruments (folk3d/music.js). */
+  style: string;
+  act: string[];
+  seed: number;
+  /** How loud, 0 to 1, and from which side, -1 to 1. */
+  level: number;
+  pan: number;
+  indoors?: boolean;
+  /** They begin their tune now; otherwise the party comes in somewhere in the middle of it. */
+  fresh?: boolean;
+  /** Where they play, which says what songs of the player's own are theirs. `party`: somebody of the party does, by their place in it. */
+  place?: "street" | "tavern" | "stage" | "party";
+  party?: number;
+  /** One song over and over, with no made-up tunes between. */
+  only?: boolean;
+  /** The player's own songs among their tunes (user-songs.ts), once read. */
+  songs?: unknown[];
+}
+
 export interface Hd2dCompany {
   /** Buildings it owns: door key -> what it is and the crafting stations in it. */
   rooms: Iterable<
@@ -42,6 +64,8 @@ export interface Hd2dCompany {
         /** Customers served on its last day open, and hired hands: drawn inside at the tables and counter. */
         served?: number;
         hands?: number;
+        /** Live music there of an evening: one player, or a small band on its stage. */
+        music?: "player" | "stage";
         /** The company's own people working it: drawn at the counter (serve), the stove or bench (cook), or by the door (guard). */
         /** A bathhouse's bath rooms (game-business-baths.ts): drawn in its plan. */
         baths?: readonly string[];
@@ -156,6 +180,8 @@ export interface Hd2dTownOptions {
     /** Their work and what they are at just now (rounds.js). */
     job?: string;
     doing?: string;
+    /** A musician: the instrument they play (folk3d/instruments.js). */
+    plays?: string;
     /** How the drawn figure looks, in words: "a woman with black hair, in a blue kimono". */
     looks?: string;
     /** In a dead city (zombie towns): which survivor group the person is with, and how that group treats outsiders. */
@@ -172,6 +198,8 @@ export interface Hd2dTownOptions {
   /** Build mode changed: a piece picked, moved, turned or sold; null when it ends. */
   onBuild?: (state: Hd2dBuildState | null) => void;
   onWhere?: (where: Hd2dWhere) => void;
+  /** Who plays music near the party, a few times a second while anybody does, and once with nobody when it ends. */
+  onMusic?: (near: Hd2dMusic[]) => void;
   onReady?: () => void;
   onSave?: (at: { tcell: number; hour: number }) => void;
 }
@@ -251,6 +279,9 @@ export interface Hd2dBuildSave {
   rooms: Array<{ room: string; cells: number; paint: string | null; floor: string | null; wall: string | null; floorTint: string | null }>;
 }
 export interface Hd2dTownApi {
+  /** The party performs where it stands: who plays (by their place in the party) and what, with about `crowd` people coming
+   *  over to listen. Null ends it. False when it couldn't start. */
+  perform(players: ReadonlyArray<{ i: number; k: string }> | null, crowd?: number): boolean;
   build: {
     start(): boolean;
     turn(): boolean;

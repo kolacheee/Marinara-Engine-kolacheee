@@ -9,12 +9,13 @@ import { Solo } from './folk.js';
 import { figureOf, writeRecipe } from './recipe.js';
 import { POSES } from './poses.js';
 import { standIn } from './stand-in.js';
+import { atPlay, workOf } from './work.js';
 import { petSize, splitPet } from './pet.js';
 import { plainBeastOf } from '../../plain-beasts';
 
 const CELL = [120, 240], TURNS = { down: 0, left: -Math.PI / 2, right: Math.PI / 2, up: Math.PI }, TALLEST = 2.3;
 /** what a thumbnail looks at: the height of its middle and how much height it shows, in the person's own size; turn */
-const VIEWS = { pose: [.93, 2.1, .42], whole: [.98, 2.2, .35], face: [1.52, .4, .16], feature: [1.505, .27, .12], head: [1.56, .74, .45], token: [1.51, .52, .42], badge: [1.49, .4, .3], back: [1.1, 1.7, 2.5], bust: [1.3, 1.02, .4], card: [1.24, 1.16, .32], legs: [.5, 1.16, .5], hands: [1, 1.9, .7] };
+const VIEWS = { instrument: [.95, 1.9, .5], pose: [.93, 2.1, .42], whole: [.98, 2.2, .35], face: [1.52, .4, .16], feature: [1.505, .27, .12], head: [1.56, .74, .45], token: [1.51, .52, .42], badge: [1.49, .4, .3], back: [1.1, 1.7, 2.5], bust: [1.3, 1.02, .4], card: [1.24, 1.16, .32], legs: [.5, 1.16, .5], hands: [1, 1.9, .7] };
 
 export function studio() {
   const canvas = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); R.setPixelRatio(1); R.setClearColor(0, 0); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
@@ -31,9 +32,9 @@ export function studio() {
   return {
     get lost() { return gone; },
     /** a live person: draw(ctx, w, h, { dt, turn, speed, zoom 0..1 }) */
-    live(recipe) { const who = figureOf(recipe), fig = new Solo(who, { q: .7 }); let shut = false;
+    live(recipe, { plays = false } = {}) { const tune = plays && recipe.plays, who = tune ? atPlay(figureOf(recipe), recipe.plays) : figureOf(recipe), fig = new Solo(who, { q: .7 }); let shut = false; if (tune) fig.mover.keep(workOf('play:' + recipe.plays).doing);
       return { who, draw(to, w, h, { dt = 0, turn = 0, speed = 0, zoom = 0 } = {}) { if (shut || gone) return; const [m0, s0] = [1.02, TALLEST], [m1, s1] = frameOf(who, 'head'), k = zoom * zoom * (3 - 2 * zoom); fig.update(dt, speed); sized(w, h); aim(m0 + (m1 - m0) * k, s0 + (s1 - s0) * k, w, h, .13 - .06 * k); shoot(fig, turn, to, w, h); }, drop() { shut = true; fig.dispose(); } }; },
-    thumb(recipe, view, to, w, h) { if (gone) return; const who = figureOf(recipe), fig = new Solo(who, { q: .42 }), [mid, span, turn] = frameOf(who, view); if (view === 'pose') { fig.mover.t = POSES[recipe.pose]?.look ?? 0; fig.mover.fade = 1; } else fig.mover.pose = null; fig.update(0); sized(w, h); aim(mid, span, w, h, .08); shoot(fig, turn, to, w, h); fig.dispose(); },
+    thumb(recipe, view, to, w, h) { if (gone) return; const tune = view === 'instrument' && recipe.plays, who = tune ? atPlay(figureOf(recipe), recipe.plays) : figureOf(recipe), fig = new Solo(who, { q: .42 }), [mid, span, turn] = frameOf(who, view); if (view === 'pose') { fig.mover.t = POSES[recipe.pose]?.look ?? 0; fig.mover.fade = 1; } else fig.mover.pose = null; if (tune) { fig.mover.keep(workOf('play:' + recipe.plays).doing); fig.update(.6); } fig.update(0); sized(w, h); aim(mid, span, w, h, .08); shoot(fig, turn, to, w, h); fig.dispose(); },
     /** a party member's picture from their walk sheet, whoever they are made by, with their beast where all of them is seen; false for somebody's own drawing */
     async figure(sheet, view, to, w, h) { if (plainBeastOf(sheet)) return this.foe({ png: sheet }, to, w, h); const [png, name] = splitPet(sheet), cast = name && view === 'whole' ? await import('../../board3d/casting.js') : null; if (gone) return false; if (cast && name.startsWith('=')) return this.foe({ name: name.slice(1), id: name }, to, w, h); const f = standIn(png); if (!f) return false;
       const role = cast?.rolesFor({ pet: name }), pet = role && cast.bodyOf(role, .6); if (pet) { const s = petSize(pet, Math.min(1.5, role.long)); pet.root.scale.setScalar(s.k); f.root.position.x = -.16; pet.root.position.set(.36, 0, .35); pet.root.rotation.y = -.35; pet.update(.4, 0); S.add(pet.root); }

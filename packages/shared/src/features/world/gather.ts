@@ -9,6 +9,7 @@
 import type { CombatItemEffect } from "../../types/combat-encounter.js";
 import type { GameWorld } from "./game-world.js";
 import type { GameLifeSkill } from "../game-life-skills.js";
+import { worldInstrumentRecipes } from "./instruments.js";
 import { WORLD_KIT_RECIPE_BOOKS, WORLD_RECIPE_BOOK } from "./recipe-book.js";
 import { worldRegionBand } from "./spawns.js";
 import { worldGroundCells, worldGroundLooks, type WorldGroundLook, type WorldSeason } from "./overworld.js";
@@ -601,7 +602,17 @@ export function worldActsDigest(pending: WorldActsPending | null): string {
 /** Where a thing is made: at any campfire, or in a settlement, whose workshops have every other station. A company's
  *  own stations (game-company.ts) are what its people work at while the party is away. */
 export type WorldCraftStation =
-  "camp" | "town" | "forge" | "workbench" | "still" | "loom" | "stove" | "enchanting" | "tannery" | "dairy" | "smokehouse";
+  | "camp"
+  | "town"
+  | "forge"
+  | "workbench"
+  | "still"
+  | "loom"
+  | "stove"
+  | "enchanting"
+  | "tannery"
+  | "dairy"
+  | "smokehouse";
 
 export interface WorldRecipe {
   id: string;
@@ -629,7 +640,18 @@ export function worldRecipes(game: Pick<GameWorld, "kit">): WorldRecipe[] {
   const magic = worldHasMagic(game.kit);
   return everyRecipe(game).filter((recipe) => magic || recipe.skill !== "enchanting");
 }
-const everyRecipe = (game: Pick<GameWorld, "kit">): readonly WorldRecipe[] =>
+const everyRecipe = (game: Pick<GameWorld, "kit">): readonly WorldRecipe[] => {
+  const book = bookOf(game);
+  let all = withInstruments.get(book)?.get(game.kit.id);
+  if (!all) {
+    all = [...book, ...worldInstrumentRecipes(game.kit)];
+    withInstruments.set(book, (withInstruments.get(book) ?? new Map<string, WorldRecipe[]>()).set(game.kit.id, all));
+  }
+  return all;
+};
+/** The setting's own book with its instruments after it, by the book and the kit. */
+const withInstruments = new WeakMap<readonly WorldRecipe[], Map<string, WorldRecipe[]>>();
+const bookOf = (game: Pick<GameWorld, "kit">): readonly WorldRecipe[] =>
   WORLD_KIT_RECIPE_BOOKS[worldKitWordsFamily(game.kit) ?? ""] ??
   WORLD_RECIPE_BOOK[worldKitArtFamily(game.kit) ?? "fantasy"] ??
   WORLD_RECIPE_BOOK.fantasy!;

@@ -1,5 +1,5 @@
 import type { ElementType } from "react";
-import { Music, Image, Volume2, Wind, Smile } from "lucide-react";
+import { Guitar, Music, Image, Volume2, Wind, Smile } from "lucide-react";
 
 /**
  * Map of category folder names to Lucide icons.
@@ -12,6 +12,7 @@ export const CATEGORY_ICONS: Record<string, ElementType> = {
   music: Music,
   sfx: Volume2,
   ambient: Wind,
+  songs: Guitar,
   sprites: Smile,
   backgrounds: Image,
 };
@@ -28,6 +29,7 @@ export const DEFAULT_DESCRIPTIONS: Record<string, string> = {
   music: "ui.gameAssets.defaultDescriptions.music",
   sfx: "ui.gameAssets.defaultDescriptions.sfx",
   ambient: "ui.gameAssets.defaultDescriptions.ambient",
+  songs: "ui.gameAssets.defaultDescriptions.songs",
   sprites: "ui.gameAssets.defaultDescriptions.sprites",
   backgrounds: "ui.gameAssets.defaultDescriptions.backgrounds",
 };

@@ -12,6 +12,7 @@ import {
 import { GAME_LIFE_SKILL_MAX, GAME_QUALITY_WORTH } from "../game-life-skills.js";
 import type { GameWorld } from "./game-world.js";
 import { worldDrawnSeason } from "./climate.js";
+import { WORLD_INSTRUMENT_RECIPE } from "./instruments.js";
 import { worldRichesAt } from "./riches.js";
 import { worldKitArtFamily } from "./art-family.js";
 import { COMPANY_ANIMAL_SPECS } from "../game-livestock.js";
@@ -506,12 +507,17 @@ export function worldTownRecipes(
   const worths = goodsToBeHad(game, recipes);
   const found = recipes.filter((recipe) => recipe.source === "town").sort((a, b) => a.id.localeCompare(b.id));
   const season = Math.floor(Math.max(0, day - 1) / TASTE_DAYS);
-  return seededPick(found, town.rank > 1 ? 3 : 2, (n) => worldGatherHash(game.seed, keyOf(townId), season, 211, n)).map(
-    (recipe) => ({
-      recipe,
-      price: Math.round((recipe.difficulty ?? 1) * 2 + (worths.get(recipe.output.item) ?? 1) * 4),
-    }),
-  );
+  const pick = (music: boolean, count: number, salt: number) =>
+    seededPick(
+      found.filter((recipe) => recipe.id.startsWith(WORLD_INSTRUMENT_RECIPE) === music),
+      count,
+      (n) => worldGatherHash(game.seed, keyOf(townId), season, salt, n),
+    );
+  // plans for instruments are sold beside the other recipes, or those would seldom be seen
+  return [...pick(false, town.rank > 1 ? 3 : 2, 211), ...pick(true, town.rank > 1 ? 2 : 1, 223)].map((recipe) => ({
+    recipe,
+    price: Math.round((recipe.difficulty ?? 1) * 2 + (worths.get(recipe.output.item) ?? 1) * 4),
+  }));
 }
 
 /** For the Game Master: what the party could still be taught, and how a lesson is handed over. */

@@ -73,6 +73,10 @@ class GameAudioManager {
   private musicVolume = 0.5;
   private sfxVolume = 0.5;
   private ambientVolume = 0.35;
+  /** How far the background music steps back for musicians playing in the scene, 0 to 1. */
+  private musicUnder = 0;
+  /** Where sound made in the game itself goes (the town's musicians), at the ambient volume. */
+  private liveGain: GainNode | null = null;
   private isMuted = false;
   private currentMusicTag: string | null = null;
   /** An Experience's own track in force (Capability API 1.345): while it is, the Engine's own choices
@@ -578,7 +582,7 @@ class GameAudioManager {
     }
     if (oldAudio) {
       oldAudio.setMuted(this.isMuted);
-      oldAudio.setVolume(this.musicVolume);
+      oldAudio.setVolume(this.heardMusicVolume());
     }
     this.nextMusicElement = newAudio;
 
@@ -591,7 +595,7 @@ class GameAudioManager {
         // Playback started — clear any pending retry
         this.pendingMusic = null;
         const steps = CROSSFADE_MS / 50;
-        const fadeStep = this.musicVolume / steps;
+        const fadeStep = this.heardMusicVolume() / steps;
         let step = 0;
 
         const interval = setInterval(() => {
@@ -604,10 +608,10 @@ class GameAudioManager {
 
           step++;
           newAudio.setMuted(this.isMuted);
-          newAudio.setVolume(Math.min(this.musicVolume, fadeStep * step));
+          newAudio.setVolume(Math.min(this.heardMusicVolume(), fadeStep * step));
           if (oldAudio) {
             oldAudio.setMuted(this.isMuted);
-            oldAudio.setVolume(Math.max(0, this.musicVolume - fadeStep * step));
+            oldAudio.setVolume(Math.max(0, this.heardMusicVolume() - fadeStep * step));
           }
 
           if (step >= steps) {
@@ -637,7 +641,7 @@ class GameAudioManager {
         this.currentMusicTag = tag;
         if (oldAudio) {
           oldAudio.setMuted(this.isMuted);
-          oldAudio.setVolume(this.musicVolume);
+          oldAudio.setVolume(this.heardMusicVolume());
         }
         this.ensureGestureListener();
       });
@@ -813,6 +817,7 @@ class GameAudioManager {
   /** Set global mute state. */
   setMuted(muted: boolean): void {
     this.isMuted = muted;
+    this.setLiveVolume();
     if (this.musicElement) {
       this.musicElement.setMuted(muted);
     }
@@ -834,13 +839,14 @@ class GameAudioManager {
 
   /** Set volume levels (0–1). */
   setVolumes(music: number, sfx: number, ambient: number): void {
-    this.musicVolume = Math.max(0, Math.min(1, music));
+    this.musicVolume = clampUnit(music);
     this.sfxVolume = Math.max(0, Math.min(1, sfx));
     this.ambientVolume = Math.max(0, Math.min(1, ambient));
+    this.setLiveVolume();
     if (!this.isMuted) {
       if (!this.fadeInterval || !this.nextMusicElement) {
-        this.musicElement?.setVolume(this.musicVolume);
-        this.nextMusicElement?.setVolume(this.musicVolume);
+        this.musicElement?.setVolume(this.heardMusicVolume());
+        this.nextMusicElement?.setVolume(this.heardMusicVolume());
       }
       this.ambientElement?.setVolume(this.ambientVolume);
       this.nextAmbientElement?.setVolume(this.ambientVolume);
@@ -848,6 +854,38 @@ class GameAudioManager {
     for (const el of this.sfxPool) {
       this.setElementLayerVolume(el, this.sfxVolume);
     }
+  }
+
+  /** The output for sound the game makes itself, or null while nothing may be heard yet. */
+  liveOutput(): { context: AudioContext; output: AudioNode } | null {
+    if (!this.userHasInteracted) return null;
+    const context = this.getSfxAudioContext();
+    if (!context || context.state !== "running") return null;
+    if (!this.liveGain) {
+      this.liveGain = context.createGain();
+      this.liveGain.connect(context.destination);
+      this.setLiveVolume();
+    }
+    return { context, output: this.liveGain };
+  }
+
+  private setLiveVolume(): void {
+    if (this.liveGain) this.liveGain.gain.value = this.isMuted ? 0 : Math.min(1, this.ambientVolume * 1.4);
+  }
+
+  /** Musicians are playing close by: the background music goes down with their loudness, and comes back after. */
+  setMusicUnder(level: number): void {
+    const next = Math.round(clampUnit(level) * 20) / 20;
+    if (next === this.musicUnder) return;
+    this.musicUnder = next;
+    if (!this.isMuted && !(this.fadeInterval && this.nextMusicElement)) {
+      this.musicElement?.setVolume(this.heardMusicVolume());
+      this.nextMusicElement?.setVolume(this.heardMusicVolume());
+    }
+  }
+
+  private heardMusicVolume(): number {
+    return this.musicVolume * (1 - this.musicUnder * 0.85);
   }
 
   /** Set externally owned game audio without forcing it through Web Audio. */
@@ -890,6 +928,7 @@ class GameAudioManager {
         // Already closed or closing.
       });
     this.sfxAudioContext = null;
+    this.liveGain = null;
   }
 
   getState() {

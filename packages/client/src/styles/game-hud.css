@@ -939,7 +939,7 @@ li.gm-cardrow {
 .hd2d-build-bar {
   left: 0.75rem;
   right: 0.75rem;
-  bottom: 4.75rem;   /* above the party card and the key hints */
+  bottom: 4.75rem; /* above the party card and the key hints */
   display: flex;
   height: min(14rem, 38%);
 }
@@ -1037,7 +1037,9 @@ li.gm-cardrow {
   font-size: 0.8125rem;
   text-align: left;
   cursor: pointer;
-  transition: transform 0.12s, border-color 0.12s;
+  transition:
+    transform 0.12s,
+    border-color 0.12s;
 }
 .hd2d-build-card:hover:not(:disabled) {
   border-color: var(--gm-line);
@@ -1213,8 +1215,12 @@ li.gm-cardrow {
   bottom: calc(min(14rem, 38%) + 1.5rem);
 }
 @media (max-width: 40rem) {
-  .hd2d-build-tabs { width: 6rem; }
-  .hd2d-build-room { display: none; }
+  .hd2d-build-tabs {
+    width: 6rem;
+  }
+  .hd2d-build-room {
+    display: none;
+  }
 }
 .gm-doorcard.gm-roomspanel {
   top: 4.5rem;
@@ -1256,6 +1262,31 @@ li.gm-cardrow {
   overflow-y: auto;
   scrollbar-color: var(--gm-line-soft) transparent;
   scrollbar-width: thin;
+}
+.gm-music {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 40rem));
+  align-content: start;
+  justify-content: center;
+  gap: 0.75rem;
+  overflow-y: auto;
+}
+.gm-music > .gm-window {
+  max-height: none;
+}
+.gm-music__field {
+  display: grid;
+  gap: 0.25rem;
+}
+.gm-music__players {
+  display: grid;
+  gap: 0.125rem;
+}
+.gm-music__players > label {
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.625rem;
 }
 .gm-tavern__pick,
 .gm-tavern__dice,

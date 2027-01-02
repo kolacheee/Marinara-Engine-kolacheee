@@ -7,6 +7,7 @@ import './foes.js';
 import { TOOLS } from './pastimes.js';
 import { CYCLE } from './motion.js';
 import { inColours } from './colours.js';
+import { playing, withInstrument } from './instruments.js';
 import { makeKin, NEIGHBOURS, PEOPLES } from './peoples.js';
 import './animal-folk.js';
 import { unarmedWorld } from '../../unarmed-world';
@@ -34,10 +35,11 @@ function toned(list, tones, seed) { const homes = new Map(), all = tones.reduce(
   return list.map((p) => { const key = p.home ?? 'own' + p.seed, r = dice(p.seed * 31 + 11); if (!homes.has(key)) { let at = dice(seed * 977 + homes.size * 131)() * all, k = 0; while (k < SKINS.length - 1 && (at -= tones[k] ?? 0) >= 0) k++; homes.set(key, k); }
     const own = homes.get(key), by = r() < .25 ? (r() < .5 ? -1 : 1) : 0; return { ...p, skin: SKINS[Math.max(0, Math.min(SKINS.length - 1, own + by))] }; }); }
 
-/** list: [{ seed, kid, role, home }]. place() them between begin() and end(), each by its number in the list. */
+/** list: [{ seed, kid, role, home, plays: an instrument (instruments.js) }]. place() them between begin() and end(), each by its number in the list. */
 export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, tones } = {}) {
   if (tones?.length) list = toned(list, tones, seed);
-  const race = peopling(list, set, people, seed), all = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))).map((w, i) => (list[i].bath ? bathed(w, seed + i * 31) : w)), who = unarmedWorld() ? all.map(disarmed) : all, C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
+  const played = {}; for (const p of list) if (p.plays) { const d = playing(p.plays); for (const k of [d.tool, d.also]) if (k && !TOOLS[k]) played[k] = (played[k] ?? 0) + 1; }   // only the instruments somebody here plays are made
+  const race = peopling(list, set, people, seed), all = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))).map((w, i) => (list[i].bath ? bathed(w, seed + i * 31) : list[i].plays ? withInstrument(w, list[i].plays) : w)), who = unarmedWorld() ? all.map(disarmed) : all, C = new Crowd(who, { q, tools: { ...(tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS), ...played } }), n = who.length;
   const x = new Float32Array(n).fill(NaN), z = new Float32Array(n), turn = new Float32Array(n), step = new Float32Array(n), go = new Float32Array(n), pace = new Float32Array(n);
   const box = new THREE.Frustum(), M = new THREE.Matrix4(), at = new THREE.Sphere(new THREE.Vector3(), 1.6); let seen = null;
   who.forEach((_, i) => { turn[i] = list[i].turn ?? Math.sin(i * 7.3) * 1.3; step[i] = (i * .377) % 1; });

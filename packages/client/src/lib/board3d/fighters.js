@@ -8,6 +8,10 @@ import { bearing, lookOf, markOf, suits } from "./abilities.js";
 import { mountEffects } from "./effects.js";
 import { petSize } from "../hd2d/folk3d/pet.js";
 import { ATTACKS, MOVES } from "../hd2d/folk3d/motion.js";
+import { Solo } from "../hd2d/folk3d/folk.js";
+import { atPlay, workOf } from "../hd2d/folk3d/work.js";
+import { flourish } from "../hd2d/town-music.ts";
+import { soloFor } from "../hd2d/folk3d/music.js";
 
 const { PI, sin, cos, min, max, hypot, atan2, sign } = Math,
   V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -262,7 +266,34 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
       f.span,
       JSON.stringify(f.who.look ?? ""),
     ].join("|");
+  /** A song: they play their instrument for it (their own, or one of their setting), as a figure of its own over theirs. */
+  const SONG = 2.6;
+  const plays = (o) => {
+    const who = o.body.who;
+    if (o.beast || !who?.parts || o.tune) return false;
+    const { style, k } = soloFor(who.set ?? o.f.who.kit, who.plays, o.f.who.name ?? o.id);
+    try {
+      const body = new Solo(atPlay(who, k), { q: low ? 0.35 : 0.5 });
+      body.root.scale.copy(o.body.root.scale);
+      body.root.position.copy(o.body.root.position);
+      body.mover.keep(workOf(`play:${k}`).doing);
+      o.turn.add(body.root);
+      o.body.root.visible = false;
+      o.tune = { body, left: SONG };
+      flourish(style, k, SONG, o.f.who.name);
+      return true;
+    } catch (e) {
+      console.error("[board3d] song", o.id, e);
+      return false;
+    }
+  };
+  const putAway = (o) => {
+    o.tune?.body.dispose();
+    o.tune = null;
+    o.body.root.visible = true;
+  };
   const drop = (o) => {
+    putAway(o);
     o.body.dispose();
     o.helmet?.removeFromParent();
     o.ring.material.dispose();
@@ -453,11 +484,12 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
               },
             }) || 0.6,
           el = L.el;
+        const song = !A.down && (L.music || (A.body.who?.plays && (b.spell || b.do === "help"))) && plays(A);
         let hit = A.beast ? hitOf(M) : (X?.hit ?? 0.35);
         if (!len) hit = 0.2;
         const land = (f) => later.push(f),
           tell = () => T && suffer(T, b, A, el, L),
-          done = (extra = 0) => ({ hit: hit + extra, end: max(len, hit + extra + 0.35) });
+          done = (extra = 0) => ({ hit: hit + extra, end: max(song ? SONG * 0.8 : 0, len, hit + extra + 0.35) });
         const magic =
           ["orb", "missile"].includes(L.what) ||
           ["nova", "blast", "mark", "pillar", "zap", "summon", "bless", "drain"].includes(L.fx);
@@ -903,6 +935,11 @@ export function mountFighters(root, { low = false, lift = 0.7, onChange, charge 
         }
         o.shade.scale.set(r * 0.78, r * 0.62, 1);
         o.shade.visible = !o.gone && !o.f.hidden;
+        if (o.tune) {
+          o.tune.left -= dt;
+          if (o.tune.left <= 0 || o.down || o.gone || speed > 0.05) putAway(o);
+          else o.tune.body.update(dt, 0);
+        }
         o.body.update?.(dt, speed);
         helmetOn(o);
       }

@@ -22,6 +22,7 @@ export const GAME_LIFE_SKILLS = Object.freeze([
   "tinkering",
   "research",
   "trading",
+  "performing",
   "enchanting",
 ] as const);
 export type GameLifeSkill = (typeof GAME_LIFE_SKILLS)[number];
@@ -276,6 +277,10 @@ const TRADES: ReadonlyArray<[GameLifeSkill, RegExp]> = [
   ["tinkering", /\b(?:tinker\w*|mechanic|engineer|technician|artificer|clockmaker|hacker|inventor)\b/iu],
   ["salvaging", /\b(?:salvag\w*|scavenger|scrapper|ragpicker|wrecker|thief|smuggler)\b/iu],
   ["trading", /\b(?:trad(?:er|ing)|merchant|pedd?ler|shopkeeper|broker|grocer|clerk)\b/iu],
+  [
+    "performing",
+    /\b(?:bard\w*|music\w*|minstrel|troubadour|sing(?:er|ers|ing)|fiddler|piper|drummer|guitarist|busker|entertainer|performer|skald)\b/iu,
+  ],
   ["enchanting", /\b(?:enchant\w*|wizard|mage|sorcer\w*|witch|runesmith|alchemist)\b/iu],
 ];
 

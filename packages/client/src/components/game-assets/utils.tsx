@@ -1,5 +1,5 @@
 import { File, FileAudio, FileImage, FileText } from "lucide-react";
-import { IMAGE_EXTS, AUDIO_EXTS, TEXT_EXTS } from "@marinara-engine/shared";
+import { IMAGE_EXTS, AUDIO_EXTS, GAME_SONGS_FOLDER, MIDI_EXTS, TEXT_EXTS } from "@marinara-engine/shared";
 import type { TreeNode } from "../../hooks/use-game-assets";
 
 export function isImage(ext?: string) {
@@ -8,6 +8,11 @@ export function isImage(ext?: string) {
 
 export function isAudio(ext?: string) {
   return AUDIO_EXTS.has(ext ?? "");
+}
+
+/** A song of the player's own, for the musicians of the 3D Overworld. */
+export function isSong(node: { path: string; ext?: string }) {
+  return node.path.startsWith(`${GAME_SONGS_FOLDER}/`) && (isAudio(node.ext) || MIDI_EXTS.has(node.ext ?? ""));
 }
 
 export function isEditableText(ext?: string) {
@@ -19,7 +24,7 @@ export function FileIcon({ ext, className, size }: { ext?: string; className?: s
   if (isImage(ext)) {
     return <FileImage className={className} size={size} />;
   }
-  if (isAudio(ext)) {
+  if (isAudio(ext) || MIDI_EXTS.has(ext ?? "")) {
     return <FileAudio className={className} size={size} />;
   }
   if (isEditableText(ext)) {

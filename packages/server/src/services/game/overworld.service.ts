@@ -255,6 +255,7 @@ import {
   shipsFromMetadata,
   shipsSynced,
   worldToolShopGoods,
+  worldInstrumentShopGoods,
   worldLandTax,
   worldLandTaxRate,
   worldWalkFromMetadata,
@@ -294,6 +295,7 @@ import {
   NIGHT_TOO_SOON,
 } from "./game-world-rules.service.js";
 import { parseMeta, updateLatestGameStateWithTrackerLocks, type StoredChatRecord } from "./game-chat-records.js";
+import { gameEveningMusic, GAME_PLAYER_UNNAMED } from "./game-music.service.js";
 import {
   gameHomeGatherCoins,
   gameHomeMoney,
@@ -859,6 +861,7 @@ export function createOverworld(db: DB) {
     let clock: GameTime | null = null;
     let roughNight = false;
     let levelUp: OverworldLevelUp = null;
+    let evening: { what: string; name: string; instrument: string } | null = null;
     const workers = recipe ? await overworldWorkers(chatId, meta) : [];
     const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
     const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
@@ -982,6 +985,12 @@ export function createOverworld(db: DB) {
             : `made camp and rested ${WORLD_CAMP_HOURS} h (a long rest)`;
       const time = (current.gameTime as GameTime) ?? createInitialTime();
       clock = addMinutes(time, minutes);
+      // At home or in camp, whoever has an instrument plays before the others turn in.
+      const music =
+        body.kind === "camp" && !ambush && !roughNight && (!lodging || lodging.home)
+          ? gameEveningMusic(current, next, crew.player || GAME_PLAYER_UNNAMED, time)
+          : null;
+      evening = music ? { what: music.line, ...music.lead } : null;
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
       // Set upon: the party's walk stops at the camp with the meeting on it, the way a roam's does.
       const walkNow = worldWalkFromMetadata(current);
@@ -1005,11 +1014,12 @@ export function createOverworld(db: DB) {
           gameActCount: Number(current.gameActCount ?? 0) + 1,
           gameTime: clock,
           gameActsPending: {
-            lines: [...pending.lines, line, ...(learnt?.lines ?? [])].slice(-60),
+            lines: [...pending.lines, ...(music ? [music.line] : []), line, ...(learnt?.lines ?? [])].slice(-60),
             ...(pending.notable || metWalk ? { notable: true } : {}),
           },
           ...(metWalk ? { gameWorldWalk: metWalk } : {}),
           ...learnt?.metadata,
+          ...music?.metadata,
         },
       };
     });
@@ -1083,6 +1093,7 @@ export function createOverworld(db: DB) {
       ...(restored ? { restored } : {}),
       ...(mended.length ? { mended } : {}),
       ...(supplied?.hungry ? { hungry: true } : {}),
+      ...(evening ? { evening: evening as { what: string; name: string; instrument: string } } : {}),
       ...(roughNight ? { rest: "none" as const } : supplied?.rest ? { rest: supplied.rest } : {}),
       supplies: supplied?.lines ?? [],
     };
@@ -1386,6 +1397,7 @@ export function createOverworld(db: DB) {
       ...(world.kit.shop ?? []),
       ...worldSupplyShopGoods(world.kit),
       ...worldToolShopGoods(world.kit),
+      ...worldInstrumentShopGoods(world.kit),
       ...worldVehicleShopGoods(world.kit),
       ...worldShipMendsGoods(world.kit),
     ].filter((thing) => !thing.service);
@@ -1513,6 +1525,19 @@ export function createOverworld(db: DB) {
       if (goods.some((each) => each.name === found.name)) continue;
       goods.push({
         supply: "tool",
+        name: found.name,
+        price: found.price,
+        said: worldHomeSaid(found.price, money.family),
+      });
+    }
+    // Instruments (instruments.ts, the owner 2027-01-02): what the setting's musicians play.
+    for (const instrument of worldInstrumentShopGoods(world.kit)) {
+      const found = priced(instrument.name);
+      if (!found || found.rank > rank) continue;
+      if (goods.some((each) => each.name === found.name)) continue;
+      goods.push({
+        supply: "ware",
+        trade: "music",
         name: found.name,
         price: found.price,
         said: worldHomeSaid(found.price, money.family),

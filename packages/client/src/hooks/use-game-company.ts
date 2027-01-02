@@ -2,6 +2,8 @@ import type {
   GameBondPair,
   GameFriendRow,
   GameGiftTaste,
+  GameMusicMove,
+  GameMusicView,
   GameRomanceStage,
   GameWorldCalendarMonth,
   StoryQuest,
@@ -313,6 +315,34 @@ export function useTavern(chatId: string) {
     onError: () => client.invalidateQueries({ queryKey }),
   });
   return { view: query.data, isError: query.isError, move };
+}
+
+/** Music in the town the party is in (shared game-music.ts): performing for tips, and tipping a band for a request. */
+export function useGameMusic(chatId: string) {
+  const queryKey = ["game-company", chatId, "music"];
+  const query = useQuery({
+    queryKey,
+    queryFn: () => api.get<GameMusicView>(`/game/roster/company/music?chatId=${encodeURIComponent(chatId)}`),
+    staleTime: 0,
+  });
+  const move = useMusicMove(chatId);
+  return { view: query.data, isError: query.isError, move };
+}
+export function useMusicMove(chatId: string) {
+  const client = useQueryClient();
+  const queryKey = ["game-company", chatId, "music"];
+  return useMutation({
+    mutationFn: (move: GameMusicMove) => api.post<GameMusicView>("/game/roster/company/music", { chatId, move }),
+    onSuccess: (view) => {
+      client.setQueryData(queryKey, view);
+      return Promise.all(
+        [["game-inventory", chatId], ["game-company", chatId], gameKeys.overworld(chatId), ["chats"]].map((key) =>
+          client.invalidateQueries({ queryKey: key }),
+        ),
+      );
+    },
+    onError: () => client.invalidateQueries({ queryKey }),
+  });
 }
 
 /** Sits the company down: the Engine picks who talks and about what, for the turn that says `said`. */
