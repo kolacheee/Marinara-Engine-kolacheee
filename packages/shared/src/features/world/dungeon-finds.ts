@@ -227,7 +227,9 @@ export function dungeonFinds(
   }
   const things = gameDungeonThings({ chests, doors }, madeDungeonState(input.metadata, madeDungeonKey(map)));
   // Step 4 (owner 2027-01-02): what the world's history left written here, in a desk, a shelf or a grave, one each.
-  const readers = (things.chests ?? []).filter((_, n) => ["desk", "shelf", "grave"].includes(picked[n]!.kind));
+  // (any other container where the floor has none of those: a letter in a chest still reads)
+  const all = things.chests ?? [], written = all.filter((_, n) => ["desk", "shelf", "grave"].includes(picked[n]!.kind));
+  const readers = [...written, ...all.filter((chest) => !written.includes(chest))];
   (input.lore ?? []).slice(0, readers.length).forEach((lore, i) => {
     const chest = readers[i]!;
     chest.lore = { title: lore.title, text: lore.text, ...(lore.place ? { place: lore.place } : {}) };

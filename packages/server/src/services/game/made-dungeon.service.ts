@@ -4,6 +4,7 @@ import {
   applyGameInventoryOps,
   applyGameInventoryTags,
   dungeonFinds,
+  dungeonLore,
   dungeonSetForHandMap,
   gameDungeonBeside,
   gameDungeonMapFromMetadata,
@@ -93,10 +94,11 @@ const DUNGEON_FORCE_SKILLS = ["Athletics", "Might", "Strength"];
  *  its smallest coin, and traps in lids where its rules can find them. Read before a map is made; `withFinds` then adds
  *  them to each new floor. */
 export async function dungeonFindsFor(db: DB, chatId: string, metadata: Record<string, unknown>) {
-  const [book, off, traps] = await Promise.all([
+  const [book, off, traps, world] = await Promise.all([
     loadGameInventoryItemBook(db, { chatId }, "game-master"),
     gameRulesetTurnsNativeItemsOff(db, metadata),
     gameTrapSkills(metadata),
+    loadGameWorld(db, chatId, metadata).catch(() => null),
   ]);
   const setup = metadata.gameSetupConfig as { genre?: unknown } | undefined;
   const kit = gameWorldKitFromMetadata(metadata);
@@ -110,8 +112,14 @@ export async function dungeonFindsFor(db: DB, chatId: string, metadata: Record<s
     // the sub-setting's condition (ivy in a zombie city, frost in a nuclear winter), drawn and told on every floor
     ...(kit?.variant && !map.hand ? { variant: kit.variant } : {}),
     // A ruleset that keeps the Engine's own items out has none of these names in its book: its finds are coin only.
-    ...dungeonFinds(map, { loot, coin, traps: traps.length > 0, items: !off, metadata: fresh }),
+    ...dungeonFinds(map, { loot, coin, traps: traps.length > 0, items: !off, metadata: fresh, lore: loreFor(map, fresh) }),
   });
+  // Written finds from the world's history go on the first floor of a place only, so a deep site does not repeat them.
+  function loreFor(map: GameDungeonMap, fresh: Record<string, unknown>) {
+    if (!world || !map.place || map.hand || (map.site ? map.site.level > 0 : (map.floor ?? 1) > 1)) return undefined;
+    const discovered = Array.isArray(fresh.gameDiscovered) ? (fresh.gameDiscovered as string[]) : [];
+    return dungeonLore(world, map.place, discovered, map.period);
+  }
 }
 
 /** The map drawn by hand of the place the Game Master names, for `[map:]`. */
@@ -205,6 +213,7 @@ export async function useMadeDungeonThing(
   let refused: string | null = null;
   let did: GameDungeonUse | null = null;
   let now: { map: GameDungeonMap; walk: GameDungeonWalk } | null = null;
+  let read: { title: string; text: string; place?: string } | null = null;
   const committed = await commitGameInventoryChange(db, chatId, (stacks, fresh) => {
     const same = { stacks, journal: [], value: null };
     const map = gameDungeonMapFromMetadata(fresh);
@@ -228,6 +237,9 @@ export async function useMadeDungeonThing(
     );
     did = use;
     if (!use?.ok || use.map === map) return same;
+    // A letter or map inside is read on the spot: a site it shows is one the party now knows of.
+    const lore = use.holds && thing.chest?.lore ? thing.chest.lore : undefined;
+    read = lore ?? null;
     const harm = use.trap ? trapHarm(fresh, use.trap) : null;
     if (harm) use.trap!.said = harm.said;
     let bag = stacks;
@@ -273,8 +285,9 @@ export async function useMadeDungeonThing(
     // An opened door is only told when it took a key: the Game Master's own opening it told itself.
     const line =
       use.holds || !forced
-        ? `${gameDungeonUseLine(use)}${picked ? ` They ${picked}.` : ""}${left.length ? ` They could not carry ${left.join(", ")}, which is left lying there.` : ""}`
+        ? `${gameDungeonUseLine(use)}${picked ? ` They ${picked}.` : ""}${left.length ? ` They could not carry ${left.join(", ")}, which is left lying there.` : ""}${lore ? ` They read the ${lore.title.charAt(0).toLowerCase()}${lore.title.slice(1)}. ${lore.text}` : ""}`
         : undefined;
+    const known = (fresh.gameDiscovered as string[] | undefined) ?? [];
     const walk: GameDungeonWalk = {
       ...(before ?? { map: map.id, from: map.at, to: map.at, minutes: 0, cells: 0 }),
       id: crypto.randomUUID(),
@@ -292,6 +305,7 @@ export async function useMadeDungeonThing(
         gameDungeonWalk: walk,
         ...madeDungeonPatch(fresh, use.map, map),
         ...(harm?.cards ? { gameCharacterCards: harm.cards } : {}),
+        ...(lore?.place && !known.includes(lore.place) ? { gameDiscovered: [...known, lore.place].slice(-400) } : {}),
       },
     };
   });
@@ -306,6 +320,7 @@ export async function useMadeDungeonThing(
     ...(use?.ok && use.key ? { key: use.key } : {}),
     ...(use?.ok && use.holds ? { holds: use.holds, ...(use.money ? { money: use.money } : {}) } : {}),
     ...(use?.ok && use.trap ? { trap: use.trap } : {}),
+    ...(read ? { lore: read as { title: string; text: string; place?: string } } : {}),
     ...(after ? after : {}),
   };
 }

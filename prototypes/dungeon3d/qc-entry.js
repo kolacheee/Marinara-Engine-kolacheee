@@ -32,7 +32,7 @@ if (Q.get('plan')) {
 let finds = [], doors = [];
 if (Q.get('finds') === '1') {
   const st = Q.get('setting') || 'high_fantasy', genre = st.replace(/_/g, ' ').replace(/^wuxia xianxia/, 'wuxia').replace(/^the 1920s/, '1920s').replace(/^space opera/, 'sci-fi').replace(/^post apocalyptic/, 'post-apocalyptic');
-  kept = { ...kept, place: 'qc', ...S.dungeonFinds({ ...kept, place: 'qc' }, { loot: S.WORLD_STARTER_KITS.find((k) => k.id === st)?.loot || S.worldLootWords(null, genre), coin: /space|cyber/.test(st) ? 'credit' : /post_apo/.test(st) ? 'cap' : /modern|1920/.test(st) ? 'dollar' : /wuxia/.test(st) ? 'copper cash' : 'copper', traps: true }) };
+  kept = { ...kept, place: 'qc', ...S.dungeonFinds({ ...kept, place: 'qc' }, { loot: S.WORLD_STARTER_KITS.find((k) => k.id === st)?.loot || S.worldLootWords(null, genre), coin: /space|cyber/.test(st) ? 'credit' : /post_apo/.test(st) ? 'cap' : /modern|1920/.test(st) ? 'dollar' : /wuxia/.test(st) ? 'copper cash' : 'copper', traps: true, lore: Q.has('lore') ? [{ title: 'Torn journal page', text: 'It tells of something that happened 40 years ago: the keep\'s lord walled up the lower cellars after the plague.' }, { title: 'Old letter with a map', text: 'A rough map on it marks Grey Barrow, to the north of this keep.', place: 'qc2' }] : undefined }) };
   finds = kept.chests || []; doors = kept.doors || [];
   if (kept.props !== undefined) map = S.dungeonFromGameDungeonMap(kept);
 }

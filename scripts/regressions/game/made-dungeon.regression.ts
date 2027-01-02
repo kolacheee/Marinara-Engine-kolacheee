@@ -231,6 +231,16 @@ assert.equal(dungeonSetForPlace({ name: "The Lucky Star", tags: ["saloon"] }, "j
   const sewer = { ...gameDungeonSiteMap({ setId: "dungeon_sewer", name: "Old sewer", siteSeed: 7007, id: "g4" }), place: "s1" };
   assert.ok(dungeonFinds(sewer, { loot, coin: "copper" }).doors?.length, "a carved sewer can shut a room");
 }
+// Step 4: a page from the world's history goes in a desk, shelf or grave, and is kept on the map the game saves.
+{
+  const letter = { title: "Old letter with a map", text: "A rough map on it marks Grey Barrow, to the north of Old keep.", place: "site9" };
+  const read = dungeonFinds(hall, { loot, coin: "copper", lore: [letter] });
+  const holder = read.chests!.find((chest) => chest.lore);
+  assert.ok(holder, "a reading find holds the letter");
+  assert.deepEqual(holder.lore, letter);
+  assert.ok(holder.empty || holder.holds.some((held) => held.item === letter.title), "the letter is among what it holds");
+  assert.deepEqual(gameDungeonMapSchema.parse({ ...hall, ...read }).chests!.find((chest) => chest.lore)!.lore, letter, "the saved map keeps it");
+}
 console.log("made-dungeon ok");
 
 // Whoever lives at a place stands on its map though its maker drew no spot for them, and nobody twice.

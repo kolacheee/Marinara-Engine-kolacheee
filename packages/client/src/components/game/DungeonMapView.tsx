@@ -950,6 +950,12 @@ export function DungeonMapView({
     if (found.length) toast.success(t("game.dungeon.thingHeld", { name, things: found.join(", ") }));
     else if (result.holds) toast.info(t("game.dungeon.thingEmpty", { name }));
     else if (result.key) toast.success(t("game.dungeon.thingKey", { name, key: result.key }));
+    // A letter or a map found inside is read at once; a site it marks now shows on the world map.
+    if (result.lore)
+      toast.info(result.lore.title, {
+        description: result.lore.place ? `${result.lore.text} ${t("game.dungeon.loreSiteShown")}` : result.lore.text,
+        duration: TRAP_TOLD_MS,
+      });
   };
   const openThingRef = useRef<typeof openThing | null>(null);
   openThingRef.current = openThing;

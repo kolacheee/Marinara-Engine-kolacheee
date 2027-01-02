@@ -1935,6 +1935,7 @@ export function useDungeonThing() {
         holds?: Array<{ item: string; count: number }>;
         money?: string;
         trap?: { what: string; dc: number; said?: string };
+        lore?: { title: string; text: string; place?: string };
         map?: GameDungeonMap;
         walk?: GameDungeonWalk;
       }>(`/game/${data.chatId}/map/use`, { map: data.map, thing: data.thing, ...(data.how ? { how: data.how } : {}) }),
