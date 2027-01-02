@@ -3752,6 +3752,9 @@ function GameSurfaceComponent({
   const startAfterSetupChatIdRef = useRef<string | null>(null);
   const startSessionGuardRef = useRef(false);
   const processedPartyChangeCommandsRef = useRef<Set<string>>(new Set());
+  /** How many the last reply brought into the party are still being written in: a fight of the same reply waits for
+   *  them (playtest N109, 2027-01-02: two sailors joined as raiders boarded, and the hero fought alone). */
+  const [joining, setJoining] = useState(0);
   /** Everybody in the party and in reserve, by name. */
   const companyNamesRef = useRef<string[]>([]);
   // One party card choice at a time: opening a second app dialog would close the first unanswered.
@@ -3862,8 +3865,15 @@ function GameSurfaceComponent({
           continue;
         }
         // mutateAsync: the callbacks passed to mutate() only fire for the last of several calls.
-        recruitPartyMember
-          .mutateAsync(variables)
+        const joined = recruitPartyMember.mutateAsync(variables);
+        setJoining((count) => count + 1);
+        // (never for long: a fight is not held up by a card that takes its time)
+        void Promise.race([joined, new Promise((resolve) => setTimeout(resolve, 45_000))])
+          .catch(() => {
+            // The chain below answers a failed one.
+          })
+          .then(() => setJoining((count) => count - 1));
+        joined
           .then(({ characterName: displayName, cardChoices }) => {
             if (!cardChoices?.length) return;
             // Several characters share this name (#7324). The player picks a card or keeps the game's
@@ -12176,7 +12186,7 @@ function GameSurfaceComponent({
       setCombatGenerationError(null);
       return;
     }
-    if (fightStyleOpen || (chatMeta.gameCombatAsk === true && gameRuleset.status === "loading")) return;
+    if (fightStyleOpen || joining > 0 || (chatMeta.gameCombatAsk === true && gameRuleset.status === "loading")) return;
     // Narrated: the fight starts as soon as the reply is in, over a battle's setup that was ready or
     // failed before the player chose it. One already on (a reload, a repeated tag) is not started again.
     if (fightsNarrated) {
@@ -12220,6 +12230,7 @@ function GameSurfaceComponent({
     generateCombatStateForMessage,
     inNarratedFight,
     isStreaming,
+    joining,
     latestAssistantMsg?.id,
     latestNarrationText,
     narrationDone,

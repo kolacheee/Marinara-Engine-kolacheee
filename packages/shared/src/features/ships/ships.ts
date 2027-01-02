@@ -6,6 +6,7 @@
 // Pure: everything here reads and writes plain records. The server keeps `gameShips` on the game's metadata in step
 // with the bags (`shipsSynced`) after every change to them.
 
+import { normalizeGameInventoryStacks } from "../../utils/game-inventory-stacks.js";
 import { shipUpgradeBonus, shipUpgradeWords } from "./upgrades.js";
 
 /** The families of ships a setting sails, each with four sizes of hull. */
@@ -351,8 +352,22 @@ export const shipNameClean = (name: unknown): string =>
 /** What the player and the Game Master call it: its own name, else its item. */
 export const shipCalled = (ship: Pick<GameShip, "name" | "item">): string => ship.name || ship.item;
 
-/** The ships in a game's metadata, as saved (a copy). */
+/** The ships in a game's metadata, in step with its bags: a ship the story put there is a ship from that reply on, and
+ *  not only once the Ships tab was opened (playtest N109, 2027-01-02: [vessels: ...] opened an ordinary fight, against
+ *  a wasp for the "Red Wasp"). */
 export function shipsFromMetadata(meta: Record<string, unknown> | null | undefined): GameShip[] {
+  const saved = shipsSaved(meta);
+  return meta?.gameWorldKit && Array.isArray(meta.gameInventory)
+    ? shipsSynced(
+        saved,
+        normalizeGameInventoryStacks(meta.gameInventory),
+        shipLineOf(meta.gameWorldKit as Parameters<typeof shipLineOf>[0]),
+      )
+    : saved;
+}
+
+/** The ships as the metadata has them (a copy). */
+export function shipsSaved(meta: Record<string, unknown> | null | undefined): GameShip[] {
   const raw = meta?.gameShips;
   if (!Array.isArray(raw)) return [];
   return raw
@@ -507,6 +522,7 @@ export function shipsContext(ships: readonly GameShip[]): string[] {
   if (lines.length)
     lines.push(
       "- The Engine keeps each ship's hull, guns and damage: tell them as written here, never other numbers, other guns or a hull table of your own. The Engine changes them in ship fights and repairs.",
+      '- When the story harms the company\'s ship outside a fight between ships (a reef, a mine, a storm, sabotage), write [ship: hit=light|heavy|wrecked down="drive, weapons, defence, sensors or life" name="its name"] in that reply. Wrecked leaves it crippled until repaired. Don\'t write the tag for harm that only nearly happened.',
     );
   // Fights between ships (fight.ts): the Engine plays them, so the Game Master names the ships instead of boarders.
   // Only games with a ship that can fight are told, so no other game's prompt changes.

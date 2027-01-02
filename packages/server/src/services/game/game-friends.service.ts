@@ -197,11 +197,11 @@ export function createGameFriends(db: DB) {
       const game = await read(chatId);
       if (!game) return NO_GAME;
       const person = game.people.find((each) => each.name === body.to);
-      if (!person) return new GameRouteRefusal(404, { error: "Nobody of that name is known." });
+      if (!person) return new GameRouteRefusal(404, { error: "Nobody with that name is known in this game." });
       if (game.meta.gameActiveState === "combat")
-        return new GameRouteRefusal(409, { error: "Not in the middle of a fight." });
+        return new GameRouteRefusal(409, { error: "You can't do this during a fight." });
       const why = giftRefused(game, person.name);
-      if (why) return new GameRouteRefusal(409, { error: "They can't be given anything now.", code: why });
+      if (why) return new GameRouteRefusal(409, { error: "This person can't be given anything right now.", code: why });
       const gathered = new Map<string, { kind: WorldGatherKind; rare: boolean }>(
         game.world
           ? [...worldGatherYields(game.world), ...worldSeasonCrops(game.world)].flatMap(({ kind, item, rare }) => [
@@ -264,7 +264,7 @@ export function createGameFriends(db: DB) {
           value: { taste, kind, birthday },
         };
       });
-      return committed?.value ?? new GameRouteRefusal(409, { error: "That is no longer in the bags." });
+      return committed?.value ?? new GameRouteRefusal(409, { error: "That item is no longer in the party's bags." });
     },
     /** A step of a romance the player confirmed, or its end; and whether companions may pair off. */
     async romance(
@@ -278,17 +278,17 @@ export function createGameFriends(db: DB) {
         return { ok: true };
       }
       const person = game.people.find((each) => each.name === body.with);
-      if (!person) return new GameRouteRefusal(404, { error: "Nobody of that name is known." });
+      if (!person) return new GameRouteRefusal(404, { error: "Nobody with that name is known in this game." });
       const now = game.book[key(person.name)]?.romance;
       if (body.step !== "end") {
         if (person.never || minors(game).has(key(person.name)))
           return new GameRouteRefusal(409, { error: "That can't be." });
         if (body.step === "only" ? !now : false)
-          return new GameRouteRefusal(409, { error: "Nothing is between you yet." });
+          return new GameRouteRefusal(409, { error: "You don't have a relationship with this person yet." });
         const next = gameRomanceNext(game.book[key(person.name)], person.value, game.day);
         if (GAME_ROMANCE_STAGES.some((stage) => stage === body.step) && (next?.stage !== body.step || !next.ready))
-          return new GameRouteRefusal(409, { error: "It is too soon for that." });
-      } else if (!now) return new GameRouteRefusal(409, { error: "Nothing is between you." });
+          return new GameRouteRefusal(409, { error: "It is too soon for the next step in this relationship." });
+      } else if (!now) return new GameRouteRefusal(409, { error: "You don't have a relationship with this person." });
       const others = game.people.filter((each) => each.romance && each.name !== person.name).map((each) => each.name);
       await chats.patchMetadata(chatId, (current) => {
         const book = gameFriendBook(current);

@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import {
   shipRooms,
   shipAboard,
+  shipToldDamage,
+  shipAfterToldDamage,
   shipLodgingRoom,
   companyHomeShip,
   shipLifeFromMetadata,
@@ -59,6 +61,7 @@ import {
   parseWorldKit,
   shipCanCross,
   shipHullFromName,
+  shipsFromMetadata,
   shipLineOf,
   shipMeansNames,
   shipSellDays,
@@ -98,6 +101,14 @@ assert.equal(shipHullFromName("Pirate frigate", "sail")?.label, "Frigate");
 assert.equal(shipHullFromName("Courier ship", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Courier", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Lander", "space")?.label, "Shuttle");
+// A ship the story put into the bags is the company's from then on, before anybody opens the Ships tab.
+assert.deepEqual(
+  shipsFromMetadata({
+    gameWorldKit: { id: "space_opera" },
+    gameInventory: [{ name: "Light freighter Lantern Moth", quantity: 1 }],
+  }).map((ship) => [ship.item, ship.hullClass]),
+  [["Light freighter Lantern Moth", "space.freighter"]],
+);
 assert.equal(shipHullFromName("Salvage tug Marrow", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Patrol boat", "motor")?.label, "Patrol boat");
 assert.equal(shipHullFromName("Ship's deed", "sail")?.label, "Brig");
@@ -886,6 +897,37 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   const traded = { ...sloop, trader: true };
   assert.deepEqual(shipMeansNames([traded]), [], "the party can't sail in a ship away with the trade");
   assert.equal(companyHomeShip({ gameShips: [traded] }), undefined, "nobody lives aboard a ship sailing for the trade");
+}
+
+{
+  // harm the story does to the ship outside a ship fight (combat thread's space game, 2027-01-02)
+  const moth = {
+    id: "lm",
+    item: "Light freighter",
+    name: "Lantern Moth",
+    hullClass: "space.cutter",
+    hull: 1,
+  } as GameShip;
+  moth.hull = shipMaxHull(moth);
+  const event =
+    '[world: event="A drifting mine struck the Lantern Moth amidships above Vedrassa, wrecking her engines and jump drive. Everyone aboard survived." kind="catastrophe" place="Vedrassa"]';
+  const [wreck] = shipToldDamage(event, [moth]);
+  assert.equal(wreck?.hit, "wrecked", "an event that wrecks the ship's engines cripples it");
+  assert.equal(shipState(shipAfterToldDamage(moth, wreck!)), "crippled");
+  assert.deepEqual(shipMeansNames([shipAfterToldDamage(moth, wreck!)]), [], "a crippled ship flies nowhere");
+  assert.deepEqual(
+    shipToldDamage("The mine nearly wrecked the Lantern Moth, but it drifted past.", [moth]),
+    [],
+    "a near miss does nothing",
+  );
+  assert.deepEqual(shipToldDamage("They toast the Lantern Moth's good luck.", [moth]), []);
+  const [tagged] = shipToldDamage('Rocks scrape the keel. [ship: hit=heavy down="sensors"]', [moth]);
+  assert.equal(tagged?.hit, "heavy");
+  const holed = shipAfterToldDamage(moth, tagged!);
+  assert.ok(
+    holed.hull < moth.hull && holed.hull > 0 && holed.down?.includes("sensors"),
+    "a heavy hit takes half and the named system",
+  );
 }
 
 console.log("ships regression passed");

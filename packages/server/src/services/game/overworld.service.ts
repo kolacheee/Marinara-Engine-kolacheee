@@ -731,7 +731,7 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    if (!stood) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     // ("Rest at home" was offered beside a clay pit an hour out: Pathfinder playtest N53, 2026-12-31)
     const inTown =
       !out &&
@@ -749,12 +749,12 @@ export function createOverworld(db: DB) {
       return new GameRouteRefusal(409, {
         error: worldRecipePlans([recipe], carried, worldRecipesResearched(meta)).length
           ? `The recipe for ${recipe.output.item} has to be researched at a study desk before anyone can make it.`
-          : `The party has yet to find the recipe for ${recipe.output.item}.`,
+          : `The party hasn't found the recipe for ${recipe.output.item} yet.`,
       });
     }
     const station = body.kind === "camp" ? "camp" : recipe!.station;
     if (station !== "camp" && !inTown)
-      return new GameRouteRefusal(409, { error: "That needs a workshop in a settlement." });
+      return new GameRouteRefusal(409, { error: "Crafting this needs a workshop in a settlement." });
     const workshop =
       station !== "camp"
         ? await overworldWorkshop(chatId, meta, world, station, (meta.gameTime as GameTime) ?? createInitialTime())
@@ -782,7 +782,7 @@ export function createOverworld(db: DB) {
     // Where a settlement has no rooms to let, or the party is at a mine or a ruin beside it, it camps as in the wild.
     // (MRPG playtest N85 and Sonnet Old-School playtest, 2027-01-01: told to camp in the wild, out in the wild)
     if (body.kind === "camp" && inTown && world.kit.scale !== "sector" && !lodging && body.rooms)
-      return new GameRouteRefusal(409, { error: "There are no rooms to be had here." });
+      return new GameRouteRefusal(409, { error: "There are no rooms for rent here." });
     // A night that would give nobody anything back is not paid for.
     const nowMinutes = gameTimeMinutes((meta.gameTime as GameTime | undefined) ?? createInitialTime());
     const sinceMidnight = nowMinutes % 1440;
@@ -962,7 +962,7 @@ export function createOverworld(db: DB) {
           rollDieSecurely,
         );
         if (outcome.results.some((result) => !result.ok)) {
-          refused = `Not enough to make ${recipe.output.item}.`;
+          refused = `The party doesn't have enough materials to make ${recipe.output.item}.`;
           return { stacks: untouched, journal: [], value: null };
         }
         next = outcome.stacks;
@@ -1094,19 +1094,19 @@ export function createOverworld(db: DB) {
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
-    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    if (!stood) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     const stoneTown = stone.town ? world.world.places.find((each) => each.id === stone.town) : undefined;
     const reach = stone.town ? worldPlaceReach(stoneTown ?? {}) : WORLD_WAYSTONE_REACH;
     const near = (p: { x: number; y: number }) => Math.hypot(p.x - stone.at.x, p.y - stone.at.y) <= reach;
     const from = body.at;
     if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
-      return new GameRouteRefusal(409, { error: "The party is too far from it." });
+      return new GameRouteRefusal(409, { error: "The party is too far from the waystone." });
     const words = worldWaystoneWords(world)!;
     const attunedBefore = (meta.gameWaystones as string[] | undefined) ?? [];
     const attuned = stone.known || attunedBefore.includes(stone.id) ? attunedBefore : [...attunedBefore, stone.id];
     const dest = body.to ? worldWaystonesOpen(world, attuned).find((each) => each.id === body.to) : undefined;
     if (body.to && !dest)
-      return new GameRouteRefusal(409, { error: "That waystone is not on the party's network yet." });
+      return new GameRouteRefusal(409, { error: "The party hasn't attuned to that waystone yet." });
     if (dest && dest.id === stone.id) return new GameRouteRefusal(400, { error: "The party is already there." });
     const nearest = (at: { x: number; y: number }) =>
       world.world.places
@@ -1149,7 +1149,7 @@ export function createOverworld(db: DB) {
         const fromId = walk?.from ?? here ?? nearest(stone.at);
         const toId = dest.town ?? nearest(dest.at);
         if (!fromId || !toId) {
-          refused = "The party is nowhere on the map.";
+          refused = "Couldn't find the party on the map. Reload the game and try again.";
           return { stacks, journal: [], value: null };
         }
         walked = {
@@ -1225,13 +1225,13 @@ export function createOverworld(db: DB) {
     body: { line: string; to: string },
   ) {
     const line = worldTransportLines(world).find((each) => each.id === body.line);
-    if (!line) return new GameRouteRefusal(404, { error: "There is no such line here." });
+    if (!line) return new GameRouteRefusal(404, { error: "That line doesn't stop here." });
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const town = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? town?.at;
     if (!town || !stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town))
-      return new GameRouteRefusal(409, { error: "Book it in town." });
+      return new GameRouteRefusal(409, { error: "Book this trip in a town." });
     if (!line.offices.includes(town.id))
       return new GameRouteRefusal(409, { error: `The ${line.word} has no office in ${town.name}.` });
     const route = worldTransportTrip(world, line, town.id, body.to);
@@ -2198,7 +2198,7 @@ export function createOverworld(db: DB) {
     const town = world.world.places.find((place) => place.id === job.town)!;
     const stood = walk?.at ?? stoodAt ?? (here ? world.world.places.find((each) => each.id === here)?.at : undefined);
     if (!stood || Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town))
-      return new GameRouteRefusal(409, { error: `Hand it in at ${town.name}.` });
+      return new GameRouteRefusal(409, { error: `Hand in this order at ${town.name}.` });
     const money = await gameHomeMoney(db, chatId);
     const earned = money ? await overworldOrderPay(chatId, meta, world, money.everyday, job) : 0;
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
@@ -2216,7 +2216,7 @@ export function createOverworld(db: DB) {
       const lots = order ? worldOrderStacks(stacks, order) : null;
       if (order ? !lots : overworldHeld(stacks)(job.item) < job.count) {
         refused =
-          order && !order.quality ? `The order wants ${wanted}, none of it crude.` : `The order wants ${wanted}.`;
+          order && !order.quality ? `The order needs ${wanted}, and none of it can be crude quality.` : `The order needs ${wanted}.`;
         return { stacks, journal: [], value: null };
       }
       const ops: Array<Parameters<typeof applyGameInventoryOps>[1][number]> = lots
@@ -2232,7 +2232,7 @@ export function createOverworld(db: DB) {
       }
       const outcome = applyGameInventoryOps(stacks, ops, undefined, book, rollDieSecurely);
       if (outcome.results.some((result) => !result.ok)) {
-        refused = `The order wants ${wanted}.`;
+        refused = `The order needs ${wanted}.`;
         return { stacks, journal: [], value: null };
       }
       const pending = (current.gameActsPending as WorldActsPending | undefined) ?? { lines: [] };
@@ -2473,7 +2473,7 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    if (!stood) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     const town = out
       ? undefined
       : world.world.places.find(
@@ -2569,7 +2569,7 @@ export function createOverworld(db: DB) {
     const town = world.world.places.find((place) => place.id === shift.town)!;
     const stood = walk?.at ?? stoodAt ?? town.at;
     if (Math.hypot(stood.x - town.at.x, stood.y - town.at.y) > worldPlaceReach(town))
-      return new GameRouteRefusal(409, { error: `Work is to be had in ${town.name}.` });
+      return new GameRouteRefusal(409, { error: `Go to ${town.name} to work this shift.` });
     const clock = (meta.gameTime as GameTime) ?? createInitialTime();
     if (clock.hour < 6 || clock.hour >= 17)
       return new GameRouteRefusal(409, { error: "Nobody takes on hands at this hour; come back in the morning." }); // loop panel r2: a shift across midnight let a second one start at once
@@ -2670,7 +2670,7 @@ export function createOverworld(db: DB) {
     body: { item: string; count: number },
   ) {
     const shop = await overworldSupplyShop(chatId, meta, world);
-    if (!shop) return new GameRouteRefusal(409, { error: "Buy supplies in a settlement." });
+    if (!shop) return new GameRouteRefusal(409, { error: "Supplies can only be bought in a settlement." });
     const good = shop.goods.find((each) => each.name.toLowerCase() === body.item.toLowerCase());
     if (!good) return new GameRouteRefusal(404, { error: `${shop.town.name} does not sell that.` });
     if (good.supply === "vehicle" || good.supply === "recipe") body = { ...body, count: 1 }; // one at a time
@@ -2784,7 +2784,7 @@ export function createOverworld(db: DB) {
     body: { item: string; count: number },
   ) {
     const shop = await overworldOnlineShop(chatId, meta, world);
-    if (!shop) return new GameRouteRefusal(409, { error: "There is no ordering online here." });
+    if (!shop) return new GameRouteRefusal(409, { error: "Online ordering isn't available here." });
     const good = shop.goods.find((each) => each.name.toLowerCase() === body.item.toLowerCase());
     if (!good) return new GameRouteRefusal(404, { error: "Nobody sells that online." });
     const owed = good.price * body.count + shop.fee;
@@ -2837,7 +2837,7 @@ export function createOverworld(db: DB) {
    *  from them, as from a shop. */
   async function overworldCollect(chatId: string, meta: Record<string, unknown>, world: GameWorld) {
     const shop = await overworldOnlineShop(chatId, meta, world);
-    if (!shop) return new GameRouteRefusal(409, { error: "No parcel waits here." });
+    if (!shop) return new GameRouteRefusal(409, { error: "No parcel is waiting for the party here." });
     const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
     const supplies = await overworldSupplyList(chatId, meta, world);
     const members = await overworldMembers(chatId, meta);
@@ -2883,7 +2883,7 @@ export function createOverworld(db: DB) {
       };
     });
     if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
-    if (!line) return new GameRouteRefusal(409, { error: "No parcel waits here." });
+    if (!line) return new GameRouteRefusal(409, { error: "No parcel is waiting for the party here." });
     const back = fed ? await starveGameRulesetParty(db, chatId, { fed: true }) : [];
     if (back.length)
       await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
@@ -2948,7 +2948,7 @@ export function createOverworld(db: DB) {
     body: { goods: string; count: number },
   ) {
     const counter = await overworldShopCounter(chatId, meta, world);
-    if (!counter) return new GameRouteRefusal(409, { error: "Sell goods in a settlement." });
+    if (!counter) return new GameRouteRefusal(409, { error: "Goods can only be sold in a settlement." });
     const { town, money, day, names } = counter;
     const crew = { player: await gameHomePlayerName(db, chatId), magic: worldHasMagic(world.kit) };
     const book = await loadGameInventoryItemBook(db, { chatId }, "game-master");
@@ -2962,13 +2962,13 @@ export function createOverworld(db: DB) {
       };
       const now = counter.read(stacks, current);
       const offer = now.offers.find((each) => each.kind === body.goods);
-      if (!offer) return no(`The shops of ${town.name} do not buy that.`);
+      if (!offer) return no(`The shops in ${town.name} don't buy that item.`);
       if (body.count > offer.held) return no(`The party has only ${offer.held} of those.`);
       if (body.count > now.left)
         return no(
           now.left
-            ? `The shops of ${town.name} take ${now.left} more pieces today.`
-            : `The shops of ${town.name} take no more from the party today.`,
+            ? `The shops in ${town.name} will buy ${now.left} more pieces today.`
+            : `The shops in ${town.name} won't buy anything more from the party today.`,
         );
       const earned = offer.prices[body.count - 1] ?? 0;
       if (earned < 1) return no("So few are not worth a coin; sell more of them together.");
@@ -3135,7 +3135,7 @@ export function createOverworld(db: DB) {
     const owners = body.owners?.length
       ? party.filter((name) => body.owners!.some((each) => each.toLowerCase() === name.toLowerCase()))
       : [party[0]!];
-    if (!owners.length) return new GameRouteRefusal(400, { error: "No one in the party by those names." });
+    if (!owners.length) return new GameRouteRefusal(400, { error: "Nobody in the party has those names." });
     const owner = owners.join(" and ");
     const owed = body.how === "bought" ? quote.price : quote.rent;
     const said = body.how === "bought" ? quote.priceSaid : quote.rentSaid;
@@ -3205,7 +3205,7 @@ export function createOverworld(db: DB) {
     const settlement = world.world.places.find((place) => place.id === id);
     if (!home || !settlement) return new GameRouteRefusal(400, { error: "The party has no such home here." });
     if (body.how === "left" && !worldHomeIsTenancy(home))
-      return new GameRouteRefusal(400, { error: "Only a rented home is given up." });
+      return new GameRouteRefusal(400, { error: "Only a rented home can be given up." });
     if (body.how === "sold" && worldHomeIsTenancy(home))
       return new GameRouteRefusal(400, { error: "A rented home is not theirs to sell." });
     let earned = 0;
@@ -3219,7 +3219,7 @@ export function createOverworld(db: DB) {
         : home.priceWords
           ? (gameHomeWorth(home.priceWords, money) ?? home.price)
           : home.price;
-      if (worth === undefined) return new GameRouteRefusal(400, { error: "Ask the Game Master to sell this one." });
+      if (worth === undefined) return new GameRouteRefusal(400, { error: "Ask the Game Master to sell this house." });
       earned = Math.round(worth * 0.8);
     }
     const said = money && earned ? worldHomeSaid(earned, money.family) : undefined;
@@ -3378,10 +3378,10 @@ export function createOverworld(db: DB) {
       return new GameRouteRefusal(409, {
         error:
           committed.value.reason === "worn"
-            ? "Take it off first."
+            ? "Unequip this item first."
             : committed.value.reason === "full"
-              ? "The house holds no more."
-              : "That is not here.",
+              ? "The house has no room for more items."
+              : "That item isn't here.",
       });
     }
     return { ok: true };
@@ -4110,7 +4110,7 @@ export function createOverworld(db: DB) {
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood || !place) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    if (!stood || !place) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     if (Math.hypot(path[0]!.x - stood.x, path[0]!.y - stood.y) > 3)
       return new GameRouteRefusal(409, { error: "The party has moved in the meantime. Try again." });
     const owned = overworldMeans(world, meta, await overworldSupplyList(chatId, meta, world));
@@ -4335,12 +4335,12 @@ export function createOverworld(db: DB) {
     const target = body.target;
     const spot = worldGatherNode(world, target);
     const node = spot && worldGatherNodeOn(world, spot, ((meta.gameTime as GameTime) ?? createInitialTime()).day);
-    if (!node) return new GameRouteRefusal(404, { error: "Nothing to gather there." });
+    if (!node) return new GameRouteRefusal(404, { error: "There is nothing to gather there." });
     const { here, walk, at: stoodAt } = await overworldPlace(chatId, meta, world);
     if (walk?.met) return new GameRouteRefusal(409, { error: "The party has met trouble; take a turn first." });
     const place = here ? world.world.places.find((each) => each.id === here) : undefined;
     const stood = walk?.at ?? stoodAt ?? place?.at;
-    if (!stood) return new GameRouteRefusal(400, { error: "The party is nowhere on the map." });
+    if (!stood) return new GameRouteRefusal(400, { error: "Couldn't find the party on the map. Reload the game and try again." });
     const near = (p: { x: number; y: number }) => Math.hypot(p.x - node.at.x, p.y - node.at.y) <= WORLD_GATHER_REACH;
     if (!near(stood) && !(from && near(from) && Math.hypot(from.x - stood.x, from.y - stood.y) <= 2))
       return new GameRouteRefusal(409, { error: "The party is too far away." });

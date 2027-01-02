@@ -114,6 +114,7 @@ import { collectGameHomeRent, gameHomePlayerName, gameMarketWithMakersWares } fr
 import { storySalesMetadata, storySoldGoods } from "../game/story-sales.js";
 import { storyCastMetadata } from "../game/story-cast.js";
 import { settleGameHomesToldInTurn } from "../game/game-homes-told.js";
+import { settleShipToldInTurn } from "../game/game-ships-told.js";
 import { gameCompanionNames } from "../game/game-loyalty.service.js";
 import { gameCalendarNotes } from "../game/game-calendar.service.js";
 import { storyNotesForGm, storyPlotOf } from "../game/company-talk.service.js";
@@ -163,6 +164,7 @@ import { applyMadeDungeonTags, madeDungeonNamed } from "../game/made-dungeon.ser
 import { loadGameWorld } from "../game/game-world.service.js";
 import {
   gameToldRemovals,
+  storyFoodLost,
   storyClockLag,
   storyClockStands,
   storyDayPartLag,
@@ -13227,6 +13229,8 @@ export function createGenerationRunner(
                   turnPresent = worldPresent(turnWorld, [...ledger, ...readWorldLedger([fullResponse])]);
                 }
               }
+              // Harm the story did to the company's ship outside a ship fight (ships/told.ts)
+              await settleShipToldInTurn(db, input.chatId, fullResponse, input.regenerateMessageId ?? null);
               // The days the Game Master's telling passed (not the walk's, already on the clock) move the
               // game's clock, on a new turn: a regeneration does not move it again.
               // ponytail: a regeneration that tells other days leaves the clock as the first telling set
@@ -13795,9 +13799,12 @@ export function createGenerationRunner(
                       : turnRestMinutes || turnRoomMinutes() || turnClockMinutes;
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
+          let eatLater: (() => Promise<void>) | undefined;
           let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
           // The hour this turn's clock reached, for a reply row the sheet save makes after the clock was saved.
           let turnRowTime: string | undefined;
+          // Whether the reply had its own row when the clock was saved (the clock save wrote the hour on it then).
+          let turnRowHadTime = false;
           const saveTurnClock = async (
             store: typeof chats,
             messageId: string,
@@ -13815,7 +13822,13 @@ export function createGenerationRunner(
               chatMode === "game" && !input.impersonate
                 ? {
                     ...((chatMeta.gameMap as { partyPosition?: unknown } | undefined)?.partyPosition !== undefined
-                      ? { mapAt: (chatMeta.gameMap as { partyPosition?: unknown }).partyPosition }
+                      ? {
+                          mapAt: (chatMeta.gameMap as { partyPosition?: unknown }).partyPosition,
+                          // (which map: two maps can share a cell or a node id)
+                          ...(typeof (chatMeta.gameMap as { id?: unknown }).id === "string"
+                            ? { mapId: (chatMeta.gameMap as { id: string }).id }
+                            : {}),
+                        }
                       : {}),
                     bondWeek: gameBondWeek(typeof clockDay === "number" && Number.isFinite(clockDay) ? clockDay : 1),
                   }
@@ -13937,6 +13950,7 @@ export function createGenerationRunner(
             // hour the turn began at (Sonnet space playtest, 2026-12-23: seventeen hours told, and the header stayed at
             // 22:32 over a town in daylight).
             const own = await state.getByChatAndMessage(input.chatId, messageId, swipeIndex);
+            turnRowHadTime = !!own;
             const latestRow = own ?? (tx ? await turnBase(tx) : await state.getLatest(input.chatId));
             // A turn that only took its own minutes ([time:], or a talk's 15) makes no row of its own: it writes on the
             // reply's row, or on a row no earlier reply owns, and else only the clock moves (the header reads it).
@@ -13970,13 +13984,23 @@ export function createGenerationRunner(
                 ) ?? {};
               const before = await ownLive();
               await passGameInventoryTime(db, input.chatId, passed);
-              await createOverworld(db).overworldEatToldTime(input.chatId, passed, gameToldRemovals(fullResponse), {
+              const from = {
                 at: chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
                 place: (await turnBase())?.location,
                 ...(turnWorld && !input.regenerateMessageId
                   ? { road: worldRoadTold(turnWorld.world, fullResponse) }
                   : {}),
-              });
+              };
+              // Food told as lost is out of the bags first: those days were not eaten from it.
+              if (storyFoodLost(input.userMessage ?? "", fullResponse))
+                eatLater = () => createOverworld(db).overworldEatToldTime(input.chatId, passed, [], from);
+              else
+                await createOverworld(db).overworldEatToldTime(
+                  input.chatId,
+                  passed,
+                  gameToldRemovals(fullResponse),
+                  from,
+                );
               const after = await ownLive();
               if (!isDeepStrictEqual(before, after)) {
                 clockLive = { before, after };
@@ -14009,10 +14033,12 @@ export function createGenerationRunner(
               liveWithEdits && clockLive
                 ? addClockToRulesetLive(clockLive.before, liveWithEdits, clockLive.after)
                 : liveWithEdits;
-            if (!liveAfterTurn && rulesetClocksAfterTurn === undefined) return;
+            const rowNow =
+              turnRowTime !== undefined && !turnRowHadTime
+                ? await state.getByChatAndMessage(input.chatId, messageId, swipeIndex)
+                : undefined;
+            if (!liveAfterTurn && rulesetClocksAfterTurn === undefined && !rowNow) return;
             // A row made here for the reply shows the hour its turn reached, not the one it was copied from.
-            const madeRow =
-              turnRowTime !== undefined && !(await state.getByChatAndMessage(input.chatId, messageId, swipeIndex));
             const patch = {
               ...(liveAfterTurn ? { rulesetLive: liveAfterTurn } : {}),
               ...(rulesetClocksAfterTurn !== undefined ? { rulesetClocks: rulesetClocksAfterTurn } : {}),
@@ -14024,17 +14050,25 @@ export function createGenerationRunner(
                 : ((input.regenerateMessageId && swipeIndex > 0
                     ? await state.getByChatAndMessage(input.chatId, messageId, swipeIndex - 1)
                     : null) ?? (await turnBase(tx)));
+            // (a row another save made meanwhile, such as the inventory's, still shows the copied hour unless a tool
+            // set one)
+            const madeRow =
+              turnRowTime !== undefined &&
+              !turnRowHadTime &&
+              (!rowNow || (rowNow as { time?: unknown }).time === (baseSnapshot as { time?: unknown } | null)?.time);
             const rowPatch =
-              madeRow && baseSnapshot
+              // (locks as the row being written has them: a tool may have copied a new lock onto it)
+              madeRow && (rowNow ?? baseSnapshot)
                 ? applyTrackerFieldLocksToGameStatePatch(
                     { ...patch, time: turnRowTime },
-                    parseGameStateRow(baseSnapshot as Record<string, unknown>),
+                    parseGameStateRow((rowNow ?? baseSnapshot) as Record<string, unknown>),
                   )
                 : madeRow
                   ? { ...patch, time: turnRowTime }
                   : patch;
+            if (!Object.keys(rowPatch).length) return;
             await state.updateByMessage(messageId, swipeIndex, input.chatId, rowPatch, undefined, { baseSnapshot });
-            const event = { type: "game_state_patch", data: patch };
+            const event = { type: "game_state_patch", data: rowPatch };
             if (tx) roomTrackerEvents.push(event);
             else sendSseEvent(reply, event);
             return patch;
@@ -15066,6 +15100,13 @@ export function createGenerationRunner(
             }
           }
 
+          if (eatLater) {
+            try {
+              await eatLater();
+            } catch (err) {
+              logger.error(err, "[generate] Could not count days without food for chat %s", input.chatId);
+            }
+          }
           // (once the reply's own finds are in the bags: the pack it found is the pack it ate)
           if (!roomGame && savedMsg?.id && chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse)) {
             try {
