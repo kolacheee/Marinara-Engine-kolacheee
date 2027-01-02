@@ -368,6 +368,19 @@ for (const input of WORLD_STARTER_KITS) {
     );
     town.people[0]!.habits = "keeps no test subjects, only samples in books";
     assert.equal(worldTownHeld(world, town).get(lab.id), undefined, "a lab the lore says holds none");
+    // a zombie lore played with another kit: its premise makes the lab hold an infected all the same
+    town.people[0]!.habits = "";
+    const zombieLore = {
+      ...world,
+      brief: { ...world.brief, premise: "Seattle two years after the zombie outbreak" },
+    } as GameWorld;
+    assert.equal(
+      worldTownHeld(zombieLore, town)
+        .get(lab.id)
+        ?.find((each) => each.hold === "cage")?.what,
+      "infected",
+      "a zombie premise in another kit",
+    );
   }
   const venn = capital.find((each) => each.name === "Dr. Ivo Venn")!;
   assert.equal(venn.role, "scientist of The Crown of Aldmark", `${what}: a job told apart makes the trade`);
