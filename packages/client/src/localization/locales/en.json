@@ -8146,6 +8146,7 @@
   "game.menu.effectsNone": "None.",
   "game.menu.equipped": "Equipped",
   "game.menu.equippedNone": "Nothing equipped.",
+  "game.menu.forecast": "Forecast on arrival: {{weather}}",
   "game.menu.fullSheet": "Full character sheet",
   "game.menu.hiringWhere": "You can hire people inside a settlement.",
   "game.menu.inWords": "Who they are",
