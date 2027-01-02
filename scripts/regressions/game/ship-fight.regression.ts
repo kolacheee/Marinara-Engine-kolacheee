@@ -78,6 +78,7 @@ try {
   const fought = (after.gameShipFight as { fight: { ships: Array<{ id: string; hull: number }> } }).fight;
   assert.equal(ship.hull, fought.ships.find((each) => each.id === "brig")!.hull, "no regen after the fight");
   const lines = (after.gameActsPending as { lines: string[] }).lines;
+  assert.equal((after.gameShipLog as Record<string, unknown[]>).brig!.length, 1, "the fight goes into the ship's log");
   assert.equal(lines.length, 1, lines.join(" | "));
   if (outcome!.kind === "won") {
     assert.ok(
@@ -115,6 +116,15 @@ try {
 
   await fights.act(chatId, { action: "close" });
   assert.equal(await gameFightOn(db, chatId, await meta(chatId)), false);
+
+  {
+    const named = await game([brig]);
+    const { createGameShips: makeShips } =
+      await import("../../../packages/server/src/services/game/game-ships.service.js");
+    await makeShips(db).act(named, { action: "character", shipId: "brig", mascot: "a parrot called Cap" });
+    const seen = (await makeShips(db).view(named)) as { ships: Array<{ character: { mascot: string } }> };
+    assert.equal(seen.ships[0]!.character.mascot, "a parrot called Cap", "the player names the ship's animal");
+  }
 
   // A chase comes first, once, before the first round.
   {

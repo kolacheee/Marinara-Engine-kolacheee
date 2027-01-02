@@ -51,6 +51,11 @@ import {
   shipMutinyFromMetadata,
   shipRefusers,
   SHIP_ANSWERS,
+  SHIP_CHARACTER_MAX,
+  shipCharacterOf,
+  shipFigureheadWord,
+  shipLogFromMetadata,
+  shipLogWith,
   shipCargoTaken,
   shipContractOffers,
   shipContractPay,
@@ -123,6 +128,15 @@ export const shipActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("contract"), id: z.string().min(1).max(200) }).strict(),
   z.object({ action: z.literal("deliver"), id: z.string().min(1).max(200) }).strict(),
   z.object({ action: z.literal("drop"), id: z.string().min(1).max(200) }).strict(),
+  // the ship as a character (ships/character.ts): its figurehead or AI, and its animal
+  z
+    .object({
+      action: z.literal("character"),
+      shipId: z.string().min(1).max(120),
+      figurehead: z.string().max(SHIP_CHARACTER_MAX).optional(),
+      mascot: z.string().max(SHIP_CHARACTER_MAX).optional(),
+    })
+    .strict(),
   // the watches the crew stand (ships/watches.ts)
   z.object({ action: z.literal("watches"), count: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict(),
   // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
@@ -307,6 +321,9 @@ export function createGameShips(db: DB) {
                 : { refused: plan.reason }),
             };
           }),
+          character: shipCharacterOf(ship),
+          figureheadWord: shipFigureheadWord(hull.line),
+          log: (shipLogFromMetadata(meta)[ship.id] ?? []).slice(-10),
           mends,
           mendsHeld: stacks
             .filter((stack) => gameInventoryNameKey(stack.name) === gameInventoryNameKey(mends))
@@ -364,6 +381,17 @@ export function createGameShips(db: DB) {
         gameShips: shipsFromMetadata(current).map((each) => (each.id === ship.id ? { ...each, name } : each)),
       }));
       return { saved: true, name };
+    }
+    if (action.action === "character") {
+      const character = {
+        ...ship.character,
+        ...(action.figurehead !== undefined ? { figurehead: action.figurehead.trim() } : {}),
+        ...(action.mascot !== undefined ? { mascot: action.mascot.trim() } : {}),
+      };
+      await chats.patchMetadata(chatId, (current) => ({
+        gameShips: shipsFromMetadata(current).map((each) => (each.id === ship.id ? { ...each, character } : each)),
+      }));
+      return { saved: true, character: shipCharacterOf({ ...ship, character }) };
     }
     if (action.action === "room") {
       let layout = ship.layout;
@@ -827,6 +855,16 @@ export function createGameShips(db: DB) {
         value: null,
         metadata: {
           gameShipContracts: shipContractsFromMetadata(current).filter((each) => each.id !== one.id),
+          ...(companyHomeShip(current)
+            ? {
+                gameShipLog: shipLogWith(
+                  shipLogFromMetadata(current),
+                  companyHomeShip(current)!.id,
+                  dayOf(current),
+                  line.charAt(0).toUpperCase() + line.slice(1),
+                ),
+              }
+            : {}),
           gameActsPending: { ...before, lines: [...before.lines, line].slice(-60) },
         },
       };
@@ -928,6 +966,16 @@ export function createGameShips(db: DB) {
         metadata: {
           gameLoyalty: done.book,
           gameShipMutiny: done.held,
+          ...(companyHomeShip(current) && (answered === "brig" || answered === "punish" || answered === "leave")
+            ? {
+                gameShipLog: shipLogWith(
+                  shipLogFromMetadata(current),
+                  companyHomeShip(current)!.id,
+                  day,
+                  `The captain ${done.line}.`,
+                ),
+              }
+            : {}),
           gameActsPending: { ...pending, lines: [...pending.lines, done.line].slice(-60) },
         },
       };

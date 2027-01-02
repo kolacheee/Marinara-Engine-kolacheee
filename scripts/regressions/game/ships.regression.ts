@@ -807,4 +807,20 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   assert.equal(fight.ships.find((one) => one.side === "foe")!.range, "long", "the fight passed in is untouched");
 }
 
+{
+  // the ship as a character: a figurehead (an AI in space) and an animal drawn per ship, the player's words first
+  const { shipCharacterOf, shipCharacterLine, shipLogWith } = await import("../../../packages/shared/src/index.js");
+  const star = { id: "st", item: "Cutter", name: "Kestrel Dawn", hullClass: "space.cutter", hull: 1 } as GameShip;
+  assert.match(shipCharacterOf(star).figurehead, /AI/, "a starship has an AI");
+  assert.deepEqual(shipCharacterOf(star), shipCharacterOf(star), "the same for the same ship");
+  assert.equal(
+    shipCharacterOf({ ...star, character: { mascot: "a fat cat called Jonesy" } }).mascot,
+    "a fat cat called Jonesy",
+  );
+  let book = {};
+  for (let n = 0; n < 40; n++) book = shipLogWith(book, "st", n, `entry ${n}`);
+  assert.equal((book as Record<string, unknown[]>).st!.length, 30, "the log keeps its last thirty entries");
+  assert.match(shipCharacterLine(star, book), /Kestrel Dawn has .* as its ship's AI.*day 39: entry 39/);
+}
+
 console.log("ships regression passed");

@@ -28,6 +28,7 @@ export function GameShips({ chatId }: { chatId: string }) {
           onYard={() => change.mutate({ action: "yard", shipId: ship.id })}
           onBuild={(upgrade) => change.mutate({ action: "build", shipId: ship.id, upgrade })}
           onBelow={() => setBelow(ship.id)}
+          onCharacter={(change_) => change.mutate({ action: "character", shipId: ship.id, ...change_ })}
           fighting={data.reason === "combat"}
         />
       ))}
@@ -243,6 +244,7 @@ function Ship({
   onYard,
   onBuild,
   onBelow,
+  onCharacter,
   fighting,
 }: {
   ship: GameShipView;
@@ -254,6 +256,7 @@ function Ship({
   onYard: () => void;
   onBuild: (upgrade: string) => void;
   onBelow: () => void;
+  onCharacter: (change: { figurehead?: string; mascot?: string }) => void;
   fighting: boolean;
 }) {
   const { t } = useTranslation();
@@ -292,6 +295,43 @@ function Ship({
         })}
       </p>
       <p className="gm-muted">{t("game.ships.noRegen")}</p>
+      {ship.character ? (
+        <>
+          <label className="gm-proprow">
+            <span>{t("game.ships.character.figurehead", { word: ship.figureheadWord })}</span>
+            <input
+              defaultValue={ship.character.figurehead}
+              maxLength={80}
+              disabled={busy}
+              onBlur={(event) =>
+                event.target.value.trim() !== ship.character!.figurehead &&
+                onCharacter({ figurehead: event.target.value })
+              }
+            />
+          </label>
+          <label className="gm-proprow">
+            <span>{t("game.ships.character.mascot")}</span>
+            <input
+              defaultValue={ship.character.mascot}
+              maxLength={80}
+              disabled={busy}
+              onBlur={(event) =>
+                event.target.value.trim() !== ship.character!.mascot && onCharacter({ mascot: event.target.value })
+              }
+            />
+          </label>
+        </>
+      ) : null}
+      {ship.log?.length ? (
+        <details>
+          <summary>{t("game.ships.character.log")}</summary>
+          <ol className="gm-muted">
+            {ship.log.map((entry, n) => (
+              <li key={n}>{t("game.ships.character.logEntry", { day: entry.day, text: entry.text })}</li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
       <p>
         <button type="button" className="gm-button is-small" onClick={onBelow}>
           {t("game.ships.below")}

@@ -23,6 +23,8 @@ import {
   shipsFromMetadata,
   shipsFromVesselsTag,
   shipRefusers,
+  shipLogFromMetadata,
+  shipLogWith,
   SHIP_CHASE_CHOICES,
   shipChase,
   shipChaseWeather,
@@ -362,6 +364,13 @@ export function createGameShipFight(db: DB) {
         metadata: {
           gameShips: ships,
           gameShipFight: { ...held, settled: true },
+          // the ship's log (ships/character.ts): what the crew will talk about
+          gameShipLog: shipLogWith(
+            shipLogFromMetadata(current),
+            held.shipId,
+            Math.floor((current.gameTime as { day?: number } | undefined)?.day ?? 0),
+            line.charAt(0).toUpperCase() + line.slice(1),
+          ),
           // the company's name, from whichever side of the law it sails (ships/notoriety.ts)
           gameShipNotoriety: shipNotorietyAfterFight(
             shipNotorietyOn(
@@ -409,7 +418,7 @@ export function shipOutcomeLine(
   dayFood: number | null,
 ): string {
   if (outcome.kind === "won")
-    return `won a fight at sea: ${outcome.prizes.map(name).join(", ")} struck and ${outcome.prizes.length > 1 ? "were" : "was"} taken as a prize, badly damaged (the ${called} keeps its own damage until repaired)`;
+    return `won a fight ${line === "space" ? "in space" : "at sea"}: ${outcome.prizes.map(name).join(", ")} struck and ${outcome.prizes.length > 1 ? "were" : "was"} taken as a prize, badly damaged (the ${called} keeps its own damage until repaired)`;
   if (outcome.kind === "foes-fled") return `drove off the ships that attacked the ${called}`;
   if (outcome.kind === "escaped") return `got the ${called} away from the ships that attacked it`;
   if (outcome.kind === "boarding")
