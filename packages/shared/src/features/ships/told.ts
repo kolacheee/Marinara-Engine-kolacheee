@@ -104,3 +104,20 @@ export function shipAfterToldDamage(ship: GameShip, damage: ShipToldDamage): Gam
   const down = [...new Set([...(ship.down ?? []), ...damage.down])];
   return { ...ship, hull: Math.min(ship.hull, hull), ...(down.length ? { down } : {}) };
 }
+
+/** Whether a reply tells the party took the ship it boarded: [ship: prize ...], or plain words that it is theirs. */
+export function shipPrizeTold(content: string, foe: string): boolean {
+  for (const match of content.matchAll(/\[ship:\s*([^\]]*)\]/gi)) if (/\bprize\b/i.test(match[1] ?? "")) return true;
+  const name = new RegExp(`\\b${escape(foe)}\\b`, "i");
+  return content
+    .replace(/\[[^\]]*\]/g, " ")
+    .split(/(?<=[.!?])\s+/)
+    .some(
+      (sentence) =>
+        name.test(sentence) &&
+        !HEDGED.test(sentence) &&
+        /\b(?:is (?:ours|yours|theirs)|taken as (?:a )?prize|claim(?:s|ed)? (?:her|it|the ship) as (?:a )?prize|strikes? (?:her|its) colou?rs|surrender(?:s|ed)|captured|seized)\b/i.test(
+          sentence,
+        ),
+    );
+}

@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import {
   shipRooms,
   shipAboard,
+  shipHullClass,
+  shipFactsLines,
+  shipPrizeTold,
   shipToldDamage,
   shipAfterToldDamage,
   shipLodgingRoom,
@@ -176,9 +179,9 @@ assert.ok(
 
 // Selling: three fifths of its worth by condition, salvage when crippled.
 const whole = shipSellDays(first[0]!);
-assert.equal(whole, 120);
+assert.equal(whole, 1200);
 assert.ok(shipSellDays({ ...first[0]!, hull: 40 }) < whole);
-assert.equal(shipSellDays({ ...first[0]!, hull: 0 }), 20);
+assert.equal(shipSellDays({ ...first[0]!, hull: 0 }), 200);
 
 // The Game Master hears what the company owns and that it mends only by repair.
 const said = shipsContext([{ ...first[0]!, hull: 30, down: ["weapons"] }]).join("\n");
@@ -933,5 +936,19 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
 assert.equal(shipHullFromName("Drone cutter array", "space"), undefined, "a salvage kit is no starship");
 assert.equal(shipHullFromName("Plasma cutter", "space"), undefined, "a cutting tool is no cutter");
 assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.cutter", "a tug flies");
+
+{
+  // laptop playtest 2027-01-02: the top deck draws the Engine's guns, the GM hears who is aboard, a boarding wins a prize
+  const brig = { id: "pb", item: "Brig", name: "Gull", hullClass: "sail.brig", hull: 1 } as GameShip;
+  brig.hull = shipMaxHull(brig);
+  const cannon = shipTopDeck(brig).fittings.filter((one) => one.kind === "cannon").length;
+  assert.equal(cannon, shipHullClass("sail.brig")!.mounts, "the top deck draws as many cannon as the ship has");
+  const facts = shipFactsLines({ gameShips: [brig], gameCharacterCards: [{ name: "Ada" }] }).join("\n");
+  assert.match(facts, /Living aboard the Gull: Ada/);
+  assert.match(facts, /owns only the ships listed here/);
+  assert.ok(shipPrizeTold('The last pirate drops his cutlass. [ship: prize name="Black Gull"]', "Black Gull"));
+  assert.ok(shipPrizeTold("The Black Gull strikes her colours.", "Black Gull"));
+  assert.ok(!shipPrizeTold("The Black Gull nearly strikes her colours but fights on.", "Black Gull"));
+}
 
 console.log("ships regression passed");

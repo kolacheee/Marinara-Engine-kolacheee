@@ -340,10 +340,9 @@ export function shipFightRound(
   // the party fires first on a faster helm, the foes first otherwise; both fire every round
   const partyFirst = partySpeed >= Math.max(...foes.map((ship) => speedOf(ship, false)));
   const partyBrace = orders.engineering === "brace" && manned(posts, "engineering");
-  const volley = () => {
-    if (!manned(posts, "guns") && !posts.length) return;
-    fire(party, target, orders.aim ?? "hull", partySkill("guns"), false);
-  };
+  // the ship's own hands serve the guns when nobody of the party is posted there, only worse (playtest 2027-01-02: a
+  // crew with nobody posted never fired a shot)
+  const volley = () => fire(party, target, orders.aim ?? "hull", partySkill("guns"), false);
   const theirVolleys = () => {
     for (const ship of foes) {
       if (ship.out) continue;
@@ -620,6 +619,8 @@ export interface GameShipFight {
   deckTurn?: string;
   /** Set once the chase before the first round is settled (chase.ts). */
   chased?: boolean;
+  /** Set once the ship the party boarded and won on deck has joined the company as a prize (told.ts). */
+  prized?: boolean;
 }
 
 export function gameShipFightFromMetadata(meta: Record<string, unknown>): GameShipFight | null {
