@@ -12,7 +12,7 @@ const spec = { seed: num('seed', 3), rank: num('rank', 1) }; if (q.get('basis'))
 const PARTY = { modern: 'modern_day', cyber: 'cyberpunk', space: 'space_opera', eastern: 'wuxia_xianxia', scrap: 'post_apocalyptic', twenties: 'the_1920s' };
 const api = await mountHd2dTown(document.getElementById('h'), { spec, hour: num('hour', 11), season: q.get('season') || 'summer', kit: q.get('kit') || null, townKit: q.get('townKit') || null, tcell: num('tcell', -1), arriveAt: q.get('at') ? q.get('at').split(',').map(Number) : null, debug: true, clock: false, focus: false, partySheets: q.has('plain') ? null : [0, 1, 2, 3].map((i) => `/packages/client/public/party-sprites/${PARTY[q.get('kit') || q.get('townKit')] ?? 'high_fantasy'}/${i}.png`),
   onReady: () => {} });
-window.__town = api; if (q.get('weather')) api.setWeather(q.get('weather'));
+window.__town = api; if (q.get('weather')) api.setWeather(q.get('weather'), q.get('exotic'));
 if (q.has('zoom')) api.S.zoom = num('zoom', 1.35);
 setTimeout(() => (document.body.dataset.ready = '1'), num('wait', 6000));
 </script></body></html>

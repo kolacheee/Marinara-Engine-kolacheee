@@ -23,6 +23,7 @@ import {
   WORLD_CLIMATE_LABELS,
   type GameWorld,
   type WorldSpaceGround,
+  type WorldExoticSky,
   type GameLightHold,
   type WeatherType,
   type WorldClimate,
@@ -44,7 +45,7 @@ export const GAME_WEATHER_FORCED_MINUTES = 8 * 60;
 
 /** What the chat keeps as `gameWeather`: the old shape, plus where it came from. */
 export interface GameWeatherState extends WeatherState {
-  climate?: { zone: WorldClimateZone; label: string; season: WorldSeason; seasonLabel: string };
+  climate?: { zone: WorldClimateZone; label: string; season: WorldSeason; seasonLabel: string; exotic?: WorldExoticSky };
   /** One line for the Game Master on the climate and what cannot happen here now. */
   note?: string;
   /** A weather the Game Master or scene asked for, held until `until` (game minutes); `asked` when it was
@@ -235,6 +236,7 @@ function stateOf(
       label: WORLD_CLIMATE_LABELS[weather.zone],
       season: weather.season,
       seasonLabel: weather.seasonLabel,
+      ...(weather.exotic ? { exotic: weather.exotic } : {}),
     },
     // Under a held weather the climate's "not possible" list no longer binds the Game Master.
     note: hold?.weather
