@@ -133,6 +133,26 @@ export function GameShipFight({
             {deck ? t("game.shipFight.toDeck") : t("game.shipFight.continue")}
           </button>
         </div>
+      ) : fight.chase ? (
+        <div className="flex flex-col gap-2 rounded-xl border border-[var(--border)] p-3 text-sm">
+          <p className="font-semibold">{t("game.shipFight.chase.title")}</p>
+          <p className="opacity-70">
+            {t("game.shipFight.chase.hint", { helm: posts.helm || t("game.shipFight.nobody") })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {(["run", "close", "stand"] as const).map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                className="rounded-lg border border-[var(--border)] px-3 py-1.5 disabled:opacity-50"
+                disabled={busy}
+                onClick={() => change.mutate({ action: "chase", choice, ...(posts.helm ? { helm: posts.helm } : {}) })}
+              >
+                {t(`game.shipFight.chase.${choice}`)}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <fieldset className="rounded-xl border border-[var(--border)] p-3 flex flex-col gap-2">

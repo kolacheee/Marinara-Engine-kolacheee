@@ -116,6 +116,32 @@ try {
   await fights.act(chatId, { action: "close" });
   assert.equal(await gameFightOn(db, chatId, await meta(chatId)), false);
 
+  // A chase comes first, once, before the first round.
+  {
+    const chaseGame = await game([brig]);
+    const chaseTurn = (await chats.createMessage({
+      chatId: chaseGame,
+      role: "assistant",
+      characterId: null,
+      content: "[vessels: pirate sloop Red Biter]\n[state: combat]",
+    }))!;
+    const opened = (await fights.act(chaseGame, { action: "start", messageId: chaseTurn.id })) as {
+      fight: { chase: boolean };
+    };
+    assert.equal(opened.fight.chase, true, "the chase is offered first");
+    const ran = (await fights.act(chaseGame, { action: "chase", choice: "close", helm: "Hero" })) as {
+      fight: { chase: boolean; log: string[] };
+    };
+    assert.equal(ran.fight.chase, false);
+    assert.match(ran.fight.log.at(-1)!, /^The chase/);
+    assert.ok(
+      (await fights.act(chaseGame, { action: "chase", choice: "run" })) instanceof GameRouteRefusal,
+      "only once",
+    );
+    await fights.act(chaseGame, { action: "round", orders: { command: "yield" }, posts });
+    await fights.act(chaseGame, { action: "close" });
+  }
+
   // The Game Master lists the company's own ship too: it is never a foe.
   const ownTold = await game([brig]);
   const ownTurn = (await chats.createMessage({
