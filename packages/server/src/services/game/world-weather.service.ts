@@ -6,8 +6,10 @@
 // south's summer, the tropics' wet season), and a weather the Game Master asks for is fitted to the place.
 // ──────────────────────────────────────────────
 import {
+  normalizeWeatherType,
   shipAiOf,
-  toldOutInSpace,
+  toldAlienWeather,
+  toldSpaceWeather,
   gameStoryFromMetadata,
   readStoryLedger,
   storySeasonAt,
@@ -42,6 +44,7 @@ import { overworldMeans } from "./overworld.service.js";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
 import { gameRepliesBefore } from "./game-market.service.js";
+import { createChatsStorage } from "../storage/chats.storage.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { createGameStateStorage } from "../storage/game-state.storage.js";
 import { gamePartyPlace } from "./made-battlefield.service.js";
@@ -161,10 +164,15 @@ async function climateHere(
 /** Words in the player's line or the reply that put the party outside the ship, whatever the story calls the spot (space
  *  recheck 2027-01-02: a spacewalk by a wreck at "Buoy Line, Third Marker" read the planet's sky, and its flare hurt no one). */
 const OUTSIDE =
-  /\b(?:space ?walk(?:s|ing|ed)?|eva|tethered|mag-?boots?|outside the (?:ship|hull|airlock)|out on the hull|on the (?:outer )?hull|in orbit|beside the wreck|adrift)\b/i;
+  /\b(?:space ?walk(?:s|ing|ed)?|tethered|mag-?boots?|outside the (?:ship|hull|airlock|station)|out on the hull|on the (?:outer )?hull|beside the wreck|adrift|untethered|open vacuum)\b/i;
 
 /** Whether a reply tells the party outside a ship or station, in space's weather. */
-export const gameToldOutside = (text: string | undefined): boolean => !!text && (OUTSIDE.test(text) || toldOutInSpace(text));
+export const gameToldOutside = (text: string | undefined): boolean => !!text && OUTSIDE.test(text) && !INSIDE_AGAIN.test(text);
+
+/** A reply that ends with the party back inside, or only talks of the hull from within (recheck 2027-01-02: "hull
+ *  plating" and "EVAs" told from inside a belted cabin raised the dose). */
+const INSIDE_AGAIN =
+  /\b(?:back (?:in|inside|aboard)|safely inside|(?:the )?(?:inner )?(?:airlock|hatch) (?:cycles|seals|hisses) (?:shut|closed)|helmets? off|out of (?:the|their|your) suits?|strapped in|belted in|in (?:the|your|their) (?:seat|crash couch|bunk))\b/i;
 
 /** Words that put the party out in space, off the planet it is near. */
 const OFF_WORLD =
@@ -412,9 +420,28 @@ export async function gameFightWeather(
     logger.warn(err, "Game weather: could not read what holds over the fight in chat %s", chatId);
     return null;
   });
-  const weather = held?.held?.weather
-    ? held
-    : (meta.gameWeather ?? (await states.getLatestCommitted(chatId))?.weather ?? undefined);
+  // The weather read now at the party's place, and a storm the fight's own reply tells: the stored one can be a place
+  // behind or a reply behind (recheck 2027-01-02: an ash storm told with the fight read "Clear"; a fight on an ice world
+  // used the debris shower of the spot before).
+  const last = (await createChatsStorage(db).listMessages(chatId).catch(() => []))
+    .filter((message) => message.role === "assistant")
+    .at(-1);
+  const story = typeof last?.content === "string" ? last.content : "";
+  let now = held;
+  if (now && story) {
+    const told = normalizeWeatherType(toldSpaceWeather(story) ?? toldAlienWeather(story) ?? undefined);
+    const fits =
+      told &&
+      (now.climate?.zone === "space"
+        ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told)
+        : !!now.climate?.exotic && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told));
+    if (fits)
+      now =
+        (await gameWeatherNow(db, chatId, meta, { ...(place ? { location: place } : {}), wanted: told, story }).catch(
+          () => null,
+        )) ?? now;
+  }
+  const weather = now ?? meta.gameWeather ?? (await states.getLatestCommitted(chatId))?.weather ?? undefined;
   return { weather, ...(place ? { place } : {}) };
 }
 

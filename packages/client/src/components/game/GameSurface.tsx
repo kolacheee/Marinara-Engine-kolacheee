@@ -14134,7 +14134,11 @@ function GameSurfaceComponent({
         if (
           kept?.climate?.zone === "space" &&
           (kept.type === "solar_flare" || kept.type === "radiation" || kept.type === "debris_shower") &&
-          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock|cycle the airlock)\b/iu.test(
+          /\b(?:space ?walk(?:ing|s)?|eva|suit(?:s|ing)? up|go(?:es|ing)? outside|step(?:s|ping)? outside|(?:out|onto|up) (?:on |onto )?the hull|out (?:of|through) the airlock)\b/iu.test(
+            message,
+          ) &&
+          // (coming back in is not going out: "cycle the airlock" on the way in warned of the flare, recheck 2027-01-02)
+          !/\b(?:back (?:in|inside|aboard)|get(?:ting)? (?:back )?inside|come (?:back )?in|head(?:ing)? in|into the airlock|inner (?:door|hatch))\b/iu.test(
             message,
           )
         )
