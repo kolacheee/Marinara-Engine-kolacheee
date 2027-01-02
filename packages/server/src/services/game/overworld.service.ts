@@ -1,3 +1,4 @@
+import { gameToldRemovals } from "./story-shift.js";
 import { gameNoncombatants, gamePartySize, storyPartyNames, storyWorldFacts } from "./experience-companions.service.js";
 import { gameMapMetaAfterTravel } from "./map-position.service.js";
 import {
@@ -1939,7 +1940,8 @@ export function createOverworld(db: DB) {
   }
 
   /** A meal the story served a hungry party: the hunger ends, and the next day's food is due a day from now. */
-  async function overworldFedByStory(chatId: string): Promise<void> {
+  /** `story`: the reply that told the meal. Food of the party's own that it names and did not take itself is eaten. */
+  async function overworldFedByStory(chatId: string, story = ""): Promise<void> {
     const chat = await createChatsStorage(db).getById(chatId);
     if (!chat) return;
     const meta = parseMeta(chat.metadata);
@@ -1949,10 +1951,31 @@ export function createOverworld(db: DB) {
     const supplies = await overworldSupplyList(chatId, meta, world);
     if (!(overworldFoodShort(supplies, worldSupplyState(meta.gameSupplies)) > 0)) return;
     const food = overworldFood(supplies)!;
-    await createChatsStorage(db).patchMetadata(chatId, (fresh) => {
-      const state = worldSupplyState(fresh.gameSupplies);
+    const members = await overworldMembers(chatId, meta);
+    const told = story.toLowerCase();
+    const taken = gameToldRemovals(story).some(({ name }) =>
+      food.names.some((each) => each.toLowerCase() === name.toLowerCase()),
+    );
+    const rules = await loadGameInventoryItemBook(db, { chatId }, "player");
+    await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      const state = worldSupplyState(current.gameSupplies);
       delete state.short[food.id];
-      return { gameSupplies: { ...state, away: 0 } };
+      const held = overworldHeld(stacks);
+      let left = taken ? 0 : Math.ceil(members * food.count);
+      const ops = food.names.flatMap((name) => {
+        const count = told.includes(name.toLowerCase()) ? Math.min(left, held(name)) : 0;
+        left -= count;
+        return count > 0 ? [{ op: "take" as const, name, count, as: "used" as const }] : [];
+      });
+      const applied = ops.length
+        ? applyGameInventoryOps(stacks, ops, undefined, rules, rollDieSecurely)
+        : { stacks, journal: [] as ReturnType<typeof applyGameInventoryOps>["journal"] };
+      return {
+        stacks: applied.stacks,
+        journal: applied.journal,
+        value: null,
+        metadata: { gameSupplies: { ...state, away: 0 } },
+      };
     });
     const back = await starveGameRulesetParty(db, chatId, { fed: true });
     if (back.length)

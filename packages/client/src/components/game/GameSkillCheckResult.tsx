@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SkillCheckResult } from "@marinara-engine/shared";
 import { cn } from "../../lib/utils";
 import { AnimatedSkillCheckResult } from "../dice/AnimatedSkillCheckResult";
@@ -6,11 +6,13 @@ import { AnimatedSkillCheckResult } from "../dice/AnimatedSkillCheckResult";
 interface GameSkillCheckResultProps {
   result: SkillCheckResult;
   onDismiss: () => void;
+  /** The card left the screen after it had been seen, without anybody closing it. */
+  onLeft?: () => void;
   /** Whose roll it is when the result names nobody: only the player's own checks leave the name out. */
   playerName?: string;
 }
 
-export function GameSkillCheckResult({ result, onDismiss, playerName }: GameSkillCheckResultProps) {
+export function GameSkillCheckResult({ result, onDismiss, onLeft, playerName }: GameSkillCheckResultProps) {
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
@@ -20,6 +22,17 @@ export function GameSkillCheckResult({ result, onDismiss, playerName }: GameSkil
       cancelAnimationFrame(raf);
     };
   }, [result]);
+
+  // A roll that was seen is not shown again once a menu over it closes (space playtest, 2027-01-02: the Search check came
+  // back after eight hours of camp).
+  const left = useRef(onLeft);
+  left.current = onLeft;
+  useEffect(() => {
+    const shown = performance.now();
+    return () => {
+      if (performance.now() - shown > 1500) left.current?.();
+    };
+  }, []);
 
   return (
     <div

@@ -14319,8 +14319,6 @@ export function createGenerationRunner(
           if (!roomGame && savedMsg?.id) {
             try {
               await saveTurnClock(chats, savedMsg.id, savedSwipeIndex ?? 0);
-              if (chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse))
-                await createOverworld(db).overworldFedByStory(input.chatId);
               if (chatMode === "game" && turnWorld && turnPlaceTold)
                 await createOverworld(db).overworldTownTold(
                   input.chatId,
@@ -14908,6 +14906,15 @@ export function createGenerationRunner(
                   );
                 }
               }
+            }
+          }
+
+          // (once the reply's own finds are in the bags: the pack it found is the pack it ate)
+          if (!roomGame && savedMsg?.id && chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse)) {
+            try {
+              await createOverworld(db).overworldFedByStory(input.chatId, fullResponse);
+            } catch (err) {
+              logger.error(err, "[generate] Could not keep a told meal for chat %s", input.chatId);
             }
           }
 

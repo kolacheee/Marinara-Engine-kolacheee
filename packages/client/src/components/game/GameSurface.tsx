@@ -17520,6 +17520,9 @@ function GameSurfaceComponent({
                           result={pendingSkillChecks[0]}
                           playerName={personaInfo?.name}
                           onDismiss={() => setPendingSkillChecks((pending) => pending.slice(1))}
+                          onLeft={() =>
+                            setPendingSkillChecks((pending) => pending.filter((one) => one !== pendingSkillChecks[0]))
+                          }
                         />
                       ) : undefined;
 

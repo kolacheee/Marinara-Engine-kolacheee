@@ -100,6 +100,8 @@ for (const [told, fed] of [
   ["The raiders eat by their fire.", false],
   ["You smell three bowls of stew cooling on a sill.", false],
   ['A crate of tins changes hands. [inventory: action="add" item="Canned food" count="3"]', false],
+  ["You tear the pack into quarters and pass the flatbread and salted strips around the table.", true],
+  ["Water washes the salt down, and the worst edge of hunger loosens for a stretch.", true],
 ] as const)
   assert.equal(storyMealTold(told), fed, told);
 // A stretch the player lets go by is told whole, unless the telling says where it stopped.
