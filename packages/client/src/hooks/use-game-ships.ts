@@ -58,6 +58,15 @@ export interface GameShipsView {
   reason?: string;
   research: Array<{ id: string; name: string; gives: string; level: number; known: boolean }>;
   ships: GameShipView[];
+  /** The crew aboard and their one mood (ships/mutiny.ts), with what the captain can answer. */
+  crewMood?: {
+    mood: "calm" | "grumbling" | "refusing" | "mutiny";
+    mean: number;
+    ringleader: string | null;
+    refusing: string[];
+    answered: boolean;
+    answers: Array<{ id: "rations" | "leave" | "talk" | "brig" | "punish"; price?: string; refused?: "port" }>;
+  } | null;
 }
 
 export function useGameShips(chatId: string | null | undefined) {

@@ -43,6 +43,16 @@ import {
   shipWeatherDown,
   shipWeatherWear,
   shipRooms,
+  companyHomeShip,
+  gameLoyaltyBook,
+  gameReservesFromMetadata,
+  shipAnswer,
+  shipCrewMood,
+  shipMutinyFromMetadata,
+  shipRefusers,
+  SHIP_ANSWERS,
+  SHIP_ANSWER_COST,
+  type ShipAnswer,
   shipDeckRoomAt,
   buildingLayoutWith,
   BUILDING_ROOM_KEY,
@@ -56,6 +66,7 @@ import { GameRouteRefusal } from "./game-request-results.js";
 import { gameFightOn, gameRosterPlace } from "./game-roster-place.js";
 import { loadGameWorld } from "./game-world.service.js";
 import { createOverworld, overworldLabour } from "./overworld.service.js";
+import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameHomeGatherCoins, gameHomeMoney, gameHomePay, gameHomePlayerName } from "./game-homes.service.js";
 import {
   commitGameInventoryChange,
@@ -88,6 +99,8 @@ export const shipActionSchema = z.discriminatedUnion("action", [
       by: z.string().max(200).optional(),
     })
     .strict(),
+  // mutiny and discipline (ships/mutiny.ts): the captain answers the crew aboard
+  z.object({ action: z.literal("answer"), answer: z.enum(SHIP_ANSWERS) }).strict(),
   // build mode (building-layout.ts): what a room aboard is used as and called, keyed "f:room" (0 below, 1 the top deck)
   z
     .object({
@@ -183,6 +196,7 @@ export function createGameShips(db: DB) {
     return {
       port,
       ...(reason ? { reason } : {}),
+      crewMood: await crewMood(chatId, meta, world, !!port),
       // every upgrade the company can research or has, in the setting's words
       research: SHIP_UPGRADE_IDS.map((id) => ({
         id,
@@ -275,6 +289,7 @@ export function createGameShips(db: DB) {
     const world = await loadGameWorld(db, chatId, meta);
     const ships = await synced(chatId, meta, world);
     if (action.action === "research") return research(chatId, meta, world, action.upgrade, action.by);
+    if (action.action === "answer") return answer(chatId, meta, world, action.answer);
     const ship = ships.find((each) => each.id === action.shipId);
     if (!ship) return new GameRouteRefusal(404, { error: "The company has no such ship." });
     if (action.action === "rename") {
@@ -618,6 +633,104 @@ export function createGameShips(db: DB) {
     if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
     if (refused) return new GameRouteRefusal(409, { error: refused });
     return { line, inventory: committed.stacks };
+  }
+
+  /** The crew living aboard (everyone in the company not posted to a place), when the company has a ship. */
+  const crewAboard = (meta: Record<string, unknown>, player: string | null) => {
+    if (!companyHomeShip(meta)) return [];
+    const posted = new Set(
+      gameReservesFromMetadata(meta)
+        .filter((r) => r.post.kind === "place")
+        .map((r) => r.name),
+    );
+    return gameCompanionNames(meta, player).filter((name) => !posted.has(name));
+  };
+  const dayOf = (meta: Record<string, unknown>) =>
+    Math.floor(((meta.gameTime as GameTime | undefined) ?? createInitialTime()).day ?? 0);
+
+  /** The crew's mood for the Ships tab: how they stand, who leads the grumbling, and what the captain can answer. */
+  async function crewMood(chatId: string, meta: Record<string, unknown>, world: GameWorld | null, port: boolean) {
+    const crew = crewAboard(meta, await gameHomePlayerName(db, chatId));
+    if (!crew.length) return null;
+    const held = shipMutinyFromMetadata(meta);
+    const book = gameLoyaltyBook(meta);
+    const mood = shipCrewMood(book, crew);
+    const money = await gameHomeMoney(db, chatId);
+    const dayFood =
+      world && money
+        ? ((await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday)
+        : null;
+    const day = dayOf(meta);
+    return {
+      mood: held.mood,
+      mean: mood.mean,
+      ringleader: mood.ringleader,
+      refusing: [...shipRefusers(meta, book, crew, day)],
+      answered: held.answered === day,
+      answers: SHIP_ANSWERS.map((id) => {
+        const cost = SHIP_ANSWER_COST[id];
+        const price = cost.food && dayFood && money ? Math.max(1, Math.round(cost.food * dayFood * crew.length)) : 0;
+        return {
+          id,
+          ...(price && money ? { price: worldHomeSaid(price, money.family) } : {}),
+          ...(cost.port && !port ? { refused: "port" as const } : {}),
+        };
+      }),
+    };
+  }
+
+  async function answer(chatId: string, meta: Record<string, unknown>, world: GameWorld | null, answered: ShipAnswer) {
+    if (await gameFightOn(db, chatId, meta)) return new GameRouteRefusal(409, { error: "Finish the fight first." });
+    const player = await gameHomePlayerName(db, chatId);
+    const crew = crewAboard(meta, player);
+    if (!crew.length) return new GameRouteRefusal(409, { error: "Nobody lives aboard the company's ship." });
+    const day = dayOf(meta);
+    const held = shipMutinyFromMetadata(meta);
+    if (held.answered === day) return new GameRouteRefusal(409, { error: "You have already answered the crew today." });
+    const cost = SHIP_ANSWER_COST[answered];
+    if (cost.port && !(await where(chatId, meta, world)).port)
+      return new GameRouteRefusal(409, { error: "Shore leave needs a port." });
+    const money = cost.food ? await gameHomeMoney(db, chatId) : null;
+    if (cost.food && !money) return new GameRouteRefusal(409, { error: "This game has no money to pay for that." });
+    const dayFood =
+      money && world
+        ? ((await createOverworld(db).overworldProvisionsPrice(chatId, meta, world)) ?? money.everyday)
+        : 0;
+    const price = money ? Math.max(1, Math.round(cost.food * dayFood * crew.length)) : 0;
+    const roll =
+      ([...`${chatId}:${day}`].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7) % 1000) / 1000;
+    const navy = /\b(navy|naval|admiralty|patrol|coast ?guard|fleet)\b/i.test(
+      JSON.stringify((meta.gameSetupConfig as Record<string, unknown> | undefined) ?? {}),
+    );
+    const done = shipAnswer(held, gameLoyaltyBook(meta), crew, answered, day, { roll, navy });
+    let refused: string | null = null;
+    const committed = await commitGameInventoryChange(db, chatId, (stacks, current) => {
+      let next = stacks;
+      const journal: Array<{ item: string; action: "used"; quantity: number }> = [];
+      if (price && money) {
+        const paid = gameHomePay(stacks, money, price);
+        if (!paid.ok) {
+          refused = `That costs ${worldHomeSaid(price, money.family)}, and the party can't pay it.`;
+          return { stacks, journal: [], value: null };
+        }
+        next = paid.stacks;
+        for (const each of paid.paid) journal.push({ item: each.name, action: "used", quantity: each.count });
+      }
+      const pending = (current.gameActsPending as { lines: string[]; notable?: boolean } | undefined) ?? { lines: [] };
+      return {
+        stacks: next,
+        journal,
+        value: null,
+        metadata: {
+          gameLoyalty: done.book,
+          gameShipMutiny: done.held,
+          gameActsPending: { ...pending, lines: [...pending.lines, done.line].slice(-60) },
+        },
+      };
+    });
+    if (!committed) return new GameRouteRefusal(404, { error: "Chat not found" });
+    if (refused) return new GameRouteRefusal(409, { error: refused });
+    return { line: done.line, worked: done.worked, mood: done.held.mood };
   }
 
   return { view, act };
