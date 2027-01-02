@@ -162,6 +162,7 @@ import { applyMadeDungeonTags, madeDungeonNamed } from "../game/made-dungeon.ser
 import { loadGameWorld } from "../game/game-world.service.js";
 import {
   gameToldRemovals,
+  storyFoodLost,
   storyClockLag,
   storyClockStands,
   storyDayPartLag,
@@ -13770,6 +13771,7 @@ export function createGenerationRunner(
                       : turnRestMinutes || turnRoomMinutes();
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
+          let eatLater: (() => Promise<void>) | undefined;
           let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
           const saveTurnClock = async (store: typeof chats, messageId: string, swipeIndex: number, tx?: DB) => {
             const livesByNight = !chatMeta.gameTime && (await gameLivesByNight(chatMeta));
@@ -13870,13 +13872,23 @@ export function createGenerationRunner(
                 ) ?? {};
               const before = await ownLive();
               await passGameInventoryTime(db, input.chatId, passed);
-              await createOverworld(db).overworldEatToldTime(input.chatId, passed, gameToldRemovals(fullResponse), {
+              const from = {
                 at: chatMeta.gameWorldAt as { x: number; y: number } | null | undefined,
                 place: (await turnBase())?.location,
                 ...(turnWorld && !input.regenerateMessageId
                   ? { road: worldRoadTold(turnWorld.world, fullResponse) }
                   : {}),
-              });
+              };
+              // Food told as lost is out of the bags first: those days were not eaten from it.
+              if (storyFoodLost(input.userMessage ?? "", fullResponse))
+                eatLater = () => createOverworld(db).overworldEatToldTime(input.chatId, passed, [], from);
+              else
+                await createOverworld(db).overworldEatToldTime(
+                  input.chatId,
+                  passed,
+                  gameToldRemovals(fullResponse),
+                  from,
+                );
               const after = await ownLive();
               if (!isDeepStrictEqual(before, after)) {
                 clockLive = { before, after };
@@ -14938,6 +14950,13 @@ export function createGenerationRunner(
             }
           }
 
+          if (eatLater) {
+            try {
+              await eatLater();
+            } catch (err) {
+              logger.error(err, "[generate] Could not count days without food for chat %s", input.chatId);
+            }
+          }
           // (once the reply's own finds are in the bags: the pack it found is the pack it ate)
           if (!roomGame && savedMsg?.id && chatMode === "game" && chatMeta.gameWorld && storyMealTold(fullResponse)) {
             try {

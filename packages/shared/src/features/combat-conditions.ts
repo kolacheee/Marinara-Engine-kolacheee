@@ -128,7 +128,7 @@ export const toldOutInSpace = (text: string | undefined): boolean =>
   !!text && (OUT_IN_SPACE.test(text) || EVA.test(text));
 /** Words only a walk in open space has, not a suit worn on a moon or a ship standing on its landing field. */
 const SPACE_WALK =
-  /\b(?:space[ -]?walk(?:s|ing)?|(?:on|along|across|over) the (?:\p{L}+ )?hull|hull plating|open vacuum|untethered)\b/iu;
+  /\b(?:space[ -]?walk(?:s|ing)?|(?:on|along|across|over) the (?:\p{L}+ )?hull|(?:outer|exposed) (?:\p{L}+ )?hull|hull plating|open vacuum|(?:adrift|drifting|floating) in (?:open |deep )?space|untethered)\b/iu;
 export const toldSpaceWalk = (text: string | undefined): boolean => !!text && (SPACE_WALK.test(text) || EVA.test(text));
 /** What an exposed fighter with this much health loses to the weather as a round turns; 0 for none. */
 export function weatherHarm(weather: CombatWeather | undefined, maxHp: number): number {

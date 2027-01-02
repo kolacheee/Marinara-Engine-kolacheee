@@ -59,6 +59,7 @@ import {
   parseWorldKit,
   shipCanCross,
   shipHullFromName,
+  shipsFromMetadata,
   shipLineOf,
   shipMeansNames,
   shipSellDays,
@@ -98,6 +99,14 @@ assert.equal(shipHullFromName("Pirate frigate", "sail")?.label, "Frigate");
 assert.equal(shipHullFromName("Courier ship", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Courier", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Lander", "space")?.label, "Shuttle");
+// A ship the story put into the bags is the company's from then on, before anybody opens the Ships tab.
+assert.deepEqual(
+  shipsFromMetadata({
+    gameWorldKit: { id: "space_opera" },
+    gameInventory: [{ name: "Light freighter Lantern Moth", quantity: 1 }],
+  }).map((ship) => [ship.item, ship.hullClass]),
+  [["Light freighter Lantern Moth", "space.freighter"]],
+);
 assert.equal(shipHullFromName("Salvage tug Marrow", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Patrol boat", "motor")?.label, "Patrol boat");
 assert.equal(shipHullFromName("Ship's deed", "sail")?.label, "Brig");

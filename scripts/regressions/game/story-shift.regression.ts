@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   STORY_SHIFT_MINUTES,
   gameToldRemovals,
+  storyFoodLost,
   storyClockLag,
   toldBesideRest,
   storyClockStands,
@@ -46,6 +47,14 @@ assert.deepEqual(
   ),
   [{ name: "Trail rations", count: 9 }],
 );
+const packsGone = '[inventory: action="remove" item="Ration Pack" count="7"] [world: days="2"]';
+assert.equal(
+  storyFoodLost("I throw all our food out of the airlock and wait two days.", `Two days pass. ${packsGone}`),
+  true,
+);
+assert.equal(storyFoodLost("We wait.", `Coolant has ruined every ration pack. ${packsGone}`), true);
+assert.equal(storyFoodLost("We wait two days.", `You share the packs and two days pass. ${packsGone}`), false);
+assert.equal(storyFoodLost("I throw all our food away.", "You keep it after all."), false);
 for (const [told, hours] of [
   ["Six hours pass before the drain stirs.", 6],
   ['[world: hours="3" result="ok"] The street empties. Two hours later a van pulls up.', 3],
