@@ -9,6 +9,8 @@ import {
   shipWatchesLine,
   shipNotorietyFromMetadata,
   shipNotorietyLine,
+  shipContractsFromMetadata,
+  shipContractsLine,
   shipNotorietyOn,
   shipsFromMetadata,
   shipsSynced,
@@ -30,6 +32,8 @@ function shipsPromptLines(meta: Record<string, unknown>, kit: Parameters<typeof 
     ships.some((ship) => (ship.upgrades?.hidden ?? 0) > 0),
   );
   if (name) watches.push(name);
+  const carried = shipContractsLine(shipContractsFromMetadata(meta));
+  if (carried) watches.push(carried);
   return ships.length ? `\n${[...shipsContext(ships), ...watches, ...(mood ? [mood] : [])].join("\n")}` : "";
 }
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
