@@ -456,6 +456,7 @@ import {
   worldPlaceInForce,
   worldPlaceForTag,
   worldWhereYouAreText,
+  worldHeldLinesAt,
   worldPeopleNamed,
   worldNameTold,
   worldPersonNpc,
@@ -6985,7 +6986,15 @@ export function createGenerationRunner(
                 if (!before?.name) {
                   const start = promptWorld.world.places.find((place) => place.id === promptWorld.world.startId);
                   return (
-                    walked + danger(start)(worldWhereYouAreText(promptWorld, { place: start, ...people, present }))
+                    walked +
+                    danger(start)(
+                      worldWhereYouAreText(promptWorld, {
+                        place: start,
+                        ...people,
+                        present,
+                        held: worldHeldLinesAt(promptWorld, start?.id, present),
+                      }),
+                    )
                   );
                 }
                 const here = worldPlaceByName(promptWorld.world, before.name);
@@ -6997,6 +7006,7 @@ export function createGenerationRunner(
                       name: before.name,
                       ...people,
                       present,
+                      held: worldHeldLinesAt(promptWorld, here?.id, present),
                     }),
                   )
                 );

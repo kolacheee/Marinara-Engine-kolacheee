@@ -203,22 +203,42 @@ function depot(o) { const k = o.kit, racks = powered(k);
 /** Stations bought for a building with other rooms of its own (a home, a storefront): each set against a ground-floor
  *  wall where it blocks no way through. */
 const SPARE = new Set(['crate', 'sack', 'barrel', 'chest', 'settle', 'form', 'stool', 'chair', 'shelf', 'bench', 'cupboard', 'dresser', 'planter', 'tub', 'spinwheel', 'basket', 'cask', 'aumbry', 'press', 'cradle', 'bookstack']);
-export function fitStations(pl, stations, kit = null) {
-  const floors = (pl?.floors || []).filter((F) => F.f >= 0).sort((a, b) => a.f - b.f), wcs = /wc|bath|latrine|stair/;
-  const rank = (q) => (/work|shop|store|stock|goods|kitchen|back/.test(q.t) ? 0 : /hall|great|common|parlour|living/.test(q.t) ? 1 : 2);
+/** Sets a piece of `type` (sw by sh cells) against a wall of a floor's room, best rooms by `rank` first, where it blocks no
+ *  door, stair or way through; with `clear` a chest or a bench gives way to it. `more` is laid on the piece. */
+function fitAgainstWall(pl, F, type, sw, sh, clear, rank, more = {}) {
+  const wcs = /wc|bath|latrine|stair/;
   const over = (p, x, y, w, h) => p.x < x + w && p.x + p.w > x && p.y < y + h && p.y + p.h > y;
-  const put = (F, type, sw, sh, clear) => { const was = new Set(reach(pl));
-    for (const q of [...F.rooms].filter((r) => !r.open && !wcs.test(r.t)).sort((a, b) => rank(a) - rank(b))) {
-      // the back wall first, then the sides; with `clear` a chest or a bench gives way to it
-      const at = []; for (let x = q.x0; x + sw - 1 <= q.x1; x++) at.push([x, q.y1 - sh + 1, sw, sh, 0]); for (let y = q.y0; y + sw - 1 <= q.y1; y++) at.push([q.x0, y, sh, sw, 1], [q.x1 - sh + 1, y, sh, sw, 3]);
-      for (const [x, y, w, h, rot] of at) { const under = F.props.filter((p) => !p.walk && over(p, x, y, w, h)); if (under.length && !(clear && under.every((p) => SPARE.has(p.type) && !p.fixed))) continue;
-        let ok = true; for (let i = 0; i < w && ok; i++) for (let j = 0; j < h && ok; j++) ok = F.rooms.find((r) => x + i >= r.x0 && x + i <= r.x1 && y + j >= r.y0 && y + j <= r.y1) === q; if (!ok) continue;
-        if (F.doors.some((d) => { const v = d.e[0] === 'v', cs = v ? [[d.x - 1, d.y], [d.x, d.y]] : [[d.x, d.y - 1], [d.x, d.y]]; return cs.some(([a, b]) => a >= x && a < x + w && b >= y && b < y + h); })) continue;
-        const c = [...((F.stair && F.stair.block) || []), ...((F.stair && F.stair.need) || []), ...((F.stair && F.stair.nbs) || [])]; if (c.some(([a, b]) => a >= x && a < x + w && b >= y && b < y + h)) continue;
-        const keep = F.props; F.props = [...keep.filter((p) => !under.includes(p)), { type, room: q.id, x, y, w, h, rot, comp: [], ...(type === 'hearth' ? { cook: 1 } : {}) }]; if (reach(pl).some((e) => !was.has(e))) { F.props = keep; continue; } return true; } }
-    return false; };
+  const was = new Set(reach(pl));
+  for (const q of [...F.rooms].filter((r) => !r.open && !wcs.test(r.t)).sort((a, b) => rank(a) - rank(b))) {
+    // the back wall first, then the sides
+    const at = []; for (let x = q.x0; x + sw - 1 <= q.x1; x++) at.push([x, q.y1 - sh + 1, sw, sh, 0]); for (let y = q.y0; y + sw - 1 <= q.y1; y++) at.push([q.x0, y, sh, sw, 1], [q.x1 - sh + 1, y, sh, sw, 3]);
+    for (const [x, y, w, h, rot] of at) { const under = F.props.filter((p) => !p.walk && over(p, x, y, w, h)); if (under.length && !(clear && under.every((p) => SPARE.has(p.type) && !p.fixed))) continue;
+      let ok = true; for (let i = 0; i < w && ok; i++) for (let j = 0; j < h && ok; j++) ok = F.rooms.find((r) => x + i >= r.x0 && x + i <= r.x1 && y + j >= r.y0 && y + j <= r.y1) === q; if (!ok) continue;
+      if (F.doors.some((d) => { const v = d.e[0] === 'v', cs = v ? [[d.x - 1, d.y], [d.x, d.y]] : [[d.x, d.y - 1], [d.x, d.y]]; return cs.some(([a, b]) => a >= x && a < x + w && b >= y && b < y + h); })) continue;
+      const c = [...((F.stair && F.stair.block) || []), ...((F.stair && F.stair.need) || []), ...((F.stair && F.stair.nbs) || [])]; if (c.some(([a, b]) => a >= x && a < x + w && b >= y && b < y + h)) continue;
+      const keep = F.props; F.props = [...keep.filter((p) => !under.includes(p)), { type, room: q.id, x, y, w, h, rot, comp: [], ...(type === 'hearth' ? { cook: 1 } : {}), ...more }]; if (reach(pl).some((e) => !was.has(e))) { F.props = keep; continue; } return true; } }
+  return false;
+}
+export function fitStations(pl, stations, kit = null) {
+  const floors = (pl?.floors || []).filter((F) => F.f >= 0).sort((a, b) => a.f - b.f);
+  const rank = (q) => (/work|shop|store|stock|goods|kitchen|back/.test(q.t) ? 0 : /hall|great|common|parlour|living/.test(q.t) ? 1 : 2);
+  const put = (F, type, sw, sh, clear) => fitAgainstWall(pl, F, type, sw, sh, clear, rank);
   for (const s of stations || []) { const [t0, sw, sh] = STATION[s]?.[0] ?? [], type = STAND_IN[kit || 'medieval']?.[t0] ?? t0; if (!type || floors.some((F) => F.props.some((p) => p.type === type || s === 'stove' && /hearth|stove/.test(p.type)))) continue;
     for (const clear of [false, true]) { if (floors.some((F) => put(F, type, sw, sh, clear) || sh > 1 && put(F, type, sw, 1, clear))) break; } }
+  return pl;
+}
+
+/** The pieces a building's captives are drawn in (held.ts): a cage with a creature standing in it, specimen jars, a
+ *  dissection slab, a cell or wall chains for a held person; each in the room most like a store, a cell block or a lab's
+ *  back room, against a wall where it blocks no way through. */
+const HELD_PIECE = { cage: ['heldcage', 1, 1], tank: ['heldtank', 1, 1], slab: ['heldslab', 2, 1], cell: ['heldcell', 2, 2], chains: ['heldchains', 1, 1] };
+export function fitHeld(pl, held, kit = null) {
+  const floors = (pl?.floors || []).filter((F) => F.f >= 0).sort((a, b) => a.f - b.f);
+  const rank = (q) => (/cold|contain|specimen|cell|vault|strong|cellar|lock/.test(q.t) ? 0 : /lab|store|stock|back|work|bunk/.test(q.t) ? 1 : /hall|great|common|parlour|living|shop|front/.test(q.t) ? 3 : 2);
+  for (const h of held || []) { const [type, sw, sh] = HELD_PIECE[h.hold] ?? []; if (!type) continue;
+    const n = h.hold === 'tank' ? Math.min(3, h.count || 1) : h.hold === 'cage' ? Math.min(3, h.count || 1) : 1;
+    for (let k = 0; k < n; k++) { const more = { what: h.what, kind: h.kind, held: 1, fixed: 1, seed: k + 1, ...(h.person ? { who: h.what } : {}), kit };
+      for (const clear of [false, true]) { if (floors.some((F) => fitAgainstWall(pl, F, type, sw, sh, clear, rank, more) || (sh > 1 && fitAgainstWall(pl, F, type, sw, 1, clear, rank, more)))) break; } } }
   return pl;
 }
 

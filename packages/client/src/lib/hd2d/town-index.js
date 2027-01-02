@@ -320,6 +320,12 @@ export function toldDoor(index, words, taken, chron = null) {
   let h = 5381; for (const c of name) h = (Math.imul(h, 33) ^ c.charCodeAt(0)) >>> 0;
   return near.length ? near[h % near.length].key : null;
 }
+/** What the town's buildings hold captive, by door: [door key, '', { held }] (held.ts: a lab's specimens, a prisoner). */
+export function heldDoors(worldTown, byKey) {
+  const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
+  for (const [key, id] of byKey) { const b = all.get(id); if (b?.held?.length) out.push([key, '', { held: b.held }]); }
+  return out;
+}
 export function venueDoors(worldTown, byKey, kit = null) {
   const all = new Map((worldTown?.buildings ?? []).map((b) => [b.id, b])), out = [];
   for (const [key, id] of byKey) { const b = all.get(id); if (b && b.kind !== 'home') out.push([key, `${b.name || ''} ${b.role || ''}`.trim() || wordsOf(b), { about: `${b.about || ''} ${b.kind === 'landmark' ? 'hall' : b.use && b.use !== 'store' ? b.use : ''}`.trim(), ...(b.name ? { name: b.name, sells: !!buildingShop(b, kit) } : {}) }]); }
