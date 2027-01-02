@@ -877,6 +877,31 @@ export function dungeonClearedPatch(meta: Record<string, unknown>): Record<strin
   };
 }
 
+/** The holders of the place the party is on are driven out for good. The guard post it stands in is empty from then on:
+ *  squatters had moved into it the same minute and fought a party nobody had told of them (live playtest, 2027-01-02). */
+export function dungeonDisplacedPatch(meta: Record<string, unknown>): Record<string, unknown> {
+  const map = gameDungeonMapFromMetadata(meta);
+  if (!map) return {};
+  const sites = gameDungeonSitesFromMetadata(meta);
+  const key = gameDungeonSiteKey(map);
+  const kept = sites[key];
+  if (!kept || kept.displaced) return {};
+  const here = dungeonSiteHere({
+    meta,
+    setup: meta.gameSetupConfig as Record<string, unknown> | undefined,
+    world: null,
+  });
+  const number = here ? dungeonAreaNumberAt(here.map, here.map.at) : 0;
+  const area = here?.areas.find((each) => each.area === number && each.role === "guard");
+  return {
+    gameDungeonSites: gameDungeonSitesWith(sites, key, {
+      ...kept,
+      displaced: true,
+      ...(area ? { cleared: { ...kept.cleared, [area.key]: gameDay(meta) } } : {}),
+    }),
+  };
+}
+
 /** The fight setup's instruction for a fight with the foes of the map: these and no others. */
 /** A placed group as the names and the number a fight's setup is held to. */
 export const dungeonPlacedTold = (placed: GameDungeonFoe): ToldFoe => ({

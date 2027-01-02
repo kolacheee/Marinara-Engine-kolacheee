@@ -402,6 +402,7 @@ import {
   gamePartyLevel,
   gameTrapSkills,
   dungeonClearedPatch,
+  dungeonDisplacedPatch,
   dungeonFoeMarks,
   dungeonFoeTagsPatch,
   rulesetDungeon,
@@ -545,7 +546,6 @@ import {
   gameDungeonFoesPromptText,
   readGameDungeonFoeTags,
   readMadeDungeonTags,
-  gameDungeonSiteKey,
   gameDungeonSitesFromMetadata,
   gameDungeonSitesWith,
   gameDungeonMapPromptText,
@@ -14654,20 +14654,9 @@ export function createGenerationRunner(
             readGameDungeonSiteTags(fullResponse).displaced
           ) {
             try {
-              await chats.patchMetadata(
-                input.chatId,
-                (stored) => {
-                  const map = gameDungeonMapFromMetadata(stored);
-                  if (!map) return {};
-                  const sites = gameDungeonSitesFromMetadata(stored);
-                  const key = gameDungeonSiteKey(map);
-                  const kept = sites[key];
-                  return kept && !kept.displaced
-                    ? { gameDungeonSites: gameDungeonSitesWith(sites, key, { ...kept, displaced: true }) }
-                    : {};
-                },
-                { touchUpdatedAt: false },
-              );
+              await chats.patchMetadata(input.chatId, (stored) => dungeonDisplacedPatch(stored), {
+                touchUpdatedAt: false,
+              });
             } catch (err) {
               logger.error(err, "[generate] Dungeon site update failed for chat %s", input.chatId);
             }

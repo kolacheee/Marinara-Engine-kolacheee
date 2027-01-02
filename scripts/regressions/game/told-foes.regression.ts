@@ -251,4 +251,9 @@ assert.equal(
   2,
   "and the one beside",
 );
+assert.deepEqual(
+  readToldFoes("[foes: 3 outlaws (cutpurse, standard, level 2)]").map((foe) => foe.count),
+  [3],
+  "three alike, as the Engine lists them",
+);
 console.log("told foes: ok");
