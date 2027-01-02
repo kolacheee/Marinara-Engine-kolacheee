@@ -483,6 +483,34 @@ function layOutTown(
       workOf[person.id] = house.id;
     }
   }
+  // A named person whose trade needs a room of its own gets one where the town has none (the owner, 2027-01-02: a makeshift
+  // lab for Haven's Dr. Hong on a campus with no lab): a room of their group's, else of their own, furnished for the trade.
+  // (the trade, the room, and the names of a room of that kind the town may have already)
+  const rooms: Array<[RegExp, string, RegExp]> = [
+    [/^(?:scientist|professor)\b/, "laboratory", /\blab(?:orator(?:y|ies))?s?\b/i],
+    [/^(?:medic|nurse|doctor)\b/, "infirmary", /\b(?:infirmar(?:y|ies)|clinics?|hospitals?|med ?bays?)\b/i],
+    [/^(?:mechanic|smith)\b/, "workshop", /\b(?:workshops?|garages?|forges?|smith(?:y|ies))\b/i],
+    [/^quartermaster\b/, "storeroom", /\b(?:store ?rooms?|armou?r(?:y|ies)|suppl(?:y|ies) (?:room|depot)s?)\b/i],
+    [/^radio operator\b/, "radio room", /\bradio\b/i],
+  ];
+  for (const person of people) {
+    if (workOf[person.id]) continue;
+    const told = toldOf(person.placeId).find((each) => each.name === person.name);
+    const found = told && rooms.find(([rule]) => rule.test(told.role));
+    if (!told || !found) continue;
+    const [, room, named] = found;
+    // (one the town has already: a place of the world's called so, or the room a fellow member was given)
+    const owner = person.group ?? person.name;
+    const there =
+      buildings.find((each) => each.about === room && each.name?.startsWith(owner)) ??
+      buildings.find((each) => each.kind === "place" && named.test(each.name ?? ""));
+    const house =
+      there ??
+      build("work", { role: told.role, name: `${owner}${/s$/i.test(owner) ? "'" : "'s"} ${room}`, about: room });
+    if (!house) break;
+    house.people.push(person.id);
+    workOf[person.id] = house.id;
+  }
   // The landmark of a bigger place: where its keepers sit. Members of a group seated here work there.
   if (tier >= 2) {
     const landmark = build("landmark", {});
@@ -911,8 +939,14 @@ export interface WorldHabits {
 }
 
 const PLACE_WORDS: Array<[RegExp, "tavern" | "worship" | "home" | "square" | "work"]> = [
-  [/\b(?:taverns?|inns?|bars?|pubs?|saloons?|cantinas?|ale ?houses?|public houses?|taprooms?|drinks?|drinking|drunk(?:ard)?|ale|beer|wine|sake|soju|mead)\b/, "tavern"],
-  [/\b(?:church|temple|chapel|shrine|mosque|cathedral|prays?|praying|prayers?|mass|vespers|vigil|worship)\b/, "worship"],
+  [
+    /\b(?:taverns?|inns?|bars?|pubs?|saloons?|cantinas?|ale ?houses?|public houses?|taprooms?|drinks?|drinking|drunk(?:ard)?|ale|beer|wine|sake|soju|mead)\b/,
+    "tavern",
+  ],
+  [
+    /\b(?:church|temple|chapel|shrine|mosque|cathedral|prays?|praying|prayers?|mass|vespers|vigil|worship)\b/,
+    "worship",
+  ],
   [/\b(?:home|family|house|hearth|wife|husband|children)\b/, "home"],
   [/\b(?:square|market|plaza|streets?)\b/, "square"],
   [/\b(?:works? late|stays? late|at (?:the|his|her|their) (?:desk|forge|bench|post|shop|counter))\b/, "work"],
@@ -920,24 +954,50 @@ const PLACE_WORDS: Array<[RegExp, "tavern" | "worship" | "home" | "square" | "wo
 
 /** Read a told day into hours. Kinds of place ("tavern", "worship") stay words until the town resolves them; a building the
  *  words name ("drinks at the Rusty Anchor") is found by its name. */
-export function worldHabitsOf(text: string, buildings: ReadonlyArray<{ id: string; name?: string }> = []): WorldHabits | undefined {
+export function worldHabitsOf(
+  text: string,
+  buildings: ReadonlyArray<{ id: string; name?: string }> = [],
+): WorldHabits | undefined {
   const words = text.toLowerCase();
   if (!words.trim()) return undefined;
   const habits: WorldHabits = {};
-  if (/\b(?:works? (?:the )?nights?|night (?:shift|watch(?:man)?)|graveyard shift|nocturnal|keeps? (?:the )?night)\b/.test(words))
+  if (
+    /\b(?:works? (?:the )?nights?|night (?:shift|watch(?:man)?)|graveyard shift|nocturnal|keeps? (?:the )?night)\b/.test(
+      words,
+    )
+  )
     habits.night = true;
-  if (/\b(?:never|rarely|seldom) (?:leaves?|strays? from|steps? out of)\b|\b(?:usually|always|mostly|often) (?:stuck|kept|confined|stays?) (?:inside|in|at|within)\b|\bnot allowed to leave\b|\b(?:confined to|imprisoned in|held prisoner|kept prisoner)\b|\b(?:lives|sleeps) (?:in|at|above|behind|over) (?:the|his|her|their) (?:back room|church|temple|chapel|shrine|inn|tavern|bar|pub|saloon|shop|store|forge|smithy|workshop|office|station|clinic|lab|infirmary)\b/.test(words))
+  if (
+    /\b(?:never|rarely|seldom) (?:leaves?|strays? from|steps? out of)\b|\b(?:usually|always|mostly|often) (?:stuck|kept|confined|stays?) (?:inside|in|at|within)\b|\bnot allowed to leave\b|\b(?:confined to|imprisoned in|held prisoner|kept prisoner)\b|\b(?:lives|sleeps) (?:in|at|above|behind|over) (?:the|his|her|their) (?:back room|church|temple|chapel|shrine|inn|tavern|bar|pub|saloon|shop|store|forge|smithy|workshop|office|station|clinic|lab|infirmary)\b/.test(
+      words,
+    )
+  )
     habits.stays = true;
-  if (/\b(?:early riser|rises? (?:before|at|with) (?:dawn|first light|the sun)|up (?:before|at|with) (?:dawn|first light|the sun)|wakes? (?:before|at) dawn)\b/.test(words))
+  if (
+    /\b(?:early riser|rises? (?:before|at|with) (?:dawn|first light|the sun)|up (?:before|at|with) (?:dawn|first light|the sun)|wakes? (?:before|at) dawn)\b/.test(
+      words,
+    )
+  )
     habits.early = true;
-  if (/\b(?:late riser|sleeps? (?:late|in|till noon|until noon|past noon)|never up before noon)\b/.test(words)) habits.late = true;
-  if (/\b(?:night owl|stays? up late|up (?:late|all night)|out (?:late|all night)|till (?:dawn|the small hours)|carous\w*)\b/.test(words))
+  if (/\b(?:late riser|sleeps? (?:late|in|till noon|until noon|past noon)|never up before noon)\b/.test(words))
+    habits.late = true;
+  if (
+    /\b(?:night owl|stays? up late|up (?:late|all night)|out (?:late|all night)|till (?:dawn|the small hours)|carous\w*)\b/.test(
+      words,
+    )
+  )
     habits.owl = true;
-  if (/\b(?:recluse|reclusive|hermit|homebody|shut-in|keeps? to (?:him|her|them)sel(?:f|ves)|stays? (?:at )?home|seldom seen)\b/.test(words))
+  if (
+    /\b(?:recluse|reclusive|hermit|homebody|shut-in|keeps? to (?:him|her|them)sel(?:f|ves)|stays? (?:at )?home|seldom seen)\b/.test(
+      words,
+    )
+  )
     habits.recluse = true;
   // Each clause says where a time of day goes: "prays at dawn", "every evening at the Goose", "drinks most nights".
   const placeIn = (clause: string) => {
-    const named = buildings.find((building) => building.name && clause.includes(building.name.toLowerCase().replace(/^the /, "")));
+    const named = buildings.find(
+      (building) => building.name && clause.includes(building.name.toLowerCase().replace(/^the /, "")),
+    );
     return named?.id ?? PLACE_WORDS.find(([rule]) => rule.test(clause))?.[1];
   };
   for (const clause of words.split(/[.;,]|\band\b|\bbut\b/)) {
@@ -945,13 +1005,17 @@ export function worldHabitsOf(text: string, buildings: ReadonlyArray<{ id: strin
       const at = placeIn(clause);
       if (at && at !== "home") habits.morning ??= at;
     }
-    if (/\b(?:evenings?|nights?|nightly|dusk|sundown|sunset|after work|after dark|vespers)\b/.test(clause) || /\bdrunk(?:ard)?|heavy drinker|regular at\b/.test(clause)) {
+    if (
+      /\b(?:evenings?|nights?|nightly|dusk|sundown|sunset|after work|after dark|vespers)\b/.test(clause) ||
+      /\bdrunk(?:ard)?|heavy drinker|regular at\b/.test(clause)
+    ) {
       const at = placeIn(clause);
       if (at) habits.evening ??= at;
     }
   }
   // (a drunk told no hours drinks in the evening; one who stays in spends it at home)
-  if (!habits.evening && /\b(?:drunk(?:ard)?|heavy drinker|drinks? (?:heavily|too much|hard))\b/.test(words)) habits.evening = "tavern";
+  if (!habits.evening && /\b(?:drunk(?:ard)?|heavy drinker|drinks? (?:heavily|too much|hard))\b/.test(words))
+    habits.evening = "tavern";
   if (!habits.evening && habits.recluse) habits.evening = "home";
   return Object.keys(habits).length ? habits : undefined;
 }
@@ -1001,7 +1065,8 @@ function whereByHabit(town: WorldTown, person: WorldPerson, hour: number, day: n
   if (asleep) return keeps && hour >= 11 ? work : (home ?? "square");
   if (habits.early && hour < 7) return resolve(habits.morning) ?? work ?? home ?? "square";
   if (keeps) return undefined; // a tavern's people keep it from 11 as anyone's do
-  if (out) return resolve(habits.evening) ?? (habits.owl && (hour >= 21 || hour < 1) ? (firstTavern ?? "square") : undefined);
+  if (out)
+    return resolve(habits.evening) ?? (habits.owl && (hour >= 21 || hour < 1) ? (firstTavern ?? "square") : undefined);
   // By day: a recluse works as anyone does, but eats and rests at home, never on the square.
   const working = work && !worldTownRestDay(day) && !(hour >= 12 && hour < 13);
   if (habits.recluse) return working ? work : (home ?? work ?? "square");

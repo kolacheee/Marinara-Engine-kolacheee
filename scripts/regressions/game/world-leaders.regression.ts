@@ -122,8 +122,11 @@ for (const input of WORLD_STARTER_KITS) {
         seat: "Aldmark",
         note: "rules the land",
         leader: RULER,
-        members: [COUNSEL],
-        looks: [{ name: COUNSEL, look: "a gaunt old lord", held: "a prisoner in the palace cells" }],
+        members: [COUNSEL, "Dr. Elna Quill"],
+        looks: [
+          { name: COUNSEL, look: "a gaunt old lord", held: "a prisoner in the palace cells" },
+          { name: "Dr. Elna Quill", look: "a wiry woman, the crown's biomedical scientist" },
+        ],
       },
       {
         name: "St. Brigid's",
@@ -276,6 +279,12 @@ for (const input of WORLD_STARTER_KITS) {
   assert.equal(counsel.held, "a prisoner in the palace cells", `${what}: the counsel is held`);
   assert.ok(worldPersonSheet(kit, counsel).includes("held captive: a prisoner"), `${what}: the Game Master knows`);
   const court = worldTown(world, place("Ashby").id);
+  // A scientist of the crown gets a lab of the crown's where the capital has none.
+  const quill = capital.find((each) => each.name === "Dr. Elna Quill")!;
+  assert.equal(quill.role, "scientist of The Crown of Aldmark", `${what}: the doctor is a scientist`);
+  const lab = court?.buildings.find((each) => each.people.includes(quill.id));
+  assert.ok(lab && /laboratory$/.test(lab.name ?? "") && lab.about === "laboratory", `${what}: she works in ${lab?.name}`);
+  assert.equal(lab.use, "study", `${what}: the lab is furnished as a study`);
   if (court)
     for (const hour of [3, 12, 19])
       assert.equal(
