@@ -56,6 +56,7 @@ import {
   type WorldPending,
 } from "./engine.js";
 import { worldCaravanEnds, worldCaravans } from "./roads.js";
+import { worldCrewsAtStart, worldHasCrews } from "./survivors.js";
 import { worldFrontEnds, worldWarAtStart, worldWarBegins, worldWarEnds, worldWarNow, worldWarTold } from "./war.js";
 import type { GameWorld } from "./game-world.js";
 import { worldHistory } from "./history.js";
@@ -850,6 +851,7 @@ function foldPresent(
         taken: {},
       };
   if (!from && !game.mapId) worldWarAtStart(game, present);
+  if (!from && !game.mapId && worldHasCrews(game)) present.crews = worldCrewsAtStart(game);
   const placeId = (name: string | undefined) => {
     if (!name) return undefined;
     return (
