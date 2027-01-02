@@ -3,7 +3,6 @@
 // and sells for what it is worth in the shape it is in.
 import assert from "node:assert/strict";
 import {
-  shipsSynced,
   shipToldRange,
   shipHullWidgetUpdates,
   shipHandsOn,
