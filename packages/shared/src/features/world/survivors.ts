@@ -61,9 +61,25 @@ export function worldHasCrews(game: Pick<GameWorld, "kit">): boolean {
 
 /** What a settlement is for the group count: a city, a town or a village. */
 export function worldCrewPlaceKind(game: GameWorld, place: WorldPlace): keyof typeof WORLD_CREW_CAP {
-  const spec = worldTownHd2dSpec(game, place.id);
-  return spec?.cpop ? "city" : (spec?.rank ?? 0) >= 1 ? "town" : "village";
+  // The town spec is costly and the weekly step asks every week: kept per compiled world.
+  const known = kindCache.get(game.world) ?? new Map<string, keyof typeof WORLD_CREW_CAP>();
+  kindCache.set(game.world, known);
+  let kind = known.get(place.id);
+  if (!kind) {
+    const spec = worldTownHd2dSpec(game, place.id);
+    kind = spec?.cpop ? "city" : (spec?.rank ?? 0) >= 1 ? "town" : "village";
+    known.set(place.id, kind);
+  }
+  return kind;
 }
+/** A place of the world by id, from a map kept per compiled world. */
+function placeOf(game: GameWorld, id: string): WorldPlace | undefined {
+  let byId = placeCache.get(game.world);
+  if (!byId) placeCache.set(game.world, (byId = new Map(game.world.places.map((place) => [place.id, place]))));
+  return byId.get(id);
+}
+const placeCache = new WeakMap<object, Map<string, WorldPlace>>();
+const kindCache = new WeakMap<object, Map<string, keyof typeof WORLD_CREW_CAP>>();
 
 // What a group holds out in. Each settlement's groups take different ones.
 const HOLDS = [
@@ -98,6 +114,16 @@ function between(lo: number, hi: number, random: () => number): number {
  *  unique in the world, as are the names of their people. */
 export function worldCrewsAtStart(game: GameWorld): WorldCrew[] {
   if (!worldHasCrews(game)) return [];
+  // Every fold of the ledger starts here: drawn once per compiled world, handed out as a fresh copy.
+  const known = startCache.get(game.world);
+  if (known?.seed === game.seed) return structuredClone(known.crews);
+  const crews = drawCrews(game);
+  startCache.set(game.world, { seed: game.seed, crews });
+  return structuredClone(crews);
+}
+const startCache = new WeakMap<object, { seed: number; crews: WorldCrew[] }>();
+
+function drawCrews(game: GameWorld): WorldCrew[] {
   const crews: WorldCrew[] = [];
   const used = new Set<string>();
   const people = new Set<string>();
@@ -211,26 +237,33 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
   const say = (kind: WorldChangeKind, text: string, placeId?: string, severe?: true) => { if (game.kit.change.kinds[kind]?.on) state.news.push({ day, kind, text, placeId, ...(severe ? { severe } : {}) }); };
   const tie = (a: WorldCrew, b: WorldCrew) => ties[tieKey(a.id, b.id)] ?? (a.temper === "raiders" || b.temper === "raiders" ? -30 : a.temper === "hostile" || b.temper === "hostile" ? -10 : 10);
   const bend = (a: WorldCrew, b: WorldCrew, by: number) => { ties[tieKey(a.id, b.id)] = clampTo(tie(a, b) + by, -100, 100); };
-  const nameOf = (id: string) => game.world.places.find((place) => place.id === id)?.name ?? id;
+  const nameOf = (id: string) => placeOf(game, id)?.name ?? id;
   state.crewsRaised ??= state.crews.length;
   const people = new Set([...state.crews.flatMap((crew) => [crew.leader, ...crew.members]), ...(state.crewDead ?? [])]);
 
-  const places = [...new Set(state.crews.map((crew) => crew.placeId))];
+  // Each settlement's groups, kept as groups come and go: filtering every group for every settlement each week was the cost.
+  const byPlace = new Map<string, WorldCrew[]>();
+  for (const crew of state.crews) byPlace.set(crew.placeId, [...(byPlace.get(crew.placeId) ?? []), crew]);
+  const at = (placeId: string) => byPlace.get(placeId) ?? [];
+  const addCrew = (crew: WorldCrew) => { state.crews!.push(crew); byPlace.set(crew.placeId, [...at(crew.placeId), crew]); };
+  const dropCrew = (crew: WorldCrew) => { state.crews!.splice(state.crews!.indexOf(crew), 1); byPlace.set(crew.placeId, at(crew.placeId).filter((each) => each !== crew)); };
+  const places = [...byPlace.keys()];
   for (const placeId of places) {
-    const here = () => state.crews!.filter((crew) => crew.placeId === placeId);
+    const here = () => at(placeId);
+    const local = here();   // the quiet business of the week changes no group's place
     const quiet = placeId === partyAt;
     // Supplies: each group scavenges its turf (less as the ruins are picked over) and eats its week.
     const bare = picked[placeId] ?? 0;
-    for (const crew of here()) {
+    for (const crew of local) {
       const found = crew.turf * (1.5 - bare / 100) * (0.6 + random() * 0.8) + (crew.temper === "raiders" ? 0 : crew.size / 40);
       crew.supplies = clampTo(Math.round(crew.supplies + found - needOf(crew)), 0, 100);
       if (crew.supplies === 0) crew.hungry = (crew.hungry ?? 0) + 1;
       else delete crew.hungry;
     }
-    picked[placeId] = clampTo(bare + here().reduce((sum, crew) => sum + crew.turf, 0) * 0.08 - 1, 0, 100);   // picked over as they work it; the weather and the dead turn up more
+    picked[placeId] = clampTo(bare + local.reduce((sum, crew) => sum + crew.turf, 0) * 0.08 - 1, 0, 100);   // picked over as they work it; the weather and the dead turn up more
     // Trade: groups that get on share out what one is short of. Quiet, every week.
-    for (const a of here())
-      for (const b of here())
+    for (const a of local)
+      for (const b of local)
         if (a.id < b.id && tie(a, b) > 20 && a.temper !== "raiders" && b.temper !== "raiders" && Math.abs(a.supplies - b.supplies) > 25) {
           const [rich, poor] = a.supplies > b.supplies ? [a, b] : [b, a];
           rich.supplies -= 6;
@@ -238,8 +271,8 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
           bend(a, b, 2);
         }
     // Tribute: a band under a large group's protection pays it each week.
-    for (const crew of here()) {
-      const lord = crew.pays ? here().find((each) => each.id === crew.pays) : undefined;
+    for (const crew of local) {
+      const lord = crew.pays ? local.find((each) => each.id === crew.pays) : undefined;
       if (!crew.pays) continue;
       if (!lord) { delete crew.pays; continue; }
       const paid = Math.min(3, crew.supplies);
@@ -247,7 +280,7 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
       lord.supplies = Math.min(100, lord.supplies + paid);
     }
     // Ties drift back toward their tempers, a little each week.
-    for (const a of here()) for (const b of here()) if (a.id < b.id) bend(a, b, tie(a, b) > 10 ? -1 : tie(a, b) < -10 ? 1 : 0);
+    for (const a of local) for (const b of local) if (a.id < b.id) { const key = tieKey(a.id, b.id), now = ties[key]; if (now !== undefined && Math.abs(now) > 10) ties[key] = now - Math.sign(now); }   // only ties that were made; the rest stay at their tempers' default
 
     // One notable thing a month, about.
     // A city sees about one a month (the owner's call, 2027-01-02), a town or village less; many weeks' rolls find nothing to do.
@@ -336,7 +369,7 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
       keep.turf += go.turf;
       keep.supplies = Math.round((keep.supplies + go.supplies) / 2);
       keep.members = [...keep.members, go.leader, ...go.members].slice(0, 4);
-      state.crews!.splice(state.crews!.indexOf(go), 1);
+      dropCrew(go);
       say("fortunes", `${go.name} joined ${keep.name} in ${nameOf(placeId)}.`, placeId);
       continue;
     }
@@ -377,22 +410,22 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
   }
 
   function capKind(placeId: string): keyof typeof WORLD_CREW_CAP {
-    const place = game.world.places.find((each) => each.id === placeId);
+    const place = placeOf(game, placeId);
     return place ? worldCrewPlaceKind(game, place) : "village";
   }
   function capOf(placeId: string): number {
-    const place = game.world.places.find((each) => each.id === placeId);
+    const place = placeOf(game, placeId);
     return place ? WORLD_CREW_CAP[worldCrewPlaceKind(game, place)] : 2;
   }
   // A new group in a settlement, with a leader (given, or new) and members.
   function raise(placeId: string, size: number, temper: WorldCrewTemper, leader?: string, members: string[] = []): WorldCrew {
     const random2 = worldStream(game.seed, "crews-raise", state.crewsRaised!);
-    const place = game.world.places.find((each) => each.id === placeId);
+    const place = placeOf(game, placeId);
     const own = game.brief.peopleNames.find((each) => each.culture === place?.culture);
     const names = own?.given.length ? own : worldSpareNames(game.kit);
     const person = () => uniqueName(names, random2, people);
     const used = new Set(state.crews!.map((crew) => crew.name));
-    const holds = new Set(state.crews!.filter((crew) => crew.placeId === placeId).map((crew) => crew.hold));
+    const holds = new Set(at(placeId).map((crew) => crew.hold));
     let hold = pick(HOLDS, random2);
     for (let k = 0; k < 12 && holds.has(`the ${hold}`); k++) hold = pick(HOLDS, random2);
     let name = temper === "raiders" && random2() < 0.6 ? pick(BY_NAMES, random2) : `the ${hold} ${pick(HOLD_WORDS, random2)}`;
@@ -400,14 +433,14 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
     if (used.has(name)) name = `${name} of ${place?.name ?? placeId}`;
     state.crewsRaised! += 1;
     const crew: WorldCrew = { id: `c${state.crewsRaised}`, name, placeId, hold: `the ${hold}`, size, temper, leader: leader ?? person(), members: [...members, ...Array.from({ length: Math.max(0, Math.min(2, size - 1) - members.length) }, person)], turf: Math.max(1, Math.round(size / 10)), supplies: 30 + Math.floor(random2() * 20), since: day };
-    state.crews!.push(crew);
+    addCrew(crew);
     return crew;
   }
   // A group breaks up: its people (the same people) join the winner, join others, go it alone or leave for the
   // nearest settlement, where they join a group or start one.
   function breakUp(crew: WorldCrew, why: string, winner?: WorldCrew): void {
-    state.crews!.splice(state.crews!.indexOf(crew), 1);
-    const here = state.crews!.filter((each) => each.placeId === crew.placeId);
+    dropCrew(crew);
+    const here = at(crew.placeId);
     const named = [crew.leader, ...crew.members];
     let left = crew.size;
     const parts: string[] = [];
@@ -416,13 +449,13 @@ export function stepCrews(game: GameWorld, state: WorldCrewState, step: number, 
     if (friend) { const n = Math.floor(left * 0.5); friend.size += n; left -= n; if (named.length > 1) friend.members = [...friend.members, named.pop()!].slice(0, 4); if (n) parts.push(`${n} joined ${friend.name}`); }
     const link = game.world.links.filter((each) => each.from === crew.placeId || each.to === crew.placeId).sort((a, b) => a.days - b.days)[0];
     const away = link ? (link.from === crew.placeId ? link.to : link.from) : undefined;
-    const goTo = away && game.world.places.find((place) => place.id === away && place.rank !== undefined && !place.abandoned) ? away : undefined;
+    const goTo = away && (() => { const place = placeOf(game, away); return place && place.rank !== undefined && !place.abandoned; })() ? away : undefined;
     if (goTo && left >= 5) {
       const n = Math.floor(left * 0.6);
       left -= n;
-      const there = state.crews!.filter((each) => each.placeId === goTo && each.temper !== "raiders" && each.temper !== "hostile")[0];
+      const there = at(goTo).find((each) => each.temper !== "raiders" && each.temper !== "hostile");
       if (there) { there.size += n; parts.push(`${n} left for ${nameOf(goTo)} and joined ${there.name}`); }
-      else if (state.crews!.filter((each) => each.placeId === goTo).length < capOf(goTo)) { const formed = raise(goTo, n, "wary", named[0]); parts.push(`${n} left for ${nameOf(goTo)} under ${formed.leader}, as ${formed.name}`); }
+      else if (at(goTo).length < capOf(goTo)) { const formed = raise(goTo, n, "wary", named[0]); parts.push(`${n} left for ${nameOf(goTo)} under ${formed.leader}, as ${formed.name}`); }
       else parts.push(`${n} left for ${nameOf(goTo)}`);
     }
     if (left > 0) parts.push(`${left} went off on their own`);

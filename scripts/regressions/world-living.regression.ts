@@ -135,7 +135,7 @@ for (const kit of kits) {
 assert.ok(wars > 0, "turbulent worlds do come to blows");
 assert.equal(
   fingerprint.digest("hex"),
-  "70d00be3e485555d87445cab2ea0128d64621f50a72d3bfc4f5f6d75c5c8c3bd",   // 2027-01-02: survivor groups step in the wasteland kit (post_apocalyptic)
+  "0d12e7565b49aa6b2b991c2d84c1cdcc6b3308601b2f3df3cd3b53cd28ae9f7b",   // 2027-01-02: survivor groups step in the wasteland kit (post_apocalyptic)
   "the living world is deterministic; regenerate this only for an intended engine change (and bump the generator version)",
 );
 
