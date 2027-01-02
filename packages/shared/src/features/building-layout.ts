@@ -87,7 +87,13 @@ export interface BuildingPiece {
 export interface BuildingLayout {
   rooms?: Record<string, BuildingRoomChoice>;
   floors?: Array<{ f: number; props: BuildingPiece[] }>;
+  /** Step 5: inner walls put up (split) and taken down (merge), in the order built, and those the builders are still at. */
+  walls?: BuildingWallChange[];
+  wallsPending?: Array<BuildingWallChange & { ready: number }>;
 }
+export type BuildingWallChange =
+  | { f: number; op: "split"; room: number; axis: "v" | "h"; at: number }
+  | { f: number; op: "merge"; a: number; b: number };
 
 /** Most pieces a building keeps, and most sold at one save. */
 export const BUILDING_PIECES_MOST = 800;
@@ -312,3 +318,17 @@ export function buildingLayoutComfort(layout: BuildingLayout | undefined): numbe
 }
 /** Whether a coffer stands in the arranged building: thieves get none of the coin kept there. */
 export const buildingLayoutHasSafe = (layout: BuildingLayout | undefined) => (piecesOf(layout) ?? []).some((p) => /coffer|safe\b|strongbox/i.test(p.type));
+
+// ---------- step 5 (owner 2027-01-02: walls take building days): inner walls ----------
+/** A wall put up or taken down: days of food it costs and the days the builders take. */
+export const BUILDING_WALL_SPECS = Object.freeze({ split: { days: 3, building: 2 }, merge: { days: 2, building: 1 } } as const);
+export const BUILDING_WALLS_MOST = 40;
+/** The walls whose building is done by `today` join the built ones; returns whether any did. */
+export function buildingWallsDue(layout: BuildingLayout | undefined, today: number): boolean {
+  const due = layout?.wallsPending?.filter((w) => w.ready <= today) ?? [];
+  if (!layout || !due.length) return false;
+  layout.walls = [...(layout.walls ?? []), ...due.map(({ ready: _ready, ...w }) => w as BuildingWallChange)];
+  layout.wallsPending = layout.wallsPending!.filter((w) => w.ready > today);
+  if (!layout.wallsPending.length) delete layout.wallsPending;
+  return true;
+}

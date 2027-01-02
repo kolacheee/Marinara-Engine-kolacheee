@@ -1398,7 +1398,9 @@ export function Hd2dTownView({
   const layoutRef = useRef<Map<string, BuildingLayout>>(new Map());
   layoutRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) =>
-      b.layout?.rooms && Object.keys(b.layout.rooms).length ? [[b.words, b.layout] as const] : [],
+      (b.layout?.rooms && Object.keys(b.layout.rooms).length) || b.layout?.floors?.length || b.layout?.walls?.length
+        ? [[b.words, b.layout] as const]
+        : [],
     ),
   );
   const layoutKey = JSON.stringify([...layoutRef.current]);
@@ -1892,6 +1894,15 @@ export function Hd2dTownView({
             const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
             const saved = apiRef.current?.build.stop(true);
             if (b && saved) companyChange.mutate({ action: "layout", buildingId: companyBuildingId(b), ...saved });
+          }}
+          pending={
+            companyView?.company.buildings.find((each) => each.words === homeWordsRef.current.get(ownedDoor) && !each.lapsed)
+              ?.layout?.wallsPending?.length ?? 0
+          }
+          onWalls={(change) => {
+            const words = homeWordsRef.current.get(ownedDoor);
+            const b = companyView?.company.buildings.find((each) => each.words === words && !each.lapsed);
+            if (b) companyChange.mutate({ action: "walls", buildingId: companyBuildingId(b), changes: [change] });
           }}
         />
       )}

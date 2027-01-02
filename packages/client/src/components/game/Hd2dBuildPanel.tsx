@@ -16,6 +16,8 @@ import {
   worldHomeSaid,
   type BuildingCatalogueGroup,
   type BuildingPieceQuality,
+  type BuildingWallChange,
+  BUILDING_WALL_SPECS,
 } from "@marinara-engine/shared";
 import { useSettingWords } from "../../hooks/use-setting-words";
 import type { Hd2dBuildState, Hd2dTownApi } from "../../lib/hd2d/town-scene";
@@ -27,6 +29,8 @@ export function Hd2dBuildPanel({
   furnish,
   currency,
   onSave,
+  onWalls,
+  pending,
 }: {
   state: Hd2dBuildState;
   busy: boolean;
@@ -35,6 +39,10 @@ export function Hd2dBuildPanel({
   furnish: { dayFood: number; woodworking: number } | undefined;
   currency: Parameters<typeof worldHomeSaid>[1];
   onSave: () => void;
+  /** Step 5: starts builders on a wall (they take days; paid now). */
+  onWalls: (change: BuildingWallChange) => void;
+  /** Walls the builders are still at in this building. */
+  pending: number;
 }) {
   const { t } = useSettingWords();
   const labelOf = (kind: string) => build?.label(kind) ?? kind;
@@ -72,6 +80,12 @@ export function Hd2dBuildPanel({
         </button>
         <button type="button" className="gm-button is-small" disabled={!picked || busy} onClick={() => build?.sell()}>
           {t("game.town3d.build.sell")}
+        </button>
+        <button type="button" className="gm-button is-small" disabled={!picked || busy} onClick={() => build?.carry(1)}>
+          {t("game.town3d.build.upstairs")}
+        </button>
+        <button type="button" className="gm-button is-small" disabled={!picked || busy} onClick={() => build?.carry(-1)}>
+          {t("game.town3d.build.downstairs")}
         </button>
         <button type="button" className="gm-button is-small" disabled={!state.undo || busy} onClick={() => build?.undo()}>
           {t("game.town3d.build.undo")}
@@ -194,6 +208,39 @@ export function Hd2dBuildPanel({
               {t("game.town3d.build.each", { price: said(Math.ceil(room.cells * BUILDING_FLOOR_DAYS_PER_CELL * food)) })}
             </span>
           </div>
+          <h4>{t("game.town3d.build.wallsTitle")}</h4>
+          <div style={row}>
+            {room.split ? (
+              <button
+                type="button"
+                className="gm-button is-small"
+                disabled={busy}
+                onClick={() => room.split && onWalls({ f: room.f, op: "split", room: room.id, ...room.split })}
+              >
+                {t("game.town3d.build.split", {
+                  price: said(Math.ceil(BUILDING_WALL_SPECS.split.days * food)),
+                  days: BUILDING_WALL_SPECS.split.building,
+                })}
+              </button>
+            ) : null}
+            {room.joins.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                className="gm-button is-small"
+                disabled={busy}
+                onClick={() => onWalls({ f: room.f, op: "merge", a: room.id, b: o.id })}
+              >
+                {t("game.town3d.build.join", {
+                  name: o.name,
+                  price: said(Math.ceil(BUILDING_WALL_SPECS.merge.days * food)),
+                  days: BUILDING_WALL_SPECS.merge.building,
+                })}
+              </button>
+            ))}
+            {!room.split && !room.joins.length ? <span className="gm-muted">{t("game.town3d.build.noWalls")}</span> : null}
+          </div>
+          {pending ? <p className="gm-muted">{t("game.town3d.build.building", { count: pending })}</p> : null}
         </>
       ) : null}
 

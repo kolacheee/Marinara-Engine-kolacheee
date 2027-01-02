@@ -21,7 +21,7 @@ import { mergeStill } from './merge-static.js';
 import { worded } from '../dungeon3d/prop-words.js';
 import { buildPiece } from '../dungeon3d/underground/index.js';
 import { styleBedrooms, FLAIR_LABELS } from './room-flair.js';
-import { pieceAt, movePiece, sellPiece, snapshot, restore, decorRooms, placeNew, roomWants, roomOf } from './build-mode.js';
+import { whyNot as whyNotPiece, pieceAt, movePiece, sellPiece, snapshot, restore, decorRooms, placeNew, roomWants, roomOf, applyWalls, splitAt, joinable } from './build-mode.js';
 import { planInterior, cellarSteps, kitRoomNames, kitDress, lootPlan, MODERN_KITS, ROOM, PROP } from './interior.js';
 import { buildInterior, makeWalk } from './interior3d.js';
 import { planChurch } from './church.js';
@@ -3555,10 +3555,11 @@ function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
+  if (pl && h.owned) applyWalls(pl, company.rooms.get(doorKey(h))?.layout?.walls);   // step 5: the inner walls built so far
   if (pl && h.owned) nameRooms(pl, company.rooms.get(doorKey(h))?.layout);   // build mode: the rooms' uses and names the player chose
   { const kept = h.owned && !hand ? company.rooms.get(doorKey(h))?.layout?.floors : null;   // build mode: the pieces as the player left them
     if (pl && kept?.length) restore(pl, kept); else if (pl && h.owned && !hand) styleBedrooms(pl, company.rooms.get(doorKey(h))?.sleepers);
-    if (pl && h.owned) decorRooms(pl); }   // members' own rooms, dressed to their taste (room-flair.js)
+    if (pl && h.owned) { applyWalls(pl, []); decorRooms(pl); } }   // members' own rooms, dressed to their taste (room-flair.js)
   if (pl && opts.kit && !v && !hand) { pl.roomNames = kitRoomNames(opts.kit, pl); kitDress(opts.kit, pl); }
   if (pl && !hand && XK?.name === 'fallen') lootPlan(pl, [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1));   // a fallen town's rooms are picked over
   // the doors inside: locked ones by what lies behind them, never in the party's own place or a place it lodges; a lock once
@@ -3572,7 +3573,7 @@ function enterHouse(h, o = {}) {
 let BM = null;
 const buildTell = () => opts.onBuild?.(BM ? buildState() : null);
 function buildState() { const p = BM?.sel; return { on: !!BM, floor: IN?.W?.f ?? 0, selected: p ? { type: p.type, label: PROP[p.type]?.label || FLAIR_LABELS[p.type] || p.type, w: p.w, h: p.h, flair: p.flair || null } : null, undo: BM?.undo.length ?? 0, redo: BM?.redo.length ?? 0, sold: BM?.sold.length ?? 0, bought: (BM?.bought || []).map((b) => ({ ...b })), why: BM?.why || null, room: buildRoomState() }; }
-function buildRoomState() { const r = IN && buildRoom(); return r ? { key: `${IN.W.f ?? 0}:${r.id}`, name: r.label || r.name || ROOM[r.t]?.name || r.t, paint: r.paint || null, floor: r.floor || null, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), wants: roomWants(floorNow(), r) } : null; }
+function buildRoomState() { const r = IN && buildRoom(); return r ? { key: `${IN.W.f ?? 0}:${r.id}`, name: r.label || r.name || ROOM[r.t]?.name || r.t, paint: r.paint || null, floor: r.floor || null, cells: (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1), wants: roomWants(floorNow(), r), f: IN.W.f ?? 0, id: r.id, split: splitAt(r), joins: joinable(floorNow(), r).map((o) => ({ id: o.id, name: o.label || o.name || ROOM[o.t]?.name || o.t })) } : null; }
 /** The room being worked on: the picked piece's, else the one the party stands in. */
 function buildRoom() { const F = floorNow(); if (!F) return null; if (BM?.sel) return (F.rooms || []).find((q) => q.id === BM.sel.room) || null; const at = IN.W.lead.pos; return roomOf(F, Math.floor(at.x), Math.floor(IN.I.Di - at.y)); }
 /** The interior drawn again from its plan, the party where it stood, nobody else in it while building. */
@@ -3664,6 +3665,12 @@ const api = {
     paint(paint) { const r = BM && buildRoom(); if (!r) return false; return buildDo(() => { r.paint = paint || null; return null; }); },
     floor(floor) { const r = BM && buildRoom(); if (!r) return false; return buildDo(() => { r.floor = floor || null; return null; }); },
     label: (type) => PROP[type]?.label || FLAIR_LABELS[type] || type,
+    /** Carries the picked piece up or down the stairs (dir 1 or -1): to the same spot on that floor, else where it first
+     *  fits in the room above or below, else anywhere on that floor. */
+    carry(dir) { const from = BM?.sel && floorNow(); if (!from) return false; const to = IN.pl.floors.find((F) => F.f === (IN.W.f ?? 0) + dir); if (!to) { BM.why = 'nofloor'; buildTell(); return false; }
+      const sel = BM.sel, ok = buildDo(() => { const p = { ...sel }, spots = [[sel.x, sel.y], ...(to.rooms || []).flatMap((r) => { const o = []; for (let y = r.y1; y >= r.y0; y--) for (let x = r.x0; x <= r.x1; x++) o.push([x, y]); return o; })];
+        const at = spots.find(([x, y]) => !whyNotPiece(to, p, x, y)); if (!at) return 'full'; from.props = from.props.filter((q) => q !== sel); Object.assign(p, { x: at[0], y: at[1], room: roomOf(to, at[0], at[1])?.id }); to.props.push(p); return null; });
+      if (ok) { BM.sel = null; buildMark(); buildTell(); } return ok; },
     /** A press on a floor cell, as a click does it (for tests and the dev chat). */
     pick(x, y) { if (!BM) return false; buildClick(x, y); return true; },
     state: () => (BM ? buildState() : null),
