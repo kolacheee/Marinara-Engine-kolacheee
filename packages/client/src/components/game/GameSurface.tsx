@@ -17064,9 +17064,11 @@ function GameSurfaceComponent({
                           normalizeWeatherType(metaWeather) ?? normalizeWeatherType(gameSnapshot?.weather) ?? null,
                         // out in space or in a sealed habitat: no sky, so no sun icon or "Clear" (space playtest 2027-01-01)
                         partyInSpace:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "space",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "space",
                         partyIceWorld:
-                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone === "ice",
+                          (chatMeta.gameWeather as { climate?: { zone?: string } } | undefined)?.climate?.zone ===
+                          "ice",
                         weatherEffects: weatherEffectsEnabled,
                         // (Sonnet builder playtest, 2027-01-01: a world held at night lay in full daylight)
                         skyHour: heldHour ? parseFloat(heldHour) + Number(heldHour.slice(3)) / 60 : null,
