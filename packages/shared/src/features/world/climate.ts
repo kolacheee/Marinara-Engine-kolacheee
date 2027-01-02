@@ -1239,3 +1239,4 @@ export function worldWeatherBlocks(
   });
   return { cols, rows, types };
 }
+

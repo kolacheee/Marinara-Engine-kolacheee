@@ -1155,7 +1155,7 @@ export function useAdvanceTime() {
 export function useUpdateWeather() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; action: string; location?: string; season?: string; type?: string; spaceTold?: string }) =>
+    mutationFn: (data: { chatId: string; action: string; location?: string; season?: string; type?: string; spaceTold?: string; story?: string }) =>
       api.post<{ changed: boolean; weather: { type: string; temperature: number } }>("/game/weather/update", data),
     onSuccess: (res, variables) => {
       qc.invalidateQueries({ queryKey: chatKeys.detail(variables.chatId) });

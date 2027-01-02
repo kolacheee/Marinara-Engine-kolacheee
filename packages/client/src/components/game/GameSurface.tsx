@@ -5989,6 +5989,7 @@ function GameSurfaceComponent({
       action,
       location: gameSnapshot?.location ?? "",
       ...(told ? { spaceTold: told } : {}),
+      story: latestAssistantMsg.content.slice(-3000),
     });
   }, [
     latestAssistantMsg?.content,

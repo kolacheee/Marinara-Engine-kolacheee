@@ -20,6 +20,7 @@ import {
   worldWeatherFit,
   worldWeatherNote,
   worldWalkFromMetadata,
+  worldWeatherCellOf,
   WORLD_CLIMATE_LABELS,
   type GameWorld,
   type WorldSpaceGround,
@@ -85,6 +86,7 @@ async function climateHere(
   meta: Record<string, unknown>,
   location: string,
   day: number,
+  told = "",
 ): Promise<{
   climate: WorldClimate;
   seed: number;
@@ -104,23 +106,15 @@ async function climateHere(
       const placeId = await gamePartyPlace(world, chatId, meta, replies);
       const place = world.world.places.find((each) => each.id === placeId);
       const start = world.world.places.find((each) => each.id === world.world.startId);
-      // On a star map a district or building of a colony stands on its planet: read the planet's own cell, where its
-      // sky is (space playtest 2027-01-01: a colony got "open space" weather at 20 °C from a district's cell).
-      let planet = place;
-      if (world.kit.scale === "sector")
-        for (let i = 0; planet && planet.layer !== "world" && planet.parentId && i < 8; i++) {
-          const up: string = planet.parentId;
-          planet = world.world.places.find((each) => each.id === up);
-        }
       let at =
-        (planet?.layer === "world" ? planet.at : place?.at) ??
+        (place ? worldWeatherCellOf(world, place) : undefined) ??
         toldSpotAt(world, location, meta) ??
         start?.at ?? { x: 0, y: 0 };
       // The story has the party off the planet, not on it ("beside the wreck", "in orbit", "on the hull"): the space round
       // it (space recheck 2027-01-02: a flare spacewalk by a wreck read the capital world's cloudy sky).
       if (
         world.kit.scale === "sector" &&
-        OFF_WORLD.test(location) &&
+        (OFF_WORLD.test(location) || OUTSIDE.test(told)) &&
         worldClimateAt(world, at.y * world.world.width + at.x).zone !== "space"
       )
         at = nearestSpace(world, at, SPOT_KINDS.find(([, words]) => words.test(location))?.[0] ?? null, 4) ?? at;
@@ -149,6 +143,11 @@ async function climateHere(
     where: location,
   };
 }
+
+/** Words in the player's line or the reply that put the party outside the ship, whatever the story calls the spot (space
+ *  recheck 2027-01-02: a spacewalk by a wreck at "Buoy Line, Third Marker" read the planet's sky, and its flare hurt no one). */
+const OUTSIDE =
+  /\b(?:space ?walk(?:s|ing|ed)?|eva|tethered|mag-?boots?|outside the (?:ship|hull|airlock)|out on the hull|on the (?:outer )?hull|in orbit|beside the wreck|adrift)\b/i;
 
 /** Words that put the party out in space, off the planet it is near. */
 const OFF_WORLD =
@@ -257,11 +256,11 @@ export async function gameWeatherNow(
   db: DB,
   chatId: string,
   meta: Record<string, unknown>,
-  options: { location?: string; wanted?: WeatherType | null } = {},
+  options: { location?: string; wanted?: WeatherType | null; story?: string } = {},
 ): Promise<GameWeatherState> {
   const time = (meta.gameTime as GameTime | undefined) ?? createInitialTime();
   const minutes = minutesOf(time);
-  const { climate, seed, held, hold, where, spot } = await climateHere(db, chatId, meta, options.location ?? "", time.day);
+  const { climate, seed, held, hold, where, spot } = await climateHere(db, chatId, meta, options.location ?? "", time.day, options.story ?? "");
   const input = {
     seed,
     climate,
@@ -279,7 +278,7 @@ export async function gameWeatherNow(
   const standing =
     !options.wanted &&
     previous?.forced &&
-    (previous.forced.where === undefined || previous.forced.where === where || sameSpot) &&
+    (previous.forced.where === where || sameSpot) &&
     previous.forced.until > minutes &&
     previous.forced.until - minutes <= 24 * 60
       ? previous.forced
@@ -301,7 +300,7 @@ export async function gameWeatherNow(
         standing?.until ??
         (previous?.forced &&
         previous.forced.asked === wanted &&
-        (previous.forced.where === undefined || previous.forced.where === where || sameSpot) &&
+        (previous.forced.where === where || sameSpot) &&
         previous.forced.until > minutes &&
         previous.forced.until - minutes <= 24 * 60
           ? previous.forced.until

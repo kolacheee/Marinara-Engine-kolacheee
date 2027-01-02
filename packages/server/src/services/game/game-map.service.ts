@@ -419,7 +419,7 @@ export function createGamePlaces(db: DB) {
   // map cell and the game's clock, so it drifts instead of being rolled fresh. "set" (the scene analyzer,
   // the Game Master) asks for a weather, which is fitted to the place: never snow in a hot desert.
   const updateWeather = async (input: z.infer<typeof gameRouteWeatherUpdateBodySchema>) => {
-    const { chatId, action, location, type, spaceTold } = input;
+    const { chatId, action, location, type, spaceTold, story } = input;
     const chats = createChatsStorage(db);
     const chat = await chats.getById(chatId);
     if (!chat) throw new Error("Chat not found");
@@ -431,14 +431,14 @@ export function createGamePlaces(db: DB) {
       wanted = normalizeWeatherType(type) ?? null;
       if (!wanted) return { changed: false, weather: meta.gameWeather ?? null };
     }
-    let weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+    let weather = await gameWeatherNow(db, chatId, meta, { location, wanted, story });
     // a space weather the prose told counts only out in space (the same words on a planet are a story's, not the sky's)
     const told = spaceTold ? normalizeWeatherType(spaceTold) : null;
     // (and an alien sky's own rain or snow only on a world that has it: "methane snow" on an ice world)
     const alien = told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
     if (told && (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)) {
       wanted = told;
-      weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
+      weather = await gameWeatherNow(db, chatId, meta, { location, wanted, story });
     }
     const changed =
       !!wanted ||
