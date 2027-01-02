@@ -25,8 +25,8 @@ test(`lore leaders and keepers in a ${KIT} town`, async ({ page, request }, test
     placeNames: [{ culture: kit.cultures[0]!.id, names: ["Ashby", "Wending", "Calder", "Ravel", "Brennock", "Sallow"] }],
     groups: [
       { name: "The Crown of Aldmark", kind: kit.groupKinds[0]!.id, seat: "Aldmark", note: "rules the land", leader: "Queen Maren Ostrava", members: ["Lord Tobin Vael"] },
-      { name: "St. Brigid's", kind: kind(/temple|church|chapel|shrine|parish|mosque/), seat: "Hollin", note: "the town's church", leader: "Father Aldo Brenn" },
-      { name: "The Gilded Goose", kind: kind(/^inn$|tavern|bar|saloon|cantina|public_house|ale_house|coffee/), seat: "Hollin", note: "the inn on the square", leader: "Old Meg Harlan", members: ["Pip Sorrel"] },
+      { name: "St. Brigid's", kind: kind(/temple|church|chapel|shrine|parish|mosque/), seat: "Hollin", note: "the town's church", leader: "Father Aldo Brenn", looks: [{ name: "Father Aldo Brenn", look: "a tall, thin young man with red hair and freckles, in a white robe" }] },
+      { name: "The Gilded Goose", kind: kind(/^inn$|tavern|bar|saloon|cantina|public_house|ale_house|coffee/), seat: "Hollin", note: "the inn on the square", leader: "Old Meg Harlan", members: ["Pip Sorrel"], looks: [{ name: "Old Meg Harlan", look: "a stout grey-haired woman in her sixties with an eyepatch and an apron" }, { name: "Pip Sorrel", look: "a skinny lad, the inn's cook" }] },
     ],
     peopleNames: [],
     events: [],
@@ -70,13 +70,13 @@ test(`lore leaders and keepers in a ${KIT} town`, async ({ page, request }, test
 
     type Town = {
       buildings: Array<{ id: string; name?: string; people: string[]; use?: string }>;
-      people: Array<{ id: string; name: string; role: string; group?: string }>;
+      people: Array<{ id: string; name: string; role: string; group?: string; look?: string; age?: string; sex?: string }>;
     };
     const town = ((await (await request.get(`/api/game/${chatId}/town`)).json()) as { town: Town }).town;
     const who = (id: string) => town.people.find((each) => each.id === id);
     for (const name of ["St. Brigid's", "The Gilded Goose"]) {
       const house = town.buildings.find((each) => each.name === name);
-      const staff = (house?.people ?? []).map((id) => `${who(id)?.name} (${who(id)?.role})`);
+      const staff = (house?.people ?? []).map((id) => `${who(id)?.name} (${who(id)?.role}${who(id)?.look ? `, told: ${who(id)?.look}` : ""})`);
       found.push(`${name}: ${house ? `building ${house.id}, furnished as ${house.use ?? "nothing"}, staff ${staff.join(", ") || "none"}` : "NO BUILDING"}`);
     }
     const ruler = town.people.find((each) => each.name === "Queen Maren Ostrava");

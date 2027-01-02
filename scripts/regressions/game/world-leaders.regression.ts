@@ -8,6 +8,7 @@
  *     another in their place, and nobody steps down on their own in play.
  *   - The people the setting names live in the group's seat (a realm's in its capital) with the work the group gives
  *     them; a church or tavern's people work in a house of its name in the town, furnished as what it is.
+ *   - They look as the setting describes them, to the Game Master and in 3D.
  *   - The Game Master hears the leader and named members.
  */
 import assert from "node:assert/strict";
@@ -21,7 +22,10 @@ import {
   worldGroupHouse,
   worldHistory,
   worldOverviewPromptText,
+  worldPersonSheet,
   worldPresent,
+  worldRoleHinted,
+  worldToldPersonNamed,
   worldTown,
   type GameWorld,
 } from "../../../packages/shared/src/index.js";
@@ -31,6 +35,18 @@ const COUNSEL = "Lord Tobin Vael";
 const PASTOR = "Father Aldo Brenn";
 const OWNER = "Old Meg Harlan";
 const HAND = "Pip Sorrel";
+
+// Titles and the lore's words say what a named member does.
+for (const [name, look, role] of [
+  ["Dr. Hong", "a virologist hunting a cure", "scientist"],
+  ["Dr. Hong", undefined, "doctor"],
+  ["CPT Andrés Hartley", undefined, "captain"],
+  ["Sgt. Ruiz", "a former marine", "sergeant"],
+  ["Jo Park", "keeps the trucks running as the group's mechanic", "mechanic"],
+  ["General Store Sam", undefined, undefined],
+  ["Mara", "quiet, keeps to herself", undefined],
+] as const)
+  assert.equal(worldRoleHinted(name, look), role, `${name}: hinted role`);
 
 let kits = 0;
 for (const input of WORLD_STARTER_KITS) {
@@ -71,8 +87,24 @@ for (const input of WORLD_STARTER_KITS) {
         leader: RULER,
         members: [COUNSEL],
       },
-      { name: "St. Brigid's", kind: worship.id, seat: "Wending", leader: PASTOR },
-      { name: "The Rusty Anchor", kind: drink.id, seat: "Wending", leader: OWNER, members: [HAND] },
+      {
+        name: "St. Brigid's",
+        kind: worship.id,
+        seat: "Wending",
+        leader: PASTOR,
+        looks: [{ name: PASTOR, look: "a tall, thin young man with red hair and freckles" }],
+      },
+      {
+        name: "The Rusty Anchor",
+        kind: drink.id,
+        seat: "Wending",
+        leader: OWNER,
+        members: [HAND],
+        looks: [
+          { name: OWNER, look: "a stout grey-haired woman in her sixties with an eyepatch" },
+          { name: HAND, look: "a skinny lad, the tavern's cook" },
+        ],
+      },
     ],
     placeNames: [
       {
@@ -121,6 +153,14 @@ for (const input of WORLD_STARTER_KITS) {
     `${what}: the church's and tavern's people live in Wending`,
   );
   assert.equal(pastor.sex, "man", `${what}: a father is a man`);
+  // As the setting describes them: their looks told in place of drawn ones, and what they say of sex and age.
+  assert.equal(owner.look, "a stout grey-haired woman in her sixties with an eyepatch", `${what}: the owner's looks`);
+  assert.equal(owner.sex, "woman", `${what}: the owner is told as a woman`);
+  assert.equal(owner.age, "old", `${what}: a woman in her sixties is old`);
+  assert.ok(worldPersonSheet(kit, owner).includes("eyepatch"), `${what}: the Game Master hears her looks`);
+  assert.ok(!worldPersonSheet(kit, owner).includes(owner.hair), `${what}: no drawn hair beside told looks`);
+  assert.equal(worldToldPersonNamed(world, OWNER)?.id, owner.id, `${what}: she is found by name`);
+  assert.equal(worldToldPersonNamed(world, PASTOR)?.look, "a tall, thin young man with red hair and freckles");
   assert.equal(new Set(town.map((each) => each.name)).size, town.length, `${what}: nobody drawn shares their names`);
   for (const drawn of [...town, ...capital].filter(
     (each) => ![RULER, COUNSEL, PASTOR, OWNER, HAND].includes(each.name),
@@ -129,6 +169,9 @@ for (const input of WORLD_STARTER_KITS) {
       !/^(?:Maren|Tobin|Aldo|Meg|Pip)\b/.test(drawn.name.replace(/^\S+\s/, "")),
       `${what}: ${drawn.name} shares a told first name`,
     );
+  // What the lore hints they do (the owner, 2027-01-02: "Dr. Hong" plays a scientist).
+  assert.equal(town.find((each) => each.name === HAND)?.role, "cook at The Rusty Anchor", `${what}: the hand cooks`);
+  assert.equal(capital.find((each) => each.name === COUNSEL)?.role, "member of The Crown of Aldmark");
   console.log(`${what}: ${ruler.role} / ${pastor.role} / ${owner.role}`);
 
   // Their houses in the town.
@@ -139,7 +182,10 @@ for (const input of WORLD_STARTER_KITS) {
   assert.ok(church?.people.includes(pastor.id), `${what}: the pastor works in St. Brigid's`);
   assert.ok(tavern?.people.includes(owner.id), `${what}: the owner works in The Rusty Anchor`);
   assert.equal(church.use, "worship", `${what}: St. Brigid's is furnished as a church`);
-  assert.ok(tavern.use && /tavern|inn|cafe|restaurant/.test(tavern.use), `${what}: The Rusty Anchor is furnished as ${tavern.use}`);
+  assert.ok(
+    tavern.use && /tavern|inn|cafe|restaurant/.test(tavern.use),
+    `${what}: The Rusty Anchor is furnished as ${tavern.use}`,
+  );
 
   // What the Game Master hears.
   const overview = worldOverviewPromptText(world);
