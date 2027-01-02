@@ -32,6 +32,7 @@ export function GameShips({ chatId }: { chatId: string }) {
         />
       ))}
       {!data.port ? <p className="gm-muted">{t("game.ships.sellWhere")}</p> : null}
+      {data.notoriety ? <Flag view={data.notoriety} busy={change.isPending} send={change.mutate} /> : null}
       {data.crewMood ? (
         <div className="gm-propcard">
           <h3>{t("game.ships.crew.title")}</h3>
@@ -118,6 +119,56 @@ export function GameShips({ chatId }: { chatId: string }) {
         ))}
       </div>
     </section>
+  );
+}
+
+/** The flag the company sails under, and what its name is worth from that side of the law. */
+function Flag({
+  view,
+  busy,
+  send,
+}: {
+  view: NonNullable<ReturnType<typeof useGameShips>["data"]>["notoriety"] & object;
+  busy: boolean;
+  send: (change: Record<string, unknown>) => void;
+}) {
+  const { t } = useTranslation();
+  const [serves, setServes] = useState(view.serves ?? "");
+  return (
+    <div className="gm-propcard">
+      <h3>{t("game.ships.flag.title")}</h3>
+      <label className="gm-proprow">
+        <span>{t("game.ships.flag.label")}</span>
+        <select
+          value={view.flag}
+          disabled={busy}
+          onChange={(event) => send({ action: "flag", flag: event.target.value, serves: serves || undefined })}
+        >
+          {(["free", "outlaw", "service"] as const).map((flag) => (
+            <option key={flag} value={flag}>
+              {t(`game.ships.flag.${flag}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {view.flag === "service" ? (
+        <>
+          <label className="gm-proprow">
+            <span>{t("game.ships.flag.serves")}</span>
+            <input
+              value={serves}
+              maxLength={80}
+              placeholder={t("game.ships.flag.servesPlaceholder", { navy: view.navy })}
+              onChange={(event) => setServes(event.target.value)}
+              onBlur={() => serves !== (view.serves ?? "") && send({ action: "flag", flag: "service", serves })}
+            />
+          </label>
+          <p>{t("game.ships.flag.rank", { rank: view.rank, standing: Math.round(view.standing) })}</p>
+        </>
+      ) : (
+        <p>{t(`game.ships.flag.band.${view.band}`, { navy: view.navy })}</p>
+      )}
+    </div>
   );
 }
 

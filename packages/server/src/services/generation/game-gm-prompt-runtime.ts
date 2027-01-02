@@ -7,6 +7,9 @@ import {
   shipMutinyLine,
   shipWatchesFromMetadata,
   shipWatchesLine,
+  shipNotorietyFromMetadata,
+  shipNotorietyLine,
+  shipNotorietyOn,
   shipsFromMetadata,
   shipsSynced,
   toldSpaceWeather,
@@ -20,6 +23,13 @@ function shipsPromptLines(meta: Record<string, unknown>, kit: Parameters<typeof 
   const ships = shipsSynced(shipsFromMetadata(meta), normalizeGameInventoryStacks(meta.gameInventory), shipLineOf(kit));
   const mood = shipMutinyLine(shipMutinyFromMetadata(meta));
   const watches = meta.gameShipWatches ? [shipWatchesLine(shipWatchesFromMetadata(meta))] : [];
+  const day = Math.floor((meta.gameTime as { day?: number } | undefined)?.day ?? 0);
+  const name = shipNotorietyLine(
+    shipNotorietyOn(shipNotorietyFromMetadata(meta), day),
+    shipLineOf(kit),
+    ships.some((ship) => (ship.upgrades?.hidden ?? 0) > 0),
+  );
+  if (name) watches.push(name);
   return ships.length ? `\n${[...shipsContext(ships), ...watches, ...(mood ? [mood] : [])].join("\n")}` : "";
 }
 import { currentRoomGeneration, roomHostIdentity } from "../multiplayer/generation-policy.js";
