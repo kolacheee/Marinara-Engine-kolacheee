@@ -1847,10 +1847,11 @@ export function useDungeonMeet() {
 export function useDungeonThing() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { chatId: string; map: string; thing: string }) =>
+    mutationFn: (data: { chatId: string; map: string; thing: string; how?: "pick" | "force" }) =>
       api.post<{
         opened: boolean;
-        why?: "locked" | "empty";
+        why?: "locked" | "empty" | "failed" | "untrained";
+        check?: { skill: string; total: number; dc: number };
         name: string;
         key?: string;
         holds?: Array<{ item: string; count: number }>;
@@ -1858,7 +1859,7 @@ export function useDungeonThing() {
         trap?: { what: string; dc: number };
         map?: GameDungeonMap;
         walk?: GameDungeonWalk;
-      }>(`/game/${data.chatId}/map/use`, { map: data.map, thing: data.thing }),
+      }>(`/game/${data.chatId}/map/use`, { map: data.map, thing: data.thing, ...(data.how ? { how: data.how } : {}) }),
     onSuccess: (res, variables) => {
       if (!res.map || !res.walk) return;
       const { map, walk } = res;

@@ -111,7 +111,7 @@ import {
 import { passGameInventoryTime } from "./game-inventory.service.js";
 import { createGameMetaLoaders } from "./game-meta-loaders.js";
 import { GameRouteRefusal } from "./game-request-results.js";
-import { madeDungeonMap } from "./made-dungeon.service.js";
+import { dungeonFindsFor, madeDungeonMap } from "./made-dungeon.service.js";
 import { partyHeld } from "./party-held.service.js";
 import { worldViewOutOf } from "./story-dungeons.service.js";
 import { loadGameWorld } from "./game-world.service.js";
@@ -769,6 +769,7 @@ export function createGamePlaces(db: DB) {
     const chats = createChatsStorage(db);
     const before = parseMeta((await chats.getById(chatId))?.metadata);
     const world = gameDungeonMapFromMetadata(before)?.road ? await loadGameWorld(db, chatId, before) : null;
+    const withFinds = await dungeonFindsFor(db, chatId, before);
     let minutes = 0;
     let map: GameDungeonMap | undefined;
     const updated = await chats.patchMetadata(chatId, (fresh) => {
@@ -780,7 +781,7 @@ export function createGamePlaces(db: DB) {
       const link = gameDungeonLinkAt(kept);
       const level = link ? gameDungeonPlannedLevel(kept, link.level, crypto.randomUUID()) : null;
       if (level) {
-        map = level;
+        map = withFinds(level, fresh);
         return { gameDungeonMap: map, gameDungeonWalk: null };
       }
       const floor = kept.floor ?? 1;
@@ -809,14 +810,17 @@ export function createGamePlaces(db: DB) {
         floors: kept.floors,
         id: crypto.randomUUID(),
       });
-      map = {
-        ...next,
-        ...(kept.place ? { place: kept.place } : {}),
-        ...(kept.style ? { style: kept.style } : {}),
-        ...(kept.period ? { period: kept.period } : {}),
-        // Up, the party comes out at the way down of the floor above.
-        ...(!down && next.down ? { at: next.down } : {}),
-      };
+      map = withFinds(
+        {
+          ...next,
+          ...(kept.place ? { place: kept.place } : {}),
+          ...(kept.style ? { style: kept.style } : {}),
+          ...(kept.period ? { period: kept.period } : {}),
+          // Up, the party comes out at the way down of the floor above.
+          ...(!down && next.down ? { at: next.down } : {}),
+        },
+        fresh,
+      );
       return { gameDungeonMap: map, gameDungeonWalk: null };
     });
     if (!updated || !map) return new GameRouteRefusal(404, { error: "Chat not found" });
@@ -908,6 +912,7 @@ export function createGamePlaces(db: DB) {
     let map: GameDungeonMap | undefined;
     // A building laid out to a plan reads its fate and land from the world, and its traps from the rules.
     const planContext = await dungeonPlanContext({ world, meta, name, placeId: building.placeId });
+    const withFinds = await dungeonFindsFor(db, chatId, meta);
     const updated = await chats.patchMetadata(chatId, (fresh) => {
       const current = gameDungeonMapFromMetadata(fresh);
       // (what lies under a town is known by its name, as the Game Master opens it)
@@ -930,13 +935,19 @@ export function createGamePlaces(db: DB) {
             ? holdMapWithRoads(world, settled.id, chatId)!
             : below
               ? townBelowMapWithFolk({ world, metadata: fresh, below, chatId, way: body.way })
-              : gameDungeonSiteMap({
-                  setId: set.id,
-                  name,
-                  siteSeed: gameDungeonSeed(chatId, name),
-                  id: crypto.randomUUID(),
-                  ...planContext,
-                })),
+              : withFinds(
+                  {
+                    ...gameDungeonSiteMap({
+                      setId: set.id,
+                      name,
+                      siteSeed: gameDungeonSeed(chatId, name),
+                      id: crypto.randomUUID(),
+                      ...planContext,
+                    }),
+                    ...(placeKey ? { place: placeKey } : {}),
+                  },
+                  fresh,
+                )),
           ...(place?.hold ? { style: place.hold.style } : {}),
           ...(placeKey ? { place: placeKey } : {}),
         };

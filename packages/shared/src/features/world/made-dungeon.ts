@@ -181,14 +181,22 @@ export function madeDungeonState(
   return read.success ? read.data : null;
 }
 
-/** The metadata that keeps what became of a hand-made map; `was` is the map before it changed. */
+/** The key a game keeps what became of a map's doors, chests and traps under: a hand-made map's place, or a generated
+ *  floor's place and its floor or level (dungeon-finds.ts). */
+export function madeDungeonKey(map: Pick<GameDungeonMap, "hand" | "place" | "name" | "floor" | "site">): string | undefined {
+  if (map.hand || !map.place) return map.hand ? map.place : map.name ? `${map.name.toLowerCase()}#${map.floor ?? 1}` : undefined;
+  return `${map.place}${map.site ? `@${map.site.level}` : `#${map.floor ?? 1}`}`;
+}
+
+/** The metadata that keeps what became of a map's doors, chests and traps; `was` is the map before it changed. */
 export function madeDungeonPatch(
   metadata: Record<string, unknown>,
   map: GameDungeonMap,
   was: GameDungeonMap = map,
 ): Record<string, unknown> {
-  if (!map.hand || !map.place || (!was.doors && !was.chests && !was.traps)) return {};
-  const before = madeDungeonState(metadata, map.place) ?? { open: [], empty: [], found: [], gone: [] };
+  const key = madeDungeonKey(map);
+  if (!key || (!map.hand && !was.chests) || (!was.doors && !was.chests && !was.traps)) return {};
+  const before = madeDungeonState(metadata, key) ?? { open: [], empty: [], found: [], gone: [] };
   const now = (map.traps ?? []).flatMap((trap) => (trap.id ? [trap.id] : []));
   const chests = map.chests ?? [];
   const state: MadeDungeonState = {
@@ -214,7 +222,7 @@ export function madeDungeonPatch(
   };
   const all = (metadata[STATE_KEY] ?? {}) as Record<string, unknown>;
   const unique = Object.fromEntries(Object.entries(state).map(([key, list]) => [key, [...new Set(list)]]));
-  return { [STATE_KEY]: { ...all, [map.place]: unique } };
+  return { [STATE_KEY]: { ...all, [key]: unique } };
 }
 
 /** What the doors, chests and found traps of a map keep anybody from walking over. */

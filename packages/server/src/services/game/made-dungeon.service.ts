@@ -3,6 +3,7 @@
 import {
   applyGameInventoryOps,
   applyGameInventoryTags,
+  dungeonFinds,
   dungeonSetFor,
   dungeonSetForPlace,
   gameDungeonBeside,
@@ -22,6 +23,7 @@ import {
   readMadeDungeonTags,
   rollDieSecurely,
   worldCast,
+  worldLootWords,
   worldKitArtFamily,
   worldPlaceByName,
   worldPlaceMap,
@@ -35,7 +37,9 @@ import type { DB } from "../../db/connection.js";
 import { createChatsStorage } from "../storage/chats.storage.js";
 import { parseMeta } from "./game-chat-records.js";
 import { gameHomeGatherCoins, gameHomeMoney } from "./game-homes.service.js";
-import { commitGameInventoryChange, loadGameInventoryItemBook } from "./game-inventory.service.js";
+import { commitGameInventoryChange, gameRulesetTurnsNativeItemsOff, loadGameInventoryItemBook } from "./game-inventory.service.js";
+import { gameTrapSkills } from "./dungeon-spawns.service.js";
+import { resolveChatSkillCheck, SkillCheckUntrainedError } from "./skill-check-resolution.service.js";
 import { GameRouteRefusal } from "./game-request-results.js";
 import { partyHeld } from "./party-held.service.js";
 
@@ -66,6 +70,33 @@ export function madeDungeonMap(
   return kept.success ? kept.data : null;
 }
 
+/** The skills a lock is picked or forced with, the first the party's rules know. */
+const DUNGEON_PICK_SKILLS = ["Sleight of Hand", "Thievery", "Lockpicking", "Security", "Dexterity"];
+const DUNGEON_FORCE_SKILLS = ["Athletics", "Might", "Strength"];
+
+/** What a game fills the chests, desks and crates of a generated floor with (dungeon-finds.ts): its setting's loot,
+ *  its smallest coin, and traps in lids where its rules can find them. Read before a map is made; `withFinds` then adds
+ *  them to each new floor. */
+export async function dungeonFindsFor(db: DB, chatId: string, metadata: Record<string, unknown>) {
+  const [book, off, traps] = await Promise.all([
+    loadGameInventoryItemBook(db, { chatId }, "game-master"),
+    gameRulesetTurnsNativeItemsOff(db, metadata),
+    gameTrapSkills(metadata),
+  ]);
+  const setup = metadata.gameSetupConfig as { genre?: unknown } | undefined;
+  const kit = gameWorldKitFromMetadata(metadata);
+  const loot = worldLootWords(kit, typeof setup?.genre === "string" ? setup.genre : undefined);
+  const smallest = [...(book?.coins ?? [])].sort((a, b) => (a.coin?.value ?? 1) - (b.coin?.value ?? 1))[0];
+  const coin =
+    (smallest ? (smallest.coin?.one ?? smallest.name) : undefined) ??
+    [...(kit?.money?.units ?? [])].sort((a, b) => a.value - b.value)[0]?.label;
+  return (map: GameDungeonMap, fresh: Record<string, unknown>): GameDungeonMap => ({
+    ...map,
+    // A ruleset that keeps the Engine's own items out has none of these names in its book: its finds are coin only.
+    ...dungeonFinds(map, { loot, coin, traps: traps.length > 0, items: !off, metadata: fresh }),
+  });
+}
+
 /** The map drawn by hand of the place the Game Master names, for `[map:]`. */
 export function madeDungeonNamed(
   world: GameWorld,
@@ -81,12 +112,39 @@ export function madeDungeonNamed(
 export async function useMadeDungeonThing(
   db: DB,
   chatId: string,
-  body: { map?: string; thing: string },
+  body: { map?: string; thing: string; how?: "pick" | "force"; who?: string },
   forced = false,
 ) {
   if (!forced) {
     const held = await partyHeld(db, chatId);
     if (held) return held;
+  }
+  // Picking a lock or forcing it is a check by the game's own rules, rolled here: the story only hears what came of it.
+  let picked: string | undefined;
+  if (body.how && !forced) {
+    const chat = await createChatsStorage(db).getById(chatId);
+    const map = gameDungeonMapFromMetadata(parseMeta(chat?.metadata));
+    const thing = map && gameDungeonThing(map, body.thing);
+    const lock = thing && (thing.door ?? thing.chest);
+    if (!map || (body.map && body.map !== map.id) || !lock) return new GameRouteRefusal(409, { error: "There is nothing like that here." });
+    const locked = thing.door ? !thing.door.open : Boolean(thing.chest?.locked);
+    if (locked) {
+      if (!gameDungeonBeside(map, lock)) return new GameRouteRefusal(409, { error: "The party is not beside it." });
+      const skills = body.how === "pick" ? DUNGEON_PICK_SKILLS : DUNGEON_FORCE_SKILLS;
+      let check: Awaited<ReturnType<typeof resolveChatSkillCheck>> | null = null;
+      for (const skill of skills) {
+        try {
+          check = await resolveChatSkillCheck(db, chatId, { skill, dc: lock.dc, ...(body.who ? { who: body.who } : {}) });
+          break;
+        } catch (error) {
+          if (!(error instanceof SkillCheckUntrainedError)) throw error;
+        }
+      }
+      if (!check) return { opened: false, why: "untrained" as const, name: lock.name };
+      const roll = { skill: check.skill, total: check.total, dc: check.dc };
+      if (!check.success) return { opened: false, why: "failed" as const, name: lock.name, check: roll };
+      picked = `${body.how === "pick" ? "picked the lock" : "forced it"} (${check.skill} ${check.total} against DC ${check.dc})`;
+    }
   }
   const [book, money] = await Promise.all([
     loadGameInventoryItemBook(db, { chatId }, "game-master"),
@@ -112,7 +170,7 @@ export async function useMadeDungeonThing(
       map,
       body.thing,
       (key) => stacks.some((stack) => stem(stack.name) === stem(key) || (stack.item && stack.item === key)),
-      forced,
+      forced || Boolean(picked),
     );
     did = use;
     if (!use?.ok || use.map === map) return same;
@@ -156,7 +214,7 @@ export async function useMadeDungeonThing(
     // An opened door is only told when it took a key: the Game Master's own opening it told itself.
     const line =
       use.holds || !forced
-        ? `${gameDungeonUseLine(use)}${left.length ? ` They could not carry ${left.join(", ")}, which is left lying there.` : ""}`
+        ? `${gameDungeonUseLine(use)}${picked ? ` They ${picked}.` : ""}${left.length ? ` They could not carry ${left.join(", ")}, which is left lying there.` : ""}`
         : undefined;
     const walk: GameDungeonWalk = {
       ...(before ?? { map: map.id, from: map.at, to: map.at, minutes: 0, cells: 0 }),

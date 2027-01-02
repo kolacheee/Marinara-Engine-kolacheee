@@ -1,11 +1,15 @@
 /**
  * The doors, traps and chests of a map drawn by hand (Capability API 1.889): what the edits refuse, what stands in the
  * way, keys and force, what a chest gives, traps that stop a walk, the Game Master's tags, and what a second visit finds.
+ * Generated floors get their searchable containers the same way (dungeon-finds.ts, 2027-01-02).
  */
 import assert from "node:assert/strict";
 
 import {
   DUNGEON_SETS,
+  dungeonFinds,
+  gameDungeonSiteMap,
+  madeDungeonKey,
   dungeonFromGameDungeonMap,
   dungeonPath,
   gameDungeonBeside,
@@ -160,4 +164,28 @@ const walk = gameDungeonWalkSchema.parse({
 });
 assert.match(gameDungeonToldText(null, walk, "The Old Crypt"), /opened the iron door.*has left The Old Crypt/);
 assert.match(gameDungeonToldText(map, walk, null), /^The party is in The Old Crypt\. They opened/);
+// A generated floor: its chests, desks and crates are things to open, filled from the setting's loot; a locked one's
+// key, where it has one on the floor, is in another that is not locked; what was taken stays taken on a second visit.
+const loot = { common: ["Rope"], uncommon: ["Lantern"], rare: ["Silver ring"], epic: ["Crown"], legendary: ["Relic"] };
+const hall = { ...gameDungeonSiteMap({ setId: "building_keep", name: "Old keep", siteSeed: 1007, id: "g1" }), place: "k1" };
+const finds = dungeonFinds(hall, { loot, coin: "copper" });
+assert.ok((finds.chests?.length ?? 0) >= 2, "a keep has things to search");
+assert.deepEqual(dungeonFinds(hall, { loot, coin: "copper" }), finds, "the same floor holds the same finds");
+const cells = dungeonFromGameDungeonMap(hall);
+for (const chest of finds.chests!) {
+  assert.ok(cells.props[chest.y * cells.width + chest.x]! >= 0, "a find is a prop the floor already draws");
+  if (chest.key && !chest.locked) assert.fail("a key only on a locked one");
+  if (chest.key) assert.ok(finds.chests!.some((other) => !other.locked && other.holds.some((held) => held.item === chest.key)));
+}
+const cave = { ...gameDungeonSiteMap({ setId: "cave_lava", name: "Fire cave", siteSeed: 1007, id: "g2" }), place: "c1" };
+assert.deepEqual(dungeonFinds(cave, { loot, coin: "copper" }), {}, "a cave nobody lives in has no treasure");
+const onKeep = { ...hall, ...finds };
+const first = finds.chests!.find((chest) => !chest.locked)!;
+const opened = openGameDungeonThing(onKeep, first.id, () => false);
+assert.ok(opened?.ok && opened.map);
+const kept2 = madeDungeonPatch({}, opened.map, onKeep);
+assert.ok(kept2.gameMadeDungeons, "a generated floor halls what became of its finds");
+assert.match(madeDungeonKey(hall)!, /^k1[@#]\d$/u, "kept by place and level");
+const revisit = dungeonFinds(hall, { loot, coin: "copper", metadata: kept2 });
+assert.equal(revisit.chests!.find((chest) => chest.id === first.id)!.empty, true, "what was taken stays taken");
 console.log("made-dungeon ok");

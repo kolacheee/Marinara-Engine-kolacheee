@@ -706,9 +706,17 @@ export async function gameRoutes(app: FastifyInstance, options: GameRouteOptions
     return sendGameServiceResult(reply, await meetDungeonFoes(req.params.chatId, body));
   });
 
-  // POST /game/:chatId/map/use: the party opens the door or chest it stands beside, on a map made by hand.
+  // POST /game/:chatId/map/use: the party opens the door or chest it stands beside, with its key or by picking or forcing
+  // the lock.
   app.post<{ Params: { chatId: string } }>("/:chatId/map/use", async (req, reply) => {
-    const body = z.object({ map: z.string().min(1).max(80), thing: z.string().min(1).max(4) }).parse(req.body);
+    const body = z
+      .object({
+        map: z.string().min(1).max(80),
+        thing: z.string().min(1).max(4),
+        how: z.enum(["pick", "force"]).optional(),
+        who: z.string().trim().min(1).max(80).optional(),
+      })
+      .parse(req.body);
     return sendGameServiceResult(reply, await useMadeDungeonThing(app.db, req.params.chatId, body));
   });
 

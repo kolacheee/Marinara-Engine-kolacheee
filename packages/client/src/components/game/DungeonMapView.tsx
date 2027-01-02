@@ -2,7 +2,7 @@
 // the player has it, else in plain colours; a click walks the party there by the shortest way, its minutes
 // on the game's clock and the walk told on the next turn; from the way out, the party leaves.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, MessageCircle, PackageOpen, Pickaxe, Sprout } from "lucide-react";
+import { ArrowDownToLine, ArrowUpToLine, Coins, DoorOpen, Hammer, KeyRound, MessageCircle, PackageOpen, Pickaxe, Sprout } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toastError } from "../../lib/error-text";
@@ -877,18 +877,28 @@ export function DungeonMapView({
   const keptRef = useRef(kept);
   keptRef.current = kept;
   /** Opens the door or chest the party stands beside. */
-  const openThing = async (id: string) => {
+  const openThing = async (id: string, how?: "pick" | "force") => {
     if (!kept || thingMutation.isPending) return;
     let result;
     try {
-      result = await thingMutation.mutateAsync({ chatId, map: kept.id, thing: id });
+      result = await thingMutation.mutateAsync({ chatId, map: kept.id, thing: id, ...(how ? { how } : {}) });
     } catch (error) {
       toastError(error, t("game.dungeon.openFailed"));
       return;
     }
     const { name } = result;
+    if (result.why === "failed" && result.check) {
+      toast.info(t("game.dungeon.lockHeld", { name, ...result.check }));
+      return;
+    }
     if (result.why) {
-      toast.info(t(result.why === "locked" ? "game.dungeon.thingLocked" : "game.dungeon.thingEmpty", { name }));
+      const said = {
+        locked: "game.dungeon.thingLocked",
+        empty: "game.dungeon.thingEmpty",
+        failed: "game.dungeon.thingLocked",
+        untrained: "game.dungeon.lockUntrained",
+      } as const;
+      toast.info(t(said[result.why], { name }));
       return;
     }
     if (result.trap) toast.warning(t("game.dungeon.trapSprungWhat", { what: result.trap.what }));
@@ -1092,6 +1102,15 @@ export function DungeonMapView({
             go: () => openThing(besideThing.id),
             busy: thingMutation.isPending,
           },
+          // A locked one can also be picked or forced, by a check the game's rules roll.
+          ...(besideThing.locked || (besideThing.kind === "door" && !besideThing.open)
+            ? (["pick", "force"] as const).map((how) => ({
+                label: t(how === "pick" ? "game.dungeon.pickLock" : "game.dungeon.forceLock"),
+                icon: how === "pick" ? KeyRound : Hammer,
+                go: () => openThing(besideThing.id, how),
+                busy: thingMutation.isPending,
+              }))
+            : []),
         ]
       : []),
     ...(near && onSendTurn

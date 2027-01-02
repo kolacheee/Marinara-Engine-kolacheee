@@ -153,7 +153,7 @@ import {
   type DecisionMessage,
 } from "./agent-activation-questions.js";
 import { queuedGameTaskStop } from "../game/sequential-tasks.js";
-import { applyMadeDungeonTags, madeDungeonNamed } from "../game/made-dungeon.service.js";
+import { applyMadeDungeonTags, dungeonFindsFor, madeDungeonNamed } from "../game/made-dungeon.service.js";
 import { loadGameWorld } from "../game/game-world.service.js";
 import {
   gameToldRemovals,
@@ -14130,6 +14130,7 @@ export function createGenerationRunner(
                   last && !last.leave
                     ? await dungeonPlanContext({ world: mapWorld, meta: chatMeta, name: mapName })
                     : {};
+                const withFinds = last && !last.leave ? await dungeonFindsFor(db, input.chatId, chatMeta) : null;
                 await chats.patchMetadata(input.chatId, (stored) => {
                   const patch: Record<string, unknown> = {};
                   // A regeneration first puts the map back as it stood before the reply it replaced.
@@ -14191,13 +14192,19 @@ export function createGenerationRunner(
                                       below,
                                       chatId: input.chatId,
                                     })
-                                  : gameDungeonSiteMap({
-                                      setId: set.id,
-                                      name: mapName,
-                                      siteSeed: gameDungeonSeed(input.chatId, mapName),
-                                      id: crypto.randomUUID(),
-                                      ...planContext,
-                                    })),
+                                  : (withFinds ?? ((map: GameDungeonMap) => map))(
+                                      {
+                                        ...gameDungeonSiteMap({
+                                          setId: set.id,
+                                          name: mapName,
+                                          siteSeed: gameDungeonSeed(input.chatId, mapName),
+                                          id: crypto.randomUUID(),
+                                          ...planContext,
+                                        }),
+                                        ...(mapPlace ? { place: mapPlace } : {}),
+                                      },
+                                      fresh,
+                                    )),
                         ...(mapPlace ? { place: mapPlace } : {}),
                         ...(mapHold ? { style: mapHold.hold!.style } : {}),
                       },

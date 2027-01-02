@@ -956,7 +956,8 @@ function stationAreaNames(map: DungeonMap): string[] | undefined {
 }
 
 /** The map in words for the Game Master: each room's props, and where the way out is. */
-export function dungeonMapWords(map: DungeonMap): string {
+/** The words a map's set goes by where it stands: eastern, period or carved-in-a-period words over the set's own. */
+function dungeonSetWords(map: Pick<DungeonMap, "set" | "roomNames" | "period">) {
   const base = DUNGEON_SETS.find((each) => each.id === map.set) ?? DUNGEON_SETS[0]!;
   const names = map.roomNames ?? [];
   const set0 =
@@ -965,6 +966,27 @@ export function dungeonMapWords(map: DungeonMap): string {
     (map.period ? CARVED_PERIOD_WORDS[base.id]?.[map.period] : undefined) ||
     base;
   const set = (map.period === "modern" || map.period === "wasteland") && set0 !== base && base.id.startsWith("building_") ? derelictWords(set0) : set0;
+  return { base, set0, set };
+}
+
+/** What each of a map's eight prop slots is, in the words its set goes by there ("a camphor chest"). */
+export function dungeonPropWords(map: Pick<DungeonMap, "set" | "roomNames" | "period">): readonly string[] {
+  return dungeonSetWords(map).set.props;
+}
+
+/** What the prop standing at a cell is, in words: its room's own word for that slot where the room has one. */
+export function dungeonPropWordAt(map: Pick<DungeonMap, "set" | "roomNames" | "period" | "rooms" | "props" | "width">, x: number, y: number): string | undefined {
+  const slot = map.props[y * map.width + x];
+  if (slot === undefined || slot < 0) return undefined;
+  const { set0, set } = dungeonSetWords(map);
+  const room = map.rooms.findIndex((r) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h);
+  const name = room >= 0 ? map.roomNames?.[room] : undefined;
+  const own = name ? roomPropWord(name, slot) : undefined;
+  return own === "a fireplace" && set !== set0 ? "a cold, boarded fireplace" : (own ?? set.props[slot]);
+}
+
+export function dungeonMapWords(map: DungeonMap): string {
+  const { set0, set } = dungeonSetWords(map);
   if (!map.rooms.length) {
     // A map made by hand has no areas, and its pack's props are its own: what it is, not what stands
     // there by the set's names (the place's name and the story say that), unless it says so itself (1.357).
