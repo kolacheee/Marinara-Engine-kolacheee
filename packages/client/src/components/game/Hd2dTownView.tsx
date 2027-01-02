@@ -1448,7 +1448,7 @@ export function Hd2dTownView({
   const layoutRef = useRef<Map<string, BuildingLayout>>(new Map());
   layoutRef.current = new Map(
     (companyView?.company.buildings ?? []).flatMap((b) =>
-      (b.layout?.rooms && Object.keys(b.layout.rooms).length) || b.layout?.floors?.length || b.layout?.walls?.length
+      (b.layout?.rooms && Object.keys(b.layout.rooms).length) || b.layout?.floors?.length || b.layout?.walls?.length || b.layout?.yard?.length
         ? [[b.words, b.layout] as const]
         : [],
     ),

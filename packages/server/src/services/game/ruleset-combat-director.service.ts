@@ -904,7 +904,7 @@ function rulesetFightWholeParty(
       continue;
     }
     if (elsewhere.has(at)) {
-      adjustments.push(`${name} is somewhere else and sits out the fight.`);
+      adjustments.push(`${name} is somewhere else and can't take part in this fight.`);
       continue;
     }
     if (sitsOut.has(at)) {
@@ -2277,7 +2277,7 @@ export function createRulesetFight(input: RulesetFightSeed): RulesetFightSeedRes
     if (max === one.health.max) continue;
     one.health.max = max;
     one.health.value = max;
-    adjustments.push(`${opponent.name} has ${max} health, as the story gave it.`);
+    adjustments.push(`${opponent.name} has ${max} health because the story set that amount.`);
   }
   // What the story took off an opponent before the fight stays off it: the share of its health the Game Master
   // left it, never under 1. One whose health lives on a sheet keeps it as the sheet has it.
@@ -14253,7 +14253,7 @@ function runRulesetCommand(
       return settled(definition, state);
     }
     if (!held && declaredTurn(fight, acting.id))
-      return refuse("This character is about to do what they declared.", "ruleset_combat_not-your-turn");
+      return refuse("This character will take the action they declared.", "ruleset_combat_not-your-turn");
     const step = applyChoice(definition, state, fight, choice);
     if (step.refused && step.refused.type === "refused") {
       return refuse(rulesetRefusalMessage(step.refused.reason), `ruleset_combat_${step.refused.reason}`);

@@ -4,6 +4,18 @@
 import assert from "node:assert/strict";
 import {
   shipRooms,
+  shipAboard,
+  shipToldDamage,
+  shipAfterToldDamage,
+  shipLodgingRoom,
+  companyHomeShip,
+  shipLifeFromMetadata,
+  shipLifeVoyageFactor,
+  shipTradeCart,
+  COMPANY_CART_CAPACITY,
+  shipFurnitureWhyNot,
+  shipFurniturePiece,
+  SHIP_FURNITURE_FOR_SALE,
   shipLaidOut,
   shipBelongingPiece,
   shipPieceBelonging,
@@ -49,6 +61,7 @@ import {
   parseWorldKit,
   shipCanCross,
   shipHullFromName,
+  shipsFromMetadata,
   shipLineOf,
   shipMeansNames,
   shipSellDays,
@@ -88,6 +101,15 @@ assert.equal(shipHullFromName("Pirate frigate", "sail")?.label, "Frigate");
 assert.equal(shipHullFromName("Courier ship", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Courier", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Lander", "space")?.label, "Shuttle");
+// A ship the story put into the bags is the company's from then on, before anybody opens the Ships tab.
+assert.deepEqual(
+  shipsFromMetadata({
+    gameWorldKit: { id: "space_opera" },
+    gameInventory: [{ name: "Light freighter Lantern Moth", quantity: 1 }],
+  }).map((ship) => [ship.item, ship.hullClass]),
+  [["Light freighter Lantern Moth", "space.freighter"]],
+);
+assert.equal(shipHullFromName("Salvage tug Marrow", "space")?.label, "Cutter");
 assert.equal(shipHullFromName("Patrol boat", "motor")?.label, "Patrol boat");
 assert.equal(shipHullFromName("Ship's deed", "sail")?.label, "Brig");
 assert.equal(shipHullFromName("Ship in a bottle", "sail"), undefined);
@@ -657,6 +679,31 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
     { ...item, own: item.own ?? true },
     "belongings survive as pieces",
   );
+  // part two: the furniture below deck moved, taken out or bought, checked against the deck's floor
+  assert.equal(shipFurnitureWhyNot(deck, deck.furniture), null, "the fit-out's own furniture is a good arrangement");
+  const piece = deck.furniture[0]!;
+  assert.ok(shipFurnitureWhyNot(deck, [...deck.furniture, { ...piece }]), "two pieces never share a cell");
+  const wall = { x: 0, y: 0, kind: piece.kind };
+  assert.ok(shipFurnitureWhyNot(deck, [wall]), "furniture stands on the floor, not in the hull");
+  const moved = deck.furniture.slice(1);
+  const furnished = {
+    ...laid,
+    layout: {
+      ...layout,
+      floors: [
+        {
+          f: 0,
+          props: [...moved.map(shipFurniturePiece), ...deck.belongings.map(shipBelongingPiece)],
+        },
+      ],
+    },
+  } as GameShip;
+  const walked = shipLaidOut(furnished, deck);
+  assert.equal(walked.furniture.length, deck.furniture.length - 1, "a piece taken out stays out");
+  assert.equal(walked.belongings.length, deck.belongings.length, "arranging keeps the belongings");
+  const cleared = { ...furnished, layout: { ...layout, floors: [{ f: 0, props: [] }] } } as GameShip;
+  assert.equal(shipLaidOut(cleared, deck).furniture.length, 0, "a cleared deck stays clear");
+  assert.ok(SHIP_FURNITURE_FOR_SALE.includes("bed_bunk"), "bunks are for sale aboard");
   const lodging = companyLodgings({ gameShips: [laid] });
   const berthName = shipSleepSpace(laid).rooms.find((room) => room.id === bed.id)?.label;
   assert.ok(
@@ -722,6 +769,165 @@ assert.match(shipsContext([{ ...first[0]!, hull: 80 }]).join("\n"), /sound \(hul
   assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 23, round: 1 }), -1, "the rest are asleep");
   assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 23, round: 2 }), 3, "then groggy");
   assert.equal(shipWatchSkill(5, { count: 2 }, crew, "Ann", { hour: 12, round: 1 }), 5, "by day all are awake");
+}
+
+{
+  // notoriety from either side of the law: outlaws grow wanted, a navy crew earns rank for hunting pirates
+  const { shipNotorietyAfterFight, shipNotorietyOn, shipNotorietyLine, shipRank } =
+    await import("../../../packages/shared/src/index.js");
+  const base = { flag: "free" as const, wanted: 0, standing: 0, day: 1 };
+  const won = { kind: "won" as const, prizes: ["foe-ship-1"] };
+  const vsNavy = shipNotorietyAfterFight(base, "sail", won, [{ role: "navy" }]);
+  assert.equal(vsNavy.held.wanted, 20, "beating the navy makes the company wanted");
+  assert.equal(shipNotorietyOn(vsNavy.held, 11).wanted, 10, "and it fades a point a day");
+  const navyCrew = { ...base, flag: "service" as const, serves: "the Royal Navy" };
+  let service = navyCrew as typeof navyCrew & { standing: number };
+  for (let n = 0; n < 3; n++)
+    service = shipNotorietyAfterFight(service, "sail", won, [{ role: "pirate" }]).held as typeof service;
+  assert.equal(service.standing, 30, "a navy crew earns standing for every pirate it beats");
+  assert.equal(shipRank(service), "Commander", "and rises in rank");
+  assert.match(shipNotorietyLine(service, "sail", false), /service of the Royal Navy.*Commander/);
+  assert.match(
+    shipNotorietyLine({ ...base, flag: "outlaw", wanted: 60 }, "space", true),
+    /wanted by the patrol.*hidden compartments/,
+  );
+  assert.equal(shipNotorietyLine(base, "sail", false), "", "an unknown trader needs no line");
+}
+
+{
+  // trade runs and passengers: a port's offers hold all day, fit the room aboard, and pay half when late
+  const { shipContractOffers, shipContractPay, shipContractsLine } =
+    await import("../../../packages/shared/src/index.js");
+  const ask = {
+    here: { id: "a", name: "Port Royal" },
+    ports: [
+      { id: "a", name: "Port Royal", days: 0 },
+      { id: "b", name: "Tortuga", days: 3 },
+    ],
+    day: 4,
+    line: "sail" as const,
+    cargoRoom: 60,
+    berthsFree: 2,
+    dayFood: 10,
+  };
+  const offers = shipContractOffers(ask);
+  assert.deepEqual(offers, shipContractOffers(ask), "the same offers all day");
+  assert.notDeepEqual(offers, shipContractOffers({ ...ask, day: 5 }), "new ones the next");
+  assert.ok(
+    offers.every((one) => one.to === "b"),
+    "never to the port it is offered in",
+  );
+  assert.ok(
+    offers.some((one) => one.kind === "passengers" && one.size <= 2),
+    "passengers fit the free berths",
+  );
+  assert.ok(offers.filter((one) => one.kind === "cargo").every((one) => one.size <= 60 && one.goods));
+  const first = offers[0]!;
+  assert.equal(shipContractPay(first, first.due), first.pay);
+  assert.equal(shipContractPay(first, first.due + 1), Math.max(1, Math.round(first.pay / 2)), "late pays half");
+  assert.match(
+    shipContractsLine([{ ...first, kind: "passengers", trouble: "fugitive" }]),
+    /bound for Tortuga \(secretly, one is a fugitive/,
+  );
+  assert.deepEqual(shipContractOffers({ ...ask, ports: [ask.ports[0]!] }), [], "a lone port offers nothing");
+}
+
+{
+  // chases: speed, the helm and the weather settle a run before the guns come out
+  const { shipChase, shipChaseChance, shipChaseWeather, shipFightStart, shipFighterOf } =
+    await import("../../../packages/shared/src/index.js");
+  const sloop = shipFighterOf({ id: "s", item: "Sloop", name: "", hullClass: "sail.sloop", hull: 40 }, "party");
+  const galleon = {
+    ...shipFighterOf({ id: "g", item: "Galleon", name: "", hullClass: "sail.galleon", hull: 300 }, "g"),
+    role: "navy",
+  };
+  const fight = shipFightStart("sail", sloop, [galleon], 3);
+  const clear = shipChaseWeather("clear", "sail");
+  const fog = shipChaseWeather("fog", "sail");
+  assert.ok(shipChaseChance(fight, 0, fog, "run") > shipChaseChance(fight, 0, clear, "run"), "fog helps a runner");
+  assert.ok(shipChaseChance(fight, 6, clear, "run") > shipChaseChance(fight, 0, clear, "run"), "a good helm helps");
+  assert.equal(shipChase(fight, "run", { helm: 0, weather: clear, roll: 0 }).fight.outcome?.kind, "escaped");
+  assert.equal(shipChase(fight, "run", { helm: 0, weather: clear, roll: 0.99 }).fight.outcome, undefined, "caught");
+  const closed = shipChase(fight, "close", { helm: 0, weather: clear, roll: 0 }).fight;
+  assert.equal(closed.ships.find((one) => one.side === "foe")!.range, "close", "closing in starts it near");
+  assert.equal(fight.ships.find((one) => one.side === "foe")!.range, "long", "the fight passed in is untouched");
+}
+
+{
+  // the ship as a character: a figurehead (an AI in space) and an animal drawn per ship, the player's words first
+  const { shipCharacterOf, shipCharacterLine, shipLogWith } = await import("../../../packages/shared/src/index.js");
+  const star = { id: "st", item: "Cutter", name: "Kestrel Dawn", hullClass: "space.cutter", hull: 1 } as GameShip;
+  assert.match(shipCharacterOf(star).figurehead, /AI/, "a starship has an AI");
+  assert.deepEqual(shipCharacterOf(star), shipCharacterOf(star), "the same for the same ship");
+  assert.equal(
+    shipCharacterOf({ ...star, character: { mascot: "a fat cat called Jonesy" } }).mascot,
+    "a fat cat called Jonesy",
+  );
+  let book = {};
+  for (let n = 0; n < 40; n++) book = shipLogWith(book, "st", n, `entry ${n}`);
+  assert.equal((book as Record<string, unknown[]>).st!.length, 30, "the log keeps its last thirty entries");
+  assert.match(shipCharacterLine(star, book), /Kestrel Dawn has .* as its ship's AI.*day 39: entry 39/);
+}
+
+{
+  // a ship kept to travel or to carry the trade (the owner 2027-01-02): beds only for those aboard, no nagging, and a
+  // ship handed to the trade in lieu of a cart
+  const sloop = { id: "tr", item: "Sloop", name: "Tern", hullClass: "sail.sloop", hull: 1 } as GameShip;
+  sloop.hull = shipMaxHull(sloop);
+  const room = shipLodgingRoom(sloop);
+  const reserves = Array.from({ length: room + 3 }, (_, n) => ({
+    id: `npc:r${n}`,
+    name: `R${n}`,
+    post: { kind: "camp" },
+  }));
+  const meta = { gameShips: [sloop], gameCharacterCards: [{ name: "Ada" }], gameReserves: reserves };
+  const aboard = shipAboard(meta, "Me");
+  assert.equal(aboard.length, room, "only as many sail aboard as the ship sleeps; the rest keep camp");
+  assert.deepEqual(aboard.slice(0, 2), ["Me", "Ada"], "the party is always aboard");
+  assert.deepEqual(companyLodgings(meta, "Me")[0]!.people, aboard, "the Beds tab counts only those aboard");
+  assert.equal(shipLifeFromMetadata({}), "light", "a fantasy game keeps the ship light unless the player asks");
+  assert.equal(shipLifeFromMetadata({ gameWorldKit: { id: "pirate_isles" } }), "full");
+  assert.equal(
+    shipLifeFromMetadata({ gameWorldKit: { id: "pirate_isles" }, gameShipLife: { life: "light" } }),
+    "light",
+  );
+  assert.ok(shipLifeVoyageFactor("light") < shipLifeVoyageFactor("full"), "a light life meets less on a crossing");
+  const cart = shipTradeCart(sloop, "p11");
+  assert.ok(cart.ship!.capacity > COMPANY_CART_CAPACITY, "a ship holds more than a cart");
+  const traded = { ...sloop, trader: true };
+  assert.deepEqual(shipMeansNames([traded]), [], "the party can't sail in a ship away with the trade");
+  assert.equal(companyHomeShip({ gameShips: [traded] }), undefined, "nobody lives aboard a ship sailing for the trade");
+}
+
+{
+  // harm the story does to the ship outside a ship fight (combat thread's space game, 2027-01-02)
+  const moth = {
+    id: "lm",
+    item: "Light freighter",
+    name: "Lantern Moth",
+    hullClass: "space.cutter",
+    hull: 1,
+  } as GameShip;
+  moth.hull = shipMaxHull(moth);
+  const event =
+    '[world: event="A drifting mine struck the Lantern Moth amidships above Vedrassa, wrecking her engines and jump drive. Everyone aboard survived." kind="catastrophe" place="Vedrassa"]';
+  const [wreck] = shipToldDamage(event, [moth]);
+  assert.equal(wreck?.hit, "wrecked", "an event that wrecks the ship's engines cripples it");
+  assert.equal(shipState(shipAfterToldDamage(moth, wreck!)), "crippled");
+  assert.deepEqual(shipMeansNames([shipAfterToldDamage(moth, wreck!)]), [], "a crippled ship flies nowhere");
+  assert.deepEqual(
+    shipToldDamage("The mine nearly wrecked the Lantern Moth, but it drifted past.", [moth]),
+    [],
+    "a near miss does nothing",
+  );
+  assert.deepEqual(shipToldDamage("They toast the Lantern Moth's good luck.", [moth]), []);
+  const [tagged] = shipToldDamage('Rocks scrape the keel. [ship: hit=heavy down="sensors"]', [moth]);
+  assert.equal(tagged?.hit, "heavy");
+  const holed = shipAfterToldDamage(moth, tagged!);
+  assert.ok(
+    holed.hull < moth.hull && holed.hull > 0 && holed.down?.includes("sensors"),
+    "a heavy hit takes half and the named system",
+  );
 }
 
 console.log("ships regression passed");

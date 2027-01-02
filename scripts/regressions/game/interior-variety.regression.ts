@@ -267,4 +267,11 @@ console.log("interior variety: ok");
   assert.equal(sh.companyBusinessMusic(staged, false), "none");
   assert.equal(sh.companyBusinessMusic({ ...staged, layout: { floors: [{ props: [{ type: "stage", broken: true }] }] } }), "none");
   assert.ok(sh.buildingCataloguePiece("stage"));
+  // yards: outdoor seats, a woodpile's store and a garden's comfort count even in a building never arranged inside
+  const yard = { yard: ["yardtable", "yardbench", "woodpile", "yardgarden", "nonsense"] };
+  assert.equal(sh.buildingYardSeats(yard), 6);
+  assert.equal(sh.buildingLayoutStore(yard), 8);
+  assert.equal(sh.buildingLayoutComfort({ yard: Array(8).fill("yardgarden") }), 1);
+  assert.equal(sh.buildingYardPiece("nonsense"), null);
+  assert.ok(sh.buildingYardPrice("yardtable", 20) > sh.buildingYardPrice("yardbench", 20));
 }

@@ -5,6 +5,20 @@
 import assert from "node:assert/strict";
 import type { GameNpc } from "../../../packages/shared/src/types/game.js";
 import {
+  gameBondOffScreenPairs,
+  gameBondWeek,
+  gameBondWeekText,
+} from "../../../packages/shared/src/features/game-bonds.js";
+import {
+  GAME_MEMORIES_KEPT,
+  gameMemoriesAfterReplies,
+  gameMemoriesText,
+  gameMemoryEditsAfterSwipeRemoval,
+  gameMemoryNameMentioned,
+  gameMemoryPeopleNamed,
+} from "../../../packages/shared/src/features/game-memories.js";
+import { readGameMemories } from "../../../packages/server/src/services/game/game-memories.service.js";
+import {
   buildGeneratedNpcAvatarEntries,
   upsertGameNpcAvatarEntries,
 } from "../../../packages/server/src/services/game/scene-asset-npcs.js";
@@ -318,7 +332,7 @@ assert.equal(nextSessionNpcs[1]?.imageAppearance, undefined, "only the player wr
   );
   const after = new Map(result.npcs.map((npc) => [npc.name, npc]));
   assert.equal(after.get("Thorne")?.reputation, 15, "a new named NPC is tracked with the change");
-  assert.equal(after.get("Thorne")?.notes.length, 2, "both tags about Thorne are noted on the one entry");
+  assert.equal(after.get("Thorne")?.notes.length, 1, "a change worth nothing adds no +0 note to a known NPC");
   assert.equal(after.get("Elder Bram")?.reputation, 15, "a short name finds the tracked NPC");
   assert.equal(after.get("Старый Гилберт")?.reputation, 15, "also in Cyrillic");
   assert.equal(result.npcs.length, 3);
@@ -364,4 +378,198 @@ assert.equal(nextSessionNpcs[1]?.imageAppearance, undefined, "only the player wr
     [{ npcId: "Sam", action: "helped" }],
   );
   assert.equal(sam.npcs.find((npc) => npc.id === "samantha")?.reputation, 0);
+}
+
+// A reputation change the model words freely still moves the NPC: an impact level with a reason, a known action in
+// any case, a clamped number. A change worth nothing writes no "+0" note.
+{
+  const { processReputationActions } = await import("../../../packages/server/src/services/game/reputation.service.js");
+  const { readReputationTags } = await import("../../../packages/shared/src/utils/game-tag-parser.js");
+  const base: GameNpc = { ...known, id: "ada", name: "Ada", reputation: 0, notes: ["kept"] };
+  const tags = readReputationTags('[reputation: npc="Ada" impact="Moderate Up" reason="Impressed by the repair"]');
+  assert.deepEqual(tags, [
+    { npcName: "Ada", action: "Impressed by the repair", impact: "Moderate Up", reason: "Impressed by the repair" },
+  ]);
+  const run = (change: Record<string, unknown>) =>
+    processReputationActions([base], [{ npcId: "ada", ...change }]).npcs.find((npc) => npc.id === "ada")!;
+  const impressed = run({ impact: tags[0]!.impact, reason: tags[0]!.reason });
+  assert.equal(impressed.reputation, 8);
+  assert.equal(impressed.notes.at(-1), "[+8 → 8 (neutral)] Impressed by the repair");
+  assert.equal(run({ action: "Traded Fair" }).reputation, 8, "an old action word in any case still counts");
+  assert.equal(run({ action: "x", modifier: 90 }).reputation, 30, "a given number is clamped");
+  const prose = run({ action: "Impressed by skilled repair" });
+  assert.equal(prose.reputation, 0);
+  assert.deepEqual(prose.notes, ["kept"], "no +0 line");
+  assert.equal(run({ action: "CONSTRUCTOR" }).reputation, 0, "an inherited name is no action word");
+  const unnoted = processReputationActions([{ ...base, notes: [] }], [{ npcId: "ada", action: "questioned" }]).npcs[0]!;
+  assert.equal(unnoted.notes.length, 1, "an NPC with no notes keeps a first one, so the Journal lists them");
+  assert.deepEqual(
+    readReputationTags('[reputation: npc="Ada" reason="shared a meal"]'),
+    [],
+    "a reason alone moves nobody",
+  );
+  assert.equal(
+    readReputationTags(`[reputation: npc="Ada" action="helped" reason="${"x".repeat(900)}"]`)[0]!.reason!.length,
+    500,
+  );
+}
+
+// A party member's bond with the player is its own tracking ([bond:]), never an NPC's reputation.
+{
+  const { gameBondsAfterReplies, gameBondPairs, gameBondKey } =
+    await import("../../../packages/shared/src/features/game-bonds.js");
+  const names = ["Mira", "Vane", "Ash"];
+  const book = gameBondsAfterReplies({}, ['[bond: a="Mira" b="Ash" by="12" why="she took the blow for him"]'], names);
+  const [pair] = gameBondPairs(book, names);
+  assert.deepEqual([pair?.a, pair?.b, pair?.value, pair?.band], ["Mira", "Ash", 12, "friendly"]);
+  const { buildPartySystemPrompt } = await import("../../../packages/server/src/services/game/party-prompts.js");
+  const prompt = buildPartySystemPrompt({ partyCards: [], playerName: "Ash", gameActiveState: "exploration" } as never);
+  assert.ok(prompt.includes('[bond: a="Party Member" b="Ash or another party member"'));
+  assert.ok(!prompt.includes("[reputation:"), "the party never tags its own bonds as reputation");
+  // A party turn's bonds and the Game Master's are read in turn order, so near the top a +20 then a -20 gives 80.
+  const { gameBondTellings } = await import("../../../packages/server/src/services/game/game-bonds.service.js");
+  const tellings = gameBondTellings([
+    { role: "assistant", content: '[bond: a="Mira" b="Ash" by="20"]' },
+    {
+      role: "assistant",
+      content: "[party-turn]\nMira sulks.",
+      extra: JSON.stringify({ gameBondTags: '[bond: a="Mira" b="Ash" by="-20"]' }),
+    },
+  ]);
+  const [top] = gameBondPairs(
+    gameBondsAfterReplies({ [gameBondKey("Mira", "Ash")]: { value: 95 } }, tellings, names),
+    names,
+  );
+  assert.equal(top?.value, 80, "a later party turn's change lands after the Game Master's earlier one");
+  // Continuing a reply reads its bonds and none after it; regenerating one leaves its own out.
+  const { gameBondTellingsFor } = await import("../../../packages/server/src/services/game/game-bonds.service.js");
+  const turns = [
+    { id: "r1", role: "assistant", content: "[bond: one]" },
+    { id: "r2", role: "assistant", content: "[bond: two]" },
+    { id: "r3", role: "assistant", content: "[bond: three]" },
+  ];
+  assert.deepEqual(gameBondTellingsFor(turns, { continuingMessageId: "r2" }), ["[bond: one]", "[bond: two]"]);
+  assert.deepEqual(gameBondTellingsFor(turns, { replacingMessageId: "r2" }), ["[bond: one]"]);
+}
+
+// Each person keeps their own memories (2027-01-02): the Game Master's [remember:] tags, read from the replies in turn
+// order with the day each was told on, carried between sessions, and corrected or deleted by the player.
+{
+  const turns = [
+    { id: "u1", role: "user", content: "I pay the guard." },
+    {
+      id: "r1",
+      role: "assistant",
+      content: 'The guard waves her through. [remember: who="Mira" what="The player paid my debt to the guard."]',
+      extra: { gameDay: 2 },
+    },
+    { id: "p1", role: "assistant", content: '[party-turn] [remember: who="Mira" what="Party turns are not the GM."]' },
+    {
+      id: "r2",
+      role: "assistant",
+      content:
+        "[remember: who='mira' what='The player lied about the map.'] [remember: who=\"Old Tom\" what=\"Met the player at the ford.\"]",
+      extra: { gameDay: 3 },
+    },
+  ];
+  const book = readGameMemories({}, turns);
+  assert.deepEqual(
+    book.mira?.memories.map((memory) => [memory.id, memory.day, memory.text]),
+    [
+      ["r1~0:0", 2, "The player paid my debt to the guard."],
+      ["r2~0:0", 3, "The player lied about the map."],
+    ],
+    "a person's memories come from the Game Master's replies only, oldest first, with their day",
+  );
+  assert.equal(book["old tom"]?.name, "Old Tom");
+  assert.equal(
+    readGameMemories({}, turns, { replacingMessageId: "r2" }).mira?.memories.length,
+    1,
+    "a regeneration does not read the memories of the reply it replaces",
+  );
+  const edited = readGameMemories(
+    {
+      gameMemories: { mira: book.mira },
+      gameMemoryEdits: { "r1~0:0": "The player paid the guard for me.", "r2~0:0": null },
+    },
+    [],
+  );
+  assert.deepEqual(
+    edited.mira?.memories.map((memory) => memory.text),
+    ["The player paid the guard for me."],
+    "carried memories keep the player's edits and lose the deleted one",
+  );
+  assert.deepEqual(readGameMemories({ gameMemoryEdits: { "r2~0:1": null } }, turns)["old tom"], undefined);
+  // An edit follows its memory only: another swipe of the same reply is another telling.
+  const swiped = turns.map((turn) =>
+    turn.id === "r1"
+      ? { ...turn, activeSwipeIndex: 1, content: '[remember: who="Tom" what="The player shouted at me."]' }
+      : turn,
+  );
+  assert.equal(
+    readGameMemories({ gameMemoryEdits: { "r1~0:0": "Edited." } }, swiped).tom?.memories[0]?.text,
+    "The player shouted at me.",
+    "an edit of swipe 0 never lands on swipe 1's memory",
+  );
+  // Deleting a swipe drops its edits and moves the later swipes' edits down with them.
+  assert.deepEqual(
+    { ...gameMemoryEditsAfterSwipeRemoval({ "r1~0:0": "A.", "r1~2:1": null, "r2~0:0": "B.", old: "C." }, "r1", 0) },
+    { "r1~1:1": null, "r2~0:0": "B.", old: "C." },
+  );
+  assert.equal(gameMemoryEditsAfterSwipeRemoval({ "r2~0:0": "B." }, "r1", 0), null, "no edit of the reply, no change");
+  // A person is named by a word of their name, short names too, never inside another word.
+  assert.equal(gameMemoryNameMentioned("Bo", "I ask Bo about the road."), true);
+  assert.equal(gameMemoryNameMentioned("Old Man", "She told many tales."), false);
+  assert.equal(gameMemoryNameMentioned("Mira Voss", "Voss waves."), true);
+  assert.equal(gameMemoryNameMentioned("Bo Li", "I ask Bo about the road."), true, "a short part written as a name");
+  assert.equal(gameMemoryNameMentioned("Do Han", "What do you want?"), false, "a short part as an ordinary word");
+  assert.equal(gameMemoryNameMentioned("明月", "我问明月。"), true, "a script without spaces is looked for as it is");
+  // A person may be called anything, "constructor" too.
+  const odd = readGameMemories({}, [
+    {
+      id: "r9",
+      role: "assistant",
+      content: '[remember: who="Constructor" what="Built the bridge."] [remember: who="__proto__" what="Odd."]',
+    },
+  ]);
+  assert.equal(odd.constructor?.memories[0]?.text, "Built the bridge.");
+  assert.equal(Object.keys(odd).length, 2);
+  const many = gameMemoriesAfterReplies(
+    {},
+    Array.from({ length: GAME_MEMORIES_KEPT + 5 }, (_, index) => ({
+      id: `m${index}`,
+      content: `[remember: who="Mira" what="Memory ${index}"]`,
+    })),
+  );
+  assert.equal(many.mira?.memories.length, GAME_MEMORIES_KEPT, "only the latest memories are kept");
+  assert.equal(many.mira?.memories[0]?.text, "Memory 5");
+  const text = gameMemoriesText(gameMemoryPeopleNamed(book, ["Mira", "Tom", "Nobody"]), "Ash");
+  assert.match(text, /Mira:\n- \(Day 2\) The player paid my debt to the guard\.\n- \(Day 3\) The player lied/u);
+  assert.match(
+    text,
+    /Old Tom:\n- \(Day 3\) Met the player at the ford\./u,
+    "a first name finds the one person it fits",
+  );
+  assert.match(text, /Of Ash they know only what they saw, were told or remember here/u);
+  assert.equal(gameMemoriesText(gameMemoryPeopleNamed(book, ["Nobody"])), "");
+}
+
+// Companions' bonds go on between scenes (2027-01-02): once a week the Engine picks the pairs, the Game Master settles them.
+{
+  const party = ["Ann", "Bo", "Cy", "Di"];
+  const week = gameBondOffScreenPairs(party, 2);
+  assert.equal(week.length, 3, "at most three pairs a week");
+  assert.deepEqual(gameBondOffScreenPairs(party, 2), week, "the same week picks the same pairs");
+  assert.ok(week.every(([a, b]) => party.includes(a) && party.includes(b) && a !== b));
+  assert.deepEqual(gameBondOffScreenPairs(["Ann", "Bo"], 5), [["Ann", "Bo"]]);
+  assert.deepEqual(
+    gameBondOffScreenPairs(["Ann", " ann", "Bo"], 1),
+    [["Ann", "Bo"]],
+    "a name listed twice is one person",
+  );
+  assert.equal(gameBondWeek(1), 0);
+  assert.equal(gameBondWeek(7), 0);
+  assert.equal(gameBondWeek(8), 1, "day 8 begins the second week");
+  assert.match(gameBondWeekText([["Ann", "Bo"]]), /Ann and Bo spent time together without the player.*\[bond:\]/su);
+  assert.equal(gameBondWeekText([]), "");
 }

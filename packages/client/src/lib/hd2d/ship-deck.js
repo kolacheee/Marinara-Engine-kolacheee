@@ -18,7 +18,7 @@ const DIRS = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1],
  * `sheets` the party's walking sheets, `onRoom(index)` is told each room the party walks into, `onExit()` when it
  * climbs the ladder. `dark` lights it by lamps only (a derelict). Returns { dispose }.
  */
-export async function mountShipDeck(host, { deck, kit = null, sheets = null, onRoom, onExit, onHatch, dark = false, sleepers = null } = {}) {
+export async function mountShipDeck(host, { deck, kit = null, sheets = null, onRoom, onExit, onHatch, onCell, dark = false, sleepers = null } = {}) {
   await assetPacksReady();
   const wanted = kit ? kitModels(kit) : GLB_NAMES.filter((name) => !name.startsWith('kit_'));
   await preloadGLB([...wanted].filter((name) => !HASGLB(name)));
@@ -94,7 +94,10 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
   // a click on the floor walks there
   const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   const click = (e) => { const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam);
-    if (ray.ray.intersectPlane(ground, hit)) W.walkTo(Math.floor(hit.x), Math.floor(I.Di - hit.z)); renderer.domElement.focus({ preventScroll: true }); };
+    if (ray.ray.intersectPlane(ground, hit)) { const X = Math.floor(hit.x), Y = Math.floor(I.Di - hit.z);
+      // build mode aboard: a click picks a cell of the deck (its own coordinates) instead of walking there
+      if (!onCell?.(X + x0, bottom - Y)) W.walkTo(X, Y); }
+    renderer.domElement.focus({ preventScroll: true }); };
   renderer.domElement.addEventListener('pointerdown', click);
 
   let last = performance.now(), frame = 0, gone = false, room = -2, first = true;
@@ -109,7 +112,11 @@ export async function mountShipDeck(host, { deck, kit = null, sheets = null, onR
     if (W.exited) { gone = true; onExit?.(); } };
   frame = requestAnimationFrame(loop);
 
+  // build mode aboard: a glowing square on the cell of the piece the player holds (deck coordinates), or none
+  const held = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 4, 1), new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.9, depthTest: false }));
+  held.rotation.set(-Math.PI / 2, 0, Math.PI / 4); held.renderOrder = 10; held.visible = false; I.scene.add(held);
   return {
+    mark(x, y) { if (x == null || y == null) { held.visible = false; return; } const [cx, cz] = cellW(x, y); held.position.set(cx, 0.04, cz); held.visible = true; },
     dispose() { gone = true; cancelAnimationFrame(frame); resize.disconnect(); renderer.domElement.removeEventListener('keydown', down); renderer.domElement.removeEventListener('keyup', up);
       renderer.domElement.removeEventListener('blur', blur); renderer.domElement.removeEventListener('pointerdown', click); W.dispose(); renderer.dispose(); renderer.domElement.remove(); },
   };

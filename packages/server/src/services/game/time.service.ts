@@ -60,6 +60,38 @@ export function toldTripMinutes(told: number, byMap: number | null | undefined):
   return told > 0 && byMap && Math.abs(told - byMap) < 0.75 ? Math.round(byMap * 24 * 60) : null;
 }
 
+/** How long a Game Master's turn takes in the story, by the kind it names in `[time: took="..."]`. The Engine moves
+ *  the clock, never the model, so a long talk passes time even when the narration never says so. */
+export const GAME_TURN_SPANS = Object.freeze({
+  moment: 5,
+  talk: 15,
+  shop: 20,
+  search: 25,
+  explore: 30,
+  craft: 45,
+  rest: 60,
+  travel: 120,
+  sleep: 480,
+} as const);
+export type GameTurnSpan = keyof typeof GAME_TURN_SPANS;
+
+const TURN_TIME_TAG = /\[time:([^[\]]*)\]/giu;
+const TOOK = /\btook\s*=\s*["']?([a-z_ ]+)/iu;
+
+/** The minutes one Game Master reply takes: the longest kind its `[time:]` tags name, or a talk's when it names none. */
+export function gameTurnMinutes(reply: string): number {
+  let minutes = 0;
+  for (const [, body] of reply.matchAll(TURN_TIME_TAG)) {
+    const kind = TOOK.exec(body ?? "")?.[1]
+      ?.trim()
+      .toLowerCase()
+      .replace(/\s+/gu, "_");
+    const span = kind && Object.hasOwn(GAME_TURN_SPANS, kind) ? GAME_TURN_SPANS[kind as GameTurnSpan] : 0;
+    minutes = Math.max(minutes, span);
+  }
+  return minutes || GAME_TURN_SPANS.talk;
+}
+
 /** The clock as minutes since day 0, for how long passed between two times. */
 export function gameTimeMinutes(time: GameTime): number {
   return time.day * 24 * 60 + time.hour * 60 + time.minute;
@@ -86,11 +118,14 @@ export function getTimeOfDay(hour: number): TimeOfDay {
 }
 
 /** Apply a scene analyzer time-of-day label without inventing a day skip on repeated labels. */
-export function setTimeOfDay(current: GameTime, label: TimeOfDay): GameTime {
+export function setTimeOfDay(current: GameTime, label: TimeOfDay, opts: { afterTurn?: boolean } = {}): GameTime {
   const currentLabel = getTimeOfDay(current.hour);
   if (label === currentLabel) return current;
 
   const targetHour = TIME_OF_DAY_HOURS[label];
+  // A label read from a turn whose own minutes are already on the clock names a time the clock has passed, not the
+  // next day's: the turn tells a night's sleep with its own time tag.
+  if (opts.afterTurn && targetHour <= current.hour) return current;
   const targetDay = targetHour <= current.hour ? current.day + 1 : current.day;
   return { ...current, day: targetDay, hour: targetHour, minute: 0 };
 }
@@ -115,6 +150,22 @@ export function readFormattedGameTime(text: unknown): GameTime | undefined {
 /** Create the initial game time (Day 1, morning). */
 export function createInitialTime(): GameTime {
   return { day: 1, hour: 8, minute: 0 };
+}
+
+/** The clock a tracker's time reads ("10:00", "2:30 PM", "Day 3, 21:40 (evening)"), or null when it names no hour. */
+export function gameTimeFromLabel(label: string | null | undefined): GameTime | null {
+  const match = /(?:\bday\s*(\d+)\D+?)?\b(\d{1,2}):(\d{2})\b(?:\s*([ap])\.?\s*m\b\.?)?/iu.exec(label ?? "");
+  if (!match) return null;
+  let hour = Number(match[2]);
+  const minute = Number(match[3]);
+  const meridiem = match[4]?.toLowerCase();
+  if (meridiem) {
+    if (hour < 1 || hour > 12) return null;
+    // 12 AM is midnight and 12 PM noon
+    hour = (hour % 12) + (meridiem === "p" ? 12 : 0);
+  }
+  if (hour > 23 || minute > 59) return null;
+  return { day: match[1] ? Math.max(1, Number(match[1])) : 1, hour, minute };
 }
 
 /** A game's clock as minutes from its start, as the story counts time in a place (Capability API 1.362);

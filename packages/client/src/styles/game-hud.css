@@ -809,6 +809,277 @@ li.gm-cardrow {
   right: 0.75rem;
   pointer-events: auto;
 }
+/* Move furniture sits under Rooms (live panel check 2027-01-02: both were drawn in one spot, Rooms covering it) */
+.hd2d-roomsbutton.hd2d-buildbutton {
+  top: 8rem;
+}
+/* build mode, Sims-style (owner 2027-01-02): top bar, room card, buttons over the selected piece, catalogue bar */
+.hd2d-build {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  font-family: var(--gm-font);
+  color: var(--gm-text);
+}
+.hd2d-build > * {
+  pointer-events: auto;
+}
+.hd2d-build-top,
+.hd2d-build-room,
+.hd2d-build-chips,
+.hd2d-build-hint,
+.hd2d-build-bar {
+  position: absolute;
+  background: var(--gm-pane);
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1.5rem var(--gm-glow);
+}
+.hd2d-build-top {
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.375rem 0.5rem;
+}
+.hd2d-build-title {
+  font-family: var(--gm-head);
+  color: var(--gm-gold);
+  margin-right: 0.25rem;
+}
+.hd2d-build-cost {
+  margin-right: 0.5rem;
+  color: var(--gm-muted);
+  font-size: 0.875rem;
+}
+.hd2d-build-room {
+  top: 4.25rem;
+  right: 0.75rem;
+  display: grid;
+  gap: 0.375rem;
+  width: min(16rem, calc(100% - 1.5rem));
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+}
+.hd2d-build-room strong {
+  font-family: var(--gm-head);
+  font-size: 1.05rem;
+  color: var(--gm-gold);
+}
+.hd2d-build-chips {
+  display: grid;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: min(40rem, calc(100% - 1rem));
+  padding: 0.375rem;
+  transform: translate(-50%, calc(-100% - 0.5rem));
+  border-color: var(--gm-line);
+  font-size: 0.8125rem;
+}
+.hd2d-build-chiprow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+.hd2d-build-chiprow strong {
+  padding: 0 0.375rem;
+  color: var(--gm-gold);
+}
+.hd2d-build-sell {
+  color: var(--gm-bad);
+}
+.hd2d-build-hint {
+  left: 50%;
+  bottom: calc(min(14rem, 38%) + 5.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.375rem 0.625rem;
+  transform: translateX(-50%);
+  font-size: 0.875rem;
+}
+.hd2d-build-why {
+  color: var(--gm-bad);
+}
+.hd2d-build-bar {
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 4.75rem;   /* above the party card and the key hints */
+  display: flex;
+  height: min(14rem, 38%);
+  overflow: hidden;
+}
+.hd2d-build-tabs {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 0.125rem;
+  width: 8.5rem;
+  padding: 0.5rem;
+  background: var(--gm-deep);
+  border-right: 1px solid var(--gm-line-soft);
+}
+.hd2d-build-tab {
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--gm-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hd2d-build-tab:hover {
+  color: var(--gm-text);
+  background: var(--gm-hover);
+}
+.hd2d-build-tab.is-on {
+  color: var(--gm-gold);
+  background: var(--gm-raise);
+  box-shadow: inset 3px 0 0 var(--gm-line);
+}
+.hd2d-build-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.hd2d-build-body > p {
+  padding: 0.75rem;
+}
+.hd2d-build-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--gm-line-soft);
+  font-size: 0.8125rem;
+}
+.hd2d-build-gap {
+  flex: 1;
+}
+.hd2d-build-pill {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gm-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.hd2d-build-pill:hover:not(:disabled) {
+  color: var(--gm-text);
+}
+.hd2d-build-pill.is-on {
+  border-color: var(--gm-line);
+  background: var(--gm-raise);
+  color: var(--gm-gold);
+}
+.hd2d-build-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.hd2d-build-cards {
+  display: flex;
+  flex: 1;
+  gap: 0.625rem;
+  align-items: flex-start;
+  padding: 0.625rem 0.75rem;
+  overflow-x: auto;
+}
+.hd2d-build-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.125rem;
+  width: 8rem;
+  padding: 0.5rem;
+  border: 1px solid var(--gm-line-soft);
+  border-radius: 0.5rem;
+  background: var(--gm-card);
+  color: var(--gm-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.hd2d-build-card:hover:not(:disabled) {
+  border-color: var(--gm-line);
+  transform: translateY(-2px);
+}
+.hd2d-build-card.is-on {
+  border-color: var(--gm-gold);
+  background: var(--gm-hover);
+}
+.hd2d-build-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.hd2d-build-card.is-small {
+  width: 6.75rem;
+}
+.hd2d-build-card.is-wide {
+  justify-content: flex-end;
+  width: 11rem;
+}
+.hd2d-build-thumb {
+  display: grid;
+  place-items: center;
+  height: 4.5rem;
+  margin-bottom: 0.25rem;
+  border-radius: 0.375rem;
+  background: radial-gradient(circle at 50% 60%, var(--gm-raise), var(--gm-deep));
+}
+.hd2d-build-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: auto;
+}
+.hd2d-build-swatch {
+  height: 2.75rem;
+  margin-bottom: 0.25rem;
+  border: 1px solid rgb(0 0 0 / 0.4);
+  border-radius: 0.375rem;
+}
+.hd2d-build-swatch.is-floor {
+  background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 0.6rem);
+}
+.hd2d-build-swatch.is-none { background-color: var(--gm-deep); background-image: none; }
+.hd2d-build-swatch.is-boards { background-color: #8a6a48; }
+.hd2d-build-swatch.is-carpet { background-color: #6a2a3a; background-image: none; }
+.hd2d-build-swatch.is-flagstone { background-color: #8a8478; background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 0.9rem), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 1.3rem); }
+.hd2d-build-swatch.is-rushes { background-color: #b8a060; background-image: repeating-linear-gradient(80deg, rgb(0 0 0 / 0.15) 0 1px, transparent 1px 0.3rem); }
+.hd2d-build-swatch.is-tile { background-color: #a0523a; background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px 0.7rem), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px 0.7rem); }
+.hd2d-build-name {
+  font-weight: 600;
+  color: var(--gm-gold);
+}
+.hd2d-build-price {
+  font-weight: 600;
+  color: var(--gm-hp);
+}
+.hd2d-build-yardlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-content: flex-start;
+  min-width: 12rem;
+  font-size: 0.8125rem;
+}
+@media (max-width: 40rem) {
+  .hd2d-build-tabs { width: 6rem; }
+  .hd2d-build-room { display: none; }
+}
 .gm-doorcard.gm-roomspanel {
   top: 4.5rem;
   right: 0.75rem;

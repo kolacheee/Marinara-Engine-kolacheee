@@ -46,11 +46,16 @@ const storm: CombatWeather = { ...rain, type: "storm", wind: "gale", visibility:
 const snow: CombatWeather = { ...rain, type: "snow" };
 // Space weather hurts only whoever is out in it, and aboard a ship nobody is.
 {
-  const flare = (environment: string, exposure?: CombatWeather["exposure"]) => {
+  const flare = (
+    environment: string,
+    exposure?: CombatWeather["exposure"],
+    hp?: number,
+    line = /from the solar flare/u,
+  ) => {
     const state = createCombatDirector({
       id: "flare",
       anchor: "a",
-      party: [{ ...unit("hero"), speed: 10000 }],
+      party: [{ ...unit("hero"), speed: 10000, ...(hp ? { hp } : {}) }],
       enemies: [{ ...unit("foe", "enemy"), speed: 0, attack: 0 }],
       style: "classic",
       gm: false,
@@ -59,10 +64,11 @@ const snow: CombatWeather = { ...rain, type: "snow" };
       weather: resolveCombatWeather("solar_flare", environment, exposure),
     });
     commandCombatDirector(state, { type: "classic", action: { type: "defend" } });
-    return state.log.filter((one) => /from the solar flare/u.test(one.text)).length;
+    return state.log.filter((one) => line.test(one.text)).length;
   };
   assert.equal(flare("spaceship"), 0);
   assert.ok(flare("spaceship", "exposed") >= 2, "the hero and the foe both");
+  assert.equal(flare("spaceship", "exposed", 1, /^hero is defeated!$/iu), 1, "a death by it is told");
   assert.equal(resolveCombatWeather("radiation", "a spacewalk along the hull")?.exposure, "exposed");
   assert.equal(resolveCombatWeather("radiation", "the bridge")?.exposure, "sheltered");
   assert.equal(

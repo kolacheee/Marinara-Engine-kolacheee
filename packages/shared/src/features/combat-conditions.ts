@@ -95,6 +95,8 @@ export const combatWeatherSchema = z.object({
   exposure: z.enum(["exposed", "sheltered", "unknown"]),
   /** Out on a ship's hull, whatever weather space has. */
   hull: z.literal(true).optional(),
+  /** (fork) An alien world's sky: its rain is acid, its snow methane, its storms ash. */
+  exotic: z.enum(["acid", "ash", "methane"]).optional(),
 });
 export type CombatWeather = z.infer<typeof combatWeatherSchema>;
 export interface CombatAttackTraits {
@@ -114,8 +116,23 @@ export function combatWeatherEffects(weather?: CombatWeather) {
     sightPenalty: exposed ? (weather.visibility === "poor" ? 15 : weather.visibility === "reduced" ? 5 : 0) : 0,
     walkingCost: exposed && ["snow", "blizzard", "gravity_lensing"].includes(weather.type) ? 1 : 0,
     /** Space weather that hurts a party out in it (owner, 2027-01-01): percent of each fighter's max HP a round. */
-    harmPercent: exposed ? (SPACE_HARM[weather.type] ?? 0) : 0,
+    harmPercent: exposed ? (SPACE_HARM[weather.type] ?? (weather.exotic ? ALIEN_HARM[weather.exotic][weather.type] : 0) ?? 0) : 0,
   };
+}
+/** An alien sky's rain or snow bites whoever is out in it (owner, 2027-01-02): percent of max HP a round (my numbers). */
+const ALIEN_HARM: Record<"acid" | "ash" | "methane", Partial<Record<WeatherType, number>>> = {
+  acid: { rain: 3, heavy_rain: 4, storm: 5 },
+  methane: { snow: 4, blizzard: 6 },
+  ash: { storm: 4, heavy_rain: 3, rain: 2 },
+};
+/** What the weather that bites is called in a fight's log: "acid rain", not "rain", on an acid world. */
+export function combatWeatherName(weather: CombatWeather | undefined): string {
+  if (!weather) return "";
+  const plain = weather.type.replace(/_/gu, " ");
+  if (!weather.exotic || !ALIEN_HARM[weather.exotic][weather.type]) return plain;
+  if (weather.exotic === "acid") return `acid ${plain === "storm" ? "storm" : "rain"}`;
+  if (weather.exotic === "methane") return `methane ${plain}`;
+  return weather.type === "storm" ? "ash storm" : "ash fall";
 }
 /** How hard each space weather bites an exposed fighter each round, in percent of max HP (my numbers, 2027-01-01). */
 const SPACE_HARM: Partial<Record<WeatherType, number>> = { solar_flare: 10, radiation: 6, debris_shower: 4 };
@@ -128,7 +145,7 @@ export const toldOutInSpace = (text: string | undefined): boolean =>
   !!text && (OUT_IN_SPACE.test(text) || EVA.test(text));
 /** Words only a walk in open space has, not a suit worn on a moon or a ship standing on its landing field. */
 const SPACE_WALK =
-  /\b(?:space[ -]?walk(?:s|ing)?|(?:on|along|across|over) the (?:\p{L}+ )?hull|hull plating|open vacuum|untethered)\b/iu;
+  /\b(?:space[ -]?walk(?:s|ing)?|(?:on|along|across|over) the (?:\p{L}+ )?hull|(?:outer|exposed) (?:\p{L}+ )?hull|hull plating|open vacuum|(?:adrift|drifting|floating) in (?:open |deep )?space|untethered)\b/iu;
 export const toldSpaceWalk = (text: string | undefined): boolean => !!text && (SPACE_WALK.test(text) || EVA.test(text));
 /** What an exposed fighter with this much health loses to the weather as a round turns; 0 for none. */
 export function weatherHarm(weather: CombatWeather | undefined, maxHp: number): number {

@@ -794,6 +794,25 @@ export function worldMeansInShipWeather(
   return { ...means, ways: new Set([...means.ways].filter((id) => !/jump/.test(id))) };
 }
 
+/**
+ * Gravity lensing throws a ship's navigation off (owner, 2027-01-02): the ship legs of a trip set out in it take
+ * longer than charted, by 10 to 35 percent, seeded. The days lost, 0 when nothing was lost.
+ */
+export function worldTripLensedDays(
+  kit: { scale?: string; travel: readonly ShipWay[] },
+  trip: { legs: Array<{ way: string; days: number }> },
+  weather: WorldShipWeather | null | undefined,
+  seed: string,
+): number {
+  if (kit.scale !== "sector" || weather?.type !== "gravity_lensing") return 0;
+  const shipDays = trip.legs
+    .filter((leg) => kit.travel.find((way) => way.id === leg.way)?.needs?.some((need) => SHIP_WAY.test(need)))
+    .reduce((sum, leg) => sum + leg.days, 0);
+  let hash = 2166136261;
+  for (const char of seed) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+  return Math.round(shipDays * (0.1 + ((hash % 1000) / 1000) * 0.25) * 1000) / 1000;
+}
+
 /** A trip's legs by ship take longer through space weather; legs by other ways do not. */
 export function worldTripInShipWeather<Trip extends { days: number; legs: Array<{ way: string; days: number }> }>(
   kit: { scale?: string; travel: readonly ShipWay[] },

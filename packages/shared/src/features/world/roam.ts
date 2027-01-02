@@ -144,7 +144,8 @@ export const worldOutThere = (name: string): boolean => OUT_THERE.test(name.trim
  *  Nebula", "off Orembraveth". */
 export const worldAdrift = (name: string): boolean =>
   worldOutThere(name) ||
-  /^off \S|\bbuoys?\b|\b(?:outer|dorsal|ventral|ship'?s) hull\b|\b(?:nebula[es]?|gyre|veil|shroud|drift|expanse|shoals?|void|rift|maelstrom|eddy|gas cloud|ion cloud|debris (?:field|cloud)|asteroid (?:belt|field)|gravity well|black hole|singularity|event horizon)$/iu.test(
+  // ("Sunward Corona Hold" kept the window of the planet it lies off: space playtest, 2027-01-02)
+  /^off \S|\bbuoys?\b|\b(?:sunward|corona|deep space|open space)\b(?!.*\b(?:bar|inn|club|lounge|hotel|casino|market|diner|cantina)\b)|\b(?:outer|dorsal|ventral|ship'?s) hull\b|\b(?:nebula[es]?|gyre|veil|shroud|drift|expanse|shoals?|void|rift|maelstrom|eddy|gas cloud|ion cloud|debris (?:field|cloud)|asteroid (?:belt|field)|gravity well|black hole|singularity|event horizon)$/iu.test(
     name.trim(),
   );
 /** Whether a name is one of those, or of a farm, a watchtower or a bend in the road, which a walk out has to lead to. The
