@@ -159,6 +159,8 @@ import {
   BUILDING_FLOOR_DAYS_PER_CELL,
   buildingCataloguePiece,
   buildingPiecePrice,
+  BUILDING_WALL_SPECS,
+  BUILDING_WALLS_MOST,
   type BuildingLayout,
   BUILDING_ROOM_USES,
   BUILDING_ROOM_KEY,
@@ -264,6 +266,32 @@ export const companyActionSchema = z.discriminatedUnion("action", [
         .max(BUILDING_ROOM_NAME_MOST * 2)
         .nullable()
         .optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("walls"),
+      buildingId: z.string(),
+      changes: z
+        .array(
+          z.union([
+            z.object({
+              f: z.number().int().min(-3).max(12),
+              op: z.literal("split"),
+              room: z.number().int().min(0).max(200),
+              axis: z.enum(["v", "h"]),
+              at: z.number().int().min(1).max(120),
+            }),
+            z.object({
+              f: z.number().int().min(-3).max(12),
+              op: z.literal("merge"),
+              a: z.number().int().min(0).max(200),
+              b: z.number().int().min(0).max(200),
+            }),
+          ]),
+        )
+        .min(1)
+        .max(8),
     })
     .strict(),
   z
@@ -1727,6 +1755,25 @@ export function createGameCompany(db: DB) {
               line = chosen?.name
                 ? `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now called "${chosen.name}"${chosen.use ? ` and used as a ${chosen.use}` : ""}.`
                 : `A room at ${building.tradeName || companyThe(building.words)} in ${place.name} is now used as a ${chosen?.use ?? "room"}.`;
+            } else if (action.action === "walls") {
+              // build mode, step 5: inner walls go up or come down after the builders' days (owner 2027-01-02)
+              if (!building || building.lapsed) throw refused("needs-building");
+              const layout: BuildingLayout = { ...(building.layout ?? {}) };
+              if ((layout.walls?.length ?? 0) + (layout.wallsPending?.length ?? 0) + action.changes.length > BUILDING_WALLS_MOST)
+                throw refused("too-many-walls");
+              // ponytail: the rooms are the client's plan (the server has none); a change that no longer fits is skipped on entry
+              let cost = 0;
+              let ready = Math.max(Math.floor(now / 1440), ...(layout.wallsPending ?? []).map((w) => w.ready));
+              const pending = [...(layout.wallsPending ?? [])];
+              for (const ch of action.changes) {
+                const spec = BUILDING_WALL_SPECS[ch.op];
+                cost += Math.ceil(spec.days * money.everyday);
+                ready += spec.building;
+                pending.push({ ...ch, ready });
+              }
+              pay(cost);
+              building.layout = { ...layout, wallsPending: pending };
+              line = `Builders started on ${action.changes.length} wall${action.changes.length === 1 ? "" : "s"} at ${building.tradeName || companyThe(building.words)} in ${place.name} for ${worldHomeSaid(cost, money.family)}; done in ${ready - Math.floor(now / 1440)} days.`;
             } else if (action.action === "layout") {
               // build mode: the pieces of every floor as the player left them, and what they sold (half its worth, into
               // the stash here); a piece a member chose, sold, costs that member a little morale (moving it costs nothing)

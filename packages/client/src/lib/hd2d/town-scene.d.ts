@@ -48,6 +48,7 @@ export interface Hd2dCompany {
         layout?: {
           rooms?: Record<string, { use?: string; name?: string }>;
           floors?: Array<{ f: number; props: Array<Record<string, unknown>> }>;
+          walls?: Array<Record<string, unknown>>;
         };
         /** Who sleeps here, room by room as the berths have it: each dresses their room or corner to their taste. */
         sleepers?: ReadonlyArray<ReadonlyArray<{ name: string; about?: string; wears?: { colour?: string; accent?: string; people?: string } }>>;
@@ -198,7 +199,20 @@ export interface Hd2dBuildState {
   /** Why the last change was refused: room, door, taken, fixed, full or furnished. */
   why: string | null;
   /** The room being worked on: the picked piece's, else the one the party stands in. */
-  room: { key: string; name: string; paint: string | null; floor: string | null; cells: number; wants: string[] } | null;
+  room: {
+    key: string;
+    name: string;
+    paint: string | null;
+    floor: string | null;
+    cells: number;
+    wants: string[];
+    f: number;
+    id: number;
+    /** Where a wall could split it in two, or null. */
+    split: { axis: "v" | "h"; at: number } | null;
+    /** Rooms it could be joined with by taking the wall down. */
+    joins: Array<{ id: number; name: string }>;
+  } | null;
 }
 export interface Hd2dBuildSave {
   floors: Array<{ f: number; props: Array<Record<string, unknown>> }>;
@@ -218,6 +232,7 @@ export interface Hd2dTownApi {
     pick(x: number, y: number): boolean;
     buy(type: string, quality?: "plain" | "fine" | "masterwork"): boolean;
     furnish(): boolean;
+    carry(dir: 1 | -1): boolean;
     /** A piece's name as the 3D view labels it. */
     label(type: string): string;
     paint(paint: string | null): boolean;

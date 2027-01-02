@@ -223,4 +223,23 @@ console.log("interior variety: ok");
   assert.equal(sh.buildingLayoutStore(arranged), 8);
   assert.equal(sh.buildingLayoutComfort(arranged), 1);
   assert.ok(sh.buildingLayoutHasSafe(arranged));
+  // step 5: a wall splits a room with a door between and the pieces follow their half; taking it down joins them again
+  const { applyWalls, splitAt, joinable } = await import("../../../packages/client/src/lib/hd2d/build-mode.js");
+  const hall = { floors: [{ f: 0, rooms: [{ id: 0, t: "hall", x0: 0, y0: 0, x1: 9, y1: 6 }], doors: [{ e: "h,5,0", x: 5, y: 0, a: -1, b: 0 }] as Array<Record<string, unknown>>, props: [{ type: "chest", x: 8, y: 3, w: 1, h: 1, rot: 0, room: 0 }] as Array<Record<string, unknown>> }] };
+  const cut = splitAt(hall.floors[0]!.rooms[0]!);
+  assert.deepEqual(cut, { axis: "v", at: 5 });
+  applyWalls(hall, [{ f: 0, op: "split", room: 0, ...cut }]);
+  const H = hall.floors[0]!;
+  assert.equal(H.rooms.length, 2);
+  assert.ok(H.doors.some((d) => d.a === 0 && d.b === 1), "a door between the halves");
+  assert.equal(H.props[0]!.room, 1, "the chest is in the new room");
+  assert.deepEqual(joinable(H, H.rooms[0]!).map((r: { id: number }) => r.id), [1]);
+  applyWalls(hall, [{ f: 0, op: "merge", a: 0, b: 1 }]);
+  assert.equal(H.rooms.length, 1);
+  assert.equal(H.props[0]!.room, 0);
+  const due: Record<string, unknown> = { wallsPending: [{ f: 0, op: "merge", a: 0, b: 1, ready: 5 }, { f: 0, op: "split", room: 0, axis: "v", at: 5, ready: 9 }] };
+  assert.ok(!sh.buildingWallsDue(due, 4));
+  assert.ok(sh.buildingWallsDue(due, 6));
+  assert.equal((due.walls as unknown[]).length, 1);
+  assert.equal((due.wallsPending as unknown[]).length, 1);
 }

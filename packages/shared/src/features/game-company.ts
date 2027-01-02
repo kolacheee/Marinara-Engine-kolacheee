@@ -7,6 +7,7 @@ import {
   buildingLayoutComfort,
   buildingLayoutStore,
   buildingLayoutHasSafe,
+  buildingWallsDue,
   type BuildingLayout,
 } from "./building-layout.js";
 import { companyMenuNews, type CompanyMenu } from "./game-business-menu.js";
@@ -956,6 +957,9 @@ export function settleCompany(meta: Record<string, unknown>, now: number, jobs?:
     news.push({ day, text: line });
   };
   const news: NonNullable<GameCompany["news"]> = [];
+  // Inner walls the builders have finished (build mode, step 5).
+  for (const b of company.buildings)
+    if (buildingWallsDue(b.layout, today)) tell(`The builders finished the new walls at ${companyThe(b.words)}.`);
   // Building work that is done by now: the new bays are the building's.
   for (const b of company.buildings) {
     if (!b.works || b.works.until > today || b.lapsed) continue;
