@@ -13796,6 +13796,8 @@ export function createGenerationRunner(
           // A party's clock, consumed walk and aged bag must survive the same interruption.
           // What those hours did to the sheets (hunger, a night's blood), for the turn's own sheet changes saved after it.
           let clockLive: { before: RulesetLiveStates; after: RulesetLiveStates } | undefined;
+          // The hour this turn's clock reached, for a reply row the sheet save makes after the clock was saved.
+          let turnRowTime: string | undefined;
           const saveTurnClock = async (
             store: typeof chats,
             messageId: string,
@@ -13929,6 +13931,7 @@ export function createGenerationRunner(
                 ? { ...createInitialTime(), ...(savedTime as GameTime) }
                 : undefined);
             if (!rowClock) return;
+            turnRowTime = formatGameTime(rowClock);
             const state = tx ? createGameStateStorage(tx) : gameStateStore;
             // On this reply's own row: written to the last reply's, the row the scene's new place then made still held the
             // hour the turn began at (Sonnet space playtest, 2026-12-23: seventeen hours told, and the header stayed at
@@ -14007,6 +14010,9 @@ export function createGenerationRunner(
                 ? addClockToRulesetLive(clockLive.before, liveWithEdits, clockLive.after)
                 : liveWithEdits;
             if (!liveAfterTurn && rulesetClocksAfterTurn === undefined) return;
+            // A row made here for the reply shows the hour its turn reached, not the one it was copied from.
+            const madeRow =
+              turnRowTime !== undefined && !(await state.getByChatAndMessage(input.chatId, messageId, swipeIndex));
             const patch = {
               ...(liveAfterTurn ? { rulesetLive: liveAfterTurn } : {}),
               ...(rulesetClocksAfterTurn !== undefined ? { rulesetClocks: rulesetClocksAfterTurn } : {}),
@@ -14018,7 +14024,16 @@ export function createGenerationRunner(
                 : ((input.regenerateMessageId && swipeIndex > 0
                     ? await state.getByChatAndMessage(input.chatId, messageId, swipeIndex - 1)
                     : null) ?? (await turnBase(tx)));
-            await state.updateByMessage(messageId, swipeIndex, input.chatId, patch, undefined, { baseSnapshot });
+            const rowPatch =
+              madeRow && baseSnapshot
+                ? applyTrackerFieldLocksToGameStatePatch(
+                    { ...patch, time: turnRowTime },
+                    parseGameStateRow(baseSnapshot as Record<string, unknown>),
+                  )
+                : madeRow
+                  ? { ...patch, time: turnRowTime }
+                  : patch;
+            await state.updateByMessage(messageId, swipeIndex, input.chatId, rowPatch, undefined, { baseSnapshot });
             const event = { type: "game_state_patch", data: patch };
             if (tx) roomTrackerEvents.push(event);
             else sendSseEvent(reply, event);
@@ -14397,7 +14412,15 @@ export function createGenerationRunner(
                 patch.rulesetLive = parseStoredRulesetLive(row?.rulesetLive) ?? patch.rulesetLive;
               }
             } else await saveTurnRulesetState(messageId, swipeIndex, tx);
-            await saveTurnClock(store, messageId, swipeIndex, tx);
+            await saveTurnClock(
+              store,
+              messageId,
+              swipeIndex,
+              tx,
+              (saved.replyParts?.slice(0, -1) ?? [])
+                .filter((part) => /\[remember:/iu.test(part.content))
+                .map((part) => part.message.id),
+            );
             // The recovery record captures both rows before later generation extras are written.
             if (toolDiceRollResults.length || gameDiceTurnNotice || gameFightRound) {
               const updated = await store.updateMessageExtraForSwipe(messageId, swipeIndex, {
