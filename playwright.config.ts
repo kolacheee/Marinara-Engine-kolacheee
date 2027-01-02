@@ -24,7 +24,10 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://127.0.0.1:${clientPor
 // checks all stall with it, and a toast can be gone before it is checked. Audio still plays, to a
 // device nobody hears, and --mute-audio keeps the tab silent as well. WebKit has neither switch:
 // seedUIState in e2e/ui-state-fixture.ts mutes its pages and turns the reply pings off.
-const chromiumLaunchOptions = { args: ["--disable-audio-output", "--mute-audio"] };
+const chromiumLaunchOptions = {
+  args: ["--disable-audio-output", "--mute-audio"],
+  ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
+};
 // WebKit on Linux plays through GStreamer, which opens the audio device on the page's main thread for the
 // first <audio> play() or AudioContext; the app does both on the first tap (its audio unlock). An audio
 // stack that hangs then freezes the page at that tap, so the click never finishes. Ranking GStreamer's
@@ -59,7 +62,7 @@ export default defineConfig({
     baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    video: process.env.PW_NO_VIDEO ? "off" : "retain-on-failure",
   },
   webServer:
     process.env.PLAYWRIGHT_SKIP_WEBSERVER === "true"

@@ -148,6 +148,29 @@ function inARoom(lower: string): boolean {
   );
 }
 
+/** Words only a place in space has, and words that mean one in a setting with a ship among its scenes ("cargo bay",
+ *  "hull": a fight there stood in a wood, laptop playtest, 2027-01-01). */
+const IN_SPACE =
+  /\b(space ?stations?|orbital|star ?ships?|space ?ships?|spacecraft|space ?walk(?:s|ing)?|airlocks?|(?:lunar|space) ?port)\b/u;
+const ABOARD =
+  /\b(stations?|ships?|shuttles?|freighters?|hull|decks?|bulkheads?|hangars?|cargo (?:bays?|holds?)|(?:docking|med|cargo|shuttle|drop|launch) ?(?:bays?|rings?)|engine rooms?|habitat rings?|cockpit|gantry|corridors?)\b/u;
+
+/** The setting's own ship scene, where it has one. */
+const shipScene = (fields: WorldBattlefields): string | undefined =>
+  fields.scenes.find((scene) => scene.like === "spaceship" && scene.label !== scene.like)?.label;
+
+/** The battlefield for a fight nobody named a scene for: what the place's own words say, else a deck in a setting of
+ *  ships and stations. */
+export function worldSceneTold(
+  fields: WorldBattlefields,
+  place: string | null | undefined,
+): TacticalEnvironment | undefined {
+  return (
+    worldSceneLike(fields, worldSceneForPlace(fields, undefined, place)) ??
+    (shipScene(fields) ? "spaceship" : undefined)
+  );
+}
+
 /** The battlefield a place's own words name, or undefined when they name none. */
 function placeWordsLike(text: string | null | undefined): TacticalEnvironment | undefined {
   const lower = text?.toLowerCase() ?? "";
@@ -192,6 +215,11 @@ export function worldSceneForPlace(
   )
     return like === "city" ? key : (fields.scenes.find((scene) => scene.like === "city")?.label ?? "city");
   const named = placeWordsLike(key) ?? placeWordsLike(description);
+  if ((like === undefined || like === "plains") && (!named || named === "mansion")) {
+    const ship = shipScene(fields);
+    const words = `${key} ${about} ${place ?? ""}`.toLowerCase();
+    if (IN_SPACE.test(words) || (ship && ABOARD.test(words))) return ship ?? "spaceship";
+  }
   if (like === undefined) return named ?? (key || undefined);
   const setting = fields.scenes.find((scene) => scene.label.trim().toLowerCase() === key.toLowerCase());
   if (setting && setting.label !== setting.like) {

@@ -210,7 +210,10 @@ export function createGameStateActions(db: DB) {
             label: validatedState === "combat" ? "Combat started" : "Combat ended",
             triggerType: validatedState === "combat" ? "combat_start" : "combat_end",
             // (a reply can leave one place and meet the foe at the next)
-            location: (last && lastGamePlace([last.content])?.name) || snap.location,
+            // (and the party can have walked into a mapped place since)
+            location:
+              gameDungeonMapFromMetadata(meta)?.name ??
+              ((last && lastGamePlace([last.content])?.name) || snap.location),
             gameState: validatedState,
             weather: snap.weather,
             timeOfDay: snap.time,

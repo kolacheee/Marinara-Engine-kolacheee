@@ -5,7 +5,16 @@
 // origin, its counter to +z; cells w x d are what it blocks.
 import * as THREE from 'three';
 
-export const COMPANY_PIECES = { cart: [3, 2], stall: [3, 2], field: [4, 3] };
+export const COMPANY_PIECES = { cart: [3, 2], stall: [3, 2], field: [4, 3], coop: [3, 3], pen: [4, 3], byre: [4, 3], apiary: [3, 2], silkhouse: [3, 3], tank: [3, 3] };
+export const PEN_KINDS = new Set(['coop', 'pen', 'byre', 'apiary', 'silkhouse', 'tank']);
+/** Where the animals of a pen stand, in its own measure (x across, z toward its gate), and how many it shows. */
+export const PEN_SPOTS = {
+  coop: [[.5, .55, .4], [-.1, .95, 2.6], [.85, .05, -1.2], [-.6, .35, 1.9], [.15, .2, -.5]],
+  pen: [[-.6, .8, 1.57], [.6, .75, -1.57], [-.35, .1, 1.72], [.65, .05, -1.37], [-.3, -.78, 1.57]],
+  byre: [[-.15, .05, 1.6], [.3, .82, -1.54]],
+};
+/** The figure each animal of the company's herds is drawn as (folk3d creatures); the rest are kept in the pen's own make. */
+export const HERD_FIGURES = { hen: ['hen', .5], duck: ['duck', .5], goose: ['goose', .75], goat: ['goat', 1.25], sheep: ['sheep', 1.3], pig: ['pig', 1.35], cattle: ['cow', 2.2], buffalo: ['buffalo', 2.4] };
 const BLUE = 0x2f5fa8, GOLD = 0xe0b040, MAT = new Map();
 const plain = (c, ei = 0, rough = .8, metal = 0) => { const k = [c, ei, rough, metal].join(); if (!MAT.has(k)) MAT.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal, ...(ei ? { emissive: c, emissiveIntensity: ei } : {}) })); return MAT.get(k); };
 
@@ -59,6 +68,7 @@ export function companyPiece(kind, o = {}) {
     const post = is('cyber', 'space', 'modern') ? plain(is('cyber') ? 0x2a2c38 : 0xaab2b8, 0, .4, .4) : is('scrap') ? iron : dark; for (const s of [-1, 1]) for (const z of [-.6, .45]) box(.06, z < 0 ? 2.0 : 1.72, .06, post, s * 1.05, z < 0 ? 1.0 : .86, z);
     box(2.1, .72, .5, is('cyber') ? plain(0x23252f, 0, .4) : is('space') ? plain(0xe4e8ea, 0, .5) : wood, 0, .36, .3); box(2.2, .06, .6, is('cyber', 'space') ? plain(0x8a94a0, 0, .35, .3) : dark, 0, .75, .3); box(1.5, .3, .02, blue, 0, .4, .56); box(1.5, .03, .03, gold, 0, .56, .565); wares(-.98, .98, .78, .32); awning(2.3, 0, 2.0, -.66, 1.66, .72, 9); if (is('cyber', 'space')) box(2.3, .03, .03, glow(0x3a9cff, 1, 2), 0, 1.55, .74);
     crest(0, 2.24, .1, 1.2); for (const s of [-1, 1]) box(.03, .36, .03, post, s * .18, 1.98, .08); lampOn(-.8, 1.42, .5); lampOn(.8, 1.42, .5); box(2.0, .04, .3, wood, 0, 1.05, -.5); for (let i = 0; i < 5; i++) box(.26, .2 + i % 2 * .06, .2, plain([0x8a5a34, 0x3a6a8a, 0xc8a050, 0x6f8a4a, 0x8a3a34][i]), -.78 + i * .39, 1.18, -.5); crate(-.7, -.4); crate(-.3, -.42, .28); sacks(.45, -.4);
+  } else if (kind in PEN_LOOKS) { PEN_LOOKS[kind]({ g, kit, is, night, box, cyl, ball, rod, glow, plain, wood, dark, iron, crest, lampOn, o });
   } else { // a field: rows in turned earth behind a low fence, the crest on its gate post (a growing dome in space)
     const soil = plain(is('scrap') ? 0x6a4a30 : 0x4f3522, 0, 1), W = 3.8, D = 2.8; if (is('space')) { box(W, .1, D, plain(0xaab4bc, 0, .5, .2), 0, .05, 0); for (const z of [-.8, 0, .8]) { box(W - .5, .3, .44, plain(0xe4e8ea, 0, .5), 0, .22, z); box(W - .56, .04, .38, soil, 0, .37, z); } const m = new THREE.MeshStandardMaterial({ color: 0xbfe4f0, roughness: .1, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false }), s = new THREE.Mesh(new THREE.CylinderGeometry(D / 2, D / 2, W, 16, 1, true, PI / 2, PI), m); s.rotation.z = PI / 2; s.position.y = .1; g.add(s); for (let i = 0; i < 5; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(D / 2, .035, 5, 18, PI), plain(0xd4dade, 0, .4, .3)); r.rotation.y = PI / 2; r.position.set(-W / 2 + i * W / 4, .1, 0); r.castShadow = true; g.add(r); } box(W, .05, .05, plain(0xd4dade), 0, D / 2 + .1, 0); box(W - .4, .04, .06, glow(0xe0a0ff, .8, 2), 0, 1.2, 0); }
     else { box(W, .06, D, soil, 0, .02, 0); for (let r = 0; r < 5; r++) box(W - .3, .1, .3, plain(is('scrap') ? 0x7a5636 : 0x5f4129, 0, 1), 0, .07, -1.12 + r * .56);
@@ -68,3 +78,82 @@ export function companyPiece(kind, o = {}) {
       box(.04, 1.1, .04, dark, -1.1, .6, -.28); box(.62, .04, .04, dark, -1.1, .86, -.28); box(.26, .36, .14, plain(0x7a4a6a, 0, 1), -1.1, .76, -.28); ball(.11, plain(0xd8c08a, 0, 1), -1.1, 1.12, -.28); cyl(.05, .17, .1, plain(0xb89a50, 0, 1), -1.1, 1.24, -.28); } else crest(0, .9, D / 2 + .02, 1); }
   return g;
 }
+
+// ---------------------------------------------------------------- the pens the company's animals live in
+// Each is fenced round with its gate to +z, its shelter at the back (-z); the animals are set in by the town (PEN_SPOTS).
+const straw = plain(0xc8a860, 0, 1), mud = plain(0x5a4028, 0, 1), hay = plain(0xb89a50, 0, 1), water = plain(0x5a7a8a, 0, .15);
+/** a fence round w x d: posts and rails, a gate gap at the front; modern and twenties settings white boards, the powered ones wire */
+function fence(q, w, d, gate = .9) { const { box, is, wood, dark, iron, plain } = q, hw = w / 2, hd = d / 2;
+  const post = is('medieval', 'eastern') ? dark : is('scrap') ? plain(0x6a5a48, 0, 1) : is('cyber', 'space') ? iron : plain(0xece6da, 0, .9), rail = is('modern', 'twenties') ? post : is('cyber', 'space') ? plain(0x8a9098, 0, .4, .5) : is('scrap') ? iron : wood;
+  const run = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / .7)); for (let i = 0; i <= n; i++) box(.07, .62, .07, post, x0 + (x1 - x0) * i / n, .31, z0 + (z1 - z0) * i / n);
+    const along = x1 !== x0; for (const y of is('eastern') ? [.22, .4, .56] : [.24, .5]) box(along ? L : .035, is('modern', 'twenties') ? .09 : .045, along ? .035 : L, rail, (x0 + x1) / 2, y, (z0 + z1) / 2);
+    if (is('scrap')) for (let i = 0; i < n; i++) { const t = (i + .5) / n, pl = box(along ? L / n - .06 : .02, .34, along ? .02 : L / n - .06, plain([0x8a4a2a, 0x6a7a78, 0x9a8a6a][i % 3], 0, .9, .2), x0 + (x1 - x0) * t, .3, z0 + (z1 - z0) * t); pl.rotation.z = along ? (i % 2 ? .03 : -.02) : 0; } };
+  run(-hw, -hd, hw, -hd); run(-hw, -hd, -hw, hd); run(hw, -hd, hw, hd); run(-hw, hd, -gate / 2, hd); run(gate / 2, hd, hw, hd);
+  // the gate, swung half open
+  const gt = new THREE.Group(); gt.position.set(gate / 2, 0, hd); gt.rotation.y = .7; q.g.add(gt); for (const y of [.24, .5]) box(gate, .05, .035, rail, -gate / 2, y, 0, gt); const br = box(.04, .45, .03, rail, -gate / 2, .37, 0, gt); br.rotation.z = .9; }
+/** a trough of water or feed */
+function trough(q, x, z, l = .9, feed = false, turn = 0) { const { box, is, wood, iron, plain } = q, t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.y = turn; q.g.add(t); const m = is('medieval', 'eastern') ? wood : is('scrap') ? plain(0x7a5a40, 0, .8, .3) : plain(0x9aa2a8, 0, .4, .5);
+  box(l, .05, .34, m, 0, .06, 0, t); for (const s of [-1, 1]) { box(l, .24, .04, m, 0, .17, s * .15, t); box(.04, .24, .34, m, s * l / 2, .17, 0, t); } box(l - .06, .02, .26, feed ? hay : water, 0, .25, 0, t); }
+/** a shelter over the back of a pen: posts, a roof sloping to the front, boarded back and sides */
+function shed(q, w, d, z, h = 1.3) { const { box, is, wood, dark, iron, plain } = q, roof = is('medieval') ? plain(0xa88a4a, 0, 1) : is('eastern') ? plain(0x5a666c, 0, .8) : is('scrap') ? plain(0x8a6a4a, 0, .7, .35) : is('cyber', 'space') ? plain(0x5a6068, 0, .4, .5) : plain(0x7a3a2e, 0, .8);
+  const wall = is('modern') ? plain(0xb84a3a, 0, .9) : is('twenties') ? plain(0x8a3a2a, 0, .9) : is('scrap') ? plain(0x6a7a78, 0, .8, .3) : is('cyber', 'space') ? plain(0x6a7078, 0, .5, .4) : wood;
+  box(w, h, .06, wall, 0, h / 2, z - d / 2); for (const s of [-1, 1]) { box(.06, h - .22, d, wall, s * w / 2, (h - .22) / 2, z); box(.1, h - .2, .1, dark, s * (w / 2 - .02), (h - .2) / 2, z + d / 2); }
+  const r = box(w + .3, .08, d + .35, roof, 0, h + .02, z + .06); r.rotation.x = .2; if (is('medieval')) for (let i = 0; i < 5; i++) { const b = box(w + .34, .04, .06, plain(0x8a6a34, 0, 1), 0, h + .08, z - d / 2 + .1 + i * (d + .2) / 5); b.rotation.x = .2; }
+  box(w - .12, .04, d - .1, straw, 0, .03, z); }
+const PEN_LOOKS = {
+  coop: (q) => { const { g, box, cyl, is, wood, dark, iron, plain, crest } = q; fence(q, 2.8, 2.8, .7);
+    if (is('modern', 'twenties', 'scrap', 'cyber', 'space')) { // chicken wire between the posts: a fine grey film
+      const wire = new THREE.MeshStandardMaterial({ color: 0x9aa0a4, roughness: .6, metalness: .4, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false }); for (const [w, x, z, t] of [[2.8, 0, -1.4, 0], [2.8, -1.4, 0, 1], [2.8, 1.4, 0, 1], [1.05, -.87, 1.4, 0], [1.05, .87, 1.4, 0]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, .6), wire); m.position.set(x, .3, z); m.rotation.y = t * Math.PI / 2; g.add(m); } }
+    // the hen house on legs at the back, its ramp down, nest boxes out to one side
+    const body = is('modern') ? plain(0xe8e2d4, 0, .9) : is('twenties') ? plain(0x7a4a34, 0, .9) : is('scrap') ? plain(0x6a7a78, 0, .8, .3) : is('cyber', 'space') ? plain(0x8a9098, 0, .45, .4) : wood, roof = is('medieval') ? plain(0xa88a4a, 0, 1) : is('eastern') ? plain(0x3a4448, 0, .8) : is('scrap') ? plain(0x8a6a4a, 0, .7, .35) : plain(0x6a2e26, 0, .8);
+    for (const x of [-.55, .55]) for (const z of [-1.2, -.5]) box(.07, .4, .07, dark, x - .2, .2, z);
+    box(1.2, .62, .8, body, -.2, .71, -.85); for (let i = 0; i < 4; i++) box(1.22, .02, .02, dark, -.2, .46 + i * .16, -.44);
+    for (const s of [-1, 1]) { const r = box(1.4, .05, .55, roof, -.2, 1.16, -.85 + s * .24); r.rotation.x = -s * .5; } box(1.4, .05, .06, dark, -.2, 1.3, -.85);
+    box(.26, .3, .02, plain(0x1a1614, 0, 1), -.2, .58, -.44); const rp = box(.24, .03, .72, wood, -.2, .25, -.1); rp.rotation.x = .62; for (let i = 0; i < 4; i++) { const c = box(.24, .02, .02, dark, -.2, .14 + i * .085, .2 - i * .14); c.rotation.x = .62; }
+    box(.36, .36, .6, body, .56, .6, -.85); const lid = box(.42, .04, .66, roof, .58, .8, -.85); lid.rotation.z = -.35; for (let i = 0; i < 3; i++) { box(.34, .05, .16, straw, .56, .72, -1.05 + i * .2); }
+    trough(q, .6, .5, .6, true, .4); cyl(.18, .14, .3, is('medieval', 'eastern') ? wood : plain(0x8a949c, 0, .4, .5), -.9, .15, .6, g, 12); box(2.5, .02, 2.5, plain(0x8a7450, 0, 1), 0, .01, 0);
+    for (let i = 0; i < 14; i++) box(.05, .01, .05, straw, -1.1 + ((i * 37) % 22) / 10, .025, -.2 + ((i * 53) % 14) / 10);
+    box(.05, .5, .05, dark, -.62, .25, 1.42); crest(-.62, .6, 1.45, .6); },
+  pen: (q) => { const { g, box, is, wood, dark, plain, crest } = q; fence(q, 3.8, 2.8); shed(q, 1.8, 1.0, -.85, 1.1); trough(q, 1.5, -.15, 1.0, true, Math.PI / 2); trough(q, -1.55, -.1, .6, false, Math.PI / 2);
+    // trodden ground, a wallow in one corner and a heap of straw
+    box(3.6, .02, 2.6, plain(0x7a6448, 0, 1), 0, .012, 0); const w = new THREE.Mesh(new THREE.CircleGeometry(.5, 14), mud); w.rotation.x = -Math.PI / 2; w.scale.set(1.3, .8, 1); w.position.set(1.2, .026, .8); g.add(w);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(.34, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), hay); h.scale.set(1.3, .55, 1); h.position.set(-1.35, .02, -.95); h.castShadow = true; g.add(h);
+    box(.05, .5, .05, dark, -.6, .25, 1.42); crest(-.6, .6, 1.45, .6); },
+  byre: (q) => { const { g, box, is, wood, dark, plain, crest } = q; fence(q, 3.8, 2.8, 1.0); shed(q, 3.0, 1.0, -.85, 1.55); trough(q, 1.62, .55, .8, false, Math.PI / 2);
+    // the hay rack along the shed's front, a stack of bales by the gate
+    for (let i = 0; i < 6; i++) box(.03, .46, .03, dark, -1.0 + i * .4, .9, -.34); box(2.2, .05, .06, dark, 0, 1.13, -.34); box(2.2, .05, .06, dark, 0, .67, -.34); box(2.1, .32, .24, hay, 0, .88, -.46);
+    for (const [x, y, z] of [[-1.5, .18, .85], [-1.5, .18, 1.2], [-1.5, .52, 1.02]]) { box(.5, .34, .34, hay, x, y, z); for (const s of [-1, 1]) box(.51, .02, .02, plain(0x8a6a34, 0, 1), x, y + s * .06, z + .17); }
+    box(3.6, .02, 2.6, plain(0x6a5840, 0, 1), 0, .012, 0); box(.05, .5, .05, dark, -.75, .25, 1.42); crest(-.75, .62, 1.45, .6); },
+  apiary: (q) => { const { g, box, cyl, ball, is, wood, dark, plain, crest, night } = q;
+    // a low hedge behind, the hives in a row on a bench or stands
+    for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.3, 8, 6), plain(0x4f6a34, 0, 1)); b.scale.set(1.1, .9, .7); b.position.set(-1.3 + i * .33, .3, -.8); b.castShadow = true; g.add(b); }
+    const hives = [-.95, -.32, .32, .95];
+    if (is('medieval')) { box(2.6, .06, .5, wood, 0, .45, -.1); for (const x of [-1.2, 1.2]) box(.08, .45, .4, dark, x, .22, -.1); for (const x of hives) { const k = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), straw); k.scale.set(1, 1.45, 1); k.position.set(x, .48, -.1); k.castShadow = true; g.add(k); for (let j = 0; j < 4; j++) { const t = new THREE.Mesh(new THREE.TorusGeometry(.22 - j * .04, .012, 4, 14), plain(0x9a7a3a, 0, 1)); t.rotation.x = Math.PI / 2; t.position.set(x, .52 + j * .07, -.1); g.add(t); } box(.06, .04, .02, plain(0x1a1410, 0, 1), x, .5, .14); } }
+    else if (is('eastern')) { for (const x of hives) { const l = cyl(.18, .18, .56, plain(0x6a4a30, 0, 1), x, .5, -.1, g, 10); l.rotation.x = Math.PI / 2; box(.44, .1, .5, plain(0x3a4448, 0, .8), x, .73, -.1); for (const s of [-1, 1]) box(.05, .32, .05, dark, x + s * .14, .16, -.1); cyl(.03, .03, .02, plain(0x1a1410, 0, 1), x, .5, .19, g, 8).rotation.x = Math.PI / 2; } }
+    else { const paint = [0xf0ece2, 0xe8d8a0, 0xc8dce0, 0xf0ece2]; hives.forEach((x, i) => { box(.42, .12, .42, dark, x, .18, -.1); const m = plain(paint[i], 0, .85); box(.42, .22, .5, m, x, .36, -.1); box(.42, .18, .5, m, x, .57, -.1); box(.46, .04, .54, plain(0x8a949c, 0, .45, .5), x, .68, -.1); box(.3, .02, .06, plain(0x1a1410, 0, 1), x, .27, .16); }); }
+    // a few bees about the entrances
+    for (let i = 0; i < 12; i++) ball(.016, plain(0xe0a820, 0, .7), hives[i % 4] + Math.sin(i * 2.3) * .28, .5 + Math.cos(i * 1.7) * .2, .1 + (i % 3) * .12);
+    box(.05, .5, .05, dark, 1.35, .25, .75); crest(1.35, .58, .77, .55); },
+  silkhouse: (q) => { const { g, box, is, wood, dark, plain, crest } = q; shed(q, 2.6, 1.0, -.9, 1.4);
+    // racks of trays out in front, the worms white on green mulberry leaves; a basket of leaves by them
+    for (const x of [-.7, .7]) { for (const s of [-1, 1]) for (const z of [-.05, .65]) box(.05, 1.1, .05, dark, x + s * .45, .55, z); for (let i = 0; i < 4; i++) { const y = .2 + i * .27; box(.92, .03, .76, plain(0xa8884a, 0, 1), x, y, .3); box(.82, .02, .64, plain(0x5a8a3a, 0, 1), x, y + .025, .3); for (let k = 0; k < 7; k++) box(.055, .022, .014, plain(0xf2eee2, 0, .8), x - .33 + k * .11, y + .045, .3 + ((k * 7) % 5 - 2) * .11); } }
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.24, .18, .3, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x9a7a4a, roughness: 1, side: THREE.DoubleSide })); b.position.set(1.2, .15, 1.0); g.add(b); const lv = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), plain(0x4f7a30, 0, 1)); lv.scale.y = .5; lv.position.set(1.2, .28, 1.0); g.add(lv);
+    box(.05, .5, .05, dark, -1.2, .25, 1.05); crest(-1.2, .6, 1.08, .55); },
+  tank: (q) => { const { g, box, cyl, ball, is, glow, iron, plain, crest, rod } = q, steel = plain(0xb8c0c8, 0, .3, .6), deck = plain(0x5a6068, 0, .5, .4);
+    box(2.8, .1, 2.6, deck, 0, .05, 0); for (let i = 0; i < 6; i++) box(2.8, .012, .02, plain(0x3a3e44, 0, .6), 0, .105, -1.2 + i * .48);
+    // the meat culture vat: a steel drum with a dome, a sight glass of pink inside, its pipes into the deck
+    cyl(.5, .5, 1.1, steel, -.7, .65, -.55, g, 18); const dm = new THREE.Mesh(new THREE.SphereGeometry(.5, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), steel); dm.scale.y = .4; dm.position.set(-.7, 1.2, -.55); g.add(dm); box(.14, .6, .04, plain(0xd87a8a, .3, .3), -.7, .65, -.04); box(.2, .66, .02, iron, -.7, .65, -.06); for (const x of [-.98, -.42]) rod([x, .4, -.2], [x, .1, .3], .04, steel); box(.18, .14, .04, glow(0x60e090, .8, 1.8), -.35, .95, -.2);
+    // the algae columns, green with light; the insect trays stacked with their glow strips
+    for (const [x, z] of [[.5, -.8], [.95, -.8], [.5, -.3], [.95, -.3]]) { const m = new THREE.MeshStandardMaterial({ color: 0x5ab84a, roughness: .2, transparent: true, opacity: .75, emissive: 0x2a8a2a, emissiveIntensity: q.night ? .9 : .25 }), c = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, 1.2, 14), m); c.position.set(x, .7, z); g.add(c); cyl(.19, .19, .06, iron, x, 1.32, z, g, 14); cyl(.19, .19, .06, iron, x, .12, z, g, 14); }
+    for (let i = 0; i < 5; i++) { box(.9, .08, .6, plain(0x4a4e56, 0, .5, .4), .1, .2 + i * .2, .6); box(.84, .02, .5, plain(0x6a5040, 0, 1), .1, .25 + i * .2, .6); box(.86, .015, .02, glow(0xb890ff, .6, 1.6), .1, .28 + i * .2, .9); } for (const s of [-1, 1]) box(.04, 1.05, .6, iron, .1 + s * .47, .52, .6);
+    box(.05, .6, .05, iron, -1.25, .4, 1.15); crest(-1.25, .78, 1.17, .55); },
+};
+/** The animals in a pen: fetched from the bestiary once the pen stands (like a stall's horse), each at its spot, turned its
+ *  own way. animals: the company's kinds (hen, goat, cattle...). Calls done() once all are in. */
+export function penAnimals(kind, animals, seed = 1, done) {
+  const g = new THREE.Group(), spots = PEN_SPOTS[kind] || [], want = animals.filter((a) => HERD_FIGURES[a]).slice(0, spots.length); if (!want.length) { done?.(); return g; }
+  Promise.all([import('../board3d/casting.js'), import('../asset-packs.js').then((m) => m.assetPacksReady()), import('./folk3d/pet.js')]).then(([{ bodyOf }, , { petSize }]) => {
+    want.forEach((a, i) => { const [creature, long] = HERD_FIGURES[a], body = bodyOf({ beast: true, kind: creature, seed: seed * 7 + i * 13 }, .3); if (!body) return;
+      body.update(.2 + ((seed + i) % 7) * .31, 0); body.root.scale.setScalar(petSize(body, long).k); const [x, z] = spots[i]; body.root.position.set(x, 0, z); const [, , yaw = 0] = spots[i]; body.root.rotation.y = yaw + (((seed * 5 + i * 97) % 40) - 20) * Math.PI / 180; body.root.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.add(body.root); });
+    done?.(); }).catch((e) => { console.error('[pen]', e); done?.(); });
+  return g; }

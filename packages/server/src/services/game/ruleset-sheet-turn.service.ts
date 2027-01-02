@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "../../platform/deep-equal.js";
+import { storyHoursMinutes } from "./story-shift.js";
 import { roomHostIdentity } from "../multiplayer/generation-policy.js";
 // Game: one turn of a ruleset game's live sheet state
 // The Game Master records what happens to a character sheet with `[sheet: ...]` commands. The
@@ -50,6 +51,7 @@ import {
   parseInventoryTagBody,
   type GameInventoryParty,
   gameInventoryStackLabel,
+  worldDaysTold,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
 import { logger } from "../../lib/logger.js";
@@ -87,14 +89,18 @@ export interface GameRulesetSheetContext {
   away?: string[];
   /** Whether an item the reply uses heals whoever uses it, by the name the reply gives it: the
    *  Engine's own heal for that use stands in for a restore of their health beside it. */
-  itemHealsUser?: (item: string) => boolean;
+  itemHealsUser?: (item: string) => boolean | number;
   /** The game's clock as the turn began, in minutes: a rest of a kind with none of it passed since the
    *  last is refused. Absent where the game keeps none. */
   clock?: number;
+  /** See SheetCommandContext: the minutes of the days the reply tells. */
+  daysTold?: number;
   /** The failed dying saves the Engine has thrown in a fight told in the story, by lookup name. */
   savesFailed?: Record<string, number>;
   /** The counters this reply's own checks brought to an end they stay at (1.880), by lookup name. */
   ended?: Record<string, Record<string, number>>;
+  /** The sheets before and after this reply's checks, where it rests before it rolls. */
+  checksAfterRest?: { from: RulesetLiveStates; to: RulesetLiveStates };
   /** The commands the Engine wrote for a round of a told fight, which its own dice settled. */
   engineTags?: string[];
 }
@@ -239,7 +245,7 @@ export function rulesetRestsWaiting(
     const hours = Math.max(...waiting.map((one) => one.hours));
     const who = waiting.length === names.length ? "the party" : waiting.map((one) => one.name).join(", ");
     return [
-      `TOO SOON FOR ANOTHER ${rest.label.toUpperCase()}: for ${hours} more ${hours === 1 ? "hour" : "hours"} of game time it gives ${who} nothing back. If they sleep before then, tell it as a nap: no health, no uses and no spells return, and say why. Write no rest tag for it.`,
+      `TOO SOON FOR ANOTHER ${rest.label.toUpperCase()}: for ${hours} more ${hours === 1 ? "hour" : "hours"} of game time it gives ${who} nothing back. If they sleep before then, tell it as a nap: no health, no uses and no spells return, and say why. Write no rest tag for it, and let nobody pay for rooms without hearing that first.`,
     ];
   });
 }
@@ -324,7 +330,7 @@ export async function loadGameRulesetSheetContext(
   const stacks = await gameInventoryTurnStart(db, meta, regenerateMessageId);
   // And which items the reply uses heal their user, so the sheet commands do not heal them again.
   const usesItems = !!reply && replyUsesItem(reply.content);
-  let itemHealsUser: ((item: string) => boolean) | undefined;
+  let itemHealsUser: ((item: string) => boolean | number) | undefined;
   const readsItems = rulesetReadsItems(pinned.definition) && stacks.some((stack) => stack.item);
   if (readsItems || usesItems) {
     // Imported here: the inventory service reads this module's cards.
@@ -357,6 +363,11 @@ export async function loadGameRulesetSheetContext(
     ...(away.length ? { away } : {}),
     ...(itemHealsUser ? { itemHealsUser } : {}),
     ...(clock !== undefined ? { clock } : {}),
+    // (a day and more told in hours is days told: D&D playtest N105, 2027-01-02, where the night at its end was refused)
+    ...((days, hours) => (days > 0 ? { daysTold: days * 1440 } : hours >= 1440 ? { daysTold: hours } : {}))(
+      reply ? worldDaysTold(reply.content) : 0,
+      reply ? storyHoursMinutes(reply.content) : 0,
+    ),
   };
 }
 
@@ -370,12 +381,12 @@ function replyUsesItem(content: string): boolean {
 
 /** Whether the item a use names heals whoever uses it outside a fight, as `useRulesetItemOutsideFight`
  *  heals them: its first use a heal not aimed at the other side. Named as the ruleset names it, or as
- *  a stack the party carries is called. */
+ *  a stack the party carries is called. Where it always gives the same, how much. */
 function rulesetItemHealsUser(
   book: Pick<RulesetItemBook, "itemOf" | "itemNamed">,
   stacks: readonly GameInventoryStack[],
   name: string,
-): boolean {
+): boolean | number {
   const wanted = normalizeCharacterLookupName(name);
   const carried = stacks.find(
     (stack) =>
@@ -384,7 +395,8 @@ function rulesetItemHealsUser(
   );
   const item = (carried?.item ? book.itemOf(carried.item) : book.itemNamed(name))?.entry.item;
   const use = item?.use;
-  return use?.kind === "heal" && use.targets !== "enemy" && use.amount !== undefined;
+  if (use?.kind !== "heal" || use.targets === "enemy" || use.amount === undefined) return false;
+  return !use.amount.dice && use.amount.flat ? use.amount.flat : true;
 }
 
 /** The cards of a game's party whose member left it, as its sheet context counts them, for the chat's

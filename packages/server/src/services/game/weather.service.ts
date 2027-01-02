@@ -146,10 +146,7 @@ function pick<T>(arr: T[]): T {
 
 /** A description of a weather, the same one for the same pick (the world's weather is deterministic). */
 /** Calm space: no sky, so no blue one (space playtest 2027-01-01: "A beautiful clear day" on a star map). */
-const SPACE_CLEAR = [
-  "Space is calm here, with no storms, flares or debris.",
-  "No space weather here right now.",
-];
+const SPACE_CLEAR = ["Space is calm here, with no storms, flares or debris.", "No space weather here right now."];
 
 export function weatherDescription(type: WeatherType, pickIndex: number, inSpace = false): string {
   const lines = inSpace && type === "clear" ? SPACE_CLEAR : (DESCRIPTIONS[type] ?? DESCRIPTIONS.clear!);
@@ -247,6 +244,14 @@ export function resolveCombatWeather(
   const source =
     typeof raw === "string" ? { type: raw } : raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const type = normalizeWeatherType(source.type);
+  const aboard = environment?.trim().toLowerCase() === "spaceship";
+  const onHull = exposure === "exposed" || toldOutInSpace(place) || toldOutInSpace(environment);
+  // No planet's sky reaches a ship: "Overcast" headed a fight in a corridor, and one on the hull stood "Outdoors"
+  // (space playtest, 2027-01-01).
+  if (aboard && !isSpaceWeather(type))
+    return onHull
+      ? { version: 1, type: "clear", wind: "calm", visibility: "clear", exposure: "exposed", hull: true }
+      : undefined;
   if (!type) return undefined;
   const indoors = ["dungeon", "cave", "spaceship", "mansion"];
   const outdoors = ["forest", "desert", "snow", "water", "wasteland", "plains", "mountains", "swamp", "volcanic"];
@@ -258,6 +263,7 @@ export function resolveCombatWeather(
     type,
     wind,
     visibility,
+    ...(aboard && onHull ? { hull: true as const } : {}),
     exposure:
       isSpaceWeather(type) && toldOutInSpace(place)
         ? "exposed"
@@ -268,6 +274,9 @@ export function resolveCombatWeather(
               ? "sheltered"
               : outdoors.includes(env)
                 ? "exposed"
-                : "unknown")),
+                : // (only whoever is told to be out on the hull is in space's weather)
+                  isSpaceWeather(type)
+                  ? "sheltered"
+                  : "unknown")),
   };
 }

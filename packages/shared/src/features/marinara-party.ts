@@ -53,6 +53,7 @@ import {
   marinaraFamilyAttackType,
   marinaraFitEncounter,
   MARINARA_ENCOUNTER_BUDGET,
+  marinaraPartyStrength,
   MARINARA_TIER_RULES,
   type MarinaraBestiarySetting,
   type MarinaraEncounterDifficulty,
@@ -969,6 +970,19 @@ function marinaraBestiaryFoes(input: {
   });
   const notes: string[] = [];
   const lead = leadOf(input.foes);
+  // Whoever leads them is no weaker than those they lead (a bandit captain of level 1 came with two thieves of level 3:
+  // live playtest, 2027-01-02). Below the first level of a tier they stand out by a level instead.
+  const captain = input.keepAll ? asked[lead] : undefined;
+  const family = captain && marinaraEnemyFamily(captain.familyId);
+  if (captain && family && !captain.brief.marinara?.region) {
+    const most = marinaraEnemySettingCap(family, input.setting);
+    const led = Math.max(...asked.filter((one) => one !== captain).map((one) => one.level));
+    captain.level = Math.max(captain.level, Math.min(most, led));
+    while (captain.tier !== "minion" && captain.level < MARINARA_TIER_RULES[captain.tier].minLevel) {
+      captain.tier = captain.tier === "boss" ? "elite" : "standard";
+      captain.level = Math.max(captain.level, Math.min(most, led + 1));
+    }
+  }
   let fitted: MarinaraEncounterFoe[] = asked;
   let softer = 1;
   if (!input.keepAll) {
@@ -991,11 +1005,23 @@ function marinaraBestiaryFoes(input: {
       // The land's own foes keep the levels it gave them: the fight shrinks instead (region spawns).
       ...(input.foes.some((foe) => foe.marinara?.region) ? { fixedLevels: true } : {}),
     });
-    fitted = fit.foes;
+    // A group placed as equals stays one: of two drones one was level 3 and one 4 (Sonnet builder playtest, 2027-01-01).
+    fitted = input.soften
+      ? fit.foes.map((foe) => ({
+          ...foe,
+          level: foe.lead
+            ? foe.level
+            : Math.min(
+                ...fit.foes
+                  .filter((each) => !each.lead && each.familyId === foe.familyId && each.tier === foe.tier)
+                  .map((each) => each.level),
+              ),
+        }))
+      : fit.foes;
     const room =
       1.15 *
       MARINARA_ENCOUNTER_BUDGET[input.encounter ?? "normal"] *
-      Math.max(1, input.partyLevels.length * (MARINARA_GAME_DIFFICULTY_SCALE[input.difficulty] ?? 1));
+      marinaraPartyStrength(input.partyLevels.length * (MARINARA_GAME_DIFFICULTY_SCALE[input.difficulty] ?? 1));
     // Three against one is worse than three times one against one, so more than the square root of what is over.
     if (input.soften && fit.threat > room) softer = Math.max(0.4, (room / fit.threat) ** 0.75);
     notes.push(...fit.changes);

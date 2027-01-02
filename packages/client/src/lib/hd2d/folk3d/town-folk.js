@@ -2,7 +2,7 @@
 // The people of a town as 3D figures: who they are, which way they turn, how far along their step they are.
 import * as THREE from 'three';
 import { Crowd, OUTFITS, TAILOR, person } from './folk.js';
-import './wardrobe.js';
+import { bathed } from './wardrobe.js';
 import './foes.js';
 import { TOOLS } from './pastimes.js';
 import { CYCLE } from './motion.js';
@@ -37,7 +37,7 @@ function toned(list, tones, seed) { const homes = new Map(), all = tones.reduce(
 /** list: [{ seed, kid, role, home }]. place() them between begin() and end(), each by its number in the list. */
 export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, tones } = {}) {
   if (tones?.length) list = toned(list, tones, seed);
-  const race = peopling(list, set, people, seed), all = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))), who = unarmedWorld() ? all.map(disarmed) : all, C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
+  const race = peopling(list, set, people, seed), all = list.map((p, i) => p.who ?? (guards && p.role === 'guard' ? inColours(resident(p, set, race[i]), guards) : resident(p, set, race[i]))).map((w, i) => (list[i].bath ? bathed(w, seed + i * 31) : w)), who = unarmedWorld() ? all.map(disarmed) : all, C = new Crowd(who, { q, tools: tools ? Object.fromEntries(Object.keys(TOOLS).map((k) => [k, tools])) : TOOLS }), n = who.length;
   const x = new Float32Array(n).fill(NaN), z = new Float32Array(n), turn = new Float32Array(n), step = new Float32Array(n), go = new Float32Array(n), pace = new Float32Array(n);
   const box = new THREE.Frustum(), M = new THREE.Matrix4(), at = new THREE.Sphere(new THREE.Vector3(), 1.6); let seen = null;
   who.forEach((_, i) => { turn[i] = list[i].turn ?? Math.sin(i * 7.3) * 1.3; step[i] = (i * .377) % 1; });
@@ -45,6 +45,8 @@ export function townFolk(list, { q = .3, set, people, seed = 1, tools, guards, t
     group: C.group,
     tall: (i) => who[i].tall,
     who: (i) => who[i],
+    /** the people they belong to ('dwarf', 'foxfolk'), null for a human */
+    race: (i) => race[i] ?? null,
     get shown() { return C.shown; },
     begin(cam) { C.begin(); seen = null; if (cam && C.group.parent) { cam.updateMatrixWorld(); C.group.updateWorldMatrix(true, false); box.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(C.group.matrixWorld)); seen = box; } },
     /** look: a point they turn to while they stand; act: what they do there and the seat they do it on (pastimes.js) */

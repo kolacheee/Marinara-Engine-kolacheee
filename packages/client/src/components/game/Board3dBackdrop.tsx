@@ -131,6 +131,8 @@ export interface BoardPlace {
   /** The setting's art family and kit id: a town board is built in that setting's street kit (else medieval). */
   family?: string | null;
   kitId?: string | null;
+  /** On the open deck of a ship on the water: planks inside a rail, and the sea round them. */
+  afloat?: boolean;
   /** The light of the game's hour, for a fight out of doors. */
   light?: "dawn" | "day" | "dusk" | "night" | null;
   /** The map is drawn in winter: open ground lies under snow. */

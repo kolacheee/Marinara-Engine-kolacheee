@@ -90,3 +90,22 @@ console.log("tool-shop: ok");
   assert.equal(worldSupplyStandingVehicles(supplies, held, ["freighter"]).size, 0);
   assert.equal(worldSupplyTick(supplies, worldSupplyState(fuelled.state), () => 0, ship).add.length, 0);
 }
+
+// A hungry party that makes camp with food in the bags eats it there.
+{
+  const parsed = parseWorldKit(WORLD_STARTER_KITS.find((each) => each.id === "space_opera")!);
+  assert.ok(parsed.ok);
+  const supplies = worldSupplies({ kit: parsed.kit } as GameWorld);
+  const food = supplies.find((each) => each.id === "provisions")!;
+  const hungry = { ...worldSupplyState(null), started: true, away: 4, short: { provisions: 22 } };
+  const camp = (packs: number) =>
+    worldSupplyTick(supplies, hungry, (name) => (name === food.names[0] ? packs : 0), {
+      members: 4,
+      awayMinutes: 480,
+      rest: true,
+    } as Parameters<typeof worldSupplyTick>[3]);
+  assert.deepEqual([camp(9).take, camp(9).state.short.provisions], [[{ name: food.names[0], count: 4 }], undefined]);
+  assert.equal(camp(1).take[0]?.count, 1);
+  assert.ok((camp(1).state.short.provisions ?? 0) < 22);
+  assert.equal(camp(0).state.short.provisions, 22);
+}

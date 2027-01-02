@@ -552,10 +552,14 @@ export function FightStart(now: {
   const { t } = useTranslation();
   // As it stood when the screen opened: a fight come back to in a later round has begun already, and who was caught
   // off guard is told only at the start.
-  const [{ round, party, enemies, away, levels }] = useState(now);
+  const [{ round, party, enemies, away }] = useState(now);
+  // (the levels come with the built foes, a moment after the screen opens)
+  const { levels } = now;
   if (round > 1 || !enemies.length) return null;
   const caught = enemies.some((one) => one.surprised) ? "enemies" : party.some((one) => one.surprised) ? "party" : null;
-  const told = enemies.map((one) => one.level).sort((a, b) => a - b);
+  const told = (now.round > 1 || !now.enemies.length ? enemies : now.enemies)
+    .map((one) => one.level)
+    .sort((a, b) => a - b);
   const [low = 1, high = 1] = [told[0], told.at(-1)];
   return (
     <div className="gm-skin gm-fightstart" role="status">

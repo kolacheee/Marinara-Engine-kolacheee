@@ -164,15 +164,17 @@ export async function gameRepliesBefore(db: DB, chatId: string, replacing?: stri
   }
   const own = all.slice(carried?.tags ? 1 : 0);
   const ledger = fold ? [{ from: fold }, ...readWorldLedger(own)] : readWorldLedger(all);
+  // The places the sessions before told, until the story is started anew in this one.
+  const placed = scopedFrom <= (carried?.tags ? 1 : 0) && typeof meta.gamePlacesTold === "string";
   return {
-    scoped: all.slice(scopedFrom),
+    scoped: [...(placed ? [meta.gamePlacesTold as string] : []), ...all.slice(scopedFrom)],
     all,
     story,
     carried,
     player,
     ledger,
-    marketPlaces: places.slice(scopedFrom),
-    replyIds: ids.slice(scopedFrom),
+    marketPlaces: [...(placed ? [null] : []), ...places.slice(scopedFrom)],
+    replyIds: [...(placed ? [null] : []), ...ids.slice(scopedFrom)],
   };
 }
 
@@ -313,6 +315,8 @@ export async function loadGameMarket(
   day?: RulesetMarketDay,
   /** What the map's town card asks for the party's rooms here. */
   rooms?: GameRoomsAsk | null,
+  /** The setting's own mounts and vehicles (worldVehicleShopGoods). */
+  rides?: readonly GameRide[],
 ): Promise<(() => GameInventoryMarket) | undefined> {
   if (resolved?.status !== "ok" || !resolved.definition.items?.market) return undefined;
   const { definition } = resolved;
@@ -363,8 +367,12 @@ export async function loadGameMarket(
       definition,
       rooms,
       layerOptions,
+      rides,
     );
 }
+
+/** A mount or a vehicle the setting's shops sell, by the words that name one and its price in days of food. */
+export type GameRide = { words: readonly string[]; days: number };
 
 /** What an everyday ware the setting's shop doesn't list costs, in days of food. */
 const EVERYDAY_WARES: Partial<Record<WorldWareTrade, number>> = { meal: 1, paper: 2, remedy: 4, dress: 8 };
@@ -396,6 +404,7 @@ export function marketWithPlainWares(
   definition: RulesetDefinition,
   rooms?: GameRoomsAsk | null,
   layerOptions?: Parameters<typeof rulesetMarketPrice>[4],
+  rides: readonly GameRide[] = [],
 ): GameInventoryMarket {
   const { items } = definition;
   if (!isSettingMarket(items?.market)) return quoter;
@@ -417,7 +426,11 @@ export function marketWithPlainWares(
       const quote = quoter.quote(request);
       if (quote.ok || quote.reason !== "unknown-item" || LISTED_KIND.test(request.item)) return quote;
       const lodging = isLodging(request.item);
-      const days = lodging ? 1 : PLAIN_WARES[worldWareTrade(request.item)];
+      // (a horse from the setting's own price list, which the ruleset's knows nothing of: Old-School playtest N101, 2027-01-01)
+      const ride = rides.find((each) =>
+        each.words.some((word) => ` ${request.item.trim().toLowerCase()}`.endsWith(` ${word.toLowerCase()}`)),
+      );
+      const days = lodging ? 1 : (ride?.days ?? PLAIN_WARES[worldWareTrade(request.item)]);
       const level = rulesetMarketLevel(items!.market!, request.level);
       if (!days || !level) return quote;
       const cost = { amount: Math.max(1, Math.round(day * days)), unit: least.id };

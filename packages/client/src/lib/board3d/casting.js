@@ -11,6 +11,7 @@ import { makeKin, PEOPLES } from "../hd2d/folk3d/peoples.js";
 import { readRecipe } from "../hd2d/folk3d/recipe.js";
 import { dressed } from "../hd2d/folk3d/companion.js";
 import { isStock, standIn } from "../hd2d/folk3d/stand-in.js";
+import { PLAIN_BEASTS, plainBeastOf } from "../plain-beasts";
 import { NAMED } from "./named.js";
 
 /** A creature of the bestiary -> its body. `kind:people` dresses one of the foes (foes.js) as one of the peoples
@@ -735,6 +736,13 @@ const NATURES = [
   [/\b(?:shapes?|shades?|shadows?|spirits?|ghosts?|pale|mist|phantom)\b|\u{1F47B}/iu, "ghost"],
   [/\b(?:lights?|glow\w*|hum\w*)\b/iu, "will-o-wisp"],
 ];
+/** A party member or one of the town who is only an animal (lib/plain-beasts.ts). */
+function plainRole({ beast, name, fur }) {
+  const [body, long] = PLAIN_BEASTS[beast],
+    role = parsed(body);
+  return { ...role, col: { ...role.col, ...(fur ? { skin: fur } : {}) }, long, seed: 1 + (hash(name) % 900) };
+}
+
 /** The beast that goes with a tamer. pet: its name, then its family after a "~" (lib/tamed-beast.ts). Always a beast, never a person. */
 function petRole(pet) {
   const [name, family] = pet.split("~"),
@@ -887,6 +895,8 @@ export function rolesFor(who) {
   const packed = modelRole(who);
   if (packed) return packed;
   if (who.pet) return petRole(who.pet);
+  const plain = plainBeastOf(who.png);
+  if (plain) return plainRole(plain);
   if (who.png) return isStock(who.png) || readRecipe(who.png) ? { party: who.png } : null;
   // an ally with neither a card sprite nor a picture is somebody made from their name (folk3d/companion.js)
   if (who.ally)

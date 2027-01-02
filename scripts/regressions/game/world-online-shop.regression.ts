@@ -213,6 +213,36 @@ try {
     await overworld.overworldTownTold(chatId, "Tin Clinic");
     assert.equal((await meta()).gameWorldView, "town", "the screen goes in with the story");
     assert.equal((await meta()).gameWorldAt, null);
+    // ... or at the one it left by the map from (Pathfinder playtest N100, 2027-01-01)
+    await chats.createMessage({
+      chatId,
+      role: "assistant",
+      characterId: null,
+      content: '[place: name="Oxen Row" result="ok"] [place: name="Drowned Hall" result="ok"]',
+    });
+    await chats.patchMetadata(chatId, () => ({
+      gameWorldView: "overworld",
+      gameWorldAt: { ...cuts.gameWorldAt, place: "Oxen Row" },
+    }));
+    await overworld.overworldTownTold(chatId, "Drowned Hall");
+    assert.ok((await meta()).gameWorldAt, "a place never told in the town leaves it out there");
+    await chats.createMessage({
+      chatId,
+      role: "assistant",
+      characterId: null,
+      content: '[place: name="Oxen Row" result="ok"]',
+    });
+    await overworld.overworldTownTold(chatId, "Oxen Row");
+    assert.equal((await meta()).gameWorldAt, null);
+    // ... or up out of a dungeon to a room of the town the same reply came to (Pathfinder playtest N102, 2027-01-01)
+    await chats.patchMetadata(chatId, () => ({ gameWorldView: "overworld" }));
+    await overworld.overworldTownTold(chatId, "Blue Heron", undefined, { names: [town.name, "Blue Heron"] });
+    assert.equal((await meta()).gameWorldView, "overworld", "the player's own look at the map stays open");
+    await overworld.overworldTownTold(chatId, "Blue Heron", undefined, {
+      names: [town.name, "Blue Heron"],
+      dungeon: true,
+    });
+    assert.equal((await meta()).gameWorldView, "town");
   }
 } finally {
   await closeDB();

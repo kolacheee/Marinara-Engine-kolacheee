@@ -2590,12 +2590,25 @@ export interface MarinaraEncounterFoe {
   lead?: boolean;
 }
 
+/** What one to three fighters are worth against a full party's share each: with nobody to cover, heal or take a turn
+ *  for them they win far less of the same share (measured 2027-01-01 with the combat AI on both sides: a Normal fight
+ *  was won 98% of the time by four, 85% by two and 58% by one; a Hard one by four 60%). */
+const MARINARA_FEW_STRENGTH = [0, 0.65, 1.7, 2.8, 4] as const;
+
+/** How many fighters of a full party this many are worth. */
+export function marinaraPartyStrength(size: number): number {
+  const count = Math.max(1, size);
+  if (count >= 4) return count;
+  const low = Math.floor(count);
+  return MARINARA_FEW_STRENGTH[low]! + (count - low) * (MARINARA_FEW_STRENGTH[low + 1]! - MARINARA_FEW_STRENGTH[low]!);
+}
+
 /** The difficulty a total threat makes for this party: the highest band it reaches, or "beyond" over Deadly. */
 export function marinaraEncounterRating(
   threat: number,
   party: MarinaraEncounterParty,
 ): MarinaraEncounterDifficulty | "trivial" | "beyond" {
-  const share = threat / Math.max(1, party.size);
+  const share = threat / marinaraPartyStrength(party.size);
   if (share > MARINARA_ENCOUNTER_BUDGET.deadly * 1.05) return "beyond";
   if (share > (MARINARA_ENCOUNTER_BUDGET.hard + MARINARA_ENCOUNTER_BUDGET.deadly) / 2) return "deadly";
   if (share > (MARINARA_ENCOUNTER_BUDGET.normal + MARINARA_ENCOUNTER_BUDGET.hard) / 2) return "hard";
@@ -2720,7 +2733,7 @@ export function marinaraBuildEncounter(input: {
 }): { foes: MarinaraEncounterFoe[]; threat: number } {
   const { party, random } = input;
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(party.level)));
-  const budget = MARINARA_ENCOUNTER_BUDGET[input.difficulty] * party.size;
+  const budget = MARINARA_ENCOUNTER_BUDGET[input.difficulty] * marinaraPartyStrength(party.size);
   const pool = marinaraBestiaryFor(input.setting, level).filter(
     (family) => !input.pool || input.pool.includes(family.id),
   );
@@ -2941,7 +2954,13 @@ export function marinaraBestiaryMenu(
 }
 
 /** How far above the party the story may still name a kind of creature it is not offered. */
-const TOLD_BEYOND = 6;
+export const MARINARA_TOLD_BEYOND = 6;
+/** How strong a foe of the story may be out in the land: a party of level 1 meets nobody above level 3, and one told as
+ *  fodder is hardly above the party ("one weak scout" came at level 4, space playtest, 2027-01-02). */
+export const marinaraToldMost = (partyLevel: number, tier?: unknown): number => {
+  const level = Math.max(1, partyLevel);
+  return Math.round(level + (tier === "minion" ? 1 : Math.min(MARINARA_TOLD_BEYOND, level + 1)));
+};
 
 /**
  * The setting's other families, for a story that has one the menu leaves out: those that live elsewhere, and those that
@@ -2956,7 +2975,7 @@ export function marinaraBestiaryBeyond(
   const level = Math.max(1, Math.min(MARINARA_LEVEL_CAP, Math.round(partyLevel)));
   const listed = new Set(menu.map((one) => one.familyId));
   const found: ReturnType<typeof marinaraBestiaryMenu> = [];
-  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + TOLD_BEYOND); at++)
+  for (let at = level; at <= Math.min(MARINARA_LEVEL_CAP, level + MARINARA_TOLD_BEYOND); at++)
     for (const one of marinaraBestiaryMenu(setting, at))
       if (!listed.has(one.familyId)) {
         listed.add(one.familyId);
@@ -3056,11 +3075,25 @@ export function marinaraFitEncounter(input: {
     Math.max(
       level - marinaraLevelGap(party)[foe.tier === "boss" ? "bossBelow" : "below"],
       FAMILY_BY_ID.get(foe.familyId)!.levels[0],
+      foe.lead ? ledLevel() : 0,
     );
   const lowerTier = (foe: MarinaraEncounterFoe) => {
     const lower = DEMOTE[foe.tier];
     return lower && FAMILY_BY_ID.get(foe.familyId)!.tiers.includes(lower) ? lower : null;
   };
+  // Whoever leads them is no weaker than those they lead (a bandit captain of level 1 came with two thieves of level 3:
+  // live playtest, 2027-01-02).
+  const ledLevel = () => Math.max(0, ...foes.filter((foe) => !foe.lead).map((foe) => foe.level));
+  for (const foe of input.fixedLevels ? [] : foes.filter((each) => each.lead && each.level < ledLevel())) {
+    const raised = Math.min(marinaraEnemySettingCap(FAMILY_BY_ID.get(foe.familyId)!, setting), ledLevel());
+    if (raised <= foe.level || !marinaraEnemyName(FAMILY_BY_ID.get(foe.familyId)!, setting, raised)) continue;
+    const told = input.foes.find((each) => each.lead)!.tier;
+    changes.push(`${foe.familyId}: level ${foe.level} → ${raised}, no lower than those they lead.`);
+    foe.level = raised;
+    // The tier its first level was too low for.
+    if (told === "elite" && foe.tier !== "elite" && raised >= MARINARA_TIER_RULES.elite.minLevel)
+      if (FAMILY_BY_ID.get(foe.familyId)!.tiers.includes("elite")) foe.tier = "elite";
+  }
   const canLower = (foe: MarinaraEncounterFoe) => !!lowerTier(foe) || foe.level > levelFloor(foe);
   for (let guard = 0; guard < 40 && foes.length && over(); guard++) {
     // A place's own foes keep their levels and tiers: the fight shrinks instead, the costliest of the
@@ -3076,7 +3109,9 @@ export function marinaraFitEncounter(input: {
     // A boss the story asked for stays: those around it give way first (playtest 2026-11-01: the boss
     // was the costliest foe, so it was the one cut, and only 5 of 16 boss fights had one).
     const escort = foes.filter((foe) => foe.tier !== "boss");
-    const top = [...(escort.length ? escort : foes)]
+    // So does whoever leads them: those they lead are lowered first.
+    const led = escort.filter((foe) => !foe.lead && canLower(foe));
+    const top = [...(led.length ? led : escort.length ? escort : foes)]
       // (a captain lowered to her two thugs' tier was worth the most of the three and sent away: 2027-01-01)
       .filter((foe) => canLower(foe) || (foes.length > (input.keep ?? 0) && (!foe.lead || foes.length === 1)))
       .sort((a, b) => worth(b) - worth(a))[0];

@@ -23,7 +23,14 @@ import {
 } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
 import type { WorldPresent } from "./ledger.js";
-import { WORLD_PEOPLE_DEFAULTS, worldCast, worldPeopleNow, type WorldPerson } from "./people.js";
+import {
+  WORLD_PEOPLE_DEFAULTS,
+  worldCast,
+  worldGroupHouse,
+  worldPeopleNow,
+  worldPeopleTold,
+  type WorldPerson,
+} from "./people.js";
 import {
   worldBuildingHasRooms,
   worldInteriorEditIssues,
@@ -453,6 +460,29 @@ function layOutTown(
     const where = within.find((place) => place.byHand && (place.id === person.placeId || place.id === person.at));
     if (where) workOf[person.id] = where.id;
   }
+  // A church, an inn or a shop the setting names, with the people it names for it: a house of its own, under its name
+  // (the owner, 2027-01-02: the pastor of the church, the owner of the tavern).
+  const toldAt = new Map<string, ReturnType<typeof worldPeopleTold>>();
+  const toldOf = (placeId: string) =>
+    toldAt.get(placeId) ?? toldAt.set(placeId, worldPeopleTold(game, placeId)).get(placeId)!;
+  for (const group of game.brief.groups) {
+    if (!worldGroupHouse(group)) continue;
+    const keepers = people.filter(
+      (person) =>
+        person.group === group.name &&
+        !workOf[person.id] &&
+        toldOf(person.placeId).some((each) => each.name === person.name && each.group === group.name),
+    );
+    if (!keepers.length) continue;
+    // (what it is, in the kit's word for its kind, furnishes it: a pastor's church is a church, not a workroom)
+    const kind = game.kit.groupKinds.find((each) => each.id === group.kind)?.label ?? group.kind;
+    const house = build("work", { role: keepers[0]!.role, name: group.name, about: kind });
+    if (!house) break;
+    for (const person of keepers) {
+      house.people.push(person.id);
+      workOf[person.id] = house.id;
+    }
+  }
   // The landmark of a bigger place: where its keepers sit. Members of a group seated here work there.
   if (tier >= 2) {
     const landmark = build("landmark", {});
@@ -543,7 +573,8 @@ function layOutTown(
   // What each building is furnished as, once: the schedule and the rooms both read it.
   for (const building of buildings) {
     const place = building.placeId ? world.places.find((each) => each.id === building.placeId) : undefined;
-    if (worldBuildingHasRooms(game, building)) building.use = worldInteriorUse(building, place?.tags, place?.note);
+    if (worldBuildingHasRooms(game, building))
+      building.use = worldInteriorUse(building, place?.tags ?? (building.about ? [building.about] : []), place?.note);
     const about = place?.note && worldPlaceIs(place.note);
     if (about) building.about = about;
     if (place?.sells) building.sells = true;

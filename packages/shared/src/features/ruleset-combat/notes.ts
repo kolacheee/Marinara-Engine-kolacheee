@@ -24,6 +24,7 @@ export const RULESET_FIGHT_NOTES = {
   leadAway: "{{name}} is not in this fight, so the player controls {{standIn}}.",
   partyJoined: "{{name}} was missing from the fight's party and has been added.",
   partyLeft: "{{name}} has left the party and sits out the fight.",
+  partyElsewhere: "{{name}} is somewhere else and sits out the fight.",
   partySitsOut: "{{name}} doesn't take part in fights and sits this one out.",
   noRoom: "There's no room to place the party away from the opponents, so the fight starts where everyone stands.",
   // The encounter budget

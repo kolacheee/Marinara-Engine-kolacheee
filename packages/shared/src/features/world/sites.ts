@@ -146,8 +146,11 @@ export function worldTrip(
   const [from, to] = [onMap(fromId), onMap(toId)];
   if (!from || !to || from === to) return null;
   [fromId, toId] = [from.id, to.id];
+  // (between the stars the party may lie by a sun no lane touches: it flies on from there, space playtest, 2027-01-02)
+  const adrift =
+    game.kit.scale === "sector" && !game.world.links.some((link) => link.from === fromId || link.to === fromId);
   const added = [
-    ...(worldIsSite(game, fromId) ? siteLinks(game, from, to, false) : []),
+    ...(worldIsSite(game, fromId) || adrift ? siteLinks(game, from, to, false) : []),
     ...(worldIsSite(game, toId) ? siteLinks(game, to, from, true) : []),
   ];
   if (!added.length) return worldRoute(game.world, fromId, toId, means ?? undefined);

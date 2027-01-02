@@ -17,6 +17,7 @@ import type {
   CompanyBuildingKind,
   CompanyStation,
   CompanyTrade,
+  CompanyBathRoom,
   CompanyBuildingShape,
   CompanyBuildingWork,
   CompanyGrowthWork,
@@ -46,6 +47,8 @@ export interface CompanyService {
 export interface CompanyView {
   company: GameCompany;
   service?: CompanyService[];
+  /** How many ships the company owns: the repair job is offered only then. */
+  ships?: number;
   reason?: string;
   placeId: string;
   placeName: string;
@@ -70,6 +73,70 @@ export interface CompanyView {
   }>;
   /** Hired hands' daily wage each and how many a business may take; the law on drink here and a licence's price. */
   hire?: { wage: number; max: number; drink: "free" | "licence" | "prohibition"; licence: number };
+  /** Build mode: a day's food here (what furniture, paint and floors are priced from) and the best woodworker posted here. */
+  furnish?: { dayFood: number; woodworking: number };
+  /** Each bathhouse here: its bath rooms (price, built, why not), the firewood and scented goods in store, its last day. */
+  baths?: Array<{
+    buildingId: string;
+    rooms: Array<{ room: CompanyBathRoom; price: number; built: boolean; reason?: string }>;
+    pools: Array<{
+      pool: "main" | "second";
+      size: "small" | "medium" | "large";
+      for: "men" | "women" | "mixed";
+      sizes: Array<{ size: "small" | "medium" | "large"; price: number; reason?: string }>;
+    }>;
+    separate: boolean;
+    separated: boolean;
+    firewood: number;
+    scents: number;
+    powered: boolean;
+    lastDay?: { scented: number; private: number; sauna: boolean };
+  }>;
+  /** Each business here: its menu today (null for trades without one), its standing orders and its sellers (coin). */
+  businesses?: Array<{
+    buildingId: string;
+    menued: boolean;
+    menu: {
+      today: Array<{ name: string; stock: number; tags: string[]; appeal: number; week: number; ready: boolean }>;
+      pinned: string[];
+      special: string | null;
+      signature: string | null;
+      missed: Partial<Record<string, number>>;
+    } | null;
+    orders: Array<{
+      item: string;
+      keep: number;
+      most: number;
+      sellers: string[];
+      contract?: { seller: string; until: number };
+    }>;
+    sellers: Array<{
+      id: string;
+      kind: "market" | "farm";
+      townName: string | null;
+      haul: boolean;
+      refused: boolean;
+      goods: Array<{ item: string; price: number; daily: number }>;
+    }>;
+  }>;
+  /** The animals kept here, the pens that can be built and the animals the market sells (coin). */
+  livestock?: {
+    market: Array<{ kind: string; pen: string; price: number; butcher: Record<string, number> | null }>;
+    pens: Array<{ pen: string; holds: number; price: number }>;
+    buildings: Array<{
+      buildingId: string;
+      owned: boolean;
+      pens: Partial<Record<string, number>>;
+      herds: Array<{
+        kind: string;
+        count: number;
+        hungry?: number;
+        sick?: number;
+        ready?: Record<string, number>;
+        room: number;
+      }>;
+    }>;
+  } | null;
   /** A cart's price here, or null where none is sold. */
   cart?: number | null;
   permits?: Array<{ length: "day" | "week" | "season"; price: number }>;

@@ -2246,6 +2246,9 @@ export function storyFightBroken(playerMessage: string | null | undefined): stri
 const QUEST_STEP_EVENT = /^quest-.+-(?!begins$)[a-z\d-]+$/u;
 const ANIMAL =
   /\b(?:rat|mite|tick|beetle|spider|bat|wolf|hound|dog|boar|bear|snake|viper|adder|serpent|leech|centipede|scorpion|crow|raven|hawk|owl|lynx|ooze|slime|jelly|toad|frog|crab|eel|wasp|fly|worm|ant|gnawer|swarm)e?s?$/iu;
+/** The player's words for going up to somebody, with who it is after them. */
+const WENT_UP_TO =
+  /\b(?:(?:go|walk|step|head|come)(?:s|es)?\s+(?:up|over|back)?\s*to|(?:talk|speak|chat)(?:s|ing)?\s+(?:to|with)|approach(?:es)?|greet(?:s)?|(?:sit|sits)\s+down\s+(?:with|beside|next to)|turn(?:s)?\s+to)\s+(?:the\s+|old\s+|young\s+)?(\p{Lu}(?:\p{L}{1,3}\.\s)?[^\n.,!?;:]*)/gu;
 /** Whether a won fight was only with animals that happened on the party, where its quest waits for a fight with those who
  *  hold its place: three ticks in the nave were not the raiders' guard (Sonnet builder playtest, 2027-01-01). */
 function strayFight(story: StoryScript, event: StoryEvent, world: Pick<StoryTurnWorld, "game" | "player">): boolean {
@@ -3236,6 +3239,15 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
     }
   }
 
+  // (said right after it is lost, so the story leaves a way back to it)
+  if (world.fight === "defeat" || world.fight === "flee") {
+    const lost = storyFightIn(story, world.latest);
+    if (lost && story.events.some((event) => event.do.some((action) => "fight" in action && action.fight === lost.id)))
+      tells.push(
+        `The party hasn't won "${lost.name}". If a quest needs it won, leave its enemies where they are: the party can come back and fight them again.`,
+      );
+  }
+
   /** An event's scenes, asks and deeds: by the Engine this turn, or as the Game Master marked it last
    *  reply, whose deeds went with its tag and whose beats it was told to narrate as it marked it. */
   const fights = new Map(story.fights.map((fight) => [fight.id, fight]));
@@ -3445,6 +3457,37 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         (other.id.startsWith("quest-") || other.do.some((act) => !("tell" in act) && !("show" in act))),
     );
   };
+  /** A step open now that waits for this fight to be won. */
+  const toWin = (fight: string) =>
+    story.events.some(
+      (other) =>
+        !fired[other.id] &&
+        other.when.on === "fight" &&
+        other.when.outcome === "victory" &&
+        !other.when.foe &&
+        (other.when.fight === fight || (!other.when.fight && /^quest-.+-\d+$/u.test(other.id))) &&
+        storyConditionsHold(other.if, flags, party),
+    );
+  /** One that began a fight a step still has to win: it begins it again when the party comes back. Lost once, the quest
+   *  stood still for good (Sonnet builder playtest, 2027-01-02). */
+  const refight = (event: StoryEvent) =>
+    !world.fight && event.do.some((action) => "fight" in action && toWin(action.fight));
+  /** The party went up to them this turn, by the map's own "Talk to" or in the player's words: they have met before the
+   *  reply tells it, so a check or a scene of the meeting comes with it and not a turn late (the same playtest). */
+  const wentUpTo = (personId: string) => {
+    const person = storyPerson(game, personId);
+    if (!person?.named || !world.player || world.fight) return false;
+    const first = person.name.split(/\s+/u)[0]!;
+    // (words for somebody in another town are no meeting)
+    if (at && !inside(at, person.placeId) && !inside(person.placeId, at)) return false;
+    return [...world.player.matchAll(WENT_UP_TO)].some(([, who]) => {
+      const words = who!.toLowerCase();
+      return (
+        words.startsWith(person.name.toLowerCase()) ||
+        (first.length > 2 && words.split(/[^\p{L}'’-]+/u)[0] === first.toLowerCase())
+      );
+    });
+  };
   const matches = (event: StoryEvent): boolean => {
     const times = fired[event.id] ?? 0;
     const when = event.when;
@@ -3463,12 +3506,15 @@ export function storyTurn(story: StoryScript, world: StoryTurnWorld): StoryTurn 
         return (
           (inside(at, when.place) || cameIn.get(when.place) === now) &&
           (times === 0 ||
-            (event.repeat === true && (cameIn.get(when.place) ?? -2) > (lastHappened.get(event.id) ?? now)))
+            ((event.repeat === true || refight(event)) &&
+              (cameIn.get(when.place) ?? -2) > (lastHappened.get(event.id) ?? now)))
         );
       case "meet":
         return times === 0
-          ? metIn(when.person, repliesFor(event))
-          : event.repeat === true && metIn(when.person, world.latest ? [world.latest] : []);
+          ? metIn(when.person, repliesFor(event)) || (!event.repeat && wentUpTo(when.person))
+          : event.repeat === true
+            ? metIn(when.person, world.latest ? [world.latest] : [])
+            : wentUpTo(when.person) && refight(event);
       case "deed":
         return times === 0
           ? repliesFor(event).some((reply) =>

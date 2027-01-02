@@ -43,6 +43,7 @@ import {
   tacticalHazardBrief,
   gameWorldBattlefields,
   worldSceneLike,
+  worldSceneTold,
   type CombatItemEffect,
   combatDirectorDirectedCombatantSchema,
   combatDirectorStartSchema,
@@ -188,7 +189,9 @@ import {
 import { loadGameWorld } from "./game-world.service.js";
 import {
   activeGamePartyCards,
+  toldAbsent,
   companyFightersAt,
+  shipCrewAboard,
   companySplitFightCards,
   gameReservesFromMetadata,
 } from "@marinara-engine/shared";
@@ -1302,7 +1305,7 @@ export function createCombatDirectorSessions(
         const environment =
           here?.scene ??
           worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
-          input.environment;
+          (input.environment || worldSceneTold(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, told.place));
         // Lava, sewage or bog on the ground where the place has it (fork): a patch of it on the board.
         if (!here)
           battlefield.battlefield = tacticalHazardBrief(
@@ -1335,8 +1338,13 @@ export function createCombatDirectorSessions(
           // dungeon, where nobody waits. Their own cards carry their level, XP and wounds.
           const called = meta.gameDungeonMap
             ? []
-            : companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id).filter(
-                (r) => !input.party.some((member) => member.id === r.id),
+            : [
+                ...companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id),
+                // boarded: the crew living aboard fight on their own deck (ships/lodgings.ts)
+                ...shipCrewAboard(meta, await lastReply()),
+              ].filter(
+                (r, n, all) =>
+                  !input.party.some((member) => member.id === r.id) && all.findIndex((o) => o.id === r.id) === n,
               );
           for (const r of called)
             input.party.push({
@@ -1363,7 +1371,16 @@ export function createCombatDirectorSessions(
               bonds,
               input.party.map((member) => member.name),
             ),
-            ...(held?.foes.length ? { placeFoes: held.foes } : held?.placed ? { placedGroup: held.placed } : {}),
+            ...(held?.foes.length
+              ? { placeFoes: held.foes }
+              : held?.placed
+                ? {
+                    // (groups of several kinds keep the levels the setup wrote for each)
+                    placedGroup: held.with
+                      ? { count: [held.placed, ...held.with].reduce((sum, foe) => sum + (foe.count ?? 1), 0) }
+                      : held.placed,
+                  }
+                : {}),
             gameId: input.chatId,
             classic: await marinaraCardClassicByName(
               db,
@@ -1467,8 +1484,12 @@ export function createCombatDirectorSessions(
         // sheet of the game's ruleset, never in a dungeon, where nobody waits.
         const rulesetReserves =
           input.style === "ruleset" && resolved?.status === "ok" && !meta.gameDungeonMap
-            ? companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id).filter(
-                (r) =>
+            ? [
+                ...companyFightersAt(meta, (await gameRosterPlace(db, input.chatId, meta)).id),
+                ...shipCrewAboard(meta, await lastReply()),
+              ].filter(
+                (r, n, all) =>
+                  all.findIndex((o) => o.id === r.id) === n &&
                   !input.party.some((member) => member.id === r.id) &&
                   rulesetSheetBuildsByName(resolved.definition, [r.card]).size > 0,
               )
@@ -1679,6 +1700,8 @@ export function createCombatDirectorSessions(
             ? {
                 away: cardNames.filter((name) => !roster.has(normalizeCharacterLookupName(name))),
                 sitsOut: cardNames.filter((name) => noncombatants.has(buildPartyNpcId(name))),
+                // (left out of the setup's party, they were put back as missing: Pathfinder playtest N100, 2027-01-01)
+                elsewhere: cardNames.filter(toldAbsent(anchor.content)),
                 idFor: (name: string) => roster.get(normalizeCharacterLookupName(name)) ?? "",
               }
             : undefined;

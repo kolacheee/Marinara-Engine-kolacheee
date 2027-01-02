@@ -12,6 +12,7 @@ import { MARINARA_CONSUMABLES } from "../marinara-items.js";
 import { worldKitArtFamily, worldKitWords, worldKitWordsFamily } from "./art-family.js";
 import type { GameWorld } from "./game-world.js";
 import { worldMeals, worldRecipeOutputName } from "./gather.js";
+import { SHIP_LINE_INFO, shipLineOf } from "../ships/ships.js";
 
 export type WorldSupplyUse = "day" | "rest" | "dark" | "distance";
 
@@ -244,6 +245,9 @@ const VEHICLE_PRICE: Record<string, number> = {
  * from a village up, fast ones from a town, flying and star-going ones only in the largest places.
  */
 export function worldVehicleShopGoods(kit: {
+  id?: string;
+  family?: string;
+  variant?: string;
   shop?: ReadonlyArray<{ name: string; price: number; from?: number; service?: boolean }>;
   travel?: ReadonlyArray<{ id?: string; label: string; crosses?: string; speed?: number; needs?: readonly string[] }>;
   sizes?: readonly unknown[];
@@ -253,8 +257,13 @@ export function worldVehicleShopGoods(kit: {
   from: number;
   service?: undefined;
   vehicle: true;
+  ship?: true;
   way?: string;
   ways: string[];
+  /** Its price in days of plain food, for a market with prices of its own. */
+  days: number;
+  /** The words that name one in an order: a horse, a pony. */
+  words: string[];
 }> {
   const goods = (kit.shop ?? []).filter((thing) => !thing.service);
   if (!goods.length) return [];
@@ -277,13 +286,45 @@ export function worldVehicleShopGoods(kit: {
     from: number;
     service?: undefined;
     vehicle: true;
+    ship?: true;
     way?: string;
     ways: string[];
+    days: number;
+    words: string[];
   }> = [];
   const opens = (name: string, needs: readonly string[]) =>
     needs.some((word) => new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(name));
+  // Ships (the owner 2027-01-01: ships are bought, sold and upgraded): a way over the water, or any of a space setting's
+  // own, that a ship opens is sold as the setting's four hull classes (ships.ts), small ones from a village up and the two
+  // largest only in the largest places, each opening every such way (a shuttle only the short runs).
+  const line = shipLineOf(kit);
+  const means = SHIP_LINE_INFO[line].means;
+  const shipWay = (way: (typeof ways)[number]) =>
+    (way.crosses === "water" || line === "space") &&
+    way.needs!.some((need) => need === means || need === "ship" || need === "starship" || need === "boat");
+  const shipWays = ways.filter(shipWay);
+  if (shipWays.length) {
+    for (const hull of SHIP_LINE_INFO[line].classes) {
+      const opened =
+        line === "space" && hull.size === 1 ? shipWays.filter((way) => way.needs!.includes("shuttle")) : shipWays;
+      const price = base * hull.price;
+      const step = price >= 1000 ? 50 : price >= 100 ? 10 : 1;
+      out.push({
+        name: hull.label,
+        price: Math.max(1, Math.round(price / step) * step),
+        from: hull.size === 1 ? Math.min(1, top) : hull.size === 2 ? Math.min(2, top) : top,
+        vehicle: true,
+        ship: true,
+        ...(opened[0]?.id ? { way: opened[0].id } : {}),
+        ways: opened.flatMap((each) => (each.id ? [each.id] : [])),
+        days: hull.price,
+        words: [hull.label.toLowerCase(), ...(hull.words ?? [])],
+      });
+    }
+  }
   for (const way of ways) {
     const needs = way.needs!;
+    if (shipWays.includes(way)) continue;
     if (out.some((each) => opens(each.name, needs))) continue;
     const word =
       (way.crosses === "water" && needs.includes("boat") ? "boat" : undefined) ??
@@ -311,9 +352,33 @@ export function worldVehicleShopGoods(kit: {
       vehicle: true,
       ...(way.id ? { way: way.id } : {}),
       ways,
+      days: times,
+      words: needs.filter((each) => !/\b(?:passage|berth|ticket)$/i.test(each)),
     });
   }
   return out;
+}
+
+/** The repair materials for the setting's ships (ships/repair.ts), sold from a village up where a ship can sail: two
+ *  days of one member's food a piece. None where no way needs a ship. */
+export function worldShipMendsGoods(kit: Parameters<typeof worldVehicleShopGoods>[0]): Array<{
+  name: string;
+  price: number;
+  from: number;
+  service?: undefined;
+}> {
+  const ships = worldVehicleShopGoods(kit).filter((good) => good.ship);
+  if (!ships.length) return [];
+  const goods = (kit.shop ?? []).filter((thing) => !thing.service);
+  const cheapest = Math.max(
+    1,
+    Math.min(...goods.filter((thing) => (thing.from ?? 0) === 0).map((thing) => thing.price), Infinity) ||
+      goods[0]!.price,
+  );
+  const base =
+    goods.find((thing) => SHOP_ALIASES.provisions!.test(thing.name))?.price ?? Math.max(1, Math.round(cheapest * 1.5));
+  const top = Math.max(1, (kit.sizes?.length ?? 4) - 1);
+  return [{ name: SHIP_LINE_INFO[shipLineOf(kit)].mends, price: Math.max(1, base * 2), from: Math.min(1, top) }];
 }
 
 /** The supplies in force: a ruleset's own where it declares any, else the setting's. */
@@ -634,6 +699,29 @@ export function worldSupplyTick(
       }
     }
   }
+  // Whoever makes camp hungry with food in the bags eats it there, and does not wait for the day to turn (space playtest,
+  // 2027-01-02: a ration pack lay in the bags while the party starved). Less than everybody's share holds the worst off.
+  if (at.rest)
+    for (const supply of supplies) {
+      const short = state.short[supply.id] ?? 0;
+      if (supply.use !== "day" || supply.kept || !short) continue;
+      const share = Math.max(1, Math.ceil((supply.per === "member" ? members : 1) * supply.count));
+      let left = share;
+      for (const name of supply.names) {
+        const n = Math.min(left, count(name));
+        if (n <= 0) continue;
+        take.push({ name, count: n });
+        have.set(name, count(name) - n);
+        left -= n;
+      }
+      if (left === share) continue;
+      lines.push(`ate ${share - left} × ${supply.label.toLowerCase()} after going hungry`);
+      if (left > 0) state.short[supply.id] = Math.min(short, Math.max(1, supply.out.after));
+      else {
+        delete state.short[supply.id];
+        state.away = 0;
+      }
+    }
   // A rest out with no food: nothing restored.
   if (at.rest) {
     for (const supply of supplies) {

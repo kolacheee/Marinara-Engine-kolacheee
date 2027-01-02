@@ -94,6 +94,13 @@ const briefGroup = z
     base: promptSafeText(80).optional().catch(undefined),
     /** How it meets outsiders, for a group that holds out on its own (survivors, gangs, crews). */
     temper: z.enum(["friendly", "wary", "hostile", "raiders"]).optional().catch(undefined),
+    /** How its leader and named members look, as the setting describes them ("a stout grey-haired woman with an eyepatch"):
+     *  their 3D figure and the Game Master follow it (the owner, 2027-01-02). */
+    looks: z
+      .array(z.object({ name: promptSafeText(80), look: promptSafeText(300) }).strict())
+      .max(13)
+      .optional()
+      .catch(undefined),
     /** The lore entries it comes from, when read from the player's lore. */
     lore: z.array(z.string().max(64)).max(20).optional(),
   })

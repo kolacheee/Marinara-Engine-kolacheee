@@ -480,9 +480,12 @@ export function rulesetOptionForecastText(option: DirectedRulesetOption, t: TFun
       // Rolled at or under skill (1.893): the number to roll comes first, the chance after it.
       option.kind !== "contest" && typeof forecast.rollUnder === "number"
         ? t(
-            typeof forecast.rollUnderFrom === "number"
-              ? "game.combat.ruleset.option.forecastUnderFrom"
-              : "game.combat.ruleset.option.forecastUnder",
+            // ("roll -5 or less instead of 0", GURPS playtest N99, 2027-01-01)
+            forecast.rollUnder < 1
+              ? "game.combat.ruleset.option.forecastUnderNever"
+              : typeof forecast.rollUnderFrom === "number"
+                ? "game.combat.ruleset.option.forecastUnderFrom"
+                : "game.combat.ruleset.option.forecastUnder",
             { skill: forecast.rollUnder, from: forecast.rollUnderFrom, percent },
           )
         : t(

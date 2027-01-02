@@ -10,6 +10,8 @@ import { companionFigure } from './companion.js';
 import { PARTIES, partyFigure } from './party.js';
 import { figureOf, readRecipe } from './recipe.js';
 import { unarmedWorld } from '../../unarmed-world';
+import { plainBeastOf } from '../../plain-beasts';
+import { petSize } from './pet.js';
 import { disarmed } from './unarmed.js';
 import './life.js';
 import { WORK, WORKING, atWork, toolMeshes, workSet } from './work.js';
@@ -42,9 +44,21 @@ export class Cast {
 const IDLE = { free: ['stretch', 'listen', 'tell', 'floor', 'laugh', 'listen'], full: [null, 'laugh', null] };
 /** what one of the old fantasy four holds, put away while they work */
 const KEPT = ['lance', 'book', 'staff', 'tray', 'sword'];
+/** One who is only an animal (lib/plain-beasts.ts), on its own four legs. Its body comes with the bestiary's, which is only fetched when there is one. */
+function beastIn(sheet, down) {
+  const root = new THREE.Group(), I = { root, figure: { root, who: { tall: .5, headK: 1 } }, turn: 0, speed: 0 }; let body = null, gone = false, unit = 1;
+  import('../../board3d/casting.js').then(({ rolesFor, bodyOf }) => { if (gone) return; const role = rolesFor({ png: sheet }); body = role && bodyOf(role, .5); if (!body) return;
+    unit = petSize(body, role.long).k; body.root.scale.setScalar(unit); root.add(body.root); if (down) body.mover.play('die', { after: 'die', speed: 50 }); body.update(.01, 0); }).catch((e) => console.error('[beast]', e));
+  I.step = (dt, dx, dz) => { const d = Math.hypot(dx, dz), walks = d > 1e-6 && d < 1; if (dt <= 0) return;
+    if (walks) { const to = Math.atan2(dx, dz) - I.turn; I.turn += Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 9); }
+    I.speed += ((walks ? d / dt : 0) - I.speed) * Math.min(1, dt * 14); root.rotation.y = I.turn; body?.update(dt, I.speed / unit); };
+  I.drop = () => { gone = true; root.removeFromParent(); body?.dispose(); body = null; };
+  return I;
+}
 /** png: the member's walk sheet. Null when it is their own drawing, or none. down: they lie on the ground until the party walks on.
  *  works: they play the Overworld's work (work.js WORKING) while it is theirs: the places the party stands in pass it, pictures don't. */
 export function standIn(sheet, down = false, works = false) {
+  if (plainBeastOf(sheet)) return beastIn(sheet, down);
   const [png, dye] = splitGear(sheet);
   const made = readRecipe(png), m = made ? [png, '', String(made.parts.length % 4)] : png && STOCK.exec(png); if (!m || !(made || m[1] === 'high_fantasy' || PARTIES[m[1]])) return null;
   const cozy = unarmedWorld(), bare = (who) => (cozy ? disarmed(who) : who);
@@ -57,7 +71,7 @@ export function standIn(sheet, down = false, works = false) {
   /** dx, dz: how far they went since the last step, in the figure's own size */
   /** at work: the tool in hand, what they work on in front of them, turned to be seen side on; null stops */
   let job = null;
-  const work = (skill) => { if ((job?.skill ?? null) === skill) return; if (job) { job.stop(); job = null; } if (!skill || !WORK[skill]) return; const W = WORK[skill], set = workSet(skill); root.add(set);
+  const work = (skill, bare = false) => { if ((job?.skill ?? null) === skill) return; if (job) { job.stop(); job = null; } if (!skill || !WORK[skill]) return; const W = WORK[skill], set = bare && !W.sits ? new THREE.Group() : workSet(skill); if (!set.userData.dispose) set.userData.dispose = () => {}; root.add(set);
     if (F instanceof Cast) { const J = F.figure.userData.J, made = [], was = M.held, tools = toolMeshes(W.tool); M.held = 'none';
       // (their weapons are bones of one body: shrunk away, and their hands get joints of their own for the tool)
       const kept = [...KEPT.map((k) => J[k]).filter(Boolean), ...['R', 'L'].map((n) => J['grip' + n]).filter(Boolean)], old = { R: J.gripR, L: J.gripL }; for (const o of kept) o.scale.setScalar(.001);
@@ -67,9 +81,13 @@ export function standIn(sheet, down = false, works = false) {
     else if (F.who?.parts) { const at = new Solo(atWork(F.who, skill)); for (const o of F.own) o.visible = false; root.add(at.root); at.mover.keep(W.doing);
       job = { skill, update: (dt) => at.update(dt, 0), stop: () => { at.dispose(); for (const o of F.own) o.visible = true; set.removeFromParent(); set.userData.dispose(); } }; }
     else { set.removeFromParent(); set.userData.dispose(); return; }
+    if (bare) return;   // at a counter or stove of the room itself: they keep facing it
     // side on to the camera, a little towards it, whichever side is nearer where they faced
     const side = Math.sin(I.turn) >= 0 ? 1 : -1; I.turn = side * 1.25; root.rotation.y = I.turn; };
   I.step = (dt, dx, dz) => { const d = Math.hypot(dx, dz), walks = d > 1e-6 && d < 1; if (dt <= 0) return;
+    // I.job: the work of the room they stand in (a company member at the business's counter or stove): a life skill played
+    // without props of its own (the room has the stove), or a plain doing such as arms folded by the door
+    if (I.job && !walks && !down) { if (WORK[I.job]) { work(I.job, true); if (job) { job.update(dt); return; } } else { if (M?.keep && M.rest !== I.job) M.keep(I.job); root.rotation.y = I.turn; F.update(dt, 0); return; } }
     if (works) { const now = WORKING.now, mine = now && now.sheet === sheet && !down && !walks; work(mine ? now.skill : null); if (job) { job.update(dt); return; } }
     idle(dt, walks); if (walks) { const to = Math.atan2(dx, dz) - I.turn; I.turn += Math.atan2(Math.sin(to), Math.cos(to)) * Math.min(1, dt * 12); }
     I.speed += ((walks ? d / dt : 0) - I.speed) * Math.min(1, dt * 14); root.rotation.y = I.turn; F.update(dt, I.speed); };

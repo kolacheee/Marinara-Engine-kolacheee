@@ -5,13 +5,14 @@
 // where people stand by the hour.
 import { WORLD_MAP_MAX, type WORLD_SITE_LOCKS, type WorldEdits } from "./edits.js";
 import type { GameWorld } from "./game-world.js";
+import { worldOpenGround } from "./open-ground.js";
 import { worldCast } from "./people.js";
 
 export type WorldPlaceMap = NonNullable<WorldEdits["maps"]>[number];
 
-/** The hand-made map of a place, if it has one. */
+/** The hand-made map of a place, if it has one, or the ground laid out for a place in the open inside a town. */
 export function worldPlaceMap(game: GameWorld, placeId: string): WorldPlaceMap | null {
-  return game.edits?.maps?.find((map) => map.place === placeId) ?? null;
+  return game.edits?.maps?.find((map) => map.place === placeId) ?? worldOpenGround(game, placeId);
 }
 
 /** The floor cells a walk reaches from a map's entry, four ways (walls and liquid stop it; props never do). */

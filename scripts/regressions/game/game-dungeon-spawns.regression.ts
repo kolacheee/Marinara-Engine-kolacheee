@@ -27,6 +27,7 @@ import {
 import { marinaraVictoryLoot } from "../../../packages/shared/src/features/marinara-loot.js";
 import { marinaraFightStart } from "../../../packages/server/src/services/game/marinara-fight-start.service.js";
 import {
+  dungeonDisplacedPatch,
   dungeonFightEndPatch,
   dungeonHeldHere,
   dungeonFoesHere,
@@ -378,6 +379,15 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
   const after = { ...meta, ...won };
   const later = dungeonSiteHere({ meta: after, setup: after.gameSetupConfig as Record<string, unknown>, world: null })!;
   assert.equal(dungeonFoesHere(later, 5), null, "a cleared area stays empty");
+  // Holders the story drives out leave the post the party stands in empty: no squatters the same minute.
+  for (const post of first.areas.filter((area) => area.role === "guard")) {
+    const corner = base.rooms[post.area - 1]!;
+    const stood = { ...meta, gameDungeonMap: { ...base, at: { x: corner.x, y: corner.y } } };
+    const rid = { ...stood, ...dungeonDisplacedPatch(stood) };
+    const now = dungeonSiteHere({ meta: rid, setup: rid.gameSetupConfig as Record<string, unknown>, world: null })!;
+    assert.ok(now.state.displaced);
+    assert.equal(dungeonFoesHere(now, 4), null, `nobody in area ${post.area}`);
+  }
   // Whoever holds an area shows on the map (owner 2026-12-26: enemies are seen, and a fight starts by touch); those of a
   // cleared one no longer do.
   const seen = (from: Record<string, unknown>) =>
@@ -523,13 +533,24 @@ assert.ok(missing / (sites + missing) < 0.05, `${missing} of ${sites + missing} 
 // Zombie towns (2027-01-02): the walking dead who catch the party in a dead city's streets, with no map, are the fight:
 // as many as caught it, of the setting's own dead under their own name, and the fight's end forgets them.
 {
-  const meta: Record<string, unknown> = { gameWorldKit: { id: "zombie_outbreak" }, gameSetupConfig: {}, gameTownDead: { n: 3 } };
+  const meta: Record<string, unknown> = {
+    gameWorldKit: { id: "zombie_outbreak" },
+    gameSetupConfig: {},
+    gameTownDead: { n: 3 },
+  };
   const held = dungeonHeldHere({ meta, setup: {}, world: null });
   assert.ok(held, "the dead who caught the party hold the fight");
   assert.equal(held.foes.length, 3);
-  assert.ok(held.foes.every((foe) => foe.familyId === held.foes[0]!.familyId && !("name" in foe)), "one kind, the setting's own name");
+  assert.ok(
+    held.foes.every((foe) => foe.familyId === held.foes[0]!.familyId && !("name" in foe)),
+    "one kind, the setting's own name",
+  );
   assert.equal(marinaraEnemyFamily(held.foes[0]!.familyId)?.id, held.foes[0]!.familyId);
-  assert.equal(dungeonHeldHere({ meta: { ...meta, gameTownDead: null }, setup: {}, world: null }), null, "none caught, no fight");
+  assert.equal(
+    dungeonHeldHere({ meta: { ...meta, gameTownDead: null }, setup: {}, world: null }),
+    null,
+    "none caught, no fight",
+  );
   assert.equal(dungeonFightEndPatch(meta, "victory").gameTownDead, null, "the fight's end forgets them");
 }
 

@@ -1,5 +1,5 @@
 import { worldTitleSex } from "@marinara-engine/shared";
-import { worldAnimalTold } from "@marinara-engine/shared";
+import { worldAnimalFigure, worldAnimalTold, worldNameSex } from "@marinara-engine/shared";
 import { figureLook, figureLookQuery, type EquippedWeapon, type FigureLook } from "./figure-look";
 
 /** Words in a name that say what somebody is, not who: not enough to find them in the story by. */
@@ -353,14 +353,25 @@ function callingOf(words: readonly unknown[]): FigureLook["calling"] {
   return undefined;
 }
 
+/** What is told of somebody with their own name out of it, where the name is an animal's: a person called Rook or Robin
+ *  is no bird for it. */
+export function withoutAnimalName(words: string, name: string): string {
+  const parts = name.split(/\s+/u).filter(Boolean);
+  if (!parts.some((part) => worldAnimalFigure(part))) return words;
+  const own = parts.map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("|");
+  return words.replace(new RegExp(`(?<!\\p{L})(?:${own})(?!\\p{L})`, "gu"), "they");
+}
+
 /** What somebody's card says of their looks, with what the card made for this game says of who they are. */
 export function cardLook(
   about: string | undefined,
   card?: { shortDescription?: unknown; extra?: unknown; class?: unknown },
+  name = "",
 ): FigureLook {
+  about &&= withoutAnimalName(about, name);
   const extra =
     card?.extra && typeof card.extra === "object" ? Object.values(card.extra as Record<string, unknown>) : [];
-  const short = typeof card?.shortDescription === "string" ? card.shortDescription : "";
+  const short = withoutAnimalName(typeof card?.shortDescription === "string" ? card.shortDescription : "", name);
   const plain = figureLook(about);
   const fem =
     plain.fem ?? femOfWords(...extra.map((each) => (typeof each === "string" ? each : ""))) ?? figureLook(short).fem;
@@ -368,7 +379,9 @@ export function cardLook(
   // a trade or a weapon in the short words is not how they look
   const { folk: _folk, arm: _arm, ...more } = figureLook(short, fem);
   // a card is somebody's: "a young mouse from the mill" is no mouse underfoot
-  const texts = [about, short, ...extra].filter((each): each is string => typeof each === "string");
+  const texts = [about, short, ...extra]
+    .filter((each): each is string => typeof each === "string")
+    .map((each) => withoutAnimalName(each, name));
   const animal = known.race || more.race ? undefined : texts.map((each) => worldAnimalTold(each, true)).find(Boolean);
   const calling = callingOf([card?.class, about, short]);
   return {
@@ -470,7 +483,9 @@ export function femByName(name: string): boolean | undefined {
   }
   if (/(?:wife|woman|maid|mistress)$/iu.test(first)) return true;
   if (HIS.test(first)) return false;
-  return HER.test(first) || /(?:a|elle|enne|ette|ine|lyn|wen|ys)$/iu.test(first) || undefined;
+  return HER.test(first) || /(?:a|elle|enne|ette|ine|lyn|wen|ys)$/iu.test(first)
+    ? true
+    : ({ woman: true, man: false } as const)[worldNameSex(first)!];
 }
 
 /** A companion's look for their figure (figureLookQuery), the same wherever they are drawn: in the party, in the reserve

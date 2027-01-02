@@ -147,7 +147,9 @@ function held(
     const said = plain(String(value));
     return field.values.find((one) => one === value) ?? field.values.find((one) => plain(one) === said);
   }
+  // (an entry's own gap, "Legal or Warfare (choose) Lore", has nobody here to fill it)
   return String(value)
+    .replace(/\s*\(choose\)/giu, "")
     .trim()
     .slice(0, field.type === "text" ? field.maxLength : 240);
 }
@@ -213,7 +215,13 @@ export function readRulesetSheetDraft(
     const value = held(field, fields[field.id]);
     if (value !== undefined && value !== "") build.fields[field.id] = value;
     // A number nobody named is the measure's: the level the party is at, the points it has.
-    else if (field.type === "number" && measure && typeof measure.fields[field.id] === "number")
+    // (but not its magic: a hired teamster had a wizard's spell slots, Pathfinder playtest N100, 2027-01-01)
+    else if (
+      field.type === "number" &&
+      measure &&
+      typeof measure.fields[field.id] === "number" &&
+      !/\b(?:slots?|spells?|cantrips?|magic|mana|casting|focus)\b/iu.test(field.label)
+    )
       build.fields[field.id] = measure.fields[field.id]!;
     if (field.type === "number" && measure && /level|tier|points|\bxp\b|experience/iu.test(field.label)) {
       const cap = measure.fields[field.id];

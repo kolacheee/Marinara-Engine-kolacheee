@@ -90,6 +90,8 @@ export interface GmPromptContext {
   sessionSummaries: SessionSummary[];
   sessionNumber: number;
   partyNames: string[];
+  /** Those of them who are animals and nothing more, and have no lines. */
+  partyAnimals?: string[];
   partyCards?: Array<{ name: string; card: string }>;
   playerName: string;
   playerCard?: string | null;
@@ -241,6 +243,9 @@ export interface GmPromptContext {
 
 const MAX_PROMPT_MAP_LOCATIONS = 10;
 const MAX_PROMPT_NPCS = 12;
+/** Ends the lines on fields an `advance` may write (a pack name its players had typed was written over). */
+const FIELD_FILLED =
+  "a text field that is already filled in holds the player's own words: change it only when the story changes what it names";
 
 function normalizePromptText(value: unknown, fallback = ""): string {
   if (typeof value === "string") {
@@ -1957,7 +1962,7 @@ function renderRulesetSheetSection(
       : []),
     ...(ruleset.sheet.advancement
       ? [
-          `Permanent advancement: [sheet: op="advance" field="Field" by="250"] adds to a number; to="1200" sets it. Text fields use to="text". Negative by lowers a value. Bounds are enforced; a refused change did not happen.`,
+          `Permanent advancement: [sheet: op="advance" field="Field" by="250"] adds to a number; to="1200" sets it. Text fields use to="text"; ${FIELD_FILLED}. Negative by lowers a value. Bounds are enforced; a refused change did not happen.`,
           `Allowed advancement fields: ${names(ruleset.sheet.fields.filter((field) => ruleset.sheet.advancement!.fields?.includes(field.id))) || "none"}.`,
           ...(ruleset.sheet.advancement.abilities
             ? [
@@ -1988,7 +1993,7 @@ function renderRulesetSheetSection(
           `- [sheet: sheet="party" op="spend" pool="Pool" amount="2"] or op="restore" changes a shared pool.`,
           ...(ruleset.party.advancement?.fields?.length
             ? [
-                `- [sheet: sheet="party" op="advance" field="Field" by="2"] or to="value" changes a permanent party field. Allowed fields: ${names(ruleset.party.fields.filter((field) => ruleset.party!.advancement!.fields!.includes(field.id)))}. Number bounds and text limits are enforced.`,
+                `- [sheet: sheet="party" op="advance" field="Field" by="2"] or to="value" changes a permanent party field. Allowed fields: ${names(ruleset.party.fields.filter((field) => ruleset.party!.advancement!.fields!.includes(field.id)))}. Number bounds and text limits are enforced; ${FIELD_FILLED}.`,
               ]
             : []),
           ...(ruleset.party.advancement?.text ? [ruleset.party.advancement.text] : []),
@@ -2107,6 +2112,7 @@ export function buildGmFormatReminder(
     | "gameTime"
     | "map"
     | "partyNames"
+    | "partyAnimals"
     | "playerName"
     | "playerBagName"
     | "startingGearWaiting"
@@ -2234,6 +2240,7 @@ export function buildGmFormatReminder(
     rulesetResolution?.kind === "dice-sum" && rulesetResolution.dice.count === 1 && rulesetResolution.dice.sides === 20;
 
   const partyNames = normalizePromptTextList(ctx.partyNames);
+  const voices = partyNames.filter((name) => !ctx.partyAnimals?.includes(name));
   const hasParty = partyNames.length > 0;
   // No character of the player's own: the party is who the player plays.
   const partyDirected = ctx.playerIsParty === true && hasParty;
@@ -2453,13 +2460,11 @@ export function buildGmFormatReminder(
       ``,
       `EXAMPLE:`,
       `Rain needles the broken shrine roof.`,
-      hasParty
-        ? `[${partyNames[0]}] [main] [worried]: "We should move. Now."`
+      voices.length
+        ? `[${voices[0]}] [main] [worried]: "We should move. Now."`
         : `[Guide] [main] [worried]: "We should move. Now."`,
       ...(partyDirected || dmWrites
-        ? [
-            `[${partyNames[1] ?? partyNames[0] ?? "Guide"}] [main] [amused]: "You say that every time the wind changes."`,
-          ]
+        ? [`[${voices[1] ?? voices[0] ?? "Guide"}] [main] [amused]: "You say that every time the wind changes."`]
         : [
             `[${ctx.playerName ?? "Player"}] [main] [amused]: You remind him that he says that every time the wind changes.`,
           ]),
@@ -2496,7 +2501,7 @@ export function buildGmFormatReminder(
       lines.push(
         ``,
         `PARTY:`,
-        `You also play ${partyNames.join(", ")}. They should naturally converse with each other from time to time. Party members know only what they have seen, heard, inferred, or been told. There is a hard GM/PARTY information boundary: party dialogue must never reveal or hint at hidden arcs, plot twists, unrevealed motives, plans, encounter scripting, or any other GM-only/meta knowledge unless they learned it in-world. No spoilers, overguiding, or meta leakage.`,
+        `You also play ${partyNames.join(", ")}. ${voices.length ? `They should naturally converse with each other from time to time${voices.length < partyNames.length ? `, except ${partyNames.filter((name) => !voices.includes(name)).join(" and ")}, who cannot speak` : ""}. ` : "They are animals and cannot speak. "}Party members know only what they have seen, heard, inferred, or been told. There is a hard GM/PARTY information boundary: party dialogue must never reveal or hint at hidden arcs, plot twists, unrevealed motives, plans, encounter scripting, or any other GM-only/meta knowledge unless they learned it in-world. No spoilers, overguiding, or meta leakage.`,
       );
     if (T && ctx.addressMode === "party") {
       lines.push(
@@ -2699,7 +2704,7 @@ export function buildGmFormatReminder(
             `- [map: found name="Name" kind="cave|dungeon|station" near="Known place" way="north" days="1"] - in the same reply when the story, a quest, a rumour or a map tells of such a place out in the land that the world does not list, also when somebody only speaks of it in passing (this tag, not [world: fact="place"]): the Engine puts it on the party's map, and they can travel there. near is a settlement or place the world has; way (a compass direction) and days (on foot from there, "0.1" for an hour or two) only when you say them. Call it by that same name from then on, and open it with [map: kind=... name="Name"] when they go in. A village, town or city the world does not list goes on the map the same way, with its size: kind="settlement" size="..."; use the settlements the world has whenever one fits, and never name a new one for a quarter or a landing of a town.`,
           ]
         : []),
-      `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ${narratedFights ? `Use [state: combat] when a fight starts, and another state when it ends.${ctx.ruleset?.combat ? NARRATED_FOES_GUIDE : ""}` : "If you're planning to use [state: combat], this tag ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. Right before it write [foes: ...]: everybody the party now fights, with how many of each and the names you gave them in this turn (such as [foes: 3 raiders; Vance the Red], in this game's language): the fight is with exactly those. A companion who can't be in it (locked up, elsewhere, left behind) you name beside it, as in [absent: Marcus], and they sit it out. When the player attacks somebody or says that somebody attacks the party, that fight happens: tell how it breaks out and end the turn with [state: combat]. Do the same when somebody attacks the party: stop at the first blow, before it lands, and never tell a fight without this tag. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight."}`,
+      `- [state: exploration|dialogue|combat|travel_rest] - only on actual mode transitions. ${narratedFights ? `Use [state: combat] when a fight starts, and another state when it ends.${ctx.ruleset?.combat ? NARRATED_FOES_GUIDE : ""}` : "If you're planning to use [state: combat], this tag ALWAYS has to be at the end of the turn, as it initiates a new combat generation and UI. Right before it write [foes: ...]: everybody the party now fights, with how many of each and the names you gave them in this turn (such as [foes: 3 raiders; Vance the Red], in this game's language): the fight is with exactly those. They are fought face to face: when a ship or another big vehicle attacks, name who comes off it or boards (such as [foes: 4 boarders]), never the ship. A companion who can't be in it (locked up, elsewhere, left behind) you name beside it, as in [absent: Marcus], and they sit it out. Whoever is with the party is never absent for being shy, weak, hurt or told to stay back, and when the player asks them to fight, they fight. When the player attacks somebody or says that somebody attacks the party, that fight happens: tell how it breaks out and end the turn with [state: combat]. Do the same when somebody attacks the party: stop at the first blow, before it lands, and never tell a fight without this tag. The foes stay who the player said they are: never make them harmless, turn it into a misunderstanding or play it as a joke to get round the fight."}`,
       `- [reputation: npc="Name" action="helped"] - when an NPC's tracked stance changes because of what happened. When two tracked people share a name, add id="..." (as listed) to say which one you mean.`,
       STORY_PLOT_INSTRUCTION,
       `- ${PARTY_HELD_PROMPT}`,

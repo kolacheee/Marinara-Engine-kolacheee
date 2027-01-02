@@ -50,6 +50,7 @@ import {
   worldHomeSaid,
   worldTripFare,
   worldMeansWithoutFares,
+  worldTripInShipWeather,
   WORLD_FARE_WAY,
   worldWayVehicle,
   worldRecipes,
@@ -62,6 +63,8 @@ import {
   worldTownWork,
   worldCityQuarter,
   worldSeenBits,
+  worldAdrift,
+  worldOutThere,
   worldPlaceReach,
   WORLD_GATHER_MINUTES,
   GAME_GATHER_SKILL,
@@ -71,7 +74,7 @@ import {
   type WeatherType,
   type WorldSeason,
 } from "@marinara-engine/shared";
-import { overworldCellWeather, type OverworldWeatherScene } from "./overworld-weather";
+import { forecastWords, overworldCellWeather, overworldForecast, type OverworldWeatherScene } from "./overworld-weather";
 import {
   gameKeys,
   useDungeonEnter,
@@ -134,6 +137,8 @@ interface WorldOverworldProps {
   onEnterTown?: () => void;
   /** The weather where the party is, as the chat has it (a scene may have set it); drawn over its block. */
   partyWeather?: WeatherType | null;
+  /** The party is out in space or in a sealed habitat, where there is no sky. */
+  partyInSpace?: boolean;
   /** Weather drawn on the map (the player's weather effects setting). */
   weatherEffects?: boolean;
   handleRef?: MutableRefObject<WorldOverworldHandle | null>;
@@ -147,6 +152,8 @@ type Point = { x: number; y: number };
 const WALK_CELLS_PER_SECOND = 6;
 const WALK_SHORTEST_MS = 1200;
 const WALK_LONGEST_MS = 6000;
+/** A flight between worlds is seen, however near they lie on the star map. */
+const FLIGHT_SHORTEST_MS = 3500;
 /** The days of the story a second of walking takes by the keys, and when the party walks itself into a town. */
 const ROAM_DAYS_A_SECOND = 0.06;
 const WALK_IN_DAYS_A_SECOND = 0.2;
@@ -184,6 +191,7 @@ export function WorldOverworld({
   onEnterTown,
   handleRef,
   partyWeather = null,
+  partyInSpace = false,
   weatherEffects = true,
   onSendTurn,
 }: WorldOverworldProps) {
@@ -269,6 +277,7 @@ export function WorldOverworld({
   }, [game, hiddenKey]);
   const sealed = (id: string) => overworld?.locked?.[id] === "sealed";
   // Fast travel only by what the party can take (fork): the server reads what it carries.
+  const shipWeather = overworld?.shipWeather;
   const meansKey = overworld?.means?.join(",");
   const means = useMemo<WorldTravelMeans | null>(
     () => (meansKey === undefined ? null : { ways: new Set(meansKey ? meansKey.split(",") : []), kit: kit.travel }),
@@ -904,8 +913,11 @@ export function WorldOverworld({
 
   // ── Walking ──
   const route = useMemo(
-    () => (here && selected && selected !== here ? worldTrip(game, here, selected, means) : null),
-    [game, here, means, selected],
+    () =>
+      here && selected && selected !== here
+        ? worldTripInShipWeather(kit, worldTrip(game, here, selected, means), shipWeather)
+        : null,
+    [game, here, kit, means, selected, shipWeather],
   );
   // The fare a trip's public legs cost (worldTripFare, as the Engine charges it), and whether the purses hold it.
   const fares = overworld?.fares;
@@ -915,9 +927,9 @@ export function WorldOverworld({
   const footRoute = useMemo(
     () =>
       route && tripFare > 0 && here && selected
-        ? worldTrip(game, here, selected, worldMeansWithoutFares(kit, means))
+        ? worldTripInShipWeather(kit, worldTrip(game, here, selected, worldMeansWithoutFares(kit, means)), shipWeather)
         : null,
-    [game, here, kit, means, route, selected, tripFare],
+    [game, here, kit, means, route, selected, shipWeather, tripFare],
   );
   // Transport lines for hire (fork): each line with an office here and at the chosen place, its days and fare.
   const hireMutation = useOverworldHire();
@@ -1002,7 +1014,10 @@ export function WorldOverworld({
       const total = lengths.reduce((sum, length) => sum + length, 0);
       const duration = Math.min(
         WALK_LONGEST_MS,
-        Math.max(WALK_SHORTEST_MS, (total / OVERWORLD_TILE / WALK_CELLS_PER_SECOND) * 1000),
+        Math.max(
+          kit.scale === "sector" ? FLIGHT_SHORTEST_MS : WALK_SHORTEST_MS,
+          (total / OVERWORLD_TILE / WALK_CELLS_PER_SECOND) * 1000,
+        ),
       );
       const fromDay = time?.day ?? 1;
       const fromMinutes = time ? time.hour * 60 + time.minute : 8 * 60;
@@ -1010,7 +1025,8 @@ export function WorldOverworld({
       setWalking(true);
       setSelected(null);
       scene3dRef.current?.follow(true);
-      const started = performance.now();
+      let last = performance.now();
+      let spent = 0;
       // The clock as the walk left it, shown once the party arrives (or the overworld closes first).
       arrivalRef.current = () => {
         arrivalRef.current = null;
@@ -1022,7 +1038,10 @@ export function WorldOverworld({
         }
       };
       const frame = (now: number) => {
-        const progress = Math.min(1, (now - started) / duration);
+        // a slow frame holds the party up instead of putting it at its journey's end
+        spent += Math.min(120, Math.max(0, now - last));
+        last = now;
+        const progress = Math.min(1, spent / duration);
         let along = progress * total;
         let at = points[0]!;
         for (let index = 0; index < lengths.length; index++) {
@@ -1053,7 +1072,7 @@ export function WorldOverworld({
       };
       frameRef.current = requestAnimationFrame(frame);
     },
-    [byId, canWalk, chatId, flush, placeNamed, scene3d, t, time, walkMutation, world],
+    [byId, canWalk, chatId, flush, kit.scale, placeNamed, scene3d, t, time, walkMutation, world],
   );
 
   const tripText = (days: number) =>
@@ -1128,7 +1147,14 @@ export function WorldOverworld({
   const away =
     !!herePlace &&
     !!roamAt &&
-    Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace);
+    (Math.hypot(herePlace.at.x - roamAt.x, herePlace.at.y - roamAt.y) > worldPlaceReach(herePlace) ||
+      // (the story took them off a place nobody lives at: in the jump lane the window still offered the way into the
+      // derelict they had left, space opera playtest 2027-01-01)
+      // (nor is a colony where the party is once its ship is told to be in a nebula: space weather recheck, 2027-01-02)
+      ((siteIds.has(herePlace.id) || partyInSpace) &&
+        !!overworld?.spot &&
+        overworld.spot.toLowerCase() !== herePlace.name.toLowerCase() &&
+        (partyInSpace ? worldAdrift : worldOutThere)(overworld.spot)));
   const enterSite = (place: string) =>
     enterMutation.mutate(
       { chatId, place },
@@ -1161,16 +1187,28 @@ export function WorldOverworld({
   const spotName = spotTold ?? spotNear ?? herePlace?.name;
   const spotDetail = [
     herePlace && !away ? placeWords(herePlace) : spotTold && spotNear,
-    partyWeather ? t(`game.combat.weather.type.${partyWeather}`) : null,
+    partyWeather
+      ? t(
+          partyInSpace && partyWeather === "clear"
+            ? "game.combat.weather.spaceCalm"
+            : `game.combat.weather.type.${partyWeather}`,
+        )
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
   useEffect(() => {
     useGameMenuStore.setState({
-      spot: spotName ? { name: spotName, detail: spotDetail, weather: partyWeather } : null,
+      spot: spotName
+        ? {
+            name: spotName,
+            detail: spotDetail,
+            weather: partyInSpace && partyWeather === "clear" ? null : partyWeather,
+          }
+        : null,
     });
     return () => useGameMenuStore.setState({ spot: null });
-  }, [spotDetail, spotName, partyWeather]);
+  }, [spotDetail, spotName, partyWeather, partyInSpace]);
 
   return (
     <>
@@ -1560,6 +1598,10 @@ export function WorldOverworld({
             ) : route ? (
               <>
                 <div className="mt-2">{tripText(route.days)}</div>
+                {(() => {
+                  const ahead = overworldForecast(game, chosen, time, route.days);
+                  return ahead ? <div>{t("game.menu.forecast", { weather: forecastWords(t, ahead) })}</div> : null;
+                })()}
                 {/* a trip longer than the food carried says so before setting out: the outOf chip only shows once
                     the food has already run out on the road */}
                 {(() => {
@@ -1591,6 +1633,12 @@ export function WorldOverworld({
                       : t("game.overworld.tripBy", { ways });
                   })()}
                 </div>
+                {shipWeather &&
+                  route?.legs.some((leg) => kit.travel.find((way) => way.id === leg.way)?.needs?.length) && (
+                    <div className="gm-muted" data-component="WorldOverworld.ShipWeather">
+                      {t(shipWeather.jump ? "game.overworld3d.shipWeatherNoJump" : "game.overworld3d.shipWeatherSlow")}
+                    </div>
+                  )}
                 {tripFare > 0 && overworld?.fares && (
                   <div className={tripBroke ? "gm-low" : "gm-muted"} data-component="WorldOverworld.Fare">
                     {t(tripBroke ? "game.overworld3d.tripFareBroke" : "game.overworld3d.tripFare", {

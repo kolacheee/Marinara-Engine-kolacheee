@@ -114,7 +114,11 @@ try {
       readWorldLedger(carried.all).some((entry) => entry.at === town.name),
       "and where the party went",
     );
-    assert.deepEqual(carried.scoped, [], "the new session's own scene starts with its own replies");
+    assert.deepEqual(
+      carried.scoped,
+      [`[place: name="${town.name}" result="ok"]`],
+      "the new session's own scene starts with its own replies, and knows only the places told before",
+    );
     assert.deepEqual(
       readStoryLedger(carried.all).map((entry) => [entry.event, entry.set]),
       [["gates", [["arrived", true]]]],

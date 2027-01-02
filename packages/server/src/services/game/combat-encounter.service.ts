@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { standingMessages } from "./checkpoint.service.js";
+import { isGameMasterReply } from "./game-market.service.js";
 import { isActiveGameFighter } from "./game-party-roster.js";
 
 // The work behind the combat encounter routes: setting a fight up, a turn of a model-run fight, and its summary.
@@ -27,6 +28,7 @@ import {
   type TacticalBattlefieldBrief,
   WORLD_DEFAULT_BATTLEFIELDS,
   gameWorldBattlefields,
+  toldSpaceWalk,
   worldSceneForPlace,
   normalizeGameDifficulty,
   tacticalBattlefieldSetupSchema,
@@ -268,7 +270,10 @@ export function createCombatEncounters(db: DB) {
       );
       // (a ruleset's own fights read its sheets)
       const gameStateCtx =
-        trackedCtx + (resolvedRuleset?.status === "ok" ? "" : partyKitContext(chatMeta, personaName));
+        trackedCtx +
+        (resolvedRuleset?.status === "ok"
+          ? ""
+          : partyKitContext(chatMeta, personaName, await loadGameWorld(db, chatId, chatMeta)));
       const spellbookCtx = await loadSpellbookContext(lbStorage, spellbookId);
 
       const allMessages = await chats.listMessages(chatId);
@@ -548,7 +553,7 @@ export function createCombatEncounters(db: DB) {
         combatState = {
           ...combatState,
           enemies: toldFoeEnemies(
-            [dungeonPlacedTold(siteHeld.placed)],
+            [siteHeld.placed, ...(siteHeld.with ?? [])].map(dungeonPlacedTold),
             (combatState.enemies as Array<Record<string, unknown>>) ?? [],
           ),
         };
@@ -578,13 +583,33 @@ export function createCombatEncounters(db: DB) {
             each.role === "assistant" || each.role === "narrator" ? [each.content] : [],
           ),
         )?.name;
-        const scene = worldSceneForPlace(
-          gameWorldBattlefields(chatMeta) ?? WORLD_DEFAULT_BATTLEFIELDS,
+        const fields = gameWorldBattlefields(chatMeta) ?? WORLD_DEFAULT_BATTLEFIELDS;
+        // Out on a spacewalk, by what the setup, the place or the reply that began the fight says (space playtest,
+        // 2027-01-02: one beside a wreck was fought on a forest meadow, and nobody wore a suit).
+        const ship = fields.scenes.find((one) => one.like === "spaceship" && one.label !== one.like);
+        const opening = (chatMessages as Array<{ role: string; content: string }>)
+          .filter((each) => each.role === "assistant" || each.role === "narrator")
+          .at(-1)?.content;
+        const walked =
+          !!ship &&
+          [combatState.environment, told, opening?.replace(/\[[^\]]*\]/gu, " ")].some(
+            (words) => typeof words === "string" && toldSpaceWalk(words),
+          );
+        const placed = worldSceneForPlace(
+          fields,
           named,
           // Said nothing of where: the place the story stands in ("Greywood") may name it.
           (typeof combatState.environment === "string" && combatState.environment.trim()) || told,
           told,
         );
+        const scene = walked ? ship.label : placed;
+        if (walked) {
+          const had = combatState.battlefield as { terrainBrief?: TacticalBattlefieldBrief } | undefined;
+          combatState = {
+            ...combatState,
+            battlefield: { ...had, terrainBrief: { ...had?.terrainBrief, exposure: "exposed" } },
+          };
+        }
         if (scene && scene !== named) {
           logger.info("[game/combat:init] chatId=%s scene %s laid out as %s", chatId, named || "(none)", scene);
           combatState = { ...combatState, styleNotes: { ...notes, environmentType: scene } };
@@ -687,10 +712,7 @@ export function createCombatEncounters(db: DB) {
           isActiveGameFighter(chatMeta!, p.name ?? ""),
         );
         // A companion the page that began the fight has somewhere else sits it out; never the player's own character.
-        const absent = toldAbsent(
-          [...chatMessages].reverse().find((one: { role?: unknown }) => one.role === "assistant")?.content as
-            string | undefined,
-        );
+        const absent = toldAbsent([...chatMessages].reverse().find(isGameMasterReply)?.content);
         const there = (combatState.party as Array<{ name?: string }>).filter(
           (p) => p.name?.trim().toLowerCase() === personaName.trim().toLowerCase() || !absent(p.name ?? ""),
         );

@@ -30,6 +30,7 @@ import {
   type GameDungeonMap,
   type GameDungeonUse,
   type GameDungeonWalk,
+  type GameInventoryRulesetItem,
   type GameWorld,
 } from "@marinara-engine/shared";
 import type { DB } from "../../db/connection.js";
@@ -99,6 +100,16 @@ function coinsWritten(written: string, money: Awaited<ReturnType<typeof gameHome
   return coin ? `${written.trim()} ${coin.name}` : written;
 }
 
+/** The ruleset's item a maker's words name, unless it is a plain thing under a name of their own: the "Rime Lantern" a
+ *  quest is about was in the bag as "Lantern" (Sonnet builder playtest, 2027-01-02). */
+export function writtenItem(found: GameInventoryRulesetItem | undefined, written: string) {
+  if (!found || gameInventoryNameStem(found.name) === gameInventoryNameStem(written)) return found;
+  const does = found.slots || found.charges || found.toggle || found.binds || found.stack || DOES.test(written);
+  return does ? found : undefined;
+}
+const DOES =
+  /\b(?:potions?|elixirs?|draughts?|scrolls?|salves?|ointments?|antidotes?|tonics?|bandages?|medicines?|medkits?|kits?|rations?|arrows?|bolts?|bullets?|cartridges?|shells?|ammo|ammunition|bombs?|grenades?|oil|coins?)\b/iu;
+
 /** What the story gives with its next reply, by name: a finished step's reward is the party's already, so its key opens
  *  (Sonnet builder playtest, 2027-01-01: the cook's key did nothing until one more message was sent). */
 async function storyGifts(db: DB, chatId: string): Promise<string[]> {
@@ -160,12 +171,14 @@ export async function useMadeDungeonThing(
     const journal: ReturnType<typeof applyGameInventoryOps>["journal"] = [];
     const left: string[] = [];
     const add = (written: string, count: number) => {
-      const item = book?.itemOf(written) ?? book?.itemNamed(written);
+      const item = book?.itemOf(written) ?? writtenItem(book?.itemNamed(written), written);
+      // (added by the maker's own name, which the ruleset must not read as its plain item again)
+      const rules = item || !book ? book : { ...book, itemNamed: () => undefined };
       const outcome = applyGameInventoryOps(
         bag,
         [{ op: "add", name: item?.name ?? written, ...(item ? { item: item.item } : {}), count, log: true }],
         undefined,
-        book,
+        rules,
         rollDieSecurely,
       );
       bag = outcome.stacks;

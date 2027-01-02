@@ -90,7 +90,7 @@ export function toldFoesLeft(replies: readonly string[]): Array<{ name: string; 
  * trunk, at the doctor's, gone ahead. (Sonnet GURPS and V20 playtests, 2026-12-27: both of them fought.)
  */
 export function toldAbsent(page: string | undefined): (name: string) => boolean {
-  const said = /\[absent:([^\]]{1,300})\]/iu.exec(page ?? "")?.[1] ?? "";
+  const said = [...(page ?? "").matchAll(/\[absent:([^\]]{1,300})\]/giu)].map((tag) => tag[1]).join(";");
   const named = said
     .split(/[;,]/u)
     .map((one) =>
@@ -150,6 +150,9 @@ function toldApart(part: string): string[] {
         .filter(Boolean),
     )
     .find((each) => each.length === count);
+  // ("3 outlaws (cutpurse, standard, level 2)" is the Engine's own way of listing three alike, and had become one foe of
+  // each word: live playtest, 2027-01-02)
+  if (/(?:^|[,;]\s*)(?:level\s+\d+|minion|standard|elite)\s*(?:$|[,;])/iu.test(read[3]!)) return [part];
   // ("2 raiders (hurt)" says how they are)
   if (count < 2 || (!names && !/[;,]/u.test(read[3]!))) return [part];
   // ("2 raiders (3 of 7, 7 of 7 health left)" gives each of them its own)
@@ -175,6 +178,10 @@ function isOwnName(part: string): boolean {
   );
 }
 
+/** A count with nothing but looks after it: the foe itself is named behind the comma. */
+const ONLY_LOOKS =
+  /^\s*(?:\d{1,3}|an?|one|two|three|four|five|six|seven|eight)(?:\s+(?:very\s+)?(?:weak|strong|young|old|big|huge|large|small|tall|lean|gaunt|fat|thin|slow|fast|quick|lone|poor|cruel|fierce|feral|wild|rabid|sick|drunk|tough|green|raw|pale|dark|black|white|grey|gray|red|brown|hooded|masked|cloaked|hulking|\p{Ll}+(?:ed|less|ful|ing)|angry|hungry|burly|wiry|lanky|scrawny|skinny|heavy|bloody|filthy|dirty|ragged|nervous|desperate|hostile))+\s*$/iu;
+
 /**
  * A name and what its bearer is, parted by a comma, are one foe: "Old Teeth, Lupine in war form". (Sonnet V20
  * playtest, 2026-12-27: they were fought as two.) A number, several, or a second name is somebody else.
@@ -194,8 +201,9 @@ function toldByComma(list: string): string[] {
       /^(?:an?|the)\s/iu.test(said) &&
       ((/^\s*\p{Lu}\p{Ll}+\s*$/u.test(before ?? "") && !isKind(before!)) ||
         (/^an?\s+level\s+-?\d/iu.test(said) && /^\s*\p{Lu}[^\d]*$/u.test(before ?? "")));
-    if (before !== undefined && describes && (article || isOwnName(before)))
-      out[out.length - 1] = `${before.trim()}, ${said}`;
+    // ("1 weak, inexperienced pirate scout" is one scout: playtest N106, 2027-01-02)
+    if (before !== undefined && describes && (article || isOwnName(before) || ONLY_LOOKS.test(before)))
+      out[out.length - 1] = `${before.trim()}${ONLY_LOOKS.test(before) ? "" : ","} ${said}`;
     else out.push(part);
   }
   return out;
@@ -263,6 +271,9 @@ export function readToldFoeList(list: string): ToldFoe[] {
       words.length < 4 ||
       !out.some((other) => {
         const short = toldFoeWords(other.name);
+        // ("second collector" is the one beside him, and had put "Grey Coat, baton-wielding collector" out of the
+        // fight: whole V20 game N104, 2027-01-02)
+        if (/^(?:second|third|fourth|fifth|other|another|last)\s/iu.test(other.name)) return false;
         return other !== foe && short.length > 0 && short.length <= 2 && short.every((word) => words.includes(word));
       })
     );

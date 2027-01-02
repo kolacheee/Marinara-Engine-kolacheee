@@ -15,6 +15,7 @@ import {
   tacticalHazardBrief,
   WORLD_DEFAULT_BATTLEFIELDS,
   worldSceneLike,
+  worldSceneTold,
   type Combatant,
   type TacticalAction,
   type TacticalCombatState,
@@ -155,11 +156,12 @@ export function createGameCombat(db: DB) {
     // A board painted for where the fight starts is fought on as painted, in its own scene;
     // the brief's terrain is not used.
     const here = await gameBattlefieldHere(db, chatId, meta, preferences.seed);
+    const sky = await gameFightWeather(db, chatId, meta);
     // A scene in the setting's own words is laid out like the battlefield it names.
     const environment =
       here?.scene ??
       worldSceneLike(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, input.environment) ??
-      input.environment;
+      (input.environment || worldSceneTold(gameWorldBattlefields(meta) ?? WORLD_DEFAULT_BATTLEFIELDS, sky.place));
 
     if (!here)
       preferences.battlefield = tacticalHazardBrief(
@@ -168,7 +170,6 @@ export function createGameCombat(db: DB) {
         (meta.gameDungeonMap as { set?: string } | null | undefined)?.set,
       );
 
-    const sky = await gameFightWeather(db, chatId, meta);
     let state: TacticalCombatState;
     let opening: { before: TacticalCombatState; events: TacticalEvent[] } | undefined;
     try {

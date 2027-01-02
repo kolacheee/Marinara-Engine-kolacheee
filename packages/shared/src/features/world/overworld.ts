@@ -3,6 +3,7 @@
 // cheapest route between two settlements, and the walk a game has pending until its next turn tells
 // the Game Master. The overworld runs on the game's clock as Pixelforge's world does: real time passes
 // while it is in front, and a walk passes its days.
+import { SHIP_LINE_INFO, shipHullFromName, shipLineOf } from "../ships/ships.js";
 import { z } from "zod";
 import { answeredGamePlaces } from "../../utils/game-place-tag.js";
 import { WORLD_GROUND_LOOKS, type WORLD_TERRAIN_KINDS, type WorldGroundLook } from "../../schemas/world-kit.schema.js";
@@ -358,13 +359,20 @@ export function worldTravelMeans(
 
 /** The held thing that opens a way that needs one (play22 F14: "Go by Sailing boat", not "by sea lane"), if any. */
 export function worldWayVehicle(
-  kit: { travel: ReadonlyArray<{ id: string; needs?: readonly string[] }> },
+  kit: { id?: string; family?: string; travel: ReadonlyArray<{ id: string; needs?: readonly string[] }> },
   wayId: string,
   items: ReadonlyArray<string>,
 ): string | undefined {
   const needs = kit.travel.find((way) => way.id === wayId)?.needs;
   if (!needs?.length) return undefined;
-  return items.find((item) => needs.some((need) => wordsIn(item).includes(wordsIn(need))));
+  const named = items.find((item) => needs.some((need) => wordsIn(item).includes(wordsIn(need))));
+  if (named) return named;
+  // a ship by its hull class ("Brig" sails where a "ship" is needed: ships.ts)
+  const line = shipLineOf(kit);
+  const means = SHIP_LINE_INFO[line].means;
+  return needs.some((need) => need === means || need === "ship" || need === "boat")
+    ? items.find((item) => shipHullFromName(item, line))
+    : undefined;
 }
 
 /** What a closed way needs, said for the player: its first word with its article ("a ship"). */
@@ -432,7 +440,14 @@ export function worldLinkBy(link: WorldLink, means: WorldTravelMeans): WorldLink
     // the party's own flier (an airplane, an aerodyne, a flying sword) beats a slower open way (loop panel r3: a
     // bought airplane never flew, every trip still went by rail)
     const flier = means.kit
-      .filter((way) => means.ways.has(way.id) && way.crosses === "any" && way.needs?.length)
+      .filter(
+        (way) =>
+          means.ways.has(way.id) &&
+          way.needs?.length &&
+          // (and a horse of their own beats the road on foot: Old-School playtest N105, 2027-01-02)
+          (way.crosses === "any" ||
+            ((way.crosses ?? "open") === "open" && (own?.crosses ?? "open") === "open" && !own?.needs?.length)),
+      )
       .sort((a, b) => (b.speed ?? 1) - (a.speed ?? 1))[0];
     if (!flier || (flier.speed ?? 1) <= (own?.speed ?? 1)) return link;
     return {
@@ -684,7 +699,7 @@ export function worldWalkText(game: GameWorld, walk: WorldWalk, met = false): st
     return `On the overworld, the party has walked about the country around ${name(walk.from)} (${trip}) and is back in ${name(walk.to)}. It set out for no other place. The Engine has already counted that time. Say in a sentence that it is back, go on in ${name(walk.to)}. Do not record that time again.`;
   return walk.from === walk.to
     ? `On the overworld, the party has travelled out from ${name(walk.from)} and back (${trip}). The Engine has already counted that time. Describe how the trip went and what the party finds back in ${name(walk.to)}. Do not record those days again.${nights}`
-    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). The Engine has already counted that time. Describe the end of the journey and the arrival in ${name(walk.to)}. Do not record those days again.${nights}${
+    : `On the overworld, the party has travelled from ${name(walk.from)} to ${name(walk.to)} (${trip}). The Engine has already counted that time. The scene of the last reply lies that far back: do not go on with it, answer its offers or tell the trip a second time. Describe the end of the journey and the arrival in ${name(walk.to)}. Do not record those days again.${nights}${
         // The map already has the party there: a roadside place named for the fight would leave the story somewhere
         // else (playtest, 2026-12-22: a walk home met foes in "Drenmar Wood", and the company pane stayed there).
         met
@@ -756,4 +771,39 @@ export function worldWalkWild(game: GameWorld, walk: WorldWalk): string {
   const label = game.kit.terrain?.find((entry) => entry.id === ground)?.label;
   const walkDays = cells * (WORLD_DAYS_PER_CELL[game.kit.scale] ?? 1 / 4);
   return `${worldTripDays(game.kit, walkDays)} on foot ${dir} of ${near.name}${label ? `, in the ${label.toLowerCase()}` : ""}`;
+}
+
+/** What the space weather around it does to a starship's trips: no jump can be made, or every way is slower. */
+export interface WorldShipWeather {
+  /** The weather's id, for the screen's line on it. */
+  type: string;
+  jump?: boolean;
+  travel?: number;
+}
+type ShipWay = { id: string; needs?: readonly string[] };
+const SHIP_WAY = /ship/i;
+
+/** The means without the jump lanes while a storm keeps ships from jumping. */
+export function worldMeansInShipWeather(
+  means: WorldTravelMeans | null,
+  weather: WorldShipWeather | null | undefined,
+): WorldTravelMeans | null {
+  if (!means || !weather?.jump) return means;
+  return { ...means, ways: new Set([...means.ways].filter((id) => !/jump/.test(id))) };
+}
+
+/** A trip's legs by ship take longer through space weather; legs by other ways do not. */
+export function worldTripInShipWeather<Trip extends { days: number; legs: Array<{ way: string; days: number }> }>(
+  kit: { scale?: string; travel: readonly ShipWay[] },
+  trip: Trip | null,
+  weather: WorldShipWeather | null | undefined,
+): Trip | null {
+  const factor = weather?.travel ?? 1;
+  if (!trip || kit.scale !== "sector" || factor <= 1) return trip;
+  const legs = trip.legs.map((leg) =>
+    kit.travel.find((way) => way.id === leg.way)?.needs?.some((need) => SHIP_WAY.test(need))
+      ? { ...leg, days: Math.round(leg.days * factor * 1000) / 1000 }
+      : leg,
+  );
+  return { ...trip, legs, days: Math.round(legs.reduce((sum, leg) => sum + leg.days, 0) * 1000) / 1000 };
 }

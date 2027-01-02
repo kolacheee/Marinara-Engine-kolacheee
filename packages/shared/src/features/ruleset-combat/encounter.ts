@@ -5393,7 +5393,15 @@ function abilityActions(
     // A hand-typed row says nothing in numbers, so there is nothing to resolve.
     if (typeof ref !== "string" || seen.has(ref)) return;
     const always = source.alwaysWhen && columnValue(row, source.alwaysWhen.column) === source.alwaysWhen.equals;
-    if (!always && source.onlyWhen && !rulesetRowSet(columnValue(row, source.onlyWhen))) return;
+    if (
+      !always &&
+      source.onlyWhen &&
+      // (a cell never ticked is its column's default, as on the sheet: a divine font's Heal was no choice in a fight)
+      !rulesetRowSet(
+        columnValue(row, source.onlyWhen) ?? listColumns.find((column) => column.id === source.onlyWhen)?.default,
+      )
+    )
+      return;
     const entry = byRef.get(ref);
     if (!entry) return;
     const name = rowName(definition, source.list, row, entry.label);
