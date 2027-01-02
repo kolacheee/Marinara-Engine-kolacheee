@@ -630,10 +630,11 @@ export function DungeonMapView({
   }, [siteKey]);
   // The doors and chests of a map made by hand, as they stand now: only these change as one is opened.
   const thingsKey =
-    kept?.doors || kept?.chests || kept?.fixtures
+    kept?.doors || kept?.chests || kept?.fixtures || kept?.secrets?.some((each) => each.found)
       ? JSON.stringify([
           ...(kept.doors ?? []).map(({ id, x, y, open, how }) => ({ id, kind: "door", x, y, open: open ?? false, ...(how ? { how } : {}) })),
           ...(kept.fixtures ?? []).map(({ id, kind, x, y, used }) => ({ id, kind, x, y, open: used ?? false })),
+          ...(kept.secrets ?? []).filter((each) => each.found).map(({ id, x, y }) => ({ id, kind: "door", x, y, open: true, how: "secret" })),
           ...(kept.chests ?? []).map(({ id, x, y, empty, locked }) => ({
             id,
             kind: "chest",

@@ -55,7 +55,7 @@ export interface Dungeon3dThing {
   x: number;
   y: number;
   /** What blocks a passage that is not a lock (dungeon step 7). */
-  how?: "bar" | "rubble" | "flood";
+  how?: "bar" | "rubble" | "flood" | "secret";
   /** A door standing open, a chest emptied, a lever pulled. */
   open?: boolean;
   locked?: boolean;
