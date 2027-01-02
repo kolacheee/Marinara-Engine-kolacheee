@@ -595,6 +595,8 @@ export interface GameShipFight {
   log: string[];
   /** Set when its end has been settled (ship record, prizes, terms, the line to the Game Master). */
   settled?: boolean;
+  /** Set when the player closed its screen: the same turn never starts it again. */
+  closed?: boolean;
 }
 
 export function gameShipFightFromMetadata(meta: Record<string, unknown>): GameShipFight | null {

@@ -106,7 +106,10 @@ try {
   assert.match(yieldLine, /tow .* to port/);
   assert.match(yieldLine, /nobody is killed/);
   assert.deepEqual(await fights.act(second, { action: "close" }), { closed: true });
-  assert.equal((await meta(second)).gameShipFight, null);
+  assert.equal((await meta(second)).gameShipFight?.closed, true);
+  // the same turn never starts it again, and says it is done
+  assert.ok((await fights.act(second, { action: "start", messageId: turn.id })) instanceof GameRouteRefusal);
+  assert.equal(((await fights.view(second, turn.id)) as { done: boolean }).done, true);
 
   // A crippled ship can't fight: no offer.
   const third = await game([{ ...brig, hull: 0 }]);

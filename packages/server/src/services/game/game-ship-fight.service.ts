@@ -105,6 +105,8 @@ export function createGameShipFight(db: DB) {
     if (!loaded) return null;
     const message = await chats.getMessage(messageId);
     if (!message || message.chatId !== chatId) return null;
+    // a turn whose ship fight was fought and closed never starts another
+    if (gameShipFightFromMetadata(loaded.meta)?.anchor === messageId) return null;
     const tag = shipVesselsTag(message.content);
     const ship = fightingShip(shipsFromMetadata(loaded.meta));
     return tag && ship ? { ...loaded, tag, ship } : null;
@@ -117,7 +119,9 @@ export function createGameShipFight(db: DB) {
     const party = await createOverworld(db).overworldWorkers(chatId, loaded.meta);
     const offer = messageId && (!held || held.anchor !== messageId) ? await offered(chatId, messageId) : null;
     return {
-      fight: held ? shown(held) : null,
+      fight: held && !held.closed ? shown(held) : null,
+      // the turn's ship fight is over and closed: nothing to start, nothing to hand back
+      done: !!held?.closed && held.anchor === messageId,
       offer: offer ? { messageId, ship: shipCalled(offer.ship), vessels: offer.tag } : null,
       crew: party.map((name) => ({
         name,
@@ -151,7 +155,7 @@ export function createGameShipFight(db: DB) {
     if (!held) return new GameRouteRefusal(409, { error: "There is no ship fight." });
     if (action.action === "close") {
       if (!held.fight.outcome) return new GameRouteRefusal(409, { error: "The ship fight is not over." });
-      await chats.patchMetadata(chatId, { gameShipFight: null });
+      await chats.patchMetadata(chatId, { gameShipFight: { ...held, closed: true } });
       return { closed: true };
     }
     if (held.fight.outcome) return new GameRouteRefusal(409, { error: "The ship fight is over." });
@@ -174,8 +178,9 @@ export function createGameShipFight(db: DB) {
     const offer = await offered(chatId, messageId);
     if (!offer) return new GameRouteRefusal(409, { error: "This turn starts no fight between ships." });
     const held = gameShipFightFromMetadata(offer.meta);
-    if (held && held.anchor === messageId) return { fight: shown(held) };
-    if (held && !held.fight.outcome) return new GameRouteRefusal(409, { error: "Another ship fight is going on." });
+    if (held && held.anchor === messageId && !held.closed) return { fight: shown(held) };
+    if (held && !held.fight.outcome && !held.closed)
+      return new GameRouteRefusal(409, { error: "Another ship fight is going on." });
     const world = await loadGameWorld(db, chatId, offer.meta);
     const line: ShipLine = shipLineOf(world?.kit ?? null);
     const foes = shipFoesFromTag(shipsFromVesselsTag(offer.tag, line));
