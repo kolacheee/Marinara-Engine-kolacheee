@@ -332,17 +332,20 @@ export function marinaraFightStart(input: {
     difficulty: input.difficulty,
     keepAll: input.storyFight,
     // Two men stepped out and one fought (Sonnet 1920s playtest, 2026-12-24): too many are each weaker, not fewer,
-    // up to one more than the party has. A bigger crowd and the land's own foes still come in the number that fits.
+    // up to two more than the party has (four outlaws told and three on the board: playtest N112, 2027-01-02), and a crowd
+    // that big hits softer. A bigger one and the land's own foes still come in the number that fits.
     // Those the world's maker placed all fight: the party saw them standing there.
     keepNumber: placed
       ? (input.placeFoes ?? []).filter((foe) => foe.placed).length
-      : Math.max(fighters.length + 1, input.placedGroup?.count ?? 0),
+      : Math.max(fighters.length + 2, input.placedGroup?.count ?? 0),
     // Made for a higher level than the party's they are as hard as they were made. At the party's own, two weak ones
     // beat a hero alone every time (live playtest, 2026-12-31).
     ...((
       placed
         ? input.placeFoes!.some((foe) => foe.placed === "foe" || (foe.placed === "level" && foe.level <= partyLevel))
-        : input.placedGroup && (input.placedGroup.level ?? 0) <= partyLevel
+        : input.placedGroup
+          ? (input.placedGroup.level ?? 0) <= partyLevel
+          : written.length > fighters.length + 1
     )
       ? { soften: true }
       : {}),
