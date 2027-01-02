@@ -21,6 +21,7 @@ import {
   type TownTold,
 } from "../../lib/town-told";
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { EXOTIC_WEATHER_KINDS } from "./overworld-weather";
 import { ArrowDownToLine, Dices, DoorOpen, Lock, Loader2, Package, ShoppingBag } from "lucide-react";
 import { GamePlaces, usePersonSheets } from "./GameHud";
 import { useGameMenuStore } from "../../stores/game-menu.store";
@@ -333,13 +334,6 @@ function readPartyWithin(chatId: string): PartyWithin | null {
     ? (kept as PartyWithin)
     : null;
 }
-
-/** The weathers an alien sky changes, by what falls there (labels game.combat.weather.exotic.*). */
-const EXOTIC_KINDS: Record<string, readonly string[]> = {
-  acid: ["rain", "heavy_rain", "storm"],
-  ash: ["rain", "heavy_rain", "storm"],
-  methane: ["snow", "blizzard"],
-};
 
 export function Hd2dTownView({
   chatId,
@@ -1534,7 +1528,7 @@ export function Hd2dTownView({
       ? t(
           partyInSpace && weather === "clear"
             ? "game.combat.weather.spaceCalm"
-            : partyExotic && EXOTIC_KINDS[partyExotic]?.includes(weather)
+            : partyExotic && EXOTIC_WEATHER_KINDS[partyExotic]?.includes(weather)
               ? `game.combat.weather.exotic.${partyExotic}.${weather}`
               : `game.combat.weather.type.${weather}`,
         )

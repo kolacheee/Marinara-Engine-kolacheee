@@ -434,7 +434,9 @@ export function createGamePlaces(db: DB) {
     let weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
     // a space weather the prose told counts only out in space (the same words on a planet are a story's, not the sky's)
     const told = spaceTold ? normalizeWeatherType(spaceTold) : null;
-    if (told && weather.climate?.zone === "space") {
+    // (and an alien sky's own rain or snow only on a world that has it: "methane snow" on an ice world)
+    const alien = told && ["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) && !!weather.climate?.exotic;
+    if (told && (weather.climate?.zone === "space" ? !["rain", "heavy_rain", "storm", "snow", "blizzard"].includes(told) : alien)) {
       wanted = told;
       weather = await gameWeatherNow(db, chatId, meta, { location, wanted });
     }

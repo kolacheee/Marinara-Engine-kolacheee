@@ -7,7 +7,7 @@
 // animated tiles, clouds with their shadows drifting east, lightning, wind; fog is drawn from the clouds and
 // the fog edges, as its own tile failed its critic.
 // ──────────────────────────────────────────────
-import { WORLD_WEATHER_BLOCK, type WeatherType } from "@marinara-engine/shared";
+import { WORLD_WEATHER_BLOCK, worldClimateAt, worldWeatherAt, type GameWorld, type WeatherType } from "@marinara-engine/shared";
 
 const ART_URL = "/images/overworld-weather/weather";
 /** World units a cell (OVERWORLD_TILE), and the art's pixels a cell. */
@@ -303,4 +303,40 @@ export function overworldWeatherMoves(scene: OverworldWeatherScene): boolean {
     Boolean(scene.held?.some((type) => type && type !== "clear")) ||
     Boolean(scene.party && scene.party.weather !== "clear")
   );
+}
+
+/** Weather not worth a warning on a trip. */
+const FAIR_FORECAST = new Set<WeatherType>(["clear", "cloudy", "overcast", "wind"]);
+
+/**
+ * The weather forecast at a place for when a party setting out now would get there, read the way the server reads the
+ * weather where the party stands (worldWeatherAt at the place's own cell, the world's seed), so the forecast and the
+ * window on arrival agree (space recheck 2027-01-02: the block-by-block sky forecast radiation where calm space came).
+ * Null for fair weather, for trips over a month, and without a clock.
+ */
+export function overworldForecast(
+  game: GameWorld,
+  place: { at: { x: number; y: number } },
+  clock: { day?: number; hour?: number; minute?: number } | null | undefined,
+  days: number,
+): { type: WeatherType; exotic?: string } | null {
+  if (!clock?.day || !(days > 0) || days > 30) return null;
+  const hours = (clock.day - 1) * 24 + (clock.hour ?? 0) + (clock.minute ?? 0) / 60 + days * 24;
+  const climate = worldClimateAt(game, place.at.y * game.world.width + place.at.x);
+  const weather = worldWeatherAt({ seed: game.seed, climate, day: Math.floor(hours / 24) + 1, hour: hours % 24 });
+  return FAIR_FORECAST.has(weather.type) ? null : { type: weather.type, ...(weather.exotic ? { exotic: weather.exotic } : {}) };
+}
+
+/** The weathers an alien sky changes, by what falls there (labels game.combat.weather.exotic.*). */
+export const EXOTIC_WEATHER_KINDS: Readonly<Record<string, readonly string[]>> = {
+  acid: ["rain", "heavy_rain", "storm"],
+  ash: ["rain", "heavy_rain", "storm"],
+  methane: ["snow", "blizzard"],
+};
+
+/** A weather's name for the player, an alien sky's own where it has one ("Methane snow"). */
+export function forecastWords(t: (key: string) => string, weather: { type: string; exotic?: string | null }): string {
+  return weather.exotic && EXOTIC_WEATHER_KINDS[weather.exotic]?.includes(weather.type)
+    ? t(`game.combat.weather.exotic.${weather.exotic}.${weather.type}`)
+    : t(`game.combat.weather.type.${weather.type}`);
 }

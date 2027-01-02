@@ -1,22 +1,11 @@
 import { useMemo, type ReactNode } from "react";
 import { Map as MapIcon } from "lucide-react";
-import {
-  WORLD_WEATHER_BLOCK,
-  worldPlaceReach,
-  worldSites,
-  worldTrip,
-  worldWeatherBlocks,
-  type GameWorld,
-  type WeatherType,
-  type WorldTravelMeans,
-} from "@marinara-engine/shared";
+import { worldPlaceReach, worldSites, worldTrip, type GameWorld, type WorldTravelMeans } from "@marinara-engine/shared";
+import { forecastWords, overworldForecast } from "../overworld-weather";
 import { useOverworld } from "../../../hooks/use-game";
 import { useChat } from "../../../hooks/use-chats";
 import { useSettingWords } from "../../../hooks/use-setting-words";
 import { useGameMenuStore } from "../../../stores/game-menu.store";
-
-/** Weather not worth a warning on a trip. */
-const FAIR = new Set<WeatherType>(["clear", "cloudy", "overcast", "wind"]);
 
 /** Where everything is: the world's places by how far they are, each shown on the region map, beside the story's map. */
 export function MapPage({
@@ -40,22 +29,7 @@ export function MapPage({
   const { data: chat } = useChat(chatId);
   const clock = (chat?.metadata as { gameTime?: { day?: number; hour?: number; minute?: number } } | undefined)?.gameTime;
   // The forecast at each place for when the party would get there (owner 2027-01-02: "ion storm at Ashen Gyre", so a
-  // crew can wait it out or go round). Only weather worth a warning is shown, not clear skies or a light breeze.
-  const forecastAt = useMemo(() => {
-    if (!world || !clock?.day) return null;
-    const start = (clock.day - 1) * 24 + (clock.hour ?? 0) + (clock.minute ?? 0) / 60;
-    const cache = new Map<number, ReturnType<typeof worldWeatherBlocks>>();
-    return (place: { at: { x: number; y: number } }, days: number): WeatherType | null => {
-      if (!(days >= 0) || days === Infinity || days > 30) return null;
-      const hours = Math.round(start + days * 24);
-      let blocks = cache.get(hours);
-      if (!blocks) cache.set(hours, (blocks = worldWeatherBlocks(world, Math.floor(hours / 24) + 1, hours % 24)));
-      const col = Math.min(blocks.cols - 1, Math.floor(place.at.x / WORLD_WEATHER_BLOCK));
-      const row = Math.min(blocks.rows - 1, Math.floor(place.at.y / WORLD_WEATHER_BLOCK));
-      const type = blocks.types[row * blocks.cols + col] ?? null;
-      return type && !FAIR.has(type) ? type : null;
-    };
-  }, [world, clock?.day, clock?.hour, clock?.minute]);
+  // crew can wait it out or go round).
   const places = useMemo(() => {
     if (!world) return [];
     // A hidden site is not listed until the Game Master reveals it.
@@ -90,7 +64,17 @@ export function MapPage({
           {places.map(({ place, days }) => (
             <li key={place.id}>
               <button type="button" disabled={!onShowRegion} onClick={() => show(place.id)}>
-                <span>{place.name}</span>
+                <span>
+                  {place.name}
+                  {(() => {
+                    const ahead = world && days > 0 ? overworldForecast(world, place, clock, days) : null;
+                    return ahead ? (
+                      <small className="gm-pick-forecast">
+                        {t("game.menu.forecast", { weather: forecastWords(t, ahead) })}
+                      </small>
+                    ) : null;
+                  })()}
+                </span>
                 <small>
                   {days < 0
                     ? t(
@@ -105,10 +89,6 @@ export function MapPage({
                           ? t("game.overworld.tripHours", { count: Math.max(1, Math.round(days * 24)) })
                           : t("game.overworld.tripDays", { count: Math.ceil(days * 2 - 0.1) / 2 })
                         : null}
-                  {(() => {
-                    const ahead = days > 0 ? forecastAt?.(place, days) : null;
-                    return ahead ? ` · ${t("game.menu.forecast", { weather: t(`game.combat.weather.type.${ahead}`) })}` : null;
-                  })()}
                 </small>
               </button>
             </li>

@@ -71,7 +71,7 @@ import {
   type WeatherType,
   type WorldSeason,
 } from "@marinara-engine/shared";
-import { overworldCellWeather, type OverworldWeatherScene } from "./overworld-weather";
+import { forecastWords, overworldCellWeather, overworldForecast, type OverworldWeatherScene } from "./overworld-weather";
 import {
   gameKeys,
   useDungeonEnter,
@@ -1543,6 +1543,10 @@ export function WorldOverworld({
             ) : route ? (
               <>
                 <div className="mt-2">{tripText(route.days)}</div>
+                {(() => {
+                  const ahead = overworldForecast(game, chosen, time, route.days);
+                  return ahead ? <div>{t("game.menu.forecast", { weather: forecastWords(t, ahead) })}</div> : null;
+                })()}
                 {/* a trip longer than the food carried says so before setting out: the outOf chip only shows once
                     the food has already run out on the road */}
                 {(() => {

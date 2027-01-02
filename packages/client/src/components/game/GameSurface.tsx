@@ -399,7 +399,7 @@ import {
   readMarinaraCardProgression,
 } from "@marinara-engine/shared";
 import type { AvatarCrop, CombatIconChoice, Persona, SceneSegmentEffect } from "@marinara-engine/shared";
-import { toldSpaceWeather, worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
+import { toldAlienWeather, toldSpaceWeather, worldTownHd2dSpotsFromMetadata, worldWalkFromMetadata } from "@marinara-engine/shared";
 import { GAME_LIGHT_HOURS, normalizeWeatherType, type GameLightHold } from "@marinara-engine/shared";
 import { pickFallbackGameBackgroundTag } from "@marinara-engine/shared";
 import {
@@ -5983,7 +5983,7 @@ function GameSurfaceComponent({
     weatherMsgRef.current = weatherReplyKey(latestAssistantMsg);
     // out in space, a storm the story tells moves the weather even with no scene model to read it; the server judges
     // whether the party is in space after this reply (recheck 2027-01-02: the first reply at a new spot never counted)
-    const told = toldSpaceWeather(latestAssistantMsg.content);
+    const told = toldSpaceWeather(latestAssistantMsg.content) ?? toldAlienWeather(latestAssistantMsg.content);
     updateWeather.mutate({
       chatId: activeChatId,
       action,
