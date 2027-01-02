@@ -92,6 +92,8 @@ export interface BuildingLayout {
   /** Step 5: inner walls put up (split) and taken down (merge), in the order built, and those the builders are still at. */
   walls?: BuildingWallChange[];
   wallsPending?: Array<BuildingWallChange & { ready: number }>;
+  /** Yard pieces on the plot outside (BUILDING_YARD kinds), in the order bought; the town lays them out by the door. */
+  yard?: string[];
 }
 export type BuildingWallChange =
   | { f: number; op: "split"; room: number; axis: "v" | "h"; at: number }
@@ -305,7 +307,7 @@ export function buildingLayoutSleepRooms(
 }
 /** Room the arranged building's storage pieces add to the store (0 when never arranged). */
 export const buildingLayoutStore = (layout: BuildingLayout | undefined) =>
-  (piecesOf(layout) ?? []).reduce((n, p) => n + buildingPieceStore(p.type), 0);
+  (piecesOf(layout) ?? []).reduce((n, p) => n + buildingPieceStore(p.type), 0) + yardOf(layout).reduce((n, y) => n + y.store, 0);
 /** Lamps standing in the arranged building (candle stands, braziers), or null when never arranged. */
 export function buildingLayoutLamps(layout: BuildingLayout | undefined): number | null {
   const all = piecesOf(layout);
@@ -313,9 +315,9 @@ export function buildingLayoutLamps(layout: BuildingLayout | undefined): number 
 }
 /** Comfort from how the building is furnished, 0 to 3: well-made pieces, decoration, and rooms painted or floored. */
 export function buildingLayoutComfort(layout: BuildingLayout | undefined): number {
-  const all = piecesOf(layout);
-  if (!all) return 0;
+  const all = piecesOf(layout) ?? [];
   const score =
+    yardOf(layout).reduce((n, y) => n + y.comfort, 0) +
     all.reduce((n, p) => n + (p.made === "masterwork" ? 1 : p.made === "fine" ? 0.5 : DECOR_PIECE.test(p.type) ? 0.25 : 0), 0) +
     Object.values(layout?.rooms ?? {}).reduce((n, r) => n + (r.paint ? 0.5 : 0) + (r.floor ? 0.5 : 0), 0);
   return Math.max(0, Math.min(3, Math.floor(score / 4)));
@@ -360,3 +362,22 @@ export function buildingLayoutBreak(layout: BuildingLayout | undefined, n: numbe
 /** Broken pieces in a layout. */
 export const buildingLayoutBroken = (layout: BuildingLayout | undefined) =>
   layout?.floors?.reduce((n, f) => n + f.props.filter((p) => p.broken).length, 0) ?? 0;
+
+// ---------- yards (design "More that build mode covers"): pieces on the plot around the building ----------
+/** What can stand in a building's yard: a vegetable garden (comfort), outdoor seats (a beer garden: seats for guests of a
+ *  tavern, eating house or gaming house), and a woodpile (room in the store). Cells w x d. */
+export const BUILDING_YARD = Object.freeze({
+  yardgarden: { w: 3, d: 2, seats: 0, store: 0, comfort: 0.5 },
+  yardbench: { w: 2, d: 1, seats: 2, store: 0, comfort: 0 },
+  yardtable: { w: 3, d: 2, seats: 4, store: 0, comfort: 0 },
+  woodpile: { w: 2, d: 1, seats: 0, store: 8, comfort: 0 },
+} as const);
+export type BuildingYardPiece = keyof typeof BUILDING_YARD;
+export const BUILDING_YARD_MOST = 8;
+export const buildingYardPiece = (type: string): BuildingYardPiece | null => (type in BUILDING_YARD ? (type as BuildingYardPiece) : null);
+const yardOf = (layout: BuildingLayout | undefined) => (layout?.yard ?? []).flatMap((t) => { const k = buildingYardPiece(t); return k ? [BUILDING_YARD[k]] : []; });
+/** Outdoor seats in the yard (they count for a guest trade's customers). */
+export const buildingYardSeats = (layout: BuildingLayout | undefined) => yardOf(layout).reduce((n, y) => n + y.seats, 0);
+/** What a yard piece costs: priced as a piece of its size. */
+export const buildingYardPrice = (type: BuildingYardPiece, dayFood: number) =>
+  buildingPiecePrice(type, BUILDING_YARD[type].w, BUILDING_YARD[type].d, "plain", dayFood);
