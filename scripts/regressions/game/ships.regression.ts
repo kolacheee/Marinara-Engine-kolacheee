@@ -959,6 +959,7 @@ assert.equal(shipHullFromName("Salvage tug Flare Runner", "space")?.id, "space.c
     shipOfHullMeter({ gameBlueprint: { hudWidgets: [{ label }] }, gameWorldOverview: story }, line);
   assert.equal(meter("Lark Hull", 'You own the tug "Lark", patched twice.'), "Tug Lark");
   assert.equal(meter("The Tern's Hull", "The Tern is an old sloop.", "sail"), "Sloop Tern");
+  assert.equal(meter("Lark Hull", "Your own ship, the Lark. The Lark is yours, a squat salvage tug."), "Tug Lark");
   assert.equal(meter("Hull Integrity", "You own the tug Lark."), null);
   assert.equal(meter("Ship Hull", ""), null);
 }
