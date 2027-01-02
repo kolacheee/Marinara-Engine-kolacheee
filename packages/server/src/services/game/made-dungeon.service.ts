@@ -4,6 +4,10 @@ import {
   applyGameInventoryOps,
   applyGameInventoryTags,
   dungeonFinds,
+  dungeonHoldersRaid,
+  dungeonSiteOrigin,
+  dungeonStrangers,
+  worldSpareNames,
   dungeonLore,
   dungeonSetForHandMap,
   gameDungeonBeside,
@@ -48,6 +52,8 @@ import { GameRouteRefusal } from "./game-request-results.js";
 import { gameCompanionNames } from "./game-loyalty.service.js";
 import { gameRepliesBefore } from "./game-market.service.js";
 import { loadGameWorld } from "./game-world.service.js";
+import { askGameJson } from "./ask-game-json.service.js";
+import { dungeonSiteHere } from "./dungeon-spawns.service.js";
 import { partyHeld } from "./party-held.service.js";
 import { storyAhead } from "./story-ahead.service.js";
 
@@ -112,13 +118,126 @@ export async function dungeonFindsFor(db: DB, chatId: string, metadata: Record<s
     // the sub-setting's condition (ivy in a zombie city, frost in a nuclear winter), drawn and told on every floor
     ...(kit?.variant && !map.hand ? { variant: kit.variant } : {}),
     // A ruleset that keeps the Engine's own items out has none of these names in its book: its finds are coin only.
-    ...dungeonFinds(map, { loot, coin, traps: traps.length > 0, items: !off, metadata: fresh, lore: loreFor(map, fresh) }),
+    ...withStrangers(map, dungeonFinds(map, { loot, coin, traps: traps.length > 0, items: !off, metadata: fresh, lore: loreFor(map, fresh) }), fresh),
   });
+  // People who are not hostile (dungeon step 5), placed once the doors and chests are, so what they know is true.
+  function withStrangers(map: GameDungeonMap, finds: Partial<GameDungeonMap>, fresh: Record<string, unknown>): Partial<GameDungeonMap> {
+    if (map.hand || !kit) return finds;
+    const whole = { ...map, ...finds };
+    const here = dungeonSiteHere({ meta: { ...fresh, gameDungeonMap: whole }, setup: fresh.gameSetupConfig as Record<string, unknown> | undefined, world });
+    const strangers = dungeonStrangers(whole, {
+      raiders: here ? dungeonHoldersRaid(here.site) : false,
+      origin: dungeonSiteOrigin(map.set, map.name),
+      names: worldSpareNames(kit),
+    });
+    return strangers.length ? { ...finds, strangers } : finds;
+  }
   // Written finds from the world's history go on the first floor of a place only, so a deep site does not repeat them.
   function loreFor(map: GameDungeonMap, fresh: Record<string, unknown>) {
     if (!world || !map.place || map.hand || (map.site ? map.site.level > 0 : (map.floor ?? 1) > 1)) return undefined;
     const discovered = Array.isArray(fresh.gameDiscovered) ? (fresh.gameDiscovered as string[]) : [];
-    return dungeonLore(world, map.place, discovered, map.period);
+    // Pages the game's model already wrote out for this place are kept; a new one is written after the party is in.
+    const letters = dungeonLettersOf(fresh)[map.place];
+    const pages = dungeonLore(world, map.place, discovered, map.period).map((page) => {
+      const done = page.place ? (letters?.map?.place === page.place ? letters.map : undefined) : letters?.story;
+      return done ? { ...page, title: done.title, text: done.text, written: true as const } : page;
+    });
+    if (pages.some((page) => !page.written)) setTimeout(() => void writeDungeonLetters(db, chatId).catch(() => undefined), 1500);
+    return pages;
+  }
+}
+
+type DungeonLetter = { title: string; text: string; place?: string };
+type DungeonLetters = Record<string, { story?: DungeonLetter; map?: DungeonLetter }>;
+const dungeonLettersOf = (meta: Record<string, unknown>): DungeonLetters =>
+  meta.gameDungeonLetters && typeof meta.gameDungeonLetters === "object" ? (meta.gameDungeonLetters as DungeonLetters) : {};
+const lettersBeingWritten = new Set<string>();
+
+/**
+ * Writes out the pages on the floor the party is on as the documents themselves (owner 2027-01-02: once, when the
+ * party enters, the Game Master's model writes any letters there, deciding who wrote each one, to whom and why). The
+ * facts come from the map and the world's history, so a page never contradicts them, and a site a map page marks is
+ * still revealed by the map alone. Until the model answers, or if it fails, the page reads as its facts.
+ */
+export async function writeDungeonLetters(db: DB, chatId: string): Promise<void> {
+  const chats = createChatsStorage(db);
+  const meta = parseMeta((await chats.getById(chatId))?.metadata);
+  const map = gameDungeonMapFromMetadata(meta);
+  const pages = (map?.chests ?? []).filter((chest) => chest.lore && !chest.lore.written);
+  if (!map?.place || !pages.length) return;
+  const key = `${chatId}:${map.id}`;
+  if (lettersBeingWritten.has(key)) return;
+  lettersBeingWritten.add(key);
+  try {
+    const world = await loadGameWorld(db, chatId, meta);
+    const place = world?.world.places.find((each) => each.id === map.place);
+    const setup = meta.gameSetupConfig as { genre?: unknown; setting?: unknown } | undefined;
+    const kit = gameWorldKitFromMetadata(meta);
+    const setting = [kit?.label, typeof setup?.genre === "string" ? setup.genre : undefined].filter(Boolean).join(", ");
+    const brief = pages.map((chest) => ({
+      id: chest.id,
+      foundIn: `the ${chest.name}`,
+      kind: chest.lore!.place ? "a page with a map drawn on it" : "a page about this place",
+      facts: chest.lore!.text,
+      ...(chest.lore!.place
+        ? { marks: world?.world.places.find((each) => each.id === chest.lore!.place)?.name ?? "" }
+        : {}),
+    }));
+    const asked = await askGameJson(
+      db,
+      chatId,
+      [
+        {
+          role: "system",
+          content: [
+            "You write the documents a party finds in a role-playing game's dungeon.",
+            "For each page, first decide who wrote it, who it was for, and why they wrote it, from the facts and the setting. The writer is an ordinary person of this world, such as someone from the town the facts name. Then write the document itself, in the writer's own voice, as it would really read: a letter, a diary entry, a notice, a report or a log entry, whichever fits the setting and the period. A torn or damaged page may break off.",
+            "Keep every fact true and leave none of them out. Invent no other places. You may invent the writer's and the reader's names.",
+            "A page with a map must name the place it marks and say which way it lies, as the writer would put it, and why the writer drew the map.",
+            "Write 80 to 200 words in plain, natural language that a real person would write. No riddles and no flowery prose.",
+            'The title is a short plain label for the document, such as "Letter from Ama Holt to her brother" or "Page from a hunter\'s diary", at most 80 characters.',
+            'Answer with JSON only: {"pages":[{"id":"c1","title":"...","text":"..."}]}',
+          ].join("\n"),
+        },
+        {
+          role: "user",
+          content: JSON.stringify({ setting: setting || undefined, period: map.period, place: place?.name ?? map.name, pages: brief }),
+        },
+      ],
+      { what: "dungeon:letters", maxTokens: 3000 },
+    );
+    if (!asked.ok) return;
+    const answer = asked.answer as { pages?: Array<{ id?: unknown; title?: unknown; text?: unknown }> };
+    const written = new Map(
+      (answer.pages ?? []).flatMap((page) =>
+        typeof page.id === "string" && typeof page.title === "string" && typeof page.text === "string" && page.title.trim() && page.text.trim()
+          ? [[page.id, { title: page.title.trim().slice(0, 80), text: page.text.trim().slice(0, 1600) }] as const]
+          : [],
+      ),
+    );
+    if (!written.size) return;
+    await chats.patchMetadata(chatId, (fresh) => {
+      const now = gameDungeonMapFromMetadata(fresh);
+      if (!now || now.id !== map.id || !now.place) return {};
+      const letters = { ...dungeonLettersOf(fresh) };
+      const kept = { ...(letters[now.place] ?? {}) };
+      const chests = (now.chests ?? []).map((chest) => {
+        const page = chest.lore && !chest.lore.written ? written.get(chest.id) : undefined;
+        if (!page || !chest.lore) return chest;
+        if (chest.lore.place) kept.map = { ...page, place: chest.lore.place };
+        else kept.story = page;
+        const old = chest.lore.title;
+        return {
+          ...chest,
+          lore: { ...chest.lore, ...page, written: true as const },
+          holds: chest.holds.map((held) => (held.item === old ? { ...held, item: page.title } : held)),
+        };
+      });
+      letters[now.place] = kept;
+      return { gameDungeonMap: { ...now, chests }, gameDungeonLetters: letters };
+    });
+  } finally {
+    lettersBeingWritten.delete(key);
   }
 }
 

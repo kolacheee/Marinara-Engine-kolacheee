@@ -11,6 +11,8 @@ import {
   checkWorldBrief,
   compileGameWorld,
   dungeonLore,
+  dungeonStrangers,
+  dungeonStrangersPromptText,
   parseWorldKit,
   worldSites,
   dungeonFinds,
@@ -269,6 +271,29 @@ assert.equal(dungeonSetForPlace({ name: "The Lucky Star", tags: ["saloon"] }, "j
   assert.match(mapPage.text, new RegExp(`marks ${marked.name}, to the [a-z-]+ of ${site.name}\\. \\S`, "u"), "and tells that place's story too");
   assert.deepEqual(dungeonLore(game, site.id, []), pages, "the same place always holds the same pages");
   assert.ok(!dungeonLore(game, site.id, [mapPage.place!]).some((page) => page.place === mapPage.place), "a known place is not marked again");
+}
+// Step 5: people who are not hostile stand on open floor, raiders keep a prisoner, and what each knows is true.
+{
+  const names = { given: ["Ama", "Tobin", "Mira", "Oswin"], family: ["Holt", "Drey"], order: "given-family" as const };
+  let prisoners = 0, rivals = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const base = { ...gameDungeonSiteMap({ setId: "building_keep", name: "Old keep", siteSeed: seed * 1000 + 7, id: `s${seed}` }), place: `k${seed}` };
+    const floor = { ...base, ...dungeonFinds(base, { loot, coin: "copper" }) };
+    const met = dungeonStrangers(floor, { raiders: true, origin: "keep", names });
+    assert.deepEqual(dungeonStrangers(floor, { raiders: true, origin: "keep", names }), met, "the same floor, the same people");
+    const cells = dungeonFromGameDungeonMap(floor);
+    for (const group of met) {
+      assert.equal(cells.ground[group.y * cells.width + group.x], "floor");
+      assert.ok(cells.props[group.y * cells.width + group.x]! < 0, "nobody stands on a prop");
+      assert.notEqual(group.kind, "hermit", "raiders drive hermits out");
+      if (group.kind === "prisoner") prisoners++;
+      if (group.kind === "rivals") (rivals++, assert.equal(group.names.length, 3));
+      if (group.knows?.includes(" key ")) assert.ok(floor.chests!.some((chest) => group.knows!.includes(chest.name)));
+    }
+    if (met.length) assert.match(dungeonStrangersPromptText({ ...floor, strangers: met }), /NOT HOSTILE[\s\S]*In (area \d+|a passage): /u);
+  }
+  assert.ok(prisoners >= 5 && rivals >= 3, `raiders keep prisoners and rival parties turn up (${prisoners}, ${rivals})`);
+  assert.deepEqual(dungeonStrangers(hall, { raiders: false, origin: "keep", names: { ...names, given: [] } }), [], "no names, nobody");
 }
 console.log("made-dungeon ok");
 

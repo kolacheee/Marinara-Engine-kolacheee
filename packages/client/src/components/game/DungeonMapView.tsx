@@ -522,12 +522,23 @@ export function DungeonMapView({
   const resting = camera(partyRef.current ?? { x: mapSize.width / 2, y: mapSize.height / 2 });
 
   const standing = useMemo(
-    () =>
-      kept && hour !== undefined
+    () => [
+      ...(kept && hour !== undefined
         ? gameDungeonSpotsAt(kept, hour).flatMap((spot) =>
             spot.people[0] ? [{ at: { x: spot.x, y: spot.y }, person: spot.people[0] }] : [],
           )
-        : [],
+        : []),
+      // People on a generated floor who are not hostile (dungeon step 5): the one who speaks for a group stands on its
+      // cell, the rest on open floor beside them.
+      ...(kept?.strangers ?? []).flatMap((group) => {
+        const open = (x: number, y: number) =>
+          kept!.ground[y * kept!.width + x] === "." && (kept!.props?.[y * kept!.width + x] ?? "-") === "-";
+        const cells = [[0, 0], [1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]]
+          .map(([dx, dy]) => ({ x: group.x + dx!, y: group.y + dy! }))
+          .filter((at, i) => i === 0 || open(at.x, at.y));
+        return group.names.slice(0, cells.length).map((name, i) => ({ at: cells[i]!, person: { id: `${group.id}-${i}`, name } }));
+      }),
+    ],
     [hour, kept],
   );
   // Whoever lives here (shared world/below-folk.ts), drawn where they stand at this hour.

@@ -100,11 +100,31 @@ export const gameDungeonChestSchema = z
     /** Something written inside it (dungeon step 4, lore from the world's history): what it says, and a site it shows
      *  the way to, which the party then knows (by place id). */
     lore: z
-      .object({ title: z.string().min(1).max(80), text: z.string().min(1).max(400), place: z.string().max(40).optional() })
+      .object({
+        title: z.string().min(1).max(80),
+        text: z.string().min(1).max(1600),
+        place: z.string().max(40).optional(),
+        /** Written out by the game's model as the document itself (who wrote it, to whom and why); else the facts. */
+        written: z.literal(true).optional(),
+      })
       .strict()
       .optional(),
   })
   .strict();
+/** Someone on a generated floor who is not hostile (dungeon step 5, owner 2027-01-02): a prisoner, a hermit, squatters
+ *  or a rival party, where they stand, and the fact about the floor they can tell the party. */
+export const gameDungeonStrangerSchema = z
+  .object({
+    id: z.string().max(4),
+    kind: z.enum(["prisoner", "hermit", "squatters", "rivals"]),
+    x: kept,
+    y: kept,
+    /** Everyone in the group, the first the one who speaks for them. */
+    names: z.array(z.string().min(1).max(60)).min(1).max(4),
+    knows: z.string().max(300).optional(),
+  })
+  .strict();
+export type GameDungeonStranger = z.infer<typeof gameDungeonStrangerSchema>;
 export type GameDungeonDoor = z.infer<typeof gameDungeonDoorSchema>;
 export type GameDungeonChest = z.infer<typeof gameDungeonChestSchema>;
 

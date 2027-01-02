@@ -236,7 +236,7 @@ export function dungeonFinds(
   const readers = [...written, ...all.filter((chest) => !written.includes(chest))];
   (input.lore ?? []).slice(0, readers.length).forEach((lore, i) => {
     const chest = readers[i]!;
-    chest.lore = { title: lore.title, text: lore.text, ...(lore.place ? { place: lore.place } : {}) };
+    chest.lore = { title: lore.title, text: lore.text, ...(lore.place ? { place: lore.place } : {}), ...(lore.written ? { written: true as const } : {}) };
     if (!chest.empty) chest.holds = [...chest.holds, { item: lore.title, count: 1 }].slice(0, 12);
   });
   return {
@@ -251,6 +251,7 @@ export interface DungeonLore {
   title: string;
   text: string;
   place?: string;
+  written?: true;
 }
 
 const COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"] as const;
