@@ -58,6 +58,8 @@ for (const [told, hours] of [
 ] as const)
   assert.equal(storyHoursMinutes(told), hours * 60, told);
 assert.equal(storyHoursMinutes('The taxi drops you off. [world: minutes="25" result="ok"]'), 25);
+assert.equal(storyClockLag("Sixteen hours pass. By 19:40, the hold is quiet.", { hour: 3, minute: 40 }), 16 * 60);
+assert.equal(storyClockLag("They leave at 07:14, he says.", { hour: 2, minute: 29 }), 0);
 assert.equal(
   storyHoursMinutes('[world: minutes="40"] [world: hours="10"] [world: hours="10"] [world: hours="19"]'),
   2380,
