@@ -1047,8 +1047,8 @@ function* raiseWorld(spec, day, season, arriveAt) {
       // dormer on deep roofs of tall houses
       /* where the dormers stand, how many and whether a gable or a cat-slide covers them differs house by house (fantasy panel r16 2026-12-31: a street of one house
          copied twelve times, the same dormer at the same spot on every roof) */
-      const nDm = rise > 1.1 && W >= 2 && r() < .72 && (!XK || XK.dormers) ? (W >= 3.4 && r() < .4 ? 2 : 1) : 0, shedDm = r() < .4, posDm = nDm === 2 ? [W * (.24 + r() * .08), W * (.68 + r() * .08)] : [W * (.3 + r() * .4)];
-      for (let di = 0; di < nDm; di++) { group(() => { const da = posDm[di], dw = .62 + r() * .14, dd0 = front + span * .12, dy0 = eave + rise * .24, dh = .8;
+      const nDm0 = rise > 1.1 && W >= 2 && r() < .72 && (!XK || XK.dormers) ? (W >= 3.4 && r() < .4 ? 2 : 1) : 0, nDm = !XK && (!cellOut(W / 2, .5, 'f') || rise * .76 - .57 < .5) ? 0 : nDm0,   /* none on a slope that runs into the house in front (fantasy panel r15 2027-01-02) */ shedDm = r() < .4, posDm = nDm === 2 ? [W * (.24 + r() * .08), W * (.68 + r() * .08)] : [W * (.3 + r() * .4)];
+      for (let di = 0; di < nDm; di++) { group(() => { const da = posDm[di], dw = .62 + r() * .14, dd0 = front + span * .12, dy0 = eave + rise * .24, dh = XK ? .8 : Math.max(.5, Math.min(.8, ry - .12 - .45 - dy0));   /* its top stays under the ridge (fantasy panel r15 2027-01-02: a dormer rose past the ridge into the roof behind) */
         if (shedDm) { lbox(wallK === 'brick' ? 'brick' : 'plaster_cream', da - dw / 2, dd0, dy0, da + dw / 2, mid - .1, dy0 + dh * .8, 64, 64, 'tb');
           lbox(litWin() ? 'glass_lit' : 'glass', da - .2, dd0 - .01, dy0 + .1, da + .2, dd0, dy0 + .5, 16, 16, '');
           quad(roofTex(rk), P3(da - dw / 2 - .08, dd0 - .1, dy0 + dh * .8), P3(da - dw / 2 - .08, mid - .1, dy0 + dh * .8 + .3), P3(da + dw / 2 + .08, mid - .1, dy0 + dh * .8 + .3), P3(da + dw / 2 + .08, dd0 - .1, dy0 + dh * .8), 64, 64); return; }
@@ -1058,7 +1058,7 @@ function* raiseWorld(spec, day, season, arriveAt) {
         quad(roofTex(rk), P3(da - dw / 2 - .1, dd0 - .1, dy0 + dh), P3(da - dw / 2 - .1, mid - .1, dy0 + dh + .45), P3(da, mid - .1, dy0 + dh + .45), P3(da, dd0 - .1, dy0 + dh + .45), 64, 64);
         quad(roofTex(rk), P3(da, dd0 - .1, dy0 + dh + .45), P3(da, mid - .1, dy0 + dh + .45), P3(da + dw / 2 + .1, mid - .1, dy0 + dh), P3(da + dw / 2 + .1, dd0 - .1, dy0 + dh), 64, 64);
         tri(wallK === 'brick' ? 'brick' : 'plaster_cream', P3(da - dw / 2, dd0, dy0 + dh), P3(da + dw / 2, dd0, dy0 + dh), P3(da, dd0, dy0 + dh + .42)); }); }
-      if (L.f === 'N' && W >= 2 && (!XK || XK.dormers) && r() < .8) for (const da of W >= 4 && r() < .6 ? [W * (.24 + r() * .1), W * (.66 + r() * .1)] : [W * (.3 + r() * .4)]) {   /* placed house by house (fantasy panel r16 2026-12-31: the same dormers on twelve houses in a row) */ group(() => { const dw = .62, dd0 = D - span * .1, dy0 = eave + .12, dh = .46, ap = dy0 + dh + .26, wk = wallK === 'brick' ? 'brick' : 'plaster_cream';
+      if (L.f === 'N' && W >= 2 && (!XK || XK.dormers) && r() < .8 && (XK || cellOut(W / 2, D - .5, 'b'))) for (const da of W >= 4 && r() < .6 ? [W * (.24 + r() * .1), W * (.66 + r() * .1)] : [W * (.3 + r() * .4)]) {   /* placed house by house (fantasy panel r16 2026-12-31: the same dormers on twelve houses in a row) */ group(() => { const dw = .62, dd0 = D - span * .1, dy0 = eave + .12, dh = .46, ap = dy0 + dh + .26, wk = wallK === 'brick' ? 'brick' : 'plaster_cream';
         lbox(wk, da - dw / 2, mid + .05, dy0, da + dw / 2, dd0, dy0 + dh, 64, 64, 'tb');
         lbox(litWin() ? 'glass_lit' : 'glass', da - .17, dd0, dy0 + .08, da + .17, dd0 + .01, dy0 + .4, 16, 16, '');
         lbox('wood', da - .22, dd0, dy0 + .4, da + .22, dd0 + .04, dy0 + .45, 32, 32, '');
