@@ -22,6 +22,8 @@ export function placeWorldTown(
   holdMaps?: Record<string, [number, number, number, number]> | null,
 ): { byKey: Map<string, string>; byWorld: Map<string, string>; anchors?: Record<string, [number, number]> };
 /** Doors the story gives a trade to: door key -> the building's words (the scene's setVenues). */
+/** What the town's buildings hold captive, by door (held.ts). */
+export function heldDoors(town: WorldTown | null | undefined, byKey: ReadonlyMap<string, string>): Hd2dVenueDoor[];
 export function venueDoors(
   town: WorldTown | null | undefined,
   byKey: ReadonlyMap<string, string>,

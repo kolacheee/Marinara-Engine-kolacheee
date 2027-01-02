@@ -265,11 +265,11 @@ export function buildWorldCanonPrompt(
 ): { system: string; user: string; texts: string[] } {
   const system = [
     `You read a player's lore for a role-playing game and list every place, group, people, culture, faith and dated event it states: what the lore says exists, nothing more.`,
-    `Return one JSON object only: {"places": [{"name", "layer", "parent", "size", "tags", "note", "lore"}], "events": [{"yearsAgo", "kind", "text", "places", "groups", "lore"}], "groups": [{"name", "kind", "seat", "note", "colors", "leader", "members", "size", "base", "temper", "looks", "lore"}], "loners": [{"name", "seat", "look", "habits", "manner", "wants", "secret", "kin", "ties", "aka", "held", "hire"}], "peoples": [{"name", "kind", "archetype", "temper", "form", "want", "note", "home", "lore"}], "folk": [{"name", "note", "places", "lore"}], "faiths": [{"name", "note", "holy", "followers", "groups", "lore"}], "environments": [{"place", "weather", "season", "light", "note", "lore"}]}. No prose, no code fences.`,
+    `Return one JSON object only: {"places": [{"name", "layer", "parent", "size", "tags", "note", "lore"}], "events": [{"yearsAgo", "kind", "text", "places", "groups", "lore"}], "groups": [{"name", "kind", "seat", "note", "colors", "leader", "members", "size", "base", "temper", "looks", "lore"}], "loners": [{"name", "seat", "look", "job", "habits", "manner", "wants", "secret", "kin", "ties", "aka", "held", "hire"}], "peoples": [{"name", "kind", "archetype", "temper", "form", "want", "note", "home", "lore"}], "folk": [{"name", "note", "places", "lore"}], "faiths": [{"name", "note", "holy", "followers", "groups", "lore"}], "environments": [{"place", "weather", "season", "light", "note", "lore"}]}. No prose, no code fences.`,
     `- Cities, towns and villages are places in the settlements layer: give each the size id the lore makes clear (a capital or great city the biggest).`,
     `- "layer" is a layer id below, the one the place fits; "parent" is the name of the place it lies in when the lore says so; "size" (settlements only) is a size id when the lore makes it clear; "tags" are tag ids the lore supports; "note" is one line of at most 240 characters in the lore's own terms; "lore" lists the ids of the entries that state the place.`,
     `- "events" are the dated events the lore states (a founding, a war, a flood, a coronation): "yearsAgo" how many years before the present, as the lore dates it; "kind" one of ${WORLD_CHANGE_KINDS.join(", ")}; "text" what happened in one line in the lore's own terms; "places" and "groups" the names it involves; "lore" the entry ids. Only events the lore dates.`,
-    `- "groups" are the powers and bodies the lore names (kingdoms' rulers, houses, guilds, orders, churches and temples, gangs, survivor groups and factions), and the houses it names with someone who keeps them (a church with its pastor, a tavern or a shop with its owner): "kind" a kind of group id below, the nearest there is; "seat" the place it sits in (a church, tavern or shop: the settlement it stands in); "note" what it wants or does; "colors" what its people wear, only as the lore says ("black and silver"); "leader" the person who leads it (a realm's ruler, a church's priest, a tavern's owner) and "members" its other named people, each as the lore writes them ("CPT Andrés Hartley", "Dr. Hong", "Queen Maren"); "size" how many people it has, as the lore says; "base" the building or ground inside its seat that it holds ("The Quad"); "temper" how it meets outsiders, one of friendly, wary, hostile, raiders, only when the lore makes it clear; "looks" how the leader and named members look, as [{"name", "look", "habits", "manner", "wants", "secret", "kin", "ties", "aka", "held", "hire"}], "look" one line in the lore's own words of their age, sex, build, face, hair, clothes and marks, only for those the lore describes; "habits" one line of their day as the lore gives it or its description plainly implies it (an early riser, a night shift, where they spend their evenings, prayers at dawn, never leaving their post), else left out; "manner" their personality and way of speaking as the lore lists it ("cocky, outgoing, friendly"); "wants" what the lore says they want, would rather do, dislike or refuse (a duty they hate, a job they long for, a goal), else left out; "secret" what the lore says they hide or calls secret ("secretly possessive", a hidden past), kept out of "manner" and "wants"; "ties" the lore's other named people they are bound to, as [{"name", "how"}] ("how": "older brother", "rival", "sworn enemy", "lover"); "kin" their family as the lore names it ("younger brother of Cobra"); "aka" the other names the lore gives them (a real name behind a nickname, a title they are called by); "held" where or by whom they are held captive, only for a prisoner; "hire" true only when the lore says they look for work or would join a party.`,
+    `- "groups" are the powers and bodies the lore names (kingdoms' rulers, houses, guilds, orders, churches and temples, gangs, survivor groups and factions), and the houses it names with someone who keeps them (a church with its pastor, a tavern or a shop with its owner): "kind" a kind of group id below, the nearest there is; "seat" the place it sits in (a church, tavern or shop: the settlement it stands in); "note" what it wants or does, one line of at most 240 characters; "colors" what its people wear, only as the lore says ("black and silver"); "leader" the person who leads it (a realm's ruler, a church's priest, a tavern's owner) and "members" its other named people, each as the lore writes them ("CPT Andrés Hartley", "Dr. Hong", "Queen Maren"); "size" how many people it has, as the lore says; "base" the building or ground inside its seat that it holds ("The Quad"); "temper" how it meets outsiders, one of friendly, wary, hostile, raiders, only when the lore makes it clear; "looks" how the leader and named members look, as [{"name", "look", "job", "habits", "manner", "wants", "secret", "kin", "ties", "aka", "held", "hire"}], "look" one line in the lore's own words of their age, sex, build, face, hair, clothes and marks, only for those the lore describes; "job" their trade or calling as the lore gives it, now or before, in its words ("biomedical scientist before the apocalypse", "Haven's best scavenger"); "habits" one line of their day as the lore gives it or its description plainly implies it (an early riser, a night shift, where they spend their evenings, prayers at dawn, never leaving their post), else left out; "manner" their personality and way of speaking as the lore lists it ("cocky, outgoing, friendly"); "wants" what the lore says they want, would rather do, dislike or refuse (a duty they hate, a job they long for, a goal), else left out; "secret" what the lore says they hide or calls secret ("secretly possessive", a hidden past), kept out of "manner" and "wants", and left out when the lore names none; "ties" the lore's other named people they are bound to, as [{"name", "how"}] ("how": "older brother", "rival", "sworn enemy", "lover"); "kin" their family as the lore names it ("younger brother of Cobra"); "aka" the other names the lore gives them (a real name behind a nickname: "Real name is Marcus Ranta, but he is called Cobra or Boss" gives "aka": ["Marcus Ranta", "Boss"]; a name they insist on; a title they are called by), and their "name" is the one the group's "leader" or "members" uses for them; "held" where or by whom they are held captive, only for a prisoner; "hire" true only when the lore says they look for work or would join a party.`,
     `- "loners" are the named people the lore describes who belong to no group (a solo survivor who refuses to join anyone, a hermit, a wandering knight): "seat" the place they are found in, the nearest settlement the lore names; the other keys as in a group's "looks"; people who belong to a group go in its "leader", "members" and "looks" instead.`,
     `- "peoples" are the non-human peoples, races and species the lore describes (humans are not one; animals who live like people are): "kind" what they are in a few words; "archetype" one of ${WORLD_PEOPLE_ARCHETYPES.join(", ")}; "temper" how they treat humans, one of ${WORLD_PEOPLE_TEMPERS.join(", ")}; "form", "want", "note" one line each; "home" the place they live by.`,
     `- "folk" are the human cultures the lore describes (nations, clans, the people of a land): "note" their ways, look and tongue in one line; "places" the places that are theirs.`,
@@ -291,6 +291,50 @@ export function buildWorldCanonPrompt(
  * Canon places from every batch, read against the kit: one place per name (a later mention adds its
  * lore entries and fills what the first left out), and lore ids only of entries that were read.
  */
+/** One bad field never costs the whole lore read (a real read lost 10 places and 14 people to one group note over 240
+ *  characters, another to a stray "kind" on one folk item): a key the brief does not take is dropped, a text too long
+ *  is cut, and an item still wrong is left out, each with a note. */
+export function healCanonRead(read: Record<string, unknown>): { read: Record<string, unknown>; repairs: string[] } {
+  const repairs: string[] = [];
+  const walk = (path: readonly PropertyKey[]) =>
+    path.reduce<unknown>((node, key) => (node && typeof node === "object" ? (node as Record<PropertyKey, unknown>)[key] : undefined), read);
+  // (each pass fixes what the last check found; a few passes settle any read)
+  for (let pass = 0; pass < 8; pass++) {
+    const parsed = worldBriefSchema.safeParse(read);
+    if (parsed.success) break;
+    const before = repairs.length;
+    const dropped = new Map<unknown[], Set<number>>();
+    for (const issue of parsed.error.issues) {
+      const path = issue.path;
+      const where = path.map(String).join(".");
+      const item = walk(path);
+      if (issue.code === "unrecognized_keys" && isRecord(item)) {
+        for (const key of issue.keys) delete item[key];
+        repairs.push(`${where}: left out ${issue.keys.join(", ")}`);
+        continue;
+      }
+      const holder = walk(path.slice(0, -1));
+      const last = path.at(-1);
+      if (issue.code === "too_big" && issue.origin === "string" && isRecord(holder) && typeof item === "string" && last !== undefined) {
+        holder[last as string] = item.slice(0, Number(issue.maximum)).replace(/\s+\S*$/u, "").trim();
+        repairs.push(`${where}: cut to ${issue.maximum} characters`);
+        continue;
+      }
+      // (else the item it sits in is left out: one of a list at the read's top)
+      const [list, index] = path;
+      const items = typeof list === "string" ? read[list] : undefined;
+      if (Array.isArray(items) && typeof index === "number") {
+        dropped.set(items, (dropped.get(items) ?? new Set()).add(index));
+        repairs.push(`${where}: ${issue.message}; that item was left out`);
+      }
+    }
+    for (const [items, indexes] of dropped)
+      for (const index of [...indexes].sort((x, y) => y - x)) items.splice(index, 1);
+    if (repairs.length === before) break;
+  }
+  return { read, repairs };
+}
+
 export function mergeWorldCanon(
   kit: WorldKit,
   batches: unknown[],
@@ -324,7 +368,7 @@ export function mergeWorldCanon(
     }
     return [...merged.values()].slice(0, limit);
   };
-  const checked = checkWorldBrief(kit, {
+  const healed = healCanonRead({
     briefVersion: 1,
     premise: "canon",
     places: gather("places", WORLD_BRIEF_LIMITS.places),
@@ -336,6 +380,7 @@ export function mergeWorldCanon(
     faiths: gather("faiths", WORLD_BRIEF_LIMITS.faiths),
     environments: gather("environments", WORLD_BRIEF_LIMITS.environments),
   });
+  const checked = checkWorldBrief(kit, healed.read);
   if (!checked.ok)
     return {
       places: [],
@@ -351,7 +396,7 @@ export function mergeWorldCanon(
   // Dated events, one per text, each read on its own: an event that is not one is left out with a
   // note. Their places must be the lore's places; the groups they name are kept for the brief, which
   // is told to include them.
-  const repairs = [...checked.repairs];
+  const repairs = [...healed.repairs, ...checked.repairs];
   const placeNames = new Set(checked.brief.places.map((place) => place.name.toLowerCase()));
   const events = new Map<string, WorldBriefEvent>();
   for (const batch of batches) {

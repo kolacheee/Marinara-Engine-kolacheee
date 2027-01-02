@@ -14,7 +14,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kitModels, setKitPeriod, kitPeriod } from './kits.js';
-import { venueOf, planVenue, fitStations, companyTradeRoom } from './venues.js';
+import { venueOf, planVenue, fitStations, fitHeld, companyTradeRoom } from './venues.js';
 import { isDwelling } from './dwellings.js';
 import { venueFront } from './venue-fronts.js';
 import { companyPiece, COMPANY_PIECES, PEN_KINDS, penAnimals } from './company-pieces.js';
@@ -3010,9 +3010,9 @@ function dressParty(W) { const slots = partySlots(partySheets), on = W.lead.m.vi
   W.party.splice(0, W.party.length, ...W.figures.slice(0, slots.length)); }
 // The venues the story names (a cinema, a garage, a mage's tower): door key -> the building's words, read once as venues.
 // Each gets its front on the street here, and its own rooms when entered (enterHouse).
-let venues = new Map(), names = new Map(), noShop = new Set(), lived = new Set();   // names: what the world calls a door's building; noShop: those that sell nothing
+let venues = new Map(), names = new Map(), noShop = new Set(), lived = new Set(), heldAt = new Map();   // names: what the world calls a door's building; noShop: those that sell nothing
    // lived: doors of somebody's own rooms ("the professor's study"), where nothing is sold
-const readVenues = (m) => { venues = new Map(); names = new Map(); noShop = new Set(); lived = new Set(); for (const [key, words, more] of m || []) { if (isDwelling(words)) lived.add(key); if (more?.name) { names.set(key, more.name); if (!more.sells) noShop.add(key); } const v = venueOf(words, opts.kit || null, more?.about); if (v) venues.set(key, v); } };
+const readVenues = (m) => { venues = new Map(); names = new Map(); noShop = new Set(); lived = new Set(); heldAt = new Map(); for (const [key, words, more] of m || []) { if (more?.held) { heldAt.set(key, more.held); if (!words) continue; } if (isDwelling(words)) lived.add(key); if (more?.name) { names.set(key, more.name); if (!more.sells) noShop.add(key); } const v = venueOf(words, opts.kit || null, more?.about); if (v) venues.set(key, v); } };
 const sellsAt = (h) => h.shop && !lived.has(doorKey(h)) && !noShop.has(doorKey(h));
 readVenues(opts.venues);
 const doorKey = (h) => h.gen2 ? 'b' + h.bid : h.plot != null ? 'p' + h.plot : h.gate ? 'gate' : 'other';
@@ -3049,11 +3049,15 @@ function tickGuests(H, walk, dt) { H.guests ??= []; if (!guests.list.length && !
     // the story went on: whoever is still by the party stays where they stand, the others come to it
     if (guests.home === null) { guests.home = here; for (const C of H.guests) if (Math.hypot(C.pos.x - L.pos.x, C.pos.y - L.pos.y) < 3.2) guests.spots.set(C.name, [C.pos.x, C.pos.y]); }
     for (const g of guests.list) { let C = H.guests.find((q) => q.name === g.name); if (C && guests.spots.has(g.name)) continue;
-      const at = guests.spots.get(g.name) ?? (() => { const taken = [...walk.party, ...H.guests.filter((q) => q !== C)].map((q) => [q.pos.x, q.pos.y]); let to = guestSpot(H, walk, taken); for (const q of H.guests) to ??= q !== C && guests.spots.has(q.name) ? guestSpot(H, walk, taken, q.pos) : null; return to; })(); if (!at) { H.calm = -1.5; continue; }   // no room just here: looked for again in a while
+      const at = guests.spots.get(g.name) ?? (g.held && IN ? heldSpot(g.name) : null) ?? (() => { const taken = [...walk.party, ...H.guests.filter((q) => q !== C)].map((q) => [q.pos.x, q.pos.y]); let to = guestSpot(H, walk, taken); for (const q of H.guests) to ??= q !== C && guests.spots.has(q.name) ? guestSpot(H, walk, taken, q.pos) : null; return to; })(); if (!at) { H.calm = -1.5; continue; }   // no room just here: looked for again in a while
       if (!C) { C = Object.assign(walk.figure(), { name: g.name }); if (!IN) world.root.add(C.m, C.sh); setFigureSheet(C, g.sheet); H.guests.push(C); }
       C.pos.set(...at); C.last.copy(C.pos); C.f = IN ? walk.f : 0; guests.spots.set(g.name, at); turnGuest(C, L.pos, 1); } }
   H.guests.forEach((C, i) => { if (Math.hypot(C.pos.x - L.pos.x, C.pos.y - L.pos.y) < 4) turnGuest(C, L.pos, Math.min(1, dt * 6)); const gy = IN ? 0 : walk.hAt(C.pos.x, C.pos.y); C.m.visible = C.sh.visible = !IN || C.f === walk.f;
     C.m.position.set(C.pos.x, gy + C.h / 2 - 1 / 32 + stepFigure(C, dt, clock, i + 5), C.pos.y + .05); C.sh.position.set(C.pos.x, gy + .012, C.pos.y + .07); }); }
+/** Where a prisoner of the building the party is in stands: inside their cell, or at the wall chains (held.ts). */
+function heldSpot(name) { const pl = IN?.pl ?? IN?.I?.pl, Di = IN?.I?.Di; if (!pl || Di == null) return null;
+  for (const F of pl.floors || []) for (const p of F.props || []) if ((p.type === 'heldcell' || p.type === 'heldchains') && p.who === name) return F.f === IN.W.f ? [p.x + p.w / 2 + (p.type === 'heldcell' ? .2 : 0), Di - (p.y + p.h / 2) + (p.type === 'heldchains' ? .15 : 0)] : null;
+  return null; }
 function turnGuest(C, to, k) { const dx = to.x - C.pos.x, dy = to.y - C.pos.y; C.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down'; if (C.body) { const by = Math.atan2(dx, dy) - C.body.turn; C.body.turn += Math.atan2(Math.sin(by), Math.cos(by)) * k; } }
 /** The one of them the party stands by. */
 function guestNear(H, walk, r = 1.75) { const L = walk?.lead?.pos; let best = null, bd = r; for (const C of [...(H?.guests || []), ...(H?.staff || [])]) { if (IN && C.f !== walk.f) continue; const d = Math.hypot(C.pos.x - L.x, C.pos.y - L.y); if (d < bd) { bd = d; best = C; } } return best && { kind: 'guest', name: best.name }; }
@@ -3798,6 +3802,7 @@ function enterHouse(h, o = {}) {
   const P = world.P, hh = (P.HH || []).find((q) => q.house === h.id) || null;
   const hand = o.cellar ? null : opts.roomsByHand?.(doorKey(h)), v = hand ? null : roomsAt(h) ?? venueAt(h), pl = hand ? planByHand(hand, h) : v?.planner ? planOf(v.planner, { seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }) : v ? planVenue({ ...v, seed: [...doorKey(h)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, S.seed || 1) }, opts.kit || null) : h.gen2 ? planOf(h.planner, { seed: S.seed, ...h.opt }) : h.church ? planChurch(h.ch, { seed: S.seed }) : h.guild ? planGuild(h.gh, { seed: S.seed, kind: window.GUILD_KIND }) : h.gate ? planGate(h.G, { seed: S.seed }) : h.works === 'mill' ? planMill(h.F, { seed: S.seed }) : h.works === 'smelter' ? planSmelter(h.F, { seed: S.seed }) : planInterior(h, { seed: S.seed, hh, grid: gridOf(P), kit: opts.kit || null });
   { const own = h.owned ? company.rooms.get(doorKey(h)) : null; if (own?.stations?.length && !hand) fitStations(pl, own.stations, opts.kit || null); }   // stations bought for this building
+  { const held = !o.cellar && !h.owned && heldAt.get(doorKey(h)); if (pl && held?.length) fitHeld(pl, held, null); }   // what it holds captive (held.ts): a lab's specimens, a prisoner's cell
   if (pl && h.owned) applyWalls(pl, company.rooms.get(doorKey(h))?.layout?.walls);   // step 5: the inner walls built so far
   if (pl && h.owned) nameRooms(pl, company.rooms.get(doorKey(h))?.layout);   // build mode: the rooms' uses and names the player chose
   { const kept = h.owned && !hand ? company.rooms.get(doorKey(h))?.layout?.floors : null;   // build mode: the pieces as the player left them

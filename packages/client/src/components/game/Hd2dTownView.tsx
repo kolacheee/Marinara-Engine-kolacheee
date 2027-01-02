@@ -1238,6 +1238,7 @@ export function Hd2dTownView({
                 api?.setVenues([
                   ...indexLib.venueDoors(live.current.town, byKey, plainKit),
                   ...toldVenues(readToldDoors(chatId, settlementId)),
+                  ...indexLib.heldDoors(live.current.town, byKey),
                 ]);
                 // review runs (the scene's debug handle is set): where each world building went
                 if ((window as unknown as { __hd2d?: unknown }).__hd2d) (window as unknown as { __hd2dHeld?: unknown }).__hd2dHeld = { lots: index.lots, greats: index.greats, byKey: [...byKey], holds: api?.holds() };
@@ -1245,7 +1246,10 @@ export function Hd2dTownView({
                   index,
                   byKey,
                   spotWords: (key, info) => indexLib.spotWords(index, key, info),
-                  venues: () => indexLib.venueDoors(live.current.town, byKey, plainKit),
+                  venues: () => [
+                    ...indexLib.venueDoors(live.current.town, byKey, plainKit),
+                    ...indexLib.heldDoors(live.current.town, byKey),
+                  ],
                   shopAt: (key) => {
                     const building = live.current.town?.buildings.find((each) => each.id === byKey.get(key));
                     if (!building || building.kind === "home") return undefined;
@@ -1391,7 +1395,9 @@ export function Hd2dTownView({
     [...(toldHere ?? []), ...living.filter((each) => !toldHere?.some(({ name }) => name === each.name))].flatMap(
       ({ name, about }) => {
         const sheet = sheetOf(name, about);
-        return sheet ? [{ name, sheet }] : [];
+        // (a prisoner of this building stands in their cell or chains)
+        const held = placedHere?.held?.some((each) => each.kind === "person" && each.what === name);
+        return sheet ? [{ name, sheet, ...(held ? { held: true as const } : {}) }] : [];
       },
     ),
   );
